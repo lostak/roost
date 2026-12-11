@@ -1,0 +1,16 @@
+name: test
+# Parser, aggregate and UI-wiring checks on every push and PR. Zero dependencies, so no npm install.
+# (The corpus smoke test skips itself here: real statements never leave Bradley's PC.)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test
