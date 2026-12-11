@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..", "..");
 const out = path.resolve(__dirname, "..", "core");
-const FILES = ["server.js", "parser.js", "aggregate.js", "ai.js", "clients.js", "pdftext.js", "xlsxlite.js", "index.html", "roost-logo.svg"];
+const FILES = ["server.js", "parser.js", "aggregate.js", "ai.js", "clients.js", "pdftext.js", "xlsxlite.js", "tailnet.js", "index.html", "roost-logo.svg"];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });

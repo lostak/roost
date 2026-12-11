@@ -74,10 +74,15 @@
     return new Promise(function (resolve) { var id = 'c' + (++cbN); cbs[id] = resolve; B[method](id); });
   }
   var mcp = {
-    callTool: async function (server, tool) {
+    callTool: async function (server, tool, args) {
       if (server !== 'Google Drive') throw { code: 'server_not_connected', message: server + ' isn’t available in the Android app' };
       if (tool === 'search_files') {
+        // 1) Roost on the desktop, over Tailscale (no cloud copy). 2) The picked roost-sync.json.gz.
+        var auto = !!window.__roostAuto; window.__roostAuto = 0;
+        var desk = null; try { desk = JSON.parse((await nativeAsync('fetchDesktopSync')) || 'null'); } catch (e) {}
+        if (desk && !desk.error) return { payload: { files: [{ id: 'desktop', name: desk.name, modifiedTime: desk.modified }] } };
         var info = null; try { info = JSON.parse(B.syncFileInfo() || 'null'); } catch (e) {}
+        if (!info && auto) throw { message: (desk && desk.error) || 'couldn’t reach the desktop' };
         if (!info) {
           if (window.RM && RM.toast) RM.toast('Pick roost-sync.json.gz in your Google Drive (Roost Mobile folder)', 5000);
           try { info = JSON.parse((await nativeAsync('pickSyncFile')) || 'null'); } catch (e) { info = null; }
@@ -85,6 +90,11 @@
         return { payload: { files: info ? [{ id: 'android-sync-file', name: info.name, modifiedTime: info.modified || null }] : [] } };
       }
       if (tool === 'download_file_content') {
+        if (args && args.fileId === 'desktop') {
+          var d64 = B.readDesktopSync();
+          if (!d64) throw { message: 'the desktop download was lost. Tap Sync again.' };
+          return { payload: { content: d64 } };
+        }
         var b64 = B.readSyncFile();
         if (!b64) { B.clearSyncFile(); throw { code: 'upstream_error', message: 'couldn’t read the sync file. Tap Sync again to pick it.' }; }
         if (b64.slice(0, 3) !== 'H4s') { B.clearSyncFile(); throw { code: 'upstream_error', message: 'that isn’t roost-sync.json.gz. Tap Sync again and pick that file.' }; } // not gzip
