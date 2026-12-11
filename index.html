@@ -192,6 +192,14 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .tablecard table{min-width:max-content}
 .searchbox{font-family:inherit;font-size:14px;padding:10px 16px;border:1px solid var(--outline-var);
   border-radius:24px;background:var(--surface);width:280px;margin-bottom:16px;color:var(--on-surface)}
+.tabletools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.tabletools .searchbox{margin-bottom:0}
+.tabletools .btn{padding:8px 14px}
+.emptyrow td{text-align:center!important;padding:28px 16px!important;color:var(--on-surface-var);white-space:normal;border:none!important}
+.tablecard table:has(.emptyrow){min-width:0;width:100%}   /* no wide empty grid to scroll sideways on a phone */
+.tablecard table:has(.emptyrow) thead{display:none}
+.emptyrow .btn{margin-left:8px;padding:5px 13px}
+@media (max-width:600px){.tabletools .searchbox{flex:1;min-width:0;width:auto}}
 .pickchips{display:flex;flex-wrap:wrap;gap:8px}
 .pickchips button{font-family:inherit;font-size:13px;padding:5px 12px;border-radius:16px;cursor:pointer;
   border:1px solid var(--outline-var);background:var(--surface);color:var(--on-surface-var);transition:all .12s}
@@ -549,7 +557,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     <input id="cmdkInput" type="text" placeholder="Search views, clients, actions&hellip;" autocomplete="off" spellcheck="false"
       role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search views, clients and actions">
     <div class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results"></div>
-    <div class="cmdk-hint"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span><span><kbd>&#8629;</kbd> open</span><span><kbd>esc</kbd> close</span></div>
+    <div class="cmdk-hint"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span><span><kbd>&#8629;</kbd> open</span><span><kbd>esc</kbd> close</span><span><kbd>/</kbd> search this page</span></div>
   </div>
 </div>
 <div class="appbar">
@@ -1743,7 +1751,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <h2 class="section">Clients &amp; households</h2>
         <div class="banner">Your book by person, not by policy. See who's worth the most, who has room for another product (a Medicare client with no dental or hospital plan is an easy conversation), and which clients are likely the same household.</div>
         <div class="kpis" id="cliKpis"></div>
-        <input class="searchbox" id="cliSearch" placeholder="Search client, carrier, product line&hellip;">
+        <div class="tabletools">
+          <input class="searchbox" id="cliSearch" type="search" placeholder="Search client, carrier, product line&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
+          <button class="btn ghost" id="cliCsvBtn" onclick="exportTableCsv('cli')" title="Download the clients shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
+        </div>
         <div class="card tablecard">
           <table id="cliTable"></table>
         </div>
@@ -1770,7 +1781,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <!-- POLICIES -->
       <section class="view" id="view-policies">
         <h2 class="section">Recurring residual policies</h2>
-        <input class="searchbox" id="polSearch" placeholder="Search client, carrier, policy, type&hellip;">
+        <div class="tabletools">
+          <input class="searchbox" id="polSearch" type="search" placeholder="Search client, carrier, policy, type&hellip;" aria-label="Search policies" aria-keyshortcuts="/">
+          <button class="btn ghost" id="polCsvBtn" onclick="exportTableCsv('pol')" title="Download the policies shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
+        </div>
         <p class="hint" style="margin:6px 2px 10px">Tip: click a <b>type</b> or <b>product</b> below to see every policy of that kind.</p>
         <div id="polFilterBar"></div>
         <div class="card tablecard">
@@ -1953,7 +1967,39 @@ document.querySelectorAll('#nav a').forEach(a=>{
   markActiveGroup();
   document.body.classList.remove('nav-open');   // close the mobile drawer after choosing a view
   window.scrollTo(0,0);   // land at the top of the newly shown view (the app bar sits above it)
+  setRoute('#/'+v);
 };});
+
+// ---- URL routing: every view has an address (#/policies, #/client/Jane%20Doe), so a refresh keeps
+// your place, a view can be bookmarked, and Back/Forward (browser, mouse, Android back button) step
+// through the views you visited instead of leaving Roost.
+let _routing=false;
+function parseRoute(h){
+  h=String(h||'');
+  if(h===''||h==='#'||h==='#/') return {view:'welcome',arg:null};
+  const m=h.match(/^#\/([a-z0-9-]+)(?:\/(.*))?$/i); if(!m) return null;
+  let arg=null; if(m[2]){ try{arg=decodeURIComponent(m[2]);}catch(e){arg=m[2];} }
+  return {view:m[1].toLowerCase(),arg};
+}
+function setRoute(h){
+  if(_routing||location.hash===h) return;
+  // the guided tour flips through views; don't leave a Back-button trail of them
+  const tour=document.querySelector('#tourModal.open');
+  try{ history[tour?'replaceState':'pushState'](null,'',h); }catch(e){}   // sandboxed frames may refuse
+}
+function applyRoute(){
+  const r=parseRoute(location.hash);
+  if(!r||!DATA||!DATA.statement_count) return;
+  _routing=true;
+  try{
+    if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
+    else if(document.querySelector(`#nav a[data-view="${r.view}"]`)){
+      const a=document.querySelector('#nav a.active');
+      if(!(a&&a.dataset.view===r.view&&$('#view-'+r.view).classList.contains('active'))) gotoView(r.view);
+    }
+  } finally { _routing=false; }
+}
+window.addEventListener('popstate',applyRoute);
 document.querySelectorAll('#nav .navgroup-header').forEach(h=>{ h.setAttribute('tabindex','0'); h.setAttribute('role','button');
   h.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); h.click(); } }); h.onclick=(e)=>{
   const g=h.parentElement;
@@ -3688,6 +3734,7 @@ function openClient(name){
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
   window.scrollTo(0,0);
+  setRoute('#/client/'+encodeURIComponent(c.client));
 }
 document.addEventListener('click',e=>{const tr=e.target.closest('#cliTable tbody tr[data-client]');
   if(tr)openClient(decodeURIComponent(tr.dataset.client));});
@@ -4269,6 +4316,11 @@ document.addEventListener('click',e=>{
 });
 
 // ================= CLIENTS & HOUSEHOLDS =================
+// The rows the Clients table shows (search applied) — also what its CSV download contains.
+function filteredClients(){
+  const q=(($('#cliSearch')||{}).value||'').trim().toLowerCase();
+  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')).toLowerCase().includes(q));
+}
 function renderClients(){
   const C=DATA.clients||{list:[],households:[],count:0};
   const kp=[
@@ -4279,10 +4331,9 @@ function renderClients(){
   ];
   $('#cliKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  const q=($('#cliSearch').value||'').toLowerCase();
-  const rows=(C.list||[]).filter(c=>!q||(c.client+' '+c.families.join(' ')+' '+c.carriers.join(' ')).toLowerCase().includes(q));
+  const rows=filteredClients(), q=($('#cliSearch').value||'').trim();
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
-    +'<tbody>'+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
+    +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
       <td><b>${esc(c.client)}</b> <span class="hint">&rsaquo;</span></td><td>${c.policies}</td><td>${c.families.map(f=>`<span class="chip">${esc(f)}</span>`).join(' ')}</td>
       <td class="${cls(c.net)}"><b>${fmt(c.net)}</b></td><td>${c.active}</td><td>${c.lapsed}</td>
       <td>${c.cross_sell?`<span style="color:var(--primary)">${c.cross_sell}</span>`:'&mdash;'}</td></tr>`).join('')+'</tbody>';
@@ -4544,22 +4595,74 @@ function moreBarHtml(which, shown, total){
     +` <button class="btn tonal" style="padding:5px 13px;margin-left:10px" onclick="tableMore('${which}')">Show ${Math.min(TABLE_PAGE,total-shown)} more</button>`
     +` <button class="btn ghost" style="padding:5px 13px" onclick="tableAll('${which}')">Show all</button>`;
 }
+// ---- CSV download of exactly the rows a table is showing (search + filter applied, every page) ----
+function csvCell(v){
+  if(v==null) return '';
+  if(typeof v==='number') return isFinite(v)?String(Math.round(v*100)/100):'';
+  let s=String(v);
+  if(/^[=+\-@\t\r]/.test(s)) s="'"+s;   // statement text must never run as a spreadsheet formula
+  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function toCsv(header,rows){ return [header,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n'; }
+function tableCsv(w){
+  if(w==='pol'){
+    const yl=DATA.all_years||[];
+    return toCsv(['Client','Carrier','Policy','Type','Product',...yl.map(String),'Total','Payments'],
+      filteredPolicies().map(p=>[p.client||'',p.carrier||'',p.policy||'',p.type||'Other',p.product||'',...yl.map(y=>+p[String(y)]||0),+p.total||0,+p.payments||0]));
+  }
+  return toCsv(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'],
+    filteredClients().map(c=>[c.client||'',+c.policies||0,(c.families||[]).join('; '),+c.net||0,+c.active||0,+c.lapsed||0,c.cross_sell||'']));
+}
+async function saveTextFile(name,text,mime){
+  const bytes=new TextEncoder().encode('\ufeff'+text);   // BOM: Excel then reads accented names correctly
+  // Roost Mobile and the Android app save through the host's downloads capability.
+  if(window.claude&&typeof window.claude.use==='function'){
+    let dl=null; try{ dl=await window.claude.use('downloads'); }catch(e){}
+    if(dl){ try{ await dl.save({filename:name,data:bytes}); }
+      catch(e){ if(!(e&&e.code==='declined')) alert('Couldn’t save '+name+': '+((e&&e.message)||e)); } return; }
+  }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([bytes],{type:mime||'text/csv'})); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+function csvFileName(w){
+  const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+  const q=(($(w==='pol'?'#polSearch':'#cliSearch')||{}).value||'').trim();
+  const tag=[w==='pol'&&polFilter?slug(polFilter.value):'',slug(q)].filter(Boolean).join('-');
+  return `roost-${w==='pol'?'policies':'clients'}${tag?'-'+tag:''}-${new Date().toISOString().slice(0,10)}.csv`;
+}
+function exportTableCsv(w){ return saveTextFile(csvFileName(w),tableCsv(w),'text/csv'); }
+
 function tableMore(w){ if(w==='pol'){polLimit+=TABLE_PAGE;renderPolicies(DATA.all_years);} else {cliLimit+=TABLE_PAGE;renderClients();} }
 function tableAll(w){ if(w==='pol'){polLimit=1e9;renderPolicies(DATA.all_years);} else {cliLimit=1e9;renderClients();} }
 
 let polFilter=null; // {field:'type'|'product', value}
 function setPolFilter(field,value){ polFilter=(polFilter&&polFilter.field===field&&polFilter.value===value)?null:{field,value}; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); }
 function clearPolFilter(){ polFilter=null; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); }
-function renderPolicies(yl){
-  const q=($('#polSearch').value||'').toLowerCase();
+// The rows the Policies table shows (search + type/product filter) — also what its CSV download contains.
+function filteredPolicies(){
+  const q=(($('#polSearch')||{}).value||'').trim().toLowerCase();
   let rows=(DATA.policies||[]).filter(p=>!q||(p.client+' '+p.carrier+' '+p.policy+' '+p.product+' '+(p.type||'')).toLowerCase().includes(q));
   if(polFilter) rows=rows.filter(p=> polFilter.field==='type' ? ((p.type||'Other')===polFilter.value) : ((p.product||'')===polFilter.value));
+  return rows;
+}
+// One full-width "nothing matches" row with a way back, instead of a bare header over an empty table.
+function emptyRowHtml(cols,noun,q,total,clearJs){
+  const what=q?`No ${noun} match &ldquo;${esc(q)}&rdquo;`:(total?`No ${noun} match this filter`:`No ${noun} yet &mdash; they appear here once your statements include them`);
+  return `<tr class="emptyrow"><td colspan="${cols}">${what}.${total?` <button class="btn tonal" onclick="${clearJs}">Clear ${q?'search':'filter'}</button>`:''}</td></tr>`;
+}
+function clearTableSearch(w){
+  if(w==='pol'){ $('#polSearch').value=''; polFilter=null; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); $('#polSearch').focus(); }
+  else { $('#cliSearch').value=''; cliLimit=TABLE_PAGE; renderClients(); $('#cliSearch').focus(); }
+}
+function renderPolicies(yl){
+  const q=($('#polSearch').value||'').trim();
+  const rows=filteredPolicies();
   const fb=$('#polFilterBar');
   if(fb) fb.innerHTML = polFilter
     ? `<div style="margin-bottom:10px">Showing <b>${esc(polFilter.field)}</b>: <span class="chip" style="cursor:pointer;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)" onclick="clearPolFilter()" title="Clear filter">${esc(polFilter.value)} &times;</span> <span class="hint">${rows.length} ${rows.length===1?'policy':'policies'}</span></div>`
     : '';
   $('#polTable').innerHTML=thead(['Client','Carrier','Policy','Type','Product',...yl.map(String),'Total','Pmts'])
-    +'<tbody>'+rows.slice(0,polLimit).map(p=>`<tr>
+    +'<tbody>'+(rows.length?'':emptyRowHtml(7+yl.length,'policies',q,(DATA.policies||[]).length,"clearTableSearch('pol')"))+rows.slice(0,polLimit).map(p=>`<tr>
       <td style="text-align:left">${esc(p.client)||'&mdash;'}</td><td style="text-align:left"><span class="chip">${esc(p.carrier)}</span></td>
       <td class="mono" style="text-align:left">${esc(p.policy)}</td>
       <td style="text-align:left"><span class="chip clickchip" data-pf="type" data-pv="${esc(p.type||'Other')}" title="Show all ${esc(p.type||'Other')} policies">${esc(p.type||'Other')}</span></td>
@@ -4703,6 +4806,8 @@ function cmdkCommands(){
     {type:'action',label:'Refresh data',ic:'&#8635;',run:()=>loadData(true)},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
+    {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},
+    {type:'action',label:'Download clients as CSV',ic:'&#8681;',run:()=>exportTableCsv('cli')},
     {type:'action',label:'Phone sync: save a one-time copy',ic:'&#8645;',run:()=>savePhoneSync()},
     {type:'action',label:'Phone sync: set auto-save location',ic:'&#8645;',run:()=>choosePhoneSyncDir()},
     // Developer messaging mode — the only entry point (no header button). Search "dev".
@@ -4752,6 +4857,17 @@ function cmdkRun(i){ const x=_cmdkItems[i]; if(!x)return; closeCmdk();
 window.addEventListener('keydown',e=>{
   if((e.metaKey||e.ctrlKey)&&(e.key==='k'||e.key==='K')){ e.preventDefault();
     const ov=$('#cmdkOv'); if(ov&&ov.classList.contains('open'))closeCmdk(); else openCmdk(); }
+});
+
+// "/" jumps to the current page's search box (Policies, Clients), or opens the palette on pages without one.
+window.addEventListener('keydown',e=>{
+  if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey) return;
+  const t=e.target, tag=(t&&t.tagName)||'';
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag)||(t&&t.isContentEditable)) return;
+  if(document.querySelector('#uploadModal.open,#tourModal.open,#cmdkOv.open')) return;
+  e.preventDefault();
+  const box=document.querySelector('.view.active input.searchbox');
+  if(box&&box.offsetParent!==null){ box.focus(); box.select(); } else openCmdk();
 });
 
 /* ---- AI insights ---- */
@@ -4805,7 +4921,7 @@ async function aiAsk(){
 }
 (function(){const a=document.querySelector('#nav a[data-view="insights"]'); if(a)a.addEventListener('click',loadInsights);})();
 
-loadData().then(maybeFirstRunTour).catch(()=>maybeFirstRunTour());
+loadData().then(()=>{applyRoute();maybeFirstRunTour();}).catch(()=>maybeFirstRunTour());
 </script>
 </body>
 </html>

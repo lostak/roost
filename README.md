@@ -83,6 +83,13 @@ your machine.
 - **Policy type drill-down** — every policy is classified by line of business
   (Medicare Advantage, Med Supp, Annuity, Life/Final Expense, etc.); click a type
   or product in the Policies view to see all policies of that kind.
+- **Find it, keep your place, take it with you** — every view has its own address
+  (`#/policies`, `#/client/<name>`), so a refresh keeps you where you were, a view
+  can be bookmarked, and Back/Forward (including the Android back button) step
+  through the views you visited. Press `/` to jump to the page's search box
+  (Ctrl/⌘-K for everything else). The Policies and Clients tables download as CSV
+  with your search and filter applied (all matching rows, not just the first
+  page), and say plainly when nothing matches, with a one-click way back.
 - **Little things** — download any chart as a PNG (hover the chart), click a
   summary KPI to jump to its detail section, a mobile back-to-top button, and a
   Contact / feedback form (bug reports & feature requests).
@@ -383,7 +390,7 @@ switching views lands at the top of the new one.
 | **By Carrier** | Residual and new business broken out per carrier, ranked by total. |
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
-| **Policies** | Searchable per-policy residual tracker with year-by-year payment history. |
+| **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 
 ## Excel export

@@ -81,4 +81,48 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(!/\.slice\(0,118\)/.test(html), 'old mid-word slice is gone'); n++;
 }
 
+// Every view has a URL (#/policies, #/client/<name>): refresh keeps your place, Back/Forward walk the views.
+{
+  const src = html.match(/function parseRoute\(h\)\{[\s\S]*?\n\}/);
+  assert.ok(src, 'parseRoute() exists'); n++;
+  const parseRoute = new Function(src[0] + '; return parseRoute;')();
+  assert.deepStrictEqual(parseRoute(''), { view: 'welcome', arg: null }, 'no hash = Home'); n++;
+  assert.deepStrictEqual(parseRoute('#/'), { view: 'welcome', arg: null }); n++;
+  assert.deepStrictEqual(parseRoute('#/policies'), { view: 'policies', arg: null }); n++;
+  assert.deepStrictEqual(parseRoute('#/cat-book'), { view: 'cat-book', arg: null }, 'hub views route too'); n++;
+  assert.deepStrictEqual(parseRoute('#/client/Doe%2C%20Jane'), { view: 'client', arg: 'Doe, Jane' }, 'client names decode'); n++;
+  assert.deepStrictEqual(parseRoute('#/client/%E0%A4%A'), { view: 'client', arg: '%E0%A4%A' }, 'a malformed escape does not throw'); n++;
+  assert.strictEqual(parseRoute('#section-3'), null, 'in-page anchors are not routes'); n++;
+  assert.ok(/a\.onclick=\(\)=>\{[\s\S]*?setRoute\('#\/'\+v\);\s*\};\}\);/.test(html), 'every nav view switch records its route'); n++;
+  assert.ok(/setRoute\('#\/client\/'\+encodeURIComponent\(c\.client\)\)/.test(html), 'client detail records its route'); n++;
+  assert.ok(/window\.addEventListener\('popstate',applyRoute\)/.test(html), 'Back/Forward re-route'); n++;
+  assert.ok(/loadData\(\)\.then\(\(\)=>\{applyRoute\(\);/.test(html), 'the address is honored on first load'); n++;
+  assert.ok(/replaceState'\:'pushState'|tour\?'replaceState':'pushState'/.test(html), 'the guided tour does not leave a Back trail'); n++;
+}
+
+// Policies + Clients: CSV of exactly the rows shown, a real empty state, and "/" to search.
+{
+  const cell = new Function(html.match(/function csvCell\(v\)\{[\s\S]*?\n\}/)[0] + '; return csvCell;')();
+  const toCsv = new Function(html.match(/function csvCell\(v\)\{[\s\S]*?\n\}/)[0] + html.match(/function toCsv\(.*\n/)[0] + '; return toCsv;')();
+  assert.strictEqual(cell('Doe, Jane'), '"Doe, Jane"', 'commas are quoted'); n++;
+  assert.strictEqual(cell('5" plan'), '"5"" plan"', 'quotes are doubled'); n++;
+  assert.strictEqual(cell('a\nb'), '"a\nb"', 'newlines are quoted'); n++;
+  assert.strictEqual(cell('=HYPERLINK("x")'), '"\'=HYPERLINK(""x"")"', 'formula-looking text is neutralized'); n++;
+  assert.strictEqual(cell('@SUM(A1)'), "'@SUM(A1)"); n++;
+  assert.strictEqual(cell(-1234.5), '-1234.5', 'numbers stay numbers (negative is not a formula)'); n++;
+  assert.strictEqual(cell(null), ''); n++;
+  assert.strictEqual(toCsv(['A', 'B'], [['x', 1], ['y, z', 2.5]]), 'A,B\r\nx,1\r\n"y, z",2.5\r\n'); n++;
+  for (const w of ['pol', 'cli']) {
+    assert.ok(html.includes(`onclick="exportTableCsv('${w}')"`), `${w} table has a CSV button`); n++;
+    assert.ok(html.includes(`exportTableCsv('${w}')}`), `${w} CSV is in the command palette`); n++;
+  }
+  assert.ok(/filteredPolicies\(\)\.map/.test(html) && /filteredClients\(\)\.map/.test(html),
+    'CSV uses the same filtered rows as the table (not just the visible page)'); n++;
+  assert.ok(/const rows=filteredPolicies\(\);/.test(html) && /const rows=filteredClients\(\)/.test(html), 'tables render from the shared filters'); n++;
+  assert.ok((html.match(/emptyRowHtml\(/g) || []).length >= 3, 'both tables show an empty state with a way back'); n++;
+  assert.ok(/e\.key!=='\/'/.test(html) && /\.view\.active input\.searchbox/.test(html), '"/" focuses the page search'); n++;
+  const kt = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/lostak/roost/MainActivity.kt'), 'utf8');
+  assert.ok(/endsWith\("\.csv"\) -> "text\/csv"/.test(kt), 'Android saves CSV downloads as text/csv'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
