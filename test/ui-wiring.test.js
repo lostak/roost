@@ -5,7 +5,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
 let n = 0;
 
 // 1. Every literal gotoView('x') points at a real nav view (data-view="x").
@@ -57,7 +57,7 @@ assert.ok(/Chart\.defaults\.layout\.padding=\{[^}]*right:34/.test(html),
   'charts reserve a right gutter so the download button never collides with the last point'); n++;
 
 // Dev bug reports carry the exact commit the reporter's server is running on.
-const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
 assert.ok(/GIT_VERSION/.test(server) && /rev-parse/.test(server), 'server computes its running git commit'); n++;
 assert.ok(/if \(o\.dev\) message \+=/.test(server), 'dev reports are stamped with the running commit server-side'); n++;
 assert.ok(/dev:_devUnlocked/.test(html), 'client flags dev submissions so the server can stamp the commit'); n++;
@@ -121,7 +121,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/const rows=filteredPolicies\(\);/.test(html) && /const rows=filteredClients\(\)/.test(html), 'tables render from the shared filters'); n++;
   assert.ok((html.match(/emptyRowHtml\(/g) || []).length >= 3, 'both tables show an empty state with a way back'); n++;
   assert.ok(/e\.key!=='\/'/.test(html) && /\.view\.active input\.searchbox/.test(html), '"/" focuses the page search'); n++;
-  const kt = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/lostak/roost/MainActivity.kt'), 'utf8');
+  const kt = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/lostak/roost/MainActivity.kt'), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
   assert.ok(/endsWith\("\.csv"\) -> "text\/csv"/.test(kt), 'Android saves CSV downloads as text/csv'); n++;
 }
 
