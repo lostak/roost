@@ -97,6 +97,10 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--surface);
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px 0 16px;
   text-transform:uppercase;letter-spacing:.5px}
+/* first-run feature cards: one even row on desktop, 2x2 on tablets, stacked on phones */
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-top:18px}
+.feat-t{font-weight:650;font-size:15px;margin-top:8px;color:var(--on-surface)}
+.feat-d{font-size:13px;line-height:1.45;color:var(--on-surface-var);margin-top:4px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:24px}
 .card{background:var(--surface-1);border-radius:16px;padding:20px;box-shadow:var(--shadow);transition:box-shadow .18s,transform .18s}
 .card:hover{box-shadow:var(--shadow-2)}
@@ -721,11 +725,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
             <button class="btn" onclick="openUpload()"><span>&#8613;</span> Add your first statement</button>
             <p class="hint" style="margin:12px 0 0">or drop PDFs into your Statements folder and click Refresh</p>
           </div>
-          <div class="kpis" style="margin-top:18px">
-            <div class="card" style="padding:18px"><div style="font-size:24px">&#128200;</div><div class="label" style="margin-top:6px">Income over time</div><div class="sub">New business vs. recurring residual &mdash; by week, month, quarter, or year.</div></div>
-            <div class="card" style="padding:18px"><div style="font-size:24px">&#128257;</div><div class="label" style="margin-top:6px">Retention</div><div class="sub">Persistency, lapses, and chargeback drag, by carrier and policy.</div></div>
-            <div class="card" style="padding:18px"><div style="font-size:24px">&#127919;</div><div class="label" style="margin-top:6px">Goals &amp; pace</div><div class="sub">Set a net-paid goal and see the applications needed to hit it.</div></div>
-            <div class="card" style="padding:18px"><div style="font-size:24px">&#129534;</div><div class="label" style="margin-top:6px">Taxes &amp; expenses</div><div class="sub">A 1099 tax estimator and your true net after the cost to write.</div></div>
+          <div class="feats">
+            <div class="card" style="padding:18px"><div style="font-size:24px">&#128200;</div><div class="feat-t">Income over time</div><div class="feat-d">New business vs. recurring residual &mdash; by week, month, quarter, or year.</div></div>
+            <div class="card" style="padding:18px"><div style="font-size:24px">&#128257;</div><div class="feat-t">Retention</div><div class="feat-d">Persistency, lapses, and chargeback drag, by carrier and policy.</div></div>
+            <div class="card" style="padding:18px"><div style="font-size:24px">&#127919;</div><div class="feat-t">Goals &amp; pace</div><div class="feat-d">Set a net-paid goal and see the applications needed to hit it.</div></div>
+            <div class="card" style="padding:18px"><div style="font-size:24px">&#129534;</div><div class="feat-t">Taxes &amp; expenses</div><div class="feat-d">A 1099 tax estimator and your true net after the cost to write.</div></div>
           </div>
         </div>
       </div>
@@ -2096,7 +2100,7 @@ function render(){
   renderVisitBanner();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
-    : 'No statements yet')+`<br>updated ${d.generated.replace('T',' ')}`;
+    : 'No statements yet')+(d.statement_count?`<br>updated ${d.generated.replace('T',' ')}`:'');
   const empty=!d.statement_count;
   if($('#firstRun'))$('#firstRun').style.display=empty?'block':'none';
   if($('#nav'))$('#nav').style.display=empty?'none':'';
