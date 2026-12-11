@@ -17,9 +17,9 @@ Three ways to use it, all running the same code and showing the same numbers:
 | **Android app** | Roost on your phone, synced from your computer through a cloud folder. No Claude or Google sign-in needed. | [`Roost.apk`](https://github.com/lostak/roost/releases/tag/android) |
 | **Local server** | `Start-Roost.bat` / `node server.js`, viewed in your browser. For development. | this repo |
 
-<!-- Add a screenshot here once you have one, e.g.:
-![Roost overview](docs/screenshot.png)
--->
+![Roost home: book value, residual and money-on-the-table cards](docs/screenshot-welcome.png)
+
+<sub>Screenshots use a made-up demo book (`docs/demo-data.js`), not real client data.</sub>
 
 ---
 
@@ -128,8 +128,13 @@ your machine.
 
 ## Screenshots
 
-> Drop a screenshot or two into a `docs/` folder and link them here. The
-> **Overview** tab and the **By Carrier** tab make good first impressions.
+| Overview | By Carrier | Book Value |
+|---|---|---|
+| ![Overview: income over time](docs/screenshot-overview.png) | ![By Carrier: income stacked by carrier](docs/screenshot-carriers.png) | ![Book Value: what the book is worth and why](docs/screenshot-value.png) |
+
+All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
+To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
+`CHARTJS=/path/to/chart.umd.js` if the Chart.js CDN is unreachable).
 
 ## Quick start
 

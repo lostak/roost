@@ -68,4 +68,17 @@ assert.ok(!/\+' households'/.test(html), 'Clients hub tile has no households sub
 // Income-over-time chart: hovering a period shows all series (new business, residual, net) together.
 assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart uses an index (all-series) tooltip'); n++;
 
+// Home "Money on the table" blurbs never stop mid-word (was a raw .slice(0,118): "These cli").
+{
+  const src = html.match(/function shortBlurb\([\s\S]*?\n\}?[^\n]*\n/);
+  assert.ok(src, 'shortBlurb() helper exists'); n++;
+  const fn = new Function(html.match(/function shortBlurb[\s\S]*?…'; \}/)[0] + '; return shortBlurb;')();
+  const long = 'A small whole-life or final-expense policy rounds out the household and books upfront commission plus trail. These clients already trust you, so the ask is easy and the policy sticks for years to come.';
+  const out = fn(long);
+  assert.ok(out.length <= 121, 'blurb is short'); n++;
+  assert.ok(/[.…]$/.test(out) && !/\bcli$/.test(out), 'blurb ends on a sentence or an ellipsis: ' + out); n++;
+  assert.strictEqual(fn('Short one.'), 'Short one.'); n++;
+  assert.ok(!/\.slice\(0,118\)/.test(html), 'old mid-word slice is gone'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
