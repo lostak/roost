@@ -3396,7 +3396,7 @@ function renderWelcome(){
     if((audit.underpaid||[]).length){ const n=audit.underpaid.length;
       const sum=audit.underpaid.reduce((a,u)=>a+Math.abs(Number(u.shortfall)||0),0);
       cards.push({t:`${n} residual${n>1?'s':''} below the usual norm`+(sum>0.5?` · ~${money(sum)} short`:''), d:'A carrier may have underpaid — worth a check against the statement.', view:'audit', ic:'$'}); }
-    (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:(s.body||'').replace(/<[^>]*>/g,'').slice(0,118), view:'grow', ic:'+'}));
+    (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
     if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
     set('welMoney', cards.length ? cards.map(card).join('') : '<p class="hint">Nothing flagged right now — your book looks clean.</p>');
     set('welKpis', [
@@ -3476,6 +3476,10 @@ function renderTour(){
   $('#tourBack').style.visibility=_tourI===0?'hidden':'visible';
   $('#tourNext').textContent=_tourI===TOUR_STEPS.length-1?'Done':'Next';
 }
+// Home-card blurb: the first sentence when it fits, else cut at a word with an ellipsis (never mid-word).
+function shortBlurb(html,max=120){ const t=String(html||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
+  if(t.length<=max) return t; const m=t.match(/^.{30,}?[.!?](?=\s|$)/); if(m&&m[0].length<=max) return m[0];
+  const cut=t.slice(0,max); return cut.slice(0,cut.lastIndexOf(' ')>40?cut.lastIndexOf(' '):max).replace(/[\s,;:—–-]+$/,'')+'…'; }
 function maybeFirstRunTour(){ let seen=false; try{seen=!!localStorage.getItem('roost.tourSeen');}catch(e){} if(!seen) setTimeout(startTour,600); }
 
 // ================= CONTACT / FEEDBACK =================
