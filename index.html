@@ -511,6 +511,20 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .fcbar-n{display:none}
   .health-wrap{gap:18px}
 }
+/* where the data came from (phone apps only: shown when Roost Mobile / Android publish window.RoostSource) */
+.srcchip{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 0 14px;padding:6px 13px 6px 11px;border-radius:999px;
+  border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface-var);font-family:inherit;font-size:12.5px;
+  font-weight:500;line-height:1.3;cursor:pointer;text-align:left}
+.srcchip[hidden]{display:none}
+.srcchip:hover{background:var(--surface-2)}
+.srcchip .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--outline)}
+.srcchip .txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srcchip.ok .dot{background:var(--pos)}
+.srcchip.warn .dot{background:var(--amber)} .srcchip.warn{border-color:color-mix(in srgb,var(--amber) 55%,transparent)}
+.srcchip.bad .dot{background:var(--error)} .srcchip.bad{border-color:color-mix(in srgb,var(--error) 55%,transparent)}
+.srcchip.busy .dot{background:var(--accent);animation:srcpulse 1s ease-in-out infinite alternate}
+@keyframes srcpulse{from{opacity:.35}to{opacity:1}}
+@media(max-width:640px){.srcchip{border-radius:14px;margin-bottom:12px}.srcchip .txt{white-space:normal}}
 /* since-last-visit banner */
 .visit-banner{display:flex;align-items:center;gap:14px;padding:12px 18px;margin-bottom:20px;border-radius:14px;
   background:var(--grad-brand);color:#fff;box-shadow:0 10px 30px -14px color-mix(in srgb,var(--accent) 70%,transparent);font-size:14px}
@@ -719,6 +733,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   <main class="main">
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
     <div id="content" style="display:none">
+      <button type="button" id="srcChip" class="srcchip" hidden onclick="openSourceDetails()"><span class="dot" aria-hidden="true"></span><span class="txt" id="srcChipTxt" role="status" aria-live="polite"></span></button>
       <div id="visitBanner" class="visit-banner" style="display:none"></div>
 
       <!-- first-run welcome (shown until the first statement is added) -->
@@ -2119,6 +2134,47 @@ async function loadData(force){
   }catch(e){$('#loading').innerHTML='Could not load data: '+e;}
 }
 
+// ---- where the data came from (phone apps) ----
+// Roost Mobile / Roost for Android publish window.RoostSource = {state, from, count, at, made, note} and fire
+// 'roost:source' on window when it changes (mobile/mobile-runtime.js). On the desktop and the web there is no
+// RoostSource, so the chip stays hidden.
+function relTime(iso,now){
+  const t=Date.parse(iso||''); if(isNaN(t))return '';
+  const s=Math.max(0,(now-t)/1000); if(s<90)return 'just now';
+  const m=Math.round(s/60); if(m<60)return m+' min ago';
+  const h=Math.round(m/60); if(h<24)return h+' h ago';
+  const d=Math.round(h/24); if(d===1)return 'yesterday'; if(d<7)return d+' days ago';
+  return new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function sourceText(s,now){
+  if(!s||typeof s!=='object'||!s.state)return null;
+  const n=Math.max(0,Math.round(Number(s.count)||0)), cnt=n?n.toLocaleString('en-US')+' statement'+(n===1?'':'s'):'';
+  const name={desktop:'desktop',file:'sync file',drive:'Google Drive'}[s.from]||'laptop';
+  const ago=relTime(s.at,now), made=relTime(s.made,now), last=ago?'last sync '+ago:'';
+  const j=a=>a.filter(Boolean).join(' \u00b7 ');
+  switch(s.state){
+    case 'syncing': return {tone:'busy',text:'Syncing from '+name+'\u2026'};
+    case 'ok': return {tone:'ok',text:j(['Synced from '+name,cnt,ago])};
+    case 'fallback': return {tone:'warn',text:j(['Desktop not reachable, using last file',cnt,made&&'file from '+made])};
+    case 'unreachable': return {tone:'warn',text:j(['Desktop not reachable',last||(n?'showing saved data':'nothing synced yet'),cnt])};
+    case 'error': return {tone:'bad',text:j(['Sync didn\u2019t finish',last,cnt])};
+    case 'local': return n?{tone:'idle',text:cnt+' on this device'}:null;
+  }
+  return null;
+}
+let _srcTick=null;
+function renderSourceChip(){
+  const el=$('#srcChip'),txt=$('#srcChipTxt'); if(!el||!txt)return;
+  const s=window.RoostSource, r=sourceText(s,Date.now());
+  if(!r){el.hidden=true;return;}
+  el.className='srcchip '+r.tone; txt.textContent=r.text;
+  el.title=(s.note?s.note+'\n':'')+'Tap for sync details';
+  el.hidden=false;
+  if(!_srcTick)_srcTick=setInterval(renderSourceChip,60000);   // keeps "5 min ago" honest
+}
+function openSourceDetails(){ window.dispatchEvent(new CustomEvent('roost:source-open')); }
+window.addEventListener('roost:source',renderSourceChip);
+
 function toggleHolderMenu(e){if(e)e.stopPropagation();const w=$('#holderWrap');if(!w)return;
   const open=w.classList.toggle('open');const b=$('#holderBtn');if(b)b.setAttribute('aria-expanded',open?'true':'false');}
 function closeHolderMenu(){const w=$('#holderWrap');if(w)w.classList.remove('open');const b=$('#holderBtn');if(b)b.setAttribute('aria-expanded','false');}
@@ -2143,6 +2199,7 @@ function render(){
   destroyCharts();
   const d=DATA, years=d.years, yl=d.all_years;
   renderHolderSel(d);
+  renderSourceChip();
   renderVisitBanner();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`

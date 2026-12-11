@@ -125,4 +125,34 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/endsWith\("\.csv"\) -> "text\/csv"/.test(kt), 'Android saves CSV downloads as text/csv'); n++;
 }
 
+// Phone apps: a chip says where the data came from ("Synced from desktop · 154 statements · just now").
+// The phone runtime publishes window.RoostSource (see test/phone-sync.test.js); without it the chip stays hidden.
+{
+  const src = html.match(/function relTime\(iso,now\)\{[\s\S]*?\n\}\nfunction sourceText\(s,now\)\{[\s\S]*?\n\}\n/);
+  assert.ok(src, 'relTime() + sourceText() exist'); n++;
+  const sourceText = new Function(src[0] + '; return sourceText;')();
+  const NOW = Date.parse('2026-12-11T18:00:00Z'), ago = min => new Date(NOW - min * 60000).toISOString();
+  const t = s => (sourceText(s, NOW) || {}).text;
+  assert.strictEqual(t({ state: 'ok', from: 'desktop', count: 154, at: ago(0.2) }), 'Synced from desktop · 154 statements · just now'); n++;
+  assert.strictEqual(t({ state: 'ok', from: 'desktop', count: 1, at: ago(5) }), 'Synced from desktop · 1 statement · 5 min ago', 'singular + minutes'); n++;
+  assert.strictEqual(t({ state: 'ok', from: 'drive', count: 1540, at: ago(180) }), 'Synced from Google Drive · 1,540 statements · 3 h ago', 'Roost Mobile on claude.ai'); n++;
+  assert.strictEqual(t({ state: 'fallback', from: 'file', count: 154, at: ago(0), made: ago(60 * 24) }),
+    'Desktop not reachable, using last file · 154 statements · file from yesterday'); n++;
+  assert.strictEqual(t({ state: 'unreachable', count: 154, at: ago(120) }), 'Desktop not reachable · last sync 2 h ago · 154 statements'); n++;
+  assert.strictEqual(t({ state: 'unreachable', count: 0, at: null }), 'Desktop not reachable · nothing synced yet'); n++;
+  assert.strictEqual(t({ state: 'error', count: 154, at: ago(60 * 24 * 3) }), 'Sync didn’t finish · last sync 3 days ago · 154 statements'); n++;
+  assert.strictEqual(t({ state: 'syncing', from: 'desktop' }), 'Syncing from desktop…'); n++;
+  assert.strictEqual(t({ state: 'local', count: 12 }), '12 statements on this device', 'PDFs added on the phone only'); n++;
+  assert.ok(/^Synced from desktop · 3 statements · [A-Z][a-z]{2} \d+$/.test(t({ state: 'ok', from: 'desktop', count: 3, at: ago(60 * 24 * 30) })), 'old syncs show a date'); n++;
+  for (const s of [undefined, null, {}, { state: 'nonsense' }, { state: 'local', count: 0 }]) { assert.strictEqual(sourceText(s, NOW), null, 'no chip for ' + JSON.stringify(s)); n++; }
+  assert.deepStrictEqual(Object.fromEntries(['ok', 'fallback', 'unreachable', 'error', 'syncing'].map(st => [st, sourceText({ state: st, count: 1 }, NOW).tone])),
+    { ok: 'ok', fallback: 'warn', unreachable: 'warn', error: 'bad', syncing: 'busy' }, 'each state has a tone'); n++;
+  assert.ok(/<button type="button" id="srcChip" class="srcchip" hidden /.test(html), 'chip starts hidden (desktop/web never show it)'); n++;
+  assert.ok(/\.srcchip\[hidden\]\{display:none\}/.test(html), 'hidden wins over the chip\'s display:inline-flex'); n++;
+  assert.ok(/const s=window\.RoostSource, r=sourceText\(s,Date\.now\(\)\);\s*if\(!r\)\{el\.hidden=true;return;\}/.test(html), 'no RoostSource = chip hidden'); n++;
+  assert.ok(/window\.addEventListener\('roost:source',renderSourceChip\)/.test(html) && /renderHolderSel\(d\);\s*renderSourceChip\(\);/.test(html),
+    'chip re-renders on roost:source and on every render()'); n++;
+  assert.ok(/onclick="openSourceDetails\(\)"/.test(html) && /new CustomEvent\('roost:source-open'\)/.test(html), 'tapping the chip asks for sync details'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);

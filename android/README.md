@@ -23,6 +23,11 @@ It answers only requests that arrive through Serve from a signed-in tailnet user
 `config.json` → `"tailnet_owner"` when that is set (see `tailnet.js`). If the desktop can't be reached, a manual
 sync falls back to the file below.
 
+A line at the top of every page says where the numbers came from: **Synced from desktop · 154 statements · just
+now**, **Desktop not reachable, using last file**, or **Desktop not reachable · last sync 3 h ago** when nothing
+newer could be fetched (statements already on the phone stay). Tap it for the details. A fallback file older than
+the last desktop sync is never applied, so it can't roll statements back.
+
 **Through a cloud folder (fallback).**
 Roost on the computer (the Windows app or Start-Roost.bat) writes `roost-sync.json.gz` after every scan
 into `mobile_sync_dir`, a cloud-synced folder. The file holds the statement numbers and settings, never the
