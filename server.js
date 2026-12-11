@@ -31,6 +31,7 @@ function parsePdfBuffer(buf, fname){
   return rec;
 }
 const ai = require('./ai.js');
+const tailnet = require('./tailnet.js');
 const { writeClientFolders } = require('./clients.js');
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
@@ -214,8 +215,9 @@ function loadStatements() {
       else skipped.push({ file: f, reason: rec.error ? 'parse error: ' + rec.error : 'no date found' });
     }
   }
-  if (dirty) saveCache();
-  if (dirty || !fs.existsSync(CLIENTS_DIR)) {
+  // The background phone-sync copy (ROOST_TAILNET_ONLY) only reads: the Roost app owns the cache, client folders and sync file.
+  if (dirty && !TAILNET_ONLY) saveCache();
+  if (!TAILNET_ONLY && (dirty || !fs.existsSync(CLIENTS_DIR))) {
     try {
       // Use reclassified records so Medicare Advantage initials count as new business.
       const s = writeClientFolders(prepareRecords(records, loadConfig()), CLIENTS_DIR);
@@ -227,7 +229,7 @@ function loadStatements() {
     for (const s of skipped) console.warn(`   - ${s.file}  (${s.reason})`);
   }
   records.sort((a, b) => (a.date < b.date ? -1 : 1));
-  writeMobileSync(records);
+  if (!TAILNET_ONLY) writeMobileSync(records);
   return records;
 }
 
@@ -830,9 +832,28 @@ function handleProfile(req, res) {
   });
 }
 
+const TAILNET_ONLY = process.env.ROOST_TAILNET_ONLY === '1';
+function handleTailnet(req, res, tp) {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
+  const ok = tailnet.checkTailnetRequest(req, loadConfig());
+  if (!ok.ok) return sendJson(res, ok.code, { status: 'error', message: ok.message });
+  if (tp === tailnet.PING_PATH) return sendJson(res, 200, { status: 'ok', app: 'Roost', host: require('os').hostname() });
+  const { recs, config } = buildMobileSync(loadStatements());
+  if (!recs.length) return sendJson(res, 404, { status: 'error', message: 'No statements on the desktop yet.' });
+  const tag = tailnet.etagFor(JSON.stringify({ records: recs, config }));
+  const head = { 'Cache-Control': 'no-store', ETag: tag, 'X-Roost-Statements': String(recs.length) };
+  if (req.headers['if-none-match'] === tag) { res.writeHead(304, head); return res.end(); }
+  res.writeHead(200, { ...head, 'Content-Type': 'application/gzip' });
+  return res.end(req.method === 'HEAD' ? undefined : mobileSyncGzip(recs, config));
+}
+
 const server = http.createServer((req, res) => {
   try {
     const url = req.url.split('?')[0];
+    // Phone sync over Tailscale (see tailnet.js). The background copy (ROOST_TAILNET_ONLY=1) answers nothing else.
+    const tp = tailnet.pathOf(req.url);
+    if (tp === tailnet.SYNC_PATH || tp === tailnet.PING_PATH) return handleTailnet(req, res, tp);
+    if (TAILNET_ONLY) return sendJson(res, 404, { status: 'error', message: 'This Roost only serves phone sync.' });
     if (url === '/' || url === '/index.html') {
       return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(path.join(APP_DIR, 'index.html')));
     }
@@ -974,8 +995,8 @@ const server = http.createServer((req, res) => {
 });
 
 // ROOST_HOST=127.0.0.1 (set by the Windows app) keeps the server off the local network.
-server.listen(PORT, process.env.ROOST_HOST || undefined, () => {
-  console.log('Roost running at  http://127.0.0.1:' + PORT);
+server.listen(PORT, process.env.ROOST_HOST || (TAILNET_ONLY ? '127.0.0.1' : undefined), () => {
+  console.log((TAILNET_ONLY ? 'Roost phone sync running at  http://127.0.0.1:' : 'Roost running at  http://127.0.0.1:') + PORT);
   console.log('Scanning year folders under:', statementsDir());
   // Parse statements once at startup so the cache is warm and the per-client
   // spreadsheets under Commissions/Clients/ are generated right away.

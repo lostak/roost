@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything stays HTTPS except phone sync with Roost on the desktop, which travels inside the
+     encrypted Tailscale tunnel (WireGuard) to a *.ts.net / MagicDNS name on the owner's tailnet. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">ts.net</domain>
+        <domain includeSubdomains="false">desktop-r6driit</domain>
+    </domain-config>
+</network-security-config>

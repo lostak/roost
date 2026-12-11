@@ -36,7 +36,9 @@ import java.time.Instant
  * Roost for Android. Shows Roost Mobile (Roost's own dashboard + modules, built by
  * android/scripts/build-web.js) in a WebView and backs it with the phone, not Claude:
  *  - statements and settings: a private file in the app's storage
- *  - laptop sync: roost-sync.json.gz, which Roost on the computer writes into a cloud folder
+ *  - desktop sync: pulled straight from Roost on the desktop over Tailscale (tailnet only, see
+ *    ../../tailnet.js) every time the app opens; no cloud copy
+ *  - fallback sync: roost-sync.json.gz, which Roost on the computer writes into a cloud folder
  *    (mobile_sync_dir), picked once through the Android file picker (Google Drive, OneDrive, ...)
  *  - Excel export: the phone's Downloads folder
  *  - updates: checks the GitHub "android" release and offers the new APK
@@ -133,11 +135,34 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         if (!firstLoad && System.currentTimeMillis() - lastAutoSync > 30 * 60_000) autoSync()
     }
-    /** Pull the latest from the computer on open (and after 30+ minutes away), once a sync file is picked. */
+    /** Pull the latest from the desktop on open (and after 30+ minutes away). Quiet: never opens the file picker. */
     private fun autoSync() {
-        if (prefs.getString("syncUri", null) == null) return
         lastAutoSync = System.currentTimeMillis()
-        js("setTimeout(function(){ if (window.RM && RM.sync) RM.readyP.then(function(){ RM.sync(); }); }, 800)")
+        js("setTimeout(function(){ if (window.RM && RM.sync) RM.readyP.then(function(){ window.__roostAuto = 1; RM.sync(); }); }, 800)")
+    }
+
+    @Volatile private var desktopBytes: ByteArray? = null
+    /** GET the sync file from Roost on the desktop over the tailnet. Returns JSON {name, modified, host} or {error}. */
+    private fun fetchDesktop(): String {
+        var last = "couldn’t reach the desktop over Tailscale. Is Tailscale on and the desktop awake?"
+        for (u in BuildConfig.DESKTOP_SYNC_URLS.split(" ").filter { it.isNotBlank() }) {
+            try {
+                val c = URL(u).openConnection() as HttpURLConnection
+                c.connectTimeout = 4000; c.readTimeout = 30000; c.useCaches = false
+                val code = c.responseCode
+                if (code == 200) {
+                    val bytes = c.inputStream.use { it.readBytes() }
+                    desktopBytes = bytes
+                    prefs.edit().putLong("desktopOkAt", System.currentTimeMillis()).apply()
+                    return JSONObject().put("name", "roost-sync.json.gz").put("modified", Instant.now().toString())
+                        .put("host", URL(u).host).put("bytes", bytes.size).toString()
+                }
+                val msg = try { JSONObject((c.errorStream ?: c.inputStream).bufferedReader().use { it.readText() }).optString("message") } catch (_: Exception) { "" }
+                last = if (msg.isNotEmpty()) "the desktop said: $msg" else "the desktop answered $code"
+                if (code == 403 || code == 404) break   // reached Roost; another address won't help
+            } catch (_: Exception) { /* try the next address */ }
+        }
+        return JSONObject().put("error", last).toString()
     }
 
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
@@ -169,6 +194,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
         @JavascriptInterface fun syncFileInfo(): String? = syncInfo()
+        @JavascriptInterface fun fetchDesktopSync(cb: String) {
+            Thread { val r = fetchDesktop(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
+        }
+        @JavascriptInterface fun readDesktopSync(): String? = desktopBytes?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun pickSyncFile(cb: String) = runOnUiThread {
             syncPickCb = cb
             try { pickSync.launch(arrayOf("*/*")) } catch (e: Exception) { syncPickCb = null; js("window.__roostCb(${JSONObject.quote(cb)}, 'null')") }

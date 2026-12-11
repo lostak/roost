@@ -13,6 +13,9 @@ android {
         // CI sets the build number, so every published APK is a higher version than the last.
         versionCode = (System.getenv("ROOST_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("ROOST_VERSION_NAME") ?: "dev"
+        // Phone sync over Tailscale: Roost on the desktop, published to the tailnet by Tailscale Serve
+        // (port 47813, path /roost). Only devices signed in to the owner's tailnet can reach it.
+        buildConfigField("String", "DESKTOP_SYNC_URLS", "\"http://desktop-r6driit.tailcf3dfb.ts.net:47813/roost http://desktop-r6driit:47813/roost\"")
         buildConfigField("String", "UPDATE_URL", "\"https://github.com/lostak/roost/releases/download/android/version.json\"")
     }
     // One fixed signing key so every build installs over the last one (Android refuses an update

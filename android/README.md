@@ -12,6 +12,18 @@ Roost's own dashboard on your phone, with no Claude account or Google sign-in ne
 | Claude AI summary / ask | Not available (anomaly flags still work) |
 
 ## Getting your statements onto the phone
+**Over Tailscale (automatic).** When the phone and the desktop are both on your tailnet, Roost pulls the latest
+statements and settings straight from Roost on the desktop every time it opens (and when you tap ⇅). Nothing
+goes through a cloud folder. On the desktop, a background copy of Roost (`ROOST_TAILNET_ONLY=1`, read-only, port
+5030 on 127.0.0.1) is published to the tailnet by Tailscale Serve:
+
+    tailscale serve --bg --http=47813 --set-path /roost http://127.0.0.1:5030/api/tailnet-sync
+
+It answers only requests that arrive through Serve from a signed-in tailnet user, and only the login in
+`config.json` → `"tailnet_owner"` when that is set (see `tailnet.js`). If the desktop can't be reached, a manual
+sync falls back to the file below.
+
+**Through a cloud folder (fallback).**
 Roost on the computer (the Windows app or Start-Roost.bat) writes `roost-sync.json.gz` after every scan
 into `mobile_sync_dir`, a cloud-synced folder. The file holds the statement numbers and settings, never the
 PDFs.
