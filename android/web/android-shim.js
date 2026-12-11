@@ -9,6 +9,9 @@
   'use strict';
   var B = window.RoostAndroid;
   if (!B) return;
+  // Read by the page: app version, and how the last pull from the desktop went (see search_files below).
+  var AInfo = window.RoostAndroidInfo = { version: '', desktop: null };
+  try { AInfo.version = B.version(); } catch (e) {}
 
   // ---------- db: a small document store, persisted by the app ----------
   var store = {};
@@ -80,9 +83,12 @@
         // 1) Roost on the desktop, over Tailscale (no cloud copy). 2) The picked roost-sync.json.gz.
         var auto = !!window.__roostAuto; window.__roostAuto = 0;
         var desk = null; try { desk = JSON.parse((await nativeAsync('fetchDesktopSync')) || 'null'); } catch (e) {}
-        if (desk && !desk.error) return { payload: { files: [{ id: 'desktop', name: desk.name, modifiedTime: desk.modified }] } };
+        var deskOk = !!(desk && !desk.error);
+        // What the last desktop attempt did, for the "Synced from desktop" line (mobile-runtime.js reads it).
+        AInfo.desktop = { ok: deskOk, error: deskOk ? null : ((desk && desk.error) || 'couldn’t reach the desktop'), host: (desk && desk.host) || null, at: new Date().toISOString() };
+        if (deskOk) return { payload: { files: [{ id: 'desktop', name: desk.name, modifiedTime: desk.modified }] } };
         var info = null; try { info = JSON.parse(B.syncFileInfo() || 'null'); } catch (e) {}
-        if (!info && auto) throw { message: (desk && desk.error) || 'couldn’t reach the desktop' };
+        if (!info && auto) throw { code: 'desktop_unreachable', message: AInfo.desktop.error };
         if (!info) {
           if (window.RM && RM.toast) RM.toast('Pick roost-sync.json.gz in your Google Drive (Roost Mobile folder)', 5000);
           try { info = JSON.parse((await nativeAsync('pickSyncFile')) || 'null'); } catch (e) { info = null; }
@@ -129,5 +135,4 @@
       return null;   // 'sample' (Claude AI) isn't available outside claude.ai
     }
   };
-  window.RoostAndroidInfo = { version: B.version() };
 })();

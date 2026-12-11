@@ -301,10 +301,41 @@
     }
   };
 
+  // ---------- where the data came from ----------
+  // Roost's status chip reads window.RoostSource and listens for 'roost:source' (index.html: sourceText).
+  //   state: syncing | ok | fallback (desktop unreachable, sync file used) | unreachable | error | local
+  //   from:  desktop (Android, over Tailscale) | file (picked roost-sync.json.gz) | drive (Google Drive connector)
+  //   count: statements in that sync · at: when this phone synced · made: when the laptop wrote the data · note: why
+  var IS_ANDROID = !!window.RoostAndroid;
+  var liveSource = null, lastSourceJson = '';
+  function viaOf(fileId) { return fileId === 'desktop' ? 'desktop' : fileId === 'android-sync-file' ? 'file' : 'drive'; }
+  function lastSync() { var m = RM.syncMeta; return m && m.synced_at ? m : null; }
+  function sourceNow() {
+    if (liveSource) return liveSource;
+    var m = lastSync();
+    if (m) return { state: 'ok', from: m.via || viaOf(m.fileId), count: m.total != null ? m.total : RM.recs.length, at: m.synced_at, made: m.made || m.modifiedTime || null, note: null };
+    return RM.recs.length ? { state: 'local', from: null, count: RM.recs.length, at: null, made: null, note: null } : null;
+  }
+  function publishSource() {
+    var s = sourceNow(), j = JSON.stringify(s);
+    if (j === lastSourceJson) return;
+    lastSourceJson = j; window.RoostSource = s; RM.source = s;
+    try { window.dispatchEvent(new CustomEvent('roost:source', { detail: s })); } catch (e) {}
+  }
+  function setSource(state, extra) {
+    var m = lastSync();
+    liveSource = Object.assign({ state: state, from: IS_ANDROID ? 'desktop' : 'drive', count: RM.recs.length,
+      at: m ? m.synced_at : null, made: m ? (m.made || m.modifiedTime || null) : null, note: null }, extra || {});
+    publishSource();
+  }
+  window.addEventListener('roost:source-open', function () { RM.openSync(); });
+  function desktopError() { var a = window.RoostAndroidInfo; return (a && a.desktop && !a.desktop.ok && a.desktop.error) || null; }
+
   // ---------- Sync from laptop (Google Drive) ----------
   function b64ToBytes(b64) { var bin = atob(String(b64).replace(/\s+/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
   function driveErrText(e) {
     var c = e && e.code;
+    if (c === 'desktop_unreachable') { var dm = String(e.message || 'couldn’t reach the desktop'); dm = dm.charAt(0).toUpperCase() + dm.slice(1); return dm + (/[.?!]$/.test(dm) ? '' : '.') + ' Showing what’s already on this phone.'; }
     if (c === 'server_not_connected' || c === 'selection_required') return 'Google Drive isn’t connected. Add it in claude.ai Settings → Connectors, then try again.';
     if (c === 'needs_reauth') return 'Google Drive needs reconnecting in claude.ai Settings → Connectors.';
     if (c === 'not_in_manifest' || c === 'approval_required' || c === 'consent_required') return 'Roost Mobile needs your OK to read Google Drive. Tap Sync again and choose Allow.';
@@ -330,18 +361,24 @@
     if (RM.syncing) return;
     var say = function (t, bad) { RM.syncStatus = { text: t, bad: !!bad }; updateSyncUi(); };
     await RM.readyP;
-    if (!RM.col) { say('Storage isn’t connected — open Roost Mobile signed in to Claude.', true); return; }
-    RM.syncing = true; RM.busy++; updateSyncUi();
+    if (!RM.col) { say('Storage isn’t connected — open Roost Mobile signed in to Claude.', true); setSource('error', { note: 'storage isn’t connected' }); return; }
+    RM.syncing = true; RM.busy++; setSource('syncing'); updateSyncUi();
     var changedAnything = false;
     try {
       var mcp = await claude.use('mcp');
       if (!mcp) throw { code: 'not_granted' };
-      say('Looking in Google Drive…');
+      say(IS_ANDROID ? 'Reaching Roost on the desktop…' : 'Looking in Google Drive…');
       var found = await mcp.callTool(DRIVE, 'search_files', { query: "title = '" + SYNC_NAME + "' and trashed = false", excludeContentSnippets: true, pageSize: 10 }, { cache: false });
       var files = ((found && found.payload && found.payload.files) || []).slice();
-      if (!files.length) { say('No ' + SYNC_NAME + ' in your Google Drive yet. Set "mobile_sync_dir" in Roost’s config.json to a Google Drive folder, then open Roost on the laptop once.', true); return; }
+      if (!files.length) {
+        if (IS_ANDROID) { say('Couldn’t reach the desktop' + (desktopError() ? ' (' + desktopError() + ')' : '') + ', and no sync file was picked.', true); setSource('unreachable', { note: desktopError() }); return; }
+        say('No ' + SYNC_NAME + ' in your Google Drive yet. Set "mobile_sync_dir" in Roost’s config.json to a Google Drive folder, then open Roost on the laptop once.', true);
+        setSource('error', { note: 'no ' + SYNC_NAME + ' in Google Drive' }); return;
+      }
       files.sort(function (a, b) { return (b.modifiedTime || '') < (a.modifiedTime || '') ? -1 : 1; });
-      var f = files[0];
+      var f = files[0], via = viaOf(f.id);
+      // Android tries the desktop first; landing on the picked file means the desktop didn't answer.
+      var fallback = IS_ANDROID && via !== 'desktop';
       say('Downloading…');
       var dl = await mcp.callTool(DRIVE, 'download_file_content', { fileId: f.id }, { cache: false });
       var b64 = dl && dl.payload && dl.payload.content;
@@ -349,6 +386,12 @@
       var obj = JSON.parse(pako.ungzip(b64ToBytes(b64), { to: 'string' }));
       if (!obj || !Array.isArray(obj.records)) throw { message: 'that file isn’t a Roost sync file' };
       var meta = RM.syncMeta || {};
+      // A fallback file older than what the desktop last sent would roll statements back: keep what's here.
+      if (fallback && obj.made && meta.made && obj.made < meta.made) {
+        say('Couldn’t reach the desktop. The sync file (from ' + niceWhen(obj.made) + ') is older than your last sync (' + niceWhen(meta.made) + '), so nothing changed.', true);
+        setSource('unreachable', { note: desktopError() });
+        return;
+      }
 
       // settings
       var cfgChanged = [];
@@ -372,8 +415,9 @@
       } else held = gone.length;
       if (r.added || r.updated || removed) changedAnything = true;
 
+      var syncedAt = new Date().toISOString();
       if (!r.failed) {
-        try { await RM.db.doc(SYNC_DOC).set({ fileId: f.id, modifiedTime: f.modifiedTime || null, made: obj.made || null, synced_at: new Date().toISOString(),
+        try { await RM.db.doc(SYNC_DOC).set({ fileId: f.id, via: via, modifiedTime: f.modifiedTime || null, made: obj.made || null, synced_at: syncedAt,
           added: r.added, updated: r.updated, removed: removed, total: recs.length, laptop_cfg: pickCfg(obj.config || {}) }); } catch (e) {}
       }
       var parts = [];
@@ -384,9 +428,15 @@
       var msg = parts.length ? parts.join(' · ') : 'Already up to date';
       if (r.failed) msg += ' · ' + r.failed + ' couldn’t be saved — tap Sync to retry';
       if (held) msg += ' · ' + held + ' statements missing from the laptop file were kept (too many to remove automatically)';
+      if (fallback) msg = 'Couldn’t reach the desktop, so this came from the sync file. ' + msg;
       say(msg + '. Laptop data from ' + niceWhen(obj.made || f.modifiedTime) + '.', !!r.failed);
+      if (r.failed) setSource('error', { note: r.failed + ' statements couldn’t be saved' });
+      else setSource(fallback ? 'fallback' : 'ok', { from: via, count: recs.length, at: syncedAt, made: obj.made || f.modifiedTime || null, note: fallback ? desktopError() : null });
       toast(parts.length ? 'Synced: ' + parts.join(', ') : 'Up to date');
-    } catch (e) { say(driveErrText(e), true); }
+    } catch (e) {
+      say(driveErrText(e), true);
+      setSource(e && e.code === 'desktop_unreachable' ? 'unreachable' : 'error', { note: (e && e.message) || null });
+    }
     finally {
       RM.syncing = false; RM.busy--; updateSyncUi();
       if (changedAnything && typeof window.loadData === 'function') window.loadData(false);
@@ -448,10 +498,11 @@
     var hb = $('rmSyncBtn'); if (hb) hb.classList.toggle('rm-spin', !!RM.syncing);
     var st = $('rmSyncStatus');
     if (st) {
-      var t = RM.syncStatus ? RM.syncStatus.text : (RM.syncMeta ? 'Last synced ' + niceWhen(RM.syncMeta.synced_at) + ' · laptop data from ' + niceWhen(RM.syncMeta.made || RM.syncMeta.modifiedTime) : 'Pulls the latest statements and settings Roost saved to your Google Drive.');
+      var t = RM.syncStatus ? RM.syncStatus.text : (RM.syncMeta ? 'Last synced ' + niceWhen(RM.syncMeta.synced_at) + ' · laptop data from ' + niceWhen(RM.syncMeta.made || RM.syncMeta.modifiedTime) : (IS_ANDROID ? 'Pulls the latest statements and settings from Roost on your desktop.' : 'Pulls the latest statements and settings Roost saved to your Google Drive.'));
       st.textContent = t; st.style.color = RM.syncStatus && RM.syncStatus.bad ? 'var(--error,#b3261e)' : '';
     }
     var c = $('rmCount'); if (c) c.textContent = countText();
+    publishSource();
   }
   RM.openSync = function () { var m = $('rmSyncModal'); if (!m) return; RM.syncStatus = null; updateSyncUi(); m.classList.add('open'); var w = $('rmWipeC'); if (w) w.style.display = 'none'; };
   RM.closeSync = function () { var m = $('rmSyncModal'); if (m) m.classList.remove('open'); };
@@ -459,6 +510,8 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var inp = $('rmImport'); if (inp) inp.addEventListener('change', function () { if (inp.files.length) RM.importFiles([].slice.call(inp.files)).then(function () { inp.value = ''; }); });
+    var how = $('rmHow');
+    if (how && IS_ANDROID) how.textContent = 'Roost pulls statements and settings straight from Roost on your desktop over Tailscale each time it opens (and when you tap Sync). If the desktop can’t be reached, it reads roost-sync.json.gz from your cloud folder instead (you pick it once). Statements added on this phone stay here; settings you change here are kept unless you change the same setting on the desktop.';
     var m = $('rmSyncModal'); if (m) m.addEventListener('keydown', function (e) { if (e.key === 'Escape') RM.closeSync(); });
     // File organizing works on the laptop's folders; on the phone, say so instead.
     var org = $('organizeResult'); var card = org && org.closest('.card');

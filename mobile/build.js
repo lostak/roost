@@ -7,6 +7,17 @@ const SRC = process.argv[2] || path.join(__dirname, '..');
 const OUT = process.argv[3] || path.join(__dirname, 'dist', 'index.html');
 const V = path.join(__dirname, 'vendor');
 const read = p => fs.readFileSync(p, 'utf8');
+
+// Third-party code isn't committed (mobile/vendor is gitignored); it's fetched with npm pack. Say so plainly
+// instead of failing with ENOENT halfway through.
+const VENDOR = ['pako@2.1.0', 'buffer@6.0.3', 'base64-js@1.5.1', 'ieee754@1.2.1'];
+const missing = VENDOR.filter(p => !fs.existsSync(path.join(V, p.replace('@', '-'), 'package', 'package.json')));
+if (missing.length) {
+  console.error(`Roost Mobile: mobile/vendor is missing ${missing.join(', ')}. Fetch it once, then build again:\n` +
+    `  mkdir -p mobile/vendor && cd mobile/vendor\n` +
+    `  for p in ${VENDOR.join(' ')} chart.js@4.4.1; do npm pack $p && d=\${p/@/-} && mkdir -p $d && tar xzf $d.tgz -C $d; done`);
+  process.exit(1);
+}
 const src = f => read(path.join(SRC, f));
 
 // ---------- module bundle ----------
@@ -117,7 +128,7 @@ const dialog = `
     <button class="btn" id="rmSyncGo" style="width:100%;justify-content:center" onclick="RM.sync()">Sync from laptop</button>
     <p class="hint" id="rmSyncStatus" style="margin:10px 2px 0"></p>
     <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">How sync works</summary>
-      <p class="hint" style="margin:8px 2px 0">Roost on the laptop saves <code>roost-sync.json.gz</code> to the Google Drive folder set as <code>mobile_sync_dir</code> in its config.json. Sync reads the newest copy through your Google Drive connector &mdash; the laptop doesn&rsquo;t need to be on. Statements added on this phone stay here; settings you change here are kept unless you change the same setting on the laptop.</p></details>
+      <p class="hint" id="rmHow" style="margin:8px 2px 0">Roost on the laptop saves <code>roost-sync.json.gz</code> to the Google Drive folder set as <code>mobile_sync_dir</code> in its config.json. Sync reads the newest copy through your Google Drive connector &mdash; the laptop doesn&rsquo;t need to be on. Statements added on this phone stay here; settings you change here are kept unless you change the same setting on the laptop.</p></details>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
       <button class="btn tonal" onclick="RM.closeSync();RM.exportXlsx()"><span>&#8681;</span> Export Excel</button>
       <button class="btn tonal" onclick="toggleTheme()">&#9680; Dark / light</button>

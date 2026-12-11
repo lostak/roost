@@ -8,7 +8,8 @@ const { execFileSync } = require("node:child_process");
 const root = path.resolve(__dirname, "..", "..");
 const mobile = path.join(root, "mobile");
 const tmp = path.join(mobile, "dist", "android-base.html");
-execFileSync(process.execPath, [path.join(mobile, "build.js"), root, tmp], { stdio: "inherit" });
+try { execFileSync(process.execPath, [path.join(mobile, "build.js"), root, tmp], { stdio: "inherit" }); }
+catch (e) { process.exit(e.status || 1); }   // build.js already said what went wrong
 
 let html = fs.readFileSync(tmp, "utf8");
 const shim = fs.readFileSync(path.join(__dirname, "..", "web", "android-shim.js"), "utf8");
