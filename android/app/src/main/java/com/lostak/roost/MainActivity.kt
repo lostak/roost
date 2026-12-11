@@ -180,7 +180,11 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun clearSyncFile() { prefs.edit().remove("syncUri").apply() }
         @JavascriptInterface fun saveDownload(name: String, b64: String): String = try {
             val bytes = Base64.decode(b64, Base64.DEFAULT)
-            val mime = if (name.endsWith(".xlsx")) "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" else "application/octet-stream"
+            val mime = when {
+                name.endsWith(".xlsx") -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                name.endsWith(".csv") -> "text/csv"
+                else -> "application/octet-stream"
+            }
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name)
                 put(MediaStore.Downloads.MIME_TYPE, mime)
