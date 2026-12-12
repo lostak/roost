@@ -188,6 +188,7 @@
         if ('tax' in o && o.tax && typeof o.tax === 'object') profile.tax = Object.assign({}, profile.tax, o.tax);
         if ('onboarding' in o) { var ost = core.onboardingState(o.onboarding); if (ost.hidden || ost.skipped.length) profile.onboarding = ost; else delete profile.onboarding; }
         if ('followups' in o) { var fst = core.followups.sanitizeState(o.followups); if (Object.keys(fst).length) profile.followups = fst; else delete profile.followups; }
+        if ('season_targets' in o) { var sst = core.seasons.sanitizeTargets(o.season_targets); if (Object.keys(sst).length) profile.season_targets = sst; else delete profile.season_targets; }
         ['convention_exclude', 'convention_include'].forEach(function (key) {
           if (key in o) { var c2 = uniq(Array.isArray(o[key]) ? o[key] : []); if (c2.length) profile[key] = c2; else delete profile[key]; }
         });

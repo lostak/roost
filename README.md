@@ -177,6 +177,21 @@ your machine.
   rewritten policies, drops on a policy anniversary (renewal rates step down) and drops the premium explains
   are left out. Filter by kind, download a CSV, and link to a carrier (`#/check/Humana`); Home shows the total
   under *Money on the table*.
+- **AEP & OEP season planner** — under Outlook, one page per selling season: the Annual Enrollment Period
+  (Oct 15 – Dec 7) and the Medicare Advantage Open Enrollment Period (Jan 1 – Mar 31). Set a target in
+  applications and initial commission (one tap fills last year's + 10%) and Roost shows where you stand:
+  *25 of 45 apps, 2 ahead of pace; 20 more in 17 days, about 7 a week*. "Expected by now" follows the shape
+  of the same season a year earlier (AEP's last weeks are its busiest), and a week-by-week chart lays this
+  season over last year's and the path to the target. The season's applications by line and by carrier next
+  to last year's, how many were new clients and how many were charged back, and how many members you kept
+  through it (AEP: Medicare Advantage and Part D members still paying in February; OEP: last AEP's new MA
+  members not charged back or dropped by May). Then who to call: before and during AEP, every Medicare
+  member in force for an annual plan review (most residual first, last AEP's sales marked); before OEP, the
+  members you wrote in the AEP just gone; after a season, the members it lost. Both lists and the season's
+  applications download as CSV. Home shows the pace under *Money on the table* while a season is on, the
+  result for two weeks after it closes, and the call list 45 days before one starts. A policy counts toward
+  the season its first initial commission is paid in, up to two weeks past the deadline. Every season has
+  an address (`#/season/aep-2026`), and targets are saved with your other Roost settings. Same as HiStak's.
 - **Year-end report and 1099 check** — under Money (and from Taxes), one page per calendar year for
   filing: net commissions, new business, residual and chargebacks by quarter and by carrier, your
   business expenses and net profit, and any trip awards (taxable, though not paid in cash). Type the
@@ -264,6 +279,8 @@ your machine.
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
 ![Follow-ups: who to call, MA in the 90-day window first, each with Done and Snooze](docs/screenshot-followups.png)
+
+![AEP & OEP: AEP 2026 at 25 of 45 applications, two ahead of pace, about 7 a week to go, then week by week against AEP 2025](docs/screenshot-season.png)
 
 <img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done, set your convention level and a goal next"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
 
@@ -532,6 +549,7 @@ switching views lands at the top of the new one.
 | **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Goals** | Your net-paid goal: pace, projected year-end, the pace by year / quarter / month / week with the apps each needs, and the trajectory to December. |
+| **AEP & OEP** | Each selling season: a target in apps and initial commission, the pace against the same season last year, by line and carrier, members kept through it, and who to call before it starts. |
 | **Cash Flow** | The next 12 months of residual against each estimated-tax payment on its exact date (what's left to pay, or ✓ paid), a monthly set-aside and the reserve. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 

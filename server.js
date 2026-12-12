@@ -35,6 +35,7 @@ const tailnet = require('./tailnet.js');
 const { writeClientFolders, buildClientSummaries, clientWorkbook, sanitize } = require('./clients.js');
 const { buildZip } = require('./ziplite.js');
 const { sanitizeState: sanitizeFollowups } = require('./followups.js');
+const { sanitizeTargets: sanitizeSeasonTargets } = require('./seasons.js');
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
 // they're the same folder when run with Start-Roost.bat. The Windows app sets ROOST_HOME to the user's
@@ -854,6 +855,11 @@ function handleProfile(req, res) {
       if ('followups' in o) {
         const st = sanitizeFollowups(o.followups);
         if (Object.keys(st).length) profile.followups = st; else delete profile.followups;
+      }
+      // AEP / OEP season targets: the page sends the whole set (seasons.js keeps it tidy).
+      if ('season_targets' in o) {
+        const st = sanitizeSeasonTargets(o.season_targets);
+        if (Object.keys(st).length) profile.season_targets = st; else delete profile.season_targets;
       }
       for (const key of ['convention_exclude', 'convention_include']) {
         if (key in o) {

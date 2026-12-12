@@ -209,7 +209,6 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
   .ann-head .seg{order:3;flex-basis:100%;display:flex}
   .ann-head .seg button{flex:1 1 auto;padding:8px 6px}
 }
-}
 .mon-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
 .mon-head h2.section{margin:0;flex:1 1 auto}
 .mon-acts{display:flex;gap:8px}
@@ -274,6 +273,57 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
   table.chk-t td.what{grid-column:1/-1;grid-row:2}
   table.chk-t td.what small{min-width:0;max-width:none}
   table.chk-t td.num:not(.gap){display:none}
+}
+/* AEP & OEP season planner */
+.sea-plan{margin-bottom:24px}
+.sea-plan-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sea-plan-head h3{margin:0;flex:1 1 auto}
+.sea-status{font-size:12.5px;font-weight:650;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--on-surface-var)}
+.sea-status.st-open{background:color-mix(in srgb,var(--primary) 16%,transparent);color:var(--primary)}
+.sea-status.st-counting,.sea-status.st-upcoming{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--on-surface)}
+.sea-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.sea-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var);font-weight:500}
+.sea-field .numbox{width:150px}
+.sea-btns{display:flex;gap:8px;flex-wrap:wrap}
+.sea-msg{align-self:center}
+.sea-bars{display:grid;gap:12px;margin-top:16px}
+.sea-bar .sb-top{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:5px;flex-wrap:wrap}
+.sea-bar .sb-top b{font-variant-numeric:tabular-nums}
+.sea-bar .sb-top small{color:var(--on-surface-var)}
+.sea-bar progress{appearance:none;-webkit-appearance:none;width:100%;height:12px;border:none;border-radius:999px;overflow:hidden;background:var(--surface-2);display:block}
+.sea-bar progress::-webkit-progress-bar{background:var(--surface-2);border-radius:999px}
+.sea-bar progress::-webkit-progress-value{background:var(--primary);border-radius:999px}
+.sea-bar progress::-moz-progress-bar{background:var(--primary);border-radius:999px}
+.sea-bar.behind progress::-webkit-progress-value{background:var(--amber)}
+.sea-bar.behind progress::-moz-progress-bar{background:var(--amber)}
+.sea-pace{margin:14px 0 0;font-size:14px;line-height:1.55}
+.sea-pace:empty,.sea-bars:empty{display:none}
+table.sea-t th,table.sea-t td{text-align:left}
+table.sea-t th.num,table.sea-t td.num{text-align:right;white-space:nowrap}
+table.sea-t td small{display:block;color:var(--on-surface-var);font-size:11.5px;margin-top:2px;font-weight:400}
+table.sea-t td.when{white-space:nowrap}
+table.sea-t a.sea-cli{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
+table.sea-t a.sea-cli:hover{color:var(--primary);border-bottom-color:var(--primary)}
+table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border-bottom:none}
+.sea-tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;margin:0 4px 0 0;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);white-space:nowrap}
+.sea-tag.cb{background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg)}
+.sea-tag.new{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--on-surface)}
+.sea-more{margin-top:10px}
+#view-season [hidden]{display:none!important}
+.sea-plans{white-space:normal}
+.sea-plan-i{display:inline-flex;align-items:center;gap:4px;margin:2px 12px 2px 0;font-size:12.5px;white-space:nowrap}
+.sea-plan-i .chip{margin:0}
+.sea-plan-i .sea-tag{margin:0}
+@media(max-width:640px){
+  #seaKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #seaKpis .card{padding:14px}
+  #seaKpis .kpi .val{font-size:22px}
+  .sea-field{flex:1 1 40%}
+  .sea-field .numbox{width:100%}
+  table.sea-t td.num small{display:block}
+  table.mcards.sea-t td.num.sea-l{text-align:left}
+  table.mcards.sea-t tr.tot{border-top:2px solid var(--outline)}
+  table.mcards.sea-t tr.tot td{border-top:none}
 }
 .mon-print-head{display:none}
 @media(min-width:1100px){ #view-month .mon-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)} }
@@ -1313,6 +1363,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <a data-view="projections"><span class="ic">&#9651;</span><span class="lbl">Projections</span></a>
         <a data-view="forecast"><span class="ic">&#9673;</span><span class="lbl">Forecast</span></a>
         <a data-view="goals"><span class="ic">&#9873;</span><span class="lbl">Goals</span></a>
+        <a data-view="season"><span class="ic">&#10047;</span><span class="lbl">AEP &amp; OEP</span></a>
       </div>
     </div>
     <div class="navgroup" data-group="book">
@@ -1461,6 +1512,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <div class="hubcard" onclick="gotoView('projections')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9651;</span><span class="hc-t">Projections</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Model where your residual income is heading.</div></div>
           <div class="hubcard" onclick="gotoView('forecast')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9673;</span><span class="hc-t">Forecast</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">The near-term trend of your net pay.</div></div>
           <div class="hubcard" onclick="gotoView('goals')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9873;</span><span class="hc-t">Goals</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Set income targets and track the pace.</div></div>
+          <div class="hubcard" onclick="gotoView('season')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10047;</span><span class="hc-t">AEP &amp; OEP</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Season targets, pace against last year, and who to call.</div></div>
         </div>
       </section>
       <section class="view" id="view-cat-book">
@@ -2490,6 +2542,66 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
       </section>
 
+      <!-- AEP / OEP SEASON PLANNER (seasons.js) -->
+      <section class="view" id="view-season">
+        <div class="mon-head">
+          <h2 class="section">AEP &amp; OEP</h2>
+          <div class="chg-nav" role="group" aria-label="Choose a season">
+            <button id="seaPrev" type="button" aria-label="Earlier season">&#8249;</button>
+            <select id="seaPick" aria-label="Season"></select>
+            <button id="seaNext" type="button" aria-label="Later season">&#8250;</button>
+          </div>
+          <div class="mon-acts"><button class="btn ghost" id="seaCsvBtn" onclick="exportSeasonCsv()" title="Download this season's applications as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede" id="seaLede">Medicare&rsquo;s two selling seasons, from your statements: the Annual Enrollment Period (Oct 15 &ndash; Dec 7) and the Medicare Advantage Open Enrollment Period (Jan 1 &ndash; Mar 31). Set a target, see your pace against the same season last year, and who to call before it starts.</p>
+        <p class="mon-note" id="seaNote" role="note" hidden></p>
+        <div class="kpis" id="seaKpis"></div>
+        <div class="card sea-plan" id="seaPlan">
+          <div class="sea-plan-head"><h3 id="seaPlanTitle">Target and pace</h3><span class="sea-status" id="seaStatus"></span></div>
+          <div class="sea-form">
+            <label class="sea-field"><span>Applications</span><input type="number" id="seaTgtApps" class="numbox" min="0" step="1" inputmode="numeric" placeholder="e.g. 40"></label>
+            <label class="sea-field"><span>Initial commission $</span><input type="number" id="seaTgtComm" class="numbox" min="0" step="500" inputmode="numeric" placeholder="e.g. 15000"></label>
+            <div class="sea-btns">
+              <button class="btn tonal" id="seaSave" type="button"><span>&#128190;</span> Save target</button>
+              <button class="btn ghost" id="seaSuggest" type="button" hidden></button>
+            </div>
+            <span class="hint sea-msg" id="seaSaveMsg" role="status"></span>
+          </div>
+          <div class="sea-bars" id="seaBars"></div>
+          <p class="sea-pace" id="seaPace"></p>
+        </div>
+        <div class="card chart-card">
+          <h3>Week by week</h3>
+          <p class="hint" id="seaChartHint">Applications so far, week by week from the start of the season, against the same season a year earlier.</p>
+          <div class="chart-wrap"><canvas id="seaChart"></canvas></div>
+        </div>
+        <div class="grid2">
+          <div class="card chart-card tablecard">
+            <h3>By line of business</h3>
+            <table class="mcards sea-t" id="seaFamTable"></table>
+          </div>
+          <div class="card chart-card tablecard">
+            <h3>By carrier</h3>
+            <table class="mcards sea-t" id="seaCarTable"></table>
+          </div>
+        </div>
+        <div class="card chart-card" id="seaCallCard">
+          <div class="ann-head">
+            <h3 id="seaCallTitle">Who to call</h3>
+            <button class="btn ghost" id="seaCallCsvBtn" onclick="exportSeasonCallsCsv()" title="Download this call list as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
+          </div>
+          <p class="hint" id="seaCallHint"></p>
+          <div class="tablecard"><table class="mcards sea-t" id="seaCallTable"></table></div>
+          <button class="btn ghost sea-more" id="seaCallMore" type="button" hidden></button>
+        </div>
+        <div class="card chart-card">
+          <h3 id="seaPolTitle">Applications this season</h3>
+          <div class="tablecard"><table class="mcards sea-t" id="seaPolTable"></table></div>
+          <button class="btn ghost sea-more" id="seaPolMore" type="button" hidden></button>
+        </div>
+        <p class="hint mon-foot" id="seaFoot">How it&rsquo;s counted: a policy counts toward the season its first initial commission is paid in, up to two weeks past the deadline (applications written on the last days are paid on the statements after it). Applications are every line you wrote, not only Medicare. Members kept through AEP are the Medicare Advantage and Part D members paying residual going in whose residual is still coming in February; through OEP, the Medicare Advantage members written in the AEP before it that weren&rsquo;t charged back or dropped by the end of April. Moves to a newer policy with you aren&rsquo;t counted as lost.</p>
+      </section>
+
       <!-- EXPENSES -->
       <section class="view" id="view-expenses">
         <h2 class="section">Expenses &amp; true profit</h2>
@@ -2854,6 +2966,7 @@ function applyRoute(){
     else if(r.view==='month') openMonth(r.arg);
     else if(r.view==='yearend') openYearEnd(r.arg);
     else if(r.view==='check') openCheck(r.arg);
+    else if(r.view==='season') openSeason(r.arg);
     else if(document.querySelector(`#nav a[data-view="${r.view}"]`)){
       const a=document.querySelector('#nav a.active');
       if(!(a&&a.dataset.view===r.view&&$('#view-'+r.view).classList.contains('active'))) gotoView(r.view);
@@ -3095,6 +3208,7 @@ function render(){
   renderComparison();
   renderProjections();
   renderGoals();
+  renderSeason();
   renderExpenses();
   renderTaxes();
   renderMonthSummary();
@@ -4608,6 +4722,9 @@ function renderWelcome(){
     if(fu) cards.unshift(fu);
     // the next estimated-tax payment, a month out (after the calls)
     const taxCard=taxDueCard(); if(taxCard) cards.splice(fu?1:0,0,taxCard);
+    // AEP / OEP under way, just closed, or about to start (after the calls and the tax payment)
+    const sea=seaHome(DATA.seasons,seaTargets(),isoToday());
+    if(sea) cards.splice((fu?1:0)+(taxCard?1:0),0,{t:sea.t, d:sea.d, view:'season', ic:'&#10047;'});
     else if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
     // keep the row to four cards: the flags first (calls to make, tax due, pay to chase, anniversaries), then as
     // many growth ideas as fit
@@ -6801,6 +6918,274 @@ function renderCheck(){
   });
 })();
 
+// ================= AEP / OEP SEASON PLANNER =================
+// DATA.seasons comes from seasons.js (buildSeasons): each AEP (Oct 15 - Dec 7) and OEP (Jan 1 - Mar 31) on your
+// statements, newest first, with the applications counted week by week, by line and carrier, the members kept
+// through it, and the Medicare members in force now (the call list for the season ahead). The targets are kept
+// in the profile (config.json on the desktop, the app's own store on a phone) and in this browser.
+let _seaKey=null, _seaSaveT=null, _seaCallAll=false, _seaPolAll=false;
+const SEA_SHOW=15;
+function seaData(){ return (DATA&&DATA.seasons)||{list:[],members:[],targets:{}}; }
+function seaD(iso){ const p=String(iso||'').split('-').map(Number); return p[1]?MONTHS[p[1]-1]+' '+p[2]:''; }
+function seaDays(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
+// upcoming, open (inside the window), counting (closed, statements still coming in for two weeks), closed
+function seaStatus(s,today){
+  return today<s.start?'upcoming':today<=s.end?'open':today<=s.count_to?'counting':'closed';
+}
+function seaPrevOf(S,s){ return ((S&&S.list)||[]).find(x=>x.kind===s.kind&&x.year===s.year-1&&x.coverage!=='none')||null; }
+// The season to open on: the one under way (or still counting), else one starting within 60 days, else the latest.
+function seaDefaultKey(S,today){
+  const L=(S&&S.list)||[]; if(!L.length) return null;
+  const now=L.find(s=>{ const st=seaStatus(s,today); return st==='open'||st==='counting'; });
+  if(now) return now.key;
+  const soon=L.filter(s=>seaStatus(s,today)==='upcoming'&&seaDays(today,s.start)<=60).sort((a,b)=>a.start<b.start?-1:1)[0];
+  if(soon) return soon.key;
+  const done=L.find(s=>s.coverage!=='none');
+  return (done||L[0]).key;
+}
+// Where a season stands against its target. "Expected by now" follows the shape of the same season a year
+// earlier when there's one to go by (AEP's first and last weeks are the busy ones), otherwise it's even.
+function seaPace(s,prev,target,today){
+  target=target||{};
+  const st=seaStatus(s,today), wk=s.weekly.reduce((a,v,i)=>v==null?a:i,-1);
+  const usePrev=!!(prev&&prev.coverage==='full'&&prev.apps>=5);
+  const lastAt=prev&&wk>=0?(st==='closed'||st==='counting'?prev.apps:prev.weekly[Math.min(wk,prev.weekly.length-1)]):null;
+  const lastCommAt=prev&&wk>=0?(st==='closed'||st==='counting'?prev.commission:prev.weekly_commission[Math.min(wk,prev.weekly_commission.length-1)]):null;
+  const share=wk<0?0:(st==='closed'||st==='counting')?1:usePrev?(prev.weekly[Math.min(wk,prev.weekly.length-1)]||0)/prev.apps:Math.min(1,(wk+1)/s.weeks);
+  const shareC=wk<0?0:(st==='closed'||st==='counting')?1:usePrev&&prev.commission>0?(prev.weekly_commission[Math.min(wk,prev.weekly_commission.length-1)]||0)/prev.commission:share;
+  const daysLeft=st==='open'?Math.max(0,seaDays(today,s.end)):st==='upcoming'?seaDays(s.start,s.end)+1:0;
+  const weeksLeft=st==='open'||st==='upcoming'?Math.max(1,Math.ceil((daysLeft+1)/7)):0;
+  const need=target.apps?Math.max(0,target.apps-s.apps):null, needComm=target.commission?Math.max(0,Math.round(target.commission-s.commission)):null;
+  return { status:st, week:wk, last_at:lastAt, last_comm_at:lastCommAt, shaped:usePrev,
+    expected:target.apps?Math.round(target.apps*share):null, expected_comm:target.commission?Math.round(target.commission*shareC):null,
+    need, need_comm:needComm, days_left:daysLeft, weeks_left:weeksLeft,
+    per_week:need&&weeksLeft?Math.ceil(need/weeksLeft):null, per_week_comm:needComm&&weeksLeft?Math.round(needComm/weeksLeft):null };
+}
+// Who to call for a season: before or during AEP, every Medicare member in force (an annual plan review); before
+// or during OEP, the Medicare Advantage members written in the AEP just gone (a check-in); after a season, the
+// members it lost (a win-back call), once the statements show them.
+function seaCalls(S,s,today){
+  const st=seaStatus(s,today), M=(S&&S.members)||[];
+  if(st!=='closed'){
+    if(s.kind==='AEP') return {mode:'review',rows:M};
+    const aep='aep-'+(s.year-1);
+    return {mode:'checkin',rows:M.filter(m=>m.aep===aep&&m.policies.some(p=>p.season===aep&&p.family==='Medicare Advantage'))};
+  }
+  const K=s.kept;
+  if(K&&K.known&&K.lost) return {mode:'lost',rows:(K.lost_list||[]).map(p=>({client:p.client,policies:[p],last_residual:p.last_residual}))};
+  return {mode:null,rows:[]};
+}
+// Home's card: a season under way (pace), just closed (the result), or starting within 45 days (who to call first).
+function seaHome(S,targets,today){
+  const L=(S&&S.list)||[]; if(!L.length) return null;
+  const k=seaDefaultKey(S,today), s=L.find(x=>x.key===k); if(!s) return null;
+  const st=seaStatus(s,today), prev=seaPrevOf(S,s), t=(targets||{})[s.key]||{}, P=seaPace(s,prev,t,today);
+  const vs=P.last_at!=null?(s.apps-P.last_at):null;
+  const vsTxt=vs==null?'':vs>0?`${vs} ahead of ${prev.label}`:vs<0?`${-vs} behind ${prev.label}`:`even with ${prev.label}`;
+  if(st==='open'){
+    const behind=P.expected!=null?P.expected-s.apps:null;
+    return { t:t.apps?`${s.label}: ${s.apps} of ${t.apps} apps`+(behind>0?` · ${behind} behind pace`:' · on pace'):`${s.label}: ${s.apps} app${s.apps===1?'':'s'} so far`+(vsTxt?` · ${vsTxt}`:''),
+      d:`${P.days_left} day${P.days_left===1?'':'s'} left`+(P.per_week?`: about ${P.per_week} a week reaches your target.`:t.apps?': target reached.':'. Set a target to see your pace.') };
+  }
+  if(st==='counting') return { t:`${s.label} closed ${seaD(s.end)}: ${s.apps} app${s.apps===1?'':'s'}`+(t.apps?` of ${t.apps}`:''),
+    d:(vsTxt?vsTxt.charAt(0).toUpperCase()+vsTxt.slice(1)+'. ':'')+`Statements through ${seaD(s.count_to)} still count.` };
+  if(st==='upcoming'&&seaDays(today,s.start)<=45){
+    const C=seaCalls(S,s,today), n=new Set(C.rows.map(r=>r.client)).size;
+    return { t:`${s.label} starts ${seaD(s.start)}`+(n?`: ${n} ${C.mode==='review'?'member':'new member'}${n===1?'':'s'} to call`:''),
+      d:C.mode==='review'?'Plans change every January: review each Medicare member before Dec 7.'
+        :`Last AEP's new Medicare Advantage members can switch from Jan 1. A check-in keeps them.` };
+  }
+  return null;
+}
+function seaTargets(){
+  let local=null; try{ local=JSON.parse(localStorage.getItem('roostSeasonTargets')||'null'); }catch(e){}
+  return Object.assign({},seaData().targets||{},local&&typeof local==='object'?local:{});
+}
+function saveSeaTarget(key,t){
+  const all=seaTargets();
+  if(t&&(t.apps||t.commission)) all[key]=t; else delete all[key];
+  try{ localStorage.setItem('roostSeasonTargets',JSON.stringify(all)); }catch(e){}
+  if(DATA&&DATA.seasons) DATA.seasons.targets=all;
+  clearTimeout(_seaSaveT);
+  _seaSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({season_targets:all})})
+    .then(r=>{ if(r.ok) try{ localStorage.removeItem('roostSeasonTargets'); }catch(e){} }).catch(()=>{}),400);
+}
+function seaRoute(key){ return '#/season'+(key?'/'+encodeURIComponent(key):''); }
+function openSeason(key){
+  const was=_routing; _routing=true;
+  try{ if(!$('#view-season').classList.contains('active')) gotoView('season'); } finally{ _routing=was; }
+  renderSeason(key?String(key).toLowerCase():null);
+  setRoute(seaRoute(_seaKey));
+}
+// A member's plans as compact chips: carrier and line, "x2" for more than one alike, "new last AEP" marked.
+function seaPlanChips(pols,newKey){
+  const m=new Map();
+  for(const p of pols){ const k=(p.carrier||'')+'|'+(p.family||''); const e=m.get(k)||{p,n:0,fresh:false}; e.n++; if(newKey&&p.season===newKey) e.fresh=true; m.set(k,e); }
+  return [...m.values()].map(e=>`<span class="sea-plan-i" title="${esc((e.p.product||'')+(e.p.policy?' · '+e.p.policy:''))}">`
+    +`<span class="chip">${esc(e.p.carrier)}</span> ${esc(SEA_FAM[e.p.family]||e.p.family||'')}${e.n>1?` &times;${e.n}`:''}${e.fresh?' <span class="sea-tag new">New last AEP</span>':''}</span>`).join('');
+}
+const SEA_FAM={'Medicare Advantage':'MA','Part D (PDP)':'Part D'};
+function seaCliLink(name){
+  const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
+  return known.has(name)?`<a href="#/client/${esc(encodeURIComponent(name))}" class="sea-cli" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`:titleize(name);
+}
+function renderSeason(key){
+  const view=$('#view-season'); if(!view) return;
+  if(charts.season){ charts.season.destroy(); delete charts.season; }
+  const S=seaData(), L=S.list||[], today=isoToday();
+  if(key&&key!==_seaKey){ _seaCallAll=false; _seaPolAll=false; }
+  if(key) _seaKey=key;
+  if(!_seaKey||!L.some(s=>s.key===_seaKey)) _seaKey=seaDefaultKey(S,today);
+  const s=L.find(x=>x.key===_seaKey);
+  const note=$('#seaNote');
+  if(!s){ $('#seaKpis').innerHTML=''; note.hidden=false; note.textContent='No statements yet. Add some and each AEP and OEP shows up here.'; $('#seaPick').innerHTML=''; return; }
+  const i=L.indexOf(s);   // newest first
+  $('#seaPick').innerHTML=L.map(x=>`<option value="${esc(x.key)}"${x.key===s.key?' selected':''}>${esc(x.label)}${seaStatus(x,today)==='upcoming'?' (next)':seaStatus(x,today)==='closed'?'':' (now)'}</option>`).join('');
+  $('#seaPrev').disabled=i>=L.length-1; $('#seaNext').disabled=i<=0;
+  const prev=seaPrevOf(S,s), T=seaTargets(), t=T[s.key]||{}, P=seaPace(s,prev,t,today), st=P.status;
+  const plural=(n,one,many)=>n+' '+(n===1?one:(many||one+'s'));
+  // the note: where the season is, and how far the statements go
+  const stale=s.coverage!=='none'&&st!=='closed'&&seaDays(s.through,today)>21;
+  const notes=[];
+  if(s.coverage==='partial') notes.push(`Your statements start ${fmtDate(S.first_date)}, after ${s.label} began, so it&rsquo;s only partly counted.`);
+  if(stale) notes.push(`<b>Counted through your newest statement, ${fmtDate(s.through)}.</b> <a href="#" onclick="openUpload();return false">Add newer statements</a> to bring the pace up to date.`);
+  note.hidden=!notes.length; note.innerHTML=notes.join(' ');
+  const stLbl={upcoming:`Starts ${fmtDate(s.start)}, in ${plural(seaDays(today,s.start),'day')}`,open:`Open: ${plural(P.days_left,'day')} left, to ${seaD(s.end)}`,
+    counting:`Closed ${seaD(s.end)}: statements to ${seaD(s.count_to)} still count`,closed:`${seaD(s.start)} &ndash; ${fmtDate(s.end)}`}[st];
+  $('#seaStatus').className='sea-status st-'+st; $('#seaStatus').innerHTML=stLbl;
+  $('#seaPlanTitle').textContent=st==='closed'?'Target and result':'Target and pace';
+  // KPIs
+  const vs=P.last_at!=null?s.apps-P.last_at:null, K=s.kept;
+  $('#seaKpis').innerHTML=[
+    ['Applications',String(s.apps),t.apps?`of ${t.apps} target &middot; ${Math.round(s.apps/t.apps*100)}%`:`${s.medicare} Medicare &middot; ${plural(s.new_clients,'new client')}`,' gold'],
+    ['Initial commission',fmt0(s.commission),t.commission?`of ${fmt0(t.commission)} target`:'up-front, all lines',''],
+    [prev?`vs ${esc(prev.label)}`:'Last year',vs==null?'&mdash;':(vs>0?'+':'')+vs,prev&&P.last_at!=null?(st==='closed'||st==='counting'?`${prev.label}: ${P.last_at} apps in all`:`${P.last_at} by this week of ${prev.label}`):'no season a year earlier on your statements',''],
+    [s.kind==='AEP'?'Members kept through AEP':'New members kept through OEP',st!=='upcoming'&&K&&K.known?Math.round(K.pct*100)+'%':'&mdash;',
+      st==='upcoming'?'known after the season':!K?(s.kind==='AEP'?'no Medicare members going in':'no Medicare Advantage written the AEP before')
+      :K.known?`${K.kept} of ${K.base}${K.lost?` &middot; ${K.lost} left`:''}`:`${plural(K.base,'member')}; known after ${fmtDate(K.known_after)}`,''],
+  ].map(k=>`<div class="card kpi${k[3]}"><div class="label">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+  // target form
+  $('#seaTgtApps').value=t.apps||''; $('#seaTgtComm').value=t.commission||''; $('#seaSaveMsg').textContent='';
+  const sug=prev&&prev.apps?{apps:Math.ceil(prev.apps*1.1),commission:Math.ceil(prev.commission*1.1/500)*500}:null;
+  const sb=$('#seaSuggest'); sb.hidden=!sug||st==='closed';
+  if(sug){ sb.textContent=`${prev.label} + 10%: ${sug.apps} apps, ${fmt0(sug.commission)}`; sb.dataset.apps=sug.apps; sb.dataset.comm=sug.commission; }
+  // progress bars
+  const bar=(label,done,tgt,exp,money)=>{
+    const f=v=>money?fmt0(v):String(v), behind=exp!=null&&done<exp&&st!=='upcoming';
+    return `<div class="sea-bar${behind?' behind':''}"><div class="sb-top"><span>${label}: <b>${f(done)}</b> of ${f(tgt)}</span>`
+      +`<small>${exp!=null&&st==='open'?`expected by now ${f(exp)}${P.shaped?` (the shape of ${esc(prev.label)})`:''}`:st==='closed'||st==='counting'?(done>=tgt?'target reached':`${f(tgt-done)} short`):''}</small></div>`
+      +`<progress max="${tgt}" value="${Math.min(done,tgt)}" aria-label="${esc(label)}: ${f(done)} of ${f(tgt)}"></progress></div>`;
+  };
+  $('#seaBars').innerHTML=(t.apps?bar('Applications',s.apps,t.apps,P.expected,false):'')+(t.commission?bar('Initial commission',Math.round(s.commission),t.commission,P.expected_comm,true):'');
+  let pace='';
+  if(!t.apps&&!t.commission) pace=st==='closed'?'':`Set a target for ${esc(s.label)} to see how many applications a week it takes.`;
+  else if(st==='upcoming') pace=`That&rsquo;s about <b>${P.per_week||0} application${P.per_week===1?'':'s'} a week</b>${P.per_week_comm?` and ${fmt0(P.per_week_comm)} a week in initial commission`:''} over the ${P.weeks_left} weeks of ${esc(s.label)}.`;
+  else if(st==='open') pace=(P.need===0&&(P.need_comm==null||P.need_comm===0))?`<b>Target reached.</b> Everything from here is extra.`
+    :`To reach it: <b>${P.need!=null?plural(P.need,'more application'):fmt0(P.need_comm)+' more'}</b> in ${plural(P.days_left,'day')}, about <b>${P.per_week!=null?P.per_week+' a week':fmt0(P.per_week_comm)+' a week'}</b>.`
+      +(P.expected!=null?(s.apps>=P.expected?` You&rsquo;re ${s.apps-P.expected?`${s.apps-P.expected} ahead of`:'on'} pace.`:` You&rsquo;re ${P.expected-s.apps} behind pace.`):'');
+  else pace=t.apps?(s.apps>=t.apps?`<b>Target reached:</b> ${s.apps} of ${t.apps} applications.`:`<b>${s.apps} of ${t.apps}</b> applications${st==='counting'?' so far':''}.`):'';
+  $('#seaPace').innerHTML=pace;
+  // chart: cumulative applications by week, this season against the one a year earlier, and the target
+  const labels=s.weekly.map((_,w)=>seaD(new Date(Date.parse(s.start+'T00:00:00Z')+w*7*864e5).toISOString().slice(0,10)));
+  const ds=[{label:s.label,data:s.weekly,borderColor:COLORS.nb,backgroundColor:COLORS.nb,tension:.2,pointRadius:3,fill:false,spanGaps:false}];
+  if(prev) ds.push({label:prev.label,data:s.weekly.map((_,w)=>prev.weekly[w]!=null?prev.weekly[w]:null),borderColor:hexA(COLORS.resid,.9),backgroundColor:hexA(COLORS.resid,.9),borderDash:[6,4],tension:.2,pointRadius:0,fill:false});
+  if(t.apps){ const wEnd=Math.min(s.weeks,Math.ceil((seaDays(s.start,s.end)+1)/7));
+    ds.push({label:'Target',data:s.weekly.map((_,w)=>Math.round(t.apps*Math.min(1,(w+1)/wEnd))),borderColor:hexA('#7a5195',.8),backgroundColor:'transparent',borderDash:[2,3],pointRadius:0,fill:false}); }
+  $('#seaChartHint').innerHTML=`Applications so far, week by week from ${seaD(s.start)}${prev?`, against ${esc(prev.label)}`:''}${t.apps?' and an even path to your target':''}.`
+    +(s.coverage==='none'?' The season hasn&rsquo;t started yet.':'');
+  if(window.Chart) charts.season=new Chart($('#seaChart'),{type:'line',data:{labels,datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      scales:{x:{grid:{color:GRID},ticks:{autoSkip:true,maxRotation:0}},y:{beginAtZero:true,grid:{color:GRID},ticks:{precision:0}}},
+      plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.parsed.y==null?'':c.parsed.y+' apps')}}}}});
+  // by line / by carrier, with the same season a year earlier
+  const grp=(rows,key,prevRows,head)=>{
+    const pm={}; (prevRows||[]).forEach(r=>pm[r[key]]=r.apps);
+    if(!rows.length) return `<tbody><tr class="emptyrow"><td>${st==='upcoming'?'Not started yet.':'No applications on your statements in this season.'}</td></tr></tbody>`;
+    return `<thead><tr><th>${head}</th><th class="num">Apps</th>${prev?`<th class="num">${esc(prev.label)}</th>`:''}<th class="num">Initial commission</th></tr></thead><tbody>`
+      +rows.map(r=>`<tr><td class="mc-title mc-1" title="${esc(r[key])}">${esc(r[key])}</td><td class="num mc-r mc-2" data-label="Apps">${r.apps}</td>`
+        +(prev?`<td class="num sea-l" data-label="${esc(prev.label)}">${pm[r[key]]||0}</td>`:'')+`<td class="num mc-r" data-label="Initial commission">${fmt0(r.commission)}</td></tr>`).join('')
+      +`<tr class="tot"><td class="mc-title">All</td><td class="num mc-r" data-label="Apps">${s.apps}</td>${prev?`<td class="num sea-l" data-label="${esc(prev.label)}">${prev.apps}</td>`:''}<td class="num mc-r" data-label="Initial commission">${fmt0(s.commission)}</td></tr></tbody>`;
+  };
+  $('#seaFamTable').innerHTML=grp(s.by_family,'family',prev&&prev.by_family,'Line');
+  $('#seaCarTable').innerHTML=grp(s.by_carrier,'carrier',prev&&prev.by_carrier,'Carrier');
+  // who to call
+  const C=seaCalls(S,s,today), card=$('#seaCallCard');
+  card.style.display=C.mode?'':'none';
+  if(C.mode){
+    $('#seaCallTitle').innerHTML={review:`Before ${esc(s.label)}: annual plan reviews`,checkin:`${esc(s.label)}: check in with last AEP&rsquo;s new members`,lost:`Left during ${esc(s.label)}: win-back calls`}[C.mode];
+    $('#seaCallHint').innerHTML={review:`Your Medicare Advantage and Part D members in force on your statements, most residual first. Plans, networks and drug lists change every January, so each is due a review before Dec 7; one written in the last AEP is marked.`,
+      checkin:`Medicare Advantage members you wrote in AEP ${s.year-1}. From Jan 1 to Mar 31 each can switch plans once or go back to Original Medicare; a call early in January (doctors, prescriptions, ID card) keeps them.`,
+      lost:`Members whose residual stopped during the season, with no newer policy with you. Worth a call: the plan they moved to may not be what they expected.`}[C.mode];
+    const rows=_seaCallAll?C.rows:C.rows.slice(0,SEA_SHOW);
+    $('#seaCallCsvBtn').disabled=!C.rows.length;
+    $('#seaCallTable').innerHTML=C.rows.length
+      ? `<thead><tr><th>Client</th><th>Plans</th><th class="num">${C.mode==='lost'?'Last residual':'Residual, last 12 mo'}</th></tr></thead><tbody>`
+        +rows.map(r=>`<tr><td class="mc-title mc-1">${seaCliLink(r.client)}<small>${C.mode==='lost'?esc(r.policies[0].family||''):r.since?'Since '+fmtDate(r.since):''}</small></td>`
+          +`<td class="mc-full sea-plans" data-label="Plans">${seaPlanChips(r.policies,C.mode==='review'?'aep-'+(s.year-1):null)}</td>`
+          +`<td class="num mc-r mc-2" data-label="${C.mode==='lost'?'Last residual':'Residual, 12 mo'}">${C.mode==='lost'?fmtDate(r.last_residual):r.residual_12m?fmt0(r.residual_12m):'&mdash;'}</td></tr>`).join('')+'</tbody>'
+      : `<tbody><tr class="emptyrow"><td>${C.mode==='checkin'?`No Medicare Advantage written in AEP ${s.year-1} is still in force on your statements.`:'No Medicare members in force on your statements.'}</td></tr></tbody>`;
+    const more=$('#seaCallMore'); more.hidden=_seaCallAll||C.rows.length<=SEA_SHOW; more.textContent=`Show all ${C.rows.length}`;
+  }
+  // the applications themselves
+  const pols=s.policies.slice().reverse(), shown=_seaPolAll?pols:pols.slice(0,SEA_SHOW);
+  $('#seaPolTitle').textContent=s.apps?`Applications in ${s.label} (${s.apps})`:`Applications in ${s.label}`;
+  $('#seaCsvBtn').disabled=!pols.length;
+  $('#seaPolTable').innerHTML=pols.length
+    ? '<thead><tr><th>Paid</th><th>Client</th><th>Policy</th><th class="num">Initial commission</th></tr></thead><tbody>'
+      +shown.map(p=>`<tr><td class="when mc-r mc-2">${seaD(p.written)}</td><td class="mc-title mc-1">${seaCliLink(p.client)}<small>${p.new_client?'<span class="sea-tag">New client</span>':''}${p.charged_back?'<span class="sea-tag cb">Charged back</span>':''}${esc(p.family||'')}</small></td>`
+        +`<td class="mc-wide" data-label="Policy"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span><small>${esc(String(p.product||'').slice(0,32))} &middot; ${esc(p.policy||'')}</small></td>`
+        +`<td class="num mc-r" data-label="Initial commission">${fmt0(p.commission)}</td></tr>`).join('')+'</tbody>'
+    : `<tbody><tr class="emptyrow"><td>${st==='upcoming'?`${esc(s.label)} starts ${fmtDate(s.start)}. Applications show here as their first commissions are paid.`:'No applications on your statements in this season.'}</td></tr></tbody>`;
+  const pm=$('#seaPolMore'); pm.hidden=_seaPolAll||pols.length<=SEA_SHOW; pm.textContent=`Show all ${pols.length}`;
+}
+function seasonCsvRows(s){
+  return s.policies.map(p=>[s.label,p.written,p.client||'',p.carrier||'',p.product||'',p.family||'',p.policy||'',p.commission,p.new_client?'yes':'no',p.charged_back?'yes':'no',p.paying?'yes':'no']);
+}
+function exportSeasonCsv(){
+  const s=(seaData().list||[]).find(x=>x.key===_seaKey); if(!s) return;
+  const csv=toCsv(['Season','First commission','Client','Carrier','Product','Line of business','Policy','Initial commission','New client','Charged back','Paying residual'],seasonCsvRows(s));
+  return saveTextFile(`roost-${s.key}-applications.csv`,csv,'text/csv');
+}
+function seasonCallCsvRows(C){
+  return C.rows.flatMap(r=>r.policies.map(p=>[r.client||'',p.carrier||'',p.family||'',p.product||'',p.policy||'',
+    C.mode==='lost'?'':(r.since||''),C.mode==='lost'?(r.last_residual||''):(r.residual_12m||0),p.season||'']));
+}
+function exportSeasonCallsCsv(){
+  const S=seaData(), s=(S.list||[]).find(x=>x.key===_seaKey); if(!s) return;
+  const C=seaCalls(S,s,isoToday()); if(!C.mode) return;
+  const csv=toCsv(['Client','Carrier','Line of business','Product','Policy',C.mode==='lost'?'':'Client since',C.mode==='lost'?'Last residual':'Residual last 12 months','Written in'],seasonCallCsvRows(C));
+  return saveTextFile(`roost-${s.key}-${C.mode==='review'?'plan-reviews':C.mode==='checkin'?'check-ins':'win-backs'}.csv`,csv,'text/csv');
+}
+(function wireSeason(){
+  const sel=document.getElementById('seaPick'); if(!sel) return;
+  // Picking a season swaps the address in place (#/season/aep-2026), so a refresh or a bookmark keeps it.
+  const pick=k=>{ renderSeason(k); try{ history.replaceState(null,'',seaRoute(_seaKey)); }catch(e){} };
+  const step=d=>{ const L=seaData().list||[], i=L.findIndex(s=>s.key===_seaKey), j=i+d; if(j>=0&&j<L.length) pick(L[j].key); };
+  document.getElementById('seaPrev').addEventListener('click',()=>step(1));    // the list is newest first
+  document.getElementById('seaNext').addEventListener('click',()=>step(-1));
+  sel.addEventListener('change',e=>pick(e.target.value));
+  const num=id=>{ const v=Number(String(document.getElementById(id).value||'').replace(/[$,\s]/g,'')); return isFinite(v)&&v>0?Math.round(v):0; };
+  document.getElementById('seaSave').addEventListener('click',()=>{
+    if(!_seaKey) return;
+    const t={}; const a=num('seaTgtApps'), c=num('seaTgtComm');
+    if(a&&a<=10000) t.apps=a; if(c&&c<=1e7) t.commission=c;
+    saveSeaTarget(_seaKey,t); renderSeason(); renderWelcome();
+    $('#seaSaveMsg').textContent=(t.apps||t.commission)?'Saved.':'Target cleared.';
+  });
+  document.getElementById('seaSuggest').addEventListener('click',e=>{
+    $('#seaTgtApps').value=e.currentTarget.dataset.apps||''; $('#seaTgtComm').value=e.currentTarget.dataset.comm||'';
+    $('#seaSaveMsg').textContent='Save to keep it.';
+  });
+  document.getElementById('seaCallMore').addEventListener('click',()=>{ _seaCallAll=true; renderSeason(); });
+  document.getElementById('seaPolMore').addEventListener('click',()=>{ _seaPolAll=true; renderSeason(); });
+  document.getElementById('view-season').addEventListener('click',e=>{
+    const a=e.target.closest('a.sea-cli'); if(!a) return;
+    e.preventDefault();   // one Back step returns here: only the client's own address goes in the history
+    const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+    openClient(decodeURIComponent(a.dataset.client));
+  });
+})();
+
 // ================= RETENTION & CHARGEBACKS =================
 function pctColor(v){return v>=.7?'#2e7d5b':v>=.5?'#c0872f':'#b3261e';}
 // ---- Policy anniversaries (call list). DATA.retention.anniversaries comes from aggregate.js
@@ -7133,6 +7518,7 @@ function cmdkCommands(){
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
+    {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
     {type:'action',label:'Export ZIP: workbook + one per client',ic:'&#8681;',run:()=>location.href='/api/export/zip'},
