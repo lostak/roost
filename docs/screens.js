@@ -9,8 +9,8 @@ const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,followups,search,history,yearend,estimated,cards').split(',');
-const PHONE = new Set(['search', 'history', 'yearend', 'estimated', 'cards']);
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,followups,start,search,history,yearend,estimated,cards').split(',');
+const PHONE = new Set(['start', 'search', 'history', 'yearend', 'estimated', 'cards']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
 // includes the Jan 7 statement, one is $1,000 off. Wellcare is left for the user to type.
@@ -31,7 +31,8 @@ async function openPage(b, phone, errs) {
     return r.fulfill({ contentType: 'application/json', body: '{}' });
   });
   if (process.env.CHARTJS) await p.route(/chart\.umd/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(process.env.CHARTJS, 'utf8') }));
-  await p.addInitScript(() => localStorage.setItem('roost.tourSeen', '1'));
+  // The Getting started checklist is hidden for the other shots (it has its own).
+  await p.addInitScript(() => { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('roostOnboarding', JSON.stringify({ hidden: true, skipped: [] })); });
   await p.goto('http://roost.demo/');
   await p.waitForSelector('#content', { state: 'visible' });
   return p;
@@ -44,7 +45,14 @@ async function openPage(b, phone, errs) {
   for (const v of VIEWS) {
     const p = await page(PHONE.has(v));
     const out = path.join(__dirname, `screenshot-${v}.png`);
-    if (v === 'search') {
+    if (v === 'start') {
+      // Getting started on the phone: the checklist at the top of Home, two steps to go.
+      await p.evaluate(() => { localStorage.removeItem('roostOnboarding'); gotoView('welcome'); renderOnboarding(); });
+      await p.waitForTimeout(300);
+      const top = await p.evaluate(() => document.getElementById('onbCard').getBoundingClientRect().top + window.scrollY - 12);
+      await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
+      await p.evaluate(() => { localStorage.setItem('roostOnboarding', JSON.stringify({ hidden: true, skipped: [] })); renderOnboarding(); });
+    } else if (v === 'search') {
       // Client search as it looks on the phone: one tap on Search, a misspelled name, the matches.
       await p.evaluate(() => gotoView('overview'));
       await p.click('.cmdk-trigger'); await p.waitForTimeout(150);

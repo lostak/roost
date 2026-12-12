@@ -124,6 +124,11 @@ your machine.
   one line ("October pay up $412 vs September: 3 new MA apps, 1 chargeback") that opens the card, and
   the card has its own address: `#/changes` for the latest finished month, `#/changes/2026-08` for
   another, so a bookmark, the weekly digest or the phone can link straight to it.
+- **Getting started** — a checklist at the top of Home takes a new book from its first statements to a
+  dashboard worth trusting: add your past statements (a year makes retention and trends reliable), clear the
+  Review list, set your convention level and set this year's goal. Each step ticks itself off from what Roost
+  already has; the optional ones can be skipped ("That's all I have", "Not with ASB"), and the card can be
+  hidden (Search → "Getting started" brings it back). The same checklist as HiStak's.
 - **Follow-ups: who to call** — a call list built from your statements, with a red badge in the menu for
   the calls that can't wait: new Medicare Advantage still inside the 90-day rapid-disenrollment window
   (a drop reverses the whole initial commission; days left counted down), fresh chargebacks with no
@@ -237,7 +242,7 @@ your machine.
 
 ![Follow-ups: who to call, MA in the 90-day window first, each with Done and Snooze](docs/screenshot-followups.png)
 
-<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
+<img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done, set your convention level and a goal next"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
@@ -486,7 +491,7 @@ switching views lands at the top of the new one.
 
 | View | What it shows |
 |---|---|
-| **Home** | A narrated landing: your book value, one line on why last month's pay moved (opens **What changed**), what's "money on the table," convention-trip progress, and headline numbers — each clickable to the detail view. Adapts to how much history you have: a new agent sees earnings, a tax set-aside, convention pace, and "start here" actions instead of a $0 book value; Projections and Retention carry a caveat until there's enough history to trust. |
+| **Home** | A narrated landing: the Getting started checklist until it's done, your book value, one line on why last month's pay moved (opens **What changed**), what's "money on the table," convention-trip progress, and headline numbers — each clickable to the detail view. Adapts to how much history you have: a new agent sees earnings, a tax set-aside, convention pace, and "start here" actions instead of a $0 book value; Projections and Retention carry a caveat until there's enough history to trust. |
 | **Overview** | This week's digest, **What changed** (this month vs. last, by source and by policy, with clients that stopped paying flagged), headline KPIs (latest YTD total, all-years residual, new business, pending pipeline) and an income-over-time chart with a YTD running total. |
 | **New Business** | Up-front advance commissions over time and by carrier. |
 | **Residual Income** | Recurring renewal income — the book that keeps paying without new sales. |

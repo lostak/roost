@@ -630,4 +630,12 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(Object.keys(fu.sanitizeState(null)).length + Object.keys(fu.sanitizeState([1])).length, 0, 'follow-ups: nothing saved yet');
 }
 
+// Getting started: the checklist's saved state rides along in the summary, tidied.
+{
+  const { onboardingState } = require('../aggregate.js');
+  eq(JSON.stringify(buildSummary([mk('2026-01-07', [])], { profile: { onboarding: { hidden: true, skipped: ['goal', 'review', 'goal'] } } }).onboarding),
+    '{"hidden":true,"skipped":["goal"]}', 'onboarding: hidden and the optional steps skipped');
+  eq(JSON.stringify(onboardingState([1])), '{"hidden":false,"skipped":[]}', 'onboarding: nothing saved');
+}
+
 console.log('aggregate: ' + n + ' checks passed');

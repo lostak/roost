@@ -690,4 +690,36 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(F.fuHomeCard() === null, 'Home: no card when nothing needs a call');
 }
 
+// Getting started: the checklist on Home (HiStak's steps, less two-step sign-in).
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  const home = html.slice(html.indexOf('id="view-welcome"'), html.indexOf('class="wel-hero"'));
+  for (const id of ['onbCard', 'onbDone', 'onbTotal', 'onbSub', 'onbBar', 'onbFill', 'onbList']) ok(home.includes(`id="${id}"`), `Home has #${id} above the hero`);
+  ok(/onclick="onbAct\('hide'\)"/.test(home), 'the checklist can be hidden');
+  ok(/label:'Getting started checklist'[^\n]*run:\(\)=>\{gotoView\('welcome'\);onbAct\('show'\);\}/.test(html), 'and brought back from Search');
+  ok(/renderOnboarding\(\);\n  renderWelcome\(\);/.test(html), 'it renders with Home');
+  ok(/renderGoals\(\); renderOnboarding\(\);/.test(html) && /renderConvention\(\); renderOnboarding\(\);/.test(html), 'setting a goal or a convention level ticks it off at once');
+  ok(/function saveOnbState\(st\)\{[\s\S]*?localStorage\.setItem\('roostOnboarding'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{onboarding:st\}/.test(html), 'hide / skip save to this browser and the profile');
+  ok(/if \('onboarding' in o\) \{\n\s*const st = onboardingState\(o\.onboarding\);/.test(server) && /if \('onboarding' in o\) \{ var ost = core\.onboardingState\(o\.onboarding\);/.test(read('mobile/mobile-runtime.js')),
+    'the desktop server and the phone builds save it, tidied');
+  ok(!/two-step|2FA|security/i.test(html.match(/const ONB_IC=\{.*\};/)[0] + html.match(/function onbChecklist\([^)]*\)\{[\s\S]*?\n\}/)[0]), 'no two-step sign-in step');
+
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const M = new Function([html.match(/const ONB_FULL_MONTHS=\d+;/)[0], html.match(/const ONB_SKIPPABLE=\[[^\]]*\];/)[0], fnSrc('onbClean'), fnSrc('onbChecklist')].join('\n')
+    + '; return { onbClean, onbChecklist };')();
+  const D = (o) => Object.assign({ statement_count: 30, maturity: { months_span: 7 }, review: { counts: { flagged: 1, gaps: 2, missing_est: 3 } }, goals: { current_year: 2026 } }, o || {});
+  const c1 = M.onbChecklist(D(), {}, null, {});
+  eq(c1.steps.map(s => s.id).join(), 'upload,history,review,prefs,goal', 'five steps');
+  ok(c1.done === 1 && !c1.complete && c1.steps[0].done, 'statements in: the first is done');
+  ok(/30 statements so far, covering 7 months/.test(c1.steps[1].detail) && c1.steps[1].skip, 'history: how much there is, and it can be skipped');
+  eq(c1.steps[2].detail.split('.')[0], '1 statement to look at; 3 statements may be missing', 'review: what to look at');
+  ok(!('skip' in c1.steps[2]) && !('skip' in c1.steps[0]), 'the first and review can\'t be skipped');
+  const c2 = M.onbChecklist(D({ maturity: { months_span: 14 }, review: { counts: {} } }), { skipped: ['prefs', 'review', 'bogus'] }, 3, { 2026: { net: 100000 } });
+  ok(c2.complete && c2.done === 5, 'a year of history, a clean Review, a level and a goal: complete');
+  const c3 = M.onbChecklist(D({ maturity: { months_span: 14 }, review: { counts: {} } }), { skipped: ['prefs', 'review', 'bogus'] }, null, {});
+  ok(c3.steps[3].skipped && !c3.steps[2].skipped && c3.done === 4, 'only optional steps can be skipped');
+  eq(JSON.stringify(M.onbClean({ hidden: 'yes', skipped: ['goal', 'goal', 'upload', 7] })), '{"hidden":false,"skipped":["goal"]}', 'saved state is tidied');
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
