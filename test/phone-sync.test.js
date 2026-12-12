@@ -176,6 +176,11 @@ async function phone(o) {
     const r3 = await post({ onboarding: { hidden: true, skipped: ['prefs', 'nope'] } });
     eq(r3.profile.onboarding, { hidden: true, skipped: ['prefs'] }, 'phone: the Getting started checklist\'s state saves, tidied');
     ok((await p.win.fetch('/api/data').then(x => x.json())).onboarding.hidden === true, 'phone: and comes back with the data');
+    p.win.RoostCore.seasons = require('../seasons.js');
+    const r4 = await post({ season_targets: { 'aep-2026': { apps: '40', commission: 15000 }, 'nope-1': { apps: 3 }, 'oep-2027': { apps: -1 } } });
+    eq(r4.profile.season_targets, { 'aep-2026': { apps: 40, commission: 15000 } }, 'phone: AEP / OEP targets save, tidied');
+    eq((await p.win.fetch('/api/data').then(x => x.json())).seasons.targets, { 'aep-2026': { apps: 40, commission: 15000 } }, 'phone: and come back with the seasons');
+    ok(!('season_targets' in (await post({ season_targets: {} })).profile), 'phone: clearing them removes the setting');
   }
 
   // Roost Mobile's build patches index.html by exact text; each spot must still exist, or the Android build breaks.

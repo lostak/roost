@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,followups,start,search,history,yearend,estimated,cards').split(',');
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,followups,season,start,search,history,yearend,estimated,cards').split(',');
 const PHONE = new Set(['start', 'search', 'history', 'yearend', 'estimated', 'cards']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
@@ -18,6 +18,10 @@ const DEMO_1099 = { 2025: { Athene: 70452, Humana: 12828, UnitedHealthcare: 1008
 // The demo book's 2026 estimated tax, seen on Dec 12, 2026: the first two payments made as suggested (rounded
 // up to $100), the third $800 short, so the January payment catches it up.
 const DEMO_TODAY = '2026-12-12T12:00:00';
+// The desktop shots are taken two days after the demo book's newest statement (Wed Nov 18, 2026), in the middle of
+// AEP 2026, with a made-up AEP target of 45 applications and $30,000 of initial commission.
+const DESK_TODAY = '2026-11-20T12:00:00';
+const DEMO_SEASON = { 'aep-2026': { apps: 45, commission: 30000 } };
 
 async function openPage(b, phone, errs) {
   const p = await b.newPage(phone
@@ -30,6 +34,8 @@ async function openPage(b, phone, errs) {
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: data });
     return r.fulfill({ contentType: 'application/json', body: '{}' });
   });
+  if (!phone) { await p.clock.install({ time: new Date(DESK_TODAY) }); await p.clock.resume(); }
+  await p.addInitScript(t => localStorage.setItem('roostSeasonTargets', JSON.stringify(t)), DEMO_SEASON);
   if (process.env.CHARTJS) await p.route(/chart\.umd/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(process.env.CHARTJS, 'utf8') }));
   // The Getting started checklist is hidden for the other shots (it has its own).
   await p.addInitScript(() => { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('roostOnboarding', JSON.stringify({ hidden: true, skipped: [] })); });
@@ -89,6 +95,11 @@ async function openPage(b, phone, errs) {
       const top = await p.evaluate(() => document.getElementById('yeEstCard').getBoundingClientRect().top + window.scrollY - 2);
       await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
       await p.evaluate(() => localStorage.removeItem('roostEstPaid'));
+    } else if (v === 'season') {
+      // AEP & OEP in the middle of AEP 2026: the target and pace, then week by week against AEP 2025.
+      await p.evaluate(() => openSeason('aep-2026'));
+      await p.waitForTimeout(1200);
+      await p.screenshot({ path: out });
     } else if (v === 'cards') {
       // A wide table on the phone: the two-row top bar, then Clients as labelled cards (no sideways scrolling).
       await p.evaluate(() => { gotoView('clients'); window.scrollTo(0, 0); });

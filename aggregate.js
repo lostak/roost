@@ -3,6 +3,7 @@
 const { buildClientSummaries } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
 const { buildFollowups } = require('./followups.js');
+const { buildSeasons } = require('./seasons.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -16,7 +17,7 @@ function productFamily(product) {
   if (/D\/V\s?SHIELD/.test(p)) return 'Dental / Vision';
   if (/ATHENE|PERF\s?(ANNE?\s?)?ELITE|ACCUMULA|SAFE\s?INCOME|ANICO\s?SMAR/.test(p)) return 'Annuity';
   if (/PATHSETTER|PERM\s?PRO|AIG\s?SAT\b|\bNWL\b/.test(p)) return 'Life / Final Expense';
-  if (/MED\s?ADV|MEDADVANTAGE|\bMAPD\b|\bMA\b/.test(p)) return 'Medicare Advantage';
+  if (/MED\s?ADV|MEDICARE\s?ADV|MEDADVANTAGE|\bMAPD\b|\bMA\b/.test(p)) return 'Medicare Advantage';
   if (/MED\s?SUPP|MEDSUPP|MEDIGAP|SUPPLEMENT|SUPP\b/.test(p)) return 'Med Supp';
   if (/\bPDP\b|PART\s?D|PRESCRIPTION|\bRX\b/.test(p)) return 'Part D (PDP)';
   if (/HOSP|INDEMNITY|\bHIP\b|RECOVERY\s?CARE|CANC|\bCNC\b|HRT|STRK|STROKE|HEART|CRITICAL|ACCIDENT/.test(p)) return 'Hospital / Supplemental';
@@ -2449,6 +2450,8 @@ function buildSummary(allRecords, config) {
     holder_view: holderView,
     chargebacks, review, forecast, growth, health, rewrites,
     carrier_check: buildCarrierCheck(records, pols, latestDate),
+    // AEP / OEP season planner (seasons.js); targets are saved in the profile
+    seasons: buildSeasons(pols, records, latestDate, { targets: (config.profile || {}).season_targets }),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
     retention, products, value, clients, followups, audit, convention,
     statement_count: records.length,

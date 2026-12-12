@@ -660,7 +660,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -790,6 +790,61 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(R[3].earned === 1000 && Math.abs(R[3].frac - 3 / 7) < 1e-9 && R[3].delta > 0, 'week: Monday to Sunday, ahead after a $1,000 Wednesday');
   eq(R.map(r => r.apps).join(), '104,26,9,2', 'apps per period at $500 an app (rounded up)');
   ok(M({ year: 2026, goal: 52000, rows, ytdNew: 0, ytdEnr: 0, asOf: '2026-11-18' }).every(r => r.apps === null), 'no apps yet: no per-app figure');
+}
+
+// AEP & OEP season planner (seasons.js -> DATA.seasons): a view with its own address, a target saved in the
+// profile, pace against the same season a year earlier, who to call, and a Home card while a season is on.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8').replace(/\r\n/g, '\n');
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  ok(/<a data-view="season">[^\n]*AEP &amp; OEP/.test(html) && html.includes('id="view-season"'), 'AEP & OEP is a view under Outlook');
+  const sv = html.slice(html.indexOf('id="view-season"'), html.indexOf('<!-- EXPENSES -->'));
+  for (const id of ['seaPrev', 'seaPick', 'seaNext', 'seaCsvBtn', 'seaNote', 'seaKpis', 'seaTgtApps', 'seaTgtComm', 'seaSave', 'seaSuggest', 'seaBars', 'seaPace',
+    'seaChart', 'seaFamTable', 'seaCarTable', 'seaCallCard', 'seaCallTable', 'seaCallCsvBtn', 'seaPolTable', 'seaFoot']) ok(sv.includes(`id="${id}"`), `the season view has #${id}`);
+  ok(/renderGoals\(\);\n  renderSeason\(\);/.test(html), 'render() fills it');
+  ok(/else if\(r\.view==='season'\) openSeason\(r\.arg\);/.test(html), '#/season/aep-2026 opens that season');
+  ok(/gotoView\('season'\)" role="button"/.test(html), 'the Outlook overview has a card for it');
+  ok(/label:'AEP & OEP: season target, pace and who to call'[^\n]*openSeason\(\)/.test(html), 'Search finds it');
+  ok(/body:JSON\.stringify\(\{season_targets:all\}\)/.test(html) && /localStorage\.setItem\('roostSeasonTargets'/.test(html), 'targets save to this browser, then the profile');
+  ok(/if \('season_targets' in o\) \{\n\s*const st = sanitizeSeasonTargets\(o\.season_targets\);/.test(server), 'the desktop server saves them, tidied');
+  ok(/if \('season_targets' in o\) \{ var sst = core\.seasons\.sanitizeTargets\(o\.season_targets\);/.test(read('mobile/mobile-runtime.js')), 'the phone builds save them the same way');
+  ok(/seasons: __req\('seasons\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle seasons.js');
+  ok(/const sea=seaHome\(DATA\.seasons,seaTargets\(\),isoToday\(\)\);\n\s*if\(sea\) cards\.splice\(\(fu\?1:0\)\+\(taxCard\?1:0\),0,\{t:sea\.t, d:sea\.d, view:'season'/.test(html), 'Home shows the season after the calls and the tax payment');
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
+  const M = new Function('MONTHS', 'fmt0', [one('seaD'), one('seaDays'), fnSrc('seaStatus'), one('seaPrevOf'), fnSrc('seaDefaultKey'), fnSrc('seaPace'), fnSrc('seaCalls'), fnSrc('seaHome'), fnSrc('seasonCsvRows')].join('\n')
+    + '; return { seaStatus, seaDefaultKey, seaPace, seaCalls, seaHome, seasonCsvRows };')(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], v => '$' + Math.round(v).toLocaleString('en-US'));
+  const { summary } = require('../docs/demo-data.js');
+  const S = summary().seasons;   // statements through Nov 18, 2026
+  const a26 = S.list.find(s => s.key === 'aep-2026'), a25 = S.list.find(s => s.key === 'aep-2025');
+  eq(['2026-10-14', '2026-10-15', '2026-12-07', '2026-12-08', '2026-12-21', '2026-12-22'].map(d => M.seaStatus(a26, d)), ['upcoming', 'open', 'open', 'counting', 'counting', 'closed'], 'upcoming, open to Dec 7, counting two more weeks, closed');
+  eq(M.seaDefaultKey(S, '2026-11-20'), 'aep-2026', 'during AEP it opens on AEP');
+  eq(M.seaDefaultKey(S, '2026-12-12'), 'aep-2026', 'still counting on Dec 12');
+  eq(M.seaDefaultKey(S, '2026-12-28'), 'oep-2027', 'late December: the OEP about to start');
+  eq(M.seaDefaultKey(S, '2026-08-01'), 'aep-2026', 'otherwise the latest season with statements in it');
+  eq(M.seaDefaultKey({ list: [] }, '2026-11-20'), null, 'no seasons');
+  const P = M.seaPace(a26, a25, { apps: 45, commission: 30000 }, '2026-11-20');
+  ok(P.status === 'open' && P.week === 4 && P.last_at === a25.weekly[4] && P.shaped, 'pace against the same week of AEP 2025');
+  eq(P.expected, Math.round(45 * a25.weekly[4] / a25.apps), 'expected by now follows last AEP\'s shape');
+  eq([P.need, P.days_left, P.weeks_left, P.per_week], [45 - a26.apps, 17, 3, Math.ceil((45 - a26.apps) / 3)], 'what\'s left and how many a week');
+  const P0 = M.seaPace(a26, null, { apps: 40 }, '2026-11-20');
+  eq(P0.expected, Math.round(40 * 5 / a26.weeks), 'no season a year earlier: an even pace');
+  const Pc = M.seaPace(a25, S.list.find(s => s.key === 'aep-2024'), { apps: 40 }, '2026-12-12');
+  ok(Pc.status === 'closed' && Pc.per_week === null && Pc.need === 0 && Pc.last_at === S.list.find(s => s.key === 'aep-2024').apps, 'a closed season: the result against the whole season before');
+  const C = M.seaCalls(S, a26, '2026-11-20');
+  ok(C.mode === 'review' && C.rows.length === S.members.length, 'AEP: every Medicare member in force is due a review');
+  const o27 = S.list.find(s => s.key === 'oep-2027'), Co = M.seaCalls(S, o27, '2026-12-28');
+  ok(Co.mode === 'checkin' && Co.rows.length > 0 && Co.rows.every(r => r.aep === 'aep-2026'), 'OEP: last AEP\'s new MA members');
+  const Cl = M.seaCalls(S, a25, '2026-12-12');
+  ok(Cl.mode === 'lost' && Cl.rows.length === a25.kept.lost, 'after a season: the members it lost');
+  const h = M.seaHome(S, { 'aep-2026': { apps: 45 } }, '2026-11-20');
+  ok(/^AEP 2026: \d+ of 45 apps · (on pace|\d+ behind pace)$/.test(h.t) && /^17 days left: about \d+ a week reaches your target\.$/.test(h.d), 'Home: the pace while AEP is open');
+  ok(/^AEP 2026: \d+ apps so far · \d+ (ahead of|behind) AEP 2025$/.test(M.seaHome(S, {}, '2026-11-20').t), 'Home: no target, against last AEP');
+  ok(/^AEP 2026 closed Dec 7: \d+ apps$/.test(M.seaHome(S, {}, '2026-12-12').t), 'Home: just closed');
+  ok(/^OEP 2027 starts Jan 1: \d+ new members? to call$/.test(M.seaHome(S, {}, '2026-12-28').t), 'Home: OEP about to start, the check-ins');
+  eq(M.seaHome(S, {}, '2026-06-01'), null, 'Home: nothing in June');
+  eq(M.seasonCsvRows(a26)[0].length, 11, 'the CSV has a column per field');
 }
 
 console.log(`ui-wiring: ${n} checks passed`);
