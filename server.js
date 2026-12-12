@@ -17,7 +17,7 @@ const { execSync } = require('child_process');
 
 const { extractText, extractPages } = require('./pdftext.js');
 const { buildXlsx } = require('./xlsxlite.js');
-const { parseStatement, parseStatementNew, isNewFormat } = require('./parser.js');
+const { parseStatement, parseStatementNew, isNewFormat, assessQuality } = require('./parser.js');
 const { buildSummary, prepareRecords, onboardingState } = require('./aggregate.js');
 
 // Parse a statement PDF buffer, auto-selecting the line-based parser (prior
@@ -454,7 +454,7 @@ function handleUpload(req, res) {
 
       fs.writeFileSync(path.join(dir, name), buf);
       return sendJson(res, 200, { status: 'filed', name: origName, filed: name, year: Y,
-        message: `Filed as ${Y}/${name}${rec.holder ? ` (${rec.holder})` : ''}` });
+        message: `Filed as ${Y}/${name}${rec.holder ? ` (${rec.holder})` : ''}`, quality: assessQuality(rec) });
     } catch (e) {
       return sendJson(res, 500, { status: 'error', name: origName, message: String((e && e.message) || e) });
     }

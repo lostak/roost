@@ -260,7 +260,8 @@
         var r = await putRecords([rec], 'mobile');
         if (r.failed) return { _status: 500, status: 'error', name: name, message: 'Couldn’t save: ' + r.error };
       } finally { RM.busy--; }
-      return { status: 'filed', name: name, year: rec.year, message: 'Saved ' + shortDate(rec.date) + ' · ' + money2(rec.pay_period_net) + (rec.holder ? ' (' + rec.holder + ')' : '') };
+      return { status: 'filed', name: name, year: rec.year, message: 'Saved ' + shortDate(rec.date) + ' · ' + money2(rec.pay_period_net) + (rec.holder ? ' (' + rec.holder + ')' : ''),
+        quality: core.assessQuality ? core.assessQuality(rec) : null };
     },
     '/api/organize': async function () { return { scanned: 0, renamed: [], moved: [], duplicates: [], errors: [] }; },
     '/api/contact': async function (init) {

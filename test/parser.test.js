@@ -114,4 +114,31 @@ eq(fr.items.length, 1, 'fee row: single-date office-fee line is parsed');
 eq(fr.items[0] && fr.items[0].payable, -136.95, 'fee row: payable captured');
 eq(fr.chargebacks_total, -136.95, 'fee row: counted in the chargebacks total (so net reconciles)');
 
+// ---- assessQuality: how far to trust a parsed statement (same levels as HiStak) ----
+{
+  const { assessQuality } = require('../parser.js');
+  const it = (carrier, payable, section) => ({ carrier, payable, section: section || 'commission' });
+  const base = { date: '2026-10-14', pending: false, advances_total: 300, residual_total: 200, chargebacks_total: -50, pay_period_net: 450,
+    items: [it('AIG', 300, 'advances'), it('Humana', 200), it('AIG', -50, 'chargebacks')] };
+  const q = o => assessQuality(Object.assign({}, base, o));
+  eq(q({}).confidence, 'high', 'quality: a statement that adds up is high confidence');
+  eq(q({}).issues.length, 0, 'quality: no issues');
+  eq(assessQuality(r).confidence, 'high', 'quality: the synthetic old-format statement reads cleanly');
+  const mm = q({ pay_period_net: 600 });
+  eq(mm.confidence, 'low', 'quality: items that do not add up to the net pay are low confidence');
+  ok(mm.issues[0].code === 'net_mismatch' && /off by \$150\.00/.test(mm.issues[0].msg), 'quality: the mismatch says by how much');
+  eq(q({ pay_period_net: 454 }).confidence, 'high', 'quality: within 1% (or $1) of the net is fine');
+  eq(q({ date: null }).issues[0].code, 'no_date', 'quality: no date is flagged');
+  eq(q({ date: null }).confidence, 'low', 'quality: ... as low confidence');
+  const empty = q({ advances_total: 0, residual_total: 0, chargebacks_total: 0, pay_period_net: 0, items: [] });
+  ok(empty.confidence === 'low' && empty.issues[0].code === 'empty' && /unrecognized/.test(empty.issues[0].msg), 'quality: nothing parsed = unrecognized format');
+  ok(/scanned or image-only/.test(q({ advances_total: 0, residual_total: 0, chargebacks_total: 0, pay_period_net: 0, items: [], no_text: true }).issues[0].msg), 'quality: a scanned PDF says so');
+  const noItems = q({ advances_total: 0, residual_total: 0, chargebacks_total: 0, pay_period_net: 0.5, items: [] });
+  ok(noItems.confidence === 'medium' && noItems.issues.map(i => i.code).join() === 'no_items', 'quality: a small net with no line items is medium');
+  const other = q({ items: [it('Other', 300, 'advances'), it('Other', 200), it('AIG', -50, 'chargebacks')] });
+  ok(other.confidence === 'medium' && other.issues[0].code === 'unknown_carriers' && /2 of 3/.test(other.issues[0].msg), 'quality: mostly unrecognized carriers is medium');
+  eq(q({ pending: true, items: [], pay_period_net: 12 }).confidence, 'high', 'quality: a pending statement has no line items by design');
+  ok(q({ pay_period_net: 600 }).issues.every(i => i.sev === 'high' || i.sev === 'medium'), 'quality: every issue has a severity');
+}
+
 console.log('parser: ' + n + ' checks passed');
