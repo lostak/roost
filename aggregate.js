@@ -1316,6 +1316,7 @@ function buildSummary(allRecords, config) {
         net: round2(p.advances + p.residual + p.chargebacks),
         status: p.residual_status, hasChargeback: p.hasChargeback,
         firstAdvance: p.firstAdvance, lastResidual: p.lastResidual, payments: p.payments,
+        lastDate: p.last, lastAmt: round2(p.lastAmt || 0),
         agents: [...(p.agents || [])].join(', ') });
     }
   }
@@ -1509,11 +1510,16 @@ function buildSummary(allRecords, config) {
     if (c.fams.has('Med Supp') && !c.fams.has('Part D (PDP)')) sug.push('Part D');
     const detail = (polsByClient[c.client] || []).map(p => ({ policy: p.policy, carrier: p.carrier, product: p.product,
       family: p.family, advances: p.advances, residual: p.residual, chargebacks: p.chargebacks, net: p.net,
-      status: p.status, first_written: p.firstAdvance, last_residual: p.lastResidual, payments: p.payments, agents: p.agents }))
+      status: p.status, first_written: p.firstAdvance, last_residual: p.lastResidual, payments: p.payments, agents: p.agents,
+      last_date: p.lastDate, last_amount: p.lastAmt }))
       .sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
+    // Latest payment: the newest statement the client is on, and what all their policies came to there.
+    const lastDate = detail.reduce((d, p) => (p.last_date && p.last_date > d ? p.last_date : d), '');
+    const last_paid = lastDate ? { date: lastDate,
+      amount: round2(detail.reduce((s, p) => s + (p.last_date === lastDate ? p.last_amount : 0), 0)) } : null;
     return { client: c.client, surname: c.surname, policies: c.policies, families: [...c.fams], carriers: [...c.carriers],
       advances: round2(c.advances), residual: round2(c.residual), chargebacks: round2(c.chargebacks), net: round2(c.net),
-      active: c.active, lapsed: c.lapsed, cross_sell: sug.join(', '), detail };
+      active: c.active, lapsed: c.lapsed, cross_sell: sug.join(', '), last_paid, detail };
   }).sort((a, b) => b.net - a.net);
   const hh = {};
   for (const c of clientList) { const h = (hh[c.surname] ||= { surname: c.surname, members: [], net: 0, policies: 0 });

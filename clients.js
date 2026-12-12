@@ -46,7 +46,7 @@ function buildClientSummaries(records) {
       const c = (clients[client] ||= {});
       const p = (c[it.policy] ||= { policy: it.policy, carrier: it.carrier, product: it.product,
         advances: 0, residual: 0, chargebacks: 0, agents: new Set(), payments: 0,
-        hasAdvance: false, hasChargeback: false, firstAdvance: null, lastResidual: null, first: r.date, last: r.date });
+        hasAdvance: false, hasChargeback: false, firstAdvance: null, lastResidual: null, first: r.date, last: r.date, lastAmt: 0 });
       p.carrier = it.carrier || p.carrier;
       p.product = it.product || p.product;
       for (const a of (it.agents || [])) if (a && a.name) p.agents.add(a.name);
@@ -62,7 +62,8 @@ function buildClientSummaries(records) {
       }
       p.payments++;
       if (r.date < p.first) p.first = r.date;
-      if (r.date > p.last) p.last = r.date;
+      // the newest statement this policy is on, and what it paid there (lines on the same statement add up)
+      if (r.date > p.last) { p.last = r.date; p.lastAmt = it.payable; } else if (r.date === p.last) p.lastAmt += it.payable;
     }
   }
 

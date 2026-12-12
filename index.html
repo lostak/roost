@@ -683,8 +683,22 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cmdk{width:min(620px,92vw);background:var(--glass);backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);
   border:1px solid var(--glass-brd);border-radius:18px;box-shadow:0 40px 90px -30px rgba(0,0,0,.6);overflow:hidden;
   animation:pop .2s cubic-bezier(.2,.8,.2,1)}
-.cmdk input{width:100%;border:none;outline:none;background:transparent;color:var(--on-surface);font-family:inherit;
-  font-size:17px;padding:18px 20px;border-bottom:1px solid var(--glass-brd)}
+.cmdk-top{display:flex;align-items:center;border-bottom:1px solid var(--glass-brd)}
+.cmdk input{flex:1;min-width:0;width:100%;border:none;outline:none;background:transparent;color:var(--on-surface);font-family:inherit;
+  font-size:17px;padding:18px 20px}
+.cmdk input::-webkit-search-cancel-button{display:none}
+.cmdk-x{display:none;border:none;background:none;color:var(--primary);font-family:inherit;font-size:15px;font-weight:600;padding:12px 16px 12px 6px;cursor:pointer}
+.cmdk-sec{font-size:11px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--on-surface-var);padding:10px 14px 4px}
+.cmdk-empty{padding:18px 14px;font-size:14px;color:var(--on-surface-var)}
+.cmdk-cli{align-items:center}
+.cmdk-cli .cl-main{display:flex;flex-direction:column;min-width:0;flex:1}
+.cmdk-cli .cl-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmdk-cli .cl-why{font-size:12px;color:var(--on-surface-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.cmdk-cli .cl-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none;text-align:right}
+.cmdk-cli .cl-side .chg-tag{margin-left:0}
+.cmdk-cli .cl-paid{font-size:12px;font-variant-numeric:tabular-nums;color:var(--on-surface-var);white-space:nowrap}
+#cliDetailTable tr.hitrow td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+
 .cmdk-list{max-height:52vh;overflow-y:auto;padding:8px}
 .cmdk-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--on-surface);font-size:14px}
 .cmdk-item .ic{width:20px;text-align:center;opacity:.8}
@@ -697,7 +711,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   padding:8px 12px;font-size:13px;font-family:inherit;transition:border-color .15s,color .15s}
 .cmdk-trigger:hover{border-color:var(--accent);color:var(--on-surface)}
 .cmdk-trigger kbd{background:color-mix(in srgb,var(--on-surface) 10%,transparent);border-radius:5px;padding:1px 6px;font-size:11px}
-/* "What changed" — month over month explainer (Overview) */
+@media (max-width:640px){
+  .cmdk-ov{padding-top:0;background:color-mix(in srgb,#000 30%,transparent)}
+  .cmdk{width:100%;max-height:100dvh;border-radius:0 0 18px 18px;display:flex;flex-direction:column;border-top:none;
+    padding-top:env(safe-area-inset-top)}
+  .cmdk input{font-size:16px;padding:16px 14px}
+  .cmdk-x{display:block}
+  .cmdk-list{max-height:none;flex:1 1 auto;min-height:0;padding:4px 6px 10px}
+  .cmdk-item{padding:12px 10px;gap:10px}
+  .cmdk-hint{display:none}
+  .cmdk input:focus-visible{outline:none}
+}/* "What changed" — month over month explainer (Overview) */
 .chg-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .chg-head h3{margin:0;flex:1 1 auto}
 .chg-nav{display:inline-flex;align-items:center;border:1px solid var(--outline-var);border-radius:20px;overflow:hidden}
@@ -760,8 +784,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 <div id="aurora"><b class="a1"></b><b class="a2"></b><b class="a3"></b></div>
 <div class="cmdk-ov" id="cmdkOv">
   <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
-    <input id="cmdkInput" type="text" placeholder="Search views, clients, actions&hellip;" autocomplete="off" spellcheck="false"
-      role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search views, clients and actions">
+    <div class="cmdk-top">
+      <input id="cmdkInput" type="search" enterkeyhint="go" placeholder="Client, policy #, carrier, or a view&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false"
+        role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search clients, policy numbers, carriers, products and views">
+      <button type="button" class="cmdk-x" onclick="closeCmdk()" aria-label="Close search">Cancel</button>
+    </div>
     <div class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results"></div>
     <div class="cmdk-hint"><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span><span><kbd>&#8629;</kbd> open</span><span><kbd>esc</kbd> close</span><span><kbd>/</kbd> search this page</span></div>
   </div>
@@ -777,7 +804,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     </svg>
     Roost
   </h1>
-  <button class="cmdk-trigger" onclick="openCmdk()" title="Search &amp; jump"><span>&#9906;</span> Search<kbd id="cmdkKbd">&#8984;K</kbd></button>
+  <button class="cmdk-trigger" onclick="openCmdk()" title="Search clients, policies &amp; views" aria-label="Search clients, policies and views"><span>&#9906;</span> Search<kbd id="cmdkKbd">&#8984;K</kbd></button>
   <button class="btn" onclick="openUpload()"><span>&#8613;</span> Upload</button>
   <button class="btn tonal" onclick="loadData(true)"><span>&#8635;</span> Refresh</button>
   <a class="btn tonal" href="/api/export"><span>&#8681;</span> Export Excel</a>
@@ -2039,7 +2066,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="banner">Your book by person, not by policy. See who's worth the most, who has room for another product (a Medicare client with no dental or hospital plan is an easy conversation), and which clients are likely the same household.</div>
         <div class="kpis" id="cliKpis"></div>
         <div class="tabletools">
-          <input class="searchbox" id="cliSearch" type="search" placeholder="Search client, carrier, product line&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
+          <input class="searchbox" id="cliSearch" type="search" placeholder="Search client, policy #, carrier, product&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
           <button class="btn ghost" id="cliCsvBtn" onclick="exportTableCsv('cli')" title="Download the clients shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
         </div>
         <div class="card tablecard">
@@ -2311,7 +2338,7 @@ document.querySelectorAll('#nav .navgroup-header').forEach(h=>{ h.setAttribute('
 (function initShortcutLabel(){
   var isMac=/Mac|iPhone|iPad|iPod/i.test(navigator.platform||navigator.userAgent||'');
   var k=document.getElementById('cmdkKbd'); if(k)k.textContent=isMac?'⌘K':'Ctrl K';
-  var t=document.querySelector('.cmdk-trigger'); if(t)t.title='Search & jump ('+(isMac?'⌘K':'Ctrl+K')+')';
+  var t=document.querySelector('.cmdk-trigger'); if(t)t.title='Search clients, policies & views ('+(isMac?'⌘K':'Ctrl+K')+')';
 })();
 
 function destroyCharts(){Object.values(charts).forEach(c=>c&&c.destroy());charts={};}
@@ -4055,7 +4082,7 @@ const TOUR_STEPS=[
   {ic:'&#9650;',t:'Grow',b:'Prioritized plays to grow the book: cross-sell gaps (clients missing dental, final-expense, etc.) and where new enrollments pay off most.',view:'grow'},
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
-  {ic:'&#9906;',t:'Find anything fast',b:'Press <b>Ctrl&nbsp;K</b> (or &#8984;K on a Mac) to jump to any view, client, or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export Excel</b> hands you the whole workbook.'},
+  {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export Excel</b> hands you the whole workbook.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; and reopen this anytime with the <b>?</b> button. Happy selling!'},
 ];
 let _tourI=0;
@@ -4252,9 +4279,11 @@ function renderExpenses(){
   charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,false)});
 }
 
-function openClient(name){
+// policy (optional): the policy a search matched; its row is marked and scrolled to.
+function openClient(name,policy){
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
+  rememberClient(c.client);
   $('#cliDetailName').textContent=c.client;
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
@@ -4269,7 +4298,7 @@ function openClient(name){
     : '';
   const st=s=>s==='Yes'?'<span style="color:#2e7d5b">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
   $('#cliDetailTable').innerHTML=thead(['Policy','Carrier','Product','Line','New business','Residual','Chargebacks','Net','Status','First written','Last residual','Pmts','Writing agents'])
-    +'<tbody>'+(c.detail||[]).map(p=>`<tr>
+    +'<tbody>'+(c.detail||[]).map(p=>`<tr${policy&&p.policy===policy?' class="hitrow"':''}>
       <td class="mono">${esc(p.policy)}</td><td><span class="chip">${esc(p.carrier)}</span></td><td>${esc(p.product)||'&mdash;'}</td>
       <td>${esc(p.family)}</td><td>${fmt(p.advances)}</td><td>${fmt(p.residual)}</td>
       <td class="neg">${fmt(p.chargebacks)}</td><td class="${cls(p.net)}"><b>${fmt(p.net)}</b></td>
@@ -4278,6 +4307,7 @@ function openClient(name){
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
   window.scrollTo(0,0);
+  const hit=policy&&$('#cliDetailTable tr.hitrow'); if(hit&&hit.scrollIntoView) setTimeout(()=>hit.scrollIntoView({block:'nearest'}),0);
   setRoute('#/client/'+encodeURIComponent(c.client));
 }
 document.addEventListener('click',e=>{const tr=e.target.closest('#cliTable tbody tr[data-client]');
@@ -4863,7 +4893,8 @@ document.addEventListener('click',e=>{
 // The rows the Clients table shows (search applied) — also what its CSV download contains.
 function filteredClients(){
   const q=(($('#cliSearch')||{}).value||'').trim().toLowerCase();
-  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')).toLowerCase().includes(q));
+  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
+    +' '+(c.detail||[]).map(p=>p.policy+' '+p.product).join(' ')).toLowerCase().includes(q));
 }
 function renderClients(){
   const C=DATA.clients||{list:[],households:[],count:0};
@@ -5619,6 +5650,7 @@ function animateCounts(){
   });
 }
 /* ---- command palette (Cmd/Ctrl-K) ---- */
+// Also the phone's client search: one tap on Search in the app bar, from any view.
 let _cmdkSel=0,_cmdkItems=[];
 function cmdkCommands(){
   const views=[...document.querySelectorAll('#nav a[data-view]')].map(a=>({
@@ -5639,37 +5671,157 @@ function cmdkCommands(){
     {type:'action',label:'Phone sync: set auto-save location',ic:'&#8645;',run:()=>choosePhoneSyncDir()},
     // Developer messaging mode — the only entry point (no header button). Search "dev".
     {type:'action',label:(_devUnlocked?'Developer mode — turn OFF':'Developer mode — enter password'),ic:'&#128274;',run:devLockClick}];
-  const clients=((DATA&&DATA.clients&&DATA.clients.list)||[]).slice(0,300).map(c=>({
-    type:'client',label:c.client,ic:'&#9787;&#65038;',sub:'client',run:()=>{gotoView('clients');if(typeof openClient==='function')openClient(c.client);}}));
   const carriers=((DATA&&DATA.retention&&DATA.retention.by_carrier)||[]).map(c=>({
     type:'carrier',label:c.key,ic:'&#9707;',sub:'carrier',run:()=>gotoView('carriers')}));
   const prods=((DATA&&DATA.products&&DATA.products.by_family)||[]).map(p=>({
     type:'product',label:p.key,ic:'&#9638;',sub:'product line',run:()=>gotoView('products')}));
-  return views.concat(extra).concat(carriers).concat(prods).concat(clients);
+  return views.concat(extra).concat(carriers).concat(prods);
 }
-let _cmdkPrevFocus=null;
+
+// ---- search: words, typos ----
+// Lower-case words with accents and punctuation dropped: "O'Neil, José" -> ["o","neil","jose"].
+function srchWords(s){ const n=String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); return n?n.split(' '):[]; }
+// Fewest one-letter edits (add, drop, change, swap two neighbours) from q to the start of t,
+// so a typo is forgiven while the word is still being typed ("smaple" -> "sample", "humaan" -> "humana").
+function srchDist(q,t){
+  let pp=null,p=[]; for(let j=0;j<=t.length;j++)p[j]=j;
+  for(let i=1;i<=q.length;i++){ const c=[i];
+    for(let j=1;j<=t.length;j++){ let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(q[i-1]===t[j-1]?0:1));
+      if(i>1&&j>1&&q[i-1]===t[j-2]&&q[i-2]===t[j-1]) v=Math.min(v,pp[j-2]+1);
+      c[j]=v; }
+    pp=p; p=c; }
+  return Math.min(...p);
+}
+// How well one typed word matches one word of a record: 1 exact, .85 start of the word,
+// .6 inside it (the last digits of a policy number), .45/.3 with one/two typos (two only from 7 letters;
+// numbers under 7 characters get none), 0 not at all.
+function srchWord(q,t){
+  if(q===t) return 1;
+  if(t.startsWith(q)) return .85;
+  if(q.length>=3&&t.includes(q)) return .6;
+  if(q.length<4||t.length<3) return 0;
+  if(/\d/.test(q)&&q.length<7) return 0;   // short numbers: a near miss is a different policy, not a typo
+  const d=srchDist(q,t);
+  return d<=1?.45:(d===2&&q.length>=7)?.3:0;
+}
+// Best score of a typed word over a list of words.
+function srchBest(q,words){ let b=0; for(const t of words){ const s=srchWord(q,t); if(s>b){b=s; if(b===1)break;} } return b; }
+// Mean score of the typed words against a label (views, actions); 0 if any word misses.
+function srchLabel(qw,label){ const w=srchWords(label); let s=0; for(const q of qw){ const b=srchBest(q,w); if(!b)return 0; s+=b; } return qw.length?s/qw.length:0; }
+// Searchable words for each client, built once per data load: name, then per policy its number
+// (also squashed, so "H-123 456" is found as "h123456"), carrier, product and line of business.
+let _srchIdx=null,_srchFor=null;
+function srchIndex(list){
+  if(_srchFor===list&&_srchIdx) return _srchIdx;
+  _srchFor=list;
+  _srchIdx=(list||[]).map(c=>({c,name:srchWords(c.client),
+    pols:(c.detail||[]).map(p=>{ const num=srchWords(p.policy), sq=String(p.policy||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      return {p,num:sq&&num.indexOf(sq)<0?num.concat(sq):num,car:srchWords(p.carrier),prod:srchWords(p.product).concat(srchWords(p.family))}; })}));
+  return _srchIdx;
+}
+// Clients matching what was typed, best first: by name, policy number, carrier or product, typos forgiven.
+// Every typed word has to match the name or one and the same policy ("sample humana" = Sample's Humana plan).
+// Each result says which policy matched (pol) and how (by: name | policy | carrier | product).
+function clientSearch(list,q,limit){
+  const qw=srchWords(q); if(!qw.length) return [];
+  const out=[];
+  for(const e of srchIndex(list)){
+    const nm=qw.map(w=>srchBest(w,e.name));
+    let best=null;
+    const consider=(P)=>{ let s=0,by='name';
+      for(let i=0;i<qw.length;i++){ let v=nm[i],how='name';
+        if(P){ const a=srchBest(qw[i],P.num), b=srchBest(qw[i],P.car)*.8, d=srchBest(qw[i],P.prod)*.7;
+          if(a>v){v=a;how='policy';} if(b>v){v=b;how='carrier';} if(d>v){v=d;how='product';} }
+        if(!v) return; s+=v; if(how!=='name'&&(by==='name'||how==='policy'))by=how; }
+      s/=qw.length; if(!best||s>best.score+1e-9) best={c:e.c,score:s,pol:by==='name'?null:P.p,by}; };
+    consider(null); for(const P of e.pols) consider(P);
+    if(best) out.push(best);
+  }
+  out.sort((a,b)=>b.score-a.score||(b.c.net||0)-(a.c.net||0));
+  // typo guesses only when nothing matches as typed
+  const top=out.length?out[0].score:0;
+  return (top>=.85?out.filter(r=>r.score>=.5):out).slice(0,limit||8);
+}
+// A client's standing in one word, for the result row: still paying, lapsed, or clawed back.
+function cliState(c){
+  if(c.active>0) return {t:c.active>=c.policies?'Active':c.active+' of '+c.policies+' active',k:'new'};
+  if(c.lapsed>0) return c.chargebacks<0?{t:'Charged back',k:'bad'}:{t:'Lapsed',k:'warn'};
+  return {t:'No residual',k:''};
+}
+// "Nov 18" this year, "Aug 27, 2025" before it; the year comes from the newest statement, not the clock.
+function srchDate(iso,ref){ if(!iso)return ''; const s=fmtDate(iso); return String(iso).slice(0,4)===String(ref||'').slice(0,4)?s.replace(/, \d{4}$/,''):s; }
+
+// Clients opened lately, newest first, for the palette's empty state.
+function recentClients(){ try{ const a=JSON.parse(localStorage.getItem('roost.recentClients')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function rememberClient(name){ try{ localStorage.setItem('roost.recentClients',JSON.stringify([name].concat(recentClients().filter(n=>n!==name)).slice(0,5))); }catch(e){} }
+// Open a client from the palette: one Back step returns to where you were.
+function cmdkOpenClient(name,policy){
+  const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+  openClient(name,policy);
+}
+function cmdkClientItem(r){ return {type:'client',c:r.c,pol:r.pol,by:r.by,label:r.c.client,run:()=>cmdkOpenClient(r.c.client,r.pol&&r.pol.policy)}; }
+// What the palette lists: clients first when they're the better match, then views, actions, carriers, products.
+function cmdkResults(q){
+  const list=(DATA&&DATA.clients&&DATA.clients.list)||[], cmds=cmdkCommands(), qw=srchWords(q);
+  if(!qw.length){
+    const rec=recentClients().map(n=>list.find(c=>c.client===n)).filter(Boolean).map(c=>cmdkClientItem({c,pol:null,by:'name'}));
+    const go=cmds.filter(x=>x.type==='view'||x.type==='action');
+    return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(rec.length?[{sec:'Go to'}]:[]).concat(go);
+  }
+  const cli=clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
+  const go=cmds.map(x=>({x,s:srchLabel(qw,x.label)})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+  const gs=go.length?go[0].s:0;
+  const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
+  const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
+  return gs>cs?B.concat(A):A.concat(B);
+}
+function cmdkRowHtml(x,i){
+  const sel=i===0;
+  if(x.type==='client'){
+    const c=x.c, st=cliState(c), lp=c.last_paid, ref=DATA&&DATA.retention&&DATA.retention.latest_date;
+    const p=x.pol, why=p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+titleize(p.product):'')
+      :c.policies+' polic'+(c.policies===1?'y':'ies')+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):'');
+    return `<div class="cmdk-item cmdk-cli${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
+      <span class="ic">&#9787;&#65038;</span><span class="cl-main"><span class="cl-name">${titleize(c.client)}</span><span class="cl-why">${why}</span></span>
+      <span class="cl-side"><span class="chg-tag ${st.k}">${st.t}</span>${lp?`<span class="cl-paid${lp.amount<0?' neg':''}" title="Latest payment">${fmt(lp.amount)} · ${srchDate(lp.date,ref)}</span>`:''}</span></div>`;
+  }
+  return `<div class="cmdk-item${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
+    <span class="ic">${x.ic}</span><span>${esc(x.label)}</span><span class="tag">${x.sub||x.type}</span></div>`;
+}
+let _cmdkPrevFocus=null,_cmdkPushed=false,_cmdkSwallow=0,_cmdkThen=null;
 function openCmdk(){ const ov=$('#cmdkOv'); if(!ov)return; _cmdkPrevFocus=document.activeElement; ov.classList.add('open');
+  // a history entry for the open palette, so the phone's Back button closes it instead of leaving the view
+  if(!_cmdkPushed){ try{ history.pushState({cmdk:1},'',location.href); _cmdkPushed=true; }catch(e){} }
   const i=$('#cmdkInput'); i.value=''; cmdkRender(''); setTimeout(()=>i.focus(),20); }
-function closeCmdk(){ const ov=$('#cmdkOv'); if(ov)ov.classList.remove('open');
-  if(_cmdkPrevFocus&&_cmdkPrevFocus.focus){try{_cmdkPrevFocus.focus();}catch(e){}} _cmdkPrevFocus=null; }
+function closeCmdk(then){ const ov=$('#cmdkOv'); if(ov)ov.classList.remove('open');
+  if(_cmdkPrevFocus&&_cmdkPrevFocus.focus&&!then){try{_cmdkPrevFocus.focus();}catch(e){}} _cmdkPrevFocus=null;
+  if(_cmdkPushed){ _cmdkPushed=false;
+    // drop the palette's history entry first, then go where was picked (so Back returns to the view you searched from)
+    if(history.state&&history.state.cmdk){ _cmdkSwallow++; _cmdkThen=then||null; try{ history.back(); }catch(e){ _cmdkSwallow--; _cmdkThen=null; if(then)then(); }
+      if(_cmdkThen) setTimeout(()=>{ if(_cmdkThen){ const f=_cmdkThen; _cmdkThen=null; f(); } },1000);   // in case Back is never reported
+      return; } }
+  if(then) then(); }
+window.addEventListener('popstate',e=>{
+  if(_cmdkSwallow>0){ _cmdkSwallow--; e.stopImmediatePropagation(); const f=_cmdkThen; _cmdkThen=null; if(f)f(); return; }
+  const ov=$('#cmdkOv'); if(ov&&ov.classList.contains('open')){ _cmdkPushed=false; e.stopImmediatePropagation(); closeCmdk(); }
+},true);
 function cmdkRender(q){
-  q=(q||'').toLowerCase();
-  const all=cmdkCommands();
-  _cmdkItems=q?all.filter(x=>x.label.toLowerCase().includes(q)):all.filter(x=>x.type!=='client').concat(all.filter(x=>x.type==='client').slice(0,0));
-  _cmdkItems=_cmdkItems.slice(0,60); _cmdkSel=0;
-  $('#cmdkList').innerHTML=_cmdkItems.map((x,i)=>`<div class="cmdk-item${i===0?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${i===0}" data-i="${i}">
-    <span class="ic">${x.ic}</span><span>${x.label.replace(/</g,'&lt;')}</span><span class="tag">${x.sub||x.type}</span></div>`).join('')
-    ||'<div class="cmdk-item" style="opacity:.6">No matches</div>';
-  [...$('#cmdkList').children].forEach(el=>{ if(!el.dataset)return;
+  const rows=cmdkResults(q);
+  _cmdkItems=rows.filter(x=>!x.sec).slice(0,60); _cmdkSel=0;
+  let i=0, html='';
+  for(const x of rows){ if(x.sec){ html+=`<div class="cmdk-sec" role="presentation">${x.sec}</div>`; continue; }
+    if(i>=_cmdkItems.length)break; html+=cmdkRowHtml(x,i++); }
+  $('#cmdkList').innerHTML=html||`<div class="cmdk-empty">No client, policy or view matches &ldquo;${esc(q)}&rdquo;.</div>`;
+  $('#cmdkList').querySelectorAll('.cmdk-item[data-i]').forEach(el=>{
     el.onclick=()=>cmdkRun(+el.dataset.i); el.onmousemove=()=>cmdkHi(+el.dataset.i); });
   const inp=$('#cmdkInput'); if(inp){ inp.setAttribute('aria-expanded',_cmdkItems.length?'true':'false');
     inp.setAttribute('aria-activedescendant',_cmdkItems.length?'cmdk-opt-0':''); }
 }
 function cmdkHi(i){ if(isNaN(i))return; _cmdkSel=i;
-  [...$('#cmdkList').children].forEach((el,j)=>{el.classList.toggle('sel',j===i); if(el.setAttribute)el.setAttribute('aria-selected',j===i?'true':'false');});
+  $('#cmdkList').querySelectorAll('.cmdk-item[data-i]').forEach(el=>{ const on=+el.dataset.i===i; el.classList.toggle('sel',on); el.setAttribute('aria-selected',on?'true':'false'); });
   const inp=$('#cmdkInput'); if(inp)inp.setAttribute('aria-activedescendant','cmdk-opt-'+i); }
-function cmdkRun(i){ const x=_cmdkItems[i]; if(!x)return; closeCmdk();
-  if(x.type==='view')gotoView(x.view); else if(x.run)x.run(); }
+function cmdkRun(i){ const x=_cmdkItems[i]; if(!x)return;
+  closeCmdk(()=>{ if(x.type==='view')gotoView(x.view); else if(x.run)x.run(); }); }
 (function(){ const i=$('#cmdkInput'); if(!i)return;
   i.addEventListener('input',()=>cmdkRender(i.value));
   i.addEventListener('keydown',e=>{
@@ -5678,7 +5830,7 @@ function cmdkRun(i){ const x=_cmdkItems[i]; if(!x)return; closeCmdk();
     else if(e.key==='Enter'){e.preventDefault();cmdkRun(_cmdkSel);}
     else if(e.key==='Tab'){e.preventDefault();}   // focus stays trapped in the palette
     else if(e.key==='Escape'){closeCmdk();} });
-  function scrollSel(){ const el=$('#cmdkList').children[_cmdkSel]; if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'}); }
+  function scrollSel(){ const el=$('#cmdk-opt-'+_cmdkSel); if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'}); }
   $('#cmdkOv').addEventListener('click',e=>{ if(e.target.id==='cmdkOv')closeCmdk(); });
 })();
 window.addEventListener('keydown',e=>{
