@@ -12,7 +12,7 @@
 //               in the last year), with "asked" marks that hide a client for 180 days.
 //   Households  clients linked as one household. Each member's lines in force, the lines another member has
 //               with you and they don't (a Medicare plan, dental / vision, hospital, life), with what that line
-//               usually pays you up front; members whose policies have all ended (a win-back). Possible
+//               usually pays you up front; members whose policies all lapsed or were charged back (a win-back). Possible
 //               households to confirm: two clients with the same last name whose first policies were written
 //               within 30 days of each other (couples usually enroll together).
 //
@@ -54,11 +54,13 @@ const surnameOf = name => (String(name || '').split(',')[0] || '').trim().toUppe
 const cleanSource = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, SOURCE_MAX).trim();
 const lineOf = fam => (MEDICARE_PLAN.has(fam) ? 'Medicare plan' : GAP_LINES.includes(fam) ? fam : null);
 
-// In force: not charged back or lost, and paying residual (or written lately and waiting for it to start).
+// In force: not charged back or lost, and paying residual (or an annuity, or written lately and waiting for it).
 function inForce(p, t0) {
   if (p.hasChargeback || p.loss_type) return false;
   if (p.status === 'Yes') return true;
-  return p.status === 'No Residual' && !!p.firstAdvance && t0 - ms(p.firstAdvance) <= 456 * DAY;
+  if (p.status !== 'No Residual') return false;
+  // an annuity often pays no trail at all; anything else written lately is waiting for its residual to start
+  return p.family === 'Annuity' || (!!p.firstAdvance && t0 - ms(p.firstAdvance) <= 456 * DAY);
 }
 // Rough yearly value of a residual stream (average payment x how often it pays), as in followups.js.
 function annualResidual(p) {
@@ -254,7 +256,7 @@ function buildReferrals(pols, asOf, opts) {
     mem.sort((a, b) => String(a.first || '').localeCompare(String(b.first || '')) || a.client.localeCompare(b.client));
     const gaps = [], lost = [];
     for (const m of mem) {
-      if (!m.active) { if (mem.some(o => o !== m && o.active)) lost.push({ id: m.id, client: m.client, lines: [...m.ever] }); continue; }
+      if (!m.active) { if (m.lost && mem.some(o => o !== m && o.active)) lost.push({ id: m.id, client: m.client, lines: [...m.ever] }); continue; }
       for (const ln of GAP_LINES) {
         if (m.lines.has(ln)) continue;
         const has = mem.filter(o => o !== m && o.lines.has(ln));

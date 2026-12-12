@@ -108,6 +108,13 @@ const hE = out.households.find(h => h.members.some(m => m.client === 'TESTER, EV
 eq([hE.gaps.length, hE.lost.map(l => l.client)], [0, ['TESTER, FAY']], 'a member whose policies all ended is a win-back, not a list of gaps');
 eq(hA.members.find(m => m.client === 'SAMPLE, ANN').lines, ['Medicare plan', 'Dental / Vision'], 'lines in force per member');
 eq([out.totals.households, out.totals.gaps, out.totals.lost], [2, 1, 1], 'household totals');
+// an annuity with no trail is still in force; a member with nothing in force and nothing lost isn't a win-back
+const ann2 = [...pols, P({ client: 'TESTER, GUS', policy: 'G1', family: 'Annuity', product: 'ATHENE', advances: 2600, firstAdvance: '2023-01-10', status: 'No Residual' }),
+  P({ client: 'TESTER, HAL', policy: 'H1', firstAdvance: '2023-02-01', status: 'No Residual' })];
+let m2 = applyAction({}, { action: 'link', id: clientId('TESTER, GUS'), with_id: clientId('TESTER, HAL') }, T).state;
+m2 = applyAction(m2, { action: 'link', id: clientId('TESTER, GUS'), with_id: E }, T).state;
+const hG = buildReferrals(ann2, asOf, { state: m2, today: '2026-07-02' }).households[0];
+eq([hG.members.find(m => m.client === 'TESTER, GUS').active, hG.lost], [1, []], 'an annuity paying no trail is in force; never-paid is not a win-back');
 // the client page
 eq(out.by_client[C].by, { id: A, name: 'SAMPLE, ANN', is_client: true }, 'client page: referred by');
 eq(out.by_client[A].sent, [{ id: C, client: 'DEMO, CY' }], 'client page: who they referred');

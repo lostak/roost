@@ -369,6 +369,7 @@ table.rt-t tr.emptyrow td{white-space:normal}
 .ref-pairs h4{margin:0 0 2px;font-size:14px;font-weight:600}
 @media(min-width:641px){table.ref-t th,table.ref-t td{text-align:left}table.ref-t th.num,table.ref-t td.num{text-align:right}}
 table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
+@media(min-width:641px){table.ref-t td:last-child{white-space:nowrap}}
 .ref-cl{margin-bottom:20px}
 .ref-cl h3{margin:0 0 8px}
 .ref-cl-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;font-size:14px;border-bottom:1px solid var(--outline-var)}
@@ -7246,7 +7247,6 @@ function renderRates(){
 })();
 
 const APP_TAG='roost';
-const ON=call=>`onclick="${call}"`;   // HiStak wires the same calls with data-click
 // ================= REFERRALS & HOUSEHOLDS =================
 // DATA.referrals comes from referrals.js (buildReferrals, the same file in Roost and HiStak): referred clients and
 // what they've paid, rolled up to whoever sent them; new referrals to thank; the clients most worth asking; the
@@ -7347,15 +7347,15 @@ function renderReferrals(){
   $('#refThank').innerHTML=(R.thank||[]).length
     ? R.thank.map(r=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refBy(r.by)}</div>`
         +`<small>referred ${refCli(r.client)} &middot; first policy ${fmtDate(r.first)}${r.net?` &middot; ${fmt0(r.net)} so far`:''}</small></div>`
-        +`<div class="ref-acts"><button class="btn tonal" type="button" ${ON(`refAct('thanked','${r.id}')`)}>Thanked</button></div></div>`).join('')
+        +`<div class="ref-acts"><button class="btn tonal" type="button" onclick="refAct('thanked','${r.id}')">Thanked</button></div></div>`).join('')
     : `<p class="hint ref-none">${(R.referred||[]).length?'Every referral from the last year has been thanked.':'Nothing yet. Note who referred a client above, and the thank-you shows up here.'}</p>`;
   // ask for a referral
   const ask=R.ask||[], nAsk=Math.min(ask.length,_refShow.ask);
   $('#refAsk').innerHTML=ask.length
     ? ask.slice(0,nAsk).map(a=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(a.client)}${a.referred_before?` <span class="ref-tag">referred ${a.referred_before}</span>`:''}</div>`
         +`<small>${esc(a.why.charAt(0).toUpperCase()+a.why.slice(1))} &middot; ${fmt0(a.net)} earned</small></div>`
-        +`<div class="ref-acts"><button class="btn ghost" type="button" ${ON(`refAct('asked','${a.id}')`)}>Asked</button></div></div>`).join('')
-      +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" ${ON(`refAct('unask','${a.id}')`)} aria-label="Put ${titleize(a.client)} back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
+        +`<div class="ref-acts"><button class="btn ghost" type="button" onclick="refAct('asked','${a.id}')">Asked</button></div></div>`).join('')
+      +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" onclick="refAct('unask','${a.id}')" aria-label="Put ${titleize(a.client)} back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
     : `<p class="hint ref-none">No one to ask yet: clients show here after six months with you, with a policy in force and no recent chargeback.</p>`;
   const am=$('#refAskMore'); am.hidden=ask.length<=REF_SHOW.ask; am.textContent=_refShow.ask>=ask.length?'Show fewer':`Show all ${ask.length}`;
   $('#refAskCsvBtn').disabled=!ask.length;
@@ -7367,7 +7367,7 @@ function renderReferrals(){
         const gaps=h.gaps.map(g=>`<li class="ref-gap"><b>${refCli(g.client)}</b> has no ${esc(REF_LINE[g.line]||g.line)} with you; ${g.has.map(titleize).join(' and ')} ${g.has.length>1?'do':'does'}.${g.typical?` <span class="ref-worth">usually ${fmt0(g.typical)} up front</span>`:''}</li>`)
           .concat(h.lost.map(l=>`<li class="ref-gap lost"><b>${refCli(l.client)}</b>: every policy has ended${l.lines.length?` (${l.lines.map(x=>esc(REF_LINE[x]||x)).join(', ')})`:''}. A win-back call while the household is still with you.</li>`)).join('');
         return `<div class="ref-hh"><div class="ref-hh-head"><b>${sur} household</b><small>${chkPlural(h.members.length,'client','clients')} &middot; ${chkPlural(h.policies,'policy','policies')} in force &middot; ${fmt0(h.net)} earned</small></div>`
-          +`<div class="ref-mem">`+h.members.map(m=>`<div class="ref-m"><div class="ref-m-name">${refCli(m.client)}<button class="ref-x" type="button" title="Take out of this household" aria-label="Take ${titleize(m.client)} out of this household" ${ON(`refAct('unlink','${m.id}')`)}>&times;</button></div><div class="ref-m-lines">${refLines(m.lines)}</div></div>`).join('')+`</div>`
+          +`<div class="ref-mem">`+h.members.map(m=>`<div class="ref-m"><div class="ref-m-name">${refCli(m.client)}<button class="ref-x" type="button" title="Take out of this household" aria-label="Take ${titleize(m.client)} out of this household" onclick="refAct('unlink','${m.id}')">&times;</button></div><div class="ref-m-lines">${refLines(m.lines)}</div></div>`).join('')+`</div>`
           +(gaps?`<ul class="ref-gaps">${gaps}</ul>`:`<p class="hint ref-ok">&#10003; Everyone has the same lines with you.</p>`)+`</div>`;
       }).join('')
     : `<p class="hint ref-none">No households yet. Note two clients who live together above, or confirm one below, and you&rsquo;ll see what each has with you and what the other is missing.</p>`;
@@ -7376,8 +7376,8 @@ function renderReferrals(){
   $('#refPairsWrap').hidden=!P.length;
   $('#refPairs').innerHTML=P.slice(0,nP).map(p=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(p.a.client)} &amp; ${refCli(p.b.client)}</div>`
       +`<small>first policies ${p.days===0?'the same day':p.days===1?'a day apart':p.days+' days apart'} (${fmtDate(p.a.first)}${p.days?' and '+fmtDate(p.b.first):''})</small></div>`
-      +`<div class="ref-acts"><button class="btn tonal" type="button" ${ON(`refAct('pair_link','${p.a.id}','${p.b.id}')`)}>Same household</button>`
-      +`<button class="btn ghost" type="button" ${ON(`refAct('no_pair','${p.id}')`)}>No</button></div></div>`).join('');
+      +`<div class="ref-acts"><button class="btn tonal" type="button" onclick="refAct('pair_link','${p.a.id}','${p.b.id}')">Same household</button>`
+      +`<button class="btn ghost" type="button" onclick="refAct('no_pair','${p.id}')">No</button></div></div>`).join('');
   const pm=$('#refPairsMore'); pm.hidden=P.length<=REF_SHOW.pairs; pm.textContent=_refShow.pairs>=P.length?'Show fewer':`Show all ${P.length}`;
   // who sends you business
   const W=R.referrers||[];
@@ -7399,12 +7399,12 @@ function renderClientRef(name){
   const me=(R.by_client||{})[c.id]||{}, h=me.household?(R.households||[]).find(x=>x.id===me.household):null;
   const parts=[];
   parts.push(me.by
-    ? `<div class="ref-cl-row"><span class="ref-cl-k">Referred by</span><span>${refBy(me.by)}</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refStart('refer','${c.id}')`)}>Change</button><button class="ref-lb" type="button" ${ON(`refAct('unrefer','${c.id}')`)}>Remove</button></span></div>`
-    : `<div class="ref-cl-row"><span class="ref-cl-k">Referred by</span><span class="hint">not noted</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refStart('refer','${c.id}')`)}>Note who referred them</button></span></div>`);
+    ? `<div class="ref-cl-row"><span class="ref-cl-k">Referred by</span><span>${refBy(me.by)}</span><span class="ref-cl-acts"><button class="ref-lb" type="button" onclick="refStart('refer','${c.id}')">Change</button><button class="ref-lb" type="button" onclick="refAct('unrefer','${c.id}')">Remove</button></span></div>`
+    : `<div class="ref-cl-row"><span class="ref-cl-k">Referred by</span><span class="hint">not noted</span><span class="ref-cl-acts"><button class="ref-lb" type="button" onclick="refStart('refer','${c.id}')">Note who referred them</button></span></div>`);
   if((me.sent||[]).length) parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Referred</span><span>${me.sent.map(s=>refCli(s.client)).join(' &middot; ')}</span></div>`);
   if(h){ const gaps=h.gaps.filter(g=>g.id===c.id).map(g=>REF_LINE[g.line]||g.line);
-    parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Household</span><span>${h.members.filter(m=>m.id!==c.id).map(m=>refCli(m.client)).join(' &middot; ')}${gaps.length?` <span class="ref-tag">no ${esc(gaps.join(', '))} with you</span>`:''}</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refAct('unlink','${c.id}')`)}>Take out</button></span></div>`); }
-  else parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Household</span><span class="hint">not noted</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refStart('link','${c.id}')`)}>Add who they live with</button></span></div>`);
+    parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Household</span><span>${h.members.filter(m=>m.id!==c.id).map(m=>refCli(m.client)).join(' &middot; ')}${gaps.length?` <span class="ref-tag">no ${esc(gaps.join(', '))} with you</span>`:''}</span><span class="ref-cl-acts"><button class="ref-lb" type="button" onclick="refAct('unlink','${c.id}')">Take out</button></span></div>`); }
+  else parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Household</span><span class="hint">not noted</span><span class="ref-cl-acts"><button class="ref-lb" type="button" onclick="refStart('link','${c.id}')">Add who they live with</button></span></div>`);
   box.innerHTML=`<div class="card ref-cl"><h3>Referrals &amp; household</h3>${parts.join('')}</div>`;
 }
 // CSVs
