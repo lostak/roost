@@ -314,8 +314,8 @@ table.rt-t tr.emptyrow td{white-space:normal}
   #rtKpis .card{padding:14px}
   #rtKpis .kpi .val{font-size:22px}
   table.rt-t td.rt-c,table.rt-t td.rt-y{min-width:0;white-space:normal}
-  table.mcards.rt-t td.rt-c{grid-column:1/-1}
-  table.mcards.rt-t td.rt-y{padding-top:2px}
+  table.rt-t td.rt-c{grid-column:1/-1}
+  table.rt-t td.rt-y{padding-top:2px}
   .rt-chg{gap:10px}
   .rt-chg .rt-arrow{min-width:58px}
   .rt-chg .rt-ft{display:block;margin:2px 0 0}
@@ -5079,8 +5079,8 @@ function openClient(name,policy,from){
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
-  _cliBackView=from==='followups'||from==='season'?from:'clients';
-  $('#cliBack').innerHTML='&larr; Back to '+({followups:'follow-ups',season:'AEP &amp; OEP'}[_cliBackView]||'clients');
+  _cliBackView=from==='followups'||from==='season'||from==='rates'?from:'clients';
+  $('#cliBack').innerHTML='&larr; Back to '+({followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates'}[_cliBackView]||'clients');
   $('#cliDetailName').textContent=c.client;
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
@@ -5353,7 +5353,7 @@ function fuFilter(k){ fuKind=(FU_KINDS[k]||k==='all')?k:'all'; fuLimit=50; try{l
 function fuToggleDone(){ const sd=$('#fuShowDone'); fuShowAll=!!(sd&&sd.checked); fuLimit=50; renderFollowups(); }
 function fuMore(){ fuLimit+=50; renderFollowups(); }
 function fuOpenClient(id){ const it=fuItems().find(x=>x.id===id); if(it) openClient(it.client,null,'followups'); }
-function cliGoBack(){ gotoView(_cliBackView==='followups'||_cliBackView==='season'?_cliBackView:'clients'); }
+function cliGoBack(){ gotoView(_cliBackView==='followups'||_cliBackView==='season'||_cliBackView==='rates'?_cliBackView:'clients'); }
 // Done / Snooze 2 wk / Reopen. Undo puts back exactly the mark that was there.
 function fuAct(id,action,quiet,restore){
   const it=fuItems().find(x=>x.id===id); if(!it) return;
@@ -7106,7 +7106,7 @@ function renderRates(){
   v.addEventListener('click',e=>{
     const cli=e.target.closest('a.chk-cli');
     if(cli){ e.preventDefault(); const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
-      openClient(decodeURIComponent(cli.dataset.client)); return; }
+      openClient(decodeURIComponent(cli.dataset.client),null,'rates'); return; }   // Back returns here
     const pol=e.target.closest('a.chk-pol');
     if(pol){ e.preventDefault(); gotoView('policies'); const q=$('#polSearch'); if(q){ q.value=pol.dataset.policy; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); } return; }
     const ck=e.target.closest('a.rt-chk');
