@@ -4998,8 +4998,8 @@ function openClient(name,policy,from){
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
-  _cliBackView=from==='followups'?'followups':'clients';
-  $('#cliBack').innerHTML='&larr; Back to '+(_cliBackView==='followups'?'follow-ups':'clients');
+  _cliBackView=from==='followups'||from==='season'?from:'clients';
+  $('#cliBack').innerHTML='&larr; Back to '+({followups:'follow-ups',season:'AEP &amp; OEP'}[_cliBackView]||'clients');
   $('#cliDetailName').textContent=c.client;
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
@@ -5272,7 +5272,7 @@ function fuFilter(k){ fuKind=(FU_KINDS[k]||k==='all')?k:'all'; fuLimit=50; try{l
 function fuToggleDone(){ const sd=$('#fuShowDone'); fuShowAll=!!(sd&&sd.checked); fuLimit=50; renderFollowups(); }
 function fuMore(){ fuLimit+=50; renderFollowups(); }
 function fuOpenClient(id){ const it=fuItems().find(x=>x.id===id); if(it) openClient(it.client,null,'followups'); }
-function cliGoBack(){ gotoView(_cliBackView==='followups'?'followups':'clients'); }
+function cliGoBack(){ gotoView(_cliBackView==='followups'||_cliBackView==='season'?_cliBackView:'clients'); }
 // Done / Snooze 2 wk / Reopen. Undo puts back exactly the mark that was there.
 function fuAct(id,action,quiet,restore){
   const it=fuItems().find(x=>x.id===id); if(!it) return;
@@ -7182,7 +7182,7 @@ function exportSeasonCallsCsv(){
     const a=e.target.closest('a.sea-cli'); if(!a) return;
     e.preventDefault();   // one Back step returns here: only the client's own address goes in the history
     const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
-    openClient(decodeURIComponent(a.dataset.client));
+    openClient(decodeURIComponent(a.dataset.client),null,'season');
   });
 })();
 
