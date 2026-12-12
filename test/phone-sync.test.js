@@ -14,6 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
 const SHIM = read('android/web/android-shim.js');
 const RUNTIME = read('mobile/mobile-runtime.js');
+const { PATCHES, applyAndroidWording } = require('../android/scripts/android-wording.js');
 
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); pass++; };
@@ -27,14 +28,17 @@ const syncFile = (made, recs) => zlib.gzipSync(JSON.stringify({ v: 1, made, sour
 const THREE = [rec('2026-10-02', 300), rec('2026-10-09', 310), rec('2026-10-16', 320)];
 
 // A page: the shim (only when `bridge` is given) then the runtime, as android/scripts/build-web.js orders them.
+// Elements the runtime writes to (Sync button, status line, count), so tests can read what the dialog says.
+function el() { return { textContent: '', innerHTML: '', disabled: false, style: {}, classList: { toggle() {}, add() {}, remove() {} } }; }
 function page(bridge) {
   const target = new EventTarget(), events = [];
+  const els = { rmSyncGo: el(), rmSyncStatus: el(), rmCount: el(), rmSyncBtn: el(), rmSyncModal: el(), rmWipeC: el() };
   const win = {
     setTimeout, clearTimeout, Promise, JSON, Object, Array, String, Number, Math, Date, Error, console, atob, btoa,
     URLSearchParams, Response, Uint8Array, CustomEvent,
     addEventListener: (t, f) => target.addEventListener(t, f),
     dispatchEvent: e => { if (e.type === 'roost:source') events.push(e.detail); return target.dispatchEvent(e); },
-    document: { hidden: false, addEventListener() {}, getElementById() { return null; } },
+    document: { hidden: false, addEventListener() {}, getElementById: id => els[id] || null },
     pako: { ungzip: (u8, o) => zlib.gunzipSync(Buffer.from(u8)).toString(o && o.to === 'string' ? 'utf8' : undefined) },
     RoostCore: {}, RoostBuffer: Buffer,
   };
@@ -43,7 +47,7 @@ function page(bridge) {
   vm.createContext(win);
   vm.runInContext(SHIM, win, { filename: 'android-shim.js' });
   vm.runInContext(RUNTIME, win, { filename: 'mobile-runtime.js' });
-  return { win, events };
+  return { win, events, els };
 }
 // Fake MainActivity.Bridge. `desk` is the desktop answer ({error} = unreachable); `file` is the picked sync file.
 function bridge(o) {
@@ -121,6 +125,29 @@ async function phone(o) {
   await e.sync(true);
   eq([e.win.RoostSource.state, e.win.RoostSource.count, e.win.RoostSource.at], ['unreachable', 0, null], 'first run, desktop down: unreachable, nothing yet');
 
+  // The dialog speaks of the desktop on Android: Sync button, idle status (mentions Tailscale), last-sync line.
+  {
+    const f = await phone({ desk: () => ({ error: 'x' }) });
+    f.RM.openSync();
+    eq(f.els.rmSyncGo.textContent, 'Sync from desktop', 'Android: the dialog button says Sync from desktop');
+    ok(/desktop over Tailscale/.test(f.els.rmSyncStatus.textContent) && !/Google Drive/.test(f.els.rmSyncStatus.textContent),
+      'Android: before any sync, the status line says it pulls from the desktop over Tailscale');
+    a.RM.openSync();
+    ok(/^Last synced .* · desktop data from /.test(a.els.rmSyncStatus.textContent), 'Android: after a sync, the status line says desktop data');
+    // An unreadable picked file is reported as such, not as "Google Drive didn't answer".
+    const g = await phone({ desk: () => ({ error: 'the desktop answered 502' }), file: 'bm90IGd6aXA=', fileMade: now });
+    await g.sync(false);
+    ok(/^Sync failed: that isn’t roost-sync\.json\.gz/.test(g.els.rmSyncStatus.textContent) && !/Google Drive/.test(g.els.rmSyncStatus.textContent),
+      'Android: a bad picked file gets its own message, not a Google Drive one: ' + g.els.rmSyncStatus.textContent);
+  }
+  // Roost Mobile on claude.ai (no bridge) keeps its laptop / Google Drive wording.
+  {
+    const w = page(null);
+    w.win.RM.openSync();
+    eq(w.els.rmSyncGo.textContent, 'Sync from laptop', 'claude.ai: the dialog button still says Sync from laptop');
+    ok(/Google Drive/.test(w.els.rmSyncStatus.textContent), 'claude.ai: the status line still talks about Google Drive');
+  }
+
   // Tapping the chip opens the Sync & data dialog.
   let opened = 0; a.RM.openSync = () => { opened++; };
   a.win.dispatchEvent(new CustomEvent('roost:source-open'));
@@ -132,6 +159,26 @@ async function phone(o) {
     const anchors = [...build.matchAll(/\brep\(\s*('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")\s*,/g)].map(m => new Function('return ' + m[1])());
     ok(anchors.length >= 10, 'found the build patches (' + anchors.length + ')');
     for (const s of anchors) ok(html.includes(s), 'index.html still has the text mobile/build.js patches: ' + s.slice(0, 70));
+  }
+
+  // The Android build rewords Roost Mobile's build (android/scripts/android-wording.js). Each patch's text must be
+  // in mobile/build.js (which writes it into the page), and afterwards the Sync & data dialog must fit Tailscale sync.
+  {
+    const build = read('mobile/build.js');
+    ok(PATCHES.length >= 6, 'found the Android wording patches (' + PATCHES.length + ')');
+    for (const [from, , label] of PATCHES) ok(build.includes(from), 'mobile/build.js still has the text Android rewords: ' + label);
+    const dlg = t => t.slice(t.indexOf('id="rmSyncModal"'), t.indexOf('id="rmToast"'));
+    const mob = dlg(build), andr = dlg(applyAndroidWording(build));
+    ok(mob.length > 500 && andr.length > 500, 'found the Sync & data dialog in the build');
+    for (const s of ['Sync from laptop', 'No Google Drive', 'signed in to Claude', 'Roost Mobile'])
+      ok(!andr.includes(s), 'Android dialog no longer says "' + s + '"');
+    for (const s of ['>Sync from desktop</button>', 'over Tailscale', 'on this phone', 'Roost on your desktop'])
+      ok(andr.includes(s), 'Android dialog says "' + s + '"');
+    for (const s of ['>Sync from laptop</button>', 'No Google Drive set up?', 'signed in to Claude on'])
+      ok(mob.includes(s), 'Roost Mobile (claude.ai) dialog keeps "' + s + '"');
+    const built = applyAndroidWording(build);
+    ok(!/label:'Sync from laptop'|aria-label="Sync from laptop"/.test(built), 'Android header button and command palette say Sync from desktop');
+    assert.throws(() => applyAndroidWording('<html></html>'), /Android wording cannot find/); pass++;
   }
 
   console.log(`phone-sync: ${pass} checks passed`);

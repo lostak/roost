@@ -203,14 +203,17 @@ Two ways to add a weekly statement:
 
 ## Roost on your phone
 
-The Android app runs Roost's own dashboard and math on the phone. It gets your statements from your
-computer through a file in a cloud-synced folder, with no Claude account and no Google sign-in setup.
+The Android app runs Roost's own dashboard and math on the phone, with no Claude account and no Google
+sign-in setup. When the phone and the desktop are both on your Tailscale tailnet, **⇅ → Sync from desktop**
+pulls the statements straight from Roost on the desktop (every time the app opens, too); nothing goes
+through a cloud service. Setup is in [`android/README.md`](android/README.md). If the desktop can't be
+reached, Roost reads a file from a cloud-synced folder instead:
 
 1. **On the computer:** in the Windows app's tray menu choose **Set phone sync auto-save location…** and pick a folder
    in Google Drive for desktop, OneDrive or Dropbox (or set `mobile_sync_dir` in `config.json`). After
    every scan Roost writes `roost-sync.json.gz` there: the statement numbers and the settings the math
    uses, never PDFs, file paths or API keys.
-2. **On the phone:** install the same cloud app, open Roost, tap **⇅ → Sync from laptop**, and pick
+2. **On the phone:** install the same cloud app, open Roost, tap **⇅ → Sync from desktop**, and pick
    `roost-sync.json.gz` in that folder. You pick it once; after that Roost syncs every time it opens.
 
 **Phone sync button.** **⇅ Phone sync** in Roost's top bar offers both ways:
@@ -218,7 +221,7 @@ computer through a file in a cloud-synced folder, with no Claude account and no 
   `roost-sync.json.gz` there after every scan. A cloud folder keeps the phone current; a local
   folder keeps the file current, and you send it to the phone yourself.
 - **Save a one-time copy…** saves a one-time `roost-sync.json.gz` anywhere. Send it to the phone (email,
-  USB, Drive in a browser) and pick it from **Sync from laptop**. Save a new one after new statements.
+  USB, Drive in a browser) and pick it from **⇅ → Sync from desktop**. Save a new one after new statements.
 
 Statements live in the app's private storage on the phone. PDFs uploaded on the phone are parsed there
 and only their numbers are kept; they don't flow back to the computer. The AI summary/ask isn't
@@ -454,7 +457,7 @@ data, use **Change Roost folder…**. Don't run `Start-Roost.bat` at the same ti
 
 **The phone says it can't read the sync file, or it's out of date.**
 Check that `roost-sync.json.gz` exists in your sync folder on the computer and that the cloud app has
-finished uploading it. If the phone shows an error, tap **Sync from laptop** again and re-pick the file.
+finished uploading it. If the phone shows an error, tap **Sync from desktop** again and re-pick the file.
 
 **Convention points don't match ASB's dashboard.**
 ASB counts everything paid through today; Roost counts the statements it has. Add the latest

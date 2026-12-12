@@ -4,6 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { applyAndroidWording } = require("./android-wording.js");
 
 const root = path.resolve(__dirname, "..", "..");
 const mobile = path.join(root, "mobile");
@@ -11,7 +12,8 @@ const tmp = path.join(mobile, "dist", "android-base.html");
 try { execFileSync(process.execPath, [path.join(mobile, "build.js"), root, tmp], { stdio: "inherit" }); }
 catch (e) { process.exit(e.status || 1); }   // build.js already said what went wrong
 
-let html = fs.readFileSync(tmp, "utf8");
+// Sync & data wording for the desktop-over-Tailscale flow (see android-wording.js).
+let html = applyAndroidWording(fs.readFileSync(tmp, "utf8"));
 const shim = fs.readFileSync(path.join(__dirname, "..", "web", "android-shim.js"), "utf8");
 const chartSrc = path.join(mobile, "vendor", "chart.js-4.4.1", "package", "dist", "chart.umd.js");
 if (!fs.existsSync(chartSrc)) throw new Error("missing " + chartSrc + " (npm pack chart.js@4.4.1 into mobile/vendor)");

@@ -1,7 +1,8 @@
 /* Roost for Android: stands in for the Claude artifact runtime that Roost Mobile was built for.
  * window.claude.use(...) answers with phone-side versions of the same capabilities:
  *   db        -> statements and settings saved privately in the app on this phone
- *   mcp       -> "Google Drive" sync reads roost-sync.json.gz through the Android file picker
+ *   mcp       -> "Google Drive" sync: pulls from Roost on the desktop over Tailscale, falling back to
+ *                roost-sync.json.gz picked once through the Android file picker
  *   downloads -> saves to the phone's Downloads folder
  *   sample    -> not available (no Claude inside the app), so AI summary/ask stay off
  * window.RoostAndroid is the native bridge (MainActivity.Bridge). */
@@ -90,7 +91,7 @@
         var info = null; try { info = JSON.parse(B.syncFileInfo() || 'null'); } catch (e) {}
         if (!info && auto) throw { code: 'desktop_unreachable', message: AInfo.desktop.error };
         if (!info) {
-          if (window.RM && RM.toast) RM.toast('Pick roost-sync.json.gz in your Google Drive (Roost Mobile folder)', 5000);
+          if (window.RM && RM.toast) RM.toast('Desktop not reachable. Pick roost-sync.json.gz in your phone-sync folder (Google Drive, OneDrive or Dropbox)', 6000);
           try { info = JSON.parse((await nativeAsync('pickSyncFile')) || 'null'); } catch (e) { info = null; }
         }
         return { payload: { files: info ? [{ id: 'android-sync-file', name: info.name, modifiedTime: info.modified || null }] : [] } };

@@ -307,6 +307,8 @@
   //   from:  desktop (Android, over Tailscale) | file (picked roost-sync.json.gz) | drive (Google Drive connector)
   //   count: statements in that sync · at: when this phone synced · made: when the laptop wrote the data · note: why
   var IS_ANDROID = !!window.RoostAndroid;
+  // Where synced data comes from: the Android app pulls from Roost on the desktop; Roost Mobile reads what the laptop saved to Drive.
+  var HOST = IS_ANDROID ? 'desktop' : 'laptop';
   var liveSource = null, lastSourceJson = '';
   function viaOf(fileId) { return fileId === 'desktop' ? 'desktop' : fileId === 'android-sync-file' ? 'file' : 'drive'; }
   function lastSync() { var m = RM.syncMeta; return m && m.synced_at ? m : null; }
@@ -336,6 +338,8 @@
   function driveErrText(e) {
     var c = e && e.code;
     if (c === 'desktop_unreachable') { var dm = String(e.message || 'couldn’t reach the desktop'); dm = dm.charAt(0).toUpperCase() + dm.slice(1); return dm + (/[.?!]$/.test(dm) ? '' : '.') + ' Showing what’s already on this phone.'; }
+    // The Android app has no Google Drive connector: its errors (e.g. an unreadable picked file) carry their own message.
+    if (IS_ANDROID) return (e && e.message) ? 'Sync failed: ' + e.message : 'Sync failed.';
     if (c === 'server_not_connected' || c === 'selection_required') return 'Google Drive isn’t connected. Add it in claude.ai Settings → Connectors, then try again.';
     if (c === 'needs_reauth') return 'Google Drive needs reconnecting in claude.ai Settings → Connectors.';
     if (c === 'not_in_manifest' || c === 'approval_required' || c === 'consent_required') return 'Roost Mobile needs your OK to read Google Drive. Tap Sync again and choose Allow.';
@@ -427,9 +431,9 @@
       if (cfgChanged.length) parts.push('settings updated');
       var msg = parts.length ? parts.join(' · ') : 'Already up to date';
       if (r.failed) msg += ' · ' + r.failed + ' couldn’t be saved — tap Sync to retry';
-      if (held) msg += ' · ' + held + ' statements missing from the laptop file were kept (too many to remove automatically)';
+      if (held) msg += ' · ' + held + ' statements missing from the ' + (IS_ANDROID ? 'desktop’s data' : 'laptop file') + ' were kept (too many to remove automatically)';
       if (fallback) msg = 'Couldn’t reach the desktop, so this came from the sync file. ' + msg;
-      say(msg + '. Laptop data from ' + niceWhen(obj.made || f.modifiedTime) + '.', !!r.failed);
+      say(msg + '. ' + (IS_ANDROID ? 'Desktop' : 'Laptop') + ' data from ' + niceWhen(obj.made || f.modifiedTime) + '.', !!r.failed);
       if (r.failed) setSource('error', { note: r.failed + ' statements couldn’t be saved' });
       else setSource(fallback ? 'fallback' : 'ok', { from: via, count: recs.length, at: syncedAt, made: obj.made || f.modifiedTime || null, note: fallback ? desktopError() : null });
       toast(parts.length ? 'Synced: ' + parts.join(', ') : 'Up to date');
@@ -494,11 +498,11 @@
     return RM.recs.length + ' statements' + (RM.recs.length ? ' (' + shortDate(RM.recs[0].date) + ' – ' + shortDate(RM.recs[RM.recs.length - 1].date) + ')' : '') + (mob ? ' · ' + mob + ' added on this phone' : '');
   }
   function updateSyncUi() {
-    var b = $('rmSyncGo'); if (b) { b.disabled = !!RM.syncing; b.textContent = RM.syncing ? 'Syncing…' : 'Sync from laptop'; }
+    var b = $('rmSyncGo'); if (b) { b.disabled = !!RM.syncing; b.textContent = RM.syncing ? 'Syncing…' : 'Sync from ' + HOST; }
     var hb = $('rmSyncBtn'); if (hb) hb.classList.toggle('rm-spin', !!RM.syncing);
     var st = $('rmSyncStatus');
     if (st) {
-      var t = RM.syncStatus ? RM.syncStatus.text : (RM.syncMeta ? 'Last synced ' + niceWhen(RM.syncMeta.synced_at) + ' · laptop data from ' + niceWhen(RM.syncMeta.made || RM.syncMeta.modifiedTime) : (IS_ANDROID ? 'Pulls the latest statements and settings from Roost on your desktop.' : 'Pulls the latest statements and settings Roost saved to your Google Drive.'));
+      var t = RM.syncStatus ? RM.syncStatus.text : (RM.syncMeta ? 'Last synced ' + niceWhen(RM.syncMeta.synced_at) + ' · ' + HOST + ' data from ' + niceWhen(RM.syncMeta.made || RM.syncMeta.modifiedTime) : (IS_ANDROID ? 'Pulls the latest statements and settings from Roost on your desktop over Tailscale. Keep Tailscale connected on this phone and the desktop.' : 'Pulls the latest statements and settings Roost saved to your Google Drive.'));
       st.textContent = t; st.style.color = RM.syncStatus && RM.syncStatus.bad ? 'var(--error,#b3261e)' : '';
     }
     var c = $('rmCount'); if (c) c.textContent = countText();
@@ -515,7 +519,7 @@
     var m = $('rmSyncModal'); if (m) m.addEventListener('keydown', function (e) { if (e.key === 'Escape') RM.closeSync(); });
     // File organizing works on the laptop's folders; on the phone, say so instead.
     var org = $('organizeResult'); var card = org && org.closest('.card');
-    if (card) card.innerHTML = '<h3>Organize files</h3><p class="hint">Renaming and re-filing statement PDFs runs in Roost on the laptop, where the files are. Statements added on this phone keep only their numbers.</p>';
+    if (card) card.innerHTML = '<h3>Organize files</h3><p class="hint">Renaming and re-filing statement PDFs runs in Roost on the ' + HOST + ', where the files are. Statements added on this phone keep only their numbers.</p>';
     updateSyncUi();
   });
 
