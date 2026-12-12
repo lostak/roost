@@ -856,6 +856,43 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .hist-pols::-webkit-scrollbar{display:none}
   .hist-pols button{flex:none}
 }
+/* getting started (the checklist on Home) */
+.card.onb{margin:0 0 18px;padding:18px 20px 8px}
+.onb-head{display:flex;align-items:center;gap:14px}
+.onb-count{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}
+.onb-count b{font-size:19px}
+.onb-titles{flex:1;min-width:0}
+.onb-titles h3{margin:0;font-size:17px}
+.onb-sub{margin:2px 0 0;font-size:13px;color:var(--on-surface-var)}
+.onb-hide{flex:0 0 auto;padding:6px 13px;font-size:13px}
+.onb-bar{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;margin:14px 0 6px}
+.onb-fill{display:block;height:100%;width:0;border-radius:3px;background:var(--grad-brand);transition:width .3s}
+.onb-list{list-style:none;margin:0;padding:0}
+.onb-step{display:flex;align-items:flex-start;gap:12px;padding:12px 2px;border-top:1px solid var(--outline-var)}
+.onb-step:first-child{border-top:0}
+.onb-mark{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;
+  border:1.5px solid var(--outline-var);color:var(--on-surface-var)}
+.onb-step.is-next .onb-mark{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.onb-step.is-done .onb-mark{border-color:var(--pos);background:var(--pos);color:#fff;font-weight:700}
+.onb-main{flex:1;min-width:0}
+.onb-t{font-weight:650;font-size:14.5px;margin-top:4px}
+.onb-step.is-done .onb-t,.onb-step.is-skipped .onb-t{font-weight:500;color:var(--on-surface-var)}
+.onb-step.is-done .onb-t{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--on-surface-var) 50%,transparent)}
+.onb-d{font-size:13px;line-height:1.45;color:var(--on-surface-var);margin-top:3px}
+.onb-step.is-done .onb-d{font-size:12.5px}
+.onb-tag{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--on-surface-var);background:var(--surface-3);border-radius:8px;padding:1px 7px;margin-left:6px;text-decoration:none}
+.onb-acts{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:1px}
+.onb-acts .btn{padding:6px 13px;font-size:13px;white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:640px){
+  .card.onb{padding:16px 14px 6px}
+  .onb-step{flex-wrap:wrap;gap:8px 12px}
+  .onb-main{flex-basis:calc(100% - 40px)}
+  .onb-acts{flex-basis:100%;justify-content:flex-start;padding-left:40px}
+  .onb-step.is-done{padding:9px 2px}
+  .onb-step.is-done .onb-d{display:none}
+}
 /* follow-ups: who to call */
 .fu-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px}
 .fu-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -1200,6 +1237,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
       <!-- WELCOME / HOME (narrated landing; the full dashboard is one tap away) -->
       <section class="view active" id="view-welcome">
+        <!-- Getting started: shown until every step is done or skipped, or you hide it -->
+        <div class="card onb" id="onbCard" role="region" aria-labelledby="onbTitle" style="display:none">
+          <div class="onb-head">
+            <div class="onb-count" aria-hidden="true"><b id="onbDone">0</b><span id="onbTotal">/5</span></div>
+            <div class="onb-titles"><h3 id="onbTitle">Getting started</h3><p class="onb-sub" id="onbSub"></p></div>
+            <button class="btn ghost onb-hide" onclick="onbAct('hide')" title="Hide this checklist (bring it back from Search: &ldquo;Getting started&rdquo;)">Hide</button>
+          </div>
+          <div class="onb-bar" role="progressbar" aria-labelledby="onbTitle" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="onbBar"><span class="onb-fill" id="onbFill"></span></div>
+          <ol class="onb-list" id="onbList"></ol>
+        </div>
         <div class="wel-hero">
           <span class="wel-verdict"><span class="dot"></span> <span id="welVerdict">Your book at a glance</span></span>
           <p class="wel-hlabel" id="welHlabel">Your book of business is worth</p>
@@ -2815,6 +2862,7 @@ function render(){
   renderHealth();
   renderKpis();
   renderHubs();
+  renderOnboarding();
   renderWelcome();
   renderHomeChange();
   applyMaturityNotes();
@@ -3761,7 +3809,7 @@ async function saveGoal(){
   if(isFinite(net)&&net>0) local[year]={net:Math.round(net)}; else delete local[year];
   try{localStorage.setItem('roostGoals',JSON.stringify(local));}catch(e){}
   DATA.goals.config=Object.assign({},DATA.goals.config,local);
-  renderGoals();
+  renderGoals(); renderOnboarding();
   // 2) also persist to config.json on the server (needs the updated server running)
   $('#goalSaveMsg').textContent='Saving…';
   try{
@@ -4359,7 +4407,7 @@ const TOUR_STEPS=[
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
   {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export Excel</b> hands you the whole workbook.'},
-  {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; and reopen this anytime with the <b>?</b> button. Happy selling!'},
+  {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
 ];
 let _tourI=0;
 function startTour(){ _tourI=0; renderTour(); const m=$('#tourModal'); m.classList.add('open'); }
@@ -4593,6 +4641,109 @@ function openClient(name,policy,from){
 }
 document.addEventListener('click',e=>{const tr=e.target.closest('#cliTable tbody tr[data-client]');
   if(tr)openClient(decodeURIComponent(tr.dataset.client));});
+
+// ================= GETTING STARTED: the checklist on Home =================
+// Takes a new book from its first statements to a dashboard worth trusting; the same steps as HiStak's
+// (less its two-step sign-in, which Roost has no use for: nothing leaves your computer). Each step is checked
+// off from what Roost already holds (statements, the Review list, the convention level, this year's goal), so
+// nothing extra is tracked. The only saved state is profile.onboarding = {hidden, skipped: [step ids]}, kept in
+// this browser and saved through /api/profile, like the other settings.
+const ONB_FULL_MONTHS=12;                 // a year of statements makes retention, trends and book value reliable
+const ONB_SKIPPABLE=['history','prefs','goal'];
+const ONB_IC={upload:'&#8613;',history:'&#128197;',review:'&#9873;',prefs:'&#9992;&#65038;',goal:'&#127919;'};
+const ONB_GO={upload:[()=>openUpload(),'Add statements'],history:[()=>openUpload(),'Add older ones'],review:[()=>gotoView('review'),'Open Review'],
+  prefs:[()=>gotoView('convention'),'Set level'],goal:[()=>gotoView('goals'),'Set a goal']};
+let _onbSaveT=null;
+function onbClean(s){
+  s=(s&&typeof s==='object')?s:{};
+  const skipped=Array.isArray(s.skipped)?[...new Set(s.skipped.map(String).filter(id=>ONB_SKIPPABLE.includes(id)))]:[];
+  return {hidden:s.hidden===true,skipped};
+}
+function loadOnbState(){
+  let local=null; try{ local=JSON.parse(localStorage.getItem('roostOnboarding')||'null'); }catch(e){}
+  return onbClean(local||(DATA&&DATA.onboarding)||{});
+}
+function saveOnbState(st){
+  st=onbClean(st);
+  try{ localStorage.setItem('roostOnboarding',JSON.stringify(st)); }catch(e){}
+  if(DATA) DATA.onboarding=st;
+  clearTimeout(_onbSaveT);
+  _onbSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({onboarding:st})})
+    .then(r=>{ if(r.ok) try{ localStorage.removeItem('roostOnboarding'); }catch(e){} }).catch(()=>{}),400);
+}
+// The steps, from the data: D is DATA; st the saved {hidden, skipped}; level / goals: the convention level and
+// goals as saved (this browser's included).
+function onbChecklist(D,st,level,goals){
+  D=D||{}; st=onbClean(st);
+  const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`, cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+  const n=D.statement_count||0, months=(D.maturity&&D.maturity.months_span)||0, rc=(D.review&&D.review.counts)||{};
+  const year=(D.goals&&D.goals.current_year)||new Date().getFullYear(), g=(goals||{})[String(year)];
+  const steps=[];
+  steps.push({id:'upload',title:'Add your first statement',
+    detail:n?`${plural(n,'statement')} read and filed.`:'Upload a commission-statement PDF (or drop it in your Statements folder); Roost reads it and files it by its own date.',done:n>0});
+  const histDone=months>=ONB_FULL_MONTHS;
+  steps.push({id:'history',title:'Add your past statements',
+    detail:histDone?`${plural(n,'statement')} covering ${months} months: enough history for trends and retention.`
+      :(n?`${plural(n,'statement')} so far, covering ${plural(Math.max(1,months),'month')}. `:'')
+        +'A full year of statements makes retention, residual trends and book value reliable. Add older ones, or tell Roost that&rsquo;s all you have.',
+    done:histDone,skip:'That&rsquo;s all I have'});
+  const flagged=rc.flagged||0, gaps=rc.gaps||0, missing=rc.missing_est||0, reviewDone=n>0&&flagged===0&&gaps===0, parts=[];
+  if(flagged) parts.push(`${plural(flagged,'statement')} to look at`);
+  if(gaps) parts.push(`${plural(missing||gaps,'statement')} may be missing`);
+  steps.push({id:'review',title:'Check the Review list',
+    detail:!n?'Once statements are in, Roost flags any that didn&rsquo;t read cleanly and weeks that look missing.'
+      :reviewDone?'Every statement read cleanly and no weeks look missing.'
+      :`${cap(parts.join('; '))}. Re-add or add them, or mark a gap as not missing, so a wrong figure doesn&rsquo;t skew your numbers.`,
+    done:reviewDone});
+  steps.push({id:'prefs',title:'Set your convention level',
+    detail:'The convention tracker measures your trip progress against your ASB level. You can also list the names or LLCs you&rsquo;re paid under.',
+    done:level!=null&&level!=='',skip:'Not with ASB'});
+  steps.push({id:'goal',title:`Set a goal for ${year}`,
+    detail:(g&&g.net>0)?'Goals shows your pace and the applications it takes to get there.':'Pick a net-paid target; Goals shows your pace and the applications it takes to hit it.',
+    done:!!(g&&g.net>0),skip:'Skip'});
+  for(const s of steps){ s.skipped=!s.done&&st.skipped.includes(s.id); if(!ONB_SKIPPABLE.includes(s.id)) delete s.skip; }
+  const done=steps.filter(s=>s.done||s.skipped).length;
+  return {steps,done,total:steps.length,complete:done===steps.length,hidden:st.hidden};
+}
+function onbNow(){
+  const lp=loadLocalProfile(), level=lp.convention_level!=null?lp.convention_level:(DATA.convention&&DATA.convention.level);
+  return onbChecklist(DATA,loadOnbState(),level,Object.assign({},(DATA.goals&&DATA.goals.config)||{},loadLocalGoals()));
+}
+function renderOnboarding(){
+  const card=$('#onbCard'); if(!card) return;
+  if(!DATA||!DATA.statement_count){ card.style.display='none'; return; }
+  const o=onbNow();
+  if(o.hidden||o.complete){ card.style.display='none'; return; }
+  card.style.display='';
+  $('#onbDone').textContent=o.done; $('#onbTotal').textContent='/'+o.total;
+  const left=o.total-o.done;
+  $('#onbSub').textContent=`${o.done} of ${o.total} done · ${left} step${left===1?'':'s'} to a dashboard you can trust`;
+  $('#onbFill').style.width=Math.round(100*o.done/o.total)+'%';
+  const bar=$('#onbBar'); bar.setAttribute('aria-valuemax',String(o.total)); bar.setAttribute('aria-valuenow',String(o.done));
+  const next=(o.steps.find(s=>!s.done&&!s.skipped)||{}).id;
+  $('#onbList').innerHTML=o.steps.map(s=>{
+    const closed=s.done||s.skipped, go=ONB_GO[s.id]||null;
+    const mark=s.done?'&#10003;':s.skipped?'&ndash;':(ONB_IC[s.id]||'&#8226;');
+    const acts=closed
+      ?(s.skipped?`<button class="btn ghost" onclick="onbAct('unskip','${s.id}')">Undo skip</button>`:'')
+      :(go?`<button class="btn ${s.id===next?'':'ghost'}" onclick="onbGo('${s.id}')">${go[1]}</button>`:'')
+        +(s.skip?`<button class="btn ghost" onclick="onbAct('skip','${s.id}')">${s.skip}</button>`:'');
+    return `<li class="onb-step${s.done?' is-done':s.skipped?' is-skipped':''}${s.id===next?' is-next':''}">
+      <span class="onb-mark" aria-hidden="true">${mark}</span>
+      <div class="onb-main"><div class="onb-t">${s.title}${s.done?' <span class="sr-only">(done)</span>':s.skipped?' <span class="onb-tag">skipped</span>':''}</div>
+        ${closed&&!s.done?'':`<div class="onb-d">${s.detail}</div>`}</div>
+      ${acts?`<div class="onb-acts">${acts}</div>`:''}</li>`;}).join('');
+}
+function onbGo(id){ const g=ONB_GO[id]; if(g) g[0](); }
+// hide / show the card, or skip / unskip an optional step (same actions as HiStak's /api/onboarding)
+function onbAct(action,step){
+  const st=loadOnbState();
+  if(action==='hide'||action==='show') st.hidden=action==='hide';
+  else if((action==='skip'||action==='unskip')&&ONB_SKIPPABLE.includes(step))
+    st.skipped=action==='skip'?[...new Set([...st.skipped,step])]:st.skipped.filter(id=>id!==step);
+  else return;
+  saveOnbState(st); renderOnboarding();
+}
 
 // ================= FOLLOW-UPS: who to call =================
 // DATA.followups (followups.js, built in aggregate.js): the call list from the statements, the same list and
@@ -5052,7 +5203,7 @@ async function saveConventionLevel(){
   if(isFinite(lv)&&lv>=1)local.convention_level=lv; else delete local.convention_level;
   try{localStorage.setItem('roostProfile',JSON.stringify(local));}catch(e){}
   DATA.convention.level=(local.convention_level!=null)?local.convention_level:null;
-  renderConvention();
+  renderConvention(); renderOnboarding();
   $('#convLevelMsg').textContent='Saving…';
   try{
     const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_level:isFinite(lv)?lv:''})});
@@ -6608,6 +6759,7 @@ function cmdkCommands(){
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
+    {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
     {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},

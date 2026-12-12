@@ -172,6 +172,10 @@ async function phone(o) {
     ok(it && it.kind === 'ma_window' && it.status === 'done' && d.followups.state[id].s === 'done', 'phone: the call list comes back with the mark applied');
     const r2 = await post({ followups: {} });
     ok(!('followups' in r2.profile), 'phone: clearing every mark removes the setting');
+    p.win.RoostCore.onboardingState = require('../aggregate.js').onboardingState;
+    const r3 = await post({ onboarding: { hidden: true, skipped: ['prefs', 'nope'] } });
+    eq(r3.profile.onboarding, { hidden: true, skipped: ['prefs'] }, 'phone: the Getting started checklist\'s state saves, tidied');
+    ok((await p.win.fetch('/api/data').then(x => x.json())).onboarding.hidden === true, 'phone: and comes back with the data');
   }
 
   // Roost Mobile's build patches index.html by exact text; each spot must still exist, or the Android build breaks.

@@ -18,7 +18,7 @@ const { execSync } = require('child_process');
 const { extractText, extractPages } = require('./pdftext.js');
 const { buildXlsx } = require('./xlsxlite.js');
 const { parseStatement, parseStatementNew, isNewFormat } = require('./parser.js');
-const { buildSummary, prepareRecords } = require('./aggregate.js');
+const { buildSummary, prepareRecords, onboardingState } = require('./aggregate.js');
 
 // Parse a statement PDF buffer, auto-selecting the line-based parser (prior
 // format) or the column-aware parser (2026 ASB format).
@@ -818,6 +818,11 @@ function handleProfile(req, res) {
         profile.tax = Object.assign({}, profile.tax, o.tax);
       }
       // Follow-ups marked done / snoozed / reopened: the page sends the whole set (followups.js keeps it tidy).
+      // Getting started checklist: hidden, and the optional steps skipped.
+      if ('onboarding' in o) {
+        const st = onboardingState(o.onboarding);
+        if (st.hidden || st.skipped.length) profile.onboarding = st; else delete profile.onboarding;
+      }
       if ('followups' in o) {
         const st = sanitizeFollowups(o.followups);
         if (Object.keys(st).length) profile.followups = st; else delete profile.followups;
