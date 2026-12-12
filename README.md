@@ -104,6 +104,10 @@ your machine.
   lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
   a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
   CSV, ready for a client call or a carrier dispute.
+- **Time range for every graph** — a From / To bar above the views narrows every time-based graph (Overview,
+  New Business, Residual, Bonuses, Chargebacks, Carriers, Products, Downline, Comparison, Goals) to the dates
+  you pick, with empty periods shown as gaps; Reset goes back to your full history, which grows as new
+  statements come in. Tables, KPIs and reports keep their own periods. Same as HiStak.
 - **Fits a phone and a laptop** — on a phone every wide table (Clients, a client's policies, Policies,
   Cash Flow, Retention, Chargebacks, Downline, Convention, Audit, the Overview years...) shows each row as a
   small card: the name and headline number on top, then labelled values three across, so nothing scrolls
