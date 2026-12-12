@@ -2,7 +2,7 @@
 // Aggregate tests — zero dependencies, synthetic records only (no PII).
 // Run: node test/aggregate.test.js
 const assert = require('assert');
-const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck, buildClientHistory } = require('../aggregate.js');
+const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory } = require('../aggregate.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -470,6 +470,76 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
     mk('2025-03-01', [item('advances', 'R2', 'RE, RAY', MS, 'Mutual', 220)])], pols)['RE, RAY'];
   ok(ray.some(e => e.k === 'rewritten' && e.p === 'R1' && e.to === 'R2') && !ray.some(e => e.k === 'stopped'), 'history: a rewrite names the new policy instead of calling it stopped');
   eq(Object.keys(buildClientHistory([], [])).length, 0, 'history: no statements, no history');
+}
+
+// ---- Year-end report: the year by quarter and by carrier, and what a 1099 check needs ----
+{
+  const MA = 'HUMANA MEDADVANTAGE', MS = 'AETNA MED SUPP PLAN G';
+  const fee = (r, amt) => { r.pay_period_net += amt; return r; };   // a fee the sections don't carry
+  const ty = [
+    mk('2024-12-27', [item('advances', 'Y0', 'OLD, OLA', MA, 'Humana', 100)]),
+    mk('2025-01-08', [item('advances', 'Y1', 'ONE, ANN', MA, 'Humana', 300)]),
+    mk('2025-02-12', [item('commission', 'Y1', 'ONE, ANN', MA, 'Humana', 25), item('advances', 'Y2', 'TWO, TOM', MS, 'Aetna', 200)]),
+    mk('2025-05-14', [item('commission', 'Y2', 'TWO, TOM', MS, 'Aetna', 18), item('chargebacks', 'Y1', 'ONE, ANN', MA, 'Humana', -150)]),
+    mk('2025-06-11', [item('commission', 'Y2', 'TWO, TOM', MS, 'Aetna', 18)], { pending: true }),
+    fee(mk('2025-08-13', [item('commission', 'Y2', 'TWO, TOM', MS, 'Aetna', 18)]), -12),
+    mk('2025-12-24', [item('commission', 'Y2', 'TWO, TOM', MS, 'Aetna', 18), item('advances', 'Y3', 'THREE, TIA', MA, 'Humana', 320)]),
+    mk('2026-01-07', [item('commission', 'Y2', 'TWO, TOM', MS, 'Aetna', 20), item('commission', 'Y3', 'THREE, TIA', MA, 'Humana', 26)]),
+    mk('2026-02-11', [item('commission', 'Y2', 'TWO, TOM', MS, 'Aetna', 20)]),
+  ];
+  // a trip award booked and reversed the same week (net $0 cash, imputed value $500)
+  const tripWeek = mk('2025-08-20', [item('commission', 'TRIP 1099', '1099 TRIP AWARD', 'MISC', 'Bonus / Adjustment', 500),
+    item('chargebacks', 'TRIP 1099', '1099 TRIP AWARD', 'MISC', 'Bonus / Adjustment', -500)]);
+  const S = buildSummary(ty.concat([tripWeek]), {});
+  const T = S.tax_years;
+  eq(T.years.map(y => y.year).join(), '2024,2025,2026', 'year-end: one entry per year, oldest first');
+  const Y = T.years.find(y => y.year === 2025);
+  eq(Y.statements, 6, 'year-end: statements counted (the no-pay one left out, the trip week counted)');
+  eq(Y.first + ' ' + Y.last, '2025-01-08 2025-12-24', 'year-end: first and last statement');
+  ok(Y.complete, 'year-end: a year with a later year after it is complete');
+  eq(Y.totals.advances, 820, 'year-end: new business');
+  eq(Y.totals.residual, 25 + 18 + 18 + 18, 'year-end: residual (no-pay week left out)');
+  eq(Y.totals.chargebacks, -150, 'year-end: chargebacks (the trip reversal is not one)');
+  eq(Y.totals.other, -12, 'year-end: a fee the sections don\'t carry');
+  eq(Y.totals.net, 820 + 79 - 150 - 12, 'year-end: net');
+  const yr = S.years.find(y => y.year === 2025);
+  eq(Y.totals.net, yr.net, 'year-end: the same net as the rest of Roost');
+  eq(Y.quarters.length, 4, 'year-end: four quarters, always');
+  eq(Y.quarters.map(q => q.statements).join(), '2,1,2,1', 'year-end: statements per quarter');
+  eq(Y.quarters[0].net, 300 + 25 + 200, 'year-end: Q1 net');
+  eq(Y.quarters[1].net, 18 - 150, 'year-end: Q2 net, with the chargeback');
+  eq(Y.quarters[2].other, -12, 'year-end: the fee lands in its quarter');
+  eq(Y.quarters[3].months, 'Oct–Dec', 'year-end: quarter months');
+  eq(round(Y.quarters.reduce((s, q) => s + q.net, 0)), Y.totals.net, 'year-end: quarters add up to the year');
+  const hum = Y.by_carrier.find(c => c.carrier === 'Humana'), aet = Y.by_carrier.find(c => c.carrier === 'Aetna');
+  ok(hum && aet && Y.by_carrier[0] === hum, 'year-end: carriers, biggest first');
+  eq(hum.net, 300 + 25 - 150 + 320, 'year-end: a carrier\'s net is after its chargebacks');
+  eq(hum.chargebacks, -150, 'year-end: a carrier\'s chargebacks');
+  eq(hum.quarters.join(), '325,-150,0,320', 'year-end: a carrier\'s quarters');
+  eq(aet.net, 200 + 18 * 3, 'year-end: Aetna');
+  ok(!Y.by_carrier.some(c => c.carrier === 'Bonus / Adjustment'), 'year-end: trip legs aren\'t a carrier\'s pay');
+  ok(Y.unassigned && Y.unassigned.net === -12 && Y.unassigned.quarters[2] === -12, 'year-end: the fee is not on a carrier');
+  eq(round(Y.by_carrier.reduce((s, c) => s + c.net, 0) + Y.unassigned.net), Y.totals.net, 'year-end: carriers plus the rest add up to the year');
+  eq(Y.trip_imputed, 500, 'year-end: imputed trip value (on a 1099, not in cash)');
+  ok(Y.edges.last && Y.edges.last.date === '2025-12-24' && Y.edges.last.by_carrier.Humana === 320 && Y.edges.last.by_carrier.Aetna === 18, 'year-end: the statement at the end of the year, by carrier');
+  ok(Y.edges.next_first && Y.edges.next_first.date === '2026-01-07' && Y.edges.next_first.net === 46 && Y.edges.next_first.by_carrier.Humana === 26, 'year-end: next year\'s first statement, by carrier');
+  const Y24 = T.years.find(y => y.year === 2024);
+  ok(Y24.edges.last && Y24.edges.next_first.date === '2025-01-08', 'year-end: edges for an earlier year too');
+  eq(Y24.unassigned, null, 'year-end: nothing off the carriers, no extra row');
+  const Y26 = T.years.find(y => y.year === 2026);
+  ok(!Y26.complete && Y26.next_due && Y26.edges.next_first === null, 'year-end: the latest year is not over yet');
+  eq(Y26.quarters[1].statements, 0, 'year-end: a quarter with no statements yet');
+  eq(T.latest_year, 2026, 'year-end: latest year');
+  eq(T.default_year, 2025, 'year-end: in filing season (Jan to Apr), opens on the year that just ended');
+  // Mid-year: opens on the current year; a mid-year statement isn't a year-end edge.
+  const mid = buildTaxYears(ty.filter(r => !r.pending).concat([mk('2026-06-10', [item('commission', 'Y2', 'TWO, TOM', MS, 'Aetna', 20)])]));
+  eq(mid.default_year, 2026, 'year-end: after April, opens on the current year');
+  // A December statement whose next one is due in January closes the year.
+  const dec = buildTaxYears([mk('2025-12-03', []), mk('2025-12-17', []), mk('2025-12-31', [item('advances', 'D1', 'DEC, DI', MA, 'Humana', 90)])]);
+  ok(dec.years[0].complete, 'year-end: the next statement due in January closes the year');
+  ok(!buildTaxYears([mk('2025-12-03', []), mk('2025-12-10', [])]).years[0].complete, 'year-end: another December statement due: not over');
+  const none = buildTaxYears([]);
+  ok(none.years.length === 0 && none.default_year === null, 'year-end: no statements, no years');
 }
 
 console.log('aggregate: ' + n + ' checks passed');

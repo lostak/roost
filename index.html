@@ -308,6 +308,73 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
   body.print-month .main{margin:0!important;padding:0!important;max-width:none!important}
   body.print-month .layout{display:block!important}
 }
+/* Year-end report + 1099 check */
+.ye-mo{font-weight:400;color:var(--on-surface-var);font-size:12px;margin-left:4px}
+#yeQtrTable td.when{white-space:nowrap}
+#ye1099Card,#yeCpaCard{margin-bottom:24px}
+.ye-chk-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ye-chk-head h3{margin:0;flex:1 1 auto}
+.ye-chk-sum{font-size:13.5px;font-weight:600;color:var(--on-surface-var)}
+.ye-chk-sum .ye-bad{color:var(--neg)} .ye-chk-sum .ye-good{color:var(--pos)}
+.ye-chk-lede{margin:6px 0 12px;max-width:86ch;line-height:1.55;font-size:13.5px}
+.ye-row{display:grid;grid-template-columns:minmax(0,1.1fr) 170px minmax(0,1.7fr);gap:6px 16px;align-items:start;padding:11px 2px;border-bottom:1px solid var(--outline-var)}
+.ye-row.ye-hdr{padding:4px 2px 8px;font-size:12.5px;color:var(--on-surface-var);font-weight:500}
+.ye-row.ye-all{border-bottom:none;border-top:2px solid var(--outline-var);margin-top:6px}
+.ye-who b{display:block;font-weight:600}
+.ye-who small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.ye-in{display:flex;align-items:center;gap:8px}
+.ye-in span{display:none;font-size:12px;color:var(--on-surface-var)}
+.ye-in input{width:100%;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;text-align:right;padding:7px 10px;border-radius:10px;
+  border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface)}
+.ye-in input:focus{outline:2px solid var(--primary);outline-offset:0;border-color:transparent}
+.ye-res{font-size:13px;line-height:1.5;padding-top:6px}
+.ye-res small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:2px}
+.ye-tag{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ye-row.s-ok .ye-tag{color:var(--pos)}
+.ye-row.s-explained .ye-tag{color:var(--amber)}
+.ye-row.s-off .ye-tag{color:var(--neg)}
+.ye-row.s-off{box-shadow:inset 3px 0 0 var(--neg)}
+.ye-row.s-explained{box-shadow:inset 3px 0 0 var(--amber)}
+.ye-row.s-off,.ye-row.s-explained{padding-left:10px}
+#yeCpaTable td small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px;font-weight:400}
+#yeCpaTable td small a{color:var(--primary);font-weight:600}
+#yeCpaTable td:last-child{text-align:right;white-space:nowrap;vertical-align:top}
+#view-yearend .ye-grid{grid-template-columns:1fr;row-gap:0}
+@media(min-width:1500px){ #view-yearend .ye-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} }
+#yeCpaCard h3{margin-top:0}
+@media(max-width:640px){
+  #view-yearend .tablecard table.mon-t{min-width:0}
+  #yeQtrTable th:not(:first-child):not(:last-child),#yeQtrTable td:not(:first-child):not(:last-child),
+  #yeCarTable th:not(:first-child):not(:last-child),#yeCarTable td:not(:first-child):not(:last-child){display:none}
+  #yeQtrTable td.net small,#yeCarTable td.net small{display:block}
+  #yeKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #yeKpis .card{padding:14px}
+  #yeKpis .kpi .val{font-size:20px}
+  .ye-row{grid-template-columns:minmax(0,1fr) 132px;gap:4px 12px}
+  .ye-row.ye-hdr{display:none}
+  .ye-res{grid-column:1/-1;padding-top:2px}
+  .ye-res .hint{display:none}
+}
+/* Print / PDF of the year-end report: only the report, on white, whatever the theme */
+@media print{
+  html:has(body.print-yearend),body.print-yearend{background:#fff!important;color:#111!important}
+  body.print-yearend .appbar,body.print-yearend #nav,body.print-yearend #aurora,body.print-yearend .view:not(#view-yearend),body.print-yearend .mon-head,
+  body.print-yearend #toTop,body.print-yearend #visitBanner,body.print-yearend #srcChip,body.print-yearend .mon-lede,body.print-yearend .ye-chk-lede,
+  body.print-yearend #ye1099Card.ye-empty,body.print-yearend .ye-row.s-none,body.print-yearend #yeCpaTable .ye-np{display:none!important}
+  body.print-yearend #view-yearend{display:block!important;animation:none!important}
+  body.print-yearend #view-yearend *{color:#111!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+  body.print-yearend #view-yearend .card{border:1px solid #ccc!important;break-inside:avoid}
+  body.print-yearend #view-yearend .mon-print-head{display:block;margin:0 0 14px}
+  body.print-yearend #view-yearend .mon-print-head b{display:block;font-size:20px}
+  body.print-yearend #view-yearend .mon-print-head span{font-size:12.5px}
+  body.print-yearend #view-yearend .kpi .val{-webkit-text-fill-color:#111!important}
+  body.print-yearend #view-yearend .grid2{gap:14px}
+  body.print-yearend #view-yearend .mon-note{border-left:3px solid #999!important}
+  body.print-yearend #view-yearend .ye-in input{border:none!important;padding:0!important;font-weight:600}
+  body.print-yearend #view-yearend .ye-row.s-off,body.print-yearend #view-yearend .ye-row.s-explained{border-left:3px solid #999!important}
+  body.print-yearend .main{margin:0!important;padding:0!important;max-width:none!important}
+  body.print-yearend .layout{display:block!important}
+}
 .welchip{font-size:13px;font-weight:600;color:var(--on-surface);background:var(--surface-1);border:1px solid var(--glass-brd);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,color .15s}
 .welchip:hover{border-color:var(--accent);color:var(--accent)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
@@ -978,6 +1045,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
         <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
         <a data-view="taxes"><span class="ic">&#167;</span><span class="lbl">Taxes</span></a>
+        <a data-view="yearend"><span class="ic">&#8721;</span><span class="lbl">Year-End &amp; 1099</span></a>
         <a data-view="cashflow"><span class="ic">&#8645;</span><span class="lbl">Cash Flow</span></a>
         <a data-view="convention"><span class="ic">&#9819;</span><span class="lbl">Convention</span></a>
       </div>
@@ -1107,6 +1175,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
           <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
           <div class="hubcard" onclick="gotoView('taxes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#167;</span><span class="hc-t">Taxes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Estimate what to set aside on 1099 income.</div></div>
+          <div class="hubcard" onclick="gotoView('yearend')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8721;</span><span class="hc-t">Year-End &amp; 1099</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">The year by quarter and carrier for your CPA, checked against each carrier&rsquo;s 1099. Print or CSV.</div></div>
           <div class="hubcard" onclick="gotoView('cashflow')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8645;</span><span class="hc-t">Cash Flow</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Money in vs. out over time.</div></div>
           <div class="hubcard" onclick="gotoView('convention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9819;</span><span class="hc-t">Convention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Progress toward carrier trips &amp; incentives.</div></div>
         </div>
@@ -1826,9 +1895,49 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <p class="hint mon-foot" id="monFoot"></p>
       </section>
 
+      <!-- YEAR-END REPORT (taxes) + 1099 check -->
+      <section class="view" id="view-yearend">
+        <div class="mon-head">
+          <h2 class="section">Year-end report</h2>
+          <div class="chg-nav" role="group" aria-label="Choose a tax year">
+            <button id="yePrev" type="button" aria-label="Previous year">&#8249;</button>
+            <select id="yeYear" aria-label="Tax year"></select>
+            <button id="yeNext" type="button" aria-label="Next year">&#8250;</button>
+          </div>
+          <div class="mon-acts">
+            <button class="btn tonal" id="yePrintBtn" onclick="printYearEnd()" title="Print this report, or save it as a PDF"><span>&#9113;</span> Print / PDF</button>
+            <button class="btn ghost" id="yeCsvBtn" onclick="exportYearEndCsv()" title="Download this year as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
+          </div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b id="yePrintTitle">Commission income for the year</b><span id="yePrintSub"></span></div>
+        <p class="hint mon-lede" id="yeLede">For filing: the year&rsquo;s commission income by quarter and by carrier, checked against the 1099s your carriers send. Print it or save a PDF for your CPA, or download a CSV.</p>
+        <p class="mon-note" id="yeNote" role="note" hidden></p>
+        <div class="kpis" id="yeKpis"></div>
+        <div class="grid2 mon-grid ye-grid">
+          <div class="card chart-card tablecard">
+            <h3>By quarter</h3>
+            <table id="yeQtrTable" class="mon-t"></table>
+          </div>
+          <div class="card chart-card tablecard">
+            <h3>By carrier</h3>
+            <table id="yeCarTable" class="mon-t"></table>
+          </div>
+        </div>
+        <div class="card" id="ye1099Card">
+          <div class="ye-chk-head"><h3>Check against your 1099s</h3><span class="ye-chk-sum" id="ye1099Sum" role="status" aria-live="polite"></span></div>
+          <p class="hint ye-chk-lede">Type box 1 of each carrier&rsquo;s 1099-NEC (box 7 on an older 1099-MISC). Roost compares it with that carrier&rsquo;s pay on your statements, after chargebacks, and flags any that are more than $25 off. One 1099 from your agency or FMO? Use the last line. Saved with your other Roost settings.</p>
+          <div class="ye-chk" id="ye1099List"></div>
+        </div>
+        <div class="card" id="yeCpaCard">
+          <h3>For your CPA</h3>
+          <table id="yeCpaTable" class="mon-t"></table>
+        </div>
+        <p class="hint mon-foot" id="yeFoot"></p>
+      </section>
+
       <section class="view" id="view-taxes">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 class="section" style="margin:8px 0 16px;flex:1">Tax estimate &mdash; self-employed (1099)</h2>
-          <button class="btn tonal" onclick="yearEndReport()"><span>&#128196;</span> Year-end summary for my CPA</button></div>
+          <button class="btn tonal" onclick="openYearEnd()"><span>&#128196;</span> Year-end report &amp; 1099 check</button></div>
         <div class="banner">A working estimate of what you'll owe as a 1099 insurance agent: self-employment tax, federal &amp; state income tax, the 20% QBI deduction, and how much to set aside from every commission check. Adjust the inputs; everything saves to your profile. <b>Estimate only &mdash; not tax advice. Confirm with your CPA.</b></div>
         <div class="card" style="margin-bottom:24px">
           <div class="sliders" style="grid-template-columns:1fr 1fr 1fr">
@@ -2075,7 +2184,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="kpis" id="audKpis"></div>
         <div class="card chart-card tablecard">
           <h3>Year-to-date reconciliation</h3>
-          <p class="hint">Your summed pay-period net vs. the highest printed YTD on that year's statements. A gap means a statement carries income on a separate stream, or an off-sequence statement is throwing the running total. <b>Click a year to see why.</b></p>
+          <p class="hint">Your summed pay-period net vs. the highest printed YTD on that year's statements. A gap means a statement carries income on a separate stream, or an off-sequence statement is throwing the running total. <b>Click a year to see why.</b> To check each carrier against the 1099 it sends you, open the <a href="#" id="audYeLink" onclick="openYearEnd();return false;">Year-end report</a>.</p>
           <table id="audReconTable"></table>
           <div id="audReconDetail" style="display:none;margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.65"></div>
         </div>
@@ -2367,6 +2476,7 @@ function applyRoute(){
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
     else if(r.view==='changes') openChanges(r.arg);
     else if(r.view==='month') openMonth(r.arg);
+    else if(r.view==='yearend') openYearEnd(r.arg);
     else if(r.view==='check') openCheck(r.arg);
     else if(document.querySelector(`#nav a[data-view="${r.view}"]`)){
       const a=document.querySelector('#nav a.active');
@@ -2604,6 +2714,7 @@ function render(){
   renderTaxes();
   renderMonthSummary();
   renderCheck();
+  renderYearEnd();
   renderCashflow();
   renderConvention();
   renderClients();
@@ -2909,34 +3020,6 @@ function renderVisitBanner(){
   } else { el.style.display='none'; if(!prev){try{localStorage.setItem('roost.lastVisit',JSON.stringify(cur));}catch(e){}} }
 }
 function dismissVisit(){ try{localStorage.setItem('roost.lastVisit',JSON.stringify(_visitCur));}catch(e){} const el=$('#visitBanner'); if(el)el.style.display='none'; }
-function yearEndReport(){
-  const d=DATA; const y=(d.years||[]).slice(-1)[0]; if(!y){alert('No statements yet.');return;}
-  const exp=Object.assign({},(d.expenses&&d.expenses.config)||{},(typeof loadLocalExpenses==='function'?loadLocalExpenses():{}));
-  const eobj=exp[y.year]||{}; const totalExp=Object.values(eobj).reduce((s,v)=>s+(Number(v)||0),0);
-  const row=(k,v,cls)=>`<tr><td>${k}</td><td class="${cls||''}" style="text-align:right">${v}</td></tr>`;
-  const w=window.open('','_blank'); if(!w){alert('Allow pop-ups to open the report.');return;}
-  w.document.write(`<html><head><title>Year-end summary ${y.year}</title><style>
-    body{font-family:Georgia,serif;max-width:720px;margin:40px auto;color:#1a1a1a;padding:0 20px}
-    h1{font-size:22px;margin:0 0 4px}.sub{color:#666;margin:0 0 24px;font-size:13px}
-    table{width:100%;border-collapse:collapse;margin:0 0 20px}td{padding:8px 4px;border-bottom:1px solid #eee}
-    .tot td{border-top:2px solid #333;border-bottom:none;font-weight:700;font-size:16px}
-    .neg{color:#b3261e}h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#888;margin:22px 0 6px}
-    .note{font-size:12px;color:#888;margin-top:28px;line-height:1.5}@media print{body{margin:0}}</style></head><body>
-    <h1>Commission income summary &mdash; ${y.year}</h1>
-    <p class="sub">Compiled from ${y.statements} commission statements &middot; generated ${new Date().toLocaleDateString()}</p>
-    <h2>Income</h2><table>
-    ${row('New business (advances)',fmt(y.advances))}${row('Residual / renewals',fmt(y.residual))}
-    ${row('Bonuses &amp; overrides',fmt(y.bonus||0))}${row('Chargebacks',fmt(y.chargebacks),'neg')}
-    <tr class="tot"><td>Net commissions paid</td><td style="text-align:right">${fmt(y.net)}</td></tr></table>
-    <h2>Business expenses (your entries)</h2><table>
-    ${Object.entries(eobj).filter(([,v])=>Number(v)).map(([k,v])=>row(k.charAt(0).toUpperCase()+k.slice(1),fmt(Number(v)||0))).join('')||row('No expenses entered','&mdash;')}
-    <tr class="tot"><td>Total expenses</td><td style="text-align:right">${fmt(totalExp)}</td></tr></table>
-    <h2>Net business profit</h2><table><tr class="tot"><td>Net commissions &minus; expenses</td><td style="text-align:right">${fmt(y.net-totalExp)}</td></tr></table>
-    <p class="note">Compiled by Roost from your uploaded commission statements, for your records and your accountant. Figures reflect what was paid on ${y.year} statements; confirm against your 1099s. Not tax advice.</p>
-    <p class="note"><button onclick="window.print()" style="font-family:sans-serif;padding:8px 16px;cursor:pointer">Print / Save as PDF</button></p>
-    </body></html>`);
-  w.document.close();
-}
 function renderCarrierTeach(){
   const box=$('#carrierTeach'); if(!box)return;
   const unk=DATA.carriers_unknown||[], map=DATA.carrier_map||[];
@@ -5401,6 +5484,214 @@ function printMonth(){
   sel.addEventListener('change',e=>pick(e.target.value));
 })();
 
+// ================= YEAR-END REPORT & 1099 CHECK =================
+// DATA.tax_years comes from aggregate.js (buildTaxYears): per calendar year, pay by kind, by quarter and
+// by carrier, the statements at the turn of the year, and the imputed trip value. The 1099 amounts the
+// user types are kept per year in the tax profile (config.json on the desktop, the app's own store on a
+// phone) and in this browser; they never leave the device.
+let _yeYear=null, _yeSaveT=null;
+const YE_ALL='__all__';       // one 1099 for everything, from an agency or FMO
+function yeYears(){ return (DATA&&DATA.tax_years&&DATA.tax_years.years)||[]; }
+function yeDefaultYear(){ const T=DATA&&DATA.tax_years; return (T&&T.default_year)||null; }
+function yeRoute(y){ return '#/yearend'+(y&&y!==yeDefaultYear()?'/'+y:''); }
+function openYearEnd(y){
+  const was=_routing; _routing=true;
+  try{ if(!$('#view-yearend').classList.contains('active')) gotoView('yearend'); } finally{ _routing=was; }
+  renderYearEnd(y?Number(y):yeDefaultYear());
+  setRoute(yeRoute(_yeYear));
+}
+// How far a 1099 can be from the statements before it's flagged: cents of rounding and whole-dollar 1099s
+// pass; anything that could change what you owe doesn't.
+const YE_TOL=25;
+function yeTol(){ return YE_TOL; }
+// "$12,345.67", "12345.67" or "12,345" -> 12345.67; blank or not a number -> null.
+function yeAmt(v){ const s=String(v==null?'':v).replace(/[$,\s]/g,''); if(!s) return null; const n=Number(s); return isFinite(n)?Math.round(n*100)/100:null; }
+function load1099(){
+  let local={}; try{ local=JSON.parse(localStorage.getItem('roost1099')||'{}')||{}; }catch(e){}
+  const saved=(DATA&&DATA.tax&&DATA.tax.config&&DATA.tax.config.form1099)||{};
+  const out={};
+  for(const y of new Set([...Object.keys(saved),...Object.keys(local)])) out[y]=Object.assign({},saved[y]||{},local[y]||{});
+  return out;
+}
+function save1099(all){
+  try{ localStorage.setItem('roost1099',JSON.stringify(all)); }catch(e){}
+  if(DATA){ DATA.tax=DATA.tax||{}; DATA.tax.config=Object.assign({},DATA.tax.config||{},{form1099:all}); }
+  clearTimeout(_yeSaveT);
+  _yeSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tax:{form1099:all}})}).catch(()=>{}),600);
+}
+// Why a 1099 differs from the statements. ctx: chargebacks (negative), the statement at each edge of the
+// year ({date, amt}), and the trip value (only for the one-1099-for-everything line).
+function yeWhy(stmts,reported,ctx){
+  ctx=ctx||{};
+  const diff=Math.round((reported-stmts)*100)/100, tol=yeTol(reported);
+  if(Math.abs(diff)<=tol) return {status:'ok',diff,why:'Matches your statements.'};
+  const near=v=>Math.abs(reported-v)<=tol;
+  const tries=[];
+  if(ctx.chargebacks<-0.005) tries.push([stmts-ctx.chargebacks,`Matches your pay before ${fmt0(-ctx.chargebacks)} of chargebacks: this 1099 reports what was paid, not what was taken back. Ask your CPA how to show the chargebacks.`]);
+  if(ctx.last&&Math.abs(ctx.last.amt)>=0.005) tries.push([stmts-ctx.last.amt,`Matches without the ${fmtDate(ctx.last.date)} statement (${fmt0(ctx.last.amt)}): paid at the turn of the year, the carrier put it on next year&rsquo;s 1099.`]);
+  if(ctx.next&&Math.abs(ctx.next.amt)>=0.005) tries.push([stmts+ctx.next.amt,`Matches with the ${fmtDate(ctx.next.date)} statement (${fmt0(ctx.next.amt)}) added: it was paid before the year ended, so this 1099 includes it.`]);
+  if(ctx.trip>=0.005) tries.push([stmts+ctx.trip,`Matches with your ${fmt0(ctx.trip)} of trip awards added: they&rsquo;re taxable income, though not paid in cash.`]);
+  const hit=tries.find(t=>near(t[0]));
+  if(hit) return {status:'explained',diff,why:hit[1]};
+  return {status:'off',diff,why:diff>0
+    ?`The 1099 is ${fmt0(diff)} more than your statements add up to. A statement may be missing from Roost (Audit lists missing weeks), or the carrier counted pay from another year. Ask the carrier for its payment history for the year.`
+    :`The 1099 is ${fmt0(-diff)} less than your statements add up to. Ask the carrier for its payment history for the year before you file; a 1099 can be corrected.`};
+}
+// The 1099 check for a year: one row per carrier on the statements, plus the one-1099 line.
+function yeCheck(Y,entries){
+  entries=entries||{};
+  const E=Y.edges||{}, at=(e,c)=>e?{date:e.date,amt:c==null?e.net:((e.by_carrier||{})[c]||0)}:null;
+  const row=(key,label,stmts,ctx)=>{ const rep=entries[key]!=null&&entries[key]!==''?Number(entries[key]):null;
+    return Object.assign({key,label,statements:stmts,reported:rep},rep==null?{status:'none',diff:null,why:''}:yeWhy(stmts,rep,ctx)); };
+  const rows=(Y.by_carrier||[]).map(c=>row(c.carrier,c.carrier,c.net,{chargebacks:c.chargebacks,last:at(E.last,c.carrier),next:at(E.next_first,c.carrier)}));
+  // a carrier you typed a 1099 for that has nothing on this year's statements: worth knowing
+  for(const k of Object.keys(entries)) if(k!==YE_ALL&&!rows.some(r=>r.key===k)&&yeAmt(entries[k])!=null)
+    rows.push(row(k,k,0,{}));
+  const all=row(YE_ALL,'One 1099 for everything (agency or FMO)',Y.totals.net,{chargebacks:Y.totals.chargebacks,last:at(E.last),next:at(E.next_first),trip:Y.trip_imputed||0});
+  const got=rows.filter(r=>r.reported!=null), flagged=[...got,...(all.reported!=null?[all]:[])].filter(r=>r.status!=='ok');
+  const sum=(a,k)=>Math.round(a.reduce((s,r)=>s+r[k],0)*100)/100;
+  return {rows,all,entered:got.length,carriers:(Y.by_carrier||[]).length,flagged:flagged.length,
+    off:flagged.filter(r=>r.status==='off').length,reported:sum(got,'reported'),statements:sum(got,'statements')};
+}
+function yeParts(Y){
+  const T=Y.totals;
+  return [['advances','New business'],['residual','Residual'],['bonus','Bonuses'],['chargebacks','Chargebacks'],['other','Fees & other']]
+    .filter(([k])=>k==='advances'||k==='residual'||k==='chargebacks'||Math.abs(T[k])>=0.005);
+}
+function yeExpenses(year){
+  const E=Object.assign({},(DATA.expenses&&DATA.expenses.config)||{},(typeof loadLocalExpenses==='function'?loadLocalExpenses():{}));
+  const o=E[year]||{}, items=Object.entries(o).filter(([,v])=>Number(v)).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),Number(v)]);
+  return {items,total:Math.round(items.reduce((s,x)=>s+x[1],0)*100)/100};
+}
+function renderYearEnd(year){
+  const view=$('#view-yearend'); if(!view) return;
+  const YS=yeYears();
+  if(!YS.length){ $('#yeKpis').innerHTML=''; ['#yeQtrTable','#yeCarTable','#yeCpaTable'].forEach(id=>$(id).innerHTML=''); $('#ye1099List').innerHTML='';
+    $('#yeNote').hidden=false; $('#yeNote').textContent='No statements yet. Add some and each year’s commission income shows up here.'; return; }
+  if(year) _yeYear=Number(year);
+  if(!_yeYear||!YS.some(y=>y.year===_yeYear)) _yeYear=yeDefaultYear()||YS[YS.length-1].year;
+  $('#yePrintBtn').style.display=window.RoostAndroid?'none':'';   // the Android web view can't print; CSV still saves
+  const i=YS.findIndex(y=>y.year===_yeYear), Y=YS[i], T=Y.totals;
+  $('#yeYear').innerHTML=YS.slice().reverse().map(y=>`<option value="${y.year}"${y.year===Y.year?' selected':''}>${y.year}${y.complete?'':' (so far)'}</option>`).join('');
+  $('#yePrev').disabled=i<=0; $('#yeNext').disabled=i>=YS.length-1;
+  const note=$('#yeNote'); note.hidden=Y.complete;
+  if(!Y.complete) note.innerHTML=`<b>${Y.year} isn&rsquo;t over yet:</b> ${Y.statements} statement${Y.statements===1?'':'s'} through ${fmtDate(Y.last)}`
+    +(Y.next_due?`, the next due about ${fmtDate(Y.next_due)}`:'')+`. File from this once your last ${Y.year} statement is in.`;
+  $('#yeKpis').innerHTML=[
+    ['Net commissions',fmt(T.net),`${Y.statements} statement${Y.statements===1?'':'s'}, after chargebacks`,' gold'],
+    ['New business',fmt(T.advances),'up-front commissions',''],
+    ['Residual',fmt(T.residual+T.bonus),T.bonus?`renewals, with ${fmt0(T.bonus)} of bonuses`:'renewals',''],
+    ['Chargebacks',fmt(T.chargebacks),'taken back this year',''],
+  ].map(k=>`<div class="card kpi${k[3]}"><div class="label">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+  const cols=yeParts(Y), c=v=>`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`;
+  const head=first=>`<thead><tr><th>${first}</th>${cols.map(([,l])=>`<th class="num">${l}</th>`).join('')}<th class="num">Net</th></tr></thead>`;
+  const cells=o=>cols.map(([k])=>c(o[k])).join('');
+  const tot=`<tr class="tot"><td>${Y.year}</td>${cells(T)}${c(T.net)}</tr>`;
+  $('#yeQtrTable').innerHTML=head('Quarter')+'<tbody>'
+    +Y.quarters.map(q=>`<tr${q.statements?'':' class="nocheck"'}><td class="when">${q.label} <span class="ye-mo">${q.months}</span><small>${q.statements?`${q.statements} statement${q.statements===1?'':'s'}`:(Y.complete?'no statements':'not yet')}</small></td>`
+      +cells(q)+`<td class="num net${q.net<-0.004?' neg':''}">${fmt(q.net)}<small>${monSplit(q)}</small></td></tr>`).join('')
+    +tot+'</tbody>';
+  const U=Y.unassigned;
+  $('#yeCarTable').innerHTML=head('Carrier')+'<tbody>'
+    +Y.by_carrier.map(x=>`<tr><td class="car">${esc(x.carrier)}</td>${cells(x)}<td class="num net${x.net<-0.004?' neg':''}">${fmt(x.net)}<small>${monSplit(x)}</small></td></tr>`).join('')
+    +(U?`<tr><td class="car">Fees &amp; other<small>not on a carrier&rsquo;s lines</small></td>${cells(U)}<td class="num net${U.net<-0.004?' neg':''}">${fmt(U.net)}<small>${monSplit(U)}</small></td></tr>`:'')
+    +tot+'</tbody>';
+  renderYe1099(Y);
+  // For your CPA: the year's income next to your expenses, the trip value, and the statements' own year-to-date.
+  const X=yeExpenses(Y.year), R=((DATA.audit&&DATA.audit.reconciliation)||[]).find(r=>String(r.year)===String(Y.year));
+  const line=(k,v,cl,sub)=>`<tr${cl?` class="${cl}"`:''}><td>${k}${sub?`<small>${sub}</small>`:''}</td>${v==null?'<td></td>':c(v)}</tr>`;
+  let cpa=line('Net commissions paid',T.net,'',`${Y.statements} statements, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}`);
+  if(Y.trip_imputed>=0.005) cpa+=line('Trip &amp; incentive awards',Y.trip_imputed,'','imputed value: taxable, not paid in cash; usually on your 1099');
+  cpa+=X.items.length?X.items.map(([k,v])=>line(esc(k),-v)).join('')
+    :line('Business expenses',null,'',`none entered for ${Y.year}<span class="ye-np">: <a href="#" onclick="gotoView('expenses');return false">add them on Expenses</a></span>`);
+  cpa+=line('Net business profit',T.net-X.total,'tot','net commissions less expenses');
+  if(R&&R.printed_ytd){ const ok=Math.abs(R.diff)<=Math.max(2,R.printed_ytd*0.005);
+    cpa+=line('Statements&rsquo; own year-to-date',R.printed_ytd,'',ok?'the highest printed year-to-date agrees with the total above'
+      :`differs from the total above by ${fmt0(R.diff)}: <a href="#" onclick="gotoView('audit');return false">see why on Audit</a>`); }
+  $('#yeCpaTable').innerHTML='<tbody>'+cpa+'</tbody>';
+  $('#yePrintTitle').textContent=`Commission income: ${Y.year}`+(Y.complete?'':' (so far)');
+  const who=[...new Set(((DATA.series||[]).filter(s=>String(s.date).slice(0,4)===String(Y.year)).map(s=>s.holder)).filter(Boolean))].join(' + ');
+  $('#yePrintSub').textContent=(who?who+' · ':'')+`${Y.statements} statement${Y.statements===1?'':'s'}, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}`;
+  $('#yeFoot').innerHTML=`Compiled by Roost from your commission statements on ${fmtDate(isoToday())}. Amounts are what the statements show for pay periods dated in ${Y.year}; a 1099 counts what was paid in the year, so a check at the turn of the year can land on either. Not tax advice: confirm with your CPA.`;
+}
+// The 1099 card: inputs stay put while you type; only the results and the summary update.
+function renderYe1099(Y){
+  const ent=load1099()[Y.year]||{}, K=yeCheck(Y,ent);
+  const val=v=>v==null?'':Number(v).toFixed(2);
+  const rowHtml=r=>`<div class="ye-row${r.key===YE_ALL?' ye-all':''}" data-key="${esc(r.key)}">
+      <div class="ye-who"><b>${esc(r.label)}</b><small>Statements: <span class="ye-st">${fmt(r.statements)}</span></small></div>
+      <label class="ye-in"><span>1099</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="1099 amount from ${esc(r.label)}" value="${val(r.reported)}"></label>
+      <div class="ye-res" aria-live="polite"></div></div>`;
+  $('#ye1099List').innerHTML=`<div class="ye-row ye-hdr" aria-hidden="true"><div>Carrier</div><div>1099 says</div><div>Difference</div></div>`
+    +K.rows.map(rowHtml).join('')+rowHtml(K.all);
+  $('#ye1099List').dataset.year=Y.year;
+  yeShow(K);
+}
+function yeShow(K){
+  const list=$('#ye1099List');
+  for(const r of [...K.rows,K.all]){
+    const el=list.querySelector(`.ye-row[data-key="${CSS.escape(r.key)}"]`); if(!el) continue;
+    el.classList.remove('s-ok','s-explained','s-off','s-none'); el.classList.add('s-'+r.status);
+    el.querySelector('.ye-res').innerHTML=r.status==='none'?'<span class="hint">Not entered</span>'
+      :`<span class="ye-tag">${r.status==='ok'?'&#10003; Matches':(r.diff>0?'+':'')+fmt(r.diff)}</span>${r.status==='ok'?'':`<small>${r.why}</small>`}`;
+  }
+  $('#ye1099Card').classList.toggle('ye-empty',!K.entered&&K.all.reported==null);
+  $('#ye1099Sum').innerHTML=!K.entered&&K.all.reported==null?`${K.carriers} carrier${K.carriers===1?'':'s'} to check`
+    :K.flagged?`<span class="ye-bad">${K.flagged} to look at</span>${K.entered?` &middot; ${K.entered} of ${K.carriers} entered`:''}`
+    :`<span class="ye-good">&#10003; All ${K.entered+(K.all.reported!=null?1:0)} match</span>`;
+}
+(function wireYearEnd(){
+  const sel=document.getElementById('yeYear'); if(!sel) return;
+  const pick=y=>{ renderYearEnd(Number(y)); try{ history.replaceState(null,'',yeRoute(_yeYear)); }catch(e){} };
+  const step=d=>{ const YS=yeYears(), i=YS.findIndex(y=>y.year===_yeYear), j=i+d; if(j>=0&&j<YS.length) pick(YS[j].year); };
+  document.getElementById('yePrev').addEventListener('click',()=>step(-1));
+  document.getElementById('yeNext').addEventListener('click',()=>step(1));
+  sel.addEventListener('change',e=>pick(e.target.value));
+  // Typing a 1099 amount: saved as you go (this device only), results update without redrawing the inputs.
+  const list=document.getElementById('ye1099List');
+  const update=(inp,tidy)=>{
+    const row=inp.closest('.ye-row'), year=list.dataset.year, Y=yeYears().find(y=>String(y.year)===year); if(!row||!Y) return;
+    const all=load1099(), ent=Object.assign({},all[year]||{}), v=yeAmt(inp.value);
+    if(v==null) delete ent[row.dataset.key]; else ent[row.dataset.key]=v;
+    if(Object.keys(ent).length) all[year]=ent; else delete all[year];
+    save1099(all);
+    if(tidy) inp.value=v==null?'':v.toFixed(2);
+    yeShow(yeCheck(Y,ent));
+  };
+  list.addEventListener('input',e=>{ if(e.target.matches('.ye-in input')) update(e.target,false); });
+  list.addEventListener('change',e=>{ if(e.target.matches('.ye-in input')) update(e.target,true); });
+})();
+function yeCsvRows(Y,K,X){
+  const row=(sec,label,o,extra,note)=>[sec,label,o.advances,o.residual,o.bonus,o.chargebacks,o.other,o.net,...(extra||['','']),note||''];
+  const blank={advances:'',residual:'',bonus:'',chargebacks:'',other:'',net:''};
+  const qs=c=>c.quarters?c.quarters.map((v,i)=>`Q${i+1} ${v.toFixed(2)}`).join(' · '):'';
+  return [
+    ...Y.quarters.map(q=>row('Quarter',`${q.label} (${q.months.replace('–','-')})`,q,null,`${q.statements} statements`)),
+    row('Year total',String(Y.year),Y.totals,null,`${Y.statements} statements, ${Y.first} to ${Y.last}`+(Y.complete?'':' · year not complete')),
+    ...Y.by_carrier.map(c=>row('Carrier',c.carrier,c,null,qs(c))),
+    ...(Y.unassigned?[row('Carrier','Fees & other (not on a carrier line)',Y.unassigned,null,qs(Y.unassigned))]:[]),
+    ...[...K.rows,K.all].filter(r=>r.reported!=null).map(r=>row('1099 check',r.label,Object.assign({},blank,{net:r.statements}),[r.reported,r.diff],
+      (r.status==='ok'?'Matches':r.status==='explained'?'Likely explained: ':'Check with the carrier: ')+(r.status==='ok'?'':String(r.why).replace(/<[^>]+>/g,'').replace(/&rsquo;/g,"'")))),
+    ...(Y.trip_imputed>=0.005?[row('For your CPA','Trip & incentive awards (imputed, not cash)',Object.assign({},blank,{net:Y.trip_imputed}))]:[]),
+    ...X.items.map(([k,v])=>row('Expense',k,Object.assign({},blank,{net:-v}))),
+    row('For your CPA','Net business profit (net commissions less expenses)',Object.assign({},blank,{net:Math.round((Y.totals.net-X.total)*100)/100})),
+  ];
+}
+function exportYearEndCsv(){
+  const Y=yeYears().find(y=>y.year===_yeYear); if(!Y) return;
+  const csv=toCsv(['Section','Quarter / carrier','New business','Residual','Bonuses & overrides','Chargebacks','Fees & other','Net','1099 reported','Difference','Note'],
+    yeCsvRows(Y,yeCheck(Y,load1099()[Y.year]||{}),yeExpenses(Y.year)));
+  return saveTextFile(`roost-year-end-${Y.year}.csv`,csv,'text/csv');
+}
+// Print just this report, on white paper whatever the theme; the print dialog also saves a PDF.
+function printYearEnd(){
+  document.body.classList.add('print-yearend');
+  const done=()=>{ document.body.classList.remove('print-yearend'); window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done);
+  try{ window.print(); }catch(e){ done(); }
+  setTimeout(()=>{ if(!window.matchMedia||!window.matchMedia('print').matches) done(); },1500);
+}
+
 // ================= CARRIER CHECK =================
 // DATA.carrier_check comes from aggregate.js (buildCarrierCheck): per carrier, the policies whose pay
 // doesn't match their own history on your statements, with what should have been paid and what was.
@@ -5834,6 +6125,7 @@ function cmdkCommands(){
     {type:'action',label:'Refresh data',ic:'&#8635;',run:()=>loadData(true)},
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
+    {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
     {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},

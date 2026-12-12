@@ -476,4 +476,84 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.strictEqual(M.histText({ k: 'waiting', p: 'A2', d: '2026-10-01', from: '2027-01' }, c).t, 'Medicare Advantage residual starts in January 2027', 'MA: when residual starts'); n++;
 }
 
+// Year-end report + 1099 check: the year by quarter and carrier, each carrier's 1099 against its statements.
+{
+  const views = new Set([...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]));
+  assert.ok(views.has('yearend') && html.includes('id="view-yearend"'), 'Year-End & 1099 is a view'); n++;
+  const ye = html.slice(html.indexOf('id="view-yearend"'), html.indexOf('id="view-taxes"'));
+  for (const id of ['yePrev', 'yeYear', 'yeNext', 'yePrintBtn', 'yeCsvBtn', 'yeNote', 'yeKpis', 'yeQtrTable', 'yeCarTable', 'ye1099Card', 'ye1099Sum', 'ye1099List', 'yeCpaTable', 'yeFoot', 'yePrintTitle']) {
+    assert.ok(ye.includes(`id="${id}"`), `Year-end has #${id}`); n++; }
+  assert.ok(/renderCheck\(\);\n  renderYearEnd\(\);/.test(html), 'render() fills the year-end report'); n++;
+  assert.ok(/else if\(r\.view==='yearend'\) openYearEnd\(r\.arg\);/.test(html), '#/yearend/2025 opens that year'); n++;
+  assert.ok(/onclick="openYearEnd\(\)"><span>&#128196;<\/span> Year-end report &amp; 1099 check<\/button>/.test(html), 'Taxes opens the year-end report'); n++;
+  assert.ok(!/function yearEndReport\(/.test(html) && !/yearEndReport\(\)/.test(html), 'the old pop-up summary is gone'); n++;
+  assert.ok(/gotoView\('yearend'\)" role="button"/.test(html), 'Money overview has a Year-End card'); n++;
+  assert.ok(/label:'Year-end report & 1099 check'[^}]*run:\(\)=>openYearEnd\(\)/.test(html), 'Year-end is in the command palette'); n++;
+  assert.ok(/id="audYeLink" onclick="openYearEnd\(\);return false;"/.test(html), 'Audit points to the 1099 check'); n++;
+  assert.ok(/onclick="printYearEnd\(\)"/.test(html) && /function printYearEnd\(\)\{[\s\S]*?classList\.add\('print-yearend'\)[\s\S]*?window\.print\(\)/.test(html), 'Print / PDF prints the report'); n++;
+  assert.ok(/@media print\{[\s\S]*?body\.print-yearend \.appbar[\s\S]*?\.view:not\(#view-yearend\)/.test(html), 'printing hides everything but the report'); n++;
+  assert.ok(/body\.print-yearend #ye1099Card\.ye-empty,body\.print-yearend \.ye-row\.s-none/.test(html), 'printing leaves out carriers with no 1099 typed'); n++;
+  assert.ok(/\$\('#yePrintBtn'\)\.style\.display=window\.RoostAndroid\?'none':''/.test(html), 'no Print button in the Android app (its web view can\'t print)'); n++;
+  assert.ok(/onclick="exportYearEndCsv\(\)"/.test(html) && /function exportYearEndCsv\(\)\{[\s\S]*?yeCsvRows\([\s\S]*?saveTextFile\(/.test(html), 'CSV of the year'); n++;
+  assert.ok(/list\.addEventListener\('input',e=>\{ if\(e\.target\.matches\('\.ye-in input'\)\) update\(e\.target,false\); \}\);/.test(html), 'typing a 1099 updates the check as you type'); n++;
+  assert.ok(/function save1099\(all\)\{[\s\S]*?localStorage\.setItem\('roost1099'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{tax:\{form1099:all\}\}/.test(html), '1099 amounts save to this browser and the tax profile'); n++;
+  assert.ok(/history\.replaceState\(null,'',yeRoute\(_yeYear\)\)/.test(html), 'picking a year updates the address in place'); n++;
+  assert.ok(/@media\(max-width:640px\)\{\n  #view-yearend \.tablecard table\.mon-t\{min-width:0\}/.test(html), 'phone layout for the report tables'); n++;
+  // The profile endpoint (desktop server and phone runtime) keeps the 1099s next to the other tax settings.
+  const runtime = fs.readFileSync(path.join(__dirname, '..', 'mobile', 'mobile-runtime.js'), 'utf8');
+  assert.ok(/profile\.tax = Object\.assign\(\{\}, profile\.tax, o\.tax\)/.test(server) && /profile\.tax = Object\.assign\(\{\}, profile\.tax, o\.tax\)/.test(runtime), 'desktop and phone both save tax settings by merging'); n++;
+
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
+  const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const fmtDate = d => d;
+  const store = {};
+  const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+  const ctx = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [html.match(/const YE_ALL='__all__';/)[0], html.match(/const YE_TOL=\d+;/)[0],
+    one('yeTol'), one('yeAmt'), one('yeDefaultYear'), one('yeRoute'), fnSrc('load1099'), fnSrc('yeWhy'), fnSrc('yeCheck'), fnSrc('yeCsvRows')].join('\n')
+    + '; return { yeTol, yeAmt, yeRoute, load1099, yeWhy, yeCheck, yeCsvRows };');
+  const DATA = { tax_years: { default_year: 2025 }, tax: { config: { form1099: { 2025: { Humana: 1000, Aetna: 50 } } } } };
+  store.roost1099 = JSON.stringify({ 2025: { Aetna: 60 }, 2024: { Humana: 5 } });
+  const M = ctx(fmt0, fmtDate, DATA, localStorage);
+  assert.strictEqual(M.yeRoute(2025), '#/yearend', 'the year to file has the short address'); n++;
+  assert.strictEqual(M.yeRoute(2024), '#/yearend/2024', 'other years carry theirs'); n++;
+  assert.strictEqual(M.yeAmt('$12,345.678'), 12345.68, 'a typed amount: $ and commas are fine'); n++;
+  assert.strictEqual(M.yeAmt('  '), null, 'blank clears it'); n++;
+  assert.strictEqual(M.yeAmt('abc'), null, 'not a number: nothing'); n++;
+  assert.deepStrictEqual(M.load1099(), { 2025: { Humana: 1000, Aetna: 60 }, 2024: { Humana: 5 } }, 'saved amounts and this browser\'s, the browser\'s newer'); n++;
+  // Matching and flagging ($25)
+  assert.strictEqual(M.yeWhy(1000, 1010, {}).status, 'ok', 'within $25: matches'); n++;
+  assert.strictEqual(M.yeWhy(100000, 100030, {}).status, 'off', 'over $25 is flagged, however big the 1099'); n++;
+  const gross = M.yeWhy(900, 1000, { chargebacks: -100 });
+  assert.ok(gross.status === 'explained' && /before \$100 of chargebacks/.test(gross.why) && gross.diff === 100, 'a 1099 that reports pay before chargebacks'); n++;
+  const late = M.yeWhy(1000, 820, { last: { date: '2025-12-31', amt: 180 } });
+  assert.ok(late.status === 'explained' && /without the 2025-12-31 statement/.test(late.why), 'a December statement on next year\'s 1099'); n++;
+  const early = M.yeWhy(1000, 1075, { next: { date: '2026-01-02', amt: 75 } });
+  assert.ok(early.status === 'explained' && /with the 2026-01-02 statement/.test(early.why), 'a January statement on this year\'s 1099'); n++;
+  assert.ok(/trip awards/.test(M.yeWhy(1000, 1500, { trip: 500 }).why), 'trip awards on the one-1099 line'); n++;
+  const over = M.yeWhy(1000, 1400, { chargebacks: -100 }), under = M.yeWhy(1000, 600, {});
+  assert.ok(over.status === 'off' && /more than your statements/.test(over.why) && /missing/.test(over.why), 'more on the 1099: a statement may be missing'); n++;
+  assert.ok(under.status === 'off' && /less than your statements/.test(under.why) && under.diff === -400, 'less on the 1099: ask the carrier'); n++;
+  // The check for a year
+  const Y = { year: 2025, totals: { net: 1500, chargebacks: -100 }, trip_imputed: 0,
+    by_carrier: [{ carrier: 'Humana', net: 1000, chargebacks: -100 }, { carrier: 'Aetna', net: 500, chargebacks: 0 }],
+    edges: { last: { date: '2025-12-30', net: 80, by_carrier: { Aetna: 80 } }, next_first: null },
+    quarters: [1, 2, 3, 4].map(q => ({ q, label: 'Q' + q, months: 'Jan–Mar', statements: 1, advances: 0, residual: 0, bonus: 0, chargebacks: 0, other: 0, net: 375 })),
+    first: '2025-01-01', last: '2025-12-30', statements: 4, complete: true, unassigned: null };
+  const K = M.yeCheck(Y, { Humana: 1100, Aetna: 420, Cigna: 75 });
+  assert.deepStrictEqual(K.rows.map(r => r.key + ':' + r.status), ['Humana:explained', 'Aetna:explained', 'Cigna:off'], 'each carrier checked; a 1099 with nothing on the statements is flagged'); n++;
+  assert.ok(/without the 2025-12-30 statement/.test(K.rows[1].why), 'the carrier\'s own pay on the year-end statement'); n++;
+  assert.ok(K.entered === 3 && K.flagged === 3 && K.off === 1 && K.carriers === 2, 'counts: entered, flagged, really off'); n++;
+  assert.ok(K.all.status === 'none' && K.all.statements === 1500, 'the one-1099 line compares with the whole year'); n++;
+  const K2 = M.yeCheck(Y, { [ '__all__' ]: 1500 });
+  assert.ok(K2.all.status === 'ok' && K2.entered === 0 && K2.flagged === 0, 'one 1099 for everything that matches'); n++;
+  assert.strictEqual(M.yeCheck(Y, { Humana: 1010 }).rows[0].status, 'ok', 'a carrier that matches'); n++;
+  const rows = M.yeCsvRows(Y, K, { items: [['Phone', 600]], total: 600 });
+  assert.deepStrictEqual([...new Set(rows.map(r => r[0]))], ['Quarter', 'Year total', 'Carrier', '1099 check', 'Expense', 'For your CPA'], 'CSV: quarters, the year, carriers, 1099s, expenses, profit'); n++;
+  assert.ok(rows.every(r => r.length === 11), 'CSV: every row has every column'); n++;
+  const cig = rows.find(r => r[0] === '1099 check' && r[1] === 'Cigna');
+  assert.ok(cig[8] === 75 && cig[9] === 75 && /^Check with the carrier/.test(cig[10]) && !/<|&rsquo;/.test(cig[10]), 'CSV: a 1099 row has the amount, the difference and a plain-text reason'); n++;
+  assert.strictEqual(rows[rows.length - 1][7], 900, 'CSV: net profit is net less expenses'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
