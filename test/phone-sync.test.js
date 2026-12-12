@@ -153,6 +153,27 @@ async function phone(o) {
   a.win.dispatchEvent(new CustomEvent('roost:source-open'));
   eq(opened, 1, "'roost:source-open' opens the sync dialog");
 
+  // Settings saved on the phone go through the same /api/profile the desktop has: follow-up marks (Done / Snooze)
+  // are tidied by followups.js and come back with the call list in /api/data.
+  {
+    const fu = require('../followups.js'), { buildSummary } = require('../aggregate.js');
+    const b = bridge({ desk: () => ({ error: 'off' }) }), p = page(b);
+    p.win.RoostCore = { buildSummary, followups: fu };
+    vm.runInContext(RUNTIME, p.win, { filename: 'mobile-runtime.js' });
+    b.win = p.win; await p.win.RM.readyP;
+    const ma = (date, policy) => Object.assign(rec(date, 300), { items: [{ section: 'advances', policy, client: 'SAMPLE, BOB', product: 'HUMANA MEDADVANTAGE PPO', carrier: 'Humana', premium: 0, comm_pct: 0, payable: 300, agents: [] }] });
+    p.win.RM.recs = [ma('2026-11-04', 'M1'), rec('2026-11-11', 100)];
+    const id = fu.fuId('ma_window', 'SAMPLE, BOB', 'M1');
+    const post = o => p.win.fetch('/api/profile', { method: 'POST', body: JSON.stringify(o) }).then(r => r.json());
+    const r = await post({ followups: { [id]: { s: 'done', at: '2026-11-20' }, nothex: { s: 'done' }, abcdefabcdef: { s: 'snooze' } } });
+    eq(r.profile.followups, { [id]: { s: 'done', at: '2026-11-20' } }, 'phone: follow-up marks saved, malformed ones dropped');
+    const d = await p.win.fetch('/api/data').then(x => x.json());
+    const it = d.followups.items.find(x => x.id === id);
+    ok(it && it.kind === 'ma_window' && it.status === 'done' && d.followups.state[id].s === 'done', 'phone: the call list comes back with the mark applied');
+    const r2 = await post({ followups: {} });
+    ok(!('followups' in r2.profile), 'phone: clearing every mark removes the setting');
+  }
+
   // Roost Mobile's build patches index.html by exact text; each spot must still exist, or the Android build breaks.
   {
     const html = read('index.html'), build = read('mobile/build.js');

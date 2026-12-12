@@ -574,4 +574,60 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(irsDueDate('2025-09-15'), '2025-09-15', 'due date: September');
 }
 
+// Follow-ups (followups.js, in the summary as DATA.followups): who to call, and the marks saved in the profile.
+{
+  const fu = require('../followups.js');
+  const MAP = 'HUMANA MEDADVANTAGE PPO', SUPP = 'AETNA MEDICARE SUPP PLAN G', DEN = 'DENTAL VISION PLAN';
+  const weeks = ['2026-06-03', '2026-06-10', '2026-07-01', '2026-08-05', '2026-09-02', '2026-09-09', '2026-09-16'];
+  const recs = weeks.map(d => mk(d, []));
+  // NEW: MA written Aug 5 (inside the 90-day window as of Sep 16), plus a dental line (no cross-sell for her)
+  recs[3].items.push(item('advances', 'N1', 'NEW, NORA', MAP, 'Humana', 400), item('advances', 'N2', 'NEW, NORA', DEN, 'Humana', 50));
+  // OLD: MA written in June: past day 90 by Sep 16
+  recs[0].items.push(item('advances', 'O1', 'OLD, OSCAR', MAP, 'Humana', 300));
+  // CB: an annuity clawed back Sep 2 with nothing written since
+  recs[1].items.push(item('advances', 'C1', 'BACK, CARL', 'ATHENE PERF ELITE 10', 'Athene', 2000));
+  recs[4].items.push(item('chargebacks', 'C1', 'BACK, CARL', 'ATHENE PERF ELITE 10', 'Athene', -2000));
+  // LAPSE: Med Supp residual in June and July, then nothing for 11 weeks
+  recs[0].items.push(item('advances', 'L1', 'GONE, GINA', SUPP, 'Aetna', 200));
+  for (const i of [0, 2]) recs[i].items.push(item('commission', 'L1', 'GONE, GINA', SUPP, 'Aetna', 30));
+  // keep OSCAR and NORA's residual going so they read as active
+  for (const i of [4, 5, 6]) recs[i].items.push(item('commission', 'O1', 'OLD, OSCAR', MAP, 'Humana', 25), item('commission', 'N2', 'NEW, NORA', DEN, 'Humana', 5));
+  const S = buildSummary(recs, { today: '2026-09-20' }), F = S.followups;
+  const by = k => F.items.filter(i => i.kind === k);
+  eq(F.as_of, '2026-09-16', 'follow-ups: as of the newest statement');
+  eq(by('ma_window').map(i => i.client).join(), 'NEW, NORA', 'follow-ups: MA inside the 90-day window (not one past it)');
+  const w = by('ma_window')[0];
+  ok(w.amount === 400 && w.date === '2026-08-05' && w.due === '2026-11-03' && w.days_left === 48, 'follow-ups: the window\'s commission, close date and days left');
+  const cb = by('chargeback')[0];
+  ok(cb && cb.client === 'BACK, CARL' && cb.amount === 2000 && cb.date === '2026-09-02', 'follow-ups: a fresh chargeback with no rewrite, what was clawed back');
+  const lp = by('lapse')[0];
+  ok(lp && lp.client === 'GONE, GINA' && lp.date === '2026-07-01' && lp.amount > 300 && lp.amount < 420, 'follow-ups: residual that stopped, about a year of it');
+  ok(by('cross_sell').some(i => i.client === 'OLD, OSCAR' && /Dental/.test(i.missing)) && !by('cross_sell').some(i => i.client === 'NEW, NORA' && /Dental/.test(i.missing)),
+    'follow-ups: cross-sell for a Medicare client without dental, not for one with it');
+  eq(F.items.slice(0, 3).map(i => i.kind).join(), 'ma_window,chargeback,lapse', 'follow-ups: windows first, then chargebacks, stops, cross-sell');
+  ok(F.items.every(i => /^[0-9a-f]{12}$/.test(i.id)) && new Set(F.items.map(i => i.id)).size === F.items.length, 'follow-ups: each has its own 12-hex id');
+  eq(w.id, fu.fuId('ma_window', 'NEW, NORA', 'N1'), 'follow-ups: the id is the same on every run (and on the phone)');
+  ok(!JSON.stringify(F.state).includes('NORA'), 'follow-ups: saved marks hold no names');
+  eq(F.counts.urgent, 3, 'follow-ups: three calls that can\'t wait');
+  eq(F.counts.at_stake, round(400 + 2000 + lp.amount), 'follow-ups: what those calls protect');
+  // Marks from the profile
+  let st = fu.applyAction({}, { id: w.id, action: 'done' }, '2026-09-20').state;
+  st = fu.applyAction(st, { id: cb.id, action: 'snooze', days: 14 }, '2026-09-20').state;
+  const S2 = buildSummary(recs, { today: '2026-09-21', profile: { followups: st } }).followups;
+  const g = id => S2.items.find(i => i.id === id);
+  ok(g(w.id).status === 'done' && g(w.id).done_at === '2026-09-20' && g(cb.id).status === 'snoozed' && g(cb.id).until === '2026-10-04', 'follow-ups: done and snoozed marks apply');
+  ok(S2.counts.urgent === 1 && S2.counts.done === 1 && S2.counts.done_week === 1 && S2.counts.snoozed === 1, 'follow-ups: counts follow the marks');
+  eq(buildSummary(recs, { today: '2026-10-04', profile: { followups: st } }).followups.items.find(i => i.id === cb.id).status, 'open', 'follow-ups: a snooze ends on its date');
+  eq(fu.applyAction(st, { id: w.id, action: 'reopen' }, '2026-09-22').status, 'open', 'follow-ups: reopen');
+  eq(fu.applyAction(st, { id: w.id, action: 'reopen' }, '2026-09-22').state[w.id].s, 'open', 'follow-ups: reopen is kept as a mark, so a browser\'s copy and the saved one merge');
+  assert.throws(() => fu.applyAction({}, { id: 'NOTANID', action: 'done' }), /invalid/); n++;
+  assert.throws(() => fu.applyAction({}, { id: w.id, action: 'snooze', days: 120 }), /1-90/); n++;
+  // What /api/profile keeps (desktop and phone)
+  const clean = fu.sanitizeState({ [w.id]: { s: 'done', at: '2026-09-20', extra: 'x' }, abcdefabcdef: { s: 'snooze' }, ['0'.repeat(12)]: { s: 'nope' },
+    '__proto__': { s: 'done' }, 'ABCDEF123456': { s: 'done' }, ['1'.repeat(12)]: { s: 'snooze', until: '2026-10-01', at: 'yesterday' } });
+  eq(JSON.stringify(clean), JSON.stringify({ [w.id]: { s: 'done', at: '2026-09-20' }, ['1'.repeat(12)]: { s: 'snooze', until: '2026-10-01' } }), 'follow-ups: saved marks are tidied (ids, kinds, dates)');
+  ok(Object.keys(fu.sanitizeState(Array.from({ length: 1600 }, (_, i) => i).reduce((o, i) => (o[i.toString(16).padStart(12, '0')] = { s: 'done', at: '2026-01-01' }, o), {}))).length === 1500, 'follow-ups: at most 1,500 marks kept');
+  eq(Object.keys(fu.sanitizeState(null)).length + Object.keys(fu.sanitizeState([1])).length, 0, 'follow-ups: nothing saved yet');
+}
+
 console.log('aggregate: ' + n + ' checks passed');

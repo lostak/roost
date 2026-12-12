@@ -1,6 +1,7 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const { buildClientSummaries } = require('./clients.js');
+const { buildFollowups } = require('./followups.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -1518,6 +1519,7 @@ function buildSummary(allRecords, config) {
         net: round2(p.advances + p.residual + p.chargebacks),
         status: p.residual_status, hasChargeback: p.hasChargeback,
         firstAdvance: p.firstAdvance, lastResidual: p.lastResidual, payments: p.payments,
+        firstResidual: p.firstResidual, residualPayments: p.residualPayments, lastChargeback: p.lastChargeback,
         lastDate: p.last, lastAmt: round2(p.lastAmt || 0),
         agents: [...(p.agents || [])].join(', ') });
     }
@@ -1739,6 +1741,9 @@ function buildSummary(allRecords, config) {
     list: clientList.slice(0, 800),
     households: households.slice(0, 300),
   };
+  // Follow-ups: who to call (MA still in its 90-day window, fresh chargebacks, residual that stopped, cross-sell),
+  // with the done / snoozed marks saved in the profile (followups.js; the same list HiStak builds).
+  const followups = buildFollowups({ pols, clientList, latestDate, state: (config.profile || {}).followups, today: config.today });
 
   // ================= audit & reconciliation =================
   // Trust checks: does the summed net match the printed year-to-date? Are there
@@ -2462,7 +2467,7 @@ function buildSummary(allRecords, config) {
     chargebacks, review, forecast, growth, health, rewrites,
     carrier_check: buildCarrierCheck(records, pols, latestDate),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
-    retention, products, value, clients, audit, convention,
+    retention, products, value, clients, followups, audit, convention,
     statement_count: records.length,
     years, series,
     residual_by_carrier: residualByCarrier,
