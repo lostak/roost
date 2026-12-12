@@ -45,7 +45,7 @@ labelled(fnSrc('renderChargebacks'), ['Charged back', 'By dollars', 'By applicat
 const tbl = oc.slice(oc.indexOf("$('#cliDetailTable').innerHTML"), oc.indexOf("</tr>`).join('')", oc.indexOf("$('#cliDetailTable').innerHTML")));
 const cells = (tbl.match(/<td[^>]*>/g) || []).length, lab = (tbl.match(/<td[^>]*data-label=/g) || []).length;
 assert.strictEqual(cells - lab, 2, 'every client-policy cell but the policy number and carrier chip has a label'); n++;
-assert.ok(/mc-note\$\{dueLabel\[m\.month\]\?'':' mc-empty'\}/.test(cf), 'months with no tax payment drop the empty tax line on phones'); n++;
+assert.ok(/mc-note\$\{p\?'':' mc-empty'\}/.test(cf), 'months with no tax payment drop the empty tax line on phones'); n++;
 assert.ok(/mc-note\$\{c\.cross_sell\?'':' mc-empty'\}/.test(rc), 'clients with no cross-sell opening drop the empty line on phones'); n++;
 
 // 3. The card layout is phone-only; nothing about it leaks to desktop widths.
