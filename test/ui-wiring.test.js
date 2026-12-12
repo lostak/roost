@@ -660,7 +660,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -860,9 +860,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
-  ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /_cliBackView==='rates'\?_cliBackView/.test(html), 'a client opened from Pay rates comes back to it');
+  ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /_cliBackView==='rates'(\|\|_cliBackView==='referrals')?\?_cliBackView/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
   const fmt = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -881,6 +881,39 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(M.rtHome({ as_of: '2026-11-18', total: {}, changes: [{ dir: 'down', to_year: 2025 }] }), null, 'Home: last year\'s cut is old news');
   const rows = M.ratesCsvRows(R);
   ok(rows.length > 20 && rows.every(r => r.length === 10) && rows.some(r => r[0] === 'Wellcare' && r[4] === 'Plan year 2026' && r[9] === '-50%'), 'the CSV has a row per carrier, line, kind and year');
+}
+
+// Referrals & households (referrals.js -> DATA.referrals): who referred whom, who to thank and ask, household gaps.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  ok(/<a data-view="referrals"><span class="ic">[^<]*<\/span><span class="lbl">Referrals<\/span><\/a>/.test(html), 'Referrals is a view under Book & clients');
+  const v = html.slice(html.indexOf('id="view-referrals"'), html.indexOf('<!-- CLIENTS -->'));
+  for (const id of ['refCsvBtn', 'refKpis', 'refRecCard', 'refWho', 'refMode', 'refBy', 'refSave', 'refMsg', 'refCliList', 'refByList', 'refThank',
+    'refAsk', 'refAskMore', 'refAskCsvBtn', 'refHh', 'refHhCsvBtn', 'refPairsWrap', 'refPairs', 'refPairsMore', 'refTable'])
+    ok(v.includes(`id="${id}"`), `the Referrals view has #${id}`);
+  ok(/renderRates\(\);\n  renderReferrals\(\);/.test(html), 'render() fills it');
+  ok(/gotoView\('referrals'\)" role="button"/.test(html), 'the Book & clients overview has a card for it');
+  ok(/label:'Referrals & households[^\n]*gotoView\('referrals'\)/.test(html), 'Search finds it');
+  ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
+  ok(/openClient\(decodeURIComponent\(a\.dataset\.client\),null,'referrals'\)/.test(html) && /referrals:'referrals'/.test(html), 'a client opened from it comes back to it');
+  ok(/fetch\('\/api\/referrals',\{method:'POST'/.test(html), 'changes go to /api/referrals');
+  ok(/function fuUndo\(\)\{[^\n]*typeof u==='function'/.test(html), 'the toast can undo a referral change');
+  const server = read('server.js');
+  ok(/if \(url === '\/api\/referrals' && req\.method === 'POST'\) \{\n\s*return handleReferrals\(req, res\);/.test(server)
+    && /referrals\.applyAction\(profile\.referrals, o\)/.test(server), 'the desktop server applies a change with referrals.js and saves it in the profile');
+  ok(/'\/api\/referrals': function \(init\)[\s\S]{0,300}core\.referrals\.applyAction\(profile\.referrals, o\)/.test(read('mobile/mobile-runtime.js')), 'the phone builds do the same');
+  ok(/referrals: __req\('referrals\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle referrals.js');
+  ok(read('desktop/scripts/sync-core.js').includes('"referrals.js"'), 'the Windows app ships referrals.js');
+  // the demo book's referrals and households (made up), as the view shows them
+  const { summary } = require('../docs/demo-data.js');
+  const R = summary().referrals;
+  eq([R.totals.referred, R.totals.referrers, R.totals.to_thank, R.totals.households, R.totals.gaps, R.totals.lost], [10, 4, 6, 4, 5, 1], 'the demo book: referrals, thank-yous, households and gaps');
+  eq(R.referrers[0].name, 'FICTION, NOAH', 'the top referrer');
+  ok(!JSON.stringify(R.state).includes('FICTION'), 'the saved marks carry ids, not names');
+  // the Undo toast, the CSVs and the helpers parse
+  for (const f of ['refPost', 'refReload', 'refAct', 'refSave', 'refStart', 'renderReferrals', 'renderClientRef', 'exportReferralsCsv', 'exportRefAskCsv', 'exportRefHhCsv'])
+    ok(new RegExp('function ' + f + '\\(').test(html), f + ' exists');
 }
 
 console.log(`ui-wiring: ${n} checks passed`);

@@ -85,6 +85,45 @@ for (let w = 0; w < 112; w++) {
     r.advances_total = sum('advances'); r.pay_period_net = r.advances_total + r.residual_total + r.chargebacks_total;
   }
 }
-const summary = () => buildSummary(recs, { convention_level: 'Gold' });
-module.exports = { recs, summary };
+// For Referrals & households: a few clients also have dental / vision, hospital and final-expense policies (so
+// linked households have lines one member has and another doesn't), and the made-up referral marks below.
+{
+  const EXTRA = [
+    ['FICTION, NOAH', 8, ['Humana', 'HUMANA DENTAL VISION PLUS', 60, 0]],
+    ['FICTION, KATE', 25, ['Humana', 'HUMANA DENTAL VISION PLUS', 60, 0]],
+    ['FICTION, KATE', 30, ['Aetna', 'AETNA HOSPITAL INDEMNITY', 180, 0]],
+    ['EXAMPLE, DAVID', 20, ['Aetna', 'AETNA HOSPITAL INDEMNITY', 180, 0]],
+    ['EXAMPLE, DAVID', 40, ['Aetna', 'AETNA FINAL EXPENSE WHOLE LIFE', 640, 0]],
+    ['SPECIMEN, ALICE', 22, ['Humana', 'HUMANA DENTAL VISION PLUS', 60, 0]],
+  ];
+  let id = 9000;
+  for (const [c, w0, p] of EXTRA) {
+    const polId = 'D' + (id++);
+    recs[w0].items.push(item('advances', polId, c, p, p[2], p[3]));
+    for (let w = w0 + 5; w < recs.length; w += 4) recs[w].items.push(item('commission', polId, c, p, Math.round(p[2] / 12 * 100) / 100));
+  }
+  for (const r of recs) {
+    const sum = s => r.items.filter(i => i.section === s).reduce((a, i) => a + i.payable, 0);
+    r.advances_total = sum('advances'); r.residual_total = sum('commission');
+    r.pay_period_net = r.advances_total + r.residual_total + r.chargebacks_total;
+  }
+}
+const { clientId } = require('../referrals.js');
+const ID = clientId;
+const refer = (who, by, at) => [ID(who), by.startsWith('@') ? { s: by.slice(1), at } : { c: ID(by), at }];
+const DEMO_REFERRALS = {
+  by: Object.fromEntries([
+    refer('MOCK, LEO', 'FICTION, NOAH', '2025-11-12'), refer('SAMPLE, HENRY', 'FICTION, NOAH', '2025-12-04'),
+    refer('EXAMPLE, GRACE', 'FICTION, NOAH', '2026-02-05'), refer('SPECIMEN, MAYA', 'FICTION, NOAH', '2026-08-28'),
+    refer('SPECIMEN, KATE', 'EXAMPLE, DAVID', '2025-10-01'), refer('MOCK, DAVID', 'EXAMPLE, DAVID', '2026-07-01'),
+    refer('PLACEHOLDER, ALICE', '@Dr. Lee\'s office', '2025-10-30'), refer('DEMO, FRANK', '@Dr. Lee\'s office', '2025-12-10'),
+    refer('PLACEHOLDER, LEO', '@Senior center seminar', '2026-01-08'), refer('FICTION, ALICE', '@Senior center seminar', '2026-03-20'),
+  ]),
+  thanked: { [ID('MOCK, LEO')]: '2025-11-20', [ID('SAMPLE, HENRY')]: '2025-12-12', [ID('SPECIMEN, KATE')]: '2025-10-10', [ID('PLACEHOLDER, ALICE')]: '2025-11-06' },
+  asked: { [ID('PLACEHOLDER, DAVID')]: '2026-11-02' },
+  hh: Object.fromEntries([['FICTION, NOAH', 'FICTION, LEO'], ['EXAMPLE, DAVID', 'EXAMPLE, MAYA'], ['FICTION, KATE', 'FICTION, JACK'], ['SPECIMEN, ALICE', 'SPECIMEN, BOB']]
+    .flatMap(([a, b]) => [[ID(a), ID(a)], [ID(b), ID(a)]])),
+};
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS } });
+module.exports = { recs, summary, DEMO_REFERRALS };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

@@ -195,6 +195,15 @@
         cfg.profile = profile; return { status: 'ok', profile: profile };
       });
     },
+    '/api/referrals': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var st = core.referrals.applyAction(profile.referrals, o).state;
+        if (core.referrals.isEmptyState(st)) delete profile.referrals; else profile.referrals = st;
+        cfg.profile = profile; return { status: 'ok' };
+      });
+    },
     '/api/carrier-map': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {
