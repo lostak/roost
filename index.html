@@ -351,7 +351,6 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
   .est-res{padding-top:0}
   .est-res .hint{display:none}
   .est-big{font-size:16.5px}
-  #view-taxes .sliders{grid-template-columns:1fr!important}
 }
 .ye-chk-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .ye-chk-head h3{margin:0;flex:1 1 auto}
@@ -928,6 +927,120 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .chg-bridge{grid-template-columns:92px 1fr auto;gap:6px 8px;font-size:12.5px}
   .chg-head h3{flex-basis:100%}
 }
+/* Desktop: wide tables fit their card. Long text (product names, agents, product-line chips) wraps inside its
+   cell instead of pushing the card into a sideways scroll; a chip never splits mid-label. Phones use cards. */
+@media (min-width:641px){
+  .tablecard table.mcards{min-width:0}
+  .tablecard table.mcards td .chip{white-space:nowrap;margin:2px 0;max-width:13em;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+  .tablecard table.mcards td.cl-lines .chip{max-width:none}
+  .tablecard table.mcards td.cl-lines,#cliTable.mcards thead th:nth-child(3){text-align:left}
+  .tablecard table.mcards td.cl-name{white-space:nowrap}
+  /* Very wide tables (9+ columns, e.g. a client's policies): tighter cells, and two-word headers may wrap. */
+  .tablecard table.mcards:has(thead th:nth-child(9)){font-size:12.5px}
+  .tablecard table.mcards:has(thead th:nth-child(9)) :is(th,td){padding-left:6px;padding-right:6px}
+  .tablecard table.mcards:has(thead th:nth-child(9)) thead th{white-space:normal}
+  .tablecard table.mcards :is(th,td).d-hide{display:none}
+  /* half-width cards (Largest clawbacks): a little less padding so six columns fit beside their neighbour */
+  .grid2 .tablecard table.mcards:has(thead th:nth-child(6)) :is(th,td){padding-left:7px;padding-right:7px}
+}
+@media (max-width:640px){.d-only{display:none!important}}
+@media(min-width:901px){.grid2.grid2-wide2{grid-template-columns:minmax(0,3fr) minmax(0,5fr)}}
+/* Taxes + Expenses number-field grids: a hint sits under its label, the inputs in a row line up, and on phones
+   the three-across grid drops to two (Expenses) or one (Taxes below 480px, whose labels carry hints). The grids
+   set their columns inline, so these overrides are !important. */
+#view-taxes .sl,#view-expenses .sl{display:flex;flex-direction:column}
+#view-taxes .sl label,#view-expenses .sl label{flex-wrap:wrap;justify-content:flex-start;column-gap:4px}
+#view-taxes .sl label .hint{flex-basis:100%;font-weight:400;font-size:12px;margin-top:1px}
+#view-taxes .sl>.numbox,#view-taxes .sl>.sel,#view-expenses .sl>.numbox{margin-top:auto}
+@media(max-width:640px){
+  #view-expenses .sliders.cols3,#view-taxes .sliders.cols3{grid-template-columns:1fr 1fr !important;gap:14px 16px}
+  #view-taxes .sl.tax-wide{grid-column:1/-1}
+}
+@media(max-width:480px){
+  #view-taxes .sliders.cols3{grid-template-columns:1fr !important;gap:12px}
+}
+/* Phone cards for wide tables (Cash Flow, Clients, Policies, Products, Retention, Chargebacks, Downline,
+   Convention, Projections, Audit, the Overview year table...). Below 640px a table with class "mcards"
+   drops its header row and shows each row as a small card: a title line, then labelled values three
+   across (the label comes from the cell's data-label). Desktop keeps the table untouched: every rule
+   here is phone-only. Same classes and layout as HiStak.
+     mc-head   title across the card      mc-title  title in the first two columns
+     mc-full   full width                 mc-wide   two columns wide
+     mc-note   full-width tinted line at the end of the card
+     mc-1 / mc-2 / mc-3  lead the card with this cell (1 = title, 2 = the headline value beside it,
+               3 = the next row of key values); other cells follow in table order
+     mc-last   after the values (long text such as a product name)
+     mc-empty  hidden on phones           mc-c / mc-r  centered / right-aligned value
+   A row with a single cell (an empty-table message) spans the card. */
+@media (max-width:640px){
+  .kpis.kpis-2up{grid-template-columns:1fr 1fr;gap:10px}
+  .kpis-2up .kpi{padding:12px 14px}
+  .kpis-2up .kpi .val{font-size:23px;margin-top:2px}
+  .kpis-2up .kpi .sub{font-size:11.5px;margin-top:3px}
+  .tablecard table.mcards{display:block;min-width:0;width:100%}
+  table.mcards thead{display:none}
+  table.mcards tbody{display:block}
+  table.mcards tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10px;row-gap:7px;
+    padding:12px 2px;border-bottom:1px solid var(--outline-var)}
+  table.mcards tr:last-child{border-bottom:none}
+  table.mcards td{display:block;padding:0;border:none;text-align:left;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  table.mcards tr.rowlink:hover td,table.mcards tbody tr:hover{background:transparent}
+  table.mcards tr.rowlink:active{background:var(--surface-3)}
+  table.mcards td[data-label]::before{content:attr(data-label);display:block;font-size:11px;font-weight:500;
+    letter-spacing:.02em;color:var(--on-surface-var);margin-bottom:1px}
+  table.mcards td.mc-head{grid-column:1/-1;font-weight:650;font-size:14.5px}
+  table.mcards td.mc-title{grid-column:1/3;font-weight:650;font-size:14.5px}
+  table.mcards td.mc-2{font-weight:650}
+  table.mcards td.mc-full{grid-column:1/-1}
+  table.mcards td.mc-note{grid-column:1/-1;order:50;padding:7px 10px;border-radius:10px;
+    background:color-mix(in srgb,var(--accent) 9%,transparent)}
+  table.mcards td.mc-wide{grid-column:span 2}
+  table.mcards td:only-child{grid-column:1/-1}
+  table.mcards td.mc-1{order:-3}
+  table.mcards td.mc-2{order:-2}
+  table.mcards td.mc-3{order:-1}
+  table.mcards td.mc-last{order:40}
+  table.mcards td.mc-c{text-align:center!important}
+  table.mcards td.mc-r{text-align:right!important}
+  table.mcards td.mc-empty{display:none}
+  table.mcards tfoot{display:block;border-top:2px solid var(--outline-var)}
+  table.mcards tr.sel,table.mcards tr.hitrow{background:var(--primary-container);color:var(--on-primary-container);border-radius:12px}
+  table.mcards tr.sel td,table.mcards tr.hitrow td{background:transparent}
+  table.mcards td .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  /* Cash Flow: amount then the date on one line in the tax strip */
+  #cfTable2 .mcards td.mc-note b{margin-right:6px}
+  /* Clients: name and net earned on top, then the product lines, then the counts */
+  #cliTable.mcards td.cl-name{order:-3}
+  #cliTable.mcards td.cl-net{order:-2}
+  #cliTable.mcards td.cl-lines{order:-1}
+  #cliTable.mcards td.cl-lines .chip{margin:0 4px 4px 0}
+  /* two-column tables with long labels (the tax breakdown, the month summary) wrap instead of scrolling */
+  .tablecard table#taxTable,.tablecard table#monSumTable{min-width:0;width:100%}
+  #taxTable td,#monSumTable td,#monSumTable th{white-space:normal}
+}
+/* Phone top bar: two tidy rows. Row 1 is menu, logo, the book picker (when there is more than one book) and
+   Upload, the primary action; row 2 is Search and the secondary actions as icon buttons spread edge to edge.
+   The button words and the Ctrl K hint are dropped; each icon keeps its title and aria-label. These rules sit
+   after the overhaul's .cmdk-trigger{display:inline-flex}. Same layout as HiStak. */
+@media (max-width:640px){
+  .appbar{flex-wrap:wrap;justify-content:space-between;column-gap:6px;row-gap:0;padding:8px 12px 9px}
+  .appbar>*{order:3}
+  .appbar>#navToggle,.appbar>.brand,.appbar>#holderWrap{order:0}
+  .appbar>.ab-main{order:1}
+  .appbar::after{content:"";order:2;flex:0 0 100%;height:8px}
+  .appbar>.brand{margin-right:auto}
+  .appbar .cmdk-trigger kbd{display:none}
+  .appbar .cmdk-trigger{padding:7px 11px;min-width:38px;justify-content:center;gap:0}
+  .appbar .btlabel{display:none}
+  .appbar .btn{padding:7px 11px;min-width:38px;justify-content:center;white-space:nowrap}
+  .appbar .holderbtn{padding:7px 12px;max-width:100%}
+  .appbar>#holderWrap{flex:1 1 0;min-width:0;justify-content:flex-end}
+  #holderWrap .holderbtn{min-width:0}
+}
+@media (max-width:360px){
+  .appbar{column-gap:4px}
+  .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px;min-width:34px}
+}
 /* focus ring */
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 /* respect reduced motion */
@@ -962,12 +1075,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
     </svg>
     Roost
   </h1>
-  <button class="cmdk-trigger" onclick="openCmdk()" title="Search clients, policies &amp; views" aria-label="Search clients, policies and views"><span>&#9906;</span> Search<kbd id="cmdkKbd">&#8984;K</kbd></button>
-  <button class="btn" onclick="openUpload()"><span>&#8613;</span> Upload</button>
-  <button class="btn tonal" onclick="loadData(true)"><span>&#8635;</span> Refresh</button>
-  <a class="btn tonal" href="/api/export"><span>&#8681;</span> Export Excel</a>
+  <button class="cmdk-trigger" onclick="openCmdk()" title="Search clients, policies &amp; views" aria-label="Search clients, policies and views"><span>&#9906;</span><span class="btlabel"> Search</span><kbd id="cmdkKbd">&#8984;K</kbd></button>
+  <button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upload</button>
+  <button class="btn tonal" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>
+  <a class="btn tonal" href="/api/export" title="Export Excel" aria-label="Export Excel"><span>&#8681;</span><span class="btlabel"> Export Excel</span></a>
   <div id="phoneSyncWrap" style="position:relative;display:inline-flex">
-    <button class="btn tonal" id="phoneSyncBtn" onclick="togglePhoneSync(event)" title="Phone sync: set where Roost auto-saves your phone file, or save a one-time copy" aria-label="Phone sync"><span>&#8645;</span> Phone sync</button>
+    <button class="btn tonal" id="phoneSyncBtn" onclick="togglePhoneSync(event)" title="Phone sync: set where Roost auto-saves your phone file, or save a one-time copy" aria-label="Phone sync"><span>&#8645;</span><span class="btlabel"> Phone sync</span></button>
     <div class="palettepop phonepop" id="phoneSyncPop"></div>
   </div>
   <button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour">&#63;</button>
@@ -1296,7 +1409,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>Yearly statistics</h3>
-          <table id="yearTable"></table>
+          <table class="mcards" id="yearTable"></table>
         </div>
       </section>
 
@@ -1397,7 +1510,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>Underlying data</h3>
-          <table id="cmpTable"></table>
+          <table class="mcards" id="cmpTable"></table>
         </div>
       </section>
 
@@ -1454,11 +1567,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>Carrier detail (new business)</h3>
-          <table id="nbCarrierTable"></table>
+          <table class="mcards" id="nbCarrierTable"></table>
         </div>
         <div class="card chart-card tablecard">
           <h3>Carrier detail (residual)</h3>
-          <table id="carrierTable"></table>
+          <table class="mcards" id="carrierTable"></table>
         </div>
       </section>
 
@@ -1508,16 +1621,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>Override income by writing agent</h3>
-          <table id="dlAgentTable"></table>
+          <table class="mcards" id="dlAgentTable"></table>
         </div>
         <div class="card chart-card tablecard">
           <h3>Co-written with you, per agent (excluded from override)</h3>
           <p class="hint">Policies each downline agent wrote <b>with you on the split</b> (listed levels below 100). Their override is lumped into your own cut on the statement, so it's held out of the override totals above &mdash; shown here for context.</p>
-          <table id="dlCoTable"></table>
+          <table class="mcards" id="dlCoTable"></table>
         </div>
         <div class="card chart-card tablecard">
           <h3>Downline production detail (roster)</h3>
-          <table id="dlPolTable"></table>
+          <table class="mcards" id="dlPolTable"></table>
         </div>
       </section>
 
@@ -1560,7 +1673,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>Product detail</h3>
-          <table id="prodTable"></table>
+          <table class="mcards" id="prodTable"></table>
         </div>
       </section>
 
@@ -1618,7 +1731,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
             <div class="chart-wrap"><canvas id="cbTimeChart"></canvas></div>
           </div>
         </div>
-        <div class="grid2">
+        <div class="grid2 grid2-wide2">
           <div class="card chart-card tablecard"><h3>By product line</h3><div id="cbFamily"></div></div>
           <div class="card chart-card tablecard"><h3>Largest clawbacks</h3><div id="cbTop"></div></div>
         </div>
@@ -1761,7 +1874,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="card chart-card tablecard">
           <h3>&#9888;&#65038; At-risk: Medicare Advantage in the rapid-disenrollment window</h3>
           <p class="hint">Written within ~90 days &mdash; a disenrollment here reverses the entire initial commission shown.</p>
-          <table id="retRiskTable"></table>
+          <table class="mcards" id="retRiskTable"></table>
         </div>
         <div class="card chart-card" id="annCard">
           <div class="ann-head">
@@ -1776,15 +1889,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>By carrier</h3>
-          <table id="retCarrierTable"></table>
+          <table class="mcards" id="retCarrierTable"></table>
         </div>
         <div class="card chart-card tablecard">
           <h3>By product family</h3>
-          <table id="retFamilyTable"></table>
+          <table class="mcards" id="retFamilyTable"></table>
         </div>
         <div class="card chart-card tablecard">
           <h3>Biggest lapses &amp; chargebacks</h3>
-          <table id="retLapseTable"></table>
+          <table class="mcards" id="retLapseTable"></table>
         </div>
       </section>
 
@@ -1889,7 +2002,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>Projection detail</h3>
-          <table id="projTable"></table>
+          <table class="mcards" id="projTable"></table>
         </div>
         <h2 class="section" style="margin-top:28px">What's working &amp; where to focus</h2>
         <div class="ins-grid">
@@ -1987,7 +2100,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <button class="btn tonal" onclick="openYearEnd()"><span>&#128196;</span> Year-end report &amp; 1099 check</button></div>
         <div class="banner">A working estimate of what you'll owe as a 1099 insurance agent: self-employment tax, federal &amp; state income tax, the 20% QBI deduction, and how much to set aside from every commission check. Adjust the inputs; everything saves to your profile. <b>Estimate only &mdash; not tax advice. Confirm with your CPA.</b></div>
         <div class="card" style="margin-bottom:24px">
-          <div class="sliders" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="sliders cols3" style="grid-template-columns:1fr 1fr 1fr">
             <div class="sl"><label>Filing status</label>
               <select id="taxStatus" class="sel" style="width:100%">
                 <option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option>
@@ -1998,7 +2111,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
                 <option value="scorp">Through an LLC/corp with S-corp election</option>
               </select></div>
             <div class="sl"><label>Tax year</label><input id="taxYear" class="numbox" style="width:100%" value="2025" disabled></div>
-            <div class="sl"><label>1099 net commission income $ <span class="hint">(pre-filled from your projected annual net &mdash; edit to your expected full-year figure)</span></label><input type="number" id="taxIncome" class="numbox" style="width:100%" step="1000"></div>
+            <div class="sl tax-wide"><label>1099 net commission income $ <span class="hint">(pre-filled from your projected annual net &mdash; edit to your expected full-year figure)</span></label><input type="number" id="taxIncome" class="numbox" style="width:100%" step="1000"></div>
             <div class="sl"><label>Business expenses $</label><input type="number" id="taxExpenses" class="numbox" style="width:100%" step="500"></div>
             <div class="sl"><label>Other household income $ <span class="hint">(spouse W-2, etc.)</span></label><input type="number" id="taxOther" class="numbox" style="width:100%" step="1000"></div>
             <div class="sl"><label>Retirement contribution $ <span class="hint">(SEP / Solo 401k)</span></label><input type="number" id="taxRetire" class="numbox" style="width:100%" step="500"></div>
@@ -2044,7 +2157,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <section class="view" id="view-cashflow">
         <h2 class="section">Cash flow &amp; tax calendar</h2>
         <div class="banner">What's coming in versus what you'll owe. Your expected residual income over the next 12 months, the quarterly estimated-tax due dates, and how much to bank each month so a tax bill never catches you short. Tax figures come from your <a href="#" onclick="gotoView('taxes');return false;">Taxes</a> estimate.</div>
-        <div class="kpis" id="cfKpis2"></div>
+        <div class="kpis kpis-2up" id="cfKpis2"></div>
         <div class="card chart-card tablecard">
           <h3>The next 12 months</h3>
           <p class="hint">Residual income is what your in-force book pays if it holds. "Bank for taxes" is a steady monthly set-aside; the reserve builds up and draws down as quarterly payments come due.</p>
@@ -2097,7 +2210,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>By product family</h3>
-          <table id="convFamTable"></table>
+          <table class="mcards" id="convFamTable"></table>
         </div>
         <div class="card" style="margin-bottom:24px">
           <h3 style="margin-top:0">Settings &amp; qualification rules</h3>
@@ -2125,7 +2238,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="card chart-card tablecard">
           <h3>Qualifying policies</h3>
           <p class="hint">Policies tagged <b style="color:var(--gold)">repl</b> are auto-detected replacements &mdash; the same client already had an earlier policy in that family (e.g. MA plan A &rarr; plan B) &mdash; and are excluded by default. Uncheck one to count it anyway, or check any other policy to exclude it (family member / ineligible). Changes save to your profile.</p>
-          <table id="convPolTable"></table>
+          <table class="mcards" id="convPolTable"></table>
         </div>
       </section>
 
@@ -2188,7 +2301,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           </div>
           <div class="card chart-card tablecard">
             <h3>Drivers, year to date</h3>
-            <table id="goalDriverTable"></table>
+            <table class="mcards" id="goalDriverTable"></table>
           </div>
         </div>
         <h2 class="section" style="margin-top:28px">What's working &amp; what to change</h2>
@@ -2209,7 +2322,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
             <button class="btn tonal" id="expSave" onclick="saveExpenses()"><span>&#128190;</span> Save expenses</button>
             <span class="hint" id="expSaveMsg" style="align-self:center"></span>
           </div>
-          <div class="sliders" style="grid-template-columns:1fr 1fr 1fr">
+          <div class="sliders cols3" style="grid-template-columns:1fr 1fr 1fr">
             <div class="sl"><label>Leads $</label><input type="number" class="numbox" id="exp_leads" min="0" step="100" style="width:100%"></div>
             <div class="sl"><label>Marketing $</label><input type="number" class="numbox" id="exp_marketing" min="0" step="100" style="width:100%"></div>
             <div class="sl"><label>E&amp;O / licensing $</label><input type="number" class="numbox" id="exp_eo" min="0" step="50" style="width:100%"></div>
@@ -2234,13 +2347,13 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="card chart-card tablecard">
           <h3>Year-to-date reconciliation</h3>
           <p class="hint">Your summed pay-period net vs. the highest printed YTD on that year's statements. A gap means a statement carries income on a separate stream, or an off-sequence statement is throwing the running total. <b>Click a year to see why.</b> To check each carrier against the 1099 it sends you, open the <a href="#" id="audYeLink" onclick="openYearEnd();return false;">Year-end report</a>.</p>
-          <table id="audReconTable"></table>
+          <table class="mcards" id="audReconTable"></table>
           <div id="audReconDetail" style="display:none;margin-top:16px;padding:16px 18px;border-radius:12px;background:var(--surface-2);font-size:14px;line-height:1.65"></div>
         </div>
         <div class="card chart-card tablecard">
           <h3>&#9888;&#65038; Off-sequence statements (YTD went backwards)</h3>
           <p class="hint">A printed year-to-date can't decrease. These statements are out of sequence or on a different stream &mdash; worth reconciling with the carrier.</p>
-          <table id="audDropTable"></table>
+          <table class="mcards" id="audDropTable"></table>
         </div>
         <div class="card chart-card tablecard">
           <h3>Missing weeks</h3>
@@ -2250,7 +2363,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="card chart-card tablecard">
           <h3>Underpayment watch</h3>
           <p class="hint">Residual policies whose most recent payment fell below half their own median &mdash; could be a wind-down, a rate change, or a carrier error to chase. (Medicare Advantage and life / final-expense excluded, since their first-year payout naturally steps down.) The <a href="#/check" onclick="gotoView('check');return false">Carrier check</a> has these and more, by carrier: missed payments and residual that hasn&rsquo;t started.</p>
-          <table id="audUnderTable"></table>
+          <table class="mcards" id="audUnderTable"></table>
         </div>
       </section>
 
@@ -2272,19 +2385,19 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <section class="view" id="view-clients">
         <h2 class="section">Clients &amp; households</h2>
         <div class="banner">Your book by person, not by policy. See who's worth the most, who has room for another product (a Medicare client with no dental or hospital plan is an easy conversation), and which clients are likely the same household.</div>
-        <div class="kpis" id="cliKpis"></div>
+        <div class="kpis kpis-2up" id="cliKpis"></div>
         <div class="tabletools">
           <input class="searchbox" id="cliSearch" type="search" placeholder="Search client, policy #, carrier, product&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
           <button class="btn ghost" id="cliCsvBtn" onclick="exportTableCsv('cli')" title="Download the clients shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
         </div>
         <div class="card tablecard">
-          <table id="cliTable"></table>
+          <table class="mcards" id="cliTable"></table>
         </div>
         <div id="cliMoreBar" style="margin:12px 2px"></div>
         <div class="card chart-card tablecard">
           <h3>Likely households (shared surname)</h3>
           <p class="hint">Grouped by last name &mdash; a quick way to spot spouses and family you can review together.</p>
-          <table id="cliHouseTable"></table>
+          <table class="mcards" id="cliHouseTable"></table>
         </div>
       </section>
 
@@ -2292,11 +2405,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <section class="view" id="view-client">
         <a class="backlink" onclick="gotoView('clients')">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
-        <div class="kpis" id="cliDetailKpis"></div>
+        <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
         <div class="card tablecard">
           <h3>Policies</h3>
-          <table id="cliDetailTable"></table>
+          <p class="hint d-only" id="cliDetailNote" style="margin-top:0;display:none"></p>
+          <table class="mcards" id="cliDetailTable"></table>
         </div>
         <div class="card" id="cliHistCard">
           <div class="hist-head"><h3>History</h3>
@@ -2318,7 +2432,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <p class="hint" style="margin:6px 2px 10px">Tip: click a <b>type</b> or <b>product</b> below to see every policy of that kind.</p>
         <div id="polFilterBar"></div>
         <div class="card tablecard">
-          <table id="polTable"></table>
+          <table class="mcards" id="polTable"></table>
         </div>
         <div id="polMoreBar" style="margin:12px 2px"></div>
       </section>
@@ -2436,7 +2550,7 @@ function themeColors(){
 function applyTheme(t){
   document.body.classList.toggle('dark',t==='dark');
   const b=document.getElementById('themeBtn');
-  if(b)b.innerHTML=(t==='dark')?'<span>&#9728;&#65038;</span> Light':'<span>&#9789;&#65038;</span> Dark';
+  if(b)b.innerHTML=(t==='dark')?'<span>&#9728;&#65038;</span><span class="btlabel"> Light</span>':'<span>&#9789;&#65038;</span><span class="btlabel"> Dark</span>';
   themeColors();
   try{localStorage.setItem('theme',t);}catch(e){}
 }
@@ -2815,10 +2929,10 @@ function renderKpis(){
 function renderYearTable(){
   const years=DATA.years;
   $('#yearTable').innerHTML=thead(['Year','Statements','New business','Residual','Bonuses','Chargebacks','Net paid','Avg / stmt'])
-    + '<tbody>'+years.map(y=>`<tr><td>${y.year}</td><td>${y.statements}</td>
-      <td>${fmt(y.advances)}</td><td>${fmt(y.residual)}</td><td>${fmt(y.bonus||0)}</td>
-      <td class="neg">${fmt(y.chargebacks)}</td><td class="${cls(y.net)}">${fmt(y.net)}</td>
-      <td>${fmt(y.avg_per_statement)}</td></tr>`).join('')+'</tbody>';
+    + '<tbody>'+years.map(y=>`<tr><td class="mc-title mc-1">${y.year}</td><td data-label="Statements">${y.statements}</td>
+      <td class="mc-3" data-label="New business">${fmt(y.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(y.residual)}</td><td class="mc-r mc-3" data-label="Bonuses">${fmt(y.bonus||0)}</td>
+      <td class="neg mc-c" data-label="Chargebacks">${fmt(y.chargebacks)}</td><td class="${cls(y.net)} mc-r mc-2" data-label="Net paid">${fmt(y.net)}</td>
+      <td class="mc-r" data-label="Avg / stmt">${fmt(y.avg_per_statement)}</td></tr>`).join('')+'</tbody>';
 }
 
 function renderOverviewTrend(){
@@ -2924,11 +3038,11 @@ function renderChargebacks(){
     <div class="val${k.neg&&!k.gold?' neg':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   const car=c.by_carrier||[];
   const overRate=car.some(r=>(r.rate!=null&&r.rate>100)||(r.count_rate!=null&&r.count_rate>100));
-  $('#cbCarrier').innerHTML=car.length?'<table>'+thead(['Carrier','Charged back','By dollars','By applications'])+'<tbody>'
+  $('#cbCarrier').innerHTML=car.length?'<table class="mcards">'+thead(['Carrier','Charged back','By dollars','By applications'])+'<tbody>'
     +car.map(r=>{const over=r.rate!=null&&r.rate>100; const overC=r.count_rate!=null&&r.count_rate>100;
-      return `<tr><td style="text-align:left">${esc(r.carrier)}</td><td class="neg">${fmt(r.amount)}</td>`
-      +`<td${over?' title="Clawback reverses advances from an earlier period, outside this range."':''}>${r.rate!=null?r.rate.toFixed(1)+'%'+(over?' <span style="color:var(--on-surface-var)">&dagger;</span>':''):'&mdash;'} <span class="hint">of ${fmt0(r.advanced)}</span></td>`
-      +`<td${overC?' title="Policies clawed back were written before this range."':''}>${r.count_rate!=null?r.count_rate.toFixed(1)+'%'+(overC?' <span style="color:var(--on-surface-var)">&dagger;</span>':''):'&mdash;'} <span class="hint">${r.cb_policies||0}/${r.written||0}</span></td></tr>`;}).join('')
+      return `<tr><td class="mc-title" style="text-align:left">${esc(r.carrier)}</td><td class="neg mc-r" data-label="Charged back">${fmt(r.amount)}</td>`
+      +`<td class="mc-wide" data-label="By dollars"${over?' title="Clawback reverses advances from an earlier period, outside this range."':''}>${r.rate!=null?r.rate.toFixed(1)+'%'+(over?' <span style="color:var(--on-surface-var)">&dagger;</span>':''):'&mdash;'} <span class="hint">of ${fmt0(r.advanced)}</span></td>`
+      +`<td class="mc-r" data-label="By applications"${overC?' title="Policies clawed back were written before this range."':''}>${r.count_rate!=null?r.count_rate.toFixed(1)+'%'+(overC?' <span style="color:var(--on-surface-var)">&dagger;</span>':''):'&mdash;'} <span class="hint">${r.cb_policies||0}/${r.written||0}</span></td></tr>`;}).join('')
     +'</tbody></table>'
     +'<p class="hint" style="margin-top:10px"><b>By dollars</b> = clawback ÷ premium advanced (skewed by a few big cases). <b>By applications</b> = how many of the policies you wrote with that carrier came back — the cleaner persistency signal.'
     +(overRate?' A rate over 100% (&dagger;) means the clawed-back business was written before the range shown.':'')+'</p>'
@@ -2939,8 +3053,8 @@ function renderChargebacks(){
     +'</tbody></table>':'<p class="hint">No chargebacks recorded yet.</p>';
   const top=c.top||[];
   const lossChip=t=>t==='rewrite'?'<span class="chip" style="background:#d6ecd9;color:#1f6b3a">Rewrite</span>':'<span class="chip">Chargeback</span>';
-  $('#cbTop').innerHTML=top.length?'<table>'+thead(['Date','Carrier','Client','Product','Amount','Type'])+'<tbody>'
-    +top.slice(0,15).map(r=>`<tr><td>${fmtDate(r.date)}</td><td style="text-align:left">${esc(r.carrier)}</td><td style="text-align:left">${titleize((r.client||'').slice(0,24))||'&mdash;'}</td><td style="text-align:left">${titleize((r.product||'').slice(0,26))||'&mdash;'}</td><td class="neg">${fmt(r.amount)}</td><td>${lossChip(r.loss_type)}</td></tr>`).join('')
+  $('#cbTop').innerHTML=top.length?'<table class="mcards">'+thead(['Date','Carrier','Client','Product','Amount','Type'])+'<tbody>'
+    +top.slice(0,15).map(r=>`<tr><td data-label="Date">${fmtDate(r.date)}</td><td class="mc-wide mc-r" style="text-align:left" data-label="Carrier">${esc(r.carrier)}</td><td class="mc-title mc-1" style="text-align:left">${titleize((r.client||'').slice(0,24))||'&mdash;'}</td><td class="mc-wide" style="text-align:left" data-label="Product">${titleize((r.product||'').slice(0,26))||'&mdash;'}</td><td class="neg mc-r mc-2" data-label="Amount">${fmt(r.amount)}</td><td class="mc-r" data-label="Type">${lossChip(r.loss_type)}</td></tr>`).join('')
     +'</tbody></table>':'<p class="hint">No chargebacks recorded yet.</p>';
   renderRewrites();
   const buckets=bucketSeries(GRAIN);
@@ -2961,14 +3075,14 @@ function renderRewrites(){
   </div>`;
   const ev=rw.events||[];
   const originChip=o=>o==='initial_window'?'<span class="chip">Initial window</span>':'<span class="chip" style="background:#e5e0f5;color:#4a3b8c">Post-residual</span>';
-  list.innerHTML=ev.length?'<table>'+thead(['Replaced','Client','Line of business','From &rarr; to','Carrier','Offset'])+'<tbody>'
+  list.innerHTML=ev.length?'<table class="mcards">'+thead(['Replaced','Client','Line of business','From &rarr; to','Carrier','Offset'])+'<tbody>'
     +ev.slice(0,40).map(e=>`<tr>
-      <td>${originChip(e.origin)}</td>
-      <td style="text-align:left">${titleize((e.client||'').slice(0,22))||'&mdash;'}</td>
-      <td style="text-align:left">${esc(e.family)}</td>
-      <td style="text-align:left">${esc((e.from_product||'').slice(0,22))} <span class="hint">&rarr;</span> ${esc((e.to_product||'').slice(0,22))}</td>
-      <td style="text-align:left">${e.carrier_changed?`${esc(e.from_carrier)} <span class="hint">&rarr;</span> ${esc(e.to_carrier)}`:esc(e.to_carrier)}</td>
-      <td>${e.clawed?`<span class="neg">${fmt(e.clawed)}</span> <span class="hint">&rarr;</span> `:''}${fmt0(e.new_advance)}</td>
+      <td data-label="Replaced">${originChip(e.origin)}</td>
+      <td class="mc-title mc-1" style="text-align:left">${titleize((e.client||'').slice(0,22))||'&mdash;'}</td>
+      <td class="mc-wide mc-r" style="text-align:left" data-label="Line">${esc(e.family)}</td>
+      <td class="mc-full mc-last" style="text-align:left" data-label="From &rarr; to">${esc((e.from_product||'').slice(0,22))} <span class="hint">&rarr;</span> ${esc((e.to_product||'').slice(0,22))}</td>
+      <td class="mc-full mc-last" style="text-align:left" data-label="Carrier">${e.carrier_changed?`${esc(e.from_carrier)} <span class="hint">&rarr;</span> ${esc(e.to_carrier)}`:esc(e.to_carrier)}</td>
+      <td class="mc-r mc-2" data-label="Offset">${e.clawed?`<span class="neg">${fmt(e.clawed)}</span> <span class="hint">&rarr;</span> `:''}${fmt0(e.new_advance)}</td>
     </tr>`).join('')+'</tbody></table>':'';
 }
 function renderReview(){
@@ -3077,10 +3191,10 @@ function renderCarrierTeach(){
     +map.map((m,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${titleize(m.kw)} → ${m.name} <b style="cursor:pointer;color:var(--neg)" onclick="removeCarrierMap(${i})">×</b></span>`).join('')+'</div>'; }
   if(unk.length){
     html+=thead(['Unrecognized keyword','Seen on','Lines','$ volume','Map to carrier'])+'<tbody>'
-      +unk.map(u=>`<tr><td style="text-align:left"><b>${u.key}</b></td><td style="text-align:left" class="hint">${titleize(u.sample)}</td><td>${u.count}</td><td>${fmt0(u.dollars)}</td>
-        <td><div style="display:flex;gap:6px"><input class="numbox cmap-name" data-kw="${u.key}" placeholder="Carrier name" style="width:150px;padding:6px 8px"><button class="btn tonal" style="padding:6px 12px" onclick="addCarrierMap('${u.key.replace(/'/g,'')}',this)">Save</button></div></td></tr>`).join('')
+      +unk.map(u=>`<tr><td class="mc-title mc-1" style="text-align:left"><b>${u.key}</b></td><td style="text-align:left" class="hint mc-wide" data-label="Seen on">${titleize(u.sample)}</td><td class="mc-r" data-label="Lines">${u.count}</td><td class="mc-r mc-2" data-label="$ volume">${fmt0(u.dollars)}</td>
+        <td class="mc-full" data-label="Map to carrier"><div style="display:flex;gap:6px"><input class="numbox cmap-name" data-kw="${u.key}" placeholder="Carrier name" style="width:150px;padding:6px 8px"><button class="btn tonal" style="padding:6px 12px" onclick="addCarrierMap('${u.key.replace(/'/g,'')}',this)">Save</button></div></td></tr>`).join('')
       +'</tbody>';
-    box.innerHTML='<table>'+html+'</table>';
+    box.innerHTML='<table class="mcards">'+html+'</table>';
   } else {
     box.innerHTML=(map.length?'<table>'+html+'</table>':'')+'<p class="hint">Every line matched a carrier — nothing in the "Other" bucket. Nice and clean.</p>';
   }
@@ -3161,8 +3275,8 @@ function renderForecast(){
     :'<p class="hint">Need a few statements this year to project a range.</p>';
   // weak carriers
   const wk=ps.weak_carriers||[];
-  $('#fcWeak').innerHTML=wk.length?'<table>'+thead(['Carrier','Persistency','Lapsed','Policies','Residual at stake'])+'<tbody>'
-    +wk.map(w=>`<tr><td style="text-align:left">${esc(w.carrier)}</td><td>${pct(w.persistency)}</td><td class="neg">${w.lapsed}</td><td>${w.policies}</td><td>${fmt0(w.residual)}</td></tr>`).join('')
+  $('#fcWeak').innerHTML=wk.length?'<table class="mcards">'+thead(['Carrier','Persistency','Lapsed','Policies','Residual at stake'])+'<tbody>'
+    +wk.map(w=>`<tr><td class="mc-title mc-1" style="text-align:left">${esc(w.carrier)}</td><td data-label="Persistency">${pct(w.persistency)}</td><td class="neg mc-c" data-label="Lapsed">${w.lapsed}</td><td class="mc-r" data-label="Policies">${w.policies}</td><td class="mc-r mc-2" data-label="Residual at stake">${fmt0(w.residual)}</td></tr>`).join('')
     +'</tbody></table>':'<p class="hint">No carrier has enough lapses to flag — your book is holding well.</p>';
   // suggestions
   const sg=f.suggestions||[];
@@ -3227,8 +3341,8 @@ function renderCarriers(){
   const keep=c=>!active||carrierFilter.has(c);
   const cs=(d.carrier_series||[]).filter(r=>keep(r.carrier));
   const detailTable=(el,data)=>{ $(el).innerHTML=thead(['Carrier',...yl.map(String),'Total'])
-    +'<tbody>'+data.filter(c=>keep(c.carrier)).map(c=>`<tr><td>${c.carrier}</td>
-      ${yl.map(y=>`<td>${fmt(c[String(y)]||0)}</td>`).join('')}<td><b>${fmt(c.total)}</b></td></tr>`).join('')+'</tbody>'; };
+    +'<tbody>'+data.filter(c=>keep(c.carrier)).map(c=>`<tr><td class="mc-title mc-1">${c.carrier}</td>
+      ${yl.map(y=>`<td data-label="${y}">${fmt(c[String(y)]||0)}</td>`).join('')}<td class="mc-r mc-2" data-label="Total"><b>${fmt(c.total)}</b></td></tr>`).join('')+'</tbody>'; };
   detailTable('#carrierTable', d.residual_by_carrier);
   detailTable('#nbCarrierTable', d.new_by_carrier);
   const CAP=active?Math.max(carrierFilter.size,1):null;
@@ -3409,25 +3523,25 @@ function renderDownline(){
 
   $('#dlAgentTable').innerHTML=thead(['Writing agent','Since',...yl.map(String),'Advances','Residual','Chargebacks','Total','Lines'])
     +'<tbody>'+(dl.agents||[]).map(a=>`<tr>
-      <td>${a.name}</td><td>${a.since||''}</td>
-      ${yl.map(y=>`<td>${fmt(a[String(y)]||0)}</td>`).join('')}
-      <td>${fmt(a.advances)}</td><td>${fmt(a.residual)}</td><td class="neg">${fmt(a.chargebacks)}</td>
-      <td><b>${fmt(a.total)}</b></td><td>${a.count}</td></tr>`).join('')+'</tbody>';
+      <td class="mc-title mc-1">${a.name}</td><td class="mc-last" data-label="Since">${a.since||''}</td>
+      ${yl.map(y=>`<td data-label="${y}">${fmt(a[String(y)]||0)}</td>`).join('')}
+      <td class="mc-3" data-label="Advances">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
+      <td class="mc-r mc-2" data-label="Total"><b>${fmt(a.total)}</b></td><td class="mc-last" data-label="Lines">${a.count}</td></tr>`).join('')+'</tbody>';
 
   const coAgents=(dl.agents||[]).filter(a=>a.cw_count).sort((a,b)=>Math.abs(b.cw_total)-Math.abs(a.cw_total));
   $('#dlCoTable').innerHTML=coAgents.length
     ? thead(['Writing agent','New business','Residual','Chargebacks','Co-written net','Lines'])
       +'<tbody>'+coAgents.map(a=>`<tr>
-        <td>${a.name}</td><td>${fmt(a.cw_advances)}</td><td>${fmt(a.cw_residual)}</td>
-        <td class="neg">${fmt(a.cw_chargebacks)}</td><td><b>${fmt(a.cw_total)}</b></td><td>${a.cw_count}</td></tr>`).join('')
+        <td class="mc-title mc-1">${a.name}</td><td data-label="New business">${fmt(a.cw_advances)}</td><td class="mc-c" data-label="Residual">${fmt(a.cw_residual)}</td>
+        <td class="neg mc-r" data-label="Chargebacks">${fmt(a.cw_chargebacks)}</td><td class="mc-r mc-2" data-label="Co-written net"><b>${fmt(a.cw_total)}</b></td><td data-label="Lines">${a.cw_count}</td></tr>`).join('')
       +'</tbody>'
     : '<tbody><tr><td class="hint">No co-written production — every downline policy was pure override.</td></tr></tbody>';
 
   $('#dlPolTable').innerHTML=thead(['Date','Client','Carrier','Product','Type','Amount','Writing agents'])
     +'<tbody>'+(dl.policies||[]).slice(0,300).map(p=>`<tr>
-      <td>${fmtDate(p.date)}</td><td>${esc(p.client)||'&mdash;'}</td><td><span class="chip">${esc(p.carrier)}</span></td>
-      <td>${esc((p.product||'').slice(0,30))}</td><td>${esc(p.section)}</td>
-      <td class="${cls(p.amount)}">${fmt(p.amount)}</td><td>${esc(p.agents)}</td></tr>`).join('')+'</tbody>';
+      <td data-label="Date">${fmtDate(p.date)}</td><td class="mc-title mc-1">${esc(p.client)||'&mdash;'}</td><td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
+      <td class="mc-wide" data-label="Product">${esc((p.product||'').slice(0,30))}</td><td class="mc-r" data-label="Type">${esc(p.section)}</td>
+      <td class="${cls(p.amount)} mc-r mc-2" data-label="Amount">${fmt(p.amount)}</td><td class="mc-full mc-last" data-label="Writing agents">${esc(p.agents)}</td></tr>`).join('')+'</tbody>';
 }
 
 // ================= COMPARISON BUILDER =================
@@ -3517,11 +3631,12 @@ function renderCmpStats(labels,datasets){
 }
 function renderCmpTable(labels,datasets){
   const head=[cmp.dim==='carrier'?'Carrier':cmp.dim.charAt(0).toUpperCase()+cmp.dim.slice(1),...datasets.map(d=>d.label)];
-  const rows=labels.map((lb,i)=>`<tr><td>${lb}</td>${datasets.map(d=>{
-    const v=d.values[i];return `<td>${v==null?'&mdash;':(d.money?fmt(v):Math.round(v).toLocaleString())}</td>`;}).join('')}</tr>`).join('');
+  const lab=d=>` data-label="${esc(d.label)}"`;
+  const rows=labels.map((lb,i)=>`<tr><td class="mc-head">${lb}</td>${datasets.map(d=>{
+    const v=d.values[i];return `<td${lab(d)}>${v==null?'&mdash;':(d.money?fmt(v):Math.round(v).toLocaleString())}</td>`;}).join('')}</tr>`).join('');
   const totals=datasets.map(d=>{const t=d.values.filter(v=>v!=null).reduce((a,b)=>a+b,0);
-    return `<td>${d.money?fmt(t):Math.round(t).toLocaleString()}</td>`;}).join('');
-  $('#cmpTable').innerHTML=thead(head)+'<tbody>'+rows+'</tbody>'+`<tfoot><tr><td>Total</td>${totals}</tr></tfoot>`;
+    return `<td${lab(d)}>${d.money?fmt(t):Math.round(t).toLocaleString()}</td>`;}).join('');
+  $('#cmpTable').innerHTML=thead(head)+'<tbody>'+rows+'</tbody>'+`<tfoot><tr><td class="mc-head">Total</td>${totals}</tr></tfoot>`;
 }
 function cmpOptions(stacked,horizontal,money,buckets){
   const qc=GRIDQ,faint='rgba(0,0,0,0)';
@@ -3651,8 +3766,8 @@ function projDraw(){
   ]},options:baropts(true)});
 
   $('#projTable').innerHTML=thead(['Year','New business','Residual','Annual income','Net (after CB)'])
-    +'<tbody>'+base.map(r=>`<tr><td>${r.year}</td><td>${fmt0(r.newbiz)}</td><td>${fmt0(r.residual)}</td>
-      <td><b>${fmt0(r.total)}</b></td><td class="${cls(r.net)}">${fmt0(r.net)}</td></tr>`).join('')+'</tbody>';
+    +'<tbody>'+base.map(r=>`<tr><td class="mc-title mc-1">${r.year}</td><td data-label="New business">${fmt0(r.newbiz)}</td><td class="mc-c" data-label="Residual">${fmt0(r.residual)}</td>
+      <td class="mc-r mc-2" data-label="Annual income"><b>${fmt0(r.total)}</b></td><td class="${cls(r.net)} mc-r" data-label="Net (after CB)">${fmt0(r.net)}</td></tr>`).join('')+'</tbody>';
 }
 
 // ================= GOALS =================
@@ -3760,13 +3875,15 @@ function renderGoals(){
 
   const share=v=>ytdNet?Math.round(v/ytdNet*100)+'%':'—';
   const rr=v=>di.frac>0?v/di.frac:v;
+  const goalDriverRow=(name,ytd,sh,pace,c)=>`<tr><td class="mc-head">${name}</td><td${c?` class="${c}"`:''} data-label="YTD">${ytd}</td>`
+    +`<td class="mc-c" data-label="Share of net">${sh}</td><td class="mc-r" data-label="Annualized pace">${pace}</td></tr>`;
   $('#goalDriverTable').innerHTML=thead(['Driver','YTD','Share of net','Annualized pace'])
     +'<tbody>'
-    +`<tr><td>New business</td><td>${fmt0(ytdNew)}</td><td>${share(ytdNew)}</td><td>${fmt0(rr(ytdNew))}</td></tr>`
-    +`<tr><td>Residual</td><td>${fmt0(ytdRes)}</td><td>${share(ytdRes)}</td><td>${fmt0(rr(ytdRes))}</td></tr>`
-    +`<tr><td>Chargebacks</td><td class="neg">${fmt0(ytdCB)}</td><td>${share(ytdCB)}</td><td>${fmt0(rr(ytdCB))}</td></tr>`
-    +`<tr><td><b>Net</b></td><td><b>${fmt0(ytdNet)}</b></td><td>100%</td><td><b>${fmt0(rr(ytdNet))}</b></td></tr>`
-    +`<tr><td>Applications</td><td>${ytdEnr}</td><td>—</td><td>${Math.round(rr(ytdEnr))}</td></tr>`
+    +goalDriverRow('New business',fmt0(ytdNew),share(ytdNew),fmt0(rr(ytdNew)))
+    +goalDriverRow('Residual',fmt0(ytdRes),share(ytdRes),fmt0(rr(ytdRes)))
+    +goalDriverRow('Chargebacks',fmt0(ytdCB),share(ytdCB),fmt0(rr(ytdCB)),'neg')
+    +goalDriverRow('<b>Net</b>',`<b>${fmt0(ytdNet)}</b>`,'100%',`<b>${fmt0(rr(ytdNet))}</b>`)
+    +goalDriverRow('Applications',ytdEnr,'—',Math.round(rr(ytdEnr)))
     +'</tbody>';
 
   _goalCtx={year,goal,rows,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,di,asOf,gap};
@@ -4487,13 +4604,23 @@ function openClient(name,policy){
     ? `<div class="banner" style="margin-bottom:20px">&#128161; Cross-sell opening: this client has ${c.families.join(', ')} but no <b>${c.cross_sell}</b>. An easy review conversation.</div>`
     : '';
   const st=s=>s==='Yes'?'<span style="color:#2e7d5b">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
+  // On a desktop, a column that says the same thing on every row (no chargebacks at all; one writing agent on
+  // every policy) is left out of the table and said once above it, so the rest fits without a sideways scroll.
+  // Phone cards keep every field (.d-hide only applies to desktop widths).
+  const det=c.detail||[], agentSet=new Set(det.map(p=>p.agents||''));
+  const noCb=det.every(p=>!p.chargebacks), oneAgent=det.length>0&&agentSet.size===1;
+  const cbC=noCb?' d-hide':'', agC=oneAgent?' d-hide':'';
+  const note=[oneAgent&&det[0].agents?'All written by '+esc(det[0].agents):'',noCb&&det.length?'No chargebacks on any policy':''].filter(Boolean);
+  const nb=$('#cliDetailNote'); if(nb){ nb.innerHTML=note.join(' &middot; '); nb.style.display=note.length?'':'none'; }
   $('#cliDetailTable').innerHTML=thead(['Policy','Carrier','Product','Line','New business','Residual','Chargebacks','Net','Status','First written','Last residual','Pmts','Writing agents'])
-    +'<tbody>'+(c.detail||[]).map(p=>`<tr data-pol="${esc(encodeURIComponent(p.policy))}" title="Show this policy's history"${policy&&p.policy===policy?' class="hitrow"':''}>
-      <td class="mono">${esc(p.policy)}</td><td><span class="chip">${esc(p.carrier)}</span></td><td>${esc(p.product)||'&mdash;'}</td>
-      <td>${esc(p.family)}</td><td>${fmt(p.advances)}</td><td>${fmt(p.residual)}</td>
-      <td class="neg">${fmt(p.chargebacks)}</td><td class="${cls(p.net)}"><b>${fmt(p.net)}</b></td>
-      <td>${st(p.status)}</td><td>${fmtDate(p.first_written)||'&mdash;'}</td><td>${fmtDate(p.last_residual)||'&mdash;'}</td>
-      <td>${p.payments}</td><td class="hint">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
+      .replace('<th>Chargebacks</th>',noCb?'<th class="d-hide">Chargebacks</th>':'<th>Chargebacks</th>')
+      .replace('<th>Writing agents</th>',oneAgent?'<th class="d-hide">Writing agents</th>':'<th>Writing agents</th>')
+    +'<tbody>'+det.map(p=>`<tr data-pol="${esc(encodeURIComponent(p.policy))}" title="Show this policy's history"${policy&&p.policy===policy?' class="hitrow"':''}>
+      <td class="mono mc-title">${esc(p.policy)}</td><td class="mc-r"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-full" data-label="Product">${esc(p.product)||'&mdash;'}</td>
+      <td data-label="Line">${esc(p.family)}</td><td class="mc-c" data-label="New business">${fmt(p.advances)}</td><td class="mc-r" data-label="Residual">${fmt(p.residual)}</td>
+      <td class="neg${cbC}" data-label="Chargebacks">${fmt(p.chargebacks)}</td><td class="${cls(p.net)} mc-c" data-label="Net"><b>${fmt(p.net)}</b></td>
+      <td class="mc-r" data-label="Status">${st(p.status)}</td><td data-label="First written">${fmtDate(p.first_written)||'&mdash;'}</td><td class="mc-c" data-label="Last residual">${fmtDate(p.last_residual)||'&mdash;'}</td>
+      <td class="mc-r" data-label="Payments">${p.payments}</td><td class="hint mc-full${agC}" data-label="Writing agents">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
   renderClientHistory(c,null);
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
@@ -4979,13 +5106,13 @@ function renderConvention(){
     datasets:[{label:'Points',data:bf.map(f=>f.points),backgroundColor:bf.map(f=>f.ma?'#c0872f':COLORS.resid)}]},
     options:{...baropts(false,true),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>num0(c.parsed.x)+' pts'}}}}});
   $('#convFamTable').innerHTML=thead(['Product family','Policies','Points','Share'])
-    +'<tbody>'+bf.map(f=>`<tr><td>${f.family}${f.ma?' <span class="hint">(MA)</span>':''}</td><td>${f.policies}</td>
-      <td><b>${num0(f.points)}</b></td><td>${V.points?Math.round(f.points/V.points*100):0}%</td></tr>`).join('')+'</tbody>';
+    +'<tbody>'+bf.map(f=>`<tr><td class="mc-head">${f.family}${f.ma?' <span class="hint">(MA)</span>':''}</td><td data-label="Policies">${f.policies}</td>
+      <td class="mc-c" data-label="Points"><b>${num0(f.points)}</b></td><td class="mc-r" data-label="Share">${V.points?Math.round(f.points/V.points*100):0}%</td></tr>`).join('')+'</tbody>';
   $('#convPolTable').innerHTML=thead(['Issued','Client','Carrier','Product','Line','Premium','Annualized','Points','Exclude'])
-    +'<tbody>'+(V.policies||[]).map(p=>`<tr${p.excluded?' style="opacity:.5"':''}><td>${fmtDate(p.date)}</td><td>${esc(p.client)||'&mdash;'}</td>
-      <td><span class="chip">${esc(p.carrier)}</span></td><td>${esc((p.product||'').slice(0,24))}</td><td>${esc(p.family)}</td>
-      <td>${fmt(p.premium)}</td><td>${fmt(p.annualized)}</td><td><b>${p.excluded?'&mdash;':num0(p.points)}</b></td>
-      <td style="text-align:center;white-space:nowrap">${p.auto_replacement?'<span class="hint" title="Same client already had an earlier policy in this family" style="color:var(--gold)">repl&nbsp;</span>':''}<input type="checkbox" class="convExcl" data-policy="${encodeURIComponent(p.policy||'')}" data-auto="${p.auto_replacement?1:0}"${p.excluded?' checked':''} title="Exclude (1035 replacement, family member, or ineligible)"></td></tr>`).join('')+'</tbody>';
+    +'<tbody>'+(V.policies||[]).map(p=>`<tr${p.excluded?' style="opacity:.5"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${esc(p.client)||'&mdash;'}</td>
+      <td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-wide mc-last" data-label="Product">${esc((p.product||'').slice(0,24))}</td><td data-label="Line">${esc(p.family)}</td>
+      <td class="mc-c" data-label="Premium">${fmt(p.premium)}</td><td class="mc-r" data-label="Annualized">${fmt(p.annualized)}</td><td class="mc-r mc-2" data-label="Points"><b>${p.excluded?'&mdash;':num0(p.points)}</b></td>
+      <td class="mc-r mc-last" data-label="Exclude" style="text-align:center;white-space:nowrap">${p.auto_replacement?'<span class="hint" title="Same client already had an earlier policy in this family" style="color:var(--gold)">repl&nbsp;</span>':''}<input type="checkbox" class="convExcl" data-policy="${encodeURIComponent(p.policy||'')}" data-auto="${p.auto_replacement?1:0}"${p.excluded?' checked':''} title="Exclude (1035 replacement, family member, or ineligible)"></td></tr>`).join('')+'</tbody>';
 }
 
 // ---- convention "what will it take" planner ----
@@ -5135,12 +5262,12 @@ function renderAudit(){
   $('#audKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   $('#audReconTable').innerHTML=thead(['Year','Summed net','Printed YTD','Difference',''])
-    +'<tbody>'+(A.reconciliation||[]).map(r=>`<tr class="rowlink" data-year="${r.year}"><td><b>${r.year}</b></td><td>${fmt(r.summed_net)}</td>
-      <td>${fmt(r.printed_ytd)}</td><td class="${cls(r.diff)}">${fmt(r.diff)}</td><td class="hint">explain &rsaquo;</td></tr>`).join('')+'</tbody>';
+    +'<tbody>'+(A.reconciliation||[]).map(r=>`<tr class="rowlink" data-year="${r.year}"><td class="mc-title mc-1"><b>${r.year}</b></td><td data-label="Summed net">${fmt(r.summed_net)}</td>
+      <td class="mc-c" data-label="Printed YTD">${fmt(r.printed_ytd)}</td><td class="${cls(r.diff)} mc-r mc-2" data-label="Difference">${fmt(r.diff)}</td><td class="hint mc-r">explain &rsaquo;</td></tr>`).join('')+'</tbody>';
   $('#audDropTable').innerHTML=(A.ytd_drops&&A.ytd_drops.length)
     ? thead(['Statement','Printed YTD','Prior statement','Prior YTD','Drop'])
-      +'<tbody>'+A.ytd_drops.map(d=>`<tr><td>${fmtDate(d.date)}</td><td>${fmt(d.ytd)}</td><td>${fmtDate(d.prev_date)}</td>
-        <td>${fmt(d.prev_ytd)}</td><td class="neg">${fmt(-d.drop)}</td></tr>`).join('')+'</tbody>'
+      +'<tbody>'+A.ytd_drops.map(d=>`<tr><td class="mc-title mc-1">${fmtDate(d.date)}</td><td data-label="Printed YTD">${fmt(d.ytd)}</td><td class="mc-c" data-label="Prior statement">${fmtDate(d.prev_date)}</td>
+        <td class="mc-r" data-label="Prior YTD">${fmt(d.prev_ytd)}</td><td class="neg mc-r mc-2" data-label="Drop">${fmt(-d.drop)}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No YTD reversals — the printed running totals are consistent.</td></tr></tbody>';
   $('#audGapTable').innerHTML=(A.cadence_gaps&&A.cadence_gaps.length)
     ? thead(['After','Next statement','Days apart'])
@@ -5148,9 +5275,9 @@ function renderAudit(){
     : '<tbody><tr><td class="hint">No unusual gaps in statement cadence.</td></tr></tbody>';
   $('#audUnderTable').innerHTML=(A.underpaid&&A.underpaid.length)
     ? thead(['Client','Carrier','Product','Typical (median)','Latest','As of','Shortfall'])
-      +'<tbody>'+A.underpaid.map(u=>`<tr><td>${esc(u.client)}</td><td><span class="chip">${esc(u.carrier)}</span></td>
-        <td>${esc((u.product||'').slice(0,26))}</td><td>${fmt(u.median)}</td><td>${fmt(u.latest)}</td>
-        <td>${fmtDate(u.latest_date)}</td><td class="neg">${fmt(-u.shortfall)}</td></tr>`).join('')+'</tbody>'
+      +'<tbody>'+A.underpaid.map(u=>`<tr><td class="mc-title mc-1">${esc(u.client)}</td><td class="mc-wide mc-last" data-label="Carrier"><span class="chip" title="${esc(u.carrier)}">${esc(u.carrier)}</span></td>
+        <td class="mc-full mc-last" data-label="Product">${esc((u.product||'').slice(0,26))}</td><td data-label="Typical (median)">${fmt(u.median)}</td><td class="mc-c" data-label="Latest">${fmt(u.latest)}</td>
+        <td class="mc-r" data-label="As of">${fmtDate(u.latest_date)}</td><td class="neg mc-r mc-2" data-label="Shortfall">${fmt(-u.shortfall)}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No residual payments materially below their norm.</td></tr></tbody>';
 }
 
@@ -5211,14 +5338,15 @@ function renderClients(){
   const rows=filteredClients(), q=($('#cliSearch').value||'').trim();
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
-      <td><b>${esc(c.client)}</b> <span class="hint">&rsaquo;</span></td><td>${c.policies}</td><td>${c.families.map(f=>`<span class="chip">${esc(f)}</span>`).join(' ')}</td>
-      <td class="${cls(c.net)}"><b>${fmt(c.net)}</b></td><td>${c.active}</td><td>${c.lapsed}</td>
-      <td>${c.cross_sell?`<span style="color:var(--primary)">${c.cross_sell}</span>`:'&mdash;'}</td></tr>`).join('')+'</tbody>';
+      <td class="mc-title cl-name"><b>${esc(c.client)}</b> <span class="hint">&rsaquo;</span></td><td data-label="Policies">${c.policies}</td>
+      <td class="mc-full cl-lines${c.families.length?'':' mc-empty'}">${c.families.map(f=>`<span class="chip">${esc(f)}</span>`).join(' ')}</td>
+      <td class="${cls(c.net)} mc-r cl-net" data-label="Net earned"><b>${fmt(c.net)}</b></td><td class="mc-c" data-label="Active">${c.active}</td><td class="mc-r" data-label="Lapsed">${c.lapsed}</td>
+      <td class="mc-note${c.cross_sell?'':' mc-empty'}" data-label="Cross-sell opening">${c.cross_sell?`<span style="color:var(--primary)">${c.cross_sell}</span>`:'&mdash;'}</td></tr>`).join('')+'</tbody>';
   if($('#cliMoreBar'))$('#cliMoreBar').innerHTML=moreBarHtml('cli',Math.min(cliLimit,rows.length),rows.length);
   $('#cliHouseTable').innerHTML=thead(['Surname','People','Policies','Combined net','Members'])
     +'<tbody>'+(C.households||[]).map(h=>`<tr>
-      <td><b>${h.surname}</b></td><td>${h.clients}</td><td>${h.policies}</td><td><b>${fmt(h.net)}</b></td>
-      <td class="hint">${h.members.join('; ')}</td></tr>`).join('')+'</tbody>';
+      <td class="mc-head"><b>${h.surname}</b></td><td data-label="People">${h.clients}</td><td class="mc-c" data-label="Policies">${h.policies}</td><td class="mc-r" data-label="Combined net"><b>${fmt(h.net)}</b></td>
+      <td class="hint mc-full">${h.members.join('; ')}</td></tr>`).join('')+'</tbody>';
 }
 
 // ================= BOOK VALUE & CASH FLOW =================
@@ -5250,9 +5378,12 @@ function renderCashflow(){
   const rows=cf.map(m=>{
     reserve+=monthly; const dueAmt=dueLabel[m.month]?quarterly:0; reserve-=dueAmt;
     const dueCell=dueLabel[m.month]?(configured?`<b>${fmt0(quarterly)}</b> <span class="hint">${dueLabel[m.month]} due</span>`:`<span class="hint">${dueLabel[m.month]} due</span>`):'—';
-    return `<tr><td style="text-align:left">${m.label}</td><td>${fmt0(m.amount)}</td><td>${configured?fmt0(monthly):'—'}</td><td>${dueCell}</td><td class="${reserve<-0.5?'neg':''}">${configured?fmt0(reserve):'—'}</td></tr>`;
+    // data-label / mc-* lay each month out as a small card on phones ("Phone cards" CSS).
+    return `<tr><td class="mc-head" style="text-align:left">${m.label}</td><td data-label="Residual">${fmt0(m.amount)}</td>`
+      +`<td class="mc-c" data-label="Bank for taxes">${configured?fmt0(monthly):'—'}</td><td class="mc-note${dueLabel[m.month]?'':' mc-empty'}" data-label="Tax payment due">${dueCell}</td>`
+      +`<td class="mc-r${reserve<-0.5?' neg':''}" data-label="Reserve">${configured?fmt0(reserve):'—'}</td></tr>`;
   }).join('');
-  $('#cfTable2').innerHTML=cf.length?'<table>'+thead(['Month','Residual income','Bank for taxes','Tax payment due','Reserve'])+'<tbody>'+rows+'</tbody></table>'
+  $('#cfTable2').innerHTML=cf.length?'<table class="mcards">'+thead(['Month','Residual income','Bank for taxes','Tax payment due','Reserve'])+'<tbody>'+rows+'</tbody></table>'
     :'<p class="hint">Add statements to see your residual run-rate and tax calendar.</p>';
 }
 function renderValue(){
@@ -5288,9 +5419,9 @@ function renderValue(){
   renderValueBreakdown(V);
   const bt=(bv.by_type||[]);
   if($('#valByType')) $('#valByType').innerHTML = bt.length
-    ? '<table>'+thead(['Line of business','Annual residual','Multiple','Value (mid)','Share'])+'<tbody>'
-      +bt.map(t=>`<tr><td style="text-align:left"><span class="chip">${esc(t.type)}</span></td><td>${fmt0(t.residual_annual)}</td><td>${t.mult_low}&ndash;${t.mult_high}&times;</td><td><b>${fmt0(t.mid)}</b></td><td>${bv.mid?Math.round(t.mid/bv.mid*100):0}%</td></tr>`).join('')
-      +`<tr><td style="text-align:left"><b>Total</b></td><td><b>${fmt0(V.residual_annual||0)}</b></td><td>${bv.blended_mult}&times; blended</td><td><b>${fmt0(bv.mid||0)}</b></td><td>100%</td></tr>`
+    ? '<table class="mcards">'+thead(['Line of business','Annual residual','Multiple','Value (mid)','Share'])+'<tbody>'
+      +bt.map(t=>`<tr><td class="mc-title mc-1" style="text-align:left"><span class="chip">${esc(t.type)}</span></td><td data-label="Annual residual">${fmt0(t.residual_annual)}</td><td class="mc-c" data-label="Multiple">${t.mult_low}&ndash;${t.mult_high}&times;</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(t.mid)}</b></td><td class="mc-r" data-label="Share">${bv.mid?Math.round(t.mid/bv.mid*100):0}%</td></tr>`).join('')
+      +`<tr><td class="mc-title mc-1" style="text-align:left"><b>Total</b></td><td data-label="Annual residual"><b>${fmt0(V.residual_annual||0)}</b></td><td class="mc-c" data-label="Multiple">${bv.blended_mult}&times; blended</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(bv.mid||0)}</b></td><td class="mc-r" data-label="Share">100%</td></tr>`
       +'</tbody></table>'
     : '<p class="hint">Not enough recurring residual yet to value by line of business.</p>';
   initValueTools(V);
@@ -5412,9 +5543,9 @@ function renderProducts(){
   }
   const pctP=v=>v==null?'—':Math.round(v*100)+'%';
   $('#prodTable').innerHTML=thead(['Product family','Policies','New business','Residual','Chargebacks','Net','Avg net/policy','Persistency'])
-    +'<tbody>'+byNet.map(f=>`<tr><td>${f.key}</td><td>${f.policies}</td><td>${fmt(f.advances)}</td><td>${fmt(f.residual)}</td>
-      <td class="neg">${fmt(f.chargebacks)}</td><td><b>${fmt(f.net)}</b></td><td>${fmt(f.avg_net)}</td>
-      <td>${f.residual>0?pctP(f.persistency):'—'}</td></tr>`).join('')+'</tbody>';
+    +'<tbody>'+byNet.map(f=>`<tr><td class="mc-title mc-1">${f.key}</td><td class="mc-3" data-label="Policies">${f.policies}</td><td data-label="New business">${fmt(f.advances)}</td><td class="mc-c" data-label="Residual">${fmt(f.residual)}</td>
+      <td class="neg mc-r" data-label="Chargebacks">${fmt(f.chargebacks)}</td><td class="mc-r mc-2" data-label="Net"><b>${fmt(f.net)}</b></td><td class="mc-c mc-3" data-label="Avg net/policy">${fmt(f.avg_net)}</td>
+      <td class="mc-r mc-3" data-label="Persistency">${f.residual>0?pctP(f.persistency):'—'}</td></tr>`).join('')+'</tbody>';
 }
 
 // ================= MONTH SUMMARY (for your books) =================
@@ -6109,22 +6240,23 @@ function renderRetention(){
   renderAnniversaries();
   $('#retRiskTable').innerHTML=(R.at_risk&&R.at_risk.length)
     ? thead(['Client','Carrier','Product','At risk','Written','Days ago'])
-      +'<tbody>'+R.at_risk.map(x=>`<tr><td>${esc(x.client)}</td><td><span class="chip">${esc(x.carrier)}</span></td>
-        <td>${esc((x.product||'').slice(0,30))}</td><td class="neg">${fmt(x.at_risk)}</td><td>${fmtDate(x.written)}</td><td>${x.days_ago}</td></tr>`).join('')+'</tbody>'
+      +'<tbody>'+R.at_risk.map(x=>`<tr><td class="mc-title mc-1">${esc(x.client)}</td><td class="mc-wide" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
+        <td class="mc-wide mc-last" data-label="Product">${esc((x.product||'').slice(0,30))}</td><td class="neg mc-r mc-2" data-label="At risk">${fmt(x.at_risk)}</td><td class="mc-r" data-label="Written">${fmtDate(x.written)}</td><td class="mc-r mc-last" data-label="Days ago">${x.days_ago}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No Medicare Advantage policies currently inside the rapid-disenrollment window.</td></tr></tbody>';
 
+  // by carrier / by product family: name and net, then persistency and the counts (phone cards: app.css)
+  const retRow=c=>`<tr><td class="mc-title mc-1">${esc(c.key)}</td><td class="mc-c" data-label="Policies">${c.policies}</td><td class="mc-r" data-label="Active">${c.active}</td><td data-label="Lapsed">${c.lapsed}</td>
+      <td class="mc-3" data-label="Persistency">${(c.active+c.lapsed)?pctP(c.persistency):'—'}</td><td class="neg mc-c" data-label="Chargebacks">${fmt(c.chargebacks)}</td><td class="mc-r mc-2" data-label="Net"><b>${fmt(c.net)}</b></td></tr>`;
   const carRows=(R.by_carrier||[]);
   $('#retCarrierTable').innerHTML=thead(['Carrier','Policies','Active','Lapsed','Persistency','Chargebacks','Net'])
-    +'<tbody>'+carRows.map(c=>`<tr><td>${esc(c.key)}</td><td>${c.policies}</td><td>${c.active}</td><td>${c.lapsed}</td>
-      <td>${(c.active+c.lapsed)?pctP(c.persistency):'—'}</td><td class="neg">${fmt(c.chargebacks)}</td><td><b>${fmt(c.net)}</b></td></tr>`).join('')+'</tbody>';
+    +'<tbody>'+carRows.map(retRow).join('')+'</tbody>';
   $('#retFamilyTable').innerHTML=thead(['Product family','Policies','Active','Lapsed','Persistency','Chargebacks','Net'])
-    +'<tbody>'+(R.by_family||[]).map(c=>`<tr><td>${esc(c.key)}</td><td>${c.policies}</td><td>${c.active}</td><td>${c.lapsed}</td>
-      <td>${(c.active+c.lapsed)?pctP(c.persistency):'—'}</td><td class="neg">${fmt(c.chargebacks)}</td><td><b>${fmt(c.net)}</b></td></tr>`).join('')+'</tbody>';
+    +'<tbody>'+(R.by_family||[]).map(retRow).join('')+'</tbody>';
   $('#retLapseTable').innerHTML=(R.lapses&&R.lapses.length)
     ? thead(['Client','Carrier','Product','Family','Chargebacks','Net so far','Last residual'])
-      +'<tbody>'+R.lapses.map(x=>`<tr><td>${esc(x.client)}</td><td><span class="chip">${esc(x.carrier)}</span></td>
-        <td>${esc((x.product||'').slice(0,26))}</td><td>${esc(x.family)}</td><td class="neg">${fmt(x.chargebacks)}</td>
-        <td class="${cls(x.net)}">${fmt(x.net)}</td><td>${fmtDate(x.last_residual)||'&mdash;'}</td></tr>`).join('')+'</tbody>'
+      +'<tbody>'+R.lapses.map(x=>`<tr><td class="mc-title mc-1">${esc(x.client)}</td><td class="mc-wide mc-3" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
+        <td class="mc-full mc-last" data-label="Product">${esc((x.product||'').slice(0,26))}</td><td class="mc-wide" data-label="Family">${esc(x.family)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(x.chargebacks)}</td>
+        <td class="${cls(x.net)} mc-r mc-2" data-label="Net so far">${fmt(x.net)}</td><td class="mc-r" data-label="Last residual">${fmtDate(x.last_residual)||'&mdash;'}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
 }
 
@@ -6205,12 +6337,12 @@ function renderPolicies(yl){
     : '';
   $('#polTable').innerHTML=thead(['Client','Carrier','Policy','Type','Product',...yl.map(String),'Total','Pmts'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7+yl.length,'policies',q,(DATA.policies||[]).length,"clearTableSearch('pol')"))+rows.slice(0,polLimit).map(p=>`<tr>
-      <td style="text-align:left">${esc(p.client)||'&mdash;'}</td><td style="text-align:left"><span class="chip">${esc(p.carrier)}</span></td>
-      <td class="mono" style="text-align:left">${esc(p.policy)}</td>
-      <td style="text-align:left"><span class="chip clickchip" data-pf="type" data-pv="${esc(p.type||'Other')}" title="Show all ${esc(p.type||'Other')} policies">${esc(p.type||'Other')}</span></td>
-      <td style="text-align:left"><span class="clickchip" data-pf="product" data-pv="${esc(p.product||'')}" title="Show all policies with this product" style="text-decoration:underline;text-decoration-style:dotted;cursor:pointer">${esc((p.product||'').slice(0,34))||'&mdash;'}</span></td>
-      ${yl.map(y=>`<td>${fmt(p[String(y)]||0)}</td>`).join('')}
-      <td><b>${fmt(p.total)}</b></td><td>${p.payments}</td></tr>`).join('')+'</tbody>';
+      <td class="mc-title mc-1" style="text-align:left">${esc(p.client)||'&mdash;'}</td><td class="mc-wide" style="text-align:left" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
+      <td class="mono mc-full mc-last" style="text-align:left" data-label="Policy">${esc(p.policy)}</td>
+      <td class="mc-r" style="text-align:left" data-label="Type"><span class="chip clickchip" data-pf="type" data-pv="${esc(p.type||'Other')}" title="Show all ${esc(p.type||'Other')} policies">${esc(p.type||'Other')}</span></td>
+      <td class="mc-full" style="text-align:left" data-label="Product"><span class="clickchip" data-pf="product" data-pv="${esc(p.product||'')}" title="Show all policies with this product" style="text-decoration:underline;text-decoration-style:dotted;cursor:pointer">${esc((p.product||'').slice(0,34))||'&mdash;'}</span></td>
+      ${yl.map(y=>`<td data-label="${y}">${fmt(p[String(y)]||0)}</td>`).join('')}
+      <td class="mc-r mc-2" data-label="Total"><b>${fmt(p.total)}</b></td><td data-label="Payments">${p.payments}</td></tr>`).join('')+'</tbody>';
   if($('#polMoreBar'))$('#polMoreBar').innerHTML=moreBarHtml('pol',Math.min(polLimit,rows.length),rows.length);
 }
 

@@ -2,15 +2,15 @@
 // Renders README screenshots from the synthetic demo book (docs/demo-data.js). No real data.
 // Needs Playwright (not a Roost dependency). Chart.js is loaded from CHARTJS (a local chart.umd.js) when set,
 // otherwise from the CDN as usual: CHARTJS=/path/chart.umd.js node docs/screens.js [view,view]
-// Desktop shots are 1360px wide at 1x; phone shots (search, history, yearend, estimated) are 390px wide at 2x, so they stay
+// Desktop shots are 1360px wide at 1x; phone shots (search, history, yearend, estimated, cards) are 390px wide at 2x, so they stay
 // sharp when the README shows them at phone size on a high-density screen.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,search,history,yearend,estimated').split(',');
-const PHONE = new Set(['search', 'history', 'yearend', 'estimated']);
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,search,history,yearend,estimated,cards').split(',');
+const PHONE = new Set(['search', 'history', 'yearend', 'estimated', 'cards']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
 // includes the Jan 7 statement, one is $1,000 off. Wellcare is left for the user to type.
@@ -81,6 +81,15 @@ async function openPage(b, phone, errs) {
       const top = await p.evaluate(() => document.getElementById('yeEstCard').getBoundingClientRect().top + window.scrollY - 2);
       await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
       await p.evaluate(() => localStorage.removeItem('roostEstPaid'));
+    } else if (v === 'cards') {
+      // A wide table on the phone: the two-row top bar, then Clients as labelled cards (no sideways scrolling).
+      await p.evaluate(() => { gotoView('clients'); window.scrollTo(0, 0); });
+      await p.waitForTimeout(500);
+      await p.evaluate(() => document.activeElement && document.activeElement.blur());
+      const top = await p.evaluate(() => document.getElementById('cliKpis').getBoundingClientRect().top + window.scrollY - 118);
+      await p.evaluate(y => window.scrollTo(0, y), top);
+      await p.waitForTimeout(200);
+      await p.screenshot({ path: out });
     } else {
       await p.evaluate(v => gotoView(v), v);
       await p.waitForTimeout(700);
