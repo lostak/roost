@@ -192,6 +192,11 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .ann-fams .hint{align-self:center;font-size:12.5px;margin:0 0 0 4px}
 #annTable a.ann-cli{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
 #annTable a.ann-cli:hover{color:var(--primary);border-bottom-color:var(--primary)}
+.ann-stale{font-size:13px;line-height:1.55;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
+  background:color-mix(in srgb,var(--amber) 10%,transparent);color:var(--on-surface)}
+.ann-stale a{color:var(--primary);font-weight:600}
+#annTable tr.ann-past td.when small{color:var(--on-surface);font-weight:600}
+#annTable tr.ann-past td.when{box-shadow:inset 3px 0 0 var(--amber)}
 @media(max-width:640px){
   #annCard .tablecard table#annTable{min-width:0}
   #annTable thead{display:none}
@@ -205,6 +210,56 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
   #annTable td.num small{display:block}
   #annTable td.topic{grid-column:1/-1;grid-row:3;min-width:0}
   #annTable tr.emptyrow{display:block}
+  #annTable tr.ann-past{box-shadow:inset 3px 0 0 var(--amber);padding-left:10px}
+  #annTable tr.ann-past td.when{box-shadow:none}
+}
+.mon-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
+.mon-head h2.section{margin:0;flex:1 1 auto}
+.mon-acts{display:flex;gap:8px}
+.mon-acts .btn{padding:7px 13px}
+.mon-lede{margin:0 0 14px}
+.mon-note{font-size:13px;line-height:1.55;margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
+  background:color-mix(in srgb,var(--amber) 10%,transparent);color:var(--on-surface)}
+.mon-note a{color:var(--primary);font-weight:600}
+table.mon-t th.num,table.mon-t td.num{text-align:right}
+table.mon-t td small{display:block;color:var(--on-surface-var);font-size:11.5px;margin-top:2px;font-weight:400}
+table.mon-t td.num small{display:none}
+table.mon-t small .sp{white-space:nowrap}
+#monStmtTable td.when{white-space:nowrap}
+table.mon-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border-bottom:none}
+table.mon-t tr.nocheck td{color:var(--on-surface-var)}
+table.mon-t tr.nocheck td.when small{color:var(--on-surface);font-weight:600}
+table.mon-t tr.nocheck td.when{box-shadow:inset 3px 0 0 var(--amber)}
+.mon-foot{margin:4px 2px 0;font-size:12.5px}
+.mon-print-head{display:none}
+@media(min-width:1100px){ #view-month .mon-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)} }
+.chg-sum{font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap;padding:6px 4px}
+.chg-sum:hover{text-decoration:underline}
+@media(max-width:640px){
+  .mon-head h2.section{flex-basis:100%}
+  .mon-acts{margin-left:auto}
+  #view-month .tablecard table.mon-t{min-width:0}
+  /* statements and carriers: date/carrier and net on one line, the split underneath */
+  #monStmtTable th:not(:first-child):not(:last-child),#monStmtTable td:not(:first-child):not(:last-child),
+  #monCarTable th:not(:first-child):not(:last-child),#monCarTable td:not(:first-child):not(:last-child){display:none}
+  #monStmtTable td.net small,#monCarTable td.net small{display:block}
+}
+/* Print / PDF of the month summary: only the summary, on white, whatever the theme */
+@media print{
+  html:has(body.print-month),body.print-month{background:#fff!important;color:#111!important}
+  body.print-month .appbar,body.print-month #nav,body.print-month #aurora,body.print-month .view:not(#view-month),body.print-month .mon-head,
+  body.print-month #toTop,body.print-month #visitBanner,body.print-month .chart-dl,body.print-month .mon-lede{display:none!important}
+  body.print-month #view-month{display:block!important;animation:none!important}
+  body.print-month #view-month *{color:#111!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+  body.print-month #view-month .card{border:1px solid #ccc!important;break-inside:avoid}
+  body.print-month #view-month .mon-print-head{display:block;margin:0 0 14px}
+  body.print-month #view-month .mon-print-head b{display:block;font-size:20px}
+  body.print-month #view-month .mon-print-head span{font-size:12.5px}
+  body.print-month #view-month .kpi .val{-webkit-text-fill-color:#111!important}
+  body.print-month #view-month .grid2{gap:14px}
+  body.print-month #view-month .mon-note{border-left:3px solid #999!important}
+  body.print-month .main{margin:0!important;padding:0!important;max-width:none!important}
+  body.print-month .layout{display:block!important}
 }
 .welchip{font-size:13px;font-weight:600;color:var(--on-surface);background:var(--surface-1);border:1px solid var(--glass-brd);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,color .15s}
 .welchip:hover{border-color:var(--accent);color:var(--accent)}
@@ -795,6 +850,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <div class="navgroup-header"><span class="lbl">Money</span><span class="arrow">&#9662;</span></div>
       <div class="navgroup-items">
         <a data-view="cat-money" title="Money overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
+        <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
         <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
         <a data-view="taxes"><span class="ic">&#167;</span><span class="lbl">Taxes</span></a>
         <a data-view="cashflow"><span class="ic">&#8645;</span><span class="lbl">Cash Flow</span></a>
@@ -922,6 +978,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <p class="hint" style="margin:-4px 0 0">Income to plan around, and the tools to plan with.</p>
         <div class="kpis" id="hubKpis-money" style="margin-top:18px"></div>
         <div class="hubgrid">
+          <div class="hubcard" onclick="gotoView('month')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9636;</span><span class="hc-t">Month Summary</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">A month&rsquo;s pay for your books: each check, by carrier, year to date. Print or CSV.</div></div>
           <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
           <div class="hubcard" onclick="gotoView('taxes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#167;</span><span class="hc-t">Taxes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Estimate what to set aside on 1099 income.</div></div>
           <div class="hubcard" onclick="gotoView('cashflow')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8645;</span><span class="hc-t">Cash Flow</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Money in vs. out over time.</div></div>
@@ -962,6 +1019,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
               <select id="chgMonth" aria-label="Month"></select>
               <button id="chgNext" type="button" aria-label="Next month">&#8250;</button>
             </div>
+            <a class="chg-sum" id="chgSumLink" href="#/month" title="This month's pay for your books: each check, by carrier, year to date">Month summary &rsaquo;</a>
           </div>
           <div class="chg-lede" id="chgLede"></div>
           <div class="chg-bridge" id="chgBridge" aria-label="Change in net pay, by source"></div>
@@ -1476,6 +1534,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
             <button class="btn ghost" id="annCsvBtn" onclick="exportAnnCsv()" title="Download this call list as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
           </div>
           <p class="hint" id="annHint">Med Supp premiums usually go up on the policy anniversary, annuity rates renew, and life coverage is due a review. A call before the date keeps the client. Medicare Advantage and Part D renew in January (AEP), so they aren't listed.</p>
+          <p class="ann-stale" id="annStale" role="note" hidden></p>
           <div class="ann-fams" id="annFams"></div>
           <div class="tablecard"><table id="annTable"></table></div>
         </div>
@@ -1605,6 +1664,42 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       </section>
 
       <!-- TAXES -->
+      <!-- MONTH SUMMARY (bookkeeping) -->
+      <section class="view" id="view-month">
+        <div class="mon-head">
+          <h2 class="section">Month summary</h2>
+          <div class="chg-nav" role="group" aria-label="Choose a month">
+            <button id="monPrev" type="button" aria-label="Previous month">&#8249;</button>
+            <select id="monMonth" aria-label="Month"></select>
+            <button id="monNext" type="button" aria-label="Next month">&#8250;</button>
+          </div>
+          <div class="mon-acts">
+            <button class="btn tonal" id="monPrintBtn" onclick="printMonth()" title="Print this summary, or save it as a PDF"><span>&#9113;</span> Print / PDF</button>
+            <button class="btn ghost" id="monCsvBtn" onclick="exportMonthCsv()" title="Download this month as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
+          </div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b id="monPrintTitle">Commission pay summary</b><span id="monPrintSub"></span></div>
+        <p class="hint mon-lede" id="monLede">For your books: what each statement paid this month, where it came from, and the year to date. Print it, save it as a PDF, or download a CSV for your bookkeeper.</p>
+        <p class="mon-note" id="monNote" role="note" hidden></p>
+        <div class="kpis" id="monKpis"></div>
+        <div class="grid2 mon-grid">
+          <div class="card chart-card tablecard">
+            <h3>The month and the year to date</h3>
+            <table id="monSumTable" class="mon-t"></table>
+          </div>
+          <div class="card chart-card tablecard">
+            <h3>By carrier</h3>
+            <table id="monCarTable" class="mon-t"></table>
+          </div>
+        </div>
+        <div class="card chart-card tablecard">
+          <h3>Statements</h3>
+          <p class="hint" style="margin-top:-4px">One row per pay period. A week with a statement but no check (chargebacks bigger than the pay, or under the payout minimum) is listed so the gap in your deposits is explained.</p>
+          <table id="monStmtTable" class="mon-t"></table>
+        </div>
+        <p class="hint mon-foot" id="monFoot"></p>
+      </section>
+
       <section class="view" id="view-taxes">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 class="section" style="margin:8px 0 16px;flex:1">Tax estimate &mdash; self-employed (1099)</h2>
           <button class="btn tonal" onclick="yearEndReport()"><span>&#128196;</span> Year-end summary for my CPA</button></div>
@@ -2123,6 +2218,7 @@ function applyRoute(){
   try{
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
     else if(r.view==='changes') openChanges(r.arg);
+    else if(r.view==='month') openMonth(r.arg);
     else if(document.querySelector(`#nav a[data-view="${r.view}"]`)){
       const a=document.querySelector('#nav a.active');
       if(!(a&&a.dataset.view===r.view&&$('#view-'+r.view).classList.contains('active'))) gotoView(r.view);
@@ -2357,6 +2453,7 @@ function render(){
   renderGoals();
   renderExpenses();
   renderTaxes();
+  renderMonthSummary();
   renderCashflow();
   renderConvention();
   renderClients();
@@ -3707,6 +3804,9 @@ function renderChanges(key){
   $('#chgLede').innerHTML=chgLedeHtml(m);
   $('#chgBridge').innerHTML=chgBridgeHtml(m);
   $('#chgLists').innerHTML=chgListsHtml(m);
+  const sum=$('#chgSumLink');
+  if(sum){ const has=monMonths().some(x=>x.key===m.key); sum.hidden=!has; sum.href=monRoute(m.key);
+    sum.onclick=e=>{ e.preventDefault(); openMonth(m.key); }; }
 }
 (function wireChanges(){
   const card=document.getElementById('changesCard'); if(!card) return;
@@ -3818,9 +3918,10 @@ function renderWelcome(){
       cards.push({t:`${n} residual${n>1?'s':''} below the usual norm`+(sum>0.5?` · ~${money(sum)} short`:''), d:'A carrier may have underpaid — worth a check against the statement.', view:'audit', ic:'$'}); }
     (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
-    if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length;
-      cards.push({t:`${ann.length} policy anniversar${ann.length===1?'y':'ies'} in the next 30 days`,
-        d:ms?`${ms} Med Supp: rates usually rise on the anniversary. Call first and the client stays.`:'A quick call before the date keeps the client and opens a review.',
+    if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
+      cards.push({t:`${ann.length} policy anniversar${ann.length===1?'y':'ies'} `+(past?'to call about':'in the next 30 days'),
+        d:past?`${past} went by since your newest statement (${fmtDate(DATA.retention.anniversaries.as_of)}); add newer statements to catch up.`
+          :ms?`${ms} Med Supp: rates usually rise on the anniversary. Call first and the client stays.`:'A quick call before the date keeps the client and opens a review.',
         view:'retention', sec:'annCard', ic:'&#8635;'}); }
     if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
     // keep the row to four cards: flags first, then as many growth ideas as fit (at least one)
@@ -4919,25 +5020,155 @@ function renderProducts(){
       <td>${f.residual>0?pctP(f.persistency):'—'}</td></tr>`).join('')+'</tbody>';
 }
 
+// ================= MONTH SUMMARY (for your books) =================
+// DATA.ledger comes from aggregate.js (buildMonthLedger): per month, every statement, totals by kind,
+// the same split by carrier, and the year to date through that month. Print / PDF and CSV.
+let _monKey=null;
+const MON_PARTS=[['advances','New business'],['residual','Residual'],['bonus','Bonuses & overrides'],['chargebacks','Chargebacks'],['other','Fees & other']];
+function monMonths(){ return (DATA&&DATA.ledger&&DATA.ledger.months)||[]; }
+// Default: the latest finished month (the one a bookkeeper closes), else the latest there is.
+function monDefaultKey(M){ M=M||monMonths(); const done=M.filter(m=>!m.partial); return ((done.length?done[done.length-1]:M[M.length-1])||{}).key||null; }
+function monRoute(key){ return '#/month'+(key&&key!==monDefaultKey()?'/'+key:''); }
+function monNoPay(r){ return r.no_pay_reason==='below_minimum'?'No check: under the payout minimum'
+  :r.no_pay_reason==='chargebacks'?'No check: chargebacks were more than the pay':'No check: approved, not yet paid'; }
+// Parts with money in them this month or this year; Fees & other only when there is any.
+function monParts(m){ return MON_PARTS.filter(([k])=>k!=='other'&&k!=='bonus'||Math.abs(m.totals[k])>=0.005||Math.abs(m.ytd[k])>=0.005); }
+function monYtdLabel(m){ const a=Number(m.ytd.from_key.slice(5,7)), b=Number(m.key.slice(5,7));
+  return a===b?MONTHS[b-1]+' '+m.year:`${MONTHS[a-1]}&ndash;${MONTHS[b-1]} ${m.year}`; }
+function openMonth(key){
+  const was=_routing; _routing=true;
+  try{ if(!$('#view-month').classList.contains('active')) gotoView('month'); } finally{ _routing=was; }
+  renderMonthSummary(key||monDefaultKey());
+  setRoute(monRoute(_monKey));
+}
+function renderMonthSummary(key){
+  const view=$('#view-month'); if(!view) return;
+  const M=monMonths();
+  if(!M.length){ $('#monKpis').innerHTML=''; ['#monSumTable','#monCarTable','#monStmtTable'].forEach(id=>$(id).innerHTML='');
+    $('#monNote').hidden=false; $('#monNote').textContent='No statements yet. Add some and each month’s pay shows up here.'; return; }
+  if(key) _monKey=key;
+  if(!_monKey||!M.some(m=>m.key===_monKey)) _monKey=monDefaultKey(M);
+  // The Android app's web view can't print; the CSV still saves to Downloads there.
+  $('#monPrintBtn').style.display=window.RoostAndroid?'none':'';
+  const i=M.findIndex(m=>m.key===_monKey), m=M[i], T=m.totals, Y=m.ytd;
+  $('#monMonth').innerHTML=M.slice().reverse().map(x=>`<option value="${esc(x.key)}"${x.key===m.key?' selected':''}>${esc(x.label)}${x.partial?' (so far)':''}</option>`).join('');
+  $('#monPrev').disabled=i<=0; $('#monNext').disabled=i>=M.length-1;
+  // A month that isn't complete yet says so, and says why when the statements are simply old.
+  const note=$('#monNote'), last=m.statements.filter(r=>r.counted).slice(-1)[0];
+  note.hidden=!m.partial;
+  if(m.partial){
+    const behind=m.next_due&&m.next_due<isoToday();
+    note.innerHTML=`<b>${esc(m.label)} isn&rsquo;t complete yet:</b> ${m.statement_count} statement${m.statement_count===1?'':'s'} so far, the last on ${fmtDate(last&&last.date)}.`
+      +(behind?` The next was due about ${fmtDate(m.next_due)} and isn&rsquo;t in Roost; <a href="#" onclick="openUpload();return false">add newer statements</a> before you close the month.`
+        :m.next_due?` The next is due about ${fmtDate(m.next_due)}.`:'');
+  }
+  const noCheck=m.statements.filter(r=>!r.paid).length;
+  $('#monKpis').innerHTML=[
+    ['Net paid',fmt(T.net),`${m.statement_count} statement${m.statement_count===1?'':'s'}`+(noCheck?` &middot; ${noCheck} without a check`:''),' gold'],
+    ['New business',fmt(T.advances),'up-front commissions',''],
+    ['Residual',fmt(T.residual+T.bonus),T.bonus?`renewals, with ${fmt0(T.bonus)} of bonuses`:'renewals',''],
+    ['Year to date',fmt(Y.net),`net paid, ${monYtdLabel(m)}`,''],
+  ].map(k=>`<div class="card kpi${k[3]}"><div class="label">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+  const parts=monParts(m), c=v=>`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`;
+  $('#monSumTable').innerHTML=`<thead><tr><th></th><th class="num">${esc(m.label)}</th><th class="num">Year to date</th></tr></thead><tbody>`
+    +parts.map(([k,l])=>`<tr><td>${esc(l)}</td>${c(T[k])}${c(Y[k])}</tr>`).join('')
+    +`<tr class="tot"><td>Net paid</td>${c(T.net)}${c(Y.net)}</tr></tbody>`;
+  // Columns with money in them this month (Bonuses only when there were any).
+  const cols=[['advances','New business'],['residual','Residual'],['bonus','Bonuses'],['chargebacks','Chargebacks']]
+    .filter(([k])=>k==='advances'||k==='residual'||Math.abs(T[k])>=0.005||m.statements.some(r=>Math.abs(r[k])>=0.005));
+  const head=first=>`<thead><tr><th>${first}</th>${cols.map(([,l])=>`<th class="num">${l}</th>`).join('')}<th class="num">Net</th></tr></thead>`;
+  const cells=o=>cols.map(([k])=>c(o[k])).join(''), blanks='<td class="num"></td>'.repeat(cols.length);
+  const cars=m.by_carrier, other=Math.abs(T.other)>=0.005;
+  $('#monCarTable').innerHTML=cars.length
+    ? head('Carrier')+'<tbody>'
+      +cars.map(x=>`<tr><td class="car">${esc(x.carrier)}</td>${cells(x)}<td class="num net${x.net<-0.004?' neg':''}">${fmt(x.net)}<small>${monSplit(x)}</small></td></tr>`).join('')
+      +(other?`<tr><td class="car">Fees &amp; other<small>not tied to a carrier</small></td>${blanks}${c(T.other)}</tr>`:'')
+      +`<tr class="tot"><td>Net paid</td>${cells(T)}${c(T.net)}</tr></tbody>`
+    : '<tbody><tr class="emptyrow"><td>No carrier lines on these statements.</td></tr></tbody>';
+  const holders=new Set(m.statements.map(r=>r.holder).filter(Boolean)).size>1;
+  $('#monStmtTable').innerHTML=head('Pay period')+'<tbody>'
+    +m.statements.map(r=>`<tr${r.paid?'':' class="nocheck"'}><td class="when">${fmtDate(r.date)}<small>${r.paid?(holders&&r.holder?esc(r.holder):'Paid'):monNoPay(r)}${r.counted?'':' &middot; not counted'}</small></td>`
+      +(r.counted?cells(r):blanks)
+      +`<td class="num net${r.net<-0.004?' neg':''}">${fmt(r.net)}<small>${r.counted?monSplit(r):''}</small></td></tr>`).join('')
+    +`<tr class="tot"><td>${m.statement_count} statement${m.statement_count===1?'':'s'}</td>${cells(T)}<td class="num net">${fmt(T.net)}</td></tr></tbody>`;
+  $('#monPrintTitle').textContent='Commission pay summary: '+m.label+(m.partial?' (so far)':'');
+  const who=[...new Set(m.statements.map(r=>r.holder).filter(Boolean))].join(' + ');
+  $('#monPrintSub').textContent=(who?who+' · ':'')+`${m.statement_count} statement${m.statement_count===1?'':'s'}, ${fmtDate(m.statements[0].date)} to ${fmtDate(m.statements[m.statements.length-1].date)}`;
+  $('#monFoot').innerHTML=`Compiled by Roost from your commission statements on ${fmtDate(isoToday())}. `
+    +`Net paid is what the statements show after chargebacks; checks actually paid this month: ${m.paid.checks} for ${fmt(m.paid.amount)}. `
+    +`Check it against your bank deposits and your 1099. Not tax advice.`;
+}
+// Compact "NB $x · Res $y · CB −$z" line, shown under a row on a phone where the columns don't fit.
+function monSplit(x){
+  return [['NB',x.advances],['Res',x.residual+(x.bonus||0)],['CB',x.chargebacks]].filter(p=>Math.abs(p[1])>=0.005).map(p=>`<span class="sp">${p[0]} ${fmt0(p[1])}</span>`).join(' &middot; ');
+}
+function monthCsvRows(m){
+  const row=(sec,label,o,note)=>[sec,label,o.advances,o.residual,o.bonus,o.chargebacks,o.other,o.net,note||''];
+  return [
+    ...m.statements.map(r=>row('Statement',r.date,r.counted?r:{advances:'',residual:'',bonus:'',chargebacks:'',other:'',net:r.net},
+      (r.paid?'Paid':monNoPay(r))+(r.counted?'':' (not counted)')+(r.holder?' · '+r.holder:''))),
+    ...m.by_carrier.map(x=>row('Carrier',x.carrier,x)),
+    row('Month total',m.label,m.totals,`${m.statement_count} statements`+(m.partial?' · month not complete':'')),
+    row('Year to date',m.ytd.from_key+' to '+m.key,m.ytd,`${m.ytd.statements} statements`),
+  ];
+}
+function exportMonthCsv(){
+  const m=monMonths().find(x=>x.key===_monKey); if(!m) return;
+  const csv=toCsv(['Section','Date / carrier','New business','Residual','Bonuses & overrides','Chargebacks','Fees & other','Net','Note'],monthCsvRows(m));
+  return saveTextFile(`roost-month-summary-${m.key}.csv`,csv,'text/csv');
+}
+// Print just this view, on white paper whatever the theme; the browser's print dialog also saves a PDF.
+function printMonth(){
+  document.body.classList.add('print-month');
+  const done=()=>{ document.body.classList.remove('print-month'); window.removeEventListener('afterprint',done); };
+  window.addEventListener('afterprint',done);
+  try{ window.print(); }catch(e){ done(); }
+  setTimeout(()=>{ if(!window.matchMedia||!window.matchMedia('print').matches) done(); },1500);
+}
+(function wireMonth(){
+  const sel=document.getElementById('monMonth'); if(!sel) return;
+  // Picking a month swaps the address in place (#/month/2026-08), so a refresh or a bookmark keeps it.
+  const pick=k=>{ renderMonthSummary(k); try{ history.replaceState(null,'',monRoute(_monKey)); }catch(e){} };
+  const step=d=>{ const M=monMonths(), i=M.findIndex(m=>m.key===_monKey), j=i+d; if(j>=0&&j<M.length) pick(M[j].key); };
+  document.getElementById('monPrev').addEventListener('click',()=>step(-1));
+  document.getElementById('monNext').addEventListener('click',()=>step(1));
+  sel.addEventListener('change',e=>pick(e.target.value));
+})();
+
 // ================= RETENTION & CHARGEBACKS =================
 function pctColor(v){return v>=.7?'#2e7d5b':v>=.5?'#c0872f':'#b3261e';}
 // ---- Policy anniversaries (call list). DATA.retention.anniversaries comes from aggregate.js
 // (buildAnniversaries), up to 150 days past the latest statement; the card shows the next 30/60/90 days from today.
 let ANN_DAYS=60;
 function isoToday(now){ const d=now?new Date(now):new Date(); return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())).toISOString().slice(0,10); }
+// When the newest statement is more than three weeks old, the list starts at that statement instead
+// of today: anniversaries that went by since then stay on it (days_away < 0, oldest first) rather than
+// silently dropping off, since nobody has called about them yet.
 function annRows(A,days,today){
-  const t=Date.parse(today+'T00:00:00Z');
+  const t=Date.parse(today+'T00:00:00Z'), gap=A&&A.as_of?Math.round((t-Date.parse(A.as_of+'T00:00:00Z'))/864e5):0;
+  const from=gap>21?-gap:0;
   return ((A&&A.list)||[]).map(x=>Object.assign({},x,{days_away:Math.round((Date.parse(x.date+'T00:00:00Z')-t)/864e5)}))
-    .filter(x=>x.days_away>=0&&x.days_away<=days);
+    .filter(x=>x.days_away>=from&&x.days_away<=days);
+}
+// Days since the newest statement, when that's long enough (over three weeks) for annRows to look back.
+function annStale(A,today){
+  const gap=A&&A.as_of&&A.as_of!=='0000-00-00'?Math.round((Date.parse(today+'T00:00:00Z')-Date.parse(A.as_of+'T00:00:00Z'))/864e5):0;
+  return gap>21?gap:0;
 }
 function ordinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
-function annWhen(d){ return d===0?'today':d===1?'tomorrow':`in ${d} days`; }
+function annWhen(d){ return d===0?'today':d===1?'tomorrow':d===-1?'yesterday':d<0?`${-d} days ago`:`in ${d} days`; }
 function renderAnniversaries(){
   const card=$('#annCard'); if(!card) return;
   const A=DATA&&DATA.retention&&DATA.retention.anniversaries;
   if(!A||!(A.list||[]).length){ card.style.display='none'; return; }
   card.style.display='';
-  const rows=annRows(A,ANN_DAYS,isoToday());
+  const today=isoToday(), rows=annRows(A,ANN_DAYS,today), stale=annStale(A,today), past=rows.filter(r=>r.days_away<0).length;
+  // Old statements: say where the list starts, and that "in force" is only as of then.
+  const st=$('#annStale');
+  st.hidden=!stale;
+  if(stale) st.innerHTML=`<b>Your newest statement is from ${fmtDate(A.as_of)} (${stale} days ago)</b>, so this list starts there`
+    +(past?`: ${past} anniversar${past===1?'y has':'ies have'} gone by since then and ${past===1?'is':'are'} listed first, marked in amber.`:'.')
+    +` Who&rsquo;s still in force is as of that statement. <a href="#" onclick="openUpload();return false">Add newer statements</a> to bring it up to date.`;
   const fam={}; rows.forEach(r=>fam[r.family]=(fam[r.family]||0)+1);
   $('#annFams').innerHTML=rows.length?Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<span class="chip">${n} ${esc(f)}</span>`).join('')
     +`<span class="hint">${fmt0(rows.reduce((s,r)=>s+r.residual_12m,0))} residual in the last 12 months on these</span>`:'';
@@ -4945,12 +5176,12 @@ function renderAnniversaries(){
   const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
   $('#annTable').innerHTML=rows.length
     ? '<thead><tr><th>When</th><th>Client</th><th>Policy</th><th class="num">Residual, last 12 mo</th><th>Talk about</th></tr></thead>'
-      +'<tbody>'+rows.map(r=>`<tr><td class="when">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
+      +'<tbody>'+rows.map(r=>`<tr${r.days_away<0?' class="ann-past"':''}><td class="when">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
         +`<td class="who">${known.has(r.client)?`<a href="#" class="ann-cli" data-client="${esc(encodeURIComponent(r.client))}">${titleize(r.client)}</a>`:titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
         +`<td class="pol"><span class="chip">${esc(r.carrier)}</span><small>${esc((r.product||'').slice(0,30))}</small></td>`
         +`<td class="num">${r.residual_12m?fmt(r.residual_12m)+'<small>last 12 mo</small>':'&mdash;'}</td>`
         +`<td class="topic" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
-    : `<tbody><tr class="emptyrow"><td colspan="5">No policy anniversaries in the next ${ANN_DAYS} days.${ANN_DAYS<90?' <button class="btn tonal" onclick="document.querySelector(\'#annDays button[data-d=&quot;90&quot;]\').click()">Look 90 days ahead</button>':''}</td></tr></tbody>`;
+    : `<tbody><tr class="emptyrow"><td colspan="5">No policy anniversaries ${stale?`since ${fmtDate(A.as_of)} or `:''}in the next ${ANN_DAYS} days.${ANN_DAYS<90?' <button class="btn tonal" onclick="document.querySelector(\'#annDays button[data-d=&quot;90&quot;]\').click()">Look 90 days ahead</button>':''}</td></tr></tbody>`;
 }
 function exportAnnCsv(){
   const A=DATA&&DATA.retention&&DATA.retention.anniversaries, rows=annRows(A,ANN_DAYS,isoToday());

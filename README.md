@@ -110,7 +110,17 @@ your machine.
   (one click to their page), carrier, policy year and the residual it paid in the last 12 months,
   and the list downloads as CSV. Medicare Advantage and Part D renew in January, so they're left
   out. Home flags the next 30 days under *Money on the table*. The start date is the policy's first
-  initial commission, so policies written before your earliest statement aren't listed.
+  initial commission, so policies written before your earliest statement aren't listed. If your
+  newest statement is more than three weeks old, the list starts at that statement instead of today
+  and says so: anniversaries that went by since then stay on it, first and marked, because nobody has
+  called about them yet (in-force status is as of that statement until you add newer ones).
+- **Month summary, for your books** — under Money, one page per month for your bookkeeper: net paid,
+  new business, residual and chargebacks for the month next to the year to date, the same split by
+  carrier, and every statement in the month (weeks with a statement but no check say why: chargebacks
+  bigger than the pay, or under the payout minimum). **Print / PDF** prints just the summary on white
+  paper; **CSV** downloads it for a spreadsheet. It opens on the last finished month; a month still
+  filling in says how many statements it has and when the next is due (or that it's overdue). Every
+  month has an address (`#/month/2026-10`), and **What changed** links to the same month's summary.
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the
@@ -156,6 +166,8 @@ your machine.
 | Overview | By Carrier | Book Value |
 |---|---|---|
 | ![Overview: this week's digest and what changed since last month](docs/screenshot-overview.png) | ![By Carrier: income stacked by carrier](docs/screenshot-carriers.png) | ![Book Value: what the book is worth and why](docs/screenshot-value.png) |
+
+![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
@@ -412,6 +424,7 @@ switching views lands at the top of the new one.
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
+| **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 
 ## Excel export

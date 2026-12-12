@@ -254,6 +254,53 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/annRows\(DATA\.retention&&DATA\.retention\.anniversaries,30,isoToday\(\)\)/.test(html) && /view:'retention', sec:'annCard'/.test(html),
     'Home flags the next 30 days and jumps to the list'); n++;
   assert.ok(/onclick="gotoView\('\$\{c\.view\}'\)\$\{c\.sec\?`;scrollToSection\('\$\{c\.sec\}'\)`:''\}"/.test(html), 'Home cards can land on a section'); n++;
+
+  // Old statements: the list starts at the newest statement, so anniversaries since then stay on it.
+  const annStale = new Function(fn('annStale') + '; return annStale;')();
+  const S = { as_of: '2026-11-18', list: [{ policy: 'P', date: '2026-11-17' }, { policy: 'Q', date: '2026-11-19' }, { policy: 'R', date: '2026-12-20' }] };
+  assert.deepStrictEqual(annRows(S, 30, '2026-12-12').map(x => x.policy + ':' + x.days_away), ['Q:-23', 'R:8'], 'stale: from the newest statement on, gone-by ones first'); n++;
+  assert.strictEqual(annStale(S, '2026-12-12'), 24, 'stale: days since the newest statement'); n++;
+  assert.deepStrictEqual(annRows(Object.assign({}, S, { as_of: '2026-12-01' }), 30, '2026-12-12').map(x => x.policy), ['R'], 'three weeks or less: from today'); n++;
+  assert.strictEqual(annStale(Object.assign({}, S, { as_of: '2026-12-01' }), '2026-12-12'), 0, 'not stale'); n++;
+  assert.ok(ret.includes('id="annStale"') && /function renderAnniversaries\(\)\{[\s\S]*?annStale\(A,today\)[\s\S]*?Your newest statement is from/.test(html), 'the card says where the list starts'); n++;
+  assert.ok(/tr\$\{r\.days_away<0\?' class="ann-past"'/.test(html), 'gone-by rows are marked'); n++;
+  assert.ok(/past\?'to call about':'in the next 30 days'/.test(html), 'Home says when some went by'); n++;
+}
+
+// Month summary: a month's pay for the books (each statement, by carrier, year to date), print + CSV.
+{
+  const views = new Set([...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]));
+  assert.ok(views.has('month') && html.includes('id="view-month"'), 'Month Summary is a view'); n++;
+  const mon = html.slice(html.indexOf('id="view-month"'), html.indexOf('id="view-taxes"'));
+  for (const id of ['monPrev', 'monMonth', 'monNext', 'monPrintBtn', 'monCsvBtn', 'monNote', 'monKpis', 'monSumTable', 'monCarTable', 'monStmtTable', 'monFoot', 'monPrintTitle']) {
+    assert.ok(mon.includes(`id="${id}"`), `Month Summary has #${id}`); n++; }
+  assert.ok(/function render\(\)\{[\s\S]*?renderMonthSummary\(\);/.test(html) || /renderTaxes\(\);\n  renderMonthSummary\(\);/.test(html), 'render() fills the month summary'); n++;
+  assert.ok(/else if\(r\.view==='month'\) openMonth\(r\.arg\);/.test(html), '#/month/2026-10 opens that month'); n++;
+  assert.ok(/onclick="printMonth\(\)"/.test(html) && /function printMonth\(\)\{[\s\S]*?classList\.add\('print-month'\)[\s\S]*?window\.print\(\)/.test(html), 'Print / PDF prints the summary'); n++;
+  assert.ok(/@media print\{[\s\S]*?body\.print-month \.appbar[\s\S]*?\.view:not\(#view-month\)/.test(html), 'printing hides everything but the summary'); n++;
+  assert.ok(/onclick="exportMonthCsv\(\)"/.test(html) && /function exportMonthCsv\(\)\{[\s\S]*?monthCsvRows\(m\)[\s\S]*?saveTextFile\(/.test(html), 'CSV of the month'); n++;
+  assert.ok(html.includes('id="chgSumLink"') && /sum\.onclick=e=>\{ e\.preventDefault\(\); openMonth\(m\.key\); \}/.test(html), 'What changed links to the same month\'s summary'); n++;
+  assert.ok(/gotoView\('month'\)" role="button"/.test(html), 'Money overview has a Month Summary card'); n++;
+
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const ctx = new Function('MONTHS', 'DATA', [fnSrc('monDefaultKey'), fnSrc('monMonths'), fnSrc('monRoute'), fnSrc('monYtdLabel'),
+    html.match(/function monNoPay\(r\)\{[\s\S]*?\n\}/)[0], fnSrc('monthCsvRows')].join('\n')
+    + '; return { monDefaultKey, monRoute, monYtdLabel, monthCsvRows };');
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const z = { advances: 0, residual: 0, bonus: 0, chargebacks: 0, other: 0, net: 0 };
+  const m = k => ({ key: k, year: +k.slice(0, 4), label: k, partial: false, statement_count: 1, totals: z, by_carrier: [],
+    statements: [{ date: k + '-03', counted: true, paid: true, holder: '', ...z }, { date: k + '-10', counted: false, paid: false, no_pay_reason: 'below_minimum', holder: '', ...z }],
+    ytd: { ...z, statements: 1, from_key: k.slice(0, 4) + '-01' } });
+  const DATA = { ledger: { months: [m('2026-09'), m('2026-10'), Object.assign(m('2026-11'), { partial: true })] } };
+  const M = ctx(MONTHS, DATA);
+  assert.strictEqual(M.monDefaultKey(), '2026-10', 'opens on the latest finished month'); n++;
+  assert.strictEqual(M.monRoute('2026-10'), '#/month', 'the default month has the short address'); n++;
+  assert.strictEqual(M.monRoute('2026-09'), '#/month/2026-09', 'other months have their own address'); n++;
+  assert.strictEqual(M.monYtdLabel(DATA.ledger.months[1]), 'Jan&ndash;Oct 2026', 'year-to-date label'); n++;
+  const rows = M.monthCsvRows(DATA.ledger.months[1]);
+  assert.deepStrictEqual(rows.map(r => r[0]), ['Statement', 'Statement', 'Month total', 'Year to date'], 'CSV: statements, month total, year to date'); n++;
+  assert.ok(/under the payout minimum/.test(rows[1][8]) && /not counted/.test(rows[1][8]), 'CSV: a no-pay statement says why'); n++;
+  assert.ok(rows.every(r => r.length === 9), 'CSV: every row has every column'); n++;
 }
 
 console.log(`ui-wiring: ${n} checks passed`);

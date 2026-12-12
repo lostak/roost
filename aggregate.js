@@ -31,6 +31,7 @@ function dayOfYear(iso) {
   return Math.floor((cur - start) / 86400000);
 }
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTHS_LONG = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 // ---- Medicare Advantage reclassification ----------------------------------
 // MA plans book BOTH the initial commission and the recurring residual in the
@@ -219,6 +220,20 @@ function mergeByPeriod(recs) {
 // the same number of statements from the month before, so a half month never looks like a crash.
 const CHANGE_PARTS = [['advances', 'New business'], ['residual', 'Residual'],
   ['chargebacks', 'Chargebacks'], ['bonus', 'Bonuses'], ['other', 'Fees & other']];
+// Statement cadence (median gap between the last few statements) decides whether the latest
+// month is complete: if the next statement is due inside the same month, it's still filling in.
+// `sorted` is dated records, oldest first.
+function nextStatementDue(sorted) {
+  const ms = d => Date.parse(d + 'T00:00:00Z');
+  if (!sorted.length) return { cadence: null, next_due: null, partial: false };
+  const tail = sorted.slice(-9), gaps = [];
+  for (let i = 1; i < tail.length; i++) gaps.push((ms(tail[i].date) - ms(tail[i - 1].date)) / 864e5);
+  const cadence = gaps.length ? Math.max(1, Math.round(median(gaps))) : 7;
+  const lastDate = sorted[sorted.length - 1].date;
+  const nextDue = new Date(ms(lastDate) + cadence * 864e5).toISOString().slice(0, 10);
+  return { cadence, next_due: nextDue, partial: nextDue.slice(0, 7) === lastDate.slice(0, 7) };
+}
+
 function buildMonthChanges(records, opts) {
   opts = opts || {};
   const KEEP = opts.months || 13, LIST = opts.list || 25;
@@ -244,14 +259,7 @@ function buildMonthChanges(records, opts) {
       m[k] = (m[k] || 0) + num(it.payable);
     } else if (it.section === 'chargebacks' && num(it.payable) < 0) (cbDates[it.policy] ||= []).push(r.date);
   }
-  // Statement cadence (median gap between the last few statements) decides whether the latest
-  // month is complete: if the next statement is due inside the same month, it's still filling in.
-  const tail = sorted.slice(-9), gaps = [];
-  for (let i = 1; i < tail.length; i++) gaps.push((ms(tail[i].date) - ms(tail[i - 1].date)) / 864e5);
-  const cadence = gaps.length ? Math.max(1, Math.round(median(gaps))) : 7;
-  const lastDate = sorted[sorted.length - 1].date;
-  const nextDue = new Date(ms(lastDate) + cadence * 864e5).toISOString().slice(0, 10);
-  const latestPartial = nextDue.slice(0, 7) === lastDate.slice(0, 7);
+  const latestPartial = nextStatementDue(sorted).partial;
 
   const totals = recs => {
     const t = { advances: 0, residual: 0, chargebacks: 0, bonus: 0, net: 0 };
@@ -352,6 +360,71 @@ function buildMonthChanges(records, opts) {
   return out;
 }
 
+// ---- Monthly pay summary (for bookkeeping) ----
+// One entry per month, oldest first: every statement in it (what it paid, and the weeks a statement
+// came but no check did), the month's totals by kind, the same split by carrier, and the year to date
+// through that month. Pending / no-pay statements are listed but don't count toward the totals,
+// the same as everywhere else in Roost. A month still filling in is marked partial.
+const LEDGER_PARTS = ['advances', 'residual', 'bonus', 'chargebacks', 'other', 'net'];
+function buildMonthLedger(records, pendingRecs) {
+  const sorted = records.filter(r => r && r.date).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const out = { months: [], latest_key: null };
+  if (!sorted.length) return out;
+  const due = nextStatementDue(sorted);
+  const zero = () => ({ advances: 0, residual: 0, bonus: 0, chargebacks: 0, other: 0, net: 0 });
+  const r2 = t => { const o = {}; for (const k of LEDGER_PARTS) o[k] = round2(t[k]); return o; };
+  const parts = r => {
+    const t = { advances: num(r.advances_total), residual: num(r.residual_total), bonus: num(r.bonus_total),
+      chargebacks: num(r.chargebacks_total), net: num(r.pay_period_net) };
+    t.other = t.net - t.advances - t.residual - t.bonus - t.chargebacks;   // fees, adjustments
+    if (Math.abs(t.other) < 0.005) t.other = 0;
+    return t;
+  };
+  const byMonth = new Map();
+  const month = k => { if (!byMonth.has(k)) byMonth.set(k, { stmts: [], tot: zero(), car: {}, paid: 0, paid_n: 0, counted: 0 }); return byMonth.get(k); };
+  for (const r of sorted) {
+    const M = month(r.date.slice(0, 7)), t = parts(r), paid = r.paid !== false && t.net > 0;
+    M.stmts.push({ date: r.date, holder: r.holder || '', counted: true, paid, no_pay_reason: paid ? null : (r.no_pay_reason || (t.net < 0 ? 'chargebacks' : 'nothing')), ...r2(t) });
+    for (const k of LEDGER_PARTS) M.tot[k] += t[k];
+    M.counted++; if (paid) { M.paid += t.net; M.paid_n++; }
+    for (const it of (r.items || [])) {
+      const k = it.section === 'advances' ? 'advances' : it.section === 'commission' ? 'residual' : it.section === 'bonus' ? 'bonus' : it.section === 'chargebacks' ? 'chargebacks' : null;
+      if (!k) continue;
+      const c = (M.car[it.carrier || 'Other'] ||= zero());
+      c[k] += num(it.payable); c.net += num(it.payable);
+    }
+  }
+  // Statements issued with nothing paid (Pending Commission Statements): listed, not counted.
+  for (const r of (pendingRecs || [])) {
+    if (!r || !r.date || !byMonth.has(r.date.slice(0, 7))) continue;
+    byMonth.get(r.date.slice(0, 7)).stmts.push({ date: r.date, holder: r.holder || '', counted: false, paid: false,
+      no_pay_reason: r.no_pay_reason || 'pending', ...r2(zero()), net: round2(num(r.pay_period_net)) });
+  }
+  const keys = [...byMonth.keys()].sort();
+  let ytd = zero(), ytdYear = null, ytdN = 0;
+  for (const k of keys) {
+    const M = byMonth.get(k), y = Number(k.slice(0, 4));
+    if (y !== ytdYear) { ytd = zero(); ytdYear = y; ytdN = 0; }
+    for (const p of LEDGER_PARTS) ytd[p] += M.tot[p];
+    ytdN += M.counted;
+    const partial = k === keys[keys.length - 1] && due.partial;
+    out.months.push({
+      key: k, year: y, label: `${MONTHS_LONG[Number(k.slice(5, 7)) - 1]} ${y}`, partial,
+      next_due: partial ? due.next_due : null,
+      statements: M.stmts.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)),
+      statement_count: M.counted,
+      totals: r2(M.tot),
+      paid: { checks: M.paid_n, amount: round2(M.paid) },
+      by_carrier: Object.entries(M.car).map(([carrier, c]) => ({ carrier, ...r2(c) }))
+        .filter(c => LEDGER_PARTS.some(p => Math.abs(c[p]) >= 0.005))
+        .sort((a, b) => b.net - a.net || a.carrier.localeCompare(b.carrier)),
+      ytd: { ...r2(ytd), statements: ytdN, from_key: `${y}-01` },
+    });
+  }
+  out.latest_key = keys[keys.length - 1];
+  return out;
+}
+
 // ---- Policy anniversaries: a call list ----
 // A policy's anniversary is when Med Supp premiums usually go up (a re-shop or reassurance call),
 // an annuity's rate renews and its free-withdrawal window opens, and life coverage is due an annual
@@ -365,9 +438,15 @@ const ANNIV_WHY = {
   'Hospital / Supplemental': ['Annual check-in', 'Annual check-in: claims, whether the coverage still fits, room for another plan.'],
   'Dental / Vision': ['Use the benefits, plan fit', 'Benefits renew: remind them to use them, and check the plan still fits.'],
 };
+// The list runs 150 days past the latest statement. When the statements are older than today
+// (opts.today), it runs further, to 100 days past today (up to a year), so the page can still show
+// the next 90 days and the anniversaries that went by since the latest statement.
 function buildAnniversaries(pols, records, asOf, opts) {
   opts = opts || {};
-  const DAYS = opts.days || 150, DAY = 864e5, ms = d => Date.parse(d + 'T00:00:00Z');
+  const DAY = 864e5, ms = d => Date.parse(d + 'T00:00:00Z');
+  let DAYS = opts.days || 150;
+  if (!opts.days && opts.today && asOf && opts.today > asOf)
+    DAYS = Math.min(366, Math.max(DAYS, Math.round((ms(opts.today) - ms(asOf)) / DAY) + 100));
   const out = { as_of: asOf, days: DAYS, list: [], count: 0 };
   if (!asOf || asOf === '0000-00-00' || !pols.length) return out;
   const t0 = ms(asOf), res12 = {};
@@ -1199,7 +1278,7 @@ function buildSummary(allRecords, config) {
       at_risk_count: atRisk.length, at_risk_dollars: round2(atRisk.reduce((s, x) => s + x.at_risk, 0)) },
     by_carrier: byCarrierRet, by_family: byFamily,
     at_risk: atRisk.slice(0, 200), lapses: lapses.slice(0, 200),
-    anniversaries: buildAnniversaries(pols, records, latestDate),
+    anniversaries: buildAnniversaries(pols, records, latestDate, { today: config.today || new Date().toISOString().slice(0, 10) }),
   };
   // per-(date, family) series for By Product time charts
   const psMap = {};
@@ -1986,6 +2065,7 @@ function buildSummary(allRecords, config) {
     carrier_series: carrierSeries,
     policies, monthly,
     changes: buildMonthChanges(records),
+    ledger: buildMonthLedger(records, pendingRecs),
     cumulative_by_year: cumulativeByYear,
     runrate,
     reclass,
@@ -2022,4 +2102,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries };
+module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger };
