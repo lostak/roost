@@ -44,6 +44,29 @@ for (let w = 0; w < 112; w++) {
     no_pay_reason: null, pay_period_net: adv + res + cb, advances_total: adv, residual_total: res, chargebacks_total: cb,
     pending_total: 0, ytd_advances: 0, ytd_commission: 0, ytd_chargebacks: 0, ytd_total: 0, items });
 }
+// A few things for the Carrier check to find in the last weeks of the book:
+//  - Mutual of Omaha's residual stops coming for the last five weeks (a late carrier payment);
+//  - an Aetna Med Supp policy's commission rate drops on the same premium, and another just pays short;
+//  - an Aetna Med Supp policy written about three months ago never starts paying residual.
+{
+  const last = recs.length - 1, aetna = b => b.p[0] === 'Aetna' && !b.lapsed;
+  for (let w = last - 4; w <= last; w++) recs[w].items = recs[w].items.filter(i => !(i.section === 'commission' && i.carrier === 'Mutual of Omaha'));
+  const paysIn = (b, w) => recs[w].items.find(i => i.section === 'commission' && i.policy === b.id);
+  // (well clear of the policy anniversary, where a lower renewal rate is normal)
+  const current = book.filter(b => aetna(b) && b.since < last - 40 && (last - b.since) % 52 >= 8 && (paysIn(b, last) || paysIn(b, last - 1)));
+  const [cut, short] = current;
+  for (const r of recs) for (const i of r.items) if (i.policy === cut.id && i.section === 'commission') { i.comm_pct = 20; i.premium = 2400; }
+  const lastPay = b => { for (let w = last; w >= 0; w--) { const i = paysIn(b, w); if (i) return i; } };
+  Object.assign(lastPay(cut), { comm_pct: 14 }).payable = Math.round(lastPay(cut).payable * 0.7 * 100) / 100;
+  lastPay(short).payable = Math.round(lastPay(short).payable * 0.45 * 100) / 100;
+  const fresh = book.find(b => aetna(b) && b.since >= last - 15 && b.since <= last - 12);
+  for (const r of recs) r.items = r.items.filter(i => !(i.policy === fresh.id && i.section === 'commission'))
+    .map(i => (i.policy === fresh.id ? { ...i, client: 'SAMPLE, ZOE' } : i));   // a name of its own
+  for (const r of recs) {
+    const sum = s => r.items.filter(i => i.section === s).reduce((a, i) => a + i.payable, 0);
+    r.residual_total = sum('commission'); r.pay_period_net = r.advances_total + r.residual_total + r.chargebacks_total;
+  }
+}
 const summary = () => buildSummary(recs, { convention_level: 'Gold' });
 module.exports = { recs, summary };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

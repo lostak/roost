@@ -2,11 +2,12 @@
 // Aggregate tests — zero dependencies, synthetic records only (no PII).
 // Run: node test/aggregate.test.js
 const assert = require('assert');
-const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger } = require('../aggregate.js');
+const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck } = require('../aggregate.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
+const round = x => Math.round(x * 100) / 100;
 
 const item = (section, policy, client, product, carrier, payable, premium) =>
   ({ section, policy, client, product, carrier, premium: premium || 0, comm_pct: 0, payable,
@@ -314,6 +315,84 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(buildMonthLedger([], []).months.length, 0, 'ledger: an empty book');
   const S = buildSummary(recs, {});
   ok(S.ledger && S.ledger.months.length === 2 && S.ledger.months[1].statements.length === 4, 'ledger: in the summary, with no-pay statements');
+}
+
+// ---- Carrier check: what each carrier should have paid vs what it paid ----
+{
+  // 78 weekly statements; each residual pays every fourth week. The newest statement is 2026-03-25.
+  const W = 78, day0 = Date.parse('2024-10-02T00:00:00Z');
+  const dateOf = w => new Date(day0 + w * 7 * 864e5).toISOString().slice(0, 10);
+  const weeks = Array.from({ length: W }, () => []);
+  const MS = 'AETNA MEDICARE SUPP PLAN G', MA = 'HUMANA MEDADVANTAGE PPO';
+  const res = (pol, client, product, carrier, from, to, amt, extra) => {
+    for (let w = from; w <= to; w += 4) weeks[w].push(Object.assign(item('commission', pol, client, product, carrier, amt), extra ? extra(w) : {}));
+  };
+  const adv = (pol, client, product, carrier, w, amt) => weeks[w].push(item('advances', pol, client, product, carrier, amt));
+  for (const [p, c] of [['A1', 'ONE, ANN'], ['A2', 'TWO, BEA'], ['A3', 'THREE, CY'], ['A4', 'FOUR, DEE'], ['A6', 'SIX, EVE'], ['A7', 'SEVEN, SAM'], ['A9', 'NINE, NED'], ['A10', 'TEN, TIA']])
+    adv(p, c, MS, 'Aetna', 0, 300);
+  res('A1', 'ONE, ANN', MS, 'Aetna', 8, 76, 25);                                   // pays on time: nothing to check
+  res('A2', 'TWO, BEA', MS, 'Aetna', 8, 68, 25);                                   // stopped: two payments missed
+  res('A3', 'THREE, CY', MS, 'Aetna', 8, 72, 25); res('A3', 'THREE, CY', MS, 'Aetna', 76, 76, 10);   // paid short
+  res('A4', 'FOUR, DEE', MS, 'Aetna', 8, 72, 25, () => ({ comm_pct: 20, premium: 1500 }));
+  res('A4', 'FOUR, DEE', MS, 'Aetna', 76, 76, 15, () => ({ comm_pct: 12, premium: 1500 }));          // rate cut
+  adv('A5', 'FIVE, FAY', MS, 'Aetna', 63, 300);                                    // residual never started
+  res('A6', 'SIX, EVE', MS, 'Aetna', 8, 68, 25); weeks[74].push(item('chargebacks', 'A6', 'SIX, EVE', MS, 'Aetna', -100));   // charged back
+  res('A7', 'SEVEN, SAM', MS, 'Aetna', 8, 68, 25); adv('A8', 'SEVEN, SAM', MS, 'Aetna', 70, 300);    // rewritten
+  res('A9', 'NINE, NED', MS, 'Aetna', 8, 40, 25);                                  // stopped long ago: a lapse
+  res('A10', 'TEN, TIA', MS, 'Aetna', 8, 72, 25, () => ({ comm_pct: 20, premium: 2000 }));
+  res('A10', 'TEN, TIA', MS, 'Aetna', 76, 76, 12.5, () => ({ comm_pct: 20, premium: 1000 }));       // the premium went down
+  adv('B1', 'ELEVEN, BO', MS, 'Mutual of Omaha', 23, 300);                         // rate step-down on the anniversary
+  res('B1', 'ELEVEN, BO', MS, 'Mutual of Omaha', 32, 72, 25, () => ({ comm_pct: 20, premium: 1500 }));
+  res('B1', 'ELEVEN, BO', MS, 'Mutual of Omaha', 76, 76, 15, () => ({ comm_pct: 12, premium: 1500 }));
+  for (const [p, c] of [['M1', 'MA, ONE'], ['M2', 'MA, TWO'], ['M3', 'MA, THREE']]) { adv(p, c, MA, 'Humana', 0, 400); res(p, c, MA, 'Humana', 14, 76, 20); }
+  adv('M4', 'MA, FOUR', MA, 'Humana', 56, 400);                                    // written Oct 2025: residual due by mid-Feb
+  for (const [p, c] of [['H1', 'HUM, A'], ['H2', 'HUM, B'], ['H3', 'HUM, C'], ['H4', 'HUM, D']]) res(p, c, MA, 'Humana', 2, 66, 20);   // all stop at once
+  const recs = weeks.map((items, w) => mk(dateOf(w), items));
+  const asOf = dateOf(W - 1);
+  eq(asOf, '2026-03-25', 'check: newest statement');
+
+  const S = buildSummary(recs, {});
+  const K = S.carrier_check;
+  ok(K && K.as_of === asOf, 'check: in the summary, as of the newest statement');
+  const all = K.carriers.flatMap(c => c.items), by = p => all.find(i => i.policy === p);
+  eq(all.map(i => i.policy).sort().join(), 'A2,A3,A4,A5,H1,H2,H3,H4,M4', 'check: exactly the policies to check');
+  const a2 = by('A2');
+  ok(a2.kind === 'missed' && a2.missed === 2 && a2.expected === 50 && a2.paid === 0 && a2.gap === 50, 'check: a stopped residual owes its usual payment for each one due');
+  eq(a2.last_paid, dateOf(68), 'check: missed says when it last paid');
+  ok(/every month through/.test(a2.why) && /Two payments due/.test(a2.why), 'check: missed says why: ' + a2.why);
+  const a3 = by('A3');
+  ok(a3.kind === 'short' && a3.expected === 25 && a3.paid === 10 && a3.gap === 15, 'check: a short payment is measured against its own usual');
+  const a4 = by('A4');
+  ok(a4.kind === 'rate' && a4.rate_now === 12 && a4.rate_before === 20 && a4.gap === 10, 'check: a lower commission rate on the same premium is a rate cut');
+  ok(/fell to 12% from 20% on the same premium/.test(a4.why), 'check: rate cut says so: ' + a4.why);
+  const a5 = by('A5');
+  ok(a5.kind === 'not_started' && a5.written === dateOf(63) && a5.missed === 2 && a5.expected === 50, 'check: residual not started after the usual wait, sized from the carrier\'s residual-to-advance');
+  ok(/usually starts about 56 days after the advance/.test(a5.why), 'check: not started says how long it usually takes: ' + a5.why);
+  const m4 = by('M4');
+  ok(m4.kind === 'not_started' && m4.due === '2026-01-01' && m4.missed === 3 && m4.expected === 60, 'check: Medicare Advantage residual is due the January after it was written');
+  ok(!by('A6') && !by('A7') && !by('A9') && !by('A10') && !by('B1') && !by('A1'),
+    'check: charged back, rewritten, long-lapsed, premium-explained, anniversary step-downs and on-time policies are left out');
+
+  const hum = K.carriers.find(c => c.carrier === 'Humana'), aet = K.carriers.find(c => c.carrier === 'Aetna');
+  ok(hum.batch && hum.kinds.missed === 4 && hum.paying === 7, 'check: most of a carrier missing at once reads as a late carrier payment');
+  ok(!aet.batch, 'check: one missed policy is not a batch');
+  eq(aet.gap, 50 + 15 + 10 + 50, 'check: carrier total is its policies\' gaps');
+  eq(aet.expected - aet.paid, aet.gap, 'check: should have paid minus paid is the gap');
+  eq(hum.gap, 4 * 40 + 60, 'check: Humana total');
+  eq(K.carriers[0].carrier, 'Humana', 'check: carriers sorted by how much is short');
+  eq(K.total.gap, round(aet.gap + hum.gap), 'check: grand total');
+  eq(K.total.count, 9, 'check: grand count');
+  ok(K.by_kind.missed.count === 5 && K.by_kind.short.count === 1 && K.by_kind.rate.count === 1 && K.by_kind.not_started.count === 2, 'check: counts by kind');
+  eq(hum.residual_30d, 3 * 20, 'check: what the carrier paid in residual in the last 30 days, for scale');
+  ok(hum.items.every((x, i, a) => !i || a[i - 1].gap >= x.gap), 'check: biggest first within a carrier');
+
+  // A book that never gets Medicare Advantage residual doesn't expect it.
+  const noMA = recs.map(r => ({ ...r, items: r.items.filter(i => !/^M[1-3]$/.test(i.policy)) }));
+  ok(!buildCarrierCheck(noMA, [], asOf).carriers.flatMap(c => c.items).some(i => i.policy === 'M4'), 'check: no MA residual history, no MA expectation');
+  // As of an earlier statement, the A2 payment wasn't due yet.
+  ok(!buildCarrierCheck(recs, [], dateOf(70)).carriers.flatMap(c => c.items).some(i => i.policy === 'A2'), 'check: nothing is missed before it is due (plus grace)');
+  eq(buildCarrierCheck([], [], null).total.count, 0, 'check: an empty book');
+  eq(buildCarrierCheck(recs, [], '0000-00-00').carriers.length, 0, 'check: no statements');
 }
 
 console.log('aggregate: ' + n + ' checks passed');

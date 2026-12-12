@@ -231,6 +231,53 @@ table.mon-t tr.nocheck td{color:var(--on-surface-var)}
 table.mon-t tr.nocheck td.when small{color:var(--on-surface);font-weight:600}
 table.mon-t tr.nocheck td.when{box-shadow:inset 3px 0 0 var(--amber)}
 .mon-foot{margin:4px 2px 0;font-size:12.5px}
+/* Carrier check: one card per carrier, the policies to check underneath */
+#chkKind .chk-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--on-surface-var)}
+#chkKind button.on .chk-n{background:color-mix(in srgb,var(--primary-c) 22%,transparent);color:inherit}
+.chk-car{margin-bottom:18px}
+.chk-car.open{outline:2px solid color-mix(in srgb,var(--accent) 55%,transparent)}
+.chk-head{display:flex;align-items:baseline;gap:12px}
+.chk-head h3{margin:0;font-size:17px;flex:1 1 auto}
+.chk-gap{font-size:20px;font-weight:800;color:var(--neg);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk-gap small{font-size:12px;font-weight:600;color:var(--on-surface-var);margin-left:6px}
+.chk-sum{margin:4px 0 12px;font-size:13.5px;line-height:1.55}
+.chk-sum .hint{font-size:12.5px}
+.chk-batch{font-size:13px;line-height:1.55;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
+  background:color-mix(in srgb,var(--amber) 10%,transparent);color:var(--on-surface)}
+table.chk-t th,table.chk-t td{text-align:left;vertical-align:top}
+table.chk-t th.num,table.chk-t td.num{text-align:right;white-space:nowrap}
+table.chk-t td small{display:block;color:var(--on-surface-var);font-size:11.5px;margin-top:3px;font-weight:400}
+table.chk-t td.what small{white-space:normal;min-width:240px;max-width:460px;line-height:1.45}
+table.chk-t td.num small{display:none}
+table.chk-t td.gap{font-weight:700;color:var(--neg)}
+table.chk-t a.chk-cli,table.chk-t a.chk-pol{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
+table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);border-bottom-color:var(--primary)}
+.chk-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.2px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--on-surface-var)}
+.chk-tag.k-missed{background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg)}
+.chk-tag.k-short,.chk-tag.k-rate{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--on-surface)}
+.chk-tag.k-not_started{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.chk-more{margin-top:10px}
+.chk-empty{font-size:14px;line-height:1.55;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:640px){
+  #view-check .mon-head .seg{order:3;flex-basis:100%;display:flex}
+  #view-check .mon-head h2.section{flex-basis:auto}
+  #chkKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #chkKpis .card{padding:14px}
+  #chkKpis .kpi .val{font-size:22px}
+  #view-check .mon-head .seg button{flex:1 1 auto;padding:8px 6px}
+  .chk-head{flex-wrap:wrap}
+  #view-check .tablecard table.chk-t{min-width:0}
+  table.chk-t thead{display:none}
+  table.chk-t tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 2px;border-bottom:1px solid var(--outline-var)}
+  table.chk-t tbody tr:hover{background:none}
+  table.chk-t td{border:none;padding:0;white-space:normal}
+  table.chk-t td.who{grid-column:1;grid-row:1}
+  table.chk-t td.gap{grid-column:2;grid-row:1}
+  table.chk-t td.gap small{display:block}
+  table.chk-t td.what{grid-column:1/-1;grid-row:2}
+  table.chk-t td.what small{min-width:0;max-width:none}
+  table.chk-t td.num:not(.gap){display:none}
+}
 .mon-print-head{display:none}
 @media(min-width:1100px){ #view-month .mon-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)} }
 .chg-sum{font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap;padding:6px 4px}
@@ -851,6 +898,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <div class="navgroup-items">
         <a data-view="cat-money" title="Money overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
+        <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
         <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
         <a data-view="taxes"><span class="ic">&#167;</span><span class="lbl">Taxes</span></a>
         <a data-view="cashflow"><span class="ic">&#8645;</span><span class="lbl">Cash Flow</span></a>
@@ -979,6 +1027,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="kpis" id="hubKpis-money" style="margin-top:18px"></div>
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('month')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9636;</span><span class="hc-t">Month Summary</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">A month&rsquo;s pay for your books: each check, by carrier, year to date. Print or CSV.</div></div>
+          <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
           <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
           <div class="hubcard" onclick="gotoView('taxes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#167;</span><span class="hc-t">Taxes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Estimate what to set aside on 1099 income.</div></div>
           <div class="hubcard" onclick="gotoView('cashflow')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8645;</span><span class="hc-t">Cash Flow</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Money in vs. out over time.</div></div>
@@ -1965,9 +2014,23 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         </div>
         <div class="card chart-card tablecard">
           <h3>Underpayment watch</h3>
-          <p class="hint">Residual policies whose most recent payment fell below half their own median &mdash; could be a wind-down, a rate change, or a carrier error to chase. (Medicare Advantage and life / final-expense excluded, since their first-year payout naturally steps down.)</p>
+          <p class="hint">Residual policies whose most recent payment fell below half their own median &mdash; could be a wind-down, a rate change, or a carrier error to chase. (Medicare Advantage and life / final-expense excluded, since their first-year payout naturally steps down.) The <a href="#/check" onclick="gotoView('check');return false">Carrier check</a> has these and more, by carrier: missed payments and residual that hasn&rsquo;t started.</p>
           <table id="audUnderTable"></table>
         </div>
+      </section>
+
+      <!-- CARRIER CHECK -->
+      <section class="view" id="view-check">
+        <div class="mon-head">
+          <h2 class="section">Carrier check</h2>
+          <div class="seg" id="chkKind" role="group" aria-label="What to show"><button data-k="all" class="on">All</button><button data-k="missed">Missed</button><button data-k="short">Paid less</button><button data-k="not_started">Not started</button></div>
+          <div class="mon-acts"><button class="btn ghost" id="chkCsvBtn" onclick="exportCheckCsv()" title="Download this list as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede" id="chkLede">What each carrier should have paid you, judged from each policy&rsquo;s own history on your statements, against what it paid: residual that stopped coming, payments under a policy&rsquo;s usual, and new policies whose residual hasn&rsquo;t started after the usual wait. Check them against the carrier&rsquo;s portal (or ask your upline) before you call the client.</p>
+        <p class="mon-note" id="chkNote" role="note" hidden></p>
+        <div class="kpis" id="chkKpis"></div>
+        <div id="chkCarriers"></div>
+        <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down.</p>
       </section>
 
       <!-- CLIENTS -->
@@ -2219,6 +2282,7 @@ function applyRoute(){
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
     else if(r.view==='changes') openChanges(r.arg);
     else if(r.view==='month') openMonth(r.arg);
+    else if(r.view==='check') openCheck(r.arg);
     else if(document.querySelector(`#nav a[data-view="${r.view}"]`)){
       const a=document.querySelector('#nav a.active');
       if(!(a&&a.dataset.view===r.view&&$('#view-'+r.view).classList.contains('active'))) gotoView(r.view);
@@ -2454,6 +2518,7 @@ function render(){
   renderExpenses();
   renderTaxes();
   renderMonthSummary();
+  renderCheck();
   renderCashflow();
   renderConvention();
   renderClients();
@@ -3913,9 +3978,8 @@ function renderWelcome(){
     set('welStory', story.join(' '));
     set('welMoneyLab','Money on the table');
     const cards=[];
-    if((audit.underpaid||[]).length){ const n=audit.underpaid.length;
-      const sum=audit.underpaid.reduce((a,u)=>a+Math.abs(Number(u.shortfall)||0),0);
-      cards.push({t:`${n} residual${n>1?'s':''} below the usual norm`+(sum>0.5?` · ~${money(sum)} short`:''), d:'A carrier may have underpaid — worth a check against the statement.', view:'audit', ic:'$'}); }
+    const ck=chkHome(DATA.carrier_check);
+    if(ck) cards.push({t:ck.t, d:ck.d, view:'check', ic:'&#10003;'});
     (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
@@ -5135,6 +5199,111 @@ function printMonth(){
   sel.addEventListener('change',e=>pick(e.target.value));
 })();
 
+// ================= CARRIER CHECK =================
+// DATA.carrier_check comes from aggregate.js (buildCarrierCheck): per carrier, the policies whose pay
+// doesn't match their own history on your statements, with what should have been paid and what was.
+let _chkKind='all', _chkOpen=null;
+const _chkAll=new Set();      // carriers whose whole list is showing
+const CHK_SHOW=8;
+const CHK_KIND={missed:'Missed',short:'Paid less',rate:'Rate cut',not_started:'Not started'};
+function chkData(){ return (DATA&&DATA.carrier_check)||{as_of:null,carriers:[],total:{expected:0,paid:0,gap:0,count:0},by_kind:{}}; }
+// Carriers and their items narrowed to one kind ('short' takes rate cuts too); totals follow the filter.
+function chkRows(C,kind){
+  const keep=it=>kind==='all'||it.kind===kind||(kind==='short'&&it.kind==='rate');
+  return ((C&&C.carriers)||[]).map(c=>{ const items=(c.items||[]).filter(keep), sum=k=>Math.round(items.reduce((s,i)=>s+(i[k]||0),0)*100)/100;
+    return Object.assign({},c,{items,count:items.length,expected:sum('expected'),paid:sum('paid'),gap:sum('gap')}); })
+    .filter(c=>c.count).sort((a,b)=>b.gap-a.gap||a.carrier.localeCompare(b.carrier));
+}
+function chkRoute(carrier){ return '#/check'+(carrier?'/'+encodeURIComponent(carrier):''); }
+function chkSlug(c){ return 'chk-'+String(c||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+function chkPlural(n,one,many){ return n+' '+(n===1?one:many); }
+// Home's "Money on the table" card: the total, and the carrier that needs the call first.
+function chkHome(C){
+  const rows=chkRows(C,'all'); if(!rows.length) return null;
+  const T=C.total||{}, top=rows[0], m=(top.kinds&&top.kinds.missed)||0;
+  return { t:`${fmt0(T.gap)} to check with ${rows.length===1?top.carrier:rows.length+' carriers'}`,
+    d: top.batch ? `${top.carrier}: ${m} residuals didn’t come in at once. Likely a late payment; ask before you call clients.`
+      : `${top.carrier}: ${chkPlural(top.count,'policy','policies')} paid less than ${top.count===1?'its':'their'} history says (${fmt0(top.gap)}).` };
+}
+function checkCsvRows(rows){
+  const out=[];
+  for(const c of rows) for(const i of c.items) out.push([c.carrier,i.client||'',i.policy||'',i.product||'',i.family||'',CHK_KIND[i.kind]||i.kind,
+    i.expected,i.paid,i.gap,i.last_paid||'',i.due||'',i.why||'']);
+  return out;
+}
+function exportCheckCsv(){
+  const C=chkData(), rows=chkRows(C,_chkKind);
+  const csv=toCsv(['Carrier','Client','Policy','Product','Line of business','What','Should have paid','Paid','Short','Last paid','Due','Why'],checkCsvRows(rows));
+  return saveTextFile(`roost-carrier-check-${C.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function openCheck(carrier){
+  const was=_routing; _routing=true;
+  try{ if(!$('#view-check').classList.contains('active')) gotoView('check'); } finally{ _routing=was; }
+  const C=chkData();
+  _chkOpen=carrier&&(C.carriers||[]).some(c=>c.carrier===carrier)?carrier:null;
+  if(_chkOpen){ _chkAll.add(_chkOpen); _chkKind='all'; document.querySelectorAll('#chkKind button').forEach(b=>b.classList.toggle('on',b.dataset.k==='all')); }
+  renderCheck();
+  setRoute(chkRoute(_chkOpen));
+  if(_chkOpen) requestAnimationFrame(()=>scrollToSection(chkSlug(_chkOpen)));
+}
+function renderCheck(){
+  const box=$('#chkCarriers'); if(!box) return;
+  const C=chkData(), all=chkRows(C,'all'), rows=chkRows(C,_chkKind), T=C.total||{}, K=C.by_kind||{};
+  const k=x=>K[x]||{count:0,gap:0};
+  const note=$('#chkNote'), stale=annStale({as_of:C.as_of},isoToday());
+  note.hidden=!stale;
+  if(stale) note.innerHTML=`<b>As of your newest statement, ${fmtDate(C.as_of)} (${stale} days ago).</b> A payment that came in since then won&rsquo;t show until you <a href="#" onclick="openUpload();return false">add newer statements</a>.`;
+  const less={count:k('short').count+k('rate').count,gap:k('short').gap+k('rate').gap};
+  $('#chkKpis').innerHTML=[
+    ['To check',fmt(T.gap||0),all.length?`${chkPlural(T.count||0,'policy','policies')} at ${chkPlural(all.length,'carrier','carriers')}`:'nothing flagged',' gold'],
+    ['Missed payments',fmt(k('missed').gap),`${chkPlural(k('missed').count,'residual','residuals')} that didn&rsquo;t come in`,''],
+    ['Paid less than usual',fmt(less.gap),chkPlural(less.count,'policy','policies')+(k('rate').count?`, ${k('rate').count} at a lower rate`:''),''],
+    ['Residual not started',fmt(k('not_started').gap),`${chkPlural(k('not_started').count,'new policy','new policies')} past the usual wait`,''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  document.querySelectorAll('#chkKind button').forEach(b=>{
+    const n=b.dataset.k==='all'?(T.count||0):b.dataset.k==='short'?less.count:k(b.dataset.k).count;
+    b.innerHTML=`${{all:'All',missed:'Missed',short:'Paid less',not_started:'Not started'}[b.dataset.k]} <span class="chk-n">${n}</span>`;
+  });
+  $('#chkCsvBtn').disabled=!rows.length;
+  if(!all.length){ box.innerHTML=`<div class="card chk-empty"><b>Nothing to check.</b> Every residual that was due came in at about its usual amount${C.as_of?`, as of ${fmtDate(C.as_of)}`:''}, and new policies&rsquo; residual started on time.</div>`; return; }
+  if(!rows.length){ box.innerHTML=`<div class="card chk-empty">Nothing of this kind to check. <button class="btn tonal" onclick="document.querySelector('#chkKind button[data-k=&quot;all&quot;]').click()">Show all</button></div>`; return; }
+  const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
+  const who=i=>known.has(i.client)
+    ? `<a href="#/client/${esc(encodeURIComponent(i.client))}" class="chk-cli" data-client="${esc(encodeURIComponent(i.client))}">${titleize(i.client)}</a>`
+    : `<a href="#/policies" class="chk-pol" data-policy="${esc(i.policy)}" title="See this policy's payments">${titleize(i.client)||esc(i.policy)}</a>`;
+  box.innerHTML=rows.map(c=>{
+    const showAll=_chkAll.has(c.carrier)||c.items.length<=CHK_SHOW+2, items=showAll?c.items:c.items.slice(0,CHK_SHOW);
+    const m=(c.kinds&&c.kinds.missed)||0;
+    return `<div class="card chk-car${c.carrier===_chkOpen?' open':''}" id="${chkSlug(c.carrier)}" data-carrier="${esc(c.carrier)}">`
+      +`<div class="chk-head"><h3>${esc(c.carrier)}</h3><span class="chk-gap">${fmt(c.gap)}<small>to check</small></span></div>`
+      +`<p class="chk-sum">Should have paid <b>${fmt(c.expected)}</b> &middot; paid <b>${fmt(c.paid)}</b> &middot; ${chkPlural(c.count,'policy','policies')}`
+      +` &middot; <span class="hint">${fmt0(c.residual_30d||0)} residual from ${esc(c.carrier)} in the 30 days to ${fmtDate(C.as_of)}</span></p>`
+      +(c.batch&&(_chkKind==='all'||_chkKind==='missed')?`<p class="chk-batch"><b>${m} of ${c.paying} ${esc(c.carrier)} residuals didn&rsquo;t come in at once.</b> That&rsquo;s more likely a late or missing carrier payment than ${m} clients leaving: ask ${esc(c.carrier)} (or your upline) before you call anyone.</p>`:'')
+      +`<div class="tablecard"><table class="chk-t"><thead><tr><th>Client</th><th>What to check</th><th class="num">Should have paid</th><th class="num">Paid</th><th class="num">Short</th></tr></thead><tbody>`
+      +items.map(i=>`<tr><td class="who">${who(i)}<small>${esc(i.policy)} &middot; ${esc(i.family||'')}</small></td>`
+        +`<td class="what"><span class="chk-tag k-${esc(i.kind)}">${CHK_KIND[i.kind]||esc(i.kind)}</span><small>${esc(i.why)}</small></td>`
+        +`<td class="num">${fmt(i.expected)}</td><td class="num">${fmt(i.paid)}</td>`
+        +`<td class="num gap">${fmt(i.gap)}<small>${i.paid?`paid ${fmt(i.paid)} of ${fmt(i.expected)}`:'nothing paid'}</small></td></tr>`).join('')
+      +`</tbody></table></div>`
+      +(showAll?'':`<button class="btn ghost chk-more" data-carrier="${esc(c.carrier)}">Show all ${c.items.length}</button>`)
+      +`</div>`;
+  }).join('');
+}
+(function wireCheck(){
+  const box=document.getElementById('chkCarriers'); if(!box) return;
+  segPick('#chkKind','k',v=>{ _chkKind=v||'all'; renderCheck(); });
+  box.addEventListener('click',e=>{
+    const more=e.target.closest('button.chk-more');
+    if(more){ _chkAll.add(more.dataset.carrier); renderCheck(); return; }
+    const cli=e.target.closest('a.chk-cli');
+    if(cli){ e.preventDefault();   // one Back step returns here: only the client's own address goes in the history
+      const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+      openClient(decodeURIComponent(cli.dataset.client)); return; }
+    const pol=e.target.closest('a.chk-pol');
+    if(pol){ e.preventDefault(); gotoView('policies'); const q=$('#polSearch'); if(q){ q.value=pol.dataset.policy; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); } }
+  });
+})();
+
 // ================= RETENTION & CHARGEBACKS =================
 function pctColor(v){return v>=.7?'#2e7d5b':v>=.5?'#c0872f':'#b3261e';}
 // ---- Policy anniversaries (call list). DATA.retention.anniversaries comes from aggregate.js
@@ -5461,6 +5630,7 @@ function cmdkCommands(){
   const extra=[{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload},
     {type:'action',label:'Refresh data',ic:'&#8635;',run:()=>loadData(true)},
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
+    {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
     {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},

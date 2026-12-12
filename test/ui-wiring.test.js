@@ -303,4 +303,49 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(rows.every(r => r.length === 9), 'CSV: every row has every column'); n++;
 }
 
+// Carrier check: per carrier, what should have been paid vs what was, with links to the clients.
+{
+  const views = new Set([...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]));
+  assert.ok(views.has('check') && html.includes('id="view-check"'), 'Carrier Check is a view'); n++;
+  const chk = html.slice(html.indexOf('id="view-check"'), html.indexOf('<!-- CLIENTS -->'));
+  for (const id of ['chkKind', 'chkCsvBtn', 'chkNote', 'chkKpis', 'chkCarriers', 'chkFoot']) { assert.ok(chk.includes(`id="${id}"`), `Carrier Check has #${id}`); n++; }
+  assert.ok(/renderMonthSummary\(\);\n  renderCheck\(\);/.test(html), 'render() fills the carrier check'); n++;
+  assert.ok(/else if\(r\.view==='check'\) openCheck\(r\.arg\);/.test(html), '#/check/<carrier> opens that carrier'); n++;
+  assert.ok(/segPick\('#chkKind','k',v=>\{ _chkKind=v\|\|'all'; renderCheck\(\); \}\)/.test(html), 'the kind filter re-renders'); n++;
+  assert.ok(/onclick="exportCheckCsv\(\)"/.test(html) && /function exportCheckCsv\(\)\{[\s\S]*?checkCsvRows\(rows\)[\s\S]*?saveTextFile\(/.test(html), 'CSV of the rows shown'); n++;
+  assert.ok(/a\.chk-cli[\s\S]*?gotoView\('clients'\); \} finally\{ _routing=was; \}\s*openClient\(/.test(html), 'client names open the client, one Back step from the check'); n++;
+  assert.ok(/a\.chk-pol[\s\S]*?gotoView\('policies'\)[\s\S]*?q\.value=pol\.dataset\.policy/.test(html), 'policies without a client page open Policies searched to that policy'); n++;
+  assert.ok(/const ck=chkHome\(DATA\.carrier_check\);\s*if\(ck\) cards\.push\(\{t:ck\.t, d:ck\.d, view:'check'/.test(html), 'Home flags it under Money on the table'); n++;
+  assert.ok(/gotoView\('check'\)" role="button"/.test(html), 'Money overview has a Carrier Check card'); n++;
+  assert.ok(/label:'Carrier check: pay to chase'[^}]*run:\(\)=>openCheck\(\)/.test(html), 'Carrier check is in the command palette'); n++;
+  assert.ok(/href="#\/check" onclick="gotoView\('check'\);return false">Carrier check<\/a>/.test(html), 'Audit points to the carrier check'); n++;
+
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
+  const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US');
+  const ctx = new Function('fmt0', [html.match(/const CHK_KIND=\{.*\};/)[0], fnSrc('chkRows'), one('chkRoute'), one('chkSlug'), one('chkPlural'), fnSrc('chkHome'), fnSrc('checkCsvRows')].join('\n')
+    + '; return { chkRows, chkRoute, chkSlug, chkHome, checkCsvRows };');
+  const M = ctx(fmt0);
+  const it = (kind, policy, expected, paid) => ({ kind, policy, client: 'C ' + policy, expected, paid, gap: expected - paid, why: 'w' });
+  const C = { as_of: '2026-11-18', total: { gap: 160, count: 4 }, carriers: [
+    { carrier: 'Humana', batch: true, kinds: { missed: 2 }, items: [it('missed', 'H1', 40, 0), it('missed', 'H2', 40, 0)] },
+    { carrier: 'Aetna', batch: false, kinds: { short: 1, rate: 1 }, items: [it('short', 'A1', 30, 10), it('rate', 'A2', 50, 10)] },
+  ] };
+  assert.deepStrictEqual(M.chkRows(C, 'all').map(c => c.carrier + ':' + c.gap), ['Humana:80', 'Aetna:60'], 'all carriers, biggest gap first'); n++;
+  assert.deepStrictEqual(M.chkRows(C, 'short').map(c => c.carrier + ':' + c.count + ':' + c.gap), ['Aetna:2:60'], '"Paid less" takes rate cuts too; totals follow the filter'); n++;
+  assert.deepStrictEqual(M.chkRows(C, 'not_started'), [], 'a kind with nothing in it'); n++;
+  assert.deepStrictEqual(M.chkRows(null, 'all'), [], 'no data, no rows'); n++;
+  assert.strictEqual(C.carriers[1].items.length, 2, 'chkRows does not modify the summary'); n++;
+  assert.strictEqual(M.chkRoute('Mutual of Omaha'), '#/check/Mutual%20of%20Omaha', 'each carrier has an address'); n++;
+  assert.strictEqual(M.chkRoute(), '#/check', 'the list has a short address'); n++;
+  assert.strictEqual(M.chkSlug('Mutual of Omaha'), 'chk-mutual-of-omaha', 'card ids are safe'); n++;
+  const h = M.chkHome(C);
+  assert.ok(h.t === '$160 to check with 2 carriers' && /Humana: 2 residuals didn.t come in at once/.test(h.d), 'Home: the total, and a late carrier payment first: ' + JSON.stringify(h)); n++;
+  assert.ok(/^Aetna: 2 policies paid less/.test(M.chkHome({ total: { gap: 60 }, carriers: [C.carriers[1]] }).d), 'Home: one carrier, by name'); n++;
+  assert.strictEqual(M.chkHome({ carriers: [] }), null, 'Home: nothing to check, no card'); n++;
+  const rows = M.checkCsvRows(M.chkRows(C, 'all'));
+  assert.strictEqual(rows.length, 4, 'CSV: one row per policy'); n++;
+  assert.ok(rows.every(r => r.length === 12) && rows[0][0] === 'Humana' && rows[0][5] === 'Missed', 'CSV: carrier, plain-English kind, every column'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
