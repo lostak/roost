@@ -41,7 +41,7 @@ import java.time.Instant
  *  - fallback sync: roost-sync.json.gz, which Roost on the computer writes into a cloud folder
  *    (mobile_sync_dir), picked once through the Android file picker (Google Drive, OneDrive, ...)
  *  - Excel export: the phone's Downloads folder
- *  - updates: checks the GitHub "android" release and offers the new APK
+ *  - updates: Updater.kt downloads new builds from the GitHub "android" release and installs them itself
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
@@ -126,8 +126,11 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else finish() }
         })
         web.loadUrl("$origin/assets/www/index.html")
-        checkForUpdate()
+        Updater.check(this)
     }
+
+    override fun onStart() { super.onStart(); Updater.onScreen = true }
+    override fun onStop() { Updater.onScreen = false; Updater.installIfReady(this); super.onStop() }
 
     private var firstLoad = true
     private var lastAutoSync = 0L
@@ -225,24 +228,4 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) { e.message ?: "save failed" }
     }
 
-    /** Offers the newer APK from the GitHub release (CI publishes version.json next to it). */
-    private fun checkForUpdate() {
-        Thread {
-            try {
-                val c = URL(BuildConfig.UPDATE_URL).openConnection() as HttpURLConnection
-                c.connectTimeout = 8000; c.readTimeout = 8000; c.instanceFollowRedirects = true
-                val j = JSONObject(c.inputStream.bufferedReader().use { it.readText() })
-                val code = j.optInt("versionCode", 0); val apk = j.optString("apk")
-                if (code > BuildConfig.VERSION_CODE && apk.isNotEmpty() && prefs.getInt("skipped", 0) != code) runOnUiThread {
-                    AlertDialog.Builder(this)
-                        .setTitle("Roost update available")
-                        .setMessage("Version ${j.optString("versionName")} is ready. Download it, then tap the file to install. Your statements stay on this phone.")
-                        .setPositiveButton("Download") { _, _ -> openExternal(Uri.parse(apk)) }
-                        .setNegativeButton("Later", null)
-                        .setNeutralButton("Skip this version") { _, _ -> prefs.edit().putInt("skipped", code).apply() }
-                        .show()
-                }
-            } catch (_: Exception) { /* offline: try next launch */ }
-        }.start()
-    }
 }

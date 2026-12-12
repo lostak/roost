@@ -35,10 +35,13 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk Roost.apk
           url="https://github.com/${{ github.repository }}/releases/download/android/Roost.apk"
-          printf '{"versionCode":%s,"versionName":"1.0.%s","apk":"%s"}\n' "${{ github.run_number }}" "${{ github.run_number }}" "$url" > version.json
-          notes="Version 1.0.${{ github.run_number }}, built $(TZ=America/Denver date '+%a %b %-d, %-I:%M %p') from ${GITHUB_SHA::7}. On your phone: tap Roost.apk, then Install (allow installs from your browser if asked). After that, Roost offers each new version when you open it."
+          sha=$(sha256sum Roost.apk | cut -d' ' -f1)
+          printf '{"versionCode":%s,"versionName":"1.0.%s","apk":"%s","sha256":"%s"}\n' "${{ github.run_number }}" "${{ github.run_number }}" "$url" "$sha" > version.json
+          notes="Version 1.0.${{ github.run_number }}, built $(TZ=America/Denver date '+%a %b %-d, %-I:%M %p') from ${GITHUB_SHA::7}. On your phone: tap Roost.apk, then Install (allow installs from your browser if asked). After that Roost keeps itself updated: it asks once (Install), then later versions install by themselves."
+          retry() { for i in 1 2 3 4; do "$@" && return 0; sleep $((i * 15)); done; return 1; }
           if gh release view android >/dev/null 2>&1; then
-            gh release upload android Roost.apk version.json --clobber && gh release edit android --notes "$notes"
+            # the APK first, version.json last: phones only hear about a version once its APK is up
+            retry gh release upload android Roost.apk --clobber && retry gh release upload android version.json --clobber && retry gh release edit android --notes "$notes"
           else
             gh release create android Roost.apk version.json --target "$GITHUB_SHA" --title "Roost for Android" --notes "$notes" --latest=false
           fi
