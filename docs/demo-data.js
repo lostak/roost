@@ -67,6 +67,24 @@ for (let w = 0; w < 112; w++) {
     r.residual_total = sum('commission'); r.pay_period_net = r.advances_total + r.residual_total + r.chargebacks_total;
   }
 }
+// For Pay rates: Medicare Advantage and Part D pay a flat amount per new member, set each plan year (sales
+// from Oct 15 count toward the next one). The 2026 plan year pays 4% more, except Wellcare, which cut its Part D
+// commission in half. In the last weeks one Mutual of Omaha Med Supp and one UnitedHealthcare AEP enrollment
+// came in at about half the carrier's usual rate.
+{
+  const last = recs.length - 1, base = Object.fromEntries(PRODUCTS.map(p => [p[0], p[2]]));
+  for (const r of recs) for (const i of r.items) if (i.section === 'advances' && /ADVANTAGE|PDP/.test(i.product)) {
+    const planYear = Number(r.date.slice(0, 4)) + (r.date.slice(5) >= '10-15' ? 1 : 0);
+    i.payable = Math.round(base[i.carrier] * (planYear < 2026 ? 1 : i.carrier === 'Wellcare' ? 0.5 : 1.04));
+  }
+  const half = (carrier, from) => { for (let w = last - 1; w >= from; w--) { const i = recs[w].items.find(x => x.section === 'advances' && x.carrier === carrier);
+    if (i) { i.payable = Math.round(i.payable * 0.5); return; } } };
+  half('Mutual of Omaha', last - 8); half('UnitedHealthcare', last - 5);
+  for (const r of recs) {
+    const sum = s => r.items.filter(i => i.section === s).reduce((a, i) => a + i.payable, 0);
+    r.advances_total = sum('advances'); r.pay_period_net = r.advances_total + r.residual_total + r.chargebacks_total;
+  }
+}
 const summary = () => buildSummary(recs, { convention_level: 'Gold' });
 module.exports = { recs, summary };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));
