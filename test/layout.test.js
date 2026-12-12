@@ -25,7 +25,7 @@ const fnSrc = name => { const i = html.indexOf('function ' + name + '('); assert
   let d = 0; for (let j = html.indexOf('{', i); j < html.length; j++) { if (html[j] === '{') d++; else if (html[j] === '}' && --d === 0) return html.slice(i, j + 1); } };
 
 // 1. Every wide table is a phone-card table.
-const ids = ['yearTable', 'cmpTable', 'nbCarrierTable', 'carrierTable', 'dlAgentTable', 'dlCoTable', 'dlPolTable', 'prodTable',
+const ids = ['annTable', 'yearTable', 'cmpTable', 'nbCarrierTable', 'carrierTable', 'dlAgentTable', 'dlCoTable', 'dlPolTable', 'prodTable',
   'retRiskTable', 'retCarrierTable', 'retFamilyTable', 'retLapseTable', 'projTable', 'convPolTable', 'convFamTable', 'goalDriverTable',
   'audReconTable', 'audDropTable', 'audUnderTable', 'cliTable', 'cliHouseTable', 'cliDetailTable', 'polTable'];
 for (const id of ids) { assert.ok(html.includes(`<table class="mcards" id="${id}">`), `#${id} is a phone-card table`); n++; }
@@ -72,6 +72,22 @@ assert.ok(/noCb=det\.every\(p=>!p\.chargebacks\)/.test(oc) && /oneAgent=det\.len
 assert.ok(/neg\$\{cbC\}" data-label="Chargebacks"/.test(oc) && /mc-full\$\{agC\}" data-label="Writing agents"/.test(oc), '... and hides only those cells, on desktops'); n++;
 assert.ok(/'All written by '\+esc\(det\[0\]\.agents\)/.test(oc) && html.includes('id="cliDetailNote"'), 'the client page says "All written by ..." once above the table'); n++;
 assert.ok(/class="grid2 grid2-wide2"/.test(html) && /@media\(min-width:901px\)\{\.grid2\.grid2-wide2\{/.test(css), 'Largest clawbacks gets the wider column'); n++;
+
+// 4b. Retention's anniversaries call list uses the phone cards (HiStak annTable): client and date on top, policy
+//     and residual labelled, the talking point full width; its old bespoke phone grid is gone.
+{
+  const ra = fnSrc('renderAnniversaries');
+  labelled(ra, ['Policy', 'Residual, 12 mo'], 'anniversaries');
+  assert.ok(/<td class="when mc-r mc-2">/.test(ra) && /<td class="who mc-title mc-1">/.test(ra) && /<td class="topic mc-full"/.test(ra), 'anniversaries: client and date lead the card, the talking point spans it'); n++;
+  assert.ok(/<span class="chip" title="\$\{esc\(r\.carrier\)\}">/.test(ra), 'anniversaries: the carrier chip has a hover title'); n++;
+  assert.ok(!/#annTable tbody tr\{display:grid/.test(css) && !/#annTable thead\{display:none\}/.test(css), 'anniversaries: no separate phone grid of its own'); n++;
+  const ah = mediaBlock('  .ann-head .seg{order:3;flex-basis:100%;display:flex}');
+  assert.ok(/^@media \(max-width:640px\)/.test(ah.block) && /\.ann-head h3\{flex:1 1 0;min-width:0\}/.test(ah.block), 'anniversaries: on phones the 30/60/90 switch gets its own full-width row'); n++;
+}
+// 4c. Downline: on phones a pill's name, count, amount and start date wrap inside the pill, so the tree never
+//     scrolls sideways at 390px (HiStak #22).
+assert.ok(/@media \(max-width:640px\)\{\.dlnode\{flex-wrap:wrap;white-space:normal;[^}]*max-width:100%;box-sizing:border-box\}\}/.test(css), 'a Downline pill wraps on phones'); n++;
+assert.ok(/^\.dlnode\{display:inline-flex;/m.test(css) && !/^\.dlnode\{[^}]*flex-wrap:wrap/m.test(css), 'desktop pills stay on one line'); n++;
 
 // 5. The phone top bar: two rows, Upload on the first, words dropped (titles and aria-labels kept).
 const tb = mediaBlock('.appbar>.ab-main{order:1}');

@@ -197,21 +197,18 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .ann-stale a{color:var(--primary);font-weight:600}
 #annTable tr.ann-past td.when small{color:var(--on-surface);font-weight:600}
 #annTable tr.ann-past td.when{box-shadow:inset 3px 0 0 var(--amber)}
-@media(max-width:640px){
-  #annCard .tablecard table#annTable{min-width:0}
-  #annTable thead{display:none}
-  #annTable tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 2px;border-bottom:1px solid var(--outline-var)}
-  #annTable tbody tr:hover{background:none}
-  #annTable td{border:none;padding:0;white-space:normal}
-  #annTable td.who{grid-column:1;grid-row:1}
-  #annTable td.when{grid-column:2;grid-row:1;text-align:right}
-  #annTable td.pol{grid-column:1;grid-row:2}
-  #annTable td.num{grid-column:2;grid-row:2}
-  #annTable td.num small{display:block}
-  #annTable td.topic{grid-column:1/-1;grid-row:3;min-width:0}
-  #annTable tr.emptyrow{display:block}
+#annTable tr.emptyrow td{white-space:normal}
+/* Phones: the call list is a phone-card table (class mcards): client and date on top, then the policy and the
+   residual, then what to talk about. */
+@media (max-width:640px){
+  #annTable td.topic{min-width:0}
   #annTable tr.ann-past{box-shadow:inset 3px 0 0 var(--amber);padding-left:10px}
   #annTable tr.ann-past td.when{box-shadow:none}
+  #annTable td small{margin-top:1px}
+  .ann-head h3{flex:1 1 0;min-width:0}
+  .ann-head .seg{order:3;flex-basis:100%;display:flex}
+  .ann-head .seg button{flex:1 1 auto;padding:8px 6px}
+}
 }
 .mon-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
 .mon-head h2.section{margin:0;flex:1 1 auto}
@@ -571,6 +568,8 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
 .dlnode .since{font-size:11px;color:var(--on-surface-var)}
 .dltree .dlnode[data-agent]{cursor:grab}
 .dltree .dlnode.drop-hover{outline:2px dashed var(--primary);outline-offset:2px;background:var(--primary-container)}
+/* Phones: a long name, its count, amount and start date wrap inside the pill instead of scrolling the tree sideways. */
+@media (max-width:640px){.dlnode{flex-wrap:wrap;white-space:normal;column-gap:8px;row-gap:2px;max-width:100%;box-sizing:border-box}}
 .dledit-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .dlchips{display:inline-flex;flex-wrap:wrap;gap:6px}
 .dlchip{display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--outline-var);border-radius:16px;padding:3px 6px 3px 12px;font-size:12px}
@@ -2055,7 +2054,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <p class="hint" id="annHint">Med Supp premiums usually go up on the policy anniversary, annuity rates renew, and life coverage is due a review. A call before the date keeps the client. Medicare Advantage and Part D renew in January (AEP), so they aren't listed.</p>
           <p class="ann-stale" id="annStale" role="note" hidden></p>
           <div class="ann-fams" id="annFams"></div>
-          <div class="tablecard"><table id="annTable"></table></div>
+          <div class="tablecard"><table class="mcards" id="annTable"></table></div>
         </div>
         <div class="card chart-card tablecard">
           <h3>By carrier</h3>
@@ -6843,11 +6842,11 @@ function renderAnniversaries(){
   const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
   $('#annTable').innerHTML=rows.length
     ? '<thead><tr><th>When</th><th>Client</th><th>Policy</th><th class="num">Residual, last 12 mo</th><th>Talk about</th></tr></thead>'
-      +'<tbody>'+rows.map(r=>`<tr${r.days_away<0?' class="ann-past"':''}><td class="when">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
-        +`<td class="who">${known.has(r.client)?`<a href="#" class="ann-cli" data-client="${esc(encodeURIComponent(r.client))}">${titleize(r.client)}</a>`:titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
-        +`<td class="pol"><span class="chip">${esc(r.carrier)}</span><small>${esc((r.product||'').slice(0,30))}</small></td>`
-        +`<td class="num">${r.residual_12m?fmt(r.residual_12m)+'<small>last 12 mo</small>':'&mdash;'}</td>`
-        +`<td class="topic" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
+      +'<tbody>'+rows.map(r=>`<tr${r.days_away<0?' class="ann-past"':''}><td class="when mc-r mc-2">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
+        +`<td class="who mc-title mc-1">${known.has(r.client)?`<a href="#" class="ann-cli" data-client="${esc(encodeURIComponent(r.client))}">${titleize(r.client)}</a>`:titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
+        +`<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(r.carrier)}">${esc(r.carrier)}</span><small>${esc((r.product||'').slice(0,30))}</small></td>`
+        +`<td class="num mc-r" data-label="Residual, 12 mo">${r.residual_12m?fmt(r.residual_12m):'&mdash;'}</td>`
+        +`<td class="topic mc-full" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
     : `<tbody><tr class="emptyrow"><td colspan="5">No policy anniversaries ${stale?`since ${fmtDate(A.as_of)} or `:''}in the next ${ANN_DAYS} days.${ANN_DAYS<90?' <button class="btn tonal" onclick="document.querySelector(\'#annDays button[data-d=&quot;90&quot;]\').click()">Look 90 days ahead</button>':''}</td></tr></tbody>`;
 }
 function exportAnnCsv(){
