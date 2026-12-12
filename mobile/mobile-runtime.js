@@ -186,6 +186,7 @@
         if ('self_names' in o) { var c1 = uniq(Array.isArray(o.self_names) ? o.self_names : String(o.self_names || '').split(',')); if (c1.length) profile.self_names = c1; else delete profile.self_names; }
         if ('convention_pay_lag_days' in o) { var d = Number(o.convention_pay_lag_days); if (isFinite(d) && d >= 0 && d <= 180) profile.convention_pay_lag_days = Math.round(d); else delete profile.convention_pay_lag_days; }
         if ('tax' in o && o.tax && typeof o.tax === 'object') profile.tax = Object.assign({}, profile.tax, o.tax);
+        if ('followups' in o) { var fst = core.followups.sanitizeState(o.followups); if (Object.keys(fst).length) profile.followups = fst; else delete profile.followups; }
         ['convention_exclude', 'convention_include'].forEach(function (key) {
           if (key in o) { var c2 = uniq(Array.isArray(o[key]) ? o[key] : []); if (c2.length) profile[key] = c2; else delete profile[key]; }
         });

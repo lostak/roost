@@ -33,6 +33,7 @@ function parsePdfBuffer(buf, fname){
 const ai = require('./ai.js');
 const tailnet = require('./tailnet.js');
 const { writeClientFolders } = require('./clients.js');
+const { sanitizeState: sanitizeFollowups } = require('./followups.js');
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
 // they're the same folder when run with Start-Roost.bat. The Windows app sets ROOST_HOME to the user's
@@ -815,6 +816,11 @@ function handleProfile(req, res) {
       }
       if ('tax' in o && o.tax && typeof o.tax === 'object') {
         profile.tax = Object.assign({}, profile.tax, o.tax);
+      }
+      // Follow-ups marked done / snoozed / reopened: the page sends the whole set (followups.js keeps it tidy).
+      if ('followups' in o) {
+        const st = sanitizeFollowups(o.followups);
+        if (Object.keys(st).length) profile.followups = st; else delete profile.followups;
       }
       for (const key of ['convention_exclude', 'convention_include']) {
         if (key in o) {

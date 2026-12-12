@@ -856,6 +856,65 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .hist-pols::-webkit-scrollbar{display:none}
   .hist-pols button{flex:none}
 }
+/* follow-ups: who to call */
+.fu-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px}
+.fu-filters{display:flex;flex-wrap:wrap;gap:8px}
+.fu-chip{font-family:inherit;font-size:13px;font-weight:600;padding:7px 13px;border-radius:999px;cursor:pointer;
+  background:var(--surface-1);border:1px solid var(--glass-brd);color:var(--on-surface-var)}
+.fu-chip:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
+.fu-chip.on{background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--on-surface)}
+.fu-chip .fu-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:9px;background:var(--surface-3);font-size:11.5px;text-align:center}
+.fu-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.fu-csv{padding:6px 13px;font-size:13px}
+.fu-showdone{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--on-surface-var);cursor:pointer}
+.fu-list{display:flex;flex-direction:column;gap:10px}
+.fu-item{display:flex;align-items:flex-start;gap:14px;background:var(--surface-1);border:1px solid var(--glass-brd);
+  border-left:4px solid var(--fu-c,var(--accent));border-radius:14px;padding:14px 16px}
+.fu-k-ma_window{--fu-c:#c87518}
+.fu-k-chargeback{--fu-c:#b3261e}
+.fu-k-lapse{--fu-c:#6a4fe0}
+.fu-k-cross_sell{--fu-c:#0e9d6b}
+.fu-item.fu-closed{opacity:.62}
+.fu-ic{flex:0 0 34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;
+  background:color-mix(in srgb,var(--fu-c) 14%,transparent);color:var(--fu-c)}
+.fu-main{flex:1;min-width:0}
+.fu-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:3px}
+.fu-tag{font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--fu-c)}
+.fu-when{font-size:12px;font-weight:600;color:var(--on-surface-var);background:var(--surface-3);border-radius:8px;padding:1px 8px}
+.fu-urgent .fu-when{background:#b3261e;color:#fff}
+.fu-client{font-size:15.5px;font-weight:700;margin:1px 0 2px}
+.fu-client a{color:inherit;text-decoration:none;cursor:pointer}
+.fu-client a:hover,.fu-client a:focus-visible{color:var(--accent);text-decoration:underline}
+.fu-meta{font-size:12.5px;color:var(--on-surface-var);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fu-why{font-size:13px;line-height:1.45;margin-top:5px}
+.fu-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
+.fu-amt{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.fu-amt-l{font-size:11.5px;color:var(--on-surface-var)}
+.fu-acts{display:flex;gap:6px;margin-top:8px}
+.fu-acts .btn{padding:6px 12px;font-size:13px;white-space:nowrap}
+.fu-empty{text-align:center;padding:28px 20px}
+.fu-empty-ic{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:22px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.fu-empty p{margin:6px 0 0}
+.fu-toast{position:fixed;left:50%;bottom:22px;z-index:80;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;
+  border-radius:14px;background:#1f2a2b;color:#fff;font-size:14px;box-shadow:var(--shadow-2);
+  opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .18s,transform .18s}
+.fu-toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+.fu-toast .btn.ghost{color:#8fe3dc;padding:6px 12px}
+.fu-toast.no-undo .btn.ghost{display:none}
+@media(max-width:640px){
+  .fu-item{flex-wrap:wrap;gap:10px 12px;padding:12px 13px}
+  .fu-ic{flex-basis:30px;height:30px}
+  .fu-main{flex-basis:calc(100% - 46px)}
+  .fu-side{flex-basis:100%;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;gap:10px}
+  .fu-side .fu-amt-l{margin-right:auto}
+  .fu-acts{margin-top:0}
+  .fu-toast{bottom:76px;width:calc(100% - 32px);justify-content:space-between}
+  .kpis.fu-kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .fu-kpis .kpi{padding:12px 14px}
+  .fu-kpis .kpi .val{font-size:23px;margin-top:2px}
+  .fu-kpis .kpi .sub{font-size:11.5px;margin-top:3px}
+}
 
 .cmdk-list{max-height:52vh;overflow-y:auto;padding:8px}
 .cmdk-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--on-surface);font-size:14px}
@@ -1040,12 +1099,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   </div>
 </div>
 <button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top" title="Back to top">&#8593;</button>
+<div class="fu-toast" id="fuToast" role="status" aria-live="polite"><span id="fuToastMsg"></span><button class="btn ghost" onclick="fuUndo()">Undo</button></div>
 <div class="layout">
   <div id="navBackdrop" onclick="toggleNav()"></div>
   <nav class="nav" id="nav">
     <a data-view="welcome" class="active"><span class="ic">&#9750;</span><span class="lbl">Home</span></a>
     <a data-view="overview"><span class="ic">&#9632;</span><span class="lbl">Overview</span></a>
     <a data-view="review"><span class="ic">&#9873;</span><span class="lbl">Review</span><span class="navbadge" id="reviewBadge" style="display:none"></span></a>
+    <a data-view="followups"><span class="ic">&#9742;&#65038;</span><span class="lbl">Follow-ups</span><span class="navbadge" id="fuBadge" style="display:none"></span></a>
     <div class="navgroup" data-group="production">
       <div class="navgroup-header"><span class="lbl">Production</span><span class="arrow">&#9662;</span></div>
       <div class="navgroup-items">
@@ -1628,6 +1689,22 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <div id="cbRewriteSummary"></div>
           <div id="cbRewrites"></div>
         </div>
+      </section>
+
+      <!-- FOLLOW-UPS -->
+      <section class="view" id="view-followups">
+        <h2 class="section">Follow-ups &mdash; who to call</h2>
+        <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped, and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
+        <div class="kpis fu-kpis" id="fuKpis"></div>
+        <div class="fu-bar">
+          <div class="fu-filters" id="fuFilters" role="group" aria-label="Filter follow-ups"></div>
+          <div class="fu-tools">
+            <label class="fu-showdone"><input type="checkbox" id="fuShowDone" onchange="fuToggleDone()"> Show done &amp; snoozed</label>
+            <button class="btn ghost fu-csv" id="fuCsvBtn" onclick="exportFollowupsCsv()" title="Download this list (as filtered) as a spreadsheet you can sort, print or hand to an assistant"><span aria-hidden="true">&#8681;</span> CSV</button>
+          </div>
+        </div>
+        <div class="fu-list" id="fuList" aria-live="polite"></div>
+        <div style="margin:12px 2px" id="fuMoreBar"></div>
       </section>
 
       <!-- REVIEW -->
@@ -2290,10 +2367,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
       <!-- CLIENT DETAIL -->
       <section class="view" id="view-client">
-        <a class="backlink" onclick="gotoView('clients')">&larr; Back to clients</a>
+        <a class="backlink" id="cliBack" onclick="cliGoBack()">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
         <div class="kpis" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
+        <div class="card" id="cliDetailFuCard" style="display:none">
+          <h3>Follow-ups for this client</h3>
+          <div class="fu-list" id="cliDetailFu"></div>
+        </div>
         <div class="card tablecard">
           <h3>Policies</h3>
           <table id="cliDetailTable"></table>
@@ -2746,6 +2827,7 @@ function render(){
   renderBonuses();
   renderChargebacks();
   renderReview();
+  renderFollowups();
   renderCarrierTeach();
   renderForecast();
   renderGrow();
@@ -4204,7 +4286,10 @@ function renderWelcome(){
         d:past?`${past} went by since your newest statement (${fmtDate(DATA.retention.anniversaries.as_of)}); add newer statements to catch up.`
           :ms?`${ms} Med Supp: rates usually rise on the anniversary. Call first and the client stays.`:'A quick call before the date keeps the client and opens a review.',
         view:'retention', sec:'annCard', ic:'&#8635;'}); }
-    if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
+    // the call list leads when there are calls to make (it covers the lapse-risk card's clients)
+    const fu=fuHomeCard();
+    if(fu) cards.unshift(fu);
+    else if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
     // keep the row to four cards: flags first, then as many growth ideas as fit (at least one)
     const isGrow=c=>c.view==='grow', flags=cards.filter(c=>!isGrow(c)), grow=cards.filter(isGrow);
     const keep=flags.length+grow.length>4?flags.slice(0,3).concat(grow.slice(0,Math.max(1,4-Math.min(flags.length,3)))):cards;
@@ -4268,6 +4353,7 @@ const TOUR_STEPS=[
   {ic:'&#8613;',t:'Add your statements',b:'Hit <b>Upload</b> and drop in your statement PDFs (or point Roost at your statements folder). Each PDF is read and filed automatically by its own date &mdash; name them anything. New ASB statement formats are handled too.',view:null},
   {ic:'&#9632;',t:'Overview',b:'Your home base: earnings over time, new business vs recurring residual, and a snapshot of where you stand this year.',view:'overview'},
   {ic:'&#9873;',t:'Review &mdash; keep the data clean',b:'Roost flags statements that may not have parsed, weeks that look missing, and weeks where a statement was issued but nothing was paid (small or negative checks). <b>Organize files</b> here renames and re-files anything named wrong. Nothing here changes your numbers.',view:'review'},
+  {ic:'&#9742;&#65038;',t:'Follow-ups &mdash; who to call',b:'Your call list, built from your statements: new Medicare Advantage still in the 90-day disenrollment window, fresh chargebacks, residual that just stopped, and easy cross-sells. Mark each <b>Done</b> or <b>Snooze</b> it, and the red badge counts what&rsquo;s left.',view:'followups'},
   {ic:'&#8630;',t:'Chargebacks &amp; rewrites',b:'See what’s being clawed back and why. Roost separates <b>true chargebacks</b> (the client is gone) from <b>rewrites</b> (the policy was reissued as a comparable product &mdash; the client stayed), so your real loss rate is clear.',view:'chargebacks'},
   {ic:'&#9650;',t:'Grow',b:'Prioritized plays to grow the book: cross-sell gaps (clients missing dental, final-expense, etc.) and where new enrollments pay off most.',view:'grow'},
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
@@ -4470,10 +4556,13 @@ function renderExpenses(){
 }
 
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
-function openClient(name,policy){
+// from: the view to go back to ('followups' when opened from the call list; otherwise Clients).
+function openClient(name,policy,from){
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
+  _cliBackView=from==='followups'?'followups':'clients';
+  $('#cliBack').innerHTML='&larr; Back to '+(_cliBackView==='followups'?'follow-ups':'clients');
   $('#cliDetailName').textContent=c.client;
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
@@ -4494,6 +4583,7 @@ function openClient(name,policy){
       <td class="neg">${fmt(p.chargebacks)}</td><td class="${cls(p.net)}"><b>${fmt(p.net)}</b></td>
       <td>${st(p.status)}</td><td>${fmtDate(p.first_written)||'&mdash;'}</td><td>${fmtDate(p.last_residual)||'&mdash;'}</td>
       <td>${p.payments}</td><td class="hint">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
+  renderClientFollowups(c.client);
   renderClientHistory(c,null);
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
@@ -4503,6 +4593,174 @@ function openClient(name,policy){
 }
 document.addEventListener('click',e=>{const tr=e.target.closest('#cliTable tbody tr[data-client]');
   if(tr)openClient(decodeURIComponent(tr.dataset.client));});
+
+// ================= FOLLOW-UPS: who to call =================
+// DATA.followups (followups.js, built in aggregate.js): the call list from the statements, the same list and
+// rules as HiStak's Follow-ups. Each item has an opaque id (a hash of kind + client + policy) and its status
+// comes from the marks in DATA.followups.state (profile.followups). A mark made here is kept in this browser
+// until the profile has it (/api/profile, like the other Roost settings), so it holds offline and on the phone.
+const FU_KINDS={
+  ma_window:{tag:'90-day window',ic:'&#9200;',amt:'initial at risk',csv:'Initial commission at risk',label:'90-day window'},
+  chargeback:{tag:'Chargeback',ic:'&#8630;',amt:'clawed back',csv:'Clawed back',label:'Chargeback'},
+  lapse:{tag:'Residual stopped',ic:'&#9208;&#65038;',amt:'a year of residual',csv:'About a year of residual',label:'Residual stopped'},
+  cross_sell:{tag:'Cross-sell',ic:'&#43;',amt:'',csv:'',label:'Cross-sell'}
+};
+const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
+const FU_MAX_STATE=1500;
+let fuKind='all', fuShowAll=false, fuLimit=50, _fuUndo=null, _fuToastT=null, _fuSaveT=null, _cliBackView='clients', _fuClient=null;
+try{const k=localStorage.getItem('roost.fuKind'); if(k&&FU_KINDS[k])fuKind=k;}catch(e){}
+function fuAddDays(iso,d){ return new Date(Date.parse(iso+'T00:00:00Z')+d*864e5).toISOString().slice(0,10); }
+// Mirrors followups.statusOf: done, snoozed (until a date), or open.
+function fuStatus(e,today){ if(!e||typeof e!=='object')return 'open'; if(e.s==='done')return 'done'; if(e.s==='snooze'&&e.until&&e.until>today)return 'snoozed'; return 'open'; }
+function loadFuState(){
+  let local=null; try{ local=JSON.parse(localStorage.getItem('roostFollowups')||'null'); }catch(e){}
+  const saved=(DATA&&DATA.followups&&DATA.followups.state)||{};
+  return Object.assign({},saved,local&&typeof local==='object'?local:{});
+}
+function saveFuState(all){
+  const keys=Object.keys(all);   // keep the newest marks if they pile up over the years
+  if(keys.length>FU_MAX_STATE) keys.sort((a,b)=>String(all[a].at||'').localeCompare(String(all[b].at||''))).slice(0,keys.length-FU_MAX_STATE).forEach(k=>delete all[k]);
+  try{ localStorage.setItem('roostFollowups',JSON.stringify(all)); }catch(e){}
+  if(DATA&&DATA.followups) DATA.followups.state=all;
+  clearTimeout(_fuSaveT);
+  _fuSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({followups:all})})
+    .then(r=>{ if(r.ok) try{ localStorage.removeItem('roostFollowups'); }catch(e){} }).catch(()=>{}),400);
+}
+// The items with their status as of today (saved marks plus this browser's).
+function fuItems(){
+  const F=DATA&&DATA.followups; if(!F||!F.items) return [];
+  const st=loadFuState(), t=isoToday();
+  for(const it of F.items){ const e=st[it.id], s=fuStatus(e,t);
+    it.status=s; it.done_at=s==='done'?(e.at||null):null; it.until=s==='snoozed'?e.until:null; }
+  return F.items;
+}
+// Mirrors followups.countFollowups, so the badge and Home update the moment a call is marked.
+function fuCount(items){
+  const wk=fuAddDays(isoToday(),-7);
+  const c={open:0,urgent:0,at_stake:0,done:0,done_week:0,snoozed:0,by_kind:{ma_window:0,chargeback:0,lapse:0,cross_sell:0}};
+  items.forEach(it=>{
+    if(it.status==='done'){c.done++; if(it.done_at&&it.done_at>=wk)c.done_week++; return;}
+    if(it.status==='snoozed'){c.snoozed++; return;}
+    c.open++; c.by_kind[it.kind]=(c.by_kind[it.kind]||0)+1;
+    if(it.kind!=='cross_sell'){c.urgent++; c.at_stake+=it.amount||0;}
+  });
+  c.at_stake=Math.round(c.at_stake*100)/100;
+  return c;
+}
+// Why to call, as plain text (the list escapes it; the CSV uses it as is).
+function fuWhyText(it){
+  const d=fmtDate(it.date);
+  if(it.kind==='ma_window') return `Written ${d}. A disenrollment before day 90 reverses the whole initial commission, so a quick check-in call protects it.`;
+  if(it.kind==='chargeback') return `Charged back ${d} with no replacement policy on file. Find out what happened; a rewrite earns a fresh commission.`;
+  if(it.kind==='lapse') return `Last residual ${d}, and nothing has replaced it. Worth a call to save the policy or write a new one.`;
+  return `Has ${it.family||'coverage'} but no ${it.missing||'common line'}. An easy review conversation.`;
+}
+function fuWhen(it){
+  if(it.status==='done') return 'Done'+(it.done_at?' '+fmtDate(it.done_at):'');
+  if(it.status==='snoozed') return 'Snoozed to '+fmtDate(it.until);
+  if(it.kind==='ma_window') return it.days_left<=0?'Last day':(it.days_left+' day'+(it.days_left===1?'':'s')+' left');
+  return '';
+}
+function fuItemHtml(it,compact){
+  const k=FU_KINDS[it.kind]||FU_KINDS.cross_sell, open=it.status==='open';
+  const meta=[it.carrier,(it.product||'').slice(0,34),it.policy].filter(Boolean).map(esc).join(' &middot; ');
+  const urgent=it.kind==='ma_window'&&it.days_left<=14&&open, when=fuWhen(it);
+  const why=it.kind==='cross_sell'?`Has ${esc(it.family||'coverage')} but no <b>${esc(it.missing||'common line')}</b>. An easy review conversation.`:esc(fuWhyText(it));
+  const acts=open
+    ? `<button class="btn tonal" onclick="fuAct('${it.id}','done')" aria-label="Mark done">&#10003; Done</button>`
+      +`<button class="btn ghost" onclick="fuAct('${it.id}','snooze')" title="Hide for two weeks">Snooze 2 wk</button>`
+    : `<button class="btn ghost" onclick="fuAct('${it.id}','reopen')">Reopen</button>`;
+  return `<div class="fu-item fu-k-${it.kind}${open?'':' fu-closed'}${urgent?' fu-urgent':''}">
+    <div class="fu-ic" aria-hidden="true">${k.ic}</div>
+    <div class="fu-main">
+      <div class="fu-top"><span class="fu-tag">${k.tag}</span>${when?`<span class="fu-when">${when}</span>`:''}</div>
+      ${compact?'':`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${esc(it.client)}</a></div>`}
+      ${meta?`<div class="fu-meta">${meta}</div>`:''}
+      <div class="fu-why">${why}</div>
+    </div>
+    <div class="fu-side">
+      ${it.amount!=null&&it.amount>0?`<div class="fu-amt">${fmt0(it.amount)}</div><div class="fu-amt-l">${k.amt}</div>`:''}
+      <div class="fu-acts">${acts}</div>
+    </div>
+  </div>`;
+}
+// The rows on screen (filter + done/snoozed toggle); also what the CSV holds.
+function fuRows(){ return fuItems().filter(it=>(fuKind==='all'||it.kind===fuKind)&&(fuShowAll||it.status==='open')); }
+function renderFollowups(){
+  const all=fuItems(), c=fuCount(all);
+  const badge=$('#fuBadge'); if(badge){ if(c.urgent>0){badge.textContent=c.urgent>99?'99+':c.urgent;badge.style.display='';} else badge.style.display='none'; }
+  if(!$('#fuList')) return;
+  const kp=[
+    {l:'To call',v:String(c.urgent),s:c.urgent?'disenroll windows, chargebacks, stops':'nothing urgent right now',gold:true},
+    {l:'At stake',v:fmt0(c.at_stake),s:'commission these calls can protect'},
+    {l:'Cross-sell openings',v:String(c.by_kind.cross_sell||0),s:'active clients missing a common line'},
+    {l:'Done this week',v:String(c.done_week),s:c.snoozed?`${c.snoozed} snoozed`:'calls marked done'}
+  ];
+  $('#fuKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
+    <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
+  $('#fuFilters').innerHTML=FU_FILTERS.map(([k,l])=>{const n=k==='all'?c.open:(c.by_kind[k]||0);
+    return `<button class="fu-chip${fuKind===k?' on':''}" aria-pressed="${fuKind===k}" onclick="fuFilter('${k}')">${l} <span class="fu-n">${n}</span></button>`;}).join('');
+  const sd=$('#fuShowDone'); if(sd)sd.checked=fuShowAll;
+  const rows=fuRows(), asOf=DATA.followups&&DATA.followups.as_of;
+  $('#fuList').innerHTML=rows.length
+    ? rows.slice(0,fuLimit).map(it=>fuItemHtml(it,false)).join('')
+    : `<div class="card fu-empty"><div class="fu-empty-ic" aria-hidden="true">&#10003;</div><b>${c.open||fuKind!=='all'?'Nothing in this list.':'All caught up.'}</b>
+       <p class="hint">${c.done+c.snoozed?`${c.done} done, ${c.snoozed} snoozed. Tick <b>Show done &amp; snoozed</b> to see them.`:'New calls appear here as your statements come in.'}${asOf?` Based on statements through ${fmtDate(asOf)}.`:''}</p></div>`;
+  const csv=$('#fuCsvBtn'); if(csv) csv.style.display=rows.length?'':'none';
+  $('#fuMoreBar').innerHTML=rows.length>fuLimit
+    ? `<span class="hint">Showing ${fuLimit} of ${rows.length}</span> <button class="btn tonal" style="padding:5px 13px;margin-left:10px" onclick="fuMore()">Show more</button>`
+    : (rows.length&&asOf?`<span class="hint">Based on statements through ${fmtDate(asOf)}.</span>`:'');
+}
+function renderClientFollowups(name){
+  if(name!==undefined) _fuClient=name;
+  const card=$('#cliDetailFu'), wrap=$('#cliDetailFuCard'); if(!card||!wrap) return;
+  const rows=_fuClient?fuItems().filter(it=>it.client===_fuClient&&it.status==='open'):[];
+  card.innerHTML=rows.map(it=>fuItemHtml(it,true)).join('');
+  wrap.style.display=rows.length?'':'none';
+}
+function fuFilter(k){ fuKind=(FU_KINDS[k]||k==='all')?k:'all'; fuLimit=50; try{localStorage.setItem('roost.fuKind',fuKind);}catch(e){} renderFollowups(); }
+function fuToggleDone(){ const sd=$('#fuShowDone'); fuShowAll=!!(sd&&sd.checked); fuLimit=50; renderFollowups(); }
+function fuMore(){ fuLimit+=50; renderFollowups(); }
+function fuOpenClient(id){ const it=fuItems().find(x=>x.id===id); if(it) openClient(it.client,null,'followups'); }
+function cliGoBack(){ gotoView(_cliBackView==='followups'?'followups':'clients'); }
+// Done / Snooze 2 wk / Reopen. Undo puts back exactly the mark that was there.
+function fuAct(id,action,quiet,restore){
+  const it=fuItems().find(x=>x.id===id); if(!it) return;
+  const all=loadFuState(), prev=all[id]?Object.assign({},all[id]):null, t=isoToday();
+  all[id]=restore!==undefined?(restore||{s:'open',at:t})
+    :action==='done'?{s:'done',at:t}:action==='snooze'?{s:'snooze',until:fuAddDays(t,14),at:t}:{s:'open',at:t};
+  saveFuState(all);
+  renderFollowups(); renderWelcome(); renderClientFollowups();
+  if(!quiet) fuToast(action==='done'?'Marked done.':action==='snooze'?'Snoozed for 2 weeks.':'Back on the list.',action==='reopen'?null:{id,prev});
+}
+function fuUndo(){ const u=_fuUndo; fuHideToast(); if(u) fuAct(u.id,'undo',true,u.prev); }
+function fuToast(msg,undo){
+  const t=$('#fuToast'); if(!t) return; _fuUndo=undo;
+  $('#fuToastMsg').textContent=msg; t.classList.toggle('no-undo',!undo); t.classList.add('show');
+  clearTimeout(_fuToastT); _fuToastT=setTimeout(fuHideToast,6000);
+}
+function fuHideToast(){ const t=$('#fuToast'); if(t)t.classList.remove('show'); _fuUndo=null; }
+// The list as filtered, as a spreadsheet (same columns as HiStak's follow-ups CSV).
+function followupsCsvRows(rows){
+  const ST={open:'Open',done:'Done',snoozed:'Snoozed'};
+  return rows.map(it=>{ const k=FU_KINDS[it.kind]||FU_KINDS.cross_sell, amt=it.amount!=null&&it.amount>0;
+    return [k.label,ST[it.status]||it.status,it.client,it.carrier,it.product,it.policy,amt?it.amount:null,amt?k.csv:'',
+      it.date||'',it.due||'',it.kind==='ma_window'?it.days_left:null,it.kind==='cross_sell'?it.family:'',it.kind==='cross_sell'?it.missing:'',
+      fuWhyText(it),it.done_at||'',it.until||'']; });
+}
+function exportFollowupsCsv(){
+  const rows=fuRows(); if(!rows.length) return;
+  const head=['Type','Status','Client','Carrier','Product','Policy','Amount','Amount is','Date','Window closes','Days left','Has','Missing','Why call','Done on','Snoozed until'];
+  const tag=(fuKind!=='all'?'-'+fuKind.replace('_','-'):'')+(fuShowAll?'-all':'');
+  return saveTextFile(`roost-followups${tag}-${isoToday()}.csv`,toCsv(head,followupsCsvRows(rows)),'text/csv');
+}
+// Home: the calls that can't wait, as a "Money on the table" card.
+function fuHomeCard(){
+  const c=fuCount(fuItems());
+  if(!(c.urgent>0)) return null;
+  return {t:`${c.urgent} client${c.urgent===1?'':'s'} to call`+(c.at_stake>0.5?` · ${fmt0(c.at_stake)} at stake`:''),
+    d:'New MA in the 90-day window, fresh chargebacks and stopped residual: your call list.',view:'followups',ic:'&#9742;&#65038;'};
+}
 
 // ---- Client history: every payment and status change, newest first, grouped by year ----
 // From DATA.clients.list[].history (aggregate.js buildClientHistory): one row per event, residual
