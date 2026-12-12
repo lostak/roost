@@ -3647,7 +3647,7 @@ async function setPhoneSyncDir(dir){
     const o=await r.json();
     if(!r.ok||o.status!=='ok'){ renderPhoneSync('<span style="color:var(--error,#c62828)">'+_esc(o.message||'Couldn’t set the folder.')+'</span>'); return; }
     _phoneDir=o;
-    renderPhoneSync(dir?'&#10003; Auto-save is on. Roost saved roost-sync.json.gz there and will keep it updated from now on. On your phone: Sync from laptop &rarr; pick that file (only the first time).':'Auto-save turned off. The file already there is left alone and won&rsquo;t update.');
+    renderPhoneSync(dir?'&#10003; Auto-save is on. Roost saved roost-sync.json.gz there and will keep it updated from now on. On your phone: tap &#8645; Sync &rarr; pick that file (only the first time).':'Auto-save turned off. The file already there is left alone and won&rsquo;t update.');
   }catch(e){ renderPhoneSync(_esc('Couldn’t set the folder: '+((e&&e.message)||e))); }
 }
 // "Save a one-time copy": opens a real Save As dialog where the browser has one (Chrome/Edge and the
@@ -3664,11 +3664,11 @@ async function savePhoneSync(){
       try{ h=await window.showSaveFilePicker({suggestedName:'roost-sync.json.gz',
         types:[{description:'Roost phone sync file',accept:{'application/gzip':['.gz']}}]}); }
       catch(e){ if(e&&e.name==='AbortError') return; h=null; }
-      if(h){ const w=await h.createWritable(); await w.write(blob); await w.close(); done('&#10003; Saved roost-sync.json.gz. Send it to your phone, then Sync from laptop &rarr; pick it.'); return; }
+      if(h){ const w=await h.createWritable(); await w.write(blob); await w.close(); done('&#10003; Saved roost-sync.json.gz. Send it to your phone, then tap &#8645; Sync &rarr; pick it.'); return; }
     }
     const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='roost-sync.json.gz';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-    done('&#10003; Downloaded roost-sync.json.gz. Send it to your phone, then Sync from laptop &rarr; pick it.');
+    done('&#10003; Downloaded roost-sync.json.gz. Send it to your phone, then tap &#8645; Sync &rarr; pick it.');
   }catch(e){ alert('Couldn’t save the phone file: '+((e&&e.message)||e)); }
 }
 async function devLockClick(){

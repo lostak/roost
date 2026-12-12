@@ -155,4 +155,15 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/onclick="openSourceDetails\(\)"/.test(html) && /new CustomEvent\('roost:source-open'\)/.test(html), 'tapping the chip asks for sync details'); n++;
 }
 
+// Phone-file messages on the desktop name the phone's Sync button without a label that differs between the
+// Android app ("Sync from desktop") and Roost Mobile on claude.ai ("Sync from laptop").
+{
+  assert.ok(!html.includes('Sync from laptop'), 'desktop phone-sync messages don\'t name a "Sync from laptop" button'); n++;
+  assert.strictEqual((html.match(/tap &#8645; Sync &rarr; pick/g) || []).length, 3, 'all three phone-file messages say "tap ⇅ Sync → pick"'); n++;
+  // The Android page gets its Tailscale wording from android-wording.js, applied before anything is written.
+  const bw = fs.readFileSync(path.join(__dirname, '..', 'android', 'scripts', 'build-web.js'), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(/require\("\.\/android-wording\.js"\)/.test(bw) && /let html = applyAndroidWording\(fs\.readFileSync\(tmp/.test(bw),
+    'android/scripts/build-web.js applies the Android wording to the Roost Mobile build'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
