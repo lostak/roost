@@ -437,6 +437,26 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .chip{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--surface-3);font-size:12px}
 .mono{font-family:'Roboto Mono',monospace;font-size:12px}
 .loading{padding:60px;text-align:center;color:var(--on-surface-var)}
+/* global graph time range (same as HiStak's #rangeBar) */
+.rangebar{align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
+.rangebar .rb-lbl{font-size:12.5px;font-weight:600}
+.rangebar .sel{padding:5px 8px;font-size:13px}
+.rangebar .btn{padding:6px 12px}
+.rangebar .btn:disabled{opacity:.45;cursor:default}
+.rangebar .rb-cur{font-size:12px;margin-left:2px}
+.rangebar .rb-note{font-size:11.5px;margin-left:auto}
+/* phones: "Time range  Jan 1, 2026 -> Nov 18, 2026" on one line, the two dates and Reset under it */
+@media(max-width:640px){
+  .rangebar{gap:6px;row-gap:8px}
+  .rangebar>*{order:2}
+  .rangebar .rb-lbl,.rangebar .rb-cur{order:0}
+  .rangebar .rb-cur{margin-left:auto}
+  .rangebar::before{content:"";order:1;flex:0 0 100%;height:0}
+  .rangebar .sel{flex:1 1 0;min-width:0}
+  .rangebar .rb-note{display:none}
+}
+body.dark .rangebar input[type=date]{color-scheme:dark}
+@media print{#rangeBar{display:none!important}}
 .spinner{width:36px;height:36px;border:4px solid var(--outline-var);border-top-color:var(--primary);
   border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -1328,6 +1348,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   </nav>
   <main class="main">
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
+    <div class="rangebar" id="rangeBar" style="display:none" role="group" aria-label="Time range for the graphs">
+      <span class="rb-lbl">Time range</span>
+      <input type="date" id="rangeFrom" onchange="onRangeChange()" class="sel" aria-label="From">
+      <span class="rb-dash">&ndash;</span>
+      <input type="date" id="rangeTo" onchange="onRangeChange()" class="sel" aria-label="To">
+      <button class="btn ghost" id="rangeReset" onclick="resetRange()" title="Reset to your full history">Reset</button>
+      <span class="rb-cur" id="rangeLabel"></span>
+      <span class="rb-note">Applies to all time-based graphs</span>
+    </div>
     <div id="content" style="display:none">
       <button type="button" id="srcChip" class="srcchip" hidden onclick="openSourceDetails()"><span class="dot" aria-hidden="true"></span><span class="txt" id="srcChipTxt" role="status" aria-live="polite"></span></button>
       <div id="visitBanner" class="visit-banner" style="display:none"></div>
@@ -2619,6 +2648,36 @@ let DATA=null, charts={}, cumMetric='net', overviewType='bar', nbType='bar', GRA
 // Which statement book to show: '__all__' = personal + LLC combined (default), or a holder name.
 let holderView=(function(){try{return localStorage.getItem('roost.holderView')||'__all__';}catch(e){return '__all__';}})();
 function setHolderView(v){holderView=v||'__all__';try{localStorage.setItem('roost.holderView',holderView);}catch(e){}loadData(true);}
+// Global graph time-range (inclusive ISO dates), same as HiStak's. Defaults to first -> last statement.
+let RANGE_START=null, RANGE_END=null, DATA_MIN=null, DATA_MAX=null;
+function inRange(dateStr){ return (!RANGE_START||dateStr>=RANGE_START) && (!RANGE_END||dateStr<=RANGE_END); }
+// Set the range inputs' bounds from the loaded data; default the selection to the full span.
+function initRange(){
+  const prevMin=DATA_MIN, prevMax=DATA_MAX;
+  const dates=(DATA&&DATA.series||[]).map(p=>p.date).filter(Boolean).sort();
+  DATA_MIN=dates[0]||null; DATA_MAX=dates[dates.length-1]||null;
+  const f=$('#rangeFrom'), t=$('#rangeTo');
+  // Keep any custom selection; if the user was viewing the full span, grow it with new data.
+  if(RANGE_START==null||RANGE_START<DATA_MIN||RANGE_START===prevMin) RANGE_START=DATA_MIN;
+  if(RANGE_END==null||RANGE_END>DATA_MAX||RANGE_END===prevMax) RANGE_END=DATA_MAX;
+  if(f&&t){ f.min=t.min=DATA_MIN||''; f.max=t.max=DATA_MAX||''; f.value=RANGE_START||''; t.value=RANGE_END||''; }
+  const bar=$('#rangeBar'); if(bar) bar.style.display = DATA_MIN ? 'flex' : 'none';
+  updateRangeLabel();
+}
+function updateRangeLabel(){ const el=$('#rangeLabel'); if(!el)return;
+  const full=(RANGE_START===DATA_MIN&&RANGE_END===DATA_MAX);
+  el.textContent = full ? 'Full history' : (fmtDate(RANGE_START)||'…')+' → '+(fmtDate(RANGE_END)||'…');
+  const r=$('#rangeReset'); if(r) r.disabled=full; }
+function onRangeChange(){
+  RANGE_START=$('#rangeFrom').value||DATA_MIN; RANGE_END=$('#rangeTo').value||DATA_MAX;
+  if(RANGE_START&&RANGE_END&&RANGE_END<RANGE_START){ const s=RANGE_START; RANGE_START=RANGE_END; RANGE_END=s;
+    $('#rangeFrom').value=RANGE_START; $('#rangeTo').value=RANGE_END; }
+  updateRangeLabel(); if(DATA) render();
+}
+function resetRange(){ RANGE_START=DATA_MIN; RANGE_END=DATA_MAX;
+  const f=$('#rangeFrom'),t=$('#rangeTo'); if(f)f.value=RANGE_START||''; if(t)t.value=RANGE_END||'';
+  updateRangeLabel(); if(DATA) render();
+}
 // ---- theme (dark / light) ----
 let GRID='#e0e8e8', GRIDQ='rgba(0,0,0,.20)', GRIDBOUND='rgba(0,0,0,.30)';
 // Hover/tooltip tracks the cursor's actual position (both axes) and highlights the single
@@ -2856,7 +2915,8 @@ function fullBucketRange(minDate,maxDate,grain){
   return out;
 }
 function bucketSeries(grain,src){
-  src=src||DATA.series;
+  const own=!src;   // the book's own series (not a goal year's or the downline's rows)
+  src=(src||DATA.series).filter(p=>inRange(p.date));
   const map=new Map(); let minD=null,maxD=null;
   for(const p of src){
     if(!minD||p.date<minD)minD=p.date; if(!maxD||p.date>maxD)maxD=p.date;
@@ -2866,7 +2926,10 @@ function bucketSeries(grain,src){
       advances:0,residual:0,net:0,chargebacks:0,bonus:0,statements:0};map.set(info.key,b);}
     b.advances+=p.advances;b.residual+=p.residual;b.net+=p.net;b.chargebacks+=p.chargebacks;b.bonus+=(p.bonus||0);b.statements++;
   }
-  for(const info of fullBucketRange(minD,maxD,grain)) if(!map.has(info.key))
+  // Extend the axis to the selected time range so empty periods still show as blank buckets (only for the
+  // book's own series: a goal year's rows keep their own span).
+  const lo=own&&RANGE_START||minD, hi=own&&RANGE_END||maxD;
+  if(lo&&hi) for(const info of fullBucketRange(lo,hi,grain)) if(!map.has(info.key))
     map.set(info.key,{key:info.key,label:info.label,year:info.year,q:info.q,sort:info.sort,
       advances:0,residual:0,net:0,chargebacks:0,bonus:0,statements:0});
   const arr=[...map.values()].sort((a,b)=>a.sort<b.sort?-1:1);
@@ -2905,6 +2968,7 @@ async function loadData(force){
     if(force)qp.set('t',Date.now());
     const r=await fetch('/api/data'+(qp.toString()?'?'+qp:''));
     DATA=await r.json();
+    initRange();
     render();
     $('#loading').style.display='none';$('#content').style.display='block';
   }catch(e){$('#loading').innerHTML='Could not load data: '+e;}
@@ -2983,6 +3047,7 @@ function render(){
   const empty=!d.statement_count;
   if($('#firstRun'))$('#firstRun').style.display=empty?'block':'none';
   if($('#nav'))$('#nav').style.display=empty?'none':'';
+  if($('#rangeBar'))$('#rangeBar').style.display=(empty||!DATA_MIN)?'none':'flex';
   document.querySelectorAll('#content .view, .layout .main > .view').forEach(v=>{v.style.display=empty?'none':'';});
   if(empty)return;
   syncGrainSegs();
@@ -3484,7 +3549,7 @@ function renderCarriers(){
   if(pick)pick.innerHTML=allCarriers.map(c=>`<button class="${carrierFilter.has(c)?'on':''}" data-carrier="${encodeURIComponent(c)}">${c}</button>`).join('');
   const active=carrierFilter.size>0;
   const keep=c=>!active||carrierFilter.has(c);
-  const cs=(d.carrier_series||[]).filter(r=>keep(r.carrier));
+  const cs=(d.carrier_series||[]).filter(r=>keep(r.carrier)&&inRange(r.date));
   const detailTable=(el,data)=>{ $(el).innerHTML=thead(['Carrier',...yl.map(String),'Total'])
     +'<tbody>'+data.filter(c=>keep(c.carrier)).map(c=>`<tr><td class="mc-title mc-1">${c.carrier}</td>
       ${yl.map(y=>`<td data-label="${y}">${fmt(c[String(y)]||0)}</td>`).join('')}<td class="mc-r mc-2" data-label="Total"><b>${fmt(c.total)}</b></td></tr>`).join('')+'</tbody>'; };
@@ -5992,7 +6057,7 @@ function renderProducts(){
   if(pick)pick.innerHTML=[...Pall].sort((a,b)=>b.net-a.net).map(f=>`<button class="${productFilter.has(f.key)?'on':''}" data-fam="${encodeURIComponent(f.key)}">${f.key}</button>`).join('');
   const active=productFilter.size>0, keep=f=>!active||productFilter.has(f);
   const P=Pall.filter(f=>keep(f.key));
-  const cs=((d.products&&d.products.series)||[]).filter(r=>keep(r.family));
+  const cs=((d.products&&d.products.series)||[]).filter(r=>keep(r.family)&&inRange(r.date));
   const byNet=[...P].sort((a,b)=>b.net-a.net);
   const topRes=[...P].sort((a,b)=>b.residual-a.residual)[0];
   const worstCb=[...P].sort((a,b)=>a.chargebacks-b.chargebacks)[0];
