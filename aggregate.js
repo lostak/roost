@@ -273,6 +273,12 @@ function buildMonthChanges(records, opts) {
     return m;
   };
   const appsIn = recs => { const d = new Set(recs.map(r => r.date)); return Object.values(firstAdv).filter(x => d.has(x)).length; };
+  // New applications by line of business, biggest first ("3 MA, 1 Med Supp"), for the one-line headline.
+  const appsByFamily = recs => {
+    const d = new Set(recs.map(r => r.date)), m = {};
+    for (const [p, dt] of Object.entries(firstAdv)) if (d.has(dt)) { const f = productFamily(info[p] && info[p].product); m[f] = (m[f] || 0) + 1; }
+    return Object.entries(m).map(([family, count]) => ({ family, count })).sort((a, b) => b.count - a.count || a.family.localeCompare(b.family));
+  };
   const pol = (p, extra) => ({ policy: p, client: info[p] ? info[p].client : '', carrier: info[p] ? info[p].carrier : '',
     product: info[p] ? info[p].product : '', ...extra });
 
@@ -328,7 +334,7 @@ function buildMonthChanges(records, opts) {
       net: round2(T.net), prev_net: round2(P.net), delta: round2(T.net - P.net),
       pct: Math.abs(P.net) >= 1 ? round2((T.net - P.net) / Math.abs(P.net)) : null,
       parts,
-      apps: appsIn(cur), prev_apps: appsIn(prev),
+      apps: appsIn(cur), prev_apps: appsIn(prev), apps_by_family: appsByFamily(cur),
       residual: {
         started: started.slice(0, LIST), started_count: started.length, started_total: round2(startedTotal),
         stopped: stopped.slice(0, LIST), stopped_count: stopped.length, stopped_total: round2(-stoppedTotal),

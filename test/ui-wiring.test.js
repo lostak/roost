@@ -175,10 +175,59 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   n++;
   assert.ok(/renderDigest\(\);\s*renderChanges\(\);/.test(html), 'render() fills the What changed card'); n++;
   assert.ok(/function renderChanges\(key\)/.test(html) && /DATA\.changes/.test(html), 'renderChanges reads DATA.changes'); n++;
-  assert.ok(html.includes("scrollToSection('changesCard')"), 'the weekly digest links to What changed'); n++;
+  assert.ok(/onclick="openChanges\('\$\{esc\(cm\.key\)\}'\);return false;">See what changed/.test(html), 'the weekly digest links to What changed (by its address)'); n++;
   assert.ok(/getElementById\('chgPrev'\)\.addEventListener\('click'/.test(html) && /getElementById\('chgNext'\)\.addEventListener\('click'/.test(html)
     && /getElementById\('chgMonth'\)\.addEventListener\('change'/.test(html), 'month picker and arrows are wired'); n++;
   assert.ok(/a\.chg-cli[^]*?gotoView\('clients'\);\s*openClient\(/.test(html), 'client names in What changed open the client'); n++;
+}
+
+// Home has a one-line "What changed" headline, and the card has its own address (#/changes, #/changes/2026-10).
+{
+  const fmt0 = v => (v = Number(v), (v < 0 && Math.round(Math.abs(v)) >= 1 ? '-' : '') + '$' + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 0 }));
+  const src = html.match(/function chgHeadline\(m\)\{[\s\S]*?\n\}/);
+  assert.ok(src, 'chgHeadline() exists'); n++;
+  const H = new Function('fmt0', src[0] + '; return chgHeadline;')(fmt0);
+  const parts = (a, r, c, b) => [{ key: 'advances', cur: 0, prev: 0, delta: a }, { key: 'residual', cur: 0, prev: 0, delta: r },
+    { key: 'chargebacks', cur: 0, prev: 0, delta: c }, { key: 'bonus', cur: b > 0 ? b : 0, prev: b < 0 ? -b : 0, delta: b || 0 }];
+  const M = o => Object.assign({ key: '2026-10', prev_key: '2026-09', label: 'Oct 2026', prev_label: 'Sep 2026', partial: false,
+    apps: 0, prev_apps: 0, apps_by_family: [], chargeback_count: 0, residual: {} }, o);
+  // the example from the request: up on new MA apps, with a clawback worth knowing about
+  assert.strictEqual(H(M({ delta: 412, parts: parts(560, 2, -150, 0), apps: 3, prev_apps: 1, apps_by_family: [{ family: 'Medicare Advantage', count: 3 }], chargeback_count: 1 })).text,
+    'October pay up $412 vs September: 3 new MA apps, 1 chargeback'); n++;
+  assert.strictEqual(H(M({ delta: 900, parts: parts(900, 0, 0, 0), apps: 5, prev_apps: 2,
+    apps_by_family: [{ family: 'Med Supp', count: 3 }, { family: 'Medicare Advantage', count: 1 }, { family: 'Annuity', count: 1 }] })).text,
+    'October pay up $900 vs September: 5 new apps (3 Med Supp, 1 MA)', 'mixed lines: total, then the top two'); n++;
+  assert.strictEqual(H(M({ delta: -1200, parts: parts(-1000, -50, -150, 0), apps: 2, prev_apps: 6, chargeback_count: 1, residual: { missing_count: 2 } })).text,
+    'October pay down $1,200 vs September: 2 new apps, down from 6, 1 chargeback, 2 residuals stopped paying', 'down: fewer apps first, then clawbacks and quiet residuals'); n++;
+  assert.strictEqual(H(M({ delta: -300, parts: parts(-300, 0, 0, 0), apps: 4, prev_apps: 3 })).text,
+    'October pay down $300 vs September: new business down $300', 'more apps but less money: say the dollars, not the count'); n++;
+  assert.strictEqual(H(M({ delta: 600, parts: parts(0, 50, 550, 0), residual: { started_count: 2 } })).text,
+    'October pay up $600 vs September: no chargebacks, 2 residuals started paying', 'fewer clawbacks drove it'); n++;
+  assert.strictEqual(H(M({ delta: -2000, parts: parts(0, 0, 0, -2000), residual: { started_count: 3 } })).text,
+    'October pay down $2,000 vs September: no bonus ($2,000 in September)', 'a bonus that did not repeat; residual that started paying is not a reason pay fell'); n++;
+  assert.strictEqual(H(M({ delta: 0.4, parts: parts(0, 0, 0, 0) })).text, 'October pay about the same as September'); n++;
+  assert.strictEqual(H(M({ partial: true, delta: 250, parts: parts(250, 0, 0, 0), apps: 1, prev_apps: 0, apps_by_family: [{ family: 'Life / Final Expense', count: 1 }] })).text,
+    'October so far: pay up $250 vs the same point in September: 1 new life app', 'a month still filling in says so'); n++;
+  assert.strictEqual(H(M({ key: '2027-01', prev_key: '2026-12', delta: 10, parts: parts(10, 0, 0, 0), apps: 9, prev_apps: 1, apps_by_family: [{ family: 'Other', count: 9 }] })).text,
+    'January pay up $10 vs December: 9 new apps', 'unknown product lines: just the count'); n++;
+  assert.ok(H(M({ delta: 50, parts: parts(10, 10, 10, 10), apps: 2, prev_apps: 1, chargeback_count: 1, residual: { started_count: 1, missing_count: 1 } })).facts.length <= 3, 'never more than three reasons'); n++;
+  assert.strictEqual(H(null), null); n++;
+
+  const home = html.slice(html.indexOf('id="view-welcome"'), html.indexOf('<!-- CATEGORY HUBS'));
+  assert.ok(/<a class="wel-change" id="welChange" href="#\/changes" hidden>/.test(home), 'Home has the headline link, hidden until there is a month to compare'); n++;
+  assert.ok(/renderWelcome\(\);\s*renderHomeChange\(\);/.test(html), 'render() fills the Home headline'); n++;
+  assert.ok(/a\.onclick=e=>\{ e\.preventDefault\(\); openChanges\(m\.key\); \};/.test(html), 'the Home headline opens What changed at its month'); n++;
+  assert.ok(/else if\(r\.view==='changes'\) openChanges\(r\.arg\);/.test(html), '#/changes[/month] is a route'); n++;
+  assert.ok(/function openChanges\(key\)\{[\s\S]*?gotoView\('overview'\)[\s\S]*?setRoute\(chgRoute\(_chgKey\)\)[\s\S]*?scrollToSection\('changesCard'\)/.test(html),
+    'openChanges shows Overview, records the address, and scrolls to the card'); n++;
+  assert.ok(/history\.replaceState\(null,'',chgRoute\(_chgKey\)\)/.test(html), 'stepping months updates the address in place (no Back trail)'); n++;
+  assert.ok(/label:'What changed this month'[^}]*run:\(\)=>openChanges\(\)/.test(html), 'What changed is in the command palette'); n++;
+  const route = new Function('DATA', html.match(/function chgRoute\(key\)\{.*\}/)[0] + '; return chgRoute;');
+  const r = route({ changes: { default_key: '2026-10' } });
+  assert.strictEqual(r('2026-10'), '#/changes', 'the latest finished month has the short address'); n++;
+  assert.strictEqual(r('2026-08'), '#/changes/2026-08', 'other months carry their key'); n++;
+  const parseRoute = new Function(html.match(/function parseRoute\(h\)\{[\s\S]*?\n\}/)[0] + '; return parseRoute;')();
+  assert.deepStrictEqual(parseRoute('#/changes/2026-08'), { view: 'changes', arg: '2026-08' }); n++;
 }
 
 console.log(`ui-wiring: ${n} checks passed`);

@@ -181,6 +181,7 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(apr.parts.find(p => p.key === 'chargebacks').delta, -150, 'changes: chargeback part');
   eq(apr.apps, 2, 'changes: new applications this month');
   eq(apr.prev_apps, 1, 'changes: new applications the month before');
+  eq(JSON.stringify(apr.apps_by_family), JSON.stringify([{ family: 'Medicare Advantage', count: 2 }]), 'changes: new applications by line of business');
   const R = apr.residual;
   eq(R.started_count, 1, 'changes: one policy started paying residual');
   eq(R.started[0].policy, 'R3', 'changes: the started policy is named');
