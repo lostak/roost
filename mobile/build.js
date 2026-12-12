@@ -39,7 +39,7 @@ def('fs', `const no = () => { throw new Error('No file system in Roost Mobile');
 module.exports = { readFileSync: no, writeFileSync: no, mkdirSync: no, existsSync: () => false, readdirSync: () => [], statSync: no };`);
 def('path', `module.exports = { join: (...a) => a.join('/'), resolve: (...a) => a.join('/'), dirname: p => String(p).replace(/\\/[^/]*$/, ''), basename: p => String(p).split('/').pop() };`);
 def('https', `module.exports = { request() { throw new Error('No direct network in Roost Mobile'); } };`);
-for (const f of ['pdftext.js', 'parser.js', 'xlsxlite.js', 'clients.js', 'followups.js', 'aggregate.js']) def(f, src(f));
+for (const f of ['pdftext.js', 'parser.js', 'xlsxlite.js', 'ziplite.js', 'clients.js', 'followups.js', 'aggregate.js']) def(f, src(f));
 def('ai.js', src('ai.js') + '\nmodule.exports.SYSTEM_SUMMARY = SYSTEM_SUMMARY; module.exports.SYSTEM_ASK = SYSTEM_ASK;\n');
 
 // parsePdfBuffer + buildWorkbook come straight out of server.js so they stay in step with Roost.
@@ -54,9 +54,13 @@ def('server-bits.js', `
 const { extractText, extractPages } = require('./pdftext.js');
 const { buildXlsx } = require('./xlsxlite.js');
 const { parseStatement, parseStatementNew, isNewFormat } = require('./parser.js');
+const { buildSummary, prepareRecords } = require('./aggregate.js');
+const { buildClientSummaries, clientWorkbook, sanitize } = require('./clients.js');
+const { buildZip } = require('./ziplite.js');
 ${grab('parsePdfBuffer')}
 ${grab('buildWorkbook')}
-module.exports = { parsePdfBuffer, buildWorkbook };`);
+${grab('buildExportZip')}
+module.exports = { parsePdfBuffer, buildWorkbook, buildExportZip };`);
 
 const bundle = `(function (global) {
 var __defs = {}, __cache = {}, __Buffer;
@@ -75,7 +79,7 @@ __Buffer = __req('buffer').Buffer;
 global.RoostBuffer = __Buffer;
 var A = __req('aggregate.js'), S = __req('server-bits.js');
 global.RoostCore = { buildSummary: A.buildSummary, prepareRecords: A.prepareRecords, onboardingState: A.onboardingState,
-  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, ai: __req('ai.js'), followups: __req('followups.js'),
+  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'),
   assessQuality: __req('parser.js').assessQuality };
 })(window);`;
 
@@ -99,15 +103,16 @@ rep('<button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upl
   '<button class="btn" id="rmSyncBtn" onclick="RM.syncNow()" title="Sync from laptop" aria-label="Sync from laptop"><span class="rm-ic">&#8645;</span><span class="rm-lbl"> Sync</span></button>\n  <button class="btn tonal" onclick="openUpload()" title="Upload statements" aria-label="Upload statements"><span>&#8613;</span><span class="rm-lbl"> Upload</span></button>', 'appbar upload');
 rep('<button class="btn tonal" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>',
   '<button class="btn tonal rm-desk" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>', 'appbar refresh');
-rep('<a class="btn tonal" href="/api/export" title="Export Excel" aria-label="Export Excel"><span>&#8681;</span><span class="btlabel"> Export Excel</span></a>',
-  '<button class="btn tonal rm-desk" onclick="RM.exportXlsx()"><span>&#8681;</span> Export Excel</button>\n  <button class="btn ghost" onclick="RM.openSync()" title="Sync, export &amp; more" aria-label="Sync, export and more">&#9881;</button>', 'appbar export');
+rep('<a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></a>',
+  '<button class="btn tonal rm-desk" onclick="RM.exportZip()" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></button>\n  <button class="btn ghost" onclick="RM.openSync()" title="Sync, export &amp; more" aria-label="Sync, export and more">&#9881;</button>', 'appbar export');
 rep('<button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour">',
   '<button class="btn ghost rm-desk" onclick="startTour()" title="Take the tour" aria-label="Take the tour">', 'appbar tour');
 rep('<div style="position:relative;display:inline-flex">', '<div class="rm-desk" style="position:relative;display:inline-flex">', 'appbar palette');
 rep('<button class="btn ghost" id="themeBtn" onclick="toggleTheme()"', '<button class="btn ghost rm-desk" id="themeBtn" onclick="toggleTheme()"', 'appbar theme');
 rep("{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload}",
   "{type:'action',label:'Sync from laptop',ic:'&#8645;',run:()=>RM.syncNow()},{type:'action',label:'Sync, export & data settings',ic:'&#9881;',run:()=>RM.openSync()},{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload}", 'palette sync');
-rep("run:()=>location.href='/api/export'", "run:()=>RM.exportXlsx()", 'palette export');
+rep("run:()=>location.href='/api/export'}", "run:()=>RM.exportXlsx()}", 'palette export');
+rep("run:()=>location.href='/api/export/zip'}", "run:()=>RM.exportZip()}", 'palette export zip');
 // The phone file is made on the laptop; the phone is what reads it.
 rep('<div id="phoneSyncWrap" style="position:relative;display:inline-flex">', '<div id="phoneSyncWrap" style="display:none">', 'appbar phone sync');
 rep("    {type:'action',label:'Phone sync: save a one-time copy',ic:'&#8645;',run:()=>savePhoneSync()},\n", '', 'palette phone file');
@@ -131,6 +136,7 @@ const dialog = `
     <details style="margin-top:14px"><summary class="hint" style="cursor:pointer">How sync works</summary>
       <p class="hint" id="rmHow" style="margin:8px 2px 0">Roost on the laptop saves <code>roost-sync.json.gz</code> to the Google Drive folder set as <code>mobile_sync_dir</code> in its config.json. Sync reads the newest copy through your Google Drive connector &mdash; the laptop doesn&rsquo;t need to be on. Statements added on this phone stay here; settings you change here are kept unless you change the same setting on the laptop.</p></details>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn tonal" onclick="RM.closeSync();RM.exportZip()" title="The full workbook plus a workbook per client"><span>&#8681;</span> Export ZIP</button>
       <button class="btn tonal" onclick="RM.closeSync();RM.exportXlsx()"><span>&#8681;</span> Export Excel</button>
       <button class="btn tonal" onclick="toggleTheme()">&#9680; Dark / light</button>
       <button class="btn ghost" onclick="RM.closeSync();startTour()">&#63; Take the tour</button>

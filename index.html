@@ -1210,7 +1210,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   <button class="cmdk-trigger" onclick="openCmdk()" title="Search clients, policies &amp; views" aria-label="Search clients, policies and views"><span>&#9906;</span><span class="btlabel"> Search</span><kbd id="cmdkKbd">&#8984;K</kbd></button>
   <button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upload</button>
   <button class="btn tonal" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>
-  <a class="btn tonal" href="/api/export" title="Export Excel" aria-label="Export Excel"><span>&#8681;</span><span class="btlabel"> Export Excel</span></a>
+  <a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></a>
   <div id="phoneSyncWrap" style="position:relative;display:inline-flex">
     <button class="btn tonal" id="phoneSyncBtn" onclick="togglePhoneSync(event)" title="Phone sync: set where Roost auto-saves your phone file, or save a one-time copy" aria-label="Phone sync"><span>&#8645;</span><span class="btlabel"> Phone sync</span></button>
     <div class="palettepop phonepop" id="phoneSyncPop"></div>
@@ -4679,7 +4679,7 @@ const TOUR_STEPS=[
   {ic:'&#9650;',t:'Grow',b:'Prioritized plays to grow the book: cross-sell gaps (clients missing dental, final-expense, etc.) and where new enrollments pay off most.',view:'grow'},
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
-  {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export Excel</b> hands you the whole workbook.'},
+  {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
 ];
 let _tourI=0;
@@ -7136,6 +7136,7 @@ function cmdkCommands(){
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
+    {type:'action',label:'Export ZIP: workbook + one per client',ic:'&#8681;',run:()=>location.href='/api/export/zip'},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
     {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},
     {type:'action',label:'Download clients as CSV',ic:'&#8681;',run:()=>exportTableCsv('cli')},

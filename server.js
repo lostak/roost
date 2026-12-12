@@ -32,7 +32,8 @@ function parsePdfBuffer(buf, fname){
 }
 const ai = require('./ai.js');
 const tailnet = require('./tailnet.js');
-const { writeClientFolders } = require('./clients.js');
+const { writeClientFolders, buildClientSummaries, clientWorkbook, sanitize } = require('./clients.js');
+const { buildZip } = require('./ziplite.js');
 const { sanitizeState: sanitizeFollowups } = require('./followups.js');
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
@@ -232,6 +233,33 @@ function loadStatements() {
   records.sort((a, b) => (a.date < b.date ? -1 : 1));
   if (!TAILNET_ONLY) writeMobileSync(records);
   return records;
+}
+
+// ---- Export ZIP (same layout as HiStak's /api/export/zip) ----
+// One file to keep or hand to a bookkeeper: the full workbook, then Clients/<name>/<name>.xlsx for every client
+// (their policies, new business, residual, chargebacks, net, residual-active status) and a README. Pure (no
+// file system), so Roost Mobile / Android build the same ZIP in the browser. Roost keeps your statement PDFs in
+// your own Statements folder, so they aren't copied in (HiStak adds them because it stores them for you).
+function buildExportZip(records, cfg, stamp) {
+  stamp = stamp || new Date().toISOString().slice(0, 10);
+  const entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(buildSummary(records, cfg)) }];
+  const clients = buildClientSummaries(prepareRecords(records, cfg));
+  const used = new Set(); let clientCount = 0, policyCount = 0;
+  for (const [client, policies] of Object.entries(clients)) {
+    const safe = sanitize(client);
+    let folder = safe, i = 2; while (used.has(folder.toLowerCase())) folder = `${safe} (${i++})`;
+    used.add(folder.toLowerCase());
+    entries.push({ name: `Clients/${folder}/${safe}.xlsx`, data: clientWorkbook(policies) });
+    clientCount++; policyCount += Object.keys(policies).length;
+  }
+  entries.push({ name: 'README.txt', data:
+    `Roost export - ${stamp}\r\n\r\n` +
+    `commissions-${stamp}.xlsx    Full workbook (yearly, statements, carriers, policies)\r\n` +
+    `Clients/<name>/<name>.xlsx   One workbook per client: their policies, new business,\r\n` +
+    `                             residual, chargebacks, net, and residual-active status.\r\n\r\n` +
+    `${clientCount} client folder(s), ${policyCount} policies, from ${records.length} statement(s).\r\n` +
+    `Your statement PDFs stay in the Statements folder on the computer running Roost. Contains client names - store it securely.\r\n` });
+  return { zip: buildZip(entries), clients: clientCount, policies: policyCount };
 }
 
 // ---- Excel export ----
@@ -988,6 +1016,12 @@ const server = http.createServer((req, res) => {
         'Cache-Control': 'no-store',
       });
       return res.end(mobileSyncGzip(recs, config));
+    }
+    if (url === '/api/export/zip') {
+      const stamp = new Date().toISOString().slice(0, 10);
+      const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp);
+      res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="roost-export-${stamp}.zip"` });
+      return res.end(zip);
     }
     if (url === '/api/export') {
       const records = loadStatements();

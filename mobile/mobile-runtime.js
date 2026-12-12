@@ -304,6 +304,22 @@
     }
   };
 
+  // Export ZIP (same file as Roost's /api/export/zip on the laptop): the full workbook plus Clients/<name>/<name>.xlsx.
+  RM.exportZip = async function () {
+    await RM.readyP;
+    var dl = null; try { dl = await claude.use('downloads'); } catch (e) {}
+    if (!dl) { toast('Downloads aren’t available in this view'); return; }
+    try {
+      var stamp = new Date().toISOString().slice(0, 10);
+      var buf = core.buildExportZip(sortedRecs(), Object.assign({}, RM.cfg), stamp).zip;
+      var u8 = new Uint8Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
+      await dl.save({ filename: 'roost-export-' + stamp + '.zip', data: u8 });
+    } catch (e) {
+      if (e && e.code === 'declined') return;
+      toast(e && e.code === 'rate_limited' ? 'A save is already open' : 'Export failed: ' + ((e && e.message) || e));
+    }
+  };
+
   // ---------- where the data came from ----------
   // Roost's status chip reads window.RoostSource and listens for 'roost:source' (index.html: sourceText).
   //   state: syncing | ok | fallback (desktop unreachable, sync file used) | unreachable | error | local
