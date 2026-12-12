@@ -104,6 +104,10 @@ your machine.
   lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
   a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
   CSV, ready for a client call or a carrier dispute.
+- **Time range for every graph** — a From / To bar above the views narrows every time-based graph (Overview,
+  New Business, Residual, Bonuses, Chargebacks, Carriers, Products, Downline, Comparison, Goals) to the dates
+  you pick, with empty periods shown as gaps; Reset goes back to your full history, which grows as new
+  statements come in. Tables, KPIs and reports keep their own periods. Same as HiStak.
 - **Statement-quality warning** — every statement is checked as it's read: line items that don't add up
   to the printed net pay, no date, nothing readable (an unrecognized layout or a scanned image), or mostly
   unrecognized carriers. A statement that reads with low or medium confidence is still filed, but the
@@ -195,6 +199,17 @@ your machine.
   withholding. Type what you paid (or tap **Mark $X paid**) and anything short rolls into the next
   payment. The top line says what to do next: *Pay $14,505 by Jan 15, 2027*, with how much is federal and
   state. Payments are saved with your other tax settings and in the CSV. An estimate, not tax advice.
+  **Add due dates to my calendar** downloads a calendar file (Apple, Google or Outlook) with your next four
+  unpaid payments and reminders a week and a day ahead; dates only, no amounts. A month before a payment
+  is due, Home says so (*Estimated tax: $14,505 due in 26 days*). **Cash Flow** puts each payment on its
+  exact due date with what's still to pay on it (or ✓ if marked paid), payments past your statements at a
+  quarter of the year's tax at your pace so far, and starts the tax reserve from the months of set-aside
+  already banked toward the next payment, not $0. The same as HiStak's tax calendar.
+- **Goals, paced by timeframe** — set a net-paid goal for the year and Goals shows, for the year, this
+  quarter, this month and this week, what you've earned against where the goal says you should be by now,
+  the full target for each, and how many applications each needs at your average commission per app; then
+  how many more applications close the rest of the year, per week, against how many you've been writing.
+  The same as HiStak's.
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the
@@ -511,6 +526,8 @@ switching views lands at the top of the new one.
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
 | **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
+| **Goals** | Your net-paid goal: pace, projected year-end, the pace by year / quarter / month / week with the apps each needs, and the trajectory to December. |
+| **Cash Flow** | The next 12 months of residual against each estimated-tax payment on its exact date (what's left to pay, or ✓ paid), a monthly set-aside and the reserve. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 
 ## Excel export

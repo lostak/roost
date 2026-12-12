@@ -722,4 +722,74 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(JSON.stringify(M.onbClean({ hidden: 'yes', skipped: ['goal', 'goal', 'upload', 7] })), '{"hidden":false,"skipped":["goal"]}', 'saved state is tidied');
 }
 
+// Tax extras: exact due dates any year, Cash Flow's tax column from the plan, Home's reminder, the calendar file.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
+  const { irsDueDate } = require('../aggregate.js');
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
+  const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US');
+  const tx = html.slice(html.indexOf('id="view-taxes"'), html.indexOf('<!-- CASH FLOW -->'));
+  ok(/id="taxIcs" onclick="downloadTaxCalendar\(\)"[^>]*>[^<]*<span[^>]*>&#43;<\/span> Add due dates to my calendar/.test(tx), 'Taxes: "Add due dates to my calendar"');
+  ok(/new TextEncoder\(\)\.encode\(\(mime==='text\/calendar'\?'':'\\ufeff'\)\+text\)/.test(html), 'the calendar file has no byte-order mark');
+  ok(/const taxCard=taxDueCard\(\); if\(taxCard\) cards\.splice\(fu\?1:0,0,taxCard\);/.test(html) && /taxDueCard\(\)\|\|\{t:'Estimate your taxes'/.test(html), 'Home shows the payment due within a month (a new book too)');
+  ok(/const keep=flags\.slice\(0,4\)\.concat\(grow\.slice\(0,Math\.max\(0,4-flags\.length\)\)\);/.test(html), 'Home keeps every flag (calls, tax due, pay to chase, anniversaries) before growth ideas');
+  ok(/renderCashflow\(\); renderWelcome\(\);   \/\/ the tax column and Home's reminder follow what's marked paid/.test(html), 'marking a payment paid updates Cash Flow and Home');
+  ok(!/dueLabel=\{1:'Q4 prior yr'/.test(html) && !/calcTax\(inp\); annualTax=r\.total/.test(html), 'Cash Flow no longer uses fixed labels and a quarter of a flat estimate');
+
+  const M = new Function('fmt0', 'fmtDate', 'MONTHS', 'YS', 'PLANS', [html.match(/const EST_COVERS=\[[^\]]*\];/)[0], html.match(/const EST_DUE_MD=\[[^\]]*\];/)[0], fnSrc('estDueDate'), one('estYearTax'),
+    fnSrc('estSchedule'), html.match(/const EST_SOON_DAYS=\d+;/)[0], html.match(/const estDays=.*;/)[0], html.match(/const estDaysText=.*;/)[0], fnSrc('taxDueCard'), fnSrc('estIcs'), fnSrc('estUpcoming'),
+    html.match(/const EST_FROM=\[[^\]]*\];/)[0], fnSrc('estMonthsBanked'),
+    'function yeYears(){ return YS; } function estPlanFor(Y){ return PLANS[Y.year]; } function isoToday(){ return "2026-12-12"; }',
+    'function estNextDue(t){ for(const Y of YS){ const P=PLANS[Y.year]; const nx=P.rows.find(r=>r.due>=t&&(r.st==="due"||r.st==="short")); if(nx) return Object.assign({},P,{next:nx}); } return null; }'].join('\n')
+    + '; return { estDueDate, estYearTax, estSchedule, taxDueCard, estIcs, estUpcoming, estMonthsBanked };');
+  // due dates: the same as aggregate.js for every payment, 2020-2035
+  const C = M(fmt0, d => d, ['Jan'], [], {});
+  let same = true;
+  for (let y = 2020; y <= 2035; y++) for (let q = 1; q <= 4; q++) if (C.estDueDate(y, q) !== irsDueDate(`${q === 4 ? y + 1 : y}-${['04-15', '06-15', '09-15', '01-15'][q - 1]}`)) same = false;
+  ok(same, 'due dates match aggregate.js (weekends, MLK Day, Emancipation Day), 2020-2035');
+  eq(C.estDueDate(2027, 4), '2028-01-18', 'a Saturday then MLK Day');
+  eq([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(C.estMonthsBanked).join(), '4,1,2,3,1,2,1,2,3,1,2,3', 'months of set-aside banked toward the next payment when a month begins (as HiStak)');
+  // the schedule: plan rows where the year has statements, a quarter of the year's tax at the latest pace after
+  const row = (n, st, o) => Object.assign({ n, st, label: ['1st', '2nd', '3rd', '4th'][n - 1] + ' payment', due: ['2026-04-15', '2026-06-15', '2026-09-15', '2027-01-15'][n - 1], target: null, suggested: null, paid: null, left: 0, catchup: 0 }, o);
+  const P26 = { year: 2026, rows: [row(1, 'paid', { target: 9000, paid: 9000 }), row(2, 'paid', { target: 15000, paid: 6000 }), row(3, 'short', { target: 22000, paid: 6200, left: 800 }),
+    row(4, 'due', { target: 30000, left: 8800, catchup: 800 })] };
+  const S = M(fmt0, d => d, ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], [{ year: 2026 }], { 2026: P26 });
+  eq(S.estYearTax(P26), 30000, 'the year\'s tax at the pace so far');
+  const sch = S.estSchedule(2026, 2027, '2026-12-12');
+  eq(sch.map(r => r.year + ':' + r.n + ':' + r.st + ':' + r.amount).join(' '), '2026:1:paid:0 2026:2:paid:0 2026:3:short:800 2026:4:due:8800 2027:1:later:7500 2027:2:later:7500 2027:3:later:7500 2027:4:later:7500',
+    'the schedule: paid, short (what\'s left), due (with catch-up), then a quarter of the year at your pace');
+  ok(sch[4].due === '2027-04-15' && sch[7].due === '2028-01-18' && sch[3].catchup === 800 && !sch[4].plan, 'later years: exact due dates, marked as at your pace');
+  eq(S.estUpcoming('2026-12-12').map(r => r.year + 'q' + r.n).join(), '2026q4,2027q1,2027q2,2027q3', 'the calendar: the next four unpaid payments');
+  eq(S.taxDueCard('2026-12-12'), null, 'Home: no reminder more than a month out');
+  const card = S.taxDueCard('2026-12-20');
+  ok(card && card.t === 'Estimated tax: $8,800 due in 26 days' && /4th payment for 2026, by 2027-01-15/.test(card.d) && card.view === 'taxes', 'Home: the payment due within a month, how much and when');
+  const ics = S.estIcs(S.estUpcoming('2026-12-12'), Date.UTC(2026, 11, 12));
+  ok(/^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\nPRODID:-\/\/Roost\/\/Estimated tax\/\/EN\r\n/.test(ics) && ics.endsWith('END:VCALENDAR\r\n'), 'calendar file: an iCalendar file');
+  eq((ics.match(/BEGIN:VEVENT/g) || []).length, 4, 'calendar file: four payments');
+  ok(ics.includes('UID:1040es-2026-q4@roost') && ics.includes('DTSTART;VALUE=DATE:20270115') && ics.includes('DTEND;VALUE=DATE:20270116') && ics.includes('TRIGGER:-P6DT15H'),
+    'calendar file: stable ids, all-day on the due date, reminders a week and a day ahead');
+  ok(!/\$|8800|8,800/.test(ics) && ics.split('\r\n').every(l => l.length <= 75), 'calendar file: no amounts; lines folded at 75');
+}
+
+// Goals: pace by timeframe (HiStak's goal breakdown) and the applications it takes.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
+  ok(/id="goalKpis"><\/div>\n\s*<div class="card chart-card tablecard" id="goalBreakdownCard"[\s\S]*?id="goalBreakdown"[\s\S]*?id="goalAppsAnalysis"/.test(html), 'Goals: a Pace by timeframe card under the KPIs');
+  ok(/_goalCtx=\{[^\n]*\};\n  renderGoalBreakdown\(_goalCtx\);/.test(html), 'it renders with the goal');
+  ok(/ytdEnr=sum\('enrollments'\);/.test(html) && !/sum\('applications'\)|r\.applications/.test(html), 'applications come from the series\' enrollments (they read 0 before)');
+  ok(/<table class="mcards">'\+thead\(\['Timeframe','Earned so far','On pace by now','Full target','Status','Apps \/ period'\]\)/.test(html), 'a table that becomes cards on a phone');
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const M = new Function('MONTHS', fnSrc('goalBreakdownRows') + '; return goalBreakdownRows;')(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+  // $1,000 a week through Wed Nov 18, 2026 (47 statements), 100 apps for $50,000 of new business; goal $52,000
+  const rows = []; for (let t = Date.UTC(2026, 0, 7); t <= Date.UTC(2026, 10, 18); t += 7 * 864e5) rows.push({ date: new Date(t).toISOString().slice(0, 10), net: 1000 });
+  const R = M({ year: 2026, goal: 52000, rows, ytdNew: 50000, ytdEnr: 100, asOf: '2026-11-18' });
+  eq(R.map(r => r.t + ' ' + r.label).join(), 'year 2026,quarter Q4 2026,month Nov 2026,week of 11/16', 'year, quarter, month and the week (from Monday)');
+  ok(R[0].earned === rows.length * 1000 && R[0].target === 52000 && Math.abs(R[0].onPace - 52000 * 322 / 365) < 0.01, 'year: earned, full target, on pace by today\'s share of the year');
+  ok(R[1].earned === 7000 && R[1].target === 13000 && R[2].earned === 3000 && Math.abs(R[2].onPace - 52000 / 12 * 18 / 30) < 0.01, 'quarter and month: only what fell in them');
+  ok(R[3].earned === 1000 && Math.abs(R[3].frac - 3 / 7) < 1e-9 && R[3].delta > 0, 'week: Monday to Sunday, ahead after a $1,000 Wednesday');
+  eq(R.map(r => r.apps).join(), '104,26,9,2', 'apps per period at $500 an app (rounded up)');
+  ok(M({ year: 2026, goal: 52000, rows, ytdNew: 0, ytdEnr: 0, asOf: '2026-11-18' }).every(r => r.apps === null), 'no apps yet: no per-app figure');
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
