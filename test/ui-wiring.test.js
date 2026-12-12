@@ -230,4 +230,30 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.deepStrictEqual(parseRoute('#/changes/2026-08'), { view: 'changes', arg: '2026-08' }); n++;
 }
 
+// Retention: a call list of upcoming policy anniversaries (30/60/90 days, CSV), flagged on Home.
+{
+  const fn = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const annRows = new Function(fn('annRows') + '; return annRows;')();
+  const ordinal = new Function(html.match(/function ordinal\(n\)\{.*\}/)[0] + '; return ordinal;')();
+  const isoToday = new Function(html.match(/function isoToday\(now\)\{.*\}/)[0] + '; return isoToday;')();
+  const A = { list: [{ policy: 'A', date: '2026-12-10' }, { policy: 'B', date: '2026-12-12' }, { policy: 'C', date: '2027-01-11' }, { policy: 'D', date: '2027-02-10' }] };
+  const got = annRows(A, 30, '2026-12-12');
+  assert.deepStrictEqual(got.map(x => x.policy + ':' + x.days_away), ['B:0', 'C:30'], 'today through 30 days out; past dates drop off'); n++;
+  assert.strictEqual(annRows(A, 60, '2026-12-12').length, 3, '60 days'); n++;
+  assert.deepStrictEqual(annRows(null, 60, '2026-12-12'), [], 'no data, no rows'); n++;
+  assert.strictEqual(A.list[0].days_away, undefined, 'annRows does not modify the summary'); n++;
+  assert.deepStrictEqual([1, 2, 3, 4, 11, 12, 13, 21, 22, 101].map(ordinal), ['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '101st']); n++;
+  assert.strictEqual(isoToday(new Date(2026, 11, 12, 23, 30)), '2026-12-12', 'today is the local date, not UTC'); n++;
+
+  const ret = html.slice(html.indexOf('id="view-retention"'), html.indexOf('id="view-value"'));
+  for (const id of ['annCard', 'annDays', 'annCsvBtn', 'annFams', 'annTable']) { assert.ok(ret.includes(`id="${id}"`), `Retention has #${id}`); n++; }
+  assert.ok(/segPick\('#annDays','d',v=>\{ ANN_DAYS=Number\(v\)\|\|60; renderAnniversaries\(\); \}\)/.test(html), '30/60/90 days re-renders the list'); n++;
+  assert.ok(/onclick="exportAnnCsv\(\)"/.test(html) && /function exportAnnCsv\(\)\{[\s\S]*?annRows\(A,ANN_DAYS,isoToday\(\)\)[\s\S]*?saveTextFile\(/.test(html), 'CSV is the rows shown'); n++;
+  assert.ok(/a\.ann-cli[\s\S]*?gotoView\('clients'\); openClient\(/.test(html), 'client names open the client'); n++;
+  assert.ok(/function renderRetention\(\)\{[\s\S]*?renderAnniversaries\(\);/.test(html), 'renderRetention fills the list'); n++;
+  assert.ok(/annRows\(DATA\.retention&&DATA\.retention\.anniversaries,30,isoToday\(\)\)/.test(html) && /view:'retention', sec:'annCard'/.test(html),
+    'Home flags the next 30 days and jumps to the list'); n++;
+  assert.ok(/onclick="gotoView\('\$\{c\.view\}'\)\$\{c\.sec\?`;scrollToSection\('\$\{c\.sec\}'\)`:''\}"/.test(html), 'Home cards can land on a section'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);

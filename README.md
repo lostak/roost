@@ -103,6 +103,14 @@ your machine.
   one line ("October pay up $412 vs September: 3 new MA apps, 1 chargeback") that opens the card, and
   the card has its own address: `#/changes` for the latest finished month, `#/changes/2026-08` for
   another, so a bookmark, the weekly digest or the phone can link straight to it.
+- **Policy anniversaries, as a call list** — Retention lists the in-force policies whose
+  anniversary falls in the next 30, 60 or 90 days, soonest first, with what to talk about: Med Supp
+  premiums usually go up on the anniversary (call first; re-shop if it jumps), annuity rates renew
+  and the free-withdrawal window opens, life is due an annual review. Each row shows the client
+  (one click to their page), carrier, policy year and the residual it paid in the last 12 months,
+  and the list downloads as CSV. Medicare Advantage and Part D renew in January, so they're left
+  out. Home flags the next 30 days under *Money on the table*. The start date is the policy's first
+  initial commission, so policies written before your earliest statement aren't listed.
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the

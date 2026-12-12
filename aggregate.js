@@ -352,6 +352,49 @@ function buildMonthChanges(records, opts) {
   return out;
 }
 
+// ---- Policy anniversaries: a call list ----
+// A policy's anniversary is when Med Supp premiums usually go up (a re-shop or reassurance call),
+// an annuity's rate renews and its free-withdrawal window opens, and life coverage is due an annual
+// review. The start date is the policy's first initial commission; policies with none on file (written
+// before your earliest statement) have no known start and aren't listed.
+// Medicare Advantage and Part D renew every January (AEP), not on an anniversary, so they're left out.
+const ANNIV_WHY = {
+  'Med Supp': ['Rate increase: re-shop or reassure', 'Premium increases usually land on the anniversary. Call before the new rate does; re-shop if it jumps.'],
+  'Annuity': ['Rate renewal, free withdrawal', 'The crediting rate renews and the free-withdrawal window opens. Review the rate and any income plans.'],
+  'Life / Final Expense': ['Annual review, beneficiaries', 'Annual review: beneficiaries, coverage amount, anyone else in the household.'],
+  'Hospital / Supplemental': ['Annual check-in', 'Annual check-in: claims, whether the coverage still fits, room for another plan.'],
+  'Dental / Vision': ['Use the benefits, plan fit', 'Benefits renew: remind them to use them, and check the plan still fits.'],
+};
+function buildAnniversaries(pols, records, asOf, opts) {
+  opts = opts || {};
+  const DAYS = opts.days || 150, DAY = 864e5, ms = d => Date.parse(d + 'T00:00:00Z');
+  const out = { as_of: asOf, days: DAYS, list: [], count: 0 };
+  if (!asOf || asOf === '0000-00-00' || !pols.length) return out;
+  const t0 = ms(asOf), res12 = {};
+  for (const r of records) if (r && r.date && !r.pending && t0 - ms(r.date) < 365 * DAY && ms(r.date) <= t0)
+    for (const it of (r.items || [])) if (it.policy && it.section === 'commission') res12[it.policy] = (res12[it.policy] || 0) + num(it.payable);
+  for (const p of pols) {
+    if (!ANNIV_WHY[p.family] || p.hasChargeback || p.reenrolled || !p.policy) continue;
+    const start = p.firstAdvance;
+    if (!start) continue;
+    // in force: still paying residual, or an up-front-only policy still inside its first two years
+    const inForce = p.status === 'Yes' || (p.status === 'No Residual' && t0 - ms(start) <= 730 * DAY);
+    if (!inForce) continue;
+    const [y, m, d] = start.split('-').map(Number);
+    let yr = Number(asOf.slice(0, 4)) - y, next;
+    for (;;) { if (yr < 1) yr = 1; next = new Date(Date.UTC(y + yr, m - 1, Math.min(d, new Date(Date.UTC(y + yr, m, 0)).getUTCDate()))); if (next.getTime() >= t0) break; yr++; }
+    const inDays = Math.round((next.getTime() - t0) / DAY);
+    if (inDays > DAYS) continue;
+    out.list.push({ client: p.client, policy: p.policy, carrier: p.carrier, product: p.product, family: p.family,
+      start, date: next.toISOString().slice(0, 10), year: yr, in_days: inDays,
+      residual_12m: round2(res12[p.policy] || 0), topic: ANNIV_WHY[p.family][0], why: ANNIV_WHY[p.family][1] });
+  }
+  out.list.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.residual_12m - a.residual_12m));
+  out.count = out.list.length;
+  out.list = out.list.slice(0, opts.list || 400);
+  return out;
+}
+
 function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
@@ -1156,6 +1199,7 @@ function buildSummary(allRecords, config) {
       at_risk_count: atRisk.length, at_risk_dollars: round2(atRisk.reduce((s, x) => s + x.at_risk, 0)) },
     by_carrier: byCarrierRet, by_family: byFamily,
     at_risk: atRisk.slice(0, 200), lapses: lapses.slice(0, 200),
+    anniversaries: buildAnniversaries(pols, records, latestDate),
   };
   // per-(date, family) series for By Product time charts
   const psMap = {};
@@ -1978,4 +2022,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, buildMonthChanges };
+module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries };

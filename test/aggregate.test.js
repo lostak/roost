@@ -2,7 +2,7 @@
 // Aggregate tests — zero dependencies, synthetic records only (no PII).
 // Run: node test/aggregate.test.js
 const assert = require('assert');
-const { buildSummary, buildMonthChanges } = require('../aggregate.js');
+const { buildSummary, buildMonthChanges, buildAnniversaries } = require('../aggregate.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -219,6 +219,48 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   const mc = buildMonthChanges(monthlyRecs);
   eq(mc.months[mc.months.length - 1].partial, false, 'changes: monthly cadence — latest month is complete');
   eq(mc.default_key, '2026-03', 'changes: monthly cadence — default is the latest month');
+}
+
+// ---- Policy anniversaries (a call list) ----
+{
+  const MS = 'AETNA MEDICARE SUPP PLAN G', MA = 'HUMANA MEDADVANTAGE', FE = 'AMERICO FINAL EXPENSE WL';
+  const it = (sec, pol, cli, prod, amt) => item(sec, pol, cli, prod, 'Aetna', amt);
+  const recs = [];
+  for (let i = 0; i <= 12; i++) {   // monthly statements, 2025-01-05 .. 2026-01-05
+    const y = 2025 + Math.floor(i / 12), m = (i % 12) + 1, date = `${y}-${String(m).padStart(2, '0')}-05`;
+    const items = [];
+    if (i === 0) items.push(it('advances', 'L1', 'LIFE, LOU', FE, 300));
+    if (i >= 1) items.push(it('commission', 'L1', 'LIFE, LOU', FE, 10));
+    if (i === 1) items.push(it('advances', 'S1', 'SUPP, SUE', MS, 200), it('advances', 'M1', 'ADV, AL', MA, 600), it('advances', 'Z1', 'GONE, ZED', MS, 150));
+    if (i >= 2) items.push(it('commission', 'S1', 'SUPP, SUE', MS, 20), it('commission', 'M1', 'ADV, AL', MA, 25));
+    if (i >= 2 && i <= 5) items.push(it('commission', 'Z1', 'GONE, ZED', MS, 15));             // stopped paying mid-2025
+    if (i === 2) items.push(it('advances', 'C1', 'CLAW, CY', MS, 180));
+    if (i === 4) items.push(it('chargebacks', 'C1', 'CLAW, CY', MS, -180));
+    items.push(it('commission', 'X1', 'OLD, OLIVE', MS, 18));                                  // on the books before the first statement
+    if (i === 3) items.push(it('advances', 'Y1', 'LATE, YVES', MS, 160));
+    if (i >= 4) items.push(it('commission', 'Y1', 'LATE, YVES', MS, 12));
+    recs.push(mk(date, items));
+  }
+  const A = buildSummary(recs, {}).retention.anniversaries;
+  eq(A.as_of, '2026-01-05', 'anniversaries: counted from the latest statement');
+  const by = Object.fromEntries(A.list.map(x => [x.policy, x]));
+  eq(Object.keys(by).sort().join(','), 'L1,S1,Y1', 'anniversaries: in-force Med Supp / life only; MA, clawed-back, lapsed and no-initial-on-file policies are left out');
+  eq(by.S1.date, '2026-02-05', 'anniversaries: one year after the first initial commission');
+  eq(by.S1.in_days, 31, 'anniversaries: days from the latest statement');
+  eq(by.S1.year, 1, 'anniversaries: policy year');
+  eq(by.S1.residual_12m, 20 * 11, 'anniversaries: residual paid in the last 12 months');
+  ok(/re-shop/.test(by.S1.topic) && /rate/i.test(by.S1.why), 'anniversaries: Med Supp says why to call');
+  eq(by.L1.date, '2026-01-05', 'anniversaries: an anniversary on the latest statement date counts (today)');
+  eq(by.L1.in_days, 0, 'anniversaries: zero days away');
+  eq(by.Y1.date, '2026-04-05', 'anniversaries: 90 days out is still listed (the page picks 30/60/90)');
+  eq(A.list.map(x => x.policy).join(','), 'L1,S1,Y1', 'anniversaries: soonest first');
+  // Leap day: Feb 29 falls on Feb 28 in other years; the window caps how far ahead it looks.
+  const leap = buildAnniversaries([{ policy: 'LP', client: 'LEAP, ANN', family: 'Med Supp', status: 'Yes', firstAdvance: '2024-02-29' }],
+    [mk('2024-02-29', [it('advances', 'LP', 'LEAP, ANN', MS, 100)]), mk('2025-02-01', [it('commission', 'LP', 'LEAP, ANN', MS, 9)])], '2025-02-01');
+  eq(leap.list[0].date, '2025-02-28', 'anniversaries: Feb 29 starts land on Feb 28');
+  eq(buildAnniversaries([{ policy: 'LP', client: 'LEAP, ANN', family: 'Med Supp', status: 'Yes', firstAdvance: '2024-09-01' }], [mk('2024-09-01', [])], '2025-02-01').count, 0,
+    'anniversaries: nothing beyond the look-ahead window');
+  eq(buildAnniversaries([], [], '0000-00-00').count, 0, 'anniversaries: an empty book');
 }
 
 console.log('aggregate: ' + n + ' checks passed');

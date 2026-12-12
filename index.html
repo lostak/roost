@@ -178,6 +178,34 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 @media(max-width:640px){.wel-change{display:grid;grid-template-columns:auto 1fr auto;row-gap:8px;padding:12px 14px}
   .wel-change .wc-badge{grid-column:1;grid-row:1;justify-self:start}.wel-change .hc-arrow{grid-column:3;grid-row:1}
   .wel-change .wc-text{grid-column:1/-1;grid-row:2}}
+.ann-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ann-head h3{margin:0;flex:1 1 auto}
+.ann-head .btn{padding:7px 13px}
+.ann-fams{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ann-fams .chip{font-weight:600}
+#annTable th,#annTable td{text-align:left}
+#annTable th.num,#annTable td.num{text-align:right}
+#annTable td.when{white-space:nowrap}
+#annTable td small{display:block;color:var(--on-surface-var);font-size:11.5px;margin-top:2px}
+#annTable td.topic{white-space:normal;min-width:180px;color:var(--on-surface-var)}
+#annTable td.num small{display:none}
+.ann-fams .hint{align-self:center;font-size:12.5px;margin:0 0 0 4px}
+#annTable a.ann-cli{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
+#annTable a.ann-cli:hover{color:var(--primary);border-bottom-color:var(--primary)}
+@media(max-width:640px){
+  #annCard .tablecard table#annTable{min-width:0}
+  #annTable thead{display:none}
+  #annTable tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 2px;border-bottom:1px solid var(--outline-var)}
+  #annTable tbody tr:hover{background:none}
+  #annTable td{border:none;padding:0;white-space:normal}
+  #annTable td.who{grid-column:1;grid-row:1}
+  #annTable td.when{grid-column:2;grid-row:1;text-align:right}
+  #annTable td.pol{grid-column:1;grid-row:2}
+  #annTable td.num{grid-column:2;grid-row:2}
+  #annTable td.num small{display:block}
+  #annTable td.topic{grid-column:1/-1;grid-row:3;min-width:0}
+  #annTable tr.emptyrow{display:block}
+}
 .welchip{font-size:13px;font-weight:600;color:var(--on-surface);background:var(--surface-1);border:1px solid var(--glass-brd);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,color .15s}
 .welchip:hover{border-color:var(--accent);color:var(--accent)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
@@ -1440,6 +1468,16 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <h3>&#9888;&#65038; At-risk: Medicare Advantage in the rapid-disenrollment window</h3>
           <p class="hint">Written within ~90 days &mdash; a disenrollment here reverses the entire initial commission shown.</p>
           <table id="retRiskTable"></table>
+        </div>
+        <div class="card chart-card" id="annCard">
+          <div class="ann-head">
+            <h3>&#8635; Coming up: policy anniversaries</h3>
+            <div class="seg" id="annDays" role="group" aria-label="How far ahead"><button data-d="30">30 days</button><button data-d="60" class="on">60 days</button><button data-d="90">90 days</button></div>
+            <button class="btn ghost" id="annCsvBtn" onclick="exportAnnCsv()" title="Download this call list as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
+          </div>
+          <p class="hint" id="annHint">Med Supp premiums usually go up on the policy anniversary, annuity rates renew, and life coverage is due a review. A call before the date keeps the client. Medicare Advantage and Part D renew in January (AEP), so they aren't listed.</p>
+          <div class="ann-fams" id="annFams"></div>
+          <div class="tablecard"><table id="annTable"></table></div>
         </div>
         <div class="card chart-card tablecard">
           <h3>By carrier</h3>
@@ -3724,7 +3762,7 @@ function renderWelcome(){
   const set=(id,html)=>{const el=document.getElementById(id); if(el)el.innerHTML=html;};
   const lifeNet=(DATA.years||[]).reduce((s,y)=>s+(y.net||0),0);
   const pers=R.persistency, persPct=pers!=null?Math.round(pers*100):null, persLow=pers!=null&&pers<0.6;
-  const card=c=>`<div class="hubcard" onclick="gotoView('${c.view}')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">${c.ic}</span><span class="hc-t">${esc(c.t)}</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">${esc(c.d)}</div></div>`;
+  const card=c=>`<div class="hubcard" onclick="gotoView('${c.view}')${c.sec?`;scrollToSection('${c.sec}')`:''}" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">${c.ic}</span><span class="hc-t">${esc(c.t)}</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">${esc(c.d)}</div></div>`;
   const kpi=k=>`<div class="card kpi kpi-go" onclick="gotoView('${k[3]}')" role="button" tabindex="0" title="Open ${esc(k[0])}"><div class="label">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`;
 
   if(isNew){
@@ -3779,8 +3817,17 @@ function renderWelcome(){
       const sum=audit.underpaid.reduce((a,u)=>a+Math.abs(Number(u.shortfall)||0),0);
       cards.push({t:`${n} residual${n>1?'s':''} below the usual norm`+(sum>0.5?` · ~${money(sum)} short`:''), d:'A carrier may have underpaid — worth a check against the statement.', view:'audit', ic:'$'}); }
     (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
+    const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
+    if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length;
+      cards.push({t:`${ann.length} policy anniversar${ann.length===1?'y':'ies'} in the next 30 days`,
+        d:ms?`${ms} Med Supp: rates usually rise on the anniversary. Call first and the client stays.`:'A quick call before the date keeps the client and opens a review.',
+        view:'retention', sec:'annCard', ic:'&#8635;'}); }
     if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
-    set('welMoney', cards.length ? cards.map(card).join('') : '<p class="hint">Nothing flagged right now — your book looks clean.</p>');
+    // keep the row to four cards: flags first, then as many growth ideas as fit (at least one)
+    const isGrow=c=>c.view==='grow', flags=cards.filter(c=>!isGrow(c)), grow=cards.filter(isGrow);
+    const keep=flags.length+grow.length>4?flags.slice(0,3).concat(grow.slice(0,Math.max(1,4-Math.min(flags.length,3)))):cards;
+    const shown=cards.filter(c=>keep.includes(c));
+    set('welMoney', shown.length ? shown.map(card).join('') : '<p class="hint">Nothing flagged right now — your book looks clean.</p>');
     set('welKpis', [
       ['Net paid · '+(Y.year||''), money(Y.net), 'actual, this year', 'overview'],
       ['New business', money(Y.advances), 'up-front', 'newbusiness'],
@@ -4874,6 +4921,51 @@ function renderProducts(){
 
 // ================= RETENTION & CHARGEBACKS =================
 function pctColor(v){return v>=.7?'#2e7d5b':v>=.5?'#c0872f':'#b3261e';}
+// ---- Policy anniversaries (call list). DATA.retention.anniversaries comes from aggregate.js
+// (buildAnniversaries), up to 150 days past the latest statement; the card shows the next 30/60/90 days from today.
+let ANN_DAYS=60;
+function isoToday(now){ const d=now?new Date(now):new Date(); return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())).toISOString().slice(0,10); }
+function annRows(A,days,today){
+  const t=Date.parse(today+'T00:00:00Z');
+  return ((A&&A.list)||[]).map(x=>Object.assign({},x,{days_away:Math.round((Date.parse(x.date+'T00:00:00Z')-t)/864e5)}))
+    .filter(x=>x.days_away>=0&&x.days_away<=days);
+}
+function ordinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function annWhen(d){ return d===0?'today':d===1?'tomorrow':`in ${d} days`; }
+function renderAnniversaries(){
+  const card=$('#annCard'); if(!card) return;
+  const A=DATA&&DATA.retention&&DATA.retention.anniversaries;
+  if(!A||!(A.list||[]).length){ card.style.display='none'; return; }
+  card.style.display='';
+  const rows=annRows(A,ANN_DAYS,isoToday());
+  const fam={}; rows.forEach(r=>fam[r.family]=(fam[r.family]||0)+1);
+  $('#annFams').innerHTML=rows.length?Object.entries(fam).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<span class="chip">${n} ${esc(f)}</span>`).join('')
+    +`<span class="hint">${fmt0(rows.reduce((s,r)=>s+r.residual_12m,0))} residual in the last 12 months on these</span>`:'';
+  $('#annCsvBtn').disabled=!rows.length;
+  const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
+  $('#annTable').innerHTML=rows.length
+    ? '<thead><tr><th>When</th><th>Client</th><th>Policy</th><th class="num">Residual, last 12 mo</th><th>Talk about</th></tr></thead>'
+      +'<tbody>'+rows.map(r=>`<tr><td class="when">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
+        +`<td class="who">${known.has(r.client)?`<a href="#" class="ann-cli" data-client="${esc(encodeURIComponent(r.client))}">${titleize(r.client)}</a>`:titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
+        +`<td class="pol"><span class="chip">${esc(r.carrier)}</span><small>${esc((r.product||'').slice(0,30))}</small></td>`
+        +`<td class="num">${r.residual_12m?fmt(r.residual_12m)+'<small>last 12 mo</small>':'&mdash;'}</td>`
+        +`<td class="topic" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
+    : `<tbody><tr class="emptyrow"><td colspan="5">No policy anniversaries in the next ${ANN_DAYS} days.${ANN_DAYS<90?' <button class="btn tonal" onclick="document.querySelector(\'#annDays button[data-d=&quot;90&quot;]\').click()">Look 90 days ahead</button>':''}</td></tr></tbody>`;
+}
+function exportAnnCsv(){
+  const A=DATA&&DATA.retention&&DATA.retention.anniversaries, rows=annRows(A,ANN_DAYS,isoToday());
+  const csv=toCsv(['Anniversary','Days away','Client','Line of business','Carrier','Product','Policy','Policy year','Residual last 12 months','Talk about'],
+    rows.map(r=>[r.date,r.days_away,r.client||'',r.family||'',r.carrier||'',r.product||'',r.policy||'',r.year,r.residual_12m||0,r.why||'']));
+  return saveTextFile(`roost-anniversaries-next-${ANN_DAYS}-days-${isoToday()}.csv`,csv,'text/csv');
+}
+(function wireAnniversaries(){
+  const seg=document.getElementById('annDays'); if(!seg) return;
+  segPick('#annDays','d',v=>{ ANN_DAYS=Number(v)||60; renderAnniversaries(); });
+  document.getElementById('annTable').addEventListener('click',e=>{
+    const a=e.target.closest('a.ann-cli'); if(!a) return;
+    e.preventDefault(); gotoView('clients'); openClient(decodeURIComponent(a.dataset.client));
+  });
+})();
 function renderRetention(){
   ['retPersist','retClaw'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});
   const R=DATA.retention||{totals:{},by_carrier:[],by_family:[],at_risk:[],lapses:[]};
@@ -4897,6 +4989,7 @@ function renderRetention(){
   charts.retClaw=new Chart($('#retClawChart'),{type:'bar',data:{labels:cbc.map(c=>c.key),
     datasets:[{label:'Clawed back',data:cbc.map(c=>c.chargebacks),backgroundColor:'#b3261e'}]},options:baropts(false,false)});
 
+  renderAnniversaries();
   $('#retRiskTable').innerHTML=(R.at_risk&&R.at_risk.length)
     ? thead(['Client','Carrier','Product','At risk','Written','Days ago'])
       +'<tbody>'+R.at_risk.map(x=>`<tr><td>${esc(x.client)}</td><td><span class="chip">${esc(x.carrier)}</span></td>
