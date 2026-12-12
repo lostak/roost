@@ -395,4 +395,25 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(buildCarrierCheck(recs, [], '0000-00-00').carriers.length, 0, 'check: no statements');
 }
 
+// Client search rows: each client's latest payment (newest statement they're on, all their policies added up).
+{
+  const two = [
+    mk('2026-03-04', [item('advances', 'C1', 'SEARCH, CARA', 'HUMANA MEDADVANTAGE', 'Humana', 300),
+                      item('advances', 'C2', 'SEARCH, CARA', 'AETNA MED SUPP', 'Aetna', 200)]),
+    mk('2026-04-01', [item('commission', 'C1', 'SEARCH, CARA', 'HUMANA MEDADVANTAGE', 'Humana', 25),
+                      item('commission', 'C2', 'SEARCH, CARA', 'AETNA MED SUPP', 'Aetna', 18.5),
+                      item('commission', 'C2', 'SEARCH, CARA', 'AETNA MED SUPP', 'Aetna', 1.5)]),
+    mk('2026-03-18', [item('commission', 'C1', 'SEARCH, CARA', 'HUMANA MEDADVANTAGE', 'Humana', 24)]),   // out of order on purpose
+    mk('2026-04-08', [item('chargebacks', 'D1', 'SEARCH, DAN', 'WELLCARE PDP', 'Wellcare', -40),
+                      item('advances', 'D1', 'SEARCH, DAN', 'WELLCARE PDP', 'Wellcare', 80)]),
+    mk('2026-04-15', [item('commission', 'C1', 'SEARCH, CARA', 'HUMANA MEDADVANTAGE', 'Humana', 9)], { pending: true }),
+  ];
+  const L = buildSummary(two, {}).clients.list, cara = L.find(c => c.client === 'SEARCH, CARA'), dan = L.find(c => c.client === 'SEARCH, DAN');
+  ok(cara.last_paid && cara.last_paid.date === '2026-04-01', 'client search: latest payment is the newest statement, not file order nor a pending one');
+  eq(cara.last_paid.amount, 45, 'client search: every policy and line on that statement adds up');
+  const c2 = cara.detail.find(p => p.policy === 'C2');
+  ok(c2.last_date === '2026-04-01' && c2.last_amount === 20, 'client search: each policy has its own latest payment');
+  ok(dan.last_paid.date === '2026-04-08' && dan.last_paid.amount === 40, 'client search: a statement with a clawback and an advance nets out');
+}
+
 console.log('aggregate: ' + n + ' checks passed');

@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check').split(',');
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,search').split(',');
 
 (async () => {
   const b = await chromium.launch();
@@ -24,6 +24,17 @@ const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check')
   await p.goto('http://roost.demo/');
   await p.waitForSelector('#content', { state: 'visible' });
   for (const v of VIEWS) {
+    if (v === 'search') {
+      // Client search as it looks on the phone: one tap on Search, a misspelled name, the matches.
+      await p.setViewportSize({ width: 390, height: 700 });
+      await p.evaluate(() => gotoView('overview'));
+      await p.click('.cmdk-trigger'); await p.waitForTimeout(150);
+      await p.keyboard.type('smaple'); await p.waitForTimeout(300);
+      await p.screenshot({ path: path.join(__dirname, 'screenshot-search.png') });
+      await p.keyboard.press('Escape'); await p.setViewportSize({ width: 1360, height: 860 });
+      console.log('saved', v);
+      continue;
+    }
     await p.evaluate(v => gotoView(v), v);
     await p.waitForTimeout(700);
     await p.screenshot({ path: path.join(__dirname, `screenshot-${v}.png`) });

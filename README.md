@@ -90,6 +90,12 @@ your machine.
   (Ctrl/⌘-K for everything else). The Policies and Clients tables download as CSV
   with your search and filter applied (all matching rows, not just the first
   page), and say plainly when nothing matches, with a one-click way back.
+- **Client search** — tap **Search** in the top bar from any view (Ctrl/⌘-K on the desktop) and
+  type a client's name, a policy number (the last few digits are enough), a carrier or a product.
+  Typos are forgiven (`smaple alcie` finds *Sample, Alice*). The top matches show whether the client's
+  policies are still paying and their latest payment; pick one to open the client, with the policy
+  that matched highlighted. Clients you opened lately are listed before you type, and on the phone
+  the back button closes the search.
 - **Little things** — download any chart as a PNG (hover the chart), click a
   summary KPI to jump to its detail section, a mobile back-to-top button, and a
   Contact / feedback form (bug reports & feature requests).
@@ -183,6 +189,8 @@ your machine.
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
+<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment">
+
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
 `CHARTJS=/path/to/chart.umd.js` if the Chart.js CDN is unreachable).
@@ -268,7 +276,8 @@ reached, Roost reads a file from a cloud-synced folder instead:
   USB, Drive in a browser) and pick it from **⇅ → Sync from desktop**. Save a new one after new statements.
 
 Statements live in the app's private storage on the phone. PDFs uploaded on the phone are parsed there
-and only their numbers are kept; they don't flow back to the computer. The AI summary/ask isn't
+and only their numbers are kept; they don't flow back to the computer. **Search** in the top bar finds a
+client by name, policy number, carrier or product from any screen. The AI summary/ask isn't
 available on the phone (anomaly flags still work). Details in [`android/README.md`](android/README.md).
 
 `mobile/` also builds **Roost Mobile**, the same page as a Claude artifact that syncs through Claude's
@@ -539,7 +548,7 @@ Zero-dependency suites: `parser` and `corpus` (statement parsing against fixture
 credit, split shares, downline-only-in-combined, and existing business on short histories),
 and `ui-wiring` — static checks over `index.html` that every click target resolves to a real
 view/element, in-page scrolling is header-aware, and the home page's hero, trip card, and KPIs
-navigate. Both release workflows run `npm test` before building.
+navigate, plus the client search's matching (names, policy numbers, carriers, products, typos). Both release workflows run `npm test` before building.
 
 ## License
 

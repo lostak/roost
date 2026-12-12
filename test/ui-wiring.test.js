@@ -348,4 +348,90 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(rows.every(r => r.length === 12) && rows[0][0] === 'Humana' && rows[0][5] === 'Missed', 'CSV: carrier, plain-English kind, every column'); n++;
 }
 
+// Client search: one tap on Search (Ctrl K on desktop) finds a client by name, policy number, carrier or
+// product, typos forgiven, with status and latest payment, and opens the client page.
+{
+  assert.ok(/<button class="cmdk-trigger" onclick="openCmdk\(\)"/.test(html), 'Search sits in the app bar on every view'); n++;
+  assert.ok(/\.appbar\{position:sticky;top:0/.test(html), 'the app bar stays on screen, so Search is one tap away'); n++;
+  assert.ok(/class="cmdk-x" onclick="closeCmdk\(\)"/.test(html) && /@media \(max-width:640px\)\{\n  \.cmdk-ov\{[\s\S]*?\.cmdk-x\{display:block\}[\s\S]*?\.cmdk-hint\{display:none\}/.test(html), 'phone: full-width sheet with Cancel, no keyboard hints'); n++;
+  assert.ok(/id="cmdkInput" type="search" enterkeyhint="go"/.test(html), 'phone keyboard shows Go'); n++;
+  assert.ok(/history\.pushState\(\{cmdk:1\}/.test(html) && /window\.addEventListener\('popstate',e=>\{\n  if\(_cmdkSwallow>0\)[\s\S]*?closeCmdk\(\); \}\n\},true\);/.test(html), 'Android Back closes the search instead of leaving the view'); n++;
+  assert.ok(/function cmdkRun\(i\)\{[\s\S]*?closeCmdk\(\(\)=>\{/.test(html), 'picking a result drops the search history entry first, then goes'); n++;
+  assert.ok(/function cmdkOpenClient\(name,policy\)\{\n  const was=_routing; _routing=true; try\{ gotoView\('clients'\); \} finally\{ _routing=was; \}\n  openClient\(name,policy\);/.test(html), 'a client result opens the client page, one Back step from where you were'); n++;
+  assert.ok(/function openClient\(name,policy\)\{[\s\S]*?rememberClient\(c\.client\);[\s\S]*?class="hitrow"/.test(html), 'the client page marks the policy that matched, and remembers the client for next time'); n++;
+  assert.ok(/const cli=clientSearch\(list,q,8\)/.test(html), 'the palette shows the top 8 clients'); n++;
+  assert.ok(!/\.slice\(0,300\)\.map\(c=>\(\{\s*type:'client'/.test(html), 'the old name-only client list is gone'); n++;
+
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const store = {};
+  const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmtDateSrc = html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
+  const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', [fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
+    html.match(/let _srchIdx=null,_srchFor=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
+    one('recentClients'), one('rememberClient'), one('cmdkClientItem'), fnSrc('cmdkResults')].join('\n')
+    + '; return { srchWords, srchDist, srchWord, clientSearch, cliState, srchDate, recentClients, rememberClient, cmdkResults };');
+  const pol = (policy, carrier, product, family) => ({ policy, carrier, product, family });
+  const list = [
+    { client: 'SAMPLE, ALICE', net: 900, policies: 2, active: 2, lapsed: 0, chargebacks: 0, carriers: ['Humana', 'Aetna'],
+      detail: [pol('D1042', 'Humana', 'HUMANA MEDADVANTAGE PPO', 'Medicare Advantage'), pol('A-77 310', 'Aetna', 'AETNA MED SUPP PLAN G', 'Med Supp')] },
+    { client: 'SAMPLE, BOB', net: 300, policies: 1, active: 0, lapsed: 1, chargebacks: -50, carriers: ['Wellcare'],
+      detail: [pol('W5005', 'Wellcare', 'WELLCARE PDP VALUE', 'Part D (PDP)')] },
+    { client: "O'NEIL, JOSÉ", net: 500, policies: 1, active: 0, lapsed: 1, chargebacks: 0, carriers: ['Mutual of Omaha'],
+      detail: [pol('M1043', 'Mutual of Omaha', 'MUTUAL MED SUPP PLAN N', 'Med Supp')] },
+    { client: 'EXAMPLE, CAROL', net: 700, policies: 1, active: 0, lapsed: 0, chargebacks: 0, carriers: ['Athene'],
+      detail: [pol('ATH12345678', 'Athene', 'ATHENE PERF ELITE 10', 'Annuity')] },
+  ];
+  const cmds = [{ type: 'view', label: 'Taxes', view: 'taxes' }, { type: 'view', label: 'Clients', view: 'clients' }, { type: 'carrier', label: 'Humana' }, { type: 'action', label: 'Upload statements' }];
+  const M = S(localStorage, MONTHS, () => cmds, { clients: { list } });
+  const names = (q, k) => M.clientSearch(list, q, k).map(r => r.c.client);
+
+  assert.deepStrictEqual(M.srchWords("O'Neil, José"), ['o', 'neil', 'jose'], 'words: lower case, accents and punctuation dropped'); n++;
+  assert.strictEqual(M.srchDist('smaple', 'sample'), 1, 'two letters swapped is one typo'); n++;
+  assert.strictEqual(M.srchDist('alic', 'alice'), 0, 'a word still being typed is no typo'); n++;
+  assert.deepStrictEqual(names('sample'), ['SAMPLE, ALICE', 'SAMPLE, BOB'], 'by surname, the bigger client first'); n++;
+  assert.deepStrictEqual(names('alice sample'), ['SAMPLE, ALICE'], 'first and last name in either order'); n++;
+  assert.deepStrictEqual(names('smaple alcie'), ['SAMPLE, ALICE'], 'typos in both names'); n++;
+  assert.deepStrictEqual(names('sam'), ['SAMPLE, ALICE', 'SAMPLE, BOB'], 'as you type'); n++;
+  assert.deepStrictEqual(names('jose oneil'), ["O'NEIL, JOSÉ"], 'accents and apostrophes need not be typed'); n++;
+  let r = M.clientSearch(list, 'd1042')[0];
+  assert.ok(r.c.client === 'SAMPLE, ALICE' && r.by === 'policy' && r.pol.policy === 'D1042', 'by policy number, saying which policy'); n++;
+  assert.deepStrictEqual(names('1042'), ['SAMPLE, ALICE'], 'the end of a policy number is enough'); n++;
+  assert.deepStrictEqual(names('1043'), ["O'NEIL, JOSÉ"], 'a short number is not typo-matched to a neighbouring policy'); n++;
+  assert.deepStrictEqual(names('a77310'), ['SAMPLE, ALICE'], 'policy numbers with dashes and spaces, typed without'); n++;
+  assert.deepStrictEqual(names('ath12345679'), ['EXAMPLE, CAROL'], 'a long policy number with one wrong digit'); n++;
+  r = M.clientSearch(list, 'wellcar')[0];
+  assert.ok(r.c.client === 'SAMPLE, BOB' && r.by === 'carrier', 'by carrier'); n++;
+  assert.deepStrictEqual(names('humaan'), ['SAMPLE, ALICE'], 'carrier with a typo'); n++;
+  r = M.clientSearch(list, 'plan g')[0];
+  assert.ok(r.c.client === 'SAMPLE, ALICE' && r.by === 'product' && r.pol.policy === 'A-77 310', 'by product, pointing at that policy'); n++;
+  assert.deepStrictEqual(names('med supp'), ['SAMPLE, ALICE', "O'NEIL, JOSÉ"], 'by line of business'); n++;
+  assert.deepStrictEqual(names('sample humana'), ['SAMPLE, ALICE'], 'name and carrier together: that client\'s plan with that carrier'); n++;
+  assert.deepStrictEqual(names('sample athene'), [], 'every word has to match the same client'); n++;
+  assert.deepStrictEqual(names('zzzz'), [], 'nothing close, nothing shown'); n++;
+  assert.deepStrictEqual(names(''), [], 'empty search, no clients'); n++;
+  assert.strictEqual(names('a', 2).length, 2, 'the result count is capped'); n++;
+  assert.ok(M.clientSearch(list, 'sample').every(x => x.by === 'name' && !x.pol), 'a name match points at no single policy'); n++;
+
+  assert.deepStrictEqual(M.cliState(list[0]), { t: 'Active', k: 'new' }, 'status: every policy active'); n++;
+  assert.deepStrictEqual(M.cliState({ policies: 3, active: 1 }).t, '1 of 3 active', 'status: some active'); n++;
+  assert.deepStrictEqual(M.cliState(list[1]).t, 'Charged back', 'status: lapsed with a clawback'); n++;
+  assert.deepStrictEqual(M.cliState(list[2]).t, 'Lapsed', 'status: lapsed'); n++;
+  assert.deepStrictEqual(M.cliState(list[3]).t, 'No residual', 'status: paid up front (annuity)'); n++;
+  assert.strictEqual(M.srchDate('2026-11-18', '2026-12-02'), 'Nov 18', 'latest payment this year: no year'); n++;
+  assert.strictEqual(M.srchDate('2025-08-27', '2026-12-02'), 'Aug 27, 2025', 'an older one says the year'); n++;
+
+  let res = M.cmdkResults('');
+  assert.ok(res.every(x => x.type !== 'carrier') && !res.some(x => x.sec), 'empty search: views and actions, no headings before any client is opened'); n++;
+  M.rememberClient('SAMPLE, BOB'); M.rememberClient('SAMPLE, ALICE'); M.rememberClient('SAMPLE, BOB'); M.rememberClient('GONE, NOW');
+  res = M.cmdkResults('');
+  assert.deepStrictEqual(res.slice(0, 4).map(x => x.sec || x.label), ['Recent clients', 'SAMPLE, BOB', 'SAMPLE, ALICE', 'Go to'], 'empty search: recently opened clients first, newest first, without repeats or clients no longer in the book'); n++;
+  for (let i = 0; i < 8; i++) M.rememberClient('C' + i);
+  assert.strictEqual(M.recentClients().length, 5, 'only the last 5 are kept'); n++;
+  assert.deepStrictEqual(M.cmdkResults('sample').map(x => x.sec || x.label), ['Clients', 'SAMPLE, ALICE', 'SAMPLE, BOB'], 'a name: clients'); n++;
+  assert.deepStrictEqual(M.cmdkResults('taxs').map(x => x.sec || x.label), ['Go to', 'Taxes'], 'a view, typo and all'); n++;
+  assert.deepStrictEqual(M.cmdkResults('hum').map(x => x.sec || x.label), ['Go to', 'Humana', 'Clients', 'SAMPLE, ALICE'], 'a carrier name: the carrier first, then its clients'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);
