@@ -358,7 +358,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/history\.pushState\(\{cmdk:1\}/.test(html) && /window\.addEventListener\('popstate',e=>\{\n  if\(_cmdkSwallow>0\)[\s\S]*?closeCmdk\(\); \}\n\},true\);/.test(html), 'Android Back closes the search instead of leaving the view'); n++;
   assert.ok(/function cmdkRun\(i\)\{[\s\S]*?closeCmdk\(\(\)=>\{/.test(html), 'picking a result drops the search history entry first, then goes'); n++;
   assert.ok(/function cmdkOpenClient\(name,policy\)\{\n  const was=_routing; _routing=true; try\{ gotoView\('clients'\); \} finally\{ _routing=was; \}\n  openClient\(name,policy\);/.test(html), 'a client result opens the client page, one Back step from where you were'); n++;
-  assert.ok(/function openClient\(name,policy\)\{[\s\S]*?rememberClient\(c\.client\);[\s\S]*?class="hitrow"/.test(html), 'the client page marks the policy that matched, and remembers the client for next time'); n++;
+  assert.ok(/function openClient\(name,policy,from\)\{[\s\S]*?rememberClient\(c\.client\);[\s\S]*?class="hitrow"/.test(html), 'the client page marks the policy that matched, and remembers the client for next time'); n++;
   assert.ok(/const cli=clientSearch\(list,q,8\)/.test(html), 'the palette shows the top 8 clients'); n++;
   assert.ok(!/\.slice\(0,300\)\.map\(c=>\(\{\s*type:'client'/.test(html), 'the old name-only client list is gone'); n++;
 
@@ -439,7 +439,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const cli = html.match(/<section class="view" id="view-client">[\s\S]*?<\/section>/)[0];
   for (const id of ['cliHistCard', 'cliHistLede', 'cliHistPols', 'cliHistNext', 'cliHist', 'cliHistCsvBtn'])
     { assert.ok(cli.includes(`id="${id}"`), `client page has #${id}`); n++; }
-  assert.ok(/function openClient\(name,policy\)\{[\s\S]*?renderClientHistory\(c,null\);/.test(html), 'opening a client fills the history, all policies'); n++;
+  assert.ok(/function openClient\(name,policy,from\)\{[\s\S]*?renderClientHistory\(c,null\);/.test(html), 'opening a client fills the history, all policies'); n++;
   assert.ok(/<tr data-pol="\$\{esc\(encodeURIComponent\(p\.policy\)\)\}"/.test(html), 'each policy row knows its policy'); n++;
   assert.ok(/closest\('#cliDetailTable tbody tr\[data-pol\]'\)[\s\S]*?_hist\.pol=_hist\.pol===p\?null:p; renderClientHistory\(\);[\s\S]*?scrollToSection\('cliHistCard'\)/.test(html), 'a policy row shows that policy\'s history (again: all of them)'); n++;
   assert.ok(/closest\('#cliHistNext a\.hist-chk'\)[\s\S]*?openCheck\(/.test(html), 'a flagged policy links to its carrier in Carrier check'); n++;
@@ -637,6 +637,57 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'the next-due line: pay $X by <date>, how soon, the split, and how firm it is'); n++;
   assert.ok(/<b>2 of 2025&rsquo;s payments aren&rsquo;t marked paid\.<\/b>/.test(M.estNextHtml(Object.assign({}, P5, { next: null }), null, '2026-02-01')), 'a past year with payments not marked paid says so'); n++;
   assert.ok(/&#10003; <b>/.test(M.estNextHtml(Object.assign({}, P2, { year: 2025 }), null, '2026-02-01')), 'a year paid up says so'); n++;
+}
+
+// Follow-ups: who to call (same list and rules as HiStak's), on its own view, the client page and Home.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  ok(/<a data-view="followups">[^\n]*<span class="lbl">Follow-ups<\/span><span class="navbadge" id="fuBadge"/.test(html), 'Follow-ups in the nav, with a badge');
+  const v = html.slice(html.indexOf('id="view-followups"'), html.indexOf('<!-- REVIEW -->'));
+  for (const id of ['fuKpis', 'fuFilters', 'fuShowDone', 'fuCsvBtn', 'fuList', 'fuMoreBar']) ok(v.includes(`id="${id}"`), `Follow-ups has #${id}`);
+  ok(/id="fuToast"[^>]*>[\s\S]*?onclick="fuUndo\(\)">Undo<\/button>/.test(html), 'a toast with Undo after Done / Snooze');
+  ok(/id="cliDetailFuCard"[\s\S]*?id="cliDetailFu"/.test(html) && /function openClient\(name,policy,from\)\{[\s\S]*?renderClientFollowups\(c\.client\);/.test(html), 'the client page lists that client\'s open follow-ups');
+  ok(/id="cliBack" onclick="cliGoBack\(\)"/.test(html) && /function fuOpenClient\(id\)\{[^\n]*openClient\(it\.client,null,'followups'\)/.test(html), 'a client opened from the call list goes back to it');
+  ok(/renderReview\(\);\n  renderFollowups\(\);/.test(html), 'the list renders with the rest of the dashboard');
+  ok(/const fu=fuHomeCard\(\);\n    if\(fu\) cards\.unshift\(fu\);/.test(html), 'Home leads with the calls to make');
+  ok(/function saveFuState\(all\)\{[\s\S]*?localStorage\.setItem\('roostFollowups'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{followups:all\}[\s\S]*?localStorage\.removeItem\('roostFollowups'\)/.test(html),
+    'marks save to this browser, then the profile (and the browser copy goes once saved)');
+  ok(/view:'followups'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'the tour shows the call list');
+  ok(/if \('followups' in o\) \{\n\s*const st = sanitizeFollowups\(o\.followups\);/.test(server), 'the desktop server saves the marks, tidied');
+  ok(/if \('followups' in o\) \{ var fst = core\.followups\.sanitizeState\(o\.followups\);/.test(read('mobile/mobile-runtime.js')), 'the phone builds save them the same way');
+  // Every module the server loads ships in the Windows app (desktop/scripts/sync-core.js copies them).
+  const core = read('desktop/scripts/sync-core.js');
+  for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
+    ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
+  ok(/'clients\.js', 'followups\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
+  const store = {};
+  const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US');
+  const M = new Function('DATA', 'localStorage', 'fmt0', 'fmtDate', 'esc', [html.match(/const FU_KINDS=\{[\s\S]*?\n\};/)[0], one('fuAddDays'), one('fuStatus'), fnSrc('loadFuState'),
+    fnSrc('fuItems'), fnSrc('fuCount'), fnSrc('fuWhyText'), fnSrc('fuWhen'), fnSrc('followupsCsvRows'), fnSrc('fuHomeCard'), 'function isoToday(){ return "2026-09-21"; }'].join('\n')
+    + '; return { fuStatus, loadFuState, fuItems, fuCount, fuWhen, followupsCsvRows, fuHomeCard };');
+  const it = (id, kind, o) => Object.assign({ id: id.repeat(12), kind, client: 'C ' + id, carrier: 'Humana', product: 'P', policy: 'X' + id, family: 'Medicare Advantage', amount: 100, date: '2026-09-01' }, o || {});
+  const D = { followups: { items: [it('a', 'ma_window', { days_left: 3, due: '2026-11-30' }), it('b', 'chargeback'), it('c', 'lapse'), it('d', 'cross_sell', { amount: null, missing: 'Dental/Vision', family: 'Med Supp' })],
+    state: { ['a'.repeat(12)]: { s: 'done', at: '2026-09-20' }, ['b'.repeat(12)]: { s: 'snooze', until: '2026-09-30', at: '2026-09-16' } } } };
+  const F = M(D, localStorage, fmt0, d => d, x => x);
+  ok(F.fuStatus({ s: 'snooze', until: '2026-09-21' }, '2026-09-21') === 'open' && F.fuStatus({ s: 'snooze', until: '2026-09-22' }, '2026-09-21') === 'snoozed', 'a snooze ends on its date');
+  store.roostFollowups = JSON.stringify({ ['c'.repeat(12)]: { s: 'done', at: '2026-09-21' }, ['b'.repeat(12)]: { s: 'open', at: '2026-09-21' } });
+  eq(F.fuItems().map(i => i.status).join(), 'done,open,done,open', 'saved marks and this browser\'s together (the browser\'s newer ones win)');
+  const c = F.fuCount(F.fuItems());
+  ok(c.urgent === 1 && c.at_stake === 100 && c.done === 2 && c.done_week === 2 && c.by_kind.cross_sell === 1 && c.open === 2, 'counts: to call, at stake, done this week, cross-sell');
+  const home = F.fuHomeCard();
+  ok(home && home.t === '1 client to call · $100 at stake' && home.view === 'followups', 'Home: N clients to call · $ at stake');
+  delete store.roostFollowups; D.followups.state = {};
+  eq(F.fuWhen(F.fuItems()[0]), '3 days left', 'the 90-day window counts down');
+  const rows = F.followupsCsvRows(F.fuItems());
+  ok(rows[0][0] === '90-day window' && rows[0][6] === 100 && rows[0][7] === 'Initial commission at risk' && rows[0][9] === '2026-11-30' && rows[0][10] === 3 && /reverses the whole initial commission/.test(rows[0][13]), 'CSV: a window row');
+  ok(rows[3][6] === null && rows[3][11] === 'Med Supp' && rows[3][12] === 'Dental/Vision' && !/<b>/.test(rows[3][13]), 'CSV: a cross-sell row, plain text');
+  D.followups.items = [];
+  ok(F.fuHomeCard() === null, 'Home: no card when nothing needs a call');
 }
 
 console.log(`ui-wiring: ${n} checks passed`);

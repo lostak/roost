@@ -124,6 +124,15 @@ your machine.
   one line ("October pay up $412 vs September: 3 new MA apps, 1 chargeback") that opens the card, and
   the card has its own address: `#/changes` for the latest finished month, `#/changes/2026-08` for
   another, so a bookmark, the weekly digest or the phone can link straight to it.
+- **Follow-ups: who to call** — a call list built from your statements, with a red badge in the menu for
+  the calls that can't wait: new Medicare Advantage still inside the 90-day rapid-disenrollment window
+  (a drop reverses the whole initial commission; days left counted down), fresh chargebacks with no
+  replacement policy (a rewrite earns a fresh commission), residual that stopped with nothing written to
+  replace it (about a year of it at stake), and active clients missing an obvious line (Medicare with no
+  dental). Mark a call **Done** or **Snooze** it for two weeks (with **Undo**); marks are saved in your
+  settings, so the phone and desktop agree after a sync. Filter by kind, show done and snoozed, or
+  download the list as CSV. A client's page lists their open follow-ups, and Home leads *Money on the
+  table* with "N clients to call · $X at stake". The same list as HiStak's.
 - **Policy anniversaries, as a call list** — Retention lists the in-force policies whose
   anniversary falls in the next 30, 60 or 90 days, soonest first, with what to talk about: Med Supp
   premiums usually go up on the anniversary (call first; re-shop if it jumps), annuity rates renew
@@ -225,6 +234,8 @@ your machine.
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
+
+![Follow-ups: who to call, MA in the 90-day window first, each with Done and Snooze](docs/screenshot-followups.png)
 
 <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
 
@@ -485,6 +496,7 @@ switching views lands at the top of the new one.
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
+| **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
 | **Clients** | Every client with their policies, net earned and cross-sell openings; **CSV** of the filtered rows. A client's page has their policies and their **History**: every payment and status change, newest first, with what's coming up (anniversaries) and anything Carrier Check flagged. CSV. |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
 | **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |

@@ -39,7 +39,7 @@ def('fs', `const no = () => { throw new Error('No file system in Roost Mobile');
 module.exports = { readFileSync: no, writeFileSync: no, mkdirSync: no, existsSync: () => false, readdirSync: () => [], statSync: no };`);
 def('path', `module.exports = { join: (...a) => a.join('/'), resolve: (...a) => a.join('/'), dirname: p => String(p).replace(/\\/[^/]*$/, ''), basename: p => String(p).split('/').pop() };`);
 def('https', `module.exports = { request() { throw new Error('No direct network in Roost Mobile'); } };`);
-for (const f of ['pdftext.js', 'parser.js', 'xlsxlite.js', 'clients.js', 'aggregate.js']) def(f, src(f));
+for (const f of ['pdftext.js', 'parser.js', 'xlsxlite.js', 'clients.js', 'followups.js', 'aggregate.js']) def(f, src(f));
 def('ai.js', src('ai.js') + '\nmodule.exports.SYSTEM_SUMMARY = SYSTEM_SUMMARY; module.exports.SYSTEM_ASK = SYSTEM_ASK;\n');
 
 // parsePdfBuffer + buildWorkbook come straight out of server.js so they stay in step with Roost.
@@ -75,7 +75,7 @@ __Buffer = __req('buffer').Buffer;
 global.RoostBuffer = __Buffer;
 var A = __req('aggregate.js'), S = __req('server-bits.js');
 global.RoostCore = { buildSummary: A.buildSummary, prepareRecords: A.prepareRecords,
-  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, ai: __req('ai.js') };
+  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, ai: __req('ai.js'), followups: __req('followups.js') };
 })(window);`;
 
 // ---------- page ----------

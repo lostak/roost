@@ -46,7 +46,8 @@ function buildClientSummaries(records) {
       const c = (clients[client] ||= {});
       const p = (c[it.policy] ||= { policy: it.policy, carrier: it.carrier, product: it.product,
         advances: 0, residual: 0, chargebacks: 0, agents: new Set(), payments: 0,
-        hasAdvance: false, hasChargeback: false, firstAdvance: null, lastResidual: null, first: r.date, last: r.date, lastAmt: 0 });
+        hasAdvance: false, hasChargeback: false, firstAdvance: null, lastResidual: null, firstResidual: null,
+        residualPayments: 0, lastChargeback: null, first: r.date, last: r.date, lastAmt: 0 });
       p.carrier = it.carrier || p.carrier;
       p.product = it.product || p.product;
       for (const a of (it.agents || [])) if (a && a.name) p.agents.add(a.name);
@@ -54,11 +55,12 @@ function buildClientSummaries(records) {
         p.advances += it.payable; p.hasAdvance = true;
         if (!p.firstAdvance || r.date < p.firstAdvance) p.firstAdvance = r.date;
       } else if (it.section === 'commission') {
-        p.residual += it.payable;
+        p.residual += it.payable; p.residualPayments++;
         if (!p.lastResidual || r.date > p.lastResidual) p.lastResidual = r.date;
+        if (!p.firstResidual || r.date < p.firstResidual) p.firstResidual = r.date;
       } else if (it.section === 'chargebacks') {
         p.chargebacks += it.payable;
-        if (it.payable < 0) cbByPolicy.add(it.policy);
+        if (it.payable < 0) { cbByPolicy.add(it.policy); if (!p.lastChargeback || r.date > p.lastChargeback) p.lastChargeback = r.date; }
       }
       p.payments++;
       if (r.date < p.first) p.first = r.date;
