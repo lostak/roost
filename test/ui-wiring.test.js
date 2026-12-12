@@ -574,7 +574,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/document\.addEventListener\('input',e=>\{ if\(e\.target\.matches\('\.est-in input'\)\) update\(e\.target,false\); \}\);/.test(html), 'typing a payment updates the plan as you type'); n++;
   assert.ok(/document\.addEventListener\('click',e=>\{ const b=e\.target\.closest\('\.est-mark'\);/.test(html), '"Mark $X paid" fills in the suggested amount'); n++;
   assert.ok(/@media\(max-width:640px\)\{\n  \.est-row\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\) 112px;/.test(html), 'phone layout for the payments'); n++;
-  assert.ok(/#view-taxes \.sliders\{grid-template-columns:1fr!important\}/.test(html), 'Taxes settings stack on a phone (no sideways scroll at 390px)'); n++;
+  assert.ok(/@media\(max-width:480px\)\{\n  #view-taxes \.sliders\.cols3\{grid-template-columns:1fr !important;/.test(html), 'Taxes settings stack on a phone (no sideways scroll at 390px)'); n++;
   assert.ok(/id="yeCarMode"[^>]*><button type="button" data-m="kind" class="on">By kind<\/button><button type="button" data-m="qtr">By quarter<\/button>/.test(html)
     && /function renderYeCarriers\(Y\)\{[\s\S]*?_yeCarMode==='qtr'/.test(html), 'each carrier by quarter, on screen'); n++;
   assert.ok(/body\.print-yearend \.est-mark,body\.print-yearend #yeCarMode,/.test(html), 'printing leaves out the buttons'); n++;

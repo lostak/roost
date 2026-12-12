@@ -1,0 +1,95 @@
+'use strict';
+// Layout checks over index.html (same features as HiStak; only the backend differs):
+//  - phone cards: below 640px every wide table shows each row as a small labelled card, no sideways scroll;
+//  - desktop fit: at 1280px wide tables fit their card (chips wrap/ellipsis, a client's same-on-every-row
+//    columns said once above the table);
+//  - phone top bar in two rows, Taxes/Expenses fields two-up / stacked on phones.
+// Zero dependencies. Run: node test/layout.test.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+const css = html.slice(html.indexOf('<style>'), html.indexOf('</style>'));
+let n = 0;
+
+// The @media block that holds a given rule, by brace matching.
+function mediaBlock(rule) {
+  const at = css.indexOf(rule), open = css.lastIndexOf('@media', at);
+  let depth = 0, end = -1;
+  for (let i = css.indexOf('{', open); i < css.length; i++) { if (css[i] === '{') depth++; else if (css[i] === '}' && --depth === 0) { end = i; break; } }
+  return { at, open, end, block: css.slice(open, end + 1) };
+}
+// A render function's source (up to the next top-level closing brace).
+const fnSrc = name => { const i = html.indexOf('function ' + name + '('); assert.ok(i >= 0, name + ' exists');
+  let d = 0; for (let j = html.indexOf('{', i); j < html.length; j++) { if (html[j] === '{') d++; else if (html[j] === '}' && --d === 0) return html.slice(i, j + 1); } };
+
+// 1. Every wide table is a phone-card table.
+const ids = ['yearTable', 'cmpTable', 'nbCarrierTable', 'carrierTable', 'dlAgentTable', 'dlCoTable', 'dlPolTable', 'prodTable',
+  'retRiskTable', 'retCarrierTable', 'retFamilyTable', 'retLapseTable', 'projTable', 'convPolTable', 'convFamTable', 'goalDriverTable',
+  'audReconTable', 'audDropTable', 'audUnderTable', 'cliTable', 'cliHouseTable', 'cliDetailTable', 'polTable'];
+for (const id of ids) { assert.ok(html.includes(`<table class="mcards" id="${id}">`), `#${id} is a phone-card table`); n++; }
+for (const fn of ['renderCashflow', 'renderChargebacks', 'renderRewrites', 'renderCarrierTeach', 'renderForecast', 'renderValue']) {
+  assert.ok(/<table class="mcards">/.test(fnSrc(fn)), `${fn} builds a phone-card table`); n++;
+}
+
+// 2. Cells are labelled on phones; empty lines drop out.
+const labelled = (src, labels, what) => { for (const l of labels) { assert.ok(src.includes(`data-label="${l}"`), `${what}: "${l}" is labelled on phones`); n++; } };
+const cf = fnSrc('renderCashflow'), rc = fnSrc('renderClients'), oc = fnSrc('openClient');
+labelled(cf, ['Residual', 'Bank for taxes', 'Tax payment due', 'Reserve'], 'cash flow');
+labelled(rc, ['Policies', 'Net earned', 'Active', 'Lapsed', 'Cross-sell opening', 'People', 'Combined net'], 'clients');
+labelled(oc, ['Product', 'Line', 'New business', 'Residual', 'Chargebacks', 'Net', 'Status', 'First written', 'Last residual', 'Payments', 'Writing agents'], 'client policies');
+labelled(fnSrc('renderPolicies'), ['Carrier', 'Policy', 'Type', 'Product', '${y}', 'Total', 'Payments'], 'policies');
+labelled(fnSrc('renderRetention'), ['Carrier', 'Product', 'At risk', 'Policies', 'Persistency', 'Net', 'Net so far'], 'retention');
+labelled(fnSrc('renderChargebacks'), ['Charged back', 'By dollars', 'By applications', 'Date', 'Carrier', 'Amount', 'Type'], 'chargebacks');
+const tbl = oc.slice(oc.indexOf("$('#cliDetailTable').innerHTML"), oc.indexOf("</tr>`).join('')", oc.indexOf("$('#cliDetailTable').innerHTML")));
+const cells = (tbl.match(/<td[^>]*>/g) || []).length, lab = (tbl.match(/<td[^>]*data-label=/g) || []).length;
+assert.strictEqual(cells - lab, 2, 'every client-policy cell but the policy number and carrier chip has a label'); n++;
+assert.ok(/mc-note\$\{p\?'':' mc-empty'\}/.test(cf), 'months with no tax payment drop the empty tax line on phones'); n++;
+assert.ok(/mc-note\$\{c\.cross_sell\?'':' mc-empty'\}/.test(rc), 'clients with no cross-sell opening drop the empty line on phones'); n++;
+
+// 3. The card layout is phone-only; nothing about it leaks to desktop widths.
+const ph = mediaBlock('.tablecard table.mcards{display:block');
+assert.ok(ph.at > 0 && /^@media\s*\(max-width:640px\)/.test(ph.block), 'the card layout is a phone-only (<=640px) rule'); n++;
+assert.ok(/table\.mcards thead\{display:none\}/.test(ph.block) && /table\.mcards tr\{display:grid/.test(ph.block), 'phones hide the header row and lay each row out as a grid'); n++;
+assert.ok(/td\[data-label\]::before\{content:attr\(data-label\)/.test(ph.block), 'each phone value shows its column name'); n++;
+assert.ok(/td\.mc-empty\{display:none\}/.test(ph.block), 'empty lines are hidden on phones'); n++;
+const dk = mediaBlock('@media (min-width:641px){\n  .tablecard table.mcards{min-width:0}');
+assert.ok(/^@media \(min-width:641px\)/.test(dk.block), 'there is one desktop-only block for the wide tables'); n++;
+assert.ok(!/display:grid|thead\{display:none|data-label|\.mc-/.test(dk.block), 'the desktop block leaves the phone card layout alone'); n++;
+const outside = (css.slice(0, Math.min(ph.open, dk.open)) + css.slice(Math.min(ph.end, dk.end) + 1, Math.max(ph.open, dk.open)) + css.slice(Math.max(ph.end, dk.end) + 1))
+  .replace(/\/\*[\s\S]*?\*\//g, '');
+assert.ok(!/\.mc-|kpis-2up/.test(outside), 'no card rule leaks to desktop widths'); n++;
+
+// 4. Desktop fit at 1280px.
+assert.ok(/td \.chip\{white-space:nowrap;[^}]*max-width:13em;overflow:hidden;text-overflow:ellipsis/.test(dk.block), 'chips never split and long ones are cut'); n++;
+assert.ok(/td\.cl-lines \.chip\{max-width:none\}/.test(dk.block), 'product-line chips are never cut (they wrap as whole chips)'); n++;
+assert.ok(/:has\(thead th:nth-child\(9\)\) thead th\{white-space:normal\}/.test(dk.block), 'very wide tables let two-word headers wrap'); n++;
+assert.ok(/\(th,td\)\.d-hide\{display:none\}/.test(dk.block), 'd-hide columns are hidden on desktops only'); n++;
+assert.ok(/@media \(max-width:640px\)\{\.d-only\{display:none!important\}\}/.test(css), 'the desktop-only note is hidden on phones'); n++;
+assert.strictEqual((html.match(/<span class="chip">\$\{esc\((p|x|u)\.carrier\)\}<\/span>/g) || []).length, 0, 'carrier chips in tables have a hover title with the full name'); n++;
+assert.ok(/noCb=det\.every\(p=>!p\.chargebacks\)/.test(oc) && /oneAgent=det\.length>0&&agentSet\.size===1/.test(oc), 'client page knows when a column is the same on every row'); n++;
+assert.ok(/neg\$\{cbC\}" data-label="Chargebacks"/.test(oc) && /mc-full\$\{agC\}" data-label="Writing agents"/.test(oc), '... and hides only those cells, on desktops'); n++;
+assert.ok(/'All written by '\+esc\(det\[0\]\.agents\)/.test(oc) && html.includes('id="cliDetailNote"'), 'the client page says "All written by ..." once above the table'); n++;
+assert.ok(/class="grid2 grid2-wide2"/.test(html) && /@media\(min-width:901px\)\{\.grid2\.grid2-wide2\{/.test(css), 'Largest clawbacks gets the wider column'); n++;
+
+// 5. The phone top bar: two rows, Upload on the first, words dropped (titles and aria-labels kept).
+const tb = mediaBlock('.appbar>.ab-main{order:1}');
+assert.ok(/^@media \(max-width:640px\)/.test(tb.block) && tb.open > css.indexOf('.cmdk-trigger{display:inline-flex'), 'top bar rules are phone-only and come after the search button style'); n++;
+assert.ok(/\.appbar::after\{content:"";order:2;flex:0 0 100%/.test(tb.block) && /\.appbar \.btlabel\{display:none\}/.test(tb.block), 'a row break, and icon-only secondary buttons'); n++;
+assert.ok(html.includes('<button class="btn ab-main" onclick="openUpload()">'), 'Upload is the first-row action'); n++;
+const bar = html.slice(html.indexOf('<div class="appbar">'), html.indexOf('<div class="meta" id="meta">'));
+for (const m of bar.matchAll(/<(?:button|a) [^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*?<span class="btlabel">/g))
+  { assert.ok(/aria-label="[^"]+"/.test(m[0]), 'a button whose word is dropped on phones keeps an aria-label'); n++; }
+assert.ok(/<span class="btlabel"> Light<\/span>/.test(html) && /<span class="btlabel"> Dark<\/span>/.test(html), 'the theme button word is dropped on phones too'); n++;
+
+// 6. Taxes / Expenses fields: two-up on phones, Taxes one column below 480px.
+assert.strictEqual((html.match(/<div class="sliders cols3" style="grid-template-columns:1fr 1fr 1fr">/g) || []).length, 2, 'both three-across grids are marked'); n++;
+assert.ok(/#view-expenses \.sliders\.cols3,#view-taxes \.sliders\.cols3\{grid-template-columns:1fr 1fr !important/.test(css), 'two-up below 640px'); n++;
+assert.ok(/@media\(max-width:480px\)\{\n  #view-taxes \.sliders\.cols3\{grid-template-columns:1fr !important/.test(css), 'Taxes stacks below 480px'); n++;
+
+// 7. The Roost Mobile build still finds the top bar it patches.
+const mb = fs.readFileSync(path.join(__dirname, '..', 'mobile', 'build.js'), 'utf8');
+for (const m of mb.matchAll(/rep\('(<(?:button|a) class="btn[^']*)'/g)) { assert.ok(html.includes(m[1].replace(/\\'/g, "'")), 'mobile build patch applies: ' + m[1].slice(0, 60)); n++; }
+
+console.log(`layout: ${n} checks passed`);
