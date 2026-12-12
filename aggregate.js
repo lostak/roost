@@ -474,6 +474,201 @@ function buildAnniversaries(pols, records, asOf, opts) {
   return out;
 }
 
+// ---- Carrier check: what each carrier should have paid vs what it paid ----
+// Each policy is checked against its own history on your statements, as of the newest statement,
+// and the results are rolled up by carrier into a "check these" list:
+//  - missed:      a residual that was paying on a steady rhythm didn't come in when due (up to three
+//                 payments; past that it reads as a lapse, which Retention lists)
+//  - short:       the latest residual came in well under the policy's own usual payment
+//  - rate:        ...and the commission rate on it fell, on about the same premium
+//  - not_started: a policy paid its up-front commission, but its residual hasn't started after the
+//                 wait this carrier and line of business usually takes in your book (Medicare
+//                 Advantage residual starts the January after it's written: due by mid-February)
+// Left out: policies that were charged back (Chargebacks has them), policies replaced by a newer one
+// for the same client and line (a rewrite or re-enrollment, not missing money), drops that land on a
+// policy anniversary (renewal rates step down), a drop the premium explains (the client's premium
+// went down), and, for `short`, Medicare Advantage and life / final expense, whose first-year
+// payouts naturally step down (the same rule as the Audit page's underpayment watch).
+const DIP_SKIP = new Set(['Medicare Advantage', 'Life / Final Expense']);
+const CHECK_KINDS = ['missed', 'short', 'rate', 'not_started'];
+function buildCarrierCheck(records, pols, asOf, opts) {
+  opts = opts || {};
+  const DAY = 864e5, ms = d => Date.parse(d + 'T00:00:00Z');
+  const MAXC = 3;                                   // payments missed before it's a lapse, not a check
+  const out = { as_of: asOf || null, total: { expected: 0, paid: 0, gap: 0, count: 0 }, by_kind: {}, carriers: [] };
+  for (const k of CHECK_KINDS) out.by_kind[k] = { count: 0, gap: 0 };
+  if (!asOf || asOf === '0000-00-00') return out;
+  const T = ms(asOf), Y = asOf.slice(0, 4);
+  const normC = s => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const day = d => { const [y, m, dd] = d.split('-').map(Number); return `${MONTHS[m - 1]} ${dd}${String(y) === Y ? '' : ', ' + y}`; };
+  const usd = n => '$' + round2(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pctTxt = p => (Math.round(p * 100) / 100) + '%';
+  const every = c => (c <= 10 ? 'every week' : c <= 20 ? 'every two weeks' : c <= 45 ? 'every month' : c <= 120 ? 'every quarter' : c <= 220 ? 'every six months' : 'every year');
+
+  // Residual payments per policy (summed per statement), first advance, chargebacks.
+  const hist = {}, firstAdv = {}, cbDates = {}, advByCF = {};
+  for (const r of records) {
+    if (!r || !r.date || r.pending || ms(r.date) > T) continue;
+    for (const it of (r.items || [])) {
+      if (!it.policy || it.product === 'MISC') continue;
+      const pay = num(it.payable);
+      if (it.section === 'commission') {
+        const h = (hist[it.policy] ||= { client: '', carrier: '', product: '', byDate: {} });
+        if (it.client) h.client = it.client; if (it.carrier) h.carrier = it.carrier; if (it.product) h.product = it.product;
+        const e = (h.byDate[r.date] ||= { date: r.date, amt: 0, pct: null, prem: null, big: -Infinity });
+        e.amt += pay;
+        if (pay > e.big) { e.big = pay; e.pct = num(it.comm_pct) || null; e.prem = num(it.premium) || null; }
+      } else if (it.section === 'advances' && pay > 0) {
+        const a = firstAdv[it.policy];
+        if (!a || r.date < a.date) firstAdv[it.policy] = { date: r.date, client: it.client || (a && a.client) || '',
+          carrier: it.carrier || (a && a.carrier) || '', product: it.product || (a && a.product) || '', amt: pay };
+        else if (r.date === a.date) a.amt += pay;
+        (advByCF[normC(it.client) + '|' + productFamily(it.product)] ||= []).push({ policy: it.policy, date: r.date });
+      } else if (it.section === 'chargebacks' && pay < 0) (cbDates[it.policy] ||= []).push(r.date);
+    }
+  }
+  const P = {};   // policy -> { pays (oldest first), cad (days between payments), ... }
+  const resStartByCF = {};
+  for (const [pol, h] of Object.entries(hist)) {
+    const pays = Object.values(h.byDate).filter(e => e.amt > 0.005).sort((a, b) => (a.date < b.date ? -1 : 1));
+    if (!pays.length) continue;
+    const gaps = [];
+    for (let i = Math.max(1, pays.length - 6); i < pays.length; i++) gaps.push((ms(pays[i].date) - ms(pays[i - 1].date)) / DAY);
+    const cad = gaps.length ? Math.max(7, Math.round(median(gaps))) : null;
+    const fam = productFamily(h.product);
+    P[pol] = { ...h, family: fam, pays, cad };
+    (resStartByCF[normC(h.client) + '|' + fam] ||= []).push({ policy: pol, date: pays[0].date });
+  }
+  const polInfo = {};
+  for (const p of (pols || [])) if (p.policy) polInfo[p.policy] = p;
+  // Replaced by a newer policy for the same client and line (a rewrite or an annual re-enrollment).
+  const replaced = (pol, client, fam, after) => {
+    const p = polInfo[pol];
+    if (p && (p.reenrolled || p.loss_type === 'rewrite')) return true;
+    const k = normC(client) + '|' + fam, from = ms(after) - 150 * DAY, own = firstAdv[pol] && firstAdv[pol].date;
+    return (advByCF[k] || []).some(a => a.policy !== pol && ms(a.date) >= from && (!own || a.date > own))
+      || (resStartByCF[k] || []).some(a => a.policy !== pol && ms(a.date) >= ms(after) - 60 * DAY);
+  };
+  const chargedBack = (pol, since) => (cbDates[pol] || []).some(d => !since || ms(d) >= ms(since));
+  // Policy year a date falls in, when the start (first advance) is known.
+  const polYear = (pol, d) => { const a = firstAdv[pol]; if (!a) return null;
+    const [y, m, dd] = a.date.split('-').map(Number), [y2, m2, d2] = d.split('-').map(Number);
+    return y2 - y - ((m2 < m || (m2 === m && d2 < dd)) ? 1 : 0); };
+
+  // What a new policy's residual usually looks like in this book: how long after the advance it
+  // starts, how often it pays, and how big it is next to the advance. By carrier + line, else by line.
+  const lag = {};
+  for (const [pol, a] of Object.entries(firstAdv)) {
+    const p = P[pol]; if (!p) continue;
+    const d = (ms(p.pays[0].date) - ms(a.date)) / DAY;
+    if (!(d > 0 && d <= 450) || !(a.amt > 0)) continue;
+    const fam = productFamily(a.product || p.product);
+    const typical = median(p.pays.slice(0, 3).map(x => x.amt));
+    for (const k of [(a.carrier || p.carrier) + '|' + fam, '*|' + fam])
+      (lag[k] ||= []).push({ days: d, cad: p.cad || 30, ratio: typical / a.amt });
+  }
+  const lagFor = (carrier, fam) => [carrier + '|' + fam, '*|' + fam].map(k => lag[k]).find(s => s && s.length >= 3) || null;
+
+  const items = [];
+  const add = (kind, pol, o) => items.push({ kind, policy: pol, ...o,
+    expected: round2(o.expected), paid: round2(o.paid), gap: round2(o.expected - o.paid) });
+
+  // missed: was paying on a rhythm, then didn't come in when due
+  const payingNow = {};   // carrier -> policies paying on a rhythm lately (current or just missed)
+  for (const [pol, p] of Object.entries(P)) {
+    if (p.pays.length < 2 || !p.cad) continue;
+    const last = p.pays[p.pays.length - 1], grace = Math.max(10, Math.round(p.cad * 0.35));
+    const due = ms(last.date) + p.cad * DAY;
+    const missed = T > due + grace * DAY ? Math.floor((T - due) / (p.cad * DAY)) + 1 : 0;
+    if (missed <= MAXC) (payingNow[p.carrier || 'Other'] ||= new Set()).add(pol);
+    if (!missed || missed > MAXC) continue;
+    if (chargedBack(pol, new Date(ms(last.date) - 45 * DAY).toISOString().slice(0, 10)) || replaced(pol, p.client, p.family, last.date)) continue;
+    const per = median(p.pays.slice(-3).map(x => x.amt));
+    add('missed', pol, { client: p.client, carrier: p.carrier || 'Other', product: p.product, family: p.family,
+      last_paid: last.date, due: new Date(due).toISOString().slice(0, 10), missed, usual: round2(per),
+      expected: per * missed, paid: 0,
+      why: `Paid about ${usd(per)} ${every(p.cad)} through ${day(last.date)}; nothing since. ${missed === 1 ? 'One payment' : missed === 2 ? 'Two payments' : 'Three payments'} due by ${day(asOf)}.` });
+  }
+
+  // short / rate: the latest payment came in well under the policy's own usual
+  for (const [pol, p] of Object.entries(P)) {
+    if (p.pays.length < 4 || !p.cad || DIP_SKIP.has(p.family)) continue;
+    const last = p.pays[p.pays.length - 1], prev = p.pays.slice(-7, -1);
+    if ((T - ms(last.date)) / DAY > p.cad + Math.max(10, Math.round(p.cad * 0.35))) continue;   // not paying now: see missed
+    const usual = median(prev.map(x => x.amt)), paid = last.amt;
+    if (!(paid < usual * 0.8 && usual - paid >= 5)) continue;
+    if (chargedBack(pol, new Date(T - 60 * DAY).toISOString().slice(0, 10))) continue;
+    const py = polYear(pol, last.date), pyPrev = polYear(pol, prev[prev.length - 1].date);
+    if (py != null && pyPrev != null && py > pyPrev) continue;                                 // renewal step-down on the anniversary
+    const prems = prev.map(x => x.prem).filter(Boolean), pcts = prev.map(x => x.pct).filter(Boolean);
+    const premB = prems.length ? median(prems) : null, pctB = pcts.length ? median(pcts) : null;
+    if (premB && last.prem && last.prem < premB * 0.9 && paid / usual >= (last.prem / premB) * 0.9) continue;   // the premium went down
+    const rateCut = pctB && last.pct && last.pct < pctB * 0.9;
+    add(rateCut ? 'rate' : 'short', pol, { client: p.client, carrier: p.carrier || 'Other', product: p.product, family: p.family,
+      last_paid: last.date, usual: round2(usual), expected: usual, paid,
+      rate_now: rateCut ? last.pct : null, rate_before: rateCut ? pctB : null,
+      why: rateCut
+        ? `Commission rate fell to ${pctTxt(last.pct)} from ${pctTxt(pctB)}${premB && last.prem && Math.abs(last.prem - premB) <= premB * 0.1 ? ' on the same premium' : ''}: paid ${usd(paid)} on ${day(last.date)}, usually ${usd(usual)}.`
+        : `Paid ${usd(paid)} on ${day(last.date)}; it usually pays ${usd(usual)}.` });
+  }
+
+  // not_started: up-front commission paid, residual hasn't started after the usual wait
+  const maPaying = (lag['*|Medicare Advantage'] || []).length;
+  for (const [pol, a] of Object.entries(firstAdv)) {
+    if (P[pol]) continue;
+    const fam = productFamily(a.product), carrier = a.carrier || 'Other';
+    if (chargedBack(pol) || replaced(pol, a.client, fam, a.date)) continue;
+    const L = lagFor(carrier, fam);
+    let due, cad, why;
+    if (fam === 'Medicare Advantage') {
+      if (maPaying < 3) continue;                 // this book doesn't get MA residual (or too little to know)
+      due = Date.UTC(Number(a.date.slice(0, 4)) + 1, 0, 1);
+      cad = L ? Math.round(median(L.map(x => x.cad))) : 30;
+      why = `Written ${day(a.date)}. Medicare Advantage residual starts the January after it's written; none by ${day(asOf)}.`;
+    } else {
+      if (!L) continue;                           // no history of this line paying residual: nothing to expect
+      const days = L.map(x => x.days).sort((x, y) => x - y), typ = Math.round(median(days));
+      const p75 = Math.round(days[Math.min(days.length - 1, Math.floor(days.length * 0.75))]);
+      due = ms(a.date) + p75 * DAY;
+      cad = Math.round(median(L.map(x => x.cad)));
+      why = `Written ${day(a.date)}. ${carrier} ${fam} residual usually starts about ${typ} days after the advance; none after ${Math.round((T - ms(a.date)) / DAY)} days.`;
+    }
+    const grace = Math.max(14, Math.round(cad * 0.35));
+    if (T <= due + grace * DAY) continue;
+    const missed = Math.floor((T - due) / (cad * DAY)) + 1;
+    if (missed > MAXC) continue;
+    const ratio = L ? median(L.map(x => x.ratio)) : 0, per = ratio * a.amt;
+    if (!(per >= 1)) continue;
+    add('not_started', pol, { client: a.client, carrier, product: a.product, family: fam, written: a.date,
+      due: new Date(due).toISOString().slice(0, 10), missed, usual: round2(per), expected: per * missed, paid: 0, why });
+  }
+
+  // Roll up by carrier. When most of a carrier's paying policies all missed at once, it's more
+  // likely a late or missing carrier payment than that many clients leaving at once.
+  const C = {};
+  for (const it of items) {
+    const c = (C[it.carrier] ||= { carrier: it.carrier, count: 0, expected: 0, paid: 0, gap: 0, kinds: {}, items: [] });
+    c.count++; c.expected += it.expected; c.paid += it.paid; c.gap += it.gap; c.items.push(it);
+    c.kinds[it.kind] = (c.kinds[it.kind] || 0) + 1;
+    out.by_kind[it.kind].count++; out.by_kind[it.kind].gap += it.gap;
+    out.total.expected += it.expected; out.total.paid += it.paid; out.total.gap += it.gap; out.total.count++;
+  }
+  const res30 = {};
+  for (const r of records) if (r && r.date && !r.pending && ms(r.date) <= T && T - ms(r.date) < 30 * DAY)
+    for (const it of (r.items || [])) if (it.section === 'commission') res30[it.carrier || 'Other'] = (res30[it.carrier || 'Other'] || 0) + num(it.payable);
+  const LIST = opts.list || 200;
+  out.carriers = Object.values(C).map(c => {
+    const paying = (payingNow[c.carrier] || new Set()).size, missed = c.kinds.missed || 0;
+    return { carrier: c.carrier, count: c.count, expected: round2(c.expected), paid: round2(c.paid), gap: round2(c.gap),
+      kinds: c.kinds, paying, batch: missed >= 3 && paying > 0 && missed / paying >= 0.5,
+      residual_30d: round2(res30[c.carrier] || 0),
+      items: c.items.sort((a, b) => b.gap - a.gap || (a.client < b.client ? -1 : 1)).slice(0, LIST) };
+  }).sort((a, b) => b.gap - a.gap || a.carrier.localeCompare(b.carrier));
+  for (const k of ['expected', 'paid', 'gap']) out.total[k] = round2(out.total[k]);
+  for (const k of CHECK_KINDS) out.by_kind[k].gap = round2(out.by_kind[k].gap);
+  return out;
+}
+
 function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
@@ -1379,7 +1574,6 @@ function buildSummary(allRecords, config) {
   //  - Medicare Advantage (large initial -> small monthly renewal), and
   //  - Life / Final Expense (first year is ~9 months advanced, then months 10-12 paid
   //    "as earned", so those trailing payments are legitimately smaller).
-  const DIP_SKIP = new Set(['Medicare Advantage', 'Life / Final Expense']);
   const payByPol = {};
   for (const r of nonPending) for (const it of (r.items || [])) {
     if (it.section === 'commission' && it.policy && it.payable > 0 && !DIP_SKIP.has(productFamily(it.product)))
@@ -2056,6 +2250,7 @@ function buildSummary(allRecords, config) {
     holders_available: holdersAvailable,
     holder_view: holderView,
     chargebacks, review, forecast, growth, health, rewrites,
+    carrier_check: buildCarrierCheck(records, pols, latestDate),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
     retention, products, value, clients, audit, convention,
     statement_count: records.length,
@@ -2102,4 +2297,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger };
+module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck };

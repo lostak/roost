@@ -121,6 +121,18 @@ your machine.
   paper; **CSV** downloads it for a spreadsheet. It opens on the last finished month; a month still
   filling in says how many statements it has and when the next is due (or that it's overdue). Every
   month has an address (`#/month/2026-10`), and **What changed** links to the same month's summary.
+- **Carrier check: pay to chase** — under Money, what each carrier should have paid you against what it
+  did, judged from each policy's own history on your statements. Three kinds of thing to check: residual
+  that was paying on a rhythm and didn't come in when due (up to three payments; longer than that it shows
+  on Retention as a lapse), a payment well under the policy's usual (marked *rate cut* when the commission
+  rate fell on the same premium), and a new policy whose residual hasn't started after the wait that
+  carrier and line usually take in your book (Medicare Advantage: by mid-February of the year after it was
+  written). Each carrier gets a card with *should have paid*, *paid* and *short*, and every policy links to
+  the client's page. When most of a carrier's residual misses at once, the card says it's more likely a late
+  carrier payment than clients leaving, so you ask the carrier before calling anyone. Charged-back and
+  rewritten policies, drops on a policy anniversary (renewal rates step down) and drops the premium explains
+  are left out. Filter by kind, download a CSV, and link to a carrier (`#/check/Humana`); Home shows the total
+  under *Money on the table*.
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the
@@ -168,6 +180,8 @@ your machine.
 | ![Overview: this week's digest and what changed since last month](docs/screenshot-overview.png) | ![By Carrier: income stacked by carrier](docs/screenshot-carriers.png) | ![Book Value: what the book is worth and why](docs/screenshot-value.png) |
 
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
+
+![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
@@ -425,6 +439,7 @@ switching views lands at the top of the new one.
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
+| **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 
 ## Excel export
