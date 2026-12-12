@@ -698,6 +698,56 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cmdk-cli .cl-side .chg-tag{margin-left:0}
 .cmdk-cli .cl-paid{font-size:12px;font-variant-numeric:tabular-nums;color:var(--on-surface-var);white-space:nowrap}
 #cliDetailTable tr.hitrow td{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#cliDetailTable tbody tr{cursor:pointer}
+#cliDetailTable tr.histon td{box-shadow:inset 0 -2px 0 var(--primary)}
+/* Client history: every payment and status change, newest first, grouped by year */
+.hist-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.hist-head h3{margin:0;flex:1 1 auto}
+.hist-lede{margin:0 0 12px;font-size:13px;line-height:1.5}
+.hist-pols{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.hist-pols button{font-family:inherit;font-size:12.5px;font-weight:500;padding:5px 11px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--outline-var);background:transparent;color:var(--on-surface);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-pols button.on{background:var(--primary);border-color:var(--primary);color:var(--primary-c)}
+.hist-pols button .hp-n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
+.hist-next{margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--amber) 9%,transparent)}
+.hist-next h4{margin:2px 0 4px;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--on-surface-var)}
+.hist-next .hn{font-size:13px;line-height:1.5;padding:4px 0}
+.hist-next .hn b{font-weight:600}
+.hist-next .hn small{display:block;color:var(--on-surface-var);font-size:12px}
+.hist-next a{color:var(--primary);font-weight:600;text-decoration:none}
+.hist-next a:hover{text-decoration:underline}
+.hist-yr{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;font-size:13px;color:var(--on-surface-var);margin:14px 0 2px;padding-left:2px}
+.hist-yr:first-child{margin-top:0}
+.hist-list{position:relative}
+.hist-row{display:grid;grid-template-columns:150px 14px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:8px 0;font-size:13.5px;position:relative}
+.hist-row::before{content:'';position:absolute;left:calc(150px + 12px + 5px);top:0;bottom:0;width:2px;background:var(--outline-var);opacity:.55}
+.hist-yr+.hist-row::before{top:14px}
+.hist-row.last::before{bottom:calc(100% - 14px)}
+.hist-when{color:var(--on-surface-var);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:1px}
+.hist-dot{width:12px;height:12px;border-radius:50%;margin-top:3px;background:var(--surface);border:2px solid var(--outline);position:relative;z-index:1;box-sizing:border-box}
+.hist-row.k-written .hist-dot,.hist-row.k-advance .hist-dot{background:var(--primary);border-color:var(--primary)}
+.hist-row.k-residual .hist-dot{border-color:var(--pos);background:color-mix(in srgb,var(--pos) 35%,var(--surface))}
+.hist-row.k-gap .hist-dot{border-color:var(--amber);border-style:dashed}
+.hist-row.k-chargeback .hist-dot,.hist-row.k-stopped .hist-dot{background:var(--neg);border-color:var(--neg)}
+.hist-row.k-rewritten .hist-dot{border-color:var(--primary)}
+.hist-what{min-width:0;line-height:1.4}
+.hist-what b{font-weight:600}
+.hist-what small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-what a{color:var(--primary);text-decoration:none;font-weight:600;cursor:pointer}
+.hist-amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.hist-empty{font-size:13px;color:var(--on-surface-var);padding:6px 0}
+@media(max-width:640px){
+  .hist-row{grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px}
+  .hist-row::before{left:6px}
+  .hist-when{grid-column:2/-1;grid-row:1;padding:0}
+  .hist-dot{grid-column:1;grid-row:1}
+  .hist-what{grid-column:2;grid-row:2}
+  .hist-amt{grid-column:3;grid-row:2}
+  .hist-what small{white-space:normal}
+  .hist-pols{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .hist-pols::-webkit-scrollbar{display:none}
+  .hist-pols button{flex:none}
+}
 
 .cmdk-list{max-height:52vh;overflow-y:auto;padding:8px}
 .cmdk-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--on-surface);font-size:14px}
@@ -2089,6 +2139,14 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="card tablecard">
           <h3>Policies</h3>
           <table id="cliDetailTable"></table>
+        </div>
+        <div class="card" id="cliHistCard">
+          <div class="hist-head"><h3>History</h3>
+            <div class="mon-acts"><button class="btn ghost" id="cliHistCsvBtn" onclick="exportClientHistoryCsv()" title="Download this client's history as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div></div>
+          <p class="hint hist-lede" id="cliHistLede"></p>
+          <div class="hist-pols" id="cliHistPols" role="group" aria-label="Show one policy"></div>
+          <div id="cliHistNext"></div>
+          <div class="hist-list" id="cliHist"></div>
         </div>
       </section>
 
@@ -4298,12 +4356,13 @@ function openClient(name,policy){
     : '';
   const st=s=>s==='Yes'?'<span style="color:#2e7d5b">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
   $('#cliDetailTable').innerHTML=thead(['Policy','Carrier','Product','Line','New business','Residual','Chargebacks','Net','Status','First written','Last residual','Pmts','Writing agents'])
-    +'<tbody>'+(c.detail||[]).map(p=>`<tr${policy&&p.policy===policy?' class="hitrow"':''}>
+    +'<tbody>'+(c.detail||[]).map(p=>`<tr data-pol="${esc(encodeURIComponent(p.policy))}" title="Show this policy's history"${policy&&p.policy===policy?' class="hitrow"':''}>
       <td class="mono">${esc(p.policy)}</td><td><span class="chip">${esc(p.carrier)}</span></td><td>${esc(p.product)||'&mdash;'}</td>
       <td>${esc(p.family)}</td><td>${fmt(p.advances)}</td><td>${fmt(p.residual)}</td>
       <td class="neg">${fmt(p.chargebacks)}</td><td class="${cls(p.net)}"><b>${fmt(p.net)}</b></td>
       <td>${st(p.status)}</td><td>${fmtDate(p.first_written)||'&mdash;'}</td><td>${fmtDate(p.last_residual)||'&mdash;'}</td>
       <td>${p.payments}</td><td class="hint">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
+  renderClientHistory(c,null);
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
   window.scrollTo(0,0);
@@ -4312,6 +4371,118 @@ function openClient(name,policy){
 }
 document.addEventListener('click',e=>{const tr=e.target.closest('#cliTable tbody tr[data-client]');
   if(tr)openClient(decodeURIComponent(tr.dataset.client));});
+
+// ---- Client history: every payment and status change, newest first, grouped by year ----
+// From DATA.clients.list[].history (aggregate.js buildClientHistory): one row per event, residual
+// runs collapsed ("11 payments of $27.30"). A policy chip (or a row of the Policies table) narrows it
+// to one policy. Above it, what's coming up for this client: policy anniversaries, and anything
+// Carrier Check flagged on their policies.
+let _hist={c:null,pol:null};
+function histDay(iso,yr){ const p=String(iso||'').split('-').map(Number); return p[0]?`${MONTHS[(p[1]||1)-1]} ${p[2]||1}`+(yr&&p[0]!==yr?`, ${p[0]}`:''):''; }
+function histPolicy(c,pol){ return (c.detail||[]).find(d=>d.policy===pol)||{policy:pol}; }
+// Plain text (CSV-safe); escape it for HTML.
+const histPlain=s=>titleize(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
+function histPolLabel(d){ return [d.carrier,d.family&&d.family!=='Other'?d.family:histPlain(d.product),d.policy].filter(Boolean).join(' · '); }
+const HIST_LABEL={written:'Policy written',advance:'More new business',residual:'Residual',gap:'No residual',chargeback:'Charged back',
+  stopped:'Residual stopped',rewritten:'Rewritten',waiting:'Waiting for residual'};
+// Plain text for one event (shared by the rows and the CSV): what happened, and a tag.
+function histText(e,c){
+  const d=histPolicy(c,e.p), plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+  switch(e.k){
+    case 'written': return {t:'New policy written'};
+    case 'advance': return {t:'More new-business commission'};
+    case 'residual':{
+      const same=Math.abs(e.a-e.u*e.n)<0.01;
+      const t=e.n===1?`Residual payment`:`Residual: ${e.n} payments ${same?'of':'of about'} ${fmt(e.u)}`;
+      const tags=[];
+      if(e.w!=null) tags.push(e.u>e.w?{c:'new',t:`up from ${fmt(e.w)}`}:{c:'warn',t:`down from ${fmt(e.w)}`});
+      if(e.resumed) tags.push({c:'',t:'resumed'});
+      if(d.status==='Yes'&&d.last_residual&&e.e===d.last_residual&&!histFlagged(c,e.p)) tags.push({c:'new',t:'still paying'});
+      return {t,tags};
+    }
+    case 'gap': return {t:`No residual for ${e.days} days`,s:`about ${plural(e.missed,'payment')} didn't come in`,tags:[{c:'warn',t:'gap'}]};
+    case 'chargeback': return {t:'Charged back',tags:[{c:'bad',t:'clawback'}]};
+    case 'stopped': return {t:`Residual stopped: nothing since ${fmtDate(e.d)}`,tags:[{c:'bad',t:'lapsed'}]};
+    case 'rewritten':{ const to=histPolicy(c,e.to); return {t:`Rewritten as ${histPolLabel(to)}`,to:e.to}; }
+    case 'waiting':{ const [y,m]=String(e.from||'').split('-').map(Number);
+      return {t:`Medicare Advantage residual starts in ${['January','February','March','April','May','June','July','August','September','October','November','December'][(m||1)-1]} ${y||''}`.trim()}; }
+  }
+  return {t:HIST_LABEL[e.k]||e.k};
+}
+// Carrier Check items on this client's policies (residual that didn't come in, short pay, ...).
+function histChecks(c){ const out=[]; for(const k of ((DATA.carrier_check&&DATA.carrier_check.carriers)||[])) for(const i of (k.items||[])) if(i.client===c.client) out.push(i); return out; }
+function histFlagged(c,pol){ return histChecks(c).some(i=>i.policy===pol&&(i.kind==='missed'||i.kind==='not_started')); }
+function histEvents(c,pol){ return (c.history||[]).filter(e=>!pol||e.p===pol); }
+function renderClientHistory(c,pol){
+  if(c) _hist={c,pol:pol||null}; c=_hist.c; pol=_hist.pol; if(!c) return;
+  const all=c.history||[], ev=histEvents(c,pol).slice().reverse();   // newest first
+  const pols=(c.detail||[]).filter(d=>all.some(e=>e.p===d.policy));
+  // Lede: how long they've been a client and when they last paid.
+  const since=(c.detail||[]).map(d=>d.first_written).filter(Boolean).sort()[0];
+  const paying=(c.detail||[]).filter(d=>d.status==='Yes').length;
+  $('#cliHistLede').innerHTML=all.length
+    ? `Every payment and change on your statements, newest first. `
+      +(since?`Client since <b>${fmtDate(since)}</b>`:'')
+      +(c.last_paid?`${since?'; ':''}last paid <b>${fmtDate(c.last_paid.date)}</b> (${fmt(c.last_paid.amount)})`:'')
+      +(since||c.last_paid?'. ':'')+`${paying} of ${c.policies} ${c.policies===1?'policy':'policies'} paying.`
+    : 'No payments on your statements for this client yet.';
+  $('#cliHistPols').innerHTML=pols.length>1
+    ? `<button data-pol="" class="${pol?'':'on'}" aria-pressed="${!pol}">All<span class="hp-n">${all.length}</span></button>`
+      +pols.map(d=>{ const n=all.filter(e=>e.p===d.policy).length;
+        return `<button data-pol="${esc(encodeURIComponent(d.policy))}" class="${pol===d.policy?'on':''}" aria-pressed="${pol===d.policy}" title="${esc(d.product||'')}">${esc(histPolLabel(d))}<span class="hp-n">${n}</span></button>`; }).join('')
+    : '';
+  document.querySelectorAll('#cliDetailTable tbody tr[data-pol]').forEach(tr=>tr.classList.toggle('histon',!!pol&&decodeURIComponent(tr.dataset.pol)===pol));
+  // Coming up & to check: anniversaries ahead, and what Carrier Check flagged on these policies.
+  const mine=x=>x.client===c.client&&(!pol||x.policy===pol);
+  const A=DATA.retention&&DATA.retention.anniversaries;
+  const ann=annRows(A,400,isoToday()).filter(mine);
+  const chk=histChecks(c).filter(mine);
+  const KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
+  $('#cliHistNext').innerHTML=(ann.length||chk.length)
+    ? `<div class="hist-next"><h4>Coming up &amp; to check</h4>`
+      +chk.map(i=>`<div class="hn"><b>${KIND[i.kind]||'To check'}</b> &middot; ${esc(histPolLabel(i))}`
+        +(i.gap?` &middot; <span class="neg">${fmt(i.gap)} short</span>`:'')
+        +`<small>${esc(i.why||'')} <a href="${chkRoute(i.carrier)}" class="hist-chk" data-carrier="${esc(encodeURIComponent(i.carrier))}">Carrier check &rarr;</a></small></div>`).join('')
+      +ann.map(a=>`<div class="hn"><b>${ordinal(a.year)} anniversary ${fmtDate(a.date)}</b> (${annWhen(a.days_away)}) &middot; ${esc(histPolLabel(a))}<small>${esc(a.topic)}: ${esc(a.why)}</small></div>`).join('')
+      +`</div>`
+    : '';
+  // The timeline, grouped by the year each event ends in.
+  let html='', yr=null;
+  ev.forEach((e,i)=>{
+    const end=e.e||e.d, y=Number(String(end).slice(0,4));
+    if(y!==yr){ html+=`<div class="hist-yr">${y}</div>`; yr=y; }
+    const T=histText(e,c), d=histPolicy(c,e.p), nextYr=ev[i+1]?Number(String(ev[i+1].e||ev[i+1].d).slice(0,4)):null;
+    const when=e.e&&e.e!==e.d?`${histDay(e.d,y)} &ndash; ${histDay(e.e,y)}`:histDay(e.d,y);
+    const tags=(T.tags||[]).map(g=>`<span class="chg-tag ${g.c}">${esc(g.t)}</span>`).join('');
+    const title=T.to&&(c.detail||[]).some(x=>x.policy===T.to)
+      ? esc(T.t).replace(esc(histPolLabel(histPolicy(c,T.to))),`<a class="hist-to" data-pol="${esc(encodeURIComponent(T.to))}">${esc(histPolLabel(histPolicy(c,T.to)))}</a>`)
+      : esc(T.t);
+    html+=`<div class="hist-row k-${e.k}${nextYr!==y?' last':''}" data-pol="${esc(encodeURIComponent(e.p))}"><div class="hist-when">${when}</div><div class="hist-dot"></div>`
+      +`<div class="hist-what"><b>${title}</b>${tags}<small>${T.s?esc(T.s)+' &middot; ':''}${esc(histPolLabel(d))}</small></div>`
+      +`<div class="hist-amt ${e.a!=null?cls(e.a):''}">${e.a!=null?(e.a>0?'+':'')+fmt(e.a):''}</div></div>`;
+  });
+  $('#cliHist').innerHTML=html||'<div class="hist-empty">Nothing on your statements yet.</div>';
+  $('#cliHistCsvBtn').disabled=!ev.length;
+}
+function exportClientHistoryCsv(){
+  const c=_hist.c; if(!c) return;
+  const rows=histEvents(c,_hist.pol).map(e=>{ const d=histPolicy(c,e.p), T=histText(e,c);
+    return [e.d,e.e||'',d.policy||e.p,d.carrier||'',d.product||'',d.family||'',HIST_LABEL[e.k]||e.k,T.t+(T.s?` (${T.s})`:''),e.n||'',e.a!=null?e.a:'']; });
+  const slug=String(c.client).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+  return saveTextFile(`roost-history-${slug}${_hist.pol?'-'+String(_hist.pol).toLowerCase().replace(/[^a-z0-9]+/g,''):''}-${isoToday()}.csv`,
+    toCsv(['Date','Through','Policy','Carrier','Product','Line of business','Event','What happened','Payments','Amount'],rows),'text/csv');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#cliHistPols button[data-pol]');
+  if(b){ _hist.pol=decodeURIComponent(b.dataset.pol)||null; renderClientHistory(); return; }
+  const to=e.target.closest('#cliHist a.hist-to');
+  if(to){ e.preventDefault(); _hist.pol=decodeURIComponent(to.dataset.pol); renderClientHistory(); return; }
+  const ck=e.target.closest('#cliHistNext a.hist-chk');
+  if(ck){ e.preventDefault(); openCheck(decodeURIComponent(ck.dataset.carrier)); return; }
+  const tr=e.target.closest('#cliDetailTable tbody tr[data-pol]');
+  if(tr){ const p=decodeURIComponent(tr.dataset.pol); _hist.pol=_hist.pol===p?null:p; renderClientHistory();
+    if(_hist.pol) scrollToSection('cliHistCard'); }
+});
 
 // ================= TAXES (1099 self-employed estimate, 2025) =================
 const TAX2025={ std:{single:15000,mfj:30000,hoh:22500}, ssBase:176100,

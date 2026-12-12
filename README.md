@@ -96,6 +96,14 @@ your machine.
   policies are still paying and their latest payment; pick one to open the client, with the policy
   that matched highlighted. Clients you opened lately are listed before you type, and on the phone
   the back button closes the search.
+- **Client history** — a client's page shows everything their policies did, newest first and grouped
+  by year: when each policy was written and for how much, residual as runs ("10 payments of $22.25",
+  *still paying*), amounts that went up or down (*down from $20.67*), gaps where residual didn't come in,
+  chargebacks, residual that stopped, rewrites into a newer policy (one tap shows that policy), and a
+  Medicare Advantage policy waiting for its first residual in January. Above it, *Coming up & to check*
+  lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
+  a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
+  CSV, ready for a client call or a carrier dispute.
 - **Little things** — download any chart as a PNG (hover the chart), click a
   summary KPI to jump to its detail section, a mobile back-to-top button, and a
   Contact / feedback form (bug reports & feature requests).
@@ -189,11 +197,12 @@ your machine.
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
-<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment">
+<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
-`CHARTJS=/path/to/chart.umd.js` if the Chart.js CDN is unreachable).
+`CHARTJS=/path/to/chart.umd.js` if the Chart.js CDN is unreachable). Phone shots are taken at 2x so
+they stay sharp on high-density screens.
 
 ## Quick start
 
@@ -447,6 +456,7 @@ switching views lands at the top of the new one.
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
+| **Clients** | Every client with their policies, net earned and cross-sell openings; **CSV** of the filtered rows. A client's page has their policies and their **History**: every payment and status change, newest first, with what's coming up (anniversaries) and anything Carrier Check flagged. CSV. |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |

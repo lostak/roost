@@ -669,6 +669,81 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   return out;
 }
 
+// ---- Client history: every payment and status change, policy by policy ----
+// What a client's policies did over time, for the client's page: when each was written, residual
+// runs (a run of payments at the same amount collapses to one row: "11 payments of $27.30"),
+// amount changes, gaps where residual didn't come, chargebacks, and how it ended (stopped,
+// rewritten into another policy, or MA residual still to start in January). Lines are matched to
+// a client's policy by number and client name; a chargeback filed under another spelling of the
+// name still finds the policy when only one client has that number. Events are oldest first;
+// each has k (kind), p (policy), d (date), and where it applies e (end date), a (amount),
+// n (payments), u (usual payment), w (the usual payment before an amount change), days, missed, to.
+const HISTORY_RANK = { written: 0, advance: 1, residual: 2, gap: 3, chargeback: 4, waiting: 5, stopped: 6, rewritten: 7 };
+const HISTORY_MAX = 150;   // per client, newest kept
+function buildClientHistory(records, pols) {
+  const byNum = {};
+  for (const p of pols) if (p.policy) (byNum[p.policy] ||= []).push(p);
+  const lines = new Map();   // pol object -> { advances: Map(date->sum), residual: Map, chargebacks: Map }
+  for (const r of records) {
+    if (r.pending || !r.date) continue;
+    for (const it of (r.items || [])) {
+      const cands = it.policy && byNum[it.policy];
+      if (!cands) continue;
+      const name = (it.client || '').trim();
+      const p = cands.find(q => q.client === name) || (cands.length === 1 ? cands[0] : null);
+      if (!p) continue;
+      const kind = it.section === 'advances' ? 'advances' : it.section === 'commission' ? 'residual' : it.section === 'chargebacks' ? 'chargebacks' : null;
+      if (!kind) continue;
+      if (!lines.has(p)) lines.set(p, { advances: new Map(), residual: new Map(), chargebacks: new Map() });
+      const m = lines.get(p)[kind];
+      m.set(r.date, (m.get(r.date) || 0) + num(it.payable));
+    }
+  }
+  const dayGap = (a, b) => (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5;
+  const sortedEntries = m => [...m.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const out = {};
+  for (const p of pols) {
+    const L = lines.get(p) || { advances: new Map(), residual: new Map(), chargebacks: new Map() };
+    const ev = [];
+    sortedEntries(L.advances).forEach(([d, a], i) => { if (Math.abs(a) >= 0.005) ev.push({ k: i ? 'advance' : 'written', p: p.policy, d, a: round2(a) }); });
+    // Residual: collapse runs of payments at the same amount; a gap well past the policy's own
+    // rhythm (one or more payments that didn't come) or an amount change starts a new run.
+    const pays = sortedEntries(L.residual).filter(([, a]) => Math.abs(a) >= 0.005);
+    const gaps = []; for (let i = 1; i < pays.length; i++) gaps.push(dayGap(pays[i - 1][0], pays[i][0]));
+    const cadence = gaps.length ? Math.max(7, median(gaps)) : 30;
+    let run = null;
+    const close = () => { if (run) { ev.push({ k: 'residual', p: p.policy, d: run.d, e: run.e, n: run.amts.length,
+      a: round2(run.amts.reduce((s, x) => s + x, 0)), u: round2(median(run.amts)), ...(run.w != null ? { w: run.w } : {}), ...(run.resumed ? { resumed: true } : {}) }); } };
+    for (let i = 0; i < pays.length; i++) {
+      const [d, a] = pays[i];
+      const g = i ? gaps[i - 1] : 0;
+      const isGap = i > 0 && g > cadence * 1.6 && g - cadence >= 20;
+      const usual = run ? median(run.amts) : null;
+      const changed = run && Math.abs(a - usual) > Math.max(1, Math.abs(usual) * 0.1);
+      if (!run || isGap || changed) {
+        close();
+        if (isGap) ev.push({ k: 'gap', p: p.policy, d: pays[i - 1][0], e: d, days: Math.round(g), missed: Math.max(1, Math.round(g / cadence) - 1) });
+        run = { d, e: d, amts: [a], w: changed && !isGap ? round2(usual) : null, resumed: isGap };
+      } else { run.e = d; run.amts.push(a); }
+    }
+    close();
+    for (const [d, a] of sortedEntries(L.chargebacks)) if (Math.abs(a) >= 0.005) ev.push({ k: 'chargeback', p: p.policy, d, a: round2(a) });
+    // How it ends (or what it's waiting for).
+    const lastLine = [L.advances, L.residual, L.chargebacks].reduce((m, x) => { for (const d of x.keys()) if (d > m) m = d; return m; }, '');
+    if (p.loss_type === 'rewrite' && p.rewritten_into) ev.push({ k: 'rewritten', p: p.policy, d: p.lastResidual || lastLine || p.firstAdvance, to: p.rewritten_into });
+    else if (!p.hasChargeback && p.status === 'No' && p.lastResidual) ev.push({ k: 'stopped', p: p.policy, d: p.lastResidual });
+    else if (p.status === 'Yes' && !pays.length && p.family === 'Medicare Advantage' && p.firstAdvance)
+      ev.push({ k: 'waiting', p: p.policy, d: p.firstAdvance, from: `${Number(p.firstAdvance.slice(0, 4)) + 1}-01` });
+    (out[p.client] ||= []).push(...ev);
+  }
+  for (const c of Object.keys(out)) {
+    out[c].sort((x, y) => { const a = x.e || x.d, b = y.e || y.d;
+      return a < b ? -1 : a > b ? 1 : (HISTORY_RANK[x.k] - HISTORY_RANK[y.k]) || (x.p < y.p ? -1 : x.p > y.p ? 1 : 0); });
+    if (out[c].length > HISTORY_MAX) out[c] = out[c].slice(-HISTORY_MAX);
+  }
+  return out;
+}
+
 function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
@@ -1502,6 +1577,7 @@ function buildSummary(allRecords, config) {
   }
   const polsByClient = {};
   for (const p of pols) (polsByClient[p.client] ||= []).push(p);
+  const clientHistory = buildClientHistory(records, pols);
   const clientList = Object.values(clientMap).map(c => {
     const medicare = c.fams.has('Medicare Advantage') || c.fams.has('Med Supp') || c.fams.has('Part D (PDP)');
     const sug = [];
@@ -1519,7 +1595,8 @@ function buildSummary(allRecords, config) {
       amount: round2(detail.reduce((s, p) => s + (p.last_date === lastDate ? p.last_amount : 0), 0)) } : null;
     return { client: c.client, surname: c.surname, policies: c.policies, families: [...c.fams], carriers: [...c.carriers],
       advances: round2(c.advances), residual: round2(c.residual), chargebacks: round2(c.chargebacks), net: round2(c.net),
-      active: c.active, lapsed: c.lapsed, cross_sell: sug.join(', '), last_paid, detail };
+      active: c.active, lapsed: c.lapsed, cross_sell: sug.join(', '), last_paid, detail,
+      history: clientHistory[c.client] || [] };
   }).sort((a, b) => b.net - a.net);
   const hh = {};
   for (const c of clientList) { const h = (hh[c.surname] ||= { surname: c.surname, members: [], net: 0, policies: 0 });
@@ -2303,4 +2380,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck };
+module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck, buildClientHistory };
