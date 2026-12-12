@@ -894,6 +894,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .onb-step.is-done{padding:9px 2px}
   .onb-step.is-done .onb-d{display:none}
 }
+/* goals: pace by timeframe */
+.pace-ahead{color:var(--pos);font-weight:600;white-space:nowrap}
+.pace-behind{color:var(--neg);font-weight:600;white-space:nowrap}
 /* follow-ups: who to call */
 .fu-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 14px}
 .fu-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -2387,6 +2390,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           </div>
         </div>
         <div class="kpis" id="goalKpis"></div>
+        <div class="card chart-card tablecard" id="goalBreakdownCard" style="margin-bottom:24px">
+          <h3>Pace by timeframe</h3>
+          <p class="hint">For the year, quarter, month and week: what you've earned against where you should be by now, the full target for the period, and how many applications that period needs at your average commission per app. (A finished year shows the final result.)</p>
+          <div id="goalBreakdown"></div>
+          <div style="margin-top:14px" id="goalAppsAnalysis"></div>
+        </div>
         <div class="card chart-card">
           <h3 id="goalTrajTitle">Goal trajectory</h3>
           <div class="controls" style="flex-wrap:wrap;gap:10px 18px">
@@ -3956,7 +3965,7 @@ function renderGoals(){
 
   const rows=(DATA.series||[]).filter(s=>s.year===year).sort((a,b)=>a.date<b.date?-1:1);
   const sum=f=>rows.reduce((s,r)=>s+(r[f]||0),0);
-  const ytdNet=sum('net'), ytdNew=sum('advances'), ytdRes=sum('residual'), ytdCB=sum('chargebacks'), ytdEnr=sum('applications');
+  const ytdNet=sum('net'), ytdNew=sum('advances'), ytdRes=sum('residual'), ytdCB=sum('chargebacks'), ytdEnr=sum('enrollments');   // applications: new policies on their first advance (aggregate.js series)
   const asOf=rows.length?rows[rows.length-1].date:(year+'-01-01');
   const di=dayInfo(asOf,year);
   const needed=goal*di.frac, delta=ytdNet-needed;
@@ -4023,11 +4032,53 @@ function renderGoals(){
     +'</tbody>';
 
   _goalCtx={year,goal,rows,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,di,asOf,gap};
+  renderGoalBreakdown(_goalCtx);
   renderGoalTraj();
 
   goalInsights({year,goal,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,needed,delta,projected,gap,avgWk,needWk,di,asOf});
 }
 // Trajectory to Dec 31 of the selected year (never past year-end), monthly, with scenarios.
+// Pace by timeframe (HiStak's goal breakdown): for this year, quarter, month and week, what you've earned against
+// where the goal says you should be by now, the full target for the period, and the applications it takes at your
+// average new-business commission per app. Below it, the applications it takes to close the rest of the year.
+function goalBreakdownRows(c){
+  const {year,goal,rows,ytdNew,ytdEnr,asOf}=c;
+  const avgApp=ytdEnr>0?ytdNew/ytdEnr:0;
+  const [ay,am,ad]=asOf.split('-').map(Number), asMs=Date.UTC(ay,am-1,ad), iso=ms=>new Date(ms).toISOString().slice(0,10);
+  const bounds=t=>{
+    if(t==='year') return {s:Date.UTC(year,0,1),e:Date.UTC(year,11,31),label:String(year)};
+    if(t==='quarter'){ const q=Math.floor((am-1)/3); return {s:Date.UTC(year,q*3,1),e:Date.UTC(year,q*3+3,0),label:'Q'+(q+1)+' '+year}; }
+    if(t==='month') return {s:Date.UTC(year,am-1,1),e:Date.UTC(year,am,0),label:MONTHS[am-1]+' '+year};
+    const dow=(new Date(asMs).getUTCDay()+6)%7, s=asMs-dow*864e5;              // Monday of the week
+    return {s,e:s+6*864e5,label:'of '+(new Date(s).getUTCMonth()+1)+'/'+new Date(s).getUTCDate()};
+  };
+  const P={year:1,quarter:4,month:12,week:52};
+  const netIn=(s,e)=>{ const a=iso(s), b=iso(Math.min(e,asMs)); return rows.filter(r=>r.date>=a&&r.date<=b).reduce((x,r)=>x+(r.net||0),0); };
+  return ['year','quarter','month','week'].map(t=>{
+    const b=bounds(t), total=(b.e-b.s)/864e5+1, elapsed=Math.max(0,Math.min(total,(asMs-b.s)/864e5+1)), frac=total>0?elapsed/total:0;
+    const earned=netIn(b.s,b.e), target=goal/P[t], onPace=target*frac;
+    return {t,label:b.label,earned,onPace,target,delta:earned-onPace,frac,apps:avgApp>0?Math.ceil(target/avgApp):null};
+  });
+}
+function renderGoalBreakdown(c){
+  const box=$('#goalBreakdown'), an=$('#goalAppsAnalysis'); if(!box) return;
+  const {goal,ytdNew,ytdEnr,di,gap}=c;
+  if(!goal){ box.innerHTML='<p class="hint">Set a net-paid goal above to see your year, quarter, month and week pace.</p>'; if(an) an.innerHTML=''; return; }
+  const TF={year:'Year',quarter:'Quarter',month:'Month',week:'Week'};
+  box.innerHTML='<table class="mcards">'+thead(['Timeframe','Earned so far','On pace by now','Full target','Status','Apps / period'])+'<tbody>'
+    +goalBreakdownRows(c).map(r=>`<tr><td class="mc-head" style="text-align:left"><b>${TF[r.t]}</b> <span class="hint">${r.label}</span></td>`
+      +`<td data-label="Earned so far">${fmt0(r.earned)}</td><td data-label="On pace by now">${fmt0(r.onPace)}</td>`
+      +`<td class="mc-c" data-label="Full target">${fmt0(r.target)}</td>`
+      +`<td class="mc-r" data-label="Status"><span class="${r.delta>=0?'pace-ahead':'pace-behind'}">${r.delta>=0?'&#9650; +':'&#9660; &minus;'}${fmt0(Math.abs(r.delta))}</span> <span class="hint">${Math.round(r.frac*100)}% elapsed</span></td>`
+      +`<td data-label="Apps / period">${r.apps!=null?r.apps:'&mdash;'}</td></tr>`).join('')+'</tbody></table>';
+  if(!an) return;
+  const avgApp=ytdEnr>0?ytdNew/ytdEnr:0;
+  if(!(avgApp>0)){ an.innerHTML='<p class="hint">No applications with new-business commission yet this year, so per-app figures aren&rsquo;t available.</p>'; return; }
+  const appsAnnual=di.frac>0?ytdEnr/di.frac:ytdEnr, gapApps=Math.max(0,gap)/avgApp, perWk=di.weeksLeft>0?gapApps/di.weeksLeft:0;
+  an.innerHTML=`<div class="banner" style="margin:0"><b>Applications analysis.</b> You've written <b>${ytdEnr}</b> application${ytdEnr===1?'':'s'} for <b>${fmt0(ytdNew)}</b> of new business &mdash; an average of <b>${fmt0(avgApp)}</b> per app. `
+    +(gap>0?`To close the remaining <b>${fmt0(gap)}</b> you need about <b>${Math.ceil(gapApps)}</b> more by year-end &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${Math.round(di.weeksLeft)} weeks left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`
+      :`You're at or past goal &mdash; each additional app (~${fmt0(avgApp)}) is upside.`)+`</div>`;
+}
 function renderGoalTraj(){
   if(charts.goalTraj){charts.goalTraj.destroy();delete charts.goalTraj;}
   const c=_goalCtx; if(!c)return;
@@ -4051,7 +4102,7 @@ function renderGoalTraj(){
     if(g==='quarter')return Math.floor((m-1)/3);
     return Math.min(Math.floor((doy(ds)-1)/7),N-1);};
   const bNet=Array(N).fill(0), bEnr=Array(N).fill(0);
-  for(const r of rows){const i=pidx(r.date); bNet[i]+=r.net; bEnr[i]+=r.applications;}
+  for(const r of rows){const i=pidx(r.date); bNet[i]+=r.net; bEnr[i]+=r.enrollments||0;}
   const lastIdx=pidx(asOf);
   const cumNet=[],cumEnr=[]; let rn=0,re=0;
   for(let i=0;i<N;i++){rn+=bNet[i];re+=bEnr[i];cumNet.push(i<=lastIdx?Math.round(rn):null);cumEnr.push(i<=lastIdx?re:null);}
@@ -4140,7 +4191,7 @@ function renderDigest(){
   parts.push(`Latest statement <b>${fmtDate(last.date)}</b>: paid <b>${fmt(last.net)}</b> `
     +`(${fmt(last.advances)} new business, ${fmt(last.residual)} residual`
     +`${last.chargebacks?`, <span class="neg">${fmt(last.chargebacks)}</span> chargebacks`:''})`
-    +`${last.applications?` from <b>${last.applications}</b> new application${last.applications===1?'':'s'}`:''}.`
+    +`${last.enrollments?` from <b>${last.enrollments}</b> new application${last.enrollments===1?'':'s'}`:''}.`
     +`${last.merged&&last.holders?` <span class="sub">(combines ${last.holders.length} statements: ${last.holders.map(titleize).join(' + ')})</span>`:''}`);
   const CH=DATA.changes, cm=CH&&(CH.months||[]).find(m=>m.key===CH.default_key);
   if(cm&&Math.abs(cm.delta)>=1){
@@ -4710,7 +4761,7 @@ function renderExpenses(){
   const totalExp=EXP_CATS.reduce((s,[k])=>s+(Number(exp[k])||0),0);
   const yr=(DATA.years||[]).find(y=>y.year===year)||{net:0};
   const grossNet=yr.net||0;
-  const enroll=(DATA.series||[]).filter(s=>s.year===year).reduce((s,r)=>s+(r.applications||0),0);
+  const enroll=(DATA.series||[]).filter(s=>s.year===year).reduce((s,r)=>s+(r.enrollments||0),0);
   const trueNet=grossNet-totalExp;
   const retPer=totalExp>0?grossNet/totalExp:null;
   const cpa=enroll>0?totalExp/enroll:null;
