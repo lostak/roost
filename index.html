@@ -319,6 +319,8 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
 .ye-car-head .seg button{padding:6px 12px;font-size:12.5px}
 .est-next{margin:4px 0 10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border-left:4px solid var(--primary);font-size:14px;line-height:1.5}
 .est-next:empty{display:none}
+.tq-cal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--outline-var)}
+.tq-cal .hint{flex:1 1 260px;margin:0;font-size:12.5px;line-height:1.45}
 .est-pay{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .est-big{font-size:18px}
 .est-big b{font-variant-numeric:tabular-nums}
@@ -2158,6 +2160,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <div class="est-next" id="taxEstNext" role="note"></div>
           <div class="est-list" id="taxEstList"></div>
           <p class="hint est-foot" id="taxEstFoot"></p>
+          <div class="tq-cal">
+            <button class="btn tonal" id="taxIcs" onclick="downloadTaxCalendar()" title="Download a calendar file with your next four unpaid estimated-tax due dates"><span aria-hidden="true">&#43;</span> Add due dates to my calendar</button>
+            <span class="hint">Your next four unpaid payments, with reminders a week and a day ahead. Opens in Apple, Google or Outlook Calendar; dates only, no amounts.</span>
+          </div>
         </div>
         <h2 class="section" style="margin-top:8px">Tax playbook for 1099 agents</h2>
         <div class="grid2"><div class="ins-col" id="taxTips1"></div><div class="ins-col" id="taxTips2"></div></div>
@@ -2167,11 +2173,11 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <!-- CASH FLOW -->
       <section class="view" id="view-cashflow">
         <h2 class="section">Cash flow &amp; tax calendar</h2>
-        <div class="banner">What's coming in versus what you'll owe. Your expected residual income over the next 12 months, the quarterly estimated-tax due dates, and how much to bank each month so a tax bill never catches you short. Tax figures come from your <a href="#" onclick="gotoView('taxes');return false;">Taxes</a> estimate.</div>
+        <div class="banner">What's coming in versus what you'll owe. Your expected residual income over the next 12 months, each estimated-tax payment on its exact due date (what you still owe on it, or &#10003; if you marked it paid), and how much to bank each month so a tax bill never catches you short. Payments come from your <a href="#" onclick="gotoView('taxes');return false;">Taxes</a> plan: what you actually earned, annualized.</div>
         <div class="kpis" id="cfKpis2"></div>
         <div class="card chart-card tablecard">
           <h3>The next 12 months</h3>
-          <p class="hint">Residual income is what your in-force book pays if it holds. "Bank for taxes" is a steady monthly set-aside; the reserve builds up and draws down as quarterly payments come due.</p>
+          <p class="hint">Residual income is what your in-force book pays if it holds. "Bank for taxes" is a steady monthly set-aside, a twelfth of the year's tax at your pace so far; the reserve builds up and draws down as payments come due. Payments past your statements are a quarter of that year's tax.</p>
           <div id="cfTable2"></div>
         </div>
       </section>
@@ -4294,7 +4300,7 @@ function renderWelcome(){
     set('welStory', story.join(' '));
     set('welMoneyLab','Start here');
     set('welMoney', [
-      {t:'Estimate your taxes', d:'See what to set aside on your 1099 income before quarterly payments sneak up.', view:'taxes', ic:'$'},
+      taxDueCard()||{t:'Estimate your taxes', d:'See what to set aside on your 1099 income before quarterly payments sneak up.', view:'taxes', ic:'$'},
       {t:'Set your first goal', d:'Pick a net-paid target and watch your pace toward it.', view:'goals', ic:'&#9678;'},
       {t:'Track your expenses', d:'Leads, E&O, CRM — see your true net after the cost to write.', view:'expenses', ic:'&#9662;'},
     ].map(card).join(''));
@@ -4337,10 +4343,13 @@ function renderWelcome(){
     // the call list leads when there are calls to make (it covers the lapse-risk card's clients)
     const fu=fuHomeCard();
     if(fu) cards.unshift(fu);
+    // the next estimated-tax payment, a month out (after the calls)
+    const taxCard=taxDueCard(); if(taxCard) cards.splice(fu?1:0,0,taxCard);
     else if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
-    // keep the row to four cards: flags first, then as many growth ideas as fit (at least one)
+    // keep the row to four cards: the flags first (calls to make, tax due, pay to chase, anniversaries), then as
+    // many growth ideas as fit
     const isGrow=c=>c.view==='grow', flags=cards.filter(c=>!isGrow(c)), grow=cards.filter(isGrow);
-    const keep=flags.length+grow.length>4?flags.slice(0,3).concat(grow.slice(0,Math.max(1,4-Math.min(flags.length,3)))):cards;
+    const keep=flags.slice(0,4).concat(grow.slice(0,Math.max(0,4-flags.length)));
     const shown=cards.filter(c=>keep.includes(c));
     set('welMoney', shown.length ? shown.map(card).join('') : '<p class="hint">Nothing flagged right now — your book looks clean.</p>');
     set('welKpis', [
@@ -5182,6 +5191,7 @@ function taxCompute(){
   const wk=r.total/52;
   $('#taxSaveNote').innerHTML=`Set aside about <b>${setAside}%</b> of every commission deposit &mdash; roughly <b>${fmt0(wk)}/week</b> at your pace &mdash; into a separate tax account. Pay federal + state <b>quarterly estimates</b> to avoid underpayment penalties (safe harbor: pay 100% of last year's tax, or 110% if your AGI topped $150k).`;
   renderTaxEst();
+  if(DATA&&DATA.value&&$('#cfTable2')) renderCashflow();   // Cash Flow follows the tax settings
   const card=(t,b)=>`<div class="ins good"><div class="ins-t">${t}</div><div class="ins-b">${b}</div></div>`;
   $('#taxTips1').innerHTML='<h3>&#9989; Do this</h3>'
     +card('Bank your taxes weekly',`Move ${setAside}% of every deposit to a separate savings account the day it lands. You'll never scramble at deadline.`)
@@ -5631,37 +5641,50 @@ function renderClients(){
 }
 
 // ================= BOOK VALUE & CASH FLOW =================
+// Cash Flow: the next 12 months of residual against the estimated-tax payments: each at its exact 1040-ES date,
+// for what's still to pay on the plan (the Taxes view's annualized amounts), or what you marked paid; payments
+// beyond the statements are a quarter of the year's tax at your pace so far. "Bank for taxes" is a steady twelfth
+// of that year's tax. The reserve starts from what that set-aside has already banked toward the next payment
+// (the months of income it covers so far), not $0, so the first payment month doesn't show a false shortfall.
+const EST_PAY_MONTH={1:4,4:1,6:2,9:3};            // the payment due in a month: January's is last year's 4th
+const EST_FROM=[1,4,6,9];                         // first month of the income each payment covers
+function estMonthsBanked(month){
+  const m=Number(month); if(!(Number.isInteger(m)&&m>=1&&m<=12)) return 0;
+  const byDue=[[1,4],[4,1],[6,2],[9,3]], next=byDue.find(x=>x[0]>=m)||byDue[0];   // [due month, payment]
+  return (m-EST_FROM[next[1]-1]+12)%12;
+}
 function renderCashflow(){
   const V=DATA.value; if(!V)return;
-  const cf=V.cashflow||[];
-  let annualTax=0, configured=false;
-  try{
-    const saved=Object.assign({},(DATA.tax&&DATA.tax.config)||{},(typeof loadLocalTax==='function'?loadLocalTax():{}));
-    const def=(typeof taxDefaults==='function')?taxDefaults():{income:0,expenses:0};
-    const income=(saved.income!=null&&+saved.income>0)?+saved.income:def.income;
-    if(income>0){
-      const inp={status:saved.status||'single',entity:saved.entity||'sole',income:+income,
-        expenses:saved.expenses!=null?+saved.expenses:def.expenses,other:+saved.other||0,retire:+saved.retire||0,
-        stateRate:saved.stateRate!=null?+saved.stateRate:4.4,salary:+saved.salary||0,saved:+saved.saved||0};
-      const r=calcTax(inp); annualTax=r.total||0; configured=annualTax>0;
-    }
-  }catch(e){}
-  const quarterly=annualTax/4, monthly=annualTax/12;
-  const dueLabel={1:'Q4 prior yr',4:'Q1',6:'Q2',9:'Q3'};  // estimated-tax payments due Jan/Apr/Jun/Sep 15
+  const cf=V.cashflow||[], today=isoToday(), YS=yeYears();
+  const pace=YS.length?estPlanFor(YS[YS.length-1],today):null;
+  const annualTax=estYearTax(pace), configured=annualTax>0, monthly=annualTax/12;
+  const sched=cf.length?estSchedule(cf[0].year-1,cf[cf.length-1].year,today):[];
+  const payIn=m=>{ const n=EST_PAY_MONTH[m.month]; if(!n) return null; const y=n===4?m.year-1:m.year; return sched.find(r=>r.year===y&&r.n===n)||null; };
+  const NP=estNextDue(today), nx=NP&&NP.next, short=iso=>{ const p=String(iso).split('-').map(Number); return `${MONTHS[p[1]-1]} ${p[2]}`; };
   const kp=[
     {l:'Residual, next 12 mo',v:fmt0(V.cashflow_total||0),s:'if the book holds',gold:true},
-    {l:'Est. annual tax',v:configured?fmt0(annualTax):'—',s:configured?'from your Taxes estimate':'set up Taxes first'},
-    {l:'Quarterly payment',v:configured?fmt0(quarterly):'—',s:'4× per year'},
+    {l:'Est. annual tax',v:configured?fmt0(annualTax):'—',s:configured?`${pace.year} at your pace so far`:'nothing earned yet this year'},
+    {l:'Next payment',v:nx?fmt0(nx.left):'—',s:nx?`${nx.label} for ${NP.year} · ${fmtDate(nx.due)}`:'nothing due yet'},
     {l:'Bank per month',v:configured?fmt0(monthly):'—',s:'to stay covered'}
   ];
   $('#cfKpis2').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div><div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  let reserve=0;
+  // If the first payment ahead is already paid, that money has left the account: start empty.
+  const first=cf.map(payIn).find(Boolean), banked=first&&first.st==='paid'?0:estMonthsBanked(cf.length?cf[0].month:0);
+  let reserve=configured?monthly*banked:0;
+  const from=cf.length?MONTHS[((cf[0].month-1-banked)%12+12)%12]:'', to=cf.length?MONTHS[(cf[0].month+10)%12]:'';
+  const start=configured&&banked&&first?`<p class="hint cf-start">The reserve starts at <b>${fmt0(reserve)}</b>: ${banked} month${banked===1?'':'s'} of set-aside (${from}${banked>1?'&ndash;'+to:''}) already banked toward the Q${first.n} payment due ${short(first.due)}.</p>`:'';
   const rows=cf.map(m=>{
-    reserve+=monthly; const dueAmt=dueLabel[m.month]?quarterly:0; reserve-=dueAmt;
-    const dueCell=dueLabel[m.month]?(configured?`<b>${fmt0(quarterly)}</b> <span class="hint">${dueLabel[m.month]} due</span>`:`<span class="hint">${dueLabel[m.month]} due</span>`):'—';
-    return `<tr><td style="text-align:left">${m.label}</td><td>${fmt0(m.amount)}</td><td>${configured?fmt0(monthly):'—'}</td><td>${dueCell}</td><td class="${reserve<-0.5?'neg':''}">${configured?fmt0(reserve):'—'}</td></tr>`;
+    reserve+=monthly;
+    const p=payIn(m); let cell='—';
+    if(p){
+      const when=`Q${p.n}${p.n===4?' '+p.year:''}`;
+      if(p.st==='paid') cell=`<b>${fmt0(p.paid)}</b> <span class="hint">&#10003; ${when} marked paid &middot; due ${short(p.due)}</span>`;
+      else { reserve-=p.amount;
+        cell=`<b>${fmt0(p.amount)}</b> <span class="hint">${when} due ${short(p.due)}${p.st==='short'?` (${fmt0(p.paid)} paid)`:p.catchup>=1?` &middot; incl. ${fmt0(p.catchup)} still owed from earlier payments`:p.plan?'':' &middot; at your pace'}</span>`; }
+    }
+    return `<tr><td style="text-align:left">${m.label}</td><td>${fmt0(m.amount)}</td><td>${configured?fmt0(monthly):'—'}</td><td>${cell}</td><td class="${reserve<-0.5?'neg':''}">${configured?fmt0(reserve):'—'}</td></tr>`;
   }).join('');
-  $('#cfTable2').innerHTML=cf.length?'<table>'+thead(['Month','Residual income','Bank for taxes','Tax payment due','Reserve'])+'<tbody>'+rows+'</tbody></table>'
+  $('#cfTable2').innerHTML=cf.length?start+'<table>'+thead(['Month','Residual income','Bank for taxes','Tax payment due','Reserve'])+'<tbody>'+rows+'</tbody></table>'
     :'<p class="hint">Add statements to see your residual run-rate and tax calendar.</p>';
 }
 function renderValue(){
@@ -6160,6 +6183,76 @@ function renderTaxEst(){
   const f=$('#taxEstFoot');
   if(f) f.innerHTML=Y?`Federal and state together; most states use the same four dates. Paying at least 90% of each suggested amount by its date avoids the underpayment penalty. <a href="#" onclick="openYearEnd(${Y.year});return false">${Y.year} on the Year-End report</a>`:'';
 }
+// ---- the payments ahead: Cash Flow's tax column, Home's reminder and the calendar file ----
+// A payment's due date, any year (the same rule as aggregate.js irsDueDate: a weekend or a DC legal holiday,
+// MLK Day in January or Emancipation Day in April, moves it to the next business day).
+const EST_DUE_MD=['04-15','06-15','09-15','01-15'];
+function estDueDate(year,n){
+  const y=n===4?year+1:year, [m,d]=EST_DUE_MD[n-1].split('-').map(Number), day=(mm,dd)=>new Date(Date.UTC(y,mm-1,dd));
+  const jan1=day(1,1).getUTCDay(), ew=day(4,16).getUTCDay();
+  const hol=new Set([day(1,1+((8-jan1)%7)+14),day(4,ew===6?15:ew===0?17:16)].map(t=>t.toISOString().slice(0,10)));
+  let t=day(m,d);
+  for(;;){ const w=t.getUTCDay(), s=t.toISOString().slice(0,10); if(w!==0&&w!==6&&!hol.has(s)) return s; t=new Date(t.getTime()+864e5); }
+}
+// A year's tax at the pace so far: the newest payment's target is that share of the annualized year.
+function estYearTax(P){ const r=P&&P.rows.filter(x=>x.target!=null).pop(); return r?Math.round(r.target*4/r.n):0; }
+// Every payment for the tax years from..to: from the plan where Roost has the year's statements (what's still to
+// pay, or what you paid), else a quarter of the year's tax at the latest pace. Each: {year, n, label, covers, due,
+// amount, paid, st, plan} where st is the plan's (ahead / due / short / missed / paid / zero) or 'later'.
+function estSchedule(from,to,today){
+  today=today||isoToday();
+  const YS=yeYears(), plans={}; for(const Y of YS) plans[Y.year]=estPlanFor(Y,today);
+  const latest=YS.length?plans[YS[YS.length-1].year]:null, pace=Math.round(estYearTax(latest)/4);
+  const out=[];
+  for(let y=from;y<=to;y++) for(let n=1;n<=4;n++){
+    const P=plans[y], r=P&&P.rows.find(x=>x.n===n);
+    const base={year:y,n,label:`${['1st','2nd','3rd','4th'][n-1]} payment`,covers:EST_COVERS[n-1],due:r?r.due:estDueDate(y,n)};
+    if(!r||r.st==='ahead') out.push(Object.assign(base,{amount:pace,paid:r?r.paid:null,st:r?'ahead':'later',plan:false}));
+    else out.push(Object.assign(base,{amount:r.st==='paid'||r.st==='zero'?0:r.left,paid:r.paid,st:r.st,plan:true,catchup:r.st==='short'?0:r.catchup||0}));
+  }
+  return out;
+}
+const EST_SOON_DAYS=30;   // Home starts reminding a month before a payment is due (as HiStak does)
+const estDays=(due,today)=>Math.round((Date.parse(due)-Date.parse(today||isoToday()))/864e5);
+const estDaysText=n=>n<=0?'due today':n===1?'due tomorrow':`due in ${n} days`;
+// Home: the next payment once it's within a month and not paid, as a "Money on the table" card.
+function taxDueCard(today){
+  today=today||isoToday();
+  const P=estNextDue(today), N=P&&P.next; if(!N) return null;
+  const days=estDays(N.due,today);
+  if(days>EST_SOON_DAYS||!(N.left>=1)) return null;
+  return {t:`Estimated tax: ${fmt0(N.left)} ${estDaysText(days)}`,
+    d:`The ${N.label} for ${P.year}, by ${fmtDate(N.due)}. Pay with Form 1040-ES (and your state), then mark it paid on Taxes.`,view:'taxes',ic:'$'};
+}
+// The calendar file (.ics, RFC 5545): the next four payments not marked paid, with reminders a week and a day
+// ahead. Dates and fixed wording only (no amounts, nothing about clients); UIDs are stable per tax year and
+// payment, so importing a newer file updates the same events instead of adding copies.
+function estIcs(rows,stamp){
+  const txt=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+  const fold=l=>{ const o=[l.slice(0,75)]; for(let i=75;i<l.length;i+=74) o.push(' '+l.slice(i,i+74)); return o.join('\r\n'); };
+  const dt=d=>d.replace(/-/g,''), when=new Date(stamp||Date.now()).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+  const cov={1:'Jan-Mar',2:'Apr-May',3:'Jun-Aug',4:'Sep-Dec'};
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Roost//Estimated tax//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Estimated tax payments'];
+  for(const r of rows){
+    const end=new Date(Date.parse(r.due+'T00:00:00Z')+864e5).toISOString().slice(0,10), what=`Q${r.n} ${r.year} estimated tax due`;
+    L.push('BEGIN:VEVENT',`UID:1040es-${r.year}-q${r.n}@roost`,`DTSTAMP:${when}`,`DTSTART;VALUE=DATE:${dt(r.due)}`,`DTEND;VALUE=DATE:${dt(end)}`,
+      `SUMMARY:${txt(what+' (Form 1040-ES)')}`,
+      `DESCRIPTION:${txt(`Federal estimated tax payment for ${cov[r.n]} ${r.year} income (Form 1040-ES), plus your state's if it has one. Pay at irs.gov/payments, then mark it paid on the Taxes page in Roost.`)}`,
+      'TRANSP:TRANSPARENT','CATEGORIES:Taxes',
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${txt(what+' in one week')}`,'TRIGGER:-P6DT15H','END:VALARM',
+      'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${txt(what+' tomorrow')}`,'TRIGGER:-PT15H','END:VALARM','END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n')+'\r\n';
+}
+function estUpcoming(today,count){
+  today=today||isoToday(); const y=+today.slice(0,4);
+  return estSchedule(y-1,y+2,today).filter(r=>r.due>=today&&r.st!=='paid'&&!(r.paid>0&&r.st==='ahead')).slice(0,count||4);
+}
+function downloadTaxCalendar(){
+  const rows=estUpcoming(); if(!rows.length) return;
+  return saveTextFile('estimated-tax-due-dates.ics',estIcs(rows),'text/calendar');
+}
 (function wireEst(){
   const update=(inp,tidy)=>{
     const list=inp.closest('.est-list'), row=inp.closest('.est-row'); if(!list||!row) return;
@@ -6175,6 +6268,7 @@ function renderTaxEst(){
       if(l!==list&&l.dataset.year===year){ const o=l.querySelector(`.est-row[data-n="${row.dataset.n}"] input`); if(o) o.value=v==null?'':v.toFixed(2); }
       estShow(l,estPlanFor(Yl),Yl);
     });
+    renderCashflow(); renderWelcome();   // the tax column and Home's reminder follow what's marked paid
   };
   document.addEventListener('input',e=>{ if(e.target.matches('.est-in input')) update(e.target,false); });
   document.addEventListener('change',e=>{ if(e.target.matches('.est-in input')) update(e.target,true); });
@@ -6565,7 +6659,7 @@ function tableCsv(w){
     filteredClients().map(c=>[c.client||'',+c.policies||0,(c.families||[]).join('; '),+c.net||0,+c.active||0,+c.lapsed||0,c.cross_sell||'']));
 }
 async function saveTextFile(name,text,mime){
-  const bytes=new TextEncoder().encode('\ufeff'+text);   // BOM: Excel then reads accented names correctly
+  const bytes=new TextEncoder().encode((mime==='text/calendar'?'':'\ufeff')+text);   // BOM: Excel then reads accented names correctly (not for a calendar file)
   // Roost Mobile and the Android app save through the host's downloads capability.
   if(window.claude&&typeof window.claude.use==='function'){
     let dl=null; try{ dl=await window.claude.use('downloads'); }catch(e){}
