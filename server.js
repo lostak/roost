@@ -36,6 +36,7 @@ const { writeClientFolders, buildClientSummaries, clientWorkbook, sanitize } = r
 const { buildZip } = require('./ziplite.js');
 const { sanitizeState: sanitizeFollowups } = require('./followups.js');
 const { sanitizeTargets: sanitizeSeasonTargets } = require('./seasons.js');
+const referrals = require('./referrals.js');
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
 // they're the same folder when run with Start-Roost.bat. The Windows app sets ROOST_HOME to the user's
@@ -877,6 +878,28 @@ function handleProfile(req, res) {
   });
 }
 
+// Referrals & households: one change at a time (who referred a client, a thank-you or an ask done, two clients
+// linked as a household), applied and tidied by referrals.js and kept in the profile. The page reloads its data after.
+function handleReferrals(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state } = referrals.applyAction(profile.referrals, o);
+      if (referrals.isEmptyState(state)) delete profile.referrals; else profile.referrals = state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok' });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 const TAILNET_ONLY = process.env.ROOST_TAILNET_ONLY === '1';
 function handleTailnet(req, res, tp) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
@@ -934,6 +957,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/profile' && req.method === 'POST') {
       return handleProfile(req, res);
+    }
+    if (url === '/api/referrals' && req.method === 'POST') {
+      return handleReferrals(req, res);
     }
     if (url === '/api/data') {
       const records = loadStatements();

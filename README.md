@@ -191,6 +191,18 @@ your machine.
   each policy with its own history; Pay rates compares it with the carrier's other policies. CSV for the
   schedule and for the list; Home flags pay under the rate or a cut for this plan year. `rates.js` is the
   same file in HiStak.
+- **Referrals & households** — under Book & clients, who sends you business and the households with a
+  coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
+  seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:
+  each referrer with the clients they sent, what those clients have paid you and their residual a year.
+  **Say thank you**: referrals from the last year not yet thanked. **Ask for a referral**: your happiest
+  clients (with you the longest, the most policies in force, no chargeback in the last year, anyone who has
+  referred before); mark one *Asked* and they rest for six months. **Households**: each member's lines in force
+  (a Medicare plan, dental / vision, hospital, life), the lines another member has with you and they don't,
+  with what that line usually pays up front, and members whose policies have all ended (a win-back). Possible
+  households to confirm: same last name, first policies within 30 days. A client's page shows who referred
+  them, who they referred and their household. Three CSVs; marks are saved in the profile (clients by a
+  coded id, not their name), on the desktop and the phones. `referrals.js` is the same file in HiStak.
 - **AEP & OEP season planner** — under Outlook, one page per selling season: the Annual Enrollment Period
   (Oct 15 – Dec 7) and the Medicare Advantage Open Enrollment Period (Jan 1 – Mar 31). Set a target in
   applications and initial commission (one tap fills last year's + 10%) and Roost shows where you stand:
@@ -293,6 +305,8 @@ your machine.
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
 ![Pay rates: Wellcare halved its Part D rate for 2026, two new policies paid under the carrier's rate, and each carrier's schedule by year](docs/screenshot-rates.png)
+
+![Referrals & households: what referred clients earn you, who to thank, and who to ask next](docs/screenshot-referrals.png)
 
 ![Follow-ups: who to call, MA in the 90-day window first, each with Done and Snooze](docs/screenshot-followups.png)
 
@@ -559,6 +573,7 @@ switching views lands at the top of the new one.
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
+| **Referrals** | Who referred whom (a client or a source) and what those clients have paid you, referrals to thank, the clients most worth asking, and households: each member's lines and the ones another member has that they don't. CSVs. |
 | **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
 | **Clients** | Every client with their policies, net earned and cross-sell openings; **CSV** of the filtered rows. A client's page has their policies and their **History**: every payment and status change, newest first, with what's coming up (anniversaries) and anything Carrier Check flagged. CSV. |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |

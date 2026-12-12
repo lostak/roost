@@ -321,6 +321,75 @@ table.rt-t tr.emptyrow td{white-space:normal}
   .rt-chg .rt-ft{display:block;margin:2px 0 0}
   #view-rates .tablecard table.chk-t{min-width:0}
 }
+/* Referrals & households */
+.ref-rec{margin-bottom:24px}
+.ref-rec h3{margin:0 0 12px}
+.ref-form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.ref-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var);font-weight:500;min-width:0}
+.ref-field .numbox{width:250px;max-width:100%}
+.ref-msg{margin:10px 0 0}
+.ref-msg:empty{display:none}
+.ref-msg.neg{color:var(--neg)}
+.ref-grid{margin-bottom:24px}
+.ref-grid .chart-card{margin-bottom:0}
+.ref-list{display:flex;flex-direction:column}
+.ref-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--outline-var)}
+.ref-row:last-child{border-bottom:none}
+.ref-main{flex:1 1 auto;min-width:0}
+.ref-name{font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.ref-main small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px;line-height:1.45}
+.ref-acts{display:flex;gap:6px;flex:0 0 auto}
+.ref-acts .btn{padding:6px 12px;font-size:13px;white-space:nowrap}
+.ref-cli{color:var(--primary);font-weight:600;text-decoration:none}
+.ref-cli:hover{text-decoration:underline}
+.ref-src,.ref-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--on-surface-var);vertical-align:1px}
+.ref-tag{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--on-surface)}
+.ref-none{margin:4px 0}
+.ref-asked{margin:10px 0 0;font-size:12.5px;line-height:1.6}
+.ref-lb{font:inherit;font-size:12.5px;font-weight:600;color:var(--primary);background:none;border:none;padding:0 2px;cursor:pointer}
+.ref-lb:hover{text-decoration:underline}
+.ref-more{margin-top:8px}
+.ref-hh{border:1px solid var(--outline-var);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.ref-hh-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ref-hh-head small{color:var(--on-surface-var);font-size:12px}
+.ref-mem{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px}
+.ref-m{min-width:0}
+.ref-m-name{display:flex;align-items:center;gap:4px;font-size:14px}
+.ref-m-lines{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.ref-line{font-size:11.5px}
+.ref-m-lines .hint{font-size:12px;margin:0}
+.ref-x{font:inherit;font-size:16px;line-height:1;width:24px;height:24px;border-radius:50%;border:none;background:none;color:var(--on-surface-var);cursor:pointer}
+.ref-x:hover{background:var(--surface-2);color:var(--neg)}
+.ref-gaps{margin:10px 0 0;padding:0 0 0 18px;font-size:13px;line-height:1.55}
+.ref-gap{margin:2px 0}
+.ref-gap.lost::marker{color:var(--neg)}
+.ref-worth{font-size:12px;color:var(--on-surface-var);white-space:nowrap}
+.ref-ok{margin:8px 0 0}
+.ref-pairs{margin-top:16px}
+.ref-pairs h4{margin:0 0 2px;font-size:14px;font-weight:600}
+@media(min-width:641px){table.ref-t th,table.ref-t td{text-align:left}table.ref-t th.num,table.ref-t td.num{text-align:right}}
+table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
+.ref-cl{margin-bottom:20px}
+.ref-cl h3{margin:0 0 8px}
+.ref-cl-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;font-size:14px;border-bottom:1px solid var(--outline-var)}
+.ref-cl-row:last-child{border-bottom:none}
+.ref-cl-k{flex:0 0 96px;color:var(--on-surface-var);font-size:12.5px;font-weight:600}
+.ref-cl-acts{margin-left:auto;display:flex;gap:10px}
+@media(max-width:640px){
+  #refKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #refKpis .card{padding:14px}
+  #refKpis .kpi .val{font-size:22px}
+  .ref-form{flex-direction:column;align-items:stretch}
+  .ref-field .numbox,.ref-field .sel{width:100%}
+  .ref-mode>span{display:none}
+  .ref-row{flex-wrap:wrap;gap:8px}
+  .ref-acts{width:100%}
+  .ref-acts .btn{flex:1 1 0}
+  .ref-mem{grid-template-columns:1fr}
+  .ref-cl-k{flex-basis:100%}
+  .ref-cl-acts{margin-left:0}
+  table.ref-t td.ref-sent{max-width:none}
+}
 /* AEP & OEP season planner */
 .sea-plan{margin-bottom:24px}
 .sea-plan-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -1420,6 +1489,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
         <a data-view="retention"><span class="ic">&#9851;&#65038;</span><span class="lbl">Retention</span></a>
         <a data-view="value"><span class="ic">&#9878;&#65038;</span><span class="lbl">Book Value</span></a>
+        <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
       </div>
     </div>
     <div class="navgroup" data-group="money">
@@ -1571,6 +1641,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <div class="hubcard" onclick="gotoView('clients')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9787;&#65038;</span><span class="hc-t">Clients</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Households, cross-sell, and who you serve.</div></div>
           <div class="hubcard" onclick="gotoView('retention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9851;&#65038;</span><span class="hc-t">Retention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Persistency and what's lapsing.</div></div>
           <div class="hubcard" onclick="gotoView('value')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9878;&#65038;</span><span class="hc-t">Book Value</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What your in-force book is worth.</div></div>
+          <div class="hubcard" onclick="gotoView('referrals')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9741;</span><span class="hc-t">Referrals &amp; households</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Who sends you business, who to thank and ask, and household coverage gaps.</div></div>
         </div>
       </section>
       <section class="view" id="view-cat-money">
@@ -2750,6 +2821,63 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <p class="hint mon-foot" id="rtFoot">How the rates are worked out: a new policy&rsquo;s rate is its first statement&rsquo;s initial commission; a renewal&rsquo;s is each residual payment. Where your statements show a commission percent (or a premium), the rate is the percent of premium; otherwise it&rsquo;s the dollars paid. The rate for a year is the middle of that year&rsquo;s payments (three or more). Medicare Advantage and Part D enrollments outside the AEP and OEP usually pay a prorated first year, so they don&rsquo;t set or break the rate. <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a> compares each policy with its own history; this compares it with the carrier&rsquo;s other policies.</p>
       </section>
 
+      <!-- REFERRALS & HOUSEHOLDS (referrals.js; the same view as HiStak's) -->
+      <section class="view" id="view-referrals">
+        <div class="mon-head">
+          <h2 class="section">Referrals &amp; households</h2>
+          <div class="mon-acts"><button class="btn ghost" id="refCsvBtn" type="button" onclick="exportReferralsCsv()" title="Download who referred whom as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede">Who sends you business and what it&rsquo;s worth, who to thank and who to ask next, and the households where one person has coverage with you that another doesn&rsquo;t. Your statements don&rsquo;t say who referred whom or who lives together, so you note that here; the rest comes from your statements.</p>
+        <div class="kpis" id="refKpis"></div>
+        <div class="card ref-rec" id="refRecCard">
+          <h3>Note a referral or a household</h3>
+          <div class="ref-form">
+            <label class="ref-field ref-who"><span>Client</span><input id="refWho" class="numbox" list="refCliList" autocomplete="off" placeholder="Start typing a client&rsquo;s name"></label>
+            <label class="ref-field ref-mode"><span>&nbsp;</span><select id="refMode" class="sel" aria-label="What to note" onchange="refModeChange()"><option value="refer">was referred by</option><option value="link">lives with</option></select></label>
+            <label class="ref-field ref-by"><span id="refByLbl">A client, or a source</span><input id="refBy" class="numbox" list="refByList" autocomplete="off" placeholder="e.g. a client, or Dr. Lee&rsquo;s office"></label>
+            <button class="btn tonal" id="refSave" type="button" onclick="refSave()"><span aria-hidden="true">&#128190;</span> Save</button>
+          </div>
+          <p class="hint ref-msg" id="refMsg" role="status"></p>
+          <datalist id="refCliList"></datalist><datalist id="refByList"></datalist>
+        </div>
+        <div class="grid2 ref-grid">
+          <div class="card chart-card" id="refThankCard">
+            <h3>Say thank you</h3>
+            <p class="hint">Referrals from the last year you haven&rsquo;t thanked yet. A card or a call keeps them coming.</p>
+            <div class="ref-list" id="refThank"></div>
+          </div>
+          <div class="card chart-card" id="refAskCard">
+            <div class="ann-head">
+              <h3>Ask for a referral</h3>
+              <button class="btn ghost" id="refAskCsvBtn" type="button" onclick="exportRefAskCsv()" title="Download this list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button>
+            </div>
+            <p class="hint">Your happiest clients: with you the longest, the most policies in force, no chargeback in the last year, and anyone who has referred before. Mark one <b>Asked</b> and they rest for six months.</p>
+            <div class="ref-list" id="refAsk"></div>
+            <button class="btn ghost ref-more" id="refAskMore" type="button" onclick="refMore('ask')" hidden></button>
+          </div>
+        </div>
+        <div class="card chart-card" id="refHhCard">
+          <div class="ann-head">
+            <h3>Households</h3>
+            <button class="btn ghost" id="refHhCsvBtn" type="button" onclick="exportRefHhCsv()" title="Download each household's gaps as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button>
+          </div>
+          <p class="hint" id="refHhHint">Clients you&rsquo;ve noted as one household, with what each has in force with you. A line one person has and another doesn&rsquo;t is the easiest conversation in your book.</p>
+          <div id="refHh"></div>
+          <div class="ref-pairs" id="refPairsWrap">
+            <h4>Possibly the same household</h4>
+            <p class="hint">Same last name, first policies written within 30 days of each other (couples usually enroll together).</p>
+            <div class="ref-list" id="refPairs"></div>
+            <button class="btn ghost ref-more" id="refPairsMore" type="button" onclick="refMore('pairs')" hidden></button>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <h3>Who sends you business</h3>
+          <p class="hint">Each client or source that referred someone, and what those clients have paid you so far.</p>
+          <div class="tablecard"><table class="mcards ref-t" id="refTable"></table></div>
+        </div>
+        <p class="hint mon-foot">How it&rsquo;s counted: earned is each referred client&rsquo;s net commission so far (initial commission, residual, less chargebacks); residual a year is their policies in force at the pace they pay. A household line is any policy in force: a Medicare plan (Medicare Advantage, Med Supp or Part D), dental / vision, hospital or life. &ldquo;Usually pays&rdquo; is the middle of the initial commissions on that line in your last two years. Names you note are saved with your settings, each client by a coded id rather than their name.</p>
+      </section>
+
       <!-- CLIENTS -->
       <section class="view" id="view-clients">
         <h2 class="section">Clients &amp; households</h2>
@@ -2776,6 +2904,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
+        <div id="cliDetailRef"></div>
         <div class="card" id="cliDetailFuCard" style="display:none">
           <h3>Follow-ups for this client</h3>
           <div class="fu-list" id="cliDetailFu"></div>
@@ -3293,6 +3422,7 @@ function render(){
   renderCheck();
   renderYearEnd();
   renderRates();
+  renderReferrals();
   renderCashflow();
   renderConvention();
   renderClients();
@@ -5079,8 +5209,8 @@ function openClient(name,policy,from){
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
-  _cliBackView=from==='followups'||from==='season'||from==='rates'?from:'clients';
-  $('#cliBack').innerHTML='&larr; Back to '+({followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates'}[_cliBackView]||'clients');
+  _cliBackView=from==='followups'||from==='season'||from==='rates'||from==='referrals'?from:'clients';
+  $('#cliBack').innerHTML='&larr; Back to '+({followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',referrals:'referrals'}[_cliBackView]||'clients');
   $('#cliDetailName').textContent=c.client;
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
@@ -5112,6 +5242,7 @@ function openClient(name,policy,from){
       <td class="mc-r" data-label="Status">${st(p.status)}</td><td data-label="First written">${fmtDate(p.first_written)||'&mdash;'}</td><td class="mc-c" data-label="Last residual">${fmtDate(p.last_residual)||'&mdash;'}</td>
       <td class="mc-r" data-label="Payments">${p.payments}</td><td class="hint mc-full${agC}" data-label="Writing agents">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
   renderClientFollowups(c.client);
+  renderClientRef(c.client);
   renderClientHistory(c,null);
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
@@ -5353,7 +5484,7 @@ function fuFilter(k){ fuKind=(FU_KINDS[k]||k==='all')?k:'all'; fuLimit=50; try{l
 function fuToggleDone(){ const sd=$('#fuShowDone'); fuShowAll=!!(sd&&sd.checked); fuLimit=50; renderFollowups(); }
 function fuMore(){ fuLimit+=50; renderFollowups(); }
 function fuOpenClient(id){ const it=fuItems().find(x=>x.id===id); if(it) openClient(it.client,null,'followups'); }
-function cliGoBack(){ gotoView(_cliBackView==='followups'||_cliBackView==='season'||_cliBackView==='rates'?_cliBackView:'clients'); }
+function cliGoBack(){ gotoView(_cliBackView==='followups'||_cliBackView==='season'||_cliBackView==='rates'||_cliBackView==='referrals'?_cliBackView:'clients'); }
 // Done / Snooze 2 wk / Reopen. Undo puts back exactly the mark that was there.
 function fuAct(id,action,quiet,restore){
   const it=fuItems().find(x=>x.id===id); if(!it) return;
@@ -5364,7 +5495,7 @@ function fuAct(id,action,quiet,restore){
   renderFollowups(); renderWelcome(); renderClientFollowups();
   if(!quiet) fuToast(action==='done'?'Marked done.':action==='snooze'?'Snoozed for 2 weeks.':'Back on the list.',action==='reopen'?null:{id,prev});
 }
-function fuUndo(){ const u=_fuUndo; fuHideToast(); if(u) fuAct(u.id,'undo',true,u.prev); }
+function fuUndo(){ const u=_fuUndo; fuHideToast(); if(typeof u==='function') u(); else if(u) fuAct(u.id,'undo',true,u.prev); }
 function fuToast(msg,undo){
   const t=$('#fuToast'); if(!t) return; _fuUndo=undo;
   $('#fuToastMsg').textContent=msg; t.classList.toggle('no-undo',!undo); t.classList.add('show');
@@ -7114,6 +7245,197 @@ function renderRates(){
   });
 })();
 
+const APP_TAG='roost';
+const ON=call=>`onclick="${call}"`;   // HiStak wires the same calls with data-click
+// ================= REFERRALS & HOUSEHOLDS =================
+// DATA.referrals comes from referrals.js (buildReferrals, the same file in Roost and HiStak): referred clients and
+// what they've paid, rolled up to whoever sent them; new referrals to thank; the clients most worth asking; the
+// households you've noted with each member's lines and the gaps between them; same-name clients written close
+// together as possible households. Each change goes to POST /api/referrals (applied by referrals.js and saved
+// with your settings), then the referrals are reloaded.
+const REF_SHOW={ask:8,pairs:5};
+const REF_LINE={'Medicare plan':'Medicare','Dental / Vision':'Dental / vision','Hospital / Supplemental':'Hospital','Life / Final Expense':'Life'};
+let _refShow={ask:REF_SHOW.ask,pairs:REF_SHOW.pairs}, _refBusy=false;
+function refData(){ return (DATA&&DATA.referrals)||{totals:{},clients:[],sources:[],referrers:[],referred:[],thank:[],ask:[],asked:[],households:[],suggestions:[],by_client:{},typical:{}}; }
+function refCli(name){ return `<a href="#/client/${esc(encodeURIComponent(name))}" class="ref-cli" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
+function refBy(b){ return b.is_client?refCli(b.name):`<b>${esc(b.name)}</b> <span class="ref-src">source</span>`; }
+// A name as plain text (for an input or a message), titleized like everywhere else.
+function refPlain(name){ const t=document.createElement('textarea'); t.innerHTML=titleize(name); return t.value; }
+function refNorm(s){ return String(s||'').trim().replace(/\s+/g,' ').toUpperCase(); }
+function refFind(text){ const t=refNorm(text); return t?(refData().clients.find(c=>refNorm(c.client)===t)||null):null; }
+function refAgo(iso){ if(!iso) return ''; const d=Math.round((Date.parse(isoToday()+'T00:00:00Z')-Date.parse(iso+'T00:00:00Z'))/864e5);
+  return d<=0?'today':d===1?'yesterday':d<45?d+' days ago':d<730?Math.round(d/30.4)+' months ago':Math.round(d/365)+' years ago'; }
+function refSay(msg,bad){ const m=$('#refMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+async function refPost(body,msg,undo){
+  if(_refBusy) return false; _refBusy=true;
+  try{
+    const r=await fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ refSay(j.message?j.message.charAt(0).toUpperCase()+j.message.slice(1)+'.':'Couldn’t save that. Try again.',true); return false; }
+    await refReload();
+    if(msg) fuToast(msg,undo||null);
+    return true;
+  }catch(e){ refSay('Couldn’t save that. Try again.',true); return false; }
+  finally{ _refBusy=false; }
+}
+// Reload just the referrals (the rest of the dashboard doesn't change).
+async function refReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&d.referrals&&DATA) DATA.referrals=d.referrals;
+  renderReferrals();
+  const open=$('#view-client'); if(open&&open.classList.contains('active')) renderClientRef(_refClient);
+}
+function refAct(action,id,other){
+  const R=refData(), name=id=>{ const c=R.clients.find(x=>x.id===id); return c?refPlain(c.client):'the client'; };
+  if(action==='thanked') return refPost({action,id},'Marked thanked.',()=>refPost({action:'unthank',id}));
+  if(action==='asked') return refPost({action,id},`Asked ${name(id)}. They rest for six months.`,()=>refPost({action:'unask',id}));
+  if(action==='unask') return refPost({action,id},'Back on the list.');
+  if(action==='no_pair') return refPost({action,id},'Not a household.',()=>refPost({action:'pair',id}));
+  if(action==='pair_link') return refPost({action:'link',id,with_id:other},'Linked as one household.',()=>refPost({action:'unlink',id}).then(()=>refPost({action:'unlink',id:other})));
+  if(action==='unlink'){ const h=(R.households||[]).find(h=>h.members.some(m=>m.id===id)), mate=h&&h.members.find(m=>m.id!==id);
+    return refPost({action,id},`${name(id)} is out of the household.`,mate?()=>refPost({action:'link',id,with_id:mate.id}):null); }
+  if(action==='unrefer'){ const r=(R.referred||[]).find(x=>x.id===id);
+    return refPost({action,id},'Referral removed.',r?()=>refPost(r.by.is_client?{action:'refer',id,by_id:r.by.id}:{action:'refer',id,by_name:r.by.name}):null); }
+}
+function refModeChange(){
+  const link=$('#refMode').value==='link';
+  $('#refByLbl').textContent=link?'Another client':'A client, or a source';
+  $('#refBy').setAttribute('list',link?'refCliList':'refByList');
+  $('#refBy').placeholder=link?'Start typing a client’s name':'e.g. a client, or Dr. Lee’s office';
+}
+async function refSave(){
+  const who=refFind($('#refWho').value), link=$('#refMode').value==='link', byText=$('#refBy').value.trim(), by=refFind(byText);
+  if(!who){ refSay($('#refWho').value.trim()?'No client by that name. Pick one from the list.':'Pick the client first.',true); $('#refWho').focus(); return; }
+  if(!byText){ refSay(link?'Pick the other client in the household.':'Who referred them? A client, or a source like a doctor’s office.',true); $('#refBy').focus(); return; }
+  if(link&&!by){ refSay('A household is clients only. Pick one from the list.',true); $('#refBy').focus(); return; }
+  if(by&&by.id===who.id){ refSay(link?'Pick a different client.':'A client can’t refer themselves.',true); return; }
+  refSay('');
+  const ok=await refPost(link?{action:'link',id:who.id,with_id:by.id}:by?{action:'refer',id:who.id,by_id:by.id}:{action:'refer',id:who.id,by_name:byText},
+    link?`${refPlain(who.client)} and ${refPlain(by.client)}: one household.`:`${refPlain(who.client)}, referred by ${by?refPlain(by.client):byText}.`);
+  if(ok){ $('#refWho').value=''; $('#refBy').value=''; }
+}
+// From a client's page: open the form with the client filled in.
+function refStart(mode,id){
+  const c=refData().clients.find(x=>x.id===id);
+  gotoView('referrals');
+  if(c) $('#refWho').value=refPlain(c.client);
+  $('#refMode').value=mode==='link'?'link':'refer'; refModeChange();
+  refSay('');
+  const card=$('#refRecCard'); if(card&&card.scrollIntoView) card.scrollIntoView({block:'center'});
+  setTimeout(()=>$('#refBy').focus(),50);
+}
+function refMore(k){ const R=refData(); const n=k==='ask'?R.ask.length:R.suggestions.length;
+  _refShow[k]=_refShow[k]>=n?REF_SHOW[k]:n; renderReferrals(); }
+function refLines(lines){ return (lines||[]).length?lines.map(l=>`<span class="chip ref-line">${esc(REF_LINE[l]||l)}</span>`).join(''):'<span class="hint">nothing in force</span>'; }
+function renderReferrals(){
+  const box=$('#refKpis'); if(!box) return;
+  const R=refData(), T=R.totals||{};
+  const pct=T.clients?Math.round(100*T.referred/T.clients):0;
+  box.innerHTML=[
+    ['Referred clients',String(T.referred||0),T.referred?`${pct}% of your ${T.clients} clients &middot; ${chkPlural(T.referrers||0,'referrer','referrers')}`:'note who referred whom below',''],
+    ['Earned from referrals',fmt0(T.net||0),T.referred?`${fmt0(T.residual_annual||0)} a year in residual`:'commission from referred clients',T.net>0?' gold':''],
+    ['To thank',String(T.to_thank||0),T.to_thank?'referrals from the last year':'all caught up',''],
+    ['Household gaps',String((T.gaps||0)+(T.lost||0)),T.households?`${chkPlural(T.households,'household','households')}${T.gap_worth?` &middot; about ${fmt0(T.gap_worth)} up front`:''}`:'link clients who live together',''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  // pickers: every client, plus the sources already typed
+  const opts=R.clients.map(c=>`<option value="${titleize(c.client)}"></option>`).join('');
+  $('#refCliList').innerHTML=opts;
+  $('#refByList').innerHTML=opts+(R.sources||[]).map(s=>`<option value="${esc(s)}"></option>`).join('');
+  $('#refCsvBtn').disabled=!(R.referred||[]).length;
+  // thank you
+  $('#refThank').innerHTML=(R.thank||[]).length
+    ? R.thank.map(r=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refBy(r.by)}</div>`
+        +`<small>referred ${refCli(r.client)} &middot; first policy ${fmtDate(r.first)}${r.net?` &middot; ${fmt0(r.net)} so far`:''}</small></div>`
+        +`<div class="ref-acts"><button class="btn tonal" type="button" ${ON(`refAct('thanked','${r.id}')`)}>Thanked</button></div></div>`).join('')
+    : `<p class="hint ref-none">${(R.referred||[]).length?'Every referral from the last year has been thanked.':'Nothing yet. Note who referred a client above, and the thank-you shows up here.'}</p>`;
+  // ask for a referral
+  const ask=R.ask||[], nAsk=Math.min(ask.length,_refShow.ask);
+  $('#refAsk').innerHTML=ask.length
+    ? ask.slice(0,nAsk).map(a=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(a.client)}${a.referred_before?` <span class="ref-tag">referred ${a.referred_before}</span>`:''}</div>`
+        +`<small>${esc(a.why.charAt(0).toUpperCase()+a.why.slice(1))} &middot; ${fmt0(a.net)} earned</small></div>`
+        +`<div class="ref-acts"><button class="btn ghost" type="button" ${ON(`refAct('asked','${a.id}')`)}>Asked</button></div></div>`).join('')
+      +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" ${ON(`refAct('unask','${a.id}')`)} aria-label="Put ${titleize(a.client)} back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
+    : `<p class="hint ref-none">No one to ask yet: clients show here after six months with you, with a policy in force and no recent chargeback.</p>`;
+  const am=$('#refAskMore'); am.hidden=ask.length<=REF_SHOW.ask; am.textContent=_refShow.ask>=ask.length?'Show fewer':`Show all ${ask.length}`;
+  $('#refAskCsvBtn').disabled=!ask.length;
+  // households
+  const H=R.households||[];
+  $('#refHh').innerHTML=H.length
+    ? H.map(h=>{
+        const sur=titleize(String(h.members[0].client).split(',')[0]);
+        const gaps=h.gaps.map(g=>`<li class="ref-gap"><b>${refCli(g.client)}</b> has no ${esc(REF_LINE[g.line]||g.line)} with you; ${g.has.map(titleize).join(' and ')} ${g.has.length>1?'do':'does'}.${g.typical?` <span class="ref-worth">usually ${fmt0(g.typical)} up front</span>`:''}</li>`)
+          .concat(h.lost.map(l=>`<li class="ref-gap lost"><b>${refCli(l.client)}</b>: every policy has ended${l.lines.length?` (${l.lines.map(x=>esc(REF_LINE[x]||x)).join(', ')})`:''}. A win-back call while the household is still with you.</li>`)).join('');
+        return `<div class="ref-hh"><div class="ref-hh-head"><b>${sur} household</b><small>${chkPlural(h.members.length,'client','clients')} &middot; ${chkPlural(h.policies,'policy','policies')} in force &middot; ${fmt0(h.net)} earned</small></div>`
+          +`<div class="ref-mem">`+h.members.map(m=>`<div class="ref-m"><div class="ref-m-name">${refCli(m.client)}<button class="ref-x" type="button" title="Take out of this household" aria-label="Take ${titleize(m.client)} out of this household" ${ON(`refAct('unlink','${m.id}')`)}>&times;</button></div><div class="ref-m-lines">${refLines(m.lines)}</div></div>`).join('')+`</div>`
+          +(gaps?`<ul class="ref-gaps">${gaps}</ul>`:`<p class="hint ref-ok">&#10003; Everyone has the same lines with you.</p>`)+`</div>`;
+      }).join('')
+    : `<p class="hint ref-none">No households yet. Note two clients who live together above, or confirm one below, and you&rsquo;ll see what each has with you and what the other is missing.</p>`;
+  $('#refHhCsvBtn').disabled=!H.some(h=>h.gaps.length||h.lost.length);
+  const P=R.suggestions||[], nP=Math.min(P.length,_refShow.pairs);
+  $('#refPairsWrap').hidden=!P.length;
+  $('#refPairs').innerHTML=P.slice(0,nP).map(p=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(p.a.client)} &amp; ${refCli(p.b.client)}</div>`
+      +`<small>first policies ${p.days===0?'the same day':p.days===1?'a day apart':p.days+' days apart'} (${fmtDate(p.a.first)}${p.days?' and '+fmtDate(p.b.first):''})</small></div>`
+      +`<div class="ref-acts"><button class="btn tonal" type="button" ${ON(`refAct('pair_link','${p.a.id}','${p.b.id}')`)}>Same household</button>`
+      +`<button class="btn ghost" type="button" ${ON(`refAct('no_pair','${p.id}')`)}>No</button></div></div>`).join('');
+  const pm=$('#refPairsMore'); pm.hidden=P.length<=REF_SHOW.pairs; pm.textContent=_refShow.pairs>=P.length?'Show fewer':`Show all ${P.length}`;
+  // who sends you business
+  const W=R.referrers||[];
+  $('#refTable').innerHTML=W.length
+    ? `<thead><tr><th>Referred by</th><th>Clients they sent</th><th class="num">Clients</th><th class="num">Earned</th><th class="num">Residual a year</th><th>Latest</th></tr></thead><tbody>`
+      +W.map(w=>`<tr><td class="mc-head">${refBy(w)}</td>`
+        +`<td class="mc-full ref-sent" data-label="Clients they sent">${w.referred.map(r=>refCli(r.client)).join(' &middot; ')}</td>`
+        +`<td class="num" data-label="Clients">${w.count}${w.active_clients<w.count?`<small class="hint"> (${w.active_clients} in force)</small>`:''}</td>`
+        +`<td class="num" data-label="Earned"><b>${fmt0(w.net)}</b></td><td class="num" data-label="Residual a year">${fmt0(w.residual_annual)}</td>`
+        +`<td data-label="Latest">${fmtDate(w.last)||'&mdash;'}</td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>No referrals noted yet. Above, pick a client and who referred them (another client, or a source like a doctor&rsquo;s office or a seminar), and what they bring in adds up here.</td></tr></tbody>`;
+}
+// A client's page: who referred them, who they referred, their household.
+let _refClient=null;
+function renderClientRef(name){
+  _refClient=name;
+  const box=$('#cliDetailRef'); if(!box) return;
+  const R=refData(), c=R.clients.find(x=>x.client===name); if(!c){ box.innerHTML=''; return; }
+  const me=(R.by_client||{})[c.id]||{}, h=me.household?(R.households||[]).find(x=>x.id===me.household):null;
+  const parts=[];
+  parts.push(me.by
+    ? `<div class="ref-cl-row"><span class="ref-cl-k">Referred by</span><span>${refBy(me.by)}</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refStart('refer','${c.id}')`)}>Change</button><button class="ref-lb" type="button" ${ON(`refAct('unrefer','${c.id}')`)}>Remove</button></span></div>`
+    : `<div class="ref-cl-row"><span class="ref-cl-k">Referred by</span><span class="hint">not noted</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refStart('refer','${c.id}')`)}>Note who referred them</button></span></div>`);
+  if((me.sent||[]).length) parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Referred</span><span>${me.sent.map(s=>refCli(s.client)).join(' &middot; ')}</span></div>`);
+  if(h){ const gaps=h.gaps.filter(g=>g.id===c.id).map(g=>REF_LINE[g.line]||g.line);
+    parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Household</span><span>${h.members.filter(m=>m.id!==c.id).map(m=>refCli(m.client)).join(' &middot; ')}${gaps.length?` <span class="ref-tag">no ${esc(gaps.join(', '))} with you</span>`:''}</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refAct('unlink','${c.id}')`)}>Take out</button></span></div>`); }
+  else parts.push(`<div class="ref-cl-row"><span class="ref-cl-k">Household</span><span class="hint">not noted</span><span class="ref-cl-acts"><button class="ref-lb" type="button" ${ON(`refStart('link','${c.id}')`)}>Add who they live with</button></span></div>`);
+  box.innerHTML=`<div class="card ref-cl"><h3>Referrals &amp; household</h3>${parts.join('')}</div>`;
+}
+// CSVs
+function exportReferralsCsv(){
+  const R=refData(); if(!(R.referred||[]).length) return;
+  const csv=toCsv(['Client','Referred by','Referrer is','First policy','Noted on','Earned','Residual a year','Policies in force','Thanked on'],
+    R.referred.map(r=>[r.client,r.by.name,r.by.is_client?'Client':'Source',r.first||'',r.at||'',r.net,r.residual_annual,r.active,r.thanked||'']));
+  return saveTextFile(`${APP_TAG}-referrals-${R.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function exportRefAskCsv(){
+  const R=refData(); if(!(R.ask||[]).length) return;
+  const csv=toCsv(['Client','Why','Client since','Policies in force','Lines','Earned','Residual a year','Has referred'],
+    R.ask.map(a=>[a.client,a.why,a.first||'',a.active,(a.lines||[]).join('; '),a.net,a.residual_annual,a.referred_before]));
+  return saveTextFile(`${APP_TAG}-ask-for-referrals-${R.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function exportRefHhCsv(){
+  const R=refData(), rows=[];
+  for(const h of (R.households||[])){ const who=h.members.map(m=>m.client).join('; ');
+    for(const g of h.gaps) rows.push([who,g.client,'Missing a line',g.line,g.has.join('; '),g.typical||'']);
+    for(const l of h.lost) rows.push([who,l.client,'Every policy ended',(l.lines||[]).join('; '),'','']); }
+  if(!rows.length) return;
+  return saveTextFile(`${APP_TAG}-household-gaps-${R.as_of||isoToday()}.csv`,toCsv(['Household','Client','What','Line','Who has it with you','Usually pays up front'],rows),'text/csv');
+}
+(function wireReferrals(){
+  // client names link to the client's page; Back returns here
+  const go=e=>{ const a=e.target.closest('a.ref-cli'); if(!a) return; e.preventDefault();
+    const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+    openClient(decodeURIComponent(a.dataset.client),null,'referrals'); };
+  for(const id of ['view-referrals','cliDetailRef']){ const el=document.getElementById(id); if(el) el.addEventListener('click',go); }
+})();
+
 // ================= AEP / OEP SEASON PLANNER =================
 // DATA.seasons comes from seasons.js (buildSeasons): each AEP (Oct 15 - Dec 7) and OEP (Jan 1 - Mar 31) on your
 // statements, newest first, with the applications counted week by week, by line and carrier, the members kept
@@ -7714,6 +8036,7 @@ function cmdkCommands(){
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
+    {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},

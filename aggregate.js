@@ -5,6 +5,7 @@ const { assessQuality } = require('./parser.js');
 const { buildFollowups } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
+const { buildReferrals } = require('./referrals.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -2457,6 +2458,8 @@ function buildSummary(allRecords, config) {
       skip: new Set(carrierCheck.carriers.flatMap(c => c.items.map(i => i.policy))) }),
     // AEP / OEP season planner (seasons.js); targets are saved in the profile
     seasons: buildSeasons(pols, records, latestDate, { targets: (config.profile || {}).season_targets }),
+    // Referrals & households (referrals.js); who referred whom and the households are saved marks
+    referrals: buildReferrals(pols, latestDate, { state: (config.profile || {}).referrals, today: config.today }),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
     retention, products, value, clients, followups, audit, convention,
     statement_count: records.length,

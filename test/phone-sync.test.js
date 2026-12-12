@@ -181,6 +181,16 @@ async function phone(o) {
     eq(r4.profile.season_targets, { 'aep-2026': { apps: 40, commission: 15000 } }, 'phone: AEP / OEP targets save, tidied');
     eq((await p.win.fetch('/api/data').then(x => x.json())).seasons.targets, { 'aep-2026': { apps: 40, commission: 15000 } }, 'phone: and come back with the seasons');
     ok(!('season_targets' in (await post({ season_targets: {} })).profile), 'phone: clearing them removes the setting');
+    // Referrals & households: one change at a time through /api/referrals, applied by referrals.js
+    p.win.RoostCore.referrals = require('../referrals.js');
+    const ref = o => p.win.fetch('/api/referrals', { method: 'POST', body: JSON.stringify(o) });
+    const bob = p.win.RoostCore.referrals.clientId('SAMPLE, BOB');
+    eq(await (await ref({ action: 'refer', id: bob, by_name: '  Dr. Lee ' })).json(), { status: 'ok' }, 'phone: a referral saves');
+    const rd = (await p.win.fetch('/api/data').then(x => x.json())).referrals;
+    eq(rd.referred.map(x => [x.client, x.by.name]), [['SAMPLE, BOB', 'Dr. Lee']], 'phone: and comes back with the referrals');
+    ok(!(await ref({ action: 'refer', id: bob, by_id: bob })).ok, 'phone: a bad change is refused');
+    await ref({ action: 'unrefer', id: bob });
+    eq((await p.win.fetch('/api/data').then(x => x.json())).referrals.referred, [], 'phone: and removed again');
   }
 
   // Roost Mobile's build patches index.html by exact text; each spot must still exist, or the Android build breaks.

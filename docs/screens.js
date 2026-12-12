@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,rates,followups,season,start,search,history,yearend,estimated,cards').split(',');
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,rates,referrals,followups,season,start,search,history,yearend,estimated,cards').split(',');
 const PHONE = new Set(['start', 'search', 'history', 'yearend', 'estimated', 'cards']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
@@ -105,6 +105,11 @@ async function openPage(b, phone, errs) {
       await p.evaluate(() => gotoView('rates'));
       await p.waitForTimeout(1200);
       await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: 0, width: 1360, height: 1120 } });
+    } else if (v === 'referrals') {
+      // Referrals & households: the totals, the note form, who to thank and who to ask, then the first households.
+      await p.evaluate(() => gotoView('referrals'));
+      await p.waitForTimeout(700);
+      await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: 0, width: 1360, height: 1240 } });
     } else if (v === 'cards') {
       // A wide table on the phone: the two-row top bar, then Clients as labelled cards (no sideways scrolling).
       await p.evaluate(() => { gotoView('clients'); window.scrollTo(0, 0); });
