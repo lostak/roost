@@ -93,6 +93,13 @@ your machine.
 - **Little things** — download any chart as a PNG (hover the chart), click a
   summary KPI to jump to its detail section, a mobile back-to-top button, and a
   Contact / feedback form (bug reports & feature requests).
+- **What changed this month** — the Overview explains why this month's pay is up or down from
+  last month: how much came from new business, residual, chargebacks and bonuses, then the
+  policies behind it. Residual that started paying, residual that didn't come in (marked *paid
+  again later* when it was just timing, *charged back*, or *no payment since* when it's worth a
+  call), every clawback, and new business by carrier with the application count. Step back
+  through the last year of months; a month still filling in is compared against the same number
+  of statements from the month before, so half a month never looks like a crash.
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the
@@ -137,7 +144,7 @@ your machine.
 
 | Overview | By Carrier | Book Value |
 |---|---|---|
-| ![Overview: income over time](docs/screenshot-overview.png) | ![By Carrier: income stacked by carrier](docs/screenshot-carriers.png) | ![Book Value: what the book is worth and why](docs/screenshot-value.png) |
+| ![Overview: this week's digest and what changed since last month](docs/screenshot-overview.png) | ![By Carrier: income stacked by carrier](docs/screenshot-carriers.png) | ![Book Value: what the book is worth and why](docs/screenshot-value.png) |
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
@@ -385,7 +392,7 @@ switching views lands at the top of the new one.
 | View | What it shows |
 |---|---|
 | **Home** | A narrated landing: your book value, what's "money on the table," convention-trip progress, and headline numbers — each clickable to the detail view. Adapts to how much history you have: a new agent sees earnings, a tax set-aside, convention pace, and "start here" actions instead of a $0 book value; Projections and Retention carry a caveat until there's enough history to trust. |
-| **Overview** | Headline KPIs (latest YTD total, all-years residual, new business, pending pipeline) and an income-over-time chart with a YTD running total. |
+| **Overview** | This week's digest, **What changed** (this month vs. last, by source and by policy, with clients that stopped paying flagged), headline KPIs (latest YTD total, all-years residual, new business, pending pipeline) and an income-over-time chart with a YTD running total. |
 | **New Business** | Up-front advance commissions over time and by carrier. |
 | **Residual Income** | Recurring renewal income — the book that keeps paying without new sales. |
 | **Comparison** | Flexible side-by-side comparison across dimensions, types, and metrics. |

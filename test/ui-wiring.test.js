@@ -166,4 +166,19 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'android/scripts/build-web.js applies the Android wording to the Roost Mobile build'); n++;
 }
 
+// "What changed" (month over month) lives on Overview, renders with the rest, and is reachable from the digest.
+{
+  const ov = html.slice(html.indexOf('id="view-overview"'), html.indexOf('id="view-newbusiness"'));
+  assert.ok(/id="changesCard"/.test(ov), 'the What changed card sits on the Overview'); n++;
+  for (const id of ['chgMonth', 'chgPrev', 'chgNext', 'chgLede', 'chgBridge', 'chgLists'])
+    assert.ok(ov.includes(`id="${id}"`), `What changed has #${id}`);
+  n++;
+  assert.ok(/renderDigest\(\);\s*renderChanges\(\);/.test(html), 'render() fills the What changed card'); n++;
+  assert.ok(/function renderChanges\(key\)/.test(html) && /DATA\.changes/.test(html), 'renderChanges reads DATA.changes'); n++;
+  assert.ok(html.includes("scrollToSection('changesCard')"), 'the weekly digest links to What changed'); n++;
+  assert.ok(/getElementById\('chgPrev'\)\.addEventListener\('click'/.test(html) && /getElementById\('chgNext'\)\.addEventListener\('click'/.test(html)
+    && /getElementById\('chgMonth'\)\.addEventListener\('change'/.test(html), 'month picker and arrows are wired'); n++;
+  assert.ok(/a\.chg-cli[^]*?gotoView\('clients'\);\s*openClient\(/.test(html), 'client names in What changed open the client'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);

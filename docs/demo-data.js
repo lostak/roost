@@ -5,6 +5,8 @@ const { buildSummary } = require('../aggregate.js');
 
 let seed = 7;
 const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let seed2 = 5;    // separate stream for lapses, so the rest of the book stays as it was
+const rnd2 = () => (seed2 = (seed2 * 16807) % 2147483647) / 2147483647;
 const pick = a => a[Math.floor(rnd() * a.length)];
 const FIRST = ['ALICE', 'BOB', 'CAROL', 'DAVID', 'EVA', 'FRANK', 'GRACE', 'HENRY', 'IRIS', 'JACK', 'KATE', 'LEO', 'MAYA', 'NOAH', 'OLIVE', 'PAUL'];
 const LAST = ['SAMPLE', 'EXAMPLE', 'DEMO', 'TESTER', 'PLACEHOLDER', 'FICTION', 'MOCK', 'SPECIMEN'];
@@ -30,8 +32,11 @@ for (let w = 0; w < 112; w++) {
     const amt = Math.round(p[2] * (0.85 + rnd() * 0.3));
     items.push(item('advances', id, c, p, amt, p[3])); book.push({ id, c, p, amt, since: w });
   }
-  for (const b of book) if (w > b.since + 4 && (w - b.since) % 4 === 0 && b.p[0] !== 'Athene')
+  for (const b of book) if (!b.lapsed && w > b.since + 4 && (w - b.since) % 4 === 0 && b.p[0] !== 'Athene')
     items.push(item('commission', b.id, b.c, b.p, Math.round(b.amt / 12 * 100) / 100));
+  // now and then a client drops their plan: the residual just stops, with no chargeback
+  if (w > 20 && rnd2() < 0.22) { const live = book.filter(b => !b.lapsed && b.p[0] !== 'Athene' && w > b.since + 8);
+    if (live.length) live[Math.floor(rnd2() * live.length)].lapsed = true; }
   if (w > 10 && rnd() < 0.18) { const b = pick(book); items.push(item('chargebacks', b.id, b.c, b.p, -Math.round(b.amt * 0.5))); }
   const sum = s => items.filter(i => i.section === s).reduce((a, i) => a + i.payable, 0);
   const adv = sum('advances'), res = sum('commission'), cb = sum('chargebacks');

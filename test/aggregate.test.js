@@ -2,7 +2,7 @@
 // Aggregate tests — zero dependencies, synthetic records only (no PII).
 // Run: node test/aggregate.test.js
 const assert = require('assert');
-const { buildSummary } = require('../aggregate.js');
+const { buildSummary, buildMonthChanges } = require('../aggregate.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -147,6 +147,77 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   const short = buildSummary(cv.filter(r => r.date >= '2026-02-04'), {}).convention;
   ok(!short.policies.some(p => p.policy === 'OLDH'), 'convention: existing as-earned book is not new business on a short history');
   ok(!short.policies.some(p => p.policy === 'NEWH'), 'convention: as-earned policy within 45 days of the earliest statement is ambiguous and skipped');
+}
+
+// ---- "What changed": month-over-month explainer ----
+{
+  const C = (pol, cli, amt) => item('commission', pol, cli, 'AETNA MEDICARE SUPP PLAN G', 'Aetna', amt);
+  const A = (pol, cli, amt, carrier) => item('advances', pol, cli, 'HUMANA MEDADVANTAGE', carrier || 'Humana', amt);
+  const recs = [
+    // March: R1, R2, R4 pay residual; one new app.
+    mk('2026-03-04', [C('R1', 'ONE, ANN', 20), C('R2', 'TWO, BEA', 15), C('R4', 'FOUR, DEE', 10), A('N1', 'NEW, ONE', 300)]),
+    mk('2026-03-11', []), mk('2026-03-18', []), mk('2026-03-25', []),
+    // April: R1 pays more, R2 goes quiet for good, R4 skips (pays again in May), R3 starts, a clawback on N1.
+    mk('2026-04-01', [C('R1', 'ONE, ANN', 25), C('R3', 'THREE, CAL', 12), A('N2', 'NEW, TWO', 200, 'Aetna'), A('N3', 'NEW, THREE', 100)]),
+    mk('2026-04-08', [item('chargebacks', 'N1', 'NEW, ONE', 'HUMANA MEDADVANTAGE', 'Humana', -150)]),
+    mk('2026-04-15', []), mk('2026-04-22', []), mk('2026-04-29', []),
+    // May: two statements so far (weekly cadence, so more are due this month).
+    mk('2026-05-06', [C('R1', 'ONE, ANN', 25), C('R3', 'THREE, CAL', 12), C('R4', 'FOUR, DEE', 10)]),
+    mk('2026-05-13', [A('N4', 'NEW, FOUR', 50)]),
+  ];
+  const ch = buildMonthChanges(recs);
+  eq(ch.months.length, 2, 'changes: one entry per month after the first');
+  eq(ch.latest_key, '2026-05', 'changes: latest month');
+  eq(ch.default_key, '2026-04', 'changes: default is the latest complete month, not one still filling in');
+  const apr = ch.months.find(m => m.key === '2026-04');
+  eq(apr.prev_key, '2026-03', 'changes: compares with the month before');
+  eq(apr.partial, false, 'changes: a finished month is not partial');
+  eq(apr.statements, 5, 'changes: statements in the month');
+  eq(apr.prev_statements, 4, 'changes: statements in the month before');
+  eq(apr.net, 300 + 37 - 150, 'changes: month net');
+  eq(apr.delta, (300 + 37 - 150) - (300 + 45), 'changes: net delta');
+  const sumParts = apr.parts.reduce((a, p) => a + p.delta, 0);
+  ok(Math.abs(sumParts - apr.delta) < 0.01, 'changes: the bridge parts add up to the net change');
+  eq(apr.parts.find(p => p.key === 'chargebacks').delta, -150, 'changes: chargeback part');
+  eq(apr.apps, 2, 'changes: new applications this month');
+  eq(apr.prev_apps, 1, 'changes: new applications the month before');
+  const R = apr.residual;
+  eq(R.started_count, 1, 'changes: one policy started paying residual');
+  eq(R.started[0].policy, 'R3', 'changes: the started policy is named');
+  eq(R.started[0].first_ever, true, 'changes: a first-ever residual is flagged');
+  eq(R.stopped_count, 2, 'changes: two policies paid last month but not this month');
+  eq(R.stopped.find(s => s.policy === 'R2').status, 'missing', 'changes: a policy that never paid again is "missing"');
+  const r4 = R.stopped.find(s => s.policy === 'R4');
+  eq(r4.status, 'resumed', 'changes: a policy that paid again later is timing, not a loss');
+  eq(r4.resumed_label, 'May 2026', 'changes: says when it paid again');
+  eq(R.missing_count, 1, 'changes: only the truly quiet policy needs a follow-up');
+  eq(R.changed_count, 1, 'changes: one continuing policy paid a different amount');
+  eq(R.changed_total, 5, 'changes: and by how much');
+  const resPart = apr.parts.find(p => p.key === 'residual').delta;
+  ok(Math.abs(R.started_total + R.stopped_total + R.changed_total + R.unattributed - resPart) < 0.01,
+    'changes: started - stopped + changed explains the whole residual move');
+  eq(R.unattributed, 0, 'changes: nothing left unexplained when every line has a policy');
+  eq(apr.chargeback_count, 1, 'changes: clawbacks listed');
+  eq(apr.chargebacks[0].client, 'NEW, ONE', 'changes: clawback names the client');
+  const nbH = apr.new_business.find(x => x.carrier === 'Humana'), nbA = apr.new_business.find(x => x.carrier === 'Aetna');
+  eq(nbH.delta, -200, 'changes: new business by carrier (down)');
+  eq(nbA.delta, 200, 'changes: new business by carrier (up)');
+  // May is still filling in: compared like-for-like with April's first two statements.
+  const may = ch.months.find(m => m.key === '2026-05');
+  eq(may.partial, true, 'changes: a month with statements still due is partial');
+  eq(may.prev_statements, 2, 'changes: partial month is compared with the same number of statements before');
+  eq(may.prev_statements_all, 5, 'changes: ...and still knows the full count');
+  eq(may.prev_net, 300 + 37 - 150, 'changes: like-for-like base = first two April statements');
+  ok(may.residual.stopped.every(s => s.status !== 'missing'), 'changes: nothing is called missing in a month that is not over');
+  // Wired into the summary; empty books don't break.
+  ok(buildSummary(recs, {}).changes && buildSummary(recs, {}).changes.months.length === 2, 'changes: part of buildSummary');
+  eq(buildMonthChanges([]).months.length, 0, 'changes: empty book');
+  eq(buildMonthChanges(recs.slice(0, 4)).months.length, 0, 'changes: a single month has nothing to compare');
+  // Monthly statements: a month is complete once its statement is in.
+  const monthlyRecs = [mk('2026-01-15', [C('R1', 'ONE, ANN', 20)]), mk('2026-02-15', [C('R1', 'ONE, ANN', 20)]), mk('2026-03-15', [C('R1', 'ONE, ANN', 22)])];
+  const mc = buildMonthChanges(monthlyRecs);
+  eq(mc.months[mc.months.length - 1].partial, false, 'changes: monthly cadence — latest month is complete');
+  eq(mc.default_key, '2026-03', 'changes: monthly cadence — default is the latest month');
 }
 
 console.log('aggregate: ' + n + ' checks passed');
