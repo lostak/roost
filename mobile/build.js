@@ -94,11 +94,11 @@ if (firstInline < 0) throw new Error('no inline <script> in index.html');
 html = html.slice(0, firstInline) + runtime + '\n' + html.slice(firstInline);
 
 // Header: Sync button, export through the downloads capability.
-rep('<button class="btn" onclick="openUpload()"><span>&#8613;</span> Upload</button>',
+rep('<button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upload</button>',
   '<button class="btn" id="rmSyncBtn" onclick="RM.syncNow()" title="Sync from laptop" aria-label="Sync from laptop"><span class="rm-ic">&#8645;</span><span class="rm-lbl"> Sync</span></button>\n  <button class="btn tonal" onclick="openUpload()" title="Upload statements" aria-label="Upload statements"><span>&#8613;</span><span class="rm-lbl"> Upload</span></button>', 'appbar upload');
-rep('<button class="btn tonal" onclick="loadData(true)"><span>&#8635;</span> Refresh</button>',
-  '<button class="btn tonal rm-desk" onclick="loadData(true)"><span>&#8635;</span> Refresh</button>', 'appbar refresh');
-rep('<a class="btn tonal" href="/api/export"><span>&#8681;</span> Export Excel</a>',
+rep('<button class="btn tonal" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>',
+  '<button class="btn tonal rm-desk" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>', 'appbar refresh');
+rep('<a class="btn tonal" href="/api/export" title="Export Excel" aria-label="Export Excel"><span>&#8681;</span><span class="btlabel"> Export Excel</span></a>',
   '<button class="btn tonal rm-desk" onclick="RM.exportXlsx()"><span>&#8681;</span> Export Excel</button>\n  <button class="btn ghost" onclick="RM.openSync()" title="Sync, export &amp; more" aria-label="Sync, export and more">&#9881;</button>', 'appbar export');
 rep('<button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour">',
   '<button class="btn ghost rm-desk" onclick="startTour()" title="Take the tour" aria-label="Take the tour">', 'appbar tour');
@@ -157,6 +157,11 @@ const dialog = `
 #rmToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:640px){
   .appbar{flex-wrap:nowrap!important;gap:6px!important;padding:8px 10px!important}
+  /* one row here: Roost's two-row phone bar (browser) is for its larger button set */
+  .appbar::after{content:none!important}
+  .appbar>*{order:0!important}
+  .appbar .cmdk-trigger .btlabel{display:inline!important}
+  .appbar .cmdk-trigger{justify-content:flex-start!important;gap:8px!important}
   .appbar .rm-desk{display:none!important}
   .appbar .rm-lbl{display:none}
   .appbar .btn{padding-left:11px;padding-right:11px}

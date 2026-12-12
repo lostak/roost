@@ -104,6 +104,13 @@ your machine.
   lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
   a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
   CSV, ready for a client call or a carrier dispute.
+- **Fits a phone and a laptop** — on a phone every wide table (Clients, a client's policies, Policies,
+  Cash Flow, Retention, Chargebacks, Downline, Convention, Audit, the Overview years...) shows each row as a
+  small card: the name and headline number on top, then labelled values three across, so nothing scrolls
+  sideways. The phone top bar is two tidy rows (Upload on the first, the rest as icons). On a 1280px laptop
+  the same tables fit their card: long carrier names are cut with the full name on hover, product-line chips
+  wrap, and a client's page says "All written by ..." once above the table instead of repeating it on every
+  row. Same layout as HiStak.
 - **Little things** — download any chart as a PNG (hover the chart), click a
   summary KPI to jump to its detail section, a mobile back-to-top button, and a
   Contact / feedback form (bug reports & feature requests).
@@ -235,7 +242,7 @@ your machine.
 
 ![Follow-ups: who to call, MA in the 90-day window first, each with Done and Snooze](docs/screenshot-followups.png)
 
-<img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done, set your convention level and a goal next"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid">
+<img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done, set your convention level and a goal next"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
