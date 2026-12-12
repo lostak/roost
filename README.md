@@ -147,6 +147,17 @@ your machine.
   rewritten policies, drops on a policy anniversary (renewal rates step down) and drops the premium explains
   are left out. Filter by kind, download a CSV, and link to a carrier (`#/check/Humana`); Home shows the total
   under *Money on the table*.
+- **Year-end report and 1099 check** — under Money (and from Taxes), one page per calendar year for
+  filing: net commissions, new business, residual and chargebacks by quarter and by carrier, your
+  business expenses and net profit, and any trip awards (taxable, though not paid in cash). Type the
+  amount on each carrier's 1099-NEC (or one 1099 from your agency or FMO) and Roost shows the
+  difference from what that carrier's lines on your statements add up to, flagging any more than $25
+  off. When a difference has a likely cause, it says which: the 1099 reports pay before chargebacks, a
+  statement at the turn of the year landed on the other year's 1099, or trip awards were added in. The
+  amounts are saved with your other Roost settings (`config.json` on the computer, the app's own storage
+  on the phone). **Print / PDF** prints only the report on white paper; **CSV** downloads it. It opens on
+  the year you're about to file (January to April, the year that just ended), and a year that isn't over
+  says so. Every year has an address (`#/yearend/2025`).
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the
@@ -197,7 +208,7 @@ your machine.
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
-<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January">
+<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
@@ -458,6 +469,7 @@ switching views lands at the top of the new one.
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Clients** | Every client with their policies, net earned and cross-sell openings; **CSV** of the filtered rows. A client's page has their policies and their **History**: every payment and status change, newest first, with what's coming up (anniversaries) and anything Carrier Check flagged. CSV. |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
+| **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 

@@ -366,20 +366,24 @@ function buildMonthChanges(records, opts) {
 // through that month. Pending / no-pay statements are listed but don't count toward the totals,
 // the same as everywhere else in Roost. A month still filling in is marked partial.
 const LEDGER_PARTS = ['advances', 'residual', 'bonus', 'chargebacks', 'other', 'net'];
+const ledgerRound = t => { const o = {}; for (const k of LEDGER_PARTS) o[k] = round2(t[k]); return o; };
+// A statement's pay by kind; whatever the sections don't carry (fees, adjustments) is "other".
+function ledgerParts(r) {
+  const t = { advances: num(r.advances_total), residual: num(r.residual_total), bonus: num(r.bonus_total),
+    chargebacks: num(r.chargebacks_total), net: num(r.pay_period_net) };
+  t.other = t.net - t.advances - t.residual - t.bonus - t.chargebacks;   // fees, adjustments
+  if (Math.abs(t.other) < 0.005) t.other = 0;
+  return t;
+}
+// The kind a statement line counts toward (trip legs and anything else: none).
+const ledgerPart = it => ({ advances: 'advances', commission: 'residual', bonus: 'bonus', chargebacks: 'chargebacks' })[it.section] || null;
 function buildMonthLedger(records, pendingRecs) {
   const sorted = records.filter(r => r && r.date).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const out = { months: [], latest_key: null };
   if (!sorted.length) return out;
   const due = nextStatementDue(sorted);
   const zero = () => ({ advances: 0, residual: 0, bonus: 0, chargebacks: 0, other: 0, net: 0 });
-  const r2 = t => { const o = {}; for (const k of LEDGER_PARTS) o[k] = round2(t[k]); return o; };
-  const parts = r => {
-    const t = { advances: num(r.advances_total), residual: num(r.residual_total), bonus: num(r.bonus_total),
-      chargebacks: num(r.chargebacks_total), net: num(r.pay_period_net) };
-    t.other = t.net - t.advances - t.residual - t.bonus - t.chargebacks;   // fees, adjustments
-    if (Math.abs(t.other) < 0.005) t.other = 0;
-    return t;
-  };
+  const r2 = ledgerRound, parts = ledgerParts;
   const byMonth = new Map();
   const month = k => { if (!byMonth.has(k)) byMonth.set(k, { stmts: [], tot: zero(), car: {}, paid: 0, paid_n: 0, counted: 0 }); return byMonth.get(k); };
   for (const r of sorted) {
@@ -388,7 +392,7 @@ function buildMonthLedger(records, pendingRecs) {
     for (const k of LEDGER_PARTS) M.tot[k] += t[k];
     M.counted++; if (paid) { M.paid += t.net; M.paid_n++; }
     for (const it of (r.items || [])) {
-      const k = it.section === 'advances' ? 'advances' : it.section === 'commission' ? 'residual' : it.section === 'bonus' ? 'bonus' : it.section === 'chargebacks' ? 'chargebacks' : null;
+      const k = ledgerPart(it);
       if (!k) continue;
       const c = (M.car[it.carrier || 'Other'] ||= zero());
       c[k] += num(it.payable); c.net += num(it.payable);
@@ -422,6 +426,82 @@ function buildMonthLedger(records, pendingRecs) {
     });
   }
   out.latest_key = keys[keys.length - 1];
+  return out;
+}
+
+// ---- Year-end report (for taxes) ----
+// One entry per calendar year, oldest first: the year's pay by kind (the same split as the Month summary),
+// by quarter, and by carrier with each carrier's quarters. What the statements carry that isn't on a
+// carrier's lines (fees, adjustments) is its own row, so carriers plus that row always add up to the year.
+// For checking a 1099 against the statements, each year also carries:
+//  - the statement at each edge of the year (on or after Dec 15, on or before Jan 15 of the next year) and
+//    what each carrier was paid on it: a check dated at the turn of the year can land on either year's 1099;
+//  - the imputed value of trip awards won that year, which a 1099 includes but your cash pay doesn't.
+// Statements issued with nothing paid aren't counted, the same as everywhere else in Roost. The latest
+// year is incomplete until its next statement is due in the new year.
+const QUARTER_MONTHS = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'];
+function buildTaxYears(records) {
+  const sorted = records.filter(r => r && r.date && !r.pending).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const out = { years: [], latest_year: null, default_year: null };
+  if (!sorted.length) return out;
+  const zero = () => ({ advances: 0, residual: 0, bonus: 0, chargebacks: 0, other: 0, net: 0 });
+  const add = (a, b) => { for (const k of LEDGER_PARTS) a[k] += b[k]; };
+  const byYear = new Map();
+  for (const r of sorted) {
+    const y = Number(r.date.slice(0, 4));
+    if (!byYear.has(y)) byYear.set(y, []);
+    byYear.get(y).push(r);
+  }
+  // What each carrier was paid on one statement (net of its chargebacks), and the statement's net.
+  const edge = r => {
+    if (!r) return null;
+    const car = {};
+    for (const it of (r.items || [])) if (ledgerPart(it)) car[it.carrier || 'Other'] = (car[it.carrier || 'Other'] || 0) + num(it.payable);
+    return { date: r.date, net: round2(num(r.pay_period_net)), by_carrier: Object.fromEntries(Object.entries(car).map(([c, v]) => [c, round2(v)])) };
+  };
+  const due = nextStatementDue(sorted);
+  const years = [...byYear.keys()].sort((a, b) => a - b), lastYear = years[years.length - 1];
+  for (const y of years) {
+    const rs = byYear.get(y), tot = zero(), qs = [0, 1, 2, 3].map(() => ({ t: zero(), n: 0 })), car = {};
+    let trip = 0;
+    for (const r of rs) {
+      const t = ledgerParts(r), q = Math.floor((Number(r.date.slice(5, 7)) - 1) / 3);
+      add(tot, t); add(qs[q].t, t); qs[q].n++;
+      trip += num(r.trip_imputed);
+      for (const it of (r.items || [])) {
+        const k = ledgerPart(it);
+        if (!k) continue;
+        const c = (car[it.carrier || 'Other'] ||= { t: zero(), q: [0, 0, 0, 0] });
+        c.t[k] += num(it.payable); c.t.net += num(it.payable); c.q[q] += num(it.payable);
+      }
+    }
+    const carriers = Object.entries(car).map(([carrier, c]) => ({ carrier, ...ledgerRound(c.t), quarters: c.q.map(round2) }))
+      .filter(c => LEDGER_PARTS.some(p => Math.abs(c[p]) >= 0.005))
+      .sort((a, b) => b.net - a.net || a.carrier.localeCompare(b.carrier));
+    // Not on a carrier's lines: the year less what the carriers add up to, kind by kind.
+    const rest = zero();
+    for (const k of LEDGER_PARTS) rest[k] = tot[k] - carriers.reduce((s, c) => s + c[k], 0);
+    const restQ = qs.map((q, i) => q.t.net - carriers.reduce((s, c) => s + c.quarters[i], 0));
+    const last = rs[rs.length - 1], next = (byYear.get(y + 1) || [])[0];
+    out.years.push({
+      year: y, statements: rs.length, first: rs[0].date, last: last.date,
+      complete: y < lastYear || Number(String(due.next_due).slice(0, 4)) > y,
+      next_due: y === lastYear ? due.next_due : null,
+      totals: ledgerRound(tot),
+      quarters: qs.map((q, i) => ({ q: i + 1, label: `Q${i + 1}`, months: QUARTER_MONTHS[i], statements: q.n, ...ledgerRound(q.t) })),
+      by_carrier: carriers,
+      unassigned: LEDGER_PARTS.some(k => Math.abs(rest[k]) >= 0.005) ? { ...ledgerRound(rest), quarters: restQ.map(round2) } : null,
+      trip_imputed: round2(trip),
+      edges: {
+        last: last.date.slice(5) >= '12-15' ? edge(last) : null,
+        next_first: next && next.date.slice(5) <= '01-15' ? edge(next) : null,
+      },
+    });
+  }
+  out.latest_year = lastYear;
+  // Filing season (January to April): the year to file is the one that just ended.
+  const lastMonth = Number(sorted[sorted.length - 1].date.slice(5, 7));
+  out.default_year = lastMonth <= 4 && byYear.has(lastYear - 1) ? lastYear - 1 : lastYear;
   return out;
 }
 
@@ -2344,6 +2424,7 @@ function buildSummary(allRecords, config) {
     policies, monthly,
     changes: buildMonthChanges(records),
     ledger: buildMonthLedger(records, pendingRecs),
+    tax_years: buildTaxYears(records),
     cumulative_by_year: cumulativeByYear,
     runrate,
     reclass,
@@ -2380,4 +2461,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck, buildClientHistory };
+module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory };
