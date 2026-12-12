@@ -104,6 +104,11 @@ your machine.
   lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
   a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
   CSV, ready for a client call or a carrier dispute.
+- **Statement-quality warning** — every statement is checked as it's read: line items that don't add up
+  to the printed net pay, no date, nothing readable (an unrecognized layout or a scanned image), or mostly
+  unrecognized carriers. A statement that reads with low or medium confidence is still filed, but the
+  upload list flags it ("parsed with low confidence — review it") and an amber banner above the dashboard
+  lists each one with what looked off, until it's fixed. The same checks feed the Review page. Same as HiStak.
 - **Fits a phone and a laptop** — on a phone every wide table (Clients, a client's policies, Policies,
   Cash Flow, Retention, Chargebacks, Downline, Convention, Audit, the Overview years...) shows each row as a
   small card: the name and headline number on top, then labelled values three across, so nothing scrolls

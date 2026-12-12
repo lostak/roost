@@ -243,6 +243,37 @@ function parseStatement(text, fname){
   return finalizeRecord(parseText(text), fname);
 }
 
+// How far to trust a parsed statement (same checks and confidence levels as HiStak's parser.assessQuality).
+// Each issue is {code, sev: 'high'|'medium', msg}; confidence is 'low' with any high issue, 'medium' with
+// only medium ones, else 'high'. Used at upload ("parsed with low confidence") and for the dashboard banner
+// and the Review page (aggregate.js review.statements). Pending statements carry no line items by design.
+function assessQuality(r){
+  const issues = [];
+  const add = (code, sev, msg) => issues.push({ code, sev, msg });
+  const num = x => (x == null ? 0 : Number(x));
+  const money2 = v => '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const n = (r.items || []).length;
+  if (!r.date) add('no_date', 'high', 'No statement date could be read — this statement is not placed on the timeline.');
+  if (!r.pending) {
+    const computed = round2(num(r.advances_total) + num(r.residual_total) + num(r.chargebacks_total));
+    const net = num(r.pay_period_net);
+    if (net === 0 && computed === 0 && !n) {
+      add('empty', 'high', r.no_text
+        ? 'This PDF has no readable text layer — it looks like a scanned or image-only file. Re-download it from the carrier portal (or re-save it as a text PDF) so its figures can be read.'
+        : 'No commission data was parsed — the statement format may be unrecognized.');
+    } else {
+      const diff = round2(Math.abs(computed - net));
+      const tol = Math.max(1, Math.abs(net) * 0.01);
+      if (diff > tol) add('net_mismatch', 'high', `Parsed line items total ${money2(computed)}, but the statement's net pay reads ${money2(net)} (off by ${money2(diff)}).`);
+      if (!n && net !== 0) add('no_items', 'medium', 'A net pay amount was found, but no line items could be parsed.');
+      if (n) { const other = (r.items || []).filter(i => i.carrier === 'Other').length;
+        if (other / n > 0.5) add('unknown_carriers', 'medium', `${other} of ${n} line items have an unrecognized carrier — some figures may be miscategorized.`); }
+    }
+  }
+  const high = issues.some(i => i.sev === 'high'), medium = issues.some(i => i.sev === 'medium');
+  return { confidence: high ? 'low' : (medium ? 'medium' : 'high'), issues };
+}
+
 // =================================================================
 // 2026 statement format (column-aware). The newer ASB layout wraps the
 // Product and Writing-Agent columns onto extra text lines and splits long
@@ -399,5 +430,5 @@ function parseStatementNew(pages, text, fname){
   return finalizeRecord(parseTextStructured(pages, text), fname);
 }
 
-module.exports = { parseText, parseStatement, parseStatementNew, isNewFormat,
+module.exports = { parseText, parseStatement, parseStatementNew, isNewFormat, assessQuality,
                    dateFromFilename, detectCarrier, round2 };
