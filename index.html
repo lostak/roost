@@ -165,6 +165,19 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .wel-trip .chk{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
 .wel-trip .chk .chip{font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;background:var(--surface-2);color:var(--on-surface-var)}
 .wel-trip .chk .chip.ok{background:color-mix(in srgb,var(--pos) 18%,transparent);color:var(--pos)}
+.wel-change{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 16px;border-radius:16px;background:var(--surface-1);border:1px solid var(--glass-brd);box-shadow:var(--shadow);color:var(--on-surface);text-decoration:none;cursor:pointer;transition:border-color .15s,transform .12s}
+.wel-change:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd));transform:translateY(-1px)}
+.wel-change:hover .hc-arrow{transform:translateX(3px);color:var(--accent)}
+.wel-change[hidden]{display:none}
+.wel-change .wc-badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums;background:var(--surface-2);color:var(--on-surface-var)}
+.wel-change .wc-badge.up{background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}
+.wel-change .wc-badge.down{background:color-mix(in srgb,var(--neg) 16%,transparent);color:var(--neg)}
+.wel-change .wc-text{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.45}
+.wel-change .wc-text b{font-weight:700}
+.wel-change .hc-arrow{flex:0 0 auto}
+@media(max-width:640px){.wel-change{display:grid;grid-template-columns:auto 1fr auto;row-gap:8px;padding:12px 14px}
+  .wel-change .wc-badge{grid-column:1;grid-row:1;justify-self:start}.wel-change .hc-arrow{grid-column:3;grid-row:1}
+  .wel-change .wc-text{grid-column:1/-1;grid-row:2}}
 .welchip{font-size:13px;font-weight:600;color:var(--on-surface);background:var(--surface-1);border:1px solid var(--glass-brd);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,color .15s}
 .welchip:hover{border-color:var(--accent);color:var(--accent)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
@@ -816,6 +829,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <p class="wel-story" id="welStory"></p>
           <button class="wel-cta" onclick="gotoView('overview')">Open the full dashboard &rarr;</button>
         </div>
+        <a class="wel-change" id="welChange" href="#/changes" hidden><span class="wc-badge" id="welChangeBadge"></span><span class="wc-text" id="welChangeText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
@@ -2070,6 +2084,7 @@ function applyRoute(){
   _routing=true;
   try{
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
+    else if(r.view==='changes') openChanges(r.arg);
     else if(document.querySelector(`#nav a[data-view="${r.view}"]`)){
       const a=document.querySelector('#nav a.active');
       if(!(a&&a.dataset.view===r.view&&$('#view-'+r.view).classList.contains('active'))) gotoView(r.view);
@@ -2278,6 +2293,7 @@ function render(){
   renderKpis();
   renderHubs();
   renderWelcome();
+  renderHomeChange();
   applyMaturityNotes();
   if(DATA&&DATA.dev_unlocked&&!_devUnlocked)_setDevLock(true);   // restore persisted dev mode
   renderOverviewTrend();
@@ -3461,7 +3477,7 @@ function renderDigest(){
     const miss=cm.residual&&cm.residual.missing_count;
     parts.push(`${esc(cm.label)} paid <b>${fmt0(cm.net)}</b>, <b class="${cm.delta>=0?'pos':'neg'}">${cm.delta>=0?'up':'down'} ${fmt0(Math.abs(cm.delta))}</b> on ${esc(cm.prev_label)}`
       +(miss?`, and <b>${miss}</b> residual polic${miss===1?'y':'ies'} stopped paying`:'')
-      +`. <a href="#" onclick="scrollToSection('changesCard');return false;">See what changed &rarr;</a>`);
+      +`. <a href="${chgRoute(cm.key)}" onclick="openChanges('${esc(cm.key)}');return false;">See what changed &rarr;</a>`);
   }
   const R=DATA.retention&&DATA.retention.totals;
   if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) are in the rapid-disenrollment window &mdash; worth a retention touch. <a href="#" onclick="gotoView('retention');return false;">See Retention &rarr;</a>`);
@@ -3487,6 +3503,75 @@ function renderDigest(){
 let _chgKey=null;
 const chgSigned=n=>(n>0?'+':n<0?'−':'')+fmt0(Math.abs(n));
 function chgMonthName(m){ return m.partial?`${esc(m.label)} so far`:esc(m.label); }
+// One line for Home, the digest and the phone: "October pay up $412 vs September: 3 new MA apps, 1 chargeback".
+// Pure (m = one DATA.changes month). Lists what moved pay the way it went, biggest first, plus any
+// clawback or residual that stopped (always worth knowing); at most three. Returns {dir, amount, head, facts, text}.
+function chgHeadline(m){
+  if(!m) return null;
+  const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const mon=k=>MN[Number(String(k||'').slice(5,7))-1]||'';
+  const cur=mon(m.key)||m.label, prev=mon(m.prev_key)||m.prev_label;
+  const d=Number(m.delta)||0, dir=Math.abs(d)<1?'flat':d>0?'up':'down', sign=dir==='down'?-1:1;
+  const move=dir==='flat'?'about the same as':`${dir} ${fmt0(Math.abs(d))} vs`;
+  const head=m.partial?`${cur} so far: pay ${move} the same point in ${prev}`:`${cur} pay ${move} ${prev}`;
+  const SHORT={'Medicare Advantage':'MA','Med Supp':'Med Supp','Part D (PDP)':'Part D','Life / Final Expense':'life',
+    'Annuity':'annuity','Hospital / Supplemental':'hospital','Dental / Vision':'dental/vision'};
+  const pl=(n,one,many)=>`${n} ${n===1?one:(many||one+'s')}`;
+  const part={}; (m.parts||[]).forEach(p=>part[p.key]=p);
+  const dl=k=>(part[k]&&Number(part[k].delta))||0;
+  const drivers=[], alerts=[];   // [weight, text]
+  const apps=m.apps||0, prevApps=m.prev_apps||0, fam=(m.apps_by_family||[]).filter(f=>SHORT[f.family]);
+  if(dl('advances')*sign>0||dir==='flat'){
+    let t;
+    if(!apps) t=prevApps?`no new apps (${prevApps} in ${prev})`:'';
+    else if(dir==='down'&&apps<prevApps) t=`${pl(apps,'new app')}, down from ${prevApps}`;
+    else if((dir==='down'&&apps>=prevApps)||(dir==='up'&&apps<=prevApps)) t=`new business ${dir} ${fmt0(Math.abs(dl('advances')))}`;   // same count, different products
+    else if(fam.length===1&&fam[0].count===apps) t=`${apps} new ${SHORT[fam[0].family]} app${apps===1?'':'s'}`;
+    else if(fam.length) t=`${pl(apps,'new app')} (${fam.slice(0,2).map(f=>f.count+' '+SHORT[f.family]).join(', ')})`;
+    else t=pl(apps,'new app');
+    if(t) drivers.push([dl('advances'),t]);
+  }
+  const R=m.residual||{};
+  if(dir!=='down'&&R.started_count&&dl('residual')>0) drivers.push([dl('residual'),`${pl(R.started_count,'residual')} started paying`]);
+  if(Math.abs(dl('bonus'))>=1&&dl('bonus')*sign>0)
+    drivers.push([dl('bonus'),part.bonus.cur>=1?`${fmt0(part.bonus.cur)} in bonuses`:`no bonus (${fmt0(part.bonus.prev)} in ${prev})`]);
+  if(dir==='up'&&dl('chargebacks')>=1) drivers.push([dl('chargebacks'),m.chargeback_count?`${fmt0(dl('chargebacks'))} less clawed back`:'no chargebacks']);
+  else if(m.chargeback_count) alerts.push([dl('chargebacks'),pl(m.chargeback_count,'chargeback')]);
+  if(R.missing_count) alerts.push([Math.min(dl('residual'),0),`${pl(R.missing_count,'residual')} stopped paying`]);
+  const by=(a,b)=>Math.abs(b[0])-Math.abs(a[0]);
+  // a clawback that drove a drop ranks with the drivers; otherwise alerts follow them
+  const lead=alerts.filter(x=>x[0]*sign>0), rest=alerts.filter(x=>!(x[0]*sign>0));
+  const facts=drivers.concat(lead).sort(by).concat(rest).slice(0,3).map(f=>f[1]);
+  return {dir, amount:Math.abs(d), head, facts, text:head+(facts.length?': '+facts.join(', '):'')};
+}
+// "What changed" has its own address: #/changes (the latest finished month) or #/changes/2026-10.
+function chgRoute(key){ const C=DATA&&DATA.changes; return '#/changes'+(key&&!(C&&key===C.default_key)?'/'+key:''); }
+function openChanges(key){
+  const C=DATA&&DATA.changes, months=(C&&C.months)||[];
+  const was=_routing; _routing=true;
+  try{ if(!$('#view-overview').classList.contains('active')) gotoView('overview'); } finally{ _routing=was; }
+  if(months.length){
+    renderChanges(months.some(m=>m.key===key)?key:C.default_key);
+    setRoute(chgRoute(_chgKey));
+  }
+  requestAnimationFrame(()=>scrollToSection('changesCard'));
+}
+function renderHomeChange(){
+  const a=$('#welChange'); if(!a) return;
+  const C=DATA&&DATA.changes, m=C&&(C.months||[]).find(x=>x.key===C.default_key), h=chgHeadline(m);
+  if(!h){ a.hidden=true; return; }
+  a.hidden=false;
+  a.href=chgRoute(m.key);
+  a.onclick=e=>{ e.preventDefault(); openChanges(m.key); };
+  a.title='See what changed in '+m.label;
+  const b=$('#welChangeBadge');
+  b.className='wc-badge '+h.dir;
+  // the dollar change is in the sentence; the badge adds the size of it
+  const pct=m.pct!=null&&Math.abs(m.pct)>=0.01?Math.round(Math.abs(m.pct)*100)+'%':fmt0(h.amount);
+  b.innerHTML=h.dir==='flat'?'&#8776; same':`${h.dir==='up'?'&#9650;':'&#9660;'} ${pct}`;
+  b.setAttribute('aria-label',h.dir==='flat'?'about the same':`${h.dir} ${pct}`);
+  $('#welChangeText').innerHTML=`<b>${esc(h.head)}</b>${h.facts.length?': '+esc(h.facts.join(', ')):''}`;
+}
 function chgLedeHtml(m){
   const C=m, up=C.delta>=0, P=C.parts||[];
   const pct=C.pct!=null&&Math.abs(C.pct)>=0.01?` (${C.pct>0?'+':'−'}${Math.round(Math.abs(C.pct)*100)}%)`:'';
@@ -3587,11 +3672,13 @@ function renderChanges(key){
 }
 (function wireChanges(){
   const card=document.getElementById('changesCard'); if(!card) return;
+  // Picking a month swaps the address in place (#/changes/2026-08), so a refresh or a shared link keeps it.
+  const pick=k=>{ renderChanges(k); try{ history.replaceState(null,'',chgRoute(_chgKey)); }catch(e){} };
   const step=d=>{const ms=(DATA&&DATA.changes&&DATA.changes.months)||[]; const i=ms.findIndex(m=>m.key===_chgKey);
-    const j=i+d; if(j>=0&&j<ms.length) renderChanges(ms[j].key);};
+    const j=i+d; if(j>=0&&j<ms.length) pick(ms[j].key);};
   document.getElementById('chgPrev').addEventListener('click',()=>step(-1));
   document.getElementById('chgNext').addEventListener('click',()=>step(1));
-  document.getElementById('chgMonth').addEventListener('change',e=>renderChanges(e.target.value));
+  document.getElementById('chgMonth').addEventListener('change',e=>pick(e.target.value));
   card.addEventListener('click',e=>{
     const a=e.target.closest('a.chg-cli');
     if(a){ e.preventDefault(); gotoView('clients'); openClient(decodeURIComponent(a.dataset.client)); return; }
@@ -5049,6 +5136,7 @@ function cmdkCommands(){
     ic:(a.querySelector('.ic')||{}).textContent||'&#9632;'}));
   const extra=[{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload},
     {type:'action',label:'Refresh data',ic:'&#8635;',run:()=>loadData(true)},
+    {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
     {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},
