@@ -89,7 +89,7 @@ async function waitUp() {
     eq(again.status, 304, 'unchanged data: 304 with the same ETag');
 
     // Everything else is closed on the phone-sync copy.
-    for (const p of ['/', '/api/data', '/api/export', '/api/mobile-sync', '/api/upload']) {
+    for (const p of ['/', '/api/data', '/api/export', '/api/export/zip', '/api/mobile-sync', '/api/upload']) {
       eq((await get(p, owner)).status, 404, 'phone-sync copy refuses ' + p);
     }
     const post = await new Promise((resolve) => {

@@ -231,8 +231,11 @@ your machine.
   estimates, book-growth, carrier concentration risk, chargeback drag, AEP
   seasonality, and quarter-over-quarter momentum, surfaced as plain-language
   callouts plus interactive projection sliders.
-- **One-click Excel export** — a multi-sheet `.xlsx` workbook of everything, built
-  from scratch with no spreadsheet library.
+- **One-click export** — **Export** in the top bar downloads a ZIP: the multi-sheet `.xlsx` workbook of
+  everything plus `Clients/<name>/<name>.xlsx`, a workbook for every client (their policies, new business,
+  residual, chargebacks, net and whether residual is still paying), ready to hand to a bookkeeper or keep.
+  The phone apps save the same ZIP. Built from scratch with no spreadsheet or zip library. The plain
+  workbook is still in Ctrl K ("Export to Excel"). Same as HiStak's "Export to device".
 - **Fast** — parsed statements are cached by modification time, so only new or
   changed files are re-read.
 
@@ -463,6 +466,7 @@ PDF  ──▶  pdftext.js  ──▶  parser.js  ──▶  aggregate.js  ─�
 | `parser.js` | Turns a statement's text into a structured record: pay-period and YTD totals, and line items with policy, client, product, carrier, premium, commission %, payable, and writing agents — split into advances / residual / chargebacks / pending sections. |
 | `aggregate.js` | Rolls parsed records into the dashboard payload: yearly and monthly rollups, per-statement series, carrier and per-policy tables, downline overrides, cumulative-by-year curves, residual run-rate, projections, and plain-language insights. Also reclassifies Medicare Advantage initial payments out of residual. |
 | `xlsxlite.js` | A minimal OOXML `.xlsx` writer — builds the workbook, styles, and a ZIP container by hand for the Excel export. |
+| `ziplite.js` | A minimal ZIP writer (DEFLATE via zlib) for the Export ZIP: the workbook plus a folder per client. |
 | `server.js` | The HTTP server. Scans the statement folders, caches parses by file mtime, and serves the dashboard, the JSON API, the Excel export, and the upload endpoint. |
 | `index.html` | The entire front end — a Material-Design single-page dashboard rendered with Chart.js (loaded from a CDN; bundled in the Android app). |
 | `desktop/` | Windows app. Runs `server.js` in a background process against your Roost folder (`ROOST_HOME`), bound to `127.0.0.1`, and shows the dashboard in its own window. Adds the tray menu, phone-sync setup and self-updates. |
@@ -478,6 +482,7 @@ PDF  ──▶  pdftext.js  ──▶  parser.js  ──▶  aggregate.js  ─�
 | `GET /` | The dashboard UI. |
 | `GET /api/data` | The full aggregated summary as JSON. |
 | `GET /api/export` | Download the multi-sheet Excel workbook. |
+| `GET /api/export/zip` | Download a ZIP: the workbook plus `Clients/<name>/<name>.xlsx` for every client, and a README. |
 | `POST /api/upload?name=<filename>` | Upload one statement PDF (raw body). It's validated, dated, and filed automatically. |
 | `GET /api/organize` | Dry-run plan of files to rename / re-file by parsed date. Add `?apply=1` to perform it. |
 
@@ -517,7 +522,8 @@ switching views lands at the top of the new one.
 
 ## Excel export
 
-Clicking **Export Excel** builds a workbook with these sheets: **Yearly**,
+Clicking **Export** downloads a ZIP with the workbook and a workbook per client (Ctrl K → "Export to Excel"
+gives just the workbook). The workbook has these sheets: **Yearly**,
 **Monthly**, **Residual by Carrier**, **Residual Policies**, **Statements**,
 **Downline Agents**, and **Downline Detail** — currency-formatted, with frozen
 header rows.

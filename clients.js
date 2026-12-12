@@ -136,4 +136,4 @@ function writeClientFolders(records, clientsDir) {
   return { clients: clientCount, policies: policyCount };
 }
 
-module.exports = { buildClientSummaries, writeClientFolders };
+module.exports = { buildClientSummaries, writeClientFolders, clientWorkbook, sanitize };
