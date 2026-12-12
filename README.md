@@ -190,6 +190,12 @@ your machine.
   withholding. Type what you paid (or tap **Mark $X paid**) and anything short rolls into the next
   payment. The top line says what to do next: *Pay $14,505 by Jan 15, 2027*, with how much is federal and
   state. Payments are saved with your other tax settings and in the CSV. An estimate, not tax advice.
+  **Add due dates to my calendar** downloads a calendar file (Apple, Google or Outlook) with your next four
+  unpaid payments and reminders a week and a day ahead; dates only, no amounts. A month before a payment
+  is due, Home says so (*Estimated tax: $14,505 due in 26 days*). **Cash Flow** puts each payment on its
+  exact due date with what's still to pay on it (or ✓ if marked paid), payments past your statements at a
+  quarter of the year's tax at your pace so far, and starts the tax reserve from the months of set-aside
+  already banked toward the next payment, not $0. The same as HiStak's tax calendar.
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the
@@ -506,6 +512,7 @@ switching views lands at the top of the new one.
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
 | **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
+| **Cash Flow** | The next 12 months of residual against each estimated-tax payment on its exact date (what's left to pay, or ✓ paid), a monthly set-aside and the reserve. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 
 ## Excel export
