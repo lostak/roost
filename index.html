@@ -312,6 +312,47 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
 .ye-mo{font-weight:400;color:var(--on-surface-var);font-size:12px;margin-left:4px}
 #yeQtrTable td.when{white-space:nowrap}
 #ye1099Card,#yeCpaCard{margin-bottom:24px}
+/* Estimated tax: the four 1040-ES payments (Year-End card and the Taxes view) */
+#yeEstCard{margin-bottom:24px}
+.ye-car-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.ye-car-head h3{margin:0;flex:1 1 auto}
+.ye-car-head .seg button{padding:6px 12px;font-size:12.5px}
+.est-next{margin:4px 0 10px;padding:12px 14px;border-radius:12px;background:var(--surface-2);border-left:4px solid var(--primary);font-size:14px;line-height:1.5}
+.est-next:empty{display:none}
+.est-pay{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.est-big{font-size:18px}
+.est-big b{font-variant-numeric:tabular-nums}
+.est-when{font-size:12.5px;font-weight:600;color:var(--primary)}
+.est-next small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:4px}
+.est-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.9fr) 140px minmax(0,1.3fr);gap:6px 16px;align-items:start;padding:11px 2px;border-bottom:1px solid var(--outline-var)}
+.est-row:last-child{border-bottom:none}
+.est-who b{display:block;font-weight:600}
+.est-who small,.est-num small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.est-num span,.est-row .est-in span{display:block;font-size:11.5px;color:var(--on-surface-var);text-transform:uppercase;letter-spacing:.04em}
+.est-num b{font-variant-numeric:tabular-nums;font-weight:600}
+.est-row .est-in{display:block}
+.est-row .est-in span{margin-bottom:2px}
+.ye-chk-lede a{color:var(--primary);font-weight:600}
+.est-res{font-size:13px;line-height:1.5;padding-top:14px}
+.est-res small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:2px}
+.est-row.s-paid .ye-tag{color:var(--pos)}
+.est-row.s-short .ye-tag,.est-row.s-due .ye-tag{color:var(--amber)}
+.est-row.s-missed .ye-tag{color:var(--neg)}
+.est-row.s-missed{box-shadow:inset 3px 0 0 var(--neg);padding-left:10px}
+.est-row.s-due{box-shadow:inset 3px 0 0 var(--amber);padding-left:10px}
+.est-row.s-ahead{opacity:.62}
+.est-mark{display:block;margin-top:4px;font:inherit;font-size:12.5px;font-weight:600;color:var(--primary);background:none;border:1px solid var(--outline-var);border-radius:999px;padding:4px 10px;cursor:pointer}
+.est-mark:hover{border-color:var(--primary)}
+.est-foot{margin:10px 0 0;font-size:12.5px}
+.est-foot a{color:var(--primary);font-weight:600}
+@media(max-width:640px){
+  .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 112px;gap:6px 10px}
+  .est-who,.est-res{grid-column:1/-1}
+  .est-res{padding-top:0}
+  .est-res .hint{display:none}
+  .est-big{font-size:16.5px}
+  #view-taxes .sliders{grid-template-columns:1fr!important}
+}
 .ye-chk-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .ye-chk-head h3{margin:0;flex:1 1 auto}
 .ye-chk-sum{font-size:13.5px;font-weight:600;color:var(--on-surface-var)}
@@ -360,7 +401,7 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
   html:has(body.print-yearend),body.print-yearend{background:#fff!important;color:#111!important}
   body.print-yearend .appbar,body.print-yearend #nav,body.print-yearend #aurora,body.print-yearend .view:not(#view-yearend),body.print-yearend .mon-head,
   body.print-yearend #toTop,body.print-yearend #visitBanner,body.print-yearend #srcChip,body.print-yearend .mon-lede,body.print-yearend .ye-chk-lede,
-  body.print-yearend #ye1099Card.ye-empty,body.print-yearend .ye-row.s-none,body.print-yearend #yeCpaTable .ye-np{display:none!important}
+  body.print-yearend #ye1099Card.ye-empty,body.print-yearend .ye-row.s-none,body.print-yearend #yeCpaTable .ye-np,body.print-yearend .est-mark,body.print-yearend #yeCarMode,body.print-yearend .est-row.s-ahead{display:none!important}
   body.print-yearend #view-yearend{display:block!important;animation:none!important}
   body.print-yearend #view-yearend *{color:#111!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
   body.print-yearend #view-yearend .card{border:1px solid #ccc!important;break-inside:avoid}
@@ -1919,9 +1960,15 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
             <table id="yeQtrTable" class="mon-t"></table>
           </div>
           <div class="card chart-card tablecard">
-            <h3>By carrier</h3>
+            <div class="ye-car-head"><h3>By carrier</h3><div class="seg" id="yeCarMode" role="group" aria-label="Show each carrier"><button type="button" data-m="kind" class="on">By kind</button><button type="button" data-m="qtr">By quarter</button></div></div>
             <table id="yeCarTable" class="mon-t"></table>
           </div>
+        </div>
+        <div class="card est-card" id="yeEstCard">
+          <div class="ye-chk-head"><h3>Estimated tax payments</h3><span class="ye-chk-sum" id="yeEstSum" role="status" aria-live="polite"></span></div>
+          <p class="hint ye-chk-lede">The four 1040-ES payments, figured from what you actually earned in each IRS period and your <a href="#" onclick="gotoView('taxes');return false">Taxes</a> settings. Type what you paid for each and the rest adjusts. Saved with your other Roost settings.</p>
+          <div class="est-next" id="yeEstNext" role="note"></div>
+          <div class="est-list" id="yeEstList"></div>
         </div>
         <div class="card" id="ye1099Card">
           <div class="ye-chk-head"><h3>Check against your 1099s</h3><span class="ye-chk-sum" id="ye1099Sum" role="status" aria-live="polite"></span></div>
@@ -1984,7 +2031,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="card" style="margin-bottom:24px">
           <h3 style="margin-top:0">Set-aside &amp; quarterly estimates</h3>
           <p class="hint" id="taxSaveNote"></p>
-          <table id="taxQtrTable"></table>
+          <div class="est-next" id="taxEstNext" role="note"></div>
+          <div class="est-list" id="taxEstList"></div>
+          <p class="hint est-foot" id="taxEstFoot"></p>
         </div>
         <h2 class="section" style="margin-top:8px">Tax playbook for 1099 agents</h2>
         <div class="grid2"><div class="ins-col" id="taxTips1"></div><div class="ins-col" id="taxTips2"></div></div>
@@ -4723,8 +4772,7 @@ function taxCompute(){
   // set-aside + quarterly
   const wk=r.total/52;
   $('#taxSaveNote').innerHTML=`Set aside about <b>${setAside}%</b> of every commission deposit &mdash; roughly <b>${fmt0(wk)}/week</b> at your pace &mdash; into a separate tax account. Pay federal + state <b>quarterly estimates</b> to avoid underpayment penalties (safe harbor: pay 100% of last year's tax, or 110% if your AGI topped $150k).`;
-  $('#taxQtrTable').innerHTML=thead(['Quarter','Covers','Due','Estimated payment'])
-    +'<tbody>'+[['Q1','Jan&ndash;Mar','Apr 15'],['Q2','Apr&ndash;May','Jun 16'],['Q3','Jun&ndash;Aug','Sep 15'],['Q4','Sep&ndash;Dec','Jan 15']].map(q=>`<tr><td>${q[0]}</td><td>${q[1]}</td><td>${q[2]}</td><td>${fmt(r.total/4)}</td></tr>`).join('')+'</tbody>';
+  renderTaxEst();
   const card=(t,b)=>`<div class="ins good"><div class="ins-t">${t}</div><div class="ins-b">${b}</div></div>`;
   $('#taxTips1').innerHTML='<h3>&#9989; Do this</h3>'
     +card('Bank your taxes weekly',`Move ${setAside}% of every deposit to a separate savings account the day it lands. You'll never scramble at deadline.`)
@@ -5563,10 +5611,171 @@ function yeExpenses(year){
   const o=E[year]||{}, items=Object.entries(o).filter(([,v])=>Number(v)).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),Number(v)]);
   return {items,total:Math.round(items.reduce((s,x)=>s+x[1],0)*100)/100};
 }
+// ================= ESTIMATED TAX: the four 1040-ES payments, from what you actually earned =================
+// Y.est_periods (aggregate.js) has what was earned in each IRS period (Jan–Mar, Apr–May, Jun–Aug, Sep–Dec),
+// the income to the end of each, and the day its payment is due. The suggested payment follows the
+// annualized-income method (Form 2210, Schedule AI): the income so far, annualized, through the same tax
+// engine as the Taxes view, a quarter of that tax for each payment so far, less what you've marked paid.
+// Uneven commission income (a big AEP fall) then means small payments early and bigger ones late, with no
+// underpayment penalty. What you mark paid is kept per year in the tax profile (est_paid) and this browser.
+let _estSaveT=null;
+function taxInputs(){
+  const s=Object.assign({},(DATA&&DATA.tax&&DATA.tax.config)||{},loadLocalTax());
+  return {status:s.status||'single',entity:s.entity||'sole',expenses:s.expenses!=null?Number(s.expenses)||0:null,
+    other:Number(s.other)||0,retire:Number(s.retire)||0,stateRate:s.stateRate!=null?Number(s.stateRate)||0:4.4,
+    salary:s.salary!=null?Number(s.salary)||0:null};
+}
+// The tax your commissions add, a year's worth: federal (income tax plus self-employment tax, paid with
+// 1040-ES) and state. Tax on other household income is left to its own withholding, and an S-corp's payroll
+// tax goes through payroll.
+function estTaxOn(inp,income,expenses){
+  const o=Object.assign({},inp,{expenses:Math.max(0,expenses||0)});
+  if(o.salary==null) o.salary=Math.round(Math.max(0,income-o.expenses)*0.4);
+  const r=calcTax(Object.assign({},o,{income:Math.max(0,income)})), b=calcTax(Object.assign({},o,{income:0,expenses:0}));
+  const pay=o.entity==='scorp'?r.seOrPayroll:0;
+  return {fed:Math.max(0,(r.total-r.state-pay)-(b.total-b.state)),state:Math.max(0,r.state-b.state)};
+}
+function loadEstPaid(){
+  let local={}; try{ local=JSON.parse(localStorage.getItem('roostEstPaid')||'{}')||{}; }catch(e){}
+  const saved=(DATA&&DATA.tax&&DATA.tax.config&&DATA.tax.config.est_paid)||{};
+  const out={};
+  for(const y of new Set([...Object.keys(saved),...Object.keys(local)])) out[y]=Object.assign({},saved[y]||{},local[y]||{});
+  return out;
+}
+function saveEstPaid(all){
+  try{ localStorage.setItem('roostEstPaid',JSON.stringify(all)); }catch(e){}
+  if(DATA){ DATA.tax=DATA.tax||{}; DATA.tax.config=Object.assign({},DATA.tax.config||{},{est_paid:all}); }
+  clearTimeout(_estSaveT);
+  _estSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tax:{est_paid:all}})}).catch(()=>{}),600);
+}
+const EST_COVERS=['Jan–Mar','Apr–May','Jun–Aug','Sep–Dec'];
+// The year's four payments. paid: {1: amount, ...}; expenses: the year's business expenses (annual).
+// Each row: target (owed by then, all told), suggested (to pay for it, after what was paid before),
+// fed/state (the split), catchup (the part that's earlier payments not marked paid), left (still to pay),
+// and st: ahead | paid | short | zero | missed | due.
+function estPlan(Y,inp,paid,expenses,today){
+  paid=paid||{};
+  let paidBefore=0, prevTarget=0;
+  const rows=(Y.est_periods||[]).map(p=>{
+    const v=paid[p.n], got=v!=null&&v!==''&&isFinite(Number(v))?Math.round(Number(v)*100)/100:null;
+    const o=Object.assign({},p,{covers:EST_COVERS[p.n-1],paid:got,target:null,suggested:null,fed:null,state:null,catchup:0});
+    if(p.status!=='ahead'){
+      const m=p.months_so_far||p.months, t=estTaxOn(inp,m>0?p.income_to_date*12/m:0,expenses);
+      const tf=t.fed*p.n/4, ts=t.state*p.n/4, target=tf+ts, sug=Math.max(0,Math.round(target-paidBefore));
+      o.target=Math.round(target); o.suggested=sug;
+      o.fed=target>0?Math.round(sug*tf/target):0; o.state=sug-o.fed;
+      o.catchup=Math.min(sug,Math.max(0,Math.round(prevTarget-paidBefore)));
+      prevTarget=target;
+    }
+    paidBefore+=got||0;
+    o.st=p.status==='ahead'?'ahead':got!=null?(got>=o.suggested-YE_TOL?'paid':'short'):o.suggested<1?'zero':p.due<today?'missed':'due';
+    o.left=o.st==='short'?Math.round(o.suggested-got):o.st==='due'||o.st==='missed'?o.suggested:0;
+    return o;
+  });
+  const done=rows.filter(r=>r.st!=='ahead');
+  return {year:Y.year,rows,next:rows.find(r=>r.due>=today&&(r.st==='due'||r.st==='short'))||null,
+    paid:Math.round(paidBefore*100)/100,owed:done.length?done[done.length-1].target:0,
+    missed:rows.filter(r=>r.st==='missed').length,marked:rows.filter(r=>r.paid!=null).length};
+}
+function estExpenses(year,inp){ const X=yeExpenses(year); return X.total>0?X.total:(inp.expenses!=null?inp.expenses:taxDefaults().expenses||0); }
+function estPlanFor(Y,today){ const inp=taxInputs(); return estPlan(Y,inp,loadEstPaid()[Y.year]||{},estExpenses(Y.year,inp),today||isoToday()); }
+// The next payment due, whichever year it's for (January's is for last year).
+function estNextDue(today){
+  today=today||isoToday();
+  let best=null;
+  for(const Y of yeYears().slice(-2)){ const P=estPlanFor(Y,today); if(P.next&&(!best||P.next.due<best.next.due)) best=P; }
+  return best;
+}
+// "Pay $X by <date>": the line at the top of the list.
+function estNextHtml(P,Y,today){
+  today=today||isoToday();
+  const N=P.next;
+  if(!N){
+    if(!P.rows.some(r=>r.st!=='ahead')) return `Nothing earned in ${P.year} yet, so nothing to pay.`;
+    if(P.missed) return `<b>${P.missed} of ${P.year}&rsquo;s payments ${P.missed===1?'isn&rsquo;t':'aren&rsquo;t'} marked paid.</b> Paid? Type the amount below. Anything still owed is settled with your ${P.year} return; the IRS adds interest from each due date.`;
+    return P.marked?`&#10003; <b>${fmt0(P.paid)}</b> paid in estimated tax for ${P.year}.`:`${P.year}&rsquo;s payment dates have passed.`;
+  }
+  const amt=N.left, fed=Math.round(amt*N.fed/Math.max(1,N.suggested)), days=Math.round((Date.parse(N.due)-Date.parse(today))/864e5);
+  return `<div class="est-pay"><span class="est-big">Pay <b>${fmt0(amt)}</b> by <b>${fmtDate(N.due)}</b></span>`
+    +`<span class="est-when">${days<=0?'due today':days===1?'tomorrow':`in ${days} days`}</span></div>`
+    +`<small>The ${N.label} for ${P.year}, on ${N.covers} income`
+    +(amt-fed>=1?`: ${fmt0(fed)} federal (1040-ES), ${fmt0(amt-fed)} state.`:': federal (1040-ES).')
+    +(N.st==='short'?` You marked ${fmt0(N.paid)} paid of ${fmt0(N.suggested)}.`:'')
+    +(N.catchup>=1&&N.st!=='short'?` Includes ${fmt0(N.catchup)} still owed from earlier payments.`:'')
+    +(N.status==='open'&&Y&&Y.last?` From your statements through ${fmtDate(Y.last)}; it firms up as the rest come in.`:'')
+    +`</small>`;
+}
+function estRowHtml(r){
+  return `<div class="est-row" data-n="${r.n}">
+    <div class="est-who"><b>${r.label}</b><small>${r.covers} &middot; due ${fmtDate(r.due)}</small></div>
+    <div class="est-num est-earn"><span>Earned</span><b></b><small></small></div>
+    <div class="est-num est-sug"><span>Suggested</span><b></b><small></small></div>
+    <label class="ye-in est-in"><span>Paid</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="Amount paid for the ${r.label} of ${r.from.slice(0,4)}" value="${r.paid==null?'':Number(r.paid).toFixed(2)}"></label>
+    <div class="est-res" aria-live="polite"></div></div>`;
+}
+// Fill a payments list (the Year-End card or the Taxes view); inputs stay put while you type.
+function estShow(list,P,Y){
+  const today=isoToday();
+  for(const r of P.rows){
+    const el=list.querySelector(`.est-row[data-n="${r.n}"]`); if(!el) continue;
+    el.className='est-row s-'+r.st;
+    el.querySelector('.est-earn b').textContent=r.st==='ahead'?'—':fmt0(r.income);
+    el.querySelector('.est-earn small').textContent=r.st==='ahead'?'not started':r.status==='open'?'so far':`${fmt0(r.income_to_date)} in the year`;
+    el.querySelector('.est-sug b').textContent=r.st==='ahead'?'—':fmt0(r.suggested);
+    el.querySelector('.est-sug small').innerHTML=r.st==='ahead'||r.suggested<1?'':r.state>0?`${fmt0(r.fed)} fed &middot; ${fmt0(r.state)} state`:'federal';
+    const days=Math.round((Date.parse(r.due)-Date.parse(today))/864e5);
+    el.querySelector('.est-res').innerHTML=
+      r.st==='ahead'?`<span class="hint">Starts ${fmtDate(r.from)}</span>`
+      :r.st==='paid'?`<span class="ye-tag">&#10003; Paid</span>`+(r.paid-r.suggested>=100?`<small>${fmt0(r.paid-r.suggested)} more than suggested; it counts toward the next.</small>`:'')
+      :r.st==='short'?`<span class="ye-tag">${fmt0(r.left)} short</span><small>${r.due>=today?`Pay the rest by ${fmtDate(r.due)}, or it rolls into the next payment.`:'It rolls into the next payment.'}</small>`
+      :r.st==='zero'?`<span class="hint">Nothing due</span>`
+      :r.st==='missed'?`<span class="ye-tag">Not marked paid</span><small>Paid it? Type the amount. If not, pay it now: the IRS charges interest from ${fmtDate(r.due)}.</small>`
+      :`<span class="ye-tag">${days<=0?'Due today':days===1?'Due tomorrow':`Due in ${days} days`}</span><button type="button" class="est-mark" data-amt="${r.suggested}">Mark ${fmt0(r.suggested)} paid</button>`;
+  }
+  const card=list.closest('.card'), head=card&&card.querySelector('.ye-chk-sum');
+  if(head) head.innerHTML=P.marked?`${fmt0(P.paid)} of ${fmt0(P.owed)} paid`:P.owed>=1?`${fmt0(P.owed)} for ${P.year} so far`:'';
+  const nx=document.getElementById(list.dataset.next); if(nx) nx.innerHTML=estNextHtml(P,Y,today);
+}
+function estRender(listId,nextId,Y){
+  const list=document.getElementById(listId); if(!list) return;
+  if(!Y||!(Y.est_periods||[]).length){ list.innerHTML=''; delete list.dataset.year; const nx=document.getElementById(nextId); if(nx) nx.innerHTML='Add statements and your estimated-tax payments show up here.'; return; }
+  const P=estPlanFor(Y);
+  list.dataset.year=Y.year; list.dataset.next=nextId;
+  list.innerHTML=P.rows.map(estRowHtml).join('');
+  estShow(list,P,Y);
+}
+// Taxes view: the year whose payment is due next (or the latest year).
+function renderTaxEst(){
+  const YS=yeYears(), nx=estNextDue(), Y=nx?YS.find(y=>y.year===nx.year):YS[YS.length-1];
+  estRender('taxEstList','taxEstNext',Y);
+  const f=$('#taxEstFoot');
+  if(f) f.innerHTML=Y?`Federal and state together; most states use the same four dates. Paying at least 90% of each suggested amount by its date avoids the underpayment penalty. <a href="#" onclick="openYearEnd(${Y.year});return false">${Y.year} on the Year-End report</a>`:'';
+}
+(function wireEst(){
+  const update=(inp,tidy)=>{
+    const list=inp.closest('.est-list'), row=inp.closest('.est-row'); if(!list||!row) return;
+    const year=list.dataset.year, Y=yeYears().find(y=>String(y.year)===year); if(!Y) return;
+    const all=loadEstPaid(), ent=Object.assign({},all[year]||{}), v=yeAmt(inp.value);
+    if(v==null) delete ent[row.dataset.n]; else ent[row.dataset.n]=v;
+    if(Object.keys(ent).length) all[year]=ent; else delete all[year];
+    saveEstPaid(all);
+    if(tidy) inp.value=v==null?'':v.toFixed(2);
+    // the same year on the other page follows along
+    document.querySelectorAll('.est-list').forEach(l=>{
+      const Yl=yeYears().find(y=>String(y.year)===l.dataset.year); if(!Yl) return;
+      if(l!==list&&l.dataset.year===year){ const o=l.querySelector(`.est-row[data-n="${row.dataset.n}"] input`); if(o) o.value=v==null?'':v.toFixed(2); }
+      estShow(l,estPlanFor(Yl),Yl);
+    });
+  };
+  document.addEventListener('input',e=>{ if(e.target.matches('.est-in input')) update(e.target,false); });
+  document.addEventListener('change',e=>{ if(e.target.matches('.est-in input')) update(e.target,true); });
+  document.addEventListener('click',e=>{ const b=e.target.closest('.est-mark'); if(!b) return;
+    const inp=b.closest('.est-row').querySelector('.est-in input'); inp.value=Number(b.dataset.amt).toFixed(2); update(inp,true); });
+})();
 function renderYearEnd(year){
   const view=$('#view-yearend'); if(!view) return;
   const YS=yeYears();
-  if(!YS.length){ $('#yeKpis').innerHTML=''; ['#yeQtrTable','#yeCarTable','#yeCpaTable'].forEach(id=>$(id).innerHTML=''); $('#ye1099List').innerHTML='';
+  if(!YS.length){ $('#yeKpis').innerHTML=''; ['#yeQtrTable','#yeCarTable','#yeCpaTable'].forEach(id=>$(id).innerHTML=''); $('#ye1099List').innerHTML=''; estRender('yeEstList','yeEstNext',null);
     $('#yeNote').hidden=false; $('#yeNote').textContent='No statements yet. Add some and each year’s commission income shows up here.'; return; }
   if(year) _yeYear=Number(year);
   if(!_yeYear||!YS.some(y=>y.year===_yeYear)) _yeYear=yeDefaultYear()||YS[YS.length-1].year;
@@ -5591,12 +5800,9 @@ function renderYearEnd(year){
     +Y.quarters.map(q=>`<tr${q.statements?'':' class="nocheck"'}><td class="when">${q.label} <span class="ye-mo">${q.months}</span><small>${q.statements?`${q.statements} statement${q.statements===1?'':'s'}`:(Y.complete?'no statements':'not yet')}</small></td>`
       +cells(q)+`<td class="num net${q.net<-0.004?' neg':''}">${fmt(q.net)}<small>${monSplit(q)}</small></td></tr>`).join('')
     +tot+'</tbody>';
-  const U=Y.unassigned;
-  $('#yeCarTable').innerHTML=head('Carrier')+'<tbody>'
-    +Y.by_carrier.map(x=>`<tr><td class="car">${esc(x.carrier)}</td>${cells(x)}<td class="num net${x.net<-0.004?' neg':''}">${fmt(x.net)}<small>${monSplit(x)}</small></td></tr>`).join('')
-    +(U?`<tr><td class="car">Fees &amp; other<small>not on a carrier&rsquo;s lines</small></td>${cells(U)}<td class="num net${U.net<-0.004?' neg':''}">${fmt(U.net)}<small>${monSplit(U)}</small></td></tr>`:'')
-    +tot+'</tbody>';
+  renderYeCarriers(Y);
   renderYe1099(Y);
+  estRender('yeEstList','yeEstNext',Y);
   // For your CPA: the year's income next to your expenses, the trip value, and the statements' own year-to-date.
   const X=yeExpenses(Y.year), R=((DATA.audit&&DATA.audit.reconciliation)||[]).find(r=>String(r.year)===String(Y.year));
   const line=(k,v,cl,sub)=>`<tr${cl?` class="${cl}"`:''}><td>${k}${sub?`<small>${sub}</small>`:''}</td>${v==null?'<td></td>':c(v)}</tr>`;
@@ -5613,6 +5819,20 @@ function renderYearEnd(year){
   const who=[...new Set(((DATA.series||[]).filter(s=>String(s.date).slice(0,4)===String(Y.year)).map(s=>s.holder)).filter(Boolean))].join(' + ');
   $('#yePrintSub').textContent=(who?who+' · ':'')+`${Y.statements} statement${Y.statements===1?'':'s'}, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}`;
   $('#yeFoot').innerHTML=`Compiled by Roost from your commission statements on ${fmtDate(isoToday())}. Amounts are what the statements show for pay periods dated in ${Y.year}; a 1099 counts what was paid in the year, so a check at the turn of the year can land on either. Not tax advice: confirm with your CPA.`;
+}
+// By carrier: by kind of pay (new business, residual, chargebacks...) or by calendar quarter.
+let _yeCarMode='kind';
+function renderYeCarriers(Y){
+  const T=Y.totals, U=Y.unassigned, q=_yeCarMode==='qtr', c=v=>`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`;
+  const cols=q?Y.quarters.map((x,i)=>[i,x.label]):yeParts(Y);
+  const cells=o=>q?(o.quarters||[]).map(c).join(''):cols.map(([k])=>c(o[k])).join('');
+  const split=o=>q?(o.quarters||[]).map((v,i)=>Math.abs(v)>=0.005?`<span class="sp">Q${i+1} ${fmt0(v)}</span>`:'').filter(Boolean).join(' &middot; '):monSplit(o);
+  const net=o=>`<td class="num net${o.net<-0.004?' neg':''}">${fmt(o.net)}<small>${split(o)}</small></td>`;
+  document.querySelectorAll('#yeCarMode button').forEach(b=>b.classList.toggle('on',b.dataset.m===_yeCarMode));
+  $('#yeCarTable').innerHTML=`<thead><tr><th>Carrier</th>${cols.map(([,l])=>`<th class="num">${l}</th>`).join('')}<th class="num">Net</th></tr></thead><tbody>`
+    +Y.by_carrier.map(x=>`<tr><td class="car">${esc(x.carrier)}</td>${cells(x)}${net(x)}</tr>`).join('')
+    +(U?`<tr><td class="car">Fees &amp; other<small>not on a carrier&rsquo;s lines</small></td>${cells(U)}${net(U)}</tr>`:'')
+    +`<tr class="tot"><td>${Y.year}</td>${q?Y.quarters.map(x=>c(x.net)).join(''):cols.map(([k])=>c(T[k])).join('')}${c(T.net)}</tr></tbody>`;
 }
 // The 1099 card: inputs stay put while you type; only the results and the summary update.
 function renderYe1099(Y){
@@ -5646,6 +5866,8 @@ function yeShow(K){
   const step=d=>{ const YS=yeYears(), i=YS.findIndex(y=>y.year===_yeYear), j=i+d; if(j>=0&&j<YS.length) pick(YS[j].year); };
   document.getElementById('yePrev').addEventListener('click',()=>step(-1));
   document.getElementById('yeNext').addEventListener('click',()=>step(1));
+  document.getElementById('yeCarMode').addEventListener('click',e=>{ const b=e.target.closest('button[data-m]'); if(!b) return;
+    _yeCarMode=b.dataset.m; const Y=yeYears().find(y=>y.year===_yeYear); if(Y) renderYeCarriers(Y); });
   sel.addEventListener('change',e=>pick(e.target.value));
   // Typing a 1099 amount: saved as you go (this device only), results update without redrawing the inputs.
   const list=document.getElementById('ye1099List');
@@ -5661,7 +5883,7 @@ function yeShow(K){
   list.addEventListener('input',e=>{ if(e.target.matches('.ye-in input')) update(e.target,false); });
   list.addEventListener('change',e=>{ if(e.target.matches('.ye-in input')) update(e.target,true); });
 })();
-function yeCsvRows(Y,K,X){
+function yeCsvRows(Y,K,X,P){
   const row=(sec,label,o,extra,note)=>[sec,label,o.advances,o.residual,o.bonus,o.chargebacks,o.other,o.net,...(extra||['','']),note||''];
   const blank={advances:'',residual:'',bonus:'',chargebacks:'',other:'',net:''};
   const qs=c=>c.quarters?c.quarters.map((v,i)=>`Q${i+1} ${v.toFixed(2)}`).join(' · '):'';
@@ -5670,6 +5892,8 @@ function yeCsvRows(Y,K,X){
     row('Year total',String(Y.year),Y.totals,null,`${Y.statements} statements, ${Y.first} to ${Y.last}`+(Y.complete?'':' · year not complete')),
     ...Y.by_carrier.map(c=>row('Carrier',c.carrier,c,null,qs(c))),
     ...(Y.unassigned?[row('Carrier','Fees & other (not on a carrier line)',Y.unassigned,null,qs(Y.unassigned))]:[]),
+    ...(P?P.rows.filter(r=>r.st!=='ahead').map(r=>row('Estimated tax',`${r.label} (${r.covers}, due ${r.due})`,Object.assign({},blank,{net:r.income}),null,
+      `Earned ${r.income.toFixed(2)} · suggested ${r.suggested} · `+(r.paid==null?'not marked paid':`paid ${r.paid.toFixed(2)}`))):[]),
     ...[...K.rows,K.all].filter(r=>r.reported!=null).map(r=>row('1099 check',r.label,Object.assign({},blank,{net:r.statements}),[r.reported,r.diff],
       (r.status==='ok'?'Matches':r.status==='explained'?'Likely explained: ':'Check with the carrier: ')+(r.status==='ok'?'':String(r.why).replace(/<[^>]+>/g,'').replace(/&rsquo;/g,"'")))),
     ...(Y.trip_imputed>=0.005?[row('For your CPA','Trip & incentive awards (imputed, not cash)',Object.assign({},blank,{net:Y.trip_imputed}))]:[]),
@@ -5680,7 +5904,7 @@ function yeCsvRows(Y,K,X){
 function exportYearEndCsv(){
   const Y=yeYears().find(y=>y.year===_yeYear); if(!Y) return;
   const csv=toCsv(['Section','Quarter / carrier','New business','Residual','Bonuses & overrides','Chargebacks','Fees & other','Net','1099 reported','Difference','Note'],
-    yeCsvRows(Y,yeCheck(Y,load1099()[Y.year]||{}),yeExpenses(Y.year)));
+    yeCsvRows(Y,yeCheck(Y,load1099()[Y.year]||{}),yeExpenses(Y.year),estPlanFor(Y)));
   return saveTextFile(`roost-year-end-${Y.year}.csv`,csv,'text/csv');
 }
 // Print just this report, on white paper whatever the theme; the print dialog also saves a PDF.

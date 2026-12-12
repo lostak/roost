@@ -2,7 +2,7 @@
 // Aggregate tests — zero dependencies, synthetic records only (no PII).
 // Run: node test/aggregate.test.js
 const assert = require('assert');
-const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory } = require('../aggregate.js');
+const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory, irsDueDate } = require('../aggregate.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -540,6 +540,38 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   ok(!buildTaxYears([mk('2025-12-03', []), mk('2025-12-10', [])]).years[0].complete, 'year-end: another December statement due: not over');
   const none = buildTaxYears([]);
   ok(none.years.length === 0 && none.default_year === null, 'year-end: no statements, no years');
+
+  // Estimated tax: the IRS periods (Jan–Mar, Apr–May, Jun–Aug, Sep–Dec), not calendar quarters.
+  const E = Y.est_periods;
+  eq(E.length, 4, 'estimated tax: four payments');
+  eq(E.map(p => p.from + '/' + p.to).join(), '2025-01-01/2025-03-31,2025-04-01/2025-05-31,2025-06-01/2025-08-31,2025-09-01/2025-12-31', 'estimated tax: the IRS periods');
+  eq(E.map(p => p.months).join(), '3,5,8,12', 'estimated tax: months into the year at the end of each (to annualize)');
+  eq(E.map(p => p.due).join(), '2025-04-15,2025-06-16,2025-09-15,2026-01-15', 'estimated tax: due dates (June 15, 2025 was a Sunday; the last is next January)');
+  eq(E.map(p => p.statements).join(), '2,1,2,1', 'estimated tax: statements in each period (the no-pay one left out)');
+  eq(E.map(p => p.net).join(), '525,-132,6,338', 'estimated tax: net pay in each period, after chargebacks and fees');
+  eq(E[2].trip_imputed, 500, 'estimated tax: trip awards count as income where they were booked');
+  eq(E.map(p => p.income).join(), '525,-132,506,338', 'estimated tax: income = net pay + trip awards');
+  eq(E.map(p => p.income_to_date).join(), '525,393,899,1237', 'estimated tax: income to the end of each period');
+  eq(E[3].income_to_date, round(Y.totals.net + Y.trip_imputed), 'estimated tax: the year\'s income, all told');
+  ok(E.every(p => p.status === 'closed' && p.months_so_far === p.months), 'estimated tax: a finished year is closed');
+  eq(E[1].label + ' ' + E[1].n, '2nd payment 2', 'estimated tax: labels');
+  const E26 = Y26.est_periods;
+  eq(E26.map(p => p.status).join(), 'open,ahead,ahead,ahead', 'estimated tax: this year: the first period is under way, the rest ahead');
+  eq(E26[0].months_so_far, round(42 / 365 * 12), 'estimated tax: an open period annualizes over the months so far (to the latest statement)');
+  ok(E26.slice(1).every(p => p.months_so_far === 0 && p.income === 0), 'estimated tax: periods ahead have nothing yet');
+  eq(E26[0].income, 66, 'estimated tax: this year so far');
+  eq(T.years.find(y => y.year === 2024).est_periods.map(p => p.income).join(), '0,0,0,100', 'estimated tax: a first year that started in the fall');
+  // A period is closed once the next statement falls after it, even before the year is over.
+  const jun = buildTaxYears([mk('2026-05-20', []), mk('2026-05-27', [item('advances', 'J1', 'JUN, JO', MA, 'Humana', 40)])]).years[0].est_periods;
+  eq(jun.map(p => p.status).join(), 'closed,closed,ahead,ahead', 'estimated tax: the next statement (June 3) is in the next period: May\'s is closed');
+  eq(jun[1].income + ' ' + jun[1].months_so_far, '40 5', 'estimated tax: a closed period annualizes over its own months');
+  // IRS due dates: weekends and DC holidays move to the next business day.
+  eq(irsDueDate('2026-04-15'), '2026-04-15', 'due date: a weekday stays');
+  eq(irsDueDate('2024-01-15'), '2024-01-16', 'due date: Martin Luther King Jr. Day');
+  eq(irsDueDate('2023-04-15'), '2023-04-18', 'due date: a Saturday, then Emancipation Day observed Monday');
+  eq(irsDueDate('2022-04-15'), '2022-04-18', 'due date: Emancipation Day observed on Friday the 15th');
+  eq(irsDueDate('2028-01-15'), '2028-01-18', 'due date: a Saturday, then MLK Day');
+  eq(irsDueDate('2025-09-15'), '2025-09-15', 'due date: September');
 }
 
 console.log('aggregate: ' + n + ' checks passed');
