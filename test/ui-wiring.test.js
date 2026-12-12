@@ -660,7 +660,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -845,6 +845,41 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/^OEP 2027 starts Jan 1: \d+ new members? to call$/.test(M.seaHome(S, {}, '2026-12-28').t), 'Home: OEP about to start, the check-ins');
   eq(M.seaHome(S, {}, '2026-06-01'), null, 'Home: nothing in June');
   eq(M.seasonCsvRows(a26)[0].length, 11, 'the CSV has a column per field');
+}
+
+// Pay rates (rates.js -> DATA.rates): each carrier's schedule, rate changes, new business paid under the rate.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  ok(/<a data-view="rates">[^\n]*Pay Rates/.test(html) && html.includes('id="view-rates"'), 'Pay Rates is a view under Money');
+  const rv = html.slice(html.indexOf('id="view-rates"'), html.indexOf('<!-- CLIENTS -->'));
+  for (const id of ['rtCsvBtn', 'rtNote', 'rtKpis', 'rtUnderCard', 'rtUnderCsvBtn', 'rtUnderHint', 'rtUnderTable', 'rtChgCard', 'rtChanges', 'rtTable', 'rtFoot'])
+    ok(rv.includes(`id="${id}"`), `the Pay rates view has #${id}`);
+  ok(/renderYearEnd\(\);\n  renderRates\(\);/.test(html), 'render() fills it');
+  ok(/gotoView\('rates'\)" role="button"/.test(html), 'the Money overview has a card for it');
+  ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
+  ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
+  ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
+  ok(/'seasons\.js', 'rates\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
+  const fmt = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US');
+  const M = new Function('fmt', 'fmt0', [html.match(/const RT_KIND=\{[^\n]*\};/)[0], one('rtRate'), one('chkPlural'), fnSrc('rtHome'), fnSrc('ratesCsvRows')].join('\n')
+    + '; return { rtRate, rtHome, ratesCsvRows };')(fmt, fmt0);
+  eq([M.rtRate('usd', 354), M.rtRate('usd', 21.92), M.rtRate('pct', 10.79), M.rtRate('pct', 11)], ['$354', '$21.92', '10.8%', '11%'], 'rates read as dollars or a percent');
+  const { summary } = require('../docs/demo-data.js');
+  const R = summary().rates;   // the demo book: Wellcare halved its Part D rate for 2026; two new policies paid half
+  eq(R.changes.map(c => [c.carrier, c.dir, c.to_year]), [['Wellcare', 'down', 2026], ['Humana', 'up', 2026], ['UnitedHealthcare', 'up', 2026]], 'the demo book\'s rate changes');
+  eq(R.under.map(u => [u.carrier, u.kind]), [['UnitedHealthcare', 'new'], ['Mutual of Omaha', 'new']], 'and the two paid under the rate');
+  const h = M.rtHome(R);
+  ok(h.t === '2 policies paid under your rate' && /^\$\d+ under what the carriers usually pay you on those lines\.$/.test(h.d), 'Home: ' + h.t + ' / ' + h.d);
+  const cut = M.rtHome({ as_of: '2026-11-18', total: {}, changes: [{ carrier: 'Wellcare', family: 'Part D (PDP)', kind: 'new', basis: 'usd', dir: 'down', from: 70, to: 35, to_year: 2026 }] });
+  eq([cut.t, cut.d], ['Wellcare cut its rate on new Part D (PDP)', '$35 for 2026, from $70.'], 'Home: a cut this year');
+  eq(M.rtHome({ as_of: '2026-11-18', total: {}, changes: [{ dir: 'down', to_year: 2025 }] }), null, 'Home: last year\'s cut is old news');
+  const rows = M.ratesCsvRows(R);
+  ok(rows.length > 20 && rows.every(r => r.length === 10) && rows.some(r => r[0] === 'Wellcare' && r[4] === 'Plan year 2026' && r[9] === '-50%'), 'the CSV has a row per carrier, line, kind and year');
 }
 
 console.log(`ui-wiring: ${n} checks passed`);

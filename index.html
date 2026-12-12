@@ -274,6 +274,53 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
   table.chk-t td.what small{min-width:0;max-width:none}
   table.chk-t td.num:not(.gap){display:none}
 }
+/* Pay rates: the schedule by carrier and line, changes year over year, payments under the rate */
+.rt-c b.rt-v{font-size:16px;font-variant-numeric:tabular-nums}
+.rt-c .rt-u{font-size:12.5px;color:var(--on-surface-var);margin-left:4px}
+.rt-c small,.rt-who small,.rt-chg small{display:block;color:var(--on-surface-var);font-size:11.5px;margin-top:3px;font-weight:400;line-height:1.45}
+.rt-who b{font-weight:650}
+.rt-who a.rt-chk{display:inline-block;margin-top:4px;font-size:12px;color:var(--primary);font-weight:600;text-decoration:none;white-space:nowrap}
+.rt-yrs{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:baseline;gap:4px;font-size:12.5px;margin:0 0 6px}
+.rt-yrs:last-child{margin-bottom:0}
+.rt-yrs .rt-k{color:var(--on-surface-var);font-size:11.5px;font-weight:600}
+.rt-chips{display:flex;flex-wrap:wrap;gap:4px 6px}
+.rt-yr{display:inline-flex;align-items:baseline;gap:4px;padding:2px 8px;border-radius:999px;background:var(--surface-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rt-yr.thin{opacity:.7}
+.rt-yr em{font-style:normal;font-weight:700;font-size:11.5px}
+.rt-yr.down{background:color-mix(in srgb,var(--neg) 14%,transparent)}
+.rt-yr.down em{color:var(--neg)}
+.rt-yr.up{background:color-mix(in srgb,var(--pos) 14%,transparent)}
+.rt-yr.up em{color:var(--pos)}
+.rt-chg{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--outline-var)}
+.rt-chg:last-child{border-bottom:none}
+.rt-chg .rt-arrow{flex:0 0 auto;min-width:68px;text-align:center;font-weight:800;font-size:13px;padding:3px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.rt-chg.down .rt-arrow{background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg)}
+.rt-chg.up .rt-arrow{background:color-mix(in srgb,var(--pos) 15%,transparent);color:var(--pos)}
+.rt-chg b{font-weight:650}
+.rt-chg .rt-ft{margin-left:8px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt-none{margin:4px 0}
+#rtUnderCard,#rtChgCard{margin-bottom:18px}
+table.rt-t th,table.rt-t td{text-align:left;vertical-align:top}
+#view-rates .tablecard table{min-width:0;width:100%}
+table.rt-t td.rt-c{min-width:150px}
+table.rt-t td.rt-c .rt-u{white-space:nowrap}
+table.rt-t td.rt-y{min-width:320px}
+#rtUnderTable td.what small{min-width:0;max-width:none}
+#rtUnderTable td.who{max-width:220px}
+#view-rates .mon-foot a{color:var(--primary);font-weight:600}
+table.rt-t tr.emptyrow td{white-space:normal}
+@media(max-width:640px){
+  #rtKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #rtKpis .card{padding:14px}
+  #rtKpis .kpi .val{font-size:22px}
+  table.rt-t td.rt-c,table.rt-t td.rt-y{min-width:0;white-space:normal}
+  table.mcards.rt-t td.rt-c{grid-column:1/-1}
+  table.mcards.rt-t td.rt-y{padding-top:2px}
+  .rt-chg{gap:10px}
+  .rt-chg .rt-arrow{min-width:58px}
+  .rt-chg .rt-ft{display:block;margin:2px 0 0}
+  #view-rates .tablecard table.chk-t{min-width:0}
+}
 /* AEP & OEP season planner */
 .sea-plan{margin-bottom:24px}
 .sea-plan-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -1381,6 +1428,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <a data-view="cat-money" title="Money overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
         <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
+        <a data-view="rates"><span class="ic">&#37;</span><span class="lbl">Pay Rates</span></a>
         <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
         <a data-view="taxes"><span class="ic">&#167;</span><span class="lbl">Taxes</span></a>
         <a data-view="yearend"><span class="ic">&#8721;</span><span class="lbl">Year-End &amp; 1099</span></a>
@@ -1532,6 +1580,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('month')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9636;</span><span class="hc-t">Month Summary</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">A month&rsquo;s pay for your books: each check, by carrier, year to date. Print or CSV.</div></div>
           <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
+          <div class="hubcard" onclick="gotoView('rates')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#37;</span><span class="hc-t">Pay Rates</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Each carrier&rsquo;s commission schedule from your statements: rate changes year over year, and new business paid under your rate.</div></div>
           <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
           <div class="hubcard" onclick="gotoView('taxes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#167;</span><span class="hc-t">Taxes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Estimate what to set aside on 1099 income.</div></div>
           <div class="hubcard" onclick="gotoView('yearend')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8721;</span><span class="hc-t">Year-End &amp; 1099</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">The year by quarter and carrier for your CPA, checked against each carrier&rsquo;s 1099. Print or CSV.</div></div>
@@ -2669,7 +2718,36 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <p class="mon-note" id="chkNote" role="note" hidden></p>
         <div class="kpis" id="chkKpis"></div>
         <div id="chkCarriers"></div>
-        <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down.</p>
+        <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down. Each carrier&rsquo;s rates, and new business paid under them, are on <a href="#/rates" onclick="gotoView('rates');return false">Pay rates</a>.</p>
+      </section>
+
+      <!-- PAY RATES (rates.js) -->
+      <section class="view" id="view-rates">
+        <div class="mon-head">
+          <h2 class="section">Pay rates</h2>
+          <div class="mon-acts"><button class="btn ghost" id="rtCsvBtn" onclick="exportRatesCsv()" title="Download each carrier's rates by year as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede" id="rtLede">Your commission schedule with each carrier, learned from your statements: what a new policy pays and what each renewal pays, by line of business and year. See when a carrier changed its rates, and which new business came in under what that carrier pays you on the rest.</p>
+        <p class="mon-note" id="rtNote" role="note" hidden></p>
+        <div class="kpis" id="rtKpis"></div>
+        <div class="card chart-card" id="rtUnderCard">
+          <div class="ann-head">
+            <h3>Paid under your rate</h3>
+            <button class="btn ghost" id="rtUnderCsvBtn" onclick="exportRatesUnderCsv()" title="Download this list as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
+          </div>
+          <p class="hint" id="rtUnderHint"></p>
+          <div class="tablecard"><table class="chk-t" id="rtUnderTable"></table></div>
+        </div>
+        <div class="card chart-card" id="rtChgCard">
+          <h3>Rate changes</h3>
+          <p class="hint">Each carrier&rsquo;s rate on a line this year against the year before (Medicare Advantage and Part D new business by plan year: sales from Oct 15 count toward the next one).</p>
+          <div id="rtChanges"></div>
+        </div>
+        <div class="card chart-card">
+          <h3>Your schedule by carrier</h3>
+          <div class="tablecard"><table class="mcards rt-t" id="rtTable"></table></div>
+        </div>
+        <p class="hint mon-foot" id="rtFoot">How the rates are worked out: a new policy&rsquo;s rate is its first statement&rsquo;s initial commission; a renewal&rsquo;s is each residual payment. Where your statements show a commission percent (or a premium), the rate is the percent of premium; otherwise it&rsquo;s the dollars paid. The rate for a year is the middle of that year&rsquo;s payments (three or more). Medicare Advantage and Part D enrollments outside the AEP and OEP usually pay a prorated first year, so they don&rsquo;t set or break the rate. <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a> compares each policy with its own history; this compares it with the carrier&rsquo;s other policies.</p>
       </section>
 
       <!-- CLIENTS -->
@@ -3214,6 +3292,7 @@ function render(){
   renderMonthSummary();
   renderCheck();
   renderYearEnd();
+  renderRates();
   renderCashflow();
   renderConvention();
   renderClients();
@@ -4710,6 +4789,8 @@ function renderWelcome(){
     const cards=[];
     const ck=chkHome(DATA.carrier_check);
     if(ck) cards.push({t:ck.t, d:ck.d, view:'check', ic:'&#10003;'});
+    const rt=rtHome(DATA.rates);
+    if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#37;'});
     (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
@@ -6918,6 +6999,121 @@ function renderCheck(){
   });
 })();
 
+// ================= PAY RATES =================
+// DATA.rates comes from rates.js (buildRates, the same file in Roost and HiStak): for each carrier and line of
+// business, what a new policy pays on its first statement and what each renewal pays, learned per year from
+// your statements; the newest change from one year to the next; and new business (and early renewals) paid
+// under what that carrier pays you on the rest.
+const RT_KIND={new:'New business',renewal:'Renewal'};
+function rtData(){ return (DATA&&DATA.rates)||{as_of:null,days:120,years:[],lines:[],changes:[],under:[],total:{}}; }
+// A rate as it reads: dollars for flat-dollar lines (no cents when whole), a percent of premium otherwise.
+function rtRate(basis,v){ v=Number(v)||0; return basis==='usd'?(Math.abs(v%1)<0.005?fmt0(v):fmt(v)):(Math.round(v*10)/10)+'%'; }
+function rtYear(line,part,y){ return part==='new'&&line.flat?`${y} plan year`:String(y); }
+function rtSince(R){ if(!R.as_of) return ''; const t=Date.parse(R.as_of+'T00:00:00Z')-(R.days||120)*864e5; return new Date(t).toISOString().slice(0,10); }
+function rtCell(line,part){
+  const p=line[part]; if(!p) return '<span class="hint">&mdash;</span>';
+  const unit=p.basis==='usd'?(part==='new'?' a policy':(p.every?' '+p.every:' a payment')):' of premium';
+  const range=p.n>=4&&p.hi>p.lo?` &middot; most ${rtRate(p.basis,p.lo)}&ndash;${rtRate(p.basis,p.hi)}`:'';
+  const yearly=part==='renewal'&&p.annual?` (about ${fmt0(p.annual)} a year)`:'';
+  return `<b class="rt-v">${rtRate(p.basis,p.rate)}</b><span class="rt-u">${unit}${yearly}</span>`
+    +`<small>${rtYear(line,part,p.year)} &middot; ${chkPlural(p.n,part==='new'?'policy':'payment',part==='new'?'policies':'payments')}${range}</small>`;
+}
+function rtYears(line){
+  const out=[];
+  for(const part of ['new','renewal']){ const p=line[part]; if(!p||!p.by_year||p.by_year.length<2) continue;
+    const ys=p.by_year.slice(-3);
+    out.push(`<div class="rt-yrs"><span class="rt-k">${part==='new'?'New':'Renewal'}</span><span class="rt-chips">`+ys.map((y,i)=>{
+      const prev=i?ys[i-1]:null, ch=p.change&&p.change.to_year===y.year?p.change:null;
+      return `<span class="rt-yr${ch?' '+ch.dir:''}${y.n<3?' thin':''}" title="${y.n} ${part==='new'?'new policies':'payments'}">${line.flat&&part==='new'?y.year+' plan':y.year} <b>${rtRate(p.basis,y.rate)}</b>`
+        +(ch?`<em>${ch.dir==='up'?'&#9650;':'&#9660;'}${Math.abs(ch.pct)}%</em>`:'')+`</span>`;
+    }).join('')+`</span></div>`);
+  }
+  return out.join('')||'<span class="hint">One year so far</span>';
+}
+function rtHome(R){
+  const T=(R&&R.total)||{}, yr=Number(String(R&&R.as_of||'').slice(0,4));
+  const c=((R&&R.changes)||[]).find(x=>x.dir==='down'&&x.to_year>=yr);   // a cut for this year or the next
+  if(!T.under_count&&!c) return null;
+  return T.under_count
+    ? { t:`${chkPlural(T.under_count,'policy','policies')} paid under your rate`, d:`${fmt0(T.under_gap)} under what ${T.under_count===1?R.under[0].carrier:'the carriers'} usually pay${T.under_count===1?'s':''} you on ${T.under_count===1?'that line':'those lines'}.` }
+    : { t:`${c.carrier} cut its rate on ${c.kind==='new'?'new':'renewal'} ${c.family}`, d:`${rtRate(c.basis,c.to)} for ${c.to_year}, from ${rtRate(c.basis,c.from)}.` };
+}
+function ratesCsvRows(R){
+  const out=[];
+  for(const l of (R.lines||[])) for(const part of ['new','renewal']){ const p=l[part]; if(!p) continue;
+    for(const y of p.by_year) out.push([l.carrier,l.family,RT_KIND[part],p.basis==='usd'?'Dollars':'Percent of premium',
+      (l.flat&&part==='new'?'Plan year ':'')+y.year,y.rate,y.n,y.lo,y.hi,p.change&&p.change.to_year===y.year?p.change.pct+'%':'']); }
+  return out;
+}
+function exportRatesCsv(){
+  const R=rtData(), rows=ratesCsvRows(R); if(!rows.length) return;
+  const csv=toCsv(['Carrier','Line of business','Paid on','Rate is','Year','Rate','Payments','Most from','Most to','Change from the year before'],rows);
+  return saveTextFile(`roost-pay-rates-${R.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function exportRatesUnderCsv(){
+  const R=rtData(); if(!(R.under||[]).length) return;
+  const csv=toCsv(['Date','Carrier','Client','Policy','Product','Line of business','Paid on','Your rate','Paid at','Should have paid','Paid','Short','Why'],
+    R.under.map(u=>[u.date,u.carrier,u.client||'',u.policy||'',u.product||'',u.family||'',RT_KIND[u.kind]||u.kind,
+      rtRate(u.basis,u.rate),rtRate(u.basis,u.rate_paid),u.expected,u.paid,u.gap,u.why||'']));
+  return saveTextFile(`roost-paid-under-rate-${R.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function renderRates(){
+  const tbl=$('#rtTable'); if(!tbl) return;
+  const R=rtData(), T=R.total||{}, since=rtSince(R);
+  const note=$('#rtNote'), stale=annStale({as_of:R.as_of},isoToday());
+  note.hidden=!stale;
+  if(stale) note.innerHTML=`<b>As of your newest statement, ${fmtDate(R.as_of)} (${stale} days ago).</b> A carrier&rsquo;s new rates show here once you <a href="#" onclick="openUpload();return false">add newer statements</a>.`;
+  const newest=(R.changes||[]).length?R.changes[0].to_year:null, recent=(R.changes||[]).filter(c=>c.to_year===newest);
+  const cuts=recent.filter(c=>c.dir==='down').length, ups=recent.length-cuts;
+  $('#rtKpis').innerHTML=[
+    ['Paid under your rate',fmt(T.under_gap||0),T.under_count?`${chkPlural(T.under_count,'policy','policies')} since ${fmtDate(since)}`:`nothing since ${fmtDate(since)||'&mdash;'}`,T.under_count?' gold':''],
+    ['New business on rate',T.new_checked?Math.round(100*T.new_on_rate/T.new_checked)+'%':'&mdash;',T.new_checked?`${T.new_on_rate} of ${chkPlural(T.new_checked,'new policy','new policies')} since ${fmtDate(since)}`:'no new business to check yet',''],
+    ['Rate changes',String(recent.length),recent.length?`${newest}: ${chkPlural(cuts,'cut','cuts')}, ${chkPlural(ups,'raise','raises')}`:'none year over year',''],
+    ['Schedules learned',String(T.lines||0),T.lines?`${chkPlural(T.carriers||0,'carrier','carriers')}, by line of business`:'add statements to learn them',''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  $('#rtCsvBtn').disabled=!(R.lines||[]).length;
+  $('#rtUnderCsvBtn').disabled=!(R.under||[]).length;
+  // Paid under your rate (the same table as Carrier Check)
+  $('#rtUnderHint').innerHTML=`New policies since ${fmtDate(since)||'&mdash;'} whose first payment came in under what the carrier pays you on its other new policies of that line that year (and renewals on policies written in the last two years paid under the carrier&rsquo;s renewal rate). Check them on the carrier&rsquo;s portal or with your upline.`;
+  const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
+  const who=i=>known.has(i.client)
+    ? `<a href="#/client/${esc(encodeURIComponent(i.client))}" class="chk-cli" data-client="${esc(encodeURIComponent(i.client))}">${titleize(i.client)}</a>`
+    : `<a href="#/policies" class="chk-pol" data-policy="${esc(i.policy)}" title="See this policy's payments">${titleize(i.client)||esc(i.policy)}</a>`;
+  $('#rtUnderTable').innerHTML=(R.under||[]).length
+    ? `<thead><tr><th>Client</th><th>What to check</th><th class="num">Should have paid</th><th class="num">Paid</th><th class="num">Short</th></tr></thead><tbody>`
+      +R.under.map(i=>`<tr><td class="who">${who(i)}<small>${esc(i.policy)} &middot; ${esc(i.carrier)} &middot; ${esc(i.family||'')}</small></td>`
+        +`<td class="what"><span class="chk-tag k-rate">${RT_KIND[i.kind]} at ${rtRate(i.basis,i.rate_paid)}</span><small>${esc(i.why)}</small></td>`
+        +`<td class="num">${fmt(i.expected)}</td><td class="num">${fmt(i.paid)}</td>`
+        +`<td class="num gap">${fmt(i.gap)}<small>paid ${fmt(i.paid)} of ${fmt(i.expected)}</small></td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>Nothing paid under your rate since ${fmtDate(since)||'&mdash;'}. Every new policy came in at about what its carrier pays you on the rest.</td></tr></tbody>`;
+  // Rate changes, newest year first
+  $('#rtChanges').innerHTML=(R.changes||[]).length
+    ? (R.changes||[]).map(c=>`<div class="rt-chg ${c.dir}"><span class="rt-arrow">${c.dir==='up'?'&#9650;':'&#9660;'} ${Math.abs(c.pct)}%</span>`
+      +`<div><b>${esc(c.carrier)} &middot; ${esc(c.family)} &middot; ${c.kind==='new'?'new business':'renewal'}</b>`
+      +`<span class="rt-ft">${rtRate(c.basis,c.from)} &rarr; ${rtRate(c.basis,c.to)}</span><small>${esc(c.why)}</small></div></div>`).join('')
+    : `<p class="hint rt-none">No carrier changed what it pays you from one year to the next${(R.years||[]).length>1?` (${R.years[0]}&ndash;${R.years[R.years.length-1]})`:''}.</p>`;
+  // The schedule, one row per carrier and line
+  const chk=new Set(((DATA.carrier_check&&DATA.carrier_check.carriers)||[]).map(c=>c.carrier));
+  tbl.innerHTML=(R.lines||[]).length
+    ? `<thead><tr><th>Carrier &amp; line</th><th>New business</th><th>Renewal</th><th>Year by year</th></tr></thead><tbody>`
+      +R.lines.map(l=>`<tr><td class="rt-who mc-head"><b>${esc(l.carrier)}</b><small>${esc(l.family)}</small>${chk.has(l.carrier)?`<a href="${chkRoute(l.carrier)}" class="rt-chk" data-carrier="${esc(l.carrier)}">Carrier check &rarr;</a>`:''}</td>`
+        +`<td class="rt-c${l.new?'':' mc-empty'}" data-label="New business">${rtCell(l,'new')}</td><td class="rt-c${l.renewal?'':' mc-empty'}" data-label="Renewal">${rtCell(l,'renewal')}</td>`
+        +`<td class="rt-y mc-full" data-label="Year by year">${rtYears(l)}</td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>No schedule yet. Pay rates are learned from your statements: add a few and each carrier&rsquo;s rates show here.</td></tr></tbody>`;
+}
+(function wireRates(){
+  const v=document.getElementById('view-rates'); if(!v) return;
+  v.addEventListener('click',e=>{
+    const cli=e.target.closest('a.chk-cli');
+    if(cli){ e.preventDefault(); const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+      openClient(decodeURIComponent(cli.dataset.client)); return; }
+    const pol=e.target.closest('a.chk-pol');
+    if(pol){ e.preventDefault(); gotoView('policies'); const q=$('#polSearch'); if(q){ q.value=pol.dataset.policy; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); } return; }
+    const ck=e.target.closest('a.rt-chk');
+    if(ck){ e.preventDefault(); openCheck(ck.dataset.carrier); }
+  });
+})();
+
 // ================= AEP / OEP SEASON PLANNER =================
 // DATA.seasons comes from seasons.js (buildSeasons): each AEP (Oct 15 - Dec 7) and OEP (Jan 1 - Mar 31) on your
 // statements, newest first, with the applications counted week by week, by line and carrier, the members kept
@@ -7517,6 +7713,7 @@ function cmdkCommands(){
     {type:'action',label:'Refresh data',ic:'&#8635;',run:()=>loadData(true)},
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
+    {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},

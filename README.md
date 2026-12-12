@@ -177,6 +177,20 @@ your machine.
   rewritten policies, drops on a policy anniversary (renewal rates step down) and drops the premium explains
   are left out. Filter by kind, download a CSV, and link to a carrier (`#/check/Humana`); Home shows the total
   under *Money on the table*.
+- **Pay rates: your schedule with each carrier** — under Money, what each carrier pays you, learned from
+  your statements: for each carrier and line of business, what a new policy pays on its first statement and
+  what each renewal pays, year by year. Where the statements show a commission percent (or the premium) the
+  rate is a percent of premium; on Medicare Advantage and Part D it's the flat dollars per member, counted by
+  plan year (sales from Oct 15 count toward the next one). Three things to act on: **rate changes** (a
+  carrier that cut or raised a line from one year to the next, e.g. *Wellcare: $70 → $35 on new Part D for
+  the 2026 plan year*), **paid under your rate** (new business in the last 120 days whose first payment came
+  in under what that carrier pays you on its other new policies of the line, with *should have paid*, *paid*
+  and *short*, and early renewals paid under the carrier's renewal rate), and the schedule itself to check
+  against your contracts. Medicare enrollments outside AEP and OEP (usually a prorated first year) don't set
+  or break the flat rate, and a different mix of premiums isn't read as a rate change. Carrier Check compares
+  each policy with its own history; Pay rates compares it with the carrier's other policies. CSV for the
+  schedule and for the list; Home flags pay under the rate or a cut for this plan year. `rates.js` is the
+  same file in HiStak.
 - **AEP & OEP season planner** — under Outlook, one page per selling season: the Annual Enrollment Period
   (Oct 15 – Dec 7) and the Medicare Advantage Open Enrollment Period (Jan 1 – Mar 31). Set a target in
   applications and initial commission (one tap fills last year's + 10%) and Roost shows where you stand:
@@ -277,6 +291,8 @@ your machine.
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
+
+![Pay rates: Wellcare halved its Part D rate for 2026, two new policies paid under the carrier's rate, and each carrier's schedule by year](docs/screenshot-rates.png)
 
 ![Follow-ups: who to call, MA in the 90-day window first, each with Done and Snooze](docs/screenshot-followups.png)
 
@@ -549,6 +565,7 @@ switching views lands at the top of the new one.
 | **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Goals** | Your net-paid goal: pace, projected year-end, the pace by year / quarter / month / week with the apps each needs, and the trajectory to December. |
+| **Pay Rates** | Each carrier's commission schedule from your statements, new business and renewal, by year: rate cuts and raises, and new business paid under your rate. CSV. |
 | **AEP & OEP** | Each selling season: a target in apps and initial commission, the pace against the same season last year, by line and carrier, members kept through it, and who to call before it starts. |
 | **Cash Flow** | The next 12 months of residual against each estimated-tax payment on its exact date (what's left to pay, or ✓ paid), a monthly set-aside and the reserve. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |

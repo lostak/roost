@@ -4,6 +4,7 @@ const { buildClientSummaries } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
 const { buildFollowups } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
+const { buildRates } = require('./rates.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -2442,6 +2443,7 @@ function buildSummary(allRecords, config) {
     statements: _matN, months_span: _matMonths, first_date: _matFirst, last_date: _matLast,
     tier: (_matMonths >= 12 && _matN >= 10) ? 'established' : (_matMonths < 3 || _matN < 5) ? 'new' : 'building',
   };
+  const carrierCheck = buildCarrierCheck(records, pols, latestDate);
   return {
     generated: new Date().toISOString().slice(0, 19),
     all_years: allYears,
@@ -2449,7 +2451,10 @@ function buildSummary(allRecords, config) {
     holders_available: holdersAvailable,
     holder_view: holderView,
     chargebacks, review, forecast, growth, health, rewrites,
-    carrier_check: buildCarrierCheck(records, pols, latestDate),
+    carrier_check: carrierCheck,
+    // Pay rates (rates.js): each carrier's schedule learned from the statements, changes, payments under it
+    rates: buildRates(records, latestDate, { family: productFamily,
+      skip: new Set(carrierCheck.carriers.flatMap(c => c.items.map(i => i.policy))) }),
     // AEP / OEP season planner (seasons.js); targets are saved in the profile
     seasons: buildSeasons(pols, records, latestDate, { targets: (config.profile || {}).season_targets }),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
