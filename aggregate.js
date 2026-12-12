@@ -211,6 +211,141 @@ function mergeByPeriod(recs) {
   return out.concat(undated);
 }
 
+// ---- "What changed" — month over month ---------------------------------------
+// Explains why one month's pay differs from the month before: how much of the move is new
+// business, residual, chargebacks and bonuses, and which policies are behind it (residual that
+// started, residual that didn't come in, clawbacks, new business by carrier). A month that is
+// still filling in (another statement is due before it ends) is compared like-for-like against
+// the same number of statements from the month before, so a half month never looks like a crash.
+const CHANGE_PARTS = [['advances', 'New business'], ['residual', 'Residual'],
+  ['chargebacks', 'Chargebacks'], ['bonus', 'Bonuses'], ['other', 'Fees & other']];
+function buildMonthChanges(records, opts) {
+  opts = opts || {};
+  const KEEP = opts.months || 13, LIST = opts.list || 25;
+  const sorted = records.filter(r => r && r.date).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const out = { latest_key: null, default_key: null, months: [] };
+  if (!sorted.length) return out;
+  const byMonth = new Map();
+  for (const r of sorted) { const k = r.date.slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(r); }
+  const keys = [...byMonth.keys()];
+  const ms = d => Date.parse(d + 'T00:00:00Z');
+  const label = k => `${MONTHS[Number(k.slice(5, 7)) - 1]} ${k.slice(0, 4)}`;
+
+  // Book-wide lookups: first advance per policy (= an application), residual per policy per month,
+  // chargeback dates per policy, and the latest client/carrier/product seen for each policy.
+  const firstAdv = {}, resByPolMonth = {}, cbDates = {}, info = {};
+  for (const r of sorted) for (const it of (r.items || [])) {
+    if (!it.policy) continue;
+    const inf = (info[it.policy] ||= { client: '', carrier: '', product: '' });
+    if (it.client) inf.client = it.client; if (it.carrier) inf.carrier = it.carrier; if (it.product) inf.product = it.product;
+    if (it.section === 'advances' && !firstAdv[it.policy]) firstAdv[it.policy] = r.date;
+    else if (it.section === 'commission') {
+      const m = (resByPolMonth[it.policy] ||= {}); const k = r.date.slice(0, 7);
+      m[k] = (m[k] || 0) + num(it.payable);
+    } else if (it.section === 'chargebacks' && num(it.payable) < 0) (cbDates[it.policy] ||= []).push(r.date);
+  }
+  // Statement cadence (median gap between the last few statements) decides whether the latest
+  // month is complete: if the next statement is due inside the same month, it's still filling in.
+  const tail = sorted.slice(-9), gaps = [];
+  for (let i = 1; i < tail.length; i++) gaps.push((ms(tail[i].date) - ms(tail[i - 1].date)) / 864e5);
+  const cadence = gaps.length ? Math.max(1, Math.round(median(gaps))) : 7;
+  const lastDate = sorted[sorted.length - 1].date;
+  const nextDue = new Date(ms(lastDate) + cadence * 864e5).toISOString().slice(0, 10);
+  const latestPartial = nextDue.slice(0, 7) === lastDate.slice(0, 7);
+
+  const totals = recs => {
+    const t = { advances: 0, residual: 0, chargebacks: 0, bonus: 0, net: 0 };
+    for (const r of recs) { t.advances += num(r.advances_total); t.residual += num(r.residual_total);
+      t.chargebacks += num(r.chargebacks_total); t.bonus += num(r.bonus_total); t.net += num(r.pay_period_net); }
+    t.other = t.net - t.advances - t.residual - t.chargebacks - t.bonus;
+    return t;
+  };
+  const residualByPolicy = recs => {
+    const m = {};
+    for (const r of recs) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy)
+      m[it.policy] = (m[it.policy] || 0) + num(it.payable);
+    return m;
+  };
+  const nbByCarrier = recs => {
+    const m = {};
+    for (const r of recs) for (const it of (r.items || [])) if (it.section === 'advances')
+      m[it.carrier || 'Other'] = (m[it.carrier || 'Other'] || 0) + num(it.payable);
+    return m;
+  };
+  const appsIn = recs => { const d = new Set(recs.map(r => r.date)); return Object.values(firstAdv).filter(x => d.has(x)).length; };
+  const pol = (p, extra) => ({ policy: p, client: info[p] ? info[p].client : '', carrier: info[p] ? info[p].carrier : '',
+    product: info[p] ? info[p].product : '', ...extra });
+
+  for (let i = Math.max(1, keys.length - KEEP); i < keys.length; i++) {
+    const k = keys[i], pk = keys[i - 1];
+    const partial = i === keys.length - 1 && latestPartial;
+    const cur = byMonth.get(k), prevAll = byMonth.get(pk);
+    const prev = partial && prevAll.length > cur.length ? prevAll.slice(0, cur.length) : prevAll;
+    const T = totals(cur), P = totals(prev);
+    const parts = CHANGE_PARTS.map(([key, name]) => ({ key, label: name, cur: round2(T[key]), prev: round2(P[key]), delta: round2(T[key] - P[key]) }))
+      .filter(p => p.key !== 'other' || Math.abs(p.cur) >= 0.5 || Math.abs(p.prev) >= 0.5);
+
+    // Residual, policy by policy.
+    const rc = residualByPolicy(cur), rp = residualByPolicy(prev);
+    const curStart = cur[0].date, prevStart = prev[0].date;
+    const started = [], stopped = [], moved = [];
+    let startedTotal = 0, stoppedTotal = 0, changedTotal = 0;
+    for (const p of Object.keys(rc)) {
+      if (rc[p] <= 0) continue;
+      if (!(rp[p] > 0)) {
+        const before = Object.keys(resByPolMonth[p] || {}).some(m => m < k && resByPolMonth[p][m] > 0);
+        started.push(pol(p, { amount: round2(rc[p]), first_ever: !before })); startedTotal += rc[p];
+      } else if (Math.abs(rc[p] - rp[p]) >= 0.005) { moved.push(pol(p, { cur: round2(rc[p]), prev: round2(rp[p]), delta: round2(rc[p] - rp[p]) })); changedTotal += rc[p] - rp[p]; }
+    }
+    for (const p of Object.keys(rp)) {
+      if (!(rp[p] > 0) || rc[p] > 0) continue;
+      const later = Object.keys(resByPolMonth[p] || {}).filter(m => m > k && resByPolMonth[p][m] > 0).sort()[0] || null;
+      const cb = (cbDates[p] || []).some(d => d >= prevStart);
+      const status = later ? 'resumed' : cb ? 'charged_back' : partial ? 'not_yet' : 'missing';
+      stopped.push(pol(p, { amount: round2(-rp[p]), status, resumed_key: later, resumed_label: later ? label(later) : null }));
+      stoppedTotal += rp[p];
+    }
+    started.sort((a, b) => b.amount - a.amount);
+    stopped.sort((a, b) => a.amount - b.amount);
+    moved.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    const resDelta = T.residual - P.residual;
+
+    const cbs = [];
+    for (const r of cur) for (const it of (r.items || [])) if (it.section === 'chargebacks' && num(it.payable) < 0)
+      cbs.push({ date: r.date, policy: it.policy || '', client: it.client || '', carrier: it.carrier || '', product: it.product || '', amount: round2(num(it.payable)) });
+    cbs.sort((a, b) => a.amount - b.amount);
+
+    const nc = nbByCarrier(cur), np = nbByCarrier(prev);
+    const nb = [...new Set([...Object.keys(nc), ...Object.keys(np)])]
+      .map(c => ({ carrier: c, cur: round2(nc[c] || 0), prev: round2(np[c] || 0), delta: round2((nc[c] || 0) - (np[c] || 0)) }))
+      .filter(x => Math.abs(x.delta) >= 0.5 || x.cur)
+      .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || b.cur - a.cur);
+
+    out.months.push({
+      key: k, label: label(k), prev_key: pk, prev_label: label(pk), partial,
+      statements: cur.length, prev_statements: prev.length, prev_statements_all: prevAll.length,
+      first_date: curStart, last_date: cur[cur.length - 1].date, prev_first_date: prevStart, prev_last_date: prev[prev.length - 1].date,
+      net: round2(T.net), prev_net: round2(P.net), delta: round2(T.net - P.net),
+      pct: Math.abs(P.net) >= 1 ? round2((T.net - P.net) / Math.abs(P.net)) : null,
+      parts,
+      apps: appsIn(cur), prev_apps: appsIn(prev),
+      residual: {
+        started: started.slice(0, LIST), started_count: started.length, started_total: round2(startedTotal),
+        stopped: stopped.slice(0, LIST), stopped_count: stopped.length, stopped_total: round2(-stoppedTotal),
+        missing_count: stopped.filter(s => s.status === 'missing').length,
+        changed: moved.slice(0, 5), changed_count: moved.length, changed_total: round2(changedTotal),
+        unattributed: round2(resDelta - (startedTotal - stoppedTotal + changedTotal)),
+      },
+      chargebacks: cbs.slice(0, LIST), chargeback_count: cbs.length,
+      new_business: nb.slice(0, 8),
+    });
+  }
+  out.latest_key = keys[keys.length - 1];
+  const done = out.months.filter(m => !m.partial);
+  out.default_key = (done.length ? done[done.length - 1] : out.months[out.months.length - 1] || {}).key || null;
+  return out;
+}
+
 function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
@@ -1800,6 +1935,7 @@ function buildSummary(allRecords, config) {
     new_by_carrier: newByCarrier,
     carrier_series: carrierSeries,
     policies, monthly,
+    changes: buildMonthChanges(records),
     cumulative_by_year: cumulativeByYear,
     runrate,
     reclass,
@@ -1836,4 +1972,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords };
+module.exports = { buildSummary, prepareRecords, buildMonthChanges };
