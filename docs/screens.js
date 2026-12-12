@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value').split(',');
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month').split(',');
 
 (async () => {
   const b = await chromium.launch();

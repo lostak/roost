@@ -2,7 +2,7 @@
 // Aggregate tests — zero dependencies, synthetic records only (no PII).
 // Run: node test/aggregate.test.js
 const assert = require('assert');
-const { buildSummary, buildMonthChanges, buildAnniversaries } = require('../aggregate.js');
+const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger } = require('../aggregate.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -261,6 +261,59 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(buildAnniversaries([{ policy: 'LP', client: 'LEAP, ANN', family: 'Med Supp', status: 'Yes', firstAdvance: '2024-09-01' }], [mk('2024-09-01', [])], '2025-02-01').count, 0,
     'anniversaries: nothing beyond the look-ahead window');
   eq(buildAnniversaries([], [], '0000-00-00').count, 0, 'anniversaries: an empty book');
+  // Old statements: the list reaches 100 days past today (up to a year), so the page can still show the
+  // next 90 days and the anniversaries that went by since the latest statement.
+  const sep = [{ policy: 'LP', client: 'LEAP, ANN', family: 'Med Supp', status: 'Yes', firstAdvance: '2024-09-01' }];
+  const old = buildAnniversaries(sep, [mk('2024-09-01', [])], '2025-02-01', { today: '2025-06-01' });
+  eq(old.days, 120 + 100, 'anniversaries: stale statements widen the window to 100 days past today');
+  eq(old.list.map(x => x.date).join(), '2025-09-01', 'anniversaries: ...so an anniversary 90 days from today is still listed');
+  eq(buildAnniversaries(sep, [mk('2024-09-01', [])], '2025-02-01', { today: '2025-02-10' }).days, 150, 'anniversaries: fresh statements keep the 150-day window');
+  eq(buildAnniversaries(sep, [mk('2024-09-01', [])], '2025-02-01', { today: '2027-02-01' }).days, 366, 'anniversaries: the window stops at a year');
+  eq(buildSummary(recs, { today: '2026-01-05' }).retention.anniversaries.days, 150, 'anniversaries: buildSummary passes today through (fresh)');
+  eq(buildSummary(recs, { today: '2026-05-05' }).retention.anniversaries.days, 120 + 100, 'anniversaries: buildSummary passes today through (stale)');
+}
+
+// ---- Month summary (bookkeeping ledger) ----
+{
+  const it = (sec, pol, carrier, amt) => item(sec, pol, 'SAMPLE, SAM', 'AETNA MEDICARE SUPP PLAN G', carrier, amt);
+  const fee = mk('2025-12-26', [it('advances', 'A1', 'Aetna', 300), it('commission', 'H1', 'Humana', 40)]);
+  fee.pay_period_net = 330;   // a $10 fee the sections don't carry
+  const recs = [
+    mk('2025-12-19', [it('advances', 'A0', 'Aetna', 100)]),
+    fee,
+    mk('2026-01-02', [it('advances', 'A2', 'Aetna', 200), it('commission', 'H1', 'Humana', 40)]),
+    mk('2026-01-09', [it('commission', 'H1', 'Humana', 40), it('chargebacks', 'A2', 'Aetna', -200)]),
+    mk('2026-01-13', [it('commission', 'H1', 'Humana', 5)], { pending: true }),
+    mk('2026-01-16', [it('advances', 'A3', 'Aetna', 50), it('commission', 'H1', 'Humana', 40)]),
+  ];
+  const L = buildMonthLedger(recs.filter(r => !r.pending), recs.filter(r => r.pending));
+  eq(L.months.map(m => m.key).join(), '2025-12,2026-01', 'ledger: one entry per month, oldest first');
+  eq(L.latest_key, '2026-01', 'ledger: latest month');
+  const [dec, jan] = L.months;
+  eq(dec.label, 'December 2025', 'ledger: month label');
+  eq(dec.totals.net, 430, 'ledger: month net is the statements\' net');
+  eq(dec.totals.other, -10, 'ledger: a fee the sections don\'t carry shows as Fees & other');
+  eq(dec.by_carrier.reduce((s, c) => s + c.net, 0) + dec.totals.other, dec.totals.net, 'ledger: carriers plus fees add up to the month');
+  eq(jan.statements.length, 4, 'ledger: the no-pay statement is listed');
+  eq(jan.statement_count, 3, 'ledger: ...but not counted');
+  const pend = jan.statements.find(r => r.date === '2026-01-13');
+  ok(!pend.counted && !pend.paid && pend.no_pay_reason === 'below_minimum', 'ledger: no-pay statement says why');
+  eq(jan.totals.net, 240 + (40 - 200) + 90, 'ledger: totals leave the no-pay statement out');
+  eq(jan.totals.chargebacks, -200, 'ledger: chargebacks');
+  const neg = jan.statements.find(r => r.date === '2026-01-09');
+  ok(!neg.paid && neg.counted && neg.net === -160, 'ledger: a negative week counts but paid no check');
+  eq(jan.paid.checks, 2, 'ledger: checks actually paid');
+  eq(jan.paid.amount, 330, 'ledger: amount actually paid');
+  const aet = jan.by_carrier.find(c => c.carrier === 'Aetna');
+  ok(aet.advances === 250 && aet.chargebacks === -200 && aet.net === 50, 'ledger: by carrier, by kind');
+  eq(jan.ytd.net, jan.totals.net, 'ledger: year to date starts over in January');
+  eq(jan.ytd.from_key, '2026-01', 'ledger: year to date runs from January');
+  eq(dec.ytd.statements, 2, 'ledger: year-to-date statement count');
+  ok(!dec.partial, 'ledger: a finished month is not partial');
+  ok(jan.partial && jan.next_due === '2026-01-23', 'ledger: the latest month is partial when the next statement is due inside it');
+  eq(buildMonthLedger([], []).months.length, 0, 'ledger: an empty book');
+  const S = buildSummary(recs, {});
+  ok(S.ledger && S.ledger.months.length === 2 && S.ledger.months[1].statements.length === 4, 'ledger: in the summary, with no-pay statements');
 }
 
 console.log('aggregate: ' + n + ' checks passed');
