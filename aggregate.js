@@ -2494,12 +2494,21 @@ function buildSummary(allRecords, config) {
       current_year: allYears[allYears.length - 1] || new Date().getFullYear(),
     },
     tax: { config: (config.profile && config.profile.tax) || {} },
+    // The Getting started checklist's saved state (hidden, skipped steps); the page works out the steps.
+    onboarding: onboardingState((config.profile || {}).onboarding),
     pending: {
       count: pendingRecs.length,
       latest_date: latestPending ? latestPending.date : null,
       latest_total: latestPending ? latestPending.pending_total : 0,
     },
   };
+}
+// profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.
+const ONB_SKIPPABLE = ['history', 'prefs', 'goal'];
+function onboardingState(s) {
+  s = (s && typeof s === 'object' && !Array.isArray(s)) ? s : {};
+  const skipped = Array.isArray(s.skipped) ? [...new Set(s.skipped.map(String).filter(id => ONB_SKIPPABLE.includes(id)))] : [];
+  return { hidden: s.hidden === true, skipped };
 }
 // Clone + reclassify records the same way buildSummary does (MA initials -> new
 // business, bonuses -> their own bucket), for consumers like the client-folder export
@@ -2513,4 +2522,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory, irsDueDate };
+module.exports = { buildSummary, prepareRecords, onboardingState, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory, irsDueDate };

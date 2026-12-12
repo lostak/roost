@@ -74,7 +74,7 @@ ${mods.join('\n')}
 __Buffer = __req('buffer').Buffer;
 global.RoostBuffer = __Buffer;
 var A = __req('aggregate.js'), S = __req('server-bits.js');
-global.RoostCore = { buildSummary: A.buildSummary, prepareRecords: A.prepareRecords,
+global.RoostCore = { buildSummary: A.buildSummary, prepareRecords: A.prepareRecords, onboardingState: A.onboardingState,
   parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, ai: __req('ai.js'), followups: __req('followups.js') };
 })(window);`;
 
