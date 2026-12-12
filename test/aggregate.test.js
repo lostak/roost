@@ -2,7 +2,7 @@
 // Aggregate tests — zero dependencies, synthetic records only (no PII).
 // Run: node test/aggregate.test.js
 const assert = require('assert');
-const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck } = require('../aggregate.js');
+const { buildSummary, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildCarrierCheck, buildClientHistory } = require('../aggregate.js');
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -414,6 +414,62 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   const c2 = cara.detail.find(p => p.policy === 'C2');
   ok(c2.last_date === '2026-04-01' && c2.last_amount === 20, 'client search: each policy has its own latest payment');
   ok(dan.last_paid.date === '2026-04-08' && dan.last_paid.amount === 40, 'client search: a statement with a clawback and an advance nets out');
+}
+
+// Client history: every payment and status change, policy by policy, runs collapsed.
+{
+  const H = 'HIST, HAL', MS = 'AETNA MED SUPP', weeks = [];
+  const day = w => new Date(Date.UTC(2025, 0, 1) + w * 7 * 864e5).toISOString().slice(0, 10);
+  for (let w = 0; w <= 60; w++) weeks.push([]);
+  weeks[0].push(item('advances', 'H1', H, MS, 'Aetna', 240));
+  // Monthly residual (every 4 weeks) at $20 for six payments, then two missed, then back at $20 x2,
+  // then a rate cut to $14 for three payments.
+  for (const w of [4, 8, 12, 16, 20, 24]) weeks[w].push(item('commission', 'H1', H, MS, 'Aetna', 20));
+  for (const w of [36, 40]) weeks[w].push(item('commission', 'H1', H, MS, 'Aetna', 20));
+  for (const w of [44, 48, 52]) weeks[w].push(item('commission', 'H1', H, MS, 'Aetna', 14));
+  weeks[44].push(item('commission', 'H1', H, MS, 'Aetna', 0));                  // a $0 line adds nothing
+  // A second policy: written, paid twice, clawed back under another spelling of the name.
+  weeks[10].push(item('advances', 'H2', H, 'WELLCARE PDP', 'Wellcare', 80));
+  for (const w of [14, 18]) weeks[w].push(item('commission', 'H2', H, 'WELLCARE PDP', 'Wellcare', 5));
+  weeks[20].push(item('chargebacks', 'H2', 'HIST, HAL J', 'WELLCARE PDP', 'Wellcare', -40));
+  // Medicare Advantage written this year: residual starts in January.
+  weeks[58].push(item('advances', 'H3', H, 'HUMANA MEDADVANTAGE', 'Humana', 300));
+  // Somebody else's policy with the same number as nobody here; a pending statement is ignored.
+  weeks[30].push(item('advances', 'X1', 'ELSE, EVE', MS, 'Aetna', 100));
+  const recsH = weeks.map((items, w) => mk(day(w), items));
+  recsH.push(mk(day(61), [item('commission', 'H1', H, MS, 'Aetna', 99)], { pending: true }));
+  const S = buildSummary(recsH, {}), hal = S.clients.list.find(c => c.client === H), hist = hal.history;
+  const of = (pol, k) => hist.filter(e => e.p === pol && e.k === k);
+  ok(Array.isArray(hist) && hist.length, 'history: each client carries a history');
+  eq(of('H1', 'written').length, 1, 'history: written once');
+  eq(of('H1', 'written')[0].a, 240, 'history: written with its new-business commission');
+  const runs = of('H1', 'residual');
+  eq(runs.length, 3, 'history: residual collapses into runs, split by a gap and by an amount change');
+  ok(runs[0].n === 6 && runs[0].u === 20 && runs[0].a === 120 && runs[0].d === day(4) && runs[0].e === day(24), 'history: a run has its payments, usual amount, total and dates');
+  ok(runs[1].resumed && runs[1].n === 2 && runs[1].w == null, 'history: the run after a gap is marked resumed');
+  ok(runs[2].w === 20 && runs[2].u === 14 && runs[2].n === 3, 'history: an amount change says what it was before');
+  const gap = of('H1', 'gap');
+  ok(gap.length === 1 && gap[0].d === day(24) && gap[0].e === day(36) && gap[0].days === 84 && gap[0].missed === 2, 'history: a gap says how long and about how many payments');
+  ok(!hist.some(e => e.a === 99), 'history: pending statements are left out');
+  eq(of('H2', 'chargeback').length, 1, 'history: a clawback filed under another spelling of the name still lands on the policy');
+  eq(of('H2', 'chargeback')[0].a, -40, 'history: the clawback amount');
+  ok(of('H3', 'waiting').length === 1 && of('H3', 'waiting')[0].from === day(58).slice(0, 4) * 1 + 1 + '-01', 'history: MA written this year waits for January');
+  ok(!hist.some(e => e.p === 'X1'), 'history: another client\'s policy stays theirs');
+  const ends = hist.map(e => e.e || e.d);
+  ok(ends.every((d, i) => !i || ends[i - 1] <= d), 'history: oldest first, by when each event ends');
+  // Residual stopped (no chargeback, nothing in months) and a rewrite into a newer policy.
+  const lone = [mk('2025-01-01', [item('advances', 'L1', 'LONE, LU', MS, 'Aetna', 200)]),
+    mk('2025-02-01', [item('commission', 'L1', 'LONE, LU', MS, 'Aetna', 10)]),
+    mk('2025-03-01', [item('commission', 'L1', 'LONE, LU', MS, 'Aetna', 10)]),
+    mk('2025-09-01', [item('advances', 'Z1', 'OTHER, OZ', 'WELLCARE PDP', 'Wellcare', 50)])];
+  const lu = buildSummary(lone, {}).clients.list.find(c => c.client === 'LONE, LU').history;
+  ok(lu.some(e => e.k === 'stopped' && e.p === 'L1' && e.d === '2025-03-01'), 'history: residual that stopped says since when');
+  const pols = [{ client: 'RE, RAY', policy: 'R1', family: 'Med Supp', status: 'No', loss_type: 'rewrite', rewritten_into: 'R2', lastResidual: '2025-02-01', firstAdvance: '2025-01-01' },
+    { client: 'RE, RAY', policy: 'R2', family: 'Med Supp', status: 'Yes', firstAdvance: '2025-03-01' }];
+  const ray = buildClientHistory([mk('2025-01-01', [item('advances', 'R1', 'RE, RAY', MS, 'Aetna', 200)]), mk('2025-02-01', [item('commission', 'R1', 'RE, RAY', MS, 'Aetna', 9)]),
+    mk('2025-03-01', [item('advances', 'R2', 'RE, RAY', MS, 'Mutual', 220)])], pols)['RE, RAY'];
+  ok(ray.some(e => e.k === 'rewritten' && e.p === 'R1' && e.to === 'R2') && !ray.some(e => e.k === 'stopped'), 'history: a rewrite names the new policy instead of calling it stopped');
+  eq(Object.keys(buildClientHistory([], [])).length, 0, 'history: no statements, no history');
 }
 
 console.log('aggregate: ' + n + ' checks passed');

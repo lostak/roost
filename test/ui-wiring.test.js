@@ -434,4 +434,46 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.deepStrictEqual(M.cmdkResults('hum').map(x => x.sec || x.label), ['Go to', 'Humana', 'Clients', 'SAMPLE, ALICE'], 'a carrier name: the carrier first, then its clients'); n++;
 }
 
+// Client history on the client's page: every payment and status change, newest first.
+{
+  const cli = html.match(/<section class="view" id="view-client">[\s\S]*?<\/section>/)[0];
+  for (const id of ['cliHistCard', 'cliHistLede', 'cliHistPols', 'cliHistNext', 'cliHist', 'cliHistCsvBtn'])
+    { assert.ok(cli.includes(`id="${id}"`), `client page has #${id}`); n++; }
+  assert.ok(/function openClient\(name,policy\)\{[\s\S]*?renderClientHistory\(c,null\);/.test(html), 'opening a client fills the history, all policies'); n++;
+  assert.ok(/<tr data-pol="\$\{esc\(encodeURIComponent\(p\.policy\)\)\}"/.test(html), 'each policy row knows its policy'); n++;
+  assert.ok(/closest\('#cliDetailTable tbody tr\[data-pol\]'\)[\s\S]*?_hist\.pol=_hist\.pol===p\?null:p; renderClientHistory\(\);[\s\S]*?scrollToSection\('cliHistCard'\)/.test(html), 'a policy row shows that policy\'s history (again: all of them)'); n++;
+  assert.ok(/closest\('#cliHistNext a\.hist-chk'\)[\s\S]*?openCheck\(/.test(html), 'a flagged policy links to its carrier in Carrier check'); n++;
+  assert.ok(/onclick="exportClientHistoryCsv\(\)"/.test(html) && /function exportClientHistoryCsv\(\)\{[\s\S]*?toCsv\(\['Date','Through','Policy'[\s\S]*?saveTextFile\(/.test(html), 'history downloads as CSV'); n++;
+
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
+  const titleSrc = html.match(/const _ACR=\{[\s\S]*?\};/)[0] + html.match(/function esc\(s\)\{.*\}/)[0] + html.match(/function titleize\(s\)\{[^\n]*\n[^\n]*\}/)[0];
+  const fmtSrc = html.match(/const fmt = n => .*\n/)[0] + html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
+  const H = new Function('MONTHS', 'DATA', [titleSrc, fmtSrc, html.match(/const histPlain=.*\n/)[0], one('histDay'), one('histPolicy'), one('histPolLabel'),
+    one('histChecks'), one('histFlagged'), fnSrc('histText')].join('\n') + '; return { histDay, histPolLabel, histText };');
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const c = { client: 'SAMPLE, ALICE', detail: [
+    { policy: 'A1', carrier: 'Aetna', product: 'AETNA MED SUPP PLAN G', family: 'Med Supp', status: 'Yes', last_residual: '2026-11-11' },
+    { policy: 'A2', carrier: 'Humana', product: 'HUMANA MAPD', family: 'Other', status: 'Yes' },
+    { policy: 'A3', carrier: 'Wellcare', product: 'WELLCARE PDP', family: 'Part D (PDP)', status: 'Yes', last_residual: '2026-11-11' }] };
+  const DATA = { carrier_check: { carriers: [{ carrier: 'Wellcare', items: [{ kind: 'missed', client: 'SAMPLE, ALICE', policy: 'A3' }] }] } };
+  const M = H(MONTHS, DATA);
+  assert.strictEqual(M.histDay('2026-03-05', 2026), 'Mar 5', 'a date in the year it\'s listed under has no year'); n++;
+  assert.strictEqual(M.histDay('2025-12-31', 2026), 'Dec 31, 2025', 'a run that started the year before says so'); n++;
+  assert.strictEqual(M.histPolLabel(c.detail[0]), 'Aetna · Med Supp · A1', 'a policy: carrier, line, number'); n++;
+  assert.strictEqual(M.histPolLabel(c.detail[1]), 'Humana · Humana MAPD · A2', 'no line of business: the product, title-cased'); n++;
+  const run = { k: 'residual', p: 'A1', d: '2026-01-14', e: '2026-11-11', n: 11, a: 300.3, u: 27.3 };
+  const t = M.histText(run, c);
+  assert.strictEqual(t.t, 'Residual: 11 payments of $27.30', 'a run of equal payments'); n++;
+  assert.ok(t.tags.some(g => g.t === 'still paying'), 'the latest run of an active policy is still paying'); n++;
+  assert.strictEqual(M.histText(Object.assign({}, run, { a: 301 }), c).t, 'Residual: 11 payments of about $27.30', 'payments that vary a little: about'); n++;
+  assert.strictEqual(M.histText({ k: 'residual', p: 'A1', d: '2026-11-11', n: 1, a: 14, u: 14, w: 20 }, c).tags[0].t, 'down from $20.00', 'an amount change says what it was'); n++;
+  assert.ok(!M.histText({ k: 'residual', p: 'A3', d: '2026-01-14', e: '2026-11-11', n: 3, a: 15, u: 5 }, c).tags.length, 'not "still paying" when Carrier check says a payment didn\'t come'); n++;
+  const g = M.histText({ k: 'gap', p: 'A1', d: '2026-03-01', e: '2026-05-24', days: 84, missed: 2 }, c);
+  assert.ok(g.t === 'No residual for 84 days' && g.s === "about 2 payments didn't come in", 'a gap: how long, how many'); n++;
+  assert.strictEqual(M.histText({ k: 'stopped', p: 'A1', d: '2026-03-01' }, c).t, 'Residual stopped: nothing since Mar 1, 2026', 'stopped: since when'); n++;
+  assert.strictEqual(M.histText({ k: 'rewritten', p: 'A1', d: '2026-03-01', to: 'A2' }, c).t, 'Rewritten as Humana · Humana MAPD · A2', 'rewritten: into what'); n++;
+  assert.strictEqual(M.histText({ k: 'waiting', p: 'A2', d: '2026-10-01', from: '2027-01' }, c).t, 'Medicare Advantage residual starts in January 2027', 'MA: when residual starts'); n++;
+}
+
 console.log(`ui-wiring: ${n} checks passed`);

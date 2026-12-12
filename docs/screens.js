@@ -2,20 +2,25 @@
 // Renders README screenshots from the synthetic demo book (docs/demo-data.js). No real data.
 // Needs Playwright (not a Roost dependency). Chart.js is loaded from CHARTJS (a local chart.umd.js) when set,
 // otherwise from the CDN as usual: CHARTJS=/path/chart.umd.js node docs/screens.js [view,view]
+// Desktop shots are 1360px wide at 1x; phone shots (search, history) are 390px wide at 2x, so they stay
+// sharp when the README shows them at phone size on a high-density screen.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,search').split(',');
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,search,history').split(',');
+const PHONE = new Set(['search', 'history']);
+const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 
-(async () => {
-  const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1360, height: 860 }, deviceScaleFactor: 1, colorScheme: 'dark' });
-  const errs = []; p.on('pageerror', e => errs.push(e.message));
+async function openPage(b, phone, errs) {
+  const p = await b.newPage(phone
+    ? { viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, colorScheme: 'dark', isMobile: true, hasTouch: true }
+    : { viewport: { width: 1360, height: 860 }, deviceScaleFactor: 1, colorScheme: 'dark' });
+  p.on('pageerror', e => errs.push(e.message));
   await p.route('http://roost.demo/**', r => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/' ) return r.fulfill({ contentType: 'text/html', body: html });
+    if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: data });
     return r.fulfill({ contentType: 'application/json', body: '{}' });
   });
@@ -23,21 +28,35 @@ const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,s
   await p.addInitScript(() => localStorage.setItem('roost.tourSeen', '1'));
   await p.goto('http://roost.demo/');
   await p.waitForSelector('#content', { state: 'visible' });
+  return p;
+}
+
+(async () => {
+  const b = await chromium.launch();
+  const errs = [], pages = {};
+  const page = async phone => (pages[phone] ||= await openPage(b, phone, errs));
   for (const v of VIEWS) {
+    const p = await page(PHONE.has(v));
+    const out = path.join(__dirname, `screenshot-${v}.png`);
     if (v === 'search') {
       // Client search as it looks on the phone: one tap on Search, a misspelled name, the matches.
-      await p.setViewportSize({ width: 390, height: 700 });
       await p.evaluate(() => gotoView('overview'));
       await p.click('.cmdk-trigger'); await p.waitForTimeout(150);
       await p.keyboard.type('smaple'); await p.waitForTimeout(300);
-      await p.screenshot({ path: path.join(__dirname, 'screenshot-search.png') });
-      await p.keyboard.press('Escape'); await p.setViewportSize({ width: 1360, height: 860 });
-      console.log('saved', v);
-      continue;
+      await p.screenshot({ path: out });
+      await p.keyboard.press('Escape');
+    } else if (v === 'history') {
+      // A client's history on the phone: what's coming up, then every payment and change, newest first.
+      await p.evaluate(c => { gotoView('clients'); openClient(c); }, HISTORY_CLIENT);
+      await p.waitForTimeout(400);
+      // Just the card, from the top of the page (a full-page shot keeps the sticky bar and the back-to-top button out of it).
+      const top = await p.evaluate(() => document.getElementById('cliHistCard').getBoundingClientRect().top + window.scrollY - 2);
+      await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
+    } else {
+      await p.evaluate(v => gotoView(v), v);
+      await p.waitForTimeout(700);
+      await p.screenshot({ path: out });
     }
-    await p.evaluate(v => gotoView(v), v);
-    await p.waitForTimeout(700);
-    await p.screenshot({ path: path.join(__dirname, `screenshot-${v}.png`) });
     console.log('saved', v);
   }
   if (errs.length) console.log('page errors:', errs);
