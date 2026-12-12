@@ -1,6 +1,7 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const { buildClientSummaries } = require('./clients.js');
+const { assessQuality } = require('./parser.js');
 const { buildFollowups } = require('./followups.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
@@ -2318,26 +2319,8 @@ function buildSummary(allRecords, config) {
   // Per-statement flags are computed on the raw parsed records (before the same-period merge)
   // so a specific bad statement can be pointed at. Gap detection works off the merged pay-period
   // dates and the typical cadence, to surface a pay period that looks missing.
-  function reviewFlags(r) {
-    const issues = [];
-    const n = (r.items || []).length;
-    if (!r.date) issues.push({ code: 'no_date', sev: 'high', msg: 'No statement date could be read — this statement is not placed on the timeline.' });
-    const computed = round2(num(r.advances_total) + num(r.residual_total) + num(r.chargebacks_total));
-    const net = num(r.pay_period_net);
-    if (net === 0 && computed === 0 && !n) {
-      issues.push({ code: 'empty', sev: 'high', msg: r.no_text
-        ? 'This PDF has no readable text layer — it looks like a scanned or image-only file. Re-download it from the carrier portal (or re-save it as a text PDF) so its figures can be read.'
-        : 'No commission data was parsed — the statement format may be unrecognized.' });
-    } else {
-      const diff = round2(Math.abs(computed - net));
-      const tol = Math.max(1, Math.abs(net) * 0.01);
-      if (diff > tol) issues.push({ code: 'net_mismatch', sev: 'high', msg: `Parsed line items total ${money2(computed)}, but the statement's net pay reads ${money2(net)} (off by ${money2(diff)}).` });
-      if (!n && net !== 0) issues.push({ code: 'no_items', sev: 'medium', msg: 'A net pay amount was found, but no line items could be parsed.' });
-      if (n) { const other = (r.items || []).filter(i => i.carrier === 'Other').length;
-        if (other / n > 0.5) issues.push({ code: 'unknown_carriers', sev: 'medium', msg: `${other} of ${n} line items have an unrecognized carrier — some figures may be miscategorized.` }); }
-    }
-    return issues;
-  }
+  // The checks live in parser.assessQuality (shared with the upload response and the dashboard banner).
+  const reviewFlags = r => assessQuality(r).issues;
   const reviewItems = [];
   for (const r of cloned.filter(x => !x.pending && keep(x))) {
     const issues = reviewFlags(r);

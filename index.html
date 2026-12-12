@@ -545,6 +545,17 @@ tr.sel td{background:var(--primary-container);color:var(--on-primary-container)}
 .ur.dup{background:var(--gold-container)} .ur.dup .ur-msg{color:var(--on-gold-container)}
 .ur.err{background:#fdecea} .ur.err .ur-msg{color:var(--neg)}
 .ur.pending .ur-msg{color:var(--on-surface-var)}
+/* parse-quality banner (same as HiStak's #qualityBanner): statements read with low or medium confidence */
+.qbanner{margin:0 0 18px;padding:12px 16px;border:1px solid #f0d79a;background:#fff7e6;color:#7a5b12;border-radius:12px;font-size:14px}
+body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
+.qbanner summary{cursor:pointer;font-weight:700}
+.qbanner .qflag{margin:8px 0 0;padding:8px 10px;border-radius:9px;background:color-mix(in srgb,currentColor 7%,transparent);overflow-wrap:anywhere}
+.qbanner .qflag-low{border-left:3px solid var(--neg)}
+.qbanner .qflag-med{border-left:3px solid #c98a12}
+.qbanner .qflag ul{margin:6px 0 0 18px;padding:0}
+.qbanner .qflag-conf{font-weight:600}
+.qbanner .qnote{margin:10px 0 0;font-size:12.5px}
+@media print{#qualityBanner{display:none!important}}
 .modal-foot{display:flex;justify-content:flex-end;margin-top:16px}
 .dltree{overflow-x:auto}
 .dltree ul{list-style:none;margin:0;padding-left:22px}
@@ -1357,6 +1368,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       <span class="rb-cur" id="rangeLabel"></span>
       <span class="rb-note">Applies to all time-based graphs</span>
     </div>
+    <div class="qbanner" id="qualityBanner" style="display:none" role="status"></div>
     <div id="content" style="display:none">
       <button type="button" id="srcChip" class="srcchip" hidden onclick="openSourceDetails()"><span class="dot" aria-hidden="true"></span><span class="txt" id="srcChipTxt" role="status" aria-live="polite"></span></button>
       <div id="visitBanner" class="visit-banner" style="display:none"></div>
@@ -3041,6 +3053,7 @@ function render(){
   renderHolderSel(d);
   renderSourceChip();
   renderVisitBanner();
+  checkQuality();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
     : 'No statements yet')+(d.statement_count?`<br>updated ${d.generated.replace('T',' ')}`:'');
@@ -3391,6 +3404,24 @@ function renderVisitBanner(){
     el.innerHTML=`<span>&#128075; ${parts.join(' &middot; ')}.</span><button onclick="dismissVisit()">Got it</button>`;
     el.style.display='';
   } else { el.style.display='none'; if(!prev){try{localStorage.setItem('roost.lastVisit',JSON.stringify(cur));}catch(e){}} }
+}
+// Parse-quality banner (HiStak's checkQuality): statements that parsed with low or medium confidence, from the
+// same per-statement checks as the Review page (parser.assessQuality via DATA.review), so it follows the book picker
+// and works the same in Roost Mobile and on Android. Hidden when every statement parsed cleanly.
+function checkQuality(){
+  const b=$('#qualityBanner'); if(!b)return;
+  const list=(DATA&&DATA.statement_count&&DATA.review&&DATA.review.statements)||[];
+  if(!list.length){ b.style.display='none'; b.innerHTML=''; return; }
+  const conf=s=>s.issues.some(i=>i.sev==='high')?'low':'medium';
+  const lows=list.filter(s=>conf(s)==='low').length;
+  const rows=list.map(s=>{ const c=conf(s);
+    return '<div class="qflag qflag-'+(c==='low'?'low':'med')+'"><b>'+esc(s.file||fmtDate(s.date)||'statement')+'</b>'
+      +(s.date?' &middot; '+fmtDate(s.date):'')+' &middot; <span class="qflag-conf">'+c+' confidence</span>'
+      +'<ul>'+s.issues.map(i=>'<li>'+esc(i.msg)+'</li>').join('')+'</ul></div>'; }).join('');
+  b.innerHTML='<details><summary>&#9888;&#65038; '+list.length+' statement'+(list.length>1?'s':'')+' parsed with '+(lows?'low':'medium')
+    +' confidence &mdash; click to review</summary>'+rows
+    +'<p class="qnote">These may be an unrecognized statement layout. Check the figures against the original PDF; if they look wrong, let us know which carrier so we can add support.</p></details>';
+  b.style.display='block';
 }
 function dismissVisit(){ try{localStorage.setItem('roost.lastVisit',JSON.stringify(_visitCur));}catch(e){} const el=$('#visitBanner'); if(el)el.style.display='none'; }
 function renderCarrierTeach(){
@@ -7055,8 +7086,10 @@ async function uploadFiles(files){
     try{
       const r=await fetch('/api/upload?name='+encodeURIComponent(f.name),{method:'POST',body:f});
       const j=await r.json();
-      li.className='ur '+(j.status==='filed'?'ok':j.status==='duplicate'?'dup':'err');
-      msg.textContent=j.message||j.status;
+      // a statement that read with low or medium confidence is filed, but flagged for a look (as in HiStak)
+      const lowConf=j.status==='filed'&&j.quality&&j.quality.confidence!=='high';
+      li.className='ur '+(lowConf?'dup':j.status==='filed'?'ok':j.status==='duplicate'?'dup':'err');
+      msg.textContent=(j.message||j.status)+(lowConf?'  ⚠ parsed with '+j.quality.confidence+' confidence — review it':'');
       if(j.status==='filed')filed++;
     }catch(e){ li.className='ur err'; msg.textContent='Upload failed'; }
   }

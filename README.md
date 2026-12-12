@@ -108,6 +108,11 @@ your machine.
   New Business, Residual, Bonuses, Chargebacks, Carriers, Products, Downline, Comparison, Goals) to the dates
   you pick, with empty periods shown as gaps; Reset goes back to your full history, which grows as new
   statements come in. Tables, KPIs and reports keep their own periods. Same as HiStak.
+- **Statement-quality warning** — every statement is checked as it's read: line items that don't add up
+  to the printed net pay, no date, nothing readable (an unrecognized layout or a scanned image), or mostly
+  unrecognized carriers. A statement that reads with low or medium confidence is still filed, but the
+  upload list flags it ("parsed with low confidence — review it") and an amber banner above the dashboard
+  lists each one with what looked off, until it's fixed. The same checks feed the Review page. Same as HiStak.
 - **Fits a phone and a laptop** — on a phone every wide table (Clients, a client's policies, Policies,
   Cash Flow, Retention, Chargebacks, Downline, Convention, Audit, the Overview years...) shows each row as a
   small card: the name and headline number on top, then labelled values three across, so nothing scrolls
