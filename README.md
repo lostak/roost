@@ -157,7 +157,18 @@ your machine.
   amounts are saved with your other Roost settings (`config.json` on the computer, the app's own storage
   on the phone). **Print / PDF** prints only the report on white paper; **CSV** downloads it. It opens on
   the year you're about to file (January to April, the year that just ended), and a year that isn't over
-  says so. Every year has an address (`#/yearend/2025`).
+  says so. Every year has an address (`#/yearend/2025`). Each carrier's pay can be shown by kind or **by
+  quarter**.
+- **Estimated tax, from what you actually earned** — on the Year-End report and the Taxes view, the four
+  1040-ES payments by IRS period (Jan–Mar, Apr–May, Jun–Aug, Sep–Dec; due Apr 15, Jun 15, Sep 15 and the
+  next Jan 15, moved past weekends and DC holidays the way the IRS moves them). For each: what you earned
+  in it (net pay after chargebacks, plus trip awards), the payment suggested from your Taxes settings
+  (filing status, S-corp or not, state rate, expenses), split federal and state, and what you paid. The
+  suggestion uses the annualized-income method, so a quiet spring and a big AEP fall mean small payments
+  early and bigger ones late, without an underpayment penalty; tax on a spouse's W-2 is left to its own
+  withholding. Type what you paid (or tap **Mark $X paid**) and anything short rolls into the next
+  payment. The top line says what to do next: *Pay $14,505 by Jan 15, 2027*, with how much is federal and
+  state. Payments are saved with your other tax settings and in the CSV. An estimate, not tax advice.
 - **Earnings over time** — new business, residual, chargebacks, and net pay by
   week, month, quarter, or year, with a year-to-date running total.
 - **New business vs. residual** — separates up-front commissions from the
@@ -208,7 +219,7 @@ your machine.
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
-<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short">
+<img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
@@ -469,7 +480,7 @@ switching views lands at the top of the new one.
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Clients** | Every client with their policies, net earned and cross-sell openings; **CSV** of the filtered rows. A client's page has their policies and their **History**: every payment and status change, newest first, with what's coming up (anniversaries) and anything Carrier Check flagged. CSV. |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
-| **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference. Print / PDF or CSV. |
+| **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |
 

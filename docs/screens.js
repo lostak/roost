@@ -2,19 +2,22 @@
 // Renders README screenshots from the synthetic demo book (docs/demo-data.js). No real data.
 // Needs Playwright (not a Roost dependency). Chart.js is loaded from CHARTJS (a local chart.umd.js) when set,
 // otherwise from the CDN as usual: CHARTJS=/path/chart.umd.js node docs/screens.js [view,view]
-// Desktop shots are 1360px wide at 1x; phone shots (search, history, yearend) are 390px wide at 2x, so they stay
+// Desktop shots are 1360px wide at 1x; phone shots (search, history, yearend, estimated) are 390px wide at 2x, so they stay
 // sharp when the README shows them at phone size on a high-density screen.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,search,history,yearend').split(',');
-const PHONE = new Set(['search', 'history', 'yearend']);
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,search,history,yearend,estimated').split(',');
+const PHONE = new Set(['search', 'history', 'yearend', 'estimated']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
 // includes the Jan 7 statement, one is $1,000 off. Wellcare is left for the user to type.
 const DEMO_1099 = { 2025: { Athene: 70452, Humana: 12828, UnitedHealthcare: 10088.84, Aetna: 6875.55, 'Mutual of Omaha': 7252.92 } };
+// The demo book's 2026 estimated tax, seen on Dec 12, 2026: the first two payments made as suggested (rounded
+// up to $100), the third $800 short, so the January payment catches it up.
+const DEMO_TODAY = '2026-12-12T12:00:00';
 
 async function openPage(b, phone, errs) {
   const p = await b.newPage(phone
@@ -62,6 +65,22 @@ async function openPage(b, phone, errs) {
       const top = await p.evaluate(() => document.getElementById('ye1099Card').getBoundingClientRect().top + window.scrollY - 2);
       await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
       await p.evaluate(() => localStorage.removeItem('roost1099'));
+    } else if (v === 'estimated') {
+      // Estimated tax on the phone: pay $X by the next date, and each 1040-ES payment from what was earned.
+      await p.clock.setFixedTime(new Date(DEMO_TODAY));
+      await p.evaluate(() => {
+        const Y = yeYears().find(y => y.year === 2026), paid = {};
+        for (const n of [1, 2, 3]) {
+          const s = estPlanFor(Y).rows[n - 1].suggested;
+          paid[n] = Math.ceil(s / 100) * 100 - (n === 3 ? 800 : 0);
+          localStorage.setItem('roostEstPaid', JSON.stringify({ 2026: paid }));
+        }
+        openYearEnd(2026);
+      });
+      await p.waitForTimeout(400);
+      const top = await p.evaluate(() => document.getElementById('yeEstCard').getBoundingClientRect().top + window.scrollY - 2);
+      await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
+      await p.evaluate(() => localStorage.removeItem('roostEstPaid'));
     } else {
       await p.evaluate(v => gotoView(v), v);
       await p.waitForTimeout(700);

@@ -550,10 +550,93 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.strictEqual(M.yeCheck(Y, { Humana: 1010 }).rows[0].status, 'ok', 'a carrier that matches'); n++;
   const rows = M.yeCsvRows(Y, K, { items: [['Phone', 600]], total: 600 });
   assert.deepStrictEqual([...new Set(rows.map(r => r[0]))], ['Quarter', 'Year total', 'Carrier', '1099 check', 'Expense', 'For your CPA'], 'CSV: quarters, the year, carriers, 1099s, expenses, profit'); n++;
+  const estP = { rows: [{ n: 1, label: '1st payment', covers: 'Jan–Mar', due: '2025-04-15', st: 'paid', income: 400, suggested: 90, paid: 90 },
+    { n: 2, label: '2nd payment', covers: 'Apr–May', due: '2025-06-16', st: 'missed', income: 300, suggested: 70, paid: null }, { n: 3, st: 'ahead' }] };
+  const er = M.yeCsvRows(Y, K, { items: [], total: 0 }, estP).filter(r => r[0] === 'Estimated tax');
+  assert.ok(er.length === 2 && er[0][1] === '1st payment (Jan–Mar, due 2025-04-15)' && er[0][7] === 400 && /suggested 90 · paid 90\.00$/.test(er[0][10]) && /not marked paid$/.test(er[1][10]) && er.every(r => r.length === 11),
+    'CSV: each estimated-tax payment, with what was earned, suggested and paid'); n++;
   assert.ok(rows.every(r => r.length === 11), 'CSV: every row has every column'); n++;
   const cig = rows.find(r => r[0] === '1099 check' && r[1] === 'Cigna');
   assert.ok(cig[8] === 75 && cig[9] === 75 && /^Check with the carrier/.test(cig[10]) && !/<|&rsquo;/.test(cig[10]), 'CSV: a 1099 row has the amount, the difference and a plain-text reason'); n++;
   assert.strictEqual(rows[rows.length - 1][7], 900, 'CSV: net profit is net less expenses'); n++;
+}
+
+// Estimated tax: the four 1040-ES payments from what was actually earned, on Year-End and the Taxes view.
+{
+  const ye = html.slice(html.indexOf('id="view-yearend"'), html.indexOf('id="view-taxes"'));
+  const tx = html.slice(html.indexOf('id="view-taxes"'), html.indexOf('<!-- CASH FLOW -->'));
+  for (const id of ['yeEstCard', 'yeEstSum', 'yeEstNext', 'yeEstList']) { assert.ok(ye.includes(`id="${id}"`), `Year-end has #${id}`); n++; }
+  for (const id of ['taxEstNext', 'taxEstList', 'taxEstFoot']) { assert.ok(tx.includes(`id="${id}"`), `Taxes has #${id}`); n++; }
+  assert.ok(!html.includes('id="taxQtrTable"') && !/\['Q2','Apr&ndash;May','Jun 16'\]/.test(html), 'the fixed quarter table (total ÷ 4, hard-coded dates) is gone'); n++;
+  assert.ok(/renderYe1099\(Y\);\n  estRender\('yeEstList','yeEstNext',Y\);/.test(html), 'the year-end report shows the year\'s payments'); n++;
+  assert.ok(/function taxCompute\(\)\{[\s\S]*?renderTaxEst\(\);[\s\S]*?\n\}/.test(html), 'Taxes shows the next payment, and follows its settings'); n++;
+  assert.ok(/function saveEstPaid\(all\)\{[\s\S]*?localStorage\.setItem\('roostEstPaid'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{tax:\{est_paid:all\}\}/.test(html), 'payments marked paid save to this browser and the tax profile'); n++;
+  assert.ok(/document\.addEventListener\('input',e=>\{ if\(e\.target\.matches\('\.est-in input'\)\) update\(e\.target,false\); \}\);/.test(html), 'typing a payment updates the plan as you type'); n++;
+  assert.ok(/document\.addEventListener\('click',e=>\{ const b=e\.target\.closest\('\.est-mark'\);/.test(html), '"Mark $X paid" fills in the suggested amount'); n++;
+  assert.ok(/@media\(max-width:640px\)\{\n  \.est-row\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\) 112px;/.test(html), 'phone layout for the payments'); n++;
+  assert.ok(/#view-taxes \.sliders\{grid-template-columns:1fr!important\}/.test(html), 'Taxes settings stack on a phone (no sideways scroll at 390px)'); n++;
+  assert.ok(/id="yeCarMode"[^>]*><button type="button" data-m="kind" class="on">By kind<\/button><button type="button" data-m="qtr">By quarter<\/button>/.test(html)
+    && /function renderYeCarriers\(Y\)\{[\s\S]*?_yeCarMode==='qtr'/.test(html), 'each carrier by quarter, on screen'); n++;
+  assert.ok(/body\.print-yearend \.est-mark,body\.print-yearend #yeCarMode,/.test(html), 'printing leaves out the buttons'); n++;
+
+  const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
+  const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
+  const store = {};
+  const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+  const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [html.match(/const TAX2025=\{[\s\S]*?\} \};/)[0], html.match(/const YE_TOL=\d+;/)[0],
+    html.match(/const EST_COVERS=\[[^\]]*\];/)[0], fnSrc('bracketTax'), fnSrc('calcTax'), one('loadLocalTax'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
+    fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estNextHtml'), 'function isoToday(){ return "2026-12-12"; }'].join('\n')
+    + '; return { calcTax, taxInputs, estTaxOn, loadEstPaid, estPlan, estNextHtml };')(fmt0, d => d,
+    { tax: { config: { status: 'single', stateRate: 5, est_paid: { 2026: { 1: 100 } } } } }, localStorage);
+  store.roostEstPaid = JSON.stringify({ 2026: { 2: 200 } });
+  assert.deepStrictEqual(M.loadEstPaid(), { 2026: { 1: 100, 2: 200 } }, 'payments marked paid: saved and this browser\'s together'); n++;
+  const inp = M.taxInputs();
+  assert.ok(inp.status === 'single' && inp.entity === 'sole' && inp.stateRate === 5 && inp.expenses === null && inp.salary === null, 'the Taxes settings, with defaults'); n++;
+  // The tax the commissions add: other household income is covered by its own withholding.
+  const t = M.estTaxOn(inp, 100000, 10000), full = M.calcTax(Object.assign({}, inp, { income: 100000, expenses: 10000 }));
+  assert.ok(Math.abs(t.fed + t.state - full.total) < 0.01 && t.state > 0, 'with no other income: all of the tax, federal and state'); n++;
+  const w2 = M.estTaxOn(Object.assign({}, inp, { other: 60000 }), 100000, 10000);
+  assert.ok(w2.fed > t.fed && w2.fed + w2.state < M.calcTax(Object.assign({}, inp, { other: 60000, income: 100000, expenses: 10000 })).total, 'a spouse\'s W-2: a higher bracket, but not the tax on their pay'); n++;
+  const sc = M.estTaxOn(Object.assign({}, inp, { entity: 'scorp', salary: 40000 }), 100000, 0), scR = M.calcTax(Object.assign({}, inp, { entity: 'scorp', salary: 40000, income: 100000 }));
+  assert.ok(Math.abs(sc.fed + sc.state - (scR.total - scR.seOrPayroll)) < 0.01, 'S-corp: payroll tax goes through payroll'); n++;
+  // A year of periods
+  const per = (n, income, cum, o) => Object.assign({ n, label: ['1st', '2nd', '3rd', '4th'][n - 1] + ' payment', months: [3, 5, 8, 12][n - 1], months_so_far: [3, 5, 8, 12][n - 1], status: 'closed',
+    due: ['2025-04-15', '2025-06-16', '2025-09-15', '2026-01-15'][n - 1], from: '2025-01-01', income, income_to_date: cum }, o || {});
+  const even = { year: 2025, est_periods: [per(1, 25000, 25000), per(2, 16667, 41667), per(3, 25000, 66667), per(4, 33333, 100000)] };
+  const yearTax = M.estTaxOn(inp, 100000, 0), yt = Math.round(yearTax.fed + yearTax.state);
+  const P1 = M.estPlan(even, inp, {}, 0, '2027-02-01');
+  assert.ok(P1.rows.every(r => Math.abs(r.target - yt * r.n / 4) <= 2), 'even income: each payment brings you to a quarter, half, three quarters, all of the year\'s tax'); n++;
+  assert.ok(Math.abs(P1.owed - yt) <= 1 && P1.rows.every(r => r.st === 'missed'), 'nothing marked paid after the dates: all missed'); n++;
+  assert.ok(P1.rows[3].suggested === P1.rows[3].target && P1.rows[3].catchup === Math.round(P1.rows[2].target), 'what wasn\'t paid rolls forward (and says so)'); n++;
+  const paidAll = {}; let before = 0;
+  for (const r of M.estPlan(even, inp, {}, 0, '2025-01-01').rows) { paidAll[r.n] = r.target - before; before = r.target; }
+  const P2 = M.estPlan(even, inp, paidAll, 0, '2025-05-01');
+  assert.ok(P2.rows.every(r => r.st === 'paid' && r.catchup === 0) && P2.next === null && P2.marked === 4, 'paid as suggested: all paid, nothing next'); n++;
+  assert.ok(P2.rows.every(r => Math.abs(r.suggested - paidAll[r.n]) <= 1), 'each suggested payment is that period\'s share'); n++;
+  // AEP: a quiet spring and a big fall: small payments early, big ones late
+  const aep = { year: 2025, est_periods: [per(1, 8000, 8000), per(2, 4000, 12000), per(3, 8000, 20000), per(4, 80000, 100000)] };
+  const P3 = M.estPlan(aep, inp, {}, 0, '2025-01-01');
+  assert.ok(P3.rows[0].suggested < P1.rows[0].target / 3 && Math.abs(P3.owed - yt) <= 1, 'uneven income: small early payments, the same year\'s tax in the end'); n++;
+  assert.ok(P3.next && P3.next.n === 1 && P3.rows.every(r => r.st === 'due'), 'before the first date: all due, the first is next'); n++;
+  // Paid a bit less, a bit more, or not at all
+  const P4 = M.estPlan(aep, inp, { 1: Math.max(0, P3.rows[0].suggested - 10), 2: 1 }, 0, '2025-06-01');
+  assert.strictEqual(P4.rows[0].st, 'paid', 'within $25 counts as paid'); n++;
+  assert.ok(P4.rows[1].st === 'short' && P4.rows[1].left === P4.rows[1].suggested - 1 && P4.next.n === 2, 'paid short: the rest is still due by its date'); n++;
+  const P5 = M.estPlan(aep, inp, {}, 0, '2025-07-01');
+  assert.ok(P5.rows[0].st === 'missed' && P5.next.n === 3 && P5.next.catchup > 0 && P5.missed === 2, 'missed: the next payment catches up'); n++;
+  // An open period annualizes over the months so far; periods ahead have nothing to pay yet
+  const cur = { year: 2026, est_periods: [per(1, 30000, 30000, { months_so_far: 1.5, status: 'open', due: '2026-04-15' }),
+    per(2, 0, 30000, { status: 'ahead', months_so_far: 0, due: '2026-06-15' }), per(3, 0, 30000, { status: 'ahead', months_so_far: 0 }), per(4, 0, 30000, { status: 'ahead', months_so_far: 0 })] };
+  const P6 = M.estPlan(cur, inp, {}, 0, '2026-02-15'), ann = M.estTaxOn(inp, 30000 * 12 / 1.5, 0);
+  assert.ok(Math.abs(P6.rows[0].target - Math.round((ann.fed + ann.state) / 4)) <= 1, 'open: annualized over the months so far'); n++;
+  assert.ok(P6.rows.slice(1).every(r => r.st === 'ahead' && r.suggested === null), 'ahead: nothing to pay yet'); n++;
+  assert.ok(P6.rows[0].fed + P6.rows[0].state === P6.rows[0].suggested && P6.rows[0].state > 0, 'the payment split into federal and state'); n++;
+  const line = M.estNextHtml(P6, { last: '2026-02-11' }, '2026-02-15');
+  assert.ok(new RegExp('Pay <b>' + fmt0(P6.next.left).replace('$', '\\$') + '</b> by <b>2026-04-15</b>').test(line) && /in 59 days/.test(line) && /federal \(1040-ES\)/.test(line) && /statements through 2026-02-11/.test(line),
+    'the next-due line: pay $X by <date>, how soon, the split, and how firm it is'); n++;
+  assert.ok(/<b>2 of 2025&rsquo;s payments aren&rsquo;t marked paid\.<\/b>/.test(M.estNextHtml(Object.assign({}, P5, { next: null }), null, '2026-02-01')), 'a past year with payments not marked paid says so'); n++;
+  assert.ok(/&#10003; <b>/.test(M.estNextHtml(Object.assign({}, P2, { year: 2025 }), null, '2026-02-01')), 'a year paid up says so'); n++;
 }
 
 console.log(`ui-wiring: ${n} checks passed`);

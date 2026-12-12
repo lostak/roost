@@ -440,6 +440,28 @@ function buildMonthLedger(records, pendingRecs) {
 // Statements issued with nothing paid aren't counted, the same as everywhere else in Roost. The latest
 // year is incomplete until its next statement is due in the new year.
 const QUARTER_MONTHS = ['Jan–Mar', 'Apr–Jun', 'Jul–Sep', 'Oct–Dec'];
+// IRS estimated-tax periods (Form 1040-ES), which aren't calendar quarters: [first month, last month,
+// months into the year (to annualize), month and day the payment is due]. The last is due the next January.
+const EST_PERIODS = [[1, 3, 3, '04-15'], [4, 5, 5, '06-15'], [6, 8, 8, '09-15'], [9, 12, 12, '01-15']];
+const EST_NAMES = ['1st', '2nd', '3rd', '4th'];
+// The day a payment is actually due: a due date on a weekend or a legal holiday in Washington, DC moves to
+// the next business day. The ones that can land near the 15th: Martin Luther King Jr. Day (third Monday of
+// January) and DC Emancipation Day (April 16; on a weekend it's observed the Friday before or Monday after).
+function irsDueDate(iso) {
+  const [y, m, d] = String(iso).split('-').map(Number);
+  const day = (mm, dd) => new Date(Date.UTC(y, mm - 1, dd));
+  const holidays = new Set();
+  const jan1 = day(1, 1).getUTCDay();
+  holidays.add(day(1, 1 + ((8 - jan1) % 7) + 14).toISOString().slice(0, 10));   // third Monday of January
+  const em = day(4, 16), ew = em.getUTCDay();
+  holidays.add(day(4, ew === 6 ? 15 : ew === 0 ? 17 : 16).toISOString().slice(0, 10));
+  let t = day(m, d);
+  for (;;) {
+    const w = t.getUTCDay(), s = t.toISOString().slice(0, 10);
+    if (w !== 0 && w !== 6 && !holidays.has(s)) return s;
+    t = new Date(t.getTime() + 864e5);
+  }
+}
 function buildTaxYears(records) {
   const sorted = records.filter(r => r && r.date && !r.pending).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const out = { years: [], latest_year: null, default_year: null };
@@ -460,14 +482,38 @@ function buildTaxYears(records) {
     return { date: r.date, net: round2(num(r.pay_period_net)), by_carrier: Object.fromEntries(Object.entries(car).map(([c, v]) => [c, round2(v)])) };
   };
   const due = nextStatementDue(sorted);
+  // The year's estimated-tax periods: what was earned in each (net pay plus trip awards, which are taxable
+  // though not paid in cash), the running total to the end of each, and when its payment is due.
+  // status: 'closed' once the next statement falls after the period (or a later year has begun), 'open'
+  // while statements are still coming in for it, 'ahead' before it starts. An open period's income is
+  // annualized over the months so far (to the latest statement), not the whole period's.
+  const latest = sorted[sorted.length - 1].date, latestYear = Number(latest.slice(0, 4));
+  const est = (y, es) => {
+    let cum = 0;
+    const pad = n => String(n).padStart(2, '0');
+    return EST_PERIODS.map(([a, b, months, md], i) => {
+      const e = es[i], income = e.t.net + e.trip;
+      cum += income;
+      const from = `${y}-${pad(a)}-01`, to = `${y}-${pad(b)}-${pad(new Date(Date.UTC(y, b, 0)).getUTCDate())}`;
+      const status = y < latestYear || (due.next_due && due.next_due > to) ? 'closed' : from <= latest ? 'open' : 'ahead';
+      const soFar = (Date.parse(latest + 'T00:00:00Z') - Date.UTC(y, 0, 1) + 864e5) / (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) * 12;
+      return { n: i + 1, label: `${EST_NAMES[i]} payment`, from, to, months, status,
+        months_so_far: status === 'open' ? Math.min(months, Math.round(soFar * 100) / 100) : status === 'closed' ? months : 0,
+        due: irsDueDate(`${i === 3 ? y + 1 : y}-${md}`), statements: e.n, last: e.last,
+        net: round2(e.t.net), trip_imputed: round2(e.trip), income: round2(income), income_to_date: round2(cum) };
+    });
+  };
   const years = [...byYear.keys()].sort((a, b) => a - b), lastYear = years[years.length - 1];
   for (const y of years) {
     const rs = byYear.get(y), tot = zero(), qs = [0, 1, 2, 3].map(() => ({ t: zero(), n: 0 })), car = {};
     let trip = 0;
+    const es = EST_PERIODS.map(() => ({ t: zero(), n: 0, trip: 0, last: null }));
     for (const r of rs) {
-      const t = ledgerParts(r), q = Math.floor((Number(r.date.slice(5, 7)) - 1) / 3);
+      const t = ledgerParts(r), mo = Number(r.date.slice(5, 7)), q = Math.floor((mo - 1) / 3);
       add(tot, t); add(qs[q].t, t); qs[q].n++;
       trip += num(r.trip_imputed);
+      const e = es[EST_PERIODS.findIndex(p => mo >= p[0] && mo <= p[1])];
+      add(e.t, t); e.n++; e.trip += num(r.trip_imputed); e.last = r.date;
       for (const it of (r.items || [])) {
         const k = ledgerPart(it);
         if (!k) continue;
@@ -492,6 +538,7 @@ function buildTaxYears(records) {
       by_carrier: carriers,
       unassigned: LEDGER_PARTS.some(k => Math.abs(rest[k]) >= 0.005) ? { ...ledgerRound(rest), quarters: restQ.map(round2) } : null,
       trip_imputed: round2(trip),
+      est_periods: est(y, es),
       edges: {
         last: last.date.slice(5) >= '12-15' ? edge(last) : null,
         next_first: next && next.date.slice(5) <= '01-15' ? edge(next) : null,
@@ -2461,4 +2508,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory };
+module.exports = { buildSummary, prepareRecords, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory, irsDueDate };
