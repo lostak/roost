@@ -336,7 +336,7 @@ your machine.
 
 ![AEP & OEP: AEP 2026 at 25 of 45 applications, two ahead of pace, about 7 a week to go, then week by week against AEP 2025](docs/screenshot-season.png)
 
-<img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done, set your convention level and a goal next"> <img src="docs/screenshot-refhome.png" width="320" alt="Home on the phone: Worth a call, with the top referral source, a referrer to thank, a household member missing hospital and life cover, and a client to ask, each with a Thanked or Asked button"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
+<img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done (folded into one line), set your convention level and a goal next"> <img src="docs/screenshot-refhome.png" width="320" alt="Home on the phone: Worth a call, with the top referral source, a referrer to thank, a household member missing hospital and life cover, and a client to ask, each with a Thanked or Asked button"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
@@ -709,6 +709,14 @@ credit, split shares, downline-only-in-combined, and existing business on short 
 and `ui-wiring` — static checks over `index.html` that every click target resolves to a real
 view/element, in-page scrolling is header-aware, and the home page's hero, trip card, and KPIs
 navigate, plus the client search's matching (names, policy numbers, carriers, products, typos). Both release workflows run `npm test` before building.
+
+`sweep` is the route sweep: it opens every view of the real page at 390px (a phone) and 1360px (a desktop) on
+the demo book, and on a two-statement book for the empty states, and fails on a page error, sideways scrolling,
+anything sticking out past the screen or cut off by its box, a field without a label, a button without a name,
+a summary number too wide for its card, or a view without a heading; it also checks that Home shows before the
+other views are drawn and that opening a view draws it at once. It needs Playwright and Chart.js
+(`CHARTJS=/path/chart.umd.js node test/sweep.test.js`) and skips itself without them; CI runs it in a job of
+its own.
 
 ## License
 

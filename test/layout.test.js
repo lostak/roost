@@ -108,4 +108,37 @@ assert.ok(/@media\(max-width:480px\)\{\n  #view-taxes \.sliders\.cols3\{grid-tem
 const mb = fs.readFileSync(path.join(__dirname, '..', 'mobile', 'build.js'), 'utf8');
 for (const m of mb.matchAll(/rep\('(<(?:button|a) class="btn[^']*)'/g)) { assert.ok(html.includes(m[1].replace(/\\'/g, "'")), 'mobile build patch applies: ' + m[1].slice(0, 60)); n++; }
 
+// 8. Quality pass (Dec 2026, same as HiStak): what the route sweep (test/sweep.test.js) found, pinned here too so
+//    the plain-node test run holds them even where Playwright isn't installed.
+{
+  const qp = css.slice(css.indexOf('/* ---- quality pass'));
+  assert.ok(qp.length > 100 && qp.length < css.length, 'the quality-pass block is in the stylesheet'); n++;
+  assert.ok(/body\{--grad-ink:linear-gradient\(rgba\(0,24,34,\.32\),rgba\(0,24,34,\.32\)\),var\(--grad-brand\)\}/.test(qp)
+    && /body\.dark\{--grad-ink:linear-gradient\(rgba\(0,16,24,\.5\),rgba\(0,16,24,\.5\)\),var\(--grad-brand\)\}/.test(qp), 'white text on the brand gradient sits on a scrim, light and dark'); n++;
+  assert.ok(/\.btn,\.kpi\.accent,\.nav a\.active,\.aibubble\.you,\.wel-hero,\.visit-banner,#toTop\{background:var\(--grad-ink\)\}/.test(qp), '... on every surface that carries text'); n++;
+  assert.ok(/\[hidden\]\{display:none!important\}/.test(qp), 'the hidden attribute always hides (a hidden .btn stayed visible)'); n++;
+  assert.ok(/a:not\(\[class\]\)\{color:var\(--primary\)\}/.test(qp), 'plain links follow the theme, not the browser blue'); n++;
+  assert.ok(/\[role="button"\]:focus-visible,\[tabindex\]:focus-visible\{outline:2px solid var\(--ring\)/.test(qp) && /select:focus-visible/.test(qp), 'the focus ring covers selects and card-buttons too'); n++;
+  const pq = mediaBlock('  .kpis{grid-template-columns:1fr 1fr;gap:10px}');
+  assert.ok(/^@media \(max-width:640px\)/.test(pq.block) && /\.seg\{flex-wrap:wrap;max-width:100%\}/.test(pq.block), 'phones: summary rows two-up, segmented switches wrap'); n++;
+  assert.ok(/\.mon-lede\{background:var\(--primary-container\)/.test(qp), 'the newer views\' intros look like the others'); n++;
+  // every label in a settings grid names its field
+  const sl = [...html.matchAll(/<div class="sl[^"]*"[^>]*><label([^>]*)>/g)];
+  assert.ok(sl.length >= 30 && sl.every(m => /for="/.test(m[1])), `all ${sl.length} settings-grid labels are tied to their field`); n++;
+  for (const id of ['goalYear', 'goalInput', 'expYear', 'convLevel', 'convLag']) { assert.ok(html.includes(`<label class="lbl-inline" for="${id}">`), `#${id} has a label`); n++; }
+  assert.ok(/id="aiAskInput" class="numbox" aria-label=/.test(html) && /id="convSelfExtra" aria-label=/.test(html), 'the Ask box and the extra-name box are labelled'); n++;
+  // view headings
+  for (const v of ['overview', 'residuals', 'carriers']) { assert.ok(new RegExp(`id="view-${v}">\\n\\s*<h2 class="section">`).test(html), `${v} opens with a heading like every other view`); n++; }
+  // Home first, the rest in the background
+  const r = fnSrc('render');
+  assert.ok(/queueViews\(\);\n  animateCounts\(\);\n\}$/.test(r) && !/renderPolicies/.test(r), 'render() draws Home and queues the other views'); n++;
+  assert.ok(/function gotoView\(v\)\{viewsReady\(\);/.test(html) && /function applyRoute\(\)\{[\s\S]{0,140}viewsReady\(\);/.test(html), 'opening a view or a route finishes the queue first'); n++;
+  for (const f of ['openClient', 'openChanges', 'openMonth', 'openYearEnd', 'openCheck', 'openSeason']) { assert.ok(new RegExp(`function ${f}\\([^)]*\\)\\{viewsReady\\(\\);`).test(html), `${f} finishes the queue first`); n++; }
+  assert.ok(/\['pointerdown','keydown','touchstart'\]\.forEach\(t=>document\.addEventListener\(t,viewsReady,/.test(html), 'any tap or key finishes it too'); n++;
+  // Home: four cards, the rest as chips; the steps already done fold into one line; bonuses' empty state
+  assert.ok(/welMore\(cards\.filter\(c=>!keep\.includes\(c\)\)\)/.test(fnSrc('renderWelcome')) && html.includes('<div class="wel-more" id="welMore" hidden></div>'), 'Home: what does not fit in four cards is a line of chips'); n++;
+  assert.ok(/fold=doneSteps\.length>1/.test(fnSrc('renderOnboarding')), 'Getting started folds the steps already done'); n++;
+  assert.ok(/\$\('#bonusCharts'\)\.style\.display=none\?'none':''/.test(fnSrc('renderBonuses')), 'Bonuses: one empty state instead of blank charts'); n++;
+}
+
 console.log(`layout: ${n} checks passed`);

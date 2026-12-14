@@ -1367,7 +1367,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   table.mcards tfoot{display:block;border-top:2px solid var(--outline-var)}
   table.mcards tr.sel,table.mcards tr.hitrow{background:var(--primary-container);color:var(--on-primary-container);border-radius:12px}
   table.mcards tr.sel td,table.mcards tr.hitrow td{background:transparent}
-  table.mcards td .chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+  table.mcards td .chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;vertical-align:bottom}
   /* Cash Flow: amount then the date on one line in the tax strip */
   #cfTable2 .mcards td.mc-note b{margin-right:6px}
   /* Clients: name and net earned on top, then the product lines, then the counts */
@@ -1402,8 +1402,51 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .appbar{column-gap:4px}
   .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px;min-width:34px}
 }
+/* ---- quality pass (Dec 2026; same rules in HiStak's app.css) ---------------------------------------------
+   Text on the brand gradient: a scrim keeps white text at 4.5:1 or better at the gradient's brightest stop,
+   in every accent theme (the bare gradient was as low as 1.4:1 in dark mode). */
+body{--grad-ink:linear-gradient(rgba(0,24,34,.32),rgba(0,24,34,.32)),var(--grad-brand)}
+body.dark{--grad-ink:linear-gradient(rgba(0,16,24,.5),rgba(0,16,24,.5)),var(--grad-brand)}
+.btn,.kpi.accent,.nav a.active,.aibubble.you,.wel-hero,.visit-banner,#toTop{background:var(--grad-ink)}
+.wel-cta{color:#0d3b40}
+/* an element with the hidden attribute stays hidden, whatever display its class sets (.btn is inline-flex) */
+[hidden]{display:none!important}
+/* links without a class of their own follow the theme (they were the browser's blue, 1.7:1 on dark) */
+a:not([class]){color:var(--primary)}
+/* text colours that read at 4.5:1 on their light-theme backgrounds */
+:root{--pos:#256b29;--neg:#b3261e;--amber:#946400;--gold:#946417}
+.wival{color:var(--primary)}
+.fu-k-ma_window{--fu-c:#9a5409}.fu-k-lapse{--fu-c:#5a3fd0}.fu-k-cross_sell{--fu-c:#0a7a52}
+body.dark .fu-k-ma_window{--fu-c:#f0a85a}body.dark .fu-k-chargeback{--fu-c:#ff8f86}
+body.dark .fu-k-lapse{--fu-c:#b0a4ff}body.dark .fu-k-cross_sell{--fu-c:#45d6a2}
+.vbreak-v{color:var(--primary)}
+/* view intros: the newer views' lede reads like every other view's intro banner */
+.mon-lede{background:var(--primary-container);color:var(--on-primary-container);padding:12px 18px;border-radius:16px;font-size:13px;line-height:1.5;margin:0 0 18px}
+.empty-state{font-size:13.5px;line-height:1.5;color:var(--on-surface-var);text-align:center;padding:26px 16px;margin:0}
+.tax-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
+.tax-head h2.section{margin:0;flex:1 1 auto}
+/* Home: the steps already done fold into one line; what else is flagged sits under Money on the table */
+.onb-step.onb-donesum .onb-t{text-decoration:none}
+.onb-step.onb-donesum .onb-d{display:block}
+.wel-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
+.wel-more-l{font-size:12.5px;color:var(--on-surface-var);margin-right:2px}
+.wel-more .welchip{padding:6px 12px;font-size:12.5px}
+.wel-num .rng{display:inline-block;white-space:nowrap}
+@media (max-width:640px){
+  /* every summary row is two-up on a phone (it was one card per row in most views) */
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpis .kpi{padding:12px 14px;min-width:0}
+  .kpis .kpi .val{font-size:22px;margin-top:2px;overflow-wrap:anywhere}
+  .kpis .kpi .sub{font-size:11.5px;margin-top:3px}
+  .kpis .kpi .label{font-size:12.5px}
+  /* segmented switches wrap instead of running off the card */
+  .seg{flex-wrap:wrap;max-width:100%}
+  .tax-head .btn{flex:1 1 100%;justify-content:center}
+  .wel-num .rng{display:block;margin:8px 0 0}
+}
 /* focus ring */
-a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,
+[role="button"]:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 /* respect reduced motion */
 @media (prefers-reduced-motion:reduce){
   #aurora b{animation:none!important}
@@ -1650,6 +1693,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <a class="wel-change" id="welChange" href="#/changes" hidden><span class="wc-badge" id="welChangeBadge"></span><span class="wc-text" id="welChangeText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
+        <div class="wel-more" id="welMore" hidden></div>
         <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
         <div class="card wel-ref" id="welRef" hidden></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
@@ -1749,6 +1793,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
       <!-- OVERVIEW -->
       <section class="view" id="view-overview">
+        <h2 class="section">Overview</h2>
         <div class="card" id="digestCard" style="margin-bottom:24px;border-left:4px solid var(--primary)">
           <h3 style="margin:0 0 6px">&#128203; This week</h3>
           <div id="digest" class="hint" style="font-size:14px;line-height:1.7"></div>
@@ -1841,6 +1886,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
       <!-- RESIDUALS -->
       <section class="view" id="view-residuals">
+        <h2 class="section">Residual income</h2>
         <div class="banner">Residual income = recurring renewal commissions that keep paying after the initial sale. Stay on plan into a new year and the residual continues; switch plans and it stops (but a new initial is earned).</div>
         <p class="note reclassNote"></p>
         <div class="kpis" id="residKpis"></div>
@@ -1927,6 +1973,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
 
       <!-- CARRIERS -->
       <section class="view" id="view-carriers">
+        <h2 class="section">By carrier</h2>
         <div class="controls">
           <span class="lbl-inline">Timeframe</span>
           <div class="seg grainSeg">
@@ -2075,7 +2122,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <h2 class="section">Bonuses &amp; overrides</h2>
         <div class="banner">Production bonuses, agency overrides and earnings adjustments show up in the statement's commission section but aren't recurring policy residual. Roost separates them here (and excludes them from your residual and income figures) so one-off payouts don't distort the trend. 1099 trip / incentive rewards are handled separately on the <b>Convention</b> tab &mdash; they're imputed value you're taxed on (booked as income and offset by a matching reversal the same week, net $0 cash), not a cash bonus, so they're kept out of both bonuses and chargebacks.</div>
         <div class="kpis" id="bonusKpis"></div>
-        <div class="grid2">
+        <div class="grid2" id="bonusCharts">
           <div class="card chart-card">
             <h3>By category</h3>
             <p class="hint">Where your bonus and override dollars come from.</p>
@@ -2211,7 +2258,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <h3 style="margin-top:0">Ask your book anything</h3>
           <p class="hint">e.g. "Which carrier should I focus retention on?" or "Am I on track for my goal?"</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="aiAskInput" class="numbox" style="flex:1;min-width:220px" placeholder="Ask a question about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
+            <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask a question about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
             <button class="btn" onclick="aiAsk()">Ask</button>
           </div>
           <div id="aiChat" style="margin-top:16px"></div>
@@ -2328,10 +2375,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <h3 style="margin-top:0">What-if &mdash; your book value at different figures</h3>
           <p class="hint">Drag any lever to see where your book value lands. Nothing here is saved &mdash; it's a sandbox for "what would it take?"</p>
           <div class="sliders" style="grid-template-columns:1fr 1fr">
-            <div class="sl"><label>Annualized residual <span class="wival" id="wiResidualV"></span></label><input type="range" id="wiResidual"></div>
-            <div class="sl"><label>New policies / month <span class="wival" id="wiPaceV"></span></label><input type="range" id="wiPace" min="0" max="20" step="1" value="0"></div>
-            <div class="sl"><label>Retention <span class="wival" id="wiRetV"></span></label><input type="range" id="wiRet" min="50" max="98" step="1"></div>
-            <div class="sl"><label>Sale multiple <span class="wival" id="wiMultV"></span></label><input type="range" id="wiMult" min="18" max="35" step="1" value="25"></div>
+            <div class="sl"><label for="wiResidual">Annualized residual <span class="wival" id="wiResidualV"></span></label><input type="range" id="wiResidual"></div>
+            <div class="sl"><label for="wiPace">New policies / month <span class="wival" id="wiPaceV"></span></label><input type="range" id="wiPace" min="0" max="20" step="1" value="0"></div>
+            <div class="sl"><label for="wiRet">Retention <span class="wival" id="wiRetV"></span></label><input type="range" id="wiRet" min="50" max="98" step="1"></div>
+            <div class="sl"><label for="wiMult">Sale multiple <span class="wival" id="wiMultV"></span></label><input type="range" id="wiMult" min="18" max="35" step="1" value="25"></div>
           </div>
           <div id="wiOut" style="margin-top:16px"></div>
         </div>
@@ -2339,8 +2386,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <h3 style="margin-top:0">Reach a target book value by a date</h3>
           <p class="hint">Set where you want to be and when &mdash; get the plan to get there, grounded in your own economics.</p>
           <div class="sliders" style="grid-template-columns:1fr 1fr">
-            <div class="sl"><label>Target book value</label><input type="number" id="goalVal" class="numbox" style="width:100%" step="25000" placeholder="e.g. 500000"></div>
-            <div class="sl"><label>By when</label><input type="month" id="goalDate" class="numbox" style="width:100%"></div>
+            <div class="sl"><label for="goalVal">Target book value</label><input type="number" id="goalVal" class="numbox" style="width:100%" step="25000" placeholder="e.g. 500000"></div>
+            <div class="sl"><label for="goalDate">By when</label><input type="month" id="goalDate" class="numbox" style="width:100%"></div>
           </div>
           <div id="goalOut" style="margin-top:16px"></div>
         </div>
@@ -2371,22 +2418,22 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           </div>
           <p class="hint" id="projObserved" style="margin:-2px 0 16px"></p>
           <div class="sliders">
-            <div class="sl"><label>Residual retention <b id="vRet"></b></label>
+            <div class="sl"><label for="projRet">Residual retention <b id="vRet"></b></label>
               <input type="range" id="projRet" min="40" max="98" step="1">
               <div class="sub">Share of this year's residual that renews next year.</div></div>
-            <div class="sl"><label>New-business growth <b id="vGrowth"></b></label>
+            <div class="sl"><label for="projGrowth">New-business growth <b id="vGrowth"></b></label>
               <input type="range" id="projGrowth" min="-25" max="50" step="1">
               <div class="sub">First-year change in new applications; fades toward flat in later years.</div></div>
-            <div class="sl"><label>New &rarr; residual conversion <b id="vConv"></b></label>
+            <div class="sl"><label for="projConv">New &rarr; residual conversion <b id="vConv"></b></label>
               <input type="range" id="projConv" min="40" max="95" step="1">
               <div class="sub">Share of new applications that persist into a recurring residual.</div></div>
-            <div class="sl"><label>Renewal-to-initial ratio <b id="vRenew"></b></label>
+            <div class="sl"><label for="projRenew">Renewal-to-initial ratio <b id="vRenew"></b></label>
               <input type="range" id="projRenew" min="10" max="100" step="1">
               <div class="sub">A year of residual as a fraction of the up-front initial it came from.</div></div>
-            <div class="sl"><label>Chargeback drag <b id="vCB"></b></label>
+            <div class="sl"><label for="projCB">Chargeback drag <b id="vCB"></b></label>
               <input type="range" id="projCB" min="0" max="50" step="1">
               <div class="sub">Clawbacks as a share of new business (reduces net).</div></div>
-            <div class="sl"><label>Horizon <b id="vYears"></b></label>
+            <div class="sl"><label for="projYears">Horizon <b id="vYears"></b></label>
               <input type="range" id="projYears" min="1" max="7" step="1">
               <div class="sub">How many years forward to project.</div></div>
           </div>
@@ -2505,28 +2552,28 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
       </section>
 
       <section class="view" id="view-taxes">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h2 class="section" style="margin:8px 0 16px;flex:1">Tax estimate &mdash; self-employed (1099)</h2>
+        <div class="tax-head"><h2 class="section">Tax estimate &mdash; self-employed (1099)</h2>
           <button class="btn tonal" onclick="openYearEnd()"><span>&#128196;</span> Year-end report &amp; 1099 check</button></div>
         <div class="banner">A working estimate of what you'll owe as a 1099 insurance agent: self-employment tax, federal &amp; state income tax, the 20% QBI deduction, and how much to set aside from every commission check. Adjust the inputs; everything saves to your profile. <b>Estimate only &mdash; not tax advice. Confirm with your CPA.</b></div>
         <div class="card" style="margin-bottom:24px">
           <div class="sliders cols3" style="grid-template-columns:1fr 1fr 1fr">
-            <div class="sl"><label>Filing status</label>
+            <div class="sl"><label for="taxStatus">Filing status</label>
               <select id="taxStatus" class="sel" style="width:100%">
                 <option value="single">Single</option><option value="mfj">Married filing jointly</option><option value="hoh">Head of household</option>
               </select></div>
-            <div class="sl"><label>How you're paid</label>
+            <div class="sl"><label for="taxEntity">How you're paid</label>
               <select id="taxEntity" class="sel" style="width:100%">
                 <option value="sole">Sole proprietor / single-member LLC (direct)</option>
                 <option value="scorp">Through an LLC/corp with S-corp election</option>
               </select></div>
-            <div class="sl"><label>Tax year</label><input id="taxYear" class="numbox" style="width:100%" value="2025" disabled></div>
-            <div class="sl tax-wide"><label>1099 net commission income $ <span class="hint">(pre-filled from your projected annual net &mdash; edit to your expected full-year figure)</span></label><input type="number" id="taxIncome" class="numbox" style="width:100%" step="1000"></div>
-            <div class="sl"><label>Business expenses $</label><input type="number" id="taxExpenses" class="numbox" style="width:100%" step="500"></div>
-            <div class="sl"><label>Other household income $ <span class="hint">(spouse W-2, etc.)</span></label><input type="number" id="taxOther" class="numbox" style="width:100%" step="1000"></div>
-            <div class="sl"><label>Retirement contribution $ <span class="hint">(SEP / Solo 401k)</span></label><input type="number" id="taxRetire" class="numbox" style="width:100%" step="500"></div>
-            <div class="sl"><label>State income tax rate %</label><input type="number" id="taxState" class="numbox" style="width:100%" step="0.1"></div>
-            <div class="sl"><label>Already saved for taxes $ <span class="hint">(this year)</span></label><input type="number" id="taxSaved" class="numbox" style="width:100%" step="500"></div>
-            <div class="sl" id="taxSalaryWrap" style="display:none"><label>Reasonable W-2 salary $ <span class="hint">(S-corp)</span></label><input type="number" id="taxSalary" class="numbox" style="width:100%" step="1000"></div>
+            <div class="sl"><label for="taxYear">Tax year</label><input id="taxYear" class="numbox" style="width:100%" value="2025" disabled></div>
+            <div class="sl tax-wide"><label for="taxIncome">1099 net commission income $ <span class="hint">(pre-filled from your projected annual net &mdash; edit to your expected full-year figure)</span></label><input type="number" id="taxIncome" class="numbox" style="width:100%" step="1000"></div>
+            <div class="sl"><label for="taxExpenses">Business expenses $</label><input type="number" id="taxExpenses" class="numbox" style="width:100%" step="500"></div>
+            <div class="sl"><label for="taxOther">Other household income $ <span class="hint">(spouse W-2, etc.)</span></label><input type="number" id="taxOther" class="numbox" style="width:100%" step="1000"></div>
+            <div class="sl"><label for="taxRetire">Retirement contribution $ <span class="hint">(SEP / Solo 401k)</span></label><input type="number" id="taxRetire" class="numbox" style="width:100%" step="500"></div>
+            <div class="sl"><label for="taxState">State income tax rate %</label><input type="number" id="taxState" class="numbox" style="width:100%" step="0.1"></div>
+            <div class="sl"><label for="taxSaved">Already saved for taxes $ <span class="hint">(this year)</span></label><input type="number" id="taxSaved" class="numbox" style="width:100%" step="500"></div>
+            <div class="sl" id="taxSalaryWrap" style="display:none"><label for="taxSalary">Reasonable W-2 salary $ <span class="hint">(S-corp)</span></label><input type="number" id="taxSalary" class="numbox" style="width:100%" step="1000"></div>
           </div>
         </div>
         <div class="card" id="taxAccrualCard" style="margin-bottom:24px;border-left:4px solid var(--primary)">
@@ -2628,9 +2675,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="card" style="margin-bottom:24px">
           <h3 style="margin-top:0">Settings &amp; qualification rules</h3>
           <div class="controls" style="gap:14px;flex-wrap:wrap;margin-top:6px">
-            <span class="lbl-inline">My contract level</span>
+            <label class="lbl-inline" for="convLevel">My contract level</label>
             <select id="convLevel" class="sel"></select>
-            <span class="lbl-inline">Payment-date offset (days)</span>
+            <label class="lbl-inline" for="convLag">Payment-date offset (days)</label>
             <input id="convLag" type="number" class="sel" style="width:80px" min="0" max="180" onchange="saveConventionLag()">
             <span class="hint" id="convLevelMsg" style="align-self:center"></span>
           </div>
@@ -2639,7 +2686,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
             <div class="lbl-inline">Names / LLCs I'm paid under <span class="hint">&mdash; check only your own</span></div>
             <div id="convSelfBox" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px 18px"></div>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-              <input id="convSelfExtra" class="sel" style="width:230px" placeholder="Add another name / LLC">
+              <input id="convSelfExtra" aria-label="Add another name or LLC you are paid under" class="sel" style="width:230px" placeholder="Add another name / LLC">
               <button class="btn tonal" id="convSelfSave" onclick="saveConventionSelf()"><span>&#128190;</span> Save my names</button>
               <span class="hint" id="convSelfMsg"></span>
             </div>
@@ -2661,9 +2708,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="banner">Set your <b>annual net-paid goal</b> for the year. Roost tracks where you actually are versus where you need to be by this point in the calendar year (goal &times; share of the year elapsed), and breaks down how new business, residual, and applications are getting you there.</div>
         <div class="card" style="margin-bottom:24px">
           <div class="controls" style="gap:14px;flex-wrap:wrap">
-            <span class="lbl-inline">Year</span>
+            <label class="lbl-inline" for="goalYear">Year</label>
             <select id="goalYear" class="sel"></select>
-            <span class="lbl-inline">Net-paid goal $</span>
+            <label class="lbl-inline" for="goalInput">Net-paid goal $</label>
             <input type="number" id="goalInput" class="numbox" min="0" step="1000" placeholder="e.g. 250000">
             <button class="btn tonal" id="goalSave" onclick="saveGoal()"><span>&#128190;</span> Save goal</button>
             <span class="hint" id="goalSaveMsg" style="align-self:center"></span>
@@ -2796,18 +2843,18 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <div class="banner">Commissions aren't profit until you subtract what it costs to write them. Log your business expenses for the year &mdash; leads, marketing, E&amp;O, CRM/software, staff &mdash; and Roost shows your true net, your return on every dollar spent, and your cost per application.</div>
         <div class="card" style="margin-bottom:24px">
           <div class="controls" style="gap:14px;flex-wrap:wrap;margin-bottom:14px">
-            <span class="lbl-inline">Year</span>
+            <label class="lbl-inline" for="expYear">Year</label>
             <select id="expYear" class="sel"></select>
             <button class="btn tonal" id="expSave" onclick="saveExpenses()"><span>&#128190;</span> Save expenses</button>
             <span class="hint" id="expSaveMsg" style="align-self:center"></span>
           </div>
           <div class="sliders cols3" style="grid-template-columns:1fr 1fr 1fr">
-            <div class="sl"><label>Leads $</label><input type="number" class="numbox" id="exp_leads" min="0" step="100" style="width:100%"></div>
-            <div class="sl"><label>Marketing $</label><input type="number" class="numbox" id="exp_marketing" min="0" step="100" style="width:100%"></div>
-            <div class="sl"><label>E&amp;O / licensing $</label><input type="number" class="numbox" id="exp_eo" min="0" step="50" style="width:100%"></div>
-            <div class="sl"><label>CRM / software $</label><input type="number" class="numbox" id="exp_crm" min="0" step="50" style="width:100%"></div>
-            <div class="sl"><label>Staff / VA $</label><input type="number" class="numbox" id="exp_staff" min="0" step="100" style="width:100%"></div>
-            <div class="sl"><label>Other $</label><input type="number" class="numbox" id="exp_other" min="0" step="50" style="width:100%"></div>
+            <div class="sl"><label for="exp_leads">Leads $</label><input type="number" class="numbox" id="exp_leads" min="0" step="100" style="width:100%"></div>
+            <div class="sl"><label for="exp_marketing">Marketing $</label><input type="number" class="numbox" id="exp_marketing" min="0" step="100" style="width:100%"></div>
+            <div class="sl"><label for="exp_eo">E&amp;O / licensing $</label><input type="number" class="numbox" id="exp_eo" min="0" step="50" style="width:100%"></div>
+            <div class="sl"><label for="exp_crm">CRM / software $</label><input type="number" class="numbox" id="exp_crm" min="0" step="50" style="width:100%"></div>
+            <div class="sl"><label for="exp_staff">Staff / VA $</label><input type="number" class="numbox" id="exp_staff" min="0" step="100" style="width:100%"></div>
+            <div class="sl"><label for="exp_other">Other $</label><input type="number" class="numbox" id="exp_other" min="0" step="50" style="width:100%"></div>
           </div>
         </div>
         <div class="kpis" id="expKpis"></div>
@@ -3237,6 +3284,7 @@ document.querySelectorAll('#nav a').forEach(a=>{
   a.setAttribute('tabindex','0'); a.setAttribute('role','link');
   a.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); a.click(); } });
   a.onclick=()=>{
+  viewsReady();
   document.querySelectorAll('#nav a').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current');});
   a.classList.add('active'); a.setAttribute('aria-current','page');
   const v=a.dataset.view;
@@ -3269,6 +3317,7 @@ function setRoute(h){
 function applyRoute(){
   const r=parseRoute(location.hash);
   if(!r||!DATA||!DATA.statement_count) return;
+  viewsReady();
   _routing=true;
   try{
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
@@ -3496,46 +3545,71 @@ function render(){
   renderHomeChange();
   applyMaturityNotes();
   if(DATA&&DATA.dev_unlocked&&!_devUnlocked)_setDevLock(true);   // restore persisted dev mode
-  renderOverviewTrend();
-  renderLifetime();
-  renderYearTable();
-  renderNewBusiness();
-  renderResidual();
-  renderBonuses();
-  renderChargebacks();
-  renderReview();
-  renderFollowups();
-  renderCarrierTeach();
-  renderForecast();
-  renderGrow();
-  renderCumulative();
-  renderCarriers();
-  renderProducts();
-  renderRetention();
-  renderValue();
-  renderDownline();
-  buildMetricChips();
-  renderComparison();
-  renderProjections();
-  renderGoals();
-  renderSeason();
-  renderExpenses();
-  renderTaxes();
-  renderMonthSummary();
-  renderCheck();
-  renderYearEnd();
-  renderRates();
-  renderCbWatch();
-  renderReferrals();
-  renderCashflow();
-  renderConvention();
-  renderClients();
-  renderAudit();
-  renderPolicies(yl);
-  renderReclassNotes();
+  // Home first: on Home the other views fill in the background a few at a time, so Home shows at once
+  // (anywhere else, e.g. a new time range on By Carrier, everything redraws now).
+  queueViews();
   animateCounts();
-  ensureChartTools();
 }
+// Every view but Home, in the order render() draws them. Opening a view, a route, a click or a key
+// finishes the rest at once first (viewsReady), so nothing is ever seen half-drawn.
+const VIEW_STEPS=[
+  ()=>renderOverviewTrend(),
+  ()=>renderLifetime(),
+  ()=>renderYearTable(),
+  ()=>renderNewBusiness(),
+  ()=>renderResidual(),
+  ()=>renderBonuses(),
+  ()=>renderChargebacks(),
+  ()=>renderReview(),
+  ()=>renderFollowups(),
+  ()=>renderCarrierTeach(),
+  ()=>renderForecast(),
+  ()=>renderGrow(),
+  ()=>renderCumulative(),
+  ()=>renderCarriers(),
+  ()=>renderProducts(),
+  ()=>renderRetention(),
+  ()=>renderValue(),
+  ()=>renderDownline(),
+  ()=>buildMetricChips(),
+  ()=>renderComparison(),
+  ()=>renderProjections(),
+  ()=>renderGoals(),
+  ()=>renderSeason(),
+  ()=>renderExpenses(),
+  ()=>renderTaxes(),
+  ()=>renderMonthSummary(),
+  ()=>renderCheck(),
+  ()=>renderYearEnd(),
+  ()=>renderRates(),
+  ()=>renderCbWatch(),
+  ()=>renderReferrals(),
+  ()=>renderCashflow(),
+  ()=>renderConvention(),
+  ()=>renderClients(),
+  ()=>renderAudit(),
+  ()=>renderPolicies(DATA.all_years),
+  ()=>renderReclassNotes(),
+  ()=>ensureChartTools()
+];
+var _viewQ=[], _viewT=null;
+function viewsReady(){
+  if(_viewT){clearTimeout(_viewT);_viewT=null;}
+  while(_viewQ.length){ const f=_viewQ.shift(); try{f();}catch(e){console.error(e);} }
+}
+function drainViews(){
+  _viewT=null; const t0=performance.now();
+  while(_viewQ.length&&performance.now()-t0<12){ const f=_viewQ.shift(); try{f();}catch(e){console.error(e);} }
+  if(_viewQ.length)_viewT=setTimeout(drainViews,0);
+}
+function queueViews(){
+  if(_viewT){clearTimeout(_viewT);_viewT=null;}
+  _viewQ=VIEW_STEPS.slice();
+  const home=document.getElementById('view-welcome');
+  if(home&&home.classList.contains('active'))_viewT=setTimeout(drainViews,0);
+  else viewsReady();
+}
+['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,viewsReady,{capture:true,passive:true}));
 // Add a hover "download PNG" button to every chart so an agent can drop any graph
 // straight into an email or report. One button per chart-wrap, created once.
 function ensureChartTools(){
@@ -3655,7 +3729,9 @@ function renderBonuses(){
   ];
   $('#bonusKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val" style="font-size:${String(k.v).length>10?'20px':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  if(!b||!b.count){ box.innerHTML='<p class="hint">No bonus or override lines detected.</p>'; return; }
+  // No bonus lines: one empty state in place of two blank charts and an empty table.
+  const none=!b||!b.count; $('#bonusCharts').style.display=none?'none':'';
+  if(none){ box.innerHTML='<p class="empty-state">No bonus or override lines on your statements yet. Production bonuses, agency overrides and earnings adjustments show here, by category and over time, once a statement has one.</p>'; return; }
   // by category (accompanies the table)
   const bk=b.by_kind.slice(0,10);
   charts.bonusKind=new Chart($('#bonusKindChart'),{type:'bar',data:{labels:bk.map(k=>k.kind),
@@ -3763,7 +3839,7 @@ function renderReview(){
   const np=rv.no_pay||[];
   const reasonLabel=r=>r==='chargebacks'?'negative after chargebacks':r==='below_minimum'?'under the weekly payout minimum':'approved, not yet paid';
   const npHtml=np.length?`<details class="nopay"><summary><b>${np.length}</b> week${np.length===1?'':'s'} issued a statement but paid nothing</summary>
-    <div class="nopay-list">`+np.map(s=>`<div class="nopay-row" title="File: ${esc(s.file)}${s.holder?` · ${titleize(s.holder)}`:''}">
+    <div class="nopay-list" tabindex="0" role="region" aria-label="Statements with no payments">`+np.map(s=>`<div class="nopay-row" title="File: ${esc(s.file)}${s.holder?` · ${titleize(s.holder)}`:''}">
       <span class="npdate">${fmtDate(s.date)||'Undated'}</span><span class="neg" style="min-width:64px">${fmt0(s.net)}</span>
       <span class="chip">${reasonLabel(s.reason)}</span><span class="npfile">${esc(s.file)}</span>
     </div>`).join('')+'</div></details>':'';
@@ -4789,7 +4865,7 @@ function chgHeadline(m){
 }
 // "What changed" has its own address: #/changes (the latest finished month) or #/changes/2026-10.
 function chgRoute(key){ const C=DATA&&DATA.changes; return '#/changes'+(key&&!(C&&key===C.default_key)?'/'+key:''); }
-function openChanges(key){
+function openChanges(key){viewsReady();
   const C=DATA&&DATA.changes, months=(C&&C.months)||[];
   const was=_routing; _routing=true;
   try{ if(!$('#view-overview').classList.contains('active')) gotoView('overview'); } finally{ _routing=was; }
@@ -4994,6 +5070,7 @@ function renderWelcome(){
       {t:'Set your first goal', d:'Pick a net-paid target and watch your pace toward it.', view:'goals', ic:'&#9678;'},
       {t:'Track your expenses', d:'Leads, E&O, CRM — see your true net after the cost to write.', view:'expenses', ic:'&#9662;'},
     ].map(card).join(''));
+    welMore([]);
     set('welKpis', [
       ['Paid so far', money(lifeNet), 'all-time', 'overview'],
       ['New business', money(Y.advances), 'up-front', 'newbusiness'],
@@ -5049,6 +5126,7 @@ function renderWelcome(){
     const keep=flags.slice(0,4).concat(grow.slice(0,Math.max(0,4-flags.length)));
     const shown=cards.filter(c=>keep.includes(c));
     set('welMoney', shown.length ? shown.map(card).join('') : '<p class="hint">Nothing flagged right now — your book looks clean.</p>');
+    welMore(cards.filter(c=>!keep.includes(c)));
     set('welKpis', [
       ['Net paid · '+(Y.year||''), money(Y.net), 'actual, this year', 'overview'],
       ['New business', money(Y.advances), 'up-front', 'newbusiness'],
@@ -5070,6 +5148,18 @@ function renderWelcome(){
     if(tripCard)tripCard.style.display=''; if(tripLab)tripLab.style.display='';
   } else { if(tripCard)tripCard.style.display='none'; if(tripLab)tripLab.style.display='none'; }
 }
+// Home keeps Money on the table to four cards; whatever else is flagged is one tap away on a single line of
+// chips under them (one per view, so three growth ideas are one chip), instead of a fifth and sixth card.
+const WEL_MORE_NAME={grow:'Grow',rates:'Pay rates',retention:'Retention',check:'Carrier check',watch:'Chargeback watch',season:'AEP & OEP',taxes:'Taxes',followups:'Follow-ups'};
+function welMore(rest){
+  const el=document.getElementById('welMore'); if(!el)return;
+  const by=new Map(); for(const c of rest){ const k=c.view+'|'+(c.sec||''); if(!by.has(k))by.set(k,[]); by.get(k).push(c); }
+  if(!by.size){ el.hidden=true; el.innerHTML=''; return; }
+  el.innerHTML='<span class="wel-more-l">Also worth a look</span>'+[...by.values()].map(cs=>{ const c=cs[0];
+    const name=(WEL_MORE_NAME[c.view]||c.view)+(cs.length>1?` &middot; ${cs.length}`:'');
+    return `<button type="button" class="welchip" onclick="gotoView('${c.view}')${c.sec?`;scrollToSection('${c.sec}')`:''}" title="${esc(cs.map(x=>x.t).join(' · '))}">${name} &rarr;</button>`; }).join('');
+  el.hidden=false;
+}
 function applyMaturityNotes(){
   if(!DATA) return;
   const mat=DATA.maturity||{}, tier=mat.tier||"established", n=mat.statements||0;
@@ -5085,7 +5175,7 @@ function applyMaturityNotes(){
     ? `<b>Preliminary.</b> Retention stabilizes once your policies have been through a full renewal cycle.`
     : "");
 }
-function gotoView(v){const a=document.querySelector(`#nav a[data-view="${v}"]`); if(a)a.click();}
+function gotoView(v){viewsReady();const a=document.querySelector(`#nav a[data-view="${v}"]`); if(a)a.click();}
 // Height of the sticky app bar, so in-page scrolls land below it instead of under it.
 function headerOffset(){const bar=document.querySelector('.appbar');return (bar?bar.offsetHeight:61)+14;}
 // Scroll a summary KPI's detail section into view with a brief highlight. scrollIntoView can't
@@ -5315,7 +5405,7 @@ function renderExpenses(){
 const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',referrals:'referrals',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
-function openClient(name,policy,from){
+function openClient(name,policy,from){viewsReady();
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
@@ -5442,7 +5532,11 @@ function renderOnboarding(){
   $('#onbFill').style.width=Math.round(100*o.done/o.total)+'%';
   const bar=$('#onbBar'); bar.setAttribute('aria-valuemax',String(o.total)); bar.setAttribute('aria-valuenow',String(o.done));
   const next=(o.steps.find(s=>!s.done&&!s.skipped)||{}).id;
-  $('#onbList').innerHTML=o.steps.map(s=>{
+  // Two or more steps done: they fold into one line, so the steps still to do lead the card.
+  const doneSteps=o.steps.filter(s=>s.done), fold=doneSteps.length>1;
+  const doneLine=fold?`<li class="onb-step is-done onb-donesum"><span class="onb-mark" aria-hidden="true">&#10003;</span>
+      <div class="onb-main"><div class="onb-t">${doneSteps.length} done <span class="sr-only">(done)</span></div><div class="onb-d onb-donelist">${doneSteps.map(s=>s.title).join(' &middot; ')}</div></div></li>`:'';
+  $('#onbList').innerHTML=doneLine+o.steps.filter(s=>!(fold&&s.done)).map(s=>{
     const closed=s.done||s.skipped, go=ONB_GO[s.id]||null;
     const mark=s.done?'&#10003;':s.skipped?'&ndash;':(ONB_IC[s.id]||'&#8226;');
     const acts=closed
@@ -6072,7 +6166,7 @@ function renderConvention(){
     const taxRough=Math.round((tr.total||0)*0.30);
     const rows2=tr.items.map(t=>`<div class="nopay-row"><span class="npdate">${fmtDate(t.date)}</span><span style="min-width:90px;font-weight:600">${fmt0(t.amount)}</span><span class="npfile">1099 incentive &mdash; taxable</span></div>`).join('');
     $('#convTrips').innerHTML=`<p class="hint" style="margin:0 0 12px">You earned <b>${fmt0(tr.total)}</b> in trip / incentive rewards &mdash; imputed 1099 value you're taxed on, not cash commission. Roost keeps it out of your income and chargebacks (it nets to zero on the statement); the real cost is the tax, roughly <b>${fmt0(taxRough)}</b> set aside at a ~30% blended rate. The experience was the reward.</p>
-      <div class="nopay-list">${rows2}</div>`;
+      <div class="nopay-list" tabindex="0" role="region" aria-label="Statements with no payments">${rows2}</div>`;
   })();
   // two production graphs: personal and downline, each vs its level target
   function convProg(id,series,target,color){
@@ -6172,13 +6266,13 @@ function renderConvSim(){
     const basis=f.default?`<span title="${esc(f.note||'')}">assumed &mdash; no history yet</span>`:`your avg of ${f.sample} app${f.sample===1?'':'s'}`;
     if(f.premMode){
       const max=Math.max(1000,Math.ceil((f.avgPrem||1000)*f.maxApps/1000)*1000), step=Math.max(50,Math.round(max/200/50)*50);
-      return `<div class="sl"><label>${esc(f.family)} <b id="convSimV${i}"></b></label>
-        <input type="range" min="0" max="${max}" step="${step}" value="${f.prem}" data-i="${i}" class="convSimR">
-        <div class="sub">${(f.effRate*100).toFixed(0)} pts per $100 &middot; avg case $<input type="number" class="convSimAvg" data-i="${i}" value="${Math.round(f.avgPrem)}" min="1" style="width:78px;font:inherit;padding:1px 4px"> ${f.family==='Annuity'?'premium':'annualized'} (${basis})</div></div>`;
+      return `<div class="sl"><label for="convSimR${i}">${esc(f.family)} <b id="convSimV${i}"></b></label>
+        <input type="range" min="0" max="${max}" step="${step}" value="${f.prem}" data-i="${i}" class="convSimR" id="convSimR${i}">
+        <div class="sub">${(f.effRate*100).toFixed(0)} pts per $100 &middot; avg case $<input type="number" class="convSimAvg" data-i="${i}" aria-label="${esc(f.family)}: average case $" value="${Math.round(f.avgPrem)}" min="1" style="width:78px;font:inherit;padding:1px 4px"> ${f.family==='Annuity'?'premium':'annualized'} (${basis})</div></div>`;
     }
-    return `<div class="sl"><label><span>${esc(f.family)}${f.ma?' <span class="hint">(MA)</span>':''}</span> <b id="convSimV${i}"></b></label>
-      <input type="range" min="0" max="${f.maxApps}" step="1" value="${f.apps}" data-i="${i}" class="convSimR">
-      <div class="sub"><input type="number" class="convSimAvg" data-i="${i}" value="${Math.round(f.avgPts)}" min="0" style="width:70px;font:inherit;padding:1px 4px"${f.ma?' disabled title="MA is a flat 2,000 per policy"':''}> pts / app (${f.ma?'flat 2,000':basis})</div></div>`;
+    return `<div class="sl"><label for="convSimR${i}"><span>${esc(f.family)}${f.ma?' <span class="hint">(MA)</span>':''}</span> <b id="convSimV${i}"></b></label>
+      <input type="range" min="0" max="${f.maxApps}" step="1" value="${f.apps}" data-i="${i}" class="convSimR" id="convSimR${i}">
+      <div class="sub"><input type="number" class="convSimAvg" data-i="${i}" aria-label="${esc(f.family)}: points per application" value="${Math.round(f.avgPts)}" min="0" style="width:70px;font:inherit;padding:1px 4px"${f.ma?' disabled title="MA is a flat 2,000 per policy"':''}> pts / app (${f.ma?'flat 2,000':basis})</div></div>`;
   }).join('');
   box.querySelectorAll('.convSimR').forEach(el=>el.oninput=()=>{
     const f=fams[+el.dataset.i];
@@ -6583,7 +6677,7 @@ function monNoPay(r){ return r.no_pay_reason==='below_minimum'?'No check: under 
 function monParts(m){ return MON_PARTS.filter(([k])=>k!=='other'&&k!=='bonus'||Math.abs(m.totals[k])>=0.005||Math.abs(m.ytd[k])>=0.005); }
 function monYtdLabel(m){ const a=Number(m.ytd.from_key.slice(5,7)), b=Number(m.key.slice(5,7));
   return a===b?MONTHS[b-1]+' '+m.year:`${MONTHS[a-1]}&ndash;${MONTHS[b-1]} ${m.year}`; }
-function openMonth(key){
+function openMonth(key){viewsReady();
   const was=_routing; _routing=true;
   try{ if(!$('#view-month').classList.contains('active')) gotoView('month'); } finally{ _routing=was; }
   renderMonthSummary(key||monDefaultKey());
@@ -6693,7 +6787,7 @@ const YE_ALL='__all__';       // one 1099 for everything, from an agency or FMO
 function yeYears(){ return (DATA&&DATA.tax_years&&DATA.tax_years.years)||[]; }
 function yeDefaultYear(){ const T=DATA&&DATA.tax_years; return (T&&T.default_year)||null; }
 function yeRoute(y){ return '#/yearend'+(y&&y!==yeDefaultYear()?'/'+y:''); }
-function openYearEnd(y){
+function openYearEnd(y){viewsReady();
   const was=_routing; _routing=true;
   try{ if(!$('#view-yearend').classList.contains('active')) gotoView('yearend'); } finally{ _routing=was; }
   renderYearEnd(y?Number(y):yeDefaultYear());
@@ -7175,7 +7269,7 @@ function exportCheckCsv(){
   const csv=toCsv(['Carrier','Client','Policy','Product','Line of business','What','Should have paid','Paid','Short','Last paid','Due','Why'],checkCsvRows(rows));
   return saveTextFile(`roost-carrier-check-${C.as_of||isoToday()}.csv`,csv,'text/csv');
 }
-function openCheck(carrier){
+function openCheck(carrier){viewsReady();
   const was=_routing; _routing=true;
   try{ if(!$('#view-check').classList.contains('active')) gotoView('check'); } finally{ _routing=was; }
   const C=chkData();
@@ -7813,7 +7907,7 @@ function saveSeaTarget(key,t){
     .then(r=>{ if(r.ok) try{ localStorage.removeItem('roostSeasonTargets'); }catch(e){} }).catch(()=>{}),400);
 }
 function seaRoute(key){ return '#/season'+(key?'/'+encodeURIComponent(key):''); }
-function openSeason(key){
+function openSeason(key){viewsReady();
   const was=_routing; _routing=true;
   try{ if(!$('#view-season').classList.contains('active')) gotoView('season'); } finally{ _routing=was; }
   renderSeason(key?String(key).toLowerCase():null);

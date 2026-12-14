@@ -1,6 +1,8 @@
 name: test
 # Parser, aggregate and UI-wiring checks on every push and PR. Zero dependencies, so no npm install.
 # (The corpus smoke test skips itself here: real statements never leave Bradley's PC.)
+# The route sweep (test/sweep.test.js) needs a browser, so it runs in a job of its own with Playwright and a
+# local Chart.js; in the plain test job it skips itself.
 on:
   push:
   pull_request:
@@ -14,3 +16,17 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm test
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Playwright + Chromium, Chart.js 4.4.1 (test-only; Roost itself has no dependencies)
+        run: |
+          mkdir -p /tmp/sweep && cd /tmp/sweep && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          npm pack -q chart.js@4.4.1 && tar xzf chart.js-4.4.1.tgz
+      - run: node test/sweep.test.js
+        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1', CHARTJS: /tmp/sweep/package/dist/chart.umd.js }
