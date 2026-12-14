@@ -146,7 +146,10 @@ your machine.
   dental). Mark a call **Done** or **Snooze** it for two weeks (with **Undo**); marks are saved in your
   settings, so the phone and desktop agree after a sync. Filter by kind, show done and snoozed, or
   download the list as CSV. A client's page lists their open follow-ups, and Home leads *Money on the
-  table* with "N clients to call · $X at stake". The same list as HiStak's.
+  table* with "N clients to call · $X at stake". A call on a policy Carrier Check also flags says so on the row
+  (and in the CSV's *Carrier Check* column): a residual that didn't come in may be the carrier's late payment, not
+  the client leaving, so check with the carrier first, one tap from **Open Carrier Check**. The same list as
+  HiStak's (`fucheck.js`, the same file in both, decides the note).
 - **Policy anniversaries, as a call list** — Retention lists the in-force policies whose
   anniversary falls in the next 30, 60 or 90 days, soonest first, with what to talk about: Med Supp
   premiums usually go up on the anniversary (call first; re-shop if it jumps), annuity rates renew
@@ -219,6 +222,20 @@ your machine.
   chargeback rate, which sets the expected chargebacks) and how long after the sale they usually come. A client's
   page lists their advances still in a window under *Coming up & to check*, Home flags the policies showing trouble
   under *Money on the table*, and the list downloads as CSV. `cbwatch.js` is the same file in HiStak.
+- **Plan changes: what a client's switch did to your pay** — under Book & clients, every time a client moved from
+  one policy to a newer one: a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp, a
+  rewritten annuity. Policies come from the statements themselves, so a new plan that only ever paid renewal is found
+  too. For each: the new policy's own initial commission or only renewal, any chargeback on the old one, and the residual a year before and after
+  (each policy's average payment times how often it paid). A change is a policy that ended (charged back, or its
+  residual stopped) and a newer one for the same client in the same line that started from five months before the
+  old one's last payment to six months after; Medicare Advantage and Med Supp count as one line, and a new number for
+  the same plan and carrier with no new commission is a renumbering, not a change. Pick a year (or All): plan
+  changes, what came in up front after chargebacks, the residual a year gained or lost, and **May be adjusted**: a
+  like-plan change (Medicare Advantage to Medicare Advantage, Part D to Part D) paid as new business, which under CMS
+  rules usually earns renewal, so the carrier may take back the difference. *To check* lists those, the changes that
+  cost a chargeback and clients on their second change in a year; *New carrier* the moves between carriers. Then
+  carrier to carrier (how many clients moved and what it did to your pay) and by carrier (clients in and out, and the
+  residual a year that went with them). Each client opens their page (Back returns here); CSV. `switches.js` is the same file in HiStak.
 - **Referrals & households** — under Book & clients, who sends you business and the households with a
   coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
   seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:
@@ -343,6 +360,8 @@ your machine.
 ![Pay rates: Wellcare halved its Part D rate for 2026, two new policies paid under the carrier's rate, and each carrier's schedule by year](docs/screenshot-rates.png)
 
 ![Chargeback watch: $63,356 of advances could still come back, four policies showing trouble, and how much is earned month by month](docs/screenshot-watch.png)
+
+![Plan changes: eight clients moved to a new plan or carrier in 2026, $2,047 up front after chargebacks, four like-plan changes paid as new that a carrier may adjust](docs/screenshot-switches.png)
 
 ![Referrals & households: what referred clients earn you, who to thank, and who to ask next](docs/screenshot-referrals.png)
 
@@ -613,6 +632,7 @@ switching views lands at the top of the new one.
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Referrals** | Who referred whom (a client or a source) and what those clients have paid you, referrals to thank, the clients most worth asking, and households: each member's lines and the ones another member has that they don't. CSVs. |
 | **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
+| **Plan Changes** | Clients who moved to a new plan or carrier, by year: the new commission or renewal, any chargeback on the old policy, the residual a year before and after, like-plan changes paid as new that a carrier may adjust, carrier to carrier, by carrier. CSV. |
 | **Clients** | Every client with their policies, net earned and cross-sell openings; **CSV** of the filtered rows. A client's page has their policies and their **History**: every payment and status change, newest first, with what's coming up (anniversaries) and anything Carrier Check flagged. CSV. |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
 | **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |

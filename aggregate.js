@@ -8,6 +8,8 @@ const { buildRates } = require('./rates.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch } = require('./cbwatch.js');
 const { buildPayCalendar } = require('./paycal.js');
+const { buildSwitches } = require('./switches.js');
+const { linkCarrierCheck } = require('./fucheck.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -2447,6 +2449,9 @@ function buildSummary(allRecords, config) {
     tier: (_matMonths >= 12 && _matN >= 10) ? 'established' : (_matMonths < 3 || _matN < 5) ? 'new' : 'building',
   };
   const carrierCheck = buildCarrierCheck(records, pols, latestDate);
+  // A follow-up on a policy Carrier Check also flags says so (fucheck.js): the residual may be the carrier's late
+  // payment, not the client leaving.
+  linkCarrierCheck(followups.items, carrierCheck);
   return {
     generated: new Date().toISOString().slice(0, 19),
     all_years: allYears,
@@ -2459,6 +2464,8 @@ function buildSummary(allRecords, config) {
     cbwatch: buildCbWatch(pols, latestDate, { check: carrierCheck }),
     // Pay calendar (paycal.js): when each carrier pays residual, what's in this month, what's still to come, what's late
     paycal: buildPayCalendar(records, latestDate, { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []) }),
+    // Plan changes (switches.js): a client's move to a new policy, and what it did to your pay
+    switches: buildSwitches(records, latestDate, { family: productFamily }),
     // Pay rates (rates.js): each carrier's schedule learned from the statements, changes, payments under it
     rates: buildRates(records, latestDate, { family: productFamily,
       skip: new Set(carrierCheck.carriers.flatMap(c => c.items.map(i => i.policy))) }),

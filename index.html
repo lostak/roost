@@ -426,6 +426,42 @@ table.chk-t td.gap small .cw-by{display:block}
   .pc-per{display:inline;font-weight:500;font-size:11.5px;color:var(--on-surface-var)}
   .pc-st{grid-template-columns:64px minmax(0,1fr);gap:4px 8px}
 }
+/* Plan changes: what a client's switch to a new policy did to your pay */
+#swYear .chk-n,#swKind .chk-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--on-surface-var)}
+#swYear button.on .chk-n,#swKind button.on .chk-n{background:color-mix(in srgb,var(--primary-c) 22%,transparent);color:inherit}
+#swListCard{margin-bottom:18px}
+#swListCard .chk-more{margin-top:10px}
+#swMore[hidden]{display:none}
+.sw-list-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.sw-list-head h3{margin:0}
+#view-switches .tablecard table{min-width:0;width:100%}
+#view-switches .grid2{margin-bottom:18px}
+#view-switches .mon-foot a{color:var(--primary);font-weight:600}
+table.chk-t td.gap.sw-v{color:var(--on-surface)}
+table.chk-t td.gap.sw-v.sw-down{color:var(--neg)}
+table.chk-t td.sw-res b{font-weight:650}
+.sw-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:1px}
+.sw-tags .chk-tag{font-size:11px;padding:1px 7px}
+.sw-flow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--outline-var);font-size:13.5px}
+.sw-flow:last-child{border-bottom:none}
+.sw-flow b{font-weight:650}
+.sw-flow small{display:block;color:var(--on-surface-var);font-size:12px;line-height:1.45;margin-top:2px}
+.sw-flow .sw-amt{text-align:right;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sw-flow .sw-amt small{font-weight:500}
+.sw-arrow{color:var(--on-surface-var);font-weight:500;margin:0 4px}
+table.sw-car td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
+@media(min-width:641px){table.sw-car th,table.sw-car td{text-align:left;vertical-align:top}
+  table.sw-car th.num,table.sw-car td.num{text-align:right}}
+@media(max-width:640px){
+  #swKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #swKpis .card{padding:14px}
+  #swKpis .kpi .val{font-size:22px}
+  #swYear{order:3;flex-basis:100%;display:flex}
+  #swYear button{flex:1 1 auto;padding:8px 6px}
+  #swKind{flex-basis:100%;display:flex}
+  #swKind button{flex:1 1 auto;padding:8px 6px}
+  #swTable td.gap small{max-width:140px;margin-left:auto;text-align:right}
+}
 /* Referrals & households */
 .ref-rec{margin-bottom:24px}
 .ref-rec h3{margin:0 0 12px}
@@ -1254,6 +1290,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fu-client a:hover,.fu-client a:focus-visible{color:var(--accent);text-decoration:underline}
 .fu-meta{font-size:12.5px;color:var(--on-surface-var);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fu-why{font-size:13px;line-height:1.45;margin-top:5px}
+.fu-chk{font-size:12.5px;line-height:1.5;margin-top:7px;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.fu-chk .chk-tag{font-size:11px;padding:1px 7px;margin-right:2px}
+.fu-chk a{color:var(--primary);font-weight:600;white-space:nowrap}
 .fu-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right}
 .fu-amt{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .fu-amt-l{font-size:11.5px;color:var(--on-surface-var)}
@@ -1502,7 +1541,7 @@ body.dark .fu-k-lapse{--fu-c:#b0a4ff}body.dark .fu-k-cross_sell{--fu-c:#45d6a2}
 .conv-excl td{color:var(--on-surface-var)}
 .conv-excl td:not(:last-child){text-decoration:line-through}
 .conv-x{display:inline-block;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--surface-3);color:var(--on-surface)}
-body:not(.dark) #chkKind button.on .chk-n,body:not(.dark) #cwKind button.on .chk-n{background:color-mix(in srgb,#000 24%,transparent)}
+body:not(.dark) #chkKind button.on .chk-n,body:not(.dark) #cwKind button.on .chk-n,body:not(.dark) #swYear button.on .chk-n,body:not(.dark) #swKind button.on .chk-n{background:color-mix(in srgb,#000 24%,transparent)}
 body:not(.dark) .chk-tag.k-missed,body:not(.dark) .chk-tag.k-likely{color:color-mix(in srgb,var(--neg) 82%,#000)}
 body:not(.dark) .revrow-ic{color:color-mix(in srgb,var(--accent) 52%,#000)}
 body:not(.dark) .revrow-ic.bad{color:#b3261e}
@@ -1674,6 +1713,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="cat-book" title="Book &amp; clients overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
         <a data-view="retention"><span class="ic">&#9851;&#65038;</span><span class="lbl">Retention</span></a>
+        <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
         <a data-view="value"><span class="ic">&#9878;&#65038;</span><span class="lbl">Book Value</span></a>
         <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
       </div>
@@ -1831,6 +1871,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('clients')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9787;&#65038;</span><span class="hc-t">Clients</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Households, cross-sell, and who you serve.</div></div>
           <div class="hubcard" onclick="gotoView('retention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9851;&#65038;</span><span class="hc-t">Retention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Persistency and what's lapsing.</div></div>
+          <div class="hubcard" onclick="gotoView('switches')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8644;</span><span class="hc-t">Plan Changes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">When a client moves to a new plan or carrier: the new commission, any chargeback, the residual before and after.</div></div>
           <div class="hubcard" onclick="gotoView('value')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9878;&#65038;</span><span class="hc-t">Book Value</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What your in-force book is worth.</div></div>
           <div class="hubcard" onclick="gotoView('referrals')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9741;</span><span class="hc-t">Referrals &amp; households</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Who sends you business, who to thank and ask, and household coverage gaps.</div></div>
         </div>
@@ -3080,6 +3121,40 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <p class="hint mon-foot">How it&rsquo;s worked out: each carrier&rsquo;s rhythm comes from the statements its residual was on. A carrier on most statements pays <b>every week</b>; one that pays once a month usually lands on the same days, learned from the last six months it paid (plus a statement&rsquo;s grace before it counts as late). Its usual month is the middle of those six months. A carrier with nothing for three of its cycles has stopped (every policy with it lapsed or moved) and isn&rsquo;t expected. Everything is as of your newest statement. Payments that didn&rsquo;t come in for one policy are on <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a>; missing statements are on <a href="#/review" onclick="gotoView('review');return false">Review</a>.</p>
       </section>
 
+      <!-- PLAN CHANGES (switches.js; the same view as HiStak's) -->
+      <section class="view" id="view-switches">
+        <div class="mon-head">
+          <h2 class="section">Plan changes</h2>
+          <div class="seg" id="swYear" role="group" aria-label="Which year"></div>
+          <div class="mon-acts"><button class="btn ghost" id="swCsvBtn" onclick="exportSwitchesCsv()" title="Download the plan changes as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede">When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp), your pay changes three ways: the new policy may pay a new initial commission or only renewal, the old one may be charged back, and its residual moves to the new one. Here&rsquo;s each change on your statements, and what it did.</p>
+        <p class="mon-note" id="swNote" role="note" hidden></p>
+        <div class="kpis" id="swKpis"></div>
+        <div class="card chart-card" id="swListCard">
+          <div class="sw-list-head">
+            <h3 id="swListTitle">Every change</h3>
+            <div class="seg" id="swKind" role="group" aria-label="What to show"><button data-k="all" class="on" aria-pressed="true">All</button><button data-k="check" aria-pressed="false">To check</button><button data-k="carrier" aria-pressed="false">New carrier</button></div>
+          </div>
+          <p class="hint" id="swListHint"></p>
+          <div class="tablecard"><table class="chk-t" id="swTable"></table></div>
+          <button class="btn ghost chk-more" id="swMore" hidden onclick="swShowAll()">Show all</button>
+        </div>
+        <div class="grid2">
+          <div class="card chart-card" id="swFlowCard">
+            <h3>Carrier to carrier</h3>
+            <p class="hint">Where clients moved, how many, and what it did to your pay.</p>
+            <div id="swFlows"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>By carrier</h3>
+            <p class="hint">Clients who moved to each carrier and away from it, and the residual a year that went with them.</p>
+            <div class="tablecard"><table class="mcards sw-car" id="swCarriers"></table></div>
+          </div>
+        </div>
+        <p class="hint mon-foot">How it&rsquo;s worked out: a change is a policy that ended (charged back, or its residual stopped) and a newer one for the same client in the same line that started around then (from five months before the old one&rsquo;s last payment to six months after). Medicare Advantage and Med Supp count as one line. A new number for the same plan with the same carrier and no new commission is a renumbering, not a change. The residual a year is each policy&rsquo;s average payment times how often it paid. Under CMS rules, a move to a like plan (Medicare Advantage to Medicare Advantage, Part D to Part D) usually earns renewal, not a new initial commission; your carrier contracts have the details. Policies charged back are on <a href="#/chargebacks" onclick="gotoView('chargebacks');return false">Chargebacks</a>, advances still in a window on <a href="#/watch" onclick="gotoView('watch');return false">Chargeback watch</a>.</p>
+      </section>
+
       <!-- REFERRALS & HOUSEHOLDS (referrals.js; the same view as HiStak's) -->
       <section class="view" id="view-referrals">
         <div class="mon-head">
@@ -3694,6 +3769,7 @@ const VIEW_STEPS=[
   ()=>renderCbWatch(),
   ()=>renderPayCal(),
   ()=>renderReferrals(),
+  ()=>renderSwitches(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -5317,6 +5393,7 @@ const TOUR_STEPS=[
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money</b>.',view:'paycal'},
+  {ic:'&#8644;',t:'Plan changes',b:'When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp): the new initial commission or renewal, any chargeback on the old one, the residual a year before and after, and the like-plan changes paid as new that a carrier may adjust. Under <b>Book &amp; clients</b>.',view:'switches'},
   {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Book &amp; clients</b>.',view:'referrals'},
   {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
@@ -5516,7 +5593,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',referrals:'referrals',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',referrals:'referrals',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -5741,6 +5818,20 @@ function fuWhen(it){
   if(it.kind==='ma_window') return it.days_left<=0?'Last day':(it.days_left+' day'+(it.days_left===1?'':'s')+' left');
   return '';
 }
+// A follow-up on a policy Carrier Check also flags (it.check, from fucheck.js, the same file as HiStak's): a residual
+// that didn't come in may be the carrier's late payment, not the client leaving, so say so and link there.
+function fuChkHtml(it){
+  const c=it.check; if(!c) return '';
+  const who=esc(c.carrier||'the carrier');
+  return `<div class="fu-chk"><span class="chk-tag k-${esc(c.kind)}">Carrier Check: ${esc(c.label||c.kind)}</span> `
+    +(c.ask==='carrier'?`${c.gap>0?fmt0(c.gap)+' that should have come in. ':''}${c.batch?`${who} missed most of its policies at once: likely a late carrier payment.`:`It may be ${who}&rsquo;s late payment, not the client leaving.`} Check with ${who} first.`
+      :esc(c.why||''))
+    +` <a href="${chkRoute(c.carrier)}" class="fu-chk-a" data-carrier="${esc(encodeURIComponent(c.carrier||''))}">Open Carrier Check &rarr;</a></div>`;
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a.fu-chk-a'); if(!a) return;
+  e.preventDefault(); openCheck(decodeURIComponent(a.dataset.carrier||''));
+});
 function fuItemHtml(it,compact){
   const k=FU_KINDS[it.kind]||FU_KINDS.cross_sell, open=it.status==='open';
   const meta=[it.carrier,(it.product||'').slice(0,34),it.policy].filter(Boolean).map(esc).join(' &middot; ');
@@ -5756,7 +5847,7 @@ function fuItemHtml(it,compact){
       <div class="fu-top"><span class="fu-tag">${k.tag}</span>${when?`<span class="fu-when">${when}</span>`:''}</div>
       ${compact?'':`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${esc(it.client)}</a></div>`}
       ${meta?`<div class="fu-meta">${meta}</div>`:''}
-      <div class="fu-why">${why}</div>
+      <div class="fu-why">${why}</div>${fuChkHtml(it)}
     </div>
     <div class="fu-side">
       ${it.amount!=null&&it.amount>0?`<div class="fu-amt">${fmt0(it.amount)}</div><div class="fu-amt-l">${k.amt}</div>`:''}
@@ -5826,11 +5917,11 @@ function followupsCsvRows(rows){
   return rows.map(it=>{ const k=FU_KINDS[it.kind]||FU_KINDS.cross_sell, amt=it.amount!=null&&it.amount>0;
     return [k.label,ST[it.status]||it.status,it.client,it.carrier,it.product,it.policy,amt?it.amount:null,amt?k.csv:'',
       it.date||'',it.due||'',it.kind==='ma_window'?it.days_left:null,it.kind==='cross_sell'?it.family:'',it.kind==='cross_sell'?it.missing:'',
-      fuWhyText(it),it.done_at||'',it.until||'']; });
+      fuWhyText(it),it.done_at||'',it.until||'',(it.check&&it.check.text)||'']; });
 }
 function exportFollowupsCsv(){
   const rows=fuRows(); if(!rows.length) return;
-  const head=['Type','Status','Client','Carrier','Product','Policy','Amount','Amount is','Date','Window closes','Days left','Has','Missing','Why call','Done on','Snoozed until'];
+  const head=['Type','Status','Client','Carrier','Product','Policy','Amount','Amount is','Date','Window closes','Days left','Has','Missing','Why call','Done on','Snoozed until','Carrier Check'];
   const tag=(fuKind!=='all'?'-'+fuKind.replace('_','-'):'')+(fuShowAll?'-all':'');
   return saveTextFile(`roost-followups${tag}-${isoToday()}.csv`,toCsv(head,followupsCsvRows(rows)),'text/csv');
 }
@@ -7781,6 +7872,107 @@ function renderPayCal(){
   });
 })();
 
+// ================= PLAN CHANGES =================
+// DATA.switches comes from switches.js (buildSwitches, the same file in Roost and HiStak): each time a client moved from
+// one policy to a newer one in the same line (a new plan, a new carrier, Medicare Advantage to a Med Supp), with the new
+// initial commission, any chargeback on the old policy, and the residual a year before and after; carrier to carrier and
+// by carrier, for each year. Everything is as of the newest statement.
+const SW_FLAG={like_new:['May be adjusted','check'],clawed:['Charged back','likely'],twice:['2nd change in a year','short'],renewal:['Paid at renewal','early'],waiting:['Residual not started','']};
+const SW_KIND={all:'Every change',check:'To check',carrier:'To a new carrier'};
+const SW_SHOW=12;
+let _swYear=null, _swKind='all', _swAll=false;
+function swData(){ return (DATA&&DATA.switches)||{as_of:null,items:[],years:[],by_year:{},flows:[],carriers:[],renumbered:0,
+  totals:{count:0,carrier_changed:0,advance:0,clawed:0,upfront:0,before:0,after:0,yearly:0,known:0,waiting:0,flags:{},like_new_advance:0}}; }
+// The year on show: the one picked, else the newest with a change ('all' for every year).
+function swYearNow(W){ const ys=(W&&W.years)||[]; return _swYear==='all'||ys.includes(Number(_swYear))?String(_swYear):(ys.length?String(ys[0]):'all'); }
+function swCheck(i){ return i.flags.includes('like_new')||i.flags.includes('clawed')||i.flags.includes('twice'); }
+function swRows(W,y,k){ return ((W&&W.items)||[]).filter(i=>(y==='all'||String(i.year)===String(y))&&(k==='check'?swCheck(i):k==='carrier'?i.carrier_changed:true)); }
+function swSigned(n){ n=Math.round(Number(n)||0); return (n>0?'+':n<0?'−':'')+fmt0(Math.abs(n)); }
+function swLine(f){ return f==='Part D (PDP)'?'Part D':f; }
+// Why a change is worth a look, in plain words (the list escapes it; the CSV uses it as is).
+function swWhy(i){
+  const out=[];
+  if(i.flags.includes('like_new')) out.push(`${swLine(i.from.family)} to ${swLine(i.to.family)} is a like-plan change: under CMS rules it usually earns renewal, not a new initial commission, so ${i.to.carrier} may take back part of the ${fmt(i.advance)}.`);
+  if(i.flags.includes('renewal')) out.push(i.change==='like'?'Paid at the renewal rate, as CMS has it for a like-plan change: no new initial commission.':'No new initial commission on it.');
+  if(i.flags.includes('clawed')) out.push(`${i.from.carrier} charged back ${fmt(-i.clawed)} on the old policy.`);
+  if(i.flags.includes('twice')) out.push('The client’s second change in this line within a year: carriers watch for churn, and an early change risks a chargeback.');
+  if(i.flags.includes('waiting')) out.push('The new policy hasn’t paid residual yet.');
+  return out.join(' ');
+}
+function swShowAll(){ _swAll=true; renderSwitches(); }
+function exportSwitchesCsv(){
+  const W=swData(), y=swYearNow(W), rows=swRows(W,y,_swKind); if(!rows.length) return;
+  const csv=toCsv(['Client','Date','Line','From carrier','From product','From policy','Old policy ended','To carrier','To product','To policy','New carrier','Paid as',
+    'New initial commission','Charged back on the old','Up front','Residual a year before','Residual a year after','Change a year','To check','Why'],
+    rows.map(i=>[i.client,i.date,i.line,i.from.carrier,i.from.product,i.from.policy,i.ended,i.to.carrier,i.to.product,i.to.policy,i.carrier_changed?'Yes':'No',
+      i.pay==='new'?'New business':'Renewal',i.advance,i.clawed,i.upfront,i.before,i.after,i.yearly,i.flags.map(f=>SW_FLAG[f][0]).join('; '),swWhy(i)]));
+  return saveTextFile(`${APP_TAG}-plan-changes${y==='all'?'':'-'+y}-${W.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function renderSwitches(){
+  const tbl=$('#swTable'); if(!tbl) return;
+  const W=swData(), y=swYearNow(W), k=SW_KIND[_swKind]?_swKind:'all', all=swRows(W,y,'all'), rows=swRows(W,y,k);
+  const T=y==='all'?W.totals:(W.by_year[y]||W.totals), F=T.flags||{}, ys=W.years||[];
+  const note=$('#swNote'), stale=annStale({as_of:W.as_of},isoToday());
+  note.hidden=!stale;
+  if(stale) note.innerHTML=`<b>As of your newest statement, ${fmtDate(W.as_of)} (${stale} days ago).</b> A residual that stopped since then isn&rsquo;t counted yet: <a href="#" class="sw-up">add newer statements</a> to bring this up to date.`;
+  const yb=$('#swYear'); yb.hidden=!ys.length;
+  yb.innerHTML=ys.map(x=>[String(x),String(x),(W.by_year[x]||{}).count||0]).concat([['all','All',(W.totals||{}).count||0]])
+    .map(([v,l,n])=>`<button data-y="${v}" class="${v===y?'on':''}" aria-pressed="${v===y}">${l} <span class="chk-n">${n}</span></button>`).join('');
+  const counts={all:all.length,check:all.filter(swCheck).length,carrier:all.filter(i=>i.carrier_changed).length};
+  document.querySelectorAll('#swKind button').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+    b.innerHTML=`${{all:'All',check:'To check',carrier:'New carrier'}[b.dataset.k]} <span class="chk-n">${counts[b.dataset.k]||0}</span>`; });
+  $('#swCsvBtn').disabled=!rows.length;
+  const yl=y==='all'?'all years':y;
+  $('#swKpis').innerHTML=[
+    [`Plan changes · ${yl}`,String(T.count||0),T.count?`${T.carrier_changed} to a new carrier, ${T.count-T.carrier_changed} with the same one`:'no client changed policies',''],
+    ['Up front',swSigned(T.upfront),T.count?`${fmt0(T.advance)} new commission${T.clawed<0?`, ${fmt0(-T.clawed)} charged back`:''}`:'new commission less chargebacks',''],
+    ['Residual a year',T.known?swSigned(T.yearly):'—',T.known?`${fmt0(T.before)} before, ${fmt0(T.after)} after${T.waiting?`; ${T.waiting} not started yet`:''}`:T.waiting?`${T.waiting} not started yet`:'nothing to compare yet',''],
+    ['May be adjusted',String(F.like_new||0),F.like_new?`${fmt0(T.like_new_advance)} paid as new on like-plan changes`:'no like-plan change paid as new',F.like_new?' gold':''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  $('#swListTitle').textContent=SW_KIND[k];
+  $('#swListHint').textContent={all:'Newest first: what the new policy paid up front (less any chargeback on the old one), and the residual a year before and after.',
+    check:'Like-plan changes paid as new business (the carrier may adjust them), changes that cost a chargeback, and clients on their second change in a year.',
+    carrier:'Clients who moved to another carrier.'}[k]+(k==='all'&&W.renumbered?` ${chkPlural(W.renumbered,'policy','policies')} renumbered with the same plan and carrier aren’t counted.`:'');
+  const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
+  const shown=_swAll||rows.length<=SW_SHOW+5?rows:rows.slice(0,SW_SHOW);
+  tbl.innerHTML=rows.length
+    ? `<thead><tr><th>Client</th><th>What changed</th><th class="num">Residual a year</th><th class="num">Up front</th></tr></thead><tbody>`
+      +shown.map(i=>{ const tags=(i.carrier_changed?['<span class="chk-tag">New carrier</span>']:[]).concat(i.flags.map(f=>`<span class="chk-tag${SW_FLAG[f][1]?' k-'+SW_FLAG[f][1]:''}">${SW_FLAG[f][0]}</span>`)), why=swWhy(i);
+        return `<tr><td class="who mc-title mc-1">${swWho(i,known)}<small>${fmtDate(i.date)} &middot; ${esc(i.line)}</small></td>`
+          +`<td class="what mc-full">${tags.length?`<div class="sw-tags">${tags.join('')}</div>`:''}<small>${esc(i.from.carrier)} ${esc(i.from.product)}<span class="sw-arrow">&rarr;</span>${esc(i.to.carrier)} ${esc(i.to.product)}.${why?' '+esc(why):''}</small></td>`
+          +`<td class="num sw-res mc-wide" data-label="Residual a year">${fmt0(i.before)} &rarr; <b>${i.after==null?'not started':fmt0(i.after)}</b></td>`
+          +`<td class="num gap sw-v mc-r mc-2${i.upfront<0?' sw-down':''}" data-label="Up front">${swSigned(i.upfront)}<small>${i.yearly==null?'residual not started':swSigned(i.yearly)+' a year'}</small></td></tr>`; }).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>${!(W.items||[]).length?`No plan changes on your statements${W.as_of?` through ${fmtDate(W.as_of)}`:''}: no client has moved from one policy to a newer one in the same line.`
+        :k==='check'?'Nothing to check here: no like-plan change paid as new, no chargeback, no second change in a year.'
+        :k==='carrier'?'No client moved to another carrier.':'No plan changes in this year.'}</td></tr></tbody>`;
+  const more=$('#swMore'); more.hidden=shown.length===rows.length; more.textContent=`Show all ${rows.length}`;
+  const FL=y==='all'?(W.flows||[]):((W.by_year[y]||{}).flows||[]), CR=y==='all'?(W.carriers||[]):((W.by_year[y]||{}).carriers||[]);
+  $('#swFlows').innerHTML=FL.length
+    ? FL.slice(0,8).map(f=>`<div class="sw-flow"><div><b>${esc(f.from)}</b><span class="sw-arrow">&rarr;</span><b>${esc(f.to)}</b><small>${chkPlural(f.count,'client','clients')}${f.from===f.to?', a new plan with the same carrier':''}</small></div>`
+        +`<div class="sw-amt">${swSigned(f.upfront)} up front<small>${f.known?swSigned(f.yearly)+' residual a year':'residual not started'}</small></div></div>`).join('')
+      +(FL.length>8?`<p class="hint">And ${FL.length-8} more in the CSV.</p>`:'')
+    : '<p class="hint">No client moved in this period.</p>';
+  $('#swCarriers').innerHTML=CR.length
+    ? `<thead><tr><th>Carrier</th><th class="num">Moved in</th><th class="num">Moved away</th><th class="num">Residual a year</th></tr></thead><tbody>`
+      +CR.map(c=>`<tr><td class="mc-head"><b>${esc(c.carrier)}</b>${c.stayed?`<small>${chkPlural(c.stayed,'client','clients')} to a new plan with it</small>`:''}</td><td class="num" data-label="Moved in">${c.in}</td><td class="num" data-label="Moved away">${c.out}</td>`
+        +`<td class="num" data-label="Residual a year">${c.in||c.out?`<b>${swSigned(c.net)}</b><small>${fmt0(c.gained)} in, ${fmt0(c.lost)} out</small>`:'&mdash;'}</td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>No client moved in this period.</td></tr></tbody>`;
+}
+function swWho(i,known){ return known.has(i.client)
+  ? `<a href="#/client/${esc(encodeURIComponent(i.client))}" class="chk-cli" data-client="${esc(encodeURIComponent(i.client))}">${titleize(i.client)}</a>`
+  : `<b>${titleize(i.client)}</b>`; }
+(function wireSwitches(){
+  const v=document.getElementById('view-switches'); if(!v) return;
+  segPick('#swKind','k',x=>{ _swKind=SW_KIND[x]?x:'all'; _swAll=false; renderSwitches(); });
+  v.addEventListener('click',e=>{
+    const yb=e.target.closest('#swYear button'); if(yb){ _swYear=yb.dataset.y; _swAll=false; renderSwitches(); return; }
+    const cli=e.target.closest('a.chk-cli');
+    if(cli){ e.preventDefault(); const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+      openClient(decodeURIComponent(cli.dataset.client),null,'switches'); return; }   // Back returns here
+    if(e.target.closest('a.sw-up')){ e.preventDefault(); openUpload(); }
+  });
+})();
+
 // ================= REFERRALS & HOUSEHOLDS =================
 // DATA.referrals comes from referrals.js (buildReferrals, the same file in Roost and HiStak): referred clients and
 // what they've paid, rolled up to whoever sent them; new referrals to thank; the clients most worth asking; the
@@ -8649,6 +8841,7 @@ function cmdkCommands(){
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
     {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
+    {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},
