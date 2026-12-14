@@ -236,6 +236,9 @@ your machine.
   cost a chargeback and clients on their second change in a year; *New carrier* the moves between carriers. Then
   carrier to carrier (how many clients moved and what it did to your pay) and by carrier (clients in and out, and the
   residual a year that went with them). Each client opens their page (Back returns here); CSV. `switches.js` is the same file in HiStak.
+  A move found here is the replacement everywhere else too: the client isn't "residual stopped, nothing has replaced
+  it" on Follow-ups (they're listed under **Moved, not lost** with a note like "Moved to Med Supp with Aetna — not
+  lost"), Chargeback watch says where they went, and they don't count against persistency or as a lapse.
 - **Referrals & households** — under Book & clients, who sends you business and the households with a
   coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
   seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:

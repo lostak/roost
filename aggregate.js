@@ -2,13 +2,13 @@
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const { buildClientSummaries } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
-const { buildFollowups } = require('./followups.js');
+const { buildFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch } = require('./cbwatch.js');
 const { buildPayCalendar } = require('./paycal.js');
-const { buildSwitches } = require('./switches.js');
+const { buildSwitches, applyMoves, movedList } = require('./switches.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
@@ -866,7 +866,8 @@ function buildClientHistory(records, pols) {
     for (const [d, a] of sortedEntries(L.chargebacks)) if (Math.abs(a) >= 0.005) ev.push({ k: 'chargeback', p: p.policy, d, a: round2(a) });
     // How it ends (or what it's waiting for).
     const lastLine = [L.advances, L.residual, L.chargebacks].reduce((m, x) => { for (const d of x.keys()) if (d > m) m = d; return m; }, '');
-    if (p.loss_type === 'rewrite' && p.rewritten_into) ev.push({ k: 'rewritten', p: p.policy, d: p.lastResidual || lastLine || p.firstAdvance, to: p.rewritten_into });
+    if (p.loss_type === 'rewrite' && p.rewritten_into) ev.push({ k: 'rewritten', p: p.policy, d: p.lastResidual || lastLine || p.firstAdvance, to: p.rewritten_into,
+      ...(p.moved ? { moved: p.moved.note } : {}) });
     else if (!p.hasChargeback && p.status === 'No' && p.lastResidual) ev.push({ k: 'stopped', p: p.policy, d: p.lastResidual });
     else if (p.status === 'Yes' && !pays.length && p.family === 'Medicare Advantage' && p.firstAdvance)
       ev.push({ k: 'waiting', p: p.policy, d: p.firstAdvance, from: `${Number(p.firstAdvance.slice(0, 4)) + 1}-01` });
@@ -1607,6 +1608,13 @@ function buildSummary(allRecords, config) {
       });
     }
   }
+  // Plan changes (switches.js) count as the replacement too: a client who went from Medicare Advantage to a Med Supp,
+  // or to a like plan that paid only renewal, moved; they didn't leave. Applied before the counts below, so
+  // persistency, the rewrite split, Follow-ups, Chargeback watch, the season planner and client history all agree
+  // with Plan changes (applyMoves, the same file in Roost and HiStak).
+  const switches = buildSwitches(records, latestDate, { family: productFamily });
+  applyMoves(pols, switches);
+  for (const p of pols) if (p.moved && p.policy) polLoss[p.policy] = p.loss_type;
   rewriteEvents.sort((a, b) => (a.new_start < b.new_start ? 1 : -1));
   const rwFam = {};
   for (const e of rewriteEvents) {
@@ -1752,6 +1760,9 @@ function buildSummary(allRecords, config) {
   // Follow-ups: who to call (MA still in its 90-day window, fresh chargebacks, residual that stopped, cross-sell),
   // with the done / snoozed marks saved in the profile (followups.js; the same list HiStak builds).
   const followups = buildFollowups({ pols, clientList, latestDate, state: (config.profile || {}).followups, today: config.today });
+  // Clients whose residual stopped (or who were charged back) because they moved to a new plan: not on the call list,
+  // shown under it with a note so the agent sees why (switches.js movedList).
+  followups.moved = movedList(pols, latestDate, { stopDays: RECENT_STOP_DAYS, cbDays: RECENT_CB_DAYS });
 
   // ================= audit & reconciliation =================
   // Trust checks: does the summed net match the printed year-to-date? Are there
@@ -2465,7 +2476,7 @@ function buildSummary(allRecords, config) {
     // Pay calendar (paycal.js): when each carrier pays residual, what's in this month, what's still to come, what's late
     paycal: buildPayCalendar(records, latestDate, { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []) }),
     // Plan changes (switches.js): a client's move to a new policy, and what it did to your pay
-    switches: buildSwitches(records, latestDate, { family: productFamily }),
+    switches,
     // Pay rates (rates.js): each carrier's schedule learned from the statements, changes, payments under it
     rates: buildRates(records, latestDate, { family: productFamily,
       skip: new Set(carrierCheck.carriers.flatMap(c => c.items.map(i => i.policy))) }),

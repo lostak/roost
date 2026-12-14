@@ -1072,7 +1072,23 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Plan changes[^\n]*gotoView\('switches'\)/.test(js), 'Search finds it');
   ok(/t:'Plan changes'[^\n]*view:'switches'\}/.test(js), 'the tour shows it');
   ok(/switches:'Plan changes'/.test(js), 'Back from a client opened here says where it returns');
-  ok(/switches: buildSwitches\(records, latestDate, \{ family: productFamily \}\)/.test(rd('aggregate.js')), 'the summary carries it');
+  ok(/const switches = buildSwitches\(records, latestDate, \{ family: productFamily \}\);\n  applyMoves\(pols, switches\);/.test(rd('aggregate.js'))
+    && /\n    switches,\n/.test(rd('aggregate.js')), 'the summary carries it, built before the loss counts so a move counts as the replacement');
+  {
+    const agg = rd('aggregate.js');
+    ok(agg.indexOf('applyMoves(pols, switches)') < agg.indexOf('const residualStopPols') && agg.indexOf('applyMoves(pols, switches)') < agg.indexOf('const followups = buildFollowups'),
+      'moves are applied before the rewrite split, persistency and Follow-ups');
+    ok(/followups\.moved = movedList\(pols, latestDate, \{ stopDays: RECENT_STOP_DAYS, cbDays: RECENT_CB_DAYS \}\);/.test(agg), 'Follow-ups carries the moved clients');
+    ok(/\.\.\.\(p\.moved \? \{ moved: p\.moved\.note \} : \{\}\)/.test(agg), "client history's rewritten event carries the move");
+    const fr = js.match(/function renderFollowups\(\)[\s\S]*?\n\}/)[0];
+    ok(/\$\('#fuMoved'\)[^\n]*fuMovedHtml\(\)/.test(fr), 'Follow-ups draws Moved, not lost under the call list');
+    ok(page.includes('<div id="fuMoved"></div>'), 'the Follow-ups view has #fuMoved');
+    const mh = js.match(/function fuMovedHtml\(\)[\s\S]*?\n\}/)[0];
+    ok(/esc\(r\.note\)/.test(mh) && /esc\(r\.client\)/.test(mh), 'each moved row shows its note, escaped');
+    ok(/fuOpenMoved\(\$\{i\}\)/.test(mh) && /gotoView\('switches'\)/.test(mh), 'a moved row opens the client; the card links to Plan changes');
+    ok(/e\.moved\?\{t:`Moved to \$\{histPolLabel\(to\)\}`/.test(js), "client history says Moved to, not Rewritten as");
+    ok(/#view-followups \.hint\{font-size:12\.5px;line-height:1\.5;color:var\(--on-surface-var\)\}/.test(page), "Follow-ups' footnotes read as small print, not body text");
+  }
   ok(/linkCarrierCheck\(followups\.items, carrierCheck\);/.test(rd('aggregate.js')), 'follow-ups are linked to Carrier Check in the summary');
   ok(/\$\{fuChkHtml\(it\)\}/.test(js.match(/function fuItemHtml\([\s\S]*?\n\}/)[0]), 'a follow-up shows its Carrier Check note');
   ok(!/onclick/.test(js.slice(js.indexOf('function fuChkHtml('), js.indexOf('function fuItemHtml('))) && /a\.fu-chk-a/.test(js), 'its link carries the carrier as data (a delegated listener opens Carrier Check)');

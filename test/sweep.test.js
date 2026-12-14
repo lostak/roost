@@ -168,6 +168,24 @@ async function openPage(browser, book, width, errors, scheme) {
         const fc = await page.evaluate(() => { location.hash = '#/followups'; applyRoute();
           const n = document.querySelector('#fuList .fu-chk'); return n ? { text: n.textContent, link: !!n.querySelector('a') } : null; });
         ok(fc && /Carrier Check: Missed/.test(fc.text) && /late payment, not the client leaving/.test(fc.text) && fc.link, `${at}: a follow-up Carrier Check flags says so, with a link`);
+        // A client Plan changes shows moving to another line (the demo book's Tester, David: Medicare Advantage to a Med Supp)
+        // is no "residual stopped" call: Follow-ups lists them under Moved, not lost, and Chargeback watch says where they went
+        const mv = await page.evaluate(() => { location.hash = '#/followups'; applyRoute();
+          const card = document.querySelector('#fuMoved .fu-moved'), W = document.documentElement.clientWidth;
+          const row = card && [...card.querySelectorAll('.fu-mv')].find(x => /TESTER, DAVID/i.test(x.textContent));
+          const r = { card: !!card, note: row ? row.querySelector('.fu-why').textContent : '',
+            calls: [...document.querySelectorAll('#fuList .fu-k-lapse .fu-client, #fuList .fu-k-chargeback .fu-client')].map(e => e.textContent.trim()).filter(t => /TESTER, DAVID/i.test(t)).length,
+            inside: !!card && [...card.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= W + 1), link: !!(card && card.querySelector('.hint a')) };
+          if (row) { row.querySelector('.fu-client a').click(); r.opened = (document.querySelector('.view.active') || {}).id; }
+          location.hash = '#/watch'; applyRoute();
+          const cw = [...document.querySelectorAll('#cwTable tr')].find(x => /TESTER, DAVID/i.test(x.textContent));
+          r.cw = cw ? cw.textContent : '';
+          return r; });
+        ok(mv.card && mv.link && /Moved to Med Supp with Aetna \u2014 not lost/.test(mv.note), `${at}: Follow-ups lists the move under Moved, not lost, with its note and a link to Plan changes`);
+        ok(mv.calls === 0, `${at}: ... and not as a residual-stopped call`);
+        ok(mv.inside, `${at}: the Moved, not lost card fits the screen`);
+        ok(mv.opened === 'view-client', `${at}: a moved client's name opens the client`);
+        ok(/Moved to Med Supp with Aetna/.test(mv.cw) && !/nothing has replaced/.test(mv.cw), `${at}: Chargeback watch says the client moved, not that nothing replaced the policy`);
       }
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
       ok(views.length > 35, `${at}: the menu lists ${views.length} views`);
