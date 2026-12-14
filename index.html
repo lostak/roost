@@ -82,13 +82,20 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--surface);
 .nav a:hover:not(.active){background:var(--surface-3)}
 .navbadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#b3261e;color:#fff;
   font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1}
-.navgroup{margin:4px 0}
-.navgroup-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px;cursor:pointer;
-  border-radius:12px;user-select:none;color:var(--on-surface-var);
-  font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;opacity:.8}
-.navgroup-header:hover{background:var(--surface-3);opacity:1}
+/* The menu: Home, Overview, Review and Follow-ups, then three sections (Money, Book, Clients). Money and Book hold
+   groups that open one at a time; Clients is three links, always showing. */
+.navsec{padding:14px 16px 4px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
+.navsec::before{content:'';display:block;height:1px;background:var(--outline-var);margin:0 0 12px -4px}
+.navgroup{margin:1px 0}
+.navgroup-header{display:flex;align-items:center;gap:14px;padding:9px 16px;cursor:pointer;
+  border-radius:14px;user-select:none;color:var(--on-surface-var);font-size:14px;font-weight:500}
+.navgroup-header .ic{width:22px;text-align:center;font-size:15px}
+.navgroup-header .lbl{flex:1}
+.navgroup-header:hover{background:var(--surface-3)}
 .navgroup-header .arrow{font-size:10px;transition:transform .18s}
-.navgroup-items{margin:2px 0 2px 8px;padding-left:6px;border-left:1px solid var(--outline-var)}
+.navgroup:not(.collapsed) .navgroup-header{color:var(--on-surface);font-weight:600}
+.navgroup-items{margin:2px 0 6px 8px;padding-left:6px;border-left:1px solid var(--outline-var)}
+.navgroup-items a{padding:8px 16px}
 .navgroup.collapsed .navgroup-items{display:none}
 .navgroup.collapsed .navgroup-header .arrow{transform:rotate(-90deg)}
 .navgroup.hasactive .navgroup-header{color:var(--primary);opacity:1}
@@ -144,6 +151,8 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .hubcard .hc-arrow{color:var(--on-surface-var);transition:transform .12s}
 .hubcard:hover .hc-arrow{transform:translateX(3px);color:var(--accent)}
 .hubcard .hc-d{color:var(--on-surface-var);font-size:12.5px;margin-top:7px;line-height:1.45}
+.hub-also{margin:18px 2px 0}
+.hub-also a{color:var(--primary);font-weight:600}
 /* welcome / home */
 .wel-hero{background:var(--grad-brand);color:#fff;border-radius:22px;padding:28px 26px 26px;box-shadow:var(--shadow-2);position:relative;overflow:hidden}
 .wel-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(360px 200px at 90% -30%,rgba(255,255,255,.2),transparent 70%);pointer-events:none}
@@ -731,7 +740,13 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 /* Year-end report + 1099 check */
 .ye-mo{font-weight:400;color:var(--on-surface-var);font-size:12px;margin-left:4px}
 #yeQtrTable td.when{white-space:nowrap}
-#ye1099Card,#yeCpaCard{margin-bottom:24px}
+#ye1099Card,#yeCpaCard,#yeDpCard{margin-bottom:24px}
+/* Year-end: what carrier disputes brought in during the year, and what was still open at its end */
+#yeDpTable{margin-top:2px}
+#yeDpTable td small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px}
+.ye-dp-note{margin:14px 0 0}
+.ye-dp-go{margin:12px 0 0;font-size:13.5px}
+.ye-dp-go a{color:var(--primary);font-weight:600}
 /* Estimated tax: the four 1040-ES payments (Year-End card and the Taxes view) */
 #yeEstCard{margin-bottom:24px}
 .ye-car-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
@@ -821,7 +836,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 @media print{
   html:has(body.print-yearend),body.print-yearend{background:#fff!important;color:#111!important}
   body.print-yearend .appbar,body.print-yearend #nav,body.print-yearend #aurora,body.print-yearend .view:not(#view-yearend),body.print-yearend .mon-head,
-  body.print-yearend #toTop,body.print-yearend #visitBanner,body.print-yearend #srcChip,body.print-yearend .mon-lede,body.print-yearend .ye-chk-lede,
+  body.print-yearend #toTop,body.print-yearend .ye-dp-go,body.print-yearend #visitBanner,body.print-yearend #srcChip,body.print-yearend .mon-lede,body.print-yearend .ye-chk-lede,
   body.print-yearend #ye1099Card.ye-empty,body.print-yearend .ye-row.s-none,body.print-yearend #yeCpaTable .ye-np,body.print-yearend .est-mark,body.print-yearend #yeCarMode,body.print-yearend .est-row.s-ahead{display:none!important}
   body.print-yearend #view-yearend{display:block!important;animation:none!important}
   body.print-yearend #view-yearend *{color:#111!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
@@ -839,10 +854,16 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 }
 .welchip{font-size:13px;font-weight:600;color:var(--on-surface);background:var(--surface-1);border:1px solid var(--glass-brd);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,color .15s}
 .welchip:hover{border-color:var(--accent);color:var(--accent)}
+/* Home's Dig deeper: the menu's Money / Book / Clients, a few of the most-used pages in each */
+.wel-browse{display:grid;gap:10px}
+.wb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.wb-h{flex:0 0 64px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
+@media(max-width:640px){.wb-h{flex-basis:100%;margin-top:4px}}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:900px){.grid2{grid-template-columns:1fr}.nav{flex-basis:60px}.nav .lbl{display:none}
   .navgroup-header{display:none}.navgroup-items{margin:0;padding:0;border:none}
-  .navgroup.collapsed .navgroup-items{display:block}}
+  .navgroup.collapsed .navgroup-items{display:block}
+  .navsec{font-size:0;padding:6px 0 4px}.navsec::before{margin:0}}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--outline-var);font-variant-numeric:tabular-nums}
 /* Left-align the rightmost column so long entries (agents, products, destinations) start
@@ -1014,9 +1035,13 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
   body.nav-open .nav{transform:none}
   .nav .lbl{display:inline}
   .navgroup-header{display:flex}
-  .navgroup-items{margin:2px 0 8px;padding:0}
+  .navgroup-items{margin:2px 0 8px 8px;padding-left:6px;border-left:1px solid var(--outline-var)}
+  .navgroup.collapsed .navgroup-items{display:none}
+  .navsec{font-size:11px;padding:14px 16px 4px}.navsec::before{margin:0 0 12px -4px}
   #navBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:55}
   body.nav-open #navBackdrop{display:block}
+  /* the open drawer sits over the app bar, so its first links (Home, Overview) aren't hidden under it */
+  body.nav-open .layout{z-index:30}
   .main{padding:16px 14px;max-width:none}
   .kpis{grid-template-columns:1fr;gap:12px;margin-bottom:18px}
   .grid2{grid-template-columns:1fr}
@@ -1424,7 +1449,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cmdk-list{max-height:52vh;overflow-y:auto;padding:8px}
 .cmdk-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;color:var(--on-surface);font-size:14px}
 .cmdk-item .ic{width:20px;text-align:center;opacity:.8}
-.cmdk-item .tag{margin-left:auto;font-size:11px;color:var(--on-surface-var);text-transform:uppercase;letter-spacing:.5px}
+.cmdk-item .tag{margin-left:auto;font-size:11px;color:var(--on-surface-var);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;padding-left:8px}
 .cmdk-item.sel,.cmdk-item:hover{background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .cmdk-hint{display:flex;gap:14px;padding:9px 16px;border-top:1px solid var(--glass-brd);font-size:11px;color:var(--on-surface-var)}
 .cmdk-hint kbd{background:color-mix(in srgb,var(--on-surface) 10%,transparent);border-radius:5px;padding:1px 6px;font-family:inherit}
@@ -1782,8 +1807,21 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <a data-view="overview"><span class="ic">&#9632;</span><span class="lbl">Overview</span></a>
     <a data-view="review"><span class="ic">&#9873;</span><span class="lbl">Review</span><span class="navbadge" id="reviewBadge" style="display:none"></span></a>
     <a data-view="followups"><span class="ic">&#9742;&#65038;</span><span class="lbl">Follow-ups</span><span class="navbadge" id="fuBadge" style="display:none"></span></a>
+    <div class="navsec">Money</div>
+    <div class="navgroup" data-group="money">
+      <div class="navgroup-header"><span class="ic" aria-hidden="true">&#36;</span><span class="lbl">Pay</span><span class="arrow">&#9662;</span></div>
+      <div class="navgroup-items">
+        <a data-view="cat-money" title="Pay overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
+        <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
+        <a data-view="paycal"><span class="ic">&#9638;</span><span class="lbl">Pay Calendar</span></a>
+        <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
+        <a data-view="disputes"><span class="ic">&#9873;</span><span class="lbl">Disputes</span></a>
+        <a data-view="rates"><span class="ic">&#37;</span><span class="lbl">Pay Rates</span></a>
+        <a data-view="watch"><span class="ic">&#9719;</span><span class="lbl">Chargeback Watch</span></a>
+      </div>
+    </div>
     <div class="navgroup" data-group="production">
-      <div class="navgroup-header"><span class="lbl">Production</span><span class="arrow">&#9662;</span></div>
+      <div class="navgroup-header"><span class="ic" aria-hidden="true">&#10022;</span><span class="lbl">Production</span><span class="arrow">&#9662;</span></div>
       <div class="navgroup-items">
         <a data-view="cat-production" title="Production overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="newbusiness"><span class="ic">&#10022;</span><span class="lbl">New Business</span></a>
@@ -1795,8 +1833,29 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="chargebacks"><span class="ic">&#8630;</span><span class="lbl">Chargebacks</span></a>
       </div>
     </div>
+    <div class="navgroup" data-group="taxes">
+      <div class="navgroup-header"><span class="ic" aria-hidden="true">&#167;</span><span class="lbl">Taxes &amp; costs</span><span class="arrow">&#9662;</span></div>
+      <div class="navgroup-items">
+        <a data-view="cat-taxes" title="Taxes &amp; costs overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
+        <a data-view="taxes"><span class="ic">&#167;</span><span class="lbl">Taxes</span></a>
+        <a data-view="yearend"><span class="ic">&#8721;</span><span class="lbl">Year-End &amp; 1099</span></a>
+        <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
+        <a data-view="cashflow"><span class="ic">&#8645;</span><span class="lbl">Cash Flow</span></a>
+      </div>
+    </div>
+    <div class="navsec">Book</div>
+    <div class="navgroup" data-group="book">
+      <div class="navgroup-header"><span class="ic" aria-hidden="true">&#9878;&#65038;</span><span class="lbl">Book</span><span class="arrow">&#9662;</span></div>
+      <div class="navgroup-items">
+        <a data-view="cat-book" title="Book overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
+        <a data-view="value"><span class="ic">&#9878;&#65038;</span><span class="lbl">Book Value</span></a>
+        <a data-view="retention"><span class="ic">&#9851;&#65038;</span><span class="lbl">Retention</span></a>
+        <a data-view="policies"><span class="ic">&#9776;</span><span class="lbl">Policies</span></a>
+        <a data-view="audit"><span class="ic">&#9888;&#65038;</span><span class="lbl">Audit</span></a>
+      </div>
+    </div>
     <div class="navgroup" data-group="outlook">
-      <div class="navgroup-header"><span class="lbl">Outlook</span><span class="arrow">&#9662;</span></div>
+      <div class="navgroup-header"><span class="ic" aria-hidden="true">&#9651;</span><span class="lbl">Outlook</span><span class="arrow">&#9662;</span></div>
       <div class="navgroup-items">
         <a data-view="cat-outlook" title="Outlook overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="grow"><span class="ic">&#9650;</span><span class="lbl">Grow</span></a>
@@ -1804,38 +1863,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="forecast"><span class="ic">&#9673;</span><span class="lbl">Forecast</span></a>
         <a data-view="goals"><span class="ic">&#9873;</span><span class="lbl">Goals</span></a>
         <a data-view="season"><span class="ic">&#10047;</span><span class="lbl">AEP &amp; OEP</span></a>
-      </div>
-    </div>
-    <div class="navgroup" data-group="book">
-      <div class="navgroup-header"><span class="lbl">Book &amp; clients</span><span class="arrow">&#9662;</span></div>
-      <div class="navgroup-items">
-        <a data-view="cat-book" title="Book &amp; clients overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
-        <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
-        <a data-view="retention"><span class="ic">&#9851;&#65038;</span><span class="lbl">Retention</span></a>
-        <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
-        <a data-view="value"><span class="ic">&#9878;&#65038;</span><span class="lbl">Book Value</span></a>
-        <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
-      </div>
-    </div>
-    <div class="navgroup" data-group="money">
-      <div class="navgroup-header"><span class="lbl">Money</span><span class="arrow">&#9662;</span></div>
-      <div class="navgroup-items">
-        <a data-view="cat-money" title="Money overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
-        <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
-        <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
-        <a data-view="disputes"><span class="ic">&#9873;</span><span class="lbl">Disputes</span></a>
-        <a data-view="paycal"><span class="ic">&#9638;</span><span class="lbl">Pay Calendar</span></a>
-        <a data-view="rates"><span class="ic">&#37;</span><span class="lbl">Pay Rates</span></a>
-        <a data-view="watch"><span class="ic">&#9719;</span><span class="lbl">Chargeback Watch</span></a>
-        <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
-        <a data-view="taxes"><span class="ic">&#167;</span><span class="lbl">Taxes</span></a>
-        <a data-view="yearend"><span class="ic">&#8721;</span><span class="lbl">Year-End &amp; 1099</span></a>
-        <a data-view="cashflow"><span class="ic">&#8645;</span><span class="lbl">Cash Flow</span></a>
         <a data-view="convention"><span class="ic">&#9819;</span><span class="lbl">Convention</span></a>
       </div>
     </div>
     <div class="navgroup" data-group="analysis">
-      <div class="navgroup-header"><span class="lbl">Analysis</span><span class="arrow">&#9662;</span></div>
+      <div class="navgroup-header"><span class="ic" aria-hidden="true">&#10038;</span><span class="lbl">Analysis</span><span class="arrow">&#9662;</span></div>
       <div class="navgroup-items">
         <a data-view="cat-analysis" title="Analysis overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="insights"><span class="ic">&#10038;</span><span class="lbl">AI Insights</span></a>
@@ -1843,14 +1875,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="downline"><span class="ic">&#9782;</span><span class="lbl">Downline</span></a>
       </div>
     </div>
-    <div class="navgroup" data-group="records">
-      <div class="navgroup-header"><span class="lbl">Records</span><span class="arrow">&#9662;</span></div>
-      <div class="navgroup-items">
-        <a data-view="cat-records" title="Records overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
-        <a data-view="policies"><span class="ic">&#9776;</span><span class="lbl">Policies</span></a>
-        <a data-view="audit"><span class="ic">&#9888;&#65038;</span><span class="lbl">Audit</span></a>
-      </div>
-    </div>
+    <div class="navsec">Clients</div>
+    <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
+    <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
+    <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
     <a href="#" onclick="openContact();return false;" style="margin-top:8px;border-top:1px solid var(--glass-brd);padding-top:12px"><span class="ic">&#9993;&#65038;</span><span class="lbl">Contact / feedback</span></a>
   </nav>
   <main class="main">
@@ -1925,15 +1953,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="wel-sectlab">The numbers</div>
         <div class="kpis" id="welKpis"></div>
         <div class="wel-sectlab">Dig deeper</div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <button class="welchip" onclick="gotoView('newbusiness')">Production</button>
-          <button class="welchip" onclick="gotoView('projections')">Projections</button>
-          <button class="welchip" onclick="gotoView('value')">Book Value</button>
-          <button class="welchip" onclick="gotoView('clients')">Clients</button>
-          <button class="welchip" onclick="gotoView('retention')">Retention</button>
-          <button class="welchip" onclick="gotoView('chargebacks')">Chargebacks</button>
-          <button class="welchip" onclick="gotoView('taxes')">Taxes</button>
-          <button class="welchip" onclick="gotoView('review')">Review</button>
+        <div class="wel-browse">
+          <div class="wb-row"><span class="wb-h">Money</span>
+            <button class="welchip" onclick="gotoView('cat-money')">Pay</button>
+            <button class="welchip" onclick="gotoView('cat-production')">Production</button>
+            <button class="welchip" onclick="gotoView('chargebacks')">Chargebacks</button>
+            <button class="welchip" onclick="gotoView('cat-taxes')">Taxes &amp; costs</button></div>
+          <div class="wb-row"><span class="wb-h">Book</span>
+            <button class="welchip" onclick="gotoView('value')">Book Value</button>
+            <button class="welchip" onclick="gotoView('retention')">Retention</button>
+            <button class="welchip" onclick="gotoView('projections')">Projections</button>
+            <button class="welchip" onclick="gotoView('review')">Review</button></div>
+          <div class="wb-row"><span class="wb-h">Clients</span>
+            <button class="welchip" onclick="gotoView('clients')">Clients</button>
+            <button class="welchip" onclick="gotoView('referrals')">Referrals</button>
+            <button class="welchip" onclick="gotoView('switches')">Plan Changes</button>
+            <button class="welchip" onclick="gotoView('followups')">Follow-ups</button></div>
         </div>
       </section>
 
@@ -1954,7 +1989,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </section>
       <section class="view" id="view-cat-outlook">
         <h2 class="section">Outlook &mdash; overview</h2>
-        <p class="hint" style="margin:-4px 0 0">Where your book is heading and what to do about it.</p>
+        <p class="hint" style="margin:-4px 0 0">Where your book is heading, the goals and trips you&rsquo;re chasing, and what to do about it.</p>
         <div class="kpis" id="hubKpis-outlook" style="margin-top:18px"></div>
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('grow')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9650;</span><span class="hc-t">Grow</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Your biggest opportunities right now.</div></div>
@@ -1962,36 +1997,43 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <div class="hubcard" onclick="gotoView('forecast')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9673;</span><span class="hc-t">Forecast</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">The near-term trend of your net pay.</div></div>
           <div class="hubcard" onclick="gotoView('goals')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9873;</span><span class="hc-t">Goals</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Set income targets and track the pace.</div></div>
           <div class="hubcard" onclick="gotoView('season')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10047;</span><span class="hc-t">AEP &amp; OEP</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Season targets, pace against last year, and who to call.</div></div>
+          <div class="hubcard" onclick="gotoView('convention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9819;</span><span class="hc-t">Convention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Progress toward carrier trips &amp; incentives.</div></div>
         </div>
       </section>
       <section class="view" id="view-cat-book">
-        <h2 class="section">Book &amp; clients &mdash; overview</h2>
-        <p class="hint" style="margin:-4px 0 0">Who you serve, what's sticking, and what the book is worth.</p>
+        <h2 class="section">Book &mdash; overview</h2>
+        <p class="hint" style="margin:-4px 0 0">What your book is worth, what&rsquo;s sticking, and every policy behind it.</p>
         <div class="kpis" id="hubKpis-book" style="margin-top:18px"></div>
         <div class="hubgrid">
-          <div class="hubcard" onclick="gotoView('clients')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9787;&#65038;</span><span class="hc-t">Clients</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Households, cross-sell, and who you serve.</div></div>
-          <div class="hubcard" onclick="gotoView('retention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9851;&#65038;</span><span class="hc-t">Retention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Persistency and what's lapsing.</div></div>
-          <div class="hubcard" onclick="gotoView('switches')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8644;</span><span class="hc-t">Plan Changes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">When a client moves to a new plan or carrier: the new commission, any chargeback, the residual before and after.</div></div>
           <div class="hubcard" onclick="gotoView('value')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9878;&#65038;</span><span class="hc-t">Book Value</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What your in-force book is worth.</div></div>
-          <div class="hubcard" onclick="gotoView('referrals')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9741;</span><span class="hc-t">Referrals &amp; households</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Who sends you business, who to thank and ask, and household coverage gaps.</div></div>
+          <div class="hubcard" onclick="gotoView('retention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9851;&#65038;</span><span class="hc-t">Retention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Persistency and what's lapsing.</div></div>
+          <div class="hubcard" onclick="gotoView('policies')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9776;</span><span class="hc-t">Policies</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Every policy, searchable and sortable.</div></div>
+          <div class="hubcard" onclick="gotoView('audit')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9888;&#65038;</span><span class="hc-t">Audit</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Statements and figures worth a second look.</div></div>
         </div>
+        <p class="hint hub-also">Looking for people? <a href="#/clients">Clients</a>, <a href="#/referrals">Referrals</a> and <a href="#/switches">Plan Changes</a> are under <b>Clients</b> in the menu.</p>
       </section>
       <section class="view" id="view-cat-money">
-        <h2 class="section">Money &mdash; overview</h2>
-        <p class="hint" style="margin:-4px 0 0">Income to plan around, and the tools to plan with.</p>
+        <h2 class="section">Pay &mdash; overview</h2>
+        <p class="hint" style="margin:-4px 0 0">Is every carrier paying you, the right amount, on time? Check it, chase it, and see what&rsquo;s still to come.</p>
         <div class="kpis" id="hubKpis-money" style="margin-top:18px"></div>
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('month')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9636;</span><span class="hc-t">Month Summary</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">A month&rsquo;s pay for your books: each check, by carrier, year to date. Print or CSV.</div></div>
+          <div class="hubcard" onclick="gotoView('paycal')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9638;</span><span class="hc-t">Pay Calendar</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">When each carrier pays your residual: what&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late.</div></div>
           <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
           <div class="hubcard" onclick="gotoView('disputes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9873;</span><span class="hc-t">Carrier Disputes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Pay you&rsquo;ve raised with a carrier: when to chase it, whether your statements show it paid, and what you&rsquo;ve recovered.</div></div>
-          <div class="hubcard" onclick="gotoView('paycal')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9638;</span><span class="hc-t">Pay Calendar</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">When each carrier pays your residual: what&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late.</div></div>
           <div class="hubcard" onclick="gotoView('rates')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#37;</span><span class="hc-t">Pay Rates</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Each carrier&rsquo;s commission schedule from your statements: rate changes year over year, and new business paid under your rate.</div></div>
           <div class="hubcard" onclick="gotoView('watch')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9719;</span><span class="hc-t">Chargeback Watch</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Advances a carrier could still take back, when each is earned, and the policies showing trouble now.</div></div>
-          <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
+        </div>
+      </section>
+      <section class="view" id="view-cat-taxes">
+        <h2 class="section">Taxes &amp; costs &mdash; overview</h2>
+        <p class="hint" style="margin:-4px 0 0">What to set aside, what to file, and what it costs you to write the business.</p>
+        <div class="kpis" id="hubKpis-taxes" style="margin-top:18px"></div>
+        <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('taxes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#167;</span><span class="hc-t">Taxes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Estimate what to set aside on 1099 income.</div></div>
           <div class="hubcard" onclick="gotoView('yearend')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8721;</span><span class="hc-t">Year-End &amp; 1099</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">The year by quarter and carrier for your CPA, checked against each carrier&rsquo;s 1099. Print or CSV.</div></div>
+          <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
           <div class="hubcard" onclick="gotoView('cashflow')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8645;</span><span class="hc-t">Cash Flow</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Money in vs. out over time.</div></div>
-          <div class="hubcard" onclick="gotoView('convention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9819;</span><span class="hc-t">Convention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Progress toward carrier trips &amp; incentives.</div></div>
         </div>
       </section>
       <section class="view" id="view-cat-analysis">
@@ -2002,15 +2044,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <div class="hubcard" onclick="gotoView('insights')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10038;</span><span class="hc-t">AI Insights</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Plain-English read of your book and anomalies.</div></div>
           <div class="hubcard" onclick="gotoView('compare')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8646;</span><span class="hc-t">Comparison</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Compare periods, carriers, or products.</div></div>
           <div class="hubcard" onclick="gotoView('downline')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9782;</span><span class="hc-t">Downline</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Override income from agents under you.</div></div>
-        </div>
-      </section>
-      <section class="view" id="view-cat-records">
-        <h2 class="section">Records &mdash; overview</h2>
-        <p class="hint" style="margin:-4px 0 0">The underlying rows &mdash; every policy, and anything worth a second look.</p>
-        <div class="kpis" id="hubKpis-records" style="margin-top:18px"></div>
-        <div class="hubgrid">
-          <div class="hubcard" onclick="gotoView('policies')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9776;</span><span class="hc-t">Policies</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Every policy, searchable and sortable.</div></div>
-          <div class="hubcard" onclick="gotoView('audit')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9888;&#65038;</span><span class="hc-t">Audit</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Statements and figures worth a second look.</div></div>
         </div>
       </section>
 
@@ -2767,6 +2800,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <div class="ye-chk-head"><h3>Check against your 1099s</h3><span class="ye-chk-sum" id="ye1099Sum" role="status" aria-live="polite"></span></div>
           <p class="hint ye-chk-lede">Type box 1 of each carrier&rsquo;s 1099-NEC (box 7 on an older 1099-MISC). Roost compares it with that carrier&rsquo;s pay on your statements, after chargebacks, and flags any that are more than $25 off. One 1099 from your agency or FMO? Use the last line. Saved with your other Roost settings.</p>
           <div class="ye-chk" id="ye1099List"></div>
+        </div>
+        <div class="card" id="yeDpCard" hidden>
+          <div class="ye-chk-head"><h3>Carrier disputes</h3><span class="ye-chk-sum" id="yeDpSum"></span></div>
+          <p class="hint ye-chk-lede" id="yeDpLede"></p>
+          <table id="yeDpTable" class="mon-t"></table>
+          <p class="mon-note ye-dp-note" id="yeDpOpen" role="note" hidden></p>
+          <p class="ye-dp-go"><a href="#/disputes" id="yeDpLink">Open Disputes &rarr;</a></p>
         </div>
         <div class="card" id="yeCpaCard">
           <h3>For your CPA</h3>
@@ -3632,6 +3672,8 @@ document.querySelectorAll('#nav a').forEach(a=>{
 // your place, a view can be bookmarked, and Back/Forward (browser, mouse, Android back button) step
 // through the views you visited instead of leaving Roost.
 let _routing=false;
+// Addresses of menu pages that have moved, so old bookmarks still land somewhere sensible.
+const NAV_MOVED={'cat-records':'cat-book'};
 function parseRoute(h){
   h=String(h||'');
   if(h===''||h==='#'||h==='#/') return {view:'welcome',arg:null};
@@ -3657,6 +3699,7 @@ function applyRoute(){
     else if(r.view==='yearend') openYearEnd(r.arg);
     else if(r.view==='check') openCheck(r.arg);
     else if(r.view==='season') openSeason(r.arg);
+    else if(NAV_MOVED[r.view]){ try{ history.replaceState(null,'','#/'+NAV_MOVED[r.view]); }catch(e){} gotoView(NAV_MOVED[r.view]); }
     else if(document.querySelector(`#nav a[data-view="${r.view}"]`)){
       const a=document.querySelector('#nav a.active');
       if(!(a&&a.dataset.view===r.view&&$('#view-'+r.view).classList.contains('active'))) gotoView(r.view);
@@ -5347,7 +5390,8 @@ function renderChanges(key){
 function renderHubs(){
   if(!DATA) return;
   const Y=(DATA.years||[]).slice(-1)[0]||{};
-  const V=DATA.value||{}, R=((DATA.retention||{}).totals)||{}, C=DATA.clients||{};
+  const V=DATA.value||{}, R=((DATA.retention||{}).totals)||{}, C=DATA.clients||{}, DT=((DATA.disputes||{}).totals)||{};
+  const XT=Y.year&&typeof yeExpenses==='function'?yeExpenses(Y.year):{total:0};
   const m=v=>(v===undefined||v===null||isNaN(v))?'—':fmt0(v);
   const n=v=>(v===undefined||v===null)?'—':v;
   const pct=v=>(v===undefined||v===null||isNaN(v))?'—':Math.round(v*100)+'%';
@@ -5355,11 +5399,11 @@ function renderHubs(){
   const strips={
     production:[['New business',m(Y.advances),'this year'],['Residual',m(Y.residual),'this year'],['Bonuses',m(Y.bonus),'this year'],['Chargebacks',m(Y.chargebacks),'this year']],
     outlook:[['Annual residual',m(V.residual_annual),'run-rate'],['Monthly residual',m(V.monthly_residual),'in-force'],['In-force policies',n(V.inforce_policies),'paying residual']],
-    book:[['Clients',n(C.count),(C.cross_sell_count?C.cross_sell_count+' with cross-sell room':'in your book')],['Active policies',n(R.active),(R.policies!=null?'of '+R.policies:'')],['Persistency',pct(R.persistency),'in-force rate'],['Avg net / client',m(C.avg_net),'lifetime']],
-    money:[['Net income',m(Y.net),'this year'],['Gross',m(Y.gross),'before chargebacks']],
-    records:[['Policies',n(R.policies),'all-time'],['Active',n(R.active),'paying'],['Lapsed',n(R.lapsed),'no longer paying']]
+    book:[['Active policies',n(R.active),(R.policies!=null?'of '+R.policies+' all-time':'')],['Persistency',pct(R.persistency),'in-force rate'],['Lapsed',n(R.lapsed),'no longer paying'],['Clients',n(C.count),(C.cross_sell_count?C.cross_sell_count+' with cross-sell room':'in your book')]],
+    money:[['Net paid',m(Y.net),'this year'],['In dispute',DT.open?m(DT.open_amount):'—',DT.open?`${DT.open} open with carriers`:'nothing open'],['Recovered',DT.recovered_year?m(DT.recovered_year):'—','from disputes this year']],
+    taxes:[['Net income',m(Y.net),'this year'],['Gross',m(Y.gross),'before chargebacks'],['Expenses',XT.total?m(XT.total):'—',Y.year?`${XT.total?'':'none '}entered for ${Y.year}`:'']]
   };
-  ['production','outlook','book','money','analysis','records'].forEach(g=>{
+  ['production','outlook','book','money','taxes','analysis'].forEach(g=>{
     const el=document.getElementById('hubKpis-'+g); if(!el) return;
     const rows=strips[g];
     const anyReal=rows&&rows.some(r=>r[1]!=='—');
@@ -5540,12 +5584,12 @@ const TOUR_STEPS=[
   {ic:'&#8630;',t:'Chargebacks &amp; rewrites',b:'See what’s being clawed back and why. Roost separates <b>true chargebacks</b> (the client is gone) from <b>rewrites</b> (the policy was reissued as a comparable product &mdash; the client stayed), so your real loss rate is clear.',view:'chargebacks'},
   {ic:'&#9650;',t:'Grow',b:'Prioritized plays to grow the book: cross-sell gaps (clients missing dental, final-expense, etc.) and where new enrollments pay off most.',view:'grow'},
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
-  {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
-  {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money</b>.',view:'watch'},
-  {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money</b>.',view:'paycal'},
-  {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money</b>.',view:'disputes'},
-  {ic:'&#8644;',t:'Plan changes',b:'When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp): the new initial commission or renewal, any chargeback on the old one, the residual a year before and after, and the like-plan changes paid as new that a carrier may adjust. Under <b>Book &amp; clients</b>.',view:'switches'},
-  {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Book &amp; clients</b>.',view:'referrals'},
+  {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Book</b> in the menu.',view:'value'},
+  {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
+  {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
+  {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
+  {ic:'&#8644;',t:'Plan changes',b:'When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp): the new initial commission or renewal, any chargeback on the old one, the residual a year before and after, and the like-plan changes paid as new that a carrier may adjust. Under <b>Clients</b> in the menu.',view:'switches'},
+  {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Clients</b> in the menu.',view:'referrals'},
   {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
 ];
@@ -7200,6 +7244,7 @@ function yeWhy(stmts,reported,ctx){
   if(ctx.chargebacks<-0.005) tries.push([stmts-ctx.chargebacks,`Matches your pay before ${fmt0(-ctx.chargebacks)} of chargebacks: this 1099 reports what was paid, not what was taken back. Ask your CPA how to show the chargebacks.`]);
   if(ctx.last&&Math.abs(ctx.last.amt)>=0.005) tries.push([stmts-ctx.last.amt,`Matches without the ${fmtDate(ctx.last.date)} statement (${fmt0(ctx.last.amt)}): paid at the turn of the year, the carrier put it on next year&rsquo;s 1099.`]);
   if(ctx.next&&Math.abs(ctx.next.amt)>=0.005) tries.push([stmts+ctx.next.amt,`Matches with the ${fmtDate(ctx.next.date)} statement (${fmt0(ctx.next.amt)}) added: it was paid before the year ended, so this 1099 includes it.`]);
+  if(ctx.recovered>=0.005) tries.push([stmts+ctx.recovered,`Matches with the ${fmt0(ctx.recovered)} recovered on carrier disputes added: paid by a separate check rather than on a statement, it&rsquo;s on the 1099 but not in your statements&rsquo; totals.`]);
   if(ctx.trip>=0.005) tries.push([stmts+ctx.trip,`Matches with your ${fmt0(ctx.trip)} of trip awards added: they&rsquo;re taxable income, though not paid in cash.`]);
   const hit=tries.find(t=>near(t[0]));
   if(hit) return {status:'explained',diff,why:hit[1]};
@@ -7213,11 +7258,11 @@ function yeCheck(Y,entries){
   const E=Y.edges||{}, at=(e,c)=>e?{date:e.date,amt:c==null?e.net:((e.by_carrier||{})[c]||0)}:null;
   const row=(key,label,stmts,ctx)=>{ const rep=entries[key]!=null&&entries[key]!==''?Number(entries[key]):null;
     return Object.assign({key,label,statements:stmts,reported:rep},rep==null?{status:'none',diff:null,why:''}:yeWhy(stmts,rep,ctx)); };
-  const rows=(Y.by_carrier||[]).map(c=>row(c.carrier,c.carrier,c.net,{chargebacks:c.chargebacks,last:at(E.last,c.carrier),next:at(E.next_first,c.carrier)}));
+  const rows=(Y.by_carrier||[]).map(c=>row(c.carrier,c.carrier,c.net,{chargebacks:c.chargebacks,last:at(E.last,c.carrier),next:at(E.next_first,c.carrier),recovered:yeRecovered(Y.year,c.carrier)}));
   // a carrier you typed a 1099 for that has nothing on this year's statements: worth knowing
   for(const k of Object.keys(entries)) if(k!==YE_ALL&&!rows.some(r=>r.key===k)&&yeAmt(entries[k])!=null)
     rows.push(row(k,k,0,{}));
-  const all=row(YE_ALL,'One 1099 for everything (agency or FMO)',Y.totals.net,{chargebacks:Y.totals.chargebacks,last:at(E.last),next:at(E.next_first),trip:Y.trip_imputed||0});
+  const all=row(YE_ALL,'One 1099 for everything (agency or FMO)',Y.totals.net,{chargebacks:Y.totals.chargebacks,last:at(E.last),next:at(E.next_first),trip:Y.trip_imputed||0,recovered:yeRecovered(Y.year)});
   const got=rows.filter(r=>r.reported!=null), flagged=[...got,...(all.reported!=null?[all]:[])].filter(r=>r.status!=='ok');
   const sum=(a,k)=>Math.round(a.reduce((s,r)=>s+r[k],0)*100)/100;
   return {rows,all,entered:got.length,carriers:(Y.by_carrier||[]).length,flagged:flagged.length,
@@ -7495,6 +7540,7 @@ function renderYearEnd(year){
     +tot+'</tbody>';
   renderYeCarriers(Y);
   renderYe1099(Y);
+  renderYeDisputes(Y);
   estRender('yeEstList','yeEstNext',Y);
   // For your CPA: the year's income next to your expenses, the trip value, and the statements' own year-to-date.
   const X=yeExpenses(Y.year), R=((DATA.audit&&DATA.audit.reconciliation)||[]).find(r=>String(r.year)===String(Y.year));
@@ -7526,6 +7572,36 @@ function renderYeCarriers(Y){
     +Y.by_carrier.map(x=>`<tr><td class="car">${esc(x.carrier)}</td>${cells(x)}${net(x)}</tr>`).join('')
     +(U?`<tr><td class="car">Fees &amp; other<small>not on a carrier&rsquo;s lines</small></td>${cells(U)}${net(U)}</tr>`:'')
     +`<tr class="tot"><td>${Y.year}</td>${q?Y.quarters.map(x=>c(x.net)).join(''):cols.map(([k])=>c(T[k])).join('')}${c(T.net)}</tr></tbody>`;
+}
+// Carrier disputes in a tax year (DATA.disputes.by_year, from disputes.js): what carriers paid back, by carrier,
+// and the disputes open at the year's end, whose pay (if it comes) is income for the year it's paid.
+function yeDisputes(year){ const D=DATA&&DATA.disputes; return (D&&D.by_year&&D.by_year[year])||null; }
+const yeKey=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function yeRecovered(year,carrier){
+  const B=yeDisputes(year); if(!B) return 0;
+  if(carrier==null) return B.recovered;
+  return Math.round(B.carriers.filter(c=>yeKey(c.carrier)===yeKey(carrier)).reduce((s,c)=>s+c.recovered,0)*100)/100;
+}
+const yeList=a=>a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function yeDpOpenText(B){
+  const O=B&&B.open; if(!O||!O.count) return '';
+  const who=yeList(O.carriers.map(c=>esc(c.carrier))), n=`${O.count} dispute${O.count===1?'':'s'}`, asked=O.asked?`, ${fmt(O.asked)} asked`:'';
+  if(!B.complete) return `<b>Still open: ${n}</b> with ${who}${asked}. Not income until the carrier pays: if that&rsquo;s after Dec 31, it&rsquo;s ${B.year+1} income and on the carrier&rsquo;s ${B.year+1} 1099, not this year&rsquo;s.`;
+  return `<b>Open at the end of ${B.year}: ${n}</b> with ${who}${asked}.`
+    +(O.later?` ${O.later_got>=0.005?`${fmt(O.later_got)} of it came in after the year ended`:`${O.later===1?'It was':`${O.later} were`} settled after the year ended`}, so ${O.later_got>=0.005?'that&rsquo;s':'any pay is'} income for the year it was paid and not on a ${B.year} 1099.`:'')
+    +(O.still?` ${O.still===1?'One is':O.still+' are'} still open.`:'');
+}
+function renderYeDisputes(Y){
+  const card=$('#yeDpCard'), B=yeDisputes(Y.year); card.hidden=!B; if(!B) return;
+  const c=v=>`<td class="num">${fmt(v)}</td>`;
+  $('#yeDpSum').textContent=B.recovered>=0.005?`${fmt(B.recovered)} recovered in ${Y.year}`:`Nothing recovered in ${Y.year}`;
+  $('#yeDpLede').innerHTML=B.recovered_count
+    ?`What carriers paid back on disputes you closed in ${Y.year}, by carrier. Recovered pay is income in the year it&rsquo;s paid: on a statement it&rsquo;s already in that carrier&rsquo;s pay above; paid by a separate check, it&rsquo;s on the carrier&rsquo;s 1099 but not on your statements.`
+    :`No carrier paid back a dispute in ${Y.year}.`;
+  $('#yeDpTable').innerHTML=B.recovered_count?`<thead><tr><th>Carrier</th><th class="num">Disputes paid</th><th class="num">Recovered</th></tr></thead><tbody>`
+    +B.carriers.map(x=>`<tr><td class="car">${esc(x.carrier)}${x.partial?`<small>${x.partial===x.count?'part paid':x.partial+' part paid'}</small>`:''}</td><td class="num">${x.count}</td>${c(x.recovered)}</tr>`).join('')
+    +`<tr class="tot"><td>${Y.year}</td><td class="num">${B.recovered_count}</td>${c(B.recovered)}</tr></tbody>`:'';
+  const note=$('#yeDpOpen'), t=yeDpOpenText(B); note.hidden=!t; note.innerHTML=t;
 }
 // The 1099 card: inputs stay put while you type; only the results and the summary update.
 function renderYe1099(Y){
@@ -7589,10 +7665,18 @@ function yeCsvRows(Y,K,X,P){
       `Earned ${r.income.toFixed(2)} · suggested ${r.suggested} · `+(r.paid==null?'not marked paid':`paid ${r.paid.toFixed(2)}`))):[]),
     ...[...K.rows,K.all].filter(r=>r.reported!=null).map(r=>row('1099 check',r.label,Object.assign({},blank,{net:r.statements}),[r.reported,r.diff],
       (r.status==='ok'?'Matches':r.status==='explained'?'Likely explained: ':'Check with the carrier: ')+(r.status==='ok'?'':String(r.why).replace(/<[^>]+>/g,'').replace(/&rsquo;/g,"'")))),
+    ...yeDpCsvRows(Y).map(([label,net,note])=>row('Carrier disputes',label,Object.assign({},blank,{net}),null,note)),
     ...(Y.trip_imputed>=0.005?[row('For your CPA','Trip & incentive awards (imputed, not cash)',Object.assign({},blank,{net:Y.trip_imputed}))]:[]),
     ...X.items.map(([k,v])=>row('Expense',k,Object.assign({},blank,{net:-v}))),
     row('For your CPA','Net business profit (net commissions less expenses)',Object.assign({},blank,{net:Math.round((Y.totals.net-X.total)*100)/100})),
   ];
+}
+// The disputes card as CSV rows: [label, amount, note].
+function yeDpCsvRows(Y){
+  const B=yeDisputes(Y.year); if(!B) return [];
+  const plain=h=>String(h).replace(/<[^>]+>/g,'').replace(/&rsquo;/g,"'").replace(/&amp;/g,'&');
+  return [...B.carriers.map(x=>[`Recovered from ${x.carrier}`,x.recovered,`${x.count} dispute${x.count===1?'':'s'} paid${x.partial?` (${x.partial} part paid)`:''} · income in ${Y.year}; already in the carrier's pay if it came on a statement`]),
+    ...(B.open.count?[[B.complete?`Open at the end of ${Y.year}`:'Still open','',plain(yeDpOpenText(B))]]:[])];
 }
 function exportYearEndCsv(){
   const Y=yeYears().find(y=>y.year===_yeYear); if(!Y) return;
@@ -9267,8 +9351,13 @@ function animateCounts(){
 // Also the phone's client search: one tap on Search in the app bar, from any view.
 let _cmdkSel=0,_cmdkItems=[];
 function cmdkCommands(){
+  // where each page sits in the menu ("Money › Pay"), shown beside it and searched too ("taxes" finds Year-End)
+  const where=a=>{ const g=a.closest('.navgroup'); let sec='';
+    for(let e=g||a;e;e=e.previousElementSibling) if(e.classList&&e.classList.contains('navsec')){ sec=e.textContent.trim(); break; }
+    const gl=g?g.querySelector('.navgroup-header .lbl').textContent.trim():'';
+    return [sec,gl].filter(Boolean).join(' › '); };
   const views=[...document.querySelectorAll('#nav a[data-view]')].map(a=>({
-    type:'view',
+    type:'view',path:where(a),sub:where(a)||'view',
     // category-hub links all read "Overview"; use their title ("X overview") so the palette is unambiguous
     label:(a.dataset.view||'').indexOf('cat-')===0 ? (a.getAttribute('title')||a.querySelector('.lbl').textContent.trim()) : a.querySelector('.lbl').textContent.trim(),
     view:a.dataset.view,
@@ -9394,7 +9483,7 @@ function cmdkResults(q){
     return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(rec.length?[{sec:'Go to'}]:[]).concat(go);
   }
   const cli=clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
-  const go=cmds.map(x=>({x,s:srchLabel(qw,x.label)})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+  const go=cmds.map(x=>({x,s:Math.max(srchLabel(qw,x.label),x.path?.9*srchLabel(qw,x.label+' '+x.path):0)})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
   const gs=go.length?go[0].s:0;
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];

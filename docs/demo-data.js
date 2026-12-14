@@ -146,7 +146,8 @@ const DEMO_REFERRALS = {
     .flatMap(([a, b]) => [[ID(a), ID(a)], [ID(b), ID(a)]])),
 };
 // Made-up carrier disputes: two open (one the carrier promised to fix, one that has paid since it was raised), one
-// due a chase, and a year of closed ones. The Mutual of Omaha batch miss is left unraised so "Not raised yet" shows it.
+// due a chase, a year of closed ones, and one open at the end of 2025 that was paid in January. The Mutual of
+// Omaha batch miss is left unraised so "Not raised yet" shows it.
 const DEMO_DISPUTES = (() => {
   const { applyAction } = require('../disputes.js');
   // a UnitedHealthcare policy paying residual since October: raised as missed, and it has paid since
@@ -170,6 +171,9 @@ const DEMO_DISPUTES = (() => {
     ['2026-11-04', { action: 'chase', id: 'd7', note: 'Rep opened a research ticket' }],
     ['2026-11-03', { action: 'add', carrier: 'Aetna', kind: 'missed', policy: 'D1139', amount: 128, ref: 'AET-88213' }],
     ['2026-11-17', { action: 'wait', id: 'd8', until: '2026-12-18', note: 'Commissions team says it will pay on a December statement' }],
+    // raised in December 2025 and paid in January 2026: 2026 income, so the 2025 Year-End report notes it
+    ['2025-12-09', { action: 'add', carrier: 'Mutual of Omaha', kind: 'short', amount: 96, ref: 'MOO-4410', note: 'November renewals paid short' }],
+    ['2026-01-21', { action: 'close', id: 'd9', outcome: 'paid', note: 'Back pay on the Jan 21 statement' }],
   ];
   let st = {};
   for (const [day, o] of steps) st = applyAction(st, o, day).state;
