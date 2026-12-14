@@ -73,7 +73,8 @@ function unearnedAt(w, t) {
 
 /**
  * pols: aggregate's policy rows (client, policy, carrier, product, family, advances, status, hasChargeback,
- *   loss_type, reenrolled, rewritten_into, firstAdvance, firstResidual, lastResidual, lastChargeback).
+ *   loss_type, reenrolled, rewritten_into, moved, firstAdvance, firstResidual, lastResidual, lastChargeback). p.moved
+ *   (switches.js applyMoves) is a client who moved to a new plan: replaced, with its note in why and item.moved.
  * asOf: the newest statement's date. opts.check: Carrier Check's result (its carriers and their items); a missed
  *   residual counts only when the carrier didn't miss most of its payments at once (that's a late carrier payment).
  */
@@ -121,7 +122,8 @@ function buildCbWatch(pols, asOf, opts) {
       : !p.lastResidual ? 'waiting' : 'paying';
     const fullUntil = T < w.full && w.full > w.start ? iso(w.full) : null, safeOn = iso(w.end);
     let why;
-    if (replaced) why = `Replaced by ${p.rewritten_into ? 'policy ' + p.rewritten_into : 'a newer policy on the same line'}. The first carrier usually takes back what wasn't earned.`;
+    if (replaced && p.moved && p.moved.note) why = `${p.moved.note}. The first carrier usually takes back what wasn't earned on the old policy.`;
+    else if (replaced) why = `Replaced by ${p.rewritten_into ? 'policy ' + p.rewritten_into : 'a newer policy on the same line'}. The first carrier usually takes back what wasn't earned.`;
     else if (stopped) why = `Residual stopped after ${day(p.lastResidual, out.as_of)} and nothing has replaced it. A chargeback usually follows; a call may still save it.`;
     else if (flag === 'missed') why = 'Carrier Check: residual didn\'t come in when due. Maybe a late carrier payment, maybe the start of a lapse.';
     else if (flag === 'not_started') why = 'Carrier Check: residual hasn\'t started after the usual wait for this carrier and line.';
@@ -133,7 +135,7 @@ function buildCbWatch(pols, asOf, opts) {
     items.push({ client: p.client, policy: p.policy || '', carrier: p.carrier || '', product: p.product || '', family: fam,
       written: p.firstAdvance, advance, at_risk: atRisk, share: Math.round(share * 100), full_until: fullUntil, safe_on: safeOn,
       days_left: Math.max(0, Math.round((w.end - T) / DAY)), kind, why, expected, last_residual: p.lastResidual || null,
-      replaced_by: replaced ? (p.rewritten_into || null) : null, _w: w });
+      replaced_by: replaced ? (p.rewritten_into || null) : null, moved: replaced && p.moved ? p.moved.note : null, _w: w });
   }
   items.sort((a, b) => (KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind)) || (b.at_risk - a.at_risk)
     || (a.client < b.client ? -1 : a.client > b.client ? 1 : 0));

@@ -1290,6 +1290,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fu-client a:hover,.fu-client a:focus-visible{color:var(--accent);text-decoration:underline}
 .fu-meta{font-size:12.5px;color:var(--on-surface-var);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fu-why{font-size:13px;line-height:1.45;margin-top:5px}
+.fu-moved{margin-top:16px;padding:16px 18px}
+.fu-moved h3{margin:0 0 4px;font-size:15px;display:flex;align-items:center;gap:8px}
+.fu-moved h3 .fu-n{display:inline-block;min-width:18px;padding:0 6px;border-radius:9px;background:var(--surface-3);font-size:11.5px;font-weight:600;text-align:center}
+#view-followups .hint{font-size:12.5px;line-height:1.5;color:var(--on-surface-var)}
+.fu-moved>.hint{margin:0 0 8px}
+.fu-moved>.hint a{color:var(--primary);font-weight:600;white-space:nowrap}
+.fu-mv{padding:10px 0 2px;border-top:1px solid var(--outline-var)}
+.fu-mv .fu-client{font-size:14.5px}
 .fu-chk{font-size:12.5px;line-height:1.5;margin-top:7px;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
 .fu-chk .chk-tag{font-size:11px;padding:1px 7px;margin-right:2px}
 .fu-chk a{color:var(--primary);font-weight:600;white-space:nowrap}
@@ -2299,7 +2307,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         </div>
         <div class="card chart-card tablecard">
           <h3 id="cbRewritesCard">Rewrites &mdash; policies reissued, not lost</h3>
-          <p class="hint">When a clawback or a stopped residual is followed by a comparable product in the same line of business for the same client (e.g. a 10-year annuity reissued as a 15-year), the client stayed &mdash; it's a rewrite, not a true loss. A fresh initial commission offsets it. Residual lines that stop with no comparable replacement are counted as lapses.</p>
+          <p class="hint">When a clawback or a stopped residual is followed by a comparable product in the same line of business for the same client (e.g. a 10-year annuity reissued as a 15-year), or by a move Plan changes found (Medicare Advantage to a Med Supp, say), the client stayed &mdash; it's a rewrite, not a true loss. A fresh initial commission offsets it. Residual lines that stop with no comparable replacement are counted as lapses.</p>
           <div id="cbRewriteSummary"></div>
           <div id="cbRewrites"></div>
         </div>
@@ -2308,7 +2316,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <!-- FOLLOW-UPS -->
       <section class="view" id="view-followups">
         <h2 class="section">Follow-ups &mdash; who to call</h2>
-        <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped, and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
+        <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped (unless the client moved to a new plan: those are listed under the calls), and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
         <div class="kpis fu-kpis" id="fuKpis"></div>
         <div class="fu-bar">
           <div class="fu-filters" id="fuFilters" role="group" aria-label="Filter follow-ups"></div>
@@ -2319,6 +2327,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         </div>
         <div class="fu-list" id="fuList" aria-live="polite"></div>
         <div style="margin:12px 2px" id="fuMoreBar"></div>
+        <div id="fuMoved"></div>
       </section>
 
       <!-- REVIEW -->
@@ -5881,7 +5890,23 @@ function renderFollowups(){
   $('#fuMoreBar').innerHTML=rows.length>fuLimit
     ? `<span class="hint">Showing ${fuLimit} of ${rows.length}</span> <button class="btn tonal" style="padding:5px 13px;margin-left:10px" onclick="fuMore()">Show more</button>`
     : (rows.length&&asOf?`<span class="hint">Based on statements through ${fmtDate(asOf)}.</span>`:'');
+  const mv=$('#fuMoved'); if(mv) mv.innerHTML=fuMovedHtml();
 }
+// Moved, not lost (DATA.followups.moved, from switches.js movedList, the same file as HiStak's): a client whose old
+// policy stopped paying (or was charged back) because Plan changes shows them on a new plan, Medicare Advantage to a
+// Med Supp for one. Not a call, so not on the list; shown under it so the agent sees where they went.
+function fuMoved(){ return (DATA.followups&&DATA.followups.moved)||[]; }
+function fuMovedHtml(){
+  const m=fuMoved(); if(!m.length||!(fuKind==='all'||fuKind==='lapse'||fuKind==='chargeback')) return '';
+  return `<div class="card fu-moved"><h3>Moved, not lost <span class="fu-n">${m.length}</span></h3>
+    <p class="hint">Their old policy stopped paying because they moved to a new plan, so there's no one to win back and they're not on the call list. <a href="#/switches" onclick="gotoView('switches');return false">Open Plan changes &rarr;</a></p>
+    ${m.slice(0,50).map((r,i)=>`<div class="fu-mv">
+      <div class="fu-client"><a href="#/client/${esc(encodeURIComponent(r.client))}" onclick="fuOpenMoved(${i});return false">${esc(r.client)}</a></div>
+      <div class="fu-meta">${[r.carrier,r.family&&r.family!=='Other'?r.family:(r.product||'').slice(0,34),r.policy].filter(Boolean).map(esc).join(' &middot; ')}</div>
+      <div class="fu-why"><b>${esc(r.note)}</b>. ${r.was==='chargeback'?'Charged back':'Last residual'} ${fmtDate(r.date)}; ${esc(r.to.policy?'policy '+r.to.policy:'the new policy')} from ${fmtDate(r.to.start)}.</div>
+    </div>`).join('')}</div>`;
+}
+function fuOpenMoved(i){ const r=fuMoved()[i]; if(r) openClient(r.client,null,'followups'); }
 function renderClientFollowups(name){
   if(name!==undefined) _fuClient=name;
   const card=$('#cliDetailFu'), wrap=$('#cliDetailFuCard'); if(!card||!wrap) return;
@@ -5964,7 +5989,8 @@ function histText(e,c){
     case 'gap': return {t:`No residual for ${e.days} days`,s:`about ${plural(e.missed,'payment')} didn't come in`,tags:[{c:'warn',t:'gap'}]};
     case 'chargeback': return {t:'Charged back',tags:[{c:'bad',t:'clawback'}]};
     case 'stopped': return {t:`Residual stopped: nothing since ${fmtDate(e.d)}`,tags:[{c:'bad',t:'lapsed'}]};
-    case 'rewritten':{ const to=histPolicy(c,e.to); return {t:`Rewritten as ${histPolLabel(to)}`,to:e.to}; }
+    case 'rewritten':{ const to=histPolicy(c,e.to);   // e.moved: a move found on Plan changes (switches.js), e.g. MA to a Med Supp
+      return e.moved?{t:`Moved to ${histPolLabel(to)}`,to:e.to,tags:[{c:'new',t:'not lost'}]}:{t:`Rewritten as ${histPolLabel(to)}`,to:e.to}; }
     case 'waiting':{ const [y,m]=String(e.from||'').split('-').map(Number);
       return {t:`Medicare Advantage residual starts in ${['January','February','March','April','May','June','July','August','September','October','November','December'][(m||1)-1]} ${y||''}`.trim()}; }
   }

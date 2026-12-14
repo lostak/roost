@@ -217,4 +217,64 @@ function carriers(items) {
     .sort((a, b) => (b.in + b.out + b.stayed) - (a.in + a.out + a.stayed) || a.carrier.localeCompare(b.carrier));
 }
 
-module.exports = { buildSwitches, summarize, policiesFrom, perYear, BEFORE_DAYS, AFTER_DAYS, STOP_DAYS, FLAG_ORDER };
+// ---- Moved, not lost ----------------------------------------------------------------------------
+// A policy whose residual stopped, or that was charged back, reads as a lost client unless something replaced it.
+// The apps' own rewrite check (aggregate.js) only looks for new business in the same product line, so a client who
+// went from Medicare Advantage to a Med Supp, or to a like plan that paid only renewal, still read as "residual
+// stopped, nothing has replaced it" on Follow-ups and Chargeback watch even though Plan changes showed the move.
+// applyMoves(pols, switches) lets the changes found here count as the replacement:
+//   p.moved          { policy, carrier, product, family, date, ended, line_changed, carrier_changed, note } (the new policy)
+//   p.loss_type      'rewrite' (was 'lapse' or 'chargeback'), p.rewritten_into = the new policy
+//   p.reenrolled     true when the old policy's residual stopped, so it counts as neither active nor lapsed
+// movedList(pols, asOf, opts) lists the moves recent enough that they would have been a follow-up call, each with
+// its note ("Moved to Med Supp with Aetna — not lost"). Same rules in Roost and HiStak; the apps only render them.
+
+function moveNote(from, to) {
+  const fam = to && to.family && to.family !== 'Other' ? to.family : '', who = to && to.carrier ? ' with ' + to.carrier : '';
+  const lineChanged = !!(from && to && from.family && to.family && from.family !== to.family);
+  return (lineChanged && fam ? `Moved to ${fam}${who}` : `Moved to a new ${fam ? fam + ' ' : ''}plan${who}`) + ' \u2014 not lost';
+}
+
+function applyMoves(pols, switches) {
+  const by = new Map();
+  for (const it of ((switches && switches.items) || [])) if (it && it.from && it.to && it.from.policy) by.set(normPol(it.from.policy), it);
+  let n = 0;
+  if (!by.size) return n;
+  for (const p of (pols || [])) {
+    if (!p || !p.policy || (p.loss_type !== 'lapse' && p.loss_type !== 'chargeback')) continue;
+    const it = by.get(normPol(p.policy));
+    if (!it) continue;
+    const to = it.to;
+    p.moved = { policy: to.policy, carrier: to.carrier || '', product: to.product || '', family: to.family || '', date: it.date,
+      ended: it.ended, line_changed: it.from.family !== to.family, carrier_changed: !!it.carrier_changed, note: moveNote(it.from, to) };
+    p.moved_from = p.loss_type;
+    p.loss_type = 'rewrite';
+    p.rewritten_into = to.policy;
+    if (p.status === 'No') p.reenrolled = true;
+    n++;
+  }
+  return n;
+}
+
+// The moves that would have been a follow-up: residual that stopped within stopDays of the newest statement, or a
+// chargeback within cbDays (Follow-ups' own windows). Newest first.
+function movedList(pols, asOf, opts) {
+  opts = opts || {};
+  const stopDays = opts.stopDays == null ? 180 : opts.stopDays, cbDays = opts.cbDays == null ? 120 : opts.cbDays;
+  if (!DATE_RE.test(String(asOf || ''))) return [];
+  const out = [];
+  for (const p of (pols || [])) {
+    if (!p || !p.moved || !p.client) continue;
+    const cb = p.moved_from === 'chargeback', when = cb ? (p.lastChargeback || p.firstAdvance) : p.lastResidual;
+    if (!DATE_RE.test(String(when || ''))) continue;
+    const d = days(when, asOf);
+    if (d > (cb ? cbDays : stopDays)) continue;
+    out.push({ client: p.client, policy: p.policy || '', carrier: p.carrier || '', product: p.product || '', family: p.family || '',
+      was: cb ? 'chargeback' : 'lapse', date: when, to: { policy: p.moved.policy, carrier: p.moved.carrier, product: p.moved.product,
+        family: p.moved.family, start: p.moved.date }, line_changed: p.moved.line_changed, note: p.moved.note });
+  }
+  return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.client < b.client ? -1 : a.client > b.client ? 1 : 0));
+}
+
+module.exports = { buildSwitches, summarize, policiesFrom, perYear, applyMoves, movedList, moveNote,
+  BEFORE_DAYS, AFTER_DAYS, STOP_DAYS, FLAG_ORDER };

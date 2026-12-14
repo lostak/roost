@@ -2,9 +2,10 @@
 // Plan changes (switches.js, in the summary as DATA.switches) and Follow-ups x Carrier Check (fucheck.js).
 // The same test in Roost and HiStak. Synthetic policies only. Run: node test/switches.test.js
 const assert = require('assert');
-const { buildSwitches, perYear, policiesFrom } = require('../switches.js');
+const { buildSwitches, perYear, policiesFrom, applyMoves, movedList, moveNote } = require('../switches.js');
 const { linkCarrierCheck, checkNote, checkText, indexCarrierCheck } = require('../fucheck.js');
 const { buildSummary } = require('../aggregate.js');
+const { buildCbWatch } = require('../cbwatch.js');
 
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); pass++; };
@@ -141,6 +142,71 @@ const run = (pols, o) => buildSwitches(book(pols), LAST, Object.assign({ family:
     { policy: 'H2', client: 'TEST, LEE', prod: 'huma', adv: '2025-11-05', from: '2026-01-07' },
   ]), {});
   ok(S.switches && S.switches.items.length === 1 && S.switches.items[0].to.policy === 'H2', 'the summary carries it as switches');
+}
+
+// ---- Moved, not lost: a move on Plan changes is the replacement Follow-ups and Chargeback watch look for ----
+{
+  eq(moveNote({ family: 'Medicare Advantage' }, { family: 'Med Supp', carrier: 'Aetna' }), 'Moved to Med Supp with Aetna — not lost', 'to another line: names the line');
+  eq(moveNote({ family: 'Medicare Advantage' }, { family: 'Medicare Advantage', carrier: 'Humana' }), 'Moved to a new Medicare Advantage plan with Humana — not lost', 'same line: a new plan');
+  eq(moveNote({ family: 'Other' }, { family: 'Other', carrier: '' }), 'Moved to a new plan — not lost', 'no line or carrier known');
+  // Medicare Advantage whose residual stopped, then a Med Supp with another carrier (new business: aggregate's own
+  // same-line rewrite check misses it); a client who simply left; an MA charged back, then a Med Supp paid only renewal.
+  const POLS = [
+    { policy: 'MA1', client: 'TEST, DAVE', prod: 'uhc', adv: '2025-01-08', from: '2025-02-05', to: '2026-07-22', res: 28 },
+    { policy: 'MS1', client: 'TEST, DAVE', prod: 'aet', adv: '2026-06-17', advAmt: 260, from: '2026-07-15', res: 22 },
+    { policy: 'MA2', client: 'TEST, EVE', prod: 'huma', adv: '2025-01-08', from: '2025-02-05', to: '2026-07-22', res: 30 },
+    { policy: 'MA3', client: 'TEST, FAY', prod: 'huma', adv: '2026-05-06', advAmt: 320, cb: '2026-09-02' },
+    { policy: 'MS3', client: 'TEST, FAY', prod: 'aet', from: '2026-09-16', res: 20 },
+  ];
+  const W = run(POLS);
+  eq(W.items.map(i => [i.from.policy, i.to.policy, i.change]).sort(), [['MA1', 'MS1', 'unlike'], ['MA3', 'MS3', 'unlike']], 'Plan changes finds both moves to a Med Supp');
+  const pols = [
+    { client: 'TEST, DAVE', policy: 'MA1', status: 'No', loss_type: 'lapse', lastResidual: '2026-07-22' },
+    { client: 'TEST, EVE', policy: 'MA2', status: 'No', loss_type: 'lapse', lastResidual: '2026-07-22' },
+    { client: 'TEST, FAY', policy: 'MA3', status: 'No Residual', loss_type: 'chargeback', firstAdvance: '2026-05-06', lastChargeback: '2026-09-02' },
+    { client: 'TEST, DAVE', policy: 'MS1', status: 'Yes', loss_type: null },
+  ];
+  eq(applyMoves(pols, W), 2, 'two lost-looking policies were moves');
+  eq([pols[0].loss_type, pols[0].rewritten_into, pols[0].reenrolled, pols[0].moved.note, pols[0].moved.line_changed, pols[0].moved.carrier_changed],
+    ['rewrite', 'MS1', true, 'Moved to Med Supp with Aetna — not lost', true, true], 'the stopped MA counts as replaced by the Med Supp');
+  eq([pols[1].loss_type, pols[1].moved, pols[1].reenrolled], ['lapse', undefined, undefined], 'a client who left is still a lapse');
+  eq([pols[2].loss_type, pols[2].moved_from, pols[2].reenrolled, pols[2].moved.policy], ['rewrite', 'chargeback', undefined, 'MS3'], 'a charge-back followed by a move: replaced (no residual stopped, so not re-enrolled)');
+  eq([pols[3].loss_type, pols[3].moved], [null, undefined], 'the new policy itself is untouched');
+  eq(applyMoves(pols, W), 0, 'applying again changes nothing');
+  eq(applyMoves(pols, null), 0, 'no Plan changes: nothing');
+  const M = movedList(pols, LAST);
+  eq(M.map(m => [m.client, m.was, m.date, m.to.policy, m.to.family, m.line_changed]),
+    [['TEST, FAY', 'chargeback', '2026-09-02', 'MS3', 'Med Supp', true], ['TEST, DAVE', 'lapse', '2026-07-22', 'MS1', 'Med Supp', true]], 'Moved, not lost: newest first');
+  eq(M[1].note, 'Moved to Med Supp with Aetna — not lost', 'each with its note');
+  eq(movedList(pols, LAST, { stopDays: 90, cbDays: 30 }).map(m => m.client), [], 'only moves recent enough to have been a call');
+  eq(movedList(pols, null), [], 'no statements: nothing');
+
+  // Chargeback watch: the moved MA still has an unearned advance, but its row says where the client went.
+  const cbp = [{ client: 'TEST, GIL', policy: 'MA9', carrier: 'Humana', product: 'HUMANA MEDICARE ADVANTAGE PPO', family: 'Medicare Advantage',
+    advances: 320, status: 'No', hasChargeback: false, firstAdvance: '2026-02-04', lastResidual: '2026-07-01', loss_type: 'lapse' }];
+  const before = buildCbWatch(cbp, LAST).items[0];
+  ok(/nothing has replaced it/.test(before.why) && before.moved == null, 'before: residual stopped, nothing has replaced it');
+  applyMoves(cbp, { items: [{ date: '2026-07-08', ended: '2026-07-01', carrier_changed: true, from: { policy: 'MA9', family: 'Medicare Advantage' },
+    to: { policy: 'MS9', carrier: 'Aetna', product: 'AETNA MED SUPP PLAN G', family: 'Med Supp' } }] });
+  const after = buildCbWatch(cbp, LAST).items[0];
+  eq([after.kind, after.replaced_by, after.moved], ['likely', 'MS9', 'Moved to Med Supp with Aetna — not lost'], 'after: replaced by the Med Supp, with the note');
+  ok(/^Moved to Med Supp with Aetna — not lost\. The first carrier usually takes back/.test(after.why) && !/nothing has replaced/.test(after.why), '... and says so instead of "nothing has replaced it"');
+
+  // Through the whole summary: Follow-ups, persistency, the rewrite split and client history agree with Plan changes.
+  const S = buildSummary(book(POLS), { today: '2026-11-20' });
+  const fu = S.followups.items.filter(i => i.kind === 'lapse' || i.kind === 'chargeback').map(i => i.client);
+  ok(!fu.includes('TEST, DAVE') && !fu.includes('TEST, FAY'), 'Follow-ups: the moved clients are not a call');
+  ok(fu.includes('TEST, EVE'), '... the client who left still is');
+  eq(S.followups.moved.map(m => [m.client, m.policy, m.to.policy]), [['TEST, FAY', 'MA3', 'MS3'], ['TEST, DAVE', 'MA1', 'MS1']], '... and the moved ones are listed under it');
+  const lapses = Object.fromEntries(S.retention.lapses.map(l => [l.policy, l.loss_type]));
+  eq([lapses.MA1, lapses.MA2], ['rewrite', 'lapse'], 'Retention: the move is a rewrite, the departure a lapse');
+  eq(S.retention.totals.true_lapses, 1, '... one true lapse');
+  eq(S.retention.totals.lapsed, 1, '... the moved MA counts as neither active nor lapsed');
+  eq(S.rewrites.residual_stops_lapsed, 1, 'the rewrite split: one of the stopped residuals was a true lapse');
+  const dave = S.clients.list.find(c => c.client === 'TEST, DAVE');
+  const ev = (dave.history || []).find(e => e.k === 'rewritten');
+  eq([ev && ev.p, ev && ev.to, ev && ev.moved], ['MA1', 'MS1', 'Moved to Med Supp with Aetna — not lost'], "client history: the old policy's end is the move");
+  ok(!(S.cbwatch.items.find(i => i.policy === 'MA1') || { why: '' }).why.includes('nothing has replaced'), 'Chargeback watch never says nothing replaced it');
 }
 
 // ---- Follow-ups x Carrier Check ----
