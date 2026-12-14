@@ -330,8 +330,46 @@ function buildDisputes(records, asOf, opts) {
       kind: KINDS[f.kind] ? f.kind : 'other', batch: false, gap: round2(Number(f.gap) || 0), count: 1, why: String(f.why || '') });
   }
 
-  return { as_of: asOfOk, today, items, totals: T, carriers, suggest, suggest_total: suggestTotal,
+  return { as_of: asOfOk, today, items, totals: T, carriers, suggest, suggest_total: suggestTotal, by_year: byYear(items, today),
     kinds: KINDS, statuses: STATUS_LABEL, chase_days: CHASE_DAYS, wait_days: WAIT_DAYS };
+}
+
+// For the Year-End / 1099 report: each tax year's disputes, keyed by year.
+//   recovered: what carriers paid back on disputes closed in the year (paid / part paid), in all and by carrier.
+//     Recovered pay is income in the year it was paid, so it's counted in the year the dispute was closed.
+//   open: disputes open at the end of the year (raised by Dec 31 and not closed by then). For the year still under
+//     way that's what's open today. Of those, later: the ones closed in a later year with what came in then
+//     (income for that year, not this one), and still: the ones open today.
+// Years with nothing recovered and nothing open at the end are left out.
+function byYear(items, today) {
+  const thisYear = Number(String(today).slice(0, 4)), out = {};
+  const first = items.reduce((m, i) => Math.min(m, Number(i.raised.slice(0, 4))), thisYear);
+  for (let y = first; y <= thisYear; y++) {
+    const end = y === thisYear ? today : `${y}-12-31`;
+    const rec = {}, open = {};
+    let recovered = 0, recN = 0, asked = 0, openN = 0, laterN = 0, laterGot = 0, stillN = 0;
+    for (const i of items) {
+      if (!i.open && i.got && Number((i.closed || '').slice(0, 4)) === y) {
+        const c = (rec[i.carrier] ||= { carrier: i.carrier, recovered: 0, count: 0, partial: 0 });
+        c.recovered += i.got; c.count++; if (i.status === 'partial') c.partial++;
+        recovered += i.got; recN++;
+      }
+      if (i.raised <= end && (i.open || (i.closed || '') > end)) {
+        const c = (open[i.carrier] ||= { carrier: i.carrier, count: 0, asked: 0 });
+        c.count++; c.asked += i.amount || 0; openN++; asked += i.amount || 0;
+        if (i.open) stillN++; else { laterN++; laterGot += i.got || 0; }
+      }
+    }
+    if (!recN && !openN) continue;
+    out[y] = { year: y, complete: y < thisYear,
+      recovered: round2(recovered), recovered_count: recN,
+      carriers: Object.values(rec).map(c => Object.assign(c, { recovered: round2(c.recovered) }))
+        .sort((a, b) => b.recovered - a.recovered || a.carrier.localeCompare(b.carrier)),
+      open: { count: openN, asked: round2(asked), still: stillN, later: laterN, later_got: round2(laterGot),
+        carriers: Object.values(open).map(c => Object.assign(c, { asked: round2(c.asked) }))
+          .sort((a, b) => b.asked - a.asked || b.count - a.count || a.carrier.localeCompare(b.carrier)) } };
+  }
+  return out;
 }
 
 // Carrier Check rows on a policy with an open dispute say so (it.dispute: id, status, raised, next, chase), and so
@@ -364,5 +402,5 @@ function buildHome(D) {
     top: items[0] ? { id: items[0].id, carrier: items[0].carrier, amount: items[0].amount, raised: items[0].raised, chase: items[0].chase, looks_paid: items[0].looks_paid } : null };
 }
 
-module.exports = { buildDisputes, buildHome, linkDisputes, applyAction, sanitizeState, isEmptyState, policyKey, cleanText,
+module.exports = { buildDisputes, buildHome, linkDisputes, applyAction, byYear, sanitizeState, isEmptyState, policyKey, cleanText,
   KINDS, STATUS_LABEL, OUTCOMES, CHASE_DAYS, WAIT_DAYS, MAX_ITEMS, MAX_LOG, LOOKS_PAID };

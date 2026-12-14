@@ -160,4 +160,35 @@ const none = buildDisputes([], null, {});
 eq([none.items, none.totals.open, none.totals.win_rate, none.suggest], [[], 0, null, []], 'nothing saved: empty');
 ok(!JSON.stringify(sanitizeState(S)).match(/SAMPLE|H-1001|1001/), 'the saved log carries no client name or policy number');
 
+// Year-End / 1099: what each tax year's disputes brought in, by carrier, and what was open at the year's end
+{
+  const steps = [
+    ['2024-12-02', { action: 'add', carrier: 'Humana', kind: 'missed', amount: 80 }],              // d1: open at the end of 2024, paid 2025
+    ['2025-01-20', { action: 'close', id: 'd1', outcome: 'partial', got: 60 }],
+    ['2025-03-01', { action: 'add', carrier: 'Aetna', kind: 'chargeback', amount: 310 }],          // d2: paid in 2025
+    ['2025-04-01', { action: 'close', id: 'd2', outcome: 'paid' }],
+    ['2025-06-01', { action: 'add', carrier: 'aetna ', kind: 'short', amount: 40 }],              // d3: part paid 2025 (typed another way: its own row, as on Disputes)
+    ['2025-07-01', { action: 'close', id: 'd3', outcome: 'partial', got: 25 }],
+    ['2025-11-15', { action: 'add', carrier: 'Wellcare', kind: 'rate', amount: 84 }],             // d4: open at the end of 2025, denied 2026
+    ['2026-01-10', { action: 'close', id: 'd4', outcome: 'denied' }],
+    ['2025-12-20', { action: 'add', carrier: 'Humana', kind: 'advance', amount: 333 }],           // d5: open at the end of 2025, paid 2026
+    ['2026-02-01', { action: 'close', id: 'd5', outcome: 'paid', got: 300 }],
+    ['2026-09-01', { action: 'add', carrier: 'Aetna', kind: 'missed', amount: 128 }],             // d6: still open
+    ['2026-10-01', { action: 'add', carrier: 'Athene', kind: 'other' }],                          // d7: dropped (no money)
+    ['2026-10-15', { action: 'close', id: 'd7', outcome: 'dropped' }],
+  ];
+  let s = {}; for (const [day, o] of steps) s = applyAction(s, o, day).state;
+  const Y = buildDisputes([], null, { state: s, today: '2026-12-01' }).by_year;
+  eq(Object.keys(Y), ['2024', '2025', '2026'], 'a year for each with something recovered or open at its end');
+  eq([Y[2024].recovered, Y[2024].open.count, Y[2024].open.asked, Y[2024].open.later, Y[2024].open.later_got, Y[2024].open.still, Y[2024].complete],
+    [0, 1, 80, 1, 60, 0, true], '2024: nothing recovered; one open at Dec 31 whose $60 came in later (2025 income)');
+  eq([Y[2025].recovered, Y[2025].recovered_count], [395, 3], '2025: recovered in the year each closed (paid, and part paid)');
+  eq(Y[2025].carriers.map(c => [c.carrier, c.recovered, c.count, c.partial]), [['Aetna', 310, 1, 0], ['Humana', 60, 1, 1], ['aetna', 25, 1, 1]],
+    '... by carrier, biggest first');
+  eq([Y[2025].open.count, Y[2025].open.asked, Y[2025].open.later, Y[2025].open.later_got], [2, 417, 2, 300], '2025: two open at Dec 31; $300 came in during 2026');
+  eq(Y[2025].open.carriers.map(c => c.carrier), ['Humana', 'Wellcare'], '... by carrier');
+  eq([Y[2026].recovered, Y[2026].open.count, Y[2026].open.still, Y[2026].open.asked, Y[2026].complete], [300, 1, 1, 128, false], '2026 (under way): recovered so far and what is open today');
+  eq(buildDisputes([], null, { today: '2026-12-01' }).by_year, {}, 'no disputes: no years');
+}
+
 console.log(`disputes: ${n} checks passed`);

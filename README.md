@@ -120,6 +120,13 @@ your machine.
   the same tables fit their card: long carrier names are cut with the full name on hover, product-line chips
   wrap, and a client's page says "All written by ..." once above the table instead of repeating it on every
   row. Same layout as HiStak.
+- **A menu that stays short** — Home, Overview, Review and Follow-ups, then three sections: **Money** (Pay:
+  month summary, pay calendar, Carrier Check, disputes, pay rates, chargeback watch; Production; Taxes & costs:
+  taxes, Year-End & 1099, expenses, cash flow), **Book** (Book: value, retention, policies, audit; Outlook, with
+  goals, AEP & OEP and the convention trip; Analysis) and **Clients** (clients, referrals, plan changes, always
+  showing). One group is open at a time, on the phone too, and each has an overview page with a card per page.
+  Search shows where each page sits ("Money › Pay") and finds pages by their group ("taxes"). Home's *Dig
+  deeper* follows the same three sections. Old addresses still work (`#/cat-records` opens Book). Same as HiStak.
 - **Little things** — download any chart as a PNG (hover the chart), click a
   summary KPI to jump to its detail section, a mobile back-to-top button, and a
   Contact / feedback form (bug reports & feature requests).
@@ -161,14 +168,14 @@ your machine.
   newest statement is more than three weeks old, the list starts at that statement instead of today
   and says so: anniversaries that went by since then stay on it, first and marked, because nobody has
   called about them yet (in-force status is as of that statement until you add newer ones).
-- **Month summary, for your books** — under Money, one page per month for your bookkeeper: net paid,
+- **Month summary, for your books** — under Money › Pay, one page per month for your bookkeeper: net paid,
   new business, residual and chargebacks for the month next to the year to date, the same split by
   carrier, and every statement in the month (weeks with a statement but no check say why: chargebacks
   bigger than the pay, or under the payout minimum). **Print / PDF** prints just the summary on white
   paper; **CSV** downloads it for a spreadsheet. It opens on the last finished month; a month still
   filling in says how many statements it has and when the next is due (or that it's overdue). Every
   month has an address (`#/month/2026-10`), and **What changed** links to the same month's summary.
-- **Carrier check: pay to chase** — under Money, what each carrier should have paid you against what it
+- **Carrier check: pay to chase** — under Money › Pay, what each carrier should have paid you against what it
   did, judged from each policy's own history on your statements. Three kinds of thing to check: residual
   that was paying on a rhythm and didn't come in when due (up to three payments; longer than that it shows
   on Retention as a lapse), a payment well under the policy's usual (marked *rate cut* when the commission
@@ -180,7 +187,7 @@ your machine.
   rewritten policies, drops on a policy anniversary (renewal rates step down) and drops the premium explains
   are left out. Filter by kind, download a CSV, and link to a carrier (`#/check/Humana`); Home shows the total
   under *Money on the table*.
-- **Carrier disputes: pay you've raised with a carrier** — under Money, a log of every short, late or missing payment
+- **Carrier disputes: pay you've raised with a carrier** — under Money › Pay, a log of every short, late or missing payment
   you asked a carrier about: the carrier, the policy (optional: a whole statement or a bonus works too), what went wrong
   (residual didn't come in, paid less, wrong rate, residual hasn't started, advance not paid, a chargeback to reverse),
   the amount, the date you raised it, the carrier's case number and a note. Roost keeps it moving: a dispute nobody has
@@ -195,7 +202,7 @@ your machine.
   their open disputes, Home flags the ones to chase or mark paid, and the list downloads as CSV with each dispute's history.
   Disputes are saved with your settings (the phone keeps its own); a policy is kept only as a code, not its number.
   `disputes.js` is the same file in HiStak.
-- **Pay calendar: when each carrier pays** — under Money, each carrier's residual rhythm, learned from your
+- **Pay calendar: when each carrier pays** — under Money › Pay, each carrier's residual rhythm, learned from your
   statements: on every statement, once or twice a month on the same days (*Once a month, usually the 8th–14th*),
   every quarter or once a year. For the month in progress: how much residual is in, what's still to come and by when
   (*Wellcare: once a month, usually the 24th–30th; due by Nov 30, about $263*), and which carrier is **late** (its
@@ -207,7 +214,7 @@ your machine.
   statements themselves too: the ones on file each month, the ones missing (the same gaps as Review) and the ones still
   to come, with a note when one should be out by now and isn't added. CSV of the calendar; Home flags a late carrier
   (unless Carrier Check already does), and the Overview digest sums up the month. `paycal.js` is the same file in HiStak.
-- **Pay rates: your schedule with each carrier** — under Money, what each carrier pays you, learned from
+- **Pay rates: your schedule with each carrier** — under Money › Pay, what each carrier pays you, learned from
   your statements: for each carrier and line of business, what a new policy pays on its first statement and
   what each renewal pays, year by year. Where the statements show a commission percent (or the premium) the
   rate is a percent of premium; on Medicare Advantage and Part D it's the flat dollars per member, counted by
@@ -221,7 +228,7 @@ your machine.
   each policy with its own history; Pay rates compares it with the carrier's other policies. CSV for the
   schedule and for the list; Home flags pay under the rate or a cut for this plan year. `rates.js` is the
   same file in HiStak.
-- **Chargeback watch: advances a carrier could still take back** — under Money, every policy whose initial
+- **Chargeback watch: advances a carrier could still take back** — under Money › Pay, every policy whose initial
   commission isn't fully earned yet, as of your newest statement. Medicare Advantage and Part D: all of it for the
   first three months of the plan (rapid disenrollment; AEP sales count from January), then the months left in the
   plan year. Annuities: all of it for six months, half until month twelve. Med Supp, dental / vision, hospital, life
@@ -237,7 +244,7 @@ your machine.
   chargeback rate, which sets the expected chargebacks) and how long after the sale they usually come. A client's
   page lists their advances still in a window under *Coming up & to check*, Home flags the policies showing trouble
   under *Money on the table*, and the list downloads as CSV. `cbwatch.js` is the same file in HiStak.
-- **Plan changes: what a client's switch did to your pay** — under Book & clients, every time a client moved from
+- **Plan changes: what a client's switch did to your pay** — under Clients, every time a client moved from
   one policy to a newer one: a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp, a
   rewritten annuity. Policies come from the statements themselves, so a new plan that only ever paid renewal is found
   too. For each: the new policy's own initial commission or only renewal, any chargeback on the old one, and the residual a year before and after
@@ -254,7 +261,7 @@ your machine.
   A move found here is the replacement everywhere else too: the client isn't "residual stopped, nothing has replaced
   it" on Follow-ups (they're listed under **Moved, not lost** with a note like "Moved to Med Supp with Aetna — not
   lost"), Chargeback watch says where they went, and they don't count against persistency or as a lapse.
-- **Referrals & households** — under Book & clients, who sends you business and the households with a
+- **Referrals & households** — under Clients, who sends you business and the households with a
   coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
   seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:
   each referrer with the clients they sent, what those clients have paid you and their residual a year.
@@ -287,7 +294,7 @@ your machine.
   result for two weeks after it closes, and the call list 45 days before one starts. A policy counts toward
   the season its first initial commission is paid in, up to two weeks past the deadline. Every season has
   an address (`#/season/aep-2026`), and targets are saved with your other Roost settings. Same as HiStak's.
-- **Year-end report and 1099 check** — under Money (and from Taxes), one page per calendar year for
+- **Year-end report and 1099 check** — under Money › Taxes & costs (and from Taxes), one page per calendar year for
   filing: net commissions, new business, residual and chargebacks by quarter and by carrier, your
   business expenses and net profit, and any trip awards (taxable, though not paid in cash). Type the
   amount on each carrier's 1099-NEC (or one 1099 from your agency or FMO) and Roost shows the
@@ -298,7 +305,10 @@ your machine.
   on the phone). **Print / PDF** prints only the report on white paper; **CSV** downloads it. It opens on
   the year you're about to file (January to April, the year that just ended), and a year that isn't over
   says so. Every year has an address (`#/yearend/2025`). Each carrier's pay can be shown by kind or **by
-  quarter**.
+  quarter**. A **Carrier disputes** card lists what each carrier paid back that year on disputes you closed
+  (income in the year it's paid: already in the carrier's pay when it came on a statement, on the 1099 but not
+  the statements when it came by check, which the 1099 check also suggests), and notes the disputes open at the
+  year's end: whatever comes in after Dec 31 is next year's income and on next year's 1099. In the CSV too.
 - **Estimated tax, from what you actually earned** — on the Year-End report and the Taxes view, the four
   1040-ES payments by IRS period (Jan–Mar, Apr–May, Jun–Aug, Sep–Dec; due Apr 15, Jun 15, Sep 15 and the
   next Jan 15, moved past weekends and DC holidays the way the IRS moves them). For each: what you earned
@@ -373,7 +383,7 @@ your machine.
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
-![Carrier disputes: $265 in dispute, $904 recovered this year, one dispute that looks paid, one due a chase, one the carrier is fixing, and what Carrier Check flags that isn't raised yet](docs/screenshot-disputes.png)
+![Carrier disputes: $265 in dispute, $1,000 recovered this year, one dispute that looks paid, one due a chase, one the carrier is fixing, and what Carrier Check flags that isn't raised yet](docs/screenshot-disputes.png)
 
 ![Pay calendar: November's residual in, still to come and late, then each carrier month by month](docs/screenshot-paycal.png)
 

@@ -509,9 +509,10 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const fmtDate = d => d;
   const store = {};
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
-  const ctx = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [html.match(/const YE_ALL='__all__';/)[0], html.match(/const YE_TOL=\d+;/)[0],
-    one('yeTol'), one('yeAmt'), one('yeDefaultYear'), one('yeRoute'), fnSrc('load1099'), fnSrc('yeWhy'), fnSrc('yeCheck'), fnSrc('yeCsvRows')].join('\n')
-    + '; return { yeTol, yeAmt, yeRoute, load1099, yeWhy, yeCheck, yeCsvRows };');
+  const ctx = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', ['const fmt=v=>"$"+Number(v).toFixed(2), esc=s=>String(s);', html.match(/const YE_ALL='__all__';/)[0], html.match(/const YE_TOL=\d+;/)[0],
+    one('yeTol'), one('yeAmt'), one('yeDefaultYear'), one('yeRoute'), fnSrc('load1099'), fnSrc('yeWhy'), fnSrc('yeCheck'), fnSrc('yeCsvRows'),
+    one('yeDisputes'), html.match(/const yeKey=.*;/)[0], fnSrc('yeRecovered'), html.match(/const yeList=.*;/)[0], fnSrc('yeDpOpenText'), fnSrc('yeDpCsvRows')].join('\n')
+    + '; return { yeTol, yeAmt, yeRoute, load1099, yeWhy, yeCheck, yeCsvRows, yeRecovered, yeDpOpenText, yeDpCsvRows };');
   const DATA = { tax_years: { default_year: 2025 }, tax: { config: { form1099: { 2025: { Humana: 1000, Aetna: 50 } } } } };
   store.roost1099 = JSON.stringify({ 2025: { Aetna: 60 }, 2024: { Humana: 5 } });
   const M = ctx(fmt0, fmtDate, DATA, localStorage);
@@ -559,6 +560,25 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const cig = rows.find(r => r[0] === '1099 check' && r[1] === 'Cigna');
   assert.ok(cig[8] === 75 && cig[9] === 75 && /^Check with the carrier/.test(cig[10]) && !/<|&rsquo;/.test(cig[10]), 'CSV: a 1099 row has the amount, the difference and a plain-text reason'); n++;
   assert.strictEqual(rows[rows.length - 1][7], 900, 'CSV: net profit is net less expenses'); n++;
+  // Carrier disputes on the report (DATA.disputes.by_year, disputes.js): recovered by carrier, open at the year's end
+  DATA.disputes = { by_year: {
+    2025: { year: 2025, complete: true, recovered: 400, recovered_count: 2, carriers: [{ carrier: 'Humana', recovered: 300, count: 1, partial: 0 }, { carrier: 'Aetna', recovered: 100, count: 1, partial: 1 }],
+      open: { count: 2, asked: 180, still: 1, later: 1, later_got: 96, carriers: [{ carrier: 'Aetna', count: 1, asked: 96 }, { carrier: 'Wellcare', count: 1, asked: 84 }] } },
+    2026: { year: 2026, complete: false, recovered: 0, recovered_count: 0, carriers: [], open: { count: 1, asked: 128, still: 1, later: 0, later_got: 0, carriers: [{ carrier: 'Aetna', count: 1, asked: 128 }] } } } };
+  assert.deepStrictEqual([M.yeRecovered(2025, 'HUMANA '), M.yeRecovered(2025), M.yeRecovered(2024, 'Humana')], [300, 400, 0], 'recovered in a year: by carrier (any spelling), in all, none'); n++;
+  const viaCheck = M.yeCheck(Y, { Humana: 1300 }).rows[0];
+  assert.ok(viaCheck.status === 'explained' && /\$300 recovered on carrier disputes/.test(viaCheck.why), 'a 1099 higher by a dispute paid by check: likely explained'); n++;
+  const o25 = M.yeDpOpenText(DATA.disputes.by_year[2025]), o26 = M.yeDpOpenText(DATA.disputes.by_year[2026]);
+  assert.ok(/Open at the end of 2025: 2 disputes<\/b> with Aetna and Wellcare, \$180\.00 asked/.test(o25) && /\$96\.00 of it came in after the year ended/.test(o25) && /not on a 2025 1099/.test(o25) && /One is still open/.test(o25),
+    'a past year: open at Dec 31, what came in later (next year\'s income), what is still open'); n++;
+  assert.ok(/Still open: 1 dispute<\/b> with Aetna, \$128\.00 asked/.test(o26) && /2027 income/.test(o26), 'the year under way: still open, income when paid'); n++;
+  const dr = M.yeCsvRows(Y, K, { items: [], total: 0 }).filter(r => r[0] === 'Carrier disputes');
+  assert.deepStrictEqual(dr.map(r => [r[1], r[7]]), [['Recovered from Humana', 300], ['Recovered from Aetna', 100], ['Open at the end of 2025', '']], 'CSV: recovered by carrier, and the open note (no amount in Net)'); n++;
+  assert.ok(dr.every(r => r.length === 11) && !/<|&rsquo;/.test(dr[2][10]) && /1 part paid|part paid/.test(dr[1][10]), 'CSV: plain-text notes'); n++;
+  assert.deepStrictEqual(M.yeDpCsvRows({ year: 2024 }), [], 'no disputes in the year: no rows'); n++;
+  assert.ok(/<div class="card" id="yeDpCard" hidden>/.test(ye) && ['yeDpSum', 'yeDpLede', 'yeDpTable', 'yeDpOpen', 'yeDpLink'].every(id => ye.includes(`id="${id}"`)), 'Year-end has the Carrier disputes card'); n++;
+  assert.ok(/renderYe1099\(Y\);\n  renderYeDisputes\(Y\);/.test(html) && /function renderYeDisputes\(Y\)\{\n  const card=\$\('#yeDpCard'\), B=yeDisputes\(Y\.year\); card\.hidden=!B;/.test(html), 'the report fills the disputes card, hidden for a year with none'); n++;
+  assert.ok(/body\.print-yearend \.ye-dp-go,/.test(html), 'printing leaves out the link to Disputes'); n++;
 }
 
 // Estimated tax: the four 1040-ES payments from what was actually earned, on Year-End and the Taxes view.
@@ -568,7 +588,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   for (const id of ['yeEstCard', 'yeEstSum', 'yeEstNext', 'yeEstList']) { assert.ok(ye.includes(`id="${id}"`), `Year-end has #${id}`); n++; }
   for (const id of ['taxEstNext', 'taxEstList', 'taxEstFoot']) { assert.ok(tx.includes(`id="${id}"`), `Taxes has #${id}`); n++; }
   assert.ok(!html.includes('id="taxQtrTable"') && !/\['Q2','Apr&ndash;May','Jun 16'\]/.test(html), 'the fixed quarter table (total ÷ 4, hard-coded dates) is gone'); n++;
-  assert.ok(/renderYe1099\(Y\);\n  estRender\('yeEstList','yeEstNext',Y\);/.test(html), 'the year-end report shows the year\'s payments'); n++;
+  assert.ok(/renderYe1099\(Y\);\n  renderYeDisputes\(Y\);\n  estRender\('yeEstList','yeEstNext',Y\);/.test(html), 'the year-end report shows the year\'s payments'); n++;
   assert.ok(/function taxCompute\(\)\{[\s\S]*?renderTaxEst\(\);[\s\S]*?\n\}/.test(html), 'Taxes shows the next payment, and follows its settings'); n++;
   assert.ok(/function saveEstPaid\(all\)\{[\s\S]*?localStorage\.setItem\('roostEstPaid'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{tax:\{est_paid:all\}\}/.test(html), 'payments marked paid save to this browser and the tax profile'); n++;
   assert.ok(/document\.addEventListener\('input',e=>\{ if\(e\.target\.matches\('\.est-in input'\)\) update\(e\.target,false\); \}\);/.test(html), 'typing a payment updates the plan as you type'); n++;
@@ -891,13 +911,13 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
-  ok(/<a data-view="referrals"><span class="ic">[^<]*<\/span><span class="lbl">Referrals<\/span><\/a>/.test(html), 'Referrals is a view under Book & clients');
+  ok(/<div class="navsec">Clients<\/div>\n\s*<a data-view="clients">[^\n]*\n\s*<a data-view="referrals"><span class="ic">[^<]*<\/span><span class="lbl">Referrals<\/span><\/a>/.test(html), 'Referrals is a view under Clients, after Clients');
   const v = html.slice(html.indexOf('id="view-referrals"'), html.indexOf('<!-- CLIENTS -->'));
   for (const id of ['refCsvBtn', 'refKpis', 'refRecCard', 'refWho', 'refMode', 'refBy', 'refSave', 'refMsg', 'refCliList', 'refByList', 'refThank',
     'refAsk', 'refAskMore', 'refAskCsvBtn', 'refHh', 'refHhCsvBtn', 'refPairsWrap', 'refPairs', 'refPairsMore', 'refTable'])
     ok(v.includes(`id="${id}"`), `the Referrals view has #${id}`);
   ok(/\(\)=>renderPayCal\(\),\n  \(\)=>renderReferrals\(\),/.test(html), 'render() fills it');
-  ok(/gotoView\('referrals'\)" role="button"/.test(html), 'the Book & clients overview has a card for it');
+  ok(/<button class="welchip" onclick="gotoView\('referrals'\)">Referrals<\/button>/.test(html), "Home's Dig deeper has it under Clients");
   ok(/label:'Referrals & households[^\n]*gotoView\('referrals'\)/.test(html), 'Search finds it');
   ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
   ok(/openClient\(decodeURIComponent\(a\.dataset\.client\),null,'referrals'\)/.test(html) && /referrals:'referrals'/.test(html), 'a client opened from it comes back to it');
@@ -973,7 +993,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
-  ok(/<a data-view="rates">[^\n]*<\/a>\n\s*<a data-view="watch"><span class="ic">[^<]*<\/span><span class="lbl">Chargeback Watch<\/span><\/a>/.test(html), 'Chargeback Watch is a view under Money, after Pay Rates');
+  ok(/<a data-view="rates">[^\n]*<\/a>\n\s*<a data-view="watch"><span class="ic">[^<]*<\/span><span class="lbl">Chargeback Watch<\/span><\/a>/.test(html), 'Chargeback Watch is a view under Money › Pay, after Pay Rates');
   const v = html.slice(html.indexOf('id="view-watch"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['cwKind', 'cwCsvBtn', 'cwLede', 'cwNote', 'cwKpis', 'cwListCard', 'cwListTitle', 'cwListHint', 'cwTable', 'cwMore', 'cwSched', 'cwCarriers', 'cwLines', 'cwFoot'])
     ok(v.includes(`id="${id}"`), `the Chargeback watch view has #${id}`);
@@ -1011,7 +1031,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
-  ok(/<a data-view="check">[^\n]*<\/a>\n\s*<a data-view="disputes">[^\n]*<\/a>\n\s*<a data-view="paycal"><span class="ic">[^<]*<\/span><span class="lbl">Pay Calendar<\/span><\/a>/.test(html), 'Pay Calendar is a view under Money, after Carrier Check and Disputes');
+  ok(/<a data-view="month">[^\n]*<\/a>\n\s*<a data-view="paycal"><span class="ic">[^<]*<\/span><span class="lbl">Pay Calendar<\/span><\/a>/.test(html), 'Pay Calendar is a view under Money › Pay, after Month Summary');
   const v = html.slice(html.indexOf('id="view-paycal"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['pcCsvBtn', 'pcNote', 'pcKpis', 'pcNowCard', 'pcNowTitle', 'pcNowHint', 'pcNow', 'pcGridCard', 'pcLegend', 'pcGrid', 'pcStmtCard', 'pcStmtHint', 'pcStmts'])
     ok(v.includes(`id="${id}"`), `the Pay calendar view has #${id}`);
@@ -1063,12 +1083,12 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const page = html, js = html;
-  ok(/<a data-view="retention">[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Book & clients, after Retention');
+  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Clients, after Referrals');
   const v = page.slice(page.indexOf('id="view-switches"'), page.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['swYear', 'swCsvBtn', 'swNote', 'swKpis', 'swListCard', 'swListTitle', 'swKind', 'swListHint', 'swTable', 'swMore', 'swFlows', 'swCarriers'])
     ok(v.includes(`id="${id}"`), `the Plan changes view has #${id}`);
   ok(/\(\)=>renderReferrals\(\),\n  \(\)=>renderSwitches\(\),/.test(js), 'render() fills it');
-  ok(/gotoView\('switches'\)" role="button"/.test(page), 'the Book & clients overview has a card for it');
+  ok(/<button class="welchip" onclick="gotoView\('switches'\)">Plan Changes<\/button>/.test(page), "Home's Dig deeper has it under Clients");
   ok(/label:'Plan changes[^\n]*gotoView\('switches'\)/.test(js), 'Search finds it');
   ok(/t:'Plan changes'[^\n]*view:'switches'\}/.test(js), 'the tour shows it');
   ok(/switches:'Plan changes'/.test(js), 'Back from a client opened here says where it returns');
@@ -1135,7 +1155,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const js = html;
-  ok(/<a data-view="check">[^\n]*<\/a>\n\s*<a data-view="disputes"><span class="ic">[^<]*<\/span><span class="lbl">Disputes<\/span><\/a>/.test(html), 'Disputes is a view under Money, after Carrier Check');
+  ok(/<a data-view="check">[^\n]*<\/a>\n\s*<a data-view="disputes"><span class="ic">[^<]*<\/span><span class="lbl">Disputes<\/span><\/a>/.test(html), 'Disputes is a view under Money › Pay, after Carrier Check');
   const v = html.slice(html.indexOf('id="view-disputes"'), html.indexOf('<!-- PAY RATES'));
   for (const id of ['dpShow', 'dpNewBtn', 'dpCsvBtn', 'dpNote', 'dpKpis', 'dpFormCard', 'dpForm', 'dpCarrier', 'dpPolicy', 'dpPolHint', 'dpKind', 'dpAmount', 'dpRaised', 'dpRef', 'dpNoteIn', 'dpMsg',
     'dpCarrierList', 'dpPolicyList', 'dpListCard', 'dpListTitle', 'dpListHint', 'dpList', 'dpMore', 'dpSuggestCard', 'dpSuggest', 'dpCarriers'])
@@ -1187,5 +1207,42 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     const o = path.join(__dirname, '..', '..', 'HiStak', f);
     if (fs.existsSync(o)) ok(fs.readFileSync(o, 'utf8') === rd(f), f + ' is the same file as HiStak\'s');
   }
+}
+// The menu: Home, Overview, Review and Follow-ups, then Money (Pay, Production, Taxes & costs), Book (Book, Outlook,
+// Analysis) and Clients (three links). Same structure as HiStak's menu.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; };
+  const nav = html.slice(html.indexOf('<nav class="nav" id="nav">'), html.indexOf('</nav>'));
+  const tops = [...nav.matchAll(/<div class="navsec">([^<]+)<\/div>|<div class="navgroup" data-group="([a-z]+)">|\n    <a data-view="([a-z-]+)"/g)]
+    .map(m => m[1] ? '#' + m[1] : m[2] ? '[' + m[2] + ']' : m[3]);
+  assert.deepStrictEqual(tops, ['welcome', 'overview', 'review', 'followups', '#Money', '[money]', '[production]', '[taxes]', '#Book', '[book]', '[outlook]', '[analysis]',
+    '#Clients', 'clients', 'referrals', 'switches'], 'the menu: four daily links, then Money, Book and Clients'); n++;
+  const group = g => { const i = nav.indexOf(`data-group="${g}"`); const b = nav.slice(i, nav.indexOf('</div>\n    </div>', i));
+    return { label: (b.match(/<span class="lbl">([^<]+)<\/span><span class="arrow">/) || [])[1], views: [...b.matchAll(/<a data-view="([a-z-]+)"/g)].map(m => m[1]) }; };
+  const want = {
+    money: ['Pay', ['cat-money', 'month', 'paycal', 'check', 'disputes', 'rates', 'watch']],
+    production: ['Production', ['cat-production', 'newbusiness', 'residuals', 'cumulative', 'carriers', 'products', 'bonuses', 'chargebacks']],
+    taxes: ['Taxes &amp; costs', ['cat-taxes', 'taxes', 'yearend', 'expenses', 'cashflow']],
+    book: ['Book', ['cat-book', 'value', 'retention', 'policies', 'audit']],
+    outlook: ['Outlook', ['cat-outlook', 'grow', 'projections', 'forecast', 'goals', 'season', 'convention']],
+    analysis: ['Analysis', ['cat-analysis', 'insights', 'compare', 'downline']] };
+  for (const [g, [label, views]] of Object.entries(want)) {
+    const G = group(g);
+    assert.deepStrictEqual([G.label, G.views], [label, views], `the ${label} group lists its hub and pages`); n++;
+    ok(views.length <= 8, `${label}: at most seven pages under its overview, so an open group fits the screen`);
+    const hub = html.slice(html.indexOf(`id="view-cat-${g}"`), html.indexOf('</section>', html.indexOf(`id="view-cat-${g}"`)));
+    assert.deepStrictEqual([...hub.matchAll(/gotoView\('([a-z]+)'\)" role="button"/g)].map(m => m[1]), views.slice(1), `the ${label} overview has a card for each page, in menu order`); n++;
+    ok(hub.includes(`id="hubKpis-${g}"`) && (g === 'analysis' || new RegExp(`\\n    ${g}:\\[\\[`).test(html)), `the ${label} overview has its summary strip`);
+  }
+  const all = [...nav.matchAll(/data-view="([a-z-]+)"/g)].map(m => m[1]);
+  ok(all.length === new Set(all).size, 'each page is in the menu once');
+  ok(!html.includes('id="view-cat-records"') && /const NAV_MOVED=\{'cat-records':'cat-book'\};/.test(html)
+    && /else if\(NAV_MOVED\[r\.view\]\)\{ try\{ history\.replaceState\(null,'','#\/'\+NAV_MOVED\[r\.view\]\); \}catch\(e\)\{\} gotoView\(NAV_MOVED\[r\.view\]\); \}/.test(html),
+    'Records joined Book: an old #/cat-records address opens the Book overview');
+  ok(/\.navgroup-header\{display:flex\}\n  \.navgroup-items\{[^}]*\}\n  \.navgroup\.collapsed \.navgroup-items\{display:none\}/.test(html), "on a phone the menu's groups open one at a time");
+  ok(/body\.nav-open \.layout\{z-index:30\}/.test(html), 'the open phone menu sits over the app bar');
+  ok(/type:'view',path:where\(a\),sub:where\(a\)\|\|'view',/.test(html) && /x\.path\?\.9\*srchLabel\(qw,x\.label\+' '\+x\.path\):0/.test(html), 'Search shows where each page sits in the menu, and searches that too');
+  ok(!/Under <b>Business<\/b>|Under <b>Book &amp; clients<\/b>/.test(html), 'the tour names the menu as it is');
+  ok(/<div class="wel-browse">[\s\S]*?<span class="wb-h">Money<\/span>[\s\S]*?<span class="wb-h">Book<\/span>[\s\S]*?<span class="wb-h">Clients<\/span>/.test(html), "Home's Dig deeper follows Money / Book / Clients");
 }
 console.log(`ui-wiring: ${n} checks passed`);

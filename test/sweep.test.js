@@ -9,7 +9,9 @@
 //  - light mode: every route's text reads at 4.5:1; excluded convention policies are struck through, not dimmed;
 //    a Thanked / Asked from Home's referrals card that fails says so on the card;
 //  - Home: at most four Money-on-the-table cards; render() draws Home and leaves the other views to the
-//    background, and opening a view draws it at once; the keyboard focus ring shows on Home's cards.
+//    background, and opening a view draws it at once; the keyboard focus ring shows on Home's cards;
+//  - the menu: Money / Book / Clients with one group open; on a phone the drawer covers the app bar; Search shows
+//    where a page sits; Year-End's Carrier disputes card.
 // Playwright is not a Roost dependency: without it this prints "skipped" (CI installs it in a job of its own and
 // sets SWEEP_REQUIRED=1, so a missing Playwright fails there). Chart.js comes from CHARTJS=/path/chart.umd.js
 // when set (CI: npm pack chart.js@4.4.1), else from the page's CDN link.
@@ -228,6 +230,49 @@ async function openPage(browser, book, width, errors, scheme) {
           return { tags: tags.length, raise: document.querySelectorAll('#chkCarriers button.chk-raise').length, client: (document.getElementById('cliHistNext').textContent || '').includes('Disputed with ' + open.carrier) }; });
         ok(linked.tags >= 2 && linked.raise >= 1, `${at}: Carrier Check rows say Disputed (${linked.tags}) or offer Raise it`);
         ok(linked.client, `${at}: a client's page lists their open dispute`);
+      }
+      if (book === 'demo') {
+        // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
+        // 2025 notes the dispute open at Dec 31 that was paid in January
+        const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();
+          const W = document.documentElement.clientWidth, card = document.getElementById('yeDpCard'), B = DATA.disputes.by_year;
+          const r = { shown: !card.hidden, rows: document.querySelectorAll('#yeDpTable tbody tr:not(.tot)').length, want: B[2026].carriers.length,
+            sum: document.getElementById('yeDpSum').textContent, open: document.getElementById('yeDpOpen').textContent,
+            inside: [...card.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= W + 1) };
+          openYearEnd(2025); r.open25 = document.getElementById('yeDpOpen').textContent; r.shown25 = !card.hidden;
+          openYearEnd(2024); r.hidden24 = card.hidden;
+          return r; });
+        ok(ye.shown && ye.rows === ye.want && ye.rows >= 3 && /recovered in 2026/.test(ye.sum), `${at}: Year-End 2026 lists what each carrier paid back on disputes (${ye.rows})`);
+        ok(/Still open: 3 disputes/.test(ye.open) && /2027 income/.test(ye.open), `${at}: ... and notes the disputes still open`);
+        ok(ye.inside, `${at}: the disputes card fits the screen`);
+        ok(ye.shown25 && /Open at the end of 2025: 1 dispute/.test(ye.open25) && /came in after the year ended/.test(ye.open25) && ye.hidden24, `${at}: 2025 notes the dispute paid after Dec 31; 2024 has no card`);
+        // The menu: Money / Book / Clients. One group open at a time (the one you're in); on a phone the drawer
+        // covers the app bar, so Home is the first thing in it, and choosing a page closes it.
+        const nav = await page.evaluate(async phone => {
+          gotoView('disputes'); if (phone) toggleNav();
+          await new Promise(r => setTimeout(r, 350));
+          const N = document.getElementById('nav'), shown = el => !!el.getClientRects().length && getComputedStyle(el).display !== 'none';
+          const home = N.querySelector('a[data-view="welcome"]').getBoundingClientRect();
+          const hit = document.elementFromPoint(home.left + 30, home.top + home.height / 2);
+          const r = { secs: [...N.querySelectorAll('.navsec')].filter(shown).map(e => e.textContent.trim()),
+            open: [...N.querySelectorAll('.navgroup:not(.collapsed)')].map(g => g.dataset.group),
+            visible: [...N.querySelectorAll('.navgroup-items a')].filter(shown).length,
+            homeOnTop: !!hit && !!hit.closest('a[data-view="welcome"]'),
+            clients: ['clients', 'referrals', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
+          if (phone) { N.querySelector('.navgroup[data-group="taxes"] .navgroup-header').click();
+            r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
+          return r; }, width < 500);
+        ok(nav.secs.join() === 'Money,Book,Clients', `${at}: the menu has Money, Book and Clients sections (${nav.secs})`);
+        ok(nav.open.join() === 'money' && nav.visible === 7, `${at}: only Pay is open on Disputes (${nav.open}, ${nav.visible} pages showing)`);
+        ok(nav.homeOnTop && nav.clients, `${at}: Home and the Clients links can be seen and tapped`);
+        if (width < 500) ok(nav.taxes === 'view-cat-taxes' && nav.closed, `${at}: a group's name opens its overview and closes the drawer`);
+        const moved = await page.evaluate(() => { location.hash = '#/cat-records'; applyRoute(); return [document.querySelector('.view.active').id, location.hash]; });
+        ok(moved[0] === 'view-cat-book' && moved[1] === '#/cat-book', `${at}: an old #/cat-records address opens the Book overview`);
+        // Search: a page shows where it sits in the menu; a group's name finds its pages
+        const sr = await page.evaluate(() => ({ tag: (cmdkResults('disputes').find(x => x.view === 'disputes') || {}).sub,
+          taxes: cmdkResults('taxes costs').filter(x => x.type === 'view').map(x => x.view) }));
+        ok(sr.tag === 'Money › Pay', `${at}: Search shows Disputes under Money › Pay (${sr.tag})`);
+        ok(['yearend', 'expenses', 'cashflow'].every(v => sr.taxes.includes(v)), `${at}: searching "taxes costs" finds Year-End, Expenses and Cash Flow`);
       }
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
       ok(views.length > 35, `${at}: the menu lists ${views.length} views`);
