@@ -32,6 +32,7 @@ function parsePdfBuffer(buf, fname){
 }
 const ai = require('./ai.js');
 const tailnet = require('./tailnet.js');
+const localguard = require('./localguard.js');
 const { writeClientFolders, buildClientSummaries, clientWorkbook, sanitize } = require('./clients.js');
 const { buildZip } = require('./ziplite.js');
 const { sanitizeState: sanitizeFollowups } = require('./followups.js');
@@ -941,9 +942,20 @@ function handleTailnet(req, res, tp) {
 const server = http.createServer((req, res) => {
   try {
     const url = req.url.split('?')[0];
+    localguard.applyHeaders(req, res);
+    // DNS rebinding: a page whose own domain name points at this computer is not answered (localguard.js).
+    if (!localguard.hostAllowed(req.headers.host, () => loadConfig().allowed_hosts)) {
+      req.resume();
+      return sendJson(res, 403, { status: 'error', message: 'Roost only answers on this computer\u2019s own addresses. Add this name to "allowed_hosts" in config.json to use it.' });
+    }
     // Phone sync over Tailscale (see tailnet.js). The background copy (ROOST_TAILNET_ONLY=1) answers nothing else.
     const tp = tailnet.pathOf(req.url);
     if (tp === tailnet.SYNC_PATH || tp === tailnet.PING_PATH) return handleTailnet(req, res, tp);
+    // CSRF: another site can't make your browser change Roost's files or settings (localguard.js).
+    if (url.startsWith('/api/') && localguard.crossSite(req)) {
+      req.resume();
+      return sendJson(res, 403, { status: 'error', message: 'This request came from another site, so Roost refused it.' });
+    }
     if (TAILNET_ONLY) return sendJson(res, 404, { status: 'error', message: 'This Roost only serves phone sync.' });
     if (url === '/' || url === '/index.html') {
       return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(path.join(APP_DIR, 'index.html')));
@@ -1097,8 +1109,9 @@ const server = http.createServer((req, res) => {
   }
 });
 
-// ROOST_HOST=127.0.0.1 (set by the Windows app) keeps the server off the local network.
-server.listen(PORT, process.env.ROOST_HOST || (TAILNET_ONLY ? '127.0.0.1' : undefined), () => {
+// Listens on this computer only (127.0.0.1): Roost has no sign-in, so anyone who could reach it could read every
+// client and statement. ROOST_HOST=0.0.0.0 opts in to sharing it with your local network.
+server.listen(PORT, process.env.ROOST_HOST || '127.0.0.1', () => {
   console.log((TAILNET_ONLY ? 'Roost phone sync running at  http://127.0.0.1:' : 'Roost running at  http://127.0.0.1:') + PORT);
   console.log('Scanning year folders under:', statementsDir());
   // Parse statements once at startup so the cache is warm and the per-client
