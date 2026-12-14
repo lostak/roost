@@ -204,6 +204,15 @@
         cfg.profile = profile; return { status: 'ok' };
       });
     },
+    '/api/disputes': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.disputes.applyAction(profile.disputes, o);
+        if (core.disputes.isEmptyState(r.state)) delete profile.disputes; else profile.disputes = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id };
+      });
+    },
     '/api/carrier-map': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

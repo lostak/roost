@@ -462,6 +462,97 @@ table.sw-car td small{display:block;color:var(--on-surface-var);font-size:11.5px
   #swKind button{flex:1 1 auto;padding:8px 6px}
   #swTable td.gap small{max-width:140px;margin-left:auto;text-align:right}
 }
+/* Carrier disputes: what you've raised with a carrier, chased, and recovered (disputes.js) */
+#dpShow .chk-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--on-surface-var)}
+#dpShow button.on .chk-n{background:color-mix(in srgb,var(--primary-c) 22%,transparent);color:inherit}
+body:not(.dark) #dpShow button.on .chk-n{background:color-mix(in srgb,#000 24%,transparent)}
+#dpFormCard{margin-bottom:18px}
+#dpFormCard h3{margin:0 0 12px}
+#dpFormCard[hidden],#dpMore[hidden]{display:none}
+.dp-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.dp-field{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var);font-weight:500;min-width:0}
+.dp-field .numbox,.dp-field .sel{width:100%}
+.dp-field small{font-size:11.5px;font-weight:400;min-height:1em;overflow-wrap:anywhere}
+.dp-wide{grid-column:span 2}
+.dp-form-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.dp-msg{margin:0;font-size:13px}
+.dp-msg:empty{display:none}
+.dp-msg.neg{color:var(--neg)}
+#dpListCard{margin-bottom:18px}
+#dpListCard .chk-more{margin-top:10px}
+.dp-list{display:flex;flex-direction:column;gap:10px}
+.dp-item{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 16px;background:var(--surface-1);border:1px solid var(--glass-brd);
+  border-left:4px solid var(--dp-c,var(--accent));border-radius:14px;padding:13px 16px;--dp-c:var(--primary)}
+.dp-item.dp-s-chase{--dp-c:#c87518}
+.dp-item.dp-s-paidq,.dp-item.dp-s-paid,.dp-item.dp-s-partial{--dp-c:#0e9d6b}
+.dp-item.dp-s-waiting{--dp-c:#6a4fe0}
+.dp-item.dp-s-denied{--dp-c:#b3261e}
+.dp-item.dp-s-dropped{--dp-c:var(--outline)}
+.dp-main{flex:1 1 360px;min-width:0}
+.dp-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:3px}
+.dp-st{font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--dp-c)}
+body:not(.dark) .dp-st{color:color-mix(in srgb,var(--dp-c) 60%,#000)}
+body.dark .dp-item.dp-s-chase{--dp-c:#f0a85a}body.dark .dp-item.dp-s-denied{--dp-c:#ff8f86}body.dark .dp-item.dp-s-waiting{--dp-c:#b0a4ff}
+body.dark .dp-item.dp-s-paidq,body.dark .dp-item.dp-s-paid,body.dark .dp-item.dp-s-partial{--dp-c:#45d6a2}
+.dp-when{font-size:12px;font-weight:600;color:var(--on-surface-var);background:var(--surface-3);border-radius:8px;padding:1px 8px}
+.dp-s-chase .dp-when{background:#9a4f00;color:#fff}
+.dp-title{font-size:15.5px;font-weight:700;margin:1px 0 2px;overflow-wrap:anywhere}
+.dp-title a{color:inherit;text-decoration:none}
+.dp-title a:hover,.dp-title a:focus-visible{color:var(--accent);text-decoration:underline}
+.dp-title .dp-sep{color:var(--on-surface-var);font-weight:500;margin:0 4px}
+.dp-meta{font-size:12.5px;color:var(--on-surface-var);line-height:1.5}
+.dp-note{font-size:13px;line-height:1.45;margin-top:5px}
+.dp-watch{font-size:12.5px;line-height:1.5;margin-top:7px;padding:6px 10px;border-radius:10px;background:var(--surface-2)}
+.dp-watch.ok{background:color-mix(in srgb,#0e9d6b 14%,transparent)}
+.dp-watch .btn{padding:3px 10px;font-size:12.5px;margin-left:4px}
+.dp-watch .chk-tag{font-size:11px;padding:1px 7px;margin-right:2px}
+.dp-watch a{color:var(--primary);font-weight:600;white-space:nowrap}
+.dp-log{margin-top:6px;font-size:12.5px;color:var(--on-surface-var)}
+.dp-log summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%}
+.dp-log ol{margin:6px 0 0;padding-left:18px;line-height:1.5}
+.dp-log li b{font-weight:600;color:var(--on-surface)}
+.dp-side{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;max-width:100%}
+.dp-amt{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.dp-amt-l{font-size:11.5px;color:var(--on-surface-var)}
+.dp-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:8px}
+.dp-acts .btn{padding:6px 12px;font-size:13px;white-space:nowrap}
+.dp-panel{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px;padding:12px;border-radius:12px;background:var(--surface-2)}
+.dp-panel .dp-field .numbox,.dp-panel .dp-field .sel{width:170px;max-width:100%}
+.dp-panel .dp-field.dp-grow{flex:1 1 200px}
+.dp-panel .dp-field.dp-grow .numbox{width:100%}
+.dp-panel .dp-field[hidden]{display:none}
+.dp-sug{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--outline-var)}
+.dp-sug:last-of-type{border-bottom:none}
+.dp-sug-m{flex:1 1 auto;min-width:0;font-size:14px}
+.dp-sug-m a,.dp-title a.dp-cli{color:inherit;font-weight:600;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:2px}
+.dp-sug-m small{display:block;color:var(--on-surface-var);font-size:12px;line-height:1.45;margin-top:2px}
+.dp-sug-r{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-variant-numeric:tabular-nums}
+.dp-sug-r .btn{padding:5px 12px;font-size:13px;white-space:nowrap}
+#view-disputes .grid2{margin-bottom:18px}
+#view-disputes .grid2 .chart-card{margin-bottom:0}
+#view-disputes .hint a,#view-disputes .mon-foot a{color:var(--primary);font-weight:600}
+#view-disputes .tablecard table{min-width:0;width:100%}
+table.dp-car td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
+.chk-disp{display:inline-block;margin-top:5px;font-size:12px;font-weight:600}
+.chk-disp a,button.chk-raise{color:var(--primary);font-weight:600}
+button.chk-raise{font:inherit;font-size:12px;background:none;border:none;padding:0;margin-top:5px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:640px){
+  #dpKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #dpKpis .card{padding:14px}
+  #dpKpis .kpi .val{font-size:22px}
+  #dpShow{order:3;flex-basis:100%;display:flex}
+  #dpShow button{flex:1 1 auto;padding:8px 4px}
+  .dp-form{grid-template-columns:1fr}
+  .dp-wide{grid-column:auto}
+  .dp-item{padding:12px 13px}
+  .dp-main{flex-basis:100%}
+  .dp-side{flex-basis:100%;flex-direction:row;flex-wrap:wrap;align-items:center;text-align:left;gap:4px 10px}
+  .dp-side .dp-amt-l{margin-right:auto}
+  .dp-acts{flex-basis:100%;justify-content:flex-start;margin-top:2px}
+  .dp-panel .dp-field,.dp-panel .dp-field .numbox,.dp-panel .dp-field .sel{width:100%;flex-basis:100%}
+  .dp-sug{flex-wrap:wrap}
+  .dp-sug-r{flex-direction:row;align-items:center;flex-basis:100%;justify-content:space-between}
+}
 /* Referrals & households */
 .ref-rec{margin-bottom:24px}
 .ref-rec h3{margin:0 0 12px}
@@ -1732,6 +1823,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="cat-money" title="Money overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
         <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
+        <a data-view="disputes"><span class="ic">&#9873;</span><span class="lbl">Disputes</span></a>
         <a data-view="paycal"><span class="ic">&#9638;</span><span class="lbl">Pay Calendar</span></a>
         <a data-view="rates"><span class="ic">&#37;</span><span class="lbl">Pay Rates</span></a>
         <a data-view="watch"><span class="ic">&#9719;</span><span class="lbl">Chargeback Watch</span></a>
@@ -1891,6 +1983,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('month')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9636;</span><span class="hc-t">Month Summary</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">A month&rsquo;s pay for your books: each check, by carrier, year to date. Print or CSV.</div></div>
           <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
+          <div class="hubcard" onclick="gotoView('disputes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9873;</span><span class="hc-t">Carrier Disputes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Pay you&rsquo;ve raised with a carrier: when to chase it, whether your statements show it paid, and what you&rsquo;ve recovered.</div></div>
           <div class="hubcard" onclick="gotoView('paycal')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9638;</span><span class="hc-t">Pay Calendar</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">When each carrier pays your residual: what&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late.</div></div>
           <div class="hubcard" onclick="gotoView('rates')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#37;</span><span class="hc-t">Pay Rates</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Each carrier&rsquo;s commission schedule from your statements: rate changes year over year, and new business paid under your rate.</div></div>
           <div class="hubcard" onclick="gotoView('watch')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9719;</span><span class="hc-t">Chargeback Watch</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Advances a carrier could still take back, when each is earned, and the policies showing trouble now.</div></div>
@@ -3038,6 +3131,51 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down. Each carrier&rsquo;s rates, and new business paid under them, are on <a href="#/rates" onclick="gotoView('rates');return false">Pay rates</a>; when each carrier usually pays, and what&rsquo;s still to come this month, on the <a href="#/paycal" onclick="gotoView('paycal');return false">Pay calendar</a>.</p>
       </section>
 
+      <!-- CARRIER DISPUTES (disputes.js; the same view as HiStak's) -->
+      <section class="view" id="view-disputes">
+        <div class="mon-head">
+          <h2 class="section">Carrier disputes</h2>
+          <div class="seg" id="dpShow" role="group" aria-label="Which disputes"><button data-k="open" class="on" aria-pressed="true">Open</button><button data-k="chase" aria-pressed="false">To do</button><button data-k="closed" aria-pressed="false">Closed</button><button data-k="all" aria-pressed="false">All</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="dpNewBtn" type="button" onclick="dpOpenForm()"><span aria-hidden="true">+</span> New dispute</button><button class="btn ghost" id="dpCsvBtn" type="button" onclick="exportDisputesCsv()" title="Download the disputes as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede">When a carrier pays you short, late or not at all and you ask about it, log it here: what you asked for, when, and the carrier&rsquo;s case number. Every dispute comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up.</p>
+        <p class="mon-note" id="dpNote" role="note" hidden></p>
+        <div class="kpis" id="dpKpis"></div>
+        <div class="card chart-card" id="dpFormCard" hidden>
+          <h3 id="dpFormTitle">New dispute</h3>
+          <form class="dp-form" id="dpForm" onsubmit="dpSave();return false" novalidate>
+            <label class="dp-field"><span>Carrier</span><input id="dpCarrier" class="numbox" list="dpCarrierList" maxlength="60" autocomplete="off" placeholder="e.g. Humana" oninput="dpPolicyOptions()"></label>
+            <label class="dp-field"><span>Policy (optional)</span><input id="dpPolicy" class="numbox" list="dpPolicyList" maxlength="40" autocomplete="off" placeholder="Policy number, or leave blank" oninput="dpPolicyHint()"><small id="dpPolHint"></small></label>
+            <label class="dp-field"><span>What went wrong</span><select id="dpKind" class="sel"></select></label>
+            <label class="dp-field"><span>Amount asked for</span><input id="dpAmount" class="numbox" type="number" min="0" step="0.01" inputmode="decimal" placeholder="$"></label>
+            <label class="dp-field"><span>Date raised</span><input id="dpRaised" class="numbox" type="date"></label>
+            <label class="dp-field"><span>Case / reference #</span><input id="dpRef" class="numbox" maxlength="40" autocomplete="off"></label>
+            <label class="dp-field dp-wide"><span>Note</span><input id="dpNoteIn" class="numbox" maxlength="280" autocomplete="off" placeholder="Who you spoke to, what they said"></label>
+            <div class="dp-form-acts"><button class="btn" id="dpSaveBtn" type="submit">Save</button><button class="btn ghost" type="button" onclick="dpCloseForm()">Cancel</button><p class="dp-msg" id="dpMsg" role="status"></p></div>
+          </form>
+          <datalist id="dpCarrierList"></datalist><datalist id="dpPolicyList"></datalist>
+        </div>
+        <div class="card chart-card" id="dpListCard">
+          <h3 id="dpListTitle">Open disputes</h3>
+          <p class="hint" id="dpListHint"></p>
+          <div class="dp-list" id="dpList"></div>
+          <button class="btn ghost chk-more" id="dpMore" type="button" hidden onclick="dpShowAll()">Show all</button>
+        </div>
+        <div class="grid2">
+          <div class="card chart-card" id="dpSuggestCard">
+            <h3>Not raised yet</h3>
+            <p class="hint">What <a href="#/check" onclick="openCheck();return false">Carrier Check</a> flags that you haven&rsquo;t raised with the carrier, biggest first. Raise one and it&rsquo;s tracked here.</p>
+            <div id="dpSuggest"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>By carrier</h3>
+            <p class="hint">What&rsquo;s open with each carrier, what it paid back, and how long it takes to answer.</p>
+            <div class="tablecard"><table class="mcards dp-car" id="dpCarriers"></table></div>
+          </div>
+        </div>
+        <p class="hint mon-foot">How it works: a dispute comes up for a chase two weeks after it&rsquo;s raised or last chased; when the carrier says it will fix it, on the date it gave (thirty days if none). A dispute on a policy is checked against every statement after the day you raised it: what that policy paid since, and whether it covers what you asked for. Recovered is what you marked paid; the win rate and days to an answer count the disputes a carrier answered (not the ones you dropped). Your disputes are saved with your settings; a policy is kept only as a code, not its number. Pay that didn&rsquo;t come in is on <a href="#/check" onclick="openCheck();return false">Carrier Check</a>; when each carrier pays, on the <a href="#/paycal" onclick="gotoView('paycal');return false">Pay calendar</a>.</p>
+      </section>
+
       <!-- PAY RATES (rates.js) -->
       <section class="view" id="view-rates">
         <div class="mon-head">
@@ -3779,6 +3917,7 @@ const VIEW_STEPS=[
   ()=>renderPayCal(),
   ()=>renderReferrals(),
   ()=>renderSwitches(),
+  ()=>renderDisputes(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -5296,6 +5435,8 @@ function renderWelcome(){
     const cards=[];
     const ck=chkHome(DATA.carrier_check);
     if(ck) cards.push({t:ck.t, d:ck.d, view:'check', ic:'&#10003;'});
+    const dp=dpHome(DATA.disputes);
+    if(dp) cards.push({t:dp.t, d:dp.d, view:'disputes', ic:'&#9873;'});
     const cw=cwHome(DATA.cbwatch);
     if(cw) cards.push({t:cw.t, d:cw.d, view:'watch', ic:'&#9719;'});
     const pc=pcHome(DATA.paycal);
@@ -5348,7 +5489,7 @@ function renderWelcome(){
 }
 // Home keeps Money on the table to four cards; whatever else is flagged is one tap away on a single line of
 // chips under them (one per view, so three growth ideas are one chip), instead of a fifth and sixth card.
-const WEL_MORE_NAME={grow:'Grow',rates:'Pay rates',retention:'Retention',check:'Carrier check',paycal:'Pay calendar',watch:'Chargeback watch',season:'AEP & OEP',taxes:'Taxes',followups:'Follow-ups'};
+const WEL_MORE_NAME={grow:'Grow',rates:'Pay rates',disputes:'Disputes',retention:'Retention',check:'Carrier check',paycal:'Pay calendar',watch:'Chargeback watch',season:'AEP & OEP',taxes:'Taxes',followups:'Follow-ups'};
 function welMore(rest){
   const el=document.getElementById('welMore'); if(!el)return;
   const by=new Map(); for(const c of rest){ const k=c.view+'|'+(c.sec||''); if(!by.has(k))by.set(k,[]); by.get(k).push(c); }
@@ -5402,6 +5543,7 @@ const TOUR_STEPS=[
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money</b>.',view:'paycal'},
+  {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money</b>.',view:'disputes'},
   {ic:'&#8644;',t:'Plan changes',b:'When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp): the new initial commission or renewal, any chargeback on the old one, the residual a year before and after, and the like-plan changes paid as new that a carrier may adjust. Under <b>Book &amp; clients</b>.',view:'switches'},
   {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Book &amp; clients</b>.',view:'referrals'},
   {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
@@ -5602,7 +5744,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',referrals:'referrals',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -6026,8 +6168,11 @@ function renderClientHistory(c,pol){
   const chk=histChecks(c).filter(mine);
   const cw=((DATA.cbwatch&&DATA.cbwatch.items)||[]).filter(mine);
   const KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
-  $('#cliHistNext').innerHTML=(ann.length||chk.length||cw.length)
+  const dps=((DATA.disputes&&DATA.disputes.items)||[]).filter(i=>i.open&&mine(i));
+  $('#cliHistNext').innerHTML=(ann.length||chk.length||cw.length||dps.length)
     ? `<div class="hist-next"><h4>Coming up &amp; to check</h4>`
+      +dps.map(i=>`<div class="hn"><b>Disputed with ${esc(i.carrier)}</b> &middot; ${esc(histPolLabel(i))}${i.amount?` &middot; ${fmt(i.amount)} asked for`:''}`
+        +`<small>${esc(i.kind_label)}: raised ${fmtDate(i.raised)}${i.ref?`, case ${esc(i.ref)}`:''}. ${i.looks_paid?'Your statements say it looks paid.':i.chase?'Due a chase.':i.status==='waiting'?`The carrier is fixing it: check ${fmtDate(i.next)}.`:`Next chase ${fmtDate(i.next)}.`} <a href="#/disputes" class="hist-dp">Disputes &rarr;</a></small></div>`).join('')
       +cw.map(i=>`<div class="hn">${cwClientLine(i)} &middot; ${esc(histPolLabel(i))}<small>${esc(i.why)} <a href="#/watch" class="hist-cw">Chargeback watch &rarr;</a></small></div>`).join('')
       +chk.map(i=>`<div class="hn"><b>${KIND[i.kind]||'To check'}</b> &middot; ${esc(histPolLabel(i))}`
         +(i.gap?` &middot; <span class="neg">${fmt(i.gap)} short</span>`:'')
@@ -6069,6 +6214,7 @@ document.addEventListener('click',e=>{
   const ck=e.target.closest('#cliHistNext a.hist-chk');
   if(ck){ e.preventDefault(); openCheck(decodeURIComponent(ck.dataset.carrier)); return; }
   if(e.target.closest('#cliHistNext a.hist-cw')){ e.preventDefault(); gotoView('watch'); return; }
+  if(e.target.closest('#cliHistNext a.hist-dp')){ e.preventDefault(); gotoView('disputes'); return; }
   const tr=e.target.closest('#cliDetailTable tbody tr[data-pol]');
   if(tr){ const p=decodeURIComponent(tr.dataset.pol); _hist.pol=_hist.pol===p?null:p; renderClientHistory();
     if(_hist.pol) scrollToSection('cliHistCard'); }
@@ -7542,10 +7688,12 @@ function renderCheck(){
       +`<div class="chk-head"><h3>${esc(c.carrier)}</h3><span class="chk-gap">${fmt(c.gap)}<small>to check</small></span></div>`
       +`<p class="chk-sum">Should have paid <b>${fmt(c.expected)}</b> &middot; paid <b>${fmt(c.paid)}</b> &middot; ${chkPlural(c.count,'policy','policies')}`
       +` &middot; <span class="hint">${fmt0(c.residual_30d||0)} residual from ${esc(c.carrier)} in the 30 days to ${fmtDate(C.as_of)}</span></p>`
-      +(c.batch&&(_chkKind==='all'||_chkKind==='missed')?`<p class="chk-batch"><b>${m} of ${c.paying} ${esc(c.carrier)} residuals didn&rsquo;t come in at once.</b> That&rsquo;s more likely a late or missing carrier payment than ${m} clients leaving: ask ${esc(c.carrier)} (or your upline) before you call anyone.</p>`:'')
+      +(c.batch&&(_chkKind==='all'||_chkKind==='missed')?`<p class="chk-batch"><b>${m} of ${c.paying} ${esc(c.carrier)} residuals didn&rsquo;t come in at once.</b> That&rsquo;s more likely a late or missing carrier payment than ${m} clients leaving: ask ${esc(c.carrier)} (or your upline) before you call anyone. `
+        +(c.dispute?`<span class="chk-disp"><a href="#/disputes" class="chk-dp">Disputed ${fmtDate(c.dispute.raised)}${c.dispute.chase?': due a chase':c.dispute.status==='waiting'?': the carrier is fixing it':''} &rarr;</a></span>`
+          :`<button type="button" class="chk-raise" data-carrier="${esc(c.carrier)}" data-policy="" data-kind="missed" data-gap="${Math.round(c.items.filter(i=>i.kind==='missed').reduce((a,i)=>a+(i.gap||0),0)*100)/100}" data-note="${m} residuals missed at once">Raise one dispute for all ${m}</button>`)+`</p>`:'')
       +`<div class="tablecard"><table class="chk-t"><thead><tr><th>Client</th><th>What to check</th><th class="num">Should have paid</th><th class="num">Paid</th><th class="num">Short</th></tr></thead><tbody>`
       +items.map(i=>`<tr><td class="who">${who(i)}<small>${esc(i.policy)} &middot; ${esc(i.family||'')}</small></td>`
-        +`<td class="what"><span class="chk-tag k-${esc(i.kind)}">${CHK_KIND[i.kind]||esc(i.kind)}</span><small>${esc(i.why)}</small></td>`
+        +`<td class="what"><span class="chk-tag k-${esc(i.kind)}">${CHK_KIND[i.kind]||esc(i.kind)}</span><small>${esc(i.why)}</small>${chkDisputeHtml(i,c)}</td>`
         +`<td class="num">${fmt(i.expected)}</td><td class="num">${fmt(i.paid)}</td>`
         +`<td class="num gap">${fmt(i.gap)}<small>${i.paid?`paid ${fmt(i.paid)} of ${fmt(i.expected)}`:'nothing paid'}</small></td></tr>`).join('')
       +`</tbody></table></div>`
@@ -7553,10 +7701,21 @@ function renderCheck(){
       +`</div>`;
   }).join('');
 }
+// A row with an open dispute (it.dispute, from disputes.js linkDisputes) says so; the rest offer to raise it.
+// A carrier that missed most of its policies at once is one dispute for the carrier (its paragraph offers it).
+function chkDisputeHtml(i,c){
+  const d=i.dispute;
+  if(d) return `<span class="chk-disp"><a href="#/disputes" class="chk-dp">Disputed ${fmtDate(d.raised)}${d.chase?': due a chase':d.status==='waiting'?': the carrier is fixing it':''} &rarr;</a></span>`;
+  if(c&&c.batch&&i.kind==='missed') return '';
+  return `<button type="button" class="chk-raise" data-carrier="${esc(i.carrier||'')}" data-policy="${esc(i.policy||'')}" data-kind="${esc(i.kind)}" data-gap="${Number(i.gap)||0}">Raise it with ${esc(i.carrier||'the carrier')}</button>`;
+}
 (function wireCheck(){
   const box=document.getElementById('chkCarriers'); if(!box) return;
   segPick('#chkKind','k',v=>{ _chkKind=v||'all'; renderCheck(); });
   box.addEventListener('click',e=>{
+    const raise=e.target.closest('button.chk-raise');
+    if(raise){ gotoView('disputes'); dpOpenForm(null,{carrier:raise.dataset.carrier,policy:raise.dataset.policy,kind:raise.dataset.kind,amount:Number(raise.dataset.gap)||null,note:raise.dataset.note||''}); return; }
+    if(e.target.closest('a.chk-dp')){ e.preventDefault(); gotoView('disputes'); return; }
     const more=e.target.closest('button.chk-more');
     if(more){ _chkAll.add(more.dataset.carrier); renderCheck(); return; }
     const cli=e.target.closest('a.chk-cli');
@@ -7565,6 +7724,260 @@ function renderCheck(){
       openClient(decodeURIComponent(cli.dataset.client)); return; }
     const pol=e.target.closest('a.chk-pol');
     if(pol){ e.preventDefault(); gotoView('policies'); const q=$('#polSearch'); if(q){ q.value=pol.dataset.policy; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); } }
+  });
+})();
+
+// ================= CARRIER DISPUTES =================
+// DATA.disputes comes from disputes.js (buildDisputes, the same file in Roost and HiStak): what you've raised with a
+// carrier (short, late or missing pay; a chargeback to reverse), each dispute on a policy checked against the later
+// statements for the payment; the ones due a chase; what you recovered and each carrier's record; and what Carrier
+// Check flags that hasn't been raised. Each change goes to POST /api/disputes (applied by disputes.js and saved with
+// your settings), then the disputes and Carrier Check are reloaded.
+const DP_EV={raised:'Raised with the carrier',chased:'Chased',waiting:'Carrier said it will fix it',paid:'Paid',partial:'Part paid',denied:'Denied',dropped:'Dropped',reopened:'Reopened',edited:'Edited'};
+const DP_SHOW_N=10;
+const DP_LIST={open:'Open disputes',chase:'To do: chase, or mark paid',closed:'Closed disputes',all:'Every dispute'};
+let _dpShow='open', _dpAll=false, _dpPanel=null, _dpEdit=null, _dpBusy=false, _dpWait=null;
+function dpData(){ return (DATA&&DATA.disputes)||{as_of:null,today:null,items:[],carriers:[],suggest:[],suggest_total:{count:0,gap:0},kinds:{},statuses:{},
+  totals:{count:0,open:0,open_amount:0,chase:0,waiting:0,looks_paid:0,closed:0,paid:0,partial:0,denied:0,dropped:0,recovered_year:0,recovered:0,win_rate:null,avg_days:null,year:null}}; }
+function dpKinds(){ const k=dpData().kinds; return k&&Object.keys(k).length?k:{missed:'Residual didn’t come in',short:'Paid less than usual',rate:'Wrong commission rate',not_started:'Residual hasn’t started',advance:'Advance not paid',chargeback:'Chargeback to reverse',other:'Something else'}; }
+function dpRows(D,k){ return (D.items||[]).filter(i=>k==='all'||(k==='open'?i.open:k==='chase'?(i.chase||i.looks_paid):!i.open)); }
+function dpPlusDays(iso,n){ return new Date(Date.parse(iso+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
+function dpDays(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
+// A dispute as it's saved, so Undo can put it back exactly (disputes.js restore).
+function dpRaw(i){
+  const o={carrier:i.carrier,kind:i.kind,raised:i.raised,status:i.status,log:(i.log||[]).map(e=>e.note?[e.date,e.event,e.note]:[e.date,e.event])};
+  for(const [k,v] of [['policy',i.policy_key],['amount',i.amount],['ref',i.ref],['note',i.note],['got',i.got],['closed',i.closed],['next',i.next]]) if(v) o[k]=v;
+  return o;
+}
+function dpSay(msg,bad){ const m=$('#dpMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+async function dpPost(body,msg,undo,say){
+  if(_dpBusy) return null; _dpBusy=true; say=say||dpSay;
+  try{
+    const r=await fetch('/api/disputes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Dispute: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await dpReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _dpBusy=false; }
+}
+// Reload the disputes and Carrier Check (its rows say which policies are disputed); the rest doesn't change.
+async function dpReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA){ if(d.disputes) DATA.disputes=d.disputes; if(d.carrier_check) DATA.carrier_check=d.carrier_check; }
+  renderDisputes(); renderCheck();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+// The policies on your statements with this carrier, for the form's policy list.
+function dpPolicyOptions(){
+  const c=($('#dpCarrier').value||'').trim().toUpperCase(), pols=(DATA&&DATA.policies)||[];
+  const mine=c?pols.filter(p=>String(p.carrier||'').toUpperCase()===c):[];
+  $('#dpPolicyList').innerHTML=mine.slice(0,400).map(p=>`<option value="${esc(p.policy)}">${titleize(p.client)} &middot; ${esc(p.product||p.type||'')}</option>`).join('');
+  dpPolicyHint();
+}
+function dpPolicyFind(v){ const n=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return n?((DATA&&DATA.policies)||[]).find(p=>String(p.policy).toUpperCase().replace(/[^A-Z0-9]/g,'')===n)||null:null; }
+function dpPolicyHint(){
+  const v=($('#dpPolicy').value||'').trim(), p=dpPolicyFind(v), h=$('#dpPolHint');
+  h.innerHTML=!v?'':p?`${titleize(p.client)} &middot; ${esc(p.carrier)} &middot; ${esc(p.product||'')}`:'Not on your statements: saved, but not checked for payments.';
+}
+// Open the form: a new dispute (pre: carrier, policy, kind, amount, note from Carrier Check), or edit one (id).
+function dpOpenForm(id,pre){
+  const D=dpData(), it=id?(D.items||[]).find(i=>i.id===id):null, card=$('#dpFormCard');
+  _dpEdit=it?it.id:null; pre=it||pre||{};
+  $('#dpFormTitle').textContent=it?'Edit dispute':'New dispute';
+  $('#dpKind').innerHTML=Object.entries(dpKinds()).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');
+  const carriers=[...new Set([...((DATA&&DATA.policies)||[]).map(p=>p.carrier),...(D.items||[]).map(i=>i.carrier)].filter(Boolean))].sort();
+  $('#dpCarrierList').innerHTML=carriers.map(c=>`<option value="${esc(c)}"></option>`).join('');
+  $('#dpCarrier').value=pre.carrier||'';
+  $('#dpPolicy').value=(it?it.policy:pre.policy)||'';
+  $('#dpPolicy').placeholder=it&&it.has_policy&&!it.linked?'Policy not on these statements (kept)':'Policy number, or leave blank';
+  $('#dpKind').value=pre.kind&&dpKinds()[pre.kind]?pre.kind:'missed';
+  $('#dpAmount').value=it?(it.amount||''):(pre.amount?Math.round(pre.amount*100)/100:'');
+  const today=isoToday(); $('#dpRaised').value=(it&&it.raised)||today; $('#dpRaised').max=today;
+  $('#dpRef').value=(it&&it.ref)||''; $('#dpNoteIn').value=(it?it.note:pre.note)||'';
+  dpSay(''); card.hidden=false; dpPolicyOptions();
+  requestAnimationFrame(()=>{ scrollToSection('dpFormCard'); $(pre.carrier?(it?'#dpNoteIn':'#dpRef'):'#dpCarrier').focus({preventScroll:true}); });
+}
+function dpCloseForm(){ $('#dpFormCard').hidden=true; _dpEdit=null; dpSay(''); }
+async function dpSave(){
+  const carrier=$('#dpCarrier').value.trim(), polIn=$('#dpPolicy').value.trim(), amtIn=$('#dpAmount').value.trim(), raised=$('#dpRaised').value;
+  if(!carrier){ dpSay('Say which carrier.',true); $('#dpCarrier').focus(); return; }
+  const amount=amtIn===''?null:Number(amtIn);
+  if(amount!=null&&!(amount>0&&amount<=1e6)){ dpSay('The amount must be more than $0.',true); $('#dpAmount').focus(); return; }
+  if(raised&&raised>isoToday()){ dpSay('The date raised can’t be in the future.',true); $('#dpRaised').focus(); return; }
+  const body={carrier,kind:$('#dpKind').value,amount,ref:$('#dpRef').value.trim(),note:$('#dpNoteIn').value.trim()};
+  if(raised) body.raised=raised;
+  const it=_dpEdit?(dpData().items||[]).find(i=>i.id===_dpEdit):null;
+  // an edit leaves the policy alone unless it was changed (one not on these statements is kept as it is)
+  if(!it||polIn!==(it.policy||'')) body.policy=polIn;
+  if(it&&!polIn&&it.has_policy&&!it.linked) delete body.policy;
+  const p=dpPolicyFind(polIn);
+  const what=`${carrier}${p?' · '+refPlain(p.client):''}`;
+  const j=it?await dpPost(Object.assign({action:'edit',id:it.id},body),'Dispute saved.',()=>dpPost({action:'restore',id:it.id,item:dpRaw(it)},'Change undone.'))
+    :await dpPost(Object.assign({action:'add'},body),`Dispute with ${what} logged. Chase it in two weeks if you hear nothing.`,r=>dpPost({action:'delete',id:r.id},'Dispute removed.'));
+  if(j){ dpCloseForm(); if(!it){ _dpShow='open'; renderDisputes(); } }
+}
+function dpShowAll(){ _dpAll=true; renderDisputes(); }
+function dpWhen(i,today){
+  if(i.looks_paid) return `Paid since: ${fmt0(i.since.amount)}`;
+  if(i.chase){ const late=dpDays(i.next,today); return late>0?`Chase: ${late} day${late===1?'':'s'} overdue`:'Chase today'; }
+  if(i.status==='waiting') return `Check back ${fmtDate(i.next).replace(/, \d{4}$/,'')}`;
+  if(i.open) return `Next chase ${fmtDate(i.next).replace(/, \d{4}$/,'')}`;
+  return `${(dpData().statuses||{})[i.status]||i.status} ${fmtDate(i.closed)}`;
+}
+function dpCli(i,known){
+  if(!i.client) return '';
+  return known.has(i.client)?`<a href="#/client/${esc(encodeURIComponent(i.client))}" class="dp-cli" data-client="${esc(encodeURIComponent(i.client))}">${titleize(i.client)}</a>`:titleize(i.client);
+}
+function dpPanelHtml(i){
+  if(!_dpPanel||_dpPanel.id!==i.id) return '';
+  const k=_dpPanel.kind, today=isoToday();
+  const note=`<label class="dp-field dp-grow"><span>${k==='chase'?'What they said (optional)':'Note (optional)'}</span><input class="numbox dp-p-note" maxlength="280" autocomplete="off"></label>`;
+  const acts=`<button class="btn" type="button" data-act="psave" data-id="${i.id}">${k==='chase'?'Log the chase':'Save'}</button><button class="btn ghost" type="button" data-act="pcancel" data-id="${i.id}">Cancel</button>`;
+  if(k==='chase') return `<div class="dp-panel" data-panel="chase">${note}${acts}</div>`;
+  if(k==='wait') return `<div class="dp-panel" data-panel="wait"><label class="dp-field"><span>Check back on</span><input type="date" class="numbox dp-p-until" min="${today}" max="${dpPlusDays(today,365)}" value="${dpPlusDays(today,(dpData().wait_days||30))}"></label>${note}${acts}</div>`;
+  const got=i.looks_paid&&i.since?Math.min(i.since.amount,i.amount||i.since.amount):(i.amount||'');
+  return `<div class="dp-panel" data-panel="close"><label class="dp-field"><span>How it ended</span><select class="sel dp-p-out"><option value="paid">Paid</option><option value="partial">Part paid</option><option value="denied">Denied</option><option value="dropped">Dropped it</option></select></label>`
+    +`<label class="dp-field dp-p-gotf"><span>Amount paid</span><input type="number" class="numbox dp-p-got" min="0" step="0.01" inputmode="decimal" value="${got}"></label>${note}${acts}</div>`;
+}
+function dpItemHtml(i,D,known){
+  const today=D.today||isoToday(), s=i.looks_paid?'paidq':i.chase?'chase':i.status;
+  const st=i.looks_paid?'Looks paid':i.chase?'To chase':(D.statuses||{})[i.status]||i.status;
+  const who=dpCli(i,known);
+  const meta=[i.policy?esc(i.policy):i.has_policy?'a policy not on these statements':'the whole carrier',i.product?esc(String(i.product).slice(0,34)):'',
+    `raised ${fmtDate(i.raised)} (${i.open?`${i.days} day${i.days===1?'':'s'} ago`:`answered in ${i.days} day${i.days===1?'':'s'}`})`,i.ref?`case ${esc(i.ref)}`:''].filter(Boolean).join(' &middot; ');
+  let watch='';
+  if(i.open&&i.linked){
+    watch=i.since
+      ? `<div class="dp-watch${i.looks_paid?' ok':''}">Paid <b>${fmt(i.since.amount)}</b> on this policy since you raised it (${chkPlural(i.since.count,'statement','statements')}, latest ${fmtDate(i.since.last)}).`
+        +(i.amount?(i.looks_paid?' That covers what you asked for.':` Not all of the ${fmt(i.amount)} yet.`):'')
+        +(i.looks_paid?` <button class="btn tonal" type="button" data-act="paid" data-id="${i.id}">Mark paid</button>`:'')+`</div>`
+      : `<div class="dp-watch">Nothing paid on this policy since you raised it${D.as_of?`, on statements to ${fmtDate(D.as_of)}`:''}.</div>`;
+  }
+  if(i.flagged) watch+=`<div class="dp-watch"><span class="chk-tag k-${esc(i.flagged.kind)}">Carrier Check: ${esc(CHK_KIND[i.flagged.kind]||i.flagged.kind)}</span> still flags it${i.flagged.gap?` (${fmt(i.flagged.gap)})`:''}. <a href="${chkRoute(i.carrier)}" class="dp-chk" data-carrier="${esc(encodeURIComponent(i.carrier))}">Open Carrier Check &rarr;</a></div>`;
+  const log=(i.log||[]).length?`<details class="dp-log"><summary>History &middot; ${i.log.length}</summary><ol>${i.log.slice().reverse().map(e=>`<li><b>${fmtDate(e.date)}</b> ${DP_EV[e.event]||esc(e.event)}${e.note?`: ${esc(e.note)}`:''}</li>`).join('')}</ol></details>`:'';
+  const side=i.open
+    ? `<div class="dp-amt">${i.amount?fmt(i.amount):'&mdash;'}</div><div class="dp-amt-l">${i.amount?'asked for':'no amount noted'}</div>`
+    : (i.status==='paid'||i.status==='partial')?`<div class="dp-amt">${fmt(i.got||0)}</div><div class="dp-amt-l">recovered${i.amount&&i.status==='partial'?` of ${fmt(i.amount)}`:''}</div>`
+    : `<div class="dp-amt">${i.amount?fmt(i.amount):'&mdash;'}</div><div class="dp-amt-l">${i.status==='denied'?'denied':'dropped'}</div>`;
+  const b=(act,label,cls,title)=>`<button class="btn ${cls||'ghost'}" type="button" data-act="${act}" data-id="${i.id}"${title?` title="${title}"`:''}>${label}</button>`;
+  const acts=i.open
+    ? b('chase','Chased','tonal','You followed up: the next chase is two weeks out')+(i.status==='waiting'?'':b('wait','Fixing it','ghost','The carrier said it will fix it: check back on a date'))+b('close','Close&hellip;','ghost','Paid, part paid, denied, or dropped')+b('edit','Edit')+b('delete','Delete')
+    : b('reopen','Reopen')+b('delete','Delete');
+  return `<div class="dp-item dp-s-${s}" data-id="${i.id}"><div class="dp-main">`
+    +`<div class="dp-top"><span class="dp-st">${esc(st)}</span><span class="dp-when">${dpWhen(i,today)}</span></div>`
+    +`<div class="dp-title">${esc(i.carrier)}${who?`<span class="dp-sep">&middot;</span>${who}`:''}</div>`
+    +`<div class="dp-meta">${esc(i.kind_label||dpKinds()[i.kind]||i.kind)} &middot; ${meta}</div>`
+    +(i.note?`<div class="dp-note">${esc(i.note)}</div>`:'')+watch+log
+    +`</div><div class="dp-side">${side}<div class="dp-acts">${acts}</div></div>${dpPanelHtml(i)}</div>`;
+}
+// Home: disputes the statements say look paid, then the ones due a chase.
+function dpHome(D){
+  const T=(D&&D.totals)||{}; if(!T.chase&&!T.looks_paid) return null;
+  const top=((D&&D.items)||[]).find(i=>i.looks_paid||i.chase); if(!top) return null;
+  const t=[T.looks_paid?`${T.looks_paid} dispute${T.looks_paid===1?'':'s'} look${T.looks_paid===1?'s':''} paid`:'',T.chase?`${T.chase} to chase`:''].filter(Boolean).join(' · ');
+  return { t, d: top.looks_paid
+    ? `${top.carrier} paid ${fmt0(top.since.amount)} on the policy since you raised it${top.client?` (${refPlain(top.client)})`:''}. Mark it paid.`
+    : `${top.carrier}: raised ${fmtDate(top.raised)}${top.amount?` for ${fmt0(top.amount)}`:''}, ${top.status==='waiting'?'past the date it gave':'nothing in two weeks'}. A call keeps it moving.` };
+}
+function disputesCsvRows(rows){
+  return rows.map(i=>[i.carrier,i.client||'',i.policy||'',i.product||'',i.kind_label||i.kind,i.looks_paid?'Looks paid':(dpData().statuses||{})[i.status]||i.status,
+    i.raised,i.ref||'',i.amount,i.since?i.since.amount:null,i.got,i.closed||'',i.days,i.open?(i.next||''):'',i.note||'',
+    (i.log||[]).map(e=>`${e.date} ${DP_EV[e.event]||e.event}${e.note?': '+e.note:''}`).join(' | ')]);
+}
+function exportDisputesCsv(){
+  const D=dpData(), rows=dpRows(D,_dpShow); if(!rows.length) return;
+  const csv=toCsv(['Carrier','Client','Policy','Product','What went wrong','Status','Raised','Case #','Asked for','Paid since raised','Recovered','Closed','Days','Next chase','Note','History'],disputesCsvRows(rows));
+  return saveTextFile(`${APP_TAG}-disputes-${_dpShow}-${isoToday()}.csv`,csv,'text/csv');
+}
+function renderDisputes(){
+  const box=$('#dpList'); if(!box) return;
+  const D=dpData(), T=D.totals||{}, k=DP_LIST[_dpShow]?_dpShow:'open', rows=dpRows(D,k);
+  const note=$('#dpNote'), stale=annStale({as_of:D.as_of},isoToday()), watching=(D.items||[]).some(i=>i.open&&i.linked);
+  note.hidden=!(stale&&watching);
+  if(stale&&watching) note.innerHTML=`<b>Payments checked through your newest statement, ${fmtDate(D.as_of)} (${stale} days ago).</b> A payment that came in since won&rsquo;t show until you <a href="#" class="dp-up">add newer statements</a>.`;
+  const counts={open:T.open||0,chase:(T.chase||0)+(T.looks_paid||0),closed:T.closed||0,all:T.count||0};
+  document.querySelectorAll('#dpShow button').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+    b.innerHTML=`${{open:'Open',chase:'To do',closed:'Closed',all:'All'}[b.dataset.k]} <span class="chk-n">${counts[b.dataset.k]}</span>`; });
+  $('#dpCsvBtn').disabled=!rows.length;
+  const decided=(T.paid||0)+(T.partial||0)+(T.denied||0), openCar=(D.carriers||[]).filter(c=>c.open).length;
+  $('#dpKpis').innerHTML=[
+    ['In dispute',fmt(T.open_amount||0),T.open?`${chkPlural(T.open,'open dispute','open disputes')} with ${chkPlural(openCar,'carrier','carriers')}`:'nothing open',T.open?' gold':''],
+    ['To do',String((T.chase||0)+(T.looks_paid||0)),T.chase||T.looks_paid?[T.chase?`${T.chase} to chase`:'',T.looks_paid?`${T.looks_paid} look${T.looks_paid===1?'s':''} paid`:''].filter(Boolean).join(', '):'nothing due',''],
+    [`Recovered · ${T.year||''}`,fmt(T.recovered_year||0),T.recovered>T.recovered_year?`${fmt0(T.recovered)} in all`:`${chkPlural((T.paid||0)+(T.partial||0),'dispute','disputes')} paid`,''],
+    ['Carriers paid up',T.win_rate==null?'&mdash;':T.win_rate+'%',decided?`${(T.paid||0)+(T.partial||0)} of ${decided} answered, in ${T.avg_days} days on average`:'no answers yet',''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  $('#dpListTitle').textContent=DP_LIST[k];
+  $('#dpListHint').textContent={open:'Looks paid first, then the ones due a chase, then the rest by their next chase.',
+    chase:'Disputes your statements say look paid (mark them), and the ones nobody has chased in two weeks or past the date the carrier gave.',
+    closed:'Newest first: what each carrier paid back, denied, or you dropped.',all:'Open first, then closed.'}[k];
+  const known=new Set(((DATA&&DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
+  const shown=_dpAll||rows.length<=DP_SHOW_N+3?rows:rows.slice(0,DP_SHOW_N);
+  box.innerHTML=rows.length?shown.map(i=>dpItemHtml(i,D,known)).join('')
+    :`<div class="fu-empty"><div class="fu-empty-ic" aria-hidden="true">&#9873;</div><b>${!(D.items||[]).length?'No disputes yet.':k==='chase'?'Nothing to do.':k==='closed'?'Nothing closed yet.':'Nothing open.'}</b>`
+      +`<p class="hint">${!(D.items||[]).length?'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it with <b>New dispute</b> (or <b>Raise it</b> below) and it&rsquo;s tracked here until it&rsquo;s paid.'
+        :k==='chase'?'Every open dispute was chased in the last two weeks, and none looks paid yet.':k==='closed'?'Close a dispute when the carrier pays, part pays or says no.':'Every dispute is closed.'}</p></div>`;
+  const more=$('#dpMore'); more.hidden=shown.length===rows.length; more.textContent=`Show all ${rows.length}`;
+  if(_dpPanel){ const p=box.querySelector(`.dp-item[data-id="${_dpPanel.id}"] .dp-panel`); if(p){ dpPanelSync(p); } else _dpPanel=null; }
+  // Not raised yet
+  const S=D.suggest||[], ST=D.suggest_total||{count:0,gap:0};
+  $('#dpSuggest').innerHTML=S.length
+    ? S.map((s,n)=>`<div class="dp-sug"><div class="dp-sug-m"><b>${esc(s.carrier)}</b>${s.client?` &middot; ${dpCli(s,known)}`:s.batch?` &middot; ${chkPlural(s.count,'policy','policies')}`:''}`
+        +`<small>${esc(dpKinds()[s.kind]||s.kind)}${s.policy?` &middot; ${esc(s.policy)}`:''}. ${esc(s.why)}</small></div>`
+        +`<div class="dp-sug-r"><b class="neg">${fmt(s.gap)}</b><button class="btn tonal" type="button" data-act="raise" data-n="${n}">Raise it</button></div></div>`).join('')
+      +(ST.count>S.filter(s=>!s.batch).length?`<p class="hint">${chkPlural(ST.count,'policy','policies')} in all (${fmt0(ST.gap)}) on <a href="#/check" class="dp-chk" data-carrier="">Carrier Check</a>.</p>`:'')
+    : `<p class="hint">${(DATA&&DATA.carrier_check&&DATA.carrier_check.total&&DATA.carrier_check.total.count)?'Everything Carrier Check flags is raised.':'Carrier Check flags nothing right now.'}</p>`;
+  // By carrier
+  const C=D.carriers||[];
+  $('#dpCarriers').innerHTML=C.length
+    ? `<thead><tr><th>Carrier</th><th class="num">Open</th><th class="num">Recovered</th><th class="num">Paid up</th><th class="num">Days to answer</th></tr></thead><tbody>`
+      +C.map(c=>`<tr><td class="mc-head"><b>${esc(c.carrier)}</b><small>last raised ${fmtDate(c.last)}</small></td>`
+        +`<td class="num" data-label="Open">${c.open?`<b>${fmt0(c.open_amount)}</b><small>${chkPlural(c.open,'dispute','disputes')}</small>`:'&mdash;'}</td>`
+        +`<td class="num" data-label="Recovered">${c.recovered?fmt0(c.recovered):'&mdash;'}</td>`
+        +`<td class="num" data-label="Paid up">${c.win_rate==null?'&mdash;':`${c.win_rate}%<small>${c.won} of ${c.won+c.denied}</small>`}</td>`
+        +`<td class="num" data-label="Days to answer">${c.avg_days==null?'&mdash;':c.avg_days}</td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>Each carrier&rsquo;s record shows here once you log a dispute.</td></tr></tbody>`;
+}
+// The close panel shows the amount only for Paid and Part paid.
+function dpPanelSync(p){ const out=p.querySelector('.dp-p-out'), f=p.querySelector('.dp-p-gotf'); if(out&&f) f.hidden=!(out.value==='paid'||out.value==='partial'); }
+function dpPanelOpen(id,kind){ _dpPanel={id,kind}; renderDisputes(); const p=document.querySelector(`#dpList .dp-item[data-id="${id}"] .dp-panel`);
+  if(p){ const f=p.querySelector('select,input'); if(f) f.focus(); } }
+async function dpPanelSave(id){
+  const D=dpData(), it=(D.items||[]).find(i=>i.id===id), p=document.querySelector(`#dpList .dp-item[data-id="${id}"] .dp-panel`); if(!it||!p||!_dpPanel) return;
+  const note=(p.querySelector('.dp-p-note')||{}).value||'', raw=dpRaw(it), undo=()=>dpPost({action:'restore',id,item:raw},'Undone.');
+  const say=m=>fuToast(m,null);
+  if(_dpPanel.kind==='chase'){ if(await dpPost({action:'chase',id,note},`Chase logged. Next one ${fmtDate(dpPlusDays(isoToday(),D.chase_days||14))}.`,undo,say)) _dpPanel=null; }
+  else if(_dpPanel.kind==='wait'){ const until=p.querySelector('.dp-p-until').value;
+    if(await dpPost({action:'wait',id,until,note},`Noted: ${it.carrier} is fixing it. Check back ${fmtDate(until||dpPlusDays(isoToday(),30))}.`,undo,say)) _dpPanel=null; }
+  else { const outcome=p.querySelector('.dp-p-out').value, gv=p.querySelector('.dp-p-got').value.trim(), body={action:'close',id,outcome,note};
+    if(outcome==='paid'||outcome==='partial'){ if(gv!==''){ const g=Number(gv); if(!(g>0)){ say('The amount paid must be more than $0.'); return; } body.got=g; } else if(outcome==='partial'){ say('Say how much the carrier paid.'); return; } }
+    if(await dpPost(body,{paid:'Closed as paid.',partial:'Closed as part paid.',denied:'Closed as denied.',dropped:'Dropped.'}[outcome],undo,say)) _dpPanel=null; }
+  renderDisputes();
+}
+(function wireDisputes(){
+  const v=document.getElementById('view-disputes'); if(!v) return;
+  segPick('#dpShow','k',x=>{ _dpShow=DP_LIST[x]?x:'open'; _dpAll=false; _dpPanel=null; renderDisputes(); });
+  v.addEventListener('change',e=>{ const p=e.target.closest('.dp-panel'); if(p) dpPanelSync(p); });
+  v.addEventListener('click',e=>{
+    const cli=e.target.closest('a.dp-cli');
+    if(cli){ e.preventDefault(); const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+      openClient(decodeURIComponent(cli.dataset.client),null,'disputes'); return; }   // Back returns here
+    const ck=e.target.closest('a.dp-chk'); if(ck){ e.preventDefault(); openCheck(decodeURIComponent(ck.dataset.carrier||'')); return; }
+    if(e.target.closest('a.dp-up')){ e.preventDefault(); openUpload(); return; }
+    const b=e.target.closest('button[data-act]'); if(!b) return;
+    const id=b.dataset.id, act=b.dataset.act, D=dpData(), it=id?(D.items||[]).find(i=>i.id===id):null;
+    if(act==='raise'){ const s=(D.suggest||[])[Number(b.dataset.n)]; if(s) dpOpenForm(null,{carrier:s.carrier,policy:s.policy||'',kind:s.kind,amount:s.gap,note:s.batch?`${s.count} residuals missed at once`:''}); return; }
+    if(!it) return;
+    if(act==='chase'||act==='wait'||act==='close') return dpPanelOpen(id,act);
+    if(act==='pcancel'){ _dpPanel=null; renderDisputes(); return; }
+    if(act==='psave') return dpPanelSave(id);
+    if(act==='edit') return dpOpenForm(id);
+    const raw=dpRaw(it), undo=()=>dpPost({action:'restore',id,item:raw},'Undone.'), say=m=>fuToast(m,null);
+    if(act==='paid') return dpPost({action:'close',id,outcome:'paid',got:Math.min(it.since.amount,it.amount||it.since.amount)},`Closed as paid: ${fmt(Math.min(it.since.amount,it.amount||it.since.amount))} recovered.`,undo,say);
+    if(act==='reopen') return dpPost({action:'reopen',id},'Reopened. Chase it in two weeks.',undo,say);
+    if(act==='delete') return dpPost({action:'delete',id},'Dispute deleted.',undo,say);
   });
 })();
 
@@ -8864,6 +9277,8 @@ function cmdkCommands(){
     {type:'action',label:'Refresh data',ic:'&#8635;',run:()=>loadData(true)},
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
+    {type:'action',label:'Carrier disputes: log one, chase it, see what you recovered',ic:'&#9873;',run:()=>gotoView('disputes')},
+    {type:'action',label:'New carrier dispute',ic:'&#9873;',run:()=>{gotoView('disputes');dpOpenForm();}},
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
     {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},

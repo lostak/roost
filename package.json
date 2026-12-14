@@ -6,6 +6,6 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test/parser.test.js && node test/aggregate.test.js && node test/seasons.test.js && node test/rates.test.js && node test/referrals.test.js && node test/cbwatch.test.js && node test/paycal.test.js && node test/switches.test.js && node test/corpus.test.js && node test/ui-wiring.test.js && node test/layout.test.js && node test/range.test.js && node test/quality.test.js && node test/tailnet.test.js && node test/export-zip.test.js && node test/phone-sync.test.js && node test/sweep.test.js"
+    "test": "node test/parser.test.js && node test/aggregate.test.js && node test/seasons.test.js && node test/rates.test.js && node test/referrals.test.js && node test/cbwatch.test.js && node test/paycal.test.js && node test/switches.test.js && node test/disputes.test.js && node test/corpus.test.js && node test/ui-wiring.test.js && node test/layout.test.js && node test/range.test.js && node test/quality.test.js && node test/tailnet.test.js && node test/export-zip.test.js && node test/phone-sync.test.js && node test/sweep.test.js"
   }
 }
