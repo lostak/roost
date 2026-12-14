@@ -150,6 +150,24 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(pc.cells.every(c => c === 14) && pc.tops.every(t => t === 1), `${at}: each carrier's fourteen months sit on one line`);
         ok(width > 500 || pc.inside, `${at}: on a phone the months fit the card`);
         ok(pc.late === 1, `${at}: the demo book's late carrier is listed under Late`);
+        // Plan changes (#/switches): the newest year's changes, the year picker and the kinds filter; the rows fit the screen
+        const sw = await page.evaluate(() => { location.hash = '#/switches'; applyRoute();
+          const W = DATA.switches, y = String(W.years[0]), rows = () => document.querySelectorAll('#swTable tbody tr:not(.emptyrow)').length;
+          const r = { active: document.getElementById('view-switches').classList.contains('active'), shown: rows(), want: W.by_year[y].count,
+            on: (document.querySelector('#swYear button.on') || {}).dataset.y, y, kpis: document.querySelectorAll('#swKpis .kpi').length,
+            inside: [...document.querySelectorAll('#swTable tr')].every(t => t.getBoundingClientRect().right <= document.documentElement.clientWidth + 1) };
+          document.querySelector('#swYear button[data-y="all"]').click(); r.all = rows(); r.total = W.items.length;
+          document.querySelector('#swKind button[data-k="check"]').click(); r.check = rows();
+          r.wantCheck = W.items.filter(i => i.flags.some(f => ['like_new', 'clawed', 'twice'].includes(f))).length;
+          document.querySelector('#swKind button[data-k="all"]').click(); _swYear = null; renderSwitches();
+          return r; });
+        ok(sw.active && sw.on === sw.y && sw.shown === sw.want && sw.want >= 3 && sw.kpis === 4, `${at}: #/switches opens on the newest year's plan changes (${sw.shown})`);
+        ok(sw.all === Math.min(sw.total, sw.total <= 17 ? sw.total : 12) && sw.check === Math.min(sw.wantCheck, sw.wantCheck <= 17 ? sw.wantCheck : 12), `${at}: the year picker and the To check filter narrow the list`);
+        ok(sw.inside, `${at}: every plan change fits the screen`);
+        // Follow-ups: a stopped residual Carrier Check also flags says it may be the carrier's late payment
+        const fc = await page.evaluate(() => { location.hash = '#/followups'; applyRoute();
+          const n = document.querySelector('#fuList .fu-chk'); return n ? { text: n.textContent, link: !!n.querySelector('a') } : null; });
+        ok(fc && /Carrier Check: Missed/.test(fc.text) && /late payment, not the client leaving/.test(fc.text) && fc.link, `${at}: a follow-up Carrier Check flags says so, with a link`);
       }
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
       ok(views.length > 35, `${at}: the menu lists ${views.length} views`);
