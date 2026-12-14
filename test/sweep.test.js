@@ -108,6 +108,17 @@ async function openPage(browser, book, width, errors) {
         await page.keyboard.press('Tab');
         const ring = await page.evaluate(() => { const c = document.querySelector('#welMoney .hubcard'); c.focus(); return getComputedStyle(c).outlineStyle; });
         ok(ring !== 'none', `${at}: a Home card shows the focus ring when focused from the keyboard`);
+        // Pay calendar (#/paycal): every carrier gets a row of fourteen months, and a phone shows them as one strip
+        const pc = await page.evaluate(() => { location.hash = '#/paycal'; applyRoute();
+          const rows = [...document.querySelectorAll('#pcGrid .pc-row:not(.pc-head)')], card = document.getElementById('pcGridCard').getBoundingClientRect();
+          const tops = rows.map(r => new Set([...r.querySelectorAll('.pc-c')].map(c => Math.round(c.getBoundingClientRect().top))).size);
+          return { active: document.getElementById('view-paycal').classList.contains('active'), rows: rows.length, carriers: DATA.paycal.carriers.length,
+            cells: rows.map(r => r.querySelectorAll('.pc-c').length), tops, inside: rows.every(r => [...r.querySelectorAll('.pc-c')].every(c => c.getBoundingClientRect().right <= card.right + 1)),
+            late: document.querySelectorAll('#pcNow .pc-item.late').length }; });
+        ok(pc.active && pc.rows === pc.carriers && pc.rows >= 4, `${at}: #/paycal opens the pay calendar with a row per carrier (${pc.rows})`);
+        ok(pc.cells.every(c => c === 14) && pc.tops.every(t => t === 1), `${at}: each carrier's fourteen months sit on one line`);
+        ok(width > 500 || pc.inside, `${at}: on a phone the months fit the card`);
+        ok(pc.late === 1, `${at}: the demo book's late carrier is listed under Late`);
       }
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
       ok(views.length > 35, `${at}: the menu lists ${views.length} views`);

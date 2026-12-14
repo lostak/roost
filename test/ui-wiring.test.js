@@ -660,7 +660,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -860,7 +860,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -892,7 +892,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   for (const id of ['refCsvBtn', 'refKpis', 'refRecCard', 'refWho', 'refMode', 'refBy', 'refSave', 'refMsg', 'refCliList', 'refByList', 'refThank',
     'refAsk', 'refAskMore', 'refAskCsvBtn', 'refHh', 'refHhCsvBtn', 'refPairsWrap', 'refPairs', 'refPairsMore', 'refTable'])
     ok(v.includes(`id="${id}"`), `the Referrals view has #${id}`);
-  ok(/\(\)=>renderCbWatch\(\),\n  \(\)=>renderReferrals\(\),/.test(html), 'render() fills it');
+  ok(/\(\)=>renderPayCal\(\),\n  \(\)=>renderReferrals\(\),/.test(html), 'render() fills it');
   ok(/gotoView\('referrals'\)" role="button"/.test(html), 'the Book & clients overview has a card for it');
   ok(/label:'Referrals & households[^\n]*gotoView\('referrals'\)/.test(html), 'Search finds it');
   ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
@@ -982,7 +982,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
   ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
-  ok(/'referrals\.js', 'cbwatch\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
@@ -998,6 +998,55 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const W = { items: [{ kind: 'likely' }, { kind: 'early' }, { kind: 'check' }, { kind: 'paying' }] };
   eq([M.cwRows(W, 'trouble').length, M.cwRows(W, 'early').length, M.cwRows(W, 'all').length], [2, 1, 4], 'the filter: trouble, the 3-month window, all');
   for (const f of ['cbwatch.js', 'test/cbwatch.test.js']) {
+    const hs = path.join(__dirname, '..', '..', 'HiStak', f);
+    if (fs.existsSync(hs)) ok(fs.readFileSync(hs, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
+  }
+}
+
+// Pay calendar (paycal.js -> DATA.paycal; the same view as HiStak's): when each carrier pays, what's still to come, who's late.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  ok(/<a data-view="check">[^\n]*<\/a>\n\s*<a data-view="paycal"><span class="ic">[^<]*<\/span><span class="lbl">Pay Calendar<\/span><\/a>/.test(html), 'Pay Calendar is a view under Money, after Carrier Check');
+  const v = html.slice(html.indexOf('id="view-paycal"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
+  for (const id of ['pcCsvBtn', 'pcNote', 'pcKpis', 'pcNowCard', 'pcNowTitle', 'pcNowHint', 'pcNow', 'pcGridCard', 'pcLegend', 'pcGrid', 'pcStmtCard', 'pcStmtHint', 'pcStmts'])
+    ok(v.includes(`id="${id}"`), `the Pay calendar view has #${id}`);
+  ok(/\(\)=>renderCbWatch\(\),\n  \(\)=>renderPayCal\(\),/.test(html), 'render() fills it');
+  ok(/gotoView\('paycal'\)" role="button"/.test(html), 'the Money overview has a card for it');
+  ok(/label:'Pay calendar[^\n]*gotoView\('paycal'\)/.test(html), 'Search finds it');
+  ok(/t:'Pay calendar'[^\n]*view:'paycal'\}/.test(html), 'the tour shows it');
+  ok(/const pc=pcHome\(DATA\.paycal\);\n\s*if\(pc\) cards\.push\(\{t:pc\.t, d:pc\.d, view:'paycal'/.test(html) && /paycal:'Pay calendar'/.test(html), 'Home flags a late carrier');
+  ok(/const pcd=pcDigest\(DATA\.paycal\); if\(pcd\) parts\.push\(pcd\);/.test(html), 'the Overview digest has a line for this month\'s residual');
+  ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
+  ok(/paycal: buildPayCalendar\(records, latestDate, \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
+  ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
+  ok(/'cbwatch\.js', 'paycal\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
+  // the helpers, rendered
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const line = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
+  const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US');
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const CC = { carriers: [{ carrier: 'Batch Co', batch: true }] };
+  const M = new Function('DATA', 'fmt0', 'esc', 'MONTHS', [one('pcK'), line('pcMon'), one('pcDay'), line('pcRange'), line('pcOverdue'), line('pcBatch'), one('pcHome'), one('pcDigest')].join('\n')
+    + '; return { pcK, pcMon, pcDay, pcRange, pcOverdue, pcHome, pcDigest };')({ carrier_check: CC }, fmt0, s => String(s), MONTHS);
+  eq([M.pcK(318.4), M.pcK(1193), M.pcK(12840), M.pcK(-50)], ['$318', '$1.2k', '$13k', '-$50'], 'calendar cells: short amounts');
+  eq([M.pcRange({ from: '2026-12-08', to: '2026-12-14' }), M.pcRange({ from: '2026-11-25', to: '2026-11-25' }), M.pcRange({ from: '2026-12-28', to: '2027-01-03' })],
+    ['Dec 8–14', 'Nov 25', 'Dec 28 – Jan 3'], 'date ranges');
+  const NS = { next_statements: ['2026-11-25', '2026-12-02', '2026-12-09'] };
+  eq([M.pcOverdue(NS, '2026-11-26'), M.pcOverdue(NS, '2026-11-27'), M.pcOverdue(NS, '2026-12-05')], [[], ['2026-11-25'], ['2026-11-25', '2026-12-02']], 'a statement is overdue two days after its date');
+  const late = { carrier: 'Late Co', status: 'late', when: 'Once a month, usually the 8th–14th', late_for: 'usually in by Nov 21', usual: 410 };
+  eq(M.pcHome({ carriers: [{ carrier: 'Paid Co', status: 'paid' }] }), null, 'nothing late: no Home card');
+  eq(M.pcHome({ carriers: [{ ...late, carrier: 'Batch Co' }] }), null, 'Carrier Check already flags the late carrier payment: no second card');
+  eq(M.pcHome({ carriers: [late] }), { t: 'Late Co’s residual is late', d: 'Once a month, usually the 8th–14th; usually in by Nov 21. About $410 a month: ask Late Co before you call clients.' }, 'the Home card');
+  eq(M.pcHome({ carriers: [late, { ...late, carrier: 'Other Co', usual: 90 }] }).t, '2 carriers’ residual is late', 'two late carriers');
+  const P = { current: '2026-11', totals: { paid: 2270, to_come: 1349 }, carriers: [late, { carrier: 'Due Co', status: 'due', due_by: '2026-11-30' }] };
+  ok(M.pcDigest(P).startsWith('Residual in Nov: <b>$2,270</b> so far, about <b>$1,349</b> still to come (Due Co by Nov 30); <b class="neg">Late Co late</b>.'), 'the digest line');
+  eq(M.pcDigest({ current: null, carriers: [] }), '', 'no residual: no digest line');
+  // the demo book (made up): Humana pays once a month, Wellcare is due, Mutual of Omaha is late
+  const { summary } = require('../docs/demo-data.js');
+  const D = summary().paycal, C = name => D.carriers.find(c => c.carrier === name);
+  eq([C('Humana').kind, C('Humana').when, C('Wellcare').status, C('Mutual of Omaha').status], ['monthly', 'Once a month, usually the 8th–14th', 'due', 'late'], 'the demo book\'s pay calendar');
+  for (const f of ['paycal.js', 'test/paycal.test.js']) {
     const hs = path.join(__dirname, '..', '..', 'HiStak', f);
     if (fs.existsSync(hs)) ok(fs.readFileSync(hs, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
   }

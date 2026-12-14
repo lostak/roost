@@ -7,6 +7,7 @@ const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch } = require('./cbwatch.js');
+const { buildPayCalendar } = require('./paycal.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -2456,6 +2457,8 @@ function buildSummary(allRecords, config) {
     carrier_check: carrierCheck,
     // Chargeback watch (cbwatch.js): advances still inside the chargeback window, and the policies showing trouble
     cbwatch: buildCbWatch(pols, latestDate, { check: carrierCheck }),
+    // Pay calendar (paycal.js): when each carrier pays residual, what's in this month, what's still to come, what's late
+    paycal: buildPayCalendar(records, latestDate, { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []) }),
     // Pay rates (rates.js): each carrier's schedule learned from the statements, changes, payments under it
     rates: buildRates(records, latestDate, { family: productFamily,
       skip: new Set(carrierCheck.carriers.flatMap(c => c.items.map(i => i.policy))) }),

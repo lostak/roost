@@ -108,6 +108,27 @@ for (let w = 0; w < 112; w++) {
     r.pay_period_net = r.advances_total + r.residual_total + r.chargebacks_total;
   }
 }
+// For the Pay calendar: carriers pay residual on their own rhythm. Here Humana pays once a month, on the second
+// statement of the month, and Wellcare on the last one (so November's Wellcare residual, due Nov 25, isn't in
+// yet); the others pay on every statement.
+{
+  const byMonth = {};
+  recs.forEach((r, w) => (byMonth[r.date.slice(0, 7)] ||= []).push(w));
+  const lastMonth = recs[recs.length - 1].date.slice(0, 7);
+  const monthly = (carrier, pickW) => {
+    for (const [m, ws] of Object.entries(byMonth)) {
+      const to = pickW(ws, m === lastMonth), moved = [];
+      for (const w of ws) { recs[w].items = recs[w].items.filter(i => (i.section === 'commission' && i.carrier === carrier && w !== to ? (moved.push(i), false) : true)); }
+      if (to != null) recs[to].items.push(...moved);
+    }
+  };
+  monthly('Humana', ws => (ws.length > 1 ? ws[1] : null));
+  monthly('Wellcare', (ws, open) => (open ? null : ws[ws.length - 1]));
+  for (const r of recs) {
+    const sum = s => r.items.filter(i => i.section === s).reduce((a, i) => a + i.payable, 0);
+    r.residual_total = sum('commission'); r.pay_period_net = r.advances_total + r.residual_total + r.chargebacks_total;
+  }
+}
 const { clientId } = require('../referrals.js');
 const ID = clientId;
 const refer = (who, by, at) => [ID(who), by.startsWith('@') ? { s: by.slice(1), at } : { c: ID(by), at }];

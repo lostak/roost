@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,rates,watch,referrals,followups,season,start,refhome,search,history,yearend,estimated,cards').split(',');
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,paycal,rates,watch,referrals,followups,season,start,refhome,search,history,yearend,estimated,cards').split(',');
 const PHONE = new Set(['start', 'refhome', 'search', 'history', 'yearend', 'estimated', 'cards']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
@@ -111,6 +111,11 @@ async function openPage(b, phone, errs) {
       await p.evaluate(() => gotoView('rates'));
       await p.waitForTimeout(1200);
       await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: 0, width: 1360, height: 1120 } });
+    } else if (v === 'paycal') {
+      // Pay calendar: this month's residual in, still to come and late, then each carrier month by month.
+      await p.evaluate(() => gotoView('paycal'));
+      await p.waitForTimeout(700);
+      await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: 0, width: 1360, height: 1310 } });
     } else if (v === 'watch') {
       // Chargeback watch: what could still come back, the policies showing trouble, and how much is earned month by month.
       await p.evaluate(() => gotoView('watch'));
