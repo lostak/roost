@@ -274,7 +274,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const mon = html.slice(html.indexOf('id="view-month"'), html.indexOf('id="view-taxes"'));
   for (const id of ['monPrev', 'monMonth', 'monNext', 'monPrintBtn', 'monCsvBtn', 'monNote', 'monKpis', 'monSumTable', 'monCarTable', 'monStmtTable', 'monFoot', 'monPrintTitle']) {
     assert.ok(mon.includes(`id="${id}"`), `Month Summary has #${id}`); n++; }
-  assert.ok(/function render\(\)\{[\s\S]*?renderMonthSummary\(\);/.test(html) || /renderTaxes\(\);\n  renderMonthSummary\(\);/.test(html), 'render() fills the month summary'); n++;
+  assert.ok(/\(\)=>renderTaxes\(\),\n  \(\)=>renderMonthSummary\(\),/.test(html), 'render() fills the month summary'); n++;
   assert.ok(/else if\(r\.view==='month'\) openMonth\(r\.arg\);/.test(html), '#/month/2026-10 opens that month'); n++;
   assert.ok(/onclick="printMonth\(\)"/.test(html) && /function printMonth\(\)\{[\s\S]*?classList\.add\('print-month'\)[\s\S]*?window\.print\(\)/.test(html), 'Print / PDF prints the summary'); n++;
   assert.ok(/@media print\{[\s\S]*?body\.print-month \.appbar[\s\S]*?\.view:not\(#view-month\)/.test(html), 'printing hides everything but the summary'); n++;
@@ -309,7 +309,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(views.has('check') && html.includes('id="view-check"'), 'Carrier Check is a view'); n++;
   const chk = html.slice(html.indexOf('id="view-check"'), html.indexOf('<!-- CLIENTS -->'));
   for (const id of ['chkKind', 'chkCsvBtn', 'chkNote', 'chkKpis', 'chkCarriers', 'chkFoot']) { assert.ok(chk.includes(`id="${id}"`), `Carrier Check has #${id}`); n++; }
-  assert.ok(/renderMonthSummary\(\);\n  renderCheck\(\);/.test(html), 'render() fills the carrier check'); n++;
+  assert.ok(/\(\)=>renderMonthSummary\(\),\n  \(\)=>renderCheck\(\),/.test(html), 'render() fills the carrier check'); n++;
   assert.ok(/else if\(r\.view==='check'\) openCheck\(r\.arg\);/.test(html), '#/check/<carrier> opens that carrier'); n++;
   assert.ok(/segPick\('#chkKind','k',v=>\{ _chkKind=v\|\|'all'; renderCheck\(\); \}\)/.test(html), 'the kind filter re-renders'); n++;
   assert.ok(/onclick="exportCheckCsv\(\)"/.test(html) && /function exportCheckCsv\(\)\{[\s\S]*?checkCsvRows\(rows\)[\s\S]*?saveTextFile\(/.test(html), 'CSV of the rows shown'); n++;
@@ -483,7 +483,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ye = html.slice(html.indexOf('id="view-yearend"'), html.indexOf('id="view-taxes"'));
   for (const id of ['yePrev', 'yeYear', 'yeNext', 'yePrintBtn', 'yeCsvBtn', 'yeNote', 'yeKpis', 'yeQtrTable', 'yeCarTable', 'ye1099Card', 'ye1099Sum', 'ye1099List', 'yeCpaTable', 'yeFoot', 'yePrintTitle']) {
     assert.ok(ye.includes(`id="${id}"`), `Year-end has #${id}`); n++; }
-  assert.ok(/renderCheck\(\);\n  renderYearEnd\(\);/.test(html), 'render() fills the year-end report'); n++;
+  assert.ok(/\(\)=>renderCheck\(\),\n  \(\)=>renderYearEnd\(\),/.test(html), 'render() fills the year-end report'); n++;
   assert.ok(/else if\(r\.view==='yearend'\) openYearEnd\(r\.arg\);/.test(html), '#/yearend/2025 opens that year'); n++;
   assert.ok(/onclick="openYearEnd\(\)"><span>&#128196;<\/span> Year-end report &amp; 1099 check<\/button>/.test(html), 'Taxes opens the year-end report'); n++;
   assert.ok(!/function yearEndReport\(/.test(html) && !/yearEndReport\(\)/.test(html), 'the old pop-up summary is gone'); n++;
@@ -649,7 +649,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/id="fuToast"[^>]*>[\s\S]*?onclick="fuUndo\(\)">Undo<\/button>/.test(html), 'a toast with Undo after Done / Snooze');
   ok(/id="cliDetailFuCard"[\s\S]*?id="cliDetailFu"/.test(html) && /function openClient\(name,policy,from\)\{[\s\S]*?renderClientFollowups\(c\.client\);/.test(html), 'the client page lists that client\'s open follow-ups');
   ok(/id="cliBack" onclick="cliGoBack\(\)"/.test(html) && /function fuOpenClient\(id\)\{[^\n]*openClient\(it\.client,null,'followups'\)/.test(html), 'a client opened from the call list goes back to it');
-  ok(/renderReview\(\);\n  renderFollowups\(\);/.test(html), 'the list renders with the rest of the dashboard');
+  ok(/\(\)=>renderReview\(\),\n  \(\)=>renderFollowups\(\),/.test(html), 'the list renders with the rest of the dashboard');
   ok(/const fu=fuHomeCard\(\);\n    if\(fu\) cards\.unshift\(fu\);/.test(html), 'Home leads with the calls to make');
   ok(/function saveFuState\(all\)\{[\s\S]*?localStorage\.setItem\('roostFollowups'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{followups:all\}[\s\S]*?localStorage\.removeItem\('roostFollowups'\)/.test(html),
     'marks save to this browser, then the profile (and the browser copy goes once saved)');
@@ -802,7 +802,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const sv = html.slice(html.indexOf('id="view-season"'), html.indexOf('<!-- EXPENSES -->'));
   for (const id of ['seaPrev', 'seaPick', 'seaNext', 'seaCsvBtn', 'seaNote', 'seaKpis', 'seaTgtApps', 'seaTgtComm', 'seaSave', 'seaSuggest', 'seaBars', 'seaPace',
     'seaChart', 'seaFamTable', 'seaCarTable', 'seaCallCard', 'seaCallTable', 'seaCallCsvBtn', 'seaPolTable', 'seaFoot']) ok(sv.includes(`id="${id}"`), `the season view has #${id}`);
-  ok(/renderGoals\(\);\n  renderSeason\(\);/.test(html), 'render() fills it');
+  ok(/\(\)=>renderGoals\(\),\n  \(\)=>renderSeason\(\),/.test(html), 'render() fills it');
   ok(/else if\(r\.view==='season'\) openSeason\(r\.arg\);/.test(html), '#/season/aep-2026 opens that season');
   ok(/gotoView\('season'\)" role="button"/.test(html), 'the Outlook overview has a card for it');
   ok(/label:'AEP & OEP: season target, pace and who to call'[^\n]*openSeason\(\)/.test(html), 'Search finds it');
@@ -855,7 +855,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const rv = html.slice(html.indexOf('id="view-rates"'), html.indexOf('<!-- CLIENTS -->'));
   for (const id of ['rtCsvBtn', 'rtNote', 'rtKpis', 'rtUnderCard', 'rtUnderCsvBtn', 'rtUnderHint', 'rtUnderTable', 'rtChgCard', 'rtChanges', 'rtTable', 'rtFoot'])
     ok(rv.includes(`id="${id}"`), `the Pay rates view has #${id}`);
-  ok(/renderYearEnd\(\);\n  renderRates\(\);/.test(html), 'render() fills it');
+  ok(/\(\)=>renderYearEnd\(\),\n  \(\)=>renderRates\(\),/.test(html), 'render() fills it');
   ok(/gotoView\('rates'\)" role="button"/.test(html), 'the Money overview has a card for it');
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
@@ -892,7 +892,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   for (const id of ['refCsvBtn', 'refKpis', 'refRecCard', 'refWho', 'refMode', 'refBy', 'refSave', 'refMsg', 'refCliList', 'refByList', 'refThank',
     'refAsk', 'refAskMore', 'refAskCsvBtn', 'refHh', 'refHhCsvBtn', 'refPairsWrap', 'refPairs', 'refPairsMore', 'refTable'])
     ok(v.includes(`id="${id}"`), `the Referrals view has #${id}`);
-  ok(/renderCbWatch\(\);\n  renderReferrals\(\);/.test(html), 'render() fills it');
+  ok(/\(\)=>renderCbWatch\(\),\n  \(\)=>renderReferrals\(\),/.test(html), 'render() fills it');
   ok(/gotoView\('referrals'\)" role="button"/.test(html), 'the Book & clients overview has a card for it');
   ok(/label:'Referrals & households[^\n]*gotoView\('referrals'\)/.test(html), 'Search finds it');
   ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
@@ -973,7 +973,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const v = html.slice(html.indexOf('id="view-watch"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['cwKind', 'cwCsvBtn', 'cwLede', 'cwNote', 'cwKpis', 'cwListCard', 'cwListTitle', 'cwListHint', 'cwTable', 'cwMore', 'cwSched', 'cwCarriers', 'cwLines', 'cwFoot'])
     ok(v.includes(`id="${id}"`), `the Chargeback watch view has #${id}`);
-  ok(/renderRates\(\);\n  renderCbWatch\(\);/.test(html), 'render() fills it');
+  ok(/\(\)=>renderRates\(\),\n  \(\)=>renderCbWatch\(\),/.test(html), 'render() fills it');
   ok(/gotoView\('watch'\)" role="button"/.test(html), 'the Money overview has a card for it');
   ok(/label:'Chargeback watch[^\n]*gotoView\('watch'\)/.test(html), 'Search finds it');
   ok(/t:'Chargeback watch'[^\n]*view:'watch'\}/.test(html), 'the tour shows it');
