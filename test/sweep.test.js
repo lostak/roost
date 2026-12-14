@@ -187,6 +187,48 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(mv.opened === 'view-client', `${at}: a moved client's name opens the client`);
         ok(/Moved to Med Supp with Aetna/.test(mv.cw) && !/nothing has replaced/.test(mv.cw), `${at}: Chargeback watch says the client moved, not that nothing replaced the policy`);
       }
+      if (book === 'demo') {
+        // Carrier disputes (#/disputes): the open ones, the filters, a close panel and the Raise it form fit the screen;
+        // Save posts one change to /api/disputes; Carrier Check and the client's page say what's disputed
+        const posted = [];
+        await page.route('**/api/disputes', r => { posted.push(JSON.parse(r.request().postData())); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: 'd99' }) }); });
+        const dp = await page.evaluate(() => { location.hash = '#/disputes'; applyRoute();
+          const D = DATA.disputes, W = document.documentElement.clientWidth, items = () => [...document.querySelectorAll('#dpList .dp-item')];
+          const inside = el => [...el.querySelectorAll('*')].every(e => e.getBoundingClientRect().right <= W + 1);
+          const r = { active: document.getElementById('view-disputes').classList.contains('active'), shown: items().length, open: D.totals.open,
+            kpis: document.querySelectorAll('#dpKpis .kpi').length, inside: items().every(inside), first: (items()[0] || {}).className || '' };
+          document.querySelector('#dpShow button[data-k="chase"]').click(); r.todo = items().length; r.wantTodo = D.totals.chase + D.totals.looks_paid;
+          document.querySelector('#dpShow button[data-k="closed"]').click(); r.closed = items().length; r.wantClosed = D.totals.closed;
+          document.querySelector('#dpShow button[data-k="open"]').click();
+          items()[0].querySelector('button[data-act="close"]').click();
+          const pn = document.querySelector('#dpList .dp-panel'); r.panel = !!pn && inside(pn) && [...pn.querySelectorAll('input,select')].every(f => f.closest('label'));
+          r.got = pn && pn.querySelector('.dp-p-got').value;
+          pn.querySelector('.dp-p-out').value = 'denied'; pn.querySelector('.dp-p-out').dispatchEvent(new Event('change', { bubbles: true }));
+          r.gotHidden = pn.querySelector('.dp-p-gotf').hidden;
+          pn.querySelector('button[data-act="pcancel"]').click(); r.panelGone = !document.querySelector('#dpList .dp-panel');
+          const sug = D.suggest.findIndex(x => x.policy);
+          document.querySelector(`#dpSuggest button[data-n="${sug}"]`).click();
+          const f = document.getElementById('dpFormCard');
+          r.form = !f.hidden && inside(f); r.pre = [document.getElementById('dpCarrier').value, document.getElementById('dpPolicy').value, document.getElementById('dpKind').value];
+          r.wantPre = [D.suggest[sug].carrier, D.suggest[sug].policy, D.suggest[sug].kind]; r.hint = document.getElementById('dpPolHint').textContent;
+          return r; });
+        ok(dp.active && dp.shown === dp.open && dp.open >= 3 && dp.kpis === 4, `${at}: #/disputes opens on the ${dp.shown} open disputes with four summary cards`);
+        ok(/dp-s-paidq/.test(dp.first), `${at}: the one that looks paid leads`);
+        ok(dp.todo === dp.wantTodo && dp.todo >= 2 && dp.closed === dp.wantClosed, `${at}: To do and Closed narrow the list`);
+        ok(dp.inside, `${at}: every dispute fits the screen`);
+        ok(dp.panel && Number(dp.got) > 0 && dp.gotHidden && dp.panelGone, `${at}: Close opens a labeled panel with what came in; Denied hides the amount; Cancel closes it`);
+        ok(dp.form && JSON.stringify(dp.pre) === JSON.stringify(dp.wantPre) && dp.hint.length > 5, `${at}: Raise it opens the form filled from Carrier Check, naming the client`);
+        await page.click('#dpSaveBtn');
+        await page.waitForFunction(() => document.getElementById('dpFormCard').hidden, null, { timeout: 5000 });
+        ok(posted.length === 1 && posted[0].action === 'add' && posted[0].carrier === dp.wantPre[0] && posted[0].policy === dp.wantPre[1] && posted[0].amount > 0, `${at}: Save posts one new dispute (${JSON.stringify(posted[0] || {}).slice(0, 80)})`);
+        await page.unroute('**/api/disputes');
+        const linked = await page.evaluate(() => { openCheck(); const tags = [...document.querySelectorAll('#chkCarriers a.chk-dp')].map(a => a.textContent);
+          const open = DATA.disputes.items.find(i => i.open && i.client && DATA.clients.list.some(c => c.client === i.client));
+          gotoView('clients'); openClient(open.client);
+          return { tags: tags.length, raise: document.querySelectorAll('#chkCarriers button.chk-raise').length, client: (document.getElementById('cliHistNext').textContent || '').includes('Disputed with ' + open.carrier) }; });
+        ok(linked.tags >= 2 && linked.raise >= 1, `${at}: Carrier Check rows say Disputed (${linked.tags}) or offer Raise it`);
+        ok(linked.client, `${at}: a client's page lists their open dispute`);
+      }
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
       ok(views.length > 35, `${at}: the menu lists ${views.length} views`);
       const routes = views.map(v => ({ name: v, go: `gotoView(${JSON.stringify(v)})` }));

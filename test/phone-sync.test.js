@@ -191,6 +191,17 @@ async function phone(o) {
     ok(!(await ref({ action: 'refer', id: bob, by_id: bob })).ok, 'phone: a bad change is refused');
     await ref({ action: 'unrefer', id: bob });
     eq((await p.win.fetch('/api/data').then(x => x.json())).referrals.referred, [], 'phone: and removed again');
+    // Carrier disputes: one change at a time through /api/disputes, applied by disputes.js
+    p.win.RoostCore.disputes = require('../disputes.js');
+    const dsp = o => p.win.fetch('/api/disputes', { method: 'POST', body: JSON.stringify(o) });
+    eq(await (await dsp({ action: 'add', carrier: ' Humana ', kind: 'missed', amount: 64, ref: 'CS-1' })).json(), { status: 'ok', id: 'd1' }, 'phone: a dispute saves');
+    const dd = (await p.win.fetch('/api/data').then(x => x.json())).disputes;
+    eq(dd.items.map(x => [x.id, x.carrier, x.amount, x.ref, x.status]), [['d1', 'Humana', 64, 'CS-1', 'open']], 'phone: and comes back with the disputes');
+    ok(!(await dsp({ action: 'add', carrier: 'X', kind: 'nope' })).ok, 'phone: a bad change is refused');
+    await dsp({ action: 'close', id: 'd1', outcome: 'paid' });
+    eq((await p.win.fetch('/api/data').then(x => x.json())).disputes.totals.recovered, 64, 'phone: closed as paid, it counts as recovered');
+    await dsp({ action: 'delete', id: 'd1' });
+    eq((await p.win.fetch('/api/data').then(x => x.json())).disputes.items, [], 'phone: and deleted again');
   }
 
   // Roost Mobile's build patches index.html by exact text; each spot must still exist, or the Android build breaks.

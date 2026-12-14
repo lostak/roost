@@ -145,6 +145,36 @@ const DEMO_REFERRALS = {
   hh: Object.fromEntries([['FICTION, NOAH', 'FICTION, LEO'], ['EXAMPLE, DAVID', 'EXAMPLE, MAYA'], ['FICTION, KATE', 'FICTION, JACK'], ['SPECIMEN, ALICE', 'SPECIMEN, BOB']]
     .flatMap(([a, b]) => [[ID(a), ID(a)], [ID(b), ID(a)]])),
 };
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS } });
-module.exports = { recs, summary, DEMO_REFERRALS };
+// Made-up carrier disputes: two open (one the carrier promised to fix, one that has paid since it was raised), one
+// due a chase, and a year of closed ones. The Mutual of Omaha batch miss is left unraised so "Not raised yet" shows it.
+const DEMO_DISPUTES = (() => {
+  const { applyAction } = require('../disputes.js');
+  // a UnitedHealthcare policy paying residual since October: raised as missed, and it has paid since
+  const since = {};
+  for (const r of recs) for (const i of r.items) if (i.section === 'commission' && i.carrier === 'UnitedHealthcare' && r.date > '2026-10-14') since[i.policy] = (since[i.policy] || 0) + i.payable;
+  const paidPol = Object.keys(since).sort()[0];
+  const steps = [
+    ['2025-11-05', { action: 'add', carrier: 'Wellcare', kind: 'rate', amount: 84, ref: 'WC-30912', note: 'PDP renewals paid at the old rate' }],
+    ['2025-12-12', { action: 'close', id: 'd1', outcome: 'denied', note: 'Rate change was in the 2026 schedule' }],
+    ['2026-01-15', { action: 'add', carrier: 'Humana', kind: 'advance', policy: 'D1186', amount: 333, ref: 'HUM-11873', note: 'AEP enrollment paid at renewal' }],
+    ['2026-02-02', { action: 'chase', id: 'd2', note: 'Sent the enrollment confirmation' }],
+    ['2026-02-20', { action: 'close', id: 'd2', outcome: 'partial', got: 240, note: 'Prorated: effective Feb 1' }],
+    ['2026-02-10', { action: 'add', carrier: 'Aetna', kind: 'chargeback', policy: 'D1190', amount: 310, ref: 'AET-51007', note: 'Client kept the plan; charged back in error' }],
+    ['2026-03-24', { action: 'close', id: 'd3', outcome: 'paid', note: 'Reversed on the Mar 24 statement' }],
+    ['2026-04-02', { action: 'add', carrier: 'UnitedHealthcare', kind: 'advance', policy: 'D1199', amount: 354, ref: 'UHC-7720' }],
+    ['2026-05-06', { action: 'close', id: 'd4', outcome: 'paid', got: 354 }],
+    ['2026-06-10', { action: 'add', carrier: 'Athene', kind: 'other', note: 'Annuity trail missing for May' }],
+    ['2026-06-20', { action: 'close', id: 'd5', outcome: 'dropped', note: 'Paid on the June statement after all' }],
+    ['2026-10-14', { action: 'add', carrier: 'UnitedHealthcare', kind: 'missed', policy: paidPol, amount: Math.round(since[paidPol] * 100) / 100, ref: 'UHC-9054', note: 'September residual missing' }],
+    ['2026-10-21', { action: 'add', carrier: 'Humana', kind: 'missed', policy: 'D1193', amount: 105, ref: 'HUM-20417', note: 'Residual stopped after Sep 9; client still enrolled' }],
+    ['2026-11-04', { action: 'chase', id: 'd7', note: 'Rep opened a research ticket' }],
+    ['2026-11-03', { action: 'add', carrier: 'Aetna', kind: 'missed', policy: 'D1139', amount: 128, ref: 'AET-88213' }],
+    ['2026-11-17', { action: 'wait', id: 'd8', until: '2026-12-18', note: 'Commissions team says it will pay on a December statement' }],
+  ];
+  let st = {};
+  for (const [day, o] of steps) st = applyAction(st, o, day).state;
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

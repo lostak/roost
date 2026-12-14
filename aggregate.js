@@ -10,6 +10,7 @@ const { buildCbWatch } = require('./cbwatch.js');
 const { buildPayCalendar } = require('./paycal.js');
 const { buildSwitches, applyMoves, movedList } = require('./switches.js');
 const { linkCarrierCheck } = require('./fucheck.js');
+const { buildDisputes, linkDisputes } = require('./disputes.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -2463,6 +2464,10 @@ function buildSummary(allRecords, config) {
   // A follow-up on a policy Carrier Check also flags says so (fucheck.js): the residual may be the carrier's late
   // payment, not the client leaving.
   linkCarrierCheck(followups.items, carrierCheck);
+  // Carrier disputes (disputes.js): what you've raised with a carrier, watched on the later statements; the log is
+  // saved in the profile. Carrier Check rows on a policy with an open dispute say so.
+  const disputes = buildDisputes(records, latestDate, { state: (config.profile || {}).disputes, today: config.today, pols, check: carrierCheck });
+  linkDisputes(carrierCheck, disputes);
   return {
     generated: new Date().toISOString().slice(0, 19),
     all_years: allYears,
@@ -2471,6 +2476,7 @@ function buildSummary(allRecords, config) {
     holder_view: holderView,
     chargebacks, review, forecast, growth, health, rewrites,
     carrier_check: carrierCheck,
+    disputes,
     // Chargeback watch (cbwatch.js): advances still inside the chargeback window, and the policies showing trouble
     cbwatch: buildCbWatch(pols, latestDate, { check: carrierCheck }),
     // Pay calendar (paycal.js): when each carrier pays residual, what's in this month, what's still to come, what's late

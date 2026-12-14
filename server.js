@@ -37,6 +37,7 @@ const { buildZip } = require('./ziplite.js');
 const { sanitizeState: sanitizeFollowups } = require('./followups.js');
 const { sanitizeTargets: sanitizeSeasonTargets } = require('./seasons.js');
 const referrals = require('./referrals.js');
+const disputes = require('./disputes.js');
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
 // they're the same folder when run with Start-Roost.bat. The Windows app sets ROOST_HOME to the user's
@@ -900,6 +901,28 @@ function handleReferrals(req, res) {
   });
 }
 
+// Carrier disputes: one change at a time (a new dispute, a chase, the carrier's answer...), applied and tidied by
+// disputes.js and kept in the profile. Returns the dispute's id; the page reloads its data after.
+function handleDisputes(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id } = disputes.applyAction(profile.disputes, o);
+      if (disputes.isEmptyState(state)) delete profile.disputes; else profile.disputes = state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok', id });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 const TAILNET_ONLY = process.env.ROOST_TAILNET_ONLY === '1';
 function handleTailnet(req, res, tp) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
@@ -960,6 +983,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/referrals' && req.method === 'POST') {
       return handleReferrals(req, res);
+    }
+    if (url === '/api/disputes' && req.method === 'POST') {
+      return handleDisputes(req, res);
     }
     if (url === '/api/data') {
       const records = loadStatements();

@@ -180,6 +180,21 @@ your machine.
   rewritten policies, drops on a policy anniversary (renewal rates step down) and drops the premium explains
   are left out. Filter by kind, download a CSV, and link to a carrier (`#/check/Humana`); Home shows the total
   under *Money on the table*.
+- **Carrier disputes: pay you've raised with a carrier** — under Money, a log of every short, late or missing payment
+  you asked a carrier about: the carrier, the policy (optional: a whole statement or a bonus works too), what went wrong
+  (residual didn't come in, paid less, wrong rate, residual hasn't started, advance not paid, a chargeback to reverse),
+  the amount, the date you raised it, the carrier's case number and a note. Roost keeps it moving: a dispute nobody has
+  chased in two weeks is **due a chase** (**Chased** logs what they said and sets the next one), **Fixing it** records the
+  carrier's promise and brings it back on the date it gave, and **Close** marks it paid, part paid, denied or dropped
+  (with **Undo**, and **Reopen**). A dispute on a policy is checked against every later statement: what that policy paid
+  since you raised it, and when that covers what you asked for it's flagged **Looks paid**, one tap from closed; Carrier
+  Check's note shows while it still flags the policy. Above the list: what's in dispute, what's to do, what you recovered
+  this year, and how often carriers paid up and how fast. **Not raised yet** lists what Carrier Check flags without a
+  dispute (a carrier that missed most of its policies at once as one dispute) with **Raise it**, which fills in the form;
+  **By carrier** shows each carrier's record. Carrier Check rows say *Disputed* or offer **Raise it**, a client's page lists
+  their open disputes, Home flags the ones to chase or mark paid, and the list downloads as CSV with each dispute's history.
+  Disputes are saved with your settings (the phone keeps its own); a policy is kept only as a code, not its number.
+  `disputes.js` is the same file in HiStak.
 - **Pay calendar: when each carrier pays** — under Money, each carrier's residual rhythm, learned from your
   statements: on every statement, once or twice a month on the same days (*Once a month, usually the 8th–14th*),
   every quarter or once a year. For the month in progress: how much residual is in, what's still to come and by when
@@ -357,6 +372,8 @@ your machine.
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
+
+![Carrier disputes: $265 in dispute, $904 recovered this year, one dispute that looks paid, one due a chase, one the carrier is fixing, and what Carrier Check flags that isn't raised yet](docs/screenshot-disputes.png)
 
 ![Pay calendar: November's residual in, still to come and late, then each carrier month by month](docs/screenshot-paycal.png)
 
@@ -640,6 +657,7 @@ switching views lands at the top of the new one.
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
 | **Year-End & 1099** | A calendar year for filing: totals by quarter and by carrier (new business, residual, chargebacks), expenses and net profit, trip awards, and each carrier's 1099 checked against your statements, with the likely reason for a difference; the four estimated-tax payments from what you earned in each IRS period, with what you paid and what's due next. Print / PDF or CSV. |
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
+| **Disputes** | Pay you've raised with a carrier: amount, date, case number; due a chase after two weeks, checked against later statements for the payment (Looks paid), closed as paid / part paid / denied / dropped, what you recovered and each carrier's record; what Carrier Check flags that isn't raised yet. CSV. |
 | **Goals** | Your net-paid goal: pace, projected year-end, the pace by year / quarter / month / week with the apps each needs, and the trajectory to December. |
 | **Pay Rates** | Each carrier's commission schedule from your statements, new business and renewal, by year: rate cuts and raises, and new business paid under your rate. CSV. |
 | **Chargeback Watch** | Advances a carrier could still take back: each policy until it's earned, the ones showing trouble (residual stopped, replaced, flagged by Carrier Check), the Medicare 3-month window, what's earned month by month, and your own chargeback record by line. CSV. |

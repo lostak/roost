@@ -660,7 +660,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -864,7 +864,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -986,7 +986,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
   ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
-  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
@@ -1011,7 +1011,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
-  ok(/<a data-view="check">[^\n]*<\/a>\n\s*<a data-view="paycal"><span class="ic">[^<]*<\/span><span class="lbl">Pay Calendar<\/span><\/a>/.test(html), 'Pay Calendar is a view under Money, after Carrier Check');
+  ok(/<a data-view="check">[^\n]*<\/a>\n\s*<a data-view="disputes">[^\n]*<\/a>\n\s*<a data-view="paycal"><span class="ic">[^<]*<\/span><span class="lbl">Pay Calendar<\/span><\/a>/.test(html), 'Pay Calendar is a view under Money, after Carrier Check and Disputes');
   const v = html.slice(html.indexOf('id="view-paycal"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['pcCsvBtn', 'pcNote', 'pcKpis', 'pcNowCard', 'pcNowTitle', 'pcNowHint', 'pcNow', 'pcGridCard', 'pcLegend', 'pcGrid', 'pcStmtCard', 'pcStmtHint', 'pcStmts'])
     ok(v.includes(`id="${id}"`), `the Pay calendar view has #${id}`);
@@ -1024,7 +1024,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
   ok(/paycal: buildPayCalendar\(records, latestDate, \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
-  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
+  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1093,7 +1093,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\$\{fuChkHtml\(it\)\}/.test(js.match(/function fuItemHtml\([\s\S]*?\n\}/)[0]), 'a follow-up shows its Carrier Check note');
   ok(!/onclick/.test(js.slice(js.indexOf('function fuChkHtml('), js.indexOf('function fuItemHtml('))) && /a\.fu-chk-a/.test(js), 'its link carries the carrier as data (a delegated listener opens Carrier Check)');
   ok(rd('desktop/scripts/sync-core.js').includes('"switches.js", "fucheck.js"'), 'the Windows app ships switches.js and fucheck.js');
-  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
+  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
   // the helpers, rendered on synthetic changes
   const one = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1124,6 +1124,66 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(D.items.length >= 8 && D.totals.flags.like_new >= 1 && D.totals.flags.clawed >= 1 && D.totals.flags.twice >= 1, 'the demo book has plan changes to show');
   ok(DEMO.followups.items.some(i => i.check && i.check.kind === 'missed' && i.check.ask === 'carrier'), 'the demo book has a follow-up Carrier Check flags');
   for (const f of ['switches.js', 'fucheck.js', 'test/switches.test.js']) {
+    const o = path.join(__dirname, '..', '..', 'HiStak', f);
+    if (fs.existsSync(o)) ok(fs.readFileSync(o, 'utf8') === rd(f), f + ' is the same file as HiStak\'s');
+  }
+}
+
+// Carrier disputes (disputes.js -> DATA.disputes; the same view as HiStak's): what you've raised with a carrier, chased
+// and recovered; saved through /api/disputes (desktop, phone) and linked to Carrier Check and the client's page.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  const js = html;
+  ok(/<a data-view="check">[^\n]*<\/a>\n\s*<a data-view="disputes"><span class="ic">[^<]*<\/span><span class="lbl">Disputes<\/span><\/a>/.test(html), 'Disputes is a view under Money, after Carrier Check');
+  const v = html.slice(html.indexOf('id="view-disputes"'), html.indexOf('<!-- PAY RATES'));
+  for (const id of ['dpShow', 'dpNewBtn', 'dpCsvBtn', 'dpNote', 'dpKpis', 'dpFormCard', 'dpForm', 'dpCarrier', 'dpPolicy', 'dpPolHint', 'dpKind', 'dpAmount', 'dpRaised', 'dpRef', 'dpNoteIn', 'dpMsg',
+    'dpCarrierList', 'dpPolicyList', 'dpListCard', 'dpListTitle', 'dpListHint', 'dpList', 'dpMore', 'dpSuggestCard', 'dpSuggest', 'dpCarriers'])
+    ok(v.includes(`id="${id}"`), `the Disputes view has #${id}`);
+  ok([...v.matchAll(/<input id="(dp[A-Za-z]+)"/g)].every(m => new RegExp(`<label class="dp-field[^"]*"><span>[^<]+</span><input id="${m[1]}"`).test(v)), 'every form field sits in its label');
+  ok(/\(\)=>renderSwitches\(\),\n  \(\)=>renderDisputes\(\),/.test(js), 'render() fills it');
+  ok(/gotoView\('disputes'\)" role="button"/.test(html), 'the Money overview has a card for it');
+  ok(/label:'Carrier disputes[^\n]*gotoView\('disputes'\)/.test(js) && /label:'New carrier dispute'[^\n]*dpOpenForm\(\)/.test(js), 'Search finds it, and starts a new one');
+  ok(/t:'Carrier disputes'[^\n]*view:'disputes'\}/.test(js), 'the tour shows it');
+  ok(/disputes:'Carrier disputes'/.test(js), 'Back from a client opened here says where it returns');
+  ok(/const dp=dpHome\(DATA\.disputes\);\n\s*if\(dp\) cards\.push\(\{t:dp\.t, d:dp\.d, view:'disputes'/.test(js) && /WEL_MORE_NAME=\{[^}]*disputes:'Disputes'/.test(js), 'Home has a card for disputes to chase or mark paid');
+  ok(/\$\{chkDisputeHtml\(i,c\)\}/.test(js) && /button\.chk-raise/.test(js) && /c\.dispute\?/.test(js), 'Carrier Check rows say Disputed, or offer Raise it (a batch miss once for the carrier)');
+  ok(/const dps=\(\(DATA\.disputes&&DATA\.disputes\.items\)\|\|\[\]\)\.filter\(i=>i\.open&&mine\(i\)\);/.test(js), "a client's page lists their open disputes");
+  const block = js.slice(js.indexOf('// ================= CARRIER DISPUTES'), js.indexOf('// ================= PAY RATES'));
+  ok(!/onclick=/.test(block), 'the disputes list, panels and suggestions carry data-act (one delegated listener), no inline handlers');
+  ok(/fetch\('\/api\/disputes',\{method:'POST'/.test(block) && /action:'restore',id/.test(block), 'changes POST to /api/disputes, with Undo through restore');
+  // server and phone
+  ok(/if \(url === '\/api\/disputes' && req\.method === 'POST'\) \{\n\s*return handleDisputes\(req, res\);/.test(rd('server.js')) && /disputes\.applyAction\(profile\.disputes, o\)/.test(rd('server.js')), 'the server applies one change at a time to the profile');
+  ok(/'\/api\/disputes': function/.test(rd('mobile/mobile-runtime.js')) && /core\.disputes\.applyAction\(profile\.disputes, o\)/.test(rd('mobile/mobile-runtime.js')), 'the phone builds do the same');
+  ok(/disputes: __req\('disputes\.js'\)/.test(rd('mobile/build.js')) && rd('desktop/scripts/sync-core.js').includes('"fucheck.js", "disputes.js"'), 'the phone builds and the Windows app ship disputes.js');
+  ok(/const disputes = buildDisputes\(records, latestDate, \{ state: \(config\.profile \|\| \{\}\)\.disputes, today: config\.today, pols, check: carrierCheck \}\);\n  linkDisputes\(carrierCheck, disputes\);/.test(rd('aggregate.js'))
+    && /\n    disputes,\n/.test(rd('aggregate.js')), 'the summary carries the disputes and links them to Carrier Check');
+  // the helpers, on synthetic disputes
+  const one = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const line = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
+  const fmt0 = x => '$' + Math.round(x).toLocaleString('en-US'), fmt = x => '$' + Number(x).toFixed(2);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmtDate = iso => { const p = String(iso).split('-').map(Number); return `${MONTHS[p[1] - 1]} ${p[2]}, ${p[0]}`; };
+  const M = new Function('DATA', 'fmt0', 'fmt', 'esc', 'fmtDate', [js.match(/function dpData\(\)\{[\s\S]*?\}\}; \}/)[0], line('dpRows'), line('dpPlusDays'), line('dpDays'), one('dpRaw'), one('dpWhen'), one('dpHome'),
+    'function refPlain(s){ return s; }'].join('\n') + '; return { dpRows, dpRaw, dpWhen, dpHome, dpDays };')({ disputes: { statuses: { paid: 'Paid', denied: 'Denied' } } }, fmt0, fmt, esc, fmtDate);
+  const I = o => Object.assign({ id: 'd1', carrier: 'Humana', kind: 'missed', raised: '2026-11-02', status: 'open', open: true, next: '2026-11-16', log: [{ date: '2026-11-02', event: 'raised', note: '' }], days: 29 }, o);
+  const L = { items: [I({}), I({ id: 'd2', looks_paid: true, chase: false, since: { amount: 96, count: 2, last: '2026-11-11' } }), I({ id: 'd3', open: false, status: 'paid', closed: '2026-11-20', next: null })] };
+  L.items[0].chase = true;
+  eq(['open', 'chase', 'closed', 'all'].map(k => M.dpRows(L, k).map(i => i.id).join()), ['d1,d2', 'd1,d2', 'd3', 'd1,d2,d3'], 'filters: open, to do (chase or looks paid), closed, all');
+  eq(M.dpRaw(I({ policy_key: 'abcdefabcdef', amount: 120, ref: 'CS-1', note: 'n', log: [{ date: '2026-11-02', event: 'raised', note: '' }, { date: '2026-11-20', event: 'chased', note: 'x' }] })),
+    { carrier: 'Humana', kind: 'missed', raised: '2026-11-02', status: 'open', log: [['2026-11-02', 'raised'], ['2026-11-20', 'chased', 'x']], policy: 'abcdefabcdef', amount: 120, ref: 'CS-1', note: 'n', next: '2026-11-16' }, 'Undo sends the dispute back as saved');
+  eq([M.dpWhen(L.items[0], '2026-12-01'), M.dpWhen(I({ chase: true, next: '2026-12-01' }), '2026-12-01'), M.dpWhen(L.items[1], '2026-12-01'),
+    M.dpWhen(I({ status: 'waiting', next: '2026-12-18' }), '2026-12-01'), M.dpWhen(I({}), '2026-12-01'), M.dpWhen(L.items[2], '2026-12-01')],
+    ['Chase: 15 days overdue', 'Chase today', 'Paid since: $96', 'Check back Dec 18', 'Next chase Nov 16', 'Paid Nov 20, 2026'], 'when each one is due, in plain words');
+  eq(M.dpHome({ totals: {}, items: [] }), null, 'Home: nothing due, no card');
+  const h = M.dpHome({ totals: { chase: 1, looks_paid: 1 }, items: L.items.slice().reverse().filter(i => i.open).reverse().sort((a, b) => (b.looks_paid ? 1 : 0) - (a.looks_paid ? 1 : 0)) });
+  ok(h.t === '1 dispute looks paid · 1 to chase' && /Humana paid \$96 on the policy since you raised it\. Mark it paid\./.test(h.d), 'Home: what looks paid leads');
+  // the demo book (made up)
+  const DM = require('../docs/demo-data.js').summary().disputes;
+  ok(DM.totals.open >= 3 && DM.totals.closed >= 4 && DM.totals.looks_paid >= 1 && DM.totals.chase >= 1 && DM.items.some(i => i.status === 'waiting'), 'the demo book has open, closed, looks-paid, due and waiting disputes');
+  ok(DM.suggest.some(s => s.batch) && DM.suggest.some(s => !s.batch), 'and Carrier Check items not raised yet, one for the carrier that missed at once');
+  for (const f of ['disputes.js', 'test/disputes.test.js']) {
     const o = path.join(__dirname, '..', '..', 'HiStak', f);
     if (fs.existsSync(o)) ok(fs.readFileSync(o, 'utf8') === rd(f), f + ' is the same file as HiStak\'s');
   }
