@@ -3,7 +3,7 @@
 // Synthetic policies only. Run: node test/referrals.test.js
 const assert = require('assert');
 const R = require('../referrals.js');
-const { buildReferrals, applyAction, sanitizeState, isEmptyState, clientId, pairId, cleanSource } = R;
+const { buildReferrals, buildHome, applyAction, sanitizeState, isEmptyState, clientId, pairId, cleanSource } = R;
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
@@ -119,6 +119,27 @@ eq([hG.members.find(m => m.client === 'TESTER, GUS').active, hG.lost], [1, []], 
 eq(out.by_client[C].by, { id: A, name: 'SAMPLE, ANN', is_client: true }, 'client page: referred by');
 eq(out.by_client[A].sent, [{ id: C, client: 'DEMO, CY' }], 'client page: who they referred');
 eq(out.by_client[A].household, hA.id, 'client page: their household');
+
+// Home: the few calls most worth making, one of each kind first (thank, cover, ask), each person once
+let H = out.home;
+eq(H.calls.map(c => [c.kind, c.kind === 'thank' ? c.by.name : c.client]), [['thank', 'SAMPLE, ANN'], ['gap', 'SAMPLE, BEN'], ['ask', 'TESTER, EVE']],
+  'Home: a referrer to thank, a household member to cover, a client to ask');
+eq(H.calls[0].referred, [{ id: C, client: 'DEMO, CY', first: '2026-03-02' }], 'Home: who the referrer sent');
+eq([H.calls[1].lines, H.calls[1].has, H.calls[1].worth], [['Dental / Vision'], ['SAMPLE, ANN'], 60], 'Home: the line the member is missing, who has it, what it usually pays');
+eq(H.top, { id: A, name: 'SAMPLE, ANN', is_client: true, count: 1, net: 320, residual_annual: 0 }, 'Home: the source that has earned the most (one that netted nothing is not a top source)');
+eq([H.counts, H.noted], [{ thank: 2, cover: 2, ask: 3, pairs: 0 }, true], 'Home: how many of each');
+const H10 = buildHome(out, 10).calls;
+eq(H10.map(c => [c.kind, c.kind === 'thank' ? c.by.name : c.client]), [['thank', 'SAMPLE, ANN'], ['gap', 'SAMPLE, BEN'], ['ask', 'TESTER, EVE'], ['thank', 'Dr. Lee'],
+  ['winback', 'TESTER, FAY']], 'Home: then the next of each; Ann is thanked before she is asked again, Ben is not listed twice');
+eq([H10[4].has, buildHome(out, 1).calls.length], [['TESTER, EVE'], 1], 'Home: a win-back names who is still with you; the list is as long as asked');
+const srcLee = { id: null, name: 'Dr. Lee', is_client: false }, noOne = { households: [], ask: [], suggestions: [], referrers: [], referred: [] };
+const Hl = buildHome({ ...noOne, thank: [{ id: C, client: 'DEMO, CY', first: '2026-05-01', net: 100.1, by: srcLee }, { id: D, client: 'MOCK, DEE', first: '2026-02-01', net: 20.2, by: { ...srcLee, name: 'DR. LEE' } }] });
+eq([Hl.calls.length, Hl.calls[0].referred.map(r => r.client), Hl.calls[0].net], [1, ['DEMO, CY', 'MOCK, DEE'], 120.3], 'Home: one call thanks a source for everyone they sent');
+const fresh = buildReferrals(pols, asOf, { state: {}, today: '2026-07-02' });
+eq([fresh.home.calls.map(c => c.kind), fresh.home.noted, fresh.home.top], [['ask', 'ask', 'ask'], false, null], 'Home: nothing noted yet, the clients worth asking (from the statements alone)');
+eq(buildHome({ ...noOne, thank: [], suggestions: fresh.suggestions }).calls.map(c => [c.kind, c.a.client, c.b.client, c.days]), [['pair', 'SAMPLE, ANN', 'SAMPLE, BEN', 7]],
+  'Home: a possible household only when there is nothing else');
+eq(buildReferrals([], null, {}).home, { calls: [], counts: { thank: 0, cover: 0, ask: 0, pairs: 0 }, top: null, noted: false }, 'Home: no statements, nothing to call about');
 
 // marks change the lists
 marks = applyAction(marks, { action: 'thanked', id: C }, '2026-07-02').state;
