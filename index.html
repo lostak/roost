@@ -119,7 +119,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
   opacity:0;transition:opacity .15s;backdrop-filter:blur(4px)}
 .chart-wrap:hover .chart-dl{opacity:1}
 .chart-dl:hover{color:var(--accent);border-color:var(--accent)}
-@media(hover:none){.chart-dl{opacity:.7}}
+@media(hover:none){.chart-dl{opacity:.9}}
 .clickchip{cursor:pointer}
 .chip.clickchip:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
 .clickchip:hover{color:var(--accent)}
@@ -1497,6 +1497,19 @@ body.dark .fu-k-lapse{--fu-c:#b0a4ff}body.dark .fu-k-cross_sell{--fu-c:#45d6a2}
 .wel-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
 .wel-more-l{font-size:12.5px;color:var(--on-surface-var);margin-right:2px}
 .wel-more .welchip{padding:6px 12px;font-size:12.5px}
+/* light-mode contrast: an excluded convention policy reads at full contrast, struck through with an "excluded" tag
+   (not dimmed); the active filter's count badge, Carrier Check's "Missed" tag and the review-step icons reach 4.5:1 */
+.conv-excl td{color:var(--on-surface-var)}
+.conv-excl td:not(:last-child){text-decoration:line-through}
+.conv-x{display:inline-block;text-decoration:none;font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px;border-radius:999px;background:var(--surface-3);color:var(--on-surface)}
+body:not(.dark) #chkKind button.on .chk-n,body:not(.dark) #cwKind button.on .chk-n{background:color-mix(in srgb,#000 24%,transparent)}
+body:not(.dark) .chk-tag.k-missed,body:not(.dark) .chk-tag.k-likely{color:color-mix(in srgb,var(--neg) 82%,#000)}
+body:not(.dark) .revrow-ic{color:color-mix(in srgb,var(--accent) 52%,#000)}
+body:not(.dark) .revrow-ic.bad{color:#b3261e}
+body:not(.dark) .hubcard:hover .hc-arrow,body:not(.dark) .wel-change:hover .hc-arrow{color:color-mix(in srgb,var(--accent) 52%,#000)}
+/* Home's referrals card: a Thanked / Asked that didn't save says so on the card */
+.rh-err{margin:8px 0 0;font-size:12.5px;line-height:1.5;font-weight:600;color:var(--neg)}
+.rh-err[hidden]{display:none}
 .wel-num .rng{display:inline-block;white-space:nowrap}
 @media (max-width:640px){
   /* every summary row is two-up on a phone (it was one card per row in most views) */
@@ -6311,9 +6324,9 @@ function renderConvention(){
     +'<tbody>'+bf.map(f=>`<tr><td class="mc-head">${f.family}${f.ma?' <span class="hint">(MA)</span>':''}</td><td data-label="Policies">${f.policies}</td>
       <td class="mc-c" data-label="Points"><b>${num0(f.points)}</b></td><td class="mc-r" data-label="Share">${V.points?Math.round(f.points/V.points*100):0}%</td></tr>`).join('')+'</tbody>';
   $('#convPolTable').innerHTML=thead(['Issued','Client','Carrier','Product','Line','Premium','Annualized','Points','Exclude'])
-    +'<tbody>'+(V.policies||[]).map(p=>`<tr${p.excluded?' style="opacity:.5"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${esc(p.client)||'&mdash;'}</td>
+    +'<tbody>'+(V.policies||[]).map(p=>`<tr${p.excluded?' class="conv-excl"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${esc(p.client)||'&mdash;'}</td>
       <td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-wide mc-last" data-label="Product">${esc((p.product||'').slice(0,24))}</td><td data-label="Line">${esc(p.family)}</td>
-      <td class="mc-c" data-label="Premium">${fmt(p.premium)}</td><td class="mc-r" data-label="Annualized">${fmt(p.annualized)}</td><td class="mc-r mc-2" data-label="Points"><b>${p.excluded?'&mdash;':num0(p.points)}</b></td>
+      <td class="mc-c" data-label="Premium">${fmt(p.premium)}</td><td class="mc-r" data-label="Annualized">${fmt(p.annualized)}</td><td class="mc-r mc-2" data-label="Points">${p.excluded?'<span class="conv-x">excluded</span>':`<b>${num0(p.points)}</b>`}</td>
       <td class="mc-r mc-last" data-label="Exclude" style="text-align:center;white-space:nowrap">${p.auto_replacement?'<span class="hint" title="Same client already had an earlier policy in this family" style="color:var(--gold)">repl&nbsp;</span>':''}<input type="checkbox" class="convExcl" data-policy="${encodeURIComponent(p.policy||'')}" data-auto="${p.auto_replacement?1:0}"${p.excluded?' checked':''} title="Exclude (1035 replacement, family member, or ineligible)"></td></tr>`).join('')+'</tbody>';
 }
 
@@ -7787,16 +7800,17 @@ function refFind(text){ const t=refNorm(text); return t?(refData().clients.find(
 function refAgo(iso){ if(!iso) return ''; const d=Math.round((Date.parse(isoToday()+'T00:00:00Z')-Date.parse(iso+'T00:00:00Z'))/864e5);
   return d<=0?'today':d===1?'yesterday':d<45?d+' days ago':d<730?Math.round(d/30.4)+' months ago':Math.round(d/365)+' years ago'; }
 function refSay(msg,bad){ const m=$('#refMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
-async function refPost(body,msg,undo){
-  if(_refBusy) return false; _refBusy=true;
+// say: where an error shows (Referrals' message line, or Home's card when marked from there).
+async function refPost(body,msg,undo,say){
+  if(_refBusy) return false; _refBusy=true; say=say||refSay;
   try{
     const r=await fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||j.status!=='ok'){ refSay(j.message?j.message.charAt(0).toUpperCase()+j.message.slice(1)+'.':'Couldn’t save that. Try again.',true); return false; }
+    if(!r.ok||j.status!=='ok'){ say(j.message?j.message.charAt(0).toUpperCase()+j.message.slice(1)+'.':'Couldn’t save that. Try again.',true); return false; }
     await refReload();
     if(msg) fuToast(msg,undo||null);
     return true;
-  }catch(e){ refSay('Couldn’t save that. Try again.',true); return false; }
+  }catch(e){ say('Couldn’t save that. Try again.',true); return false; }
   finally{ _refBusy=false; }
 }
 // Reload just the referrals (the rest of the dashboard doesn't change).
@@ -7990,18 +8004,21 @@ function refHomeHtml(H){
   const bits=[K.thank?chkPlural(K.thank,'referral','referrals')+' to thank':'',K.cover?chkPlural(K.cover,'household member','household members')+' to cover':'',
     K.ask?chkPlural(K.ask,'client','clients')+' worth asking':''].filter(Boolean);
   return `<div class="rh-head"><h3>Worth a call</h3>${open('All referrals')}</div>${topLine}`
-    +`<ul class="rh-list">${calls.map(refHomeRow).join('')}</ul>`
+    +`<ul class="rh-list">${calls.map(refHomeRow).join('')}</ul><p class="rh-err" role="alert" hidden></p>`
     +(bits.length||!H.noted?`<p class="rh-foot">${bits.join(' &middot; ')}${H.noted?'':`${bits.length?'. ':''}Note who referred a client to see who sends you business.`}</p>`:'');
 }
 // Thanked / Asked from Home: the same marks as on Referrals (a referrer is thanked for everyone they sent), with Undo.
+// A save that fails says so on the card itself (not on the Referrals page, which isn't on screen).
+function refHomeSay(msg){ const m=document.querySelector('#welRef .rh-err'); if(!m) return; m.textContent=msg||''; m.hidden=!msg; }
 async function refHomeDone(action,ids){
   ids=(ids||[]).filter(id=>/^[a-f0-9]{12}$/.test(id)); if(!ids.length) return false;
+  refHomeSay('');
   if(action==='asked'){ const c=refData().clients.find(x=>x.id===ids[0]);
-    return refPost({action:'asked',id:ids[0]},`Asked ${c?refPlain(c.client):'the client'}. They rest for six months.`,()=>refPost({action:'unask',id:ids[0]})); }
+    return refPost({action:'asked',id:ids[0]},`Asked ${c?refPlain(c.client):'the client'}. They rest for six months.`,()=>refPost({action:'unask',id:ids[0]},'',null,refHomeSay),refHomeSay); }
   if(action!=='thanked') return false;
   for(let i=0;i<ids.length;i++){ const last=i===ids.length-1;
     if(!await refPost({action:'thanked',id:ids[i]},last?(ids.length>1?`Marked ${ids.length} thank-yous done.`:'Marked thanked.'):'',
-      last?async()=>{ for(const id of ids) await refPost({action:'unthank',id}); }:null)) return false; }
+      last?async()=>{ for(const id of ids) if(!await refPost({action:'unthank',id},'',null,refHomeSay)) return; }:null,refHomeSay)) return false; }
   return true;
 }
 function renderRefHome(){
