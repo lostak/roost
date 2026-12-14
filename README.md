@@ -518,7 +518,7 @@ falling back to the built-in defaults.
 | `profile.convention_include` / `convention_exclude` | `[]` | Policy numbers you force-count or force-exclude for the convention (e.g. a replacement Roost missed). |
 
 **Environment variables** (optional, or in a local `.env`): `PORT` (default 5000), `ROOST_HOST`
-(set to `127.0.0.1` to keep the server off your network; the Windows app does this), and `ROOST_HOME`
+(default `127.0.0.1`, this computer only; `0.0.0.0` shares Roost with your local network, which has no sign-in), and `ROOST_HOME`
 (data folder for `config.json` / `.parse_cache.json`, if it differs from the code folder; the Windows
 app sets this to your Roost folder).
 
@@ -700,9 +700,15 @@ install. If this repo is made private, the update feeds stop working and need a 
 
 - **Your data stays on your devices.** Roost reads files only from your own folders. No statement,
   client name, or commission figure is sent anywhere, except the optional phone sync file below.
-- **Network exposure.** The Windows app's server listens only on `127.0.0.1`. `Start-Roost.bat` /
-  `node server.js` listens on all network interfaces unless you set `ROOST_HOST=127.0.0.1` (e.g. in
-  `.env`), which keeps other computers on your network out.
+- **Network exposure.** Roost has no sign-in, so its server listens only on `127.0.0.1` (this
+  computer), whether started by the Windows app, `Start-Roost.bat` or `node server.js`. Set
+  `ROOST_HOST=0.0.0.0` (e.g. in `.env`) only if you really want other computers on your network to
+  open it; anyone on that network can then see your book.
+- **Other websites can't reach it.** A page you visit can't change Roost's files or settings
+  (state-changing `/api/` calls a browser marks as coming from another site are refused), can't read
+  Roost through a domain name pointed at your computer (DNS rebinding: only IP addresses, one-word
+  machine names, `*.localhost`, `*.local`, `*.ts.net` and names you add to `config.json`
+  `"allowed_hosts"` are answered), and can't frame it. See `localguard.js`.
 - **Phone sync.** If you set `mobile_sync_dir`, `roost-sync.json.gz` (statement numbers, client
   names, and settings; no PDFs, paths or API key) is written to that folder and synced by your cloud
   provider. On the phone it's stored in Roost's private app storage.
