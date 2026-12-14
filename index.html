@@ -360,6 +360,72 @@ table.chk-t td.gap small .cw-by{display:block}
   .cw-row .cw-v small{white-space:nowrap}
   table.cw-lines td.cw-rule,table.cw-lines td.cw-rec{min-width:0;max-width:none}
 }
+/* Pay calendar: when each carrier pays residual, what's in this month, what's still to come */
+#pcNowCard,#pcGridCard{margin-bottom:18px}
+.pc-group{margin:0 0 14px}
+.pc-group:last-child{margin-bottom:0}
+.pc-group h4{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--on-surface-var)}
+.pc-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--outline-var);font-size:13.5px}
+.pc-group .pc-item:last-child{border-bottom:none}
+.pc-item b{font-weight:650}
+.pc-item small{display:block;color:var(--on-surface-var);font-size:12px;line-height:1.45;margin-top:2px}
+.pc-item .pc-amt{text-align:right;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc-item .pc-amt small{font-weight:500}
+.pc-item a{color:var(--primary);font-weight:600;text-decoration:none;white-space:nowrap}
+.pc-item a:hover{text-decoration:underline}
+.pc-item.late .pc-amt{color:var(--neg)}
+.pc-tag{display:inline-block;margin-left:6px;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;vertical-align:1px;background:var(--surface-2);color:var(--on-surface-var)}
+.pc-tag.t-late{background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg)}
+.pc-tag.t-low{background:color-mix(in srgb,var(--amber) 20%,transparent);color:var(--on-surface)}
+.pc-tag.t-due{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+.pc-scroll{overflow-x:auto;max-width:100%}
+.pc-grid{display:grid;grid-template-columns:minmax(150px,1.6fr) repeat(14,minmax(46px,1fr)) minmax(74px,.9fr);min-width:900px;font-size:12px;font-variant-numeric:tabular-nums}
+.pc-row{display:contents}
+.pc-row>div{padding:5px 3px;border-bottom:1px solid var(--outline-var);display:flex;align-items:center;justify-content:center}
+.pc-row>.pc-name{justify-content:flex-start;flex-direction:column;align-items:flex-start;padding-right:10px;font-size:13px}
+.pc-row>.pc-name small{color:var(--on-surface-var);font-size:11.5px;line-height:1.35;margin-top:1px}
+.pc-row>.pc-usual{justify-content:flex-end;font-weight:650;font-size:12.5px}
+.pc-head>div{color:var(--on-surface-var);font-weight:600;font-size:11.5px;flex-direction:column;line-height:1.2}
+.pc-head>div small{font-weight:500;font-size:10.5px}
+.pc-head>.pc-cur{color:var(--on-surface)}
+.pc-c{display:flex;align-items:center;justify-content:center;width:100%;min-height:26px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--surface-2);color:var(--on-surface-var)}
+.pc-c .pc-mi{display:none}
+.pc-per{display:none}
+.pc-c.s-paid{background:color-mix(in srgb,var(--primary) 16%,transparent);color:var(--on-surface)}
+.pc-c.s-low{background:color-mix(in srgb,var(--amber) 26%,transparent);color:var(--on-surface)}
+.pc-c.s-missed,.pc-c.s-late{background:color-mix(in srgb,var(--neg) 18%,transparent);color:var(--neg)}
+.pc-c.s-moved{background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--on-surface-var)}
+.pc-c.s-due,.pc-c.s-expected{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--primary) 55%,transparent);color:var(--primary)}
+.pc-c.s-none,.pc-c.s-off{background:transparent;color:var(--outline)}
+.pc-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:12px;color:var(--on-surface-var)}
+.pc-legend span{display:inline-flex;align-items:center;gap:6px}
+.pc-legend .pc-c{width:16px;min-height:12px;border-radius:4px}
+.pc-st{display:grid;grid-template-columns:86px minmax(0,1fr);gap:6px 12px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--outline-var);font-size:13px}
+.pc-st:last-child{border-bottom:none}
+.pc-st .pc-m{color:var(--on-surface-var);font-weight:600;font-size:12.5px}
+.pc-chips{display:flex;flex-wrap:wrap;gap:5px}
+.pc-d{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--on-surface)}
+.pc-d.d-missing{background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg);font-weight:600}
+.pc-d.d-overdue{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--on-surface);font-weight:600}
+.pc-d.d-come{background:transparent;box-shadow:inset 0 0 0 1px var(--outline-var);color:var(--on-surface-var)}
+#view-paycal .mon-foot a,#pcNote a{color:var(--primary);font-weight:600}
+@media(max-width:640px){
+  #pcKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #pcKpis .card{padding:14px}
+  #pcKpis .kpi .val{font-size:22px}
+  .pc-item{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+  .pc-grid{display:block;min-width:0}
+  .pc-row{display:grid;grid-template-columns:repeat(14,minmax(0,1fr)) ;gap:3px;padding:10px 0;border-bottom:1px solid var(--outline-var)}
+  .pc-row>div{border-bottom:none;padding:0}
+  .pc-row>.pc-name{grid-row:1;grid-column:1/11;padding:0 0 6px}
+  .pc-row>.pc-usual{grid-row:1;grid-column:11/-1;align-items:flex-start;padding:0 0 6px;white-space:nowrap}
+  .pc-head{display:none}
+  .pc-c{min-height:24px;font-size:10.5px;border-radius:5px}
+  .pc-c .pc-a{display:none}
+  .pc-c .pc-mi{display:inline}
+  .pc-per{display:inline;font-weight:500;font-size:11.5px;color:var(--on-surface-var)}
+  .pc-st{grid-template-columns:64px minmax(0,1fr);gap:4px 8px}
+}
 /* Referrals & households */
 .ref-rec{margin-bottom:24px}
 .ref-rec h3{margin:0 0 12px}
@@ -1605,6 +1671,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="cat-money" title="Money overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
         <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
+        <a data-view="paycal"><span class="ic">&#9638;</span><span class="lbl">Pay Calendar</span></a>
         <a data-view="rates"><span class="ic">&#37;</span><span class="lbl">Pay Rates</span></a>
         <a data-view="watch"><span class="ic">&#9719;</span><span class="lbl">Chargeback Watch</span></a>
         <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
@@ -1762,6 +1829,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('month')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9636;</span><span class="hc-t">Month Summary</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">A month&rsquo;s pay for your books: each check, by carrier, year to date. Print or CSV.</div></div>
           <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
+          <div class="hubcard" onclick="gotoView('paycal')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9638;</span><span class="hc-t">Pay Calendar</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">When each carrier pays your residual: what&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late.</div></div>
           <div class="hubcard" onclick="gotoView('rates')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#37;</span><span class="hc-t">Pay Rates</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Each carrier&rsquo;s commission schedule from your statements: rate changes year over year, and new business paid under your rate.</div></div>
           <div class="hubcard" onclick="gotoView('watch')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9719;</span><span class="hc-t">Chargeback Watch</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Advances a carrier could still take back, when each is earned, and the policies showing trouble now.</div></div>
           <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
@@ -2904,7 +2972,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <p class="mon-note" id="chkNote" role="note" hidden></p>
         <div class="kpis" id="chkKpis"></div>
         <div id="chkCarriers"></div>
-        <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down. Each carrier&rsquo;s rates, and new business paid under them, are on <a href="#/rates" onclick="gotoView('rates');return false">Pay rates</a>.</p>
+        <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down. Each carrier&rsquo;s rates, and new business paid under them, are on <a href="#/rates" onclick="gotoView('rates');return false">Pay rates</a>; when each carrier usually pays, and what&rsquo;s still to come this month, on the <a href="#/paycal" onclick="gotoView('paycal');return false">Pay calendar</a>.</p>
       </section>
 
       <!-- PAY RATES (rates.js) -->
@@ -2969,6 +3037,34 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <div class="tablecard"><table class="mcards cw-lines" id="cwLines"></table></div>
         </div>
         <p class="hint mon-foot" id="cwFoot">How it&rsquo;s worked out: each window starts at the policy&rsquo;s first initial commission on your statements; Medicare Advantage and Part D sold from Oct 15 start in January, when the plan does. What could still come back is the part of the advance not yet earned on that line&rsquo;s schedule. Expected chargebacks are the policies showing trouble plus the rest at your own chargeback rate on that line (your whole book&rsquo;s rate where a line has fewer than five policies past the window). Policies already charged back are on <a href="#/chargebacks" onclick="gotoView('chargebacks');return false">Chargebacks</a>, residual to chase is on <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a>, and who to call is on <a href="#/followups" onclick="gotoView('followups');return false">Follow-ups</a>.</p>
+      </section>
+
+      <!-- PAY CALENDAR (paycal.js; the same view as HiStak's) -->
+      <section class="view" id="view-paycal">
+        <div class="mon-head">
+          <h2 class="section">Pay calendar</h2>
+          <div class="mon-acts"><button class="btn ghost" id="pcCsvBtn" onclick="exportPayCalCsv()" title="Download each carrier's residual month by month as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede">When each carrier pays your residual, learned from your statements: what&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you can ask the carrier before you worry about clients, and plan the month&rsquo;s cash.</p>
+        <p class="mon-note" id="pcNote" role="note" hidden></p>
+        <div class="kpis" id="pcKpis"></div>
+        <div class="card chart-card" id="pcNowCard">
+          <h3 id="pcNowTitle">This month</h3>
+          <p class="hint" id="pcNowHint"></p>
+          <div id="pcNow"></div>
+        </div>
+        <div class="card chart-card" id="pcGridCard">
+          <h3>Month by month</h3>
+          <p class="hint">Each carrier&rsquo;s residual for the last twelve months, this month and next. A month the carrier usually pays in with nothing from it is <b>missed</b>; one that came in the month after is <b>moved</b>; well under its usual month is <b>low</b>.</p>
+          <div class="pc-legend" id="pcLegend"></div>
+          <div class="pc-scroll"><div class="pc-grid" id="pcGrid" role="table" aria-label="Residual by carrier and month"></div></div>
+        </div>
+        <div class="card chart-card" id="pcStmtCard">
+          <h3>Statements</h3>
+          <p class="hint" id="pcStmtHint"></p>
+          <div id="pcStmts"></div>
+        </div>
+        <p class="hint mon-foot">How it&rsquo;s worked out: each carrier&rsquo;s rhythm comes from the statements its residual was on. A carrier on most statements pays <b>every week</b>; one that pays once a month usually lands on the same days, learned from the last six months it paid (plus a statement&rsquo;s grace before it counts as late). Its usual month is the middle of those six months. A carrier with nothing for three of its cycles has stopped (every policy with it lapsed or moved) and isn&rsquo;t expected. Everything is as of your newest statement. Payments that didn&rsquo;t come in for one policy are on <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a>; missing statements are on <a href="#/review" onclick="gotoView('review');return false">Review</a>.</p>
       </section>
 
       <!-- REFERRALS & HOUSEHOLDS (referrals.js; the same view as HiStak's) -->
@@ -3583,6 +3679,7 @@ const VIEW_STEPS=[
   ()=>renderYearEnd(),
   ()=>renderRates(),
   ()=>renderCbWatch(),
+  ()=>renderPayCal(),
   ()=>renderReferrals(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
@@ -4798,6 +4895,7 @@ function renderDigest(){
       +(miss?`, and <b>${miss}</b> residual polic${miss===1?'y':'ies'} stopped paying`:'')
       +`. <a href="${chgRoute(cm.key)}" onclick="openChanges('${esc(cm.key)}');return false;">See what changed &rarr;</a>`);
   }
+  const pcd=pcDigest(DATA.paycal); if(pcd) parts.push(pcd);
   const R=DATA.retention&&DATA.retention.totals;
   if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) are in the rapid-disenrollment window &mdash; worth a retention touch. <a href="#" onclick="gotoView('retention');return false;">See Retention &rarr;</a>`);
   // goal pace (uses saved goal incl. on-device)
@@ -5102,6 +5200,8 @@ function renderWelcome(){
     if(ck) cards.push({t:ck.t, d:ck.d, view:'check', ic:'&#10003;'});
     const cw=cwHome(DATA.cbwatch);
     if(cw) cards.push({t:cw.t, d:cw.d, view:'watch', ic:'&#9719;'});
+    const pc=pcHome(DATA.paycal);
+    if(pc) cards.push({t:pc.t, d:pc.d, view:'paycal', ic:'&#9638;'});
     const rt=rtHome(DATA.rates);
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#37;'});
     (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
@@ -5150,7 +5250,7 @@ function renderWelcome(){
 }
 // Home keeps Money on the table to four cards; whatever else is flagged is one tap away on a single line of
 // chips under them (one per view, so three growth ideas are one chip), instead of a fifth and sixth card.
-const WEL_MORE_NAME={grow:'Grow',rates:'Pay rates',retention:'Retention',check:'Carrier check',watch:'Chargeback watch',season:'AEP & OEP',taxes:'Taxes',followups:'Follow-ups'};
+const WEL_MORE_NAME={grow:'Grow',rates:'Pay rates',retention:'Retention',check:'Carrier check',paycal:'Pay calendar',watch:'Chargeback watch',season:'AEP & OEP',taxes:'Taxes',followups:'Follow-ups'};
 function welMore(rest){
   const el=document.getElementById('welMore'); if(!el)return;
   const by=new Map(); for(const c of rest){ const k=c.view+'|'+(c.sec||''); if(!by.has(k))by.set(k,[]); by.get(k).push(c); }
@@ -5203,6 +5303,7 @@ const TOUR_STEPS=[
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money</b>.',view:'watch'},
+  {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money</b>.',view:'paycal'},
   {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Book &amp; clients</b>.',view:'referrals'},
   {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
@@ -7552,6 +7653,121 @@ function renderCbWatch(){
   });
 })();
 
+// ================= PAY CALENDAR =================
+// DATA.paycal comes from paycal.js (buildPayCalendar, the same file in Roost and HiStak): each carrier's residual rhythm
+// learned from the statements (every week, once or twice a month on the same days, every quarter), month by month for
+// the last year, this month and next; what's in this month, what's still to come and by when, and which carriers are
+// late; and the statements on file, missing and still to come. Everything is as of the newest statement.
+const PC_STATUS={paid:'paid',low:'low: well under its usual month',missed:'missed: nothing from it',moved:'moved: came in the month after',
+  due:'due later this month',late:'late',expected:'expected',none:'nothing expected',off:'stopped paying'};
+const PC_KIND={every:'Pays on every statement',twice:'Pays twice a month',monthly:'Pays once a month',quarterly:'Pays every three months or so',yearly:'Pays about once a year',new:'New: not enough history yet'};
+function pcData(){ return (DATA&&DATA.paycal)||{as_of:null,current:null,months:[],carriers:[],next_statements:[],
+  totals:{paid:0,to_come:0,expected:0,late:{count:0,usual:0},due:{count:0,usual:0},stopped:0,next_month:{key:null,expected:0,count:0}}}; }
+// $318, $1.2k, $12k: short enough for a calendar cell
+function pcK(n){ n=Math.round(Number(n)||0); const a=Math.abs(n), s=n<0?'-':'';
+  return a>=9950?s+'$'+Math.round(a/1000)+'k':a>=1000?s+'$'+(a/1000).toFixed(1)+'k':s+'$'+a; }
+function pcMon(key){ return MONTHS[Number(String(key).slice(5,7))-1]||''; }
+function pcDay(iso){ if(!iso) return ''; const p=String(iso).split('-').map(Number); return `${MONTHS[p[1]-1]} ${p[2]}`; }
+function pcRange(n){ if(!n) return ''; return n.from===n.to?pcDay(n.from):n.from.slice(0,7)===n.to.slice(0,7)?`${pcDay(n.from)}–${Number(n.to.slice(8))}`:`${pcDay(n.from)} – ${pcDay(n.to)}`; }
+function pcPlural(n,one,many){ return n+' '+(n===1?one:many); }
+// The statements that should be out by today but aren't on file (the newest statement plus the usual cadence).
+function pcOverdue(P,today){ return (P.next_statements||[]).filter(d=>Date.parse(d+'T00:00:00Z')<=Date.parse(today+'T00:00:00Z')-2*864e5); }
+// A carrier Carrier Check already flags as a late carrier payment (most of its residual missed at once).
+function pcBatch(carrier){ return ((DATA&&DATA.carrier_check&&DATA.carrier_check.carriers)||[]).some(c=>c.carrier===carrier&&c.batch); }
+function pcChecked(carrier){ return ((DATA&&DATA.carrier_check&&DATA.carrier_check.carriers)||[]).some(c=>c.carrier===carrier); }
+// Home's Money on the table: a carrier whose residual is late, when Carrier Check isn't already saying so.
+function pcHome(P){
+  const late=((P&&P.carriers)||[]).filter(c=>c.status==='late'&&!pcBatch(c.carrier));
+  if(!late.length) return null;
+  const amt=late.reduce((s,c)=>s+(c.usual||0),0), c=late[0];
+  return {t:late.length===1?`${c.carrier}’s residual is late`:`${late.length} carriers’ residual is late`,
+    d:late.length===1?`${c.when}; ${c.late_for}. About ${fmt0(c.usual)} a month: ask ${c.carrier} before you call clients.`
+      :`${late.map(x=>x.carrier).join(', ')}: about ${fmt0(amt)} a month between them. Ask the carriers before you call clients.`};
+}
+// One line for the Overview digest: this month's residual in, still to come, late.
+function pcDigest(P){
+  const T=(P&&P.totals)||{}; if(!P||!P.current||!(P.carriers||[]).length) return '';
+  const due=(P.carriers||[]).filter(c=>c.status==='due'), late=(P.carriers||[]).filter(c=>c.status==='late');
+  return `Residual in ${pcMon(P.current)}: <b>${fmt0(T.paid)}</b> so far`
+    +(T.to_come>=1?`, about <b>${fmt0(T.to_come)}</b> still to come`:'')
+    +(due.length?` (${esc(due[0].carrier)} ${due[0].due_by?'by '+pcDay(due[0].due_by):'later this month'}${due.length>1?` and ${due.length-1} more`:''})`:'')
+    +(late.length?`; <b class="neg">${esc(late.map(c=>c.carrier).join(', '))} late</b>`:'')
+    +`. <a href="#/paycal" onclick="gotoView('paycal');return false;">See the pay calendar &rarr;</a>`;
+}
+function exportPayCalCsv(){
+  const P=pcData(); if(!(P.carriers||[]).length) return;
+  const rows=[];
+  for(const c of P.carriers) for(const m of c.cells) rows.push([c.carrier,c.when,m.key,PC_STATUS[m.status]||m.status,m.amount,m.n,c.usual]);
+  const csv=toCsv(['Carrier','When it pays','Month','Status','Residual','Payments','Usual month'],rows);
+  return saveTextFile(`${APP_TAG}-pay-calendar-${P.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function pcItem(c,cls,right,detail){
+  return `<div class="pc-item ${cls}"><div><b>${esc(c.carrier)}</b>${c.status==='low'?'<span class="pc-tag t-low">Low</span>':''}<small>${detail}</small></div><div class="pc-amt">${right}</div></div>`;
+}
+function renderPayCal(){
+  const grid=$('#pcGrid'); if(!grid) return;
+  const P=pcData(), T=P.totals||{}, L=P.carriers||[], today=isoToday();
+  const late=L.filter(c=>c.status==='late'), due=L.filter(c=>c.status==='due'), paid=L.filter(c=>c.status==='paid'||c.status==='low');
+  const quiet=L.filter(c=>c.status==='quiet'||c.status==='new'), gone=L.filter(c=>c.status==='stopped');
+  const cur=P.current, curName=cur?pcMon(cur):'This month', nm=T.next_month||{};
+  // statements that should be out by now
+  const over=pcOverdue(P,today), note=$('#pcNote');
+  note.hidden=!over.length;
+  if(over.length) note.innerHTML=`<b>As of your newest statement, ${fmtDate(P.as_of)}.</b> ${over.length===1?`The ${pcDay(over[0])} statement should be out by now`:`${over.length} statements should be out by now (${over.slice(0,4).map(pcDay).join(', ')}${over.length>4?'…':''})`}: <a href="#" class="pc-up">add ${over.length===1?'it':'them'}</a> and this month fills in.`;
+  $('#pcCsvBtn').disabled=!L.length;
+  $('#pcKpis').innerHTML=[
+    [`Residual in · ${curName}`,fmt0(T.paid||0),L.length?`from ${pcPlural(T.paid_count||0,'carrier','carriers')} so far`:'no residual on your statements yet',''],
+    ['Still to come',fmt0(T.to_come||0),due.length?`${pcPlural(due.length,'carrier','carriers')} due${due[0].due_by?`, first by ${pcDay(due[0].due_by)}`:''}`:T.to_come>=1?'on the rest of the month’s statements':'nothing more expected this month',''],
+    ['Late',late.length?pcPlural(late.length,'carrier','carriers'):'None',late.length?`about ${fmt0(T.late.usual)} a month: ${late.map(c=>esc(c.carrier)).join(', ')}`:'every carrier on its usual days',late.length?' gold':''],
+    [`Expected in ${nm.key?pcMon(nm.key):'next month'}`,fmt0(nm.expected||0),nm.count?`from ${pcPlural(nm.count,'carrier','carriers')}, at their usual month`:'no regular carrier yet',''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  // This month: late, still to come, in, quiet, stopped
+  $('#pcNowTitle').textContent=cur?`${curName} ${cur.slice(0,4)}${P.current_done?'':' so far'}`:'This month';
+  $('#pcNowHint').textContent=cur?`As of your newest statement, ${fmtDate(P.as_of)}.`+(P.current_done?' That was the month’s last statement.':` ${pcPlural((P.months.find(m=>m.key===cur)||{to_come:[]}).to_come.length,'more statement is','more statements are')} due this month.`):'';
+  const ck=c=>pcChecked(c.carrier)?` <a href="${chkRoute(c.carrier)}" class="pc-chk" data-carrier="${esc(encodeURIComponent(c.carrier))}">Carrier check &rarr;</a>`:'';
+  const grp=(title,items)=>items.length?`<div class="pc-group"><h4>${title}</h4>${items.join('')}</div>`:'';
+  $('#pcNow').innerHTML=L.length?[
+    grp('Late',late.map(c=>pcItem(c,'late',`${fmt0(c.usual)}<small>usual month</small>`,
+      `${esc(c.when)}; ${esc(c.late_for||'not in yet')}. Last paid ${pcDay(c.last_paid.date)} (${fmt(c.last_paid.amount)}).${pcBatch(c.carrier)?' Most of its policies missed at once: likely a late carrier payment.':''}${ck(c)}`))),
+    grp('Still to come',due.map(c=>pcItem(c,'due',`about ${fmt0(c.to_come||c.usual)}`,
+      `${esc(c.when)}${c.due_by?`; due by ${pcDay(c.due_by)}`:''}.${c.this_month.count?` ${fmt0(c.this_month.amount)} in so far.`:''}`))),
+    grp('In',paid.map(c=>pcItem(c,'paid',`${fmt0(c.this_month.amount)}${c.to_come>=1?`<small>about ${fmt0(c.to_come)} more to come</small>`:`<small>usual ${fmt0(c.usual)}</small>`}`,
+      `${esc(c.when)}; ${pcPlural(c.this_month.count,'payment','payments')}, last ${pcDay(c.last_paid.date)}.${c.next&&c.kind!=='every'?` Next around ${pcRange(c.next)}.`:''}`))),
+    grp('Not expected this month',quiet.map(c=>pcItem(c,'quiet',c.usual?`${fmt0(c.usual)}<small>usual payment</small>`:'',
+      `${esc(c.when)}; last paid ${pcDay(c.last_paid.date)}${c.next&&c.kind!=='new'?`, next around ${pcRange(c.next)}`:''}.`))),
+    grp('Stopped paying',gone.map(c=>pcItem(c,'gone',`<small>last ${fmt(c.last_paid.amount)}</small>`,
+      `Nothing since ${fmtDate(c.last_paid.date)}: every policy with it lapsed or moved.`))),
+  ].join(''):`<p class="hint">No residual on your statements yet. Once carriers start paying renewals, this shows when each one pays.</p>`;
+  // Month by month
+  const ms=(P.months||[]);
+  $('#pcLegend').innerHTML=L.length?[['paid','Paid'],['low','Low'],['missed','Missed'],['moved','Moved'],['due','Due / expected'],['late','Late']]
+    .map(([s,t])=>`<span><i class="pc-c s-${s}" aria-hidden="true"></i>${t}</span>`).join(''):'';
+  const head=`<div class="pc-row pc-head" role="row"><div class="pc-name" role="columnheader">Carrier</div>`
+    +ms.map((m,i)=>`<div role="columnheader" class="${m.key===cur?'pc-cur':''}">${pcMon(m.key)}${i===0||m.key.endsWith('-01')?`<small>${m.key.slice(0,4)}</small>`:m.key===cur?'<small>now</small>':''}</div>`).join('')
+    +`<div class="pc-usual" role="columnheader">Usual month</div></div>`;
+  grid.innerHTML=L.length?head+L.map(c=>`<div class="pc-row" role="row"><div class="pc-name" role="rowheader"><b>${esc(c.carrier)}</b><small>${esc(c.when)}</small></div>`
+      +c.cells.map(x=>{ const lab=`${pcMon(x.key)} ${x.key.slice(0,4)}: ${x.amount?fmt(x.amount)+' ':''}${PC_STATUS[x.status]||x.status}${x.n>1?` (${x.n} payments)`:''}`;
+        const txt=x.amount?pcK(x.amount):x.status==='late'||x.status==='missed'?'&ndash;':x.status==='due'||x.status==='expected'?'&middot;':'';
+        return `<div role="cell"><span class="pc-c s-${esc(x.status)}" title="${esc(lab)}" aria-label="${esc(lab)}"><span class="pc-a">${txt}</span><span class="pc-mi">${pcMon(x.key).charAt(0)}</span></span></div>`; }).join('')
+      +`<div class="pc-usual" role="cell">${c.usual?fmt0(c.usual)+'<span class="pc-per">/mo</span>':'&mdash;'}</div></div>`).join('')
+    :`<p class="hint">Nothing to lay out yet: no carrier has paid residual on your statements.</p>`;
+  // Statements: the last six months and next month
+  const rows=ms.slice(-7).filter(m=>!m.before);
+  $('#pcStmtHint').innerHTML=P.cadence?`Your statements come ${P.cadence===7?'every week':P.cadence===14?'every two weeks':`about every ${P.cadence} days`}${P.weekday?`, on ${P.weekday}s`:''}. Next due ${fmtDate((P.next_statements||[])[0])}.`:'';
+  $('#pcStmts').innerHTML=rows.length?rows.map(m=>{
+    const all=[...m.statements.map(d=>[d,'on']),...m.missing.map(d=>[d,'missing']),...m.to_come.map(d=>[d,over.includes(d)?'overdue':'come'])].sort((a,b)=>a[0]<b[0]?-1:1);
+    const t={on:'on file',missing:'missing (see Review)',overdue:'should be out by now',come:'still to come'};
+    return `<div class="pc-st"><span class="pc-m">${pcMon(m.key)} ${m.key.slice(0,4)}</span><span class="pc-chips">${all.map(([d,k])=>`<span class="pc-d${k==='on'?'':' d-'+k}" title="${pcDay(d)}: ${t[k]}">${pcDay(d)}${k==='missing'?' missing':k==='overdue'?' not added':''}</span>`).join('')||'<span class="hint">none</span>'}</span></div>`; }).join('')
+    :'<p class="hint">No statements yet.</p>';
+}
+(function wirePayCal(){
+  const v=document.getElementById('view-paycal'); if(!v) return;
+  v.addEventListener('click',e=>{
+    const c=e.target.closest('a.pc-chk'); if(c){ e.preventDefault(); openCheck(decodeURIComponent(c.dataset.carrier)); return; }
+    if(e.target.closest('a.pc-up')){ e.preventDefault(); openUpload(); }
+  });
+})();
+
 // ================= REFERRALS & HOUSEHOLDS =================
 // DATA.referrals comes from referrals.js (buildReferrals, the same file in Roost and HiStak): referred clients and
 // what they've paid, rolled up to whoever sent them; new referrals to thank; the clients most worth asking; the
@@ -8415,6 +8631,7 @@ function cmdkCommands(){
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
     {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
+    {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},

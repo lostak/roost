@@ -177,6 +177,18 @@ your machine.
   rewritten policies, drops on a policy anniversary (renewal rates step down) and drops the premium explains
   are left out. Filter by kind, download a CSV, and link to a carrier (`#/check/Humana`); Home shows the total
   under *Money on the table*.
+- **Pay calendar: when each carrier pays** — under Money, each carrier's residual rhythm, learned from your
+  statements: on every statement, once or twice a month on the same days (*Once a month, usually the 8th–14th*),
+  every quarter or once a year. For the month in progress: how much residual is in, what's still to come and by when
+  (*Wellcare: once a month, usually the 24th–30th; due by Nov 30, about $263*), and which carrier is **late** (its
+  usual days plus a statement's grace went by with nothing, or nothing on its last statements), with when it last paid
+  and its usual month, so you ask the carrier (or your FMO) before you worry about clients. A month-by-month calendar
+  lays the last twelve months, this one and next out for every carrier: paid, *low* (well under the months before it),
+  *missed*, *moved* (came in the month after), due and expected; a carrier with nothing for three of its cycles has
+  stopped and isn't expected. Four numbers on top: in this month, still to come, late, and expected next month. The
+  statements themselves too: the ones on file each month, the ones missing (the same gaps as Review) and the ones still
+  to come, with a note when one should be out by now and isn't added. CSV of the calendar; Home flags a late carrier
+  (unless Carrier Check already does), and the Overview digest sums up the month. `paycal.js` is the same file in HiStak.
 - **Pay rates: your schedule with each carrier** — under Money, what each carrier pays you, learned from
   your statements: for each carrier and line of business, what a new policy pays on its first statement and
   what each renewal pays, year by year. Where the statements show a commission percent (or the premium) the
@@ -325,6 +337,8 @@ your machine.
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
+
+![Pay calendar: November's residual in, still to come and late, then each carrier month by month](docs/screenshot-paycal.png)
 
 ![Pay rates: Wellcare halved its Part D rate for 2026, two new policies paid under the carrier's rate, and each carrier's schedule by year](docs/screenshot-rates.png)
 
