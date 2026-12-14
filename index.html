@@ -321,6 +321,45 @@ table.rt-t tr.emptyrow td{white-space:normal}
   .rt-chg .rt-ft{display:block;margin:2px 0 0}
   #view-rates .tablecard table.chk-t{min-width:0}
 }
+/* Chargeback watch: advances a carrier could still take back */
+#cwKind .chk-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--on-surface-var)}
+#cwKind button.on .chk-n{background:color-mix(in srgb,var(--primary-c) 22%,transparent);color:inherit}
+#cwListCard{margin-bottom:18px}
+#cwListCard .chk-more{margin-top:10px}
+#view-watch .tablecard table{min-width:0;width:100%}
+#view-watch .grid2{margin-bottom:18px}
+.chk-tag.k-likely{background:color-mix(in srgb,var(--neg) 15%,transparent);color:var(--neg)}
+.chk-tag.k-check{background:color-mix(in srgb,var(--amber) 18%,transparent);color:var(--on-surface)}
+.chk-tag.k-early{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary)}
+table.chk-t td.gap.cw-calm{color:var(--on-surface)}
+.cw-sched{display:flex;flex-direction:column;gap:7px}
+.cw-row{display:grid;grid-template-columns:74px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
+.cw-row .cw-m{color:var(--on-surface-var);font-weight:600;font-size:12.5px}
+.cw-row .cw-v{text-align:right;font-weight:650}
+.cw-row .cw-v small{display:block;font-weight:500;font-size:11px;color:var(--pos)}
+.cw-track{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
+.cw-fill{height:100%;border-radius:6px;background:var(--primary)}
+.cw-row.now .cw-fill{background:var(--amber)}
+.cw-row.now .cw-m{color:var(--on-surface)}
+table.cw-lines td.cw-rule{white-space:normal;min-width:220px;max-width:340px;font-size:12.5px;line-height:1.45}
+table.cw-lines td.cw-rec{white-space:normal;min-width:200px;font-size:12.5px;line-height:1.45}
+table.cw-lines td small,table.cw-car td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
+#view-watch .mon-foot a{color:var(--primary);font-weight:600}
+#cwMore[hidden]{display:none}
+table.chk-t td.gap small .cw-by{display:block}
+@media(min-width:641px){table.cw-lines th,table.cw-lines td,table.cw-car th,table.cw-car td{text-align:left;vertical-align:top}
+  table.cw-lines th.num,table.cw-lines td.num,table.cw-car th.num,table.cw-car td.num{text-align:right}}
+@media(max-width:640px){
+  #cwTable td.gap small{max-width:132px;margin-left:auto;text-align:right}
+  #cwKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #cwKpis .card{padding:14px}
+  #cwKpis .kpi .val{font-size:22px}
+  #cwKind{order:3;flex-basis:100%;display:flex}
+  #cwKind button{flex:1 1 auto;padding:8px 6px}
+  .cw-row{grid-template-columns:62px minmax(0,1fr) 100px;gap:8px}
+  .cw-row .cw-v small{white-space:nowrap}
+  table.cw-lines td.cw-rule,table.cw-lines td.cw-rec{min-width:0;max-width:none}
+}
 /* Referrals & households */
 .ref-rec{margin-bottom:24px}
 .ref-rec h3{margin:0 0 12px}
@@ -1524,6 +1563,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <a data-view="month"><span class="ic">&#9636;</span><span class="lbl">Month Summary</span></a>
         <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
         <a data-view="rates"><span class="ic">&#37;</span><span class="lbl">Pay Rates</span></a>
+        <a data-view="watch"><span class="ic">&#9719;</span><span class="lbl">Chargeback Watch</span></a>
         <a data-view="expenses"><span class="ic">&#9662;</span><span class="lbl">Expenses</span></a>
         <a data-view="taxes"><span class="ic">&#167;</span><span class="lbl">Taxes</span></a>
         <a data-view="yearend"><span class="ic">&#8721;</span><span class="lbl">Year-End &amp; 1099</span></a>
@@ -1679,6 +1719,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
           <div class="hubcard" onclick="gotoView('month')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9636;</span><span class="hc-t">Month Summary</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">A month&rsquo;s pay for your books: each check, by carrier, year to date. Print or CSV.</div></div>
           <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
           <div class="hubcard" onclick="gotoView('rates')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#37;</span><span class="hc-t">Pay Rates</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Each carrier&rsquo;s commission schedule from your statements: rate changes year over year, and new business paid under your rate.</div></div>
+          <div class="hubcard" onclick="gotoView('watch')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9719;</span><span class="hc-t">Chargeback Watch</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Advances a carrier could still take back, when each is earned, and the policies showing trouble now.</div></div>
           <div class="hubcard" onclick="gotoView('expenses')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9662;</span><span class="hc-t">Expenses</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Track business costs against income.</div></div>
           <div class="hubcard" onclick="gotoView('taxes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#167;</span><span class="hc-t">Taxes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Estimate what to set aside on 1099 income.</div></div>
           <div class="hubcard" onclick="gotoView('yearend')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8721;</span><span class="hc-t">Year-End &amp; 1099</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">The year by quarter and carrier for your CPA, checked against each carrier&rsquo;s 1099. Print or CSV.</div></div>
@@ -2848,6 +2889,41 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <p class="hint mon-foot" id="rtFoot">How the rates are worked out: a new policy&rsquo;s rate is its first statement&rsquo;s initial commission; a renewal&rsquo;s is each residual payment. Where your statements show a commission percent (or a premium), the rate is the percent of premium; otherwise it&rsquo;s the dollars paid. The rate for a year is the middle of that year&rsquo;s payments (three or more). Medicare Advantage and Part D enrollments outside the AEP and OEP usually pay a prorated first year, so they don&rsquo;t set or break the rate. <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a> compares each policy with its own history; this compares it with the carrier&rsquo;s other policies.</p>
       </section>
 
+      <!-- CHARGEBACK WATCH (cbwatch.js; the same view as HiStak's) -->
+      <section class="view" id="view-watch">
+        <div class="mon-head">
+          <h2 class="section">Chargeback watch</h2>
+          <div class="seg" id="cwKind" role="group" aria-label="What to show"><button data-k="trouble">Showing trouble</button><button data-k="early">3-month window</button><button data-k="all">All</button></div>
+          <div class="mon-acts"><button class="btn ghost" id="cwCsvBtn" onclick="exportCbWatchCsv()" title="Download the policies still in a chargeback window as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede" id="cwLede">An advance isn&rsquo;t yours until it&rsquo;s earned: when a policy lapses, cancels or is replaced early, the carrier takes back the part that wasn&rsquo;t. Here&rsquo;s what could still come back, when each advance is earned, and the policies showing trouble now, so you can call before the chargeback lands.</p>
+        <p class="mon-note" id="cwNote" role="note" hidden></p>
+        <div class="kpis" id="cwKpis"></div>
+        <div class="card chart-card" id="cwListCard">
+          <h3 id="cwListTitle">Policies to watch</h3>
+          <p class="hint" id="cwListHint"></p>
+          <div class="tablecard"><table class="chk-t" id="cwTable"></table></div>
+          <button class="btn ghost chk-more" id="cwMore" hidden onclick="cwShowAll()">Show all</button>
+        </div>
+        <div class="grid2">
+          <div class="card chart-card" id="cwSchedCard">
+            <h3>When it&rsquo;s earned</h3>
+            <p class="hint">What&rsquo;s still unearned at the end of each month if nothing is charged back, and how much is earned that month.</p>
+            <div class="cw-sched" id="cwSched"></div>
+          </div>
+          <div class="card chart-card">
+            <h3>By carrier</h3>
+            <div class="tablecard"><table class="mcards cw-car" id="cwCarriers"></table></div>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <h3>Each line&rsquo;s window, and your record</h3>
+          <p class="hint">How long a carrier can take an advance back on each line (the usual contract terms; yours can differ), and how many of your policies past that window were charged back.</p>
+          <div class="tablecard"><table class="mcards cw-lines" id="cwLines"></table></div>
+        </div>
+        <p class="hint mon-foot" id="cwFoot">How it&rsquo;s worked out: each window starts at the policy&rsquo;s first initial commission on your statements; Medicare Advantage and Part D sold from Oct 15 start in January, when the plan does. What could still come back is the part of the advance not yet earned on that line&rsquo;s schedule. Expected chargebacks are the policies showing trouble plus the rest at your own chargeback rate on that line (your whole book&rsquo;s rate where a line has fewer than five policies past the window). Policies already charged back are on <a href="#/chargebacks" onclick="gotoView('chargebacks');return false">Chargebacks</a>, residual to chase is on <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a>, and who to call is on <a href="#/followups" onclick="gotoView('followups');return false">Follow-ups</a>.</p>
+      </section>
+
       <!-- REFERRALS & HOUSEHOLDS (referrals.js; the same view as HiStak's) -->
       <section class="view" id="view-referrals">
         <div class="mon-head">
@@ -3449,6 +3525,7 @@ function render(){
   renderCheck();
   renderYearEnd();
   renderRates();
+  renderCbWatch();
   renderReferrals();
   renderCashflow();
   renderConvention();
@@ -4946,6 +5023,8 @@ function renderWelcome(){
     const cards=[];
     const ck=chkHome(DATA.carrier_check);
     if(ck) cards.push({t:ck.t, d:ck.d, view:'check', ic:'&#10003;'});
+    const cw=cwHome(DATA.cbwatch);
+    if(cw) cards.push({t:cw.t, d:cw.d, view:'watch', ic:'&#9719;'});
     const rt=rtHome(DATA.rates);
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#37;'});
     (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
@@ -5033,6 +5112,7 @@ const TOUR_STEPS=[
   {ic:'&#9650;',t:'Grow',b:'Prioritized plays to grow the book: cross-sell gaps (clients missing dental, final-expense, etc.) and where new enrollments pay off most.',view:'grow'},
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Business</b> in the menu.',view:'value'},
+  {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money</b>.',view:'watch'},
   {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Book &amp; clients</b>.',view:'referrals'},
   {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
@@ -5231,14 +5311,16 @@ function renderExpenses(){
   charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,false)});
 }
 
+// Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',referrals:'referrals',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
-// from: the view to go back to ('followups' when opened from the call list; otherwise Clients).
+// from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
-  _cliBackView=from==='followups'||from==='season'||from==='rates'||from==='referrals'?from:'clients';
-  $('#cliBack').innerHTML='&larr; Back to '+({followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',referrals:'referrals'}[_cliBackView]||'clients');
+  _cliBackView=CLI_BACK[from]?from:'clients';
+  $('#cliBack').innerHTML='&larr; Back to '+CLI_BACK[_cliBackView];
   $('#cliDetailName').textContent=c.client;
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
@@ -5512,7 +5594,7 @@ function fuFilter(k){ fuKind=(FU_KINDS[k]||k==='all')?k:'all'; fuLimit=50; try{l
 function fuToggleDone(){ const sd=$('#fuShowDone'); fuShowAll=!!(sd&&sd.checked); fuLimit=50; renderFollowups(); }
 function fuMore(){ fuLimit+=50; renderFollowups(); }
 function fuOpenClient(id){ const it=fuItems().find(x=>x.id===id); if(it) openClient(it.client,null,'followups'); }
-function cliGoBack(){ gotoView(_cliBackView==='followups'||_cliBackView==='season'||_cliBackView==='rates'||_cliBackView==='referrals'?_cliBackView:'clients'); }
+function cliGoBack(){ gotoView(CLI_BACK[_cliBackView]?_cliBackView:'clients'); }
 // Done / Snooze 2 wk / Reopen. Undo puts back exactly the mark that was there.
 function fuAct(id,action,quiet,restore){
   const it=fuItems().find(x=>x.id===id); if(!it) return;
@@ -5617,9 +5699,11 @@ function renderClientHistory(c,pol){
   const A=DATA.retention&&DATA.retention.anniversaries;
   const ann=annRows(A,400,isoToday()).filter(mine);
   const chk=histChecks(c).filter(mine);
+  const cw=((DATA.cbwatch&&DATA.cbwatch.items)||[]).filter(mine);
   const KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
-  $('#cliHistNext').innerHTML=(ann.length||chk.length)
+  $('#cliHistNext').innerHTML=(ann.length||chk.length||cw.length)
     ? `<div class="hist-next"><h4>Coming up &amp; to check</h4>`
+      +cw.map(i=>`<div class="hn">${cwClientLine(i)} &middot; ${esc(histPolLabel(i))}<small>${esc(i.why)} <a href="#/watch" class="hist-cw">Chargeback watch &rarr;</a></small></div>`).join('')
       +chk.map(i=>`<div class="hn"><b>${KIND[i.kind]||'To check'}</b> &middot; ${esc(histPolLabel(i))}`
         +(i.gap?` &middot; <span class="neg">${fmt(i.gap)} short</span>`:'')
         +`<small>${esc(i.why||'')} <a href="${chkRoute(i.carrier)}" class="hist-chk" data-carrier="${esc(encodeURIComponent(i.carrier))}">Carrier check &rarr;</a></small></div>`).join('')
@@ -5659,6 +5743,7 @@ document.addEventListener('click',e=>{
   if(to){ e.preventDefault(); _hist.pol=decodeURIComponent(to.dataset.pol); renderClientHistory(); return; }
   const ck=e.target.closest('#cliHistNext a.hist-chk');
   if(ck){ e.preventDefault(); openCheck(decodeURIComponent(ck.dataset.carrier)); return; }
+  if(e.target.closest('#cliHistNext a.hist-cw')){ e.preventDefault(); gotoView('watch'); return; }
   const tr=e.target.closest('#cliDetailTable tbody tr[data-pol]');
   if(tr){ const p=decodeURIComponent(tr.dataset.pol); _hist.pol=_hist.pol===p?null:p; renderClientHistory();
     if(_hist.pol) scrollToSection('cliHistCard'); }
@@ -7274,6 +7359,105 @@ function renderRates(){
 })();
 
 const APP_TAG='roost';
+// ================= CHARGEBACK WATCH =================
+// DATA.cbwatch comes from cbwatch.js (buildCbWatch, the same file in Roost and HiStak): every policy whose advance a
+// carrier could still take back, as of the newest statement, with when it's earned and what the statements say about it
+// (residual stopped, replaced by a newer policy, flagged by Carrier Check, inside Medicare's 3-month window); how much is
+// earned month by month; by carrier; and each line's window with your own chargeback record.
+const CW_TAG={likely:'Likely chargeback',check:'To check',early:'3-month window',waiting:'No residual yet',paying:'Paying'};
+const CW_HINT={
+  trouble:'Residual that stopped, or a policy replaced by a newer one: a chargeback usually follows. And what Carrier Check flagged. A call may still save them.',
+  early:'Medicare Advantage and Part D in the first three months of the plan: a disenrollment now reverses the whole advance. A check-in call keeps them.',
+  all:'Every policy whose advance isn&rsquo;t fully earned yet, the ones showing trouble first.'};
+const CW_SHOW=25;
+let _cwKind=null, _cwAll=false;
+function cwData(){ return (DATA&&DATA.cbwatch)||{as_of:null,items:[],schedule:[],by_carrier:[],lines:[],totals:{}}; }
+function cwTrouble(i){ return i.kind==='likely'||i.kind==='check'; }
+function cwRows(W,k){ const L=(W&&W.items)||[]; return k==='trouble'?L.filter(cwTrouble):k==='early'?L.filter(i=>i.kind==='early'):L; }
+// Opens on the trouble when there is some, otherwise on everything.
+function cwKindNow(W){ return _cwKind||(((W&&W.items)||[]).some(cwTrouble)?'trouble':'all'); }
+function cwHome(W){
+  const T=(W&&W.totals)||{}, L=(T.likely||{}).count||0, C=(T.check||{}).count||0, n=L+C;
+  if(!n) return null;
+  const amt=((T.likely||{}).at_risk||0)+((T.check||{}).at_risk||0);
+  return {t:`${chkPlural(n,'advance','advances')} may be charged back`,
+    d:`${fmt0(amt)} still unearned on ${n===1?'it':'them'}: ${L&&C?`${L} stopped or replaced, ${C} flagged by Carrier Check`:L?'residual stopped or the policy was replaced':'residual missed or not started'}. A call now may save it.`};
+}
+function cwClientLine(i){ return `<b>${i.kind==='likely'?'May be charged back':'In the chargeback window'}</b> &middot; <span class="${cwTrouble(i)?'neg':''}">${fmt(i.at_risk)} could come back</span> until ${fmtDate(i.safe_on)}`; }
+function cwShowAll(){ _cwAll=true; renderCbWatch(); }
+function exportCbWatchCsv(){
+  const W=cwData(), rows=cwRows(W,cwKindNow(W)); if(!rows.length) return;
+  const csv=toCsv(['Client','Policy','Carrier','Product','Line of business','Written','Advance','Could come back','Unearned %','All of it until','Earned by','Status','Why','Expected chargeback'],
+    rows.map(i=>[i.client,i.policy,i.carrier,i.product,i.family,i.written,i.advance,i.at_risk,i.share,i.full_until||'',i.safe_on,CW_TAG[i.kind]||i.kind,i.why,i.expected]));
+  return saveTextFile(`${APP_TAG}-chargeback-watch-${W.as_of||isoToday()}.csv`,csv,'text/csv');
+}
+function cwMonths(d){ const m=Math.round(d/30.44); return m<1?'within a month':m===1?'about a month':`about ${m} months`; }
+function renderCbWatch(){
+  const tbl=$('#cwTable'); if(!tbl) return;
+  const W=cwData(), T=W.totals||{}, all=W.items||[], k=cwKindNow(W), rows=cwRows(W,k);
+  const K=x=>T[x]||{count:0,at_risk:0}, trouble={count:K('likely').count+K('check').count,at_risk:K('likely').at_risk+K('check').at_risk};
+  const note=$('#cwNote'), stale=annStale({as_of:W.as_of},isoToday());
+  note.hidden=!stale;
+  if(stale) note.innerHTML=`<b>As of your newest statement, ${fmtDate(W.as_of)} (${stale} days ago).</b> Advances earn out as time passes, and residual that stopped may have come back: <a href="#" onclick="openUpload();return false">add newer statements</a> to bring this up to date.`;
+  $('#cwKpis').innerHTML=[
+    ['Could still come back',fmt0(T.at_risk||0),T.policies?`of ${fmt0(T.advanced||0)} advanced on ${chkPlural(T.policies,'policy','policies')}`:'nothing in a chargeback window',''],
+    ['Showing trouble',fmt0(trouble.at_risk),trouble.count?`${chkPlural(trouble.count,'policy','policies')}: ${K('likely').count} likely, ${K('check').count} to check`:'nothing stopped or replaced',trouble.count?' gold':''],
+    ['Expected chargebacks',fmt0(T.expected||0),T.rate!=null?`the trouble, plus the rest at your ${T.rate}% rate`:'the trouble (too little history for a rate)',''],
+    ['Earned in 90 days',fmt0(T.safe_90||0),`${fmt0(T.safe_30||0)} of it in the next 30`,''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  const counts={trouble:trouble.count,early:K('early').count,all:all.length};
+  document.querySelectorAll('#cwKind button').forEach(b=>{ b.classList.toggle('on',b.dataset.k===k);
+    b.innerHTML=`${{trouble:'Showing trouble',early:'3-month window',all:'All'}[b.dataset.k]} <span class="chk-n">${counts[b.dataset.k]||0}</span>`; });
+  $('#cwCsvBtn').disabled=!rows.length;
+  $('#cwListTitle').textContent={trouble:'Showing trouble',early:'In the 3-month window',all:'Every advance still in a window'}[k];
+  $('#cwListHint').innerHTML=CW_HINT[k];
+  const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
+  const who=i=>known.has(i.client)
+    ? `<a href="#/client/${esc(encodeURIComponent(i.client))}" class="chk-cli" data-client="${esc(encodeURIComponent(i.client))}">${titleize(i.client)}</a>`
+    : `<a href="#/policies" class="chk-pol" data-policy="${esc(i.policy)}" title="See this policy's payments">${titleize(i.client)||esc(i.policy)}</a>`;
+  const shown=_cwAll||rows.length<=CW_SHOW+5?rows:rows.slice(0,CW_SHOW);
+  tbl.innerHTML=rows.length
+    ? `<thead><tr><th>Client</th><th>What the statements say</th><th class="num">Advance</th><th class="num">Earned by</th><th class="num">Could come back</th></tr></thead><tbody>`
+      +shown.map(i=>`<tr><td class="who">${who(i)}<small>${esc(i.policy)} &middot; ${esc(i.carrier)} &middot; ${esc(i.family)}</small></td>`
+        +`<td class="what"><span class="chk-tag k-${esc(i.kind)}">${CW_TAG[i.kind]||esc(i.kind)}</span><small>${esc(i.why)} Written ${fmtDate(i.written)}.</small></td>`
+        +`<td class="num">${fmt(i.advance)}</td><td class="num">${fmtDate(i.safe_on)}${i.full_until?`<small>all of it until ${fmtDate(i.full_until)}</small>`:''}</td>`
+        +`<td class="num gap${cwTrouble(i)?'':' cw-calm'}">${fmt(i.at_risk)}<small>${i.share}% of ${fmt(i.advance)}<span class="cw-by">earned by ${fmtDate(i.safe_on)}</span></small></td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>${!all.length?`Nothing in a chargeback window${W.as_of?` as of ${fmtDate(W.as_of)}`:''}: every advance on your statements is earned.`
+        :k==='trouble'?'Nothing showing trouble. Every policy still in its window is paying, or waiting for its residual as usual.'
+        :'No Medicare Advantage or Part D in its first three months.'}</td></tr></tbody>`;
+  const more=$('#cwMore'); more.hidden=shown.length===rows.length; more.textContent=`Show all ${rows.length}`;
+  // When it's earned: still unearned at each month's end, against what could come back now
+  const S=W.schedule||[], top=T.at_risk||0;
+  $('#cwSched').innerHTML=top>0
+    ? `<div class="cw-row now"><span class="cw-m">Now</span><div class="cw-track"><div class="cw-fill" style="width:100%"></div></div><span class="cw-v">${fmt0(top)}</span></div>`
+      +S.map(m=>`<div class="cw-row"><span class="cw-m">${esc(m.label)}</span><div class="cw-track"><div class="cw-fill" style="width:${(100*m.unearned/top).toFixed(1)}%"></div></div>`
+        +`<span class="cw-v">${fmt0(m.unearned)}${m.earned>=1?`<small>+${fmt0(m.earned)} earned</small>`:''}</span></div>`).join('')
+    : '<p class="hint">Nothing left to earn: every advance on your statements is past its chargeback window.</p>';
+  $('#cwCarriers').innerHTML=(W.by_carrier||[]).length
+    ? `<thead><tr><th>Carrier</th><th class="num">Policies</th><th class="num">Could come back</th><th class="num">Expected</th></tr></thead><tbody>`
+      +W.by_carrier.map(c=>`<tr><td class="mc-head"><b>${esc(c.carrier)}</b>${c.likely?`<small class="neg">${chkPlural(c.likely,'likely chargeback','likely chargebacks')}</small>`:''}</td>`
+        +`<td class="num" data-label="Policies">${c.policies}</td><td class="num" data-label="Could come back">${fmt0(c.at_risk)}</td><td class="num" data-label="Expected">${fmt0(c.expected)}</td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>No carrier has an advance in its window.</td></tr></tbody>`;
+  $('#cwLines').innerHTML=(W.lines||[]).length
+    ? `<thead><tr><th>Line</th><th>A carrier can take back</th><th class="num">In the window</th><th>Your record</th></tr></thead><tbody>`
+      +W.lines.map(l=>`<tr><td class="mc-head"><b>${esc(l.family)}</b></td><td class="cw-rule mc-full" data-label="A carrier can take back">${esc(l.rule)}</td>`
+        +`<td class="num" data-label="In the window">${l.policies?`${fmt0(l.at_risk)}<small>${chkPlural(l.policies,'policy','policies')}</small>`:'&mdash;'}</td>`
+        +`<td class="cw-rec mc-full" data-label="Your record">${l.matured?`${l.charged_back} of ${chkPlural(l.matured,'policy','policies')} past the window charged back${l.own_rate?` (${l.rate}%)`:''}`:'None past the window yet'}`
+        +`${l.median_days!=null?`<small>Usually ${cwMonths(l.median_days)} after the sale</small>`:''}${!l.own_rate&&l.rate!=null?`<small>Too few to go on: your whole book&rsquo;s ${l.rate}% is used</small>`:''}</td></tr>`).join('')+`</tbody>`
+    : `<tbody><tr class="emptyrow"><td>Add statements with new business and each line&rsquo;s window shows here.</td></tr></tbody>`;
+}
+(function wireCbWatch(){
+  const v=document.getElementById('view-watch'); if(!v) return;
+  segPick('#cwKind','k',x=>{ _cwKind=x||'all'; _cwAll=false; renderCbWatch(); });
+  v.addEventListener('click',e=>{
+    const cli=e.target.closest('a.chk-cli');
+    if(cli){ e.preventDefault(); const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+      openClient(decodeURIComponent(cli.dataset.client),null,'watch'); return; }   // Back returns here
+    const pol=e.target.closest('a.chk-pol');
+    if(pol){ e.preventDefault(); gotoView('policies'); const q=$('#polSearch'); if(q){ q.value=pol.dataset.policy; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); } }
+  });
+})();
+
 // ================= REFERRALS & HOUSEHOLDS =================
 // DATA.referrals comes from referrals.js (buildReferrals, the same file in Roost and HiStak): referred clients and
 // what they've paid, rolled up to whoever sent them; new referrals to thank; the clients most worth asking; the
@@ -7525,7 +7709,7 @@ function renderRefHome(){
     const a=e.target.closest('a.ref-cli, a.rh-open'); if(!a) return; e.preventDefault();
     if(a.classList.contains('rh-open')){ gotoView('referrals'); return; }
     const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
-    openClient(decodeURIComponent(a.dataset.client));
+    openClient(decodeURIComponent(a.dataset.client),null,'welcome');   // Back returns to Home
   });
 })();
 (function wireReferrals(){
@@ -8136,6 +8320,7 @@ function cmdkCommands(){
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
+    {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},
