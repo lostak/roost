@@ -191,6 +191,22 @@ your machine.
   each policy with its own history; Pay rates compares it with the carrier's other policies. CSV for the
   schedule and for the list; Home flags pay under the rate or a cut for this plan year. `rates.js` is the
   same file in HiStak.
+- **Chargeback watch: advances a carrier could still take back** — under Money, every policy whose initial
+  commission isn't fully earned yet, as of your newest statement. Medicare Advantage and Part D: all of it for the
+  first three months of the plan (rapid disenrollment; AEP sales count from January), then the months left in the
+  plan year. Annuities: all of it for six months, half until month twelve. Med Supp, dental / vision, hospital, life
+  and final expense: the unearned part, pro rata over the first twelve months. (The usual contract terms; yours can
+  differ.) Four numbers on top: what could still come back, what's showing trouble, the chargebacks to expect, and
+  how much is earned in the next 30 and 90 days. **Showing trouble** lists the policies to call first: residual
+  that stopped with nothing replacing it, a policy replaced by a newer one (the first carrier usually takes back
+  what wasn't earned), and what Carrier Check flagged (a missed residual, unless the whole carrier was late, or one
+  that hasn't started). **3-month window** lists the Medicare members whose drop would reverse the whole advance;
+  **All** every policy still in a window. Each row says how much could come back, when it's all earned, and why.
+  *When it's earned* shows what's still unearned at each month's end for the next year; *By carrier* and *Each
+  line's window, and your record* show how many of your policies past the window were charged back (your own
+  chargeback rate, which sets the expected chargebacks) and how long after the sale they usually come. A client's
+  page lists their advances still in a window under *Coming up & to check*, Home flags the policies showing trouble
+  under *Money on the table*, and the list downloads as CSV. `cbwatch.js` is the same file in HiStak.
 - **Referrals & households** — under Book & clients, who sends you business and the households with a
   coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
   seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:
@@ -206,8 +222,9 @@ your machine.
   **On Home**, a compact *Worth a call* card picks the few to call now: a referrer to thank (one call for
   everyone they sent), a household member missing a line another member has (biggest first) or a win-back, and
   a client to ask, each person once (a referrer is thanked before they are asked again), with your top source
-  and a link to the page. *Thanked* and *Asked* mark it done right there (with Undo), as on the page. Before
-  anything is noted it says what the card is for; when everything is done, *All caught up*.
+  and a link to the page. A name opens the client, and *Back* returns to Home. *Thanked* and *Asked* mark it done
+  right there (with Undo), as on the page. Before anything is noted it says what the card is for; when everything is
+  done, *All caught up*.
 - **AEP & OEP season planner** — under Outlook, one page per selling season: the Annual Enrollment Period
   (Oct 15 – Dec 7) and the Medicare Advantage Open Enrollment Period (Jan 1 – Mar 31). Set a target in
   applications and initial commission (one tap fills last year's + 10%) and Roost shows where you stand:
@@ -310,6 +327,8 @@ your machine.
 ![Carrier check: per carrier, what should have been paid vs what was, with the policies to check](docs/screenshot-check.png)
 
 ![Pay rates: Wellcare halved its Part D rate for 2026, two new policies paid under the carrier's rate, and each carrier's schedule by year](docs/screenshot-rates.png)
+
+![Chargeback watch: $63,356 of advances could still come back, four policies showing trouble, and how much is earned month by month](docs/screenshot-watch.png)
 
 ![Referrals & households: what referred clients earn you, who to thank, and who to ask next](docs/screenshot-referrals.png)
 
@@ -586,6 +605,7 @@ switching views lands at the top of the new one.
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Goals** | Your net-paid goal: pace, projected year-end, the pace by year / quarter / month / week with the apps each needs, and the trajectory to December. |
 | **Pay Rates** | Each carrier's commission schedule from your statements, new business and renewal, by year: rate cuts and raises, and new business paid under your rate. CSV. |
+| **Chargeback Watch** | Advances a carrier could still take back: each policy until it's earned, the ones showing trouble (residual stopped, replaced, flagged by Carrier Check), the Medicare 3-month window, what's earned month by month, and your own chargeback record by line. CSV. |
 | **AEP & OEP** | Each selling season: a target in apps and initial commission, the pace against the same season last year, by line and carrier, members kept through it, and who to call before it starts. |
 | **Cash Flow** | The next 12 months of residual against each estimated-tax payment on its exact date (what's left to pay, or ✓ paid), a monthly set-aside and the reserve. |
 | **Convention** | Personal and combined points toward the ASB incentive trip against your level's targets, the app-count and non-MA rules, points by product line, every credited policy (with force-include/exclude), and a "what will it take" planner. |

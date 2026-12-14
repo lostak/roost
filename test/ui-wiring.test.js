@@ -660,7 +660,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -860,9 +860,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
-  ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /_cliBackView==='rates'(\|\|_cliBackView==='referrals')?\?_cliBackView/.test(html), 'a client opened from Pay rates comes back to it');
+  ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
   const fmt = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -892,7 +892,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   for (const id of ['refCsvBtn', 'refKpis', 'refRecCard', 'refWho', 'refMode', 'refBy', 'refSave', 'refMsg', 'refCliList', 'refByList', 'refThank',
     'refAsk', 'refAskMore', 'refAskCsvBtn', 'refHh', 'refHhCsvBtn', 'refPairsWrap', 'refPairs', 'refPairsMore', 'refTable'])
     ok(v.includes(`id="${id}"`), `the Referrals view has #${id}`);
-  ok(/renderRates\(\);\n  renderReferrals\(\);/.test(html), 'render() fills it');
+  ok(/renderCbWatch\(\);\n  renderReferrals\(\);/.test(html), 'render() fills it');
   ok(/gotoView\('referrals'\)" role="button"/.test(html), 'the Book & clients overview has a card for it');
   ok(/label:'Referrals & households[^\n]*gotoView\('referrals'\)/.test(html), 'Search finds it');
   ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
@@ -924,7 +924,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(w.includes('<div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>') && w.includes('<div class="card wel-ref" id="welRef" hidden></div>'),
     'Home has a Referrals & households card after Money on the table');
   ok(/function renderReferrals\(\)\{\n  renderRefHome\(\);/.test(src), 'it is filled with the referrals, and again after each change');
-  ok(/\(function wireRefHome\(\)\{[\s\S]{0,700}openClient\(decodeURIComponent\(a\.dataset\.client\)\)/.test(html), 'a name on it opens the client; its link opens Referrals');
+  ok(/\(function wireRefHome\(\)\{[\s\S]{0,700}openClient\(decodeURIComponent\(a\.dataset\.client\),null,'welcome'\)/.test(html), 'a name on it opens the client; its link opens Referrals');
+  ok(/const CLI_BACK=\{[^}]*welcome:'Home'\}/.test(html) && /_cliBackView=CLI_BACK\[from\]\?from:'clients';/.test(html), 'and Back on the client page returns to Home');
   const fnSrc = name => src.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => src.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -962,6 +963,44 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'caught up: says so, with the top source (escaped)');
   const fresh = M.refHomeHtml({ calls: [{ kind: 'ask', id: 'x', client: 'A, B', why: 'with you 2 years, 1 policy in force', net: 10 }], counts: { ask: 1 }, top: null, noted: false });
   ok(fresh.includes('With you 2 years, 1 policy in force &middot; $10 earned') && fresh.includes('1 client worth asking. Note who referred a client to see who sends you business.'), 'nothing noted yet: the clients to ask, and a nudge');
+}
+
+// Chargeback watch (cbwatch.js -> DATA.cbwatch; the same view as HiStak's): advances a carrier could still take back.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  ok(/<a data-view="rates">[^\n]*<\/a>\n\s*<a data-view="watch"><span class="ic">[^<]*<\/span><span class="lbl">Chargeback Watch<\/span><\/a>/.test(html), 'Chargeback Watch is a view under Money, after Pay Rates');
+  const v = html.slice(html.indexOf('id="view-watch"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
+  for (const id of ['cwKind', 'cwCsvBtn', 'cwLede', 'cwNote', 'cwKpis', 'cwListCard', 'cwListTitle', 'cwListHint', 'cwTable', 'cwMore', 'cwSched', 'cwCarriers', 'cwLines', 'cwFoot'])
+    ok(v.includes(`id="${id}"`), `the Chargeback watch view has #${id}`);
+  ok(/renderRates\(\);\n  renderCbWatch\(\);/.test(html), 'render() fills it');
+  ok(/gotoView\('watch'\)" role="button"/.test(html), 'the Money overview has a card for it');
+  ok(/label:'Chargeback watch[^\n]*gotoView\('watch'\)/.test(html), 'Search finds it');
+  ok(/t:'Chargeback watch'[^\n]*view:'watch'\}/.test(html), 'the tour shows it');
+  ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'watch'\)/.test(html) && /watch:'Chargeback watch'/.test(html), 'a client opened from it comes back to it');
+  ok(/const cw=cwHome\(DATA\.cbwatch\);\n\s*if\(cw\) cards\.push\(\{t:cw\.t, d:cw\.d, view:'watch'/.test(html), 'Home flags the advances likely to be charged back');
+  ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
+  ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
+  ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  // Home card and the client line, rendered
+  const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
+  const M = new Function('chkPlural', 'fmt0', 'fmt', 'fmtDate', [html.match(/function cwTrouble\(i\)\{[^\n]*\}/)[0], one('cwHome'), html.match(/function cwClientLine\(i\)\{[^\n]*\}/)[0],
+    html.match(/function cwRows\(W,k\)\{[^\n]*\}/)[0]].join('\n') + '; return { cwHome, cwClientLine, cwRows };')(
+    (k, a, b) => k + ' ' + (k === 1 ? a : b), fmt0, fmt, d => d);
+  eq(M.cwHome({ totals: { likely: { count: 0, at_risk: 0 }, check: { count: 0, at_risk: 0 } } }), null, 'nothing showing trouble: no Home card');
+  eq(M.cwHome({ totals: { likely: { count: 2, at_risk: 300 }, check: { count: 1, at_risk: 50.4 } } }),
+    { t: '3 advances may be charged back', d: '$350 still unearned on them: 2 stopped or replaced, 1 flagged by Carrier Check. A call now may save it.' }, 'the Home card');
+  eq(M.cwHome({ totals: { likely: { count: 1, at_risk: 120 }, check: { count: 0, at_risk: 0 } } }).d,
+    '$120 still unearned on it: residual stopped or the policy was replaced. A call now may save it.', 'one likely chargeback');
+  ok(M.cwClientLine({ kind: 'likely', at_risk: 42.5, safe_on: '2027-01-01' }) === '<b>May be charged back</b> &middot; <span class="neg">$42.50 could come back</span> until 2027-01-01', 'the client line');
+  const W = { items: [{ kind: 'likely' }, { kind: 'early' }, { kind: 'check' }, { kind: 'paying' }] };
+  eq([M.cwRows(W, 'trouble').length, M.cwRows(W, 'early').length, M.cwRows(W, 'all').length], [2, 1, 4], 'the filter: trouble, the 3-month window, all');
+  for (const f of ['cbwatch.js', 'test/cbwatch.test.js']) {
+    const hs = path.join(__dirname, '..', '..', 'HiStak', f);
+    if (fs.existsSync(hs)) ok(fs.readFileSync(hs, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
+  }
 }
 
 console.log(`ui-wiring: ${n} checks passed`);
