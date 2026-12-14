@@ -916,4 +916,52 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     ok(new RegExp('function ' + f + '\\(').test(html), f + ' exists');
 }
 
+// Home: referrals & households worth a call (DATA.referrals.home, picked by referrals.js; the same card as HiStak's).
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const page = html, src = html;
+  const w = page.slice(page.indexOf('id="welMoney"'), page.indexOf('id="welTrip"'));
+  ok(w.includes('<div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>') && w.includes('<div class="card wel-ref" id="welRef" hidden></div>'),
+    'Home has a Referrals & households card after Money on the table');
+  ok(/function renderReferrals\(\)\{\n  renderRefHome\(\);/.test(src), 'it is filled with the referrals, and again after each change');
+  ok(/\(function wireRefHome\(\)\{[\s\S]{0,700}openClient\(decodeURIComponent\(a\.dataset\.client\)\)/.test(html), 'a name on it opens the client; its link opens Referrals');
+  const fnSrc = name => src.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+  const one = name => src.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const refCli = name => `<a class="ref-cli" data-client="${esc(encodeURIComponent(name))}">${esc(name)}</a>`;
+  const M = new Function('REF_LINE', 'esc', 'titleize', 'fmt0', 'fmtDate', 'chkPlural', 'refCli', 'refBy',
+    [one('refHomeLines'), one('refHomeNames'), fnSrc('refHomeRow'), fnSrc('refHomeHtml')].join('\n') + '; return { refHomeLines, refHomeHtml };')(
+    { 'Medicare plan': 'Medicare', 'Dental / Vision': 'Dental / vision', 'Hospital / Supplemental': 'Hospital', 'Life / Final Expense': 'Life' },
+    esc, esc, v => '$' + Math.round(v).toLocaleString('en-US'), d => d, (k, a, b) => k + ' ' + (k === 1 ? a : b), refCli,
+    b => (b.is_client ? refCli(b.name) : `<b>${esc(b.name)}</b>`));
+  eq([M.refHomeLines(['Dental / Vision']), M.refHomeLines(['Medicare plan', 'Hospital / Supplemental', 'Life / Final Expense'])], ['dental / vision', 'medicare, hospital or life'], 'lines in words');
+  const Rf = require('../referrals.js');
+  const H = { calls: [
+    { kind: 'thank', by: { id: 'a1', name: 'FICTION, NOAH', is_client: true }, referred: [{ id: 'b', client: 'SPECIMEN, MAYA', first: '2026-09-02' }, { id: 'c', client: 'EXAMPLE, GRACE', first: '2026-02-11' }], net: 3461.89 },
+    { kind: 'gap', household: 'h', id: 'd', client: 'EXAMPLE, MAYA', lines: ['Hospital / Supplemental', 'Life / Final Expense'], has: ['EXAMPLE, DAVID'], worth: 820 },
+    { kind: 'ask', id: 'e', client: 'TESTER, OLIVE', why: 'with you 2 years, 4 policies in force', referred_before: 0, net: 6149, years: 2 }],
+    counts: { thank: 6, cover: 4, ask: 60, pairs: 40 }, top: { id: 'a1', name: 'FICTION, NOAH', is_client: true, count: 4, net: 10265.08, residual_annual: 1530.52 }, noted: true };
+  eq(require('../docs/demo-data.js').summary().referrals.home.calls.map(c => [c.kind, c.kind === 'thank' ? c.by.name : c.client]), [['thank', 'FICTION, NOAH'], ['gap', 'EXAMPLE, MAYA'], ['ask', 'TESTER, OLIVE']],
+    'the demo book: a referrer to thank, a household member to cover, a client to ask');
+  const h = M.refHomeHtml(H);
+  ok(h.includes('<h3>Worth a call</h3>') && (h.match(/class="rh-row"/g) || []).length === 3 && h.includes('<a class="rh-open" href="#/referrals">'), 'three calls and a link to Referrals');
+  ok(/Top source: <a class="ref-cli"[^>]*>FICTION, NOAH<\/a>, 4 clients, \$10,265 earned/.test(h), 'the top source');
+  ok(/rh-tag thank">Thank<\/span><span class="rh-who"><a class="ref-cli"[^>]*>FICTION, NOAH<\/a><\/span><\/div><small>Sent you <a[^>]*>SPECIMEN, MAYA<\/a> and <a[^>]*>EXAMPLE, GRACE<\/a> &middot; \$3,462 so far/.test(h), 'a thank-you names who they sent');
+  ok(/No hospital or life with you; EXAMPLE, DAVID has them &middot; usually \$820 up front/.test(h), 'a household gap says what it usually pays');
+  ok(h.includes('6 referrals to thank &middot; 4 household members to cover &middot; 60 clients worth asking'), 'how many of each');
+  ok(!/undefined|NaN|\sstyle=|\sonclick=/.test(h), 'no blanks, no inline styles or handlers');
+  ok(h.includes('<button class="btn ghost rh-done" type="button" data-rh="thanked" data-ids="b,c" aria-label="Mark the thank-you to FICTION, NOAH done">Thanked</button>')
+    && h.includes('data-rh="asked" data-ids="e" aria-label="Asked TESTER, OLIVE for a referral">Asked</button>') && (h.match(/rh-done/g) || []).length === 2,
+    'Thanked (everyone the referrer sent) and Asked right on Home; a household gap has no button');
+  ok(/async function refHomeDone\(action,ids\)\{\n  ids=\(ids\|\|\[\]\)\.filter\(id=>\/\^\[a-f0-9\]\{12\}\$\/\.test\(id\)\)/.test(src) && /closest\('button\.rh-done'\);\n\s*if\(d\)\{ d\.disabled=true; refHomeDone\(d\.dataset\.rh,/.test(src),
+    'a click marks it with the same actions as Referrals (ids checked), with Undo');
+  const empty = M.refHomeHtml(Rf.buildReferrals([], null, {}).home);
+  ok(empty.includes('Who sends you business?') && empty.includes('>Note a referral <') && !empty.includes('rh-row'), 'empty: says what the card is for and how to start');
+  ok(M.refHomeHtml({ calls: [], counts: {}, top: { name: 'Dr. Lee & Co', is_client: false, count: 2, net: 900, residual_annual: 0 }, noted: true }).includes('All caught up</h3>')
+    && M.refHomeHtml({ calls: [], counts: {}, top: { name: 'Dr. Lee & Co', is_client: false, count: 2, net: 900, residual_annual: 0 }, noted: true }).includes('<b>Dr. Lee &amp; Co</b>, 2 clients, $900 earned</p>'),
+    'caught up: says so, with the top source (escaped)');
+  const fresh = M.refHomeHtml({ calls: [{ kind: 'ask', id: 'x', client: 'A, B', why: 'with you 2 years, 1 policy in force', net: 10 }], counts: { ask: 1 }, top: null, noted: false });
+  ok(fresh.includes('With you 2 years, 1 policy in force &middot; $10 earned') && fresh.includes('1 client worth asking. Note who referred a client to see who sends you business.'), 'nothing noted yet: the clients to ask, and a nudge');
+}
+
 console.log(`ui-wiring: ${n} checks passed`);

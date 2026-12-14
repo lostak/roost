@@ -2,15 +2,15 @@
 // Renders README screenshots from the synthetic demo book (docs/demo-data.js). No real data.
 // Needs Playwright (not a Roost dependency). Chart.js is loaded from CHARTJS (a local chart.umd.js) when set,
 // otherwise from the CDN as usual: CHARTJS=/path/chart.umd.js node docs/screens.js [view,view]
-// Desktop shots are 1360px wide at 1x; phone shots (search, history, yearend, estimated, cards) are 390px wide at 2x, so they stay
+// Desktop shots are 1360px wide at 1x; phone shots (start, refhome, search, history, yearend, estimated, cards) are 390px wide at 2x, so they stay
 // sharp when the README shows them at phone size on a high-density screen.
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,rates,referrals,followups,season,start,search,history,yearend,estimated,cards').split(',');
-const PHONE = new Set(['start', 'search', 'history', 'yearend', 'estimated', 'cards']);
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,month,check,rates,referrals,followups,season,start,refhome,search,history,yearend,estimated,cards').split(',');
+const PHONE = new Set(['start', 'refhome', 'search', 'history', 'yearend', 'estimated', 'cards']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
 // includes the Jan 7 statement, one is $1,000 off. Wellcare is left for the user to type.
@@ -58,6 +58,12 @@ async function openPage(b, phone, errs) {
       const top = await p.evaluate(() => document.getElementById('onbCard').getBoundingClientRect().top + window.scrollY - 12);
       await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
       await p.evaluate(() => { localStorage.setItem('roostOnboarding', JSON.stringify({ hidden: true, skipped: [] })); renderOnboarding(); });
+    } else if (v === 'refhome') {
+      // Home on the phone: the referrals and households worth a call (a thank-you, a household gap, a client to ask).
+      await p.evaluate(() => gotoView('welcome'));
+      await p.waitForTimeout(400);
+      const top = await p.evaluate(() => document.getElementById('welRefLab').getBoundingClientRect().top + window.scrollY - 12);
+      await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: top, width: 390, height: 780 } });
     } else if (v === 'search') {
       // Client search as it looks on the phone: one tap on Search, a misspelled name, the matches.
       await p.evaluate(() => gotoView('overview'));

@@ -376,6 +376,30 @@ table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
 .ref-cl-row:last-child{border-bottom:none}
 .ref-cl-k{flex:0 0 96px;color:var(--on-surface-var);font-size:12.5px;font-weight:600}
 .ref-cl-acts{margin-left:auto;display:flex;gap:10px}
+/* Home: referrals & households worth a call */
+.wel-ref{padding:16px 18px}
+.wel-ref[hidden],#welRefLab[hidden]{display:none}
+.rh-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.rh-head h3{margin:0;font-size:16px;flex:1 1 auto;color:var(--on-surface)}
+.rh-open{color:var(--primary);font-weight:600;font-size:13px;text-decoration:none;white-space:nowrap}
+.rh-open:hover{text-decoration:underline}
+.rh-top{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--on-surface-var)}
+.rh-list{list-style:none;margin:10px 0 0;padding:0}
+.rh-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:9px 0;border-top:1px solid var(--outline-var)}
+.rh-row small{grid-column:1 / -1;grid-row:2}
+.rh-act{grid-column:2;grid-row:1}
+.rh-done{padding:5px 12px;font-size:12.5px;white-space:nowrap}
+.rh-line{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px}
+.rh-who{min-width:0;overflow-wrap:anywhere}
+.rh-row small{display:block;color:var(--on-surface-var);font-size:12.5px;line-height:1.45;margin:3px 0 0}
+.rh-tag{flex:0 0 auto;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--on-surface)}
+.rh-tag.thank{background:color-mix(in srgb,var(--gold) 24%,transparent)}
+.rh-tag.gap{background:color-mix(in srgb,var(--primary) 18%,transparent)}
+.rh-tag.win{background:color-mix(in srgb,var(--neg) 18%,transparent)}
+.rh-tag.ask{background:color-mix(in srgb,var(--pos) 20%,transparent)}
+.rh-foot{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--on-surface-var)}
+.rh-empty{margin:8px 0 0;font-size:13.5px;line-height:1.55;color:var(--on-surface-var)}
+@media (min-width:900px){.rh-row{grid-template-columns:minmax(220px,30%) minmax(0,1fr) auto;column-gap:14px}.rh-row small{grid-column:2;grid-row:1;margin:0}.rh-act{grid-column:3}}
 @media(max-width:640px){
   #refKpis{grid-template-columns:1fr 1fr;gap:10px}
   #refKpis .card{padding:14px}
@@ -1586,6 +1610,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
         <a class="wel-change" id="welChange" href="#/changes" hidden><span class="wc-badge" id="welChangeBadge"></span><span class="wc-text" id="welChangeText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
+        <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
+        <div class="card wel-ref" id="welRef" hidden></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
         <div class="wel-trip" id="welTrip" onclick="gotoView('convention')" role="button" tabindex="0" title="Open the Convention tab" style="cursor:pointer">
           <div class="row"><h3>&#9992;&#65038; ASB 2027 convention trip</h3><span class="hc-arrow" style="margin-left:auto">&rarr;</span></div>
@@ -7330,6 +7356,7 @@ function refMore(k){ const R=refData(); const n=k==='ask'?R.ask.length:R.suggest
   _refShow[k]=_refShow[k]>=n?REF_SHOW[k]:n; renderReferrals(); }
 function refLines(lines){ return (lines||[]).length?lines.map(l=>`<span class="chip ref-line">${esc(REF_LINE[l]||l)}</span>`).join(''):'<span class="hint">nothing in force</span>'; }
 function renderReferrals(){
+  renderRefHome();   // Home's card reads the same data
   const box=$('#refKpis'); if(!box) return;
   const R=refData(), T=R.totals||{};
   const pct=T.clients?Math.round(100*T.referred/T.clients):0;
@@ -7429,6 +7456,78 @@ function exportRefHhCsv(){
   if(!rows.length) return;
   return saveTextFile(`${APP_TAG}-household-gaps-${R.as_of||isoToday()}.csv`,toCsv(['Household','Client','What','Line','Who has it with you','Usually pays up front'],rows),'text/csv');
 }
+// ---- Home: referrals & households worth a call (DATA.referrals.home, from referrals.js) ----
+// A short mix picked by referrals.js: a referrer to thank, a household member to cover or win back, a client to ask,
+// and the source that has earned you the most. Names open the client; the card's link opens Referrals.
+function refHomeLines(lines){ const l=(lines||[]).map(x=>esc((REF_LINE[x]||x).toLowerCase())); return l.length>1?l.slice(0,-1).join(', ')+' or '+l[l.length-1]:(l[0]||''); }
+function refHomeNames(list){ const n=(list||[]).map(titleize); return n.length>2?n.slice(0,2).join(', ')+` and ${n.length-2} more`:n.join(' and '); }
+function refHomeRow(c){
+  const tag=(t,k)=>`<span class="rh-tag ${k}">${t}</span>`;
+  const done=(act,ids,label,aria)=>`<button class="btn ghost rh-done" type="button" data-rh="${act}" data-ids="${ids.join(',')}" aria-label="${aria}">${label}</button>`;
+  let who='', what='', act='';
+  if(c.kind==='thank'){ who=`${tag('Thank','thank')}<span class="rh-who">${refBy(c.by)}</span>`;
+    act=done('thanked',(c.referred||[]).map(x=>x.id),'Thanked',`Mark the thank-you to ${c.by.is_client?titleize(c.by.name):esc(c.by.name)} done`);
+    const r=c.referred||[], sent=r.slice(0,2).map(x=>refCli(x.client)).join(' and ')+(r.length>2?` and ${r.length-2} more`:'');
+    what=`Sent you ${sent}${r.length===1&&r[0].first?` (first policy ${fmtDate(r[0].first)})`:''}${c.net>0?` &middot; ${fmt0(c.net)} so far`:''}`; }
+  else if(c.kind==='gap'){ who=`${tag('Cover','gap')}<span class="rh-who">${refCli(c.client)}</span>`;
+    what=`No ${refHomeLines(c.lines)} with you; ${refHomeNames(c.has)} ${c.has.length>1?'have':'has'} ${c.lines.length>1?'them':'it'}${c.worth>0?` &middot; usually ${fmt0(c.worth)} up front`:''}`; }
+  else if(c.kind==='winback'){ who=`${tag('Win back','win')}<span class="rh-who">${refCli(c.client)}</span>`;
+    what=`Every policy has ended${c.has.length?`; ${refHomeNames(c.has)} ${c.has.length>1?'are':'is'} still with you`:''}`; }
+  else if(c.kind==='ask'){ who=`${tag('Ask','ask')}<span class="rh-who">${refCli(c.client)}</span>`;
+    act=done('asked',[c.id],'Asked',`Asked ${titleize(c.client)} for a referral`);
+    what=`${esc(c.why.charAt(0).toUpperCase()+c.why.slice(1))} &middot; ${fmt0(c.net)} earned`; }
+  else if(c.kind==='pair'){ who=`${tag('Household?','pair')}<span class="rh-who">${refCli(c.a.client)} &amp; ${refCli(c.b.client)}</span>`;
+    what=`Same last name, first policies ${c.days===0?'the same day':c.days===1?'a day apart':c.days+' days apart'}. One household?`; }
+  else return '';
+  return `<li class="rh-row"><div class="rh-line">${who}</div><small>${what}</small>${act?`<div class="rh-act">${act}</div>`:''}</li>`;
+}
+function refHomeHtml(H){
+  H=H||{};
+  const calls=H.calls||[], K=H.counts||{}, top=H.top;
+  const open=t=>`<a class="rh-open" href="#/referrals">${t} <span aria-hidden="true">&rarr;</span></a>`;
+  const topLine=top?`<p class="rh-top">Top source: ${top.is_client?refCli(top.name):`<b>${esc(top.name)}</b>`}, ${chkPlural(top.count,'client','clients')}, ${fmt0(top.net)} earned${top.residual_annual>0?` (${fmt0(top.residual_annual)} a year in residual)`:''}</p>`:'';
+  if(!calls.length&&!H.noted)
+    return `<div class="rh-head"><h3>Who sends you business?</h3></div>`
+      +`<p class="rh-empty">Note who referred a client, and which clients live together. The referrers to thank, the clients worth asking and the lines one person in a household is missing then show up here.</p>`
+      +`<div class="rh-foot">${open('Note a referral')}</div>`;
+  if(!calls.length)
+    return `<div class="rh-head"><h3>All caught up</h3>${open('Referrals')}</div>${topLine}`
+      +`<p class="rh-empty">&#10003; Every referral from the last year is thanked and every household you noted has the same lines with you.</p>`;
+  const bits=[K.thank?chkPlural(K.thank,'referral','referrals')+' to thank':'',K.cover?chkPlural(K.cover,'household member','household members')+' to cover':'',
+    K.ask?chkPlural(K.ask,'client','clients')+' worth asking':''].filter(Boolean);
+  return `<div class="rh-head"><h3>Worth a call</h3>${open('All referrals')}</div>${topLine}`
+    +`<ul class="rh-list">${calls.map(refHomeRow).join('')}</ul>`
+    +(bits.length||!H.noted?`<p class="rh-foot">${bits.join(' &middot; ')}${H.noted?'':`${bits.length?'. ':''}Note who referred a client to see who sends you business.`}</p>`:'');
+}
+// Thanked / Asked from Home: the same marks as on Referrals (a referrer is thanked for everyone they sent), with Undo.
+async function refHomeDone(action,ids){
+  ids=(ids||[]).filter(id=>/^[a-f0-9]{12}$/.test(id)); if(!ids.length) return false;
+  if(action==='asked'){ const c=refData().clients.find(x=>x.id===ids[0]);
+    return refPost({action:'asked',id:ids[0]},`Asked ${c?refPlain(c.client):'the client'}. They rest for six months.`,()=>refPost({action:'unask',id:ids[0]})); }
+  if(action!=='thanked') return false;
+  for(let i=0;i<ids.length;i++){ const last=i===ids.length-1;
+    if(!await refPost({action:'thanked',id:ids[i]},last?(ids.length>1?`Marked ${ids.length} thank-yous done.`:'Marked thanked.'):'',
+      last?async()=>{ for(const id of ids) await refPost({action:'unthank',id}); }:null)) return false; }
+  return true;
+}
+function renderRefHome(){
+  const box=$('#welRef'); if(!box) return;
+  const R=DATA&&DATA.referrals, show=!!(R&&R.home);
+  box.hidden=!show; const lab=$('#welRefLab'); if(lab) lab.hidden=!show;
+  if(show) box.innerHTML=refHomeHtml(R.home);
+}
+(function wireRefHome(){
+  // a client's name opens their page; the card's link opens Referrals; Thanked / Asked mark it done
+  const box=document.getElementById('welRef'); if(!box) return;
+  box.addEventListener('click',e=>{
+    const d=e.target.closest('button.rh-done');
+    if(d){ d.disabled=true; refHomeDone(d.dataset.rh,String(d.dataset.ids||'').split(',')).finally(()=>{ d.disabled=false; }); return; }
+    const a=e.target.closest('a.ref-cli, a.rh-open'); if(!a) return; e.preventDefault();
+    if(a.classList.contains('rh-open')){ gotoView('referrals'); return; }
+    const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
+    openClient(decodeURIComponent(a.dataset.client));
+  });
+})();
 (function wireReferrals(){
   // client names link to the client's page; Back returns here
   const go=e=>{ const a=e.target.closest('a.ref-cli'); if(!a) return; e.preventDefault();

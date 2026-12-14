@@ -314,6 +314,7 @@ function buildReferrals(pols, asOf, opts) {
   const sources = [...new Set(Object.values(st.by).filter(b => b.s).map(b => b.s))].sort((a, b) => a.localeCompare(b));
   return {
     as_of: asOf, today, totals, typical,
+    home: buildHome({ thank, households, ask, suggestions, referrers, referred }),
     clients: clients.map(c => ({ id: c.id, client: c.client })).sort((a, b) => a.client.localeCompare(b.client)),
     sources, referrers, referred, thank, ask, asked, households, suggestions,
     // the client page: who referred them, who they referred, their household
@@ -326,5 +327,57 @@ function buildReferrals(pols, asOf, opts) {
   };
 }
 
-module.exports = { buildReferrals, applyAction, sanitizeState, isEmptyState, clientId, pairId, cleanSource, annualResidual,
-  THANK_DAYS, ASK_MIN_DAYS, ASK_COOLDOWN_DAYS, PAIR_DAYS, GAP_LINES, MAX_HOUSEHOLD };
+// ---- Home: the few referral and household calls most worth making now ----
+// One short list for the Home card, mixed so it isn't all one kind: a thank-you (newest referral first; one call
+// thanks a referrer for everyone they sent), a household member to cover (the lines that usually pay the most
+// first; then a win-back), a client to ask (best first), and only then a possible household to confirm. Each
+// person shows once (a referrer to thank is not also listed to ask: thank them first). Plus the source that has earned you the most.
+const HOME_MAX = 3;
+function buildHome(o, max) {
+  max = max > 0 ? Math.floor(max) : HOME_MAX;
+  const thanks = [], byRef = {};
+  for (const r of o.thank) {          // newest first already
+    const key = r.by.is_client ? 'c:' + r.by.id : 's:' + r.by.name.toUpperCase();
+    let t = byRef[key];
+    if (!t) thanks.push(t = byRef[key] = { kind: 'thank', key, by: r.by, referred: [], net: 0 });
+    t.referred.push({ id: r.id, client: r.client, first: r.first });
+    t.net = round2(t.net + r.net);
+  }
+  const cover = [], winback = [];
+  for (const h of o.households) {
+    const mine = {};
+    for (const g of h.gaps) {
+      const m = (mine[g.id] ||= { kind: 'gap', key: 'c:' + g.id, household: h.id, id: g.id, client: g.client, lines: [], has: [], worth: 0 });
+      m.lines.push(g.line);
+      for (const x of g.has) if (!m.has.includes(x)) m.has.push(x);
+      m.worth = round2(m.worth + (g.typical || 0));
+    }
+    cover.push(...Object.values(mine));
+    for (const l of h.lost) winback.push({ kind: 'winback', key: 'c:' + l.id, household: h.id, id: l.id, client: l.client, lines: l.lines,
+      has: h.members.filter(m => m.id !== l.id && m.active).map(m => m.client), worth: 0 });
+  }
+  cover.sort((a, b) => b.worth - a.worth || b.lines.length - a.lines.length || a.client.localeCompare(b.client));
+  // thank a referrer before asking them again
+  const asks = o.ask.filter(a => !byRef['c:' + a.id]).map(a => ({ kind: 'ask', key: 'c:' + a.id, id: a.id, client: a.client, why: a.why, referred_before: a.referred_before,
+    net: a.net, years: a.years }));
+  const pairs = o.suggestions.map(p => ({ kind: 'pair', key: 'p:' + p.id, keys: ['c:' + p.a.id, 'c:' + p.b.id], id: p.id,
+    a: { id: p.a.id, client: p.a.client }, b: { id: p.b.id, client: p.b.client }, days: p.days }));
+  const queues = [thanks, cover.concat(winback), asks], seen = new Set(), calls = [];
+  const take = q => { while (q.length) { const c = q.shift(); const ks = c.keys || [c.key];
+    if (ks.some(k => seen.has(k))) continue; ks.forEach(k => seen.add(k)); return c; } return null; };
+  for (let more = true; more && calls.length < max;) {
+    more = false;
+    for (const q of queues) { if (calls.length >= max) break; const c = take(q); if (c) { calls.push(c); more = true; } }
+  }
+  while (calls.length < max) { const c = take(pairs); if (!c) break; calls.push(c); }
+  const top = o.referrers.find(r => r.net > 0) || null;
+  return {
+    calls: calls.map(({ key, keys, ...c }) => c),
+    counts: { thank: o.thank.length, cover: cover.length + winback.length, ask: o.ask.length, pairs: o.suggestions.length },
+    top: top && { id: top.id, name: top.name, is_client: top.is_client, count: top.count, net: top.net, residual_annual: top.residual_annual },
+    noted: o.referred.length > 0 || o.households.length > 0,
+  };
+}
+
+module.exports = { buildReferrals, buildHome, applyAction, sanitizeState, isEmptyState, clientId, pairId, cleanSource, annualResidual,
+  THANK_DAYS, ASK_MIN_DAYS, ASK_COOLDOWN_DAYS, PAIR_DAYS, GAP_LINES, MAX_HOUSEHOLD, HOME_MAX };

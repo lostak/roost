@@ -203,6 +203,11 @@ your machine.
   households to confirm: same last name, first policies within 30 days. A client's page shows who referred
   them, who they referred and their household. Three CSVs; marks are saved in the profile (clients by a
   coded id, not their name), on the desktop and the phones. `referrals.js` is the same file in HiStak.
+  **On Home**, a compact *Worth a call* card picks the few to call now: a referrer to thank (one call for
+  everyone they sent), a household member missing a line another member has (biggest first) or a win-back, and
+  a client to ask, each person once (a referrer is thanked before they are asked again), with your top source
+  and a link to the page. *Thanked* and *Asked* mark it done right there (with Undo), as on the page. Before
+  anything is noted it says what the card is for; when everything is done, *All caught up*.
 - **AEP & OEP season planner** — under Outlook, one page per selling season: the Annual Enrollment Period
   (Oct 15 – Dec 7) and the Medicare Advantage Open Enrollment Period (Jan 1 – Mar 31). Set a target in
   applications and initial commission (one tap fills last year's + 10%) and Roost shows where you stand:
@@ -312,7 +317,7 @@ your machine.
 
 ![AEP & OEP: AEP 2026 at 25 of 45 applications, two ahead of pace, about 7 a week to go, then week by week against AEP 2025](docs/screenshot-season.png)
 
-<img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done, set your convention level and a goal next"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
+<img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done, set your convention level and a goal next"> <img src="docs/screenshot-refhome.png" width="320" alt="Home on the phone: Worth a call, with the top referral source, a referrer to thank, a household member missing hospital and life cover, and a client to ask, each with a Thanked or Asked button"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
 To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
