@@ -6,6 +6,8 @@
 //    button or link is cut off by a box that hides its overflow (a segmented switch running off its card);
 //  - every visible field has a label (a <label for>, aria-label or title) and every visible button a name;
 //  - summary numbers fit their card; every view but Home has a heading;
+//  - light mode: every route's text reads at 4.5:1; excluded convention policies are struck through, not dimmed;
+//    a Thanked / Asked from Home's referrals card that fails says so on the card;
 //  - Home: at most four Money-on-the-table cards; render() draws Home and leaves the other views to the
 //    background, and opening a view draws it at once; the keyboard focus ring shows on Home's cards.
 // Playwright is not a Roost dependency: without it this prints "skipped" (CI installs it in a job of its own and
@@ -70,8 +72,37 @@ function inspect() {
   return out;
 }
 
-async function openPage(browser, book, width, errors) {
-  const page = await browser.newPage({ viewport: { width, height: 860 }, colorScheme: 'dark', reducedMotion: 'reduce', isMobile: width < 500, hasTouch: width < 500 });
+// Runs in the page: text in the active view (and the menu) under 4.5:1 against what's behind it (3:1 for large text),
+// counting the opacity of the element and its boxes. Text on a gradient or image, transparent (gradient-filled)
+// text, hidden hover-only buttons and disabled controls are left out.
+function contrastMisses() {
+  const view = document.querySelector('.view.active'); if (!view) return [];
+  const parse = c => { const k = c.match(/color\(srgb ([^)]+)\)/); if (k) { const p = k[1].split(/[ \/]+/).filter(Boolean).map(Number); return [p[0] * 255, p[1] * 255, p[2] * 255, p.length > 3 ? p[3] : 1]; } const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const over = (top, bot) => { const a = top[3]; return [top[0] * a + bot[0] * (1 - a), top[1] * a + bot[1] * (1 - a), top[2] * a + bot[2] * (1 - a), 1]; };
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const bgOf = el => { const chain = []; for (let a = el; a; a = a.parentElement) chain.push(a);
+    let bg = [255, 255, 255, 1]; for (const a of chain.reverse()) { const s = getComputedStyle(a); if (s.backgroundImage !== 'none') return null; const c = parse(s.backgroundColor); if (c && c[3] > 0) bg = over(c, bg); } return bg; };
+  const opac = el => { let o = 1; for (let a = el; a; a = a.parentElement) o *= Number(getComputedStyle(a).opacity); return o; };
+  const out = [];
+  for (const el of [...view.querySelectorAll('*'), ...document.querySelectorAll('#nav *')]) {
+    if (!el.getClientRects().length) continue;
+    const s = getComputedStyle(el); if (s.visibility === 'hidden' || s.display === 'none') continue;
+    if (!/\S/.test([...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(''))) continue;
+    if (el.closest('[aria-hidden="true"],canvas,svg,option,select')) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    if (el.disabled || el.closest('button:disabled')) continue;
+    const bg = bgOf(el), fg0 = parse(s.color); if (!bg || !fg0 || fg0[3] === 0) continue;
+    const o = opac(el); if (o < 0.05) continue; const fg = over([fg0[0], fg0[1], fg0[2], fg0[3] * o], bg);
+    const size = parseFloat(s.fontSize), bold = Number(s.fontWeight) >= 700, large = size >= 24 || (bold && size >= 18.66);
+    const need = large ? 3 : 4.5, cr = ratio(fg, bg);
+    if (cr < need - 0.005) out.push({ cr: Math.round(cr * 100) / 100, need, el: el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : ''), text: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), fg: s.color, op: Math.round(o * 100) / 100 });
+  }
+  return out;
+}
+
+async function openPage(browser, book, width, errors, scheme) {
+  const page = await browser.newPage({ viewport: { width, height: 860 }, colorScheme: scheme || 'dark', reducedMotion: 'reduce', isMobile: width < 500, hasTouch: width < 500 });
   page.on('pageerror', e => errors.push(e.message));
   await page.route('http://roost.sweep/**', r => {
     const u = new URL(r.request().url());
@@ -137,6 +168,40 @@ async function openPage(browser, book, width, errors) {
         ok(!x.kpiOverflow.length, `${where}: summary numbers fit their cards: ${x.kpiOverflow.slice(0, 4).join(' | ')}`);
         if (r.name !== 'welcome') ok(!!x.heading, `${where}: the view has a heading`);
       }
+      ok(!errors.length, `${at}: no page errors: ${errors.slice(0, 3).join(' | ')}`);
+      await page.close();
+    }
+    // Light mode (the demo book, both widths): every route's text reads at 4.5:1. An excluded convention policy is
+    // struck through with an "excluded" tag rather than dimmed. A Thanked / Asked from Home's referrals card that
+    // doesn't save says so on the card, not on the Referrals page (which isn't on screen).
+    for (const width of BOOKS.demo.widths) {
+      const errors = [], at = `demo book, light, ${width}px`;
+      const page = await openPage(browser, 'demo', width, errors, 'light');
+      ok(!(await page.evaluate(() => document.body.classList.contains('dark'))), `${at}: the page follows the light system theme`);
+      await page.route('**/api/referrals', r => r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'the server could not save it' }) }));
+      await page.evaluate(() => gotoView('welcome'));
+      const btn = page.locator('#welRef button.rh-done').first();
+      ok(await btn.count() === 1, `${at}: Home's referrals card has a Thanked / Asked button`);
+      await btn.click();
+      await page.waitForSelector('#welRef .rh-err:not([hidden])', { timeout: 5000 });
+      const fail = await page.evaluate(() => ({ card: document.querySelector('#welRef .rh-err').textContent, role: document.querySelector('#welRef .rh-err').getAttribute('role'),
+        refMsg: (document.getElementById('refMsg') || {}).textContent || '', view: document.querySelector('.view.active').id, still: document.querySelectorAll('#welRef button.rh-done').length }));
+      ok(/could not save it/i.test(fail.card) && fail.role === 'alert', `${at}: the failed save is reported on Home's card (${fail.card})`);
+      ok(!fail.refMsg && fail.view === 'view-welcome' && fail.still > 0, `${at}: nothing is said on the Referrals page, Home stays put and the call stays on the card`);
+      await page.unroute('**/api/referrals');
+      await page.mouse.move(0, 0);   // nothing left hovered from the tap
+      for (const v of await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view))) {
+        await page.evaluate(v => { gotoView(v); window.scrollTo(0, 0); }, v);
+        await page.waitForTimeout(40);
+        const m = await page.evaluate(contrastMisses);
+        ok(!m.length, `${at}, ${v}: text reads at 4.5:1: ${m.slice(0, 4).map(x => `${x.el} "${x.text}" ${x.cr}:1`).join(' | ')}`);
+      }
+      const conv = await page.evaluate(() => { gotoView('convention'); const rows = [...document.querySelectorAll('#convPolTable tbody tr.conv-excl')];
+        return { rows: rows.length, dimmed: rows.filter(r => Number(getComputedStyle(r).opacity) < 1).length, tagged: rows.filter(r => /excluded/i.test((r.querySelector('.conv-x') || {}).textContent || '')).length,
+          struck: rows.filter(r => /line-through/.test(getComputedStyle(r.querySelector('td')).textDecorationLine)).length,
+          checked: rows.filter(r => r.querySelector('input.convExcl').checked).length }; });
+      ok(conv.rows > 0 && conv.dimmed === 0, `${at}: the ${conv.rows} excluded convention policies aren't dimmed`);
+      ok(conv.tagged === conv.rows && conv.struck === conv.rows && conv.checked === conv.rows, `${at}: each excluded policy is struck through, tagged "excluded" and checked`);
       ok(!errors.length, `${at}: no page errors: ${errors.slice(0, 3).join(' | ')}`);
       await page.close();
     }
