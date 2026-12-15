@@ -316,6 +316,20 @@ your machine.
   card shows the season's count and pace from July to AEP's close and the review calls due; hidden otherwise. Saved in
   your profile (each client by a coded id, not their name; the note asks for no health details), on the desktop and the
   phones. `reviews.js` is the same file in HiStak.
+- **Income planner: what the months ahead pay for what you plan to write** — under Analysis (`#/plan`), put in how many
+  new policies of each kind you expect to write a month (Medicare Advantage, Part D, Medicare Supplement, dental / vision,
+  hospital, life / final expense, annuity; `+` / `−` or type, half a policy a month is fine), how many times as many
+  Medicare Advantage and Part D in AEP (October to December), and see the next **12 or 24 months**: your book's residual
+  (falling at your own persistency), the first-year pay on what you write, the residual it starts and the chargebacks to
+  expect, as a stacked chart and month by month, with the year's total and how far it gets you toward the year's goal
+  (from Goals, or the plan's own), and how many more a month of each line you sell would close the gap. Every figure comes
+  from your statements: first-year pay a policy (the median advance), residual a month, the months until residual starts,
+  how many are still paying a year on (a client who moved to a new plan isn't lost) and the chargebacks; with fewer than
+  three of your own policies behind a figure, a typical one is used and the page says so, and **Your own pay per line**
+  takes your carrier's schedule. It opens on your own last 12 months. Labelled an estimate, with the assumptions listed
+  under it. Save plans by name to compare (Save changes, Save as new, Delete with Undo), CSV, Print / PDF. The projection
+  runs in the page as you type (the page loads `plan.js`); plans are saved in your profile, on the desktop and the phones.
+  `plan.js` is the same file in HiStak.
 - **Referrals & households** — under Clients, who sends you business and the households with a
   coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
   seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:
@@ -441,6 +455,8 @@ your machine.
 ![Turning 65: four people in an enrollment window, two to talk to now, the year ahead, and each person's windows with the date that matters](docs/screenshot-t65.png)
 
 ![Annual reviews: 63% of the Medicare clients reviewed for 2027, the outcomes and the reviews month by month, then the calls due and the clients to review with what to bring up](docs/screenshot-reviews.png)
+
+![Income planner: a saved plan with a bigger AEP over 24 months, $425,269 projected, 86% of the 2027 goal, the policies a month by line and the months stacked by where the pay comes from](docs/screenshot-plan.png)
 
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
@@ -700,6 +716,8 @@ PDF  ──▶  pdftext.js  ──▶  parser.js  ──▶  aggregate.js  ─�
 | `GET /api/export/zip` | Download a ZIP: the workbook plus `Clients/<name>/<name>.xlsx` for every client, and a README. |
 | `POST /api/upload?name=<filename>` | Upload one statement PDF (raw body). It's validated, dated, and filed automatically. |
 | `GET /api/organize` | Dry-run plan of files to rename / re-file by parsed date. Add `?apply=1` to perform it. |
+| `POST /api/plan` | Save, replace, delete or restore an income plan (`{ action, scenario }` / `{ action: 'delete', id }`), kept in the profile. |
+| `GET /plan.js` | The income planner's module, loaded by the page to project as you type (the same file the server runs). |
 
 ### Caching
 
@@ -739,6 +757,7 @@ switching views lands at the top of the new one.
 | **Carrier Check** | Per carrier, what it should have paid vs what it paid: missed residual, short payments and rate cuts, and new policies whose residual hasn't started, each linked to the client. CSV. |
 | **Disputes** | Pay you've raised with a carrier: amount, date, case number; due a chase after two weeks, checked against later statements for the payment (Looks paid), closed as paid / part paid / denied / dropped, what you recovered and each carrier's record; what Carrier Check flags that isn't raised yet. CSV. |
 | **Goals** | Your net-paid goal: pace, projected year-end, the pace by year / quarter / month / week with the apps each needs, and the trajectory to December. |
+| **Income Planner** | Policies a month by line and an AEP multiplier → the next 12 or 24 months: book residual, first-year pay, new residual and chargebacks from your own statements' figures (typical ones, labelled, where your book is too thin), the year total toward your goal and how many more a month would close the gap; saved plans, CSV, print. An estimate, with its assumptions listed. |
 | **Pay Rates** | Each carrier's commission schedule from your statements, new business and renewal, by year: rate cuts and raises, and new business paid under your rate. CSV. |
 | **Chargeback Watch** | Advances a carrier could still take back: each policy until it's earned, the ones showing trouble (residual stopped, replaced, flagged by Carrier Check), the Medicare 3-month window, what's earned month by month, and your own chargeback record by line. CSV. |
 | **AEP & OEP** | Each selling season: a target in apps and initial commission, the pace against the same season last year, by line and carrier, members kept through it, and who to call before it starts. |
@@ -866,7 +885,7 @@ a summary number too wide for its card, or a view without a heading; it also che
 other views are drawn and that opening a view draws it at once. It serves the page with Roost's real
 Content-Security-Policy and refuses every request to another site, so it also checks that the charts and fonts
 work offline and nothing breaks the CSP. It also prints the Month summary, Year-End, the Scorecard, Ready to
-sell, Turning 65 and Annual reviews (print media and a real PDF): white paper and dark text whatever the theme, no app bar, menu or buttons,
+sell, Turning 65, Annual reviews and the Income planner (print media and a real PDF): white paper and dark text whatever the theme, no app bar, menu or buttons,
 nothing off the paper, cards not cut across pages. It needs Playwright (Chart.js is vendored) and skips itself
 without it; CI runs it in a job of its own.
 

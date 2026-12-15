@@ -251,6 +251,14 @@ const DEMO_REVIEWS = (() => {
   });
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS };
+// Two made-up income plans: a steadier year, and a bigger AEP with more Medicare Advantage and the agent's own
+// (made-up) Medicare Advantage pay for next year.
+const DEMO_PLAN = (() => {
+  const { applyAction } = require('../plan.js');
+  let st = applyAction(null, { action: 'save', scenario: { name: 'Steady year', n: { ma: 4, pdp: 3, ms: 5, ann: 2 }, aep: 1, months: 12 } }).state;
+  st = applyAction(st, { action: 'save', scenario: { name: 'Big AEP', n: { ma: 5, pdp: 3, ms: 6, dv: 2, ann: 2 }, aep: 3, months: 24, pay: { ma: { first: 650 } }, goal: 200000 } }).state;
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

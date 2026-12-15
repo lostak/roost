@@ -9,7 +9,7 @@ const { chromium } = require('playwright');
 const { summary } = require('./demo-data.js');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const data = JSON.stringify(summary());
-const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,scorecard,ready,t65,reviews,month,check,disputes,paycal,rates,watch,switches,referrals,followups,season,start,refhome,search,history,yearend,estimated,cards').split(',');
+const VIEWS = (process.argv[2] || 'welcome,overview,carriers,value,scorecard,ready,t65,reviews,plan,month,check,disputes,paycal,rates,watch,switches,referrals,followups,season,start,refhome,search,history,yearend,estimated,cards').split(',');
 const PHONE = new Set(['start', 'refhome', 'search', 'history', 'yearend', 'estimated', 'cards']);
 const HISTORY_CLIENT = 'PLACEHOLDER, IRIS';   // a demo client with a rewrite, a clawback and an MA policy waiting for January
 // Made-up 1099 amounts for the demo book's 2025: two match, one is short by the Dec 31 statement, one
@@ -32,6 +32,7 @@ async function openPage(b, phone, errs) {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: data });
+    if (u.pathname === '/plan.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, '..', 'plan.js')) });
     if (/^\/vendor\/[\w./-]+\.(js|woff2)$/.test(u.pathname) && !u.pathname.includes('..'))
       return r.fulfill({ contentType: u.pathname.endsWith('.js') ? 'text/javascript' : 'font/woff2', body: fs.readFileSync(path.join(__dirname, '..', u.pathname)) });
     return r.fulfill({ contentType: 'application/json', body: '{}' });
@@ -143,6 +144,12 @@ async function openPage(b, phone, errs) {
       await p.evaluate(() => { gotoView('reviews'); rvPick('todo'); window.scrollTo(0, 0); });
       await p.waitForTimeout(700);
       await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: 0, width: 1360, height: 1400 } });
+    } else if (v === 'plan') {
+      // Income planner: a saved plan (a bigger AEP, 24 months, its own goal): the totals, the policies a month, the chart
+      // and how far it gets toward the goal.
+      await p.evaluate(() => { gotoView('plan'); const c = document.querySelector('#plChips button[data-sel="s2"]'); if (c) c.click(); window.scrollTo(0, 0); });
+      await p.waitForTimeout(700);
+      await p.screenshot({ path: out, fullPage: true, clip: { x: 0, y: 0, width: 1360, height: 1180 } });
     } else if (v === 'referrals') {
       // Referrals & households: the totals, the note form, who to thank and who to ask, then the first households.
       await p.evaluate(() => gotoView('referrals'));

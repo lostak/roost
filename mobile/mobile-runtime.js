@@ -240,6 +240,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id, entry: r.entry || null };
       });
     },
+    '/api/plan': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.plan.applyAction(profile.plan, o);
+        if (core.plan.isEmptyState(r.state)) delete profile.plan; else profile.plan = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id, plans: r.state.s };
+      });
+    },
     '/api/carrier-map': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

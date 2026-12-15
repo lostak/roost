@@ -7,6 +7,7 @@
 <!-- Everything the page needs ships with Roost (vendor/): Chart.js and the fonts are served by Roost itself, so the
      dashboard works offline and no CDN is trusted. Chart.js is pinned by its Subresource Integrity hash. -->
 <script src="vendor/chart.umd-4.4.1.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
+<script src="plan.js"></script>
 <style>
 /* The fonts' weights are the ones the old Google Fonts link asked for (Inter 400-700, Space Grotesk 500-700, Roboto Mono
    400), one face each, exactly as HiStak's app.css: text drawn at 650/800/900 snaps to 700, the same in both apps. Each
@@ -738,6 +739,63 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .t6-strip{max-width:none}
   .t6-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+/* Income planner (plan.js): what the months ahead pay for the policies you plan to write */
+.pl-est{display:flex;gap:10px;align-items:flex-start;background:var(--gold-container);color:var(--on-gold-container);padding:11px 16px;border-radius:14px;font-size:13px;line-height:1.5;margin:0 0 16px}
+.pl-est b{white-space:nowrap}
+.pl-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start;margin-bottom:18px}
+.pl-grid>.card{margin:0}
+#plFormCard h3,#plChartCard h3{margin:0}
+.pl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
+.pl-chip{font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:16px;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-chip.on{background:var(--primary);border-color:var(--primary);color:var(--primary-c)}
+.pl-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.pl-lines{list-style:none;margin:0;padding:0}
+.pl-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:9px 0;border-top:1px solid var(--outline-var)}
+.pl-line:first-child{border-top:none}
+.pl-line label{min-width:0;cursor:pointer}
+.pl-line label b{display:block;font-size:14px;font-weight:600}
+.pl-line label small{display:block;font-size:12px;color:var(--on-surface-var);line-height:1.4;overflow-wrap:anywhere}
+.pl-line label small em{font-style:normal;color:var(--on-surface)}
+.pl-step{display:flex;align-items:center;gap:4px}
+.pl-step .numbox{width:64px;text-align:center;padding:7px 4px;font-variant-numeric:tabular-nums}
+.pl-step button{font-family:inherit;width:32px;height:32px;border-radius:50%;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);font-size:17px;line-height:1;cursor:pointer;padding:0}
+.pl-step button:hover{background:var(--surface-3)}
+.pl-step button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.pl-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;margin:12px 0 4px}
+.pl-pay{margin:10px 0 4px;border:1px solid var(--outline-var);border-radius:14px;padding:0 14px}
+.pl-pay summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:600;color:var(--on-surface)}
+.pl-pay[open] summary{border-bottom:1px solid var(--outline-var);margin-bottom:8px}
+.pl-pay-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:6px 10px;align-items:center;font-size:12.5px;padding-bottom:10px}
+.pl-pay-grid .numbox{width:100%;padding:6px 8px;font-size:13px}
+.pl-pay-grid .pl-ph{font-size:11.5px;font-weight:600;color:var(--on-surface-var)}
+.pl-pay-acts{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pl-save{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.pl-save .numbox{flex:1 1 160px;width:auto;min-width:0}
+.pl-save .dp-msg{flex-basis:100%}
+.pl-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font-size:12.5px;color:var(--on-surface-var)}
+.pl-legend span{display:inline-flex;align-items:center;gap:6px}
+.pl-sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.pl-sw.s-book{background:#c0872f}.pl-sw.s-first{background:#00696e}.pl-sw.s-renew{background:#5fb8ae}.pl-sw.s-cb{background:#b3261e}
+.pl-chart{position:relative;height:300px;margin-top:10px}
+#plGoalCard{margin-bottom:18px}
+.pl-track{position:relative;height:12px;border-radius:6px;background:var(--surface-3);overflow:hidden;margin:12px 0 8px}
+.pl-track i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--primary)}
+.pl-track i.ytd{background:var(--gold)}
+.pl-goal-line{margin:0;font-size:14px;line-height:1.55}
+.pl-close{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.pl-close b{font-variant-numeric:tabular-nums}
+.pl-notes{margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+.pl-notes li{margin-bottom:4px}
+.pl-notes li b{font-weight:600}
+.pl-empty{margin:0 0 14px;padding:12px 16px;border-radius:14px;background:var(--surface-2);font-size:13px;line-height:1.5}
+.pl-empty[hidden],#plGoalCard[hidden],.pl-save [hidden]{display:none}
+#plTable td+td,#plTable th+th{text-align:right;font-variant-numeric:tabular-nums}
+#plTable tr.pl-tot td{font-weight:700;border-top:2px solid var(--outline-var)}
+#plTable tr.pl-yr td{font-weight:600;background:var(--surface-2)}
+#view-plan .mon-foot a{color:var(--primary);font-weight:600}
+@media(max-width:900px){.pl-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.pl-opts{grid-template-columns:minmax(0,1fr)}.pl-chart{height:250px}.pl-est{font-size:12.5px}}
+@media print{.pl-step button,.pl-chips,.pl-save,.pl-pay summary~*{display:none!important}.pl-grid{grid-template-columns:1fr}.pl-step .numbox{border:none}}
 /* Annual reviews (reviews.js): every Medicare client reviewed once a season, before AEP */
 #rvFormCard,#rvPaceCard,#rvScriptCard,#rvListCard{margin-bottom:18px}
 #rvFormCard[hidden],#rvPaceCard[hidden],#rvForm [hidden]{display:none}
@@ -2212,6 +2270,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <div class="navgroup-header"><span class="ic" aria-hidden="true">&#10038;</span><span class="lbl">Analysis</span><span class="arrow">&#9662;</span></div>
       <div class="navgroup-items">
         <a data-view="cat-analysis" title="Analysis overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
+        <a data-view="plan" title="Income planner: what the months ahead pay for what you plan to write"><span class="ic">&#10138;</span><span class="lbl">Income Planner</span></a>
         <a data-view="insights"><span class="ic">&#10038;</span><span class="lbl">AI Insights</span></a>
         <a data-view="compare"><span class="ic">&#8646;</span><span class="lbl">Comparison</span></a>
         <a data-view="downline"><span class="ic">&#9782;</span><span class="lbl">Downline</span></a>
@@ -2315,6 +2374,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <button class="welchip" onclick="gotoView('value')">Book Value</button>
             <button class="welchip" onclick="gotoView('retention')">Retention</button>
             <button class="welchip" onclick="gotoView('projections')">Projections</button>
+            <button class="welchip" onclick="gotoView('plan')">Income planner</button>
             <button class="welchip" onclick="gotoView('review')">Review</button></div>
           <div class="wb-row"><span class="wb-h">Clients</span>
             <button class="welchip" onclick="gotoView('clients')">Clients</button>
@@ -2393,9 +2453,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       </section>
       <section class="view" id="view-cat-analysis">
         <h2 class="section">Analysis &mdash; overview</h2>
-        <p class="hint" style="margin:-4px 0 0">Deeper reads on your book &mdash; plain-English, comparative, and hierarchy.</p>
+        <p class="hint" style="margin:-4px 0 0">Deeper reads on your book &mdash; what-if plans, plain-English, comparative, and hierarchy.</p>
         <div class="kpis" id="hubKpis-analysis" style="margin-top:18px"></div>
         <div class="hubgrid">
+          <div class="hubcard" onclick="gotoView('plan')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10138;</span><span class="hc-t">Income Planner</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">How many policies a month, and what the next 12 or 24 months would pay.</div></div>
           <div class="hubcard" onclick="gotoView('insights')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10038;</span><span class="hc-t">AI Insights</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Plain-English read of your book and anomalies.</div></div>
           <div class="hubcard" onclick="gotoView('compare')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#8646;</span><span class="hc-t">Comparison</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Compare periods, carriers, or products.</div></div>
           <div class="hubcard" onclick="gotoView('downline')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9782;</span><span class="hc-t">Downline</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Override income from agents under you.</div></div>
@@ -3137,6 +3198,64 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         </div>
       </section>
 
+      <!-- INCOME PLANNER (plan.js; the same view as HiStak's) -->
+      <section class="view" id="view-plan">
+        <div class="mon-head">
+          <h2 class="section">Income planner</h2>
+          <div class="seg" id="plHorizon" role="group" aria-label="How far ahead"><button type="button" data-m="12" class="on" aria-pressed="true">12 months</button><button type="button" data-m="24" aria-pressed="false">24 months</button></div>
+          <div class="mon-acts"><button class="btn ghost" id="plPrintBtn" type="button" data-act="print" title="Print the plan, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" type="button" data-act="csv" title="Download the months as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Income plan</b><span id="plPrintSub"></span></div>
+        <p class="hint mon-lede">Put in how many policies of each kind you expect to write a month, and see what the months ahead would pay: worked out from what your own statements show each line pays, how long your clients stay and how often a carrier takes an advance back, on top of the residual your book already pays.</p>
+        <p class="pl-est" id="plEst"><b>An estimate.</b><span>Not a promise of pay: carriers change their schedules, clients leave, and bonuses aren&rsquo;t in it. The assumptions are listed at the bottom of the page.</span></p>
+        <p class="pl-empty" id="plEmpty" hidden></p>
+        <div class="kpis" id="plKpis"></div>
+        <div class="pl-grid">
+          <div class="card chart-card" id="plFormCard">
+            <div class="rd-head"><h3>Your plan</h3><span class="rd-when">new policies a month</span></div>
+            <div class="pl-chips" id="plChips" role="group" aria-label="Saved plans"></div>
+            <form id="plForm" novalidate>
+              <ul class="pl-lines" id="plLines"></ul>
+              <div class="pl-opts">
+                <label class="dp-field"><span>In AEP (Oct&ndash;Dec), MA and Part D</span><select id="plAep" class="sel"><option value="1">Same as other months</option><option value="2">2&times; as many</option><option value="3">3&times; as many</option><option value="4">4&times; as many</option><option value="5">5&times; as many</option><option value="6">6&times; as many</option></select></label>
+                <label class="dp-field"><span id="plGoalL">Goal for the year $</span><input id="plGoal" class="numbox" type="number" inputmode="numeric" min="0" step="1000" placeholder="From Goals"></label>
+              </div>
+              <details class="pl-pay" id="plPay"><summary>Your own pay per line</summary>
+                <div class="pl-pay-grid" id="plPayGrid"></div>
+              </details>
+              <div class="pl-save">
+                <input id="plName" class="numbox" maxlength="40" autocomplete="off" placeholder="Name this plan" aria-label="Plan name">
+                <button class="btn" type="submit" id="plSaveBtn">Save plan</button>
+                <button class="btn ghost" type="button" data-act="saveas" id="plSaveAs" hidden>Save as new</button>
+                <button class="btn ghost" type="button" data-act="delete" id="plDelBtn" hidden>Delete</button>
+                <p class="dp-msg" id="plMsg" role="status"></p>
+              </div>
+            </form>
+          </div>
+          <div class="card chart-card" id="plChartCard">
+            <div class="rd-head"><h3>Month by month</h3><span class="rd-when" id="plChartWhen"></span></div>
+            <p class="pl-legend"><span><i class="pl-sw s-book" aria-hidden="true"></i>Your book&rsquo;s residual</span><span><i class="pl-sw s-first" aria-hidden="true"></i>First-year pay on new policies</span><span><i class="pl-sw s-renew" aria-hidden="true"></i>Their residual</span><span><i class="pl-sw s-cb" aria-hidden="true"></i>Chargebacks</span></p>
+            <div class="pl-chart chart-wrap"><canvas id="plChart" role="img" aria-label="Projected pay each month"></canvas></div>
+          </div>
+        </div>
+        <div class="card chart-card" id="plGoalCard" hidden>
+          <div class="rd-head"><h3 id="plGoalTitle">Your goal</h3><span class="rd-when" id="plGoalWhen"></span></div>
+          <div class="pl-track" id="plTrack"><i class="ytd" id="plTrackYtd"></i><i id="plTrackPlan"></i></div>
+          <p class="pl-goal-line" id="plGoalLine"></p>
+          <ul class="pl-close" id="plClose"></ul>
+        </div>
+        <div class="card chart-card tablecard">
+          <h3>The months</h3>
+          <table class="mcards" id="plTable"></table>
+        </div>
+        <div class="card chart-card" id="plAssumeCard">
+          <h3>Assumptions</h3>
+          <p class="hint" id="plAssumeHint"></p>
+          <ul class="pl-notes" id="plNotes"></ul>
+        </div>
+        <p class="hint mon-foot">How it works: each line&rsquo;s figures come from your statements. First-year pay is what a new policy paid as its advance or first commission (the median, from the last two years); residual is what a policy in force pays a month; how long until residual starts is the time between a new policy&rsquo;s first pay and its first residual; how many are still paying a year on comes from the residual that stopped (a client who moved to a new plan isn&rsquo;t counted as lost); chargebacks are the share of new policies a carrier took pay back on, and how much. With fewer than three of your own policies behind a figure, a typical one is used and the page says so; put your carrier&rsquo;s schedule in <b>Your own pay per line</b>. Policies you write in a month pay the month after; Medicare Advantage and Part D written from October to December take effect in January and pay then. Your book&rsquo;s residual falls each month at its own rate. Bonuses, overrides and trips are left out. Plans you save are kept with your settings. Your goal is on <a href="#/goals" data-go="goals">Goals</a>; your book&rsquo;s long-run trend on <a href="#/projections" data-go="projections">Projections</a>.</p>
+      </section>
+
       <!-- TAXES -->
       <!-- MONTH SUMMARY (bookkeeping) -->
       <section class="view" id="view-month">
@@ -3381,7 +3500,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <!-- GOALS -->
       <section class="view" id="view-goals">
         <h2 class="section">Annual goal &amp; pace</h2>
-        <div class="banner">Set your <b>annual net-paid goal</b> for the year. Roost tracks where you actually are versus where you need to be by this point in the calendar year (goal &times; share of the year elapsed), and breaks down how new business, residual, and applications are getting you there.</div>
+        <div class="banner">Set your <b>annual net-paid goal</b> for the year. Roost tracks where you actually are versus where you need to be by this point in the calendar year (goal &times; share of the year elapsed), and breaks down how new business, residual, and applications are getting you there. What the year would pay for the policies you plan to write, month by month: the <a href="#/plan" onclick="gotoView('plan');return false">Income planner</a>.</div>
         <div class="card" style="margin-bottom:24px">
           <div class="controls" style="gap:14px;flex-wrap:wrap">
             <label class="lbl-inline" for="goalYear">Year</label>
@@ -4469,6 +4588,7 @@ const VIEW_STEPS=[
   ()=>renderReady(),
   ()=>renderT65(),
   ()=>renderReviews(),
+  ()=>renderPlan(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -6101,6 +6221,7 @@ const TOUR_STEPS=[
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
   {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. Under <b>Clients</b> in the menu.',view:'t65'},
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. Under <b>Clients</b> in the menu.',view:'reviews'},
+  {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
@@ -8239,7 +8360,7 @@ window.addEventListener('beforeprint',()=>{
   const last=DATA&&DATA.maturity&&DATA.maturity.last_date, d=new Date();
   const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const sub=(last?'From your statements through '+fmtDate(last)+' \u00b7 ':'')+'printed '+fmtDate(today);
-  ['scPrintSub','rdPrintSub','t6PrintSub','rvPrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
+  ['scPrintSub','rdPrintSub','t6PrintSub','rvPrintSub','plPrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
 });
 
 // ================= CARRIER CHECK =================
@@ -9399,6 +9520,237 @@ document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('a.fu-rv-a, a.sea-rv-a'); if(!a) return;
   e.preventDefault(); const id=a.dataset.id; gotoView('reviews'); rvPick('todo'); if(id) rvOpenForm(id);
 });
+
+// ================= INCOME PLANNER =================
+// DATA.plan comes from plan.js (buildPlan, the same file in Roost and HiStak): each line's first-year pay, residual,
+// persistency and chargebacks from the statements, the book in force and the last 12 months' pace, and the plans
+// saved with your settings (/api/plan). The page loads the same file (window.IncomePlan) and projects the months ahead
+// as the agent types: nothing is sent until a plan is saved.
+var _plDraft=null, _plSel='pace', _plBusy=false, _plRaf=0;
+const PL_FIG=(v,d)=>v==null||v===''?'':String(Math.round(Number(v)*100)/100);
+function plBase(){
+  const P=window.IncomePlan; if(!P) return null;
+  return DATA&&DATA.plan&&Array.isArray(DATA.plan.fams)?DATA.plan:P.buildPlan([],null,{today:isoToday()});
+}
+// The goal for the plan's first year (Goals, this browser's included) and what the statements already show for it.
+function plGoal(B){
+  const year=Number(String(B.start).slice(0,4));
+  const cfg=Object.assign({},(DATA&&DATA.goals&&DATA.goals.config)||{},typeof loadLocalGoals==='function'?loadLocalGoals():{});
+  const net=(cfg[year]&&Number(cfg[year].net))||0;
+  const ytd=((DATA&&DATA.series)||[]).filter(s=>s.year===year&&String(s.date)<B.start).reduce((a,s)=>a+(Number(s.net)||0),0);
+  return {year,net,ytd};
+}
+function plCopy(o){ return JSON.parse(JSON.stringify(o||{})); }
+function plFromSel(B){
+  const P=window.IncomePlan, months=_plDraft?_plDraft.months:12;
+  const saved=(B.scenarios||[]).find(s=>s.id===_plSel);
+  if(saved) return plCopy(saved);
+  _plSel='pace';
+  return Object.assign(P.paceScenario(B),{months});
+}
+function plPerMonth(v){ const n=Number(v)||0; return n===1?'1 a month':`${Math.round(n*10)/10} a month`; }
+function plMoney(v){ return fmt0(v); }
+function plLineSub(F,S){
+  const p=(S.pay||{})[F.k]||{}, first=p.first!=null?p.first:F.first, mo=p.monthly!=null?p.monthly:F.monthly, adv=p.first!=null?(p.first>0?1:0):F.adv;
+  const own=p.first!=null||p.monthly!=null;
+  const bits=[];
+  bits.push(adv>0?`${plMoney(first)} first year`:'no first-year pay');
+  if(mo>0) bits.push(`${plMoney(mo)} a month${F.lag&&adv>0?` from month ${F.lag+1}`:''}`);
+  const typ=!own&&(F.src.first==='typical'||F.src.monthly==='typical');
+  return esc(bits.join(' · '))+(own?' <em>(your pay)</em>':typ?' <em>(typical)</em>':'')
+    +(F.pace>0?`<br>Last 12 months: ${esc(plPerMonth(F.pace))}`:'');
+}
+function plChips(B){
+  const sc=B.scenarios||[];
+  $('#plChips').innerHTML=[`<button type="button" class="pl-chip${_plSel==='pace'?' on':''}" data-sel="pace" aria-pressed="${_plSel==='pace'}">${B.has_book?'Your last 12 months':'A starting plan'}</button>`]
+    .concat(sc.map(s=>`<button type="button" class="pl-chip${_plSel===s.id?' on':''}" data-sel="${esc(s.id)}" aria-pressed="${_plSel===s.id}">${esc(s.name)}</button>`)).join('');
+}
+// The form, from the draft (redrawn when a plan is picked, not as the agent types, so the focus stays put).
+function plForm(B){
+  const S=_plDraft;
+  $('#plLines').innerHTML=B.fams.map(F=>`<li class="pl-line"><label for="plN-${F.k}"><b>${esc(F.label)}</b><small id="plSub-${F.k}">${plLineSub(F,S)}</small></label>`
+    +`<div class="pl-step"><button type="button" data-act="dec" data-k="${F.k}" aria-label="One fewer ${esc(F.label)} a month">&minus;</button>`
+    +`<input id="plN-${F.k}" class="numbox" type="number" inputmode="decimal" min="0" max="500" step="0.5" data-k="${F.k}" data-f="n" value="${PL_FIG(S.n[F.k]||0)}" aria-describedby="plSub-${F.k}">`
+    +`<button type="button" data-act="inc" data-k="${F.k}" aria-label="One more ${esc(F.label)} a month">+</button></div></li>`).join('');
+  $('#plAep').value=String(S.aep||1);
+  const g=plGoal(B);
+  $('#plGoalL').textContent=`Goal for ${g.year} $`;
+  $('#plGoal').value=S.goal!=null?S.goal:'';
+  $('#plGoal').placeholder=g.net?`${Math.round(g.net).toLocaleString('en-US')} (from Goals)`:'e.g. 150000';
+  $('#plPayGrid').innerHTML=`<span class="pl-ph">Line</span><span class="pl-ph">First year $</span><span class="pl-ph">Residual $ a month</span>`
+    +B.fams.map(F=>{ const p=(S.pay||{})[F.k]||{};
+      return `<label for="plF-${F.k}">${esc(F.label)}</label>`
+        +`<input id="plF-${F.k}" class="numbox" type="number" inputmode="decimal" min="0" step="10" data-k="${F.k}" data-f="first" value="${PL_FIG(p.first)}" placeholder="${PL_FIG(F.adv>0?F.first:0)}" aria-label="${esc(F.label)}: first-year pay a policy">`
+        +`<input class="numbox" type="number" inputmode="decimal" min="0" step="1" data-k="${F.k}" data-f="monthly" value="${PL_FIG(p.monthly)}" placeholder="${PL_FIG(F.monthly)}" aria-label="${esc(F.label)}: residual a month">`; }).join('')
+    +`<div class="pl-pay-acts"><small class="hint">Empty: what your statements show (the grey figure). Put in your carrier&rsquo;s schedule for a line you&rsquo;re new to.</small><button class="btn ghost" type="button" data-act="clearpay">Use my statements</button></div>`;
+  const saved=_plSel!=='pace';
+  $('#plName').value=saved?S.name:'';
+  $('#plSaveBtn').textContent=saved?'Save changes':'Save plan';
+  $('#plSaveAs').hidden=!saved; $('#plDelBtn').hidden=!saved;
+  document.querySelectorAll('#plHorizon button').forEach(b=>{ const on=Number(b.dataset.m)===S.months; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+}
+function plSay(m,bad){ const e=$('#plMsg'); if(!e) return; e.textContent=m||''; e.classList.toggle('neg',!!bad); }
+function renderPlan(){
+  if(!$('#view-plan')||!window.IncomePlan) return;
+  const B=plBase();
+  if(_plSel!=='pace'&&!(B.scenarios||[]).some(s=>s.id===_plSel)){ _plSel='pace'; _plDraft=null; }
+  if(!_plDraft) _plDraft=plFromSel(B);
+  plChips(B); plForm(B); plUpdate();
+}
+function plQueue(){ if(_plRaf) return; _plRaf=requestAnimationFrame(()=>{ _plRaf=0; plUpdate(); }); }
+// Everything the plan shows, from the draft: the projection is plan.js's (window.IncomePlan.project).
+function plUpdate(){
+  const P=window.IncomePlan, B=plBase(); if(!P||!B||!_plDraft) return;
+  const g=plGoal(B), R=P.project(B,_plDraft,{goal:g});
+  for(const F of B.fams){ const e=document.getElementById('plSub-'+F.k); if(e) e.innerHTML=plLineSub(F,_plDraft); }
+  const yr=R.years[0]||{year:g.year,total:0}, span=`${P.ymLabel(R.start)} to ${R.months.length?R.months[R.months.length-1].label:''}`;
+  const typ=B.fams.filter(F=>(_plDraft.n[F.k]||0)>0&&!((_plDraft.pay||{})[F.k])&&(F.src.first==='typical'||F.src.monthly==='typical'));
+  const em=$('#plEmpty');
+  em.hidden=B.has_book&&!typ.length;
+  em.innerHTML=!B.has_book?'<b>No statements yet.</b> The figures are typical ones, round numbers in the range carriers pay. Put in your own carriers&rsquo; pay under <b>Your own pay per line</b>, and once your statements are in, the planner uses what they show.'
+    :typ.length?`<b>Not enough of your own ${esc(typ.map(F=>F.label).join(', '))} yet.</b> ${typ.length===1?'That line uses':'Those lines use'} typical figures: put in your carrier&rsquo;s pay under <b>Your own pay per line</b>.`:'';
+  // KPIs
+  const G=R.goal||{}, newPart=R.parts.first+R.parts.renew+R.parts.cb;
+  const k=[
+    {l:R.months.length===24?'Next 24 months':'Next 12 months',v:fmt0(R.total),s:R.months.length===24?R.years.map(y=>`${y.year}: ${fmt0(y.total)}`).join(' &middot; '):esc(span),gold:true},
+    G.target?{l:`Toward ${G.year}'s goal`,v:`${G.pct}%`,s:G.gap?`${fmt0(G.gap)} short of ${fmt0(G.target)}`:`${fmt0(G.ahead)} past ${fmt0(G.target)}`}
+      :{l:`${yr.year} in the plan`,v:fmt0((G.ytd||0)+yr.total),s:`No goal for ${g.year} yet: <a href="#/goals" data-go="goals">set one</a> or put it in the plan`},
+    {l:'From your book',v:fmt0(R.parts.book),s:B.has_book?`${fmt0(B.book.monthly)} a month residual in force now`:'no statements yet'},
+    {l:'From new business',v:fmt0(newPart),s:`${Math.round(R.written).toLocaleString('en-US')} new ${R.written===1?'policy':'policies'}, after ${fmt0(-R.parts.cb)} in chargebacks`}
+  ];
+  $('#plKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
+  $('#plChartWhen').textContent=span;
+  plChart(R);
+  plGoalCard(R,g);
+  plTable(R);
+  plNotes(B,R);
+  const ph=document.querySelector('#view-plan .mon-print-head b'); if(ph) ph.textContent=`Income plan, ${_plSel==='pace'?(B.has_book?'your last 12 months':'a starting plan'):_plDraft.name}: ${span}, ${fmt0(R.total)} (an estimate)`;
+}
+function plChart(R){
+  if(charts.plan){ charts.plan.destroy(); delete charts.plan; }
+  const c=$('#plChart'); if(!c||!window.Chart) return;
+  const ds=(label,key,color)=>({label,data:R.months.map(m=>m[key]),backgroundColor:color,stack:'p',money:true,borderRadius:3});
+  const o=baropts(true);
+  o.animation=false; o.plugins.legend={display:false}; o.plugins.outlierFlag=false;   // a plan has no outliers to flag
+  o.plugins.tooltip.callbacks.afterLabel=()=>'';
+  o.plugins.tooltip.callbacks.footer=items=>{ const m=R.months[items[0].dataIndex]; return m?'Total: '+fmt0(m.total):''; };
+  charts.plan=new Chart(c,{type:'bar',data:{labels:R.months.map(m=>m.label.replace(/ (\d\d)(\d\d)$/,' ’$2')),datasets:[
+    ds('Your book’s residual','book','#c0872f'),ds('First-year pay on new policies','first','#00696e'),ds('Their residual','renew','#5fb8ae'),ds('Chargebacks','cb','#b3261e')]},options:o});
+}
+function plGoalCard(R,g){
+  const G=R.goal||{}, card=$('#plGoalCard');
+  card.hidden=!G.target; if(!G.target) return;
+  $('#plGoalTitle').textContent=`Your goal for ${G.year}: ${fmt0(G.target)}`;
+  $('#plGoalWhen').textContent=G.ytd?`${fmt0(G.ytd)} on your statements so far, then the plan`:`${G.months===12?'the whole year':plPerMonthsTxt(G.months)} in the plan`;
+  const pc=v=>Math.max(0,Math.min(100,v/G.target*100));
+  $('#plTrackYtd').style.width=pc(G.ytd)+'%';
+  $('#plTrackPlan').style.left=pc(G.ytd)+'%'; $('#plTrackPlan').style.width=Math.max(0,pc(G.projected)-pc(G.ytd))+'%';
+  $('#plGoalLine').innerHTML=G.gap?`This plan gets you to <b>${fmt0(G.projected)}</b>, <b>${G.pct}%</b> of the goal: <b>${fmt0(G.gap)}</b> short.`
+    :`This plan gets you to <b>${fmt0(G.projected)}</b>, <b>${G.pct}%</b> of the goal: <b>${fmt0(G.ahead)}</b> past it.`;
+  // the lines you write (or wrote this year), else every line
+  const B=plBase(), mine=k=>(_plDraft.n[k]||0)>0||((B.fams.find(F=>F.k===k)||{}).pace||0)>0;
+  const all=G.close||[], C=(all.some(c=>mine(c.k))?all.filter(c=>mine(c.k)):all).slice(0,3);
+  $('#plClose').innerHTML=G.gap&&C.length?C.map((c,i)=>`<li>${i?'or':'To close it:'} about <b>${esc(String(c.more))}</b> more ${esc(c.label)} a month <small>(each one more a month adds ${fmt0(c.per)} by December)</small></li>`).join(''):'';
+}
+function plPerMonthsTxt(n){ return n===1?'1 month':`${n} months`; }
+function plTable(R){
+  const head=`<thead><tr><th>Month</th><th class="mc-r">Written</th><th class="mc-r">Book residual</th><th class="mc-r">First-year pay</th><th class="mc-r">New residual</th><th class="mc-r">Chargebacks</th><th class="mc-r">Total</th><th class="mc-r">Running total</th></tr></thead>`;
+  const row=(m,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="mc-1 mc-title" data-label="Month">${esc(m.label)}</td><td class="mc-r" data-label="Written">${m.written==null?'':esc(String(m.written))}</td>`
+    +`<td class="mc-r" data-label="Book residual">${fmt0(m.book)}</td><td class="mc-r" data-label="First-year pay">${fmt0(m.first)}</td><td class="mc-r" data-label="New residual">${fmt0(m.renew)}</td>`
+    +`<td class="mc-r" data-label="Chargebacks">${m.cb?fmt0(m.cb):'$0'}</td><td class="mc-2 mc-r" data-label="Total"><b>${fmt0(m.total)}</b></td><td class="mc-r" data-label="Running total">${m.cum==null?'':fmt0(m.cum)}</td></tr>`;
+  const body=[];
+  R.months.forEach((m,i)=>{ body.push(row(m));
+    const last=i===R.months.length-1||R.months[i+1].year!==m.year;
+    if(last&&R.years.length>1){ const y=R.years.find(x=>x.year===m.year), ms=R.months.filter(x=>x.year===m.year);
+      const s=k=>ms.reduce((a,x)=>a+x[k],0);
+      body.push(row({label:`${m.year}${y.full?'':' ('+plPerMonthsTxt(y.months)+')'}`,written:Math.round(s('written')*10)/10,book:s('book'),first:s('first'),renew:s('renew'),cb:s('cb'),total:y.total,cum:null},'pl-yr')); } });
+  const sum=k=>R.months.reduce((a,x)=>a+x[k],0);
+  body.push(row({label:'Total',written:Math.round(R.written*10)/10,book:sum('book'),first:sum('first'),renew:sum('renew'),cb:sum('cb'),total:R.total,cum:null},'pl-tot'));
+  $('#plTable').innerHTML=head+`<tbody>${body.join('')}</tbody>`;
+}
+function plNotes(B,R){
+  const S=R.scenario, pace=B.fams.filter(F=>F.pace>0);
+  $('#plAssumeHint').textContent=B.has_book?`From your statements up to ${fmtDate(B.as_of)}${B.book_start?`, back to ${fmtDate(B.book_start)}`:''}.`:'No statements yet: typical figures.';
+  const L=R.notes.map(x=>`<li><b>${esc(x.label)}:</b> ${esc(x.text)}</li>`);
+  L.push(`<li>Policies written in a month pay the month after${S.aep>1?`; in October to December you write ${S.aep}&times; as many Medicare Advantage and Part D`:''}. Medicare Advantage and Part D written from October to December take effect in January and pay then. The plan starts in ${esc(window.IncomePlan.ymLabel(R.start))}: what you write before then isn&rsquo;t in it.</li>`);
+  if(B.has_book) L.push(`<li>Your book: ${fmt0(B.book.monthly)} a month residual from ${B.book.in_force.toLocaleString('en-US')} ${B.book.in_force===1?'policy':'policies'} in force${B.book.pipeline?`, plus ${B.book.pipeline.toLocaleString('en-US')} sold but not paying residual yet`:''}, falling each month as clients leave at each line&rsquo;s own rate.</li>`);
+  if(pace.length) L.push(`<li>Your last ${B.pace.months===12?'12 months':plPerMonthsTxt(B.pace.months)}: ${esc(pace.map(F=>`${plPerMonth(F.pace)} ${F.label}`).join(', '))} (AEP months included).</li>`);
+  L.push('<li>Left out: bonuses, overrides, convention and carrier incentives, and next year&rsquo;s schedule changes. Pay is before taxes and expenses.</li>');
+  $('#plNotes').innerHTML=L.join('');
+}
+function plCsv(){
+  const P=window.IncomePlan, B=plBase(), R=P.project(B,_plDraft,{goal:plGoal(B)});
+  const rows=R.months.map(m=>[m.label,m.written,m.book,m.first,m.renew,m.cb,m.total,m.cum]);
+  const name=(_plSel==='pace'?'last-12-months':(_plDraft.name||'plan')).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return saveTextFile(`${APP_TAG}-income-plan-${name}-${isoToday()}.csv`,toCsv(['Month','Policies written','Book residual','First-year pay','New residual','Chargebacks','Total (estimate)','Running total'],rows),'text/csv');
+}
+async function plPost(body){
+  if(_plBusy) return null; _plBusy=true;
+  try{
+    const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Plan: /,''):''; plSay(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    if(DATA&&DATA.plan) DATA.plan.scenarios=Array.isArray(j.plans)?j.plans:DATA.plan.scenarios;
+    return j;
+  }catch(e){ plSay('Couldn’t save that. Try again.',true); return null; }
+  finally{ _plBusy=false; }
+}
+async function plSave(asNew){
+  const name=$('#plName').value.trim();
+  if(!name){ plSay('Give the plan a name.',true); $('#plName').focus(); return; }
+  const sc=Object.assign(plCopy(_plDraft),{name});
+  if(asNew||_plSel==='pace') delete sc.id; else sc.id=_plSel;
+  const j=await plPost({action:'save',scenario:sc});
+  if(!j) return;
+  _plSel=j.id; _plDraft=Object.assign(sc,{id:j.id});
+  plSay(''); renderPlan(); fuToast(`Saved: ${name}.`,null);
+}
+async function plDelete(){
+  const B=plBase(), sc=(B.scenarios||[]).find(s=>s.id===_plSel); if(!sc) return;
+  const j=await plPost({action:'delete',id:sc.id});
+  if(!j) return;
+  _plSel='pace'; _plDraft=null; plSay(''); renderPlan();
+  fuToast(`Deleted: ${sc.name}.`,async()=>{ const k=await plPost({action:'restore',scenario:sc}); if(k){ _plSel=sc.id; _plDraft=plCopy(sc); renderPlan(); fuToast('Undone.',null); } });
+}
+function plInput(e){
+  const t=e.target; if(!_plDraft) return;
+  if(t.id==='plGoal'){ const v=Number(t.value); if(t.value===''||!(v>0)) delete _plDraft.goal; else _plDraft.goal=Math.round(v); return plQueue(); }
+  if(t.id==='plAep'){ _plDraft.aep=Number(t.value)||1; return plQueue(); }
+  const k=t.dataset.k, f=t.dataset.f; if(!k||!f) return;
+  const v=t.value===''?null:Math.max(0,Number(t.value));
+  if(f==='n'){ if(v>0&&isFinite(v)) _plDraft.n[k]=Math.min(500,v); else delete _plDraft.n[k]; }
+  else { const p=((_plDraft.pay||(_plDraft.pay={}))[k]||(_plDraft.pay[k]={}));
+    if(v==null||!isFinite(v)) delete p[f]; else p[f]=v;
+    if(!Object.keys(p).length) delete _plDraft.pay[k]; }
+  plQueue();
+}
+function plClick(e){
+  const go=e.target.closest('a[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
+  const chip=e.target.closest('button[data-sel]');
+  if(chip){ _plSel=chip.dataset.sel; plSay(''); const B=plBase(); _plDraft=plFromSel(B); plChips(B); plForm(B); plUpdate(); return; }
+  const hz=e.target.closest('#plHorizon button[data-m]');
+  if(hz){ _plDraft.months=Number(hz.dataset.m); document.querySelectorAll('#plHorizon button').forEach(b=>{ const on=b===hz; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); }); plUpdate(); return; }
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const act=b.dataset.act;
+  if(act==='print') return printPage();
+  if(act==='csv') return plCsv();
+  if(act==='saveas') return plSave(true);
+  if(act==='delete') return plDelete();
+  if(act==='clearpay'){ delete _plDraft.pay; plForm(plBase()); plUpdate(); return; }
+  if(act==='inc'||act==='dec'){
+    const k=b.dataset.k, i=document.getElementById('plN-'+k), cur=Number(_plDraft.n[k]||0);
+    const nv=Math.max(0,Math.min(500,act==='inc'?Math.floor(cur)+1:Math.ceil(cur)-1));
+    if(nv>0) _plDraft.n[k]=nv; else delete _plDraft.n[k];
+    if(i) i.value=String(nv); plUpdate();
+  }
+}
+(function wirePlan(){
+  const v=document.getElementById('view-plan'); if(!v) return;
+  v.addEventListener('click',plClick);
+  v.addEventListener('input',plInput);
+  v.addEventListener('change',e=>{ if(e.target.id==='plAep') plInput(e); });
+  const f=document.getElementById('plForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); plSave(false); });
+})();
 
 // ================= PAY RATES =================
 // DATA.rates comes from rates.js (buildRates, the same file in Roost and HiStak): for each carrier and line of
@@ -10709,6 +11061,7 @@ function cmdkCommands(){
     {type:'action',label:'Ready to sell: AHIP, carrier certifications, licenses and E&O renewals',ic:'&#9745;',run:()=>gotoView('ready')},
     {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
     {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
+    {type:'action',label:'Income planner: what the next 12 or 24 months pay for the policies you plan to write',ic:'&#10138;',run:()=>gotoView('plan')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},

@@ -36,6 +36,7 @@ const BOOKS = {
   small: { data: JSON.stringify(buildSummary(demo.recs.slice(0, 2), {})), widths: [390] },
 };
 const { CSP } = require(path.join(ROOT, 'localguard.js'));
+const PLAN = require(path.join(ROOT, 'plan.js'));
 const VENDOR_TYPES = { '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2' };
 
 // Runs in the page: what's wrong with the view on screen.
@@ -116,6 +117,12 @@ async function openPage(browser, book, width, errors, scheme) {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html, headers: { 'Content-Security-Policy': CSP } });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: BOOKS[book].data });
+    if (u.pathname === '/api/plan' && r.request().method() === 'POST') {   // as server.js answers it, on a plan state kept per page
+      try { const o = PLAN.applyAction(page.planState, JSON.parse(r.request().postData() || '{}')); page.planState = o.state;
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id, plans: o.state.s }) }); }
+      catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
+    }
+    if (u.pathname === '/plan.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'plan.js')) });   // as server.js serves it
     if (u.pathname.startsWith('/vendor/')) {   // as server.js serves them
       const f = path.join(ROOT, u.pathname.slice(1));
       if (!f.startsWith(path.join(ROOT, 'vendor') + path.sep) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
@@ -425,7 +432,7 @@ async function openPage(browser, book, width, errors, scheme) {
         // any button; nothing runs off the paper; cards aren't cut across two pages and a table's header repeats on each;
         // the print heading says what it covers; each fits a few Letter pages.
         if (width > 500) {
-          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14]]) {
+          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14], ['#/plan', 'view-plan', 'plPrintBtn', 4]]) {
             const hasBtn = await page.evaluate(([h, b]) => { location.hash = h; applyRoute(); const e = document.getElementById(b);
               window.dispatchEvent(new Event('beforeprint')); return !!e && !!e.getClientRects().length && /Print \/ PDF/.test(e.textContent); }, [hash, btn]);
             await page.emulateMedia({ media: 'print' });
@@ -487,6 +494,66 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(sr.tag === 'Money › Pay', `${at}: Search shows Disputes under Money › Pay (${sr.tag})`);
         ok(['yearend', 'expenses', 'cashflow'].every(v => sr.taxes.includes(v)), `${at}: searching "taxes costs" finds Year-End, Expenses and Cash Flow`);
       }
+      // Income planner (#/plan; plan.js loaded by the page): seven lines with a count each, four summary cards, the chart
+      // and the months; typing a count, + and 24 months redraw the plan at once; the goal card (from Goals) says how far
+      // the plan gets and how many more a month would close the gap; Your own pay per line opens; everything fits. A book
+      // with two statements shows the typical-figures note.
+      const pl = await page.evaluate(async () => {
+        localStorage.setItem('roostGoals', JSON.stringify({ [String(Number(DATA.plan.start.slice(0, 4)))]: { net: 400000 } }));
+        location.hash = '#/plan'; applyRoute();
+        const W = document.documentElement.clientWidth, v = document.getElementById('view-plan');
+        const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+        const n = sel => v.querySelectorAll(sel).length, total = () => document.querySelector('#plKpis .kpi .val').textContent;
+        const r = { active: v.classList.contains('active'), lib: typeof window.IncomePlan, lines: n('#plLines .pl-line'), inputs: n('#plLines input[data-f="n"]'), kpis: n('#plKpis .kpi'),
+          chart: !!(typeof charts !== 'undefined' && charts.plan), rows: n('#plTable tbody tr'), empty: !document.getElementById('plEmpty').hidden, est: /An estimate/.test(document.getElementById('plEst').textContent),
+          notes: n('#plNotes li'), chips: n('#plChips .pl-chip'), saved: DATA.plan.scenarios.length };
+        r.t0 = total();
+        const ma = document.getElementById('plN-ma'); ma.value = '9'; ma.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise(res => requestAnimationFrame(() => setTimeout(res, 30)));
+        r.t1 = total();
+        v.querySelector('button[data-act="inc"][data-k="ms"]').click(); r.ms = document.getElementById('plN-ms').value; r.t2 = total();
+        v.querySelector('#plHorizon button[data-m="24"]').click(); r.rows24 = n('#plTable tbody tr'); r.k24 = document.querySelector('#plKpis .kpi .label').textContent;
+        r.goal = !document.getElementById('plGoalCard').hidden; r.close = n('#plClose li'); r.goalLine = document.getElementById('plGoalLine').textContent;
+        document.getElementById('plPay').open = true; r.payInputs = n('#plPayGrid input');
+        r.inside = fits('#plFormCard *') && fits('#plKpis *') && fits('#plGoalCard *') && fits('#plChartCard *') && fits('#plAssumeCard *');
+        v.querySelector('#plHorizon button[data-m="12"]').click(); document.getElementById('plPay').open = false;
+        v.querySelector('button[data-sel="pace"]').click(); r.back = total() === r.t0;
+        localStorage.removeItem('roostGoals');
+        return r; });
+      ok(pl.active && pl.lib === 'object' && pl.lines === 7 && pl.inputs === 7 && pl.kpis === 4 && pl.chart && pl.est, `${at}: #/plan shows seven lines, four summary cards, the chart, labelled an estimate`);
+      ok(pl.rows === 13 && pl.rows24 === 27 && /24 months/.test(pl.k24), `${at}: the months: 12 and a total, 24 with each year's (${pl.rows}, ${pl.rows24})`);
+      ok(pl.t1 !== pl.t0 && pl.t2 !== pl.t1 && pl.ms !== '' && pl.back, `${at}: typing a count and + redraw the plan (${pl.t0} -> ${pl.t1} -> ${pl.t2}); picking the plan again resets it`);
+      ok(pl.goal && pl.close >= 1 && /of the goal/.test(pl.goalLine), `${at}: the goal card says how far the plan gets and how many more a month would close it`);
+      ok(pl.payInputs === 14 && pl.inside, `${at}: Your own pay per line (two figures a line) and the whole page fit the screen`);
+      // Save a plan, change it, save as new, delete it with Undo (the page posts to /api/plan; answered here as server.js does).
+      await page.evaluate(() => { location.hash = '#/plan'; applyRoute(); });
+      page.planState = await page.evaluate(() => ({ s: (DATA.plan.scenarios || []).slice() }));
+      const before = page.planState.s.length;
+      await page.evaluate(() => { const v = document.getElementById('view-plan'); v.querySelector('button[data-sel="pace"]').click();
+        document.getElementById('plName').value = ''; document.getElementById('plForm').requestSubmit(); });
+      const until = (f, arg) => page.waitForFunction(f, arg, { timeout: 10000 }).catch(() => {});   // the save's answer, however slow the runner
+      await until(() => !!document.getElementById('plMsg').textContent);
+      const noName = await page.evaluate(() => document.getElementById('plMsg').textContent);
+      await page.evaluate(() => { document.getElementById('plName').value = 'Sweep plan'; const i = document.getElementById('plN-ma'); i.value = '6'; i.dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById('plForm').requestSubmit(); });
+      await until(n => (document.querySelector('#plChips .pl-chip.on') || {}).textContent === n, 'Sweep plan');
+      const sv = await page.evaluate(() => ({ on: document.querySelector('#plChips .pl-chip.on').textContent, chips: document.querySelectorAll('#plChips .pl-chip').length,
+        del: !document.getElementById('plDelBtn').hidden, as: !document.getElementById('plSaveAs').hidden, btn: document.getElementById('plSaveBtn').textContent }));
+      await page.evaluate(() => { document.getElementById('plName').value = 'Sweep plan 2'; document.querySelector('#view-plan button[data-act="saveas"]').click(); });
+      await until(n => (document.querySelector('#plChips .pl-chip.on') || {}).textContent === n + ' 2', 'Sweep plan');
+      const n2 = page.planState.s.length;
+      await page.evaluate(() => document.querySelector('#view-plan button[data-act="delete"]').click());
+      await until(() => (document.querySelector('#plChips .pl-chip.on') || { dataset: {} }).dataset.sel === 'pace' && /Deleted/.test(document.getElementById('fuToastMsg').textContent));
+      const del = await page.evaluate(() => ({ chips: document.querySelectorAll('#plChips .pl-chip').length, on: document.querySelector('#plChips .pl-chip.on').dataset.sel, toast: document.getElementById('fuToastMsg').textContent }));
+      await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+      await until(n => (document.querySelector('#plChips .pl-chip.on') || {}).textContent === n + ' 2', 'Sweep plan');
+      const undone = await page.evaluate(() => ({ chips: document.querySelectorAll('#plChips .pl-chip').length, on: document.querySelector('#plChips .pl-chip.on').textContent }));
+      ok(/name/.test(noName) && page.planState.s.some(x => x.name === 'Sweep plan' && x.n.ma === 6), `${at}: a plan needs a name; Save plan keeps it (${noName})`);
+      ok(sv.on === 'Sweep plan' && sv.chips === before + 2 && sv.del && sv.as && sv.btn === 'Save changes', `${at}: the saved plan is picked, with Save changes, Save as new and Delete`);
+      ok(n2 === before + 2 && del.chips === before + 2 && del.on === 'pace' && /Deleted: Sweep plan 2/.test(del.toast), `${at}: Save as new adds one; Delete takes it away (${del.toast})`);
+      ok(undone.chips === before + 3 && undone.on === 'Sweep plan 2' && page.planState.s.length === before + 2, `${at}: Undo puts it back`);
+      await page.evaluate(() => { document.querySelector('#view-plan button[data-sel="pace"]').click(); });
+      ok(pl.empty === (book === 'small') && pl.notes >= 4 && pl.chips === 1 + pl.saved, `${at}: ${book === 'small' ? 'a new book says the figures are typical ones' : 'a full book needs no note'}; the assumptions are listed`);
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
       ok(views.length > 35, `${at}: the menu lists ${views.length} views`);
       const routes = views.map(v => ({ name: v, go: `gotoView(${JSON.stringify(v)})` }));
