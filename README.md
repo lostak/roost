@@ -123,7 +123,7 @@ your machine.
 - **A menu that stays short** — Home, Overview, Review and Follow-ups, then three sections: **Money** (Pay:
   month summary, pay calendar, Carrier Check, disputes, pay rates, chargeback watch; Production; Taxes & costs:
   taxes, Year-End & 1099, expenses, cash flow), **Book** (Book: value, retention, carrier scorecard, policies, audit; Outlook, with
-  goals, AEP & OEP and the convention trip; Analysis) and **Clients** (clients, referrals, plan changes, always
+  goals, AEP & OEP, Ready to sell and the convention trip; Analysis) and **Clients** (clients, referrals, plan changes, always
   showing). One group is open at a time, on the phone too, and each has an overview page with a card per page.
   Search shows where each page sits ("Money › Pay") and finds pages by their group ("taxes"). Home's *Dig
   deeper* follows the same three sections. Old addresses still work (`#/cat-records` opens Book). Same as HiStak.
@@ -238,6 +238,18 @@ your machine.
   its share of yours, new business this year against last, the average advance), what could still come back, notes
   on the best and worst of it (and a warning when one carrier is half your residual), and links to the pages
   behind it. All / Strong / Watch, a side-by-side table on a desktop, CSV. `scorecard.js` is the same file in HiStak.
+  Home's **Carriers to watch** card lists the carriers marked Watch, weakest first, each with the mark that put it
+  there (for example *Pays right: 27 payments to chase on Carrier Check*) and the residual riding on it; a carrier
+  opens the scorecard on Watch. Hidden when no carrier is marked Watch.
+- **Ready to sell: licenses, AHIP and carrier certifications** — under Book › Outlook, what you need to keep
+  selling. The plan year you certify for now (from July, next year's; before July, this year's), ready by October 1
+  when marketing opens: AHIP for that year, and a row for each carrier you wrote Medicare Advantage or Part D with in
+  the last two years (from your statements), each one you certified for last year and any you add, with *Mark done*
+  (on a date) or *Not selling* this year. Then your state licenses, E&O cover and anything else with a date, soonest
+  first, due soon within 60 days, with *Renewed* to put in the new date. Undo on every change, CSV. Home's **Ready to
+  sell** card shows anything expired or due within two months and, from August 1, the year's AHIP and certifications
+  still to do; hidden when nothing is. Saved in your profile with no license or policy numbers. `ready.js` is the
+  same file in HiStak.
 - **Chargeback watch: advances a carrier could still take back** — under Money › Pay, every policy whose initial
   commission isn't fully earned yet, as of your newest statement. Medicare Advantage and Part D: all of it for the
   first three months of the plan (rapid disenrollment; AEP sales count from January), then the months left in the
@@ -390,6 +402,8 @@ your machine.
 | ![Overview: this week's digest and what changed since last month](docs/screenshot-overview.png) | ![By Carrier: income stacked by carrier](docs/screenshot-carriers.png) | ![Book Value: what the book is worth and why](docs/screenshot-value.png) |
 
 ![Carrier scorecard: five of six carriers graded, four Strong, Mutual of Omaha to watch for residual 27 payments behind, each carrier's marks, pay and advances at risk](docs/screenshot-scorecard.png)
+
+![Ready to sell: plan year 2027, AHIP and two carriers certified, Wellcare past due, the Texas license up for renewal in January](docs/screenshot-ready.png)
 
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
@@ -676,6 +690,7 @@ switching views lands at the top of the new one.
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
 | **Carrier Scorecard** | Each carrier marked on clients who stay, advances kept, paying right and on time, and answering disputes, with a grade and a verdict, what it pays you, what could still come back, and links to the pages behind it; a side-by-side table. CSV. |
+| **Ready to Sell** | The plan year's AHIP and each carrier's certification (the Medicare Advantage and Part D carriers from your statements), done by October 1, plus state licenses and E&O with their renewal dates; Mark done, Not selling, Renewed, Undo; a Home card for what's due. CSV. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Referrals** | Who referred whom (a client or a source) and what those clients have paid you, referrals to thank, the clients most worth asking, and households: each member's lines and the ones another member has that they don't. CSVs. |
 | **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
