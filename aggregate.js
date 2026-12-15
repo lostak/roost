@@ -15,10 +15,20 @@ const { buildScorecard } = require('./scorecard.js');
 const { buildReady } = require('./ready.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
+// Formatters made once (toLocaleString with options builds a new one per call); the same output.
+const NF2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), NF0 = new Intl.NumberFormat('en-US');
 
 // Classify a product string into a broad family so we can analyze economics by line
 // of business (they behave very differently: upfront vs. trail, chargeback risk, etc.).
+// Memoized: a big book asks this of the same few hundred product names tens of thousands of times.
+const _famMemo = new Map();
 function productFamily(product) {
+  const key = product || '';
+  let f = _famMemo.get(key);
+  if (f === undefined) { f = productFamilyOf(key); if (_famMemo.size < 20000) _famMemo.set(key, f); }
+  return f;
+}
+function productFamilyOf(product) {
   const p = (product || '').toUpperCase();
   // Checked first: GTL Advantage Plus lists states (".../KY/MA/ND/...") that would otherwise read as MA,
   // and these products' names don't carry the usual family keywords.
@@ -91,11 +101,12 @@ function reclassifyMA(records, opts) {
       // Only reclassify genuine policy commissions -- skip bonus/trip/adjustment/MISC
       // lines (1099-MISC trips, earnings adjustments, agency bonuses). These are not
       // MA initials; they just happen to be large and sit in the commission section.
-      if (!it.policy || it.product === 'MISC' ||
-          /BONUS|ADJUST|1099|TRIP|EXPENSE|EARNINGS/i.test(`${it.policy} ${it.client} ${it.product}`)) continue;
+      // (the size test runs first: it rules out nearly every line, so the text test runs on the few left)
+      if (!it.policy || it.product === 'MISC') continue;
       if (hasAdvance.has(it.policy)) continue;   // policy already had its new-business event
       const base = polBase[it.policy] != null ? polBase[it.policy] : gMed;
       if (!(it.payable >= base * MULT && it.payable >= FLOOR)) continue;
+      if (/BONUS|ADJUST|1099|TRIP|EXPENSE|EARNINGS/i.test(`${it.policy} ${it.client} ${it.product}`)) continue;
       (candByPol[it.policy] ||= []).push({ it, date: r.date || '', payable: it.payable, r });
     }
   }
@@ -292,11 +303,14 @@ function buildMonthChanges(records, opts) {
       m[it.carrier || 'Other'] = (m[it.carrier || 'Other'] || 0) + num(it.payable);
     return m;
   };
-  const appsIn = recs => { const d = new Set(recs.map(r => r.date)); return Object.values(firstAdv).filter(x => d.has(x)).length; };
+  // New applications by statement date and line of business, counted once (not once per month asked about).
+  const appsOn = {};
+  for (const [p, dt] of Object.entries(firstAdv)) { const f = productFamily(info[p] && info[p].product), m = (appsOn[dt] ||= {}); m[f] = (m[f] || 0) + 1; }
+  const appsIn = recs => { let n = 0; for (const d of new Set(recs.map(r => r.date))) for (const c of Object.values(appsOn[d] || {})) n += c; return n; };
   // New applications by line of business, biggest first ("3 MA, 1 Med Supp"), for the one-line headline.
   const appsByFamily = recs => {
-    const d = new Set(recs.map(r => r.date)), m = {};
-    for (const [p, dt] of Object.entries(firstAdv)) if (d.has(dt)) { const f = productFamily(info[p] && info[p].product); m[f] = (m[f] || 0) + 1; }
+    const m = {};
+    for (const d of new Set(recs.map(r => r.date))) for (const [f, c] of Object.entries(appsOn[d] || {})) m[f] = (m[f] || 0) + c;
     return Object.entries(m).map(([family, count]) => ({ family, count })).sort((a, b) => b.count - a.count || a.family.localeCompare(b.family));
   };
   const pol = (p, extra) => ({ policy: p, client: info[p] ? info[p].client : '', carrier: info[p] ? info[p].carrier : '',
@@ -640,7 +654,7 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   const T = ms(asOf), Y = asOf.slice(0, 4);
   const normC = s => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const day = d => { const [y, m, dd] = d.split('-').map(Number); return `${MONTHS[m - 1]} ${dd}${String(y) === Y ? '' : ', ' + y}`; };
-  const usd = n => '$' + round2(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd = n => '$' + NF2.format(round2(n));
   const pctTxt = p => (Math.round(p * 100) / 100) + '%';
   const every = c => (c <= 10 ? 'every week' : c <= 20 ? 'every two weeks' : c <= 45 ? 'every month' : c <= 120 ? 'every quarter' : c <= 220 ? 'every six months' : 'every year');
 
@@ -850,20 +864,26 @@ function buildClientHistory(records, pols) {
     const pays = sortedEntries(L.residual).filter(([, a]) => Math.abs(a) >= 0.005);
     const gaps = []; for (let i = 1; i < pays.length; i++) gaps.push(dayGap(pays[i - 1][0], pays[i][0]));
     const cadence = gaps.length ? Math.max(7, median(gaps)) : 30;
+    // run.sorted keeps the run's amounts in order, so its median is a lookup, not a sort per payment
     let run = null;
+    const runMedian = s => { const n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
     const close = () => { if (run) { ev.push({ k: 'residual', p: p.policy, d: run.d, e: run.e, n: run.amts.length,
-      a: round2(run.amts.reduce((s, x) => s + x, 0)), u: round2(median(run.amts)), ...(run.w != null ? { w: run.w } : {}), ...(run.resumed ? { resumed: true } : {}) }); } };
+      a: round2(run.amts.reduce((s, x) => s + x, 0)), u: round2(runMedian(run.sorted)), ...(run.w != null ? { w: run.w } : {}), ...(run.resumed ? { resumed: true } : {}) }); } };
     for (let i = 0; i < pays.length; i++) {
       const [d, a] = pays[i];
       const g = i ? gaps[i - 1] : 0;
       const isGap = i > 0 && g > cadence * 1.6 && g - cadence >= 20;
-      const usual = run ? median(run.amts) : null;
+      const usual = run ? runMedian(run.sorted) : null;
       const changed = run && Math.abs(a - usual) > Math.max(1, Math.abs(usual) * 0.1);
       if (!run || isGap || changed) {
         close();
         if (isGap) ev.push({ k: 'gap', p: p.policy, d: pays[i - 1][0], e: d, days: Math.round(g), missed: Math.max(1, Math.round(g / cadence) - 1) });
-        run = { d, e: d, amts: [a], w: changed && !isGap ? round2(usual) : null, resumed: isGap };
-      } else { run.e = d; run.amts.push(a); }
+        run = { d, e: d, amts: [a], sorted: [a], w: changed && !isGap ? round2(usual) : null, resumed: isGap };
+      } else {
+        run.e = d; run.amts.push(a);
+        let j = run.sorted.length; while (j > 0 && run.sorted[j - 1] > a) j--;
+        run.sorted.splice(j, 0, a);
+      }
     }
     close();
     for (const [d, a] of sortedEntries(L.chargebacks)) if (Math.abs(a) >= 0.005) ev.push({ k: 'chargeback', p: p.policy, d, a: round2(a) });
@@ -1108,9 +1128,11 @@ function buildSummary(allRecords, config) {
   // at level (100) on your statements (they took the full writing comp beneath you).
   // We then roll up ALL of that agent's production as your downline production, and
   // track when they first appeared (when they joined your downline).
-  const normName = s => (s || '').toUpperCase().replace(/[^A-Z]/g, '');
-  const prettyName = s => (s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase())
-    .replace(/\bLlc\b/g, 'LLC').replace(/\s+/g, ' ').trim();
+  // (memoized per name: the downline pass asks for the same agent names on every line of every statement)
+  const memo1 = f => { const m = new Map(); return s => { let v = m.get(s); if (v === undefined) { v = f(s); m.set(s, v); } return v; }; };
+  const normName = memo1(s => (s || '').toUpperCase().replace(/[^A-Z]/g, ''));
+  const prettyName = memo1(s => (s || '').toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase())
+    .replace(/\bLlc\b/g, 'LLC').replace(/\s+/g, ' ').trim());
   const secKey = s => (s === 'advances' ? 'advances' : s === 'commission' ? 'residual'
     : s === 'chargebacks' ? 'chargebacks' : null);
   // Only actual client policies written by a person count for downline — not house /
@@ -1480,7 +1502,7 @@ function buildSummary(allRecords, config) {
   if (refYear) { const ry = years.find(x => x.year === refYear); if (ry && ry.residual > 0) bookGrowth = round2((residualAnnual - ry.residual) / ry.residual); }
 
   const pct = x => (x == null ? 'n/a' : (x >= 0 ? '+' : '') + Math.round(x * 100) + '%');
-  const money0 = x => '$' + Math.round(x).toLocaleString('en-US');
+  const money0 = x => '$' + NF0.format(Math.round(x));
   const working = [], watch = [], focus = [];
 
   working.push({ title: `Recurring book ${bookGrowth == null ? 'is building' : (bookGrowth >= 0 ? 'growing ' + pct(bookGrowth) + '/yr' : 'down ' + pct(bookGrowth))}`,
@@ -2155,7 +2177,7 @@ function buildSummary(allRecords, config) {
   // Advances get clawed back when a policy lapses early. This pulls every chargeback
   // line out on its own so the agent can see where the money is going back, and at what
   // rate relative to what each carrier advanced.
-  const money2 = v => '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money2 = v => '$' + NF2.format(Math.round(v * 100) / 100);
   const cbItems = [];
   const advByCarrier = {};
   // Count-based view (per application / policy, not premium dollars): a dollar rate is skewed by a

@@ -448,7 +448,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
   const titleSrc = html.match(/const _ACR=\{[\s\S]*?\};/)[0] + html.match(/function esc\(s\)\{.*\}/)[0] + html.match(/function titleize\(s\)\{[^\n]*\n[^\n]*\}/)[0];
-  const fmtSrc = html.match(/const fmt = n => .*\n/)[0] + html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
+  const fmtSrc = html.match(/const _nf2 = .*\n/)[0] + html.match(/const fmt = n => .*\n/)[0] + html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
   const H = new Function('MONTHS', 'DATA', [titleSrc, fmtSrc, html.match(/const histPlain=.*\n/)[0], one('histDay'), one('histPolicy'), one('histPolLabel'),
     one('histChecks'), one('histFlagged'), fnSrc('histText')].join('\n') + '; return { histDay, histPolLabel, histText };');
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

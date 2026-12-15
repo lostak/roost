@@ -1028,6 +1028,46 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 }
 body.dark .rangebar input[type=date]{color-scheme:dark}
 @media print{#rangeBar{display:none!important}}
+/* Print / Save as PDF, from any page (the browser's Print, or a page's Print / PDF button): only the page you're on,
+   on white paper whatever the theme, without the app bar, the menu or the buttons; cards and table rows aren't cut
+   across two pages and a table's header repeats on each page. The same rules as HiStak's (app.css). */
+@media print{
+  @page{margin:12mm 11mm}
+  html,body{background:#fff!important;color:#111!important;color-scheme:light;transition:none!important}
+  .appbar,#nav,#navBackdrop,#aurora,#rangeBar,#qualityBanner,#visitBanner,#srcChip,#toTop,#loading,#cmdkOv,.modal-overlay,.fu-toast,
+  .chart-dl,.mon-acts,.mon-lede,.view.active .seg,.view.active button,.view.active .btn,.view.active form,.view.active .tabletools,
+  .view.active .searchbox,.view.active [id$="MoreBar"],.view.active .rd-date,.view.active:has(.mon-print-head) .mon-head{display:none!important}
+  .layout{display:block!important}
+  .main{margin:0!important;padding:0!important;max-width:none!important;overflow:visible!important}
+  .view.active{display:block!important;animation:none!important}
+  .view.active *{color:#111!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;
+    backdrop-filter:none!important;-webkit-text-fill-color:currentColor!important;animation:none!important;transition:none!important}
+  .view.active .neg{color:#a4161a!important}
+  .view.active .pos{color:#1b5e20!important}
+  .view.active a{text-decoration:none!important}
+  .view.active .mon-print-head{display:block;margin:0 0 14px}
+  .view.active .mon-print-head b{display:block;font-size:20px}
+  .view.active .mon-print-head span{font-size:12.5px}
+  .view.active h2,.view.active h3{break-after:avoid}
+  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
+  .view.active .card{margin-bottom:12px!important}
+  .view.active .kpis{gap:8px!important}
+  .view.active .grid2{gap:12px!important}
+  .view.active .mon-note{border-left:3px solid #888!important}
+  .view.active .chip,.view.active .sc-grade,.view.active [class*="badge"],.view.active [class*="pill"]{border:1px solid #888!important}
+  .view.active input,.view.active select{border:none!important;padding:0!important;appearance:none;-webkit-appearance:none;font-weight:600}
+  .view.active .tablecard{overflow:visible!important}
+  .view.active table{min-width:0!important;width:100%!important}
+  .view.active thead{display:table-header-group}
+  .view.active tr{break-inside:avoid}
+  .view.active table{font-size:11.5px}
+  .view.active th,.view.active td{border-color:#ccc!important;white-space:normal!important;padding:6px 5px!important}
+  .view.active canvas{max-width:100%!important}
+  .view.active .sc-track{border:1px solid #999!important}
+  .view.active .sc-fill{background:#555!important}
+  .view.active .sc-fill,.view.active .sc-notes li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .view.active .sc-links,.view.active .ye-dp-go{display:none!important}
+}
 .spinner{width:36px;height:36px;border:4px solid var(--outline-var);border-top-color:var(--primary);
   border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -2760,8 +2800,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <section class="view" id="view-ready">
         <div class="mon-head">
           <h2 class="section">Ready to sell</h2>
-          <div class="mon-acts"><button class="btn tonal" id="rdNewBtn" type="button" onclick="rdOpenForm()"><span aria-hidden="true">+</span> License or cover</button><button class="btn ghost" id="rdCsvBtn" type="button" onclick="exportReadyCsv()" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="rdNewBtn" type="button" onclick="rdOpenForm()"><span aria-hidden="true">+</span> License or cover</button><button class="btn ghost" id="rdPrintBtn" type="button" onclick="printPage()" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="rdCsvBtn" type="button" onclick="exportReadyCsv()" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Ready to sell</b><span id="rdPrintSub"></span></div>
         <p class="hint mon-lede">What you need to keep selling: AHIP and each carrier&rsquo;s certification for the plan year, done before marketing opens on October 1, and your state licenses and E&amp;O cover with the dates they renew. The carriers come from the Medicare Advantage and Part D business on your statements; you mark what&rsquo;s done. Anything expiring, or still to do from August, shows on Home.</p>
         <div class="kpis" id="rdKpis"></div>
         <div class="card chart-card" id="rdFormCard" hidden>
@@ -2797,8 +2838,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="mon-head">
           <h2 class="section">Carrier scorecard</h2>
           <div class="seg" id="scShow" role="group" aria-label="Which carriers"><button data-k="all" class="on" aria-pressed="true">All</button><button data-k="strong" aria-pressed="false">Strong</button><button data-k="watch" aria-pressed="false">Watch</button></div>
-          <div class="mon-acts"><button class="btn ghost" id="scCsvBtn" type="button" onclick="exportScorecardCsv()" title="Download the carrier scorecard as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn ghost" id="scPrintBtn" type="button" onclick="printPage()" title="Print the scorecard, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="scCsvBtn" type="button" onclick="exportScorecardCsv()" title="Download the carrier scorecard as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Carrier scorecard</b><span id="scPrintSub"></span></div>
         <p class="hint mon-lede">Which carriers are good to you after the sale, from your own statements: whether the clients stay, whether the carrier keeps its hands off your advances, pays what it should and on time, and answers when you dispute pay. Worth a look before you place the next client, and before AEP.</p>
         <p class="mon-note" id="scNote" role="note" hidden></p>
         <div class="kpis" id="scKpis"></div>
@@ -3662,8 +3704,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 <script>
 const $ = s => document.querySelector(s);
-const fmt = n => (n=Number(n),!isFinite(n)?'$0.00':((n<0&&Math.round(Math.abs(n)*100)>=1)?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}));
-const fmt0 = n => (n=Number(n),!isFinite(n)?'$0':((n<0&&Math.round(Math.abs(n))>=1)?'-':'')+'$'+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:0}));
+// One formatter each, made once: toLocaleString with options builds a new one on every call, which a big book
+// (thousands of amounts on a page) pays for many times over. Same output.
+const _nf2 = new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}), _nf0 = new Intl.NumberFormat('en-US',{maximumFractionDigits:0});
+const fmt = n => (n=Number(n),!isFinite(n)?'$0.00':((n<0&&Math.round(Math.abs(n)*100)>=1)?'-':'')+'$'+_nf2.format(Math.abs(n)));
+const fmt0 = n => (n=Number(n),!isFinite(n)?'$0':((n<0&&Math.round(Math.abs(n))>=1)?'-':'')+'$'+_nf0.format(Math.abs(n)));
 const cls = n => n<0?'neg':'pos';
 const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;};
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -3887,7 +3932,8 @@ function setRoute(h){
 function applyRoute(){
   const r=parseRoute(location.hash);
   if(!r||!DATA||!DATA.statement_count) return;
-  viewsReady();
+  // Home is drawn by render(); the other views keep filling in behind it. Any other address draws them now.
+  if(r.view!=='welcome') viewsReady();
   _routing=true;
   try{
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
@@ -7916,6 +7962,15 @@ function printYearEnd(){
   try{ window.print(); }catch(e){ done(); }
   setTimeout(()=>{ if(!window.matchMedia||!window.matchMedia('print').matches) done(); },1500);
 }
+// Any page prints as a report (the print rules: only this page, on white, no menu or buttons), so the Scorecard and
+// Ready to sell have a Print / PDF button too. The print heading says what the figures run through and when it was printed.
+function printPage(){ try{ window.print(); }catch(e){} }
+window.addEventListener('beforeprint',()=>{
+  const last=DATA&&DATA.maturity&&DATA.maturity.last_date, d=new Date();
+  const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const sub=(last?'From your statements through '+fmtDate(last)+' \u00b7 ':'')+'printed '+fmtDate(today);
+  ['scPrintSub','rdPrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
+});
 
 // ================= CARRIER CHECK =================
 // DATA.carrier_check comes from aggregate.js (buildCarrierCheck): per carrier, the policies whose pay
