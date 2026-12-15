@@ -194,6 +194,35 @@ const DEMO_READY = (() => {
   ]) st = applyAction(st, o, '2026-08-10').state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY };
+// Made-up Turning 65 list, set around today so every stage shows: people in their window (one who must sign up by
+// the end of this month), one in the Medigap window, two to talk to now, two later, one still on an employer's cover,
+// two enrolled, one whose windows closed and one not going ahead. Spouses and referrals point at demo clients.
+const DEMO_T65 = (() => {
+  const { applyAction } = require('../t65.js');
+  const d = new Date(), today = d.toISOString().slice(0, 10), now = d.getUTCFullYear() * 12 + d.getUTCMonth();
+  const ym = i => `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
+  const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
+  const born = off => ym(now + off - 65 * 12);    // Medicare starts `off` months from now
+  const clients = [...new Set(recs.flatMap(r => r.items.map(i => i.client)))].sort();
+  const of = last => clients.find(c => c.startsWith(last + ',')) || clients[0];
+  let st = null;
+  const add = (o, then) => { const r = applyAction(st, Object.assign({ action: 'add' }, o), today); st = r.state;
+    for (const t of then || []) st = applyAction(st, Object.assign({ id: r.id }, t), today).state; };
+  add({ name: 'Ruth Specimen', born: born(1), rel: 'spouse', who: of('SPECIMEN'), note: 'Wants to keep her doctors at the clinic' }, [{ action: 'stage', stage: 'appt', date: ago(9) }]);
+  add({ name: 'Harold Mock', born: born(2), rel: 'referral', who: of('MOCK') });
+  add({ name: 'June Fiction', born: born(-2), first: true }, [{ action: 'called', date: ago(41) }]);
+  add({ name: 'Walt Example', born: born(-4), rel: 'family', who: of('EXAMPLE') }, [{ action: 'called', date: ago(12) }]);
+  add({ name: 'Margo Tester', born: born(4), rel: 'family', who: of('TESTER') }, [{ action: 'called', date: ago(5) }]);
+  add({ name: 'Rosa Demo', born: born(5), rel: 'referral', who: of('DEMO') });
+  add({ name: 'Glenn Sample', born: born(9), rel: 'spouse', who: of('SAMPLE') });
+  add({ name: 'Ned Placeholder', born: born(14) });
+  add({ name: 'Vera Mock', born: born(-14), partb: ym(now + 7), note: 'Retiring; on the employer plan until then' });
+  add({ name: 'Doris Sample', born: born(-1), rel: 'spouse', who: of('SAMPLE') }, [{ action: 'stage', stage: 'enrolled', plan: 'ma', date: ago(23) }]);
+  add({ name: 'Ike Specimen', born: born(-3), rel: 'referral', who: of('SPECIMEN') }, [{ action: 'stage', stage: 'enrolled', plan: 'mspd', date: ago(80) }]);
+  add({ name: 'Otto Fiction', born: born(-9) }, [{ action: 'called', date: ago(200) }]);
+  add({ name: 'Lena Tester', born: born(3) }, [{ action: 'stage', stage: 'lost' }]);
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65 } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65 };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

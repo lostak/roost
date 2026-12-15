@@ -222,6 +222,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id };
       });
     },
+    '/api/t65': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.t65.applyAction(profile.t65, o);
+        if (core.t65.isEmptyState(r.state)) delete profile.t65; else profile.t65 = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id };
+      });
+    },
     '/api/carrier-map': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

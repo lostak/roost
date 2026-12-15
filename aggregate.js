@@ -13,6 +13,7 @@ const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
 const { buildScorecard } = require('./scorecard.js');
 const { buildReady } = require('./ready.js');
+const { buildT65 } = require('./t65.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 // Formatters made once (toLocaleString with options builds a new one per call); the same output.
@@ -2556,6 +2557,9 @@ function buildSummary(allRecords, config) {
   // Ready to sell (ready.js): the plan year's AHIP and carrier certifications (the carriers from the book's Medicare
   // Advantage and Part D), state licenses and E&O, from the list the agent keeps.
   summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today });
+  // Turning 65 (t65.js): the people about to come onto Medicare the agent keeps, each one's enrollment windows and
+  // where they are now, linked to the client they came through.
+  summary.t65 = buildT65((config.profile || {}).t65, pols, { today: config.today });
   return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.

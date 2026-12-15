@@ -680,7 +680,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -884,7 +884,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -1006,7 +1006,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
   ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
-  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
@@ -1044,7 +1044,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
   ok(/paycal: buildPayCalendar\(records, latestDate, \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
-  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
+  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1083,7 +1083,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const page = html, js = html;
-  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Clients, after Referrals');
+  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65"[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Clients, after Referrals and Turning 65');
   const v = page.slice(page.indexOf('id="view-switches"'), page.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['swYear', 'swCsvBtn', 'swNote', 'swKpis', 'swListCard', 'swListTitle', 'swKind', 'swListHint', 'swTable', 'swMore', 'swFlows', 'swCarriers'])
     ok(v.includes(`id="${id}"`), `the Plan changes view has #${id}`);
@@ -1113,7 +1113,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\$\{fuChkHtml\(it\)\}/.test(js.match(/function fuItemHtml\([\s\S]*?\n\}/)[0]), 'a follow-up shows its Carrier Check note');
   ok(!/onclick/.test(js.slice(js.indexOf('function fuChkHtml('), js.indexOf('function fuItemHtml('))) && /a\.fu-chk-a/.test(js), 'its link carries the carrier as data (a delegated listener opens Carrier Check)');
   ok(rd('desktop/scripts/sync-core.js').includes('"switches.js", "fucheck.js"'), 'the Windows app ships switches.js and fucheck.js');
-  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
+  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
   // the helpers, rendered on synthetic changes
   const one = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1213,10 +1213,10 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   const ok = (c, m) => { assert.ok(c, m); n++; };
   const nav = html.slice(html.indexOf('<nav class="nav" id="nav">'), html.indexOf('</nav>'));
-  const tops = [...nav.matchAll(/<div class="navsec">([^<]+)<\/div>|<div class="navgroup" data-group="([a-z]+)">|\n    <a data-view="([a-z-]+)"/g)]
+  const tops = [...nav.matchAll(/<div class="navsec">([^<]+)<\/div>|<div class="navgroup" data-group="([a-z]+)">|\n    <a data-view="([a-z0-9-]+)"/g)]
     .map(m => m[1] ? '#' + m[1] : m[2] ? '[' + m[2] + ']' : m[3]);
   assert.deepStrictEqual(tops, ['welcome', 'overview', 'review', 'followups', '#Money', '[money]', '[production]', '[taxes]', '#Book', '[book]', '[outlook]', '[analysis]',
-    '#Clients', 'clients', 'referrals', 'switches'], 'the menu: four daily links, then Money, Book and Clients'); n++;
+    '#Clients', 'clients', 'referrals', 't65', 'switches'], 'the menu: four daily links, then Money, Book and Clients'); n++;
   const group = g => { const i = nav.indexOf(`data-group="${g}"`); const b = nav.slice(i, nav.indexOf('</div>\n    </div>', i));
     return { label: (b.match(/<span class="lbl">([^<]+)<\/span><span class="arrow">/) || [])[1], views: [...b.matchAll(/<a data-view="([a-z-]+)"/g)].map(m => m[1]) }; };
   const want = {
@@ -1234,7 +1234,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     assert.deepStrictEqual([...hub.matchAll(/gotoView\('([a-z]+)'\)" role="button"/g)].map(m => m[1]), views.slice(1), `the ${label} overview has a card for each page, in menu order`); n++;
     ok(hub.includes(`id="hubKpis-${g}"`) && (g === 'analysis' || new RegExp(`\\n    ${g}:\\[\\[`).test(html)), `the ${label} overview has its summary strip`);
   }
-  const all = [...nav.matchAll(/data-view="([a-z-]+)"/g)].map(m => m[1]);
+  const all = [...nav.matchAll(/data-view="([a-z0-9-]+)"/g)].map(m => m[1]);
   ok(all.length === new Set(all).size, 'each page is in the menu once');
   ok(!html.includes('id="view-cat-records"') && /const NAV_MOVED=\{'cat-records':'cat-book'\};/.test(html)
     && /else if\(NAV_MOVED\[r\.view\]\)\{ try\{ history\.replaceState\(null,'','#\/'\+NAV_MOVED\[r\.view\]\); \}catch\(e\)\{\} gotoView\(NAV_MOVED\[r\.view\]\); \}/.test(html),
@@ -1259,7 +1259,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/view:'scorecard'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'the tour shows it');
   ok(/summary\.scorecard = buildScorecard\(pols, latestDate, \{ check: carrierCheck, paycal: summary\.paycal, cbwatch: summary\.cbwatch, disputes \}\);\n/.test(read('aggregate.js')), 'the summary carries it');
   ok(read('desktop/scripts/sync-core.js').includes('"scorecard.js"'), 'the Windows app ships scorecard.js');
-  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
+  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
   ok(/"test": "[^"]*node test\/scorecard\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   // the page's helpers, run against a made-up scorecard
   const start = html.indexOf('var _scShow='), end = html.indexOf('function scorecardCsvRows(');
@@ -1334,6 +1334,70 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   for (const f of ['ready.js', 'test/ready.test.js', 'scorecard.js', 'test/scorecard.test.js']) {
     const hs = path.join(__dirname, '..', '..', 'HiStak', f);
     if (fs.existsSync(hs)) ok(fs.readFileSync(hs, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
+  }
+}
+// Turning 65 (t65.js -> DATA.t65; the same view as HiStak's): the people about to come onto Medicare, their windows, and
+// Home's card. The same files and tests as HiStak's.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const plural = (k, a, b) => k + ' ' + (k === 1 ? a : b);
+  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;<\/span><span class="lbl">Turning 65<\/span><\/a>/.test(html), 'Turning 65 is under Clients, after Referrals');
+  const v = html.slice(html.indexOf('id="view-t65"'), html.indexOf('<!-- CLIENTS -->'));
+  ok(['t6Show', 't6NewBtn', 't6PrintBtn', 't6CsvBtn', 't6PrintSub', 't6Kpis', 't6FormCard', 't6Form', 't6Name', 't6BornM', 't6BornY', 't6Rel', 't6Who', 't6Clients', 't6NoteIn', 't6First', 't6Delay', 't6PbM', 't6PbY', 't6DelBtn', 't6YearCard', 't6Months', 't6ListCard', 't6List', 't6Legend', 't6MoreBar'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, summary, form, year ahead and list');
+  ok(/<h2 class="section">Turning 65<\/h2>/.test(v) && /no Medicare number, no full date of birth/.test(v), 'a heading, and the page says what it keeps');
+  ok(/\(\)=>renderReady\(\),\n  \(\)=>renderT65\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/label:'Turning 65: [^']+',ic:'&#9788;',run:\(\)=>gotoView\('t65'\)/.test(html) && /view:'t65'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
+  ok(/<div class="wel-sectlab" id="welT6Lab" hidden>Turning 65<\/div>\n\s*<div class="card wel-t6" id="welT6" hidden><\/div>/.test(html) && /renderT6Home\(\);   \/\/ people turning 65/.test(html), 'Home has a Turning 65 card, hidden when no one is near a window');
+  ok(/\['scPrintSub','rdPrintSub','t6PrintSub'\]/.test(html), 'the print heading says when it was printed');
+  ok(/summary\.t65 = buildT65\(\(config\.profile \|\| \{\}\)\.t65, pols, \{ today: config\.today \}\);/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/if \(url === '\/api\/t65' && req\.method === 'POST'\) \{\n\s*return handleT65\(req, res\);/.test(read('server.js')) && /t65\.applyAction\(profile\.t65, o\)/.test(read('server.js')), 'the desktop saves it in the profile');
+  ok(/'\/api\/t65': function \(init\) \{[\s\S]*?core\.t65\.applyAction\(profile\.t65, o\)/.test(read('mobile/mobile-runtime.js')) && /t65: __req\('t65\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');
+  ok(read('desktop/scripts/sync-core.js').includes('"t65.js"'), 'the Windows app ships t65.js');
+  ok(/"test": "[^"]*node test\/t65\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
+  ok(/\['\/api\/t65', \{ action: 'add'/.test(read('test/data-cache-server.test.js')), 'a Turning 65 change drops the /api/data cache (data-cache-server test)');
+  const start = html.indexOf('let _t6Busy=false'), end = html.indexOf('function renderT65(');
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
+  const D = { today: '2026-12-15', month: '2026-12', call_days: 30, aep: { start: '2027-10-15', end: '2027-12-07' }, rels: { spouse: 'Spouse or partner of', referral: 'Referred by' },
+    plans: { ma: 'Medicare Advantage', ms: 'Medicare Supplement', mspd: 'Medicare Supplement + Part D' },
+    totals: { people: 3, window: 1, medigap: 0, soon: 1, due: 1, enrolled_year: 1, by_plan: { mspd: 1 }, signup_month: 1 } };
+  const T = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'MONTHS', 'titleize', 'rdPill', `${html.slice(start, end)}; return { t6Row, t6Kpis, t6Key, t6Strip, t6MonthsHtml, t6Ago, t6In };`)(
+    esc, fmtDate, plural, () => '2026-12-15', { t65: D }, MON, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
+  eq([T.t6Ago(0), T.t6Ago(1), T.t6Ago(9), T.t6In(0), T.t6In(16), T.t6In(-2)], ['today', 'yesterday', '9 days ago', 'today', 'in 16 days', '2 days ago'], 'when, in words');
+  const p = { id: 'p1', name: 'Ruth <Sample>', born: '1962-01', turns65: '2027-01', phase: 'window', phase_label: 'In their window', stage: 'appt', stage_label: 'Appointment set',
+    rel: 'spouse', who: 'SAMPLE, ALICE', client: 'SAMPLE, ALICE', called: '2026-12-06', since_call: 9, due: false, signup_by: '2026-12-31', cover_from: '2027-01-01',
+    window: { start: '2026-10-01', end: '2027-04-30', kind: 'iep' }, medigap: { start: '2027-01-01', end: '2027-06-30' }, talk_from: '2026-07-01', note: 'After <4>',
+    next: 'Sign up by Dec 31, 2026 for cover from Jan 1, 2027.', strip: { from: '2026-07', to: '2027-06', win: ['2026-10', '2027-04'], medigap: ['2027-01', '2027-06'], cover: '2027-01', now: '2026-12' } };
+  const row = T.t6Row(D, p);
+  ok(row.includes('<b class="t6-name">Ruth &lt;Sample></b>') && row.includes('Turns 65 in Jan 2027') && row.includes('Appointment set') && row.includes('last call 9 days ago'), 'a person: escaped, when they turn 65, the stage and the last call');
+  ok(row.includes('Spouse or partner of <a href="#/client/SAMPLE%2C%20ALICE" class="t6-cli" data-client="SAMPLE%2C%20ALICE">SAMPLE, ALICE</a>'), 'the client they came through links to the client page');
+  ok(row.includes('<small>Sign up by</small><b>Dec 31</b><small>in 16 days</small>') && row.includes('<p class="t6-note">After &lt;4></p>'), 'the date that matters, and the note');
+  ok(row.includes('data-act="called" data-id="p1">Log a call</button>') && /<select class="sel t6-stage" data-act="stage" data-id="p1" aria-label="Stage: Ruth &lt;Sample>">/.test(row) && row.includes('<option value="appt" selected>') && row.includes('<option value="enrolled:mspd">Enrolled: Medicare Supplement + Part D</option>'), 'Log a call, a labelled stage picker (the plan with Enrolled), Edit');
+  ok(!/onclick|style=/.test(row), 'no inline handlers or styles (a delegated listener runs the buttons)');
+  const strip = T.t6Strip(p);
+  eq((strip.match(/class="t6-c/g) || []).length, 12, 'the strip: twelve months');
+  ok(/<span class="t6-c cv"><i><\/i><i><\/i><em>J<\/em><\/span>/.test(strip.replace(/t6-c w g cv/, 't6-c cv')) && strip.includes('t6-c w now') && strip.includes('aria-label="Initial Enrollment Period Oct 2026 to Apr 2027; Medigap with no health questions Jan 2027 to Jun 2027; cover from Jan 2027"'), 'the window, Medigap, the first month of cover and this month, described for a screen reader');
+  const done = T.t6Row(D, Object.assign({}, p, { phase: 'enrolled', phase_label: 'Enrolled', stage: 'enrolled', plan: 'mspd', plan_label: 'Medicare Supplement + Part D', enrolled: '2026-11-20', due: false }));
+  ok(!done.includes('Log a call') && done.includes('<option value="enrolled:mspd" selected>') && done.includes('<small>Enrolled</small><b>Nov 20</b><small>Medicare Supplement + Part D</small>'), 'enrolled: no call to log, the plan picked');
+  const due = T.t6Row(D, Object.assign({}, p, { called: null, since_call: null, due: true, rel: 'referral', who: 'Bob <Friend>', client: null }));
+  ok(due.includes('<span class="t6-due">not called yet</span>') && due.includes('Referred by Bob &lt;Friend>'), 'due a call; a referrer not in the book, as typed');
+  eq(T.t6Key(D, Object.assign({}, p, { phase: 'later', talk_from: '2027-03-01' })), { lab: 'Talk from', d: '2027-03-01', sub: 'Mar 2027' }, 'later: when to start talking');
+  eq(T.t6Key(D, Object.assign({}, p, { phase: 'missed' })).lab, 'Next AEP', 'windows closed: the next AEP');
+  const k = T.t6Kpis(Object.assign({ people: [p] }, D));
+  ok(k.includes('In a window') && k.includes('1 must sign up this month') && k.includes('Due a call') && k.includes('Enrolled in 2026') && k.includes('1 Supplement + Part D'), 'the summary cards');
+  const M = T.t6MonthsHtml({ months: [{ month: '2026-12', label: 'Dec', year: 2026, starting: 0, opening: 1 }, { month: '2027-01', label: 'Jan', year: 2027, starting: 2, opening: 0 }] });
+  ok(M.includes('<i class="t6-h0"></i>') && M.includes('<i class="t6-h10"></i>') && M.includes('Jan &rsquo;27') && !/style=/.test(M), 'the year ahead: bars by class (no inline style), the year marked');
+  ok(/\.t6-m-bar i\.t6-h10\{height:100%\}/.test(html), '... with a class for each height');
+  const hs = html.indexOf('function t6HomeHtml('), he = html.indexOf('function renderT6Home(');
+  const H = new Function('esc', 'chkPlural', 'rdPill', 'T6_PILL', `${html.slice(hs, he)}; return t6HomeHtml;`)(esc, plural, (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`, { window: 'due', soon: 'todo' });
+  const card = H({ count: 5, due: 2, window: 3, more: 1, rows: [{ id: 'p1', name: 'Ruth <S>', phase: 'window', tag: 'In their window', text: 'Sign up by Dec 31.' }] });
+  ok(card.includes('3 people in an enrollment window') && card.includes('2 people are due a call') && card.includes('<b>Ruth &lt;S></b>') && card.includes('And 1 more on <a class="t6h-open"'), 'Home: who\'s in a window, who\'s due a call, the rest counted');
+  ok(H({ count: 1, due: 0, window: 0, more: 0, rows: [] }).includes('1 person to talk to now'), 'Home: no one in a window yet, someone to talk to');
+  for (const f of ['t65.js', 'test/t65.test.js']) {
+    const hsf = path.join(__dirname, '..', '..', 'HiStak', f);
+    if (fs.existsSync(hsf)) ok(fs.readFileSync(hsf, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
   }
 }
 console.log(`ui-wiring: ${n} checks passed`);

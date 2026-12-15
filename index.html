@@ -663,6 +663,81 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .rd-add-f{flex-basis:100%}
   .rdh-go{grid-template-columns:minmax(0,1fr);row-gap:5px}
 }
+/* Turning 65 (t65.js): the people about to come onto Medicare and their enrollment windows */
+#t6FormCard,#t6YearCard,#t6ListCard{margin-bottom:18px}
+#t6FormCard[hidden],#t6YearCard[hidden],#t6Form [hidden]{display:none}
+#t6FormCard h3{margin:0 0 12px}
+.t6-checks{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 22px}
+.t6-check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--on-surface);cursor:pointer}
+.t6-check input{width:17px;height:17px;margin:0;accent-color:var(--primary)}
+.t6-pair{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
+#t6DelBtn{margin-left:auto}
+.t6-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:12px;align-items:end}
+.t6-m{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.t6-m-bar{width:100%;max-width:38px;height:64px;display:flex;align-items:flex-end;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.t6-m-bar i{display:block;width:100%;height:0;background:var(--primary);border-radius:8px 8px 0 0}
+.t6-m-bar i.t6-h1{height:10%}.t6-m-bar i.t6-h2{height:20%}.t6-m-bar i.t6-h3{height:30%}.t6-m-bar i.t6-h4{height:40%}.t6-m-bar i.t6-h5{height:50%}.t6-m-bar i.t6-h6{height:60%}.t6-m-bar i.t6-h7{height:70%}.t6-m-bar i.t6-h8{height:80%}.t6-m-bar i.t6-h9{height:90%}.t6-m-bar i.t6-h10{height:100%}
+.t6-m b{font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
+.t6-m b.zero{color:var(--on-surface-var);font-weight:500}
+.t6-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
+.t6-m small.yr{font-weight:700;color:var(--on-surface)}
+.t6-m.now .t6-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.t6-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12.5px;color:var(--on-surface-var)}
+.t6-legend span{display:inline-flex;align-items:center;gap:6px}
+.t6-sw{display:inline-block;width:18px;height:7px;border-radius:4px;background:var(--primary)}
+.t6-sw.g{background:var(--gold)}
+.t6-sw.now{height:14px;width:14px;border-radius:4px;background:transparent;border:2px solid var(--on-surface)}
+.t6-list{list-style:none;margin:10px 0 0;padding:0}
+.t6-row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:start;gap:8px 16px;padding:14px 0;border-top:1px solid var(--outline-var)}
+.t6-row:first-child{border-top:none}
+.t6-row .rd-pill{margin-top:2px}
+.t6-main{min-width:0}
+.t6-main b.t6-name{display:block;font-size:15px;overflow-wrap:anywhere}
+.t6-sub{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--on-surface-var);overflow-wrap:anywhere}
+.t6-sub a{color:var(--primary);font-weight:600;text-decoration:none}
+.t6-sub a:hover,.t6-sub a:focus-visible{text-decoration:underline}
+.t6-sub .t6-due{color:var(--neg);font-weight:600}
+.t6-next{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface)}
+.t6-note{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--on-surface-var);font-style:italic;overflow-wrap:anywhere}
+.t6-strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:10px;max-width:420px}
+.t6-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 0 2px;border-radius:6px;min-width:0}
+.t6-c i{display:block;width:100%;height:6px;border-radius:3px;background:var(--surface-3)}
+.t6-c.w i:first-child{background:var(--primary)}
+.t6-c.g i:nth-child(2){background:var(--gold)}
+.t6-c em{font-style:normal;font-size:10.5px;line-height:1.2;color:var(--on-surface-var)}
+.t6-c.cv em{font-weight:800;color:var(--on-surface)}
+.t6-c.now{box-shadow:inset 0 0 0 2px var(--on-surface)}
+.t6-key{text-align:right;white-space:nowrap}
+.t6-key small{display:block;font-size:11.5px;color:var(--on-surface-var)}
+.t6-key b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.t6-acts{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.t6-acts .btn{padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.t6-acts .t6-stage{width:auto;flex:0 1 230px;min-width:0;padding:6px 8px;font-size:12.5px}
+.t6-more{margin-top:10px}
+.t6-n{font-variant-numeric:tabular-nums;opacity:.8;margin-left:4px}
+#view-t65 .mon-foot a{color:var(--primary);font-weight:600}
+/* Home: turning 65 */
+.wel-t6{padding:16px 18px}
+.wel-t6[hidden],#welT6Lab[hidden]{display:none}
+.wel-t6 .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
+.wel-t6 .rh-foot a:hover,.wel-t6 .rh-foot a:focus-visible{text-decoration:underline}
+@media(max-width:640px){
+  #t6Kpis{grid-template-columns:1fr 1fr;gap:10px}
+  #t6Kpis .card{padding:14px}
+  #t6Kpis .kpi .val{font-size:20px}
+  #t6Show{order:3;flex-basis:100%;display:flex}
+  #t6Show button{flex:1 1 auto;padding:8px 4px}
+  .t6-months{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:12px}
+  .t6-m-bar{height:44px}
+  .t6-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .t6-row .rd-pill{grid-column:1/-1;grid-row:1}
+  .t6-main{grid-column:1;grid-row:2}
+  .t6-key{grid-column:2;grid-row:2}
+  .t6-acts{grid-column:1/-1;flex-wrap:nowrap}
+  .t6-acts .t6-stage{flex:1 1 auto}
+  .t6-strip{max-width:none}
+  .t6-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
 #scTableCard{margin-bottom:18px}
 #view-scorecard .tablecard table{min-width:0;width:100%}
 table.sc-t td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
@@ -1049,7 +1124,7 @@ body.dark .rangebar input[type=date]{color-scheme:dark}
   .view.active .mon-print-head b{display:block;font-size:20px}
   .view.active .mon-print-head span{font-size:12.5px}
   .view.active h2,.view.active h3{break-after:avoid}
-  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
+  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .t6-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
   .view.active .card{margin-bottom:12px!important}
   .view.active .kpis{gap:8px!important}
   .view.active .grid2{gap:12px!important}
@@ -2054,6 +2129,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="navsec">Clients</div>
     <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
     <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
+    <a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;</span><span class="lbl">Turning 65</span></a>
     <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
     <a href="#" onclick="openContact();return false;" style="margin-top:8px;border-top:1px solid var(--glass-brd);padding-top:12px"><span class="ic">&#9993;&#65038;</span><span class="lbl">Contact / feedback</span></a>
   </nav>
@@ -2122,6 +2198,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="card wel-rd" id="welRd" hidden></div>
         <div class="wel-sectlab" id="welScLab" hidden>Carriers to watch</div>
         <div class="card wel-sc" id="welSc" hidden></div>
+        <div class="wel-sectlab" id="welT6Lab" hidden>Turning 65</div>
+        <div class="card wel-t6" id="welT6" hidden></div>
         <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
         <div class="card wel-ref" id="welRef" hidden></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
@@ -3638,6 +3716,48 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <p class="hint mon-foot">How it&rsquo;s counted: earned is each referred client&rsquo;s net commission so far (initial commission, residual, less chargebacks); residual a year is their policies in force at the pace they pay. A household line is any policy in force: a Medicare plan (Medicare Advantage, Med Supp or Part D), dental / vision, hospital or life. &ldquo;Usually pays&rdquo; is the middle of the initial commissions on that line in your last two years. Names you note are saved with your settings, each client by a coded id rather than their name.</p>
       </section>
 
+      <!-- TURNING 65 (t65.js; the same view as HiStak's) -->
+      <section class="view" id="view-t65">
+        <div class="mon-head">
+          <h2 class="section">Turning 65</h2>
+          <div class="seg" id="t6Show" role="group" aria-label="Who to show"><button data-k="now" class="on" aria-pressed="true">Act now</button><button data-k="later" aria-pressed="false">Later</button><button data-k="closed" aria-pressed="false">Done</button><button data-k="all" aria-pressed="false">All</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="t6NewBtn" type="button" onclick="t6OpenForm()"><span aria-hidden="true">+</span> Person</button><button class="btn ghost" id="t6PrintBtn" type="button" onclick="printPage()" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="t6CsvBtn" type="button" onclick="exportT65Csv()" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Turning 65</b><span id="t6PrintSub"></span></div>
+        <p class="hint mon-lede">The people about to come onto Medicare: a client&rsquo;s spouse, a referral, a friend of the family. From the month each one turns 65, their windows: when to start talking, when to sign up for cover from the first day, when the window closes, and how long a Medigap plan comes with no health questions. Who&rsquo;s in a window, or due a call, shows on Home.</p>
+        <div class="kpis" id="t6Kpis"></div>
+        <div class="card chart-card" id="t6FormCard" hidden>
+          <h3 id="t6FormTitle">Add a person turning 65</h3>
+          <form class="dp-form" id="t6Form" onsubmit="t6Save();return false" novalidate>
+            <label class="dp-field"><span>Name</span><input id="t6Name" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Ruth Sample"></label>
+            <div class="dp-field"><span id="t6BornL">Born (month and year)</span><div class="t6-pair"><select id="t6BornM" class="sel" aria-label="Month born"></select><input id="t6BornY" class="numbox" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year born"></div></div>
+            <label class="dp-field"><span>How you know them</span><select id="t6Rel" class="sel" onchange="t6RelChange()"><option value="">A lead of your own</option><option value="spouse">Spouse or partner of</option><option value="family">Family of</option><option value="referral">Referred by</option></select></label>
+            <label class="dp-field" id="t6WhoF"><span>Who (a client, or another name)</span><input id="t6Who" class="numbox" maxlength="60" autocomplete="off" list="t6Clients" placeholder="Start typing a client"></label>
+            <label class="dp-field dp-wide"><span>Note</span><input id="t6NoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="Best time to call, what matters to them"></label>
+            <div class="t6-checks">
+              <label class="t6-check"><input type="checkbox" id="t6First"> Born on the 1st of the month (Medicare starts a month earlier)</label>
+              <label class="t6-check"><input type="checkbox" id="t6Delay" onchange="t6DelayChange()"> Putting off Part B (still working, on an employer&rsquo;s cover)</label>
+            </div>
+            <div class="dp-field" id="t6PbF"><span>Part B starts</span><div class="t6-pair"><select id="t6PbM" class="sel" aria-label="Month Part B starts"></select><input id="t6PbY" class="numbox" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year Part B starts"></div></div>
+            <datalist id="t6Clients"></datalist>
+            <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" onclick="t6CloseForm()">Cancel</button><p class="dp-msg" id="t6Msg" role="status"></p><button class="btn ghost" id="t6DelBtn" type="button" onclick="t6Delete()" hidden>Delete</button></div>
+          </form>
+        </div>
+        <div class="card chart-card" id="t6YearCard">
+          <div class="rd-head"><h3>The year ahead</h3><span class="rd-when" id="t6YearWhen"></span></div>
+          <p class="hint">How many people on your list start Medicare each month.</p>
+          <div class="t6-months" id="t6Months"></div>
+        </div>
+        <div class="card chart-card" id="t6ListCard">
+          <h3 id="t6ListTitle">Act now</h3>
+          <p class="hint" id="t6ListHint"></p>
+          <p class="t6-legend" id="t6Legend"><span><i class="t6-sw" aria-hidden="true"></i>Medicare Advantage / Part D window</span><span><i class="t6-sw g" aria-hidden="true"></i>Medigap, no health questions</span><span><i class="t6-sw now" aria-hidden="true"></i>this month</span></p>
+          <ul class="t6-list" id="t6List"></ul>
+          <div class="t6-more" id="t6MoreBar" hidden><button class="btn ghost" type="button" data-act="more" id="t6MoreBtn">Show everyone</button></div>
+        </div>
+        <p class="hint mon-foot">How it works: Medicare can start on the 1st of the month someone turns 65 (the month before, if their birthday is on the 1st). Their Initial Enrollment Period is seven months: the three months before that month, the month itself and the three after. Signed up in the months before, cover starts on the 1st of that month; signed up later in the window, on the 1st of the month after. Medicare Advantage and Part D are chosen in the same window. Medigap open enrollment runs six months from the month Part B starts: any Medigap plan, with no health questions. Someone still working on an employer&rsquo;s cover can put Part B off; their windows then follow Part B (Medicare Advantage or Part D up to two months after the employer cover ends). Someone who joins Medicare Advantage when they first get Medicare has a year to change their mind and take a Medigap plan with no health questions. After that, the next chance is the Annual Enrollment Period, October 15 to December 7, and a Medigap plan may ask health questions; some states give more Medigap rights, which this doesn&rsquo;t know. A person is due a call when they&rsquo;re in or near their window and no call is logged for 30 days. Nothing here checks with Medicare or Social Security: it&rsquo;s your own list, saved with your settings, with only a name and the month and year someone was born &mdash; no Medicare number, no full date of birth. Who they came through is on <a href="#/referrals" onclick="gotoView('referrals');return false">Referrals</a>; the season&rsquo;s targets on <a href="#/season" onclick="gotoView('season');return false">AEP &amp; OEP</a>.</p>
+      </section>
+
       <!-- CLIENTS -->
       <section class="view" id="view-clients">
         <h2 class="section">Clients &amp; households</h2>
@@ -4206,6 +4326,7 @@ const VIEW_STEPS=[
   ()=>renderDisputes(),
   ()=>renderScorecard(),
   ()=>renderReady(),
+  ()=>renderT65(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -5763,6 +5884,7 @@ function renderWelcome(){
     ].map(kpi).join(''));
   }
   renderRdHome();   // licenses, AHIP and certifications to do
+  renderT6Home();   // people turning 65 in or near their enrollment window
   renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
@@ -5834,6 +5956,7 @@ const TOUR_STEPS=[
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Book</b> in the menu.',view:'value'},
   {ic:'&#10026;',t:'Carrier scorecard',b:'Which carriers are good to you after the sale, from your own statements: whether clients stay, whether advances are kept, whether the carrier pays right and on time, and whether it answers your disputes. Each carrier gets a grade, with what it pays you and what could still come back. Under <b>Book</b> in the menu.',view:'scorecard'},
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
+  {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. Under <b>Clients</b> in the menu.',view:'t65'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
@@ -6058,7 +6181,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -7969,7 +8092,7 @@ window.addEventListener('beforeprint',()=>{
   const last=DATA&&DATA.maturity&&DATA.maturity.last_date, d=new Date();
   const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const sub=(last?'From your statements through '+fmtDate(last)+' \u00b7 ':'')+'printed '+fmtDate(today);
-  ['scPrintSub','rdPrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
+  ['scPrintSub','rdPrintSub','t6PrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
 });
 
 // ================= CARRIER CHECK =================
@@ -8643,6 +8766,240 @@ function renderRdHome(){
   // every line opens Ready to sell
   const box=document.getElementById('welRd'); if(!box) return;
   box.addEventListener('click',e=>{ const a=e.target.closest('a.rdh-go, a.rdh-open'); if(!a) return; e.preventDefault(); gotoView('ready'); });
+})();
+
+// ================= TURNING 65 =================
+// DATA.t65 comes from t65.js (buildT65, the same file in Roost and HiStak): the people about to come onto Medicare
+// that you keep, each one's enrollment windows from the month they turn 65, where they are now and the next step.
+// You add people and log calls; it's saved with your settings (/api/t65).
+let _t6Busy=false, _t6Edit=null, _t6Show='now', _t6All=false;
+const T6_SHOW={now:['window','medigap','soon'],later:['later','working'],closed:['enrolled','missed','lost'],all:null};
+const T6_TITLE={now:'Act now',later:'Later',closed:'Done',all:'Everyone'};
+const T6_HINT={now:'In their window, in the Medigap window, or opening within six months: the people worth a call now, the window closing soonest first.',
+  later:'Their windows open more than six months from now, or they&rsquo;re still on an employer&rsquo;s cover. Each comes up under Act now six months before.',
+  closed:'Enrolled, not going ahead, or their first windows have closed.',all:'Everyone on your list, the most urgent first.'};
+const T6_PILL={window:'due',medigap:'due',soon:'todo',later:'skipped',working:'skipped',missed:'late',enrolled:'done',lost:'skipped'};
+const T6_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const T6_MAX=40;
+function t6Data(){ const t=isoToday(); return (DATA&&DATA.t65)||{today:t,month:t.slice(0,7),people:[],months:[],stages:{},plans:{},rels:{},phases:{},aep:{},call_days:30,
+  totals:{people:0,open:0,window:0,medigap:0,soon:0,later:0,missed:0,enrolled:0,lost:0,due:0,enrolled_year:0,by_plan:{},signup_month:0},home:null}; }
+function t6Say(msg,bad){ const m=$('#t6Msg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function t6Month(ym){ const p=String(ym||'').split('-').map(Number); return p[1]?`${MONTHS[p[1]-1]} ${p[0]}`:''; }
+function t6Ago(d){ return d===0?'today':d===1?'yesterday':`${d} days ago`; }
+function t6In(d){ return d===0?'today':d===1?'tomorrow':d<0?`${-d} days ago`:`in ${d} days`; }
+function t6Days(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
+// The date that matters most for where a person is now, for the right of their row.
+function t6Key(D,p){
+  const at=(lab,d,sub)=>({lab,d,sub:sub==null?t6In(t6Days(D.today,d)):sub});
+  switch(p.phase){
+    case 'window': return p.signup_by?at('Sign up by',p.signup_by):at('Window closes',p.window.end);
+    case 'medigap': return at('Medigap until',p.medigap.end);
+    case 'soon': return at('Window opens',p.window.start);
+    case 'later': case 'working': return at('Talk from',p.talk_from,t6Month(p.talk_from.slice(0,7)));
+    case 'missed': return D.aep&&D.aep.start?at('Next AEP',D.aep.start):null;
+    case 'enrolled': return p.enrolled?at('Enrolled',p.enrolled,p.plan_label||''):null;
+    default: return null;
+  }
+}
+// Twelve months, from the month to start talking to the end of Medigap open enrollment: the Medicare Advantage /
+// Part D window on the top line, Medigap with no health questions below, the first month of cover in bold, this
+// month boxed.
+function t6Strip(p){
+  const S=p.strip||{}; if(!S.from) return '';
+  let y=Number(S.from.slice(0,4)), m=Number(S.from.slice(5,7))-1; const cells=[];
+  for(let i=0;i<12;i++){
+    const ym=`${y}-${String(m+1).padStart(2,'0')}`, w=ym>=S.win[0]&&ym<=S.win[1], g=ym>=S.medigap[0]&&ym<=S.medigap[1];
+    cells.push(`<span class="t6-c${w?' w':''}${g?' g':''}${ym===S.cover?' cv':''}${ym===S.now?' now':''}"><i></i><i></i><em>${MONTHS[m].charAt(0)}</em></span>`);
+    if(++m>11){ m=0; y++; }
+  }
+  const lab=`${p.window.kind==='sep'?'Window after employer cover':'Initial Enrollment Period'} ${t6Month(S.win[0])} to ${t6Month(S.win[1])}; Medigap with no health questions ${t6Month(S.medigap[0])} to ${t6Month(S.medigap[1])}; cover from ${t6Month(S.cover)}`;
+  return `<div class="t6-strip" role="img" aria-label="${esc(lab)}" title="${esc(lab)}">${cells.join('')}</div>`;
+}
+function t6Who(p){
+  if(!p.rel||!p.who) return '';
+  const rel=esc((t6Data().rels||{})[p.rel]||'');
+  return p.client?`${rel} <a href="#/client/${encodeURIComponent(p.client)}" class="t6-cli" data-client="${encodeURIComponent(p.client)}">${titleize(p.client)}</a>`:`${rel} ${esc(p.who)}`;
+}
+function t6Row(D,p){
+  const now=D.month||'', t65=p.turns65||'';
+  const bits=[`${t65<now?'Turned':t65===now?'Turns':'Turns'} 65 ${t65===now?'this month':'in '+t6Month(t65)}${p.first?' (born on the 1st)':''}`];
+  const who=t6Who(p); if(who) bits.push(who);
+  if(p.delayed&&p.phase!=='enrolled') bits.push(`Part B from ${t6Month(p.partb)}`);
+  if(p.stage==='contacted'||p.stage==='appt') bits.push(esc(p.stage_label));
+  if(p.called) bits.push(`${p.due?'<span class="t6-due">':''}last call ${t6Ago(p.since_call)}${p.due?'</span>':''}`);
+  else if(p.due) bits.push('<span class="t6-due">not called yet</span>');
+  const K=t6Key(D,p);
+  const key=K?`<div class="t6-key"><small>${esc(K.lab)}</small><b>${esc(fmtDate(K.d).replace(/, \d{4}$/,''))}</b><small>${esc(K.sub)}</small></div>`:'<div class="t6-key"></div>';
+  const opts=[['new','Not contacted'],['contacted','Contacted'],['appt','Appointment set'],...Object.entries(D.plans||{}).map(([k,v])=>['enrolled:'+k,'Enrolled: '+v]),['lost','Not going ahead']];
+  const cur=p.stage==='enrolled'?(p.plan?'enrolled:'+p.plan:'enrolled'):p.stage;
+  if(cur==='enrolled') opts.splice(3,0,['enrolled','Enrolled']);
+  const open=p.stage!=='enrolled'&&p.stage!=='lost';
+  return `<li class="t6-row t6-p-${esc(p.phase)}">${rdPill(T6_PILL[p.phase]||'todo',p.phase_label)}`
+    +`<div class="t6-main"><b class="t6-name">${esc(p.name)}</b><span class="t6-sub">${bits.join(' &middot; ')}</span>`
+    +`<p class="t6-next">${esc(p.next)}</p>${p.note?`<p class="t6-note">${esc(p.note)}</p>`:''}${t6Strip(p)}</div>${key}`
+    +`<div class="t6-acts">${open?`<button class="btn tonal" type="button" data-act="called" data-id="${esc(p.id)}">Log a call</button>`:''}`
+    +`<select class="sel t6-stage" data-act="stage" data-id="${esc(p.id)}" aria-label="Stage: ${esc(p.name)}">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>`
+    +`<button class="btn ghost" type="button" data-act="edit" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button></div></li>`;
+}
+function t6Kpis(D){
+  const T=D.totals||{}, P=D.people||[], inWin=(T.window||0)+(T.medigap||0);
+  const first=P.find(p=>p.phase==='window'||p.phase==='medigap'), opens=P.find(p=>p.phase==='soon');
+  const plans=Object.entries(T.by_plan||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${esc(((D.plans||{})[k]||'other').replace('Medicare Supplement','Supplement'))}`);
+  const yr=String(D.today||isoToday()).slice(0,4);
+  return [
+    ['In a window',String(inWin),T.signup_month?`${chkPlural(T.signup_month,'must sign up','must sign up')} this month for cover next month`:first?`${esc(first.name)}&rsquo;s closes ${esc(fmtDate(first.phase==='medigap'?first.medigap.end:first.window.end))}`:'no one right now',inWin?' gold':''],
+    ['Talk now',String(T.soon||0),opens?`${esc(opens.name)}&rsquo;s window opens ${esc(fmtDate(opens.window.start))}`:'windows opening within six months',''],
+    ['Due a call',String(T.due||0),T.due?`in or near a window, no call in ${D.call_days||30} days`:P.length?'everyone near a window has had a call':'add the people you know turning 65',T.due?' gold':''],
+    [`Enrolled in ${yr}`,String(T.enrolled_year||0),plans.length?plans.join(', '):`of ${chkPlural(T.people||0,'person','people')} on your list`,''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+}
+function t6MonthsHtml(D){
+  const M=D.months||[], top=Math.max(1,...M.map(m=>m.starting));
+  return M.map((m,i)=>`<div class="t6-m${i===0?' now':''}" title="${esc(`${T6_MONTHS[Number(m.month.slice(5))-1]} ${m.year}: Medicare starts for ${m.starting}; ${m.opening} window${m.opening===1?'':'s'} open`)}">`
+    +`<b class="${m.starting?'':'zero'}">${m.starting}</b><span class="t6-m-bar" aria-hidden="true"><i class="t6-h${Math.round(m.starting/top*10)}"></i></span>`
+    +`<small class="${i===0||m.label==='Jan'?'yr':''}">${esc(m.label)}${i===0||m.label==='Jan'?` &rsquo;${String(m.year).slice(2)}`:''}</small></div>`).join('');
+}
+function renderT65(){
+  const box=$('#t6List'); if(!box) return;
+  const D=t6Data(), P=D.people||[], T=D.totals||{};
+  $('#t6Kpis').innerHTML=t6Kpis(D);
+  const yc=$('#t6YearCard'); yc.hidden=!P.length;
+  if(P.length){ $('#t6Months').innerHTML=t6MonthsHtml(D); const n=(D.months||[]).reduce((s,m)=>s+m.starting,0);
+    $('#t6YearWhen').textContent=`${chkPlural(n,'person starts','people start')} Medicare in the next 12 months`; }
+  const counts={now:T.open||0,later:T.later||0,closed:(T.enrolled||0)+(T.missed||0)+(T.lost||0),all:T.people||0};
+  document.querySelectorAll('#t6Show button').forEach(b=>{ const on=b.dataset.k===_t6Show; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+    b.innerHTML=`${T6_TITLE[b.dataset.k]}<span class="t6-n">${counts[b.dataset.k]}</span>`; });
+  const keep=T6_SHOW[_t6Show], rows=keep?P.filter(p=>keep.includes(p.phase)):P;
+  $('#t6ListTitle').textContent=T6_TITLE[_t6Show];
+  $('#t6ListHint').innerHTML=T6_HINT[_t6Show];
+  $('#t6Legend').hidden=!rows.length;
+  const shown=_t6All?rows:rows.slice(0,T6_MAX);
+  box.innerHTML=rows.length?shown.map(p=>t6Row(D,p)).join('')
+    :!P.length?`<li class="rd-empty"><b>No one on your list yet.</b> Add the people you know who are turning 65: a client&rsquo;s spouse, a referral, someone from a seminar. Put in the month and year they were born, and the page works out their windows and tells you when to call. <button class="btn tonal" type="button" data-act="new">Add a person</button></li>`
+    :_t6Show==='now'?`<li class="rd-empty"><b>No one to call about Medicare right now.</b> No one on your list is in a window or six months from one. ${T.later?`${chkPlural(T.later,'person comes','people come')} up later.`:''}</li>`
+    :`<li class="rd-empty">No one here.</li>`;
+  const mb=$('#t6MoreBar'); mb.hidden=rows.length<=T6_MAX||_t6All; $('#t6MoreBtn').textContent=`Show all ${rows.length}`;
+  $('#t6CsvBtn').disabled=!P.length;
+}
+function t6Pick(k){ _t6Show=T6_SHOW.hasOwnProperty(k)?k:'now'; _t6All=false; renderT65(); }
+// The add / edit form.
+function t6MonthOpts(sel){ if(sel&&!sel.options.length) sel.innerHTML='<option value="">Month</option>'+T6_MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join(''); }
+function t6RelChange(){ $('#t6WhoF').hidden=!$('#t6Rel').value; }
+function t6DelayChange(){ $('#t6PbF').hidden=!$('#t6Delay').checked; }
+function t6OpenForm(id){
+  const D=t6Data(), p=id?(D.people||[]).find(x=>x.id===id):null;
+  _t6Edit=p?p.id:null;
+  t6MonthOpts($('#t6BornM')); t6MonthOpts($('#t6PbM'));
+  const dl=$('#t6Clients'); if(dl&&!dl.options.length) dl.innerHTML=((DATA&&DATA.clients&&DATA.clients.list)||[]).slice(0,3000).map(c=>`<option value="${esc(c.client)}"></option>`).join('');
+  $('#t6FormTitle').textContent=p?`Edit: ${p.name}`:'Add a person turning 65';
+  $('#t6Name').value=p?p.name:''; $('#t6BornM').value=p?p.born.slice(5,7):''; $('#t6BornY').value=p?p.born.slice(0,4):'';
+  $('#t6First').checked=!!(p&&p.first); $('#t6Delay').checked=!!(p&&p.partb);
+  $('#t6PbM').value=p&&p.partb?p.partb.slice(5,7):''; $('#t6PbY').value=p&&p.partb?p.partb.slice(0,4):'';
+  $('#t6Rel').value=p?p.rel:''; $('#t6Who').value=p?p.who:''; $('#t6NoteIn').value=p?p.note:'';
+  $('#t6DelBtn').hidden=!p;
+  t6RelChange(); t6DelayChange(); t6Say('');
+  const card=$('#t6FormCard'); card.hidden=false;
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>$('#t6Name').focus(),30);
+}
+function t6CloseForm(){ _t6Edit=null; $('#t6FormCard').hidden=true; t6Say(''); }
+// A person as saved, for Undo.
+function t6Raw(p){ const o={name:p.name,born:p.born,stage:p.stage};
+  if(p.first)o.first=true; if(p.partb)o.partb=p.partb; if(p.rel&&p.who){o.rel=p.rel;o.who=p.who;} if(p.plan)o.plan=p.plan;
+  if(p.enrolled)o.enrolled=p.enrolled; if(p.called)o.called=p.called; if(p.added)o.added=p.added; if(p.note)o.note=p.note; return o; }
+async function t6Save(){
+  const name=$('#t6Name').value.trim(), bm=$('#t6BornM').value, by=$('#t6BornY').value.trim(), delay=$('#t6Delay').checked;
+  const pm=$('#t6PbM').value, py=$('#t6PbY').value.trim(), rel=$('#t6Rel').value;
+  if(!name){ t6Say('Put in their name.',true); return; }
+  if(!bm||!/^\d{4}$/.test(by)){ t6Say('Put in the month and year they were born.',true); return; }
+  if(delay&&(!pm||!/^\d{4}$/.test(py))){ t6Say('Put in the month and year Part B starts.',true); return; }
+  const body={name,born:`${by}-${bm}`,first:$('#t6First').checked,partb:delay?`${py}-${pm}`:'',rel,who:rel?$('#t6Who').value.trim():'',note:$('#t6NoteIn').value.trim()};
+  if(rel&&!body.who){ t6Say('Say who they came through, or pick “A lead of your own”.',true); return; }
+  const D=t6Data(), was=_t6Edit?(D.people||[]).find(p=>p.id===_t6Edit):null;
+  const j=await t6Post(_t6Edit?Object.assign({action:'edit',id:_t6Edit},body):Object.assign({action:'add'},body),
+    _t6Edit?'Saved.':`${name} is on your list.`, was?()=>t6Post({action:'restore',id:was.id,item:t6Raw(was)},'Undone.'):j=>t6Post({action:'delete',id:j.id},'Undone.'), m=>t6Say(m,true));
+  if(j) t6CloseForm();
+}
+async function t6Delete(){
+  const D=t6Data(), p=(D.people||[]).find(x=>x.id===_t6Edit); if(!p) return;
+  if(await t6Post({action:'delete',id:p.id},`${p.name} deleted.`,()=>t6Post({action:'restore',id:p.id,item:t6Raw(p)},'Undone.'),m=>t6Say(m,true))) t6CloseForm();
+}
+async function t6Post(body,msg,undo,say){
+  if(_t6Busy) return null; _t6Busy=true; say=say||(m=>fuToast(m,null));
+  try{
+    const r=await fetch('/api/t65',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^T65: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await t6Reload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _t6Busy=false; }
+}
+async function t6Reload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA&&d.t65) DATA.t65=d.t65;
+  renderT65();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+// Everyone on the list as a spreadsheet, with their windows.
+function t65CsvRows(D){
+  const R=D.rels||{};
+  return (D.people||[]).map(p=>[p.name,p.phase_label,p.stage_label,p.plan_label||'',p.turns65,p.first?'Yes':'',p.partb||'',p.medicare_from,p.window.start,p.signup_by||'',p.window.end,
+    p.medigap.start,p.medigap.end,p.talk_from,p.called||'',p.due?'Yes':'',p.rel&&p.who?`${R[p.rel]||''} ${p.who}`:'',p.note||'',p.next]);
+}
+function exportT65Csv(){
+  const D=t6Data();
+  return saveTextFile(`${APP_TAG}-turning-65-${isoToday()}.csv`,toCsv(['Name','Where they are','Stage','Plan','Turns 65','Born on the 1st','Part B put off to','Medicare from','Window opens','Sign up by','Window closes',
+    'Medigap open enrollment from','Medigap open enrollment until','Talk from','Last call','Due a call','How you know them','Note','Next step'],t65CsvRows(D)),'text/csv');
+}
+function t6Click(e){
+  const cli=e.target.closest('a.t6-cli');
+  if(cli){ e.preventDefault(); openClient(decodeURIComponent(cli.dataset.client),null,'t65'); return; }   // Back returns here
+  const sb=e.target.closest('#t6Show button[data-k]'); if(sb){ t6Pick(sb.dataset.k); return; }
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const D=t6Data(), act=b.dataset.act, p=(D.people||[]).find(x=>x.id===b.dataset.id);
+  if(act==='new') return t6OpenForm();
+  if(act==='more'){ _t6All=true; renderT65(); return; }
+  if(!p) return;
+  if(act==='edit') return t6OpenForm(p.id);
+  if(act==='called') return t6Post({action:'called',id:p.id},`Call with ${p.name} logged.`,()=>t6Post({action:'restore',id:p.id,item:t6Raw(p)},'Undone.'));
+}
+function t6Change(e){
+  const s=e.target.closest('select[data-act="stage"]'); if(!s) return;
+  const D=t6Data(), p=(D.people||[]).find(x=>x.id===s.dataset.id); if(!p) return;
+  const [stage,plan]=s.value.split(':'), body={action:'stage',id:p.id,stage};
+  if(plan) body.plan=plan;
+  if(stage==='enrolled'&&p.stage==='enrolled'&&p.enrolled) body.date=p.enrolled;   // a plan corrected: same day
+  t6Post(body,`${p.name}: ${s.options[s.selectedIndex].text}.`,()=>t6Post({action:'restore',id:p.id,item:t6Raw(p)},'Undone.')).then(j=>{ if(!j) renderT65(); });
+}
+// ---- Home: turning 65 (DATA.t65.home, from t65.js) ----
+// Who's in an enrollment window (closing soonest first) and who to talk to before theirs opens. Hidden when no one.
+// Each line opens Turning 65.
+function t6HomeHtml(H){
+  const rows=H.rows||[];
+  const title=H.window?`${chkPlural(H.window,'person','people')} in an enrollment window`:`${chkPlural(H.count,'person','people')} to talk to now`;
+  return `<div class="rh-head"><h3>${title}</h3><a class="rh-open t6h-open" href="#/t65">Turning 65 <span aria-hidden="true">&rarr;</span></a></div>`
+    +(H.due?`<p class="rh-top">${chkPlural(H.due,'person is','people are')} due a call: in or near a window, with no call in a month.</p>`:'')
+    +`<ul class="sch-list">${rows.map(r=>`<li class="sch-row"><a class="rdh-go t6h-go" href="#/t65">${rdPill(T6_PILL[r.phase]||'todo',r.tag)}<span class="sch-who"><b>${esc(r.name)}</b><small>${esc(r.text)}</small></span></a></li>`).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${chkPlural(H.more,'more','more')} on <a class="t6h-open" href="#/t65">Turning 65</a>.</p>`:'');
+}
+function renderT6Home(){
+  const box=$('#welT6'); if(!box) return;
+  const H=DATA&&DATA.t65&&DATA.t65.home, show=!!(H&&H.count);
+  box.hidden=!show; const lab=$('#welT6Lab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?t6HomeHtml(H):'';
+}
+(function wireT65(){
+  const v=document.getElementById('view-t65'); if(!v) return;
+  v.addEventListener('click',t6Click);
+  v.addEventListener('change',t6Change);
+})();
+(function wireT6Home(){
+  // every line opens Turning 65, on Act now
+  const box=document.getElementById('welT6'); if(!box) return;
+  box.addEventListener('click',e=>{ const a=e.target.closest('a.t6h-go, a.t6h-open'); if(!a) return; e.preventDefault(); gotoView('t65'); t6Pick('now'); });
 })();
 
 // ================= PAY RATES =================
@@ -9952,6 +10309,7 @@ function cmdkCommands(){
     {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
     {type:'action',label:'Carrier scorecard: which carriers keep clients, keep advances and pay right',ic:'&#10026;',run:()=>gotoView('scorecard')},
     {type:'action',label:'Ready to sell: AHIP, carrier certifications, licenses and E&O renewals',ic:'&#9745;',run:()=>gotoView('ready')},
+    {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},

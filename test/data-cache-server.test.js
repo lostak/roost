@@ -121,6 +121,7 @@ const shiftClock = (proc, ms) => new Promise(resolve => { proc.once('message', r
       ['/api/referrals', { action: 'noop' }],
       ['/api/disputes', { action: 'noop' }],
       ['/api/ready', { action: 'noop' }],
+      ['/api/t65', { action: 'add', name: 'Demo Prospect', born: `${new Date().getUTCFullYear() - 64}-03` }],
       ['/api/ai-key', { key: '' }],
       ['/api/dev-unlock', { action: 'lock' }],
       ['/api/contact', {}],
@@ -135,6 +136,7 @@ const shiftClock = (proc, ms) => new Promise(resolve => { proc.once('message', r
     }
     const after = JSON.parse((await sget('/api/data')).body);
     eq(after.goals.config['2026'].net, 123456, 'and it shows what was saved (the goal)');
+    eq(after.t65.people.map(p => p.name), ['Demo Prospect'], '... and the person added on Turning 65');
     // Organize: only applying it moves files, so only that drops the cache.
     eq(state(await sget('/api/organize')), undefined, 'Organize preview answered');
     eq(state(await sget('/api/data')), 'hit', 'an Organize preview changes nothing: still a hit');
