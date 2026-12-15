@@ -965,8 +965,8 @@ body.dark .sc-verdict{color:var(--sc-c)}
 #view-prospects .mon-foot a{color:var(--primary);font-weight:600}
 .t6-pq{font-size:12.5px;font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap}
 .t6-pq:hover,.t6-pq:focus-visible{text-decoration:underline}
-.fu-why a.fu-pq-a,.fu-why a.fu-rv-a{color:var(--primary);font-weight:600;text-decoration:none;white-space:nowrap}
-.fu-why a.fu-pq-a:hover,.fu-why a.fu-pq-a:focus-visible,.fu-why a.fu-rv-a:hover,.fu-why a.fu-rv-a:focus-visible{text-decoration:underline}
+.fu-why a.fu-pq-a,.fu-why a.fu-rv-a,.fu-why a.fu-lp-a{color:var(--primary);font-weight:600;text-decoration:none;white-space:nowrap}
+.fu-why a.fu-pq-a:hover,.fu-why a.fu-pq-a:focus-visible,.fu-why a.fu-rv-a:hover,.fu-why a.fu-rv-a:focus-visible,.fu-why a.fu-lp-a:hover,.fu-why a.fu-lp-a:focus-visible{text-decoration:underline}
 /* Home: prospects */
 .wel-pq{padding:16px 18px}
 .wel-pq[hidden],#welPqLab[hidden]{display:none}
@@ -997,6 +997,67 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .pq-acts .btn{flex:1 1 0;min-width:0}
   .pq-tools .numbox,.pq-tools .sel{flex:1 1 100%}
   .pq-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+/* Lapses (lapses.js): persistency by the month written, the lapses to work, why clients left */
+#lpListCard{margin-bottom:18px}
+#lpListCard [hidden],#lpForm [hidden]{display:none}
+.lp-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.lp-head h3{margin:0;flex:1 1 auto}
+.lp-acts{display:flex;gap:8px;flex-wrap:wrap}
+.lp-sum{margin:10px 0 2px;font-size:14px;line-height:1.5}
+.lp-sum b{font-variant-numeric:tabular-nums}
+.lp-sum a,.lp-foot a{color:var(--primary);font-weight:600}
+.lp-filter{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:4px;color:var(--on-surface)}
+.lp-filter .btn{padding:3px 10px;font-size:12px}
+.lp-form{margin:12px 0 4px;padding:14px 16px;border:1px solid var(--outline-var);border-radius:16px;background:var(--surface-2)}
+.lp-form h4{margin:0;font-size:15px}
+.lp-why-t{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--on-surface-var)}
+.lp-why-t b{color:var(--on-surface)}
+.lp-row .rv-key small+small{margin-top:2px}
+.lp-foot{margin:14px 0 0;font-size:12px;line-height:1.55}
+.lp-grid{margin-bottom:18px}
+.lp-grid .card{min-width:0}
+table.lp-co,table.lp-years{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
+#view-retention .tablecard table.lp-co,#view-retention .tablecard table.lp-years{min-width:0;width:100%}
+table.lp-co th,table.lp-co td,table.lp-years th,table.lp-years td{padding:7px 8px;border-bottom:1px solid var(--outline-var);text-align:left}
+table.lp-co .num,table.lp-years .num{text-align:right;font-variant-numeric:tabular-nums}
+table.lp-co td.lp-k{overflow-wrap:anywhere;font-weight:600}
+table.lp-co td.lp-pc{text-align:center;border-radius:8px;border:2px solid var(--surface-1,transparent);line-height:1.2}
+table.lp-co td.lp-pc b{display:block;font-size:13px;font-variant-numeric:tabular-nums}
+table.lp-co td.lp-pc small{display:block;font-size:10.5px;color:var(--on-surface-var)}
+table.lp-co td.lp-h4{background:color-mix(in srgb,var(--pos) 30%,transparent)}
+table.lp-co td.lp-h3{background:color-mix(in srgb,var(--pos) 16%,transparent)}
+table.lp-co td.lp-h2{background:color-mix(in srgb,var(--gold) 24%,transparent)}
+table.lp-co td.lp-h1{background:color-mix(in srgb,var(--neg) 16%,transparent)}
+table.lp-co td.lp-h0{background:color-mix(in srgb,var(--neg) 30%,transparent)}
+table.lp-co td.lp-few b{font-weight:500}
+table.lp-co td.lp-na{color:var(--on-surface-var)}
+table.lp-co tfoot td{font-weight:700;border-bottom:none;border-top:2px solid var(--outline-var)}
+table.lp-co td.lp-lost{color:var(--neg)}
+.lp-weak{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--on-surface-var)}
+.lp-weak:empty{display:none}
+.lp-weak b{color:var(--on-surface)}
+.lp-why{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.lp-why-b{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.lp-why-b:hover,.lp-why-b:focus-visible{background:var(--surface-2)}
+.lp-why-b.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.lp-why-l b{display:block;font-size:13.5px}
+.lp-why-l small{display:block;font-size:12px;color:var(--on-surface-var);font-variant-numeric:tabular-nums}
+svg.lp-bar{display:block;width:100%;height:8px;border-radius:999px;overflow:hidden}
+svg.lp-bar .lp-bar-bg{fill:var(--surface-3)}
+svg.lp-bar .lp-bar-f{fill:var(--neg)}
+.lp-sub-h{margin:18px 0 6px;font-size:13.5px}
+@media(max-width:640px){
+  .lp-head h3{flex-basis:100%}
+  #lpShow,#lpDim{flex-basis:100%;display:flex}
+  #lpShow button,#lpDim button{flex:1 1 auto;padding:8px 4px}
+  .lp-acts{flex-basis:100%}
+  .lp-acts .btn{flex:1 1 0}
+  .lp-form{padding:12px}
+  table.lp-co th,table.lp-co td,table.lp-years th,table.lp-years td{padding:6px 4px}
+  table.lp-co,table.lp-years{font-size:12.5px}
+  #lpWhyCard table.lp-years th,#lpCohortCard table.lp-co th{white-space:normal;vertical-align:bottom}
+  #lpWhyCard table.lp-years td{white-space:nowrap}
 }
 #scTableCard{margin-bottom:18px}
 #view-scorecard .tablecard table{min-width:0;width:100%}
@@ -3100,9 +3161,53 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <!-- RETENTION -->
       <section class="view" id="view-retention">
         <h2 class="section">Retention &amp; chargebacks</h2>
+        <div class="mon-print-head" aria-hidden="true"><b>Retention: lapses and persistency</b><span id="lpPrintSub"></span></div>
         <div class="banner">Where you're <b>losing</b> money. A policy that lapses stops paying residual, and one that lapses early claws back commission you already banked. Persistency is the share of your residual-eligible policies still paying; the at-risk list flags Medicare Advantage inside the ~90-day rapid-disenrollment window, where a drop reverses the whole initial.</div>
         <div class="banner" id="retMaturityNote" style="display:none"></div>
         <div class="kpis" id="retKpis"></div>
+        <!-- LAPSES (lapses.js; the same cards as HiStak's) -->
+        <div class="card chart-card" id="lpListCard">
+          <div class="lp-head">
+            <h3 id="lpListTitle">Lapses to work</h3>
+            <div class="seg" id="lpShow" role="group" aria-label="Which lapses"><button type="button" data-k="work" class="on" aria-pressed="true">To work</button><button type="button" data-k="booked" aria-pressed="false">Booked</button><button type="button" data-k="done" aria-pressed="false">Done</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
+            <div class="lp-acts"><button class="btn ghost" id="lpPrintBtn" type="button" data-act="print" title="Print this page, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="lpCsvBtn" type="button" data-act="csv" title="Download the lapses as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          </div>
+          <p class="lp-sum" id="lpSum"></p>
+          <p class="hint" id="lpListHint"></p>
+          <div class="lp-form" id="lpFormCard" hidden>
+            <h4 id="lpFormTitle">Save</h4>
+            <p class="rv-form-sub" id="lpFormSub"></p>
+            <form class="dp-form" id="lpForm" novalidate>
+              <label class="dp-field"><span>What happened</span><select id="lpOutcome" class="sel"><option value="call">Save call booked for a day</option><option value="noanswer">Called: no answer</option><option value="saved">Saved: they&rsquo;re staying</option><option value="gone">Gone: they&rsquo;ve left</option></select></label>
+              <label class="dp-field"><span>When</span><input id="lpDate" class="numbox" type="date"></label>
+              <label class="dp-field" id="lpOnF"><span>The day to call</span><input id="lpOn" class="numbox" type="date"></label>
+              <label class="dp-field" id="lpReasonF"><span>Why they left</span><select id="lpReason" class="sel"><option value="">Not sure</option></select></label>
+              <label class="dp-field dp-wide"><span>Note</span><input id="lpNoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="Who you spoke to, what would bring them back (no health details)"></label>
+              <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="lpMsg" role="status"></p></div>
+              <p class="rv-hist-h" id="lpHistH" hidden>Logged for this policy</p>
+              <ul class="rv-hist" id="lpHist" hidden></ul>
+            </form>
+          </div>
+          <ul class="rv-list" id="lpList"></ul>
+          <div class="rv-more" id="lpMoreBar" hidden><button class="btn ghost" type="button" data-act="more">Show all</button></div>
+          <p class="hint lp-foot">How it works: a lapse is a policy the client really left, charged back or its residual stopped, with nothing replacing it; a client who moved to a new plan with you (Plan changes) or a rewrite isn&rsquo;t one. The likely reason comes from the statements: when it stopped, the line, and whether everything they had stopped at once. A save call booked comes up on Follow-ups on its day; once you log a lapse here, Follow-ups&rsquo; own call for it goes. What you log is saved with your settings, each policy by a coded id rather than the client&rsquo;s name or the policy number; keep health details out of the note.</p>
+        </div>
+        <div class="grid2 lp-grid">
+          <div class="card chart-card" id="lpCohortCard">
+            <div class="lp-head"><h3>Still paying after 3, 6 and 12 months</h3>
+              <div class="seg" id="lpDim" role="group" aria-label="Group by"><button type="button" data-k="month" class="on" aria-pressed="true">Month written</button><button type="button" data-k="carrier" aria-pressed="false">Carrier</button><button type="button" data-k="line" aria-pressed="false">Line</button></div></div>
+            <p class="hint" id="lpCohortHint"></p>
+            <div class="tablecard"><table class="lp-co" id="lpCohort"></table></div>
+            <p class="lp-weak" id="lpWeak"></p>
+          </div>
+          <div class="card chart-card" id="lpWhyCard">
+            <h3>Why clients left</h3>
+            <p class="hint">The last 12 months, as the statements suggest it. Tap a reason to list its policies.</p>
+            <ul class="lp-why" id="lpWhy"></ul>
+            <h4 class="lp-sub-h">What lapses cost, by the year they were lost</h4>
+            <div class="tablecard"><table class="lp-years" id="lpYears"></table></div>
+          </div>
+        </div>
         <div class="grid2">
           <div class="card chart-card">
             <h3>Persistency by carrier</h3>
@@ -6618,7 +6723,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',prospects:'Prospects',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',prospects:'Prospects',retention:'Retention',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -6787,12 +6892,13 @@ const FU_KINDS={
   lapse:{tag:'Residual stopped',ic:'&#9208;&#65038;',amt:'a year of residual',csv:'About a year of residual',label:'Residual stopped'},
   cross_sell:{tag:'Cross-sell',ic:'&#43;',amt:'',csv:'',label:'Cross-sell'},
   review:{tag:'Annual review',ic:'&#8635;',amt:'residual a year',csv:'Residual a year',label:'Annual review'},
-  prospect:{tag:'Prospect',ic:'&#10022;',amt:'',csv:'',label:'Prospect'}
+  prospect:{tag:'Prospect',ic:'&#10022;',amt:'',csv:'',label:'Prospect'},
+  save:{tag:'Save call',ic:'&#9742;&#65038;',amt:'at stake',csv:'At stake (residual a year, or clawed back)',label:'Save call'}
 };
 // Annual reviews (reviews.js) adds its due calls as kind "review", Prospects (prospects.js) its next steps as kind
-// "prospect"; their chips show only when there are some.
-const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['review','Annual reviews'],['prospect','Prospects'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
-const FU_SOMETIMES=['review','prospect'];
+// "prospect", Retention's lapses (lapses.js) the save calls due as kind "save"; their chips show only when there are some.
+const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['review','Annual reviews'],['prospect','Prospects'],['save','Save calls'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
+const FU_SOMETIMES=['review','prospect','save'];
 const FU_MAX_STATE=1500;
 let fuKind='all', fuShowAll=false, fuLimit=50, _fuUndo=null, _fuToastT=null, _fuSaveT=null, _cliBackView='clients', _fuClient=null;
 try{const k=localStorage.getItem('roost.fuKind'); if(k&&FU_KINDS[k])fuKind=k;}catch(e){}
@@ -6824,7 +6930,7 @@ function fuItems(){
 // Mirrors followups.countFollowups, so the badge and Home update the moment a call is marked.
 function fuCount(items){
   const wk=fuAddDays(isoToday(),-7);
-  const c={open:0,urgent:0,at_stake:0,done:0,done_week:0,snoozed:0,by_kind:{ma_window:0,review:0,prospect:0,chargeback:0,lapse:0,cross_sell:0}};
+  const c={open:0,urgent:0,at_stake:0,done:0,done_week:0,snoozed:0,by_kind:{ma_window:0,review:0,prospect:0,save:0,chargeback:0,lapse:0,cross_sell:0}};
   items.forEach(it=>{
     if(it.status==='done'){c.done++; if(it.done_at&&it.done_at>=wk)c.done_week++; return;}
     if(it.status==='snoozed'){c.snoozed++; return;}
@@ -6842,6 +6948,7 @@ function fuWhyText(it){
   if(it.kind==='lapse') return `Last residual ${d}, and nothing has replaced it. Worth a call to save the policy or write a new one.`;
   if(it.kind==='review') return it.why||'An annual review call.';
   if(it.kind==='prospect') return it.why||'A prospect to call.';
+  if(it.kind==='save') return it.why||'A save call.';
   return `Has ${it.family||'coverage'} but no ${it.missing||'common line'}. An easy review conversation.`;
 }
 function fuWhen(it){
@@ -6879,7 +6986,7 @@ function fuItemHtml(it,compact){
       <div class="fu-top"><span class="fu-tag">${k.tag}</span>${when?`<span class="fu-when">${when}</span>`:''}</div>
       ${compact?'':it.kind==='prospect'?`<div class="fu-client"><a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">${esc(it.client)}</a></div>`:`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${esc(it.client)}</a></div>`}
       ${meta?`<div class="fu-meta">${meta}</div>`:''}
-      <div class="fu-why">${why}${it.kind==='review'?` <a href="#/reviews" class="fu-rv-a" data-id="${esc(it.rid||'')}">${it.review==='confirm'?'Open the review':'Log how it went'} &rarr;</a>`:it.kind==='prospect'?` <a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">Open the prospect &rarr;</a>`:''}</div>${fuChkHtml(it)}
+      <div class="fu-why">${why}${it.kind==='review'?` <a href="#/reviews" class="fu-rv-a" data-id="${esc(it.rid||'')}">${it.review==='confirm'?'Open the review':'Log how it went'} &rarr;</a>`:it.kind==='prospect'?` <a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">Open the prospect &rarr;</a>`:it.lid?` <a href="#/retention" class="fu-lp-a" data-id="${esc(it.lid)}">${it.kind==='save'?'Log how it went':'Book a save call'} &rarr;</a>`:''}</div>${fuChkHtml(it)}
     </div>
     <div class="fu-side">
       ${it.amount!=null&&it.amount>0?`<div class="fu-amt">${fmt0(it.amount)}</div><div class="fu-amt-l">${k.amt}</div>`:''}
@@ -11333,6 +11440,7 @@ function renderRetention(){
     datasets:[{label:'Clawed back',data:cbc.map(c=>c.chargebacks),backgroundColor:'#b3261e'}]},options:baropts(false,false)});
 
   renderAnniversaries();
+  renderLapses();
   $('#retRiskTable').innerHTML=(R.at_risk&&R.at_risk.length)
     ? thead(['Client','Carrier','Product','At risk','Written','Days ago'])
       +'<tbody>'+R.at_risk.map(x=>`<tr><td class="mc-title mc-1">${esc(x.client)}</td><td class="mc-wide" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
@@ -11354,6 +11462,230 @@ function renderRetention(){
         <td class="${cls(x.net)} mc-r mc-2" data-label="Net so far">${fmt(x.net)}</td><td class="mc-r" data-label="Last residual">${fmtDate(x.last_residual)||'&mdash;'}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
 }
+
+// ================= LAPSES =================
+// DATA.lapses comes from lapses.js (buildLapses, the same file in Roost and HiStak): how each month's business holds
+// at 3, 6 and 12 months (and each carrier's and line's), the policies clients really left in the last year with the
+// likely reason and what they cost, and the save log. You log a save call, no answer, saved or gone (and why); it's
+// saved with your settings (/api/lapses), each policy by a coded id. A save call due joins Follow-ups.
+let _lpBusy=false, _lpShow='work', _lpAll=false, _lpReason='', _lpDim='month', _lpEdit=null;
+const LP_TITLE={work:'Lapses to work',booked:'Save calls booked',done:'Saved and gone',all:'Every lapse'};
+const LP_HINT={work:'The policies clients left in the last year that nobody has worked yet, and the save calls whose day has come: newest first. A call soon after a lapse saves more of them.',
+  booked:'Save calls booked for a later day, and calls that went unanswered: each comes back under To work on its day.',
+  done:'Policies you saved and clients you know are gone, with why, newest first.',
+  all:'Every policy lost in the last year, and any older one you logged.'};
+const LP_PILL={open:'todo',call:'soon',tried:'soon',saved:'done',gone:'skipped'};
+const LP_MAX=30;
+function lpData(){ const t=isoToday(); return (DATA&&DATA.lapses)||{today:t,as_of:t,reasons:{},gone_reasons:{},outcomes:{},status_labels:{},lapses:[],by_reason:[],by_year:[],moved:0,
+  cohorts:{marks:[3,6,12],all:{written:0,lost:0,marks:[]},by_month:[],by_carrier:[],by_line:[],weak_carrier:null,weak_line:null},
+  totals:{lost:0,residual_year:0,clawed:0,open:0,due_now:0,call:0,tried:0,saved:0,gone:0,saved_residual:0,moved:0,persist_12:null,persist_12_n:0,persist_3:null},followups:[]}; }
+// A client's link: the name, as Roost's other pages link a client; Back returns here.
+function lpCli(name){ return `<a class="rv-name lp-cli" href="#/client/${esc(encodeURIComponent(name))}" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
+function lpOpenClient(a){ openClient(decodeURIComponent(a.dataset.client),null,'retention'); }
+function lpSay(msg,bad){ const m=$('#lpMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function lpIn(x,k){
+  if(k==='all') return true;
+  if(k==='done') return x.status==='saved'||x.status==='gone';
+  if(k==='booked') return (x.status==='call'||x.status==='tried')&&!x.due_now;
+  return x.recent&&(x.status==='open'||x.due_now);
+}
+function lpRows(D){ return (D.lapses||[]).filter(x=>lpIn(x,_lpShow)&&(!_lpReason||x.reason===_lpReason)); }
+// A share as a coloured cell: green holds, amber slips, red leaks. A dash: not old enough yet.
+function lpCell(m){
+  if(!m||m.pct==null) return `<td class="lp-pc lp-na" title="Not old enough yet">&mdash;</td>`;
+  const h=m.pct>=90?4:m.pct>=80?3:m.pct>=70?2:m.pct>=50?1:0;
+  return `<td class="lp-pc lp-h${h}${m.few?' lp-few':''}" title="${esc(`${m.kept} of ${m.n} still paying at ${m.months} months${m.partial?' (the rest aren’t that old yet)':''}`)}"><b>${m.pct}%</b><small>of ${m.n}</small></td>`;
+}
+function lpRow(D,x){
+  const T=D.today, pill=x.due_now?rdPill('late',x.status==='tried'?'Try again':(x.on===T?'Call today':'Call was due')):rdPill(LP_PILL[x.status]||'todo',x.status==='open'?x.reason_tag:x.status_label);
+  const sub=[esc(x.carrier),esc(x.family),esc((x.product||'').slice(0,34))].filter(Boolean);
+  sub.push(`written ${esc(fmtDate(x.written))}`);
+  const when=x.kind==='chargeback'?`Charged back ${esc(fmtDate(x.ended))}`:`Last paid ${esc(fmtDate(x.ended))}`;
+  const done=x.status==='saved'||x.status==='gone';
+  const why=x.status==='open'||x.due_now?`<p class="lp-why-t"><b>${esc(x.reason_label)}.</b> ${esc(x.hint)}</p>`:'';
+  const note=x.last&&x.last.note?`<p class="rv-note">${esc(x.last.note)}</p>`:'';
+  const acts=done
+    ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Details: ${esc(x.client)}">Details</button>`
+    : `<button class="btn tonal" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="Book a save call: ${esc(x.client)}">Save call</button>`
+      +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(x.id)}" aria-label="No answer: ${esc(x.client)}">No answer</button>`
+      +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved or gone: ${esc(x.client)}">Saved / gone</button>`;
+  return `<li class="rv-row lp-row lp-s-${esc(x.status)}">${pill}`
+    +`<div class="rv-main">${lpCli(x.client)}<span class="rv-sub">${sub.join(' &middot; ')}</span>`
+    +`<p class="rv-next${x.due_now?' due':''}">${when}. ${esc(x.next)}</p>${why}${note}</div>`
+    +`<div class="rv-key"><b>${fmt0(x.residual_year||x.clawed)}</b><small>${x.residual_year?'residual a year':'clawed back'}</small>${x.residual_year&&x.clawed?`<small>+ ${fmt0(x.clawed)} clawed back</small>`:''}</div>`
+    +`<div class="rv-acts">${acts}</div></li>`;
+}
+// Why clients left (the last 12 months): a bar for each reason, most first. SVG attributes, no inline style.
+function lpWhy(D){
+  const R=D.by_reason||[], top=Math.max(1,...R.map(r=>r.policies));
+  if(!R.length) return `<li class="rv-empty"><b>Nobody left in the last year</b>A policy that stops paying, or is charged back with nothing replacing it, shows here with the likely reason.</li>`;
+  return R.map(r=>`<li><button type="button" class="lp-why-b${_lpReason===r.key?' on':''}" data-act="reason" data-k="${esc(r.key)}" aria-pressed="${_lpReason===r.key}">`
+    +`<span class="lp-why-l"><b>${esc(r.label)}</b><small>${chkPlural(r.policies,'policy','policies')}${r.residual_year?` &middot; ${fmt0(r.residual_year)} a year`:''}${r.clawed?` &middot; ${fmt0(r.clawed)} clawed back`:''}</small></span>`
+    +`<svg class="lp-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="8" class="lp-bar-bg"></rect><rect x="0" y="0" width="${(r.policies/top*100).toFixed(2)}" height="8" class="lp-bar-f"></rect></svg></button></li>`).join('');
+}
+function lpYears(D){
+  const Y=D.by_year||[];
+  if(!Y.length) return '<tbody><tr><td class="hint">No lapses yet.</td></tr></tbody>';
+  return '<thead><tr><th>Year</th><th class="num">Policies</th><th class="num">Residual a year</th><th class="num">Clawed back</th><th class="num">Cost</th></tr></thead><tbody>'
+    +Y.map(y=>`<tr><td>${y.year}</td><td class="num">${y.policies}</td><td class="num">${fmt0(y.residual_year)}</td><td class="num">${fmt0(y.clawed)}</td><td class="num"><b>${fmt0(y.total)}</b></td></tr>`).join('')+'</tbody>';
+}
+function lpCohort(D){
+  const C=D.cohorts||{}, rows=_lpDim==='carrier'?(C.by_carrier||[]):_lpDim==='line'?(C.by_line||[]):(C.by_month||[]);
+  const first=_lpDim==='carrier'?'Carrier':_lpDim==='line'?'Line of business':'Written in';
+  if(!rows.length) return `<tbody><tr><td class="hint">${_lpDim==='month'?'No policies written in the last 18 months yet.':'No policies on your statements yet.'}</td></tr></tbody>`;
+  const row=(g,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="lp-k">${esc(g.label)}</td><td class="num">${g.written}</td>${(g.marks||[]).map(lpCell).join('')}<td class="num${g.lost?' lp-lost':''}">${g.lost?g.lost:'&ndash;'}</td></tr>`;
+  return `<thead><tr><th>${first}</th><th class="num">Written</th>${(C.marks||[3,6,12]).map(m=>`<th class="num">${m} mo</th>`).join('')}<th class="num">Lost</th></tr></thead>`
+    +`<tbody>${rows.map(g=>row(g,'')).join('')}</tbody>`+(C.all&&C.all.written?`<tfoot>${row(C.all,'lp-all')}</tfoot>`:'');
+}
+function renderLapses(){
+  if(!$('#lpListCard')) return;
+  const D=lpData(), T=D.totals||{}, C=D.cohorts||{};
+  document.querySelectorAll('#lpShow button').forEach(b=>{ const on=b.dataset.k===_lpShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  document.querySelectorAll('#lpDim button').forEach(b=>{ const on=b.dataset.k===_lpDim; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  $('#lpListTitle').textContent=LP_TITLE[_lpShow]||LP_TITLE.work;
+  const rl=_lpReason&&D.reasons&&D.reasons[_lpReason]?D.reasons[_lpReason].label:'';
+  $('#lpListHint').innerHTML=(LP_HINT[_lpShow]||'')+(rl?` <span class="lp-filter">Showing: <b>${esc(rl)}</b> <button class="btn ghost" type="button" data-act="clearreason">Show every reason</button></span>`:'');
+  $('#lpSum').innerHTML=T.lost||T.saved||T.moved
+    ? `<b>${chkPlural(T.lost,'policy','policies')}</b> lost in the last year: <b>${fmt0(T.residual_year)}</b> a year in residual and <b>${fmt0(T.clawed)}</b> clawed back.`
+      +(T.moved?` ${chkPlural(T.moved,'client','clients')} moved to a new plan, not lost (<a href="#/switches" data-go="switches">Plan changes</a>).`:'')
+    : `No policy lost in the last year${D.as_of?`, on statements through ${esc(fmtDate(D.as_of))}`:''}.`;
+  const rows=lpRows(D), shown=_lpAll?rows:rows.slice(0,LP_MAX);
+  let empty='';
+  if(!rows.length) empty=rl?`<b>No ${esc(rl.toLowerCase())} here</b><button class="btn ghost" type="button" data-act="clearreason">Show every reason</button>`
+    :{work:(D.lapses||[]).length?`<b>Nothing to work right now</b>Every lapse of the last year is saved, gone or booked for a later day.`:`<b>No lapses to work</b>A policy that stops paying, or is charged back with nothing replacing it, shows here with the likely reason and a save call to book.`,
+      booked:`<b>No save calls booked</b>Book one from To work and it waits here until its day, then comes up on Follow-ups.`,
+      done:`<b>Nothing saved or gone yet</b>When a client stays, or you learn why they left, log it from To work.`,
+      all:`<b>No lapses in the last year</b>`}[_lpShow]||'';
+  $('#lpList').innerHTML=empty?`<li class="rv-empty">${empty}</li>`:shown.map(x=>lpRow(D,x)).join('');
+  $('#lpMoreBar').hidden=_lpAll||rows.length<=LP_MAX;
+  $('#lpCsvBtn').disabled=!(D.lapses||[]).length;
+  $('#lpWhy').innerHTML=lpWhy(D);
+  $('#lpYears').innerHTML=lpYears(D);
+  $('#lpCohort').innerHTML=lpCohort(D);
+  $('#lpCohortHint').textContent=_lpDim==='month'
+    ? 'Of the policies written each month (the last 18), the share still paying 3, 6 and 12 months later. A dash: not that old yet. A client who moved to a new plan with you counts as kept.'
+    : `Of the policies ${_lpDim==='carrier'?'with each carrier':'in each line'}, the share still paying 3, 6 and 12 months after it was written (only the ones that old).`;
+  const wk=[C.weak_carrier,C.weak_line].filter(Boolean);
+  $('#lpWeak').innerHTML=wk.length?'Holds worst: '+wk.map(w=>`<b>${esc(w.key)}</b>, ${w.pct}% still paying at ${w.months} months (of ${w.n})`).join('; ')+'.':'';
+  const ph=$('#lpPrintSub'); if(ph) ph.textContent=`${LP_TITLE[_lpShow]}${rl?' ('+rl+')':''} · on statements through ${fmtDate(D.as_of)} · printed ${fmtDate(isoToday())}`;
+  if(_lpEdit&&!$('#lpFormCard').hidden) lpFillHist();
+}
+function lpPick(k){ _lpShow=LP_TITLE[k]?k:'work'; _lpAll=false; renderLapses(); }
+// The form: log what happened on one lapsed policy.
+function lpOutcomeChange(){
+  const o=$('#lpOutcome').value;
+  $('#lpOnF').hidden=o!=='call'; $('#lpReasonF').hidden=o!=='gone';
+}
+function lpOpenForm(id,outcome){
+  const D=lpData(), x=(D.lapses||[]).find(r=>r.id===id); if(!x) return;
+  _lpEdit=x.id;
+  const t=isoToday();
+  $('#lpFormTitle').innerHTML=`Save: ${titleize(x.client)}`;
+  $('#lpFormSub').textContent=[x.carrier,x.family,x.policy?'policy '+x.policy:'',x.kind==='chargeback'?`charged back ${fmtDate(x.ended)}`:`last paid ${fmtDate(x.ended)}`,
+    x.residual_year?`${fmt0(x.residual_year)} residual a year`:''].filter(Boolean).join(' · ')+`. Likely: ${x.reason_label.toLowerCase()}.`;
+  $('#lpReason').innerHTML='<option value="">Not sure</option>'+Object.entries(D.gone_reasons||{}).map(([k,l])=>`<option value="${esc(k)}">${esc(l)}</option>`).join('');
+  $('#lpOutcome').value=outcome||(x.status==='saved'||x.status==='gone'?x.status:'saved');
+  $('#lpReason').value=x.last&&x.last.r||'';
+  $('#lpDate').value=t; $('#lpDate').max=t;
+  $('#lpOn').value=new Date(Date.parse(t+'T00:00:00Z')+864e5).toISOString().slice(0,10); $('#lpOn').min=t;
+  $('#lpNoteIn').value='';
+  lpOutcomeChange(); lpSay(''); lpFillHist();
+  const card=$('#lpFormCard'); card.hidden=false;
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>$('#lpOutcome').focus(),30);
+}
+function lpFillHist(){
+  const D=lpData(), x=(D.lapses||[]).find(r=>r.id===_lpEdit), H=$('#lpHist'), hh=$('#lpHistH');
+  const h=x?x.history||[]:[];
+  H.hidden=hh.hidden=!h.length;
+  H.innerHTML=h.map(e=>`<li><span><b>${esc(e.label)}</b>${e.on?` for ${esc(fmtDate(e.on))}`:''}${e.note?` &middot; <i>${esc(e.note)}</i>`:''}</span><small>${esc(fmtDate(e.d))}</small>`
+    +`<button class="btn ghost" type="button" data-act="remove" data-i="${e.i}" aria-label="Remove: ${esc(e.label)}, ${esc(fmtDate(e.d))}">Remove</button></li>`).join('');
+}
+function lpCloseForm(){ _lpEdit=null; $('#lpFormCard').hidden=true; lpSay(''); }
+// A log entry as saved, for Undo.
+function lpRaw(e){ const o={d:e.d,o:e.o}; if(e.on)o.on=e.on; if(e.r)o.r=e.r; if(e.note)o.n=e.note; return o; }
+async function lpSave(){
+  const D=lpData(), x=(D.lapses||[]).find(r=>r.id===_lpEdit); if(!x) return;
+  const o=$('#lpOutcome').value, body={action:'log',id:x.id,outcome:o,date:$('#lpDate').value,note:$('#lpNoteIn').value.trim()};
+  if(o==='call'){ body.on=$('#lpOn').value; if(!body.on){ lpSay('Put in the day to call.',true); return; } }
+  if(o==='gone') body.reason=$('#lpReason').value;
+  const was=x.history.slice().reverse().map(lpRaw);
+  const gone=o==='gone'&&body.reason&&D.gone_reasons?D.gone_reasons[body.reason]:'';
+  const msg={call:`save call ${fmtDate(body.on)}. It comes up on Follow-ups that day.`,noanswer:'no answer logged.',saved:'saved.',gone:`gone${gone?': '+gone.toLowerCase():''}.`}[o];
+  const j=await lpPost(body,`${lpPlain(x.client)}: ${msg}`,()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'),m=>lpSay(m,true));
+  if(j) lpCloseForm();
+}
+function lpPlain(name){ return String(titleize(name)).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"); }
+async function lpPost(body,msg,undo,say){
+  if(_lpBusy) return null; _lpBusy=true; say=say||(m=>fuToast(m,null));
+  try{
+    const r=await fetch('/api/lapses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Lapses: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await lpReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _lpBusy=false; }
+}
+// Lapses and Follow-ups both change with a log entry (a save call due joins the call list), so both reload.
+async function lpReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA&&d.lapses){ DATA.lapses=d.lapses; if(d.followups) DATA.followups=d.followups; }
+  renderLapses(); renderFollowups();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+function lapsesCsvRows(D){
+  return (D.lapses||[]).map(x=>[x.client,x.carrier,x.policy,x.family,x.product,x.written||'',x.kind==='chargeback'?'Charged back':'Residual stopped',x.ended||'',x.months_paid||0,
+    x.reason_label,x.residual_year||0,x.clawed||0,x.status_label,x.on||'',x.last?x.last.label:'',x.last?x.last.d:'',x.last?x.last.note:'',x.next]);
+}
+function exportLapsesCsv(){
+  const D=lpData();
+  return saveTextFile(`${APP_TAG}-lapses-${isoToday()}.csv`,toCsv(['Client','Carrier','Policy','Line of business','Product','Written','What happened','On','Residual payments','Likely reason',
+    'Residual a year','Clawed back','Status','Save call on','Last logged','Logged on','Note','Next step'],lapsesCsvRows(D)),'text/csv');
+}
+function lpClick(e){
+  const go=e.target.closest('a[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
+  const cli=e.target.closest('a.lp-cli'); if(cli){ e.preventDefault(); lpOpenClient(cli); return; }   // Back returns here
+  const sb=e.target.closest('#lpShow button[data-k]'); if(sb){ lpPick(sb.dataset.k); return; }
+  const db=e.target.closest('#lpDim button[data-k]'); if(db){ _lpDim=db.dataset.k; renderLapses(); return; }
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const act=b.dataset.act, D=lpData();
+  if(act==='print'){ _lpAll=true; renderLapses(); return printPage(); }
+  if(act==='csv') return exportLapsesCsv();
+  if(act==='more'){ _lpAll=true; renderLapses(); return; }
+  if(act==='reason'){ _lpReason=_lpReason===b.dataset.k?'':b.dataset.k; if(_lpReason&&_lpShow!=='all') _lpShow='all'; _lpAll=false; renderLapses();
+    const lc=$('#lpListCard'); if(_lpReason&&lc&&lc.scrollIntoView) lc.scrollIntoView({block:'start',behavior:'smooth'}); return; }
+  if(act==='clearreason'){ _lpReason=''; renderLapses(); return; }
+  if(act==='cancel') return lpCloseForm();
+  if(act==='remove'){
+    const x=(D.lapses||[]).find(r=>r.id===_lpEdit); if(!x) return;
+    const was=x.history.slice().reverse().map(lpRaw);
+    return lpPost({action:'remove',id:x.id,i:Number(b.dataset.i)},'Removed.',()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'),m=>lpSay(m,true));
+  }
+  const x=(D.lapses||[]).find(r=>r.id===b.dataset.id); if(!x) return;
+  if(act==='log') return lpOpenForm(x.id);
+  if(act==='call') return lpOpenForm(x.id,'call');
+  if(act==='noanswer'){
+    const was=x.history.slice().reverse().map(lpRaw);
+    return lpPost({action:'log',id:x.id,outcome:'noanswer'},`${lpPlain(x.client)}: no answer logged. Try again in 3 days.`,()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'));
+  }
+}
+// Open the list on one lapse's form (Follow-ups' save calls and its Residual stopped / Chargeback calls link here).
+function lpOpen(id){ gotoView('retention'); _lpReason=''; const x=(lpData().lapses||[]).find(r=>r.id===id); lpPick(x&&!lpIn(x,'work')?'all':'work'); if(x) lpOpenForm(x.id,x.status==='open'?'call':undefined); }
+(function wireLapses(){
+  ['lpListCard','lpWhyCard','lpCohortCard'].forEach(id=>{ const c=document.getElementById(id); if(c) c.addEventListener('click',lpClick); });
+  const v=document.getElementById('lpListCard'); if(!v) return;
+  v.addEventListener('change',e=>{ if(e.target.id==='lpOutcome') lpOutcomeChange(); });
+  const f=document.getElementById('lpForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); lpSave(); });
+})();
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a.fu-lp-a'); if(!a) return;
+  e.preventDefault(); lpOpen(a.dataset.id);
+});
+// Printed, the list is the call sheet: every row of the filter on screen, not the first 30.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-retention'); if(v&&v.classList.contains('active')&&!_lpAll){ _lpAll=true; renderLapses(); } });
 
 // ---- table paging: show a page at a time instead of silently truncating ----
 const TABLE_PAGE=300;

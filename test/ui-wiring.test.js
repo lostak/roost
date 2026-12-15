@@ -680,7 +680,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -884,7 +884,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -1006,7 +1006,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
   ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
-  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
@@ -1044,7 +1044,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
   ok(/paycal: buildPayCalendar\(records, latestDate, \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
-  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
+  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1113,7 +1113,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\$\{fuChkHtml\(it\)\}/.test(js.match(/function fuItemHtml\([\s\S]*?\n\}/)[0]), 'a follow-up shows its Carrier Check note');
   ok(!/onclick/.test(js.slice(js.indexOf('function fuChkHtml('), js.indexOf('function fuItemHtml('))) && /a\.fu-chk-a/.test(js), 'its link carries the carrier as data (a delegated listener opens Carrier Check)');
   ok(rd('desktop/scripts/sync-core.js').includes('"switches.js", "fucheck.js"'), 'the Windows app ships switches.js and fucheck.js');
-  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
+  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
   // the helpers, rendered on synthetic changes
   const one = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1259,7 +1259,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/view:'scorecard'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'the tour shows it');
   ok(/summary\.scorecard = buildScorecard\(pols, latestDate, \{ check: carrierCheck, paycal: summary\.paycal, cbwatch: summary\.cbwatch, disputes \}\);\n/.test(read('aggregate.js')), 'the summary carries it');
   ok(read('desktop/scripts/sync-core.js').includes('"scorecard.js"'), 'the Windows app ships scorecard.js');
-  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
+  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
   ok(/"test": "[^"]*node test\/scorecard\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   // the page's helpers, run against a made-up scorecard
   const start = html.indexOf('var _scShow='), end = html.indexOf('function scorecardCsvRows(');
@@ -1549,6 +1549,58 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(DM.prospects.totals.open >= 8 && DM.prospects.totals.due >= 2 && DM.prospects.totals.won >= 5 && DM.prospects.totals.lost >= 3 && DM.prospects.totals.linked >= 5, 'the demo book has prospects open, due, won (matched) and lost');
   ok(DM.followups.items.some(i => i.kind === 'prospect' && i.pid) && Object.keys(DM.prospects.by_t65).length >= 2, 'and prospect calls on Follow-ups, and people from Turning 65');
   for (const f of ['prospects.js', 'test/prospects.test.js']) {
+    const hsf = path.join(__dirname, '..', '..', 'HiStak', f);
+    if (fs.existsSync(hsf)) ok(fs.readFileSync(hsf, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
+  }
+}
+// Lapses on Retention (lapses.js -> DATA.lapses; the same cards as HiStak's): persistency by the month written, carrier
+// and line at 3, 6 and 12 months; the lapses to work with the likely reason and what they cost; the save log, its calls on
+// Follow-ups. The same files and tests as HiStak's.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const v = html.slice(html.indexOf('<!-- LAPSES (lapses.js'), html.indexOf('<div class="grid2">', html.indexOf('id="lpWhyCard"')));
+  ok(['lpListCard', 'lpListTitle', 'lpShow', 'lpPrintBtn', 'lpCsvBtn', 'lpSum', 'lpListHint', 'lpFormCard', 'lpFormTitle', 'lpFormSub', 'lpForm', 'lpOutcome', 'lpDate', 'lpOnF', 'lpOn', 'lpReasonF', 'lpReason', 'lpNoteIn', 'lpMsg',
+    'lpHistH', 'lpHist', 'lpList', 'lpMoreBar', 'lpCohortCard', 'lpDim', 'lpCohortHint', 'lpCohort', 'lpWeak', 'lpWhyCard', 'lpWhy', 'lpYears'].every(id => v.includes(`id="${id}"`)), 'Retention has the lapses, the form, the cohort table and why clients left');
+  ok(/<h2 class="section">Retention &amp; chargebacks<\/h2>\n\s*<div class="mon-print-head" aria-hidden="true"><b>Retention: lapses and persistency<\/b><span id="lpPrintSub"><\/span><\/div>/.test(html), 'a printed Retention page says what it is');
+  ok(/coded id rather than the client&rsquo;s name or the policy number; keep health details out of the note/.test(v), 'the page says what it keeps');
+  ok(!/onclick|onsubmit|onchange|oninput|style=/.test(v), 'no inline handlers or styles in the cards (delegated listeners, as in HiStak)');
+  ok(/renderAnniversaries\(\);\n  renderLapses\(\);/.test(html), 'Retention draws them');
+  ok(/retention:'Retention'/.test(html.slice(html.indexOf('const CLI_BACK='))) && /function lpOpenClient\(a\)\{ openClient\(decodeURIComponent\(a\.dataset\.client\),null,'retention'\); \}/.test(html), 'a client opened from Retention comes back to it');
+  ok(/summary\.lapses = buildLapses\(\(config\.profile \|\| \{\}\)\.lapses, pols, \{ today: config\.today, asOf: latestDate, fu: \(config\.profile \|\| \{\}\)\.followups \}\);/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/followups\.items\.splice\(cut < 0 \? followups\.items\.length : cut, 0, \.\.\.summary\.lapses\.followups\);/.test(read('aggregate.js')) && /logged\.has\(lapseId\(it\.client, it\.policy\)\)/.test(read('aggregate.js')), 'the save calls due join Follow-ups, and a logged lapse leaves its own call');
+  ok(/if \(url === '\/api\/lapses' && req\.method === 'POST'\) \{\n\s*return handleLapses\(req, res\);/.test(read('server.js')) && /lapses\.applyAction\(profile\.lapses, o\)/.test(read('server.js')), 'the desktop saves it in the profile');
+  ok(/'\/api\/lapses': function \(init\) \{[\s\S]*?core\.lapses\.applyAction\(profile\.lapses, o\)/.test(read('mobile/mobile-runtime.js')) && /lapses: __req\('lapses\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');
+  ok(read('desktop/scripts/sync-core.js').includes('"lapses.js"'), 'the Windows app ships lapses.js');
+  ok(/"test": "[^"]*node test\/lapses\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
+  ok(/\['\/api\/lapses', \{ action: 'log'/.test(read('test/data-cache-server.test.js')), 'a lapse logged drops the /api/data cache (data-cache-server test)');
+  ok(/save:\{tag:'Save call',ic:'&#9742;&#65038;'/.test(html) && /\['save','Save calls'\]/.test(html) && /if\(it\.kind==='save'\) return it\.why/.test(html) && /class="fu-lp-a" data-id="\$\{esc\(it\.lid\)\}"/.test(html), 'Follow-ups shows a save call and links to the lapse');
+  // the page's helpers, run against a made-up lapse
+  const start = html.indexOf('let _lpBusy=false'), end = html.indexOf('function renderLapses(');
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
+  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `${html.slice(start, end)}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
+    esc, fmtDate, v => '$' + Math.round(v).toLocaleString('en-US'), (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-15', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
+  const D = { today: '2026-12-15' };
+  const x = { id: 'abcdef012345', client: 'SAMPLE, <ALICE>', policy: 'P1', carrier: 'Carrier A', product: 'MA plan', family: 'Medicare Advantage', kind: 'lapse', written: '2025-01-10', ended: '2026-12-01',
+    reason: 'aep', reason_label: 'Changed plan at AEP', reason_tag: 'AEP switch', hint: 'Ask who helped them.', residual_year: 240, clawed: 0, status: 'open', status_label: 'To work', on: null, due_now: false,
+    next: 'Call to save it or write a new plan.', recent: true, last: null, history: [] };
+  const row = R.lpRow(D, x);
+  ok(row.includes('<span class="rd-pill p-todo">AEP switch</span>') && row.includes('<a class="rv-name lp-cli" href="#/client/SAMPLE%2C%20%3CALICE%3E" data-client="SAMPLE%2C%20%3CALICE%3E">SAMPLE, &lt;ALICE></a>')
+    && row.includes('Last paid Dec 1, 2026. Call to save it or write a new plan.') && row.includes('<b>Changed plan at AEP.</b> Ask who helped them.') && row.includes('<b>$240</b><small>residual a year</small>'), 'a lapse to work: its reason as the pill, the client linked, when it stopped, what to ask, what it paid');
+  ok(row.includes('data-act="call" data-id="abcdef012345"') && row.includes('data-act="noanswer"') && row.includes('data-act="log"') && !/onclick|style=/.test(row), 'Save call, No answer and Saved / gone, by data-act');
+  const due = R.lpRow(D, Object.assign({}, x, { status: 'call', status_label: 'Call booked', on: '2026-12-15', due_now: true, next: 'Save call today.', kind: 'chargeback', residual_year: 0, clawed: 300, last: { note: 'After <lunch>' } }));
+  ok(due.includes('<span class="rd-pill p-late">Call today</span>') && due.includes('<p class="rv-next due">Charged back Dec 1, 2026. Save call today.</p>') && due.includes('<b>$300</b><small>clawed back</small>') && due.includes('<p class="rv-note">After &lt;lunch></p>'), 'a save call due: red, today, what was clawed back, the note');
+  const gone = R.lpRow(D, Object.assign({}, x, { status: 'gone', status_label: 'Gone', next: 'Gone: cost (Dec 2, 2026).' }));
+  ok(gone.includes('<span class="rd-pill p-skipped">Gone</span>') && gone.includes('>Details</button>') && !gone.includes('data-act="call"') && !gone.includes('Ask who helped them'), 'a lapse that’s gone: Details, no reason hint');
+  ok(R.lpCell(null).includes('lp-na') && R.lpCell({ pct: 95, n: 20, kept: 19, months: 12 }).includes('lp-h4') && R.lpCell({ pct: 40, n: 2, kept: 1, months: 3, few: true }).includes('lp-h0 lp-few'), 'cohort cells coloured by how well they hold; a dash when too young');
+  ok(R.lpIn(x, 'work') && !R.lpIn(x, 'booked') && R.lpIn(Object.assign({}, x, { status: 'tried' }), 'booked') && R.lpIn(Object.assign({}, x, { status: 'tried', due_now: true }), 'work') && R.lpIn(Object.assign({}, x, { status: 'saved' }), 'done'), 'To work / Booked / Done pick the right lapses');
+  // the demo book (made up) has lapses to show
+  const DM = require('../docs/demo-data.js').summary();
+  ok(DM.lapses.totals.lost >= 5 && DM.lapses.totals.due_now >= 1 && DM.lapses.totals.saved >= 1 && DM.lapses.totals.gone >= 1 && DM.lapses.cohorts.by_month.length >= 12, 'the demo book has lapses to work, a save call due, a save and one gone, and a year of cohorts');
+  ok(DM.followups.items.some(i => i.kind === 'save' && i.lid) && DM.followups.items.some(i => (i.kind === 'lapse' || i.kind === 'chargeback') && i.lid), 'and a save call on Follow-ups, and its own calls linked to Retention');
+  for (const f of ['lapses.js', 'test/lapses.test.js']) {
     const hsf = path.join(__dirname, '..', '..', 'HiStak', f);
     if (fs.existsSync(hsf)) ok(fs.readFileSync(hsf, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
   }

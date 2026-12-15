@@ -333,6 +333,25 @@ your machine.
   Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, the source and your notes; no date of
   birth, no Medicare number, no health details; the client a prospect became by a coded id), on the desktop and the
   phones. `prospects.js` is the same file in HiStak.
+- **Lapses: who left, why, what it cost, and how each month's business holds** — on Retention (`#/retention`, under
+  Book), above the persistency charts. **Lapses to work** lists every policy a client really left in the last year
+  (charged back, or its residual stopped, with nothing replacing it; a client who moved to a new plan with you, found by
+  Plan changes, or a rewrite isn't one), newest first, each with the likely reason read from the statements and what to
+  ask: *inside 90 days* (charged back before any residual), *in the first year*, *changed plan at AEP* (a Medicare plan
+  whose last residual came in November to January) or *in OEP*, *everything stopped at once* (every policy the client had
+  stopping within two months: often a death, a move into care or onto Medicaid, so call the family first), *stopped
+  paying the premium* (a Supplement, dental, hospital or life plan mid-year), *left mid-year*, or an *annuity
+  surrendered*; and what it cost (the residual a year it paid, and what was clawed back). **Save call** books a call for
+  a day, and it comes up on **Follow-ups** (its own *Save calls* filter) that day; **No answer** brings it back three
+  days later; **Saved / gone** logs that the client stayed, or that they're gone and why (passed away, another agent,
+  cost, changed plan on their own, moved away, Medicaid or Extra Help, employer or VA cover, non-pay). Once a lapse is
+  logged, Follow-ups' own *Residual stopped* / *Chargeback* call for it goes, and the ones still there link here. To work /
+  Booked / Done / All, a tap on a reason narrows the list, Undo on every change, CSV and Print / PDF (the whole list, as a
+  call sheet). **Still paying after 3, 6 and 12 months**: of the policies written each month (the last 18), how many were
+  still paying 3, 6 and 12 months later, the same by carrier and by line, coloured from green to red, counting only the
+  policies that old (a dash when none are), with the carrier and line that hold worst. **Why clients left**: the last 12
+  months by reason, and what lapses cost by the year they were lost. Saved in your profile (each policy by a coded id, not
+  the client's name or the policy number), on the desktop and the phones. `lapses.js` is the same file in HiStak.
 - **Income planner: what the months ahead pay for what you plan to write** — under Analysis (`#/plan`), put in how many
   new policies of each kind you expect to write a month (Medicare Advantage, Part D, Medicare Supplement, dental / vision,
   hospital, life / final expense, annuity; `+` / `−` or type, half a policy a month is fine), how many times as many
@@ -474,6 +493,8 @@ your machine.
 ![Annual reviews: 63% of the Medicare clients reviewed for 2027, the outcomes and the reviews month by month, then the calls due and the clients to review with what to bring up](docs/screenshot-reviews.png)
 
 ![Prospects: ten open, three next steps due, the list with what's next for each, then the pipeline, the win rate and days to close by source and month by month](docs/screenshot-prospects.png)
+
+![Lapses on Retention: seven policies lost in the last year and what they cost, the save call due today first, each lapse with its likely reason and what to ask, then each month's business still paying at 3, 6 and 12 months and why clients left](docs/screenshot-retention.png)
 
 ![Income planner: a saved plan with a bigger AEP over 24 months, $425,269 projected, 86% of the 2027 goal, the policies a month by line and the months stacked by where the pay comes from](docs/screenshot-plan.png)
 

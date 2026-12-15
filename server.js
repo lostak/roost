@@ -43,6 +43,7 @@ const ready = require('./ready.js');
 const t65 = require('./t65.js');
 const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
+const lapses = require('./lapses.js');
 const plan = require('./plan.js');
 const localsecrets = require('./localsecrets.js');
 const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
@@ -1032,6 +1033,28 @@ function handleProspects(req, res) {
   });
 }
 
+// Lapses: one entry on a lapsed policy's save log at a time (a save call booked, no answer, saved, gone and why), applied
+// and tidied by lapses.js and kept in the profile (each policy by a coded id, not the client's name or the policy number).
+function handleLapses(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id } = lapses.applyAction(profile.lapses, o);
+      if (lapses.isEmptyState(state)) delete profile.lapses; else profile.lapses = state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok', id });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // Income planner: save, replace or delete one plan (how many policies a month of each line), applied and tidied by
 // plan.js and kept in the profile. No client data in it.
 function handlePlan(req, res) {
@@ -1187,6 +1210,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/prospects' && req.method === 'POST') {
       return handleProspects(req, res);
+    }
+    if (url === '/api/lapses' && req.method === 'POST') {
+      return handleLapses(req, res);
     }
     if (url === '/api/plan' && req.method === 'POST') {
       return handlePlan(req, res);

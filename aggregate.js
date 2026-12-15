@@ -16,6 +16,7 @@ const { buildReady } = require('./ready.js');
 const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
+const { buildLapses, policyId: lapseId } = require('./lapses.js');
 const { buildPlan } = require('./plan.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
@@ -2582,6 +2583,20 @@ function buildSummary(allRecords, config) {
   if (summary.prospects.followups.length) {
     const cut = followups.items.findIndex(it => it.kind !== 'ma_window' && it.kind !== 'review');
     followups.items.splice(cut < 0 ? followups.items.length : cut, 0, ...summary.prospects.followups);
+    followups.counts = countFollowups(followups.items, followups.today);
+  }
+  // Lapses (lapses.js, the same file as HiStak's): persistency by the month written, by carrier and by line; the policies
+  // clients really left in the last year, with the likely reason and what it cost; the agent's save log. A save call due
+  // joins the call list after the review and prospect calls, and a lapse the agent has logged leaves Follow-ups' own
+  // "Residual stopped" / "Chargeback" call, so it isn't there twice.
+  summary.lapses = buildLapses((config.profile || {}).lapses, pols, { today: config.today, asOf: latestDate, fu: (config.profile || {}).followups });
+  {
+    const logged = new Set(summary.lapses.logged), listed = new Set(summary.lapses.lapses.map(x => x.id));
+    followups.items = followups.items.filter(it => !((it.kind === 'lapse' || it.kind === 'chargeback') && logged.has(lapseId(it.client, it.policy))));
+    // the rest link to the lapse on Retention, to book a save call
+    for (const it of followups.items) if ((it.kind === 'lapse' || it.kind === 'chargeback') && listed.has(lapseId(it.client, it.policy))) it.lid = lapseId(it.client, it.policy);
+    const cut = followups.items.findIndex(it => it.kind !== 'ma_window' && it.kind !== 'review' && it.kind !== 'prospect');
+    followups.items.splice(cut < 0 ? followups.items.length : cut, 0, ...summary.lapses.followups);
     followups.counts = countFollowups(followups.items, followups.today);
   }
   // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
