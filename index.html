@@ -734,7 +734,8 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .t6-row .rd-pill{grid-column:1/-1;grid-row:1}
   .t6-main{grid-column:1;grid-row:2}
   .t6-key{grid-column:2;grid-row:2}
-  .t6-acts{grid-column:1/-1;flex-wrap:nowrap}
+  .t6-acts{grid-column:1/-1;flex-wrap:wrap}
+  .t6-acts .t6-pq,.t6-acts button[data-act="prospect"]{flex:1 1 100%;text-align:center}
   .t6-acts .t6-stage{flex:1 1 auto}
   .t6-strip{max-width:none}
   .t6-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -886,6 +887,116 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .rv-acts{grid-column:1/-1}
   .rv-acts .btn{flex:1 1 auto}
   .rv-tools .numbox{flex:1 1 100%}
+}
+/* Prospects (prospects.js): the people who aren't clients yet, their stage, source and next step */
+#pqFormCard,#pqQuickCard,#pqConvCard,#pqListCard{margin-bottom:18px}
+#pqFormCard[hidden],#pqConvCard[hidden],#pqForm [hidden]{display:none}
+#pqFormCard h3{margin:0 0 12px}
+.pq-quick{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px 12px;align-items:end}
+.pq-quick .dp-field{margin:0}
+.pq-quick-acts{display:flex;gap:8px;align-items:center}
+.pq-quick-acts .btn{white-space:nowrap}
+#pqQuickMsg{grid-column:1/-1;margin:0}
+#pqQuickMsg:empty{display:none}
+.pq-pair{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px}
+#pqDelBtn{margin-left:auto}
+.pq-funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:6px}
+.pq-st{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--outline-var)}
+.pq-st small{font-size:12px;color:var(--on-surface-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pq-st b{font-family:'Space Grotesk',Inter,sans-serif;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.pq-st svg{display:block;width:100%;height:6px;border-radius:3px;background:var(--surface-3)}
+.pq-st rect{fill:var(--primary)}
+.pq-st.due b{color:var(--neg)}
+.pq-src{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.pq-src th{text-align:left;font-size:11.5px;font-weight:600;color:var(--on-surface-var);padding:6px 8px;border-bottom:1px solid var(--outline-var);white-space:nowrap}
+.pq-src td{padding:8px;border-bottom:1px solid var(--outline-var);vertical-align:middle;font-variant-numeric:tabular-nums}
+.pq-src th.num,.pq-src td.num{text-align:right}
+.pq-src td small{display:block;font-size:11.5px;color:var(--on-surface-var)}
+.pq-rate{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.pq-rate svg{width:56px;height:6px;border-radius:3px;background:var(--surface-3)}
+.pq-rate rect{fill:var(--pos)}
+.pq-sub-h{margin:18px 0 0;font-size:13px;font-weight:700}
+.pq-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:10px;align-items:end}
+.pq-m{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.pq-m-bar{position:relative;width:100%;max-width:38px;height:64px;border-radius:8px;background:var(--surface-3);overflow:hidden}
+.pq-m-bar i{position:absolute;left:0;right:0;bottom:0;display:block;height:0;border-radius:8px 8px 0 0}
+.pq-m-bar i.a{background:color-mix(in srgb,var(--primary) 30%,var(--surface-3))}
+.pq-m-bar i.w{background:var(--pos);left:22%;right:22%}
+.pq-m-bar i.h1{height:10%}.pq-m-bar i.h2{height:20%}.pq-m-bar i.h3{height:30%}.pq-m-bar i.h4{height:40%}.pq-m-bar i.h5{height:50%}.pq-m-bar i.h6{height:60%}.pq-m-bar i.h7{height:70%}.pq-m-bar i.h8{height:80%}.pq-m-bar i.h9{height:90%}.pq-m-bar i.h10{height:100%}
+.pq-m b{font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
+.pq-m b.zero{color:var(--on-surface-var);font-weight:500}
+.pq-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
+.pq-m small.yr{font-weight:700;color:var(--on-surface)}
+.pq-m em{font-style:normal;font-size:10.5px;color:var(--on-surface-var);white-space:nowrap}
+.pq-m.now .pq-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.pq-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:12.5px;color:var(--on-surface-var)}
+.pq-legend span{display:inline-flex;align-items:center;gap:6px}
+.pq-sw{display:inline-block;width:12px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--primary) 30%,var(--surface-3))}
+.pq-sw.w{background:var(--pos)}
+.pq-sum{margin:12px 0 0;font-size:13.5px;line-height:1.5}
+.pq-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 2px}
+.pq-tools .numbox{flex:0 1 240px;min-width:0}
+.pq-tools .sel{flex:0 1 200px;min-width:0;width:auto}
+.pq-tools small{font-size:12.5px;color:var(--on-surface-var)}
+.pq-list{list-style:none;margin:10px 0 0;padding:0}
+.pq-row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:start;gap:8px 16px;padding:14px 0;border-top:1px solid var(--outline-var)}
+.pq-row:first-child{border-top:none}
+.pq-row .rd-pill{margin-top:2px}
+.pq-main{min-width:0}
+.pq-main b.pq-name{display:block;font-size:15px;overflow-wrap:anywhere}
+.pq-sub{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--on-surface-var);overflow-wrap:anywhere}
+.pq-sub a,.pq-next a{color:var(--primary);font-weight:600;text-decoration:none}
+.pq-sub a:hover,.pq-sub a:focus-visible,.pq-next a:hover,.pq-next a:focus-visible{text-decoration:underline}
+.pq-next{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface)}
+.pq-next.due{color:var(--neg);font-weight:600}
+.pq-next.quiet{font-weight:600}
+.pq-note{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--on-surface-var);font-style:italic;overflow-wrap:anywhere}
+.pq-key{text-align:right;white-space:nowrap}
+.pq-key small{display:block;font-size:11.5px;color:var(--on-surface-var)}
+.pq-key b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.pq-acts{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.pq-acts .btn{padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.pq-acts .pq-stage{width:auto;flex:0 1 240px;min-width:0;padding:6px 8px;font-size:12.5px}
+.pq-more{margin-top:10px}
+.pq-n{font-variant-numeric:tabular-nums;opacity:.8;margin-left:4px}
+.pq-empty{padding:14px 0 6px;font-size:13.5px;line-height:1.55;color:var(--on-surface-var)}
+.pq-empty b{display:block;color:var(--on-surface);font-size:14.5px;margin-bottom:2px}
+.pq-empty .pq-empty-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#view-prospects .mon-foot a{color:var(--primary);font-weight:600}
+.t6-pq{font-size:12.5px;font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap}
+.t6-pq:hover,.t6-pq:focus-visible{text-decoration:underline}
+.fu-why a.fu-pq-a,.fu-why a.fu-rv-a{color:var(--primary);font-weight:600;text-decoration:none;white-space:nowrap}
+.fu-why a.fu-pq-a:hover,.fu-why a.fu-pq-a:focus-visible,.fu-why a.fu-rv-a:hover,.fu-why a.fu-rv-a:focus-visible{text-decoration:underline}
+/* Home: prospects */
+.wel-pq{padding:16px 18px}
+.wel-pq[hidden],#welPqLab[hidden]{display:none}
+.wel-pq .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
+.wel-pq .rh-foot a:hover,.wel-pq .rh-foot a:focus-visible{text-decoration:underline}
+@media(max-width:640px){
+  #pqKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #pqKpis .card{padding:14px}
+  #pqKpis .kpi .val{font-size:20px}
+  #pqShow{order:3;flex-basis:100%;display:flex}
+  #pqShow button{flex:1 1 auto;padding:8px 4px}
+  .pq-quick{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .pq-quick .pq-q-name{grid-column:1/-1}
+  .pq-quick-acts{grid-column:1/-1}
+  .pq-quick-acts .btn{flex:1 1 auto}
+  .pq-funnel{grid-template-columns:1fr 1fr}
+  .pq-months{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:12px}
+  .pq-m-bar{height:44px}
+  .pq-src .pq-hide{display:none}
+  .pq-src th,.pq-src td{padding:7px 5px}
+  .pq-rate svg{display:none}
+  .pq-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .pq-row .rd-pill{grid-column:1/-1;grid-row:1}
+  .pq-main{grid-column:1;grid-row:2}
+  .pq-key{grid-column:2;grid-row:2}
+  .pq-acts{grid-column:1/-1}
+  .pq-acts .pq-stage{flex:1 1 100%;order:3}
+  .pq-acts .btn{flex:1 1 0;min-width:0}
+  .pq-tools .numbox,.pq-tools .sel{flex:1 1 100%}
+  .pq-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 #scTableCard{margin-bottom:18px}
 #view-scorecard .tablecard table{min-width:0;width:100%}
@@ -1273,7 +1384,7 @@ body.dark .rangebar input[type=date]{color-scheme:dark}
   .view.active .mon-print-head b{display:block;font-size:20px}
   .view.active .mon-print-head span{font-size:12.5px}
   .view.active h2,.view.active h3{break-after:avoid}
-  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .t6-row,.view.active .rv-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
+  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .t6-row,.view.active .rv-row,.view.active .pq-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
   .view.active .card{margin-bottom:12px!important}
   .view.active .kpis{gap:8px!important}
   .view.active .grid2{gap:12px!important}
@@ -1290,7 +1401,7 @@ body.dark .rangebar input[type=date]{color-scheme:dark}
   .view.active .sc-track{border:1px solid #999!important}
   .view.active .sc-fill{background:#555!important}
   .view.active .sc-fill,.view.active .sc-notes li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .view.active .sc-links,.view.active .ye-dp-go,.view.active .rv-tools,.view.active #rvScriptCard{display:none!important}
+  .view.active .sc-links,.view.active .ye-dp-go,.view.active .rv-tools,.view.active #rvScriptCard,.view.active #pqQuickCard,.view.active .pq-tools,.view.active #pqFormCard{display:none!important}
 }
 .spinner{width:36px;height:36px;border:4px solid var(--outline-var);border-top-color:var(--primary);
   border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
@@ -2281,6 +2392,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     <a data-view="reviews" title="Annual reviews: every Medicare client, once a year before AEP"><span class="ic">&#8635;</span><span class="lbl">Annual Reviews</span></a>
     <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
     <a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;</span><span class="lbl">Turning 65</span></a>
+    <a data-view="prospects" title="Prospects: the people who aren't clients yet"><span class="ic">&#10022;</span><span class="lbl">Prospects</span></a>
     <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
     <a href="#" onclick="openContact();return false;" style="margin-top:8px;border-top:1px solid var(--glass-brd);padding-top:12px"><span class="ic">&#9993;&#65038;</span><span class="lbl">Contact / feedback</span></a>
   </nav>
@@ -2353,6 +2465,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="card wel-t6" id="welT6" hidden></div>
         <div class="wel-sectlab" id="welRvLab" hidden>Annual reviews</div>
         <div class="card wel-rv" id="welRv" hidden></div>
+        <div class="wel-sectlab" id="welPqLab" hidden>Prospects</div>
+        <div class="card wel-pq" id="welPq" hidden></div>
         <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
         <div class="card wel-ref" id="welRef" hidden></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
@@ -2379,6 +2493,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <div class="wb-row"><span class="wb-h">Clients</span>
             <button class="welchip" onclick="gotoView('clients')">Clients</button>
             <button class="welchip" onclick="gotoView('reviews')">Annual reviews</button>
+            <button class="welchip" onclick="gotoView('prospects')">Prospects</button>
             <button class="welchip" onclick="gotoView('referrals')">Referrals</button>
             <button class="welchip" onclick="gotoView('switches')">Plan Changes</button>
             <button class="welchip" onclick="gotoView('followups')">Follow-ups</button></div>
@@ -2858,7 +2973,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <!-- FOLLOW-UPS -->
       <section class="view" id="view-followups">
         <h2 class="section">Follow-ups &mdash; who to call</h2>
-        <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped (unless the client moved to a new plan: those are listed under the calls), annual review calls whose day has come (from <a href="#/reviews" onclick="gotoView('reviews');return false">Annual reviews</a>), and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
+        <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped (unless the client moved to a new plan: those are listed under the calls), annual review calls whose day has come (from <a href="#/reviews" onclick="gotoView('reviews');return false">Annual reviews</a>), next steps with your prospects (from <a href="#/prospects" onclick="gotoView('prospects');return false">Prospects</a>), and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
         <div class="kpis fu-kpis" id="fuKpis"></div>
         <div class="fu-bar">
           <div class="fu-filters" id="fuFilters" role="group" aria-label="Filter follow-ups"></div>
@@ -4018,6 +4133,60 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <p class="hint mon-foot">How it works: Medicare Advantage and Part D plans change every January, and each member gets an Annual Notice of Change (ANOC) by September 30. A season&rsquo;s reviews are for the plan year ahead: they count from July 1 to June 30, best done before AEP opens on October 15 and at the latest before it closes on December 7; a Medicare Advantage member can still switch once from January 1 to March 31 (OEP). The list is every client with a Medicare Advantage, Part D or Medicare Supplement policy in force on your statements, Medicare Advantage and Part D first (their plans change every year), most residual first. A booked review or a call back comes up on its day, a client who didn&rsquo;t answer comes up again after three days, and a plan change comes up a week later to check it went through: on <a href="#/followups" data-go="followups">Follow-ups</a> too. Talking about Medicare Advantage or Part D plans at a meeting needs a Scope of Appointment first, signed 48 hours ahead when you book it. What you log is saved with your settings, each client by a coded id rather than their name; keep health details out of the note. The season&rsquo;s sales are on <a href="#/season" data-go="season">AEP &amp; OEP</a>; the people coming onto Medicare on <a href="#/t65" data-go="t65">Turning 65</a>.</p>
       </section>
 
+      <!-- PROSPECTS (prospects.js; the same view as HiStak's) -->
+      <section class="view" id="view-prospects">
+        <div class="mon-head">
+          <h2 class="section">Prospects</h2>
+          <div class="seg" id="pqShow" role="group" aria-label="Which prospects to show"><button type="button" data-k="open" class="on" aria-pressed="true">Open</button><button type="button" data-k="won" aria-pressed="false">Won</button><button type="button" data-k="lost" aria-pressed="false">Lost</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="pqNewBtn" type="button" data-act="new"><span aria-hidden="true">+</span> Prospect</button><button class="btn ghost" id="pqPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="pqCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Prospects</b><span id="pqPrintSub"></span></div>
+        <p class="hint mon-lede">The people who aren&rsquo;t clients yet: a referral, someone turning 65, a name from a seminar, an inbound call. Keep where each came from, where they stand and the day of your next step; the steps that are due show on Home and in Follow-ups. When one is won, their policy is matched to them as soon as it&rsquo;s on a statement.</p>
+        <div class="kpis" id="pqKpis"></div>
+        <div class="card chart-card" id="pqQuickCard">
+          <form class="pq-quick" id="pqQuick" novalidate>
+            <label class="dp-field pq-q-name"><span>Quick add: name</span><input id="pqQName" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Ann Example"></label>
+            <label class="dp-field"><span>Where from</span><select id="pqQSrc" class="sel"></select></label>
+            <label class="dp-field"><span>Next call</span><input id="pqQNext" class="numbox" type="date"></label>
+            <div class="pq-quick-acts"><button class="btn" type="submit">Add</button><button class="btn ghost" type="button" data-act="more-fields">More details</button></div>
+            <p class="dp-msg" id="pqQuickMsg" role="status"></p>
+          </form>
+        </div>
+        <div class="card chart-card" id="pqFormCard" hidden>
+          <h3 id="pqFormTitle">Add a prospect</h3>
+          <form class="dp-form" id="pqForm" novalidate>
+            <label class="dp-field"><span>Name</span><input id="pqName" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Ann Example"></label>
+            <label class="dp-field"><span>Where they came from</span><select id="pqSrc" class="sel"></select></label>
+            <label class="dp-field" id="pqViaF"><span id="pqViaL">Referred by (a client, or a name)</span><input id="pqVia" class="numbox" maxlength="60" autocomplete="off" list="pqClients" placeholder="Start typing a client"></label>
+            <label class="dp-field"><span>Looking at</span><select id="pqLine" class="sel"><option value="">Not sure yet</option></select></label>
+            <label class="dp-field"><span>Came in</span><input id="pqDate" class="numbox" type="date"></label>
+            <div class="dp-field" id="pqNextF"><span id="pqNextL">Next step</span><div class="pq-pair"><input id="pqNext" class="numbox" type="date" aria-label="Day of the next step"><input id="pqStep" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Call back" aria-label="What the next step is"></div></div>
+            <label class="dp-field dp-wide"><span>Note</span><input id="pqNoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="Best time to call, what matters to them (no health details)"></label>
+            <label class="dp-field" id="pqCliF"><span>The client on your statements</span><input id="pqCli" class="numbox" maxlength="120" autocomplete="off" list="pqClients" placeholder="Matched by name when it shows"></label>
+            <datalist id="pqClients"></datalist>
+            <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="pqMsg" role="status"></p><button class="btn ghost" id="pqDelBtn" type="button" data-act="delete" hidden>Delete</button></div>
+          </form>
+        </div>
+        <div class="card chart-card" id="pqListCard">
+          <h3 id="pqListTitle">Open</h3>
+          <p class="hint" id="pqListHint"></p>
+          <div class="pq-tools" id="pqTools"><input id="pqFind" class="numbox" type="search" autocomplete="off" placeholder="Find a prospect" aria-label="Find a prospect"><select id="pqSrcPick" class="sel" aria-label="Where they came from"></select><small id="pqCount" aria-live="polite"></small></div>
+          <ul class="pq-list" id="pqList"></ul>
+          <div class="pq-more" id="pqMoreBar" hidden><button class="btn ghost" type="button" data-act="more" id="pqMoreBtn">Show everyone</button></div>
+        </div>
+        <div class="card chart-card" id="pqConvCard">
+          <div class="rd-head"><h3>Where your clients come from</h3><span class="rd-when" id="pqConvWhen"></span></div>
+          <div class="pq-funnel" id="pqFunnel"></div>
+          <p class="pq-sub-h">By source</p>
+          <table class="pq-src" id="pqSrcTable"></table>
+          <p class="pq-sub-h">By month</p>
+          <div class="pq-months" id="pqMonths"></div>
+          <p class="pq-legend"><span><i class="pq-sw" aria-hidden="true"></i>came in</span><span><i class="pq-sw w" aria-hidden="true"></i>won</span></p>
+          <p class="pq-sum" id="pqSum"></p>
+        </div>
+        <p class="hint mon-foot">How it works: a prospect is open until you mark them won or lost (lost asks why, so you can see what you lose on). A next step whose day has come shows on Home and on <a href="#/followups" data-go="followups">Follow-ups</a>; an open prospect with no next step and nothing logged for two weeks is flagged, so no one goes quiet by accident. The win rate is won out of those decided (won or lost); days to close count from the day they came in to the day you marked them won. A won prospect is matched to the client with the same name (in any order, initials left out) who first shows on your statements no more than 45 days before they came in; when two clients match, or none, pick the client yourself. A win with no policy on a statement a month on comes up on Follow-ups to check the application went through. A referral from a client, once won, can be credited to that client on <a href="#/referrals" data-go="referrals">Referrals</a>; someone turning 65 can be added from <a href="#/t65" data-go="t65">Turning 65</a>. What you keep here is saved with your settings: a name, where they came from and your notes &mdash; no date of birth, no Medicare number, no health details &mdash; and the client a prospect became by a coded id rather than their name.</p>
+      </section>
+
       <!-- CLIENTS -->
       <section class="view" id="view-clients">
         <h2 class="section">Clients &amp; households</h2>
@@ -4589,6 +4758,7 @@ const VIEW_STEPS=[
   ()=>renderT65(),
   ()=>renderReviews(),
   ()=>renderPlan(),
+  ()=>renderProspects(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -6148,6 +6318,7 @@ function renderWelcome(){
   renderRdHome();   // licenses, AHIP and certifications to do
   renderT6Home();   // people turning 65 in or near their enrollment window
   renderRvHome();   // annual reviews: the season's pace and the review calls due
+  renderPqHome();   // prospects: the next steps due
   renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
@@ -6221,6 +6392,7 @@ const TOUR_STEPS=[
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
   {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. Under <b>Clients</b> in the menu.',view:'t65'},
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. Under <b>Clients</b> in the menu.',view:'reviews'},
+  {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
@@ -6446,7 +6618,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',prospects:'Prospects',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -6614,10 +6786,13 @@ const FU_KINDS={
   chargeback:{tag:'Chargeback',ic:'&#8630;',amt:'clawed back',csv:'Clawed back',label:'Chargeback'},
   lapse:{tag:'Residual stopped',ic:'&#9208;&#65038;',amt:'a year of residual',csv:'About a year of residual',label:'Residual stopped'},
   cross_sell:{tag:'Cross-sell',ic:'&#43;',amt:'',csv:'',label:'Cross-sell'},
-  review:{tag:'Annual review',ic:'&#8635;',amt:'residual a year',csv:'Residual a year',label:'Annual review'}
+  review:{tag:'Annual review',ic:'&#8635;',amt:'residual a year',csv:'Residual a year',label:'Annual review'},
+  prospect:{tag:'Prospect',ic:'&#10022;',amt:'',csv:'',label:'Prospect'}
 };
-// Annual reviews (reviews.js) adds its due calls as kind "review"; its chip shows only when there are some.
-const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['review','Annual reviews'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
+// Annual reviews (reviews.js) adds its due calls as kind "review", Prospects (prospects.js) its next steps as kind
+// "prospect"; their chips show only when there are some.
+const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['review','Annual reviews'],['prospect','Prospects'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
+const FU_SOMETIMES=['review','prospect'];
 const FU_MAX_STATE=1500;
 let fuKind='all', fuShowAll=false, fuLimit=50, _fuUndo=null, _fuToastT=null, _fuSaveT=null, _cliBackView='clients', _fuClient=null;
 try{const k=localStorage.getItem('roost.fuKind'); if(k&&FU_KINDS[k])fuKind=k;}catch(e){}
@@ -6649,7 +6824,7 @@ function fuItems(){
 // Mirrors followups.countFollowups, so the badge and Home update the moment a call is marked.
 function fuCount(items){
   const wk=fuAddDays(isoToday(),-7);
-  const c={open:0,urgent:0,at_stake:0,done:0,done_week:0,snoozed:0,by_kind:{ma_window:0,review:0,chargeback:0,lapse:0,cross_sell:0}};
+  const c={open:0,urgent:0,at_stake:0,done:0,done_week:0,snoozed:0,by_kind:{ma_window:0,review:0,prospect:0,chargeback:0,lapse:0,cross_sell:0}};
   items.forEach(it=>{
     if(it.status==='done'){c.done++; if(it.done_at&&it.done_at>=wk)c.done_week++; return;}
     if(it.status==='snoozed'){c.snoozed++; return;}
@@ -6666,6 +6841,7 @@ function fuWhyText(it){
   if(it.kind==='chargeback') return `Charged back ${d} with no replacement policy on file. Find out what happened; a rewrite earns a fresh commission.`;
   if(it.kind==='lapse') return `Last residual ${d}, and nothing has replaced it. Worth a call to save the policy or write a new one.`;
   if(it.kind==='review') return it.why||'An annual review call.';
+  if(it.kind==='prospect') return it.why||'A prospect to call.';
   return `Has ${it.family||'coverage'} but no ${it.missing||'common line'}. An easy review conversation.`;
 }
 function fuWhen(it){
@@ -6701,9 +6877,9 @@ function fuItemHtml(it,compact){
     <div class="fu-ic" aria-hidden="true">${k.ic}</div>
     <div class="fu-main">
       <div class="fu-top"><span class="fu-tag">${k.tag}</span>${when?`<span class="fu-when">${when}</span>`:''}</div>
-      ${compact?'':`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${esc(it.client)}</a></div>`}
+      ${compact?'':it.kind==='prospect'?`<div class="fu-client"><a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">${esc(it.client)}</a></div>`:`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${esc(it.client)}</a></div>`}
       ${meta?`<div class="fu-meta">${meta}</div>`:''}
-      <div class="fu-why">${why}${it.kind==='review'?` <a href="#/reviews" class="fu-rv-a" data-id="${esc(it.rid||'')}">${it.review==='confirm'?'Open the review':'Log how it went'} &rarr;</a>`:''}</div>${fuChkHtml(it)}
+      <div class="fu-why">${why}${it.kind==='review'?` <a href="#/reviews" class="fu-rv-a" data-id="${esc(it.rid||'')}">${it.review==='confirm'?'Open the review':'Log how it went'} &rarr;</a>`:it.kind==='prospect'?` <a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">Open the prospect &rarr;</a>`:''}</div>${fuChkHtml(it)}
     </div>
     <div class="fu-side">
       ${it.amount!=null&&it.amount>0?`<div class="fu-amt">${fmt0(it.amount)}</div><div class="fu-amt-l">${k.amt}</div>`:''}
@@ -6725,7 +6901,7 @@ function renderFollowups(){
   ];
   $('#fuKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  $('#fuFilters').innerHTML=FU_FILTERS.filter(([k])=>k!=='review'||c.by_kind.review||fuKind==='review').map(([k,l])=>{const n=k==='all'?c.open:(c.by_kind[k]||0);
+  $('#fuFilters').innerHTML=FU_FILTERS.filter(([k])=>!FU_SOMETIMES.includes(k)||c.by_kind[k]||fuKind===k).map(([k,l])=>{const n=k==='all'?c.open:(c.by_kind[k]||0);
     return `<button class="fu-chip${fuKind===k?' on':''}" aria-pressed="${fuKind===k}" onclick="fuFilter('${k}')">${l} <span class="fu-n">${n}</span></button>`;}).join('');
   const sd=$('#fuShowDone'); if(sd)sd.checked=fuShowAll;
   const rows=fuRows(), asOf=DATA.followups&&DATA.followups.as_of;
@@ -8360,7 +8536,7 @@ window.addEventListener('beforeprint',()=>{
   const last=DATA&&DATA.maturity&&DATA.maturity.last_date, d=new Date();
   const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const sub=(last?'From your statements through '+fmtDate(last)+' \u00b7 ':'')+'printed '+fmtDate(today);
-  ['scPrintSub','rdPrintSub','t6PrintSub','rvPrintSub','plPrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
+  ['scPrintSub','rdPrintSub','t6PrintSub','rvPrintSub','plPrintSub','pqPrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
 });
 
 // ================= CARRIER CHECK =================
@@ -9107,7 +9283,13 @@ function t6Row(D,p){
     +`<p class="t6-next">${esc(p.next)}</p>${p.note?`<p class="t6-note">${esc(p.note)}</p>`:''}${t6Strip(p)}</div>${key}`
     +`<div class="t6-acts">${open?`<button class="btn tonal" type="button" data-act="called" data-id="${esc(p.id)}">Log a call</button>`:''}`
     +`<select class="sel t6-stage" data-act="stage" data-id="${esc(p.id)}" aria-label="Stage: ${esc(p.name)}">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>`
-    +`<button class="btn ghost" type="button" data-act="edit" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button></div></li>`;
+    +`<button class="btn ghost" type="button" data-act="edit" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button>${t6PqAct(p,open)}</div></li>`;
+}
+// On Prospects already (prospects.js by_t65): a link there, with their stage; else, while open, a button to add them.
+function t6PqAct(p,open){
+  const q=((DATA&&DATA.prospects&&DATA.prospects.by_t65)||{})[p.id];
+  return q?`<a class="t6-pq" href="#/prospects" data-id="${esc(q.id)}">On Prospects: ${esc(q.stage_label)} <span aria-hidden="true">&rarr;</span></a>`
+    :open?`<button class="btn ghost" type="button" data-act="prospect" data-id="${esc(p.id)}" aria-label="Add ${esc(p.name)} to Prospects">+ Prospects</button>`:'';
 }
 function t6Kpis(D){
   const T=D.totals||{}, P=D.people||[], inWin=(T.window||0)+(T.medigap||0);
@@ -9233,6 +9415,7 @@ function t6Click(e){
   if(!p) return;
   if(act==='edit') return t6OpenForm(p.id);
   if(act==='called') return t6Post({action:'called',id:p.id},`Call with ${p.name} logged.`,()=>t6Post({action:'restore',id:p.id,item:t6Raw(p)},'Undone.'));
+  if(act==='prospect') return pqFromT65(p);
 }
 function t6Change(e){
   const s=e.target.closest('select[data-act="stage"]'); if(!s) return;
@@ -9751,6 +9934,353 @@ function plClick(e){
   v.addEventListener('change',e=>{ if(e.target.id==='plAep') plInput(e); });
   const f=document.getElementById('plForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); plSave(false); });
 })();
+
+// ================= PROSPECTS =================
+// DATA.prospects comes from prospects.js (buildProspects, the same file in Roost and HiStak): the people who aren't
+// clients yet, where each came from and stands, the next step and its day, a won prospect matched to the client on
+// the statements, and conversion by source and by month. You add and move them; it's saved with your settings
+// (/api/prospects). The next steps due join Follow-ups and Home.
+let _pqBusy=false, _pqShow='open', _pqAll=false, _pqQ='', _pqSrc='', _pqEdit=null, _pqLastSrc='referral';
+const PQ_TITLE={open:'Open',won:'Won',lost:'Lost',all:'Everyone'};
+const PQ_HINT={open:'Everyone you&rsquo;re still working on: next steps due first, then the ones coming up, then the ones with no next step (quiet longest first).',
+  won:'Won, newest first, each with the client and policy it became on your statements once it shows.',
+  lost:'Lost, newest first, with the reason. Move one back to an open stage if they come back.',
+  all:'Every prospect you keep, open first.'};
+const PQ_PILL={new:'todo',contacted:'todo',appt:'soon',app:'soon',won:'done',lost:'skipped'};
+const PQ_MAX=40;
+function pqData(){ const t=isoToday(); return (DATA&&DATA.prospects)||{today:t,people:[],by_source:[],months:[],by_t65:{},stages:{},sources:{},lost_reasons:{},lines:{},stale_days:14,
+  totals:{people:0,open:0,new:0,contacted:0,appt:0,app:0,won:0,lost:0,due:0,stale:0,upcoming:0,won_year:0,lost_year:0,added_year:0,rate:null,avg_days:null,rate_year:null,avg_days_year:null,waiting:0,linked:0,check:0,credit:0},
+  followups:[],home:null}; }
+function pqSay(msg,bad){ const m=$('#pqMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function pqQSay(msg,bad){ const m=$('#pqQuickMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+// A client's page address: the name, as Roost's other pages link a client.
+function pqCliHref(name){ return '#/client/'+esc(encodeURIComponent(name)); }
+function pqOpenClient(name){ openClient(name,null,'prospects'); }
+// "SAMPLE, IRIS M" as "Iris M Sample", for messages.
+function pqPlain(name){ const s=String(name||''); return (s.includes(',')?s.split(',').slice(1).join(' ')+' '+s.split(',')[0]:s).trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()); }
+function pqCli(name){ return `<a class="pq-cli" href="${pqCliHref(name)}" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
+function pqDays(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
+function pqAgo(d){ return d<=0?'today':d===1?'yesterday':`${d} days ago`; }
+function pqIn(d){ return d===0?'today':d===1?'tomorrow':d<0?`${-d} day${d===-1?'':'s'} ago`:`in ${d} days`; }
+function pqShort(d){ return fmtDate(d).replace(/, \d{4}$/,''); }
+function pqTwo(d){ const t=pqData().today||isoToday(); return String(d).slice(0,4)===String(t).slice(0,4)?pqShort(d):fmtDate(d); }
+function pqMatch(p,k){ return k==='all'||(k==='open'?p.open:p.stage===k); }
+function pqRows(D){
+  const q=_pqQ.trim().toUpperCase();
+  return (D.people||[]).filter(p=>pqMatch(p,_pqShow)&&(!_pqSrc||p.src===_pqSrc)
+    &&(!q||[p.name,p.via,p.step,p.note,p.client||''].some(x=>String(x||'').toUpperCase().includes(q))));
+}
+function pqKpis(D){
+  const T=D.totals||{}, yr=String(D.today||isoToday()).slice(0,4);
+  const funnel=[['new','new'],['contacted','contacted'],['appt','appt'],['app','app sent']].filter(([k])=>T[k]).map(([k,l])=>`${T[k]} ${l}`).join(' &middot; ');
+  const days=T.avg_days_year!=null?T.avg_days_year:T.avg_days;
+  const k=[
+    {l:'Open',v:String(T.open||0),s:T.open?funnel:T.people?'no one open right now':'add the people you&rsquo;re talking to'},
+    {l:'Due now',v:String(T.due||0),s:T.stale?`${chkPlural(T.stale,'prospect has','prospects have')} no next step`:T.upcoming?`${T.upcoming} more in the next week`:T.due?'next steps whose day has come':'no next step due today',gold:T.due>0},
+    {l:`Won in ${yr}`,v:String(T.won_year||0),s:T.rate_year!=null?`${T.rate_year}% win rate &middot; ${T.lost_year||0} lost`:'mark a prospect won when they sign'},
+    {l:'Days to close',v:days!=null?String(days):'&ndash;',s:days!=null?(T.waiting?`${chkPlural(T.waiting,'win waits','wins wait')} for a statement`:'on average, from coming in to won'):'once you&rsquo;ve won one'},
+  ];
+  $('#pqKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
+}
+// A small bar (SVG attributes, no inline style, so it works under HiStak's CSP).
+function pqBar(v,top){ const w=top?Math.max(0,Math.min(100,v/top*100)):0; return `<svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">${w?`<rect x="0" y="0" width="${w.toFixed(2)}" height="6"></rect>`:''}</svg>`; }
+function pqFunnel(D){
+  const T=D.totals||{}, S=[['new','New'],['contacted','Contacted'],['appt','Appointment'],['app','Application sent']], top=Math.max(1,...S.map(([k])=>T[k]||0));
+  return S.map(([k,l])=>`<div class="pq-st"><small>${l}</small><b>${T[k]||0}</b>${pqBar(T[k]||0,top)}</div>`).join('');
+}
+function pqSrcTable(D){
+  const B=D.by_source||[];
+  if(!B.length) return '';
+  return `<thead><tr><th>Source</th><th class="num">Prospects</th><th class="num pq-hide">Open</th><th class="num">Won</th><th class="num pq-hide">Lost</th><th class="num">Win rate</th><th class="num">Days to close</th><th class="pq-hide">Lost mostly to</th></tr></thead><tbody>`
+    +B.map(s=>`<tr><td>${esc(s.label)}</td><td class="num">${s.total}</td><td class="num pq-hide">${s.open}</td><td class="num">${s.won}</td><td class="num pq-hide">${s.lost}</td>`
+      +`<td class="num">${s.rate!=null?`<span class="pq-rate">${pqBar(s.rate,100)}<b>${s.rate}%</b></span>`:'&ndash;'}</td><td class="num">${s.avg_days!=null?s.avg_days:'&ndash;'}</td>`
+      +`<td class="pq-hide">${s.lost_why&&s.lost_why.length?esc(s.lost_why[0].label)+(s.lost_why[0].n>1?` (${s.lost_why[0].n})`:''):'&ndash;'}</td></tr>`).join('')+'</tbody>';
+}
+function pqMonthsHtml(D){
+  const M=D.months||[], top=Math.max(1,...M.map(m=>Math.max(m.added,m.won)));
+  const h=v=>v?Math.max(1,Math.round(v/top*10)):0;
+  return M.map((m,i)=>`<div class="pq-m${m.now?' now':''}" title="${esc(`${m.label} ${m.year}: ${m.added} came in, ${m.won} won, ${m.lost} lost${m.rate!=null?`, ${m.rate}% win rate`:''}${m.avg_days!=null?`, ${m.avg_days} days to close`:''}`)}">`
+    +`<b class="${m.added?'':'zero'}">${m.added}</b><span class="pq-m-bar" aria-hidden="true"><i class="a h${h(m.added)}"></i><i class="w h${h(m.won)}"></i></span>`
+    +`<small class="${i===0||m.label==='Jan'?'yr':''}">${esc(m.label)}${i===0||m.label==='Jan'?` &rsquo;${String(m.year).slice(2)}`:''}</small><em>${m.won?`${m.won} won`:'&nbsp;'}</em></div>`).join('');
+}
+function pqSum(D){
+  const M=D.months||[], from=M.length?M[0].month:'';
+  const added=M.reduce((s,m)=>s+m.added,0), won=M.reduce((s,m)=>s+m.won,0), lost=M.reduce((s,m)=>s+m.lost,0);
+  const W=(D.people||[]).filter(p=>p.stage==='won'&&p.closed&&p.closed.slice(0,7)>=from&&p.days_to_close!=null);
+  const avg=W.length?Math.round(W.reduce((s,p)=>s+p.days_to_close,0)/W.length*10)/10:null;
+  const best=(D.by_source||[]).filter(s=>s.won+s.lost>=2).sort((a,b)=>b.rate-a.rate||b.won-a.won)[0];
+  return `In the last 12 months, <b>${added}</b> came in, <b>${won}</b> won and <b>${lost}</b> lost`
+    +(won+lost?`: a <b>${Math.round(won/(won+lost)*100)}%</b> win rate`:'')+(avg!=null?`, <b>${avg}</b> days to close on average`:'')+'.'
+    +(best?` Your best source: ${esc(best.label.toLowerCase())}, ${best.rate}% of ${best.won+best.lost} decided.`:'');
+}
+// The date that matters for a row, on its right.
+function pqKey(D,p){
+  const T=D.today||isoToday();
+  if(p.stage==='won') return {lab:'Won',d:p.closed,sub:p.days_to_close!=null?`${chkPlural(p.days_to_close,'day','days')} to close`:''};
+  if(p.stage==='lost') return {lab:'Lost',d:p.closed,sub:p.reason_label||''};
+  if(p.next) return {lab:p.due?(p.overdue?'Was due':'Due'):'Next step',d:p.next,sub:pqIn(pqDays(T,p.next))};
+  return {lab:'Came in',d:p.added,sub:pqAgo(pqDays(p.added,T))};
+}
+function pqStageOpts(D,p){
+  const st=D.stages||{}, L=D.lost_reasons||{};
+  const o=['new','contacted','appt','app','won'].map(k=>[k,st[k]||k]).concat(Object.entries(L).map(([k,v])=>['lost:'+k,'Lost: '+v]));
+  const cur=p.stage==='lost'?'lost:'+(p.reason||'other'):p.stage;
+  return o.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
+}
+function pqRow(D,p){
+  const T=D.today||isoToday();
+  const pill=p.due?rdPill(p.overdue?'late':'due',p.overdue?'Overdue':'Due today'):p.stale?rdPill('due','No next step'):rdPill(PQ_PILL[p.stage]||'todo',p.stage_label);
+  const sub=[esc(p.src_label)+(p.via?` &middot; ${p.src==='referral'||p.src==='t65'?'from ':''}${p.via_client?pqCli(p.via_client):esc(p.via)}`:'')];
+  if(p.t65_person) sub.push(`<a href="#/t65" data-go="t65">Turning 65: ${esc(p.t65_person.phase_label)}</a>`);
+  if(p.line_label) sub.push(esc(p.line_label));
+  if(p.open) sub.push(`came in ${pqAgo(pqDays(p.added,T))}`);
+  else sub.push(`came in ${esc(pqTwo(p.added))}`);
+  if(p.open&&p.called) sub.push(`last contact ${pqAgo(pqDays(p.called,T))}`);
+  if(p.open&&p.stage!=='new'&&(p.due||p.stale)) sub.push(esc(p.stage_label));   // else the pill says it
+  let next=esc(p.next_text);
+  if(p.stage==='won'&&p.client) next=next.replace(/^(Won [^.]*\.) On your statements/,`$1 ${pqCli(p.client)} on your statements`);
+  const K=pqKey(D,p);
+  const key=K&&K.d?`<div class="pq-key"><small>${esc(K.lab)}</small><b>${esc(pqTwo(K.d))}</b><small>${esc(K.sub)}</small></div>`:'<div class="pq-key"></div>';
+  const acts=[];
+  if(p.open) acts.push(`<button class="btn tonal" type="button" data-act="called" data-id="${esc(p.id)}" aria-label="Log a call: ${esc(p.name)}">Log a call</button>`);
+  if(p.stage==='won'){
+    if(p.match==='auto') acts.push(`<button class="btn ghost" type="button" data-act="unlink" data-id="${esc(p.id)}" aria-label="${esc(p.name)} isn&rsquo;t ${titleize(p.client)}">Not them</button>`);
+    for(const c of p.candidates||[]) acts.push(`<button class="btn tonal" type="button" data-act="link" data-id="${esc(p.id)}" data-client="${esc(encodeURIComponent(c))}">It&rsquo;s ${titleize(c)}</button>`);
+    if(p.credit) acts.push(`<button class="btn tonal" type="button" data-act="credit" data-id="${esc(p.id)}">Credit ${p.credit.by_id?titleize(p.credit.by):esc(p.credit.by)} on Referrals</button>`);
+  }
+  acts.push(`<select class="sel pq-stage" data-act="stage" data-id="${esc(p.id)}" aria-label="Stage: ${esc(p.name)}">${pqStageOpts(D,p)}</select>`);
+  acts.push(`<button class="btn ghost" type="button" data-act="edit" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button>`);
+  return `<li class="pq-row pq-s-${esc(p.stage)}" data-id="${esc(p.id)}">${pill}`
+    +`<div class="pq-main"><b class="pq-name">${esc(p.name)}</b><span class="pq-sub">${sub.join(' &middot; ')}</span>`
+    +`<p class="pq-next${p.due?' due':p.stale?' quiet':''}">${next}</p>${p.note?`<p class="pq-note">${esc(p.note)}</p>`:''}</div>${key}`
+    +`<div class="pq-acts">${acts.join('')}</div></li>`;
+}
+function pqFillSelects(D){
+  const S=D.sources&&Object.keys(D.sources).length?D.sources:{referral:'Referral',t65:'Turning 65',event:'Event or seminar',inbound:'Inbound call',online:'Website or online',mail:'Mailer',other:'Other'};
+  const L=D.lines&&Object.keys(D.lines).length?D.lines:{};
+  const opts=Object.entries(S).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+  for(const id of ['pqQSrc','pqSrc']){ const s=$('#'+id); if(s&&!s.options.length) s.innerHTML=opts; }
+  const pick=$('#pqSrcPick'); if(pick){ const used=(D.by_source||[]); pick.innerHTML='<option value="">Every source</option>'+used.map(s=>`<option value="${esc(s.src)}">${esc(s.label)} (${s.total})</option>`).join(''); pick.value=used.some(s=>s.src===_pqSrc)?_pqSrc:''; if(!pick.value) _pqSrc=''; }
+  const ln=$('#pqLine'); if(ln&&ln.options.length<2) ln.innerHTML='<option value="">Not sure yet</option>'+Object.entries(L).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+}
+function renderProspects(){
+  renderPqHome();
+  const box=$('#pqList'); if(!box) return;
+  const D=pqData(), P=D.people||[], T=D.totals||{};
+  pqFillSelects(D);
+  const qs=$('#pqQSrc'); if(qs&&document.activeElement!==qs) qs.value=_pqLastSrc;
+  const qn=$('#pqQNext'); if(qn){ const t=isoToday(); qn.min=t; if(!qn.value) qn.value=new Date(Date.parse(t+'T00:00:00Z')+864e5).toISOString().slice(0,10); }
+  pqKpis(D);
+  const counts={open:T.open||0,won:T.won||0,lost:T.lost||0,all:T.people||0};
+  document.querySelectorAll('#pqShow button').forEach(b=>{ const on=b.dataset.k===_pqShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+    b.innerHTML=`${PQ_TITLE[b.dataset.k]}<span class="pq-n">${counts[b.dataset.k]}</span>`; });
+  const rows=pqRows(D), shown=_pqAll?rows:rows.slice(0,PQ_MAX), f=$('#pqFind');
+  if(f&&f.value!==_pqQ) f.value=_pqQ;
+  $('#pqListTitle').textContent=PQ_TITLE[_pqShow];
+  $('#pqListHint').innerHTML=PQ_HINT[_pqShow];
+  $('#pqTools').hidden=!P.length;
+  $('#pqCount').textContent=P.length?(rows.length===1?'1 prospect':`${rows.length} prospects`):'';
+  let empty='';
+  if(!P.length) empty=`<b>No prospects yet.</b>Add the people you&rsquo;re talking to who aren&rsquo;t clients yet: a referral, a name from a seminar, an inbound call. Put in the day of your next step and it comes up on Home and in Follow-ups on that day. <span class="pq-empty-acts"><button class="btn tonal" type="button" data-act="new">Add a prospect</button><button class="btn ghost" type="button" data-go="t65">From Turning 65</button><button class="btn ghost" type="button" data-go="referrals">From Referrals</button></span>`;
+  else if(!rows.length&&(_pqQ||_pqSrc)) empty=`<b>No prospect matches.</b><span class="pq-empty-acts"><button class="btn ghost" type="button" data-act="clearq">Show all</button></span>`;
+  else if(!rows.length) empty={open:'<b>No open prospects.</b>Everyone is won or lost. Add the next one above.',won:'<b>No wins yet.</b>Mark a prospect won when they sign; their policy is matched to them once it&rsquo;s on a statement.',lost:'<b>None lost.</b>A prospect marked lost shows here with the reason.'}[_pqShow]||'';
+  box.innerHTML=empty?`<li class="pq-empty">${empty}</li>`:shown.map(p=>pqRow(D,p)).join('');
+  const mb=$('#pqMoreBar'); mb.hidden=_pqAll||rows.length<=PQ_MAX; $('#pqMoreBtn').textContent=`Show all ${rows.length}`;
+  const cc=$('#pqConvCard'); cc.hidden=!P.length;
+  if(P.length){
+    $('#pqConvWhen').textContent=T.rate!=null?`${T.rate}% won of ${T.won+T.lost} decided, all time`:`${chkPlural(T.people,'prospect','prospects')}`;
+    $('#pqFunnel').innerHTML=pqFunnel(D); $('#pqSrcTable').innerHTML=pqSrcTable(D); $('#pqMonths').innerHTML=pqMonthsHtml(D); $('#pqSum').innerHTML=pqSum(D);
+  }
+  $('#pqCsvBtn').disabled=!P.length;
+  const ph=document.querySelector('#view-prospects .mon-print-head b'); if(ph) ph.textContent=`Prospects: ${PQ_TITLE[_pqShow]} (${T.open||0} open, ${T.won_year||0} won this year)`;
+  if(_pqEdit&&!$('#pqFormCard').hidden&&!P.some(p=>p.id===_pqEdit)) pqCloseForm();
+}
+function pqPick(k){ _pqShow=PQ_TITLE[k]?k:'open'; _pqAll=false; renderProspects(); }
+// The add / edit form. preset: fields to start with (from quick add, a referral or Turning 65).
+function pqSrcChange(){
+  const s=$('#pqSrc').value;
+  $('#pqViaL').textContent=s==='referral'?'Referred by (a client, or a name)':s==='event'?'Which event':s==='t65'?'Came through (a client, or a name)':'Who or where (optional)';
+}
+function pqOpenForm(id,preset,focus){
+  const D=pqData(), p=id?(D.people||[]).find(x=>x.id===id):null;
+  _pqEdit=p?p.id:null; pqFillSelects(D);
+  const dl=$('#pqClients'); if(dl&&!dl.options.length) dl.innerHTML=((DATA&&DATA.clients&&DATA.clients.list)||[]).slice(0,3000).map(c=>`<option value="${esc(c.client)}"></option>`).join('');
+  const v=Object.assign({},p||{},preset||{}), t=isoToday();
+  $('#pqFormTitle').textContent=p?`Edit: ${p.name}`:preset&&preset.title?preset.title:'Add a prospect';
+  $('#pqName').value=v.name||''; $('#pqSrc').value=v.src||_pqLastSrc; $('#pqVia').value=v.via||''; $('#pqLine').value=v.line||'';
+  $('#pqDate').value=v.added||t; $('#pqDate').max=t;
+  $('#pqNext').value=v.next||''; $('#pqNext').min=p&&p.next&&p.next<t?p.next:t; $('#pqStep').value=v.step||''; $('#pqNoteIn').value=v.note||'';
+  const open=!p||p.open; $('#pqNextF').hidden=!open;
+  $('#pqCliF').hidden=!(p&&p.stage==='won'); $('#pqCli').value=p&&p.client?p.client:'';
+  $('#pqDelBtn').hidden=!p;
+  pqSrcChange(); pqSay(preset&&preset.say||'');
+  const card=$('#pqFormCard'); card.hidden=false;
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>{ const el=$(focus==='next'&&open?'#pqNext':'#pqName'); if(el) el.focus(); },30);
+}
+function pqCloseForm(){ _pqEdit=null; const c=$('#pqFormCard'); if(c) c.hidden=true; pqSay(''); }
+// Open a prospect from elsewhere (Home, Follow-ups, Turning 65): its form, at the next step when it's open.
+function pqFocus(id){
+  const D=pqData(), p=(D.people||[]).find(x=>x.id===id);
+  _pqShow=p&&!p.open?p.stage:'open'; _pqAll=false; _pqQ=''; _pqSrc=''; renderProspects();
+  if(p) pqOpenForm(p.id,null,'next');
+}
+// A prospect as saved, for Undo.
+function pqRaw(p){ const o={name:p.name,src:p.src,stage:p.stage,added:p.added};
+  if(p.via)o.via=p.via; if(p.t65)o.t65=p.t65; if(p.line)o.line=p.line; if(p.reason)o.why=p.reason; if(p.next)o.next=p.next; if(p.step)o.step=p.step;
+  if(p.called)o.called=p.called; if(p.moved)o.moved=p.moved; if(p.closed)o.closed=p.closed; if(p.note)o.note=p.note; if(p.cid)o.cid=p.cid; if(p.nl)o.nl=true; return o; }
+async function pqSave(){
+  const name=$('#pqName').value.trim(), D=pqData(), was=_pqEdit?(D.people||[]).find(p=>p.id===_pqEdit):null;
+  if(!name){ pqSay('Put in their name.',true); $('#pqName').focus(); return; }
+  const body={name,src:$('#pqSrc').value,via:$('#pqVia').value.trim(),line:$('#pqLine').value,date:$('#pqDate').value,note:$('#pqNoteIn').value.trim()};
+  if(!was||was.open){ body.next=$('#pqNext').value; body.step=body.next?$('#pqStep').value.trim():''; }
+  _pqLastSrc=body.src;
+  if(was){
+    const cli=$('#pqCli').value.trim(), relink=was.stage==='won'&&cli!==(was.client||'');
+    const j=await pqPost(Object.assign({action:'edit',id:was.id},body),relink?'':'Saved.',()=>pqPost({action:'restore',id:was.id,item:pqRaw(was)},'Undone.'),m=>pqSay(m,true));
+    if(!j) return;
+    if(relink&&!await pqPost({action:'link',id:was.id,client:cli},cli?`${name} is ${pqPlain(cli)} on your statements.`:'Saved.',()=>pqPost({action:'restore',id:was.id,item:pqRaw(was)},'Undone.'),m=>pqSay(m,true))) return;
+    pqCloseForm(); return;
+  }
+  const j=await pqPost(Object.assign({action:'add'},body),`${name} is on your prospects.`,j=>pqPost({action:'delete',id:j.id},'Undone.'),m=>pqSay(m,true));
+  if(j) pqCloseForm();
+}
+async function pqQuickAdd(){
+  const name=$('#pqQName').value.trim(), src=$('#pqQSrc').value, next=$('#pqQNext').value;
+  if(!name){ pqQSay('Put in their name.',true); $('#pqQName').focus(); return; }
+  _pqLastSrc=src;
+  const j=await pqPost({action:'add',name,src,next,step:next?'Call':''},`${name} is on your prospects.`,j=>pqPost({action:'delete',id:j.id},'Undone.'),m=>pqQSay(m,true));
+  if(j){ $('#pqQName').value=''; pqQSay(''); $('#pqQName').focus(); }
+}
+async function pqDelete(){
+  const D=pqData(), p=(D.people||[]).find(x=>x.id===_pqEdit); if(!p) return;
+  if(await pqPost({action:'delete',id:p.id},`${p.name} deleted.`,()=>pqPost({action:'restore',id:p.id,item:pqRaw(p)},'Undone.'),m=>pqSay(m,true))) pqCloseForm();
+}
+async function pqPost(body,msg,undo,say){
+  if(_pqBusy) return null; _pqBusy=true; say=say||(m=>fuToast(m,null));
+  try{
+    const r=await fetch('/api/prospects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Prospects: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await pqReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _pqBusy=false; }
+}
+// Prospects, Follow-ups (the next steps due), Turning 65 (who's on Prospects) and Referrals (a credited referral) all
+// change with a prospect, so all reload.
+async function pqReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA&&d.prospects){ DATA.prospects=d.prospects; if(d.followups) DATA.followups=d.followups; if(d.t65) DATA.t65=d.t65; if(d.referrals) DATA.referrals=d.referrals; }
+  renderProspects(); renderFollowups(); renderT65(); renderReferrals();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+// From Turning 65: the person goes onto Prospects, linked to their entry there.
+function pqFromT65(p){
+  return pqPost({action:'add',name:p.name,src:'t65',t65:p.id,via:p.who||'',note:p.note||''},`${p.name} is on Prospects.`,j=>pqPost({action:'delete',id:j.id},'Undone.'));
+}
+// From Referrals: a client gave you a name; the form opens with the referral filled in.
+function pqFromReferral(id){
+  const c=((DATA&&DATA.referrals&&DATA.referrals.clients)||[]).find(x=>x.id===id); if(!c) return;
+  gotoView('prospects'); pqPick('open');
+  pqOpenForm(null,{src:'referral',via:c.client,title:`A referral from ${pqPlain(c.client)}`});
+}
+// A won referral: note on Referrals who sent them (the client, or the source as typed).
+async function pqCredit(p){
+  const c=p&&p.credit; if(!c||_pqBusy) return;
+  _pqBusy=true;
+  try{
+    const r=await fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c.by_id?{action:'refer',id:c.id,by_id:c.by_id}:{action:'refer',id:c.id,by_name:c.by_name})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message?String(j.message).charAt(0).toUpperCase()+String(j.message).slice(1)+'.':'Couldn’t save that. Try again.',null); return; }
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); return; }
+  finally{ _pqBusy=false; }
+  await pqReload();
+  fuToast(`On Referrals: ${pqPlain(p.client||p.name)}, referred by ${c.by_id?pqPlain(c.by):c.by}.`,()=>fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unrefer',id:c.id})}).then(()=>pqReload()));
+}
+function prospectsCsvRows(D){
+  return (D.people||[]).map(p=>[p.name,p.stage_label,p.reason_label||'',p.src_label,p.via||'',p.line_label||'',p.added,p.next||'',p.step||'',p.called||'',p.closed||'',
+    p.days_to_close!=null?p.days_to_close:'',p.client||'',p.t65_person?`${p.t65_person.phase_label}, turns 65 ${p.t65_person.turns65}`:'',p.note||'',p.next_text]);
+}
+function exportProspectsCsv(){
+  const D=pqData(); if(!(D.people||[]).length) return;
+  return saveTextFile(`${APP_TAG}-prospects-${isoToday()}.csv`,toCsv(['Name','Stage','Lost because','Where from','Referred by / event','Looking at','Came in','Next step on','Next step',
+    'Last contact','Won or lost on','Days to close','Client on your statements','Turning 65','Note','Where they stand'],prospectsCsvRows(D)),'text/csv');
+}
+function pqClick(e){
+  const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
+  const cli=e.target.closest('a.pq-cli');
+  if(cli){ e.preventDefault(); pqOpenClient(decodeURIComponent(cli.dataset.client)); return; }   // Back returns here
+  const sb=e.target.closest('#pqShow button[data-k]'); if(sb){ pqPick(sb.dataset.k); return; }
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const act=b.dataset.act, D=pqData();
+  if(act==='new') return pqOpenForm();
+  if(act==='more-fields'){ const name=$('#pqQName').value.trim(), next=$('#pqQNext').value; return pqOpenForm(null,{name,src:$('#pqQSrc').value,next,step:next?'Call':''}); }
+  if(act==='print') return printPage();
+  if(act==='csv') return exportProspectsCsv();
+  if(act==='more'){ _pqAll=true; renderProspects(); return; }
+  if(act==='clearq'){ _pqQ=''; _pqSrc=''; renderProspects(); return; }
+  if(act==='cancel') return pqCloseForm();
+  if(act==='delete') return pqDelete();
+  const p=(D.people||[]).find(x=>x.id===b.dataset.id); if(!p) return;
+  const undo=()=>pqPost({action:'restore',id:p.id,item:pqRaw(p)},'Undone.');
+  if(act==='edit') return pqOpenForm(p.id);
+  if(act==='called') return pqPost({action:'called',id:p.id},`Call with ${p.name} logged.`,undo).then(j=>{
+    if(j&&(!p.next||p.due)) pqOpenForm(p.id,{say:'Call logged. When’s the next step?'},'next'); });
+  if(act==='unlink') return pqPost({action:'link',id:p.id,client:''},`${p.name}: not matched to ${pqPlain(p.client)}.`,undo);
+  if(act==='link'){ const c=decodeURIComponent(b.dataset.client||''); return pqPost({action:'link',id:p.id,client:c},`${p.name} is ${pqPlain(c)} on your statements.`,undo); }
+  if(act==='credit') return pqCredit(p);
+}
+function pqChange(e){
+  if(e.target.id==='pqSrc') return pqSrcChange();
+  if(e.target.id==='pqSrcPick'){ _pqSrc=e.target.value; _pqAll=false; renderProspects(); return; }
+  const s=e.target.closest('select[data-act="stage"]'); if(!s) return;
+  const D=pqData(), p=(D.people||[]).find(x=>x.id===s.dataset.id); if(!p) return;
+  const [stage,reason]=s.value.split(':'), body={action:'stage',id:p.id,stage};
+  if(reason) body.reason=reason;
+  if(stage===p.stage&&p.closed) body.date=p.closed;   // a reason corrected: same day
+  pqPost(body,`${p.name}: ${s.options[s.selectedIndex].text}.`,()=>pqPost({action:'restore',id:p.id,item:pqRaw(p)},'Undone.')).then(j=>{ if(!j) renderProspects(); });
+}
+// ---- Home: prospects (DATA.prospects.home, from prospects.js) ----
+// The pipeline in a line and the next steps due, then a win to check and the prospects gone quiet. Hidden with no
+// open prospects. A line opens that prospect.
+function pqHomeHtml(H){
+  const pill=r=>rdPill(r.state==='due'?(r.tag==='Overdue'?'late':'due'):r.state==='check'?'soon':'todo',r.tag);
+  return `<div class="rh-head"><h3>${esc(H.title)}</h3><a class="rh-open pqh-open" href="#/prospects">Prospects <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<p class="rh-top">${esc(H.funnel)}${H.due?` &middot; <b>${chkPlural(H.due,'next step','next steps')} due</b>`:''}${H.won_year?` &middot; ${H.won_year} won this year${H.rate_year!=null?` (${H.rate_year}%)`:''}`:''}</p>`
+    +(H.rows.length?`<ul class="sch-list">${H.rows.map(r=>`<li class="sch-row"><a class="rdh-go pqh-go" href="#/prospects" data-id="${esc(r.id)}">${pill(r)}<span class="sch-who"><b>${esc(r.name)}</b><small>${esc(r.text)}</small></span></a></li>`).join('')}</ul>`:'')
+    +(H.more?`<p class="rh-foot">And ${chkPlural(H.more,'more','more')} on <a class="pqh-open" href="#/prospects">Prospects</a>.</p>`:'');
+}
+function renderPqHome(){
+  const box=$('#welPq'); if(!box) return;
+  const H=DATA&&DATA.prospects&&DATA.prospects.home, show=!!H;
+  box.hidden=!show; const lab=$('#welPqLab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?pqHomeHtml(H):'';
+}
+(function wireProspects(){
+  const v=document.getElementById('view-prospects'); if(!v) return;
+  v.addEventListener('click',pqClick);
+  v.addEventListener('change',pqChange);
+  v.addEventListener('input',e=>{ if(e.target.id!=='pqFind') return; _pqQ=e.target.value; _pqAll=false; renderProspects(); });
+  const f=document.getElementById('pqForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); pqSave(); });
+  const q=document.getElementById('pqQuick'); if(q) q.addEventListener('submit',e=>{ e.preventDefault(); pqQuickAdd(); });
+})();
+// Printed, the list is the call sheet: every row of the filter on screen, not the first 40.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-prospects'); if(v&&v.classList.contains('active')&&!_pqAll){ _pqAll=true; renderProspects(); } });
+(function wirePqHome(){
+  // a line opens that prospect; the header link opens the page on Open
+  const box=document.getElementById('welPq'); if(!box) return;
+  box.addEventListener('click',e=>{ const a=e.target.closest('a.pqh-go, a.pqh-open'); if(!a) return; e.preventDefault();
+    gotoView('prospects'); if(a.dataset.id) pqFocus(a.dataset.id); else pqPick('open'); });
+})();
+// Follow-ups' prospect calls and Turning 65's "On Prospects" link open the prospect (delegated, so those lists can
+// re-render freely).
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a.fu-pq-a, a.t6-pq'); if(!a) return;
+  e.preventDefault(); gotoView('prospects'); if(a.dataset.id) pqFocus(a.dataset.id); else pqPick('open');
+});
 
 // ================= PAY RATES =================
 // DATA.rates comes from rates.js (buildRates, the same file in Roost and HiStak): for each carrier and line of
@@ -10292,7 +10822,7 @@ function renderReferrals(){
   $('#refAsk').innerHTML=ask.length
     ? ask.slice(0,nAsk).map(a=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(a.client)}${a.referred_before?` <span class="ref-tag">referred ${a.referred_before}</span>`:''}</div>`
         +`<small>${esc(a.why.charAt(0).toUpperCase()+a.why.slice(1))} &middot; ${fmt0(a.net)} earned</small></div>`
-        +`<div class="ref-acts"><button class="btn ghost" type="button" onclick="refAct('asked','${a.id}')">Asked</button></div></div>`).join('')
+        +`<div class="ref-acts"><button class="btn ghost" type="button" onclick="pqFromReferral('${a.id}')" title="They gave you a name: add it to Prospects">+ Prospect</button><button class="btn ghost" type="button" onclick="refAct('asked','${a.id}')">Asked</button></div></div>`).join('')
       +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" onclick="refAct('unask','${a.id}')" aria-label="Put ${titleize(a.client)} back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
     : `<p class="hint ref-none">No one to ask yet: clients show here after six months with you, with a policy in force and no recent chargeback.</p>`;
   const am=$('#refAskMore'); am.hidden=ask.length<=REF_SHOW.ask; am.textContent=_refShow.ask>=ask.length?'Show fewer':`Show all ${ask.length}`;
@@ -11061,6 +11591,8 @@ function cmdkCommands(){
     {type:'action',label:'Ready to sell: AHIP, carrier certifications, licenses and E&O renewals',ic:'&#9745;',run:()=>gotoView('ready')},
     {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
     {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
+    {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
+    {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Income planner: what the next 12 or 24 months pay for the policies you plan to write',ic:'&#10138;',run:()=>gotoView('plan')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
