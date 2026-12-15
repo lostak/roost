@@ -95,13 +95,22 @@ if (!chartTag) throw new Error('index.html changed — cannot find the vendored 
 const chartFile = /src="(vendor\/[^"]+)"/.exec(chartTag)[1];
 html = html.replace(chartTag, () => '<script>\n' + read(path.join(SRC, chartFile)).replace(/<\/script/gi, '<\\/script') + '\n</script>');
 swaps.push('Chart.js inline');
-const fonts = html.match(/url\(vendor\/fonts\/[^)]+\.woff2\)/g) || [];
-if (!fonts.length) throw new Error('index.html changed — cannot find the vendored fonts');
-for (const u of new Set(fonts)) {
-  const b64 = fs.readFileSync(path.join(SRC, u.slice(4, -1))).toString('base64');
-  html = html.split(u).join(`url(data:font/woff2;base64,${b64})`);
-}
-swaps.push('fonts inline');
+// index.html declares one @font-face per weight (as HiStak), several per file, so each file is inlined ONCE: a small
+// script turns it into a blob: URL and adds the same @font-face rules pointing at it (Inter is not embedded four times).
+const faceRules = html.match(/@font-face\{[^}]*url\(vendor\/fonts\/[^)]+\.woff2\)[^}]*\}\n?/g) || [];
+if (!faceRules.length) throw new Error('index.html changed — cannot find the vendored fonts');
+const fontFiles = [...new Set(faceRules.map(r => /url\((vendor\/fonts\/[^)]+\.woff2)\)/.exec(r)[1]))];
+const fontData = Object.fromEntries(fontFiles.map(f => [f, fs.readFileSync(path.join(SRC, f)).toString('base64')]));
+for (const r of faceRules) html = html.replace(r, '');
+const styleAt = html.indexOf('<style>');
+if (styleAt < 0) throw new Error('index.html changed — cannot find its <style>');
+const fontScript = '<script>(function(){var F=' + JSON.stringify(fontData) + ',R=' + JSON.stringify(faceRules.map(r => r.trim()).join('\n')) +
+  ',U={};for(var k in F){var b=atob(F[k]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);' +
+  "U[k]=URL.createObjectURL(new Blob([a],{type:'font/woff2'}));}" +
+  "var s=document.createElement('style');s.textContent=R.replace(/url\\((vendor\\/fonts\\/[^)]+)\\)/g,function(m,f){return 'url('+U[f]+')';});" +
+  'document.head.appendChild(s);})();</script>\n';
+html = html.slice(0, styleAt) + fontScript + html.slice(styleAt);
+swaps.push('fonts inline (each file once)');
 
 // Runtime goes before Roost's own script so fetch('/api/...') is answered from the first call.
 const runtime = [
