@@ -2,7 +2,7 @@
 // Carrier scorecard (scorecard.js, in the summary as DATA.scorecard). The same test in Roost and HiStak.
 // Synthetic policies only. Run: node test/scorecard.test.js
 const assert = require('assert');
-const { buildScorecard, annualResidual, gradeOf, WEIGHTS, DIMS, MIN_POLICIES } = require('../scorecard.js');
+const { buildScorecard, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, MIN_POLICIES } = require('../scorecard.js');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
@@ -112,6 +112,23 @@ eq(T.top.carrier, 'Alpha Life', 'the biggest share of residual');
 ok(T.top.share > 60 && T.top.share < 75, 'Alpha is about two thirds of the residual');
 ok(A.notes.some(x => x.tone === 'warn' && /of your residual comes from Alpha Life/.test(x.text)), 'half or more of the residual with one carrier: a warning');
 eq(T.at_risk, 750, 'what could come back, in all');
+
+// ---- Home: the carriers marked Watch, each with its main reason ----
+eq([A.reason, G.reason], [null, null], 'a Strong carrier and an ungraded one have no reason to watch');
+eq([B.reason.key, B.reason.label, B.reason.value, B.reason.score], ['keep', 'Advances kept', '25%', 0], "Beta's main reason is its weakest mark");
+ok(/2 advances charged back/.test(B.reason.text), '... in words');
+let H = S.home;
+eq([H.count, H.more, H.carriers.map(c => c.carrier), H.graded], [1, 0, ['BETA HEALTH'], 2], 'Home lists the one carrier to watch');
+eq([H.carriers[0].grade, H.carriers[0].reason.label, H.carriers[0].at_risk, H.carriers[0].likely], ['D', 'Advances kept', 150, 1], 'with its grade, reason and what could come back');
+eq(H.residual_year, B.residual_year, 'and the residual riding on it');
+eq(buildScorecard([], AS_OF).home, null, 'no carriers: no Home card');
+eq(buildScorecard([], '0000-00-00').home, null, 'no statements: no Home card');
+eq(scorecardHome({ carriers: [A, G], totals: {} }), null, 'nothing marked Watch: no Home card');
+const many = ['Delta', 'Echo', 'Fox', 'Golf', 'Hotel'].map((name, i) => ({ carrier: name, verdict: 'watch', grade: 'C', score: 60 - (i % 2) * 5, residual_year: 100 * i, share: 5, reason: { key: 'stay', label: 'Clients stay', value: '60%', score: 40, text: 't' } }));
+H = scorecardHome({ carriers: many, totals: { graded: 5 } });
+eq([H.count, H.carriers.length, H.more], [5, 4, 1], 'four on the card, the rest counted');
+eq(H.carriers.map(c => c.carrier), ['Golf', 'Echo', 'Hotel', 'Fox'], 'lowest score first, the bigger residual first when level');
+eq(H.share, 25, 'the share of residual at stake');
 
 // ---- a mark under 50 makes a B a Watch; one carrier alone isn't a concentration warning ----
 const solo = [];

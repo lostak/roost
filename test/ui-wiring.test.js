@@ -680,7 +680,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -884,7 +884,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -1006,7 +1006,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
   ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
-  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
@@ -1044,7 +1044,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
   ok(/paycal: buildPayCalendar\(records, latestDate, \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
-  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
+  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1113,7 +1113,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\$\{fuChkHtml\(it\)\}/.test(js.match(/function fuItemHtml\([\s\S]*?\n\}/)[0]), 'a follow-up shows its Carrier Check note');
   ok(!/onclick/.test(js.slice(js.indexOf('function fuChkHtml('), js.indexOf('function fuItemHtml('))) && /a\.fu-chk-a/.test(js), 'its link carries the carrier as data (a delegated listener opens Carrier Check)');
   ok(rd('desktop/scripts/sync-core.js').includes('"switches.js", "fucheck.js"'), 'the Windows app ships switches.js and fucheck.js');
-  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
+  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
   // the helpers, rendered on synthetic changes
   const one = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1224,7 +1224,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     production: ['Production', ['cat-production', 'newbusiness', 'residuals', 'cumulative', 'carriers', 'products', 'bonuses', 'chargebacks']],
     taxes: ['Taxes &amp; costs', ['cat-taxes', 'taxes', 'yearend', 'expenses', 'cashflow']],
     book: ['Book', ['cat-book', 'value', 'retention', 'scorecard', 'policies', 'audit']],
-    outlook: ['Outlook', ['cat-outlook', 'grow', 'projections', 'forecast', 'goals', 'season', 'convention']],
+    outlook: ['Outlook', ['cat-outlook', 'grow', 'projections', 'forecast', 'goals', 'season', 'ready', 'convention']],
     analysis: ['Analysis', ['cat-analysis', 'insights', 'compare', 'downline']] };
   for (const [g, [label, views]] of Object.entries(want)) {
     const G = group(g);
@@ -1257,9 +1257,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\(\)=>renderDisputes\(\),\n  \(\)=>renderScorecard\(\),/.test(html), 'the view is drawn with the rest');
   ok(/label:'Carrier scorecard: [^']+',ic:'&#10026;',run:\(\)=>gotoView\('scorecard'\)/.test(html), 'Search finds it');
   ok(/view:'scorecard'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'the tour shows it');
-  ok(/summary\.scorecard = buildScorecard\(pols, latestDate, \{ check: carrierCheck, paycal: summary\.paycal, cbwatch: summary\.cbwatch, disputes \}\);\n  return summary;/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/summary\.scorecard = buildScorecard\(pols, latestDate, \{ check: carrierCheck, paycal: summary\.paycal, cbwatch: summary\.cbwatch, disputes \}\);\n/.test(read('aggregate.js')), 'the summary carries it');
   ok(read('desktop/scripts/sync-core.js').includes('"scorecard.js"'), 'the Windows app ships scorecard.js');
-  ok(/'disputes\.js', 'scorecard\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
+  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
   ok(/"test": "[^"]*node test\/scorecard\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   // the page's helpers, run against a made-up scorecard
   const start = html.indexOf('var _scShow='), end = html.indexOf('function scorecardCsvRows(');
@@ -1279,6 +1279,59 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/class="sc-mark sc-na"[^>]*><span class="sc-ml">Advances kept<\/span><div class="sc-track" role="img" aria-label="Advances kept: not marked yet"><\/div>/.test(card), 'a mark with too little to go on is an empty track');
   ok(/<a href="#\/check" class="sc-go" data-go="check">2 payments to chase &rarr;<\/a>/.test(card) && !card.includes('data-go="watch"'), 'links to the pages behind the card, only where there is something there');
   for (const f of ['scorecard.js', 'test/scorecard.test.js']) {
+    const hs = path.join(__dirname, '..', '..', 'HiStak', f);
+    if (fs.existsSync(hs)) ok(fs.readFileSync(hs, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
+  }
+}
+// Home: carriers to watch (scorecard.js scorecardHome -> DATA.scorecard.home); Ready to sell (ready.js -> DATA.ready),
+// its page and its Home card. The same files and tests as HiStak's.
+{
+  const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+  const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  const fmt0 = x => '$' + Math.round(x).toLocaleString('en-US'), plural = (k, a, b) => k + ' ' + (k === 1 ? a : b);
+  // carriers to watch
+  ok(/<div class="wel-sectlab" id="welScLab" hidden>Carriers to watch<\/div>\n\s*<div class="card wel-sc" id="welSc" hidden><\/div>/.test(html), 'Home has a Carriers to watch card, hidden until there is one');
+  ok(/renderScHome\(\);   \/\/ carriers the scorecard marks Watch/.test(html), 'Home draws it');
+  const scStart = html.indexOf('function scHomeHtml('), scEnd = html.indexOf('// Open the scorecard on Watch');
+  const SH = new Function('esc', 'fmt0', 'chkPlural', 'scGradeBadge', `${html.slice(scStart, scEnd)}; return { scHomeHtml };`)(esc, fmt0, plural, c => `<span class="sc-grade g-${c.grade}">${c.grade}</span>`);
+  const card = SH.scHomeHtml({ count: 5, more: 1, residual_year: 4200, share: 31, carriers: [{ carrier: 'Acme <Life>', grade: 'D', residual_year: 4200, likely: 2, reason: { label: 'Advances kept', text: '2 advances <charged> back.' } }] });
+  ok(card.includes('5 carriers to watch') && card.includes('$4,200 a year of your residual (31% of yours) is with them'), 'how many, and the residual riding on them');
+  ok(card.includes('<b>Acme &lt;Life></b>') && card.includes('<span class="sch-why">Advances kept</span> &middot; 2 advances &lt;charged> back.'), 'each carrier with its main reason, escaped');
+  ok(card.includes('data-carrier="Acme%20%3CLife%3E"') && card.includes('2 likely chargebacks') && /And 1 more on the <a class="sch-open"/.test(card), 'a link per carrier, likely chargebacks, the rest counted');
+  ok(/function scHomeOpen\(carrier\)\{\n  gotoView\('scorecard'\); scPick\(carrier\?'watch':'all'\);/.test(html), 'a carrier opens the scorecard on Watch');
+  // Ready to sell
+  ok(/<a data-view="season">[^\n]*<\/a>\n\s*<a data-view="ready" title="Licenses, AHIP and carrier certifications"><span class="ic">&#9745;<\/span><span class="lbl">Ready to Sell<\/span><\/a>/.test(html), 'Ready to Sell is under Outlook, after AEP & OEP');
+  const v = html.slice(html.indexOf('id="view-ready"'), html.indexOf('<!-- CARRIER SCORECARD'));
+  ok(['rdNewBtn', 'rdCsvBtn', 'rdKpis', 'rdFormCard', 'rdForm', 'rdKind', 'rdState', 'rdLabel', 'rdExpires', 'rdNoteIn', 'rdYear', 'rdCarrierForm', 'rdCarrierIn', 'rdDated'].every(id => v.includes(`id="${id}"`)), 'the view has its summary, form, plan-year list and licenses');
+  ok(/<h2 class="section">Ready to sell<\/h2>/.test(v) && /no license or policy numbers/.test(v), 'a heading, and the page says what it keeps');
+  ok(/\(\)=>renderScorecard\(\),\n  \(\)=>renderReady\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/label:'Ready to sell: [^']+',ic:'&#9745;',run:\(\)=>gotoView\('ready'\)/.test(html) && /view:'ready'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
+  ok(/<div class="wel-sectlab" id="welRdLab" hidden>Ready to sell<\/div>\n\s*<div class="card wel-rd" id="welRd" hidden><\/div>/.test(html) && /renderRdHome\(\);/.test(html), 'Home has a Ready to sell card, hidden when nothing is due');
+  ok(/summary\.ready = buildReady\(\(config\.profile \|\| \{\}\)\.ready, pols, \{ today: config\.today \}\);/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/if \(url === '\/api\/ready' && req\.method === 'POST'\) \{\n\s*return handleReady\(req, res\);/.test(read('server.js')) && /ready\.applyAction\(profile\.ready, o\)/.test(read('server.js')), 'the desktop saves it in the profile');
+  ok(/'\/api\/ready': function \(init\) \{[\s\S]*?core\.ready\.applyAction\(profile\.ready, o\)/.test(read('mobile/mobile-runtime.js')) && /ready: __req\('ready\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');
+  ok(read('desktop/scripts/sync-core.js').includes('"ready.js"'), 'the Windows app ships ready.js');
+  ok(/"test": "[^"]*node test\/ready\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
+  const start = html.indexOf('let _rdBusy=false'), end = html.indexOf('function renderReady(');
+  const P = { plan_year: 2027, ready_by: '2026-10-01', aep_start: '2026-10-15', days_left: 47, soon_days: 60, status_label: { todo: 'To do', done: 'Done', due: 'Due soon', late: 'Past due', skipped: 'Not selling', soon: 'Renew soon', ok: 'Current', expired: 'Expired' } };
+  const R = new Function('esc', 'fmtDate', 'chkPlural', 'scList', 'isoToday', 'DATA', `${html.slice(start, end)}; return { rdAhipRow, rdCarrierRow, rdDatedRow, rdKpis, rdLines, rdDays };`)(
+    esc, d => 'D:' + d, plural, l => l.join(' and '), () => '2026-08-15', { ready: P });
+  eq([R.rdDays(0), R.rdDays(1), R.rdDays(-3), R.rdDays(40)], ['today', 'tomorrow', '3 days ago', 'in 40 days'], 'when, in words');
+  eq(R.rdLines({ policies: 3, lines: [{ line: 'Medicare Advantage', n: 2 }, { line: 'Part D (PDP)', n: 1 }] }), '2 Medicare Advantage and 1 Part D (PDP) policies', 'a carrier\'s lines');
+  const todo = R.rdCarrierRow(P, { carrier: 'Acme <Health>', status: 'due', source: 'book', policies: 2, lines: [{ line: 'Medicare Advantage', n: 2 }], last_written: '2026-06-01', last_year: '2025-07-01' });
+  ok(todo.includes('<b>Acme &lt;Health></b>') && todo.includes('<span class="rd-pill p-due">Due soon</span>') && todo.includes('certified for 2026 on D:2025-07-01'), 'a carrier to certify: escaped, its status and last year');
+  ok(/<input type="date" class="numbox rd-date" value="2026-08-15" max="2026-08-15" aria-label="Date done: Acme &lt;Health>">/.test(todo) && todo.includes('data-act="done" data-kind="cert" data-carrier="Acme%20%3CHealth%3E"') && todo.includes('data-act="skip"'), 'a labelled date (today, not later), Mark done and Not selling');
+  ok(!/onclick/.test(todo), 'no inline handlers (a delegated listener runs the buttons)');
+  const done = R.rdCarrierRow(P, { carrier: 'Beta', status: 'done', done: '2026-07-02', source: 'added', lines: [] });
+  ok(done.includes('Certified D:2026-07-02 &middot; Added by you') && done.includes('data-act="todo"') && !done.includes('rd-date'), 'a certified carrier: when, and Undo');
+  const ah = R.rdAhipRow(Object.assign({ ahip: { status: 'todo', year: 2027, last: { year: 2026, done: '2025-06-20' } } }, P));
+  ok(ah.includes('<b>AHIP 2027</b>') && ah.includes('Last done for 2026 on D:2025-06-20') && ah.includes('data-kind="ahip"'), 'AHIP to do');
+  const lic = R.rdDatedRow({ id: 'r4', name: 'Texas license (Health & Life)', status: 'soon', expires: '2027-01-31', days: 47, note: 'CE <24>' });
+  ok(lic.includes('Expires D:2027-01-31 &middot; in 47 days &middot; CE &lt;24>') && lic.includes('data-act="edit" data-id="r4">Renewed</button>') && lic.includes('aria-label="Delete Texas license (Health &amp; Life)"'), 'a license due soon: Renewed and Delete');
+  const k = R.rdKpis(Object.assign({ ahip: { status: 'done', done: '2026-07-14' }, carriers: [{ carrier: 'Wellcare', status: 'due' }], dated: [], totals: { carriers: 3, certified: 2, skipped: 0, to_do: 1, expired: 0, ready: false, next: { name: 'Texas license', expires: '2027-01-31', days: 47 } } }, P));
+  ok(k.includes('Plan year 2027') && k.includes('1 to do') && k.includes('2 of 3') && k.includes('to do: Wellcare') && k.includes('in 47 days'), 'the summary cards');
+  for (const f of ['ready.js', 'test/ready.test.js', 'scorecard.js', 'test/scorecard.test.js']) {
     const hs = path.join(__dirname, '..', '..', 'HiStak', f);
     if (fs.existsSync(hs)) ok(fs.readFileSync(hs, 'utf8') === read(f), f + ' is the same file as HiStak\'s');
   }

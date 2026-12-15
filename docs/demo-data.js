@@ -179,6 +179,21 @@ const DEMO_DISPUTES = (() => {
   for (const [day, o] of steps) st = applyAction(st, o, day).state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES };
+// Made-up Ready to sell list: AHIP and two carriers certified for 2027 last summer (Wellcare still to do), two state
+// licenses (Texas up for renewal at the end of January) and E&O cover.
+const DEMO_READY = (() => {
+  const { applyAction } = require('../ready.js');
+  let st = null;
+  for (const o of [
+    { action: 'done', kind: 'ahip', year: 2027, date: '2026-07-14' },
+    { action: 'done', kind: 'cert', carrier: 'Humana', year: 2027, date: '2026-07-21' },
+    { action: 'done', kind: 'cert', carrier: 'UnitedHealthcare', year: 2027, date: '2026-08-04' },
+    { action: 'add', kind: 'license', state: 'TX', label: 'Health & Life', expires: '2027-01-31', note: '24 CE hours, 3 of them ethics' },
+    { action: 'add', kind: 'license', state: 'OK', label: 'Health & Life', expires: '2028-05-31' },
+    { action: 'add', kind: 'eo', label: 'Sample Mutual', expires: '2027-04-30' },
+  ]) st = applyAction(st, o, '2026-08-10').state;
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));
