@@ -41,6 +41,7 @@ const referrals = require('./referrals.js');
 const disputes = require('./disputes.js');
 const ready = require('./ready.js');
 const t65 = require('./t65.js');
+const reviews = require('./reviews.js');
 const localsecrets = require('./localsecrets.js');
 const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
 
@@ -985,6 +986,28 @@ function handleT65(req, res) {
   });
 }
 
+// Annual reviews: one entry at a time (a review booked, a call back, no answer, the outcome), applied and tidied by
+// reviews.js and kept in the profile (clients by a coded id, not their name). The page reloads its data after.
+function handleReviews(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id, entry } = reviews.applyAction(profile.reviews, o);
+      if (reviews.isEmptyState(state)) delete profile.reviews; else profile.reviews = state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok', id, entry: entry || null });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 const TAILNET_ONLY = process.env.ROOST_TAILNET_ONLY === '1';
 // The phone-sync file (gzip, its ETag and statement count), from the data cache when nothing it uses has changed.
 function cachedMobileSync() {
@@ -1108,6 +1131,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/t65' && req.method === 'POST') {
       return handleT65(req, res);
+    }
+    if (url === '/api/reviews' && req.method === 'POST') {
+      return handleReviews(req, res);
     }
     if (url === '/api/data') {
       const params = new URLSearchParams(req.url.split('?')[1] || '');

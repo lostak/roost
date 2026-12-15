@@ -223,6 +223,34 @@ const DEMO_T65 = (() => {
   add({ name: 'Lena Tester', born: born(3) }, [{ action: 'stage', stage: 'lost' }]);
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65 } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65 };
+// Made-up annual reviews for this season, set around today: most of the book reviewed (staying, a few changing plan
+// or adding cover, one not this year), the reviews spread from September to now, two booked for the days ahead, a
+// call back due today and one overdue, and two no answers (one due a retry). The rest is still to do.
+const DEMO_REVIEWS = (() => {
+  const { applyAction, seasonOf } = require('../reviews.js');
+  const d = new Date(), today = d.toISOString().slice(0, 10);
+  const since = Math.max(0, Math.round((d - Date.parse(seasonOf(today).start + 'T00:00:00Z')) / 864e5));
+  const ago = k => new Date(+d - Math.min(k, since) * 864e5).toISOString().slice(0, 10);
+  const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
+  const people = buildSummary(recs, { convention_level: 'Gold' }).reviews.clients.map(c => c.client);
+  const all = ['soa', 'anoc', 'doctors', 'drugs', 'health', 'help', 'extras', 'contact', 'referral'];
+  let st = null;
+  const log = (client, o, date, today2) => { st = applyAction(st, Object.assign({ action: 'log', client }, o, { date }), today2 || today).state; };
+  people.forEach((c, i) => {
+    if (i === 0) return log(c, { outcome: 'callback', on: today, note: 'Back from her trip on Friday' }, ago(6));
+    if (i === 3) return log(c, { outcome: 'booked', on: ahead(2) }, ago(5));
+    if (i === 6) return log(c, { outcome: 'noanswer' }, ago(4));
+    if (i === 8) return log(c, { outcome: 'callback', on: ago(2) }, ago(9));
+    if (i === 11) return log(c, { outcome: 'booked', on: ahead(8) }, ago(1));
+    if (i === 14) { log(c, { outcome: 'noanswer' }, ago(1)); return; }
+    if (i % 5 === 2 || i > 90) return;   // still to do
+    const when = ago(1 + (i * 7) % 100);
+    const o = i % 13 === 4 ? { outcome: 'changed', change: i % 2 ? 'carrier' : 'plan' } : i % 17 === 5 ? { outcome: 'added' } : i === 30 ? { outcome: 'declined' } : { outcome: 'kept' };
+    if (o.outcome !== 'declined') o.checks = i % 4 ? all : all.slice(0, 7);
+    log(c, o, when);
+  });
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));
