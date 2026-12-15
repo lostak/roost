@@ -531,21 +531,22 @@ async function openPage(browser, book, width, errors, scheme) {
       const before = page.planState.s.length;
       await page.evaluate(() => { const v = document.getElementById('view-plan'); v.querySelector('button[data-sel="pace"]').click();
         document.getElementById('plName').value = ''; document.getElementById('plForm').requestSubmit(); });
-      await page.waitForTimeout(100);
+      const until = (f, arg) => page.waitForFunction(f, arg, { timeout: 10000 }).catch(() => {});   // the save's answer, however slow the runner
+      await until(() => !!document.getElementById('plMsg').textContent);
       const noName = await page.evaluate(() => document.getElementById('plMsg').textContent);
       await page.evaluate(() => { document.getElementById('plName').value = 'Sweep plan'; const i = document.getElementById('plN-ma'); i.value = '6'; i.dispatchEvent(new Event('input', { bubbles: true }));
         document.getElementById('plForm').requestSubmit(); });
-      await page.waitForTimeout(200);
+      await until(n => (document.querySelector('#plChips .pl-chip.on') || {}).textContent === n, 'Sweep plan');
       const sv = await page.evaluate(() => ({ on: document.querySelector('#plChips .pl-chip.on').textContent, chips: document.querySelectorAll('#plChips .pl-chip').length,
         del: !document.getElementById('plDelBtn').hidden, as: !document.getElementById('plSaveAs').hidden, btn: document.getElementById('plSaveBtn').textContent }));
       await page.evaluate(() => { document.getElementById('plName').value = 'Sweep plan 2'; document.querySelector('#view-plan button[data-act="saveas"]').click(); });
-      await page.waitForTimeout(200);
+      await until(n => (document.querySelector('#plChips .pl-chip.on') || {}).textContent === n + ' 2', 'Sweep plan');
       const n2 = page.planState.s.length;
       await page.evaluate(() => document.querySelector('#view-plan button[data-act="delete"]').click());
-      await page.waitForTimeout(200);
+      await until(() => (document.querySelector('#plChips .pl-chip.on') || { dataset: {} }).dataset.sel === 'pace' && /Deleted/.test(document.getElementById('fuToastMsg').textContent));
       const del = await page.evaluate(() => ({ chips: document.querySelectorAll('#plChips .pl-chip').length, on: document.querySelector('#plChips .pl-chip.on').dataset.sel, toast: document.getElementById('fuToastMsg').textContent }));
       await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
-      await page.waitForTimeout(200);
+      await until(n => (document.querySelector('#plChips .pl-chip.on') || {}).textContent === n + ' 2', 'Sweep plan');
       const undone = await page.evaluate(() => ({ chips: document.querySelectorAll('#plChips .pl-chip').length, on: document.querySelector('#plChips .pl-chip.on').textContent }));
       ok(/name/.test(noName) && page.planState.s.some(x => x.name === 'Sweep plan' && x.n.ma === 6), `${at}: a plan needs a name; Save plan keeps it (${noName})`);
       ok(sv.on === 'Sweep plan' && sv.chips === before + 2 && sv.del && sv.as && sv.btn === 'Save changes', `${at}: the saved plan is picked, with Save changes, Save as new and Delete`);
