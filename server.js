@@ -41,6 +41,15 @@ const referrals = require('./referrals.js');
 const disputes = require('./disputes.js');
 const ready = require('./ready.js');
 const localsecrets = require('./localsecrets.js');
+const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
+
+// ---- /api/data cache (datacache.js; the same file as HiStak's) ----
+// The built data (and the phone-sync file) for this computer, kept in memory only, keyed by everything it depends
+// on: each statement file's path, modified time and size, config.json, the book being viewed, today's date and the
+// developer-mode state. A new or changed statement or any saved setting makes a new key; every write request also
+// drops the cache. The phone-sync copy (ROOST_TAILNET_ONLY) is another process: the keys alone keep it right.
+const dataCache = createDataCache({ maxEntries: 8, perScope: 8 });
+const LOCAL = 'local';
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
 // they're the same folder when run with Start-Roost.bat. The Windows app sets ROOST_HOME to the user's
@@ -132,7 +141,7 @@ const MOBILE_SYNC_FILE = 'roost-sync.json.gz';
 const MOBILE_CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps'];
 const MOBILE_REC_KEYS = ['file', 'holder', 'date', 'year', 'pending', 'paid', 'no_pay_reason', 'pay_period_net', 'advances_total', 'residual_total',
   'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text'];
-let lastMobileSig = null, lastMobileDir = null;
+let lastMobileSig = null, lastMobileDir = null, lastMobileQuick = null;
 function mobileRecId(r) {
   return [r.date || 'nodate', r.holder || '', r.pending ? 'P' : 'S', Math.round((r.pay_period_net || 0) * 100)].join('_');
 }
@@ -163,6 +172,9 @@ function writeMobileSync(records) {
   try {
     const dir = path.resolve(HERE, cfg.mobile_sync_dir);
     if (!fs.existsSync(dir)) { console.warn('  Mobile sync: folder not found -', dir); return; }
+    // Same statements, same settings, file still there: nothing to write (spares a big book the rebuild every load).
+    const quick = records.sig ? dataKey({ dir, statements: records.sig, config: cfg }) : null;
+    if (quick && quick === lastMobileQuick && fs.existsSync(path.join(dir, MOBILE_SYNC_FILE))) return;
     const { recs, config } = buildMobileSync(records);
     const body = JSON.stringify({ records: recs, config });
     const target = path.join(dir, MOBILE_SYNC_FILE);
@@ -174,11 +186,11 @@ function writeMobileSync(records) {
         lastMobileSig = JSON.stringify({ records: prev.records, config: prev.config });
       } catch { lastMobileSig = ''; }
     }
-    if (body === lastMobileSig) return;      // unchanged: don't churn the cloud copy
+    if (body === lastMobileSig) { lastMobileQuick = quick; return; }      // unchanged: don't churn the cloud copy
     // Overwrite in place (no temp-file rename): Google Drive keeps it the same file, which the
     // Drive connector can still see. A rename would make Drive treat it as a new, unseen file.
     fs.writeFileSync(target, mobileSyncGzip(recs, config));
-    lastMobileSig = body;
+    lastMobileSig = body; lastMobileQuick = quick;
     console.log(`  Mobile sync: ${recs.length} statements -> ${target}`);
   } catch (e) { console.warn('  Mobile sync failed:', e.message); }
 }
@@ -197,6 +209,7 @@ function yearFolders() {
 function loadStatements() {
   const records = [];
   const skipped = [];
+  const sig = [String(PARSE_VERSION)];   // each statement file's identity, for the data cache's key
   let dirty = false;
   for (const folder of yearFolders()) {
     let files = [];
@@ -205,7 +218,7 @@ function loadStatements() {
     for (const f of files) {
       const full = path.join(folder, f);
       let mtime;
-      try { mtime = fs.statSync(full).mtimeMs; } catch { continue; }
+      try { const st = fs.statSync(full); mtime = st.mtimeMs; sig.push(full + '\t' + mtime + '\t' + st.size); } catch { continue; }
       const cached = CACHE[full];
       let rec;
       if (cached && cached.mtime === mtime && cached.v === PARSE_VERSION) {
@@ -237,6 +250,7 @@ function loadStatements() {
     for (const s of skipped) console.warn(`   - ${s.file}  (${s.reason})`);
   }
   records.sort((a, b) => (a.date < b.date ? -1 : 1));
+  Object.defineProperty(records, 'sig', { value: sig.sort() });
   if (!TAILNET_ONLY) writeMobileSync(records);
   return records;
 }
@@ -949,18 +963,52 @@ function handleReady(req, res) {
 }
 
 const TAILNET_ONLY = process.env.ROOST_TAILNET_ONLY === '1';
+// The phone-sync file (gzip, its ETag and statement count), from the data cache when nothing it uses has changed.
+function cachedMobileSync() {
+  const records = loadStatements(), cfg = loadConfig();
+  const key = dataKey({ what: 'mobile-sync', statements: records.sig, config: cfg });
+  const hit = dataCache.get(LOCAL, key);
+  if (hit) return { ...hit, cache: 'hit' };
+  const token = dataCache.begin(LOCAL);
+  const { recs, config } = buildMobileSync(records);
+  const out = { count: recs.length, tag: tailnet.etagFor(JSON.stringify({ records: recs, config })), gz: recs.length ? mobileSyncGzip(recs, config) : null };
+  dataCache.set(token, key, out, out.gz ? out.gz.length : 0);
+  return { ...out, cache: 'miss' };
+}
+// The data every page shows (the body of /api/data), from the data cache when nothing it depends on has changed.
+function cachedData(holder) {
+  const records = loadStatements();
+  // Optional holder "view": combine the personal + LLC books (default) or show just one.
+  // Not persisted — it's a per-request lens, so a shared config.json stays untouched.
+  const cfg = { ...loadConfig(), holder };
+  const devAvail = devAvailable(), devOn = devAvail && process.env.DEV_UNLOCKED === '1';
+  const key = dataKey({ what: 'data', statements: records.sig, config: cfg, today: dayStamp(), dev: [devAvail, devOn] });
+  const hit = dataCache.get(LOCAL, key);
+  if (hit) return { body: hit, cache: 'hit' };
+  const token = dataCache.begin(LOCAL);
+  const summary = buildSummary(records, cfg);
+  summary.dev_available = devAvail;                 // a developer password is set up here
+  summary.dev_unlocked = devOn;                     // persisted dev-messaging state
+  const body = Buffer.from(JSON.stringify(summary));
+  dataCache.set(token, key, body);
+  return { body, cache: 'miss' };
+}
+// Anything that can change what the pages show (every POST, and Organize when it moves files) drops the cache,
+// both as it arrives and once it's answered.
+function isWrite(req, url) {
+  return (req.method !== 'GET' && req.method !== 'HEAD') || (url === '/api/organize' && /(?:^|&)apply=1(?:&|$)/.test(req.url.split('?')[1] || ''));
+}
 function handleTailnet(req, res, tp) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
   const ok = tailnet.checkTailnetRequest(req, loadConfig());
   if (!ok.ok) return sendJson(res, ok.code, { status: 'error', message: ok.message });
   if (tp === tailnet.PING_PATH) return sendJson(res, 200, { status: 'ok', app: 'Roost', host: require('os').hostname() });
-  const { recs, config } = buildMobileSync(loadStatements());
-  if (!recs.length) return sendJson(res, 404, { status: 'error', message: 'No statements on the desktop yet.' });
-  const tag = tailnet.etagFor(JSON.stringify({ records: recs, config }));
-  const head = { 'Cache-Control': 'no-store', ETag: tag, 'X-Roost-Statements': String(recs.length) };
-  if (req.headers['if-none-match'] === tag) { res.writeHead(304, head); return res.end(); }
+  const sync = cachedMobileSync();
+  if (!sync.count) return sendJson(res, 404, { status: 'error', message: 'No statements on the desktop yet.' });
+  const head = { 'Cache-Control': 'no-store', ETag: sync.tag, 'X-Roost-Statements': String(sync.count), 'X-Data-Cache': sync.cache };
+  if (req.headers['if-none-match'] === sync.tag) { res.writeHead(304, head); return res.end(); }
   res.writeHead(200, { ...head, 'Content-Type': 'application/gzip' });
-  return res.end(req.method === 'HEAD' ? undefined : mobileSyncGzip(recs, config));
+  return res.end(req.method === 'HEAD' ? undefined : sync.gz);
 }
 
 const server = http.createServer((req, res) => {
@@ -981,6 +1029,11 @@ const server = http.createServer((req, res) => {
       return sendJson(res, 403, { status: 'error', message: 'This request came from another site, so Roost refused it.' });
     }
     if (TAILNET_ONLY) return sendJson(res, 404, { status: 'error', message: 'This Roost only serves phone sync.' });
+    if (url.startsWith('/api/') && isWrite(req, url)) {
+      dataCache.invalidate(LOCAL);
+      res.on('finish', () => dataCache.invalidate(LOCAL));
+      res.on('close', () => dataCache.invalidate(LOCAL));
+    }
     if (url === '/' || url === '/index.html') {
       return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(path.join(APP_DIR, 'index.html')));
     }
@@ -1031,15 +1084,10 @@ const server = http.createServer((req, res) => {
       return handleReady(req, res);
     }
     if (url === '/api/data') {
-      const records = loadStatements();
       const params = new URLSearchParams(req.url.split('?')[1] || '');
-      // Optional holder "view": combine the personal + LLC books (default) or show just one.
-      // Not persisted — it's a per-request lens, so a shared config.json stays untouched.
-      const cfg = { ...loadConfig(), holder: params.get('holder') || '__all__' };
-      const summary = buildSummary(records, cfg);
-      summary.dev_available = devAvailable();                                   // a developer password is set up here
-      summary.dev_unlocked = summary.dev_available && process.env.DEV_UNLOCKED === '1';   // persisted dev-messaging state
-      return send(res, 200, 'application/json', JSON.stringify(summary));
+      const d = cachedData(params.get('holder') || '__all__');
+      res.setHeader('X-Data-Cache', d.cache);   // hit or miss (no data in it)
+      return send(res, 200, 'application/json', d.body);
     }
     // Developer messaging unlock (Roost, local). Only exists when this computer's .env has DEV_UNLOCK_HASH (an scrypt
     // hash; the password itself is never stored or in source). The right password persists DEV_UNLOCKED=1 to .env so
@@ -1116,14 +1164,14 @@ const server = http.createServer((req, res) => {
       return;
     }
     if (url === '/api/mobile-sync') {
-      const { recs, config } = buildMobileSync(loadStatements());
-      if (!recs.length) return sendJson(res, 404, { status: 'error', message: 'No statements yet. Add your statement PDFs first.' });
+      const sync = cachedMobileSync();
+      if (!sync.count) return sendJson(res, 404, { status: 'error', message: 'No statements yet. Add your statement PDFs first.' });
       res.writeHead(200, {
         'Content-Type': 'application/gzip',
         'Content-Disposition': `attachment; filename="${MOBILE_SYNC_FILE}"`,
         'Cache-Control': 'no-store',
       });
-      return res.end(mobileSyncGzip(recs, config));
+      return res.end(sync.gz);
     }
     if (url === '/api/export/zip') {
       const stamp = new Date().toISOString().slice(0, 10);

@@ -843,6 +843,17 @@ laptop; the budget is 10 s so a slow CI machine doesn't fail it) and checks it g
 screen (Home about 0.2 s, a page opened from its address about 0.5 s; budgets 4 s and 6 s) and checks that Home
 paints before the other views are drawn.
 
+Data cache: `/api/data` keeps the built data in memory (`datacache.js`, the same file as HiStak's), so opening Roost
+again answers in a few milliseconds instead of rebuilding it (about 1.5 s on the big book). It is keyed by everything
+the data depends on (each statement file's path, modified time and size, `config.json`, the book being viewed, today's
+date local and UTC, developer mode), so a new or changed statement, a hand-edited `config.json` or a new day makes a new
+key and the data is built fresh. Every POST (and Organize with `?apply=1`) also drops it. The phone-sync file (the
+Tailscale copy and Save phone sync file) is cached the same way. Memory only (never written to disk, nothing logged);
+the response header `X-Data-Cache` says `hit` or `miss`. `datacache.test.js` (the same file as HiStak's) checks the
+cache itself; `data-cache-server.test.js` checks it in the server: cold vs warm on the big book, hit/miss after every
+write endpoint, statements and `config.json` changed on disk, a new day (a test clock, `test/fixtures/clock-shift.js`)
+and the phone-sync copy.
+
 `vendor` checks that each file in `vendor/` is byte-identical to its npm release (`NPM_VERIFY=1` re-downloads
 them and checks the registry's sha512 too), that `index.html` pins Chart.js with the right sha384 `integrity`
 and `crossorigin`, links nothing on another site and uses the vendored fonts, that the server serves exactly
