@@ -12,6 +12,7 @@ const { buildSwitches, applyMoves, movedList } = require('./switches.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
 const { buildScorecard } = require('./scorecard.js');
+const { buildReady } = require('./ready.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -2530,6 +2531,9 @@ function buildSummary(allRecords, config) {
   // Carrier scorecard (scorecard.js): each carrier marked on whether clients stay, advances are kept, it pays right,
   // on time, and answers disputes, from what the pages above worked out.
   summary.scorecard = buildScorecard(pols, latestDate, { check: carrierCheck, paycal: summary.paycal, cbwatch: summary.cbwatch, disputes });
+  // Ready to sell (ready.js): the plan year's AHIP and carrier certifications (the carriers from the book's Medicare
+  // Advantage and Part D), state licenses and E&O, from the list the agent keeps.
+  summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today });
   return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.

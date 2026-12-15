@@ -281,6 +281,37 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(sc.inside, `${at}: the scorecard fits the screen`);
         ok(sc.table === (width >= 500), `${at}: the side-by-side table is on a desktop, the cards alone on a phone`);
         ok(sc.went === 'view-check', `${at}: a card's "to chase" link opens Carrier Check`);
+        // Home's Carriers to watch card: one row per carrier the scorecard marks Watch (hidden when none); a row opens the
+        // scorecard on Watch. Home's Ready to sell card: the rows ready.js picked. Both fit the screen.
+        const hc = await page.evaluate(() => { location.hash = '#/'; applyRoute(); gotoView('welcome');
+          const W = document.documentElement.clientWidth, H = DATA.scorecard.home, RH = DATA.ready.home, sc = document.getElementById('welSc'), rd = document.getElementById('welRd');
+          const fits = el => [...el.querySelectorAll('*')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+          const r = { scShown: !sc.hidden, scWant: !!(H && H.count), scRows: sc.querySelectorAll('.sch-row').length, scWantRows: H ? H.carriers.length : 0, scFits: fits(sc),
+            rdShown: !rd.hidden, rdWant: !!(RH && RH.count), rdRows: rd.querySelectorAll('.sch-row').length, rdWantRows: RH ? RH.rows.length : 0, rdFits: fits(rd) };
+          const a = sc.querySelector('a.sch-go'); if (a) { a.click(); r.went = document.querySelector('.view.active').id;
+            r.pressed = document.querySelector('#scShow button[data-k="watch"]').getAttribute('aria-pressed'); scPick('all'); }
+          return r; });
+        ok(hc.scShown === hc.scWant && hc.scRows === hc.scWantRows && hc.scRows >= 1 && hc.scFits, `${at}: Home lists the ${hc.scRows} carrier(s) to watch and fits the screen`);
+        ok(hc.went === 'view-scorecard' && hc.pressed === 'true', `${at}: a carrier on Home opens the scorecard on Watch`);
+        ok(hc.rdShown === hc.rdWant && hc.rdRows === hc.rdWantRows && hc.rdFits, `${at}: Home's Ready to sell card shows what's due (${hc.rdRows}) and fits the screen`);
+        // Ready to sell (#/ready): AHIP and a row per carrier, the licenses; every row fits; the form opens with its fields
+        // labelled and the state field only for a license
+        const rdv = await page.evaluate(() => { location.hash = '#/ready'; applyRoute();
+          const W = document.documentElement.clientWidth, R = DATA.ready, v = document.getElementById('view-ready');
+          const r = { active: v.classList.contains('active'), year: v.querySelectorAll('#rdYear .rd-row').length, wantYear: 1 + R.carriers.length,
+            dated: v.querySelectorAll('#rdDated .rd-row').length, wantDated: R.dated.length, kpis: v.querySelectorAll('#rdKpis .kpi').length,
+            dates: v.querySelectorAll('#rdYear input.rd-date').length, todo: R.carriers.filter(c => ['todo', 'due', 'late'].includes(c.status)).length + (R.ahip.status === 'done' ? 0 : 1),
+            inside: [...v.querySelectorAll('.rd-row *')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1) };
+          rdOpenForm(); r.form = !document.getElementById('rdFormCard').hidden; r.stateLic = !document.getElementById('rdStateF').hidden;
+          r.states = document.querySelectorAll('#rdState option').length;
+          document.getElementById('rdKind').value = 'eo'; rdKindChange(); r.stateEo = !document.getElementById('rdStateF').hidden;
+          r.formInside = [...document.querySelectorAll('#rdForm *')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+          rdCloseForm();
+          return r; });
+        ok(rdv.active && rdv.year === rdv.wantYear && rdv.year >= 3 && rdv.dated === rdv.wantDated && rdv.dated >= 2 && rdv.kpis === 4, `${at}: #/ready lists AHIP, ${rdv.year - 1} carriers and ${rdv.dated} licenses, with four summary cards`);
+        ok(rdv.dates === rdv.todo, `${at}: each thing still to do has a date and Mark done`);
+        ok(rdv.inside && rdv.formInside, `${at}: Ready to sell and its form fit the screen`);
+        ok(rdv.form && rdv.stateLic && !rdv.stateEo && rdv.states === 53, `${at}: the form asks for the state only for a license`);
         // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
         // 2025 notes the dispute open at Dec 31 that was paid in January
         const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();

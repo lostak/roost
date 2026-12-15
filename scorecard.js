@@ -114,7 +114,7 @@ function markDisputes(dc) {
 function buildScorecard(pols, asOf, opts) {
   opts = opts || {};
   const out = { as_of: asOf && asOf !== '0000-00-00' ? asOf : null, dims: DIMS.map(([key, label, short]) => ({ key, label, short, weight: WEIGHTS[key] })),
-    verdicts: VERDICTS, carriers: [],
+    verdicts: VERDICTS, carriers: [], home: null,
     totals: { carriers: 0, graded: 0, strong: 0, fine: 0, watch: 0, new: 0, residual_year: 0, at_risk: 0, written_12: 0, best: null, top: null } };
   if (!out.as_of) return out;
   const T = ms(out.as_of);
@@ -170,8 +170,12 @@ function buildScorecard(pols, asOf, opts) {
     for (const k of byScore.slice().reverse().slice(0, 2)) if (marks[k].score < 60 && !notes.some(n => n.text === marks[k].text)) notes.push({ tone: 'bad', text: marks[k].text });
     if (c.written_12 && c.written_prev && c.written_12 >= c.written_prev * 1.5) notes.push({ tone: 'info', text: `${c.written_12} new policies in the last 12 months, up from ${c.written_prev}.` });
     else if (c.written_prev >= 3 && c.written_12 <= c.written_prev * 0.5) notes.push({ tone: 'info', text: `${c.written_12} new ${c.written_12 === 1 ? 'policy' : 'policies'} in the last 12 months, down from ${c.written_prev}.` });
+    // A carrier to watch: the main reason is its weakest mark (the one that put it on the list); on a tie, the one
+    // that weighs more, then the first in the list.
+    const weakest = scored.reduce((w, k) => (w == null || marks[k].score < marks[w].score || (marks[k].score === marks[w].score && WEIGHTS[k] > WEIGHTS[w]) ? k : w), null);
+    const reason = verdict === 'watch' && weakest ? { key: weakest, label: DIMS.find(d => d[0] === weakest)[1], value: marks[weakest].value, score: marks[weakest].score, text: marks[weakest].text } : null;
     out.carriers.push({
-      carrier: c.carrier, grade, score: graded ? score : null, verdict, verdict_label: VERDICTS[verdict],
+      carrier: c.carrier, grade, score: graded ? score : null, verdict, verdict_label: VERDICTS[verdict], reason,
       policies: c.policies, active: c.active, lost: c.lost, moved: c.moved,
       families: Object.entries(c.fam).map(([family, n]) => ({ family, n })).sort((a, b) => b.n - a.n || (a.family < b.family ? -1 : 1)),
       residual_year: round2(c.residual_year), share: round2(share * 100),
@@ -197,7 +201,21 @@ function buildScorecard(pols, asOf, opts) {
   if (best) t.best = { carrier: best.carrier, grade: best.grade, score: best.score };
   const top = out.carriers.slice().sort((a, b) => b.residual_year - a.residual_year)[0];
   if (top && top.residual_year > 0) t.top = { carrier: top.carrier, share: top.share, residual_year: top.residual_year };
+  out.home = scorecardHome(out);
   return out;
 }
 
-module.exports = { buildScorecard, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };
+// Home's "Carriers to watch" card: the carriers marked Watch, weakest grade first (the one most of your residual
+// rides on first when two are level), each with its main reason; null when none is marked Watch.
+const HOME_MAX = 4;
+function scorecardHome(S) {
+  const watch = ((S && S.carriers) || []).filter(c => c && c.verdict === 'watch');
+  if (!watch.length) return null;
+  const rows = watch.slice().sort((a, b) => num(a.score) - num(b.score) || b.residual_year - a.residual_year || (a.carrier < b.carrier ? -1 : 1))
+    .map(c => ({ carrier: c.carrier, grade: c.grade, score: c.score, reason: c.reason, residual_year: c.residual_year, share: c.share, at_risk: c.at_risk, likely: c.likely }));
+  return { count: rows.length, carriers: rows.slice(0, HOME_MAX), more: Math.max(0, rows.length - HOME_MAX),
+    residual_year: round2(rows.reduce((s, c) => s + c.residual_year, 0)), share: round2(rows.reduce((s, c) => s + c.share, 0)),
+    graded: num(S.totals && S.totals.graded) };
+}
+
+module.exports = { buildScorecard, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };

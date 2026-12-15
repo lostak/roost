@@ -604,6 +604,65 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .sc-links a{color:var(--primary);font-weight:600;text-decoration:none}
 .sc-links a:hover,.sc-links a:focus-visible{text-decoration:underline}
 .sc-links:empty{display:none}
+/* Home: carriers to watch (scorecard.js scorecardHome) */
+.wel-sc{padding:16px 18px}
+.wel-sc[hidden],#welScLab[hidden]{display:none}
+.sch-list{list-style:none;margin:10px 0 0;padding:0}
+.sch-row{border-top:1px solid var(--outline-var)}
+.sch-go{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;padding:10px 2px;color:inherit;text-decoration:none;border-radius:10px}
+.sch-go:hover .sch-who b,.sch-go:focus-visible .sch-who b{text-decoration:underline}
+.sc-grade.sch-g{width:34px;height:34px;border-radius:9px;font-size:17px}
+.sch-who{min-width:0}
+.sch-who b{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.sch-who small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--on-surface-var);overflow-wrap:anywhere}
+.sch-why{font-weight:700;color:var(--on-surface)}
+.sch-val{text-align:right;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sch-val small{display:block;font-size:11.5px;font-weight:500;color:var(--on-surface-var)}
+@media(max-width:640px){.sch-go{grid-template-columns:auto minmax(0,1fr);align-items:start}.sch-val{grid-column:2;text-align:left;margin-top:4px;font-size:13px}.sch-val small{display:inline;margin-left:4px}}
+/* Ready to sell (ready.js): AHIP and carrier certifications for the plan year, licenses and cover */
+#rdYearCard,#rdFormCard,#rdDatedCard{margin-bottom:18px}
+#rdFormCard[hidden],#rdForm [hidden]{display:none}
+#rdFormCard h3{margin:0 0 12px}
+.rd-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.rd-head h3{margin:0}
+.rd-when{font-size:12.5px;font-weight:600;color:var(--on-surface-var)}
+.rd-list{list-style:none;margin:10px 0 0;padding:0}
+.rd-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:6px 14px;padding:11px 0;border-top:1px solid var(--outline-var)}
+.rd-row:first-child{border-top:none}
+.rd-pill{justify-self:start;font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-3);color:var(--on-surface);white-space:nowrap}
+.rd-pill.p-done,.rd-pill.p-ok{background:color-mix(in srgb,var(--pos) 22%,transparent)}
+.rd-pill.p-todo,.rd-pill.p-nodate{background:color-mix(in srgb,var(--primary) 16%,transparent)}
+.rd-pill.p-due,.rd-pill.p-soon{background:color-mix(in srgb,var(--gold) 30%,transparent)}
+.rd-pill.p-late,.rd-pill.p-expired{background:color-mix(in srgb,var(--neg) 20%,transparent)}
+.rd-what{min-width:0}
+.rd-what b{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.rd-what small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--on-surface-var);overflow-wrap:anywhere}
+.rd-s-skipped .rd-what b{color:var(--on-surface-var);font-weight:600}
+.rd-acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 8px}
+.rd-acts .btn{padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.rd-acts .rd-date{width:150px;padding:6px 8px;font-size:13px}
+.rd-empty{padding:12px 0 4px;font-size:13.5px;line-height:1.55;color:var(--on-surface-var)}
+.rd-empty b{color:var(--on-surface)}
+.rd-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--outline-var)}
+.rd-add-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var);font-weight:500;flex:0 1 320px;min-width:0}
+.rd-add-f .numbox{width:100%}
+.kpi .val.rd-kv{overflow-wrap:anywhere}
+#view-ready .mon-foot a{color:var(--primary);font-weight:600}
+/* Home: ready to sell */
+.wel-rd{padding:16px 18px}
+.wel-rd[hidden],#welRdLab[hidden]{display:none}
+.rdh-go{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;column-gap:12px;padding:10px 2px;color:inherit;text-decoration:none;border-radius:10px}
+.rdh-go:hover .sch-who b,.rdh-go:focus-visible .sch-who b{text-decoration:underline}
+@media(max-width:640px){
+  #rdKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #rdKpis .card{padding:14px}
+  #rdKpis .kpi .val{font-size:20px}
+  .rd-row{grid-template-columns:minmax(0,1fr);gap:6px}
+  .rd-acts{justify-content:flex-start}
+  .rd-acts .rd-date{flex:1 1 140px;width:auto}
+  .rd-add-f{flex-basis:100%}
+  .rdh-go{grid-template-columns:minmax(0,1fr);row-gap:5px}
+}
 #scTableCard{margin-bottom:18px}
 #view-scorecard .tablecard table{min-width:0;width:100%}
 table.sc-t td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
@@ -1939,6 +1998,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="forecast"><span class="ic">&#9673;</span><span class="lbl">Forecast</span></a>
         <a data-view="goals"><span class="ic">&#9873;</span><span class="lbl">Goals</span></a>
         <a data-view="season"><span class="ic">&#10047;</span><span class="lbl">AEP &amp; OEP</span></a>
+        <a data-view="ready" title="Licenses, AHIP and carrier certifications"><span class="ic">&#9745;</span><span class="lbl">Ready to Sell</span></a>
         <a data-view="convention"><span class="ic">&#9819;</span><span class="lbl">Convention</span></a>
       </div>
     </div>
@@ -2018,6 +2078,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
         <div class="wel-more" id="welMore" hidden></div>
+        <div class="wel-sectlab" id="welRdLab" hidden>Ready to sell</div>
+        <div class="card wel-rd" id="welRd" hidden></div>
+        <div class="wel-sectlab" id="welScLab" hidden>Carriers to watch</div>
+        <div class="card wel-sc" id="welSc" hidden></div>
         <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
         <div class="card wel-ref" id="welRef" hidden></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
@@ -2073,6 +2137,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <div class="hubcard" onclick="gotoView('forecast')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9673;</span><span class="hc-t">Forecast</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">The near-term trend of your net pay.</div></div>
           <div class="hubcard" onclick="gotoView('goals')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9873;</span><span class="hc-t">Goals</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Set income targets and track the pace.</div></div>
           <div class="hubcard" onclick="gotoView('season')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10047;</span><span class="hc-t">AEP &amp; OEP</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Season targets, pace against last year, and who to call.</div></div>
+          <div class="hubcard" onclick="gotoView('ready')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9745;</span><span class="hc-t">Ready to Sell</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">AHIP, each carrier&rsquo;s certification for the plan year, and when your licenses and E&amp;O renew.</div></div>
           <div class="hubcard" onclick="gotoView('convention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9819;</span><span class="hc-t">Convention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Progress toward carrier trips &amp; incentives.</div></div>
         </div>
       </section>
@@ -2689,6 +2754,42 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <h3>Biggest lapses &amp; chargebacks</h3>
           <table class="mcards" id="retLapseTable"></table>
         </div>
+      </section>
+
+      <!-- READY TO SELL (ready.js; the same view as HiStak's) -->
+      <section class="view" id="view-ready">
+        <div class="mon-head">
+          <h2 class="section">Ready to sell</h2>
+          <div class="mon-acts"><button class="btn tonal" id="rdNewBtn" type="button" onclick="rdOpenForm()"><span aria-hidden="true">+</span> License or cover</button><button class="btn ghost" id="rdCsvBtn" type="button" onclick="exportReadyCsv()" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede">What you need to keep selling: AHIP and each carrier&rsquo;s certification for the plan year, done before marketing opens on October 1, and your state licenses and E&amp;O cover with the dates they renew. The carriers come from the Medicare Advantage and Part D business on your statements; you mark what&rsquo;s done. Anything expiring, or still to do from August, shows on Home.</p>
+        <div class="kpis" id="rdKpis"></div>
+        <div class="card chart-card" id="rdFormCard" hidden>
+          <h3 id="rdFormTitle">Add a license or cover</h3>
+          <form class="dp-form" id="rdForm" onsubmit="rdSave();return false" novalidate>
+            <label class="dp-field"><span>What</span><select id="rdKind" class="sel" onchange="rdKindChange()"><option value="license">State license</option><option value="eo">E&amp;O insurance</option><option value="other">Something else with a date</option></select></label>
+            <label class="dp-field" id="rdStateF"><span>State</span><select id="rdState" class="sel"></select></label>
+            <label class="dp-field"><span id="rdLabelL">Lines (optional)</span><input id="rdLabel" class="numbox" maxlength="60" autocomplete="off"></label>
+            <label class="dp-field"><span>Expires</span><input id="rdExpires" class="numbox" type="date"></label>
+            <label class="dp-field dp-wide"><span>Note</span><input id="rdNoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="CE hours, the renewal fee, who to call"></label>
+            <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" onclick="rdCloseForm()">Cancel</button><p class="dp-msg" id="rdMsg" role="status"></p></div>
+          </form>
+        </div>
+        <div class="card chart-card" id="rdYearCard">
+          <div class="rd-head"><h3 id="rdYearTitle">Plan year</h3><span class="rd-when" id="rdYearWhen"></span></div>
+          <p class="hint" id="rdYearHint"></p>
+          <ul class="rd-list" id="rdYear"></ul>
+          <form class="rd-add" id="rdCarrierForm" onsubmit="rdAddCarrier();return false" novalidate>
+            <label class="rd-add-f"><span>Another carrier to certify</span><input id="rdCarrierIn" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Aetna Medicare"></label>
+            <button class="btn ghost" type="submit">Add carrier</button>
+          </form>
+        </div>
+        <div class="card chart-card" id="rdDatedCard">
+          <h3>Licenses &amp; cover</h3>
+          <p class="hint">Soonest first. When you renew one, put in the new date and it comes up again two months before that.</p>
+          <ul class="rd-list" id="rdDated"></ul>
+        </div>
+        <p class="hint mon-foot">How it works: the plan year is the one you certify for now: from July, next year&rsquo;s (most carriers open certification in the summer); before July, this year&rsquo;s, the one you sell through OEP and the special enrollment periods. AHIP and the carriers&rsquo; courses are due by October 1, when marketing for the year opens; AEP starts October 15. The carriers listed are the ones you wrote Medicare Advantage or Part D with in the last two years (or that still pay you on it), those you certified for last year, and any you add. A license or cover is due soon within 60 days of its date. Nothing here checks with a carrier or a state: it&rsquo;s your own list, saved with your settings, with no license or policy numbers. AHIP is an independent training program; your carriers&rsquo; portals have their own deadlines. What each carrier does for you after the sale is on the <a href="#/scorecard" onclick="gotoView('scorecard');return false">Scorecard</a>; the season&rsquo;s targets on <a href="#/season" onclick="gotoView('season');return false">AEP &amp; OEP</a>.</p>
       </section>
 
       <!-- CARRIER SCORECARD (scorecard.js; the same view as HiStak's) -->
@@ -4058,6 +4159,7 @@ const VIEW_STEPS=[
   ()=>renderSwitches(),
   ()=>renderDisputes(),
   ()=>renderScorecard(),
+  ()=>renderReady(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -5614,6 +5716,8 @@ function renderWelcome(){
       ['Persistency', (persPct!=null?persPct+'%':'—'), persLow?'needs attention':(isBuilding?'preliminary':'in-force rate'), 'retention']
     ].map(kpi).join(''));
   }
+  renderRdHome();   // licenses, AHIP and certifications to do
+  renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
   if(conv.days_left!=null&&conv.window){
@@ -5683,6 +5787,7 @@ const TOUR_STEPS=[
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Book</b> in the menu.',view:'value'},
   {ic:'&#10026;',t:'Carrier scorecard',b:'Which carriers are good to you after the sale, from your own statements: whether clients stay, whether advances are kept, whether the carrier pays right and on time, and whether it answers your disputes. Each carrier gets a grade, with what it pays you and what could still come back. Under <b>Book</b> in the menu.',view:'scorecard'},
+  {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
@@ -8265,6 +8370,41 @@ function exportScorecardCsv(){
   return saveTextFile(`${APP_TAG}-carrier-scorecard-${_scShow}-${isoToday()}.csv`,toCsv(head,scorecardCsvRows(rows,dims)),'text/csv');
 }
 function scPick(k){ _scShow=SC_SHOW[k]?k:'all'; renderScorecard(); }
+// ---- Home: carriers to watch (DATA.scorecard.home, from scorecard.js) ----
+// The carriers the scorecard marks Watch, weakest first, each with the mark that put it there. Hidden when none.
+// A carrier opens the scorecard on Watch, at its card.
+function scHomeHtml(H){
+  const n=H.count, rows=H.carriers||[];
+  const row=c=>{ const r=c.reason||{};
+    return `<li class="sch-row"><a class="sch-go" href="#/scorecard" data-carrier="${encodeURIComponent(c.carrier)}">${scGradeBadge(c,'sch-g')}`
+      +`<span class="sch-who"><b>${esc(c.carrier)}</b><small>${r.label?`<span class="sch-why">${esc(r.label)}</span> &middot; `:''}${esc(r.text||'Marked under 50 on the scorecard.')}</small></span>`
+      +`<span class="sch-val">${fmt0(c.residual_year)}<small>a year${c.likely?` &middot; <span class="neg">${chkPlural(c.likely,'likely chargeback','likely chargebacks')}</span>`:''}</small></span></a></li>`; };
+  const share=H.share>=1?` (${Math.round(H.share)}% of yours)`:'';
+  return `<div class="rh-head"><h3>${chkPlural(n,'carrier','carriers')} to watch</h3><a class="rh-open sch-open" href="#/scorecard">Scorecard <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<p class="rh-top">${H.residual_year>=1?`${fmt0(H.residual_year)} a year of your residual${share} is with ${n===1?'it':'them'}. `:''}Graded on your own statements: whether clients stay, advances are kept, and pay comes in right and on time.</p>`
+    +`<ul class="sch-list">${rows.map(row).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${chkPlural(H.more,'more','more')} on the <a class="sch-open" href="#/scorecard">Scorecard</a>.</p>`:'');
+}
+function renderScHome(){
+  const box=$('#welSc'); if(!box) return;
+  const H=DATA&&DATA.scorecard&&DATA.scorecard.home, show=!!(H&&H.count);
+  box.hidden=!show; const lab=$('#welScLab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?scHomeHtml(H):'';
+}
+// Open the scorecard on Watch; with a carrier, at its card.
+function scHomeOpen(carrier){
+  gotoView('scorecard'); scPick(carrier?'watch':'all');
+  if(!carrier) return;
+  const card=[...document.querySelectorAll('#scList .sc-card')].find(a=>a.getAttribute('aria-label')===carrier);
+  if(card){ const top=card.getBoundingClientRect().top+window.scrollY-headerOffset(); window.scrollTo({top:Math.max(0,top)}); }
+}
+(function wireScHome(){
+  const box=document.getElementById('welSc'); if(!box) return;
+  box.addEventListener('click',e=>{
+    const a=e.target.closest('a.sch-go, a.sch-open'); if(!a) return; e.preventDefault();
+    scHomeOpen(a.dataset.carrier?decodeURIComponent(a.dataset.carrier):'');
+  });
+})();
 (function wireScorecard(){
   const v=document.getElementById('view-scorecard'); if(!v) return;
   $('#scShow').addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(b) scPick(b.dataset.k); });
@@ -8272,6 +8412,182 @@ function scPick(k){ _scShow=SC_SHOW[k]?k:'all'; renderScorecard(); }
     const go=e.target.closest('a.sc-go'); if(go&&SC_GO_OK(go.dataset.go)){ e.preventDefault(); gotoView(go.dataset.go); return; }
     if(e.target.closest('a.sc-up')){ e.preventDefault(); openUpload(); }
   });
+})();
+
+// ================= READY TO SELL =================
+// DATA.ready comes from ready.js (buildReady, the same file in Roost and HiStak): the plan year's AHIP and carrier
+// certifications (the carriers from your Medicare Advantage and Part D business), and your state licenses, E&O and
+// anything else with a renewal date. You mark what's done; it's saved with your settings (/api/ready).
+let _rdBusy=false, _rdEdit=null;
+const RD_SHORT={license:'License',eo:'E&O',other:'Other',ahip:'AHIP',cert:'Certification'};
+function rdData(){ return (DATA&&DATA.ready)||{plan_year:new Date().getFullYear(),ready_by:'',aep_start:'',days_left:0,ahip:{status:'todo',year:new Date().getFullYear()},carriers:[],dated:[],states:{},status_label:{},totals:{carriers:0,certified:0,skipped:0,to_do:0,dated:0,soon:0,expired:0,ready:false,next:null},home:null}; }
+function rdSay(msg,bad){ const m=$('#rdMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function rdDays(d){ return d===0?'today':d===1?'tomorrow':d===-1?'yesterday':d<0?`${-d} days ago`:`in ${d} days`; }
+function rdPill(st,label){ return `<span class="rd-pill p-${esc(st)}">${esc(label||rdData().status_label[st]||st)}</span>`; }
+function rdLines(c){ const l=(c.lines||[]).map(x=>`${x.n} ${esc(x.line)}`); return (l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:(l[0]||''))+` ${c.policies===1?'policy':'policies'}`; }
+// The date-done field and button for a to-do row (the date defaults to today and can't be later).
+function rdDoneCtl(kind,carrier){
+  const t=isoToday();
+  return `<input type="date" class="numbox rd-date" value="${t}" max="${t}" aria-label="Date done${carrier?': '+esc(carrier):''}">`
+    +`<button class="btn tonal" type="button" data-act="done" data-kind="${kind}"${carrier?` data-carrier="${encodeURIComponent(carrier)}"`:''}>Mark done</button>`;
+}
+function rdAhipRow(R){
+  const A=R.ahip||{}, done=A.status==='done';
+  const sub=done?`Done ${fmtDate(A.done)}. Covers every carrier&rsquo;s ${R.plan_year} Medicare Advantage and Part D certification that asks for it.`
+    :`The Medicare training most carriers ask for before their own certification.${A.last?` Last done for ${A.last.year} on ${fmtDate(A.last.done)}.`:''}`;
+  const acts=done?`<button class="btn ghost" type="button" data-act="undo" data-id="${esc(A.id)}">Undo</button>`:rdDoneCtl('ahip','');
+  return `<li class="rd-row rd-s-${esc(A.status)}">${rdPill(A.status)}<div class="rd-what"><b>AHIP ${R.plan_year}</b><small>${sub}</small></div><div class="rd-acts">${acts}</div></li>`;
+}
+function rdCarrierRow(R,c){
+  const why=c.source==='book'?`${rdLines(c)} on your statements${c.last_written?`, last written ${fmtDate(c.last_written)}`:''}`
+    :c.source==='last_year'?'Certified for last year':'Added by you';
+  const sub=c.status==='done'?`Certified ${fmtDate(c.done)} &middot; ${why}`
+    :c.status==='skipped'?`Not selling it in ${R.plan_year} &middot; ${why}`
+    :`${why}${c.last_year?` &middot; certified for ${R.plan_year-1} on ${fmtDate(c.last_year)}`:''}`;
+  const enc=encodeURIComponent(c.carrier);
+  const acts=c.status==='done'?`<button class="btn ghost" type="button" data-act="todo" data-carrier="${enc}">Undo</button>`
+    :c.status==='skipped'?`<button class="btn ghost" type="button" data-act="todo" data-carrier="${enc}">Selling it</button>`
+    :rdDoneCtl('cert',c.carrier)+`<button class="btn ghost" type="button" data-act="skip" data-carrier="${enc}" title="Not selling ${esc(c.carrier)} plans in ${R.plan_year}">Not selling</button>`;
+  return `<li class="rd-row rd-s-${esc(c.status)}">${rdPill(c.status)}<div class="rd-what"><b>${esc(c.carrier)}</b><small>${sub}</small></div><div class="rd-acts">${acts}</div></li>`;
+}
+function rdDatedRow(x){
+  const when=x.expires?`${x.status==='expired'?'Expired':'Expires'} ${fmtDate(x.expires)} &middot; ${rdDays(x.days)}`:'No expiry date';
+  return `<li class="rd-row rd-s-${esc(x.status)}">${rdPill(x.status)}<div class="rd-what"><b>${esc(x.name)}</b><small>${when}${x.note?` &middot; ${esc(x.note)}`:''}</small></div>`
+    +`<div class="rd-acts"><button class="btn tonal" type="button" data-act="edit" data-id="${esc(x.id)}">${x.status==='ok'?'Edit':'Renewed'}</button><button class="btn ghost" type="button" data-act="delete" data-id="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">Delete</button></div></li>`;
+}
+function rdKpis(R){
+  const T=R.totals||{}, A=R.ahip||{}, todo=(R.carriers||[]).filter(c=>['todo','due','late'].includes(c.status));
+  const late=R.days_left<0, nx=T.next, exp=(R.dated||[]).filter(x=>x.status==='expired');
+  return [
+    [`Plan year ${R.plan_year}`,T.ready?'Ready':chkPlural(T.to_do+T.expired,'to do','to do'),late?`AHIP and certifications were due ${fmtDate(R.ready_by)}`:`certify by ${fmtDate(R.ready_by)}, ${rdDays(R.days_left)}`,T.ready?'':' gold'],
+    [`AHIP ${R.plan_year}`,A.status==='done'?'Done':'Not yet',A.status==='done'?fmtDate(A.done):late?'past due':'before your carrier certifications',A.status==='done'?'':' gold'],
+    ['Carriers certified',T.carriers?`${T.certified} of ${T.carriers-T.skipped}`:'&mdash;',todo.length?`to do: ${scList(todo.map(c=>esc(c.carrier)))}`:T.carriers?'every carrier you sell':'none on your statements yet',todo.length?' gold':''],
+    exp.length?['Expired',esc(exp[0].name),exp.length>1?`and ${exp.length-1} more`:`on ${fmtDate(exp[0].expires)}`,' gold']
+      :['Next renewal',nx?esc(rdDays(nx.days)):'&mdash;',nx?`${esc(nx.name)}, ${fmtDate(nx.expires)}`:'add your licenses and E&amp;O',nx&&nx.days<=(R.soon_days||60)?' gold':''],
+  ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val rd-kv">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+}
+function renderReady(){
+  const box=$('#rdYear'); if(!box) return;
+  const R=rdData(), T=R.totals||{};
+  $('#rdKpis').innerHTML=rdKpis(R);
+  $('#rdYearTitle').textContent=`Plan year ${R.plan_year}`;
+  $('#rdYearWhen').textContent=R.ready_by?`AEP opens ${fmtDate(R.aep_start)} · ready by ${fmtDate(R.ready_by)}`:'';
+  $('#rdYearHint').innerHTML=T.ready?`&#10003; AHIP and every carrier you sell are done for ${R.plan_year}.`
+    :R.days_left<0?`Marketing for ${R.plan_year} opened ${fmtDate(R.ready_by)}. Mark what you&rsquo;ve done; a carrier you won&rsquo;t sell this year can come off the list.`
+    :`Certification for ${R.plan_year} opens in the summer. Each carrier below writes Medicare Advantage or Part D with you; mark it done when you finish its course.`;
+  box.innerHTML=rdAhipRow(R)+(R.carriers||[]).map(c=>rdCarrierRow(R,c)).join('')
+    +((R.carriers||[]).length?'':`<li class="rd-empty">No Medicare Advantage or Part D carrier on your statements in the last two years. Add one you&rsquo;ll certify with below.</li>`);
+  const D=R.dated||[];
+  $('#rdDated').innerHTML=D.length?D.map(rdDatedRow).join('')
+    :`<li class="rd-empty"><b>No licenses or cover yet.</b> Add your state licenses and your E&amp;O policy with the date each expires. Each one comes up here, and on Home, two months before it&rsquo;s due.</li>`;
+  $('#rdCsvBtn').disabled=false;
+  const sel=$('#rdState'); if(sel&&!sel.options.length) sel.innerHTML='<option value="">Pick a state</option>'+Object.entries(R.states||{}).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
+}
+// The form for a license, E&O or anything else with a date: new, or edit / renew one.
+function rdKindChange(){
+  const k=$('#rdKind').value;
+  $('#rdStateF').hidden=k!=='license';
+  $('#rdLabelL').textContent=k==='license'?'Lines (optional)':k==='eo'?'Insurer (optional)':'What it is';
+  $('#rdLabel').placeholder=k==='license'?'e.g. Health & Life':k==='eo'?'e.g. the insurer':'e.g. Annuity training';
+}
+function rdOpenForm(id){
+  const R=rdData(), x=id?(R.dated||[]).find(d=>d.id===id):null;
+  _rdEdit=x?x.id:null;
+  renderReady();
+  $('#rdFormTitle').textContent=x?`Renew or edit: ${x.name}`:'Add a license or cover';
+  $('#rdKind').value=x?x.kind:'license'; $('#rdKind').disabled=!!x;
+  $('#rdState').value=x?x.state:''; $('#rdLabel').value=x?x.label:''; $('#rdExpires').value=x&&x.expires?x.expires:''; $('#rdNoteIn').value=x?x.note:'';
+  rdKindChange(); rdSay('');
+  const card=$('#rdFormCard'); card.hidden=false;
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>$(x?'#rdExpires':'#rdKind').focus(),30);
+}
+function rdCloseForm(){ _rdEdit=null; $('#rdFormCard').hidden=true; rdSay(''); }
+async function rdSave(){
+  const k=$('#rdKind').value, body={state:$('#rdState').value,label:$('#rdLabel').value.trim(),expires:$('#rdExpires').value,note:$('#rdNoteIn').value.trim()};
+  if(k==='license'&&!body.state){ rdSay('Pick the state.',true); return; }
+  if(k==='other'&&!body.label){ rdSay('Say what it is.',true); return; }
+  if(!body.expires){ rdSay('Put in the date it expires.',true); return; }
+  if(k!=='license') delete body.state;
+  const R=rdData(), was=_rdEdit?(R.dated||[]).find(d=>d.id===_rdEdit):null;
+  const j=await rdPost(_rdEdit?Object.assign({action:'edit',id:_rdEdit},body):Object.assign({action:'add',kind:k},body),
+    _rdEdit?'Saved.':'Added.', was?()=>rdPost({action:'restore',id:was.id,item:rdRaw(was)},'Undone.'):null, m=>rdSay(m,true));
+  if(j) rdCloseForm();
+}
+// A dated entry as saved, for Undo.
+function rdRaw(x){ const o={kind:x.kind}; if(x.state)o.state=x.state; if(x.label)o.label=x.label; if(x.expires)o.expires=x.expires; if(x.note)o.note=x.note; return o; }
+async function rdPost(body,msg,undo,say){
+  if(_rdBusy) return null; _rdBusy=true; say=say||(m=>fuToast(m,null));
+  try{
+    const r=await fetch('/api/ready',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Ready: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await rdReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _rdBusy=false; }
+}
+async function rdReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA&&d.ready) DATA.ready=d.ready;
+  renderReady();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+async function rdAddCarrier(){
+  const inp=$('#rdCarrierIn'), c=inp.value.trim(), R=rdData(); if(!c) { inp.focus(); return; }
+  if(await rdPost({action:'todo',carrier:c,year:R.plan_year},`${c} is on the ${R.plan_year} list.`,null)) inp.value='';
+}
+// Everything on the page as a spreadsheet: AHIP, each carrier, then the licenses and cover.
+function readyCsvRows(R){
+  const L=R.status_label||{}, A=R.ahip||{};
+  return [['AHIP','AHIP',R.plan_year,L[A.status]||A.status,A.done||'','',R.ready_by,''],
+    ...(R.carriers||[]).map(c=>['Carrier certification',c.carrier,R.plan_year,L[c.status]||c.status,c.done||'','',R.ready_by,(c.lines||[]).map(l=>`${l.line} ${l.n}`).join('; ')]),
+    ...(R.dated||[]).map(x=>[x.kind_label,x.name,'',L[x.status]||x.status,'',x.expires||'',x.days==null?'':x.days,x.note||''])];
+}
+function exportReadyCsv(){
+  const R=rdData();
+  return saveTextFile(`${APP_TAG}-ready-to-sell-${R.plan_year}-${isoToday()}.csv`,toCsv(['Type','Name','Plan year','Status','Done','Expires','Due by / days left','Note'],readyCsvRows(R)),'text/csv');
+}
+function rdClick(e){
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const R=rdData(), act=b.dataset.act, carrier=b.dataset.carrier?decodeURIComponent(b.dataset.carrier):'', id=b.dataset.id||'';
+  if(act==='done'){ const d=(b.parentElement.querySelector('input.rd-date')||{}).value||isoToday(), kind=b.dataset.kind;
+    return rdPost({action:'done',kind,carrier,year:R.plan_year,date:d},`${kind==='ahip'?'AHIP '+R.plan_year:carrier} marked done.`,
+      kind==='ahip'?j=>rdPost({action:'delete',id:j.id},'Undone.'):()=>rdPost({action:'todo',carrier,year:R.plan_year},'Undone.')); }
+  if(act==='skip') return rdPost({action:'skip',carrier,year:R.plan_year},`${carrier} is off the ${R.plan_year} list.`,()=>rdPost({action:'todo',carrier,year:R.plan_year},'Undone.'));
+  if(act==='todo'){ const c=(R.carriers||[]).find(x=>x.carrier===carrier);
+    const undo=c&&c.status==='done'?()=>rdPost({action:'done',kind:'cert',carrier,year:R.plan_year,date:c.done},'Undone.'):c&&c.status==='skipped'?()=>rdPost({action:'skip',carrier,year:R.plan_year},'Undone.'):null;
+    return rdPost({action:'todo',carrier,year:R.plan_year},`${carrier} is back on the to-do list.`,undo); }
+  if(act==='undo'){ const A=R.ahip||{}; return rdPost({action:'delete',id},`AHIP ${R.plan_year} back on the to-do list.`,()=>rdPost({action:'done',kind:'ahip',year:R.plan_year,date:A.done},'Undone.')); }
+  if(act==='edit') return rdOpenForm(id);
+  if(act==='delete'){ const x=(R.dated||[]).find(d=>d.id===id); if(!x) return;
+    return rdPost({action:'delete',id},`${x.name} deleted.`,()=>rdPost({action:'restore',id,item:rdRaw(x)},'Undone.')); }
+}
+// ---- Home: ready to sell (DATA.ready.home, from ready.js) ----
+// What needs doing to keep selling: anything expired, renewals within two months, and from August the plan year's
+// AHIP and certifications. Hidden when nothing does. Each line opens Ready to sell.
+function rdHomeHtml(H){
+  const rows=H.rows||[];
+  return `<div class="rh-head"><h3>${chkPlural(H.count,'thing','things')} to do to keep selling</h3><a class="rh-open rdh-open" href="#/ready">Ready to sell <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<ul class="sch-list">${rows.map(r=>`<li class="sch-row"><a class="rdh-go" href="#/ready">${rdPill(r.tone==='bad'?'late':'due',r.tag)}<span class="sch-who"><b>${esc(r.what)}</b><small>${esc(r.text)}</small></span></a></li>`).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${chkPlural(H.more,'more','more')} on <a class="rdh-open" href="#/ready">Ready to sell</a>.</p>`:'');
+}
+function renderRdHome(){
+  const box=$('#welRd'); if(!box) return;
+  const H=DATA&&DATA.ready&&DATA.ready.home, show=!!(H&&H.count);
+  box.hidden=!show; const lab=$('#welRdLab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?rdHomeHtml(H):'';
+}
+(function wireReady(){
+  const v=document.getElementById('view-ready'); if(!v) return;
+  v.addEventListener('click',rdClick);
+})();
+(function wireRdHome(){
+  // every line opens Ready to sell
+  const box=document.getElementById('welRd'); if(!box) return;
+  box.addEventListener('click',e=>{ const a=e.target.closest('a.rdh-go, a.rdh-open'); if(!a) return; e.preventDefault(); gotoView('ready'); });
 })();
 
 // ================= PAY RATES =================
@@ -9580,6 +9896,7 @@ function cmdkCommands(){
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
     {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
     {type:'action',label:'Carrier scorecard: which carriers keep clients, keep advances and pay right',ic:'&#10026;',run:()=>gotoView('scorecard')},
+    {type:'action',label:'Ready to sell: AHIP, carrier certifications, licenses and E&O renewals',ic:'&#9745;',run:()=>gotoView('ready')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},
