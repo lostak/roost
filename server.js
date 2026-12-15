@@ -42,6 +42,7 @@ const disputes = require('./disputes.js');
 const ready = require('./ready.js');
 const t65 = require('./t65.js');
 const reviews = require('./reviews.js');
+const plan = require('./plan.js');
 const localsecrets = require('./localsecrets.js');
 const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
 
@@ -1008,6 +1009,28 @@ function handleReviews(req, res) {
   });
 }
 
+// Income planner: save, replace or delete one plan (how many policies a month of each line), applied and tidied by
+// plan.js and kept in the profile. No client data in it.
+function handlePlan(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 2e4) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id } = plan.applyAction(profile.plan, o);
+      if (plan.isEmptyState(state)) delete profile.plan; else profile.plan = state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok', id, plans: state.s });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 const TAILNET_ONLY = process.env.ROOST_TAILNET_ONLY === '1';
 // The phone-sync file (gzip, its ETag and statement count), from the data cache when nothing it uses has changed.
 function cachedMobileSync() {
@@ -1083,6 +1106,10 @@ const server = http.createServer((req, res) => {
     if (url === '/' || url === '/index.html') {
       return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(path.join(APP_DIR, 'index.html')));
     }
+    if (url === '/plan.js') {   // the income planner's projection runs in the page too (the same file as the server's)
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'plan.js')));
+    }
     if (Object.hasOwn(VENDOR_FILES, url)) {   // Chart.js and the fonts, shipped with Roost (vendor/): versioned names, cached for good
       res.writeHead(200, { 'Content-Type': VENDOR_FILES[url], 'Cache-Control': 'public, max-age=31536000, immutable' });
       return res.end(fs.readFileSync(path.join(APP_DIR, url.slice(1))));
@@ -1134,6 +1161,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/reviews' && req.method === 'POST') {
       return handleReviews(req, res);
+    }
+    if (url === '/api/plan' && req.method === 'POST') {
+      return handlePlan(req, res);
     }
     if (url === '/api/data') {
       const params = new URLSearchParams(req.url.split('?')[1] || '');

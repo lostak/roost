@@ -15,6 +15,7 @@ const { buildScorecard } = require('./scorecard.js');
 const { buildReady } = require('./ready.js');
 const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
+const { buildPlan } = require('./plan.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 // Formatters made once (toLocaleString with options builds a new one per call); the same output.
@@ -2572,6 +2573,12 @@ function buildSummary(allRecords, config) {
   // where they are now, linked to the client they came through.
   summary.t65 = buildT65((config.profile || {}).t65, pols, { today: config.today });
   summary.reviews = reviews;
+  // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
+  // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
+  // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was
+  // rewritten isn't a loss.
+  summary.plan = buildPlan(records, latestDate, { family: productFamily, today: config.today, state: (config.profile || {}).plan,
+    moved: new Set(pols.filter(p => p.loss_type === 'rewrite' && p.policy).map(p => p.policy)) });
   return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.

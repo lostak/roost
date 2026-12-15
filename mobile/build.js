@@ -39,7 +39,7 @@ def('fs', `const no = () => { throw new Error('No file system in Roost Mobile');
 module.exports = { readFileSync: no, writeFileSync: no, mkdirSync: no, existsSync: () => false, readdirSync: () => [], statSync: no };`);
 def('path', `module.exports = { join: (...a) => a.join('/'), resolve: (...a) => a.join('/'), dirname: p => String(p).replace(/\\/[^/]*$/, ''), basename: p => String(p).split('/').pop() };`);
 def('https', `module.exports = { request() { throw new Error('No direct network in Roost Mobile'); } };`);
-for (const f of ['pdftext.js', 'parser.js', 'xlsxlite.js', 'ziplite.js', 'clients.js', 'followups.js', 'seasons.js', 'rates.js', 'referrals.js', 'cbwatch.js', 'paycal.js', 'switches.js', 'fucheck.js', 'disputes.js', 'scorecard.js', 'ready.js', 't65.js', 'reviews.js', 'aggregate.js']) def(f, src(f));
+for (const f of ['pdftext.js', 'parser.js', 'xlsxlite.js', 'ziplite.js', 'clients.js', 'followups.js', 'seasons.js', 'rates.js', 'referrals.js', 'cbwatch.js', 'paycal.js', 'switches.js', 'fucheck.js', 'disputes.js', 'scorecard.js', 'ready.js', 't65.js', 'reviews.js', 'plan.js', 'aggregate.js']) def(f, src(f));
 def('ai.js', src('ai.js') + '\nmodule.exports.SYSTEM_SUMMARY = SYSTEM_SUMMARY; module.exports.SYSTEM_ASK = SYSTEM_ASK;\n');
 
 // parsePdfBuffer + buildWorkbook come straight out of server.js so they stay in step with Roost.
@@ -79,7 +79,7 @@ __Buffer = __req('buffer').Buffer;
 global.RoostBuffer = __Buffer;
 var A = __req('aggregate.js'), S = __req('server-bits.js');
 global.RoostCore = { buildSummary: A.buildSummary, prepareRecords: A.prepareRecords, onboardingState: A.onboardingState,
-  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'), seasons: __req('seasons.js'), referrals: __req('referrals.js'), disputes: __req('disputes.js'), ready: __req('ready.js'), t65: __req('t65.js'), reviews: __req('reviews.js'),
+  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'), seasons: __req('seasons.js'), referrals: __req('referrals.js'), disputes: __req('disputes.js'), ready: __req('ready.js'), t65: __req('t65.js'), reviews: __req('reviews.js'), plan: __req('plan.js'),
   assessQuality: __req('parser.js').assessQuality };
 })(window);`;
 
@@ -95,6 +95,8 @@ if (!chartTag) throw new Error('index.html changed — cannot find the vendored 
 const chartFile = /src="(vendor\/[^"]+)"/.exec(chartTag)[1];
 html = html.replace(chartTag, () => '<script>\n' + read(path.join(SRC, chartFile)).replace(/<\/script/gi, '<\\/script') + '\n</script>');
 swaps.push('Chart.js inline');
+// The income planner's projection (plan.js, the same file the bundle runs) is loaded by the page too: inlined here.
+rep('<script src="plan.js"></script>', '<script>\n' + src('plan.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'plan.js inline');
 // index.html declares one @font-face per weight (as HiStak), several per file, so each file is inlined ONCE: a small
 // script turns it into a blob: URL and adds the same @font-face rules pointing at it (Inter is not embedded four times).
 const faceRules = html.match(/@font-face\{[^}]*url\(vendor\/fonts\/[^)]+\.woff2\)[^}]*\}\n?/g) || [];
