@@ -1,3 +1,6 @@
 # Normalize line endings: repo stores LF. Keeps Windows batch files CRLF.
 * text=auto
 *.bat text eol=crlf
+# Vendored libraries and fonts are pinned by hash (index.html's integrity attribute, test/vendor.test.js): never
+# convert their line endings (a CRLF checkout on Windows would change the bytes and the browser would refuse Chart.js).
+vendor/** -text

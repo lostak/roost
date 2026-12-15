@@ -11,10 +11,12 @@
 //  - Home: at most four Money-on-the-table cards; render() draws Home and leaves the other views to the
 //    background, and opening a view draws it at once; the keyboard focus ring shows on Home's cards;
 //  - the menu: Money / Book / Clients with one group open; on a phone the drawer covers the app bar; Search shows
-//    where a page sits; Year-End's Carrier disputes card.
+//    where a page sits; Year-End's Carrier disputes card;
+//  - offline: the page is served with Roost's real Content-Security-Policy and every request to another site is
+//    refused, yet Chart.js (vendor/, integrity-pinned) draws the charts and the vendored fonts load.
 // Playwright is not a Roost dependency: without it this prints "skipped" (CI installs it in a job of its own and
-// sets SWEEP_REQUIRED=1, so a missing Playwright fails there). Chart.js comes from CHARTJS=/path/chart.umd.js
-// when set (CI: npm pack chart.js@4.4.1), else from the page's CDN link.
+// sets SWEEP_REQUIRED=1, so a missing Playwright fails there). Chart.js and the fonts come from vendor/, as Roost serves
+// them; nothing is fetched from the internet.
 // Run: node test/sweep.test.js
 const assert = require('assert');
 const fs = require('fs');
@@ -33,7 +35,8 @@ const BOOKS = {
   demo: { data: JSON.stringify(demo.summary()), widths: [390, 1360] },
   small: { data: JSON.stringify(buildSummary(demo.recs.slice(0, 2), {})), widths: [390] },
 };
-const CHART = process.env.CHARTJS && fs.existsSync(process.env.CHARTJS) ? fs.readFileSync(process.env.CHARTJS, 'utf8') : null;
+const { CSP } = require(path.join(ROOT, 'localguard.js'));
+const VENDOR_TYPES = { '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2' };
 
 // Runs in the page: what's wrong with the view on screen.
 function inspect() {
@@ -106,14 +109,24 @@ function contrastMisses() {
 async function openPage(browser, book, width, errors, scheme) {
   const page = await browser.newPage({ viewport: { width, height: 860 }, colorScheme: scheme || 'dark', reducedMotion: 'reduce', isMobile: width < 500, hasTouch: width < 500 });
   page.on('pageerror', e => errors.push(e.message));
+  page.offsite = [];
+  // Offline: anything the page asks of another site is refused (and noted, so the check below can name it).
+  await page.route(u => u.host !== 'roost.sweep', r => { page.offsite.push(r.request().url()); return r.abort('internetdisconnected'); });
   await page.route('http://roost.sweep/**', r => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html });
+    if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html, headers: { 'Content-Security-Policy': CSP } });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: BOOKS[book].data });
+    if (u.pathname.startsWith('/vendor/')) {   // as server.js serves them
+      const f = path.join(ROOT, u.pathname.slice(1));
+      if (!f.startsWith(path.join(ROOT, 'vendor') + path.sep) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
+      return r.fulfill({ contentType: VENDOR_TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
+    }
     return r.fulfill({ contentType: 'application/json', body: '{}' });
   });
-  if (CHART) await page.route(/chart\.umd/, r => r.fulfill({ contentType: 'text/javascript', body: CHART }));
-  await page.addInitScript(() => { localStorage.setItem('roost.tourSeen', '1'); });
+  await page.addInitScript(() => {
+    localStorage.setItem('roost.tourSeen', '1');
+    window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
+  });
   await page.goto('http://roost.sweep/');
   await page.waitForSelector('#content', { state: 'visible', timeout: 20000 });
   return page;
@@ -128,7 +141,19 @@ async function openPage(browser, book, width, errors, scheme) {
     for (const book of Object.keys(BOOKS)) for (const width of BOOKS[book].widths) {
       const errors = [], at = `${book} book, ${width}px`;
       const page = await openPage(browser, book, width, errors);
-      if (!(await page.evaluate(() => typeof Chart === 'function'))) skip('Chart.js not reachable; set CHARTJS=/path/to/chart.umd.js');
+      ok(await page.evaluate(() => typeof Chart === 'function'), `${at}: the vendored Chart.js loaded offline, under the CSP, with its integrity hash`);
+      if (book === 'demo') {
+        const off = await page.evaluate(async () => {
+          gotoView('overview'); await new Promise(r => setTimeout(r, 100));
+          const fams = ['Inter', 'Space Grotesk', 'Roboto Mono'];
+          const loaded = []; for (const f of fams) { const got = await document.fonts.load(`600 16px "${f}"`); if (got.length && got.every(x => x.status === 'loaded')) loaded.push(f); }
+          const out = { charts: Object.keys(Chart.instances).length, drawn: [...document.querySelectorAll('#view-overview canvas')].filter(c => c.width > 0 && c.height > 0).length, loaded };
+          gotoView('welcome'); return out;
+        });
+        ok(off.charts > 0 && off.drawn > 0, `${at}: Overview draws its charts with no internet (${off.drawn} charts)`);
+        ok(off.loaded.length === 3, `${at}: the vendored fonts load with no internet (${off.loaded.join(', ')})`);
+      }
+      ok(!page.offsite.length, `${at}: the page asks nothing of another site: ${page.offsite.slice(0, 3).join(' | ')}`);
       if (book === 'demo') {
         // Home first: render() leaves the other views queued; opening one draws it (and the rest) at once.
         const q = await page.evaluate(() => { render(); const left = _viewQ.length; document.querySelector('#polTable').innerHTML = '';
@@ -292,6 +317,9 @@ async function openPage(browser, book, width, errors, scheme) {
         if (r.name !== 'welcome') ok(!!x.heading, `${where}: the view has a heading`);
       }
       ok(!errors.length, `${at}: no page errors: ${errors.slice(0, 3).join(' | ')}`);
+      const csp = await page.evaluate(() => window.__csp);
+      ok(!csp.length, `${at}: every route keeps to Roost's Content-Security-Policy: ${csp.slice(0, 3).join(' | ')}`);
+      ok(!page.offsite.length, `${at}: no route asks anything of another site: ${page.offsite.slice(0, 3).join(' | ')}`);
       await page.close();
     }
     // Light mode (the demo book, both widths): every route's text reads at 4.5:1. An excluded convention policy is
@@ -326,6 +354,8 @@ async function openPage(browser, book, width, errors, scheme) {
       ok(conv.rows > 0 && conv.dimmed === 0, `${at}: the ${conv.rows} excluded convention policies aren't dimmed`);
       ok(conv.tagged === conv.rows && conv.struck === conv.rows && conv.checked === conv.rows, `${at}: each excluded policy is struck through, tagged "excluded" and checked`);
       ok(!errors.length, `${at}: no page errors: ${errors.slice(0, 3).join(' | ')}`);
+      const csp = await page.evaluate(() => window.__csp);
+      ok(!csp.length, `${at}: nothing the page does breaks Roost's Content-Security-Policy: ${csp.slice(0, 3).join(' | ')}`);
       await page.close();
     }
   } finally { await browser.close(); }

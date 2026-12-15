@@ -54,7 +54,7 @@ over Roost, so only install Roost from the release page above.
 ## Build locally
 ```
 mkdir -p mobile/vendor && cd mobile/vendor
-for p in pako@2.1.0 buffer@6.0.3 base64-js@1.5.1 ieee754@1.2.1 chart.js@4.4.1; do npm pack $p && d=${p/@/-} && mkdir -p $d && tar xzf $d.tgz -C $d; done
+for p in pako@2.1.0 buffer@6.0.3 base64-js@1.5.1 ieee754@1.2.1; do npm pack $p && d=${p/@/-} && mkdir -p $d && tar xzf $d.tgz -C $d; done
 cd ../.. && node android/scripts/build-web.js
 cd android && gradle :app:assembleDebug
 ```

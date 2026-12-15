@@ -397,6 +397,15 @@ function buildWorkbook(summary) {
 }
 
 // ---- HTTP server ----
+// Third-party files the page loads, shipped in vendor/ (byte-identical to their npm releases, licenses alongside) and
+// served by exact name only, so the dashboard needs no CDN and works offline. index.html pins Chart.js with an
+// integrity hash; test/vendor.test.js checks every file against its release hash.
+const VENDOR_FILES = {
+  '/vendor/chart.umd-4.4.1.js': 'text/javascript; charset=utf-8',
+  '/vendor/fonts/inter-5.3.2-latin-wght.woff2': 'font/woff2',
+  '/vendor/fonts/space-grotesk-5.3.1-latin-wght.woff2': 'font/woff2',
+  '/vendor/fonts/roboto-mono-5.3.1-latin-wght.woff2': 'font/woff2',
+};
 function send(res, code, type, body) { res.writeHead(code, { 'Content-Type': type }); res.end(body); }
 function sendJson(res, code, obj) { send(res, code, 'application/json', JSON.stringify(obj)); }
 
@@ -951,6 +960,10 @@ const server = http.createServer((req, res) => {
     if (TAILNET_ONLY) return sendJson(res, 404, { status: 'error', message: 'This Roost only serves phone sync.' });
     if (url === '/' || url === '/index.html') {
       return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(path.join(APP_DIR, 'index.html')));
+    }
+    if (Object.hasOwn(VENDOR_FILES, url)) {   // Chart.js and the fonts, shipped with Roost (vendor/): versioned names, cached for good
+      res.writeHead(200, { 'Content-Type': VENDOR_FILES[url], 'Cache-Control': 'public, max-age=31536000, immutable' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, url.slice(1))));
     }
     if (url === '/api/upload' && req.method === 'POST') {
       return handleUpload(req, res);
