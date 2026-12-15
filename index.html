@@ -355,6 +355,7 @@ table.cw-lines td.cw-rec{white-space:normal;min-width:200px;font-size:12.5px;lin
 table.cw-lines td small,table.cw-car td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
 #view-watch .mon-foot a{color:var(--primary);font-weight:600}
 #cwMore[hidden]{display:none}
+#contactAlt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#contactAlt[hidden]{display:none}#contactAlt .btn{text-decoration:none}
 table.chk-t td.gap small .cw-by{display:block}
 @media(min-width:641px){table.cw-lines th,table.cw-lines td,table.cw-car th,table.cw-car td{text-align:left;vertical-align:top}
   table.cw-lines th.num,table.cw-lines td.num,table.cw-car th.num,table.cw-car td.num{text-align:right}}
@@ -1791,9 +1792,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <textarea id="contactMsg" rows="5" placeholder="What happened?" style="width:100%;box-sizing:border-box;resize:vertical;padding:10px;border-radius:10px;border:1px solid var(--glass-brd);background:var(--surface-2);color:var(--on-surface);font-family:inherit;font-size:14px"></textarea>
     <input id="contactEmail" type="text" placeholder="Your name or email (saved for next time)" style="width:100%;box-sizing:border-box;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid var(--glass-brd);background:var(--surface-2);color:var(--on-surface);font-size:14px">
-    <div id="contactMsgOut" class="hint" style="min-height:18px;margin-top:8px"></div>
+    <div id="contactMsgOut" class="hint" style="min-height:18px;margin-top:8px" role="status" aria-live="polite"></div>
+    <div id="contactAlt" hidden>
+      <a class="btn" id="contactMail" href="#" rel="noopener">&#9993; Email it</a>
+      <button class="btn ghost" id="contactCopy" type="button" onclick="copyContact()">Copy message</button>
+    </div>
     <div class="modal-foot">
-      <button class="btn ghost" onclick="closeContact()">Cancel</button>
+      <button class="btn ghost" id="contactCancel" onclick="closeContact()">Cancel</button>
       <button class="btn" id="contactSend" onclick="sendContact()">Send</button>
     </div>
   </div>
@@ -5614,8 +5619,9 @@ function maybeFirstRunTour(){ let seen=false; try{seen=!!localStorage.getItem('r
 // ================= CONTACT / FEEDBACK =================
 // Developer messaging (Roost, local). Entering the password turns on "dev mode": every Contact
 // submission (bug OR feature) gets attention padding for Slack, routed to its normal channel.
-// The state persists to .env server-side, so it survives restarts — enter it once. The password
-// is intentionally in source (public repo); anyone who reads it "qualifies".
+// The state persists to .env server-side, so it survives restarts — enter it once. The password is
+// never in source: it's set per computer (DEV_UNLOCK_HASH in .env, see SECURITY.md) and checked server-side;
+// on a computer without one, developer mode doesn't appear at all.
 let _devUnlocked=false;
 function _setDevLock(on){
   _devUnlocked=on;
@@ -5699,7 +5705,7 @@ async function devLockClick(){
     try{
       const r=await fetch('/api/dev-unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unlock',password:p})});
       const j=await r.json();
-      if(j&&j.unlocked){ _setDevLock(true); } else { alert('Incorrect password.'); }
+      if(j&&j.unlocked){ _setDevLock(true); } else { alert((j&&j.message)||'Incorrect password.'); }
     }catch(e){ alert('Could not reach the server.'); }
   }else{
     try{ await fetch('/api/dev-unlock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'lock'})}); }catch(e){}
@@ -5708,7 +5714,7 @@ async function devLockClick(){
 }
 function contactPH(k){ return k==='feature'?'What would you like to see?':'What happened?'; }
 let _contactKind='bug';
-function openContact(){ _contactKind='bug'; $('#contactMsg').value=''; $('#contactMsg').placeholder=contactPH('bug'); $('#contactMsgOut').textContent='';
+function openContact(){ _contactKind='bug'; $('#contactMsg').value=''; $('#contactMsg').placeholder=contactPH('bug'); $('#contactMsgOut').textContent=''; $('#contactAlt').hidden=true; _contactText=''; $('#contactSend').style.display=''; $('#contactCancel').textContent='Cancel';
   try{ $('#contactEmail').value=localStorage.getItem('roost.contactFrom')||''; }catch(e){ $('#contactEmail').value=''; }
   document.querySelectorAll('#contactKind button').forEach(b=>b.classList.toggle('on',b.dataset.k==='bug'));
   $('#contactSend').disabled=false; $('#contactModal').classList.add('open'); document.body.classList.remove('nav-open'); setTimeout(()=>$('#contactMsg').focus(),50); }
@@ -5729,9 +5735,29 @@ async function sendContact(){
   try{ localStorage.setItem('roost.contactFrom', from); }catch(e){}   // remember who you are for next time
   try{ const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:_contactKind,message:outMsg,email:from,dev:_devUnlocked})});
     const j=await r.json();
-    if(r.ok&&j.status==='ok'){ out.style.color='#2e9e6b'; out.textContent=j.message||'Thanks!'; setTimeout(closeContact,1100); }
+    if(r.ok&&j.status==='ok'&&j.forwarded===false){ showContactFallback(j,message,from); }
+    else if(r.ok&&j.status==='ok'){ out.style.color='#2e9e6b'; out.textContent=j.message||'Thanks!'; setTimeout(closeContact,1100); }
     else { out.style.color='#d4694a'; out.textContent=(j&&j.message)||'Could not send.'; $('#contactSend').disabled=false; }
   }catch(e){ out.style.color='#d4694a'; out.textContent='Could not send. Try again.'; $('#contactSend').disabled=false; }
+}
+
+// No feedback destination is set up on this computer (it's private config, never in the public source): the
+// message is already saved in feedback.jsonl, and these offer a prefilled email or a copy to paste anywhere.
+let _contactText='';
+function showContactFallback(j,message,from){
+  const label=_contactKind==='feature'?'Feature request':'Bug report';
+  _contactText=label+' — Roost'+(from?'\nFrom: '+from:'')+'\n\n'+message;
+  const out=$('#contactMsgOut'); out.style.color='var(--on-surface-var)';
+  out.textContent=(j&&j.message)||'Saved on this computer. Email it or copy it below.';
+  const subj=(j&&j.subject)||('[Roost '+_contactKind+']');
+  $('#contactMail').href='mailto:'+encodeURIComponent((j&&j.email_to)||'')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(_contactText.slice(0,1800));
+  $('#contactAlt').hidden=false; $('#contactSend').style.display='none'; $('#contactCancel').textContent='Close';
+}
+async function copyContact(){
+  const b=$('#contactCopy'); let done=false;
+  try{ await navigator.clipboard.writeText(_contactText); done=true; }catch(e){}
+  if(!done){ const t=$('#contactMsg'); const keep=t.value; t.value=_contactText; t.select(); try{ done=document.execCommand('copy'); }catch(e){} t.value=keep; }
+  b.textContent=done?'Copied':'Select the text and copy it'; setTimeout(()=>{ b.textContent='Copy message'; },1800);
 }
 
 // ================= EXPENSES & TRUE PROFIT =================
@@ -9384,7 +9410,8 @@ function cmdkCommands(){
     {type:'action',label:'Phone sync: save a one-time copy',ic:'&#8645;',run:()=>savePhoneSync()},
     {type:'action',label:'Phone sync: set auto-save location',ic:'&#8645;',run:()=>choosePhoneSyncDir()},
     // Developer messaging mode — the only entry point (no header button). Search "dev".
-    {type:'action',label:(_devUnlocked?'Developer mode — turn OFF':'Developer mode — enter password'),ic:'&#128274;',run:devLockClick}];
+    // Only on a computer where a developer password is set up (DEV_UNLOCK_HASH in .env).
+    ...((DATA&&DATA.dev_available)||_devUnlocked?[{type:'action',label:(_devUnlocked?'Developer mode — turn OFF':'Developer mode — enter password'),ic:'&#128274;',run:devLockClick}]:[])];
   const carriers=((DATA&&DATA.retention&&DATA.retention.by_carrier)||[]).map(c=>({
     type:'carrier',label:c.key,ic:'&#9707;',sub:'carrier',run:()=>gotoView('carriers')}));
   const prods=((DATA&&DATA.products&&DATA.products.by_family)||[]).map(p=>({
