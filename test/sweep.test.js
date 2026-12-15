@@ -326,6 +326,45 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(/Still open: 3 disputes/.test(ye.open) && /2027 income/.test(ye.open), `${at}: ... and notes the disputes still open`);
         ok(ye.inside, `${at}: the disputes card fits the screen`);
         ok(ye.shown25 && /Open at the end of 2025: 1 dispute/.test(ye.open25) && /came in after the year ended/.test(ye.open25) && ye.hidden24, `${at}: 2025 notes the dispute paid after Dec 31; 2024 has no card`);
+        // Print / Save as PDF (the browser's Print, or a page's Print / PDF button): the Month summary, Year-End, the
+        // Scorecard and Ready to sell print on white whatever the theme, with dark text, without the app bar, the menu or
+        // any button; nothing runs off the paper; cards aren't cut across two pages and a table's header repeats on each;
+        // the print heading says what it covers; each fits a few Letter pages.
+        if (width > 500) {
+          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3]]) {
+            const hasBtn = await page.evaluate(([h, b]) => { location.hash = h; applyRoute(); const e = document.getElementById(b);
+              window.dispatchEvent(new Event('beforeprint')); return !!e && !!e.getClientRects().length && /Print \/ PDF/.test(e.textContent); }, [hash, btn]);
+            await page.emulateMedia({ media: 'print' });
+            await page.setViewportSize({ width: 720, height: 960 });
+            const pr = await page.evaluate(id => {
+              const shown = el => !!el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+              const v = document.getElementById(id), W = document.documentElement.clientWidth, all = [...v.querySelectorAll('*')].filter(shown);
+              const own = e => /\S/.test([...e.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(''));
+              const rgb = c => (c.match(/[\d.]+/g) || [0, 0, 0]).map(Number);
+              const head = v.querySelector('.mon-print-head');
+              return { active: v.classList.contains('active'), bg: getComputedStyle(document.body).backgroundColor,
+                chrome: ['.appbar', '#nav', '#rangeBar'].filter(s => { const e = document.querySelector(s); return e && shown(e); }),
+                buttons: all.filter(e => e.matches('button,.btn,.seg')).map(e => e.id || e.textContent.trim().slice(0, 20)),
+                light: all.filter(own).filter(e => { const c = rgb(getComputedStyle(e).color); return (c[0] + c[1] + c[2]) / 3 > 140; }).map(e => e.tagName + ' ' + e.textContent.trim().slice(0, 30)),
+                wide: all.filter(e => e.getBoundingClientRect().right > W + 1).map(e => e.tagName + '#' + e.id + '.' + e.className),
+                cut: all.filter(e => e.matches('.card,.kpi')).filter(e => getComputedStyle(e).breakInside !== 'avoid').length,
+                cards: all.filter(e => e.matches('.card')).length,
+                thead: [...v.querySelectorAll('thead')].filter(shown).every(t => getComputedStyle(t).display === 'table-header-group'),
+                head: head && shown(head) ? head.textContent.trim() : '' };
+            }, id);
+            const pdf = await page.pdf({ format: 'Letter' }), n = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length;
+            await page.emulateMedia({ media: null });
+            await page.setViewportSize({ width, height: 860 });
+            ok(hasBtn, `${at}: ${hash} has a Print / PDF button`);
+            ok(pr.active && pr.bg === 'rgb(255, 255, 255)' && !pr.chrome.length && !pr.buttons.length,
+              `${at}: ${hash} prints alone, on white, without the app bar, menu or buttons (${pr.bg}; ${pr.chrome.concat(pr.buttons).slice(0, 4).join(', ')})`);
+            ok(!pr.light.length, `${at}: ${hash} prints in dark text: ${pr.light.slice(0, 4).join(' | ')}`);
+            ok(!pr.wide.length, `${at}: nothing on ${hash} runs off the paper: ${pr.wide.slice(0, 4).join(' | ')}`);
+            ok(pr.cards > 0 && !pr.cut && pr.thead, `${at}: ${hash}'s ${pr.cards} cards aren't cut across pages and table headers repeat`);
+            ok(pr.head.length > 10 && (id === 'view-month' || id === 'view-yearend' || /printed/.test(pr.head)), `${at}: ${hash}'s print heading: ${pr.head}`);
+            ok(n >= 1 && n <= pages, `${at}: ${hash} prints on ${n} Letter page(s)`);
+          }
+        }
         // The menu: Money / Book / Clients. One group open at a time (the one you're in); on a phone the drawer
         // covers the app bar, so Home is the first thing in it, and choosing a page closes it.
         const nav = await page.evaluate(async phone => {

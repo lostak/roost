@@ -689,8 +689,8 @@ switching views lands at the top of the new one.
 | **By Carrier** | Residual and new business broken out per carrier, ranked by total. |
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
-| **Carrier Scorecard** | Each carrier marked on clients who stay, advances kept, paying right and on time, and answering disputes, with a grade and a verdict, what it pays you, what could still come back, and links to the pages behind it; a side-by-side table. CSV. |
-| **Ready to Sell** | The plan year's AHIP and each carrier's certification (the Medicare Advantage and Part D carriers from your statements), done by October 1, plus state licenses and E&O with their renewal dates; Mark done, Not selling, Renewed, Undo; a Home card for what's due. CSV. |
+| **Carrier Scorecard** | Each carrier marked on clients who stay, advances kept, paying right and on time, and answering disputes, with a grade and a verdict, what it pays you, what could still come back, and links to the pages behind it; a side-by-side table. Print / PDF or CSV. |
+| **Ready to Sell** | The plan year's AHIP and each carrier's certification (the Medicare Advantage and Part D carriers from your statements), done by October 1, plus state licenses and E&O with their renewal dates; Mark done, Not selling, Renewed, Undo; a Home card for what's due. Print / PDF or CSV. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Referrals** | Who referred whom (a client or a source) and what those clients have paid you, referrals to thank, the clients most worth asking, and households: each member's lines and the ones another member has that they don't. CSVs. |
 | **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
@@ -827,8 +827,21 @@ anything sticking out past the screen or cut off by its box, a field without a l
 a summary number too wide for its card, or a view without a heading; it also checks that Home shows before the
 other views are drawn and that opening a view draws it at once. It serves the page with Roost's real
 Content-Security-Policy and refuses every request to another site, so it also checks that the charts and fonts
-work offline and nothing breaks the CSP. It needs Playwright (Chart.js is vendored) and skips itself without it;
-CI runs it in a job of its own.
+work offline and nothing breaks the CSP. It also prints the Month summary, Year-End, the Scorecard and Ready to
+sell (print media and a real PDF): white paper and dark text whatever the theme, no app bar, menu or buttons,
+nothing off the paper, cards not cut across pages. It needs Playwright (Chart.js is vendored) and skips itself
+without it; CI runs it in a job of its own.
+
+Printing: every page prints as a report (Ctrl+P, or a page's **Print / PDF** button, which the Month summary,
+Year-End, the Scorecard and Ready to sell have): only the page you're on, on white, without the menu or buttons, with
+cards kept whole and table headers repeated on each page. Save as PDF from the print dialog.
+
+`perf` and `perf-ui` are the big-book speed checks, on a synthetic book of about 2,000 clients and five years of
+weekly statements (`test/fixtures/big-book.js`, the same file as HiStak's). `perf` times `buildSummary` (about 1 s on a
+laptop; the budget is 10 s so a slow CI machine doesn't fail it) and checks it grows with the book, not its square.
+`perf-ui` (Playwright, in the sweep job) times Home and five heavy pages from the data arriving to the page on
+screen (Home about 0.2 s, a page opened from its address about 0.5 s; budgets 4 s and 6 s) and checks that Home
+paints before the other views are drawn.
 
 `vendor` checks that each file in `vendor/` is byte-identical to its npm release (`NPM_VERIFY=1` re-downloads
 them and checks the registry's sha512 too), that `index.html` pins Chart.js with the right sha384 `integrity`

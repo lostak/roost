@@ -132,7 +132,7 @@ for (const m of mb.matchAll(/rep\('(<(?:button|a) class="btn[^']*)'/g)) { assert
   // Home first, the rest in the background
   const r = fnSrc('render');
   assert.ok(/queueViews\(\);\n  animateCounts\(\);\n\}$/.test(r) && !/renderPolicies/.test(r), 'render() draws Home and queues the other views'); n++;
-  assert.ok(/function gotoView\(v\)\{viewsReady\(\);/.test(html) && /function applyRoute\(\)\{[\s\S]{0,140}viewsReady\(\);/.test(html), 'opening a view or a route finishes the queue first'); n++;
+  assert.ok(/function gotoView\(v\)\{viewsReady\(\);/.test(html) && /function applyRoute\(\)\{[\s\S]{0,260}if\(r\.view!=='welcome'\) viewsReady\(\);/.test(html), 'opening a view or a route finishes the queue first (Home, drawn by render(), lets it fill in behind)'); n++;
   for (const f of ['openClient', 'openChanges', 'openMonth', 'openYearEnd', 'openCheck', 'openSeason']) { assert.ok(new RegExp(`function ${f}\\([^)]*\\)\\{viewsReady\\(\\);`).test(html), `${f} finishes the queue first`); n++; }
   assert.ok(/\['pointerdown','keydown','touchstart'\]\.forEach\(t=>document\.addEventListener\(t,viewsReady,/.test(html), 'any tap or key finishes it too'); n++;
   // Home: four cards, the rest as chips; the steps already done fold into one line; bonuses' empty state
