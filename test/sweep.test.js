@@ -351,6 +351,61 @@ async function openPage(browser, book, width, errors, scheme) {
           return r; });
         ok(t6h.shown && t6h.rows === t6h.want && t6h.rows === 4 && t6h.fits, `${at}: Home's Turning 65 card lists ${t6h.rows} people and fits the screen`);
         ok(t6h.went === 'view-t65' && t6h.on === 'now', `${at}: a person on Home opens Turning 65 on Act now (${t6h.went}, ${t6h.on})`);
+        // Annual reviews (#/reviews): To do lists the clients not reviewed yet and the calls due, each with Log review and No
+        // answer and the residual a year; every row, the season card and the form fit; the filters split the list; the form
+        // asks for the day only for a booking or a call back, the change only for a plan change, the call script only for a
+        // review; Find narrows the list; a client opens their page with Back to Annual reviews. Home's card: its rows open
+        // the client's review. A review call on Follow-ups links here.
+        const rv = await page.evaluate(() => { location.hash = '#/reviews'; applyRoute();
+          const W = document.documentElement.clientWidth, D = DATA.reviews, v = document.getElementById('view-reviews');
+          const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+          const n = sel => v.querySelectorAll(sel).length;
+          const todo = D.clients.filter(c => c.status === 'todo' || c.status === 'tried' || c.due_now).length;
+          const r = { active: v.classList.contains('active'), rows: n('#rvList .rv-row'), want: Math.min(40, todo), logs: n('#rvList button[data-act="log"]'), na: n('#rvList button[data-act="noanswer"]'),
+            keys: n('#rvList .rv-key b'), kpis: n('#rvKpis .kpi'), months: n('#rvMonths .t6-m'), rects: n('#rvProgress rect'), more: !document.getElementById('rvMoreBar').hidden, todoAll: todo,
+            inside: fits('.rv-row *') && fits('#rvPaceCard *') && fits('#rvKpis *') };
+          rvPick('done'); r.done = n('#rvList .rv-row'); r.doneWant = Math.min(40, D.totals.done); r.doneNa = n('#rvList button[data-act="noanswer"]');
+          rvPick('booked'); r.booked = n('#rvList .rv-row'); r.bookedWant = D.clients.filter(c => (c.status === 'booked' || c.status === 'callback') && !c.due_now).length;
+          rvPick('all'); v.querySelector('#rvMoreBar button').click(); r.all = n('#rvList .rv-row'); r.allWant = D.clients.length; r.insideAll = fits('.rv-row *');
+          rvPick('todo');
+          const f = document.getElementById('rvFind'), name = D.clients.find(c => c.status === 'todo').client;
+          f.value = name.slice(0, 6); f.dispatchEvent(new Event('input', { bubbles: true })); r.found = n('#rvList .rv-row'); r.foundWant = D.clients.filter(c => (c.status === 'todo' || c.status === 'tried' || c.due_now) && (c.client.includes(name.slice(0, 6).toUpperCase()) || c.carriers.some(x => x.toUpperCase().includes(name.slice(0, 6).toUpperCase())))).length;
+          f.value = 'zzzz-nobody'; f.dispatchEvent(new Event('input', { bubbles: true })); r.none = !!v.querySelector('#rvList .rv-empty button[data-act="clearq"]');
+          v.querySelector('#rvList .rv-empty button[data-act="clearq"]').click(); r.cleared = n('#rvList .rv-row') === r.rows && f.value === '';
+          v.querySelector('#rvList button[data-act="log"]').click();
+          const hid = id => document.getElementById(id).hidden, o = document.getElementById('rvOutcome'), set = val => { o.value = val; o.dispatchEvent(new Event('change', { bubbles: true })); };
+          r.form = !hid('rvFormCard'); r.checks = n('#rvChecksGrid input[type="checkbox"]'); r.k1 = [hid('rvOnF'), hid('rvChangeF'), hid('rvChecks')];
+          set('changed'); r.k2 = [hid('rvOnF'), hid('rvChangeF'), hid('rvChecks')];
+          set('callback'); r.k3 = [hid('rvOnF'), hid('rvChangeF'), hid('rvChecks')];
+          set('noanswer'); r.k4 = [hid('rvOnF'), hid('rvChangeF'), hid('rvChecks')];
+          set('kept'); v.querySelector('button[data-act="checkall"]').click(); r.ticked = n('#rvChecksGrid input:checked');
+          r.formInside = fits('#rvForm *'); v.querySelector('button[data-act="cancel"]').click(); r.closed = hid('rvFormCard');
+          return r; });
+        ok(rv.active && rv.rows === rv.want && rv.rows >= 10 && rv.logs === rv.rows && rv.na === rv.rows && rv.keys === rv.rows, `${at}: #/reviews lists the ${rv.rows} clients to do, each with Log review, No answer and the residual a year`);
+        ok(rv.kpis === 4 && rv.months === 12 && rv.rects >= 3 && rv.more === (rv.todoAll > 40), `${at}: four summary cards, the season's twelve months and its bar`);
+        ok(rv.done === rv.doneWant && rv.done >= 10 && rv.doneNa === 0 && rv.booked === rv.bookedWant && rv.booked >= 1 && rv.all === rv.allWant, `${at}: Done (${rv.done}), Booked (${rv.booked}) and All (${rv.all}) switch the list`);
+        ok(rv.found === Math.min(40, rv.foundWant) && rv.found >= 1 && rv.none && rv.cleared, `${at}: Find narrows the list, says when nothing matches, and clears`);
+        ok(rv.inside && rv.insideAll && rv.formInside, `${at}: Annual reviews, its rows and its form fit the screen`);
+        ok(JSON.stringify([rv.form, rv.checks, rv.k1, rv.k2, rv.k3, rv.k4, rv.ticked, rv.closed]) === JSON.stringify([true, 9, [true, true, false], [true, false, false], [false, true, true], [true, true, true], 9, true]),
+          `${at}: the form asks for the day, the change and the call script only when they apply; Tick all; Cancel`);
+        const rvc = await page.evaluate(() => { location.hash = '#/reviews'; applyRoute(); rvPick('todo');
+          const a = document.querySelector('#rvList a.rv-name'); a.click();
+          return { went: document.querySelector('.view.active').id, back: document.getElementById('cliBack').textContent }; });
+        ok(/^view-clients?$/.test(rvc.went) && /Annual reviews/.test(rvc.back), `${at}: a client opens their page, with Back to Annual reviews (${rvc.back})`);
+        const rvh = await page.evaluate(() => { location.hash = '#/'; applyRoute(); gotoView('welcome');
+          const W = document.documentElement.clientWidth, H = DATA.reviews.home, box = document.getElementById('welRv');
+          const r = { shown: !box.hidden && !document.getElementById('welRvLab').hidden, rows: box.querySelectorAll('.sch-row').length, want: H ? H.rows.length : -1,
+            fits: [...box.querySelectorAll('*')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1) };
+          const a = box.querySelector('a.rvh-go'); if (a) { a.click(); r.went = document.querySelector('.view.active').id; r.form = !document.getElementById('rvFormCard').hidden;
+            r.title = document.getElementById('rvFormTitle').textContent; rvCloseForm(); }
+          location.hash = '#/followups'; applyRoute(); fuFilter('review');
+          const fa = document.querySelector('#fuList a.fu-rv-a'); r.fu = document.querySelectorAll('#fuList .fu-k-review').length;
+          if (fa) { fa.click(); r.fuWent = document.querySelector('.view.active').id; r.fuForm = !document.getElementById('rvFormCard').hidden; rvCloseForm(); }
+          fuFilter('all');
+          return r; });
+        ok(rvh.shown && rvh.rows === rvh.want && rvh.rows >= 2 && rvh.fits, `${at}: Home's Annual reviews card lists ${rvh.rows} calls and fits the screen`);
+        ok(rvh.went === 'view-reviews' && rvh.form && /^Review: /.test(rvh.title), `${at}: a call on Home opens the client's review (${rvh.title})`);
+        ok(rvh.fu >= 2 && rvh.fuWent === 'view-reviews' && rvh.fuForm, `${at}: Follow-ups lists ${rvh.fu} review calls, each opening the client's review`);
         // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
         // 2025 notes the dispute open at Dec 31 that was paid in January
         const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();
@@ -370,7 +425,7 @@ async function openPage(browser, book, width, errors, scheme) {
         // any button; nothing runs off the paper; cards aren't cut across two pages and a table's header repeats on each;
         // the print heading says what it covers; each fits a few Letter pages.
         if (width > 500) {
-          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4]]) {
+          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14]]) {
             const hasBtn = await page.evaluate(([h, b]) => { location.hash = h; applyRoute(); const e = document.getElementById(b);
               window.dispatchEvent(new Event('beforeprint')); return !!e && !!e.getClientRects().length && /Print \/ PDF/.test(e.textContent); }, [hash, btn]);
             await page.emulateMedia({ media: 'print' });
@@ -416,7 +471,7 @@ async function openPage(browser, book, width, errors, scheme) {
             open: [...N.querySelectorAll('.navgroup:not(.collapsed)')].map(g => g.dataset.group),
             visible: [...N.querySelectorAll('.navgroup-items a')].filter(shown).length,
             homeOnTop: !!hit && !!hit.closest('a[data-view="welcome"]'),
-            clients: ['clients', 'referrals', 't65', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
+            clients: ['clients', 'reviews', 'referrals', 't65', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
           if (phone) { N.querySelector('.navgroup[data-group="taxes"] .navgroup-header').click();
             r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
           return r; }, width < 500);

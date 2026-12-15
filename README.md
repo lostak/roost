@@ -123,7 +123,7 @@ your machine.
 - **A menu that stays short** — Home, Overview, Review and Follow-ups, then three sections: **Money** (Pay:
   month summary, pay calendar, Carrier Check, disputes, pay rates, chargeback watch; Production; Taxes & costs:
   taxes, Year-End & 1099, expenses, cash flow), **Book** (Book: value, retention, carrier scorecard, policies, audit; Outlook, with
-  goals, AEP & OEP, Ready to sell and the convention trip; Analysis) and **Clients** (clients, referrals, Turning 65, plan changes, always
+  goals, AEP & OEP, Ready to sell and the convention trip; Analysis) and **Clients** (clients, annual reviews, referrals, Turning 65, plan changes, always
   showing). One group is open at a time, on the phone too, and each has an overview page with a card per page.
   Search shows where each page sits ("Money › Pay") and finds pages by their group ("taxes"). Home's *Dig
   deeper* follows the same three sections. Old addresses still work (`#/cat-records` opens Book). Same as HiStak.
@@ -297,6 +297,25 @@ your machine.
   month, CSV, Print / PDF. The client they came through links to the client's page. **On Home**, a *Turning 65*
   card lists who's in a window (closing soonest first) and who to talk to now; hidden when no one is. Saved in your
   profile, on the desktop and the phones. `t65.js` is the same file in HiStak.
+- **Annual reviews: every Medicare client, once a year, before AEP** — under Clients, every client with a Medicare
+  Advantage, Part D or Medicare Supplement policy in force on your statements, for the season's reviews (July 1 to June
+  30, for next year's plans; best done before AEP opens on October 15, at the latest before it closes on December 7; a
+  Medicare Advantage member can still switch once in OEP). Medicare Advantage and Part D members first (their plans change
+  every January), most residual first, each with what to bring up: the Annual Notice of Change, a Supplement renewing in
+  the next six months (when its rate usually goes up), the lines they don't have with you, a first review with you, and
+  what happened last year. **Log review** records what happened, on a date: staying on their plan, changing plan (a new
+  plan, a new carrier, to a Supplement, to Medicare Advantage, a new Part D plan), adding cover, not this year, a review
+  booked for a day, asked to call back on a day, or no answer (one tap). A review ticks off the **call script**: an opening
+  line, then Scope of Appointment, the ANOC, doctors, prescriptions, hospital stays, Extra Help and Medicaid, dental /
+  vision / hearing, contact details and a referral. Each client is *To do*, *Booked*, *Call back*, *No answer yet*,
+  *Reviewed* or *Not this year*; To do / Booked / Done / All, Find a client, the client's log with Remove, Undo on every
+  change, CSV and Print / PDF (the whole list as a call sheet). Above it: how many are reviewed and how many a week finish
+  the rest in time, a bar of the outcomes and the reviews month by month. A booked review or a call back comes up on its
+  day, a client who didn't answer comes up again three days later, and a plan change a week later (to check it went
+  through): on **Follow-ups** as *Annual review* calls, each opening the client's review. **On Home**, an *Annual reviews*
+  card shows the season's count and pace from July to AEP's close and the review calls due; hidden otherwise. Saved in
+  your profile (each client by a coded id, not their name; the note asks for no health details), on the desktop and the
+  phones. `reviews.js` is the same file in HiStak.
 - **Referrals & households** — under Clients, who sends you business and the households with a
   coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
   seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:
@@ -420,6 +439,8 @@ your machine.
 ![Ready to sell: plan year 2027, AHIP and two carriers certified, Wellcare past due, the Texas license up for renewal in January](docs/screenshot-ready.png)
 
 ![Turning 65: four people in an enrollment window, two to talk to now, the year ahead, and each person's windows with the date that matters](docs/screenshot-t65.png)
+
+![Annual reviews: 63% of the Medicare clients reviewed for 2027, the outcomes and the reviews month by month, then the calls due and the clients to review with what to bring up](docs/screenshot-reviews.png)
 
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
@@ -844,8 +865,8 @@ anything sticking out past the screen or cut off by its box, a field without a l
 a summary number too wide for its card, or a view without a heading; it also checks that Home shows before the
 other views are drawn and that opening a view draws it at once. It serves the page with Roost's real
 Content-Security-Policy and refuses every request to another site, so it also checks that the charts and fonts
-work offline and nothing breaks the CSP. It also prints the Month summary, Year-End, the Scorecard and Ready to
-sell (print media and a real PDF): white paper and dark text whatever the theme, no app bar, menu or buttons,
+work offline and nothing breaks the CSP. It also prints the Month summary, Year-End, the Scorecard, Ready to
+sell, Turning 65 and Annual reviews (print media and a real PDF): white paper and dark text whatever the theme, no app bar, menu or buttons,
 nothing off the paper, cards not cut across pages. It needs Playwright (Chart.js is vendored) and skips itself
 without it; CI runs it in a job of its own.
 

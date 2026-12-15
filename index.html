@@ -738,6 +738,97 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .t6-strip{max-width:none}
   .t6-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+/* Annual reviews (reviews.js): every Medicare client reviewed once a season, before AEP */
+#rvFormCard,#rvPaceCard,#rvScriptCard,#rvListCard{margin-bottom:18px}
+#rvFormCard[hidden],#rvPaceCard[hidden],#rvForm [hidden]{display:none}
+#rvFormCard h3{margin:0}
+.rv-form-sub{margin:4px 0 12px;font-size:12.5px;line-height:1.5;color:var(--on-surface-var);overflow-wrap:anywhere}
+.rv-checks{grid-column:1/-1;margin:0;padding:12px 14px;border:1px solid var(--outline-var);border-radius:14px;min-width:0}
+.rv-checks legend{padding:0 6px;font-size:12.5px;font-weight:600;color:var(--on-surface-var)}
+.rv-checks-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}
+.rv-check{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4;color:var(--on-surface);cursor:pointer;min-width:0}
+.rv-check input{flex:0 0 auto;width:17px;height:17px;margin:1px 0 0;accent-color:var(--primary)}
+.rv-checks-acts{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:var(--on-surface-var)}
+.rv-checks-acts .btn{padding:4px 11px;font-size:12px}
+.rv-hist{grid-column:1/-1;margin:0;padding:0;list-style:none;border-top:1px solid var(--outline-var)}
+.rv-hist li{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--outline-var);font-size:13px}
+.rv-hist li span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.rv-hist li small{color:var(--on-surface-var);font-size:12px}
+.rv-hist li .btn{padding:3px 10px;font-size:12px}
+.rv-hist-h{grid-column:1/-1;margin:6px 0 -4px;font-size:12.5px;font-weight:600;color:var(--on-surface-var)}
+#rvDelNote{margin-left:auto}
+.rv-progress{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;margin-top:10px}
+.rv-progress b.rv-big{font-family:'Space Grotesk',Inter,sans-serif;font-size:26px;line-height:1;font-variant-numeric:tabular-nums}
+.rv-progress small{font-size:12.5px;color:var(--on-surface-var)}
+.rv-track{grid-column:1/-1;height:14px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.rv-track svg{display:block;width:100%;height:100%}
+.rv-track rect{fill:var(--surface-3)}
+.rv-track rect.s-kept,.rv-sw.s-kept{fill:var(--pos);background:var(--pos)}
+.rv-track rect.s-changed,.rv-sw.s-changed{fill:var(--primary);background:var(--primary)}
+.rv-track rect.s-added,.rv-sw.s-added{fill:var(--gold);background:var(--gold)}
+.rv-track rect.s-declined,.rv-sw.s-declined{fill:var(--on-surface-var);background:var(--on-surface-var)}
+.rv-track rect.s-booked,.rv-sw.s-booked{fill:color-mix(in srgb,var(--primary) 35%,var(--surface-3));background:color-mix(in srgb,var(--primary) 35%,var(--surface-3))}
+.rv-legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 16px;margin:4px 0 0;font-size:12.5px;color:var(--on-surface-var)}
+.rv-legend span{display:inline-flex;align-items:center;gap:6px}
+.rv-legend b{color:var(--on-surface);font-variant-numeric:tabular-nums}
+.rv-sw{display:inline-block;width:12px;height:12px;border-radius:4px}
+.rv-pace{margin:12px 0 0;font-size:13.5px;line-height:1.5}
+.rv-pace b{font-variant-numeric:tabular-nums}
+.t6-m.rv-fut b{color:var(--on-surface-var);font-weight:500}
+#rvScriptCard summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}
+#rvScriptCard summary::-webkit-details-marker{display:none}
+#rvScriptCard summary h3{margin:0;flex:1 1 auto}
+#rvScriptCard summary::after{content:'\25BE';font-size:14px;color:var(--on-surface-var);transition:transform .2s}
+#rvScriptCard[open] summary::after{transform:rotate(180deg)}
+.rv-open-line{margin:12px 0 10px;padding:12px 16px;border-left:3px solid var(--primary);background:var(--surface-2);border-radius:0 12px 12px 0;font-size:14px;line-height:1.55;font-style:italic}
+.rv-script-list{margin:0;padding-left:22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px;font-size:13.5px;line-height:1.45}
+.rv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 2px}
+.rv-tools .numbox{flex:0 1 280px;min-width:0}
+#rvFind[hidden]{display:none}
+.rv-tools small{font-size:12.5px;color:var(--on-surface-var)}
+.rv-list{list-style:none;margin:10px 0 0;padding:0}
+.rv-row{display:grid;grid-template-columns:112px minmax(0,1fr) auto;align-items:start;gap:8px 16px;padding:14px 0;border-top:1px solid var(--outline-var)}
+.rv-row:first-child{border-top:none}
+.rv-row .rd-pill{margin-top:2px}
+.rv-main{min-width:0}
+.rv-main a.rv-name{display:inline-block;font-size:15px;font-weight:700;color:var(--on-surface);text-decoration:none;overflow-wrap:anywhere}
+.rv-main a.rv-name:hover,.rv-main a.rv-name:focus-visible{text-decoration:underline}
+.rv-sub{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--on-surface-var);overflow-wrap:anywhere}
+.rv-first{color:var(--primary);font-weight:700}
+.rv-next{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface)}
+.rv-next.due{color:var(--neg);font-weight:600}
+.rv-points{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.5;color:var(--on-surface-var)}
+.rv-note{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--on-surface-var);font-style:italic;overflow-wrap:anywhere}
+.rv-key{text-align:right;white-space:nowrap}
+.rv-key b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.rv-key small{display:block;font-size:11.5px;color:var(--on-surface-var)}
+.rv-acts{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.rv-acts .btn{padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.rv-more{margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rv-empty{padding:14px 0 6px;font-size:13.5px;line-height:1.55;color:var(--on-surface-var)}
+.rv-empty b{display:block;color:var(--on-surface);font-size:14.5px;margin-bottom:2px}
+#view-reviews .mon-foot a{color:var(--primary);font-weight:600}
+/* Home: annual reviews */
+.wel-rv{padding:16px 18px}
+.wel-rv[hidden],#welRvLab[hidden]{display:none}
+.wel-rv .rv-track{height:8px;margin-top:10px}
+.wel-rv .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
+.wel-rv .rh-foot a:hover,.wel-rv .rh-foot a:focus-visible{text-decoration:underline}
+@media(max-width:640px){
+  #rvKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #rvKpis .card{padding:14px}
+  #rvKpis .kpi .val{font-size:20px}
+  #rvShow{order:3;flex-basis:100%;display:flex}
+  #rvShow button{flex:1 1 auto;padding:8px 4px}
+  .rv-checks-grid,.rv-script-list{grid-template-columns:minmax(0,1fr)}
+  .rv-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .rv-row .rd-pill{grid-column:1/-1;grid-row:1}
+  .rv-main{grid-column:1;grid-row:2}
+  .rv-key{grid-column:2;grid-row:2}
+  .rv-acts{grid-column:1/-1}
+  .rv-acts .btn{flex:1 1 auto}
+  .rv-tools .numbox{flex:1 1 100%}
+}
 #scTableCard{margin-bottom:18px}
 #view-scorecard .tablecard table{min-width:0;width:100%}
 table.sc-t td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
@@ -1124,7 +1215,7 @@ body.dark .rangebar input[type=date]{color-scheme:dark}
   .view.active .mon-print-head b{display:block;font-size:20px}
   .view.active .mon-print-head span{font-size:12.5px}
   .view.active h2,.view.active h3{break-after:avoid}
-  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .t6-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
+  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .t6-row,.view.active .rv-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
   .view.active .card{margin-bottom:12px!important}
   .view.active .kpis{gap:8px!important}
   .view.active .grid2{gap:12px!important}
@@ -1141,7 +1232,7 @@ body.dark .rangebar input[type=date]{color-scheme:dark}
   .view.active .sc-track{border:1px solid #999!important}
   .view.active .sc-fill{background:#555!important}
   .view.active .sc-fill,.view.active .sc-notes li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .view.active .sc-links,.view.active .ye-dp-go{display:none!important}
+  .view.active .sc-links,.view.active .ye-dp-go,.view.active .rv-tools,.view.active #rvScriptCard{display:none!important}
 }
 .spinner{width:36px;height:36px;border:4px solid var(--outline-var);border-top-color:var(--primary);
   border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
@@ -2128,6 +2219,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     </div>
     <div class="navsec">Clients</div>
     <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
+    <a data-view="reviews" title="Annual reviews: every Medicare client, once a year before AEP"><span class="ic">&#8635;</span><span class="lbl">Annual Reviews</span></a>
     <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
     <a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;</span><span class="lbl">Turning 65</span></a>
     <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
@@ -2200,6 +2292,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="card wel-sc" id="welSc" hidden></div>
         <div class="wel-sectlab" id="welT6Lab" hidden>Turning 65</div>
         <div class="card wel-t6" id="welT6" hidden></div>
+        <div class="wel-sectlab" id="welRvLab" hidden>Annual reviews</div>
+        <div class="card wel-rv" id="welRv" hidden></div>
         <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
         <div class="card wel-ref" id="welRef" hidden></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
@@ -2224,6 +2318,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <button class="welchip" onclick="gotoView('review')">Review</button></div>
           <div class="wb-row"><span class="wb-h">Clients</span>
             <button class="welchip" onclick="gotoView('clients')">Clients</button>
+            <button class="welchip" onclick="gotoView('reviews')">Annual reviews</button>
             <button class="welchip" onclick="gotoView('referrals')">Referrals</button>
             <button class="welchip" onclick="gotoView('switches')">Plan Changes</button>
             <button class="welchip" onclick="gotoView('followups')">Follow-ups</button></div>
@@ -2702,7 +2797,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <!-- FOLLOW-UPS -->
       <section class="view" id="view-followups">
         <h2 class="section">Follow-ups &mdash; who to call</h2>
-        <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped (unless the client moved to a new plan: those are listed under the calls), and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
+        <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped (unless the client moved to a new plan: those are listed under the calls), annual review calls whose day has come (from <a href="#/reviews" onclick="gotoView('reviews');return false">Annual reviews</a>), and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
         <div class="kpis fu-kpis" id="fuKpis"></div>
         <div class="fu-bar">
           <div class="fu-filters" id="fuFilters" role="group" aria-label="Filter follow-ups"></div>
@@ -3758,6 +3853,52 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <p class="hint mon-foot">How it works: Medicare can start on the 1st of the month someone turns 65 (the month before, if their birthday is on the 1st). Their Initial Enrollment Period is seven months: the three months before that month, the month itself and the three after. Signed up in the months before, cover starts on the 1st of that month; signed up later in the window, on the 1st of the month after. Medicare Advantage and Part D are chosen in the same window. Medigap open enrollment runs six months from the month Part B starts: any Medigap plan, with no health questions. Someone still working on an employer&rsquo;s cover can put Part B off; their windows then follow Part B (Medicare Advantage or Part D up to two months after the employer cover ends). Someone who joins Medicare Advantage when they first get Medicare has a year to change their mind and take a Medigap plan with no health questions. After that, the next chance is the Annual Enrollment Period, October 15 to December 7, and a Medigap plan may ask health questions; some states give more Medigap rights, which this doesn&rsquo;t know. A person is due a call when they&rsquo;re in or near their window and no call is logged for 30 days. Nothing here checks with Medicare or Social Security: it&rsquo;s your own list, saved with your settings, with only a name and the month and year someone was born &mdash; no Medicare number, no full date of birth. Who they came through is on <a href="#/referrals" onclick="gotoView('referrals');return false">Referrals</a>; the season&rsquo;s targets on <a href="#/season" onclick="gotoView('season');return false">AEP &amp; OEP</a>.</p>
       </section>
 
+      <!-- ANNUAL REVIEWS (reviews.js; the same view as HiStak's) -->
+      <section class="view" id="view-reviews">
+        <div class="mon-head">
+          <h2 class="section">Annual reviews</h2>
+          <div class="seg" id="rvShow" role="group" aria-label="Who to show"><button type="button" data-k="todo" class="on" aria-pressed="true">To do</button><button type="button" data-k="booked" aria-pressed="false">Booked</button><button type="button" data-k="done" aria-pressed="false">Done</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
+          <div class="mon-acts"><button class="btn ghost" id="rvPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="rvCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Annual reviews</b><span id="rvPrintSub"></span></div>
+        <p class="hint mon-lede" id="rvLede">Every client with a Medicare plan in force, reviewed once a year before AEP: their doctors and prescriptions for next year, what the plan will cost, anything new. Log what happened and Roost keeps the season moving.</p>
+        <div class="kpis" id="rvKpis"></div>
+        <div class="card chart-card" id="rvFormCard" hidden>
+          <h3 id="rvFormTitle">Log a review</h3>
+          <p class="rv-form-sub" id="rvFormSub"></p>
+          <form class="dp-form" id="rvForm" novalidate>
+            <label class="dp-field"><span>What happened</span><select id="rvOutcome" class="sel"><option value="kept">Reviewed: staying on their plan</option><option value="changed">Reviewed: changing plan</option><option value="added">Reviewed: adding cover</option><option value="booked">Review booked for a day</option><option value="callback">Asked me to call back</option><option value="noanswer">No answer</option><option value="declined">Not this year</option></select></label>
+            <label class="dp-field"><span>When</span><input id="rvDate" class="numbox" type="date"></label>
+            <label class="dp-field" id="rvOnF"><span id="rvOnL">The day</span><input id="rvOn" class="numbox" type="date"></label>
+            <label class="dp-field" id="rvChangeF"><span>The change</span><select id="rvChange" class="sel"><option value="">Not sure yet</option><option value="plan">A new plan, same carrier</option><option value="carrier">A new carrier</option><option value="ms">To a Medicare Supplement</option><option value="ma">To Medicare Advantage</option><option value="pdp">A new Part D plan</option></select></label>
+            <label class="dp-field dp-wide"><span>Note</span><input id="rvNoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="What to send them, best time to call (no health details)"></label>
+            <fieldset class="rv-checks" id="rvChecks"><legend>The call script: what you covered</legend><div class="rv-checks-grid" id="rvChecksGrid"></div><div class="rv-checks-acts"><button class="btn ghost" type="button" data-act="checkall">Tick all</button><span id="rvChecksN"></span></div></fieldset>
+            <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="rvMsg" role="status"></p></div>
+            <p class="rv-hist-h" id="rvHistH" hidden>Logged for this client</p>
+            <ul class="rv-hist" id="rvHist" hidden></ul>
+          </form>
+        </div>
+        <div class="card chart-card" id="rvPaceCard">
+          <div class="rd-head"><h3 id="rvPaceTitle">This season</h3><span class="rd-when" id="rvPaceWhen"></span></div>
+          <div class="rv-progress" id="rvProgress"></div>
+          <p class="rv-pace" id="rvPace"></p>
+          <div class="t6-months" id="rvMonths"></div>
+        </div>
+        <details class="card chart-card" id="rvScriptCard">
+          <summary><h3>Call script</h3><span class="rd-when">open with this, then cover the list</span></summary>
+          <p class="rv-open-line" id="rvOpener"></p>
+          <ol class="rv-script-list" id="rvScriptList"></ol>
+        </details>
+        <div class="card chart-card" id="rvListCard">
+          <h3 id="rvListTitle">To do</h3>
+          <p class="hint" id="rvListHint"></p>
+          <div class="rv-tools"><input id="rvFind" class="numbox" type="search" autocomplete="off" placeholder="Find a client" aria-label="Find a client"><small id="rvCount" aria-live="polite"></small></div>
+          <ul class="rv-list" id="rvList"></ul>
+          <div class="rv-more" id="rvMoreBar" hidden><button class="btn ghost" type="button" data-act="more">Show everyone</button></div>
+        </div>
+        <p class="hint mon-foot">How it works: Medicare Advantage and Part D plans change every January, and each member gets an Annual Notice of Change (ANOC) by September 30. A season&rsquo;s reviews are for the plan year ahead: they count from July 1 to June 30, best done before AEP opens on October 15 and at the latest before it closes on December 7; a Medicare Advantage member can still switch once from January 1 to March 31 (OEP). The list is every client with a Medicare Advantage, Part D or Medicare Supplement policy in force on your statements, Medicare Advantage and Part D first (their plans change every year), most residual first. A booked review or a call back comes up on its day, a client who didn&rsquo;t answer comes up again after three days, and a plan change comes up a week later to check it went through: on <a href="#/followups" data-go="followups">Follow-ups</a> too. Talking about Medicare Advantage or Part D plans at a meeting needs a Scope of Appointment first, signed 48 hours ahead when you book it. What you log is saved with your settings, each client by a coded id rather than their name; keep health details out of the note. The season&rsquo;s sales are on <a href="#/season" data-go="season">AEP &amp; OEP</a>; the people coming onto Medicare on <a href="#/t65" data-go="t65">Turning 65</a>.</p>
+      </section>
+
       <!-- CLIENTS -->
       <section class="view" id="view-clients">
         <h2 class="section">Clients &amp; households</h2>
@@ -4327,6 +4468,7 @@ const VIEW_STEPS=[
   ()=>renderScorecard(),
   ()=>renderReady(),
   ()=>renderT65(),
+  ()=>renderReviews(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -5885,6 +6027,7 @@ function renderWelcome(){
   }
   renderRdHome();   // licenses, AHIP and certifications to do
   renderT6Home();   // people turning 65 in or near their enrollment window
+  renderRvHome();   // annual reviews: the season's pace and the review calls due
   renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
@@ -5957,6 +6100,7 @@ const TOUR_STEPS=[
   {ic:'&#10026;',t:'Carrier scorecard',b:'Which carriers are good to you after the sale, from your own statements: whether clients stay, whether advances are kept, whether the carrier pays right and on time, and whether it answers your disputes. Each carrier gets a grade, with what it pays you and what could still come back. Under <b>Book</b> in the menu.',view:'scorecard'},
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
   {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. Under <b>Clients</b> in the menu.',view:'t65'},
+  {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. Under <b>Clients</b> in the menu.',view:'reviews'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
@@ -6181,7 +6325,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -6348,9 +6492,11 @@ const FU_KINDS={
   ma_window:{tag:'90-day window',ic:'&#9200;',amt:'initial at risk',csv:'Initial commission at risk',label:'90-day window'},
   chargeback:{tag:'Chargeback',ic:'&#8630;',amt:'clawed back',csv:'Clawed back',label:'Chargeback'},
   lapse:{tag:'Residual stopped',ic:'&#9208;&#65038;',amt:'a year of residual',csv:'About a year of residual',label:'Residual stopped'},
-  cross_sell:{tag:'Cross-sell',ic:'&#43;',amt:'',csv:'',label:'Cross-sell'}
+  cross_sell:{tag:'Cross-sell',ic:'&#43;',amt:'',csv:'',label:'Cross-sell'},
+  review:{tag:'Annual review',ic:'&#8635;',amt:'residual a year',csv:'Residual a year',label:'Annual review'}
 };
-const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
+// Annual reviews (reviews.js) adds its due calls as kind "review"; its chip shows only when there are some.
+const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['review','Annual reviews'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
 const FU_MAX_STATE=1500;
 let fuKind='all', fuShowAll=false, fuLimit=50, _fuUndo=null, _fuToastT=null, _fuSaveT=null, _cliBackView='clients', _fuClient=null;
 try{const k=localStorage.getItem('roost.fuKind'); if(k&&FU_KINDS[k])fuKind=k;}catch(e){}
@@ -6382,7 +6528,7 @@ function fuItems(){
 // Mirrors followups.countFollowups, so the badge and Home update the moment a call is marked.
 function fuCount(items){
   const wk=fuAddDays(isoToday(),-7);
-  const c={open:0,urgent:0,at_stake:0,done:0,done_week:0,snoozed:0,by_kind:{ma_window:0,chargeback:0,lapse:0,cross_sell:0}};
+  const c={open:0,urgent:0,at_stake:0,done:0,done_week:0,snoozed:0,by_kind:{ma_window:0,review:0,chargeback:0,lapse:0,cross_sell:0}};
   items.forEach(it=>{
     if(it.status==='done'){c.done++; if(it.done_at&&it.done_at>=wk)c.done_week++; return;}
     if(it.status==='snoozed'){c.snoozed++; return;}
@@ -6398,6 +6544,7 @@ function fuWhyText(it){
   if(it.kind==='ma_window') return `Written ${d}. A disenrollment before day 90 reverses the whole initial commission, so a quick check-in call protects it.`;
   if(it.kind==='chargeback') return `Charged back ${d} with no replacement policy on file. Find out what happened; a rewrite earns a fresh commission.`;
   if(it.kind==='lapse') return `Last residual ${d}, and nothing has replaced it. Worth a call to save the policy or write a new one.`;
+  if(it.kind==='review') return it.why||'An annual review call.';
   return `Has ${it.family||'coverage'} but no ${it.missing||'common line'}. An easy review conversation.`;
 }
 function fuWhen(it){
@@ -6435,7 +6582,7 @@ function fuItemHtml(it,compact){
       <div class="fu-top"><span class="fu-tag">${k.tag}</span>${when?`<span class="fu-when">${when}</span>`:''}</div>
       ${compact?'':`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${esc(it.client)}</a></div>`}
       ${meta?`<div class="fu-meta">${meta}</div>`:''}
-      <div class="fu-why">${why}</div>${fuChkHtml(it)}
+      <div class="fu-why">${why}${it.kind==='review'?` <a href="#/reviews" class="fu-rv-a" data-id="${esc(it.rid||'')}">${it.review==='confirm'?'Open the review':'Log how it went'} &rarr;</a>`:''}</div>${fuChkHtml(it)}
     </div>
     <div class="fu-side">
       ${it.amount!=null&&it.amount>0?`<div class="fu-amt">${fmt0(it.amount)}</div><div class="fu-amt-l">${k.amt}</div>`:''}
@@ -6457,7 +6604,7 @@ function renderFollowups(){
   ];
   $('#fuKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  $('#fuFilters').innerHTML=FU_FILTERS.map(([k,l])=>{const n=k==='all'?c.open:(c.by_kind[k]||0);
+  $('#fuFilters').innerHTML=FU_FILTERS.filter(([k])=>k!=='review'||c.by_kind.review||fuKind==='review').map(([k,l])=>{const n=k==='all'?c.open:(c.by_kind[k]||0);
     return `<button class="fu-chip${fuKind===k?' on':''}" aria-pressed="${fuKind===k}" onclick="fuFilter('${k}')">${l} <span class="fu-n">${n}</span></button>`;}).join('');
   const sd=$('#fuShowDone'); if(sd)sd.checked=fuShowAll;
   const rows=fuRows(), asOf=DATA.followups&&DATA.followups.as_of;
@@ -8092,7 +8239,7 @@ window.addEventListener('beforeprint',()=>{
   const last=DATA&&DATA.maturity&&DATA.maturity.last_date, d=new Date();
   const today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const sub=(last?'From your statements through '+fmtDate(last)+' \u00b7 ':'')+'printed '+fmtDate(today);
-  ['scPrintSub','rdPrintSub','t6PrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
+  ['scPrintSub','rdPrintSub','t6PrintSub','rvPrintSub'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=sub; });
 });
 
 // ================= CARRIER CHECK =================
@@ -9002,6 +9149,257 @@ function renderT6Home(){
   box.addEventListener('click',e=>{ const a=e.target.closest('a.t6h-go, a.t6h-open'); if(!a) return; e.preventDefault(); gotoView('t65'); t6Pick('now'); });
 })();
 
+// ================= ANNUAL REVIEWS =================
+// DATA.reviews comes from reviews.js (buildReviews, the same file in Roost and HiStak): every client with a Medicare
+// plan in force, where each one is in this season's reviews (to do, booked, call back, no answer yet, reviewed, not
+// this year), what to bring up, the season's pace, and Home's card. You log what happened; it's saved with your
+// settings (/api/reviews), each client by a coded id. The calls that come due join Follow-ups.
+let _rvBusy=false, _rvShow='todo', _rvAll=false, _rvQ='', _rvEdit=null;
+const RV_TITLE={todo:'To do',booked:'Booked and call backs',done:'Done',all:'Everyone'};
+const RV_HINT={todo:'Not reviewed yet this season, and the reviews and call backs whose day has come: what&rsquo;s due first, then Medicare Advantage and Part D members (their plans change every January), most residual first.',
+  booked:'Reviews booked and call backs for a later day, soonest first. Each comes back under To do on its day.',
+  done:'Reviewed this season, and the clients who said not this year, newest first.',
+  all:'Every client with a Medicare plan in force, in the order to work through them.'};
+const RV_PILL={todo:'todo',tried:'todo',booked:'soon',callback:'soon',reviewed:'done',declined:'skipped'};
+const RV_FINAL=['kept','changed','added'];
+const RV_MAX=40;
+function rvData(){ const t=isoToday(); return (DATA&&DATA.reviews)||{today:t,season:{plan_year:Number(t.slice(0,4))+1,phase:'early',lede:'',target:null},clients:[],months:[],checks:[],outcomes:{},changes:{},script:'',
+  totals:{clients:0,reviewed:0,declined:0,done:0,todo:0,booked:0,callback:0,tried:0,due_now:0,open:0,pct:0,residual:0,residual_open:0,by_outcome:{kept:0,changed:0,added:0,declined:0},week:0,per_week:null,days_left:null,target:null},home:null,followups:[]}; }
+function rvSay(msg,bad){ const m=$('#rvMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function rvIn(c,k){
+  if(k==='all') return true;
+  if(k==='done') return c.status==='reviewed'||c.status==='declined';
+  if(k==='booked') return (c.status==='booked'||c.status==='callback')&&!c.due_now;
+  return c.status==='todo'||c.status==='tried'||c.due_now;
+}
+function rvShort(d){ return fmtDate(d).replace(/, \d{4}$/,''); }
+// The stacked bar of the season: reviewed by outcome, then booked; the rest is still to do. SVG attributes, no
+// inline style, so it works under HiStak's CSP.
+function rvTrack(T){
+  const n=T.clients||0; if(!n) return '<div class="rv-track"></div>';
+  const segs=[['kept',T.by_outcome.kept],['changed',T.by_outcome.changed],['added',T.by_outcome.added],['declined',T.by_outcome.declined],['booked',(T.booked||0)+(T.callback||0)]];
+  let x=0; const rects=segs.filter(s=>s[1]>0).map(([k,v])=>{ const w=v/n*100, r=`<rect class="s-${k}" x="${x.toFixed(3)}" y="0" width="${w.toFixed(3)}" height="10"></rect>`; x+=w; return r; }).join('');
+  return `<div class="rv-track" role="img" aria-label="${esc(`${T.done} of ${n} reviewed, ${(T.booked||0)+(T.callback||0)} booked`)}"><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">${rects}</svg></div>`;
+}
+function rvKpis(D){
+  const T=D.totals||{}, S=D.season||{};
+  const k=[
+    {l:'Reviewed',v:`${T.done||0} of ${T.clients||0}`,s:T.clients?`${T.pct}% of your Medicare clients for ${S.plan_year}`:'no Medicare clients in force yet',gold:T.clients>0&&T.done===T.clients},
+    {l:'Still to review',v:String(T.open||0),s:T.open?`${fmt0(T.residual_open)} a year in residual`:'everyone&rsquo;s done'},
+    {l:'Due now',v:String(T.due_now||0),s:T.due_now?'booked, call backs and retries':'nothing due today'},
+    T.per_week!=null&&T.target?{l:'To finish in time',v:T.open?`${T.per_week} a week`:'Done',s:`${T.target.label}, ${rvShort(T.target.date)} &middot; ${chkPlural(T.days_left,'day','days')}`}
+      :{l:'Season',v:esc(S.phase_label||''),s:`reviews for ${S.plan_year} plans`}
+  ];
+  $('#rvKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
+}
+function rvPace(D){
+  const T=D.totals||{}, S=D.season||{}, card=$('#rvPaceCard');
+  card.hidden=!T.clients; if(!T.clients) return;
+  $('#rvPaceTitle').textContent=`Reviews for ${S.plan_year} plans`;
+  $('#rvPaceWhen').textContent=`${S.phase_label||''} · Jul 1, ${S.plan_year-1} to Jun 30, ${S.plan_year}`;
+  const O=T.by_outcome||{}, bk=(T.booked||0)+(T.callback||0);
+  $('#rvProgress').innerHTML=`<b class="rv-big">${T.pct||0}%</b><small>${T.done} of ${chkPlural(T.clients,'client','clients')} reviewed${T.week?` &middot; ${T.week} this week`:''}</small>${rvTrack(T)}`
+    +`<p class="rv-legend">${[['kept','Staying',O.kept],['changed','Changing plan',O.changed],['added','Adding cover',O.added],['declined','Not this year',O.declined],['booked','Booked',bk]]
+      .map(([c,l,n])=>`<span><i class="rv-sw s-${c}" aria-hidden="true"></i>${l} <b>${n||0}</b></span>`).join('')}</p>`;
+  const pace=T.open&&T.per_week?`<b>${chkPlural(T.open,'client','clients')}</b> to go: about <b>${T.per_week} a week</b> to finish ${esc(T.target.label)} (${esc(fmtDate(T.target.date))}).`
+    :T.open?`<b>${chkPlural(T.open,'client','clients')}</b> to go.`:`Everyone&rsquo;s reviewed for ${S.plan_year}.`;
+  $('#rvPace').innerHTML=pace+(T.checks_avg!=null?` Reviews covered ${T.checks_avg} of ${(D.checks||[]).length} on the call script, on average.`:'');
+  const M=D.months||[], top=Math.max(1,...M.map(m=>m.reviews));
+  $('#rvMonths').innerHTML=M.map((m,i)=>{ const h=m.reviews?Math.max(1,Math.round(m.reviews/top*10)):0;
+    return `<div class="t6-m${m.now?' now':''}${m.aep?' rv-aep':''}${m.future?' rv-fut':''}" title="${esc(`${m.label} ${m.year}: ${m.reviews} reviewed`)}"><span class="t6-m-bar"><i class="t6-h${h}"></i></span><b class="${m.reviews?'':'zero'}">${m.reviews}</b><small class="${i===0||m.label==='Jan'?'yr':''}">${m.label}${i===0||m.label==='Jan'?' '+String(m.year).slice(2):''}</small></div>`; }).join('');
+}
+function rvScript(D){
+  $('#rvOpener').textContent=`“${D.script||''}”`;
+  $('#rvScriptList').innerHTML=(D.checks||[]).map(c=>`<li>${esc(c.label)}</li>`).join('');
+}
+function rvRow(D,c){
+  const T=D.today, pill=c.due_now?rdPill('late',c.status==='tried'?'Try again':c.status==='booked'?(c.on===T?'Review today':'Review was due'):(c.on===T?'Call back today':'Call back due')):rdPill(RV_PILL[c.status]||'todo',c.status_label);
+  const sub=[esc(c.lines.join(', ')),esc(c.carriers.join(', '))];
+  if(c.since) sub.push(`with you since ${esc(fmtDate(c.since).replace(/^\w+ \d+, /,''))}`);
+  if(c.first_review) sub.push('<span class="rv-first">first review</span>');
+  const done=c.status==='reviewed'||c.status==='declined';
+  const pts=done?[]:c.points.filter(p=>p!=='First annual review with you');
+  const note=c.last&&c.last.note?`<p class="rv-note">${esc(c.last.note)}</p>`:'';
+  const acts=done
+    ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Details: ${esc(c.client)}">Details</button>`
+    : `<button class="btn tonal" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Log the review: ${esc(c.client)}">Log review</button>`
+      +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(c.id)}" aria-label="No answer: ${esc(c.client)}">No answer</button>`;
+  return `<li class="rv-row rv-s-${esc(c.status)}">${pill}`
+    +`<div class="rv-main"><a class="rv-name" href="#/client/${esc(encodeURIComponent(c.client))}" data-client="${esc(encodeURIComponent(c.client))}">${titleize(c.client)}</a>`
+    +`<span class="rv-sub">${sub.filter(Boolean).join(' &middot; ')}</span>`
+    +`<p class="rv-next${c.due_now?' due':''}">${esc(c.next)}</p>${note}`
+    +(pts.length?`<ul class="rv-points">${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:'')+`</div>`
+    +`<div class="rv-key"><b>${fmt0(c.residual_year)}</b><small>residual a year</small></div>`
+    +`<div class="rv-acts">${acts}</div></li>`;
+}
+function rvRows(D){
+  const q=_rvQ.trim().toUpperCase().replace(/\s+/g,' ');
+  return (D.clients||[]).filter(c=>rvIn(c,_rvShow)&&(!q||c.client.toUpperCase().includes(q)||c.carriers.some(x=>x.toUpperCase().includes(q))));
+}
+function renderReviews(){
+  if(!$('#view-reviews')) return;
+  const D=rvData(), T=D.totals||{}, S=D.season||{};
+  if(S.lede) $('#rvLede').textContent=`${S.lede} Every client with a Medicare plan in force is due a review once a season: log what happened and the calls come back on their day.`;
+  rvKpis(D); rvPace(D); rvScript(D);
+  document.querySelectorAll('#rvShow button').forEach(b=>{ const on=b.dataset.k===_rvShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+  $('#rvListTitle').textContent=RV_TITLE[_rvShow]||'To do';
+  $('#rvListHint').innerHTML=RV_HINT[_rvShow]||'';
+  const rows=rvRows(D), shown=_rvAll?rows:rows.slice(0,RV_MAX), f=$('#rvFind');
+  if(f&&f.value!==_rvQ) f.value=_rvQ;
+  $('#rvCount').textContent=T.clients?(rows.length===1?'1 client':`${rows.length} clients`):'';
+  $('#rvFind').hidden=!T.clients;
+  let empty='';
+  if(!T.clients) empty=`<b>No Medicare clients in force yet</b>Once your statements show a Medicare Advantage, Part D or Medicare Supplement policy paying, its client is listed here for a yearly review.`;
+  else if(!rows.length&&_rvQ) empty=`<b>No client matches &ldquo;${esc(_rvQ)}&rdquo;</b><button class="btn ghost" type="button" data-act="clearq">Clear the search</button>`;
+  else if(!rows.length) empty={todo:`<b>Nothing to do right now</b>Everyone is reviewed, booked or waiting for a call back on a later day.`,booked:`<b>Nothing booked</b>Log a review booked for a day, or a call back, and it waits here until its day.`,done:`<b>No reviews logged yet for ${S.plan_year}</b>Log the first from To do: it takes a few seconds after the call.`}[_rvShow]||'';
+  $('#rvList').innerHTML=empty?`<li class="rv-empty">${empty}</li>`:shown.map(c=>rvRow(D,c)).join('');
+  $('#rvMoreBar').hidden=_rvAll||rows.length<=RV_MAX;
+  const ph=document.querySelector('#view-reviews .mon-print-head b'); if(ph) ph.textContent=`Annual reviews for ${S.plan_year} plans: ${RV_TITLE[_rvShow]} (${T.done||0} of ${T.clients||0} reviewed)`;
+  if(_rvEdit&&!$('#rvFormCard').hidden) rvFillHist();
+}
+function rvPick(k){ _rvShow=RV_TITLE[k]?k:'todo'; _rvAll=false; renderReviews(); }
+// The form: log what happened for one client.
+function rvOutcomeChange(){
+  const o=$('#rvOutcome').value, fin=RV_FINAL.includes(o), on=o==='booked'||o==='callback';
+  $('#rvOnF').hidden=!on; $('#rvOnL').textContent=o==='booked'?'The day of the review':'The day to call back';
+  $('#rvChangeF').hidden=o!=='changed';
+  $('#rvChecks').hidden=!fin;
+  rvChecksCount();
+}
+function rvChecksCount(){ const b=[...document.querySelectorAll('#rvChecksGrid input')], n=b.filter(x=>x.checked).length; $('#rvChecksN').textContent=`${n} of ${b.length} covered`; }
+function rvOpenForm(id){
+  const D=rvData(), c=(D.clients||[]).find(x=>x.id===id); if(!c) return;
+  _rvEdit=c.id;
+  const t=isoToday();
+  $('#rvFormTitle').innerHTML=`Review: ${titleize(c.client)}`;
+  $('#rvFormSub').textContent=[c.lines.join(', '),c.carriers.join(', '),`${fmt0(c.residual_year)} residual a year`].filter(Boolean).join(' · ')+(c.points.length?'. Bring up: '+c.points.join('; ')+'.':'');
+  const grid=$('#rvChecksGrid');
+  grid.innerHTML=(D.checks||[]).map(k=>`<label class="rv-check"><input type="checkbox" value="${esc(k.k)}"> <span>${esc(k.label)}</span></label>`).join('');
+  $('#rvOutcome').value=c.status==='reviewed'||c.status==='declined'?c.last.o:'kept';
+  if(c.status==='reviewed'&&c.last) (c.last.ticked||[]).forEach(k=>{ const i=grid.querySelector(`input[value="${k}"]`); if(i) i.checked=true; });
+  $('#rvDate').value=t; $('#rvDate').max=t;
+  const next=new Date(Date.parse(t+'T00:00:00Z')+7*864e5).toISOString().slice(0,10);
+  $('#rvOn').value=next; $('#rvOn').min=t;
+  $('#rvChange').value=c.last&&c.last.change||''; $('#rvNoteIn').value='';
+  rvOutcomeChange(); rvSay(''); rvFillHist();
+  const card=$('#rvFormCard'); card.hidden=false;
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>$('#rvOutcome').focus(),30);
+}
+function rvFillHist(){
+  const D=rvData(), c=(D.clients||[]).find(x=>x.id===_rvEdit), H=$('#rvHist'), hh=$('#rvHistH');
+  const h=c?c.history||[]:[];
+  H.hidden=hh.hidden=!h.length;
+  H.innerHTML=h.map(e=>`<li><span><b>${esc(e.label)}</b>${e.on?` for ${esc(fmtDate(e.on))}`:''}${e.checks?` &middot; ${e.checks} of ${(D.checks||[]).length} covered`:''}${e.note?` &middot; <i>${esc(e.note)}</i>`:''}</span><small>${esc(fmtDate(e.d))}${e.in_season?'':' (an earlier season)'}</small>`
+    +`<button class="btn ghost" type="button" data-act="remove" data-i="${e.i}" aria-label="Remove: ${esc(e.label)}, ${esc(fmtDate(e.d))}">Remove</button></li>`).join('');
+}
+function rvCloseForm(){ _rvEdit=null; $('#rvFormCard').hidden=true; rvSay(''); }
+async function rvSave(){
+  const D=rvData(), c=(D.clients||[]).find(x=>x.id===_rvEdit); if(!c) return;
+  const o=$('#rvOutcome').value, body={action:'log',id:c.id,outcome:o,date:$('#rvDate').value,note:$('#rvNoteIn').value.trim()};
+  if(o==='booked'||o==='callback'){ body.on=$('#rvOn').value; if(!body.on){ rvSay(o==='booked'?'Put in the day of the review.':'Put in the day to call back.',true); return; } }
+  if(o==='changed') body.change=$('#rvChange').value;
+  if(RV_FINAL.includes(o)) body.checks=[...document.querySelectorAll('#rvChecksGrid input:checked')].map(x=>x.value);
+  const was=c.history.slice().reverse().map(e=>rvRaw(e));
+  const msg={kept:'Reviewed: staying on their plan.',changed:'Reviewed: changing plan.',added:'Reviewed: adding cover.',declined:'Not this year.',booked:`Review booked for ${fmtDate(body.on)}.`,callback:`Call back ${fmtDate(body.on)}.`,noanswer:'No answer logged.'}[o];
+  const j=await rvPost(body,`${c.client}: ${msg}`,()=>rvPost({action:'restore',id:c.id,log:was},'Undone.'),m=>rvSay(m,true));
+  if(j) rvCloseForm();
+}
+// A log entry as saved, for Undo.
+function rvRaw(e){ const o={d:e.d,o:e.o}; if(e.on)o.on=e.on; if(e.k)o.k=e.k; if(e.ch)o.ch=e.ch; if(e.note)o.n=e.note; return o; }
+async function rvPost(body,msg,undo,say){
+  if(_rvBusy) return null; _rvBusy=true; say=say||(m=>fuToast(m,null));
+  try{
+    const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Reviews: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await rvReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _rvBusy=false; }
+}
+// Reviews and Follow-ups both change with a log entry (a call back due joins the call list), so both reload.
+async function rvReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA&&d.reviews){ DATA.reviews=d.reviews; if(d.followups) DATA.followups=d.followups; }
+  renderReviews(); renderFollowups();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+function reviewsCsvRows(D){
+  return (D.clients||[]).map(c=>[c.client,c.status_label,c.due_now?'Yes':'',c.on||c.retry_on||'',c.lines.join(', '),c.carriers.join(', '),c.residual_year,c.since||'',c.first_review?'Yes':'',
+    c.points.join('; '),c.last?c.last.label:'',c.last?c.last.d:'',c.last&&c.last.checks?c.last.checks:'',c.attempts||'',c.last?c.last.note:'',c.prev?`${c.prev.label} (${c.prev.d})`:'',c.next]);
+}
+function exportReviewsCsv(){
+  const D=rvData();
+  return saveTextFile(`${APP_TAG}-annual-reviews-${D.season.plan_year}-${isoToday()}.csv`,toCsv(['Client','Status','Due now','Day (booked, call back, retry)','Lines in force','Carriers','Residual a year','With you since','First review',
+    'Bring up','Last logged','Logged on',`Call script covered (of ${(D.checks||[]).length})`,'No answers','Note','Last season','Next step'],reviewsCsvRows(D)),'text/csv');
+}
+function rvClick(e){
+  const go=e.target.closest('a[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
+  const cli=e.target.closest('a.rv-name');
+  if(cli){ e.preventDefault(); openClient(decodeURIComponent(cli.dataset.client),null,'reviews'); return; }   // Back returns here
+  const sb=e.target.closest('#rvShow button[data-k]'); if(sb){ rvPick(sb.dataset.k); return; }
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const act=b.dataset.act, D=rvData();
+  if(act==='print') return printPage();
+  if(act==='csv') return exportReviewsCsv();
+  if(act==='more'){ _rvAll=true; renderReviews(); return; }
+  if(act==='clearq'){ _rvQ=''; renderReviews(); return; }
+  if(act==='cancel') return rvCloseForm();
+  if(act==='checkall'){ const all=[...document.querySelectorAll('#rvChecksGrid input')], on=!all.every(x=>x.checked); all.forEach(x=>{ x.checked=on; }); rvChecksCount(); return; }
+  if(act==='remove'){
+    const c=(D.clients||[]).find(x=>x.id===_rvEdit); if(!c) return;
+    const was=c.history.slice().reverse().map(rvRaw);
+    return rvPost({action:'remove',id:c.id,i:Number(b.dataset.i)},'Removed.',()=>rvPost({action:'restore',id:c.id,log:was},'Undone.'),m=>rvSay(m,true));
+  }
+  const c=(D.clients||[]).find(x=>x.id===b.dataset.id); if(!c) return;
+  if(act==='log') return rvOpenForm(c.id);
+  if(act==='noanswer'){
+    const was=c.history.slice().reverse().map(rvRaw);
+    return rvPost({action:'log',id:c.id,outcome:'noanswer'},`${c.client}: no answer logged. They come back in ${D.retry_days||3} days.`,()=>rvPost({action:'restore',id:c.id,log:was},'Undone.'));
+  }
+}
+// ---- Home: annual reviews (DATA.reviews.home, from reviews.js) ----
+// The season's count and pace while reviews matter (July to AEP's close), and the review calls due now. Hidden when
+// neither. A line opens that client's review on Annual reviews.
+function rvHomeHtml(H){
+  const T=rvData().totals;
+  return `<div class="rh-head"><h3>${esc(H.title)}</h3><a class="rh-open rvh-open" href="#/reviews">Annual reviews <span aria-hidden="true">&rarr;</span></a></div>`
+    +(H.pace||H.due?`<p class="rh-top">${H.due?`${chkPlural(H.due,'review call is','review calls are')} due now. `:''}${esc(H.pace||'')}</p>`:'')
+    +rvTrack(T)
+    +`<ul class="sch-list">${(H.rows||[]).map(r=>`<li class="sch-row"><a class="rdh-go rvh-go" href="#/reviews" data-id="${esc(r.id)}">${rdPill(r.status==='todo'?'todo':'late',r.tag)}<span class="sch-who"><b>${titleize(r.client)}</b><small>${esc(r.text)}</small></span></a></li>`).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${chkPlural(H.more,'more','more')} on <a class="rvh-open" href="#/reviews">Annual reviews</a>.</p>`:'');
+}
+function renderRvHome(){
+  const box=$('#welRv'); if(!box) return;
+  const H=DATA&&DATA.reviews&&DATA.reviews.home, show=!!H;
+  box.hidden=!show; const lab=$('#welRvLab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?rvHomeHtml(H):'';
+}
+(function wireReviews(){
+  const v=document.getElementById('view-reviews'); if(!v) return;
+  v.addEventListener('click',rvClick);
+  v.addEventListener('change',e=>{ if(e.target.id==='rvOutcome') rvOutcomeChange(); else if(e.target.closest('#rvChecksGrid')) rvChecksCount(); });
+  v.addEventListener('input',e=>{ if(e.target.id!=='rvFind') return; _rvQ=e.target.value; _rvAll=false; renderReviews(); });
+  const f=document.getElementById('rvForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); rvSave(); });
+})();
+// Printed, the list is the call sheet: every row of the filter on screen, not the first 40.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-reviews'); if(v&&v.classList.contains('active')&&!_rvAll){ _rvAll=true; renderReviews(); } });
+(function wireRvHome(){
+  // a line opens that client's review; the header link opens the page on To do
+  const box=document.getElementById('welRv'); if(!box) return;
+  box.addEventListener('click',e=>{ const a=e.target.closest('a.rvh-go, a.rvh-open'); if(!a) return; e.preventDefault();
+    gotoView('reviews'); rvPick('todo'); if(a.dataset.id) rvOpenForm(a.dataset.id); });
+})();
+// Follow-ups' review calls and AEP & OEP's review list link here; a call opens the client's review (delegated, so
+// those lists can re-render freely).
+document.addEventListener('click',e=>{
+  const a=e.target.closest&&e.target.closest('a.fu-rv-a, a.sea-rv-a'); if(!a) return;
+  e.preventDefault(); const id=a.dataset.id; gotoView('reviews'); rvPick('todo'); if(id) rvOpenForm(id);
+});
+
 // ================= PAY RATES =================
 // DATA.rates comes from rates.js (buildRates, the same file in Roost and HiStak): for each carrier and line of
 // business, what a new policy pays on its first statement and what each renewal pays, learned per year from
@@ -9894,7 +10292,7 @@ function renderSeason(key){
   card.style.display=C.mode?'':'none';
   if(C.mode){
     $('#seaCallTitle').innerHTML={review:`Before ${esc(s.label)}: annual plan reviews`,checkin:`${esc(s.label)}: check in with last AEP&rsquo;s new members`,lost:`Left during ${esc(s.label)}: win-back calls`}[C.mode];
-    $('#seaCallHint').innerHTML={review:`Your Medicare Advantage and Part D members in force on your statements, most residual first. Plans, networks and drug lists change every January, so each is due a review before Dec 7; one written in the last AEP is marked.`,
+    $('#seaCallHint').innerHTML={review:`Your Medicare Advantage and Part D members in force on your statements, most residual first. Plans, networks and drug lists change every January, so each is due a review before Dec 7; one written in the last AEP is marked. Log each review, and see who&rsquo;s still to do, on <a href="#/reviews" class="sea-rv-a">Annual reviews</a>.`,
       checkin:`Medicare Advantage members you wrote in AEP ${s.year-1}. From Jan 1 to Mar 31 each can switch plans once or go back to Original Medicare; a call early in January (doctors, prescriptions, ID card) keeps them.`,
       lost:`Members whose residual stopped during the season, with no newer policy with you. Worth a call: the plan they moved to may not be what they expected.`}[C.mode];
     const rows=_seaCallAll?C.rows:C.rows.slice(0,SEA_SHOW);
@@ -10310,6 +10708,7 @@ function cmdkCommands(){
     {type:'action',label:'Carrier scorecard: which carriers keep clients, keep advances and pay right',ic:'&#10026;',run:()=>gotoView('scorecard')},
     {type:'action',label:'Ready to sell: AHIP, carrier certifications, licenses and E&O renewals',ic:'&#9745;',run:()=>gotoView('ready')},
     {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
+    {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},

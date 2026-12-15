@@ -231,6 +231,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id };
       });
     },
+    '/api/reviews': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.reviews.applyAction(profile.reviews, o);
+        if (core.reviews.isEmptyState(r.state)) delete profile.reviews; else profile.reviews = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id, entry: r.entry || null };
+      });
+    },
     '/api/carrier-map': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

@@ -2,7 +2,7 @@
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const { buildClientSummaries } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
-const { buildFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
+const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
 const { buildReferrals } = require('./referrals.js');
@@ -14,6 +14,7 @@ const { buildDisputes, linkDisputes } = require('./disputes.js');
 const { buildScorecard } = require('./scorecard.js');
 const { buildReady } = require('./ready.js');
 const { buildT65 } = require('./t65.js');
+const { buildReviews } = require('./reviews.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 // Formatters made once (toLocaleString with options builds a new one per call); the same output.
@@ -1789,6 +1790,16 @@ function buildSummary(allRecords, config) {
   // Clients whose residual stopped (or who were charged back) because they moved to a new plan: not on the call list,
   // shown under it with a note so the agent sees why (switches.js movedList).
   followups.moved = movedList(pols, latestDate, { stopDays: RECENT_STOP_DAYS, cbDays: RECENT_CB_DAYS });
+  // Annual reviews (reviews.js, the same file as HiStak's): every client with a Medicare plan in force, reviewed once a
+  // season before AEP, from the log saved in the profile. The review calls that are due (a booking or a call back on
+  // its day, a retry after no answer, a plan change to confirm) join the call list, after the 90-day window.
+  const reviews = buildReviews((config.profile || {}).reviews, pols, { today: config.today, asOf: latestDate, clients: clientList,
+    fu: (config.profile || {}).followups });
+  if (reviews.followups.length) {
+    const cut = followups.items.findIndex(it => it.kind !== 'ma_window');
+    followups.items.splice(cut < 0 ? followups.items.length : cut, 0, ...reviews.followups);
+    followups.counts = countFollowups(followups.items, followups.today);
+  }
 
   // ================= audit & reconciliation =================
   // Trust checks: does the summed net match the printed year-to-date? Are there
@@ -2560,6 +2571,7 @@ function buildSummary(allRecords, config) {
   // Turning 65 (t65.js): the people about to come onto Medicare the agent keeps, each one's enrollment windows and
   // where they are now, linked to the client they came through.
   summary.t65 = buildT65((config.profile || {}).t65, pols, { today: config.today });
+  summary.reviews = reviews;
   return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.
