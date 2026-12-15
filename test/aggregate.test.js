@@ -638,4 +638,15 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(JSON.stringify(onboardingState([1])), '{"hidden":false,"skipped":[]}', 'onboarding: nothing saved');
 }
 
+// product families: the same rules in Roost and HiStak. GTL Advantage Plus names states (".../KY/MA/ND") but is not
+// Medicare Advantage; these carriers' product names carry none of the usual family keywords.
+{
+  const fam = { 'GTL ADV PLUS KY/MA/ND': 'Hospital / Supplemental', 'D/V SHIELD': 'Dental / Vision', 'PERF ANNE ELITE 7': 'Annuity',
+    'SAFE INCOME PLUS': 'Annuity', 'PATHSETTER': 'Life / Final Expense', 'PERM PRO 2': 'Life / Final Expense', 'HUMANA MEDADVANTAGE PPO': 'Medicare Advantage' };
+  const s = buildSummary([mk('2026-01-07', Object.keys(fam).map((p, i) => item('advances', 'F' + i, 'FAMILY, TEST' + i, p, 'Test Carrier', 100)))]);
+  const got = Object.fromEntries(s.products.by_family.map(f => [f.key, f.policies]));
+  const want = {}; for (const f of Object.values(fam)) want[f] = (want[f] || 0) + 1;
+  assert.deepStrictEqual(got, want, 'product families: ' + JSON.stringify(got)); n++;
+}
+
 console.log('aggregate: ' + n + ' checks passed');

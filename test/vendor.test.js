@@ -78,8 +78,27 @@ ok(!/cdnjs|fonts\.googleapis|fonts\.gstatic|jsdelivr|unpkg/i.test(html), 'no CDN
 ok(!/@import/.test(html), 'no CSS @import');
 const fontUrls = [...new Set((html.match(/url\(([^)]+)\)/g) || []).map(u => u.slice(4, -1).replace(/['"]/g, '')).filter(u => !u.startsWith('data:')))];
 eq(fontUrls.sort(), RELEASES.slice(1).map(r => r.file).sort(), 'the page’s @font-face rules use the three vendored fonts, nothing else');
-for (const fam of ['Inter', 'Space Grotesk', 'Roboto Mono'])
-  ok(new RegExp(`@font-face\\{font-family:'${fam}';[^}]*font-weight:100 900;font-display:swap;src:url\\(vendor/fonts/`).test(html), `@font-face for ${fam} (variable weight, swap)`);
+// The weights the old Google Fonts link asked for, one face each, exactly as HiStak's app.css declares them (the same
+// files), so text at 650/800/900 snaps to 700 in both apps alike.
+const WEIGHTS = { Inter: [400, 500, 600, 700], 'Space Grotesk': [500, 600, 700], 'Roboto Mono': [400] };
+const faces = [...html.matchAll(/@font-face\{([^}]*)\}/g)].map(m => m[1]);
+const prop = (face, k) => ((face.match(new RegExp('(?:^|;)' + k + ':([^;]+)')) || [])[1] || '').trim();
+eq(faces.map(f => prop(f, 'font-family').replace(/'/g, '') + ' ' + prop(f, 'font-weight')).sort().join(', '),
+  Object.entries(WEIGHTS).flatMap(([fam, ws]) => ws.map(w => fam + ' ' + w)).sort().join(', '), 'index.html declares Inter 400-700, Space Grotesk 500-700 and Roboto Mono 400 (as HiStak)');
+for (const face of faces) {
+  const fam = prop(face, 'font-family').replace(/'/g, ''), at = `${fam} ${prop(face, 'font-weight')}`;
+  const font = RELEASES.slice(1).find(r => r.from.includes('/' + fam.toLowerCase().replace(/ /g, '-') + '@'));
+  ok(font, `${at}: a vendored family`);
+  eq(prop(face, 'src'), `url(${font.file}) format('woff2')`, `${at}: from vendor/fonts/`);
+  eq(prop(face, 'font-display'), 'swap', `${at}: text shows at once in a fallback font while it loads`);
+}
+{ // the same faces as HiStak's app.css, apart from its absolute /vendor/ URLs (Roost's page also opens from a file)
+  const histak = path.join(__dirname, '..', '..', 'HiStak', 'app.css');
+  if (fs.existsSync(histak)) {
+    const theirs = [...fs.readFileSync(histak, 'utf8').matchAll(/@font-face\{[^}]*\}/g)].map(m => m[0].replace('url(/vendor/', 'url(vendor/'));
+    eq([...html.matchAll(/@font-face\{[^}]*\}/g)].map(m => m[0]), theirs, 'the @font-face rules match HiStak\'s app.css (a HiStak clone sits next to Roost)');
+  }
+}
 
 // ---------- server.js ----------
 const server = read('server.js');
@@ -123,7 +142,7 @@ const get = (p) => new Promise((resolve, reject) => {
   ok(/fs\.cpSync\(vendor, path\.join\(out, "vendor"\)/.test(sync), 'the Windows app ships vendor/ (desktop/scripts/sync-core.js)');
   for (const wf of ['desktop', 'android']) ok(/'vendor\/\*\*'/.test(read(`.github/workflows/${wf}.yml`)), `${wf}.yml rebuilds when vendor/ changes`);
   const mob = read('mobile/build.js');
-  ok(/chart\\\.umd-/.test(mob) && /data:font\/woff2;base64/.test(mob), 'Roost Mobile inlines the vendored Chart.js and fonts');
+  ok(/chart\\\.umd-/.test(mob) && /createObjectURL\(new Blob\(\[a\],\{type:'font\/woff2'\}\)\)/.test(mob), 'Roost Mobile inlines the vendored Chart.js and fonts');
   ok(!/chart\.js@/.test(mob + read('android/scripts/build-web.js') + read('.github/workflows/android.yml') + read('android/README.md')), 'the phone builds no longer download Chart.js');
   ok(!/cdnjs/.test(read('android/scripts/build-web.js')) || /still links a CDN/.test(read('android/scripts/build-web.js')), 'the Android build refuses a page that links a CDN');
   ok(!/CHARTJS|chart\.js@|npm pack/.test(read('.github/workflows/test.yml')), 'CI downloads no Chart.js for the sweep');
@@ -135,8 +154,10 @@ const get = (p) => new Promise((resolve, reject) => {
     execFileSync(process.execPath, [path.join(ROOT, 'mobile', 'build.js'), ROOT, out], { stdio: 'ignore' });
     const m = fs.readFileSync(out, 'utf8');
     ok(m.includes(bytes(CHART).toString('utf8').slice(0, 2000)) && !/src="vendor\//.test(m), 'Roost Mobile: Chart.js inlined');
-    eq((m.match(/url\(data:font\/woff2;base64,/g) || []).length, 3, 'Roost Mobile: the three fonts inlined');
-    ok(!/url\(vendor\/|cdnjs|fonts\.googleapis/.test(m), 'Roost Mobile: nothing from vendor/ or a CDN left to fetch');
+    for (const r of RELEASES.slice(1)) eq(m.split(bytes(r.file).toString('base64')).length - 1, 1, `Roost Mobile: ${path.basename(r.file)} inlined exactly once`);
+    eq((m.match(/@font-face\{/g) || []).length, faces.length, 'Roost Mobile: every @font-face rule of index.html, once');
+    const outsideFontScript = m.replace(/<script>\(function\(\)\{var F=[^]*?<\/script>/, '');
+    ok(!/url\(vendor\/|cdnjs|fonts\.googleapis/.test(outsideFontScript) && !/cdnjs|fonts\.googleapis/.test(m), 'Roost Mobile: nothing from vendor/ or a CDN left to fetch (the font script swaps vendor/ for blob: URLs)');
     fs.rmSync(path.dirname(out), { recursive: true, force: true });
   } else console.log('vendor: Roost Mobile build check skipped (mobile/vendor not fetched)');
 

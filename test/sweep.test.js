@@ -145,13 +145,16 @@ async function openPage(browser, book, width, errors, scheme) {
       if (book === 'demo') {
         const off = await page.evaluate(async () => {
           gotoView('overview'); await new Promise(r => setTimeout(r, 100));
-          const fams = ['Inter', 'Space Grotesk', 'Roboto Mono'];
-          const loaded = []; for (const f of fams) { const got = await document.fonts.load(`600 16px "${f}"`); if (got.length && got.every(x => x.status === 'loaded')) loaded.push(f); }
-          const out = { charts: Object.keys(Chart.instances).length, drawn: [...document.querySelectorAll('#view-overview canvas')].filter(c => c.width > 0 && c.height > 0).length, loaded };
+          const want = { Inter: [400, 500, 600, 700], 'Space Grotesk': [500, 600, 700], 'Roboto Mono': [400] }, loaded = [], missing = [];
+          for (const [fam, ws] of Object.entries(want)) for (const w of ws) {
+            const got = await document.fonts.load(`${w} 16px "${fam}"`);
+            (got.length && got.every(x => x.status === 'loaded') ? loaded : missing).push(fam + ' ' + w);
+          }
+          const out = { charts: Object.keys(Chart.instances).length, drawn: [...document.querySelectorAll('#view-overview canvas')].filter(c => c.width > 0 && c.height > 0).length, loaded, missing };
           gotoView('welcome'); return out;
         });
         ok(off.charts > 0 && off.drawn > 0, `${at}: Overview draws its charts with no internet (${off.drawn} charts)`);
-        ok(off.loaded.length === 3, `${at}: the vendored fonts load with no internet (${off.loaded.join(', ')})`);
+        ok(off.loaded.length === 8 && !off.missing.length, `${at}: all eight vendored font faces load with no internet (missing: ${off.missing.join(', ')})`);
       }
       ok(!page.offsite.length, `${at}: the page asks nothing of another site: ${page.offsite.slice(0, 3).join(' | ')}`);
       if (book === 'demo') {
