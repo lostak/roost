@@ -402,9 +402,9 @@ your machine.
 <img src="docs/screenshot-start.png" width="320" alt="Getting started on the phone: three of five steps done (folded into one line), set your convention level and a goal next"> <img src="docs/screenshot-refhome.png" width="320" alt="Home on the phone: Worth a call, with the top referral source, a referrer to thank, a household member missing hospital and life cover, and a client to ask, each with a Thanked or Asked button"> <img src="docs/screenshot-search.png" width="320" alt="Client search on the phone: a misspelled name still finds the clients, with status and latest payment"> <img src="docs/screenshot-history.png" width="320" alt="A client's history on the phone: the next anniversary, then residual runs, a rewrite and an MA policy waiting for January"> <img src="docs/screenshot-yearend.png" width="320" alt="The 1099 check on the phone: two carriers match, one is off by the January statement, one is $1,000 short"> <img src="docs/screenshot-estimated.png" width="320" alt="Estimated tax on the phone: pay $14,505 by Jan 15, 2027, then each 1040-ES payment with what was earned, suggested and paid"> <img src="docs/screenshot-cards.png" width="320" alt="Clients on the phone: the two-row top bar, then each client as a card with net earned, product lines and the cross-sell opening">
 
 All screenshots come from a synthetic demo book: every client, policy and dollar figure is made up.
-To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; set
-`CHARTJS=/path/to/chart.umd.js` if the Chart.js CDN is unreachable). Phone shots are taken at 2x so
-they stay sharp on high-density screens.
+To regenerate them after a UI change: `node docs/screens.js` (needs Playwright; Chart.js and the fonts
+come from `vendor/`, so no internet is needed). Phone shots are taken at 2x so they stay sharp on
+high-density screens.
 
 ## Quick start
 
@@ -619,7 +619,8 @@ PDF  ──▶  pdftext.js  ──▶  parser.js  ──▶  aggregate.js  ─�
 | `xlsxlite.js` | A minimal OOXML `.xlsx` writer — builds the workbook, styles, and a ZIP container by hand for the Excel export. |
 | `ziplite.js` | A minimal ZIP writer (DEFLATE via zlib) for the Export ZIP: the workbook plus a folder per client. |
 | `server.js` | The HTTP server. Scans the statement folders, caches parses by file mtime, and serves the dashboard, the JSON API, the Excel export, and the upload endpoint. |
-| `index.html` | The entire front end — a Material-Design single-page dashboard rendered with Chart.js (loaded from a CDN; bundled in the Android app). |
+| `index.html` | The entire front end — a Material-Design single-page dashboard rendered with Chart.js (from `vendor/`, pinned by its integrity hash). |
+| `vendor/` | Chart.js 4.4.1 (`chart.umd-4.4.1.js`) and the Inter, Space Grotesk and Roboto Mono fonts (latin, variable weight), byte-identical to their npm releases (`chart.js`, `@fontsource-variable/*`) with their licenses (MIT, SIL OFL 1.1). Served by Roost by exact name, shipped in the Windows app and inlined in Roost Mobile / the Android app, so charts and fonts work offline. To update one, add it under a new versioned name, list it in `VENDOR_FILES` (server.js), update `index.html` (and the `integrity` hash for a script) and the release hash in `test/vendor.test.js`. |
 | `desktop/` | Windows app. Runs `server.js` in a background process against your Roost folder (`ROOST_HOME`), bound to `127.0.0.1`, and shows the dashboard in its own window. Adds the tray menu, phone-sync setup and self-updates. |
 | `mobile/` | Bundles `index.html` and the modules with a small runtime that answers the page's `/api/*` calls in the browser (Roost Mobile). |
 | `android/` | Android app around the `mobile/` build. `web/android-shim.js` stores data on the phone, reads the sync file through the Android file picker, and saves exports to Downloads. |
@@ -720,8 +721,10 @@ install. If this repo is made private, the update feeds stop working and need a 
   provider. On the phone it's stored in Roost's private app storage.
 - **Android signing key.** `android/roost.keystore` is committed so GitHub Actions can sign builds
   that install over each other. Only install Roost from the release page.
-- **No external code at runtime**, except the Chart.js library the browser dashboard loads from a
-  CDN (the Android app bundles it). The server itself has zero dependencies.
+- **No external code at runtime.** Chart.js and the fonts ship in `vendor/` (byte-identical to their
+  npm releases) and Chart.js is loaded with a Subresource Integrity hash; the page's
+  Content-Security-Policy allows scripts, styles, fonts and requests from Roost itself only, so the
+  dashboard works offline and no CDN is trusted. The server itself has zero dependencies.
 - **The upload endpoint** accepts only local requests, validates that each upload
   is a real PDF, derives the destination filename itself (so uploads can't be
   used to write outside the statements folders), and caps file size.
@@ -794,9 +797,16 @@ navigate, plus the client search's matching (names, policy numbers, carriers, pr
 the demo book, and on a two-statement book for the empty states, and fails on a page error, sideways scrolling,
 anything sticking out past the screen or cut off by its box, a field without a label, a button without a name,
 a summary number too wide for its card, or a view without a heading; it also checks that Home shows before the
-other views are drawn and that opening a view draws it at once. It needs Playwright and Chart.js
-(`CHARTJS=/path/chart.umd.js node test/sweep.test.js`) and skips itself without them; CI runs it in a job of
-its own.
+other views are drawn and that opening a view draws it at once. It serves the page with Roost's real
+Content-Security-Policy and refuses every request to another site, so it also checks that the charts and fonts
+work offline and nothing breaks the CSP. It needs Playwright (Chart.js is vendored) and skips itself without it;
+CI runs it in a job of its own.
+
+`vendor` checks that each file in `vendor/` is byte-identical to its npm release (`NPM_VERIFY=1` re-downloads
+them and checks the registry's sha512 too), that `index.html` pins Chart.js with the right sha384 `integrity`
+and `crossorigin`, links nothing on another site and uses the vendored fonts, that the server serves exactly
+these files under a CSP that trusts no other site, and that the Windows app, Roost Mobile / Android, the
+screenshots and CI use them.
 
 ## License
 

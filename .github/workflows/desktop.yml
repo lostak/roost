@@ -4,7 +4,7 @@ name: desktop
 on:
   push:
     branches: [main]
-    paths: ['*.js', 'index.html', 'roost-logo.svg', 'desktop/**', '.github/workflows/desktop.yml']
+    paths: ['*.js', 'index.html', 'roost-logo.svg', 'vendor/**', 'desktop/**', '.github/workflows/desktop.yml']
   workflow_dispatch:
 concurrency: { group: desktop, cancel-in-progress: true }
 permissions: { contents: write }

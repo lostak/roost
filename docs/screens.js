@@ -1,7 +1,7 @@
 'use strict';
 // Renders README screenshots from the synthetic demo book (docs/demo-data.js). No real data.
-// Needs Playwright (not a Roost dependency). Chart.js is loaded from CHARTJS (a local chart.umd.js) when set,
-// otherwise from the CDN as usual: CHARTJS=/path/chart.umd.js node docs/screens.js [view,view]
+// Needs Playwright (not a Roost dependency). Chart.js and the fonts come from vendor/, as Roost serves them, so no
+// internet is needed: node docs/screens.js [view,view]
 // Desktop shots are 1360px wide at 1x; phone shots (start, refhome, search, history, yearend, estimated, cards) are 390px wide at 2x, so they stay
 // sharp when the README shows them at phone size on a high-density screen.
 const fs = require('fs'), path = require('path');
@@ -32,11 +32,12 @@ async function openPage(b, phone, errs) {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: data });
+    if (/^\/vendor\/[\w./-]+\.(js|woff2)$/.test(u.pathname) && !u.pathname.includes('..'))
+      return r.fulfill({ contentType: u.pathname.endsWith('.js') ? 'text/javascript' : 'font/woff2', body: fs.readFileSync(path.join(__dirname, '..', u.pathname)) });
     return r.fulfill({ contentType: 'application/json', body: '{}' });
   });
   if (!phone) { await p.clock.install({ time: new Date(DESK_TODAY) }); await p.clock.resume(); }
   await p.addInitScript(t => localStorage.setItem('roostSeasonTargets', JSON.stringify(t)), DEMO_SEASON);
-  if (process.env.CHARTJS) await p.route(/chart\.umd/, r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(process.env.CHARTJS, 'utf8') }));
   // The Getting started checklist is hidden for the other shots (it has its own).
   await p.addInitScript(() => { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('roostOnboarding', JSON.stringify({ hidden: true, skipped: [] })); });
   await p.goto('http://roost.demo/');

@@ -4,7 +4,7 @@ name: android
 on:
   push:
     branches: [main]
-    paths: ['*.js', 'index.html', 'mobile/**', 'android/**', '.github/workflows/android.yml']
+    paths: ['*.js', 'index.html', 'vendor/**', 'mobile/**', 'android/**', '.github/workflows/android.yml']
   workflow_dispatch:
 concurrency: { group: android, cancel-in-progress: true }
 permissions: { contents: write }
@@ -20,7 +20,7 @@ jobs:
       - name: Build the page (Roost Mobile + Android shim)
         run: |
           mkdir -p mobile/vendor && cd mobile/vendor
-          for p in pako@2.1.0 buffer@6.0.3 base64-js@1.5.1 ieee754@1.2.1 chart.js@4.4.1; do
+          for p in pako@2.1.0 buffer@6.0.3 base64-js@1.5.1 ieee754@1.2.1; do   # Chart.js and the fonts: vendor/
             npm pack -q "$p" >/dev/null && d="${p/@/-}" && mkdir -p "$d" && tar xzf "$d.tgz" -C "$d"
           done
           cd ../.. && node android/scripts/build-web.js

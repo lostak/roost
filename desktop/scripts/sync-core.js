@@ -14,8 +14,12 @@ for (const f of FILES) {
   if (!fs.existsSync(src)) { console.error("missing " + f); process.exit(1); }
   fs.copyFileSync(src, path.join(out, f));
 }
+// Chart.js and the fonts (with their licenses) ship with the app, so the dashboard works offline and needs no CDN.
+const vendor = path.join(root, "vendor");
+if (!fs.existsSync(path.join(vendor, "chart.umd-4.4.1.js"))) { console.error("missing vendor/chart.umd-4.4.1.js"); process.exit(1); }
+fs.cpSync(vendor, path.join(out, "vendor"), { recursive: true });
 // Record which commit this build came from, so bug reports from the app name the exact code.
 let commit = process.env.GITHUB_SHA || "";
 if (!commit) { try { commit = require("node:child_process").execSync("git rev-parse HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); } catch {} }
 fs.writeFileSync(path.join(out, "build-info.json"), JSON.stringify({ commit: commit || "unknown" }));
-console.log(`synced ${FILES.length} files into desktop/core (${(commit || "unknown").slice(0, 7)})`);
+console.log(`synced ${FILES.length} files and vendor/ into desktop/core (${(commit || "unknown").slice(0, 7)})`);

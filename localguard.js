@@ -44,14 +44,19 @@ function crossSite(req) {
   return o !== String(hd.host || '').toLowerCase();
 }
 
-// Headers on every answer: no framing (clickjacking a local app), no MIME sniffing, no Referer to other sites, and
-// /api/ answers (client names, figures) never cached.
+// The page loads nothing from other sites: Chart.js and the fonts ship with Roost (vendor/), so scripts, styles, fonts
+// and requests are this server only (the page's own inline script and styles included). No framing either.
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
+  "img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+// Headers on every answer: the CSP above (no framing: clickjacking a local app), no MIME sniffing, no Referer to other
+// sites, and /api/ answers (client names, figures) never cached.
 function applyHeaders(req, res) {
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy', CSP);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   if (String(req.url || '').startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
 }
 
-module.exports = { hostAllowed, crossSite, applyHeaders, hostName };
+module.exports = { hostAllowed, crossSite, applyHeaders, hostName, CSP };

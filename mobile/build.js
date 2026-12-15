@@ -15,7 +15,7 @@ const missing = VENDOR.filter(p => !fs.existsSync(path.join(V, p.replace('@', '-
 if (missing.length) {
   console.error(`Roost Mobile: mobile/vendor is missing ${missing.join(', ')}. Fetch it once, then build again:\n` +
     `  mkdir -p mobile/vendor && cd mobile/vendor\n` +
-    `  for p in ${VENDOR.join(' ')} chart.js@4.4.1; do npm pack $p && d=\${p/@/-} && mkdir -p $d && tar xzf $d.tgz -C $d; done`);
+    `  for p in ${VENDOR.join(' ')}; do npm pack $p && d=\${p/@/-} && mkdir -p $d && tar xzf $d.tgz -C $d; done`);
   process.exit(1);
 }
 const src = f => read(path.join(SRC, f));
@@ -87,6 +87,21 @@ global.RoostCore = { buildSummary: A.buildSummary, prepareRecords: A.prepareReco
 let html = src('index.html');
 const swaps = [];
 const rep = (a, b, label) => { if (!html.includes(a)) throw new Error('index.html changed — cannot find: ' + (label || a.slice(0, 80))); html = html.split(a).join(b); swaps.push(label || a.slice(0, 40)); };
+
+// Chart.js and the fonts come from Roost's vendor/ folder, inlined so this one file works offline (no CDN).
+const VENDOR_DIR = path.join(SRC, 'vendor');
+const chartTag = (html.match(/<script src="vendor\/chart\.umd-[\d.]+\.js"[^>]*><\/script>/) || [])[0];
+if (!chartTag) throw new Error('index.html changed — cannot find the vendored Chart.js <script>');
+const chartFile = /src="(vendor\/[^"]+)"/.exec(chartTag)[1];
+html = html.replace(chartTag, () => '<script>\n' + read(path.join(SRC, chartFile)).replace(/<\/script/gi, '<\\/script') + '\n</script>');
+swaps.push('Chart.js inline');
+const fonts = html.match(/url\(vendor\/fonts\/[^)]+\.woff2\)/g) || [];
+if (!fonts.length) throw new Error('index.html changed — cannot find the vendored fonts');
+for (const u of new Set(fonts)) {
+  const b64 = fs.readFileSync(path.join(SRC, u.slice(4, -1))).toString('base64');
+  html = html.split(u).join(`url(data:font/woff2;base64,${b64})`);
+}
+swaps.push('fonts inline');
 
 // Runtime goes before Roost's own script so fetch('/api/...') is answered from the first call.
 const runtime = [
