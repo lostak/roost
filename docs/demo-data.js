@@ -251,6 +251,54 @@ const DEMO_REVIEWS = (() => {
   });
   return st;
 })();
+// Made-up prospects, set around today so every stage shows: next steps due today and overdue, appointments and
+// applications coming up, one gone quiet, two from Turning 65 (Ruth and Margo above), referrals from demo clients and a
+// doctor's office, a library seminar, inbound calls; wins over the last months matched to demo clients by name (one a
+// referral still to credit, one won a month ago with no policy yet), and losses with their reasons.
+const DEMO_PROSPECTS = (() => {
+  const { applyAction } = require('../prospects.js');
+  const d = new Date(), today = d.toISOString().slice(0, 10);
+  const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
+  const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
+  const shift = (iso, k) => new Date(Date.parse(iso + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10);
+  const clients = [...new Set(recs.flatMap(r => r.items.map(i => i.client)))].sort();
+  const of = last => clients.find(c => c.startsWith(last + ',')) || clients[0];
+  let st = null;
+  // add as of the day they came in, then each step as of its own day
+  const add = (o, at, then) => { const r = applyAction(st, Object.assign({ action: 'add', date: at }, o), at); st = r.state;
+    for (const [t, on] of then || []) st = applyAction(st, Object.assign({ id: r.id }, t), on || today).state; };
+  // open
+  add({ name: 'Carl Sample', src: 'referral', via: of('SAMPLE'), line: 'ma', next: today, step: 'Call back' }, ago(6), [[{ action: 'called', date: ago(2) }, ago(2)]]);
+  add({ name: 'Dina Mock', src: 'referral', via: 'Dr. Lee’s office', line: 'ms', next: ago(3), step: 'Send the Supplement quotes' }, ago(12), [[{ action: 'stage', stage: 'appt', date: ago(8) }, ago(8)]]);
+  add({ name: 'Ruth Specimen', src: 't65', t65: 'p1', via: of('SPECIMEN'), line: 'ma', next: ahead(2), step: 'Appointment at her home', note: 'Wants to keep her doctors at the clinic' }, ago(20), [[{ action: 'stage', stage: 'appt', date: ago(9) }, ago(9)]]);
+  add({ name: 'Margo Tester', src: 't65', t65: 'p5', via: of('TESTER'), next: ahead(9), step: 'Call when her Medicare card comes' }, ago(15), [[{ action: 'called', date: ago(5) }, ago(5)]]);
+  add({ name: 'Frank Fiction', src: 'event', via: 'Library seminar', line: 'ma', next: ahead(1), step: 'Check the application was accepted' }, ago(25), [[{ action: 'stage', stage: 'appt', date: ago(18) }, ago(18)], [{ action: 'stage', stage: 'app', date: ago(4) }, ago(4)]]);
+  add({ name: 'Gail Example', src: 'event', via: 'Library seminar', next: ahead(4), step: 'Call back' }, ago(25), [[{ action: 'called', date: ago(11) }, ago(11)]]);
+  add({ name: 'Hank Demo', src: 'inbound', line: 'pdp', next: today, step: 'Run his drugs through the plan finder' }, ago(1));
+  add({ name: 'Ivy Placeholder', src: 'online', line: 'dvh', next: ahead(3), step: 'Email the dental plans' }, ago(3));
+  add({ name: 'Jim Specimen', src: 'mail' }, ago(31), [[{ action: 'called', date: ago(24) }, ago(24)]]);
+  add({ name: 'Kay Mock', src: 'inbound', line: 'ms' }, ago(2));
+  // won: on the statements by name (their first policy came after), one a referral not yet on Referrals
+  const won = (name, client, src, via, line, k) => { const since = (recs.flatMap(r => r.items.filter(i => i.client === client).map(() => r.date)).sort()[0]) || ago(60);
+    const lead = 8 + (k * 7) % 31;   // days from coming in to the win
+    add({ name, src, via, line }, shift(since, -k - lead), [[{ action: 'stage', stage: 'appt', date: shift(since, -k - Math.round(lead / 2)) }, shift(since, -k - Math.round(lead / 2))], [{ action: 'stage', stage: 'won', date: shift(since, -k) }, shift(since, -k)]]); };
+  won('Paul Example', 'EXAMPLE, PAUL', 'referral', of('MOCK'), 'ma', 12);
+  won('Kate Tester', 'TESTER, KATE', 'event', 'Library seminar', 'ms', 18);
+  won('Henry Mock', 'MOCK, HENRY', 'inbound', '', 'ma', 9);
+  won('Olive Mock', 'MOCK, OLIVE', 'referral', 'Dr. Lee’s office', 'pdp', 15);
+  won('Paul Demo', 'DEMO, PAUL', 'event', 'Library seminar', 'ma', 21);
+  won('Maya Specimen', 'SPECIMEN, MAYA', 'online', '', 'ma', 10);
+  won('Zoe Sample', 'SAMPLE, ZOE', 'referral', of('SAMPLE'), 'ms', 25);
+  won('David Mock', 'MOCK, DAVID', 'mail', '', 'ms', 16);
+  add({ name: 'Leo Fiction', src: 'event', via: 'Library seminar', line: 'ma' }, ago(60), [[{ action: 'stage', stage: 'won', date: ago(40) }, ago(40)]]);
+  // lost, with the reason
+  add({ name: 'Mia Example', src: 'event', via: 'Library seminar' }, ago(70), [[{ action: 'stage', stage: 'lost', reason: 'price', date: ago(55) }, ago(55)]]);
+  add({ name: 'Ned Tester', src: 'mail' }, ago(95), [[{ action: 'stage', stage: 'lost', reason: 'noreach', date: ago(60) }, ago(60)]]);
+  add({ name: 'Opal Demo', src: 'online' }, ago(130), [[{ action: 'stage', stage: 'lost', reason: 'stayed', date: ago(110) }, ago(110)]]);
+  add({ name: 'Pete Sample', src: 'inbound' }, ago(40), [[{ action: 'stage', stage: 'lost', reason: 'agent', date: ago(33) }, ago(33)]]);
+  add({ name: 'Rita Mock', src: 'event', via: 'Library seminar' }, ago(160), [[{ action: 'stage', stage: 'lost', reason: 'timing', date: ago(150) }, ago(150)]]);
+  return st;
+})();
 // Two made-up income plans: a steadier year, and a bigger AEP with more Medicare Advantage and the agent's own
 // (made-up) Medicare Advantage pay for next year.
 const DEMO_PLAN = (() => {
@@ -259,6 +307,6 @@ const DEMO_PLAN = (() => {
   st = applyAction(st, { action: 'save', scenario: { name: 'Big AEP', n: { ma: 5, pdp: 3, ms: 6, dv: 2, ann: 2 }, aep: 3, months: 24, pay: { ma: { first: 650 } }, goal: 200000 } }).state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN };
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

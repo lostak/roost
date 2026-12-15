@@ -123,7 +123,7 @@ your machine.
 - **A menu that stays short** — Home, Overview, Review and Follow-ups, then three sections: **Money** (Pay:
   month summary, pay calendar, Carrier Check, disputes, pay rates, chargeback watch; Production; Taxes & costs:
   taxes, Year-End & 1099, expenses, cash flow), **Book** (Book: value, retention, carrier scorecard, policies, audit; Outlook, with
-  goals, AEP & OEP, Ready to sell and the convention trip; Analysis) and **Clients** (clients, annual reviews, referrals, Turning 65, plan changes, always
+  goals, AEP & OEP, Ready to sell and the convention trip; Analysis) and **Clients** (clients, annual reviews, referrals, Turning 65, prospects, plan changes, always
   showing). One group is open at a time, on the phone too, and each has an overview page with a card per page.
   Search shows where each page sits ("Money › Pay") and finds pages by their group ("taxes"). Home's *Dig
   deeper* follows the same three sections. Old addresses still work (`#/cat-records` opens Book). Same as HiStak.
@@ -316,6 +316,23 @@ your machine.
   card shows the season's count and pace from July to AEP's close and the review calls due; hidden otherwise. Saved in
   your profile (each client by a coded id, not their name; the note asks for no health details), on the desktop and the
   phones. `reviews.js` is the same file in HiStak.
+- **Prospects: the people who aren't clients yet** — under Clients (`#/prospects`), everyone you're working on before
+  they're a client: where each came from (a referral, Turning 65, an event or seminar, an inbound call, the web, a mailer)
+  and who or which event, what they're looking at, the stage (*New*, *Contacted*, *Appointment*, *Application sent*,
+  *Won*, or *Lost* with the reason: price, kept their plan, another agent, couldn't reach them, not ready, not eligible),
+  the next step and its day, and a note. **Quick add** takes a name, the source and the next call in one line; the full
+  form takes the rest. *Log a call* marks the contact and asks for the next step. A next step whose day has come is on
+  **Follow-ups** (its own *Prospects* filter) and **Home**; an open prospect with no next step and nothing logged for two
+  weeks is flagged. A won prospect is **matched to the client** when their policy shows on a statement (the same name, in
+  any order, initials left out, first seen no more than 45 days before they came in); with two matches, or none, the row
+  offers the likely clients and you pick, and a win with no policy a month on comes up on Follow-ups to check the
+  application went through. **Where your clients come from**: the open pipeline by stage, then by source (prospects, won,
+  lost, win rate, days to close, what you lose on) and the last 12 months (came in, won, the win rate and days to close).
+  **Turning 65** adds a person to Prospects in one tap and shows who's there already; on **Referrals** a client you asked
+  can start a prospect, and a won referral can be credited to whoever sent it. Open / Won / Lost / All, a source filter,
+  Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, the source and your notes; no date of
+  birth, no Medicare number, no health details; the client a prospect became by a coded id), on the desktop and the
+  phones. `prospects.js` is the same file in HiStak.
 - **Income planner: what the months ahead pay for what you plan to write** — under Analysis (`#/plan`), put in how many
   new policies of each kind you expect to write a month (Medicare Advantage, Part D, Medicare Supplement, dental / vision,
   hospital, life / final expense, annuity; `+` / `−` or type, half a policy a month is fine), how many times as many
@@ -455,6 +472,8 @@ your machine.
 ![Turning 65: four people in an enrollment window, two to talk to now, the year ahead, and each person's windows with the date that matters](docs/screenshot-t65.png)
 
 ![Annual reviews: 63% of the Medicare clients reviewed for 2027, the outcomes and the reviews month by month, then the calls due and the clients to review with what to bring up](docs/screenshot-reviews.png)
+
+![Prospects: ten open, three next steps due, the list with what's next for each, then the pipeline, the win rate and days to close by source and month by month](docs/screenshot-prospects.png)
 
 ![Income planner: a saved plan with a bigger AEP over 24 months, $425,269 projected, 86% of the 2027 goal, the policies a month by line and the months stacked by where the pay comes from](docs/screenshot-plan.png)
 
@@ -748,8 +767,9 @@ switching views lands at the top of the new one.
 | **Ready to Sell** | The plan year's AHIP and each carrier's certification (the Medicare Advantage and Part D carriers from your statements), done by October 1, plus state licenses and E&O with their renewal dates; Mark done, Not selling, Renewed, Undo; a Home card for what's due. Print / PDF or CSV. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Turning 65** | The people about to come onto Medicare: from the month each one turns 65, when to talk, when to sign up for cover from the first day, when the window closes and how long Medigap comes with no health questions; Log a call, stages, a Home card for who's in a window. CSV, print. |
+| **Prospects** | The people who aren't clients yet: source, stage (won, or lost and why), the next step and its day on Follow-ups and Home; a win matched to the client on your statements; win rate and days to close by source and by month; from Turning 65 and Referrals. Quick add, CSV, print. |
 | **Referrals** | Who referred whom (a client or a source) and what those clients have paid you, referrals to thank, the clients most worth asking, and households: each member's lines and the ones another member has that they don't. CSVs. |
-| **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
+| **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, annual reviews, prospects' next steps, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
 | **Plan Changes** | Clients who moved to a new plan or carrier, by year: the new commission or renewal, any chargeback on the old policy, the residual a year before and after, like-plan changes paid as new that a carrier may adjust, carrier to carrier, by carrier. CSV. |
 | **Clients** | Every client with their policies, net earned and cross-sell openings; **CSV** of the filtered rows. A client's page has their policies and their **History**: every payment and status change, newest first, with what's coming up (anniversaries) and anything Carrier Check flagged. CSV. |
 | **Month Summary** | One month's pay for your books: the month and the year to date, by carrier, and statement by statement. Print / PDF or CSV. |
@@ -885,7 +905,7 @@ a summary number too wide for its card, or a view without a heading; it also che
 other views are drawn and that opening a view draws it at once. It serves the page with Roost's real
 Content-Security-Policy and refuses every request to another site, so it also checks that the charts and fonts
 work offline and nothing breaks the CSP. It also prints the Month summary, Year-End, the Scorecard, Ready to
-sell, Turning 65, Annual reviews and the Income planner (print media and a real PDF): white paper and dark text whatever the theme, no app bar, menu or buttons,
+sell, Turning 65, Annual reviews, Prospects and the Income planner (print media and a real PDF): white paper and dark text whatever the theme, no app bar, menu or buttons,
 nothing off the paper, cards not cut across pages. It needs Playwright (Chart.js is vendored) and skips itself
 without it; CI runs it in a job of its own.
 

@@ -240,6 +240,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id, entry: r.entry || null };
       });
     },
+    '/api/prospects': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.prospects.applyAction(profile.prospects, o);
+        if (core.prospects.isEmptyState(r.state)) delete profile.prospects; else profile.prospects = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id };
+      });
+    },
     '/api/plan': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

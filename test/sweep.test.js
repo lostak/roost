@@ -413,6 +413,62 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(rvh.shown && rvh.rows === rvh.want && rvh.rows >= 2 && rvh.fits, `${at}: Home's Annual reviews card lists ${rvh.rows} calls and fits the screen`);
         ok(rvh.went === 'view-reviews' && rvh.form && /^Review: /.test(rvh.title), `${at}: a call on Home opens the client's review (${rvh.title})`);
         ok(rvh.fu >= 2 && rvh.fuWent === 'view-reviews' && rvh.fuForm, `${at}: Follow-ups lists ${rvh.fu} review calls, each opening the client's review`);
+        // Prospects (#/prospects): Open lists the open prospects, due first, each with Log a call, a stage picker and Edit;
+        // the four cards, the quick add, the funnel, the by-source table and the twelve months; Won / Lost / All switch the
+        // list; a source and Find narrow it; the form shows the next step only while open and the client only once won; a
+        // won prospect's client opens their page with Back to Prospects; everything fits. Home's card opens a prospect;
+        // Follow-ups lists the next steps due; Turning 65 links the people already on Prospects.
+        const pq = await page.evaluate(() => { location.hash = '#/prospects'; applyRoute();
+          const W = document.documentElement.clientWidth, D = DATA.prospects, v = document.getElementById('view-prospects');
+          const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+          const n = sel => v.querySelectorAll(sel).length, ids = () => [...v.querySelectorAll('#pqList .pq-row')].map(r => r.dataset.id);
+          const r = { active: v.classList.contains('active'), rows: n('#pqList .pq-row'), want: D.totals.open, calls: n('#pqList button[data-act="called"]'), stages: n('#pqList select[data-act="stage"]'),
+            order: JSON.stringify(ids()) === JSON.stringify(D.people.filter(p => p.open).map(p => p.id)), firstDue: D.people[0].due, kpis: n('#pqKpis .kpi'), funnel: n('#pqFunnel .pq-st'),
+            src: n('#pqSrcTable tbody tr'), srcWant: D.by_source.length, months: n('#pqMonths .pq-m'), quick: !!v.querySelector('#pqQuick #pqQName') && document.getElementById('pqQSrc').options.length === 7,
+            inside: fits('.pq-row *') && fits('#pqKpis *') && fits('#pqQuickCard *') && fits('#pqConvCard *') };
+          pqPick('won'); r.won = n('#pqList .pq-row'); r.wonWant = D.totals.won; r.wonCalls = n('#pqList button[data-act="called"]'); r.cliLinks = n('#pqList a.pq-cli'); r.insideWon = fits('.pq-row *');
+          pqPick('lost'); r.lost = n('#pqList .pq-row'); r.lostWant = D.totals.lost;
+          pqPick('all'); r.all = n('#pqList .pq-row'); r.allWant = Math.min(40, D.totals.people);
+          pqPick('open'); const pick = document.getElementById('pqSrcPick'); pick.value = 'referral'; pick.dispatchEvent(new Event('change', { bubbles: true }));
+          r.bySrc = n('#pqList .pq-row'); r.bySrcWant = D.people.filter(p => p.open && p.src === 'referral').length;
+          const f = document.getElementById('pqFind'); f.value = 'zzzz-nobody'; f.dispatchEvent(new Event('input', { bubbles: true })); r.none = !!v.querySelector('#pqList .pq-empty button[data-act="clearq"]');
+          v.querySelector('#pqList .pq-empty button[data-act="clearq"]').click(); r.cleared = n('#pqList .pq-row') === r.rows && f.value === '' && pick.value === '';
+          const hid = id => document.getElementById(id).hidden;
+          v.querySelector('#pqList button[data-act="edit"]').click(); r.form = !hid('pqFormCard'); r.openForm = [hid('pqNextF'), hid('pqCliF'), hid('pqDelBtn')]; r.formInside = fits('#pqForm *');
+          v.querySelector('#pqForm button[data-act="cancel"]').click(); r.closed = hid('pqFormCard');
+          pqPick('won'); v.querySelector('#pqList button[data-act="edit"]').click(); r.wonForm = [hid('pqNextF'), hid('pqCliF')]; pqCloseForm();
+          v.querySelector('button[data-act="new"]').click(); r.newForm = [hid('pqNextF'), hid('pqCliF'), hid('pqDelBtn'), document.getElementById('pqFormTitle').textContent]; pqCloseForm();
+          pqPick('open');
+          return r; });
+        ok(pq.active && pq.rows === pq.want && pq.rows >= 8 && pq.calls === pq.rows && pq.stages === pq.rows && pq.order && pq.firstDue, `${at}: #/prospects lists the ${pq.rows} open prospects, due first, each with Log a call and a stage`);
+        ok(pq.kpis === 4 && pq.funnel === 4 && pq.src === pq.srcWant && pq.src >= 3 && pq.months === 12 && pq.quick, `${at}: four summary cards, quick add, the funnel, ${pq.src} sources and twelve months`);
+        ok(pq.won === pq.wonWant && pq.won >= 5 && pq.wonCalls === 0 && pq.cliLinks >= 5 && pq.lost === pq.lostWant && pq.lost >= 3 && pq.all === pq.allWant, `${at}: Won (${pq.won}, linked to their clients), Lost (${pq.lost}) and All switch the list`);
+        ok(pq.bySrc === pq.bySrcWant && pq.bySrc >= 1 && pq.none && pq.cleared, `${at}: a source and Find narrow the list, say when nothing matches, and clear`);
+        ok(pq.inside && pq.insideWon && pq.formInside, `${at}: Prospects, its rows, cards and form fit the screen`);
+        ok(JSON.stringify([pq.form, pq.openForm, pq.closed, pq.wonForm, pq.newForm]) === JSON.stringify([true, [false, true, false], true, [true, false], [false, true, true, 'Add a prospect']]),
+          `${at}: the form asks for the next step only while open, the client only once won; Cancel closes it`);
+        const pqc = await page.evaluate(() => { location.hash = '#/prospects'; applyRoute(); pqPick('won');
+          const a = document.querySelector('#pqList a.pq-cli'); a.click();
+          const r = { went: document.querySelector('.view.active').id, back: document.getElementById('cliBack').textContent }; pqPick('open'); return r; });
+        ok(/^view-clients?$/.test(pqc.went) && /Prospects/.test(pqc.back), `${at}: a won prospect's client opens their page, with Back to Prospects (${pqc.back})`);
+        const pqh = await page.evaluate(() => { location.hash = '#/'; applyRoute(); gotoView('welcome');
+          const W = document.documentElement.clientWidth, H = DATA.prospects.home, box = document.getElementById('welPq');
+          const r = { shown: !box.hidden && !document.getElementById('welPqLab').hidden, rows: box.querySelectorAll('.sch-row').length, want: H ? H.rows.length : -1,
+            fits: [...box.querySelectorAll('*')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1) };
+          const a = box.querySelector('a.pqh-go'); if (a) { a.click(); r.went = document.querySelector('.view.active').id; r.form = !document.getElementById('pqFormCard').hidden;
+            r.title = document.getElementById('pqFormTitle').textContent; pqCloseForm(); }
+          location.hash = '#/followups'; applyRoute(); fuFilter('prospect');
+          r.fu = document.querySelectorAll('#fuList .fu-k-prospect').length; r.fuWant = DATA.prospects.followups.filter(f => f.status === 'open').length;
+          const fa = document.querySelector('#fuList a.fu-pq-a'); if (fa) { fa.click(); r.fuWent = document.querySelector('.view.active').id; r.fuForm = !document.getElementById('pqFormCard').hidden; pqCloseForm(); }
+          fuFilter('all');
+          location.hash = '#/t65'; applyRoute(); t6Pick('all');
+          r.t6 = document.querySelectorAll('#t6List a.t6-pq').length; r.t6Want = Object.keys(DATA.prospects.by_t65).length; r.t6Add = document.querySelectorAll('#t6List button[data-act="prospect"]').length;
+          t6Pick('now');
+          return r; });
+        ok(pqh.shown && pqh.rows === pqh.want && pqh.rows >= 3 && pqh.fits, `${at}: Home's Prospects card lists ${pqh.rows} and fits the screen`);
+        ok(pqh.went === 'view-prospects' && pqh.form && /^Edit: /.test(pqh.title), `${at}: a line on Home opens that prospect (${pqh.title})`);
+        ok(pqh.fu === pqh.fuWant && pqh.fu >= 3 && pqh.fuWent === 'view-prospects' && pqh.fuForm, `${at}: Follow-ups lists the ${pqh.fu} prospect calls due, each opening the prospect`);
+        ok(pqh.t6 === pqh.t6Want && pqh.t6 >= 2 && pqh.t6Add >= 3, `${at}: Turning 65 links the ${pqh.t6} people on Prospects and offers to add the rest`);
         // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
         // 2025 notes the dispute open at Dec 31 that was paid in January
         const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();
@@ -432,7 +488,7 @@ async function openPage(browser, book, width, errors, scheme) {
         // any button; nothing runs off the paper; cards aren't cut across two pages and a table's header repeats on each;
         // the print heading says what it covers; each fits a few Letter pages.
         if (width > 500) {
-          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14], ['#/plan', 'view-plan', 'plPrintBtn', 4]]) {
+          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14], ['#/plan', 'view-plan', 'plPrintBtn', 4], ['#/prospects', 'view-prospects', 'pqPrintBtn', 6]]) {
             const hasBtn = await page.evaluate(([h, b]) => { location.hash = h; applyRoute(); const e = document.getElementById(b);
               window.dispatchEvent(new Event('beforeprint')); return !!e && !!e.getClientRects().length && /Print \/ PDF/.test(e.textContent); }, [hash, btn]);
             await page.emulateMedia({ media: 'print' });
@@ -478,7 +534,7 @@ async function openPage(browser, book, width, errors, scheme) {
             open: [...N.querySelectorAll('.navgroup:not(.collapsed)')].map(g => g.dataset.group),
             visible: [...N.querySelectorAll('.navgroup-items a')].filter(shown).length,
             homeOnTop: !!hit && !!hit.closest('a[data-view="welcome"]'),
-            clients: ['clients', 'reviews', 'referrals', 't65', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
+            clients: ['clients', 'reviews', 'referrals', 't65', 'prospects', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
           if (phone) { N.querySelector('.navgroup[data-group="taxes"] .navgroup-header').click();
             r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
           return r; }, width < 500);

@@ -15,6 +15,7 @@ const { buildScorecard } = require('./scorecard.js');
 const { buildReady } = require('./ready.js');
 const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
+const { buildProspects } = require('./prospects.js');
 const { buildPlan } = require('./plan.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
@@ -2573,6 +2574,16 @@ function buildSummary(allRecords, config) {
   // where they are now, linked to the client they came through.
   summary.t65 = buildT65((config.profile || {}).t65, pols, { today: config.today });
   summary.reviews = reviews;
+  // Prospects (prospects.js, the same file as HiStak's): the people who aren't clients yet, from the list the agent
+  // keeps; a won prospect is matched to the client once their policy is on a statement. The next steps due (and a win
+  // with no policy a month on) join the call list after the 90-day window and the review calls.
+  summary.prospects = buildProspects((config.profile || {}).prospects, pols, { today: config.today, asOf: latestDate, t65: summary.t65,
+    referred: ((config.profile || {}).referrals || {}).by, fu: (config.profile || {}).followups });
+  if (summary.prospects.followups.length) {
+    const cut = followups.items.findIndex(it => it.kind !== 'ma_window' && it.kind !== 'review');
+    followups.items.splice(cut < 0 ? followups.items.length : cut, 0, ...summary.prospects.followups);
+    followups.counts = countFollowups(followups.items, followups.today);
+  }
   // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
   // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
   // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was
