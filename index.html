@@ -558,6 +558,64 @@ table.dp-car td small{display:block;color:var(--on-surface-var);font-size:11.5px
 .chk-disp{display:inline-block;margin-top:5px;font-size:12px;font-weight:600}
 .chk-disp a,button.chk-raise{color:var(--primary);font-weight:600}
 button.chk-raise{font:inherit;font-size:12px;background:none;border:none;padding:0;margin-top:5px;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+/* Carrier scorecard: each carrier marked on what happens after the sale (scorecard.js) */
+#scShow .chk-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--on-surface-var)}
+#scShow button.on .chk-n{background:color-mix(in srgb,var(--primary-c) 22%,transparent);color:inherit}
+body:not(.dark) #scShow button.on .chk-n{background:color-mix(in srgb,#000 24%,transparent)}
+.kpi .val.sc-kv{font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:16px;margin-bottom:20px}
+.sc-card{--sc-c:var(--primary);display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--surface-1);border:1px solid var(--glass-brd);
+  border-top:4px solid var(--sc-c);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
+.sc-card.sc-v-strong{--sc-c:#0b7d55}.sc-card.sc-v-watch{--sc-c:#9a4f00}.sc-card.sc-v-new{--sc-c:var(--outline)}
+body.dark .sc-card.sc-v-strong{--sc-c:#45d6a2}body.dark .sc-card.sc-v-watch{--sc-c:#f0a85a}
+.sc-top{display:flex;align-items:center;gap:12px;min-width:0}
+.sc-grade{flex:0 0 auto;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+  font:700 24px/1 'Space Grotesk',Roboto,system-ui,sans-serif;color:#fff;background:var(--outline)}
+.sc-grade.g-A{background:#0b7d55}.sc-grade.g-B{background:#00696e}.sc-grade.g-C{background:#9a4f00}.sc-grade.g-D{background:#b3261e}
+.sc-grade.g-none{background:var(--surface-3);color:var(--on-surface-var);font-size:18px}
+.sc-name{flex:1 1 auto;min-width:0}
+.sc-name h3{margin:0;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.sc-name small{display:block;margin-top:2px;font-size:12.5px;color:var(--on-surface-var);line-height:1.4}
+.sc-verdict{flex:0 0 auto;align-self:flex-start;font-size:11.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--sc-c) 14%,transparent);color:color-mix(in srgb,var(--sc-c) 65%,#000)}
+body.dark .sc-verdict{color:var(--sc-c)}
+.sc-score{font-size:12px;color:var(--on-surface-var);font-weight:500;white-space:nowrap}
+.sc-marks{display:flex;flex-direction:column;gap:7px}
+.sc-mark{display:grid;grid-template-columns:minmax(104px,40%) 1fr auto;align-items:center;gap:10px;font-size:13px}
+.sc-ml{color:var(--on-surface-var);font-weight:500}
+.sc-track{height:8px;border-radius:999px;background:var(--surface-3);overflow:hidden}
+.sc-fill{height:100%;border-radius:999px;background:var(--primary)}
+.sc-fill.f-good{background:#0e9d6b}.sc-fill.f-ok{background:var(--primary)}.sc-fill.f-warn{background:#d08a1c}.sc-fill.f-bad{background:#d23b30}
+.sc-mv{min-width:64px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc-mark.sc-na .sc-mv{color:var(--on-surface-var);font-weight:500}
+.sc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0 0;border-top:1px solid var(--outline-var)}
+.sc-stats b{display:block;font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sc-stats small{display:block;font-size:11.5px;color:var(--on-surface-var);line-height:1.35}
+.sc-notes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.sc-notes li{position:relative;padding-left:18px;font-size:13px;line-height:1.45}
+.sc-notes li::before{content:'';position:absolute;left:3px;top:.5em;width:8px;height:8px;border-radius:50%;background:var(--outline)}
+.sc-notes li.good::before{background:#0e9d6b}.sc-notes li.bad::before{background:#d23b30}.sc-notes li.warn::before{background:#d08a1c}.sc-notes li.info::before{background:var(--primary)}
+.sc-why{font-size:12.5px;color:var(--on-surface-var)}
+.sc-why summary{cursor:pointer;font-weight:600;width:max-content;max-width:100%}
+.sc-why dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;line-height:1.45}
+.sc-why dt{font-weight:600;color:var(--on-surface)}
+.sc-why dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.sc-links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px}
+.sc-links a{color:var(--primary);font-weight:600;text-decoration:none}
+.sc-links a:hover,.sc-links a:focus-visible{text-decoration:underline}
+.sc-links:empty{display:none}
+#scTableCard{margin-bottom:18px}
+#view-scorecard .tablecard table{min-width:0;width:100%}
+table.sc-t td small{display:block;color:var(--on-surface-var);font-size:11.5px;font-weight:400}
+table.sc-t .sc-tg{display:inline-flex;width:26px;height:26px;border-radius:7px;font-size:14px;vertical-align:middle;margin-right:8px}
+table.sc-t td.sc-tn{white-space:nowrap}
+#view-scorecard .mon-foot a{color:var(--primary);font-weight:600}
+@media (max-width:640px){
+  #scTableCard{display:none}
+  .sc-card{padding:14px}
+  .sc-mark{grid-template-columns:minmax(96px,38%) 1fr auto;gap:8px}
+  .sc-mv{min-width:56px}
+}
 @media(max-width:640px){
   #dpKpis{grid-template-columns:1fr 1fr;gap:10px}
   #dpKpis .card{padding:14px}
@@ -1867,6 +1925,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <a data-view="cat-book" title="Book overview"><span class="ic">&#8862;</span><span class="lbl">Overview</span></a>
         <a data-view="value"><span class="ic">&#9878;&#65038;</span><span class="lbl">Book Value</span></a>
         <a data-view="retention"><span class="ic">&#9851;&#65038;</span><span class="lbl">Retention</span></a>
+        <a data-view="scorecard" title="Carrier scorecard"><span class="ic">&#10026;</span><span class="lbl">Scorecard</span></a>
         <a data-view="policies"><span class="ic">&#9776;</span><span class="lbl">Policies</span></a>
         <a data-view="audit"><span class="ic">&#9888;&#65038;</span><span class="lbl">Audit</span></a>
       </div>
@@ -2024,6 +2083,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('value')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9878;&#65038;</span><span class="hc-t">Book Value</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What your in-force book is worth.</div></div>
           <div class="hubcard" onclick="gotoView('retention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9851;&#65038;</span><span class="hc-t">Retention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Persistency and what's lapsing.</div></div>
+          <div class="hubcard" onclick="gotoView('scorecard')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10026;</span><span class="hc-t">Carrier Scorecard</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Which carriers are good to you after the sale: clients who stay, advances kept, pay that&rsquo;s right and on time, disputes answered.</div></div>
           <div class="hubcard" onclick="gotoView('policies')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9776;</span><span class="hc-t">Policies</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Every policy, searchable and sortable.</div></div>
           <div class="hubcard" onclick="gotoView('audit')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9888;&#65038;</span><span class="hc-t">Audit</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Statements and figures worth a second look.</div></div>
         </div>
@@ -2629,6 +2689,25 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <h3>Biggest lapses &amp; chargebacks</h3>
           <table class="mcards" id="retLapseTable"></table>
         </div>
+      </section>
+
+      <!-- CARRIER SCORECARD (scorecard.js; the same view as HiStak's) -->
+      <section class="view" id="view-scorecard">
+        <div class="mon-head">
+          <h2 class="section">Carrier scorecard</h2>
+          <div class="seg" id="scShow" role="group" aria-label="Which carriers"><button data-k="all" class="on" aria-pressed="true">All</button><button data-k="strong" aria-pressed="false">Strong</button><button data-k="watch" aria-pressed="false">Watch</button></div>
+          <div class="mon-acts"><button class="btn ghost" id="scCsvBtn" type="button" onclick="exportScorecardCsv()" title="Download the carrier scorecard as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <p class="hint mon-lede">Which carriers are good to you after the sale, from your own statements: whether the clients stay, whether the carrier keeps its hands off your advances, pays what it should and on time, and answers when you dispute pay. Worth a look before you place the next client, and before AEP.</p>
+        <p class="mon-note" id="scNote" role="note" hidden></p>
+        <div class="kpis" id="scKpis"></div>
+        <div class="sc-grid" id="scList"></div>
+        <div class="card chart-card" id="scTableCard">
+          <h3>Side by side</h3>
+          <p class="hint">Each mark out of 100, with what it&rsquo;s based on. A dash is too little to go on yet.</p>
+          <div class="tablecard"><table class="sc-t" id="scTable"></table></div>
+        </div>
+        <p class="hint mon-foot">How it&rsquo;s worked out: <b>Clients stay</b> is the share of a carrier&rsquo;s policies still paying residual of those paying or ended; a client who moved to a new plan (<a href="#/switches" class="sc-go" data-go="switches">Plan changes</a>) isn&rsquo;t counted as lost. <b>Advances kept</b> is the share of the advances paid at least 90 days ago that were charged back. <b>Pays right</b> is the residual to chase on <a href="#/check" class="sc-go" data-go="check">Carrier Check</a> against the policies paying now. <b>Pays on time</b> is the months over the last year the <a href="#/paycal" class="sc-go" data-go="paycal">Pay calendar</a> shows missed, a month late or well under usual. <b>Answers disputes</b> is the share of your <a href="#/disputes" class="sc-go" data-go="disputes">disputes</a> the carrier paid (two or more answered), less for slow answers. The grade weighs them 30, 20, 20, 15 and 15 over the marks a carrier has, for carriers with three or more policies: A is 85 and up, B 70, C 55. These are your own statements&rsquo; numbers, not a rating of the carrier. What could still come back is on <a href="#/watch" class="sc-go" data-go="watch">Chargeback watch</a>.</p>
       </section>
 
       <!-- BOOK VALUE -->
@@ -3978,6 +4057,7 @@ const VIEW_STEPS=[
   ()=>renderReferrals(),
   ()=>renderSwitches(),
   ()=>renderDisputes(),
+  ()=>renderScorecard(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -5602,6 +5682,7 @@ const TOUR_STEPS=[
   {ic:'&#9650;',t:'Grow',b:'Prioritized plays to grow the book: cross-sell gaps (clients missing dental, final-expense, etc.) and where new enrollments pay off most.',view:'grow'},
   {ic:'&#128302;',t:'Forecast &amp; Book Health',b:'Forward-looking estimates from your own history &mdash; persistency, predicted chargebacks, and a projection band. The <b>Book Health</b> score on the Overview grades the drivers that make a book valuable.',view:'forecast'},
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Book</b> in the menu.',view:'value'},
+  {ic:'&#10026;',t:'Carrier scorecard',b:'Which carriers are good to you after the sale, from your own statements: whether clients stay, whether advances are kept, whether the carrier pays right and on time, and whether it answers your disputes. Each carrier gets a grade, with what it pays you and what could still come back. Under <b>Book</b> in the menu.',view:'scorecard'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
@@ -8102,6 +8183,96 @@ async function dpPanelSave(id){
     if(act==='delete') return dpPost({action:'delete',id},'Dispute deleted.',undo,say);
   });
 })();
+// ================= CARRIER SCORECARD =================
+// DATA.scorecard comes from scorecard.js (buildScorecard, the same file in Roost and HiStak): each carrier marked on
+// whether clients stay, advances are kept, it pays right and on time, and it answers disputes, with a grade, what it
+// pays you and what could still come back. Read-only: nothing here is saved.
+var _scShow='all';
+const SC_SHOW={all:'All',strong:'Strong',watch:'Watch'};
+const SC_GO_OK=v=>['check','paycal','disputes','watch','switches'].includes(v);
+const SC_W=s=>`style="width:${s}%"`;   // a mark's bar width
+function scData(){ return (DATA&&DATA.scorecard)||{as_of:null,dims:[],carriers:[],totals:{carriers:0,graded:0,strong:0,fine:0,watch:0,new:0,residual_year:0,at_risk:0,written_12:0,best:null,top:null}}; }
+function scRows(S,k){ const L=S.carriers||[]; return k==='strong'?L.filter(c=>c.verdict==='strong'):k==='watch'?L.filter(c=>c.verdict==='watch'):L; }
+// A mark's bar colour: 80+ good, 60+ fine, 40+ so-so, under 40 poor.
+function scFill(s){ return s==null?'':s>=80?'f-good':s>=60?'f-ok':s>=40?'f-warn':'f-bad'; }
+function scLines(c){ return (c.families||[]).map(f=>`${esc(f.family)} ${f.n}`).join(' &middot; '); }
+function scList(names){ return names.length<=2?names.join(' and '):`${names.slice(0,2).join(', ')} and ${chkPlural(names.length-2,'more','more')}`; }
+function scGradeBadge(c,cls){ return `<span class="sc-grade ${cls||''} g-${c.grade||'none'}" title="${c.grade?`Grade ${c.grade}: ${c.score} of 100`:esc(c.verdict_label||'Too little to grade')}">${c.grade||'&ndash;'}</span>`; }
+function scCardHtml(c,dims){
+  const M=c.marks||{};
+  const marks=dims.map(d=>{ const m=M[d.key]||{score:null,value:'—',text:''};
+    return `<div class="sc-mark${m.score==null?' sc-na':''}" title="${esc(m.text)}"><span class="sc-ml">${esc(d.label)}</span>`
+      +`<div class="sc-track" role="img" aria-label="${esc(d.label)}: ${m.score==null?'not marked yet':m.score+' of 100'}">${m.score==null?'':`<div class="sc-fill ${scFill(m.score)}" ${SC_W(Math.max(3,m.score))}></div>`}</div>`
+      +`<span class="sc-mv">${esc(m.value)}</span></div>`; }).join('');
+  const trend=c.written_prev?`${c.written_prev} the year before`:'in the last 12 months';
+  const stats=`<div><b>${fmt0(c.residual_year)}</b><small>residual a year${c.share>=1?` &middot; ${Math.round(c.share)}% of yours`:''}</small></div>`
+    +`<div><b>${c.written_12}</b><small>new ${c.written_12===1?'policy':'policies'}, ${trend}${c.avg_advance?` &middot; ${fmt0(c.avg_advance)} avg advance`:''}</small></div>`
+    +`<div><b>${fmt0(c.at_risk)}</b><small>${c.at_risk>=1?`could still come back${c.likely?` &middot; <span class="neg">${c.likely} likely</span>`:''}`:'nothing in a chargeback window'}</small></div>`;
+  const notes=(c.notes||[]).length?`<ul class="sc-notes">${c.notes.map(n=>`<li class="${esc(n.tone)}">${esc(n.text)}</li>`).join('')}</ul>`:'';
+  const why=`<details class="sc-why"><summary>What each mark is based on</summary><dl>${dims.map(d=>`<dt>${esc(d.label)}</dt><dd>${esc((M[d.key]||{}).text||'')}</dd>`).join('')}</dl></details>`;
+  const go=[c.check&&c.check.count?['check',`${chkPlural(c.check.count,'payment','payments')} to chase`]:null,
+    c.pays?['paycal','When it pays']:null,
+    c.disputes&&c.disputes.open?['disputes',`${chkPlural(c.disputes.open,'open dispute','open disputes')}`]:null,
+    c.at_risk>=1?['watch','Advances to watch']:null].filter(Boolean)
+    .map(([v,t])=>`<a href="#/${v}" class="sc-go" data-go="${v}">${t} &rarr;</a>`).join('');
+  return `<article class="sc-card sc-v-${esc(c.verdict)}" aria-label="${esc(c.carrier)}">`
+    +`<div class="sc-top">${scGradeBadge(c)}<div class="sc-name"><h3>${esc(c.carrier)}</h3><small>${chkPlural(c.policies,'policy','policies')}: ${scLines(c)}</small></div>`
+    +`<span class="sc-verdict">${esc(c.verdict_label)}${c.grade?` <span class="sc-score">&middot; ${c.score}</span>`:''}</span></div>`
+    +`<div class="sc-marks">${marks}</div><div class="sc-stats">${stats}</div>${notes}${why}<div class="sc-links">${go}</div></article>`;
+}
+function renderScorecard(){
+  const box=$('#scList'); if(!box) return;
+  const S=scData(), T=S.totals||{}, dims=S.dims||[], k=SC_SHOW[_scShow]?_scShow:'all', rows=scRows(S,k), all=S.carriers||[];
+  const note=$('#scNote'), stale=annStale({as_of:S.as_of},isoToday());
+  note.hidden=!(stale&&all.length);
+  if(stale&&all.length) note.innerHTML=`<b>As of your newest statement, ${fmtDate(S.as_of)} (${stale} days ago).</b> A carrier that paid or caught up since won&rsquo;t show it until you <a href="#/" class="sc-up">add newer statements</a>.`;
+  const counts={all:all.length,strong:T.strong||0,watch:T.watch||0};
+  document.querySelectorAll('#scShow button').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false');
+    b.innerHTML=`${SC_SHOW[b.dataset.k]} <span class="chk-n">${counts[b.dataset.k]||0}</span>`; });
+  $('#scCsvBtn').disabled=!rows.length;
+  const watch=all.filter(c=>c.verdict==='watch').map(c=>esc(c.carrier));
+  $('#scKpis').innerHTML=[
+    ['Carriers graded',all.length?`${T.graded||0} of ${all.length}`:'0',all.length?`${T.strong||0} strong, ${T.fine||0} fine, ${T.watch||0} to watch`:'no carriers yet','',''],
+    ['Best for you',T.best?esc(T.best.carrier):'&mdash;',T.best?`Grade ${T.best.grade}, ${T.best.score} of 100`:'needs three policies with a carrier',' sc-kv',''],
+    ['To watch',String(T.watch||0),watch.length?scList(watch):'no carrier marked under 50','',watch.length?' gold':''],
+    ['Biggest share',T.top?Math.round(T.top.share)+'%':'&mdash;',T.top?`of your residual is ${esc(T.top.carrier)} (${fmt0(T.top.residual_year)} a year)`:'no residual yet','',T.top&&T.top.share>=50?' gold':''],
+  ].map(x=>`<div class="card kpi${x[4]}"><div class="label">${x[0]}</div><div class="val${x[3]}">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
+  box.innerHTML=rows.length?rows.map(c=>scCardHtml(c,dims)).join('')
+    :`<div class="card fu-empty"><div class="fu-empty-ic" aria-hidden="true">&#10026;</div><b>${!all.length?'No carriers yet.':k==='strong'?'No carrier is marked Strong yet.':'No carrier to watch.'}</b>`
+      +`<p class="hint">${!all.length?'Add statements with new business and each carrier you write with gets a scorecard here: whether its clients stay, whether it keeps your advances, pays right and on time, and answers your disputes.'
+        :k==='strong'?'Strong is an A: 85 or more of 100. A carrier gets there by keeping clients and advances and paying right and on time.':'Every graded carrier is a B or better, with no mark under 50.'}</p></div>`;
+  const tc=$('#scTableCard'); tc.hidden=!rows.length;
+  $('#scTable').innerHTML=rows.length
+    ? `<thead><tr><th>Carrier</th>${dims.map(d=>`<th class="num" title="${esc(d.label)}">${esc(d.short||d.label)}</th>`).join('')}<th class="num">Residual a year</th><th class="num">New, 12 mo</th><th class="num">Could come back</th></tr></thead><tbody>`
+      +rows.map(c=>`<tr><td class="sc-tn">${scGradeBadge(c,'sc-tg')}<b>${esc(c.carrier)}</b><small>${esc(c.verdict_label)}${c.grade?` &middot; ${c.score} of 100`:''}</small></td>`
+        +dims.map(d=>{ const m=(c.marks||{})[d.key]||{score:null,value:'—'}; return `<td class="num" title="${esc(m.text||'')}">${m.score==null?'&mdash;':`<b>${m.score}</b>`}<small>${m.score==null&&m.value==='—'?'too little yet':esc(m.value)}</small></td>`; }).join('')
+        +`<td class="num">${fmt0(c.residual_year)}<small>${Math.round(c.share)}%</small></td><td class="num">${c.written_12}<small>${c.written_prev} before</small></td><td class="num">${fmt0(c.at_risk)}</td></tr>`).join('')+'</tbody>'
+    : '';
+}
+// The scorecard as a spreadsheet: one row a carrier, each mark's value and its score.
+function scorecardCsvRows(rows,dims){
+  return rows.map(c=>[c.carrier,c.grade||'',c.grade?c.score:'',c.verdict_label||'',(c.families||[]).map(f=>`${f.family} ${f.n}`).join('; '),
+    c.policies,c.active,c.lost,c.moved,
+    ...dims.flatMap(d=>{ const m=(c.marks||{})[d.key]||{}; return [m.score==null?'':m.value,m.score==null?'':m.score]; }),
+    c.residual_year,c.share,c.written_12,c.written_prev,c.avg_advance==null?'':c.avg_advance,c.at_risk,c.expected_cb,
+    (c.check&&c.check.count)||0,(c.check&&c.check.gap)||0,(c.disputes&&c.disputes.open)||0,
+    (c.notes||[]).map(n=>n.text).join(' ')]);
+}
+function exportScorecardCsv(){
+  const S=scData(), dims=S.dims||[], rows=scRows(S,SC_SHOW[_scShow]?_scShow:'all'); if(!rows.length) return;
+  const head=['Carrier','Grade','Score','Verdict','Lines','Policies','Paying','Lost','Moved',...dims.flatMap(d=>[d.label,d.label+' (of 100)']),
+    'Residual a year','Share of residual %','New in 12 months','New in the 12 before','Average advance','Could come back','Expected chargebacks','Payments to chase','Short','Open disputes','Notes'];
+  return saveTextFile(`${APP_TAG}-carrier-scorecard-${_scShow}-${isoToday()}.csv`,toCsv(head,scorecardCsvRows(rows,dims)),'text/csv');
+}
+function scPick(k){ _scShow=SC_SHOW[k]?k:'all'; renderScorecard(); }
+(function wireScorecard(){
+  const v=document.getElementById('view-scorecard'); if(!v) return;
+  $('#scShow').addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(b) scPick(b.dataset.k); });
+  v.addEventListener('click',e=>{
+    const go=e.target.closest('a.sc-go'); if(go&&SC_GO_OK(go.dataset.go)){ e.preventDefault(); gotoView(go.dataset.go); return; }
+    if(e.target.closest('a.sc-up')){ e.preventDefault(); openUpload(); }
+  });
+})();
 
 // ================= PAY RATES =================
 // DATA.rates comes from rates.js (buildRates, the same file in Roost and HiStak): for each carrier and line of
@@ -9408,6 +9579,7 @@ function cmdkCommands(){
     {type:'action',label:'New carrier dispute',ic:'&#9873;',run:()=>{gotoView('disputes');dpOpenForm();}},
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
     {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
+    {type:'action',label:'Carrier scorecard: which carriers keep clients, keep advances and pay right',ic:'&#10026;',run:()=>gotoView('scorecard')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
     {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},

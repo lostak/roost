@@ -260,6 +260,27 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(linked.client, `${at}: a client's page lists their open dispute`);
       }
       if (book === 'demo') {
+        // Carrier scorecard (#/scorecard): a card per carrier, graded first; the filter; every card and the table fit the screen;
+        // a card's link opens the page behind it
+        const sc = await page.evaluate(() => { location.hash = '#/scorecard'; applyRoute();
+          const W = document.documentElement.clientWidth, S = DATA.scorecard, v = document.getElementById('view-scorecard');
+          const inside = () => [...v.querySelectorAll('.sc-card *, #scTable *')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+          const r = { active: v.classList.contains('active'), cards: v.querySelectorAll('.sc-card').length, want: S.carriers.length, kpis: v.querySelectorAll('#scKpis .kpi').length,
+            grades: [...v.querySelectorAll('.sc-card .sc-grade')].map(e => e.textContent), table: !document.getElementById('scTableCard').hidden && getComputedStyle(document.getElementById('scTableCard')).display !== 'none',
+            inside: inside() };
+          document.querySelector('#scShow button[data-k="watch"]').click();
+          r.watch = v.querySelectorAll('.sc-card').length; r.wantWatch = S.totals.watch;
+          r.pressed = document.querySelector('#scShow button[data-k="watch"]').getAttribute('aria-pressed');
+          document.querySelector('#scShow button[data-k="all"]').click();
+          const go = v.querySelector('.sc-card a.sc-go[data-go="check"]'); go.click();
+          r.went = document.querySelector('.view.active').id;
+          return r; });
+        ok(sc.active && sc.cards === sc.want && sc.cards >= 5 && sc.kpis === 4, `${at}: #/scorecard shows a card for each of the ${sc.want} carriers, with four summary cards`);
+        ok(sc.grades[0] === 'A' && sc.grades.includes('C'), `${at}: graded best first (${sc.grades.join(' ')})`);
+        ok(sc.watch === sc.wantWatch && sc.watch >= 1 && sc.pressed === 'true', `${at}: Watch shows the ${sc.watch} carrier(s) to watch`);
+        ok(sc.inside, `${at}: the scorecard fits the screen`);
+        ok(sc.table === (width >= 500), `${at}: the side-by-side table is on a desktop, the cards alone on a phone`);
+        ok(sc.went === 'view-check', `${at}: a card's "to chase" link opens Carrier Check`);
         // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
         // 2025 notes the dispute open at Dec 31 that was paid in January
         const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();
