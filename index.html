@@ -9312,7 +9312,7 @@ async function rvPost(body,msg,undo,say){
   try{
     const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
-    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Reviews: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
     await rvReload();
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
