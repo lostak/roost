@@ -312,6 +312,40 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(rdv.dates === rdv.todo, `${at}: each thing still to do has a date and Mark done`);
         ok(rdv.inside && rdv.formInside, `${at}: Ready to sell and its form fit the screen`);
         ok(rdv.form && rdv.stateLic && !rdv.stateEo && rdv.states === 53, `${at}: the form asks for the state only for a license`);
+        // Turning 65 (#/t65): Act now lists the people in or near a window, each with its twelve-month strip, the date that
+        // matters, Log a call, a labelled stage picker and Edit; every row fits; the filters switch the list; the form opens
+        // with its fields labelled, the Part B month only when Part B is put off, the client to link only with a relation.
+        // Home's Turning 65 card: the rows t65.js picked, fitting the screen; a row opens the page on Act now.
+        const t6 = await page.evaluate(() => { location.hash = '#/t65'; applyRoute();
+          const W = document.documentElement.clientWidth, D = DATA.t65, v = document.getElementById('view-t65');
+          const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+          const r = { active: v.classList.contains('active'), rows: v.querySelectorAll('#t6List .t6-row').length, want: D.people.filter(p => ['window', 'medigap', 'soon'].includes(p.phase)).length,
+            strips: v.querySelectorAll('#t6List .t6-strip .t6-c').length, keys: v.querySelectorAll('#t6List .t6-key b').length, calls: v.querySelectorAll('#t6List button[data-act="called"]').length,
+            selects: v.querySelectorAll('#t6List select[aria-label^="Stage: "]').length, kpis: v.querySelectorAll('#t6Kpis .kpi').length, months: v.querySelectorAll('#t6Months .t6-m').length,
+            inside: fits('.t6-row *') && fits('#t6Months *') && fits('#t6Kpis *') };
+          t6Pick('all'); r.all = v.querySelectorAll('#t6List .t6-row').length; r.allWant = D.people.length;
+          t6Pick('closed'); r.closed = v.querySelectorAll('#t6List .t6-row').length; r.closedCalls = v.querySelectorAll('#t6List button[data-act="called"]').length; r.closedWant = D.people.filter(p => ['enrolled', 'missed', 'lost'].includes(p.phase)).length; r.missed = D.people.filter(p => p.phase === 'missed').length;
+          r.insideAll = fits('.t6-row *'); t6Pick('now');
+          t6OpenForm(); r.form = !document.getElementById('t6FormCard').hidden; r.pb = !document.getElementById('t6PbF').hidden; r.who = !document.getElementById('t6WhoF').hidden;
+          document.getElementById('t6Delay').checked = true; t6DelayChange(); document.getElementById('t6Rel').value = 'spouse'; t6RelChange();
+          r.pb2 = !document.getElementById('t6PbF').hidden; r.who2 = !document.getElementById('t6WhoF').hidden; r.clients = document.querySelectorAll('#t6Clients option').length; r.clientsWant = Math.min(3000, DATA.clients.list.length);
+          r.months12 = document.querySelectorAll('#t6BornM option').length;
+          r.formInside = fits('#t6Form *'); t6CloseForm();
+          return r; });
+        ok(t6.active && t6.rows === t6.want && t6.rows >= 4 && t6.strips === 12 * t6.rows && t6.keys === t6.rows && t6.calls === t6.rows && t6.selects === t6.rows, `${at}: #/t65 lists the ${t6.rows} people to act on, each with a strip, a date, Log a call and a stage`);
+        ok(t6.kpis === 4 && t6.months === 12, `${at}: four summary cards and the twelve months ahead`);
+        ok(t6.all === t6.allWant && t6.closed === t6.closedWant && t6.closed >= 3 && t6.closedCalls === t6.missed, `${at}: All shows everyone (${t6.all}); Done shows ${t6.closed}, a call to log only where the windows closed`);
+        ok(t6.inside && t6.insideAll && t6.formInside, `${at}: Turning 65, its rows and its form fit the screen`);
+        ok(t6.form && !t6.pb && !t6.who && t6.pb2 && t6.who2 && t6.months12 === 13 && t6.clients === t6.clientsWant && t6.clients > 10, `${at}: the form asks for Part B's month and the client only when they apply; the book's clients to pick from`);
+        const t6h = await page.evaluate(() => { location.hash = '#/'; applyRoute(); gotoView('welcome');
+          const W = document.documentElement.clientWidth, H = DATA.t65.home, box = document.getElementById('welT6');
+          const r = { shown: !box.hidden && !document.getElementById('welT6Lab').hidden, rows: box.querySelectorAll('.sch-row').length, want: H ? H.rows.length : -1,
+            fits: [...box.querySelectorAll('*')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1) };
+          _t6Show = 'all'; const a = box.querySelector('a.t6h-go'); if (a) { a.click(); r.went = document.querySelector('.view.active').id;
+            r.on = document.querySelector('#t6Show button[aria-pressed="true"]').dataset.k; }
+          return r; });
+        ok(t6h.shown && t6h.rows === t6h.want && t6h.rows === 4 && t6h.fits, `${at}: Home's Turning 65 card lists ${t6h.rows} people and fits the screen`);
+        ok(t6h.went === 'view-t65' && t6h.on === 'now', `${at}: a person on Home opens Turning 65 on Act now`);
         // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
         // 2025 notes the dispute open at Dec 31 that was paid in January
         const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();
@@ -331,7 +365,7 @@ async function openPage(browser, book, width, errors, scheme) {
         // any button; nothing runs off the paper; cards aren't cut across two pages and a table's header repeats on each;
         // the print heading says what it covers; each fits a few Letter pages.
         if (width > 500) {
-          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3]]) {
+          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4]]) {
             const hasBtn = await page.evaluate(([h, b]) => { location.hash = h; applyRoute(); const e = document.getElementById(b);
               window.dispatchEvent(new Event('beforeprint')); return !!e && !!e.getClientRects().length && /Print \/ PDF/.test(e.textContent); }, [hash, btn]);
             await page.emulateMedia({ media: 'print' });
@@ -377,7 +411,7 @@ async function openPage(browser, book, width, errors, scheme) {
             open: [...N.querySelectorAll('.navgroup:not(.collapsed)')].map(g => g.dataset.group),
             visible: [...N.querySelectorAll('.navgroup-items a')].filter(shown).length,
             homeOnTop: !!hit && !!hit.closest('a[data-view="welcome"]'),
-            clients: ['clients', 'referrals', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
+            clients: ['clients', 'referrals', 't65', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
           if (phone) { N.querySelector('.navgroup[data-group="taxes"] .navgroup-header').click();
             r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
           return r; }, width < 500);

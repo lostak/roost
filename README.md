@@ -123,7 +123,7 @@ your machine.
 - **A menu that stays short** — Home, Overview, Review and Follow-ups, then three sections: **Money** (Pay:
   month summary, pay calendar, Carrier Check, disputes, pay rates, chargeback watch; Production; Taxes & costs:
   taxes, Year-End & 1099, expenses, cash flow), **Book** (Book: value, retention, carrier scorecard, policies, audit; Outlook, with
-  goals, AEP & OEP, Ready to sell and the convention trip; Analysis) and **Clients** (clients, referrals, plan changes, always
+  goals, AEP & OEP, Ready to sell and the convention trip; Analysis) and **Clients** (clients, referrals, Turning 65, plan changes, always
   showing). One group is open at a time, on the phone too, and each has an overview page with a card per page.
   Search shows where each page sits ("Money › Pay") and finds pages by their group ("taxes"). Home's *Dig
   deeper* follows the same three sections. Old addresses still work (`#/cat-records` opens Book). Same as HiStak.
@@ -283,6 +283,20 @@ your machine.
   A move found here is the replacement everywhere else too: the client isn't "residual stopped, nothing has replaced
   it" on Follow-ups (they're listed under **Moved, not lost** with a note like "Moved to Med Supp with Aetna — not
   lost"), Chargeback watch says where they went, and they don't count against persistency or as a lapse.
+- **Turning 65: Medicare enrollment windows** — under Clients, the people about to come onto Medicare that you know
+  of: a client's spouse, family, a referral. Add a name and the month and year they were born (no full date of birth,
+  no Medicare number) and Roost works out their windows by Medicare's rules: Medicare from the 1st of the month they
+  turn 65 (the month before when the birthday is on the 1st); the seven-month Initial Enrollment Period, and the date
+  to sign up by for cover from the first day; Medigap open enrollment, six months from Part B, with no health
+  questions; the windows after an employer's cover when Part B is put off; the year's trial right after joining
+  Medicare Advantage at 65; and, once they've passed, the next AEP. Each person shows where they are (*In their
+  window*, *Medigap window*, *Talk now* from six months out, *Later*, *On employer cover*, *Windows closed*), the date
+  that matters, the next step in words and a twelve-month strip of their windows. *Log a call*, a stage (contacted,
+  appointment, enrolled in Medicare Advantage / a Supplement / Part D, not going ahead), Edit, Undo; someone in or
+  near a window with no call for 30 days is *due a call*. Act now / Later / Done / All, the year ahead month by
+  month, CSV, Print / PDF. The client they came through links to the client's page. **On Home**, a *Turning 65*
+  card lists who's in a window (closing soonest first) and who to talk to now; hidden when no one is. Saved in your
+  profile, on the desktop and the phones. `t65.js` is the same file in HiStak.
 - **Referrals & households** — under Clients, who sends you business and the households with a
   coverage gap. Note who referred a client (another client, or a source such as a doctor's office or a
   seminar) and which clients live together; the rest comes from your statements. **Who sends you business**:
@@ -404,6 +418,8 @@ your machine.
 ![Carrier scorecard: five of six carriers graded, four Strong, Mutual of Omaha to watch for residual 27 payments behind, each carrier's marks, pay and advances at risk](docs/screenshot-scorecard.png)
 
 ![Ready to sell: plan year 2027, AHIP and two carriers certified, Wellcare past due, the Texas license up for renewal in January](docs/screenshot-ready.png)
+
+![Turning 65: four people in an enrollment window, two to talk to now, the year ahead, and each person's windows with the date that matters](docs/screenshot-t65.png)
 
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
@@ -692,6 +708,7 @@ switching views lands at the top of the new one.
 | **Carrier Scorecard** | Each carrier marked on clients who stay, advances kept, paying right and on time, and answering disputes, with a grade and a verdict, what it pays you, what could still come back, and links to the pages behind it; a side-by-side table. Print / PDF or CSV. |
 | **Ready to Sell** | The plan year's AHIP and each carrier's certification (the Medicare Advantage and Part D carriers from your statements), done by October 1, plus state licenses and E&O with their renewal dates; Mark done, Not selling, Renewed, Undo; a Home card for what's due. Print / PDF or CSV. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
+| **Turning 65** | The people about to come onto Medicare: from the month each one turns 65, when to talk, when to sign up for cover from the first day, when the window closes and how long Medigap comes with no health questions; Log a call, stages, a Home card for who's in a window. CSV, print. |
 | **Referrals** | Who referred whom (a client or a source) and what those clients have paid you, referrals to thank, the clients most worth asking, and households: each member's lines and the ones another member has that they don't. CSVs. |
 | **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |
 | **Plan Changes** | Clients who moved to a new plan or carrier, by year: the new commission or renewal, any chargeback on the old policy, the residual a year before and after, like-plan changes paid as new that a carrier may adjust, carrier to carrier, by carrier. CSV. |
