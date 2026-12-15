@@ -59,7 +59,7 @@ assert.ok(/Chart\.defaults\.layout\.padding=\{[^}]*right:34/.test(html),
 // Dev bug reports carry the exact commit the reporter's server is running on.
 const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
 assert.ok(/GIT_VERSION/.test(server) && /rev-parse/.test(server), 'server computes its running git commit'); n++;
-assert.ok(/if \(o\.dev\) message \+=/.test(server), 'dev reports are stamped with the running commit server-side'); n++;
+assert.ok(/if \(o\.dev && devAvailable\(\) && process\.env\.DEV_UNLOCKED === '1'\) message \+=/.test(server), 'dev reports (from an unlocked server only) are stamped with the running commit server-side'); n++;
 assert.ok(/dev:_devUnlocked/.test(html), 'client flags dev submissions so the server can stamp the commit'); n++;
 
 // The Book & Clients overview tile does not show the (confusing) households sub-count.

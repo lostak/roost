@@ -524,17 +524,18 @@ app sets this to your Roost folder).
 
 ### Contact / feedback
 
-The in-app Contact form sends bug reports and feature requests to the Roost
-project (so issues reach the maintainer). Roost ships **no webhook secret** — a
-public repo can't safely hold one (GitHub blocks it and Slack auto-revokes leaked
-webhooks) — so it relays submissions to a no-code catch-hook (a Make webhook) that
-forwards them to the project's Slack. The catch-hook URL isn't a secret; the real
-Slack URL lives inside Make. If you'd rather keep feedback on your own side, copy
-`.env.example` to `.env` (gitignored) and either point `FEEDBACK_RELAY_BUG` /
-`FEEDBACK_RELAY_FEATURE` at your own catch-hooks, or set your own Slack/Discord
-Incoming Webhook directly via `CONTACT_WEBHOOK_BUG` / `CONTACT_WEBHOOK_FEATURE`
-(or a single `CONTACT_WEBHOOK` for both). Either way, submissions are also saved
-locally to `feedback.jsonl`.
+The in-app Contact form saves every bug report and feature request to `feedback.jsonl` on your
+computer. Roost's source ships **no** feedback destination (it's a public repo, so anything in the
+source can be used by anyone). To have submissions sent on, set a destination in the gitignored
+`.env` in your Roost folder: double-click **Set-Private-Settings.bat** (or run
+`node localsecrets.js setup`) and paste a catch-hook URL per toggle (`FEEDBACK_RELAY_BUG` /
+`FEEDBACK_RELAY_FEATURE`, e.g. a Make webhook that forwards to Slack), or set your own Slack/Discord
+Incoming Webhook directly via `CONTACT_WEBHOOK_BUG` / `CONTACT_WEBHOOK_FEATURE` (or a single
+`CONTACT_WEBHOOK` for both); see `.env.example`. With nothing set, the form says it saved the
+message here and offers **Email it** (a prefilled email, addressed to `CONTACT_EMAIL` if set) and
+**Copy message**. Developer mode (pads your own messages so they stand out in Slack) only appears on a
+computer whose `.env` holds `DEV_UNLOCK_HASH`, an scrypt hash the same script makes; the password
+itself is never stored. See [SECURITY.md](SECURITY.md).
 
 ## Convention points
 
@@ -590,6 +591,8 @@ Inside the repository:
 ```
 roost/
   server.js  parser.js  pdftext.js  aggregate.js  clients.js  ai.js  xlsxlite.js  index.html
+  localsecrets.js       private settings (feedback webhooks, developer password hash) read from .env
+  Set-Private-Settings.bat   double-click to write those settings to .env
   test/                 zero-dependency test suites (npm test)
   desktop/              the Windows app (Electron wrapper around server.js)
   android/              the Android app (WebView around the Roost Mobile build)
@@ -709,6 +712,9 @@ install. If this repo is made private, the update feeds stop working and need a 
   Roost through a domain name pointed at your computer (DNS rebinding: only IP addresses, one-word
   machine names, `*.localhost`, `*.local`, `*.ts.net` and names you add to `config.json`
   `"allowed_hosts"` are answered), and can't frame it. See `localguard.js`.
+- **No secrets in the source.** Feedback webhook URLs and the developer password live only in your
+  gitignored `.env` (the password as an scrypt hash, checked with a constant-time compare and capped
+  at 10 wrong tries per 10 minutes). See [SECURITY.md](SECURITY.md).
 - **Phone sync.** If you set `mobile_sync_dir`, `roost-sync.json.gz` (statement numbers, client
   names, and settings; no PDFs, paths or API key) is written to that folder and synced by your cloud
   provider. On the phone it's stored in Roost's private app storage.
@@ -780,6 +786,9 @@ credit, split shares, downline-only-in-combined, and existing business on short 
 and `ui-wiring` — static checks over `index.html` that every click target resolves to a real
 view/element, in-page scrolling is header-aware, and the home page's hero, trip card, and KPIs
 navigate, plus the client search's matching (names, policy numbers, carriers, products, typos). Both release workflows run `npm test` before building.
+
+`secrets` checks that no webhook URL or password is in the source, that feedback goes only where `.env` says
+(and is saved with an email / copy fallback otherwise), and that developer mode needs the hashed password.
 
 `sweep` is the route sweep: it opens every view of the real page at 390px (a phone) and 1360px (a desktop) on
 the demo book, and on a two-statement book for the empty states, and fails on a page error, sideways scrolling,

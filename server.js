@@ -39,6 +39,7 @@ const { sanitizeState: sanitizeFollowups } = require('./followups.js');
 const { sanitizeTargets: sanitizeSeasonTargets } = require('./seasons.js');
 const referrals = require('./referrals.js');
 const disputes = require('./disputes.js');
+const localsecrets = require('./localsecrets.js');
 
 // APP_DIR holds the code and index.html. HERE is the data folder (config.json, .parse_cache.json, .env);
 // they're the same folder when run with Start-Roost.bat. The Windows app sets ROOST_HOME to the user's
@@ -616,22 +617,13 @@ function handleAiKey(req, res) {
 }
 
 // ---- contact / feedback ----
-// Saves a bug report or feature request to feedback.jsonl (stays on this machine) and,
-// if CONTACT_WEBHOOK is set in the environment, also forwards it there. The recipient
-// address is never in the code — it lives in the webhook's destination / CONTACT_EMAIL env.
-// Roost is a PUBLIC repo, so it ships NO webhook secret — GitHub blocks Slack URLs in repos,
-// and Slack auto-revokes any that leak. Instead, Contact-form feedback is relayed to a public
-// catch-hook (a Make/Pipedream/Zapier webhook, or a hosted endpoint) that forwards it to Slack.
-// A self-hoster can override this with the FEEDBACK_RELAY* env vars below, or set their own
-// CONTACT_WEBHOOK_BUG / CONTACT_WEBHOOK_FEATURE / CONTACT_WEBHOOK to post to THEIR OWN
-// Slack/Discord directly instead of relaying.
-// Interim relay targets: public "catch-hook" URLs (e.g. a Make / Pipedream / Zapier webhook)
-// that forward to Slack. These are NOT secrets — the real Slack URL lives inside the no-code
-// tool — so they're safe to ship. The toggle picks the hook, so each can feed its own channel.
-// Override via env (FEEDBACK_RELAY_BUG / FEEDBACK_RELAY_FEATURE, or a single FEEDBACK_RELAY for
-// both). A value left as a <...> placeholder counts as unset, so feedback just saves locally.
-const RELAY_BUG     = process.env.FEEDBACK_RELAY_BUG     || process.env.FEEDBACK_RELAY || 'https://hook.us2.make.com/mq1ox3k0kzukdiooomoqw3187tkdi4na';
-const RELAY_FEATURE = process.env.FEEDBACK_RELAY_FEATURE || process.env.FEEDBACK_RELAY || 'https://hook.us2.make.com/37aojsbpukjjft4nthglj7olc44u3w9x';
+// Saves a bug report or feature request to feedback.jsonl (stays on this machine) and, when this install has a
+// destination set up, forwards it. Roost is a PUBLIC repo, so NO destination ships in the source: the catch-hook
+// (FEEDBACK_RELAY_BUG / _FEATURE / FEEDBACK_RELAY, e.g. a Make webhook that posts to Slack) or a direct webhook
+// (CONTACT_WEBHOOK_BUG / _FEATURE / CONTACT_WEBHOOK) lives in the gitignored .env or the environment; see
+// localsecrets.js and SECURITY.md. With none set, the Contact form offers to email or copy the message instead.
+const devAvailable = () => localsecrets.isHash(process.env.DEV_UNLOCK_HASH);
+const devGuesses = localsecrets.guessLimiter();
 
 function postJson(urlStr, obj) {
   const u = new URL(urlStr);
@@ -673,30 +665,26 @@ const GIT_VERSION = (function computeVersion() {
   } catch { return { commit: 'unknown', branch: '', line: 'unknown' }; }
 })();
 
+// Returns true when the entry was sent on (to a webhook or relay), false when nothing is set up here.
 function forwardContact(entry) {
-  // 1) If this install set its OWN webhook, post straight there (toggle picks the channel).
-  const direct = (entry.kind === 'feature'
-      ? process.env.CONTACT_WEBHOOK_FEATURE
-      : process.env.CONTACT_WEBHOOK_BUG)
-    || process.env.CONTACT_WEBHOOK;
+  const target = localsecrets.feedbackTarget(entry.kind);
+  if (!target) return false;
   try {
-    if (direct) {
+    if (target.mode === 'direct') {
+      // This install's OWN webhook (toggle picks the channel).
       const label = entry.kind === 'feature' ? 'Feature request' : 'Bug report';
       const who = entry.from_email || 'anonymous';
       // Renders anywhere: Slack reads "text", Discord "content", an email relay "to"/"subject".
       const text = (label + ' — via Roost\nFrom: ' + who + '\n\n' + (entry.message || '')).slice(0, 1900);
-      postJson(direct, Object.assign(
+      postJson(target.url, Object.assign(
         { content: text, text: text, to: process.env.CONTACT_EMAIL || null,
           subject: '[Roost ' + entry.kind + '] from ' + who }, entry));
-      return;
+    } else {
+      // The catch-hook for this kind; same payload as before, so an existing Make scenario keeps working.
+      postJson(target.url, { kind: entry.kind, message: entry.message, email: entry.from_email, source: 'Roost' });
     }
-    // 2) Otherwise relay to the catch-hook for this kind (no secret shipped).
-    const relay = entry.kind === 'feature' ? RELAY_FEATURE : RELAY_BUG;
-    if (relay && !relay.includes('<')) {
-      postJson(relay, { kind: entry.kind, message: entry.message,
-        email: entry.from_email, source: 'Roost' });
-    }
-  } catch {}
+    return true;
+  } catch { return false; }
 }
 function handleContact(req, res) {
   const chunks = []; let size = 0;
@@ -710,11 +698,15 @@ function handleContact(req, res) {
       if (message.length < 3) return sendJson(res, 400, { status: 'error', message: 'Please include a short description.' });
       // Dev reports carry the exact commit this server is running on, so whoever picks up the
       // report knows the precise code state the bug was seen on. (Authoritative: read server-side.)
-      if (o.dev) message += `\n\nRunning: ${GIT_VERSION.line}`;
+      if (o.dev && devAvailable() && process.env.DEV_UNLOCKED === '1') message += `\n\nRunning: ${GIT_VERSION.line}`;
       const entry = { at: new Date().toISOString(), kind, message, from_email: String(o.email || '').slice(0, 200).trim(), version: GIT_VERSION.line };
       try { fs.appendFileSync(path.join(HERE, 'feedback.jsonl'), JSON.stringify(entry) + '\n'); } catch {}
-      forwardContact(entry);
-      return sendJson(res, 200, { status: 'ok', message: 'Thanks — your ' + (kind === 'feature' ? 'request' : 'report') + ' was saved.' });
+      const what = kind === 'feature' ? 'request' : 'report';
+      if (forwardContact(entry)) return sendJson(res, 200, { status: 'ok', forwarded: true, message: 'Thanks — your ' + what + ' was sent.' });
+      // Nowhere to send it from this computer: it's saved locally, and the page offers email / copy.
+      return sendJson(res, 200, { status: 'ok', forwarded: false, email_to: String(process.env.CONTACT_EMAIL || '').trim(),
+        subject: '[Roost ' + kind + ']' + (entry.from_email ? ' from ' + entry.from_email : ''),
+        message: 'Saved on this computer. Roost isn’t set up to send it from here, so email it or copy it below.' });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
     }
@@ -1006,10 +998,12 @@ const server = http.createServer((req, res) => {
       // Not persisted — it's a per-request lens, so a shared config.json stays untouched.
       const cfg = { ...loadConfig(), holder: params.get('holder') || '__all__' };
       const summary = buildSummary(records, cfg);
-      summary.dev_unlocked = process.env.DEV_UNLOCKED === '1';   // persisted dev-messaging state
+      summary.dev_available = devAvailable();                                   // a developer password is set up here
+      summary.dev_unlocked = summary.dev_available && process.env.DEV_UNLOCKED === '1';   // persisted dev-messaging state
       return send(res, 200, 'application/json', JSON.stringify(summary));
     }
-    // Developer messaging unlock (Roost, local). Correct password persists DEV_UNLOCKED=1 to .env so
+    // Developer messaging unlock (Roost, local). Only exists when this computer's .env has DEV_UNLOCK_HASH (an scrypt
+    // hash; the password itself is never stored or in source). The right password persists DEV_UNLOCKED=1 to .env so
     // it survives restarts; while on, Contact submissions get attention padding (see index.html).
     if (url === '/api/dev-unlock' && req.method === 'POST') {
       const chunks = []; let size = 0;
@@ -1019,7 +1013,12 @@ const server = http.createServer((req, res) => {
         try {
           const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
           if (o.action === 'lock') { upsertEnvVar('DEV_UNLOCKED', null); delete process.env.DEV_UNLOCKED; return sendJson(res, 200, { status: 'ok', unlocked: false }); }
-          if (o.password === 'RoostDeveloperPassword') { upsertEnvVar('DEV_UNLOCKED', '1'); process.env.DEV_UNLOCKED = '1'; return sendJson(res, 200, { status: 'ok', unlocked: true }); }
+          if (!devAvailable()) return sendJson(res, 200, { status: 'ok', unlocked: false, available: false, message: 'Developer mode isn’t set up on this computer.' });
+          if (devGuesses.blocked()) return sendJson(res, 429, { status: 'error', unlocked: false, message: 'Too many wrong passwords. Try again in a few minutes.' });
+          if (localsecrets.verifyPassword(typeof o.password === 'string' ? o.password : '', process.env.DEV_UNLOCK_HASH)) {
+            devGuesses.reset(); upsertEnvVar('DEV_UNLOCKED', '1'); process.env.DEV_UNLOCKED = '1'; return sendJson(res, 200, { status: 'ok', unlocked: true });
+          }
+          devGuesses.miss();
           return sendJson(res, 200, { status: 'ok', unlocked: false, message: 'Incorrect password.' });
         } catch (e) { return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) }); }
       });
