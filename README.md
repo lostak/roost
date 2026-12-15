@@ -122,7 +122,7 @@ your machine.
   row. Same layout as HiStak.
 - **A menu that stays short** — Home, Overview, Review and Follow-ups, then three sections: **Money** (Pay:
   month summary, pay calendar, Carrier Check, disputes, pay rates, chargeback watch; Production; Taxes & costs:
-  taxes, Year-End & 1099, expenses, cash flow), **Book** (Book: value, retention, policies, audit; Outlook, with
+  taxes, Year-End & 1099, expenses, cash flow), **Book** (Book: value, retention, carrier scorecard, policies, audit; Outlook, with
   goals, AEP & OEP and the convention trip; Analysis) and **Clients** (clients, referrals, plan changes, always
   showing). One group is open at a time, on the phone too, and each has an overview page with a card per page.
   Search shows where each page sits ("Money › Pay") and finds pages by their group ("taxes"). Home's *Dig
@@ -228,6 +228,16 @@ your machine.
   each policy with its own history; Pay rates compares it with the carrier's other policies. CSV for the
   schedule and for the list; Home flags pay under the rate or a cut for this plan year. `rates.js` is the
   same file in HiStak.
+- **Carrier scorecard: which carriers are good to you** — under Book, each carrier you write with marked out of 100 on
+  what happens after the sale, from your own statements: **Clients stay** (the share of its policies still paying
+  residual; a client who moved to a new plan isn't lost), **Advances kept** (the share of the advances paid at least
+  90 days ago that it charged back), **Pays right** (Carrier Check's residual to chase against the policies paying
+  now), **Pays on time** (the Pay calendar's missed, late and low months over the last year) and **Answers
+  disputes** (the share of your disputes it paid, less for slow answers). Carriers with three or more policies get
+  a grade (A 85+, B 70+, C 55+, D) and a verdict (Strong, Fine, Watch), with what each pays you (residual a year and
+  its share of yours, new business this year against last, the average advance), what could still come back, notes
+  on the best and worst of it (and a warning when one carrier is half your residual), and links to the pages
+  behind it. All / Strong / Watch, a side-by-side table on a desktop, CSV. `scorecard.js` is the same file in HiStak.
 - **Chargeback watch: advances a carrier could still take back** — under Money › Pay, every policy whose initial
   commission isn't fully earned yet, as of your newest statement. Medicare Advantage and Part D: all of it for the
   first three months of the plan (rapid disenrollment; AEP sales count from January), then the months left in the
@@ -378,6 +388,8 @@ your machine.
 | Overview | By Carrier | Book Value |
 |---|---|---|
 | ![Overview: this week's digest and what changed since last month](docs/screenshot-overview.png) | ![By Carrier: income stacked by carrier](docs/screenshot-carriers.png) | ![Book Value: what the book is worth and why](docs/screenshot-value.png) |
+
+![Carrier scorecard: five of six carriers graded, four Strong, Mutual of Omaha to watch for residual 27 payments behind, each carrier's marks, pay and advances at risk](docs/screenshot-scorecard.png)
 
 ![Month summary: a month's pay for your books, by carrier and statement, with the year to date](docs/screenshot-month.png)
 
@@ -663,6 +675,7 @@ switching views lands at the top of the new one.
 | **By Carrier** | Residual and new business broken out per carrier, ranked by total. |
 | **Downline** | Override production from agents on your roster, over time and by carrier. |
 | **Projections** | Annualized run-rates plus interactive sliders for retention, growth, conversion, renewals, and chargebacks to model future income. |
+| **Carrier Scorecard** | Each carrier marked on clients who stay, advances kept, paying right and on time, and answering disputes, with a grade and a verdict, what it pays you, what could still come back, and links to the pages behind it; a side-by-side table. CSV. |
 | **Policies** | Searchable per-policy residual tracker with year-by-year payment history; **CSV** downloads the rows you've filtered to (e.g. every Humana Medicare Advantage policy, as a call list). |
 | **Referrals** | Who referred whom (a client or a source) and what those clients have paid you, referrals to thank, the clients most worth asking, and households: each member's lines and the ones another member has that they don't. CSVs. |
 | **Follow-ups** | Who to call and why: MA in the 90-day window, fresh chargebacks, stopped residual, cross-sell. Done / Snooze / Undo, filters, CSV; the red badge counts the urgent calls. |

@@ -11,6 +11,7 @@ const { buildPayCalendar } = require('./paycal.js');
 const { buildSwitches, applyMoves, movedList } = require('./switches.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
+const { buildScorecard } = require('./scorecard.js');
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const num = x => (x == null ? 0 : Number(x));
 
@@ -2468,7 +2469,7 @@ function buildSummary(allRecords, config) {
   // saved in the profile. Carrier Check rows on a policy with an open dispute say so.
   const disputes = buildDisputes(records, latestDate, { state: (config.profile || {}).disputes, today: config.today, pols, check: carrierCheck });
   linkDisputes(carrierCheck, disputes);
-  return {
+  const summary = {
     generated: new Date().toISOString().slice(0, 19),
     all_years: allYears,
     maturity,
@@ -2526,6 +2527,10 @@ function buildSummary(allRecords, config) {
       latest_total: latestPending ? latestPending.pending_total : 0,
     },
   };
+  // Carrier scorecard (scorecard.js): each carrier marked on whether clients stay, advances are kept, it pays right,
+  // on time, and answers disputes, from what the pages above worked out.
+  summary.scorecard = buildScorecard(pols, latestDate, { check: carrierCheck, paycal: summary.paycal, cbwatch: summary.cbwatch, disputes });
+  return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.
 const ONB_SKIPPABLE = ['history', 'prefs', 'goal'];
