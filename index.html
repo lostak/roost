@@ -6181,7 +6181,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -8999,7 +8999,7 @@ function renderT6Home(){
 (function wireT6Home(){
   // every line opens Turning 65, on Act now
   const box=document.getElementById('welT6'); if(!box) return;
-  box.addEventListener('click',e=>{ const a=e.target.closest('a.t6h-go, a.t6h-open'); if(!a) return; e.preventDefault(); _t6Show='now'; gotoView('t65'); });
+  box.addEventListener('click',e=>{ const a=e.target.closest('a.t6h-go, a.t6h-open'); if(!a) return; e.preventDefault(); gotoView('t65'); t6Pick('now'); });
 })();
 
 // ================= PAY RATES =================

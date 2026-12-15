@@ -337,6 +337,11 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(t6.all === t6.allWant && t6.closed === t6.closedWant && t6.closed >= 3 && t6.closedCalls === t6.missed, `${at}: All shows everyone (${t6.all}); Done shows ${t6.closed}, a call to log only where the windows closed`);
         ok(t6.inside && t6.insideAll && t6.formInside, `${at}: Turning 65, its rows and its form fit the screen`);
         ok(t6.form && !t6.pb && !t6.who && t6.pb2 && t6.who2 && t6.months12 === 13 && t6.clients === t6.clientsWant && t6.clients > 10, `${at}: the form asks for Part B's month and the client only when they apply; the book's clients to pick from`);
+        // a client a person came through opens the client's page, and Back returns to Turning 65
+        const t6c = await page.evaluate(() => { location.hash = '#/t65'; applyRoute(); t6Pick('all');
+          const a = document.querySelector('#t6List a.t6-cli'); if (!a) return {}; a.click();
+          return { went: document.querySelector('.view.active').id, back: document.getElementById('cliBack').textContent }; });
+        ok(/^view-clients?$/.test(t6c.went) && /Turning 65/.test(t6c.back), `${at}: a person's client opens the client page, with Back to Turning 65 (${t6c.back})`);
         const t6h = await page.evaluate(() => { location.hash = '#/'; applyRoute(); gotoView('welcome');
           const W = document.documentElement.clientWidth, H = DATA.t65.home, box = document.getElementById('welT6');
           const r = { shown: !box.hidden && !document.getElementById('welT6Lab').hidden, rows: box.querySelectorAll('.sch-row').length, want: H ? H.rows.length : -1,
@@ -345,7 +350,7 @@ async function openPage(browser, book, width, errors, scheme) {
             r.on = document.querySelector('#t6Show button[aria-pressed="true"]').dataset.k; }
           return r; });
         ok(t6h.shown && t6h.rows === t6h.want && t6h.rows === 4 && t6h.fits, `${at}: Home's Turning 65 card lists ${t6h.rows} people and fits the screen`);
-        ok(t6h.went === 'view-t65' && t6h.on === 'now', `${at}: a person on Home opens Turning 65 on Act now`);
+        ok(t6h.went === 'view-t65' && t6h.on === 'now', `${at}: a person on Home opens Turning 65 on Act now (${t6h.went}, ${t6h.on})`);
         // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
         // 2025 notes the dispute open at Dec 31 that was paid in January
         const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();
