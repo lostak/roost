@@ -249,6 +249,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id };
       });
     },
+    '/api/lapses': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.lapses.applyAction(profile.lapses, o);
+        if (core.lapses.isEmptyState(r.state)) delete profile.lapses; else profile.lapses = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id };
+      });
+    },
     '/api/plan': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

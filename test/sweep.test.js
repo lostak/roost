@@ -469,6 +469,51 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(pqh.went === 'view-prospects' && pqh.form && /^Edit: /.test(pqh.title), `${at}: a line on Home opens that prospect (${pqh.title})`);
         ok(pqh.fu === pqh.fuWant && pqh.fu >= 3 && pqh.fuWent === 'view-prospects' && pqh.fuForm, `${at}: Follow-ups lists the ${pqh.fu} prospect calls due, each opening the prospect`);
         ok(pqh.t6 === pqh.t6Want && pqh.t6 >= 2 && pqh.t6Add >= 3, `${at}: Turning 65 links the ${pqh.t6} people on Prospects and offers to add the rest`);
+        // Lapses on Retention (#/retention): To work lists the lapses nobody has worked and the save call due, each with
+        // Save call / No answer / Saved or gone; Booked, Done and All switch the list; a reason narrows it; the cohort table
+        // switches between month written, carrier and line; the form shows the day only for a save call and the reason only
+        // for gone; a client opens their page with Back to Retention; everything fits. Follow-ups lists the save call due and
+        // links its Residual stopped / Chargeback calls here.
+        const lp = await page.evaluate(() => { location.hash = '#/retention'; applyRoute();
+          const W = document.documentElement.clientWidth, D = DATA.lapses, v = document.getElementById('view-retention');
+          const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
+          const n = sel => v.querySelectorAll(sel).length, hid = id => document.getElementById(id).hidden;
+          const want = k => D.lapses.filter(x => k === 'work' ? x.recent && (x.status === 'open' || x.due_now) : k === 'booked' ? (x.status === 'call' || x.status === 'tried') && !x.due_now
+            : k === 'done' ? x.status === 'saved' || x.status === 'gone' : true).length;
+          const r = { active: v.classList.contains('active'), rows: n('#lpList .lp-row'), want: want('work'), calls: n('#lpList button[data-act="call"]'), first: (v.querySelector('#lpList .lp-row .rd-pill') || {}).textContent,
+            sum: document.getElementById('lpSum').textContent, why: n('#lpWhy .lp-why-b'), whyWant: D.by_reason.length, years: n('#lpYears tbody tr'), months: n('#lpCohort tbody tr'), monthsWant: D.cohorts.by_month.length,
+            foot: n('#lpCohort tfoot tr'), inside: fits('#lpListCard *') && fits('#lpCohortCard *') && fits('#lpWhyCard *') };
+          lpPick('booked'); r.booked = n('#lpList .lp-row'); r.bookedWant = want('booked');
+          lpPick('done'); r.done = n('#lpList .lp-row'); r.doneWant = want('done'); r.details = n('#lpList button[data-act="log"]'); r.insideDone = fits('#lpListCard *');
+          lpPick('all'); r.all = n('#lpList .lp-row'); r.allWant = D.lapses.length;
+          v.querySelector('#lpWhy .lp-why-b').click(); r.byReason = n('#lpList .lp-row'); r.byReasonWant = D.lapses.filter(x => x.reason === D.by_reason[0].key).length;
+          r.filterNote = !!v.querySelector('#lpListHint button[data-act="clearreason"]'); v.querySelector('#lpListHint button[data-act="clearreason"]').click(); r.cleared = n('#lpList .lp-row') === r.all;
+          v.querySelector('#lpDim button[data-k="carrier"]').click(); r.carriers = n('#lpCohort tbody tr'); r.carriersWant = D.cohorts.by_carrier.length; r.insideCo = fits('#lpCohortCard *');
+          v.querySelector('#lpDim button[data-k="line"]').click(); r.lines = n('#lpCohort tbody tr'); r.linesWant = D.cohorts.by_line.length;
+          v.querySelector('#lpDim button[data-k="month"]').click();
+          lpPick('work'); v.querySelector('#lpList button[data-act="call"]').click();
+          r.form = !hid('lpFormCard'); r.callForm = [document.getElementById('lpOutcome').value, hid('lpOnF'), hid('lpReasonF')]; r.formInside = fits('#lpForm *');
+          const o = document.getElementById('lpOutcome'); o.value = 'gone'; o.dispatchEvent(new Event('change', { bubbles: true })); r.goneForm = [hid('lpOnF'), hid('lpReasonF'), document.getElementById('lpReason').options.length];
+          v.querySelector('#lpForm button[data-act="cancel"]').click(); r.closed = hid('lpFormCard');
+          return r; });
+        ok(lp.active && lp.rows === lp.want && lp.rows >= 3 && lp.calls === lp.rows && /Call today|Call was due/.test(lp.first) && /lost in the last year/.test(lp.sum), `${at}: #/retention lists the ${lp.rows} lapses to work, the save call due first, each with Save call`);
+        ok(lp.booked === lp.bookedWant && lp.booked >= 2 && lp.done === lp.doneWant && lp.done >= 2 && lp.details === lp.done && lp.all === lp.allWant, `${at}: Booked (${lp.booked}), Done (${lp.done}, with Details) and All (${lp.all}) switch the list`);
+        ok(lp.why === lp.whyWant && lp.why >= 3 && lp.byReason === lp.byReasonWant && lp.byReason >= 1 && lp.filterNote && lp.cleared, `${at}: ${lp.why} reasons, each narrowing the list (and back)`);
+        ok(lp.years >= 2 && lp.months === lp.monthsWant && lp.months >= 12 && lp.foot === 1 && lp.carriers === lp.carriersWant && lp.carriers >= 5 && lp.lines === lp.linesWant, `${at}: what lapses cost by year; still paying at 3/6/12 months by month (${lp.months}), carrier (${lp.carriers}) and line (${lp.lines})`);
+        ok(JSON.stringify([lp.form, lp.callForm, lp.goneForm[0], lp.goneForm[1], lp.goneForm[2] >= 9, lp.closed]) === JSON.stringify([true, ['call', false, true], true, false, true, true]),
+          `${at}: Save call opens the form with the day to call; Gone asks why; Cancel closes it`);
+        ok(lp.inside && lp.insideDone && lp.insideCo && lp.formInside, `${at}: the lapses, the cohort table, the reasons and the form fit the screen`);
+        const lpc = await page.evaluate(() => { location.hash = '#/retention'; applyRoute(); lpPick('work');
+          const a = document.querySelector('#lpList a.lp-cli'); a.click();
+          const r = { went: document.querySelector('.view.active').id, back: document.getElementById('cliBack').textContent };
+          location.hash = '#/followups'; applyRoute(); fuFilter('save');
+          r.fu = document.querySelectorAll('#fuList .fu-k-save').length; r.fuWant = DATA.lapses.followups.filter(f => f.status === 'open').length;
+          const fa = document.querySelector('#fuList .fu-k-save a.fu-lp-a'); if (fa) { fa.click(); r.fuWent = document.querySelector('.view.active').id; r.fuForm = !document.getElementById('lpFormCard').hidden; lpCloseForm(); }
+          location.hash = '#/followups'; applyRoute(); fuFilter('all');
+          r.links = document.querySelectorAll('#fuList .fu-k-lapse a.fu-lp-a, #fuList .fu-k-chargeback a.fu-lp-a').length;
+          return r; });
+        ok(/^view-clients?$/.test(lpc.went) && /Retention/.test(lpc.back), `${at}: a lapse's client opens their page, with Back to Retention (${lpc.back})`);
+        ok(lpc.fu === lpc.fuWant && lpc.fu >= 1 && lpc.fuWent === 'view-retention' && lpc.fuForm && lpc.links >= 1, `${at}: Follow-ups lists the save call due (opening the lapse) and links ${lpc.links} of its own calls to Retention`);
         // Year-End (#/yearend/2026): the Carrier disputes card, what came back by carrier and what's still open, fits the screen;
         // 2025 notes the dispute open at Dec 31 that was paid in January
         const ye = await page.evaluate(() => { location.hash = '#/yearend/2026'; applyRoute();

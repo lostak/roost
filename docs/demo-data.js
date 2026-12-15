@@ -299,6 +299,23 @@ const DEMO_PROSPECTS = (() => {
   add({ name: 'Rita Mock', src: 'event', via: 'Library seminar' }, ago(160), [[{ action: 'stage', stage: 'lost', reason: 'timing', date: ago(150) }, ago(150)]]);
   return st;
 })();
+// A made-up save log on the demo book's lapses, set around today: a save call due today, one booked for next week, a
+// client who didn't answer, one saved and one gone to another agent. The rest are still to work.
+const DEMO_LAPSES = (() => {
+  const { applyAction } = require('../lapses.js');
+  const d = new Date(), today = d.toISOString().slice(0, 10);
+  const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
+  const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
+  const L = buildSummary(recs, { convention_level: 'Gold' }).lapses.lapses;
+  let st = null;
+  const log = (x, o) => { if (x) st = applyAction(st, Object.assign({ action: 'log', id: x.id }, o), today).state; };
+  log(L[0], { outcome: 'call', on: today, date: ago(3), note: 'Her daughter said to call after lunch' });
+  log(L[2], { outcome: 'call', on: ahead(6), date: ago(1) });
+  log(L[3], { outcome: 'noanswer', date: ago(1) });
+  log(L[5], { outcome: 'saved', date: ago(9), note: 'Missed a draft; paid it by phone' });
+  log(L[6], { outcome: 'gone', reason: 'agent', date: ago(20) });
+  return st;
+})();
 // Two made-up income plans: a steadier year, and a bigger AEP with more Medicare Advantage and the agent's own
 // (made-up) Medicare Advantage pay for next year.
 const DEMO_PLAN = (() => {
@@ -307,6 +324,6 @@ const DEMO_PLAN = (() => {
   st = applyAction(st, { action: 'save', scenario: { name: 'Big AEP', n: { ma: 5, pdp: 3, ms: 6, dv: 2, ann: 2 }, aep: 3, months: 24, pay: { ma: { first: 650 } }, goal: 200000 } }).state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS };
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

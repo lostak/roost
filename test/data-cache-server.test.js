@@ -125,6 +125,7 @@ const shiftClock = (proc, ms) => new Promise(resolve => { proc.once('message', r
       ['/api/reviews', { action: 'log', client: 'Demo Client', outcome: 'kept' }],
       ['/api/plan', { action: 'save', scenario: { name: 'Demo plan', n: { ma: 3, ms: 2 }, aep: 3 } }],
       ['/api/prospects', { action: 'add', name: 'Demo Lead', src: 'event' }],
+      ['/api/lapses', { action: 'log', client: 'Demo Client', policy: 'D1', outcome: 'gone', reason: 'cost' }],
       ['/api/ai-key', { key: '' }],
       ['/api/dev-unlock', { action: 'lock' }],
       ['/api/contact', {}],
@@ -143,6 +144,7 @@ const shiftClock = (proc, ms) => new Promise(resolve => { proc.once('message', r
     ok(after.reviews && after.reviews.season && after.reviews.season.plan_year >= 2026, '... and the annual reviews built with it');
     eq(after.plan.scenarios.map(s => [s.id, s.name, s.n]), [['s1', 'Demo plan', { ma: 3, ms: 2 }]], '... and the income plan saved');
     eq(after.prospects.people.map(p => [p.name, p.src, p.stage]), [['Demo Lead', 'event', 'new']], '... and the prospect added');
+    ok(after.lapses && after.lapses.cohorts && after.lapses.totals, '... and the lapses built with it');
     // Organize: only applying it moves files, so only that drops the cache.
     eq(state(await sget('/api/organize')), undefined, 'Organize preview answered');
     eq(state(await sget('/api/data')), 'hit', 'an Organize preview changes nothing: still a hit');
