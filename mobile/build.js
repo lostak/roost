@@ -97,6 +97,8 @@ html = html.replace(chartTag, () => '<script>\n' + read(path.join(SRC, chartFile
 swaps.push('Chart.js inline');
 // The income planner's projection (plan.js, the same file the bundle runs) is loaded by the page too: inlined here.
 rep('<script src="plan.js"></script>', '<script>\n' + src('plan.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'plan.js inline');
+// The standard keys (hotkeys.js, the same file as HiStak's): inlined the same way.
+rep('<script src="hotkeys.js"></script>', '<script>\n' + src('hotkeys.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'hotkeys.js inline');
 // index.html declares one @font-face per weight (as HiStak), several per file, so each file is inlined ONCE: a small
 // script turns it into a blob: URL and adds the same @font-face rules pointing at it (Inter is not embedded four times).
 const faceRules = html.match(/@font-face\{[^}]*url\(vendor\/fonts\/[^)]+\.woff2\)[^}]*\}\n?/g) || [];
@@ -127,8 +129,8 @@ html = html.slice(0, firstInline) + runtime + '\n' + html.slice(firstInline);
 // Header: Sync button, export through the downloads capability.
 rep('<button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upload</button>',
   '<button class="btn" id="rmSyncBtn" onclick="RM.syncNow()" title="Sync from laptop" aria-label="Sync from laptop"><span class="rm-ic">&#8645;</span><span class="rm-lbl"> Sync</span></button>\n  <button class="btn tonal" onclick="openUpload()" title="Upload statements" aria-label="Upload statements"><span>&#8613;</span><span class="rm-lbl"> Upload</span></button>', 'appbar upload');
-rep('<button class="btn tonal" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>',
-  '<button class="btn tonal rm-desk" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>', 'appbar refresh');
+rep('<button class="btn tonal" id="refreshBtn" onclick="refreshNow()" title="Refresh (F5)" aria-label="Refresh" aria-keyshortcuts="F5 Control+R"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>',
+  '<button class="btn tonal rm-desk" id="refreshBtn" onclick="refreshNow()" title="Refresh (F5)" aria-label="Refresh" aria-keyshortcuts="F5 Control+R"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>', 'appbar refresh');
 rep('<a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></a>',
   '<button class="btn tonal rm-desk" onclick="RM.exportZip()" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></button>\n  <button class="btn ghost" onclick="RM.openSync()" title="Sync, export &amp; more" aria-label="Sync, export and more">&#9881;</button>', 'appbar export');
 rep('<button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour">',

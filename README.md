@@ -127,6 +127,15 @@ your machine.
   showing). One group is open at a time, on the phone too, and each has an overview page with a card per page.
   Search shows where each page sits ("Money › Pay") and finds pages by their group ("taxes"). Home's *Dig
   deeper* follows the same three sections. Old addresses still work (`#/cat-records` opens Book). Same as HiStak.
+- **Standard keys, right-click and rows that line up** — Ctrl+C / X / V / A / Z / Y work in every field and on any
+  selected text, and right-clicking a field or selected text gives Cut, Copy, Paste and Select all (greyed out when they
+  can't apply; the Windows app draws the same menu, as a browser does). **F5** or **Ctrl+R** (and the Refresh button)
+  fetch your numbers again and redraw them where you are: the same page, the same client, the same scroll and what's
+  typed in a search box, with no full reload (Ctrl+Shift+R still reloads everything). **Esc** closes the open dialog or
+  menu, **Enter** submits a one-line form, **Ctrl+F** or **/** goes to the page's search box (or Search where a page has
+  none), and none of these fire while you type in a field. Every row of a table or list is the same height as its
+  neighbours: long names and notes are cut with an ellipsis (full text on hover) instead of making some rows taller,
+  on a phone too. `hotkeys.js` and the row-height rules are the same as HiStak's.
 - **Little things** — download any chart as a PNG (hover the chart), click a
   summary KPI to jump to its detail section, a mobile back-to-top button, and a
   Contact / feedback form (bug reports & feature requests).
@@ -923,6 +932,17 @@ section of the demo book at a fixed clock, productFamily, the parser on the synt
 `test/money.test.js` and `test/fixtures/parity-golden.json` are byte-identical in both repos, so a change to a shared
 module fails the other repo's golden until it's ported: run `node test/parity.test.js --update`, review the diff, copy
 the golden across) and `smoke` (the real server on a free port with a throwaway Commissions folder of synthetic statement PDFs: the page, /api/data's totals against hand-worked figures, the cache, a write).
+
+`hotkeys` (the key map, when a key is typing rather than a shortcut, when Enter submits a form, the right-click menu's
+items and when each is greyed out; `hotkeys.js` and this test are byte-identical in Roost and HiStak), `keys` (Playwright,
+on the real page under its CSP: Copy puts the selection on the clipboard, Cut takes it out, Paste lands at the cursor,
+Select all selects exactly the field's text, Undo/Redo; each right-click menu item does its editing command and is
+greyed out when it can't apply; nothing blocks the right-click menu on any page; F5 / Ctrl+R / Refresh redraw new data
+in place, keeping the page, a client's page, the scroll and a typed search, and a failed refresh leaves the page as it
+was; Esc closes each dialog and menu, top one first; Enter submits; Ctrl+F and / find the search box; no shortcut fires
+while typing; the Windows app's menus) and `rows` (Playwright: every view at 1360px and 390px on the demo book with
+every fourth name made very long, and every table's and row list's rows measured: each is the same height as the rest
+of its kind; the lists are `test/fixtures/row-lists.js`, shared with HiStak).
 
 `secrets` checks that no webhook URL or password is in the source, that feedback goes only where `.env` says
 (and is saved with an email / copy fallback otherwise), and that developer mode needs the hashed password.

@@ -17,6 +17,7 @@
       "main.js",
       "preload.js",
       "selfupdate.js",
+      "menu.js",
       "core/**",
       "renderer/**",
       "build/**"

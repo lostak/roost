@@ -122,7 +122,7 @@ async function openPage(browser, book, width, errors, scheme) {
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id, plans: o.state.s }) }); }
       catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
     }
-    if (u.pathname === '/plan.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'plan.js')) });   // as server.js serves it
+    if (u.pathname === '/plan.js' || u.pathname === '/hotkeys.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });   // as server.js serves it
     if (u.pathname.startsWith('/vendor/')) {   // as server.js serves them
       const f = path.join(ROOT, u.pathname.slice(1));
       if (!f.startsWith(path.join(ROOT, 'vendor') + path.sep) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });

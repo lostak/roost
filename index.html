@@ -8,6 +8,7 @@
      dashboard works offline and no CDN is trusted. Chart.js is pinned by its Subresource Integrity hash. -->
 <script src="vendor/chart.umd-4.4.1.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="plan.js"></script>
+<script src="hotkeys.js"></script>
 <style>
 /* The fonts' weights are the ones the old Google Fonts link asked for (Inter 400-700, Space Grotesk 500-700, Roboto Mono
    400), one face each, exactly as HiStak's app.css: text drawn at 650/800/900 snaps to 700, the same in both apps. Each
@@ -1467,6 +1468,7 @@ body.dark .rangebar input[type=date]{color-scheme:dark}
 .spinner{width:36px;height:36px;border:4px solid var(--outline-var);border-top-color:var(--primary);
   border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
 @keyframes spin{to{transform:rotate(360deg)}}
+#refreshBtn.busy>span:first-child{display:inline-block;animation:spin .8s linear infinite}
 .tablecard{overflow-x:auto;max-width:100%}
 .tablecard table{min-width:max-content}
 .searchbox{font-family:inherit;font-size:14px;padding:10px 16px;border:1px solid var(--outline-var);
@@ -2261,6 +2263,50 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .kpis .kpi,.view,.cmdk,.cmdk-ov{animation:none!important}
   .card,.btn,.nav a{transition:none!important}
 }
+/* ==== consistent row heights: begin (the same block in Roost's index.html and HiStak's app.css; test/rows.test.js) ====
+   Bradley, Dec 18 2026: "lets keep consistent height between rows - across everything". Every row of a table, and of
+   a list of rows, is as tall as the rest of its kind: text that would wrap is cut with an ellipsis (or wraps inside the
+   lines its row has, then is cut), a sub-line one row lacks keeps its space, and each list's rows (and, on a phone, each
+   table's cards) take the height of the tallest, after the same cuts. */
+/* tables: one line per cell (and per sub-line), cut with an ellipsis */
+.view table tbody td{white-space:nowrap;max-width:30em;overflow:hidden;text-overflow:ellipsis}
+.view table tbody td :is(small,.hint,.chip,b,a,span){white-space:nowrap}
+.view table tbody td > :is(small,div){overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.view table tbody td a{max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
+.view table tbody td > a:only-child,.view table tbody td > b > a:only-child{display:inline-block}
+.view table tbody td small{font-size:11.5px;line-height:1.3;margin-top:2px}
+/* a sub-line: every row of the table keeps its space, so a row without one is as tall as a row with one */
+.view table:has(> tbody > tr > td > small) > tbody > tr:not(.tot,.emptyrow):not(:has(> td > small)) > td:first-child::after{content:"\a0";display:block;font-size:11.5px;line-height:1.3;margin-top:2px}
+/* the long explanations (Carrier Check, rates, plan changes): two lines, then cut; the chargeback rules: one */
+.view table tbody td.what > small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.9em}
+.view table tbody td :is(.sw-tags,.rt-chips){flex-wrap:nowrap;overflow:hidden}
+/* the CPA list's notes (they end in a link) and a referrer's clients (links): wrap inside their lines, then cut */
+.view table#yeCpaTable tbody td > small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;min-height:2.6em}
+.view table tbody td.ref-sent > .ref-sent-l{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.view table.cw-lines tbody td:is(.cw-rule,.cw-rec){white-space:nowrap;max-width:24em}
+.view table.rt-t tbody td.rt-y:not(:has(.rt-yrs + .rt-yrs))::after{content:"\a0";display:block;margin-top:6px;padding:2px 0;font-size:12.5px;line-height:normal}
+.view table tbody td > .pq-rate{display:flex}
+.view table.rt-t tbody td.rt-who:not(:has(.rt-chk))::after{content:"\a0";display:block;font-size:12px;margin-top:4px;line-height:normal}
+/* lists of rows: every row as tall as the tallest, after the cuts; a list's header row keeps its own height */
+:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
+:is(#healthComps,.ins-col,#refHh) > *{margin-top:0;margin-bottom:0}
+#healthComps{row-gap:14px}
+:is(.ins-col,#refHh){row-gap:12px}
+@media(min-width:641px){.ye-chk:has(> .ye-hdr){grid-template-rows:auto}}
+/* the Search palette: a result with a second line or without, the same height */
+#cmdkList .cmdk-item{white-space:nowrap;min-height:58px;box-sizing:border-box}
+#cmdkList .cmdk-item .cl-main{min-width:0;overflow:hidden}
+#cmdkList .cmdk-item :is(.cl-name,.cl-why){display:block;overflow:hidden;text-overflow:ellipsis}
+/* phone cards: each table's cards as tall as the tallest, after the cuts */
+@media(max-width:640px){
+  .view table.mcards > tbody,.view table.chk-t > tbody{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+  .view table.mcards td,.view table.chk-t td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+  #taxTable td,#monSumTable td{white-space:nowrap}
+  .view table:is(.pq-src,#yeCpaTable){table-layout:fixed}
+  .view table#yeCpaTable td:last-child{width:7.5em}
+  .view table.pq-src th{white-space:normal}
+}
+/* ==== consistent row heights: end ==== */
 </style>
 </head>
 <body>
@@ -2289,7 +2335,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   </h1>
   <button class="cmdk-trigger" onclick="openCmdk()" title="Search clients, policies &amp; views" aria-label="Search clients, policies and views"><span>&#9906;</span><span class="btlabel"> Search</span><kbd id="cmdkKbd">&#8984;K</kbd></button>
   <button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upload</button>
-  <button class="btn tonal" onclick="loadData(true)" title="Refresh" aria-label="Refresh"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>
+  <button class="btn tonal" id="refreshBtn" onclick="refreshNow()" title="Refresh (F5)" aria-label="Refresh" aria-keyshortcuts="F5 Control+R"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>
   <a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></a>
   <div id="phoneSyncWrap" style="position:relative;display:inline-flex">
     <button class="btn tonal" id="phoneSyncBtn" onclick="togglePhoneSync(event)" title="Phone sync: set where Roost auto-saves your phone file, or save a one-time copy" aria-label="Phone sync"><span>&#8645;</span><span class="btlabel"> Phone sync</span></button>
@@ -2356,7 +2402,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
       <button data-k="bug" class="on">Bug report</button><button data-k="feature">Feature request</button>
     </div>
     <textarea id="contactMsg" rows="5" placeholder="What happened?" style="width:100%;box-sizing:border-box;resize:vertical;padding:10px;border-radius:10px;border:1px solid var(--glass-brd);background:var(--surface-2);color:var(--on-surface);font-family:inherit;font-size:14px"></textarea>
-    <input id="contactEmail" type="text" placeholder="Your name or email (saved for next time)" style="width:100%;box-sizing:border-box;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid var(--glass-brd);background:var(--surface-2);color:var(--on-surface);font-size:14px">
+    <input id="contactEmail" data-enter="#contactSend" type="text" placeholder="Your name or email (saved for next time)" style="width:100%;box-sizing:border-box;margin-top:10px;padding:9px 10px;border-radius:10px;border:1px solid var(--glass-brd);background:var(--surface-2);color:var(--on-surface);font-size:14px">
     <div id="contactMsgOut" class="hint" style="min-height:18px;margin-top:8px" role="status" aria-live="polite"></div>
     <div id="contactAlt" hidden>
       <a class="btn" id="contactMail" href="#" rel="noopener">&#9993; Email it</a>
@@ -3089,8 +3135,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
           <h3 style="margin-top:0">&#128273; Turn on AI summaries &amp; chat</h3>
           <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's stored only on this computer (in your config) and used only when you click Summarize or Ask. The anomalies below work without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">console.anthropic.com</a>.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="aiKeyInput" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
-            <button class="btn" onclick="saveAiKey()">Save &amp; enable</button>
+            <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
+            <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
           </div>
           <p class="hint" id="aiKeyMsg" style="margin:10px 2px 0"></p>
         </div>
@@ -3701,7 +3747,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <div class="lbl-inline">Names / LLCs I'm paid under <span class="hint">&mdash; check only your own</span></div>
             <div id="convSelfBox" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px 18px"></div>
             <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-              <input id="convSelfExtra" aria-label="Add another name or LLC you are paid under" class="sel" style="width:230px" placeholder="Add another name / LLC">
+              <input id="convSelfExtra" aria-label="Add another name or LLC you are paid under" data-enter="#convSelfSave" class="sel" style="width:230px" placeholder="Add another name / LLC">
               <button class="btn tonal" id="convSelfSave" onclick="saveConventionSelf()"><span>&#128190;</span> Save my names</button>
               <span class="hint" id="convSelfMsg"></span>
             </div>
@@ -3726,7 +3772,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <label class="lbl-inline" for="goalYear">Year</label>
             <select id="goalYear" class="sel"></select>
             <label class="lbl-inline" for="goalInput">Net-paid goal $</label>
-            <input type="number" id="goalInput" class="numbox" min="0" step="1000" placeholder="e.g. 250000">
+            <input type="number" id="goalInput" data-enter="#goalSave" class="numbox" min="0" step="1000" placeholder="e.g. 250000">
             <button class="btn tonal" id="goalSave" onclick="saveGoal()"><span>&#128190;</span> Save goal</button>
             <span class="hint" id="goalSaveMsg" style="align-self:center"></span>
           </div>
@@ -3809,8 +3855,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="card sea-plan" id="seaPlan">
           <div class="sea-plan-head"><h3 id="seaPlanTitle">Target and pace</h3><span class="sea-status" id="seaStatus"></span></div>
           <div class="sea-form">
-            <label class="sea-field"><span>Applications</span><input type="number" id="seaTgtApps" class="numbox" min="0" step="1" inputmode="numeric" placeholder="e.g. 40"></label>
-            <label class="sea-field"><span>Initial commission $</span><input type="number" id="seaTgtComm" class="numbox" min="0" step="500" inputmode="numeric" placeholder="e.g. 15000"></label>
+            <label class="sea-field"><span>Applications</span><input type="number" id="seaTgtApps" data-enter="#seaSave" class="numbox" min="0" step="1" inputmode="numeric" placeholder="e.g. 40"></label>
+            <label class="sea-field"><span>Initial commission $</span><input type="number" id="seaTgtComm" data-enter="#seaSave" class="numbox" min="0" step="500" inputmode="numeric" placeholder="e.g. 15000"></label>
             <div class="sea-btns">
               <button class="btn tonal" id="seaSave" type="button"><span>&#128190;</span> Save target</button>
               <button class="btn ghost" id="seaSuggest" type="button" hidden></button>
@@ -3864,12 +3910,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
             <span class="hint" id="expSaveMsg" style="align-self:center"></span>
           </div>
           <div class="sliders cols3" style="grid-template-columns:1fr 1fr 1fr">
-            <div class="sl"><label for="exp_leads">Leads $</label><input type="number" class="numbox" id="exp_leads" min="0" step="100" style="width:100%"></div>
-            <div class="sl"><label for="exp_marketing">Marketing $</label><input type="number" class="numbox" id="exp_marketing" min="0" step="100" style="width:100%"></div>
-            <div class="sl"><label for="exp_eo">E&amp;O / licensing $</label><input type="number" class="numbox" id="exp_eo" min="0" step="50" style="width:100%"></div>
-            <div class="sl"><label for="exp_crm">CRM / software $</label><input type="number" class="numbox" id="exp_crm" min="0" step="50" style="width:100%"></div>
-            <div class="sl"><label for="exp_staff">Staff / VA $</label><input type="number" class="numbox" id="exp_staff" min="0" step="100" style="width:100%"></div>
-            <div class="sl"><label for="exp_other">Other $</label><input type="number" class="numbox" id="exp_other" min="0" step="50" style="width:100%"></div>
+            <div class="sl"><label for="exp_leads">Leads $</label><input type="number" class="numbox" id="exp_leads" data-enter="#expSave" min="0" step="100" style="width:100%"></div>
+            <div class="sl"><label for="exp_marketing">Marketing $</label><input type="number" class="numbox" id="exp_marketing" data-enter="#expSave" min="0" step="100" style="width:100%"></div>
+            <div class="sl"><label for="exp_eo">E&amp;O / licensing $</label><input type="number" class="numbox" id="exp_eo" data-enter="#expSave" min="0" step="50" style="width:100%"></div>
+            <div class="sl"><label for="exp_crm">CRM / software $</label><input type="number" class="numbox" id="exp_crm" data-enter="#expSave" min="0" step="50" style="width:100%"></div>
+            <div class="sl"><label for="exp_staff">Staff / VA $</label><input type="number" class="numbox" id="exp_staff" data-enter="#expSave" min="0" step="100" style="width:100%"></div>
+            <div class="sl"><label for="exp_other">Other $</label><input type="number" class="numbox" id="exp_other" data-enter="#expSave" min="0" step="50" style="width:100%"></div>
           </div>
         </div>
         <div class="kpis" id="expKpis"></div>
@@ -4104,9 +4150,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="card ref-rec" id="refRecCard">
           <h3>Note a referral or a household</h3>
           <div class="ref-form">
-            <label class="ref-field ref-who"><span>Client</span><input id="refWho" class="numbox" list="refCliList" autocomplete="off" placeholder="Start typing a client&rsquo;s name"></label>
+            <label class="ref-field ref-who"><span>Client</span><input id="refWho" data-enter="#refSave" class="numbox" list="refCliList" autocomplete="off" placeholder="Start typing a client&rsquo;s name"></label>
             <label class="ref-field ref-mode"><span>&nbsp;</span><select id="refMode" class="sel" aria-label="What to note" onchange="refModeChange()"><option value="refer">was referred by</option><option value="link">lives with</option></select></label>
-            <label class="ref-field ref-by"><span id="refByLbl">A client, or a source</span><input id="refBy" class="numbox" list="refByList" autocomplete="off" placeholder="e.g. a client, or Dr. Lee&rsquo;s office"></label>
+            <label class="ref-field ref-by"><span id="refByLbl">A client, or a source</span><input id="refBy" data-enter="#refSave" class="numbox" list="refByList" autocomplete="off" placeholder="e.g. a client, or Dr. Lee&rsquo;s office"></label>
             <button class="btn tonal" id="refSave" type="button" onclick="refSave()"><span aria-hidden="true">&#128190;</span> Save</button>
           </div>
           <p class="hint ref-msg" id="refMsg" role="status"></p>
@@ -4714,19 +4760,39 @@ function baropts(stacked,horizontal){
     plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>{const v=c.parsed[horizontal?'x':'y'];
       return c.dataset.label+': '+(c.dataset.money===false?Number(v).toLocaleString():fmt(v));}}}}};}
 
-async function loadData(force){
-  if(force){$('#loading').style.display='block';$('#content').style.display='none';}
+// force: fetch afresh (not from the browser's cache). quiet: keep the page on screen while it loads (a refresh in
+// place, refreshData); a failed quiet load leaves the page as it was and returns false.
+async function loadData(force,quiet){
+  if(force&&!quiet){$('#loading').style.display='block';$('#content').style.display='none';}
   try{
     const qp=new URLSearchParams();
     if(holderView&&holderView!=='__all__')qp.set('holder',holderView);
     if(force)qp.set('t',Date.now());
     const r=await fetch('/api/data'+(qp.toString()?'?'+qp:''));
+    if(quiet&&!r.ok)throw new Error('HTTP '+r.status);
     DATA=await r.json();
     initRange();
     render();
     $('#loading').style.display='none';$('#content').style.display='block';
-  }catch(e){$('#loading').innerHTML='Could not load data: '+e;}
+    return true;
+  }catch(e){ if(quiet)return false; $('#loading').innerHTML='Could not load data: '+e; return false; }
 }
+// F5, Ctrl+R, the Refresh button and Search's "Refresh data": fetch the data again and redraw it where you are. The
+// page, the client or month that's open, the scroll, the time range and what's typed in a search box all stay put
+// (a browser reload would start the page over). hotkeys.js runs one at a time.
+async function refreshData(){
+  // the scroll is kept relative to the page's own top, so a banner that comes or goes above it doesn't shift what you see
+  const viewTop=()=>{ const v=document.querySelector('.view.active'); return v?v.getBoundingClientRect().top+window.scrollY:0; };
+  const x=window.scrollX, y=window.scrollY, top=viewTop(), btn=document.getElementById('refreshBtn');
+  if(btn){btn.classList.add('busy');btn.setAttribute('aria-busy','true');}
+  try{
+    const ok=await loadData(true,true);
+    if(ok){ applyRoute(); window.scrollTo(x,Math.max(0,y+viewTop()-top)); }
+    fuToast(ok?'Refreshed: '+(DATA.statement_count||0).toLocaleString('en-US')+' statement'+(DATA.statement_count===1?'':'s'):'Couldn\u2019t refresh. Showing what was loaded before.');
+    return ok;
+  } finally { if(btn){btn.classList.remove('busy');btn.removeAttribute('aria-busy');} }
+}
+function refreshNow(){ if(window.Hotkeys) Hotkeys.refresh().catch(()=>{}); else refreshData(); }
 
 // ---- where the data came from (phone apps) ----
 // Roost Mobile / Roost for Android publish window.RoostSource = {state, from, count, at, made, note} and fire
@@ -7898,7 +7964,7 @@ function renderValue(){
   if($('#valByType')) $('#valByType').innerHTML = bt.length
     ? '<table class="mcards">'+thead(['Line of business','Annual residual','Multiple','Value (mid)','Share'])+'<tbody>'
       +bt.map(t=>`<tr><td class="mc-title mc-1" style="text-align:left"><span class="chip">${esc(t.type)}</span></td><td data-label="Annual residual">${fmt0(t.residual_annual)}</td><td class="mc-c" data-label="Multiple">${t.mult_low}&ndash;${t.mult_high}&times;</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(t.mid)}</b></td><td class="mc-r" data-label="Share">${bv.mid?Math.round(t.mid/bv.mid*100):0}%</td></tr>`).join('')
-      +`<tr><td class="mc-title mc-1" style="text-align:left"><b>Total</b></td><td data-label="Annual residual"><b>${fmt0(V.residual_annual||0)}</b></td><td class="mc-c" data-label="Multiple">${bv.blended_mult}&times; blended</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(bv.mid||0)}</b></td><td class="mc-r" data-label="Share">100%</td></tr>`
+      +`<tr class="tot"><td class="mc-title mc-1" style="text-align:left"><b>Total</b></td><td data-label="Annual residual"><b>${fmt0(V.residual_annual||0)}</b></td><td class="mc-c" data-label="Multiple">${bv.blended_mult}&times; blended</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(bv.mid||0)}</b></td><td class="mc-r" data-label="Share">100%</td></tr>`
       +'</tbody></table>'
     : '<p class="hint">Not enough recurring residual yet to value by line of business.</p>';
   initValueTools(V);
@@ -8869,13 +8935,13 @@ function dpCli(i,known){
 function dpPanelHtml(i){
   if(!_dpPanel||_dpPanel.id!==i.id) return '';
   const k=_dpPanel.kind, today=isoToday();
-  const note=`<label class="dp-field dp-grow"><span>${k==='chase'?'What they said (optional)':'Note (optional)'}</span><input class="numbox dp-p-note" maxlength="280" autocomplete="off"></label>`;
+  const note=`<label class="dp-field dp-grow"><span>${k==='chase'?'What they said (optional)':'Note (optional)'}</span><input class="numbox dp-p-note" maxlength="280" autocomplete="off" data-enter="#dpList .dp-panel button[data-act=psave]"></label>`;
   const acts=`<button class="btn" type="button" data-act="psave" data-id="${i.id}">${k==='chase'?'Log the chase':'Save'}</button><button class="btn ghost" type="button" data-act="pcancel" data-id="${i.id}">Cancel</button>`;
   if(k==='chase') return `<div class="dp-panel" data-panel="chase">${note}${acts}</div>`;
-  if(k==='wait') return `<div class="dp-panel" data-panel="wait"><label class="dp-field"><span>Check back on</span><input type="date" class="numbox dp-p-until" min="${today}" max="${dpPlusDays(today,365)}" value="${dpPlusDays(today,(dpData().wait_days||30))}"></label>${note}${acts}</div>`;
+  if(k==='wait') return `<div class="dp-panel" data-panel="wait"><label class="dp-field"><span>Check back on</span><input type="date" class="numbox dp-p-until" data-enter="#dpList .dp-panel button[data-act=psave]" min="${today}" max="${dpPlusDays(today,365)}" value="${dpPlusDays(today,(dpData().wait_days||30))}"></label>${note}${acts}</div>`;
   const got=i.looks_paid&&i.since?Math.min(i.since.amount,i.amount||i.since.amount):(i.amount||'');
   return `<div class="dp-panel" data-panel="close"><label class="dp-field"><span>How it ended</span><select class="sel dp-p-out"><option value="paid">Paid</option><option value="partial">Part paid</option><option value="denied">Denied</option><option value="dropped">Dropped it</option></select></label>`
-    +`<label class="dp-field dp-p-gotf"><span>Amount paid</span><input type="number" class="numbox dp-p-got" min="0" step="0.01" inputmode="decimal" value="${got}"></label>${note}${acts}</div>`;
+    +`<label class="dp-field dp-p-gotf"><span>Amount paid</span><input type="number" class="numbox dp-p-got" data-enter="#dpList .dp-panel button[data-act=psave]" min="0" step="0.01" inputmode="decimal" value="${got}"></label>${note}${acts}</div>`;
 }
 function dpItemHtml(i,D,known){
   const today=D.today||isoToday(), s=i.looks_paid?'paidq':i.chase?'chase':i.status;
@@ -10957,7 +11023,7 @@ function renderReferrals(){
   $('#refTable').innerHTML=W.length
     ? `<thead><tr><th>Referred by</th><th>Clients they sent</th><th class="num">Clients</th><th class="num">Earned</th><th class="num">Residual a year</th><th>Latest</th></tr></thead><tbody>`
       +W.map(w=>`<tr><td class="mc-head">${refBy(w)}</td>`
-        +`<td class="mc-full ref-sent" data-label="Clients they sent">${w.referred.map(r=>refCli(r.client)).join(' &middot; ')}</td>`
+        +`<td class="mc-full ref-sent" data-label="Clients they sent"><span class="ref-sent-l">${w.referred.map(r=>refCli(r.client)).join(' &middot; ')}</span></td>`
         +`<td class="num" data-label="Clients">${w.count}${w.active_clients<w.count?`<small class="hint"> (${w.active_clients} in force)</small>`:''}</td>`
         +`<td class="num" data-label="Earned"><b>${fmt0(w.net)}</b></td><td class="num" data-label="Residual a year">${fmt0(w.residual_annual)}</td>`
         +`<td data-label="Latest">${fmtDate(w.last)||'&mdash;'}</td></tr>`).join('')+`</tbody>`
@@ -11920,7 +11986,7 @@ function cmdkCommands(){
     view:a.dataset.view,
     ic:(a.querySelector('.ic')||{}).textContent||'&#9632;'}));
   const extra=[{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload},
-    {type:'action',label:'Refresh data',ic:'&#8635;',run:()=>loadData(true)},
+    {type:'action',label:'Refresh data',ic:'&#8635;',run:refreshNow},
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Carrier disputes: log one, chase it, see what you recovered',ic:'&#9873;',run:()=>gotoView('disputes')},
@@ -12117,16 +12183,24 @@ window.addEventListener('keydown',e=>{
     const ov=$('#cmdkOv'); if(ov&&ov.classList.contains('open'))closeCmdk(); else openCmdk(); }
 });
 
-// "/" jumps to the current page's search box (Policies, Clients), or opens the palette on pages without one.
-window.addEventListener('keydown',e=>{
-  if(e.key!=='/'||e.metaKey||e.ctrlKey||e.altKey) return;
-  const t=e.target, tag=(t&&t.tagName)||'';
-  if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag)||(t&&t.isContentEditable)) return;
-  if(document.querySelector('#uploadModal.open,#tourModal.open,#cmdkOv.open')) return;
-  e.preventDefault();
+// ---- standard keys (hotkeys.js, the same file as HiStak's; the same keys, the same order of dialogs) ----
+// Ctrl+F and "/" jump to the current page's search box (Policies, Clients), or open the Search palette on pages
+// without one. Esc closes the top open dialog or menu. F5 / Ctrl+R refresh the data in place (refreshData).
+function pageSearch(){
   const box=document.querySelector('.view.active input.searchbox');
   if(box&&box.offsetParent!==null){ box.focus(); box.select(); } else openCmdk();
-});
+}
+const layerOpen=(sel,cls)=>{ const el=document.querySelector(sel); return !!el&&el.classList.contains(cls||'open'); };
+if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, layers: [
+  { open: ()=>layerOpen('#cmdkOv'), close: ()=>closeCmdk() },
+  { open: ()=>layerOpen('#tourModal'), close: endTour },
+  { open: ()=>layerOpen('#contactModal'), close: closeContact },
+  { open: ()=>layerOpen('#uploadModal'), close: closeUpload },
+  { open: ()=>layerOpen('#phoneSyncPop'), close: ()=>document.getElementById('phoneSyncPop').classList.remove('open') },
+  { open: ()=>layerOpen('#palettePop'), close: ()=>document.getElementById('palettePop').classList.remove('open') },
+  { open: ()=>layerOpen('#holderWrap'), close: closeHolderMenu },
+  { open: ()=>document.body.classList.contains('nav-open'), close: toggleNav },
+]});
 
 /* ---- AI insights ---- */
 function aiText(t){return (t||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))

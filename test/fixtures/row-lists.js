@@ -1,0 +1,32 @@
+'use strict';
+// The lists whose items are rows, as "container > item" (the same in Roost and HiStak: test/rows.test.js checks that
+// every item of each measures the same height). Tables need no list: every table's body rows are checked.
+module.exports = [
+  '.onb-list > .onb-step',
+  '.rh-list > .rh-row',
+  '.sch-list > .sch-row',
+  '#healthComps > .hc-item',
+  '.fu-list > .fu-item',
+  '.pc-group > .pc-item',
+  '#pcStmts > .pc-st',
+  '.dp-list > .dp-item',
+  '#dpSuggest > .dp-sug',
+  '.cw-sched > .cw-row',
+  '.est-list > .est-row',
+  '.ins-col > .ins',
+  '.ye-chk > .ye-row:not(.ye-hdr,.ye-all)',
+  '.rv-list > .rv-row',
+  '.revlist > .revrow',
+  '.pl-lines > .pl-line',
+  '.ref-list > .ref-row',
+  '#refHh > .ref-hh',
+  '.t6-list > .t6-row',
+  '.pq-list > .pq-row',
+  '#swFlows > .sw-flow',
+  '.vbreak > .vbreak-row',
+  '.hist-list > .hist-row',
+  '.hist-next > .hn',
+  '.ref-cl > .ref-cl-row',
+  '.rd-list > .rd-row',
+  '.cmdk-list > .cmdk-item',
+];
