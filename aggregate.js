@@ -2626,4 +2626,4 @@ function prepareRecords(allRecords, config) {
   return records;
 }
 
-module.exports = { buildSummary, prepareRecords, onboardingState, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory, irsDueDate };
+module.exports = { buildSummary, prepareRecords, onboardingState, buildMonthChanges, buildAnniversaries, buildMonthLedger, buildTaxYears, buildCarrierCheck, buildClientHistory, irsDueDate, productFamily };

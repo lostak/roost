@@ -1,0 +1,841 @@
+{
+ "_readme": "Roost <-> HiStak parity golden: byte-identical in both repos. Regenerate with `node test/parity.test.js --update`, review the diff, and copy this file to the other repo unchanged (see the top of test/parity.test.js).",
+ "clock": "2026-12-01T15:00:00Z",
+ "excluded": {
+  "generated": "the time the summary was built",
+  "onboarding": "HiStak builds the getting-started checklist per account, outside buildSummary",
+  "convention": "known divergence (Dec 2026): Roost counts an earlier same-family policy as replaced only if it stopped paying within 60 days, and keeps your split share on a downline co-write; HiStak does neither. Port, then drop this line"
+ },
+ "sources": {
+  "cbwatch.js": "549a8724160faf2f1a9ec7314a647ba0",
+  "datacache.js": "2d064ecf5775a5a6c9cadcb457459ad7",
+  "disputes.js": "38d800fc17b1de64747969dfb39f9f5d",
+  "fucheck.js": "41cc5e838af17a2ecc81144d80939070",
+  "lapses.js": "23917d4d085fce5c3642179606eb444f",
+  "paycal.js": "c1c9886a34335d8092865675c7cc26ee",
+  "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
+  "plan.js": "ac5fd6fafcf9e4bae1cd7e24e4c0cc7b",
+  "prospects.js": "02d97f442a7756f0d9c25ba59c379be1",
+  "rates.js": "8c23564ad51ad6b54ec4271e9d60dd96",
+  "ready.js": "22622fb9d9802f74778f80cdc38e81b0",
+  "referrals.js": "eca1617b8ad50b891f6f29c247ae9079",
+  "reviews.js": "06dd8099d358bbaee1238454603abf20",
+  "scorecard.js": "c62a5d1ae89064b3359fc685452cb1ae",
+  "seasons.js": "dffdb0ea441a02af465cbf01a3b0f869",
+  "switches.js": "ddcb5d53457938ad969f97b7f6a48107",
+  "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
+  "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
+  "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
+  "test/money.test.js": "625ab7d371a8c31aecfa69c2666d5975",
+  "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
+  "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
+  "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3"
+ },
+ "sections": {
+  "all_years": {
+   "digest": "44ff9d8ba6b136d34f875fe7761d2e68"
+  },
+  "audit": {
+   "digest": "7eb48167f7708bff00c9087d4bac3464"
+  },
+  "bonuses": {
+   "digest": "8c5c8624d23a32d3cc24b8885a51afba"
+  },
+  "carrier_check": {
+   "digest": "0ffda4d3fabcd4cda0533e21979b8dbf",
+   "figures": {
+    "total": {
+     "expected": 878.24,
+     "paid": 25.64,
+     "gap": 852.6,
+     "count": 32
+    },
+    "by_kind": {
+     "missed": {
+      "count": 29,
+      "gap": 792.41
+     },
+     "short": {
+      "count": 1,
+      "gap": 13.66
+     },
+     "rate": {
+      "count": 1,
+      "gap": 6.2
+     },
+     "not_started": {
+      "count": 1,
+      "gap": 40.33
+     }
+    }
+   }
+  },
+  "carrier_map": {
+   "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5"
+  },
+  "carrier_series": {
+   "digest": "5a1b244fb916a51604bf7ca19f015714"
+  },
+  "carriers_unknown": {
+   "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5"
+  },
+  "cbwatch": {
+   "digest": "d8e85a24fd2176788d8cc170e4cab4b0",
+   "figures": {
+    "policies": 172,
+    "advanced": 100552,
+    "at_risk": 63356.37,
+    "expected": 3636.71,
+    "safe_30": 7342.32,
+    "safe_90": 23858.62,
+    "rate": 4,
+    "likely": {
+     "count": 2,
+     "at_risk": 85.34
+    },
+    "check": {
+     "count": 2,
+     "at_risk": 219.49
+    },
+    "early": {
+     "count": 24,
+     "at_risk": 4982
+    },
+    "waiting": {
+     "count": 38,
+     "at_risk": 51722.71
+    },
+    "paying": {
+     "count": 106,
+     "at_risk": 6346.83
+    }
+   }
+  },
+  "changes": {
+   "digest": "f64ba5480e4f8d155c5acb18893b17f3"
+  },
+  "chargebacks": {
+   "digest": "21ff4a4a295241cea03fcb734f1de0ae",
+   "figures": {
+    "total": -5669,
+    "count": 20,
+    "rate_vs_advances": 2.68,
+    "total_advances": 211356
+   }
+  },
+  "clients": {
+   "digest": "223cd8387b372574c6e810a7b6183e0d",
+   "figures": {
+    "count": 120,
+    "avg_net": 2173.47
+   }
+  },
+  "cumulative_by_year": {
+   "digest": "ccb379cf39ddd27d6f7e28ca815fb114"
+  },
+  "disputes": {
+   "digest": "e484a324350eced5a5e7db76741ecaa9",
+   "figures": {
+    "count": 9,
+    "open": 3,
+    "open_amount": 265.08,
+    "chase": 1,
+    "waiting": 1,
+    "looks_paid": 1,
+    "closed": 6,
+    "paid": 3,
+    "partial": 1,
+    "denied": 1,
+    "dropped": 1,
+    "recovered_year": 1000,
+    "recovered": 1000,
+    "asked_closed": 1177,
+    "win_rate": 80,
+    "avg_days": 38,
+    "year": 2026
+   }
+  },
+  "downline": {
+   "digest": "a3185601d939ec7f15bcdaaab8bbfe21",
+   "figures": {
+    "advances": 211356,
+    "residual": 55129.23,
+    "chargebacks": -5669,
+    "net": 260816.23,
+    "count": 3215
+   }
+  },
+  "expenses": {
+   "digest": "868f2209331e984c771d09e64a2aa5ad"
+  },
+  "followups": {
+   "digest": "200834775561cfc92e264ca25c25bdcd"
+  },
+  "forecast": {
+   "digest": "8e2f2d87628346e60f93a3a0675e280b"
+  },
+  "goals": {
+   "digest": "868f2209331e984c771d09e64a2aa5ad"
+  },
+  "growth": {
+   "digest": "9d7bcfd2e8c4b691ff62ed8f3237bbbb"
+  },
+  "health": {
+   "digest": "0b6e344de47f86800503bf9163fcf8af"
+  },
+  "holder_view": {
+   "digest": "64698a3b4267b27c66925cf91c7590f4"
+  },
+  "holders_available": {
+   "digest": "27061526d6050b98efb9b9831d968442"
+  },
+  "insights": {
+   "digest": "b5d64df946644c980998c9f3fed71959"
+  },
+  "lapses": {
+   "digest": "42e71bab961f796319677e372358845e",
+   "figures": {
+    "lost": 7,
+    "residual_year": 1564.65,
+    "clawed": 1693,
+    "open": 3,
+    "due_now": 1,
+    "call": 2,
+    "tried": 1,
+    "saved": 1,
+    "gone": 1,
+    "saved_residual": 274.79,
+    "moved": 2,
+    "persist_12": 94,
+    "persist_12_n": 158,
+    "persist_3": 99
+   }
+  },
+  "ledger": {
+   "digest": "dafed3e68e46883f0ced5d4e56df9124"
+  },
+  "maturity": {
+   "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
+  },
+  "monthly": {
+   "digest": "c8d4de1b9ea657a2c3e7dca96eb4d9bc",
+   "figures": {
+    "months": 26,
+    "net": 260816.23,
+    "last": [
+     "2026-11",
+     12868.9
+    ]
+   }
+  },
+  "new_by_carrier": {
+   "digest": "4c5149392b5aac820a560fbe6468bffa",
+   "figures": [
+    [
+     "Athene",
+     150404
+    ],
+    [
+     "Humana",
+     18568
+    ],
+    [
+     "UnitedHealthcare",
+     14425
+    ],
+    [
+     "Aetna",
+     13010
+    ],
+    [
+     "Mutual of Omaha",
+     12009
+    ],
+    [
+     "Wellcare",
+     2940
+    ]
+   ]
+  },
+  "paycal": {
+   "digest": "cbe1b6d83b46676167a7790518a7f946",
+   "figures": {
+    "totals": {
+     "paid": 2269.9,
+     "expected": 3618.4,
+     "to_come": 1348.5,
+     "late": {
+      "count": 1,
+      "usual": 731.64
+     },
+     "due": {
+      "count": 1,
+      "usual": 263.47
+     },
+     "paid_count": 3,
+     "stopped": 0,
+     "next_month": {
+      "key": "2026-12",
+      "label": "Dec 2026",
+      "expected": 3809.44,
+      "count": 5
+     }
+    },
+    "cadence": 7,
+    "next": [
+     "2026-11-25",
+     "2026-12-02",
+     "2026-12-09"
+    ]
+   }
+  },
+  "pending": {
+   "digest": "4531ba8bc2c691c473d71c0b50413672"
+  },
+  "plan": {
+   "digest": "d168077a9e8a6877fb15187d29ca60bd",
+   "figures": {
+    "book": {
+     "monthly": 4288.19,
+     "in_force": 218,
+     "pipeline": 34
+    },
+    "scenarios": [
+     [
+      "Steady year",
+      149161.39,
+      149161.39,
+      {
+       "book": 57647.26,
+       "first": 83102,
+       "renew": 9713.05,
+       "cb": -1300.92
+      }
+     ],
+     [
+      "Big AEP",
+      425268.85,
+      172848.07,
+      {
+       "book": 113506.7,
+       "first": 245237,
+       "renew": 71470.32,
+       "cb": -4945.17
+      }
+     ]
+    ]
+   }
+  },
+  "policies": {
+   "digest": "1a1f75f0b942fa432a9be7ee07bfec1a",
+   "figures": {
+    "count": 232,
+    "total": 55129.23
+   }
+  },
+  "products": {
+   "digest": "00790821f911798ad59b6f702541ad42"
+  },
+  "projections": {
+   "digest": "51e61c7135bcf18dc2986bca93655ebd"
+  },
+  "prospects": {
+   "digest": "2e051fb89f62f9c10ae247d80a2ce77f",
+   "figures": {
+    "people": 24,
+    "open": 10,
+    "new": 3,
+    "contacted": 4,
+    "appt": 2,
+    "app": 1,
+    "won": 9,
+    "lost": 5,
+    "due": 3,
+    "stale": 1,
+    "upcoming": 4,
+    "won_year": 9,
+    "lost_year": 5,
+    "added_year": 24,
+    "rate": 64,
+    "avg_days": 21.2,
+    "rate_year": 64,
+    "avg_days_year": 21.2,
+    "waiting": 1,
+    "linked": 8,
+    "check": 1,
+    "credit": 3
+   }
+  },
+  "rates": {
+   "digest": "02c6d959092a0904415bf8178b2c71e3",
+   "figures": {
+    "total": {
+     "lines": 9,
+     "carriers": 6,
+     "under_count": 2,
+     "under_gap": 283.01,
+     "changes": 3,
+     "cuts": 1,
+     "raises": 2,
+     "new_checked": 41,
+     "new_on_rate": 39
+    }
+   }
+  },
+  "ready": {
+   "digest": "e4d6f0343e37d7b1c787ac29724a483b",
+   "figures": {
+    "carriers": 3,
+    "certified": 2,
+    "skipped": 0,
+    "to_do": 1,
+    "dated": 3,
+    "soon": 0,
+    "expired": 0,
+    "ready": false,
+    "next": {
+     "name": "Texas license (Health & Life)",
+     "expires": "2027-01-31",
+     "days": 61
+    }
+   }
+  },
+  "reclass": {
+   "digest": "fbb4d32783487a30e1d7694afecc6e0e"
+  },
+  "referrals": {
+   "digest": "aeee4730dd916f57f34b0874a87c6d56",
+   "figures": {
+    "clients": 120,
+    "referred": 10,
+    "referred_share": 0.08,
+    "referrers": 4,
+    "net": 17282.43,
+    "residual_annual": 4424.93,
+    "new_clients_year": 17,
+    "new_referred_year": 5,
+    "year": 2026,
+    "to_thank": 6,
+    "to_ask": 60,
+    "households": 4,
+    "gaps": 5,
+    "lost": 1,
+    "gap_worth": 1120,
+    "suggestions": 93
+   }
+  },
+  "residual_by_carrier": {
+   "digest": "98427cc42e6f4f99cb3984f8bb75e25e",
+   "figures": [
+    [
+     "Humana",
+     17334.18
+    ],
+    [
+     "Aetna",
+     12185.1
+    ],
+    [
+     "UnitedHealthcare",
+     12156.96
+    ],
+    [
+     "Mutual of Omaha",
+     9850.69
+    ],
+    [
+     "Wellcare",
+     3602.3
+    ]
+   ]
+  },
+  "retention": {
+   "digest": "f1e1303c1347ccb33df7cf185779edc1",
+   "figures": {
+    "policies": 325,
+    "active": 208,
+    "lapsed": 19,
+    "no_residual": 85,
+    "persistency": 0.92,
+    "persistency_raw": 0.87,
+    "clawback": -5669,
+    "cb_policies": 18,
+    "rewrites": 15,
+    "true_lapses": 7,
+    "at_risk_count": 14,
+    "at_risk_dollars": 4632
+   }
+  },
+  "review": {
+   "digest": "5efad39e9caf01e449d31635020d8304"
+  },
+  "reviews": {
+   "digest": "a7180713236c4847e37c9a4a6bd937e9",
+   "figures": {
+    "clients": 107,
+    "reviewed": 67,
+    "declined": 0,
+    "done": 67,
+    "todo": 34,
+    "booked": 2,
+    "callback": 2,
+    "tried": 2,
+    "due_now": 3,
+    "open": 40,
+    "pct": 63,
+    "residual": 50237.95,
+    "residual_open": 18575.13,
+    "by_outcome": {
+     "kept": 58,
+     "changed": 5,
+     "added": 4,
+     "declined": 0
+    },
+    "week": 4,
+    "checks_avg": 8.5,
+    "target": {
+     "date": "2026-12-07",
+     "label": "before AEP closes"
+    },
+    "days_left": 6,
+    "weeks_left": 1,
+    "per_week": 40,
+    "first": 54
+   }
+  },
+  "rewrites": {
+   "digest": "119671bed70923e5e9f11137ff0583ea"
+  },
+  "runrate": {
+   "digest": "099eacec2c91eed39dfe46c835ad653b",
+   "figures": {
+    "monthly": 4214.15,
+    "annual": 50536.08
+   }
+  },
+  "scorecard": {
+   "digest": "59bca5e2e06caf8f173df4607f70ccfa",
+   "figures": {
+    "totals": {
+     "carriers": 6,
+     "graded": 5,
+     "strong": 4,
+     "fine": 0,
+     "watch": 1,
+     "new": 1,
+     "residual_year": 50237.95,
+     "at_risk": 63356.37,
+     "written_12": 167,
+     "best": {
+      "carrier": "Humana",
+      "grade": "A",
+      "score": 99
+     },
+     "top": {
+      "carrier": "Humana",
+      "share": 30.01,
+      "residual_year": 15077.62
+     }
+    },
+    "carriers": [
+     [
+      "Humana",
+      "A",
+      99,
+      "strong"
+     ],
+     [
+      "UnitedHealthcare",
+      "A",
+      99,
+      "strong"
+     ],
+     [
+      "Wellcare",
+      "A",
+      99,
+      "strong"
+     ],
+     [
+      "Aetna",
+      "A",
+      92,
+      "strong"
+     ],
+     [
+      "Mutual of Omaha",
+      "C",
+      69,
+      "watch"
+     ],
+     [
+      "Athene",
+      null,
+      null,
+      "new"
+     ]
+    ]
+   }
+  },
+  "seasons": {
+   "digest": "cdc2b614757f047947a14d2939fa9ef8",
+   "figures": {
+    "seasons": 6
+   }
+  },
+  "series": {
+   "digest": "ae5706042d999ca19a6bfe6b6e3e0946"
+  },
+  "statement_count": {
+   "digest": "b1556dea32e9d0cdbfed038fd7787275",
+   "figures": 112
+  },
+  "switches": {
+   "digest": "dd01e4bbe51fc9d3c1cf7f2d32821f39",
+   "figures": {
+    "count": 11,
+    "carrier_changed": 6,
+    "advance": 3351,
+    "clawed": -757,
+    "upfront": 2594,
+    "before": 2778.23,
+    "after": 2904.51,
+    "yearly": 126.28,
+    "known": 9,
+    "waiting": 2,
+    "flags": {
+     "like_new": 6,
+     "renewal": 0,
+     "clawed": 6,
+     "twice": 2,
+     "waiting": 2
+    },
+    "like_new_advance": 1993
+   }
+  },
+  "t65": {
+   "digest": "5bb04fb71a288c4c277868e16dbd868d",
+   "figures": {
+    "people": 13,
+    "open": 6,
+    "window": 3,
+    "medigap": 1,
+    "soon": 2,
+    "later": 3,
+    "missed": 1,
+    "enrolled": 2,
+    "lost": 1,
+    "due": 3,
+    "enrolled_year": 2,
+    "by_plan": {
+     "mspd": 1,
+     "ma": 1
+    },
+    "signup_month": 1
+   }
+  },
+  "tax": {
+   "digest": "46b68ac1696c3870d537f376868d9402"
+  },
+  "tax_years": {
+   "digest": "83164d731e3fe16d1660f5e24c949a36",
+   "figures": [
+    [
+     2024,
+     31079.92,
+     [
+      0,
+      0,
+      0,
+      31079.92
+     ],
+     [
+      "2024-04-15",
+      "2024-06-17",
+      "2024-09-16",
+      "2025-01-15"
+     ]
+    ],
+    [
+     2025,
+     113195.15,
+     [
+      24994.62,
+      17896.82,
+      21019.33,
+      49284.38
+     ],
+     [
+      "2025-04-15",
+      "2025-06-16",
+      "2025-09-15",
+      "2026-01-15"
+     ]
+    ],
+    [
+     2026,
+     116541.16,
+     [
+      32290.52,
+      21303.04,
+      33451.02,
+      29496.58
+     ],
+     [
+      "2026-04-15",
+      "2026-06-15",
+      "2026-09-15",
+      "2027-01-15"
+     ]
+    ]
+   ]
+  },
+  "trips": {
+   "digest": "d9f642ee904795e9a797fabd17a7d90d"
+  },
+  "value": {
+   "digest": "6effe995104c2e2d729932c861b3bd19",
+   "figures": {
+    "residual_annual": 50536.08,
+    "inforce_policies": 208,
+    "book_value_mid": 148717.66
+   }
+  },
+  "years": {
+   "digest": "5ab2a12ed4ba03e2d1d2048d8ff25017",
+   "figures": [
+    [
+     2024,
+     13,
+     30793,
+     286.92,
+     0,
+     0,
+     31079.92
+    ],
+    [
+     2025,
+     53,
+     99341,
+     17353.15,
+     -3499,
+     0,
+     113195.15
+    ],
+    [
+     2026,
+     46,
+     81222,
+     37489.16,
+     -2170,
+     0,
+     116541.16
+    ]
+   ]
+  }
+ },
+ "modules": {
+  "productFamily": {
+   "HUMANA MEDADVANTAGE PPO": "Medicare Advantage",
+   "AARP MEDICARE ADVANTAGE": "Medicare Advantage",
+   "DEVOTED MAPD": "Medicare Advantage",
+   "KAISER SENIOR ADVANTAGE": "Other",
+   "UHC DUAL COMPLETE": "Other",
+   "AETNA MEDICARE SUPP PLAN G": "Med Supp",
+   "MUTUAL MED SUPP PLAN N": "Med Supp",
+   "MEDIGAP PLAN F": "Med Supp",
+   "AETNA ACCENDO MED SUPP": "Med Supp",
+   "WELLCARE PDP VALUE": "Part D (PDP)",
+   "SILVERSCRIPT PART D": "Part D (PDP)",
+   "HUMANA DENTAL VISION PLUS": "Dental / Vision",
+   "NGIS DENTAL": "Dental / Vision",
+   "D/V SHIELD": "Dental / Vision",
+   "AETNA HOSPITAL INDEMNITY": "Hospital / Supplemental",
+   "CANCER HEART STROKE": "Hospital / Supplemental",
+   "GTL ADV PLUS KY/MA/ND": "Hospital / Supplemental",
+   "RECOVERY CARE": "Hospital / Supplemental",
+   "ATHENE PERF ELITE 10": "Annuity",
+   "NWL FIXED ANNUITY": "Life / Final Expense",
+   "AMERICAN EQUITY ASCENT": "Annuity",
+   "MYGA 5": "Annuity",
+   "AETNA FINAL EXPENSE WHOLE LIFE": "Life / Final Expense",
+   "MUTUAL LIVING PROMISE": "Life / Final Expense",
+   "UHC LIFE TERM 20": "Life / Final Expense",
+   "RNA SIMPLIFIED WL": "Life / Final Expense",
+   "GWIC PRE-NEED": "Other",
+   "SCAN BALANCE": "Other",
+   "SELECT HEALTH MEDICARE": "Other",
+   "NOVEL CARRIER PLAN": "Other",
+   "": "Other",
+   "OFFICE EXPENSE FEE": "Life / Final Expense"
+  },
+  "parser": {
+   "classic-all-carriers": {
+    "digest": "e6e51123a93951b1e2b0291d5207c882",
+    "text": "810625dd73a395d0622d5b85b31598c5",
+    "figures": [
+     "2026-06-24",
+     "Demo Agent",
+     false,
+     41,
+     14389,
+     44,
+     -200,
+     14233
+    ]
+   },
+   "classic-llc-negative-net": {
+    "digest": "f01c22164fe5a0c0ec780604af12211a",
+    "text": "0fbd14efbcfe8f324ed1029a8104b0cd",
+    "figures": [
+     "2026-07-01",
+     "Demo Agency Llc",
+     false,
+     2,
+     200,
+     0,
+     -600,
+     -400
+    ]
+   },
+   "pending-below-minimum": {
+    "digest": "b10f41a0432858267dfdae3afd79c4e6",
+    "text": "2bbbc47047d5189e0abd170e1c1ae343",
+    "figures": [
+     "2026-06-17",
+     "Demo Agent",
+     true,
+     1,
+     0,
+     0,
+     0,
+     45
+    ]
+   },
+   "column-2026-wrapped": {
+    "digest": "0d55093701bd2e025fdd88f8684b6e10",
+    "text": "3c0267452e9d11dac87a85551628bc91",
+    "figures": [
+     "2026-07-08",
+     "Demo Agent",
+     false,
+     6,
+     3260,
+     25,
+     -305,
+     2980
+    ]
+   }
+  },
+  "ziplite": {
+   "crc32": 1095738169,
+   "zip": "b0f6d715cf7ad31d2f87f30498beff83"
+  },
+  "xlsxlite": "f5125ca13d1b42386a75a42d027d191e",
+  "datacache": {
+   "key": "054672770355f25eb205da9e1cfb658079986be3e4fc16bbf936765c21bafa55",
+   "day": "2026-12-01|2026-12-01",
+   "canonical": "{\"a\":{\"y\":[3,{\"x\":null}]},\"z\":1}"
+  }
+ }
+}
