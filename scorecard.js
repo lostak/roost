@@ -34,7 +34,7 @@ const DIMS = [['stay', 'Clients stay', 'Stay'], ['keep', 'Advances kept', 'Advan
 const GRADES = [[85, 'A'], [70, 'B'], [55, 'C'], [-1, 'D']];
 const VERDICTS = { strong: 'Strong', fine: 'Fine', watch: 'Watch', new: 'Too little to grade' };
 
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const num = v => (typeof v === 'number' && isFinite(v) ? v : Number(v) || 0);
 const ms = d => Date.parse(String(d) + 'T00:00:00Z');
 const clamp = n => Math.max(0, Math.min(100, Math.round(n)));

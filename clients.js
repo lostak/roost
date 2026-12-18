@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 const { buildXlsx } = require('./xlsxlite.js');
 
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const RESIDUAL_ACTIVE_DAYS = 62; // no residual in ~2 months => considered dropped off
 const isMedAdvantage = product => /MED\s?ADV/i.test(product || ''); // Humana/UHC/etc. MedAdvantage
 // House/accounting "clients" that aren't real people (interest on chargebacks, bonuses,

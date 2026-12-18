@@ -14,7 +14,7 @@ const POLICY_RE = /^([A-Z0-9-]{5,})\s+(.*)$/;
 const AGENT_RE = /([A-Za-z][A-Za-z .,&'’\/\-]+?)\s*\((\d{1,3})\)/g;
 
 const money = t => parseFloat(t.replace(/,/g, ''));
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 
 // Pull writing-agent name/level pairs out of a chunk of text (the tail of a line
 // after the payable, or a continuation line that lists additional agents).

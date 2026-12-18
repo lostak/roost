@@ -17,7 +17,7 @@ const DAY = 864e5;
 const FLAT = new Set(['Medicare Advantage', 'Part D (PDP)']);   // flat dollars per member (CMS), by plan year
 const MIN_N = 3;          // payments a year needs before it sets the rate
 const MIN_YOY = 4;        // ...and before a change from the year before counts
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const round1 = n => Math.round((n + Number.EPSILON) * 10) / 10;
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const num = v => (typeof v === 'number' && isFinite(v) ? v : Number(v) || 0);

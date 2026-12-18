@@ -31,7 +31,7 @@ const STATUS = ['late', 'low', 'due', 'paid', 'quiet', 'new', 'stopped'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const iso = t => new Date(t).toISOString().slice(0, 10);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -52,6 +52,34 @@ function median(a) {
 const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
 const span = (a, b) => (a === b ? `the ${ord(a)}` : `the ${ord(a)}–${ord(b)}`);
 const short = (d, asOf) => { const [y, m, dd] = d.split('-').map(Number); return `${MONTHS[m - 1]} ${dd}${String(y) === String(asOf).slice(0, 4) ? '' : ', ' + y}`; };
+
+/**
+ * The next `count` statement dates after the last of `dates` (sorted ISO dates), `cadence` days apart: statements
+ * every week or two come a fixed number of days apart. Statements on fixed days of the month (twice a month on the
+ * 1st and 15th, once a month on the 1st or on the last day) stay on those days however long the month is: a fixed
+ * step of 15 or 31 days would drift off them (Sep 15 + 15 is Sep 30, not Oct 1). Aggregate's month summary and
+ * Year-End use the first of these to tell whether the newest month (or year) is still filling in.
+ */
+function nextStatementDates(dates, cadence, count) {
+  const last = dates[dates.length - 1], out = [];
+  if (!last) return out;
+  const lastDom = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();   // m: 1-12
+  // the recent statements' days of the month ('L' for a month's last day, so Jan 31, Feb 28 and Apr 30 agree)
+  const tok = d => { const [y, m, dd] = d.split('-').map(Number); return dd === lastDom(y, m) ? 'L' : dd; };
+  const recent = dates.slice(-6), doms = [...new Set(recent.map(tok))];
+  const perMonth = cadence >= 13 && cadence <= 17 ? 2 : cadence >= 27 && cadence <= 32 ? 1 : 0;
+  if (perMonth && recent.length >= 3 && doms.length === perMonth) {
+    let [y, m] = last.split('-').map(Number);
+    while (out.length < count) {
+      const inMonth = doms.map(t => `${y}-${pad(m)}-${pad(t === 'L' ? lastDom(y, m) : Math.min(t, lastDom(y, m)))}`).sort();
+      for (const d of inMonth) if (d > (out.length ? out[out.length - 1] : last) && out.length < count) out.push(d);
+      if (++m > 12) { m = 1; y++; }
+    }
+    return out;
+  }
+  for (let t = ms(last) + cadence * DAY; out.length < count; t += cadence * DAY) out.push(iso(t));
+  return out;
+}
 
 /** A carrier's rhythm from the dates its residual came in (sorted ISO dates) and the statements per month. */
 function rhythmOf(dates, perMonth, asOf) {
@@ -114,8 +142,7 @@ function buildPayCalendar(records, asOf, opts) {
   const cadence = sgaps.length ? Math.max(1, Math.round(median(sgaps))) : 7;
   const wd = {}; for (const d of sd.slice(-8)) { const w = new Date(ms(d)).getUTCDay(); wd[w] = (wd[w] || 0) + 1; }
   const weekday = cadence % 7 === 0 && sd.length >= 3 ? WEEKDAYS[Object.keys(wd).sort((a, b) => wd[b] - wd[a])[0]] : null;
-  const nextStatements = [];
-  for (let t = ms(sd[sd.length - 1]) + cadence * DAY; nextStatements.length < 8; t += cadence * DAY) nextStatements.push(iso(t));
+  const nextStatements = nextStatementDates(sd, cadence, 8);
   const perMonth = 30.44 / cadence;
   const missing = (opts.missing || []).filter(d => DATE_RE.test(d) && d <= asOf);
   const keys = []; for (let i = -PAST_MONTHS; i <= 1; i++) keys.push(addMonths(cur, i));
@@ -234,4 +261,4 @@ function buildPayCalendar(records, asOf, opts) {
   };
 }
 
-module.exports = { buildPayCalendar, rhythmOf, windowsOf, addMonths, KINDS, STATUS };
+module.exports = { buildPayCalendar, nextStatementDates, rhythmOf, windowsOf, addMonths, KINDS, STATUS };

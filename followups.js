@@ -23,7 +23,7 @@ const ID_RE = /^[a-f0-9]{12}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const KIND_ORDER = { ma_window: 0, chargeback: 1, lapse: 2, cross_sell: 3 };
 
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const dayMs = 86400000;
 const gap = (from, to) => (from && to) ? Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / dayMs) : null;
 const addDays = (iso, d) => new Date(Date.parse(iso + 'T00:00:00Z') + d * dayMs).toISOString().slice(0, 10);

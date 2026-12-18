@@ -7,7 +7,7 @@ const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch } = require('./cbwatch.js');
-const { buildPayCalendar } = require('./paycal.js');
+const { buildPayCalendar, nextStatementDates } = require('./paycal.js');
 const { buildSwitches, applyMoves, movedList } = require('./switches.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
@@ -18,7 +18,7 @@ const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
 const { buildPlan } = require('./plan.js');
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const num = x => (x == null ? 0 : Number(x));
 // Formatters made once (toLocaleString with options builds a new one per call); the same output.
 const NF2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), NF0 = new Intl.NumberFormat('en-US');
@@ -258,7 +258,8 @@ function nextStatementDue(sorted) {
   for (let i = 1; i < tail.length; i++) gaps.push((ms(tail[i].date) - ms(tail[i - 1].date)) / 864e5);
   const cadence = gaps.length ? Math.max(1, Math.round(median(gaps))) : 7;
   const lastDate = sorted[sorted.length - 1].date;
-  const nextDue = new Date(ms(lastDate) + cadence * 864e5).toISOString().slice(0, 10);
+  // (twice-a-month and monthly statements stay on their days of the month: paycal.js nextStatementDates)
+  const nextDue = nextStatementDates(sorted.map(r => r.date), cadence, 1)[0];
   return { cadence, next_due: nextDue, partial: nextDue.slice(0, 7) === lastDate.slice(0, 7) };
 }
 
@@ -1196,23 +1197,25 @@ function buildSummary(allRecords, config) {
       const onLine = it.agents.filter(a => isDL[normName(a.name)]);
       if (!onLine.length) continue;                        // no downline agent on this line
       const lvlSum = it.agents.reduce((s, a) => s + (a.level || 0), 0);
+      // Two downline agents on one line share it by their listed levels (equally when none is listed), so the
+      // agents add up to the line rather than each taking all of it.
+      const dlLv = new Map(), dlName = {};
+      for (const a of onLine) { const key = normName(a.name); dlLv.set(key, (dlLv.get(key) || 0) + (a.level || 0)); dlName[key] ||= a.name; }
+      const lvTot = [...dlLv.values()].reduce((s, v) => s + v, 0);
+      const partOf = key => it.payable * (lvTot > 0 ? dlLv.get(key) / lvTot : 1 / dlLv.size);
       if (lvlSum < 100) {                                  // you hold the remainder -> lumped, exclude
         excluded[sk] += it.payable; excluded.count += 1;
-        const seenX = new Set();                           // still break the excluded amount out per agent
-        for (const a of onLine) {
-          const key = normName(a.name); if (seenX.has(key)) continue; seenX.add(key);
-          const m = (agentMap[key] ||= mkAgent(prettyName(a.name)));
-          m['cw_' + sk] += it.payable; m.cw_total += it.payable; m.cw_count += 1;
+        for (const key of dlLv.keys()) {                   // still break the excluded amount out per agent
+          const m = (agentMap[key] ||= mkAgent(prettyName(dlName[key]))), part = partOf(key);
+          m['cw_' + sk] += part; m.cw_total += part; m.cw_count += 1;
         }
         continue;
       }
-      const seen = new Set();
-      for (const a of onLine) {
-        const key = normName(a.name); if (seen.has(key)) continue; seen.add(key);
-        const m = (agentMap[key] ||= mkAgent(prettyName(a.name)));
-        m[sk] += it.payable; m.total += it.payable; m.count += 1;
-        m.years[r.year] = (m.years[r.year] || 0) + it.payable;
-        m.carriers[it.carrier] = (m.carriers[it.carrier] || 0) + it.payable;
+      for (const key of dlLv.keys()) {
+        const m = (agentMap[key] ||= mkAgent(prettyName(dlName[key]))), part = partOf(key);
+        m[sk] += part; m.total += part; m.count += 1;
+        m.years[r.year] = (m.years[r.year] || 0) + part;
+        m.carriers[it.carrier] = (m.carriers[it.carrier] || 0) + part;
       }
       dlTotals[sk] += it.payable; dlTotals.count += 1;
       (dlSeriesMap[r.date] ||= { advances: 0, residual: 0, chargebacks: 0 })[sk] += it.payable;
@@ -2058,7 +2061,8 @@ function buildSummary(allRecords, config) {
     // Your share = 100 minus everyone else's listed cut. A split with a downline agent still gives
     // you your half; a policy your downline wrote outright (listed at 100) leaves you 0.
     const selfShare = Math.max(0, Math.min(100, 100 - otherListed)) / 100;
-    const dlShare = ags.reduce((s, a) => s + ((isDL[normName(a.name)] && !selfSet.has(normName(a.name))) ? (a.level || 0) : 0), 0) / 100;
+    // The downline's listed cuts, never more than what's left after yours: shares can't add up past 100%.
+    const dlShare = Math.min(1 - selfShare, ags.reduce((s, a) => s + ((isDL[normName(a.name)] && !selfSet.has(normName(a.name))) ? (a.level || 0) : 0), 0) / 100);
     const pPts = cp.pts * selfShare, dPts = cp.pts * dlShare;
     // auto-detect replacement: earlier policy, same client + family
     const autoReplacement = (cfIndex[normClient(d.client) + '|' + fam] || [])
