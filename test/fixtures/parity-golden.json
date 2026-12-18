@@ -6,27 +6,28 @@
   "onboarding": "HiStak builds the getting-started checklist per account, outside buildSummary"
  },
  "sources": {
-  "cbwatch.js": "549a8724160faf2f1a9ec7314a647ba0",
+  "cbwatch.js": "1bb03e05836632a19c2023a2ef4533d1",
   "datacache.js": "2d064ecf5775a5a6c9cadcb457459ad7",
-  "disputes.js": "38d800fc17b1de64747969dfb39f9f5d",
+  "disputes.js": "5f6d67aadc10c00e5858e897532a52d2",
   "fucheck.js": "41cc5e838af17a2ecc81144d80939070",
-  "lapses.js": "23917d4d085fce5c3642179606eb444f",
-  "paycal.js": "c1c9886a34335d8092865675c7cc26ee",
+  "lapses.js": "a3d682296368cd5bcdd9a395c3a5a5ee",
+  "paycal.js": "e87d4ed25c08a02f54bd604d5ae3ae99",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
-  "plan.js": "ac5fd6fafcf9e4bae1cd7e24e4c0cc7b",
+  "plan.js": "859467d2fd1fc4ba6fcaf11b5429e1a6",
   "prospects.js": "02d97f442a7756f0d9c25ba59c379be1",
-  "rates.js": "8c23564ad51ad6b54ec4271e9d60dd96",
+  "rates.js": "f9bffa71e6dc97cd7507a56bb18aa689",
   "ready.js": "22622fb9d9802f74778f80cdc38e81b0",
-  "referrals.js": "eca1617b8ad50b891f6f29c247ae9079",
-  "reviews.js": "06dd8099d358bbaee1238454603abf20",
-  "scorecard.js": "c62a5d1ae89064b3359fc685452cb1ae",
-  "seasons.js": "dffdb0ea441a02af465cbf01a3b0f869",
+  "referrals.js": "98b3d7c6e44ac910b21071c557e140e5",
+  "reviews.js": "2176b993dbfe2e2cd7b246cd6af441ef",
+  "scorecard.js": "ff5770411c4d5b77c02c56b23f58e1b3",
+  "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "ddcb5d53457938ad969f97b7f6a48107",
   "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
+  "test/money-edges.test.js": "a2f79a192cb40ef64dbcbe425d5aef2d",
   "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
   "test/fixtures/row-lists.js": "8ded9954c9b15196e0c30015a4a27c7e",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
@@ -266,12 +267,12 @@
    ]
   },
   "paycal": {
-   "digest": "cbe1b6d83b46676167a7790518a7f946",
+   "digest": "f9c3556ca5b395131751dd4ba506a628",
    "figures": {
     "totals": {
      "paid": 2269.9,
-     "expected": 3618.4,
-     "to_come": 1348.5,
+     "expected": 3618.41,
+     "to_come": 1348.51,
      "late": {
       "count": 1,
       "usual": 731.64
@@ -285,7 +286,7 @@
      "next_month": {
       "key": "2026-12",
       "label": "Dec 2026",
-      "expected": 3809.44,
+      "expected": 3809.45,
       "count": 5
      }
     },
@@ -301,20 +302,20 @@
    "digest": "4531ba8bc2c691c473d71c0b50413672"
   },
   "plan": {
-   "digest": "d168077a9e8a6877fb15187d29ca60bd",
+   "digest": "98f58839850a0cb6b85eddede25c4fd3",
    "figures": {
     "book": {
-     "monthly": 4288.19,
+     "monthly": 4288.2,
      "in_force": 218,
      "pipeline": 34
     },
     "scenarios": [
      [
       "Steady year",
-      149161.39,
-      149161.39,
+      149161.51,
+      149161.51,
       {
-       "book": 57647.26,
+       "book": 57647.38,
        "first": 83102,
        "renew": 9713.05,
        "cb": -1300.92
@@ -322,10 +323,10 @@
      ],
      [
       "Big AEP",
-      425268.85,
-      172848.07,
+      425269.08,
+      172848.19,
       {
-       "book": 113506.7,
+       "book": 113506.93,
        "first": 245237,
        "renew": 71470.32,
        "cb": -4945.17
@@ -522,7 +523,7 @@
    }
   },
   "scorecard": {
-   "digest": "59bca5e2e06caf8f173df4607f70ccfa",
+   "digest": "86466c6dda8eb68bf720f08e73a590ee",
    "figures": {
     "totals": {
      "carriers": 6,

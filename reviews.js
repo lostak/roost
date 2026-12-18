@@ -58,7 +58,7 @@ const ALL_CHECKS = (1 << CHECKS.length) - 1;
 const PHASES = { early: 'Before ANOCs', anoc: 'ANOCs are out', aep: 'AEP', after: 'AEP closed', oep: 'OEP', off: 'Off season' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);

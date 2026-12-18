@@ -61,7 +61,7 @@
     ann: { adv: 1, first: 2500, monthly: 0, lag: 12, keep: 0.95, cb: 0.02, cbFrac: 1, cbLag: 6 },
   };
 
-  const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+  const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
   const round1 = n => Math.round((n + Number.EPSILON) * 10) / 10;
   const num = v => (typeof v === 'number' && isFinite(v) ? v : Number(v) || 0);
   const ms = d => Date.parse(d + 'T00:00:00Z');

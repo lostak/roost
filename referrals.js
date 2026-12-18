@@ -34,7 +34,7 @@ const MEDICARE_PLAN = new Set(['Medicare Advantage', 'Med Supp', 'Part D (PDP)']
 const GAP_LINES = ['Medicare plan', 'Dental / Vision', 'Hospital / Supplemental', 'Life / Final Expense'];
 const SECTIONS = ['by', 'thanked', 'asked', 'hh', 'no_pair'];
 
-const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
 const todayISO = () => new Date().toISOString().slice(0, 10);
