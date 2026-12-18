@@ -147,6 +147,8 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var desktopBytes: ByteArray? = null
     /** GET the sync file from Roost on the desktop over the tailnet. Returns JSON {name, modified, host} or {error}. */
     private fun fetchDesktop(): String {
+        // Tailscale switched off by Android? Switch it back on first (TailscaleLink), and give it a few seconds.
+        if (TailscaleLink.connectIfDown(this) == "asked") for (i in 0 until 16) { if (TailscaleLink.vpnUp(this)) break; Thread.sleep(500) }
         var last = "couldn’t reach the desktop over Tailscale. Is Tailscale on and the desktop awake?"
         for (u in BuildConfig.DESKTOP_SYNC_URLS.split(" ").filter { it.isNotBlank() }) {
             try {
