@@ -118,7 +118,7 @@ function createWindow() {
     backgroundColor: "#ffffff",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, "preload.js") },
   });
-  win.once("ready-to-show", () => { if (!process.argv.includes("--hidden")) win.show(); });
+  win.once("ready-to-show", () => { if (!startedHidden) win.show(); });
   if (process.platform === "win32") {
     const ico = app.isPackaged ? process.execPath : ICON;
     const cmd = app.isPackaged ? `"${process.execPath}"` : `"${process.execPath}" "${path.resolve(__dirname)}"`;
@@ -221,32 +221,39 @@ function refreshTrayMenu() {
     { label: phoneSyncLabel(), enabled: !!dataDir, click: choosePhoneSync },
     { label: "Start with Windows", type: "checkbox", checked: app.getLoginItemSettings().openAtLogin, click: (i) => app.setLoginItemSettings({ openAtLogin: i.checked, args: ["--hidden"] }) },
     { type: "separator" },
-    ...(updateReady ? [{ label: `Restart to update (v${updateReady})`, click: () => { quitting = true; require("electron-updater").autoUpdater.quitAndInstall(true, true); } }] : []),
+    ...(updateReady ? [{ label: `Restart to update (v${updateReady})`, click: installUpdate }] : []),
     { label: "Server log", click: () => shell.openPath(logPath()) },
     { label: `Version ${app.getVersion()}`, enabled: false },
     { label: "Quit", click: () => { quitting = true; app.quit(); } },
   ]));
 }
 
-// ---------- self-updates (same setup as My Life) ----------
+// ---------- self-updates (selfupdate.js, the same file as My Life's) ----------
+// Silent install that always starts Roost again (still in the tray if it was hidden); first check a few minutes after
+// Windows sign-in. Dec 18 2026: a hidden Roost used to quit to install and never come back.
+const selfupdate = require("./selfupdate");
+let updater = null, startedHidden = false;
 function setupUpdates() {
   if (!app.isPackaged) return;
   let autoUpdater; try { ({ autoUpdater } = require("electron-updater")); } catch { return; }
-  autoUpdater.autoDownload = true; autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.on("update-downloaded", (info) => {
-    updateReady = info.version; refreshTrayMenu();
-    const n = new Notification({ title: "Roost updated", body: `Version ${info.version} is ready. Click to restart now, or it installs next time Roost starts.`, icon: path.join(__dirname, "build", "icon.png") });
-    n.on("click", () => { quitting = true; autoUpdater.quitAndInstall(true, true); }); n.show();
-    if (win && !win.isVisible()) { quitting = true; setTimeout(() => autoUpdater.quitAndInstall(true, false), 5000); }
+  updater = selfupdate.setup({
+    autoUpdater, dataDir: app.getPath("userData"), startedHidden,
+    isWindowHidden: () => !win || !win.isVisible(),
+    onReady: (v) => { updateReady = v; refreshTrayMenu(); },
+    notify: (v, install) => {
+      const n = new Notification({ title: "Roost updated", body: `Version ${v} is ready. Click to restart now, or it installs next time Roost starts.`, icon: path.join(__dirname, "build", "icon.png") });
+      n.on("click", install); n.show();
+    },
+    markQuitting: () => { quitting = true; },
+    log: (t) => console.log(t),
   });
-  autoUpdater.on("error", (e) => console.log("update check failed:", e?.message || e));
-  const check = () => autoUpdater.checkForUpdates().catch(() => {});
-  check(); setInterval(check, 30 * 60e3);
 }
+const installUpdate = () => { if (updater) updater.install(); else { quitting = true; require("electron-updater").autoUpdater.quitAndInstall(true, true); } };
 
 if (gotLock) {
   app.on("second-instance", show);
   app.whenReady().then(async () => {
+    startedHidden = selfupdate.startHidden(process.argv, app.getPath("userData"));
     dataDir = settings.get().dataDir || guessRoostFolder();
     if (dataDir) settings.set({ ...settings.get(), dataDir });
     createWindow();
