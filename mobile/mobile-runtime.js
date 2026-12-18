@@ -258,6 +258,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id };
       });
     },
+    '/api/touch': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.touch.applyAction(profile.touch, o);
+        if (core.touch.isEmptyState(r.state)) delete profile.touch; else profile.touch = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id || null, n: r.n == null ? null : r.n };
+      });
+    },
     '/api/plan': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

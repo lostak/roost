@@ -325,6 +325,22 @@ your machine.
   card shows the season's count and pace from July to AEP's close and the review calls due; hidden otherwise. Saved in
   your profile (each client by a coded id, not their name; the note asks for no health details), on the desktop and the
   phones. `reviews.js` is the same file in HiStak.
+- **Keep in touch: birthdays, years with you, and clients you haven't heard from** — under Clients (`#/touch`, after
+  Annual Reviews). Every client with a policy in force: their **birthday** (the month and day only, added one at a time
+  or by pasting a list from your CRM or a carrier's book of business, each line matched to a client by name in any
+  order; the preview says what's new, what changes and what's left out before anything is saved), the day they **became
+  your client** (the first initial commission on any of their policies; a client whose first policy is older than your
+  statements has none) and when you were **last in touch**. *Coming up* lists the birthdays and client anniversaries
+  (*5 years with you*) for the next week, 30 or 90 days: today's first, then any missed in the last two weeks (a
+  belated card still counts), then the days ahead, each with its message filled in for that client. **Copy message**
+  puts it on the clipboard; **Mark done** records a card, a call, a text, an email or a visit (or *Skip* for this year).
+  *Not in touch* lists the clients with no touch for a year, the most residual first: a logged touch, an annual review
+  that reached them or a new policy each count. The three messages (birthday, anniversary, check-in) are yours to word,
+  with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
+  Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists
+  the week's birthdays and anniversaries (today's first) and any missed; a line opens the list at it; hidden when there
+  are none. Not on Follow-ups, so a birthday never turns the badge red. Saved in your profile (each client by a coded
+  id, not their name; no year of birth), on the desktop and the phones. `touch.js` is the same file in HiStak.
 - **Prospects: the people who aren't clients yet** — under Clients (`#/prospects`), everyone you're working on before
   they're a client: where each came from (a referral, Turning 65, an event or seminar, an inbound call, the web, a mailer)
   and who or which event, what they're looking at, the stage (*New*, *Contacted*, *Appointment*, *Application sent*,

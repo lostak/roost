@@ -37,6 +37,7 @@ const BOOKS = {
 };
 const { CSP } = require(path.join(ROOT, 'localguard.js'));
 const PLAN = require(path.join(ROOT, 'plan.js'));
+const TOUCH = require(path.join(ROOT, 'touch.js'));
 const VENDOR_TYPES = { '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2' };
 
 // Runs in the page: what's wrong with the view on screen.
@@ -116,7 +117,14 @@ async function openPage(browser, book, width, errors, scheme) {
   await page.route('http://roost.sweep/**', r => {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html, headers: { 'Content-Security-Policy': CSP } });
-    if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: BOOKS[book].data });
+    if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: page.touchState === undefined ? BOOKS[book].data   // after a Keep in touch change, built again as server.js does
+      : JSON.stringify(buildSummary(demo.recs, { convention_level: 'Gold', profile: { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: demo.DEMO_T65,
+        reviews: demo.DEMO_REVIEWS, plan: page.planState || demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: page.touchState } })) });
+    if (u.pathname === '/api/touch' && r.request().method() === 'POST') {   // as server.js answers it, on a Keep in touch state kept per page
+      try { const o = TOUCH.applyAction(page.touchState, JSON.parse(r.request().postData() || '{}')); page.touchState = o.state;
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id || null, n: o.n == null ? null : o.n }) }); }
+      catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
+    }
     if (u.pathname === '/api/plan' && r.request().method() === 'POST') {   // as server.js answers it, on a plan state kept per page
       try { const o = PLAN.applyAction(page.planState, JSON.parse(r.request().postData() || '{}')); page.planState = o.state;
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id, plans: o.state.s }) }); }
@@ -132,6 +140,8 @@ async function openPage(browser, book, width, errors, scheme) {
   });
   await page.addInitScript(() => {
     localStorage.setItem('roost.tourSeen', '1');
+    // what the page copies (Keep in touch's Copy message: on http there's no navigator.clipboard, so it copies a selection)
+    document.addEventListener('copy', () => { const a = document.activeElement; window.__copied = a && a.value != null ? a.value.slice(a.selectionStart, a.selectionEnd) : String(getSelection()); });
     window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' ' + e.blockedURI));
   });
   await page.goto('http://roost.sweep/');
@@ -533,7 +543,7 @@ async function openPage(browser, book, width, errors, scheme) {
         // any button; nothing runs off the paper; cards aren't cut across two pages and a table's header repeats on each;
         // the print heading says what it covers; each fits a few Letter pages.
         if (width > 500) {
-          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14], ['#/plan', 'view-plan', 'plPrintBtn', 4], ['#/prospects', 'view-prospects', 'pqPrintBtn', 6]]) {
+          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14], ['#/plan', 'view-plan', 'plPrintBtn', 4], ['#/prospects', 'view-prospects', 'pqPrintBtn', 6], ['#/touch', 'view-touch', 'tcPrintBtn', 12]]) {
             const hasBtn = await page.evaluate(([h, b]) => { location.hash = h; applyRoute(); const e = document.getElementById(b);
               window.dispatchEvent(new Event('beforeprint')); return !!e && !!e.getClientRects().length && /Print \/ PDF/.test(e.textContent); }, [hash, btn]);
             await page.emulateMedia({ media: 'print' });
@@ -579,7 +589,7 @@ async function openPage(browser, book, width, errors, scheme) {
             open: [...N.querySelectorAll('.navgroup:not(.collapsed)')].map(g => g.dataset.group),
             visible: [...N.querySelectorAll('.navgroup-items a')].filter(shown).length,
             homeOnTop: !!hit && !!hit.closest('a[data-view="welcome"]'),
-            clients: ['clients', 'reviews', 'referrals', 't65', 'prospects', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
+            clients: ['clients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
           if (phone) { N.querySelector('.navgroup[data-group="taxes"] .navgroup-header').click();
             r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
           return r; }, width < 500);
@@ -655,6 +665,128 @@ async function openPage(browser, book, width, errors, scheme) {
       ok(undone.chips === before + 3 && undone.on === 'Sweep plan 2' && page.planState.s.length === before + 2, `${at}: Undo puts it back`);
       await page.evaluate(() => { document.querySelector('#view-plan button[data-sel="pace"]').click(); });
       ok(pl.empty === (book === 'small') && pl.notes >= 4 && pl.chips === 1 + pl.saved, `${at}: ${book === 'small' ? 'a new book says the figures are typical ones' : 'a full book needs no note'}; the assumptions are listed`);
+      // Keep in touch (#/touch; touch.js on the server): the week's birthdays and client anniversaries, today's first,
+      // then the ones missed, then the days ahead; Copy message puts the row's message on the clipboard; Mark done
+      // (a card) and Undo; a pasted list of birthdays matched to clients, with what's left out said, saved and undone;
+      // one birthday (Feb 29) from Everyone; a message's wording saved and back to the defaults; Home's card opens the
+      // list at its row; Not in touch and Everyone count right. Everything is undone, so the book ends as it began.
+      if (book === 'demo') {
+        page.touchState = JSON.parse(JSON.stringify(demo.DEMO_TOUCH));   // the page posts to /api/touch, answered here as server.js does
+        const copied = () => page.evaluate(() => window.__copied || '');   // http: no navigator.clipboard, so the page copies from a selection
+        const tcState = () => page.evaluate(() => JSON.stringify({ c: DATA.touch.clients.map(c => [c.id, c.b || null, c.history]), t: DATA.touch.templates }));
+        const tc0 = await tcState();
+        const t1 = await page.evaluate(() => {
+          gotoView('touch'); tcPick('soon');
+          const D = DATA.touch, rows = [...document.querySelectorAll('#tcList > .tc-row')];
+          const occ = rows.map(li => D.upcoming.find(o => o.id === li.dataset.id));
+          const rk = o => o.in === 0 ? 0 : o.in < 0 ? 1 : 2;
+          let sorted = true;
+          for (let i = 1; i < occ.length; i++) { const a = occ[i - 1], b = occ[i];
+            if (rk(a) > rk(b) || (rk(a) === rk(b) && (rk(a) === 1 ? a.in < b.in : a.in > b.in))) sorted = false; }
+          const pills = rows.map(li => li.querySelector('.rd-pill').textContent.trim());
+          return { active: document.querySelector('.view.active').id, n: rows.length, sorted, pills, ins: occ.map(o => o.in), kpis: document.querySelectorAll('#tcKpis .kpi').length,
+            open: occ.filter(o => o.status === 'open' && o.in <= 30).length, seg: document.querySelector('#tcShow button[data-k="soon"] .pq-n').textContent,
+            months: document.querySelectorAll('#tcMonths .tc-m').length, ids: rows.every(li => /^[a-f0-9]{12}$/.test(li.dataset.id)) };
+        });
+        const firstPast = t1.ins.findIndex(x => x < 0), firstAhead = t1.ins.findIndex(x => x > 0);
+        ok(t1.active === 'view-touch' && t1.n > 10 && t1.kpis === 4 && t1.months === 12 && t1.ids, `${at}: #/touch lists ${t1.n} birthdays and anniversaries with four summary cards and the year ahead`);
+        ok(t1.sorted && t1.pills[0] === 'Today' && firstPast > 0 && firstAhead > firstPast && t1.pills[firstPast] === 'Missed' && /^(Tomorrow|In \d+ days)$/.test(t1.pills[firstAhead]),
+          `${at}: today's come first, then the missed ones, then the days ahead (${t1.pills.slice(0, firstAhead + 1).join(', ')})`);
+        ok(t1.seg === String(t1.open), `${at}: Coming up counts the ${t1.open} still to do in the next 30 days`);
+        // Copy message: the clipboard gets the row's message, filled in for that client
+        const cp = await page.evaluate(() => { const li = document.querySelector('#tcList > .tc-row'); li.querySelector('button[data-act="copy"]').click();
+          const o = DATA.touch.upcoming.find(x => x.id === li.dataset.id); return { msg: o.msg, first: DATA.touch.clients.find(c => c.id === o.cid).first }; });
+        await until(() => /^Copied/.test(document.getElementById('fuToastMsg').textContent));
+        const got = await copied(), toast1 = await page.evaluate(() => document.getElementById('fuToastMsg').textContent);
+        ok(got === cp.msg && got.includes(cp.first) && !/[{}]/.test(got), `${at}: Copy message puts the row's message on the clipboard (${got.slice(0, 50)})`);
+        ok(/^Copied the (birthday|anniversary) message for /.test(toast1), `${at}: and says so (${toast1})`);
+        // Mark done (a card), then Undo
+        const mk = await page.evaluate(() => { const o = DATA.touch.upcoming.find(x => x.status === 'open' && x.in === 0 && x.kind === 'birthday');
+          const s = document.querySelector(`#tcList .tc-row[data-id="${o.id}"] select[data-act="mark"]`); s.value = 'card'; s.dispatchEvent(new Event('change', { bubbles: true })); return o.id; });
+        await until(id => { const li = document.querySelector(`#tcList .tc-row[data-id="${id}"]`); return !!li && li.querySelector('.rd-pill').textContent === 'Card sent'; }, mk);
+        const done = await page.evaluate(id => { const li = document.querySelector(`#tcList .tc-row[data-id="${id}"]`), o = DATA.touch.upcoming.find(x => x.id === id);
+          return { pill: li.querySelector('.rd-pill').textContent.trim(), st: o.status, via: o.done && o.done.v, notDone: !!li.querySelector('button[data-act="unmark"]'), mark: !!li.querySelector('select[data-act="mark"]'),
+            toast: document.getElementById('fuToastMsg').textContent }; }, mk);
+        ok(done.pill === 'Card sent' && done.st === 'done' && done.via === 'card' && done.notDone && !done.mark, `${at}: Mark done: card sent marks the birthday (${done.pill}; ${done.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => { const o = DATA.touch.upcoming.find(x => x.id === id); return !!o && o.status === 'open' && !!document.querySelector(`#tcList .tc-row[data-id="${id}"] select[data-act="mark"]`); }, mk);
+        ok(await tcState() === tc0, `${at}: Undo puts the birthday back to do`);
+        // Paste a list: two clients without a birthday, one name that's no client, one line with no date
+        const ps = await page.evaluate(() => {
+          const C = DATA.touch.clients, ix = tcIndex(C);
+          const free = C.filter(c => !c.b && tcFind(ix, c.name).length === 1).slice(0, 2);
+          document.getElementById('tcPasteBtn').click();
+          const ta = document.getElementById('tcPasteIn');
+          ta.value = [`${free[0].name}\t3/14/1951`, `${free[1].client}, July 4`, 'Nobody Atall 5/5/1950', 'just a note'].join('\n');
+          document.getElementById('tcPasteForm').requestSubmit();
+          return { ids: free.map(c => c.id), open: !document.getElementById('tcPasteCard').hidden, sum: document.getElementById('tcPvSum').textContent,
+            rows: document.querySelectorAll('#tcPvList li').length, miss: document.querySelectorAll('#tcPvList li.miss').length, save: document.getElementById('tcPvSave').textContent };
+        });
+        ok(ps.open && ps.sum === '2 to add. Left out: 1 not matched to a client, 1 with no birthday we could read.' && ps.rows === 4 && ps.miss === 2 && ps.save === 'Save 2 birthdays',
+          `${at}: a pasted list is matched to clients and says what's left out (${ps.sum})`);
+        await page.evaluate(() => document.getElementById('tcPvSave').click());
+        await until(ids => DATA.touch.clients.filter(c => ids.includes(c.id) && c.b).length === 2, ps.ids);
+        const pv = await page.evaluate(ids => ({ b: ids.map(id => DATA.touch.clients.find(c => c.id === id).b), card: document.getElementById('tcPasteCard').hidden, toast: document.getElementById('fuToastMsg').textContent }), ps.ids);
+        ok(pv.b.join() === '03-14,07-04' && pv.card && pv.toast === '2 birthdays saved.', `${at}: Save adds both birthdays (${pv.b}) and closes the list`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(ids => DATA.touch.clients.filter(c => ids.includes(c.id) && c.b).length === 0, ps.ids);
+        ok(await tcState() === tc0, `${at}: Undo takes the pasted birthdays away again`);
+        // One birthday from Everyone: Feb 29
+        const bd = await page.evaluate(() => {
+          document.querySelector('#tcShow button[data-k="all"]').click();
+          const btn = [...document.querySelectorAll('#tcList button[data-act="bday"]')].find(b => b.textContent === 'Add birthday'); btn.click();
+          const mo = document.getElementById('tcMonth'); mo.value = '02'; mo.dispatchEvent(new Event('change', { bubbles: true }));
+          const days = document.getElementById('tcDay').options.length; document.getElementById('tcDay').value = '29';
+          const r = { id: btn.dataset.id, days, open: !document.getElementById('tcFormCard').hidden, title: document.getElementById('tcFormTitle').textContent };
+          document.getElementById('tcForm').requestSubmit(); return r;
+        });
+        await until(id => (DATA.touch.clients.find(c => c.id === id) || {}).b === '02-29', bd.id);
+        const bd2 = await page.evaluate(id => ({ b: DATA.touch.clients.find(c => c.id === id).b, card: document.getElementById('tcFormCard').hidden, toast: document.getElementById('fuToastMsg').textContent,
+          btn: document.querySelector(`#tcList .tc-row[data-id="${id}"] button[data-act="bday"]`).textContent }), bd.id);
+        ok(bd.open && /^Birthday: /.test(bd.title) && bd.days === 29 && bd2.b === '02-29' && bd2.card && /birthday: Feb 29\.$/.test(bd2.toast) && bd2.btn === 'Birthday',
+          `${at}: Add birthday on Everyone saves Feb 29 (${bd2.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => !(DATA.touch.clients.find(c => c.id === id) || {}).b, bd.id);
+        ok(await tcState() === tc0, `${at}: Undo takes it away`);
+        // The messages: a new birthday wording shows an example as you type, fills every birthday's message once saved
+        const tp = await page.evaluate(() => { const t = document.getElementById('tcTplBirthday'); t.value = 'Happy birthday, {first}! Thinking of you today.';
+          t.dispatchEvent(new Event('input', { bubbles: true })); const eg = document.getElementById('tcEgBirthday').textContent; document.getElementById('tcTplForm').requestSubmit(); return eg; });
+        await until(() => DATA.touch.templates.birthday === 'Happy birthday, {first}! Thinking of you today.');
+        const tp2 = await page.evaluate(() => { const bs = DATA.touch.upcoming.filter(o => o.kind === 'birthday');
+          return { all: bs.every(o => o.msg === `Happy birthday, ${DATA.touch.clients.find(c => c.id === o.cid).first}! Thinking of you today.`), n: bs.length, toast: document.getElementById('fuToastMsg').textContent }; });
+        ok(tp === 'For example: Happy birthday, Alice! Thinking of you today.' && tp2.all && tp2.n > 5 && tp2.toast === '1 message saved.', `${at}: a new birthday message fills in for all ${tp2.n} birthdays (${tp})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(() => DATA.touch.templates.birthday === DATA.touch.default_templates.birthday && document.getElementById('tcTplBirthday').value === DATA.touch.default_templates.birthday);
+        ok(await tcState() === tc0, `${at}: Undo puts the old wording back`);
+        const rs = await page.evaluate(() => { const was = DATA.touch.templates.anniv !== DATA.touch.default_templates.anniv; document.querySelector('#view-touch button[data-act="tpl-reset"]').click(); return was; });
+        await until(() => DATA.touch.templates.anniv === DATA.touch.default_templates.anniv);
+        const rs2 = await page.evaluate(() => ({ ta: document.getElementById('tcTplAnniv').value === DATA.touch.default_templates.anniv, toast: document.getElementById('fuToastMsg').textContent }));
+        ok(rs && rs2.ta && rs2.toast === 'Messages back to the defaults.', `${at}: Back to the defaults resets the anniversary wording (${rs2.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(() => DATA.touch.templates.anniv !== DATA.touch.default_templates.anniv && document.getElementById('tcFormCard') && /Undone/.test(document.getElementById('fuToastMsg').textContent));
+        ok(await tcState() === tc0, `${at}: Undo brings the agent's own wording back`);
+        // Home's card: a line opens the list at its row
+        const hm = await page.evaluate(() => { gotoView('welcome'); renderWelcome();
+          const card = document.getElementById('welTc'), a = card.querySelector('a.tch-go'); const r = { shown: !card.hidden && card.getClientRects().length > 0, rows: card.querySelectorAll('a.tch-go').length, id: a.dataset.id, head: card.querySelector('h3').textContent };
+          a.click(); const li = document.querySelector(`#tcList .tc-row[data-id="${r.id}"]`);
+          r.active = document.querySelector('.view.active').id; r.row = !!li; r.flash = !!li && li.classList.contains('jump-flash'); r.win = document.getElementById('tcWin').value; return r; });
+        ok(hm.shown && hm.rows >= 1 && hm.rows <= 4 && /this week/.test(hm.head) && hm.active === 'view-touch' && hm.row && hm.flash && hm.win === '90',
+          `${at}: Home's Keep in touch card (${hm.head}) opens the list at its row`);
+        // Not in touch and Everyone
+        const tabs = await page.evaluate(() => { const T = DATA.touch.totals, n = () => document.querySelectorAll('#tcList > .tc-row').length;
+          document.querySelector('#tcShow button[data-k="quiet"]').click();
+          const q = { n: n(), seg: document.querySelector('#tcShow button[data-k="quiet"] .pq-n').textContent, pills: [...document.querySelectorAll('#tcList > .tc-row .rd-pill')].every(p => p.textContent.trim() === 'Not in touch'),
+            res: [...document.querySelectorAll('#tcList > .tc-row')].map(li => DATA.touch.clients.find(c => c.id === li.dataset.id).residual_year) };
+          document.querySelector('#tcShow button[data-k="all"]').click();
+          const a = { n: n(), more: !document.getElementById('tcMoreBar').hidden && document.getElementById('tcMoreBtn').textContent };
+          document.getElementById('tcMoreBtn').click(); a.all = n();
+          tcPick('soon'); _tcWin = 30; renderTouch();
+          return { T: { quiet: T.quiet, clients: T.clients }, q, a }; });
+        ok(tabs.q.n === tabs.T.quiet && tabs.q.seg === String(tabs.T.quiet) && tabs.q.pills && tabs.q.res.every((v, i) => !i || v <= tabs.q.res[i - 1]),
+          `${at}: Not in touch lists the ${tabs.T.quiet} clients not reached in a year, the most residual first`);
+        ok(tabs.a.n === Math.min(40, tabs.T.clients) && tabs.a.more === `Show all ${tabs.T.clients}` && tabs.a.all === tabs.T.clients, `${at}: Everyone lists 40, then all ${tabs.T.clients}`);
+        ok(await tcState() === tc0, `${at}: Keep in touch ends as it began`);
+      }
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
       ok(views.length > 35, `${at}: the menu lists ${views.length} views`);
       const routes = views.map(v => ({ name: v, go: `gotoView(${JSON.stringify(v)})` }));

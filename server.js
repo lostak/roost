@@ -44,6 +44,7 @@ const t65 = require('./t65.js');
 const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
 const lapses = require('./lapses.js');
+const touch = require('./touch.js');
 const plan = require('./plan.js');
 const localsecrets = require('./localsecrets.js');
 const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
@@ -1055,6 +1056,28 @@ function handleLapses(req, res) {
   });
 }
 
+// Keep in touch: a birthday (the month and day only), a list of them, a touch logged, Remove / Undo, or a message
+// template, applied and tidied by touch.js and kept in the profile (each client by a coded id, not their name).
+function handleTouch(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 4e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const r = touch.applyAction(profile.touch, o);
+      if (touch.isEmptyState(r.state)) delete profile.touch; else profile.touch = r.state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok', id: r.id || null, n: r.n == null ? null : r.n });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // Income planner: save, replace or delete one plan (how many policies a month of each line), applied and tidied by
 // plan.js and kept in the profile. No client data in it.
 function handlePlan(req, res) {
@@ -1221,6 +1244,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/lapses' && req.method === 'POST') {
       return handleLapses(req, res);
+    }
+    if (url === '/api/touch' && req.method === 'POST') {
+      return handleTouch(req, res);
     }
     if (url === '/api/plan' && req.method === 'POST') {
       return handlePlan(req, res);

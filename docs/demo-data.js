@@ -316,6 +316,36 @@ const DEMO_LAPSES = (() => {
   log(L[6], { outcome: 'gone', reason: 'agent', date: ago(20) });
   return st;
 })();
+// Made-up birthdays and touches for Keep in touch, set around today: a birthday today, two more this week and one
+// missed three days ago, one sent by card; most of the book's other clients with a birthday spread over the year; a
+// client anniversary already thanked; check-in calls with a few clients; the anniversary message in the agent's words.
+const DEMO_TOUCH = (() => {
+  const { applyAction } = require('../touch.js');
+  const d = new Date(), today = d.toISOString().slice(0, 10), Y = Number(today.slice(0, 4));
+  const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
+  const md = iso => iso.slice(5);
+  const T = buildSummary(recs, { convention_level: 'Gold' }).touch;
+  const people = T.clients;
+  let st = null;
+  const act = o => { st = applyAction(st, o, today).state; };
+  const list = [];
+  people.forEach((c, i) => {
+    if (i === 0) return list.push({ id: c.id, b: md(today) });
+    if (i === 1) return list.push({ id: c.id, b: md(ago(-2)) });
+    if (i === 2) return list.push({ id: c.id, b: md(ago(-5)) });
+    if (i === 3) return list.push({ id: c.id, b: md(ago(3)) });
+    if (i === 4) return list.push({ id: c.id, b: md(ago(4)) });
+    if (i % 5 === 3) return;   // no birthday on file yet
+    list.push({ id: c.id, b: `${String((i * 7) % 12 + 1).padStart(2, '0')}-${String((i * 11) % 28 + 1).padStart(2, '0')}` });
+  });
+  if (list.length) act({ action: 'birthdays', list });
+  if (people[4]) act({ action: 'log', id: people[4].id, kind: 'birthday', via: 'card', y: Number(ago(4).slice(0, 4)), date: ago(6) });
+  const ann = T.upcoming.find(o => o.kind === 'anniv' && o.in <= 0);
+  if (ann) act({ action: 'log', id: ann.cid, kind: 'anniv', via: 'card', y: ann.y, date: today });
+  people.filter(c => c.quiet).slice(0, 4).forEach((c, i) => act({ action: 'log', id: c.id, kind: 'checkin', via: i % 2 ? 'text' : 'call', date: ago(10 + i * 9) }));
+  act({ action: 'template', kind: 'anniv', text: "{first}, {years} ago this month you trusted me with your coverage. Thank you! If anything has changed, or a friend needs help with Medicare, I'm a call away." });
+  return st;
+})();
 // Two made-up income plans: a steadier year, and a bigger AEP with more Medicare Advantage and the agent's own
 // (made-up) Medicare Advantage pay for next year.
 const DEMO_PLAN = (() => {
@@ -324,6 +354,6 @@ const DEMO_PLAN = (() => {
   st = applyAction(st, { action: 'save', scenario: { name: 'Big AEP', n: { ma: 5, pdp: 3, ms: 6, dv: 2, ann: 2 }, aep: 3, months: 24, pay: { ma: { first: 650 } }, goal: 200000 } }).state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES };
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));
