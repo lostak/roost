@@ -37,8 +37,8 @@ const UPDATE = process.argv.includes('--update');
 // The files that are the very same in Roost and HiStak.
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js',
-  'xlsxlite.js', 'ziplite.js',
-  'test/money.test.js', 'test/convention.test.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
+  'xlsxlite.js', 'ziplite.js', 'hotkeys.js',
+  'test/money.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
 // Summary sections left out, and why.
 const EXCLUDED = {
   generated: 'the time the summary was built',
@@ -59,6 +59,13 @@ const actual = { sources: {}, sections: {}, modules: {} };
 
 // ---- sources ----
 for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n')).slice(0, 32);
+// The consistent-row-heights CSS (test/rows.test.js): one block, the same in Roost's index.html and HiStak's app.css.
+{
+  const page = ['app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).find(t => t.includes('==== consistent row heights: begin'));
+  const block = page && (page.match(/\/\* ==== consistent row heights: begin[\s\S]*?consistent row heights: end ==== \*\//) || [])[0];
+  if (!block) throw new Error('parity: the consistent-row-heights CSS block is missing');
+  actual.sources['row-heights CSS'] = sha(block).slice(0, 32);
+}
 
 // ---- the demo book's summary ----
 const demoPath = ['docs/demo-data.js', 'test/fixtures/demo-book.js'].map(p => path.join(ROOT, p)).find(p => fs.existsSync(p));
