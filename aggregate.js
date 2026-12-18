@@ -530,7 +530,7 @@ function buildTaxYears(records) {
       const status = y < latestYear || (due.next_due && due.next_due > to) ? 'closed' : from <= latest ? 'open' : 'ahead';
       const soFar = (Date.parse(latest + 'T00:00:00Z') - Date.UTC(y, 0, 1) + 864e5) / (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) * 12;
       return { n: i + 1, label: `${EST_NAMES[i]} payment`, from, to, months, status,
-        months_so_far: status === 'open' ? Math.min(months, Math.round(soFar * 100) / 100) : status === 'closed' ? months : 0,
+        months_so_far: status === 'open' ? Math.min(months, round2(soFar)) : status === 'closed' ? months : 0,
         due: irsDueDate(`${i === 3 ? y + 1 : y}-${md}`), statements: e.n, last: e.last,
         net: round2(e.t.net), trip_imputed: round2(e.trip), income: round2(income), income_to_date: round2(cum) };
     });
@@ -661,7 +661,7 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   const normC = s => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const day = d => { const [y, m, dd] = d.split('-').map(Number); return `${MONTHS[m - 1]} ${dd}${String(y) === Y ? '' : ', ' + y}`; };
   const usd = n => '$' + NF2.format(round2(n));
-  const pctTxt = p => (Math.round(p * 100) / 100) + '%';
+  const pctTxt = p => round2(p) + '%';
   const every = c => (c <= 10 ? 'every week' : c <= 20 ? 'every two weeks' : c <= 45 ? 'every month' : c <= 120 ? 'every quarter' : c <= 220 ? 'every six months' : 'every year');
 
   // Residual payments per policy (summed per statement), first advance, chargebacks.
@@ -2199,7 +2199,7 @@ function buildSummary(allRecords, config) {
   // Advances get clawed back when a policy lapses early. This pulls every chargeback
   // line out on its own so the agent can see where the money is going back, and at what
   // rate relative to what each carrier advanced.
-  const money2 = v => '$' + NF2.format(Math.round(v * 100) / 100);
+  const money2 = v => '$' + NF2.format(round2(v));
   const cbItems = [];
   const advByCarrier = {};
   // Count-based view (per application / policy, not premium dollars): a dollar rate is skewed by a

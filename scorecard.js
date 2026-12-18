@@ -35,6 +35,7 @@ const GRADES = [[85, 'A'], [70, 'B'], [55, 'C'], [-1, 'D']];
 const VERDICTS = { strong: 'Strong', fine: 'Fine', watch: 'Watch', new: 'Too little to grade' };
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
+const round1 = n => { const x = n * 10, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 10 + 0; };   // to a tenth: half rounds up (24.35 too, which a double can hold as 24.34999...), never -0
 const num = v => (typeof v === 'number' && isFinite(v) ? v : Number(v) || 0);
 const ms = d => Date.parse(String(d) + 'T00:00:00Z');
 const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
@@ -66,7 +67,7 @@ function markStay(c) {
 function markKeep(c) {
   if (c.matured < MIN_MATURED) return { score: null, value: '—', text: `Too few advances past ${MATURE_DAYS} days to tell yet (${c.matured}).` };
   const r = c.advanced > 0 ? c.clawed / c.advanced : 0;
-  return { score: clamp(100 - r * 400), value: Math.round(r * 1000) / 10 + '%',
+  return { score: clamp(100 - r * 400), value: round1(r * 100) + '%',
     text: c.charged_back
       ? `${plural(c.charged_back, 'advance', 'advances')} charged back: ${usd(c.clawed)} of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')}.`
       : `None of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')} charged back.` };

@@ -62,7 +62,8 @@ const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f
 const normName = s => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const short = iso => { const p = String(iso).split('-').map(Number); return `${MONTHS[p[1] - 1]} ${p[2]}, ${p[0]}`; };
-const round1 = n => Math.round(n * 10) / 10;
+const round1 = n => { const x = n * 10, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 10 + 0; };   // to a tenth: half rounds up (24.35 too, which a double can hold as 24.34999...), never -0
+const round0 = n => { const f = n - Math.floor(n); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+n.toPrecision(15)) : Math.round(n)) + 0; };   // to a whole number: half rounds up (23 of 40 is 57.5%, which a double can hold as 57.4999...: 58), never -0
 // 48-bit id from two 32-bit FNV-1a hashes, as 12 hex digits (the same scheme as referrals.js and reviews.js), so a
 // linked client's id here is the id Referrals and Annual reviews know them by.
 function fnv(str, seed) {
@@ -331,7 +332,7 @@ function buildProspects(state, pols, opts) {
   const P = out.people, year = today.slice(0, 4);
   const T = { people: P.length, open: 0, new: 0, contacted: 0, appt: 0, app: 0, won: 0, lost: 0, due: 0, stale: 0, upcoming: 0,
     won_year: 0, lost_year: 0, added_year: 0, rate: null, avg_days: null, rate_year: null, avg_days_year: null, waiting: 0, linked: 0, check: 0, credit: 0 };
-  const rateOf = (won, lost) => won + lost ? Math.round(won / (won + lost) * 100) : null;
+  const rateOf = (won, lost) => won + lost ? round0(won / (won + lost) * 100) : null;
   const avgOf = l => l.length ? round1(l.reduce((s, x) => s + x, 0) / l.length) : null;
   const wonDays = [], wonDaysYear = [];
   for (const p of P) {

@@ -251,7 +251,7 @@ function assessQuality(r){
   const issues = [];
   const add = (code, sev, msg) => issues.push({ code, sev, msg });
   const num = x => (x == null ? 0 : Number(x));
-  const money2 = v => '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money2 = v => '$' + round2(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const n = (r.items || []).length;
   if (!r.date) add('no_date', 'high', 'No statement date could be read — this statement is not placed on the timeline.');
   if (!r.pending) {
