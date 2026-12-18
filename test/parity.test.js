@@ -1,0 +1,176 @@
+'use strict';
+// Roost <-> HiStak parity golden. Roost and HiStak keep feature parity, and many modules are the very same file in
+// both (SHARED below). This test, and its golden (test/fixtures/parity-golden.json), are byte-identical in the two
+// repos, so a change to a shared module (or to the money math in aggregate.js) made in one repo shows up as a
+// failing golden in the other until it's ported:
+//   - sources: the SHA-256 of every shared file (line endings normalized), so a shared file can't drift unnoticed;
+//   - sections: every section of the summary built from the synthetic demo book (Roost docs/demo-data.js = HiStak
+//     test/fixtures/demo-book.js, with its referral, dispute, ready, T65, review, plan, prospect and lapse state) at a
+//     fixed clock (2026-12-01 15:00 UTC), as a digest plus its key figures (readable money numbers);
+//   - modules: aggregate.js productFamily on a table of product names, the parser on the four synthetic statement
+//     PDFs (test/fixtures/statements.js), and the shared helpers (zip, xlsx, data-cache keys).
+// When a test here fails after a change you meant to make:
+//   1. make the same change in the other repo (copy the shared file over, or port the aggregate.js change);
+//   2. run `node test/parity.test.js --update` in one repo, review `git diff test/fixtures/parity-golden.json`;
+//   3. copy test/fixtures/parity-golden.json to the other repo unchanged; its parity test must pass there too.
+// On a failure the actual output is written to the temp folder (the path is printed) for a diff.
+// Synthetic data only, offline, zero dependencies. Run: node test/parity.test.js [--update]
+process.env.TZ = 'UTC';
+const RealDate = Date;
+const FIXED = RealDate.parse('2026-12-01T15:00:00Z');
+class FixedDate extends RealDate {
+  constructor(...a) { if (a.length) super(...a); else super(FIXED); }
+  static now() { return FIXED; }
+}
+globalThis.Date = FixedDate;
+
+const assert = require('assert');
+const crypto = require('crypto');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+const GOLDEN = path.join(__dirname, 'fixtures', 'parity-golden.json');
+const UPDATE = process.argv.includes('--update');
+
+// The files that are the very same in Roost and HiStak.
+const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
+  'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js',
+  'xlsxlite.js', 'ziplite.js',
+  'test/money.test.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
+// Summary sections left out, and why.
+const EXCLUDED = {
+  generated: 'the time the summary was built',
+  onboarding: 'HiStak builds the getting-started checklist per account, outside buildSummary',
+  convention: 'known divergence (Dec 2026): Roost counts an earlier same-family policy as replaced only if it stopped paying '
+    + 'within 60 days, and keeps your split share on a downline co-write; HiStak does neither. Port, then drop this line',
+};
+
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+function canonical(v) {
+  if (v === undefined) return 'null';
+  if (v === null || typeof v !== 'object') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
+  return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';
+}
+const digest = v => sha(canonical(v)).slice(0, 32);
+const plain = v => JSON.parse(JSON.stringify(v));
+
+const actual = { sources: {}, sections: {}, modules: {} };
+
+// ---- sources ----
+for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n')).slice(0, 32);
+
+// ---- the demo book's summary ----
+const demoPath = ['docs/demo-data.js', 'test/fixtures/demo-book.js'].map(p => path.join(ROOT, p)).find(p => fs.existsSync(p));
+const demo = require(demoPath);
+const { buildSummary, productFamily } = require('../aggregate.js');
+// Roost reads the saved state from config.profile, HiStak from the account's settings (the config itself): give both.
+const state = { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: demo.DEMO_T65,
+  reviews: demo.DEMO_REVIEWS, plan: demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES,
+  convention_pay_lag_days: 0 };   // the default differs (Roost 0 days, HiStak 30): set, so the default doesn't matter here
+const summary = plain(buildSummary(plain(demo.recs), Object.assign({ convention_level: 'Gold' }, state, { profile: state })));
+// Follow-up ids are hashed differently on purpose (Roost: FNV, the same on its phone builds; HiStak: SHA-256), and
+// only Roost carries the saved state along: compare the rest.
+summary.followups = JSON.parse(JSON.stringify(summary.followups, (k, v) => (k === 'id' ? undefined : v)));
+delete summary.followups.state;
+
+const r2 = x => Math.round(x * 100) / 100;
+const FIGURES = {
+  years: s => s.map(y => [y.year, y.statements, y.advances, y.residual, y.chargebacks, y.bonus, y.net]),
+  monthly: s => ({ months: s.length, net: r2(s.reduce((a, m) => a + m.net, 0)), last: s.length ? [s[s.length - 1].key, s[s.length - 1].net] : null }),
+  chargebacks: s => ({ total: s.total, count: s.count, rate_vs_advances: s.rate_vs_advances, total_advances: s.total_advances }),
+  runrate: s => ({ monthly: s.monthly, annual: s.annual }),
+  value: s => ({ residual_annual: s.residual_annual, inforce_policies: s.inforce_policies, book_value_mid: s.book_value && s.book_value.mid }),
+  tax_years: s => s.years.map(y => [y.year, y.totals.net, y.quarters.map(q => q.net), (y.est_periods || []).map(p => p.due)]),
+  residual_by_carrier: s => s.map(c => [c.carrier, c.total]),
+  new_by_carrier: s => s.map(c => [c.carrier, c.total]),
+  policies: s => ({ count: s.length, total: r2(s.reduce((a, p) => a + p.total, 0)) }),
+  clients: s => ({ count: s.count, avg_net: s.avg_net }),
+  scorecard: s => ({ totals: s.totals, carriers: s.carriers.map(c => [c.carrier, c.grade, c.score, c.verdict]) }),
+  paycal: s => ({ totals: s.totals, cadence: s.cadence, next: s.next_statements.slice(0, 3) }),
+  // the planner's projections run in the page (plan.js project()): each saved scenario's total and first 12 months
+  plan: s => ({ book: s.book, scenarios: (s.scenarios || []).map(x => { const P = require('../plan.js').project(s, x); return [x.name, P.total, P.first12, P.parts]; }) }),
+  carrier_check: s => ({ total: s.total, by_kind: s.by_kind }),
+  rates: s => ({ total: s.total }),
+  seasons: s => ({ seasons: (s.list || []).length }),
+  statement_count: s => s,
+};
+for (const k of Object.keys(summary).sort()) {
+  if (EXCLUDED[k]) continue;
+  const v = summary[k];
+  const pick = FIGURES[k] || (v && typeof v === 'object' && !Array.isArray(v) && v.totals ? (s => s.totals) : null);
+  let figures; try { figures = pick ? pick(v) : undefined; } catch { figures = undefined; }
+  actual.sections[k] = figures === undefined ? { digest: digest(v) } : { digest: digest(v), figures: plain(figures) };
+}
+
+// ---- modules ----
+// aggregate.js productFamily: what every money total is grouped by
+const PRODUCTS = ['HUMANA MEDADVANTAGE PPO', 'AARP MEDICARE ADVANTAGE', 'DEVOTED MAPD', 'KAISER SENIOR ADVANTAGE', 'UHC DUAL COMPLETE',
+  'AETNA MEDICARE SUPP PLAN G', 'MUTUAL MED SUPP PLAN N', 'MEDIGAP PLAN F', 'AETNA ACCENDO MED SUPP', 'WELLCARE PDP VALUE',
+  'SILVERSCRIPT PART D', 'HUMANA DENTAL VISION PLUS', 'NGIS DENTAL', 'D/V SHIELD', 'AETNA HOSPITAL INDEMNITY', 'CANCER HEART STROKE',
+  'GTL ADV PLUS KY/MA/ND', 'RECOVERY CARE', 'ATHENE PERF ELITE 10', 'NWL FIXED ANNUITY', 'AMERICAN EQUITY ASCENT', 'MYGA 5',
+  'AETNA FINAL EXPENSE WHOLE LIFE', 'MUTUAL LIVING PROMISE', 'UHC LIFE TERM 20', 'RNA SIMPLIFIED WL', 'GWIC PRE-NEED',
+  'SCAN BALANCE', 'SELECT HEALTH MEDICARE', 'NOVEL CARRIER PLAN', '', 'OFFICE EXPENSE FEE'];
+actual.modules.productFamily = Object.fromEntries(PRODUCTS.map(p => [p, productFamily(p)]));
+
+// the parser, on the synthetic statement PDFs (the same path an upload or a Statements folder takes)
+{
+  const { FIXTURES, fixturePdf } = require('./fixtures/statements.js');
+  const { extractText, extractPages } = require('../pdftext.js');
+  const { parseStatement, parseStatementNew, isNewFormat } = require('../parser.js');
+  actual.modules.parser = {};
+  for (const fx of FIXTURES) {
+    const buf = fixturePdf(fx), text = extractText(buf);
+    const rec = plain(isNewFormat(text) ? parseStatementNew(extractPages(buf), text, fx.file) : parseStatement(text, fx.file));
+    delete rec.quality;   // Roost adds its quality notes on the server
+    actual.modules.parser[fx.name] = { digest: digest(rec), text: sha(text).slice(0, 32),
+      figures: [rec.date, rec.holder, rec.pending, rec.items.length, rec.advances_total, rec.residual_total, rec.chargebacks_total, rec.pay_period_net] };
+  }
+}
+// zip / xlsx writers (their timestamps come from the fixed clock), and the data-cache key
+{
+  const { buildZip, crc32 } = require('../ziplite.js');
+  const { buildXlsx } = require('../xlsxlite.js');
+  const { dataKey, dayStamp, canonical: dcCanonical } = require('../datacache.js');
+  actual.modules.ziplite = { crc32: crc32(Buffer.from('The quick brown fox jumps over the lazy dog')),
+    zip: sha(buildZip([{ name: 'a.txt', data: Buffer.from('alpha\n') }, { name: 'dir/b.json', data: Buffer.from('{"b":2}') }])).slice(0, 32) };
+  actual.modules.xlsxlite = sha(buildXlsx([{ name: 'Policies', columns: [{ header: 'Client', key: 'c', width: 20 }, { header: 'Paid', key: 'p', width: 10 }],
+    rows: [{ c: 'SAMPLE, ANN', p: 1234.5 }, { c: 'EXAMPLE, BO & CO', p: -20 }] }])).slice(0, 32);
+  actual.modules.datacache = { key: dataKey({ what: 'data', statements: ['a', 'b'], config: { b: 1, a: [1, 2] }, today: '2026-12-01' }),
+    day: dayStamp(FIXED), canonical: dcCanonical({ z: 1, a: { y: [3, { x: null }] } }) };
+}
+
+// ---- compare ----
+if (UPDATE) {
+  const out = { _readme: 'Roost <-> HiStak parity golden: byte-identical in both repos. Regenerate with `node test/parity.test.js --update`, '
+    + 'review the diff, and copy this file to the other repo unchanged (see the top of test/parity.test.js).', clock: '2026-12-01T15:00:00Z',
+    excluded: EXCLUDED, ...actual };
+  fs.writeFileSync(GOLDEN, JSON.stringify(out, null, 1) + '\n');
+  console.log('parity: golden written to ' + path.relative(ROOT, GOLDEN) + ' (copy it to the other repo unchanged)');
+  process.exit(0);
+}
+const golden = JSON.parse(fs.readFileSync(GOLDEN, 'utf8'));
+let n = 0;
+const fails = [];
+const check = (what, a, g) => { n++; try { assert.deepStrictEqual(a, g); } catch { fails.push({ what, actual: a, golden: g }); } };
+for (const group of ['sources', 'sections', 'modules']) {
+  const A = actual[group], G = golden[group] || {};
+  for (const k of new Set([...Object.keys(G), ...Object.keys(A)])) {
+    if (!(k in G)) { n++; fails.push({ what: `${group}.${k}`, actual: A[k], golden: '(not in the golden: new here; port it to the other repo, then --update)' }); continue; }
+    if (!(k in A)) { n++; fails.push({ what: `${group}.${k}`, actual: '(missing here)', golden: G[k] }); continue; }
+    check(`${group}.${k}`, A[k], G[k]);
+  }
+}
+check('excluded sections', EXCLUDED, golden.excluded);
+if (fails.length) {
+  const dump = path.join(os.tmpdir(), 'parity-actual.json');
+  fs.writeFileSync(dump, JSON.stringify({ actual, summary }, null, 1));
+  for (const f of fails) console.error(`parity: ${f.what} differs from the golden\n  golden: ${JSON.stringify(f.golden).slice(0, 400)}\n  actual: ${JSON.stringify(f.actual).slice(0, 400)}`);
+  console.error(`\nparity: ${fails.length} of ${n} checks differ. A shared module (or aggregate.js money math) changed here or in the other repo.\n`
+    + 'If the change is meant: port it to the other repo (Roost <-> HiStak), run `node test/parity.test.js --update`, review the\n'
+    + 'diff, and copy test/fixtures/parity-golden.json to the other repo unchanged. Actual output: ' + dump);
+  process.exit(1);
+}
+console.log(`parity: ${n} checks passed`);

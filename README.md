@@ -916,6 +916,14 @@ and `ui-wiring` — static checks over `index.html` that every click target reso
 view/element, in-page scrolling is header-aware, and the home page's hero, trip card, and KPIs
 navigate, plus the client search's matching (names, policy numbers, carriers, products, typos). Both release workflows run `npm test` before building.
 
+`money` (commissions, residuals, chargebacks, Year-End quarters, estimated-tax periods and IRS due dates, the 1099
+check's year edges, Chargeback watch, the carrier scorecard, pay calendar dates and the income planner, each checked
+against numbers worked out by hand), `parity` (the Roost <-> HiStak golden: the shared modules' sources, every summary
+section of the demo book at a fixed clock, productFamily, the parser on the synthetic PDFs; `test/parity.test.js`,
+`test/money.test.js` and `test/fixtures/parity-golden.json` are byte-identical in both repos, so a change to a shared
+module fails the other repo's golden until it's ported: run `node test/parity.test.js --update`, review the diff, copy
+the golden across) and `smoke` (the real server on a free port with a throwaway Commissions folder of synthetic statement PDFs: the page, /api/data's totals against hand-worked figures, the cache, a write).
+
 `secrets` checks that no webhook URL or password is in the source, that feedback goes only where `.env` says
 (and is saved with an email / copy fallback otherwise), and that developer mode needs the hashed password.
 
