@@ -62,7 +62,8 @@
   };
 
   const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
-  const round1 = n => Math.round((n + Number.EPSILON) * 10) / 10;
+  const round1 = n => { const x = n * 10, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 10 + 0; };   // to a tenth: half rounds up (24.35 too, which a double can hold as 24.34999...), never -0
+  const round0 = n => { const f = n - Math.floor(n); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+n.toPrecision(15)) : Math.round(n)) + 0; };   // to a whole number: half rounds up (23 of 40 is 57.5%, which a double can hold as 57.4999...: 58), never -0
   const num = v => (typeof v === 'number' && isFinite(v) ? v : Number(v) || 0);
   const ms = d => Date.parse(d + 'T00:00:00Z');
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -79,7 +80,7 @@
   const idxYm = i => `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
   const ymLabel = ym => `${MONTHS[Number(ym.slice(5, 7)) - 1]} ${ym.slice(0, 4)}`;
   const usd0 = n => (n < 0 ? '-' : '') + '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
-  const pct0 = p => Math.round(p * 100) + '%';
+  const pct0 = p => round0(p * 100) + '%';
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
   // ---- the book's figures ----------------------------------------------------------------------------------------
@@ -338,7 +339,7 @@
     const projected = round2(ytd + y.total);
     const gap = round2(target - projected);
     const out = { year, target, ytd: round2(ytd), planned: y.total, months: y.months, projected,
-      pct: Math.round(projected / target * 100), gap: gap > 0 ? gap : 0, ahead: gap < 0 ? -gap : 0, close: [] };
+      pct: round0(projected / target * 100), gap: gap > 0 ? gap : 0, ahead: gap < 0 ? -gap : 0, close: [] };
     if (gap > 0) {
       for (const F of base.fams || []) {
         const one = Object.assign({}, S, { n: { [F.k]: 1 }, aep: 1 });

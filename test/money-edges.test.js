@@ -412,4 +412,135 @@ function finiteEverywhere(v, path) {
   eq(annualResidual({ residual: 30000000, residualPayments: 12, firstResidual: '2026-01-15', lastResidual: '2026-12-15' }), 30052395.21, 'millions a year');
 }
 
+// ---- rounding to a tenth and to a whole percent: half rounds up, never -0 ----
+{
+  const fs = require('fs'), path = require('path');
+  const ROOT = path.join(__dirname, '..');
+  // Every rounding helper the money and page modules define (round0 to a whole number, round1 to a tenth, round2 and
+  // switches.js's r2 to the cent), taken from its source and run on figures worked out by hand. A double can hold a
+  // half as a hair under it (6.75 comes out of 3.51 / 52 x 100 as 6.749999999999999), so a plain Math.round(x x 10)
+  // / 10 reads it down; the helpers round it up. On a negative half they round up too, toward zero (-0.25 -> -0.2, as
+  // round2 does -2.135 -> -2.13), and they never return -0 (a "-0.0" or "-$0.00" on a page).
+  const MODULES = ['aggregate.js', 'parser.js', 'cbwatch.js', 'clients.js', 'disputes.js', 'followups.js', 'fucheck.js', 'lapses.js',
+    'paycal.js', 'plan.js', 'prospects.js', 'rates.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js',
+    't65.js', 'ready.js'].filter(f => fs.existsSync(path.join(ROOT, f)));
+  const DEF = /^[ \t]*const (round[012]|r2) = (n => .*?);[ \t]*(?:\/\/.*)?$/gm;
+  const CASES = {
+    round0: [
+      [23 / 40 * 100, 58],           // 23 of 40 is 57.5%; the double reads 57.49999999999999
+      [2.5, 3], [0.5, 1], [0.49, 0], [57.4, 57], [57.6, 58],
+      [-0.4, 0], [-0.5, 0], [-2.5, -2], [-2.51, -3], [0, 0], [-0, 0],
+      [1e9 + 0.5, 1000000001], [123456789.4, 123456789],
+    ],
+    round1: [
+      [0.15, 0.2], [0.25, 0.3], [1.05, 1.1], [2.15, 2.2], [0.151, 0.2],
+      [324 * 0.1 + 0.05, 32.5],      // 32.4 + 0.05 reads 32.449999999999996
+      [3.51 / 52 * 100, 6.8],        // 3.51 paid on a 52.00 premium: 6.75%, read 6.749999999999999
+      [120 / (150 / 30.4375), 24.4], // 120 policies in 150 days (4.93 months): 24.35 a month, read 24.349999999999998
+      [0.149, 0.1], [0.1499, 0.1], [0.14999, 0.1],   // under the half: down
+      [-0.26, -0.3], [-0.24, -0.2], [-0.25, -0.2], [-1.15, -1.1],
+      [0, 0], [-0, 0], [-0.04, 0], [-0.05, 0],
+      [1234567.85, 1234567.9], [123456789.05, 123456789.1], [2500000000.15, 2500000000.2], [98765.4321, 98765.4],
+    ],
+    round2: [
+      [2.135, 2.14], [4.015, 4.02], [1234.565, 1234.57], [0.1 + 0.2, 0.3], [1.005, 1.01], [0.125, 0.13],
+      [-2.135, -2.13], [-2.136, -2.14], [-0.004, 0], [-0.005, 0], [0, 0], [-0, 0],
+      [1234567.895, 1234567.9], [30052395.205, 30052395.21],
+    ],
+  };
+  CASES.r2 = CASES.round2;
+  const found = {};
+  for (const f of MODULES) {
+    const src = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    for (const m of src.matchAll(DEF)) {
+      const fn = new Function(`const ${m[1]} = ${m[2]}; return ${m[1]};`)();
+      (found[m[1]] ||= []).push(f);
+      for (const [x, want] of CASES[m[1]]) {
+        const got = fn(x);
+        assert.ok(Object.is(got, want), `${f} ${m[1]}(${x}) is ${Object.is(got, -0) ? '-0' : got}, not ${want}`);
+        n++;
+      }
+    }
+    // and no figure rounded inline the old way: Math.round(x * 10) / 10, Math.round(x * 1000) / 10, Math.round(x * 100) / 100,
+    // or the + Number.EPSILON nudge (too small to help past 1, where 3.2499999999999996 + EPSILON is still under 3.25)
+    const bad = src.split('\n').map((s, i) => [s, i + 1]).filter(([s]) => !/^\s*const (round[012]|r2) = /.test(s)
+      && /Math\.round\([^;]*\* ?(10|1000)\) ?\/ ?10(?![0-9])|Math\.round\([^;]*\* ?100\) ?\/ ?100(?![0-9])|Number\.EPSILON/.test(s));
+    eq(bad.map(([s, i]) => `${f}:${i}: ${s.trim().slice(0, 90)}`), [], `${f}: no figure rounded inline`);
+  }
+  for (const [name, files] of [['round1', ['plan.js', 'prospects.js', 'rates.js', 'reviews.js', 'scorecard.js']], ['round0', ['lapses.js', 'plan.js', 'prospects.js', 'reviews.js']],
+    ['r2', ['switches.js']], ['round2', ['aggregate.js', 'fucheck.js', 'plan.js', 'rates.js', 'scorecard.js']]])
+    eq(files.filter(f => !(found[name] || []).includes(f)), [], `${name} is defined (and checked) in ${files.join(', ')}`);
+
+  // The figures on the pages that use them.
+  const IP = require('../plan.js');
+  const FAM = p => (/ADVANTAGE/.test(p) ? 'Medicare Advantage' : /SUPP/.test(p) ? 'Med Supp' : 'Other');
+  const supp = (policy, payable) => item('commission', policy, 'SAMPLE, ' + policy, ...MS, payable);
+  // Income planner pace. The book starts Jan 2 2026, so new business counts from Mar 3 (60 days on); by Jul 31 that's
+  // 150 days, 150 / 30.4375 = 4.928 months. 120 new Supplements in it: 120 / 4.928 = 24.35 a month -> 24.4 (it read 24.3).
+  const B = IP.buildPlan([mk('2026-01-02', [supp('OLD1', 30)]), mk('2026-07-31', Array.from({ length: 120 }, (_, i) => supp('NEW' + i, 30)))],
+    '2026-07-31', { family: FAM, today: '2026-08-03' });
+  const msF = B.fams.find(f => f.k === 'ms');
+  eq([msF.recent, msF.pace, B.pace.n.ms, B.pace.total, B.pace.total_month, B.pace.months], [120, 24.4, 24.4, 120, 24.4, 5], 'planner: 120 new in 4.93 months is 24.4 a month');
+  // a plan's count a month is kept to a tenth: 32.4 + 0.05 (read 32.449999999999996) -> 32.5, and a year of it 390
+  const each = 324 * 0.1 + 0.05;
+  eq(IP.sanitizeScenario({ n: { ms: each } }).n, { ms: 32.5 }, 'planner: 32.45 a month is kept as 32.5');
+  const E = IP.buildPlan([], null, { family: FAM, today: '2026-12-15' });
+  const W = IP.project(E, { n: { ms: each } }, {});
+  eq([W.months[0].written, W.months[11].written, W.written], [32.5, 32.5, 390], 'planner: 32.5 a month, 390 in the year');
+  // toward a goal: 23,000 so far of a 40,000 goal is 57.5% -> 58% (it read 57%)
+  const G = IP.project(E, { n: {}, goal: 40000 }, { goal: { year: 2027, net: 0, ytd: 23000 } }).goal;
+  eq([G.target, G.projected, G.pct, G.gap], [40000, 23000, 58, 17000], 'planner: 23,000 of 40,000 is 58% of the goal');
+
+  // Pay rates. Gamma Med Supp pays new business 20% of the premium (4 policies, 20.00 on 100.00); GLOW got 3.51 on a
+  // 52.00 premium: 3.51 / 52 = 6.75% -> "6.8%" (it read 6.7%); 20% of 52.00 is 10.40, so 6.89 short.
+  // Medicare Advantage, flat a member: Delta 600 for the 2025 plan year, 624.30 for 2026: 24.30 / 600 = up 4.05% -> 4.1
+  // (it read 4.0); Echo 600, then 421.50: 178.50 / 600 = down 29.75% -> 29.8, the same size as a rise of 29.75% (it read 29.7).
+  const { buildRates } = require('../rates.js');
+  const RF = p => (/SUPP/.test(p) ? 'Med Supp' : /ADVANTAGE/.test(p) ? 'Medicare Advantage' : 'Other');
+  const adv = (date, carrier, product, policy, payable, premium) => mk(date, [Object.assign(item('advances', policy, 'SAMPLE, ' + policy, product, carrier, payable, premium || 0))]);
+  const RR = [];
+  for (let i = 0; i < 4; i++) RR.push(adv(`2026-0${i + 3}-04`, 'Gamma', 'GAMMA MED SUPP PLAN G', 'G' + i, 20, 100));
+  RR.push(adv('2026-11-04', 'Gamma', 'GAMMA MED SUPP PLAN G', 'GLOW', 3.51, 52));
+  for (let i = 0; i < 4; i++) {
+    RR.push(adv(`2025-01-0${i + 5}`, 'Delta', 'DELTA MEDICARE ADVANTAGE HMO', 'D5' + i, 600), adv(`2026-01-0${i + 5}`, 'Delta', 'DELTA MEDICARE ADVANTAGE HMO', 'D6' + i, 624.3));
+    RR.push(adv(`2025-01-1${i + 2}`, 'Echo', 'ECHO MEDICARE ADVANTAGE PPO', 'E5' + i, 600), adv(`2026-01-1${i + 2}`, 'Echo', 'ECHO MEDICARE ADVANTAGE PPO', 'E6' + i, 421.5));
+  }
+  const RT = buildRates(RR.sort((a, b) => (a.date < b.date ? -1 : 1)), '2026-11-18', { family: RF });
+  const chg = Object.fromEntries(RT.changes.map(c => [c.carrier, [c.from, c.to, c.pct, c.dir]]));
+  eq(chg, { Delta: [600, 624.3, 4.1, 'up'], Echo: [600, 421.5, -29.8, 'down'] }, 'rates: up 4.05% is 4.1%, down 29.75% is 29.8%');
+  const low = RT.under.find(u => u.policy === 'GLOW');
+  eq([low.rate_paid, low.rate, low.paid, low.expected, low.gap], [6.75, 20, 3.51, 10.4, 6.89], 'rates: GLOW paid 6.75% of 20%');
+  eq(low.why.split(';')[0], 'Paid 6.8% of the $52 premium ($3.51) on Nov 4, 2026', 'rates: 6.75% reads 6.8%');
+
+  // Carrier scorecard, advances kept: 2,002 of 4,000 advanced charged back is 50.05% -> 50.1% (it read 50%)
+  const { buildScorecard } = require('../scorecard.js');
+  const sp = (k, written, advances, cb) => Object.assign({ client: 'CLIENT ' + k, policy: 'K' + k, carrier: 'GAMMA LIFE', product: 'MED SUPP', family: 'Med Supp',
+    advances, residual: 240, chargebacks: 0, firstAdvance: written, status: 'Yes', hasChargeback: false, loss_type: null, residualPayments: 12,
+    firstResidual: '2025-11-18', lastResidual: '2026-11-11' }, cb ? { status: 'No Residual', loss_type: 'chargeback', hasChargeback: true, chargebacks: -cb,
+    residual: 0, residualPayments: 0, firstResidual: null, lastResidual: null } : {});
+  const SC = buildScorecard([sp(1, '2026-01-05', 999), sp(2, '2026-02-05', 999), sp(3, '2026-03-05', 1001, 1001), sp(4, '2026-04-06', 1001, 1001)], '2026-11-18', {});
+  eq(SC.carriers[0].marks.keep.value, '50.1%', 'scorecard: 2,002 of 4,000 charged back is 50.1%');
+
+  // Prospects: 23 won and 17 lost is a 57.5% win rate -> 58% (it read 57%); each closed in 10 days
+  const PR = require('../prospects.js');
+  let st = null;
+  for (let i = 0; i < 40; i++) {
+    const r = PR.applyAction(st, { action: 'add', name: 'Sample Prospect ' + i, src: 'referral', date: '2026-10-01' }, '2026-12-15'); st = r.state;
+    st = PR.applyAction(st, { action: 'stage', id: r.id, stage: i < 23 ? 'won' : 'lost', date: '2026-10-11', reason: i < 23 ? undefined : 'price' }, '2026-12-15').state;
+  }
+  const PT = PR.buildProspects(st, [], { today: '2026-12-15', asOf: '2026-12-15' }).totals;
+  eq([PT.won, PT.lost, PT.rate, PT.avg_days], [23, 17, 58, 10], 'prospects: 23 of 40 decided won is 58%');
+
+  // Annual reviews: 23 of 40 Medicare clients reviewed is 57.5% -> 58% (it read 57%); 12 with 4 on the checklist and
+  // 11 with 3: 81 / 23 = 3.52 -> 3.5
+  const RV = require('../reviews.js');
+  const rp = k => ({ client: 'SAMPLE, CLIENT ' + String(k).padStart(2, '0'), family: 'Medicare Advantage', carrier: 'Carrier A', policy: 'RV' + k, status: 'Yes',
+    firstAdvance: '2023-03-10', firstResidual: '2025-09-15', lastResidual: '2026-08-15', residual: 20, residualPayments: 1, hasChargeback: false, loss_type: null });
+  const RP = Array.from({ length: 40 }, (_, k) => rp(k));
+  let rs = null;
+  for (let k = 0; k < 23; k++) rs = RV.applyAction(rs, { action: 'log', client: RP[k].client, outcome: 'kept', checks: k < 12 ? ['soa', 'anoc', 'doctors', 'drugs'] : ['soa', 'anoc', 'doctors'] }, '2026-09-02').state;
+  const RVT = RV.buildReviews(rs, RP, { today: '2026-09-02', asOf: '2026-09-02', clients: [] }).totals;
+  eq([RVT.clients, RVT.done, RVT.pct, RVT.checks_avg], [40, 23, 58, 3.5], 'reviews: 23 of 40 is 58%; 3.5 on the checklist on average');
+}
+
 console.log(`money-edges: ${n} checks passed`);

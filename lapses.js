@@ -57,6 +57,7 @@ const OUTCOMES = { call: 'Save call booked', noanswer: 'No answer', saved: 'Save
 const STATUS = { open: 'To work', call: 'Call booked', tried: 'No answer yet', saved: 'Saved', gone: 'Gone' };
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
+const round0 = n => { const f = n - Math.floor(n); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+n.toPrecision(15)) : Math.round(n)) + 0; };   // to a whole number: half rounds up (23 of 40 is 57.5%, which a double can hold as 57.4999...: 58), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
@@ -252,7 +253,7 @@ function buildLapses(state, pols, opts) {
   }
   const finish = g => ({ key: g.key, label: g.key === 'all' ? 'All' : /^\d{4}-\d{2}$/.test(g.key) ? monthLabel(g.key) : g.key,
     written: g.written, lost: g.lost, residual_lost: round2(g.residual_lost),
-    marks: g.m.map((x, i) => ({ months: MARKS[i], n: x.n, kept: x.kept, pct: x.n ? Math.round(x.kept / x.n * 100) : null,
+    marks: g.m.map((x, i) => ({ months: MARKS[i], n: x.n, kept: x.kept, pct: x.n ? round0(x.kept / x.n * 100) : null,
       partial: x.n > 0 && x.n < g.written, few: x.n > 0 && x.n < MIN_RATED })) });
   const cohorts = {
     marks: MARKS,

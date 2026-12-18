@@ -18,7 +18,7 @@ const FLAT = new Set(['Medicare Advantage', 'Part D (PDP)']);   // flat dollars 
 const MIN_N = 3;          // payments a year needs before it sets the rate
 const MIN_YOY = 4;        // ...and before a change from the year before counts
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
-const round1 = n => Math.round((n + Number.EPSILON) * 10) / 10;
+const round1 = n => { const x = n * 10, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 10 + 0; };   // to a tenth: half rounds up (24.35 too, which a double can hold as 24.34999...), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const num = v => (typeof v === 'number' && isFinite(v) ? v : Number(v) || 0);
 const median = a => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
@@ -28,6 +28,10 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
 const day = d => { const [y, m, dd] = String(d).split('-').map(Number); return `${MON[m - 1]} ${dd}, ${y}`; };
 const usd = n => '$' + round2(n).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const pctTxt = p => round1(p) + '%';
+// The change from one rate to the next, in percent to a tenth, the same size up or down (the page shows it with an
+// arrow). The rates are to the cent, so it works in whole cents and one division, whose half tenths round1 sees as
+// halves: $600 -> $420.90 is down 29.85%, 29.9% (b / a - 1 reads -0.298500...04, and a cut read 29.8%).
+const pctChange = (a, b) => { const A = Math.round(a * 100), B = Math.round(b * 100), p = A ? round1(Math.abs(B - A) * 100 / A) : 0; return B < A && p ? -p : p; };
 function rateText(basis, v) { return basis === 'usd' ? usd(v) : pctTxt(v); }
 
 // The year a payment's rate belongs to. Medicare Advantage and Part D new business sold in the AEP
@@ -159,7 +163,7 @@ function buildRates(records, asOf, opts) {
       const what = sc.basis === 'pct' ? (sc.shown ? 'pays' : 'paid about') : FLAT.has(sc.family) ? 'paid' : 'paid a typical';
       const unit = sc.kind === 'new' ? (sc.basis === 'pct' ? ' of premium' : ' a policy') : (sc.basis === 'pct' ? ' of premium' : ' a payment');
       change = { carrier: sc.carrier, family: sc.family, kind: sc.kind, basis: sc.basis, from_year: a.year, to_year: b.year,
-        from: a.rate, to: b.rate, delta: round2(d), pct: Math.round(rel * 1000) / 10, dir, n: b.n,
+        from: a.rate, to: b.rate, delta: round2(d), pct: pctChange(a.rate, b.rate), dir, n: b.n,
         why: `${sc.carrier} ${what} ${rateText(sc.basis, b.rate)}${unit} on ${noun(sc.family, sc.kind)} for ${yearLbl(sc, b.year)}, `
           + `${dir === 'up' ? 'up' : 'down'} from ${rateText(sc.basis, a.rate)} for ${yearLbl(sc, a.year)}`
           + (mix ? ' (could be the premiums you wrote rather than a new schedule).' : '.') };

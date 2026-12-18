@@ -35,7 +35,7 @@ const FLAG_ORDER = ['like_new', 'clawed', 'twice', 'renewal', 'waiting'];
 
 const ms = iso => Date.parse(String(iso) + 'T00:00:00Z');
 const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
-const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const r2 = n => { const x = (Number(n) || 0) * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent, as round2 elsewhere: half a cent rounds up, never -0
 const num = n => (typeof n === 'number' && Number.isFinite(n)) ? n : (Number(n) || 0);
 const normName = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const normPol = s => String(s || '').toUpperCase().replace(/\s+/g, '');

@@ -19,6 +19,7 @@
 // Cross-sell items aren't about a policy, so they're never linked. Pure functions, no I/O, no Node modules
 // (Roost's phone builds run this file in the browser).
 
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const CHECK_LABEL = { missed: 'Missed', short: 'Paid less', rate: 'Rate cut', not_started: 'Not started' };
 const key = (client, policy) => String(client || '').toUpperCase().replace(/[^A-Z0-9]/g, '') + '|' + String(policy || '').trim();
 
@@ -35,7 +36,7 @@ function checkNote(fu, idx) {
   if (!fu || fu.kind === 'cross_sell' || !fu.policy) return null;
   const hit = idx.get(key(fu.client, fu.policy)); if (!hit) return null;
   const { it, c } = hit, batch = !!c.batch;
-  const gap = Math.round((Number(it.gap) || 0) * 100) / 100;
+  const gap = round2(Number(it.gap) || 0);
   const note = { kind: it.kind, label: CHECK_LABEL[it.kind] || it.kind, carrier: it.carrier || c.carrier || '', gap,
     ask: it.kind === 'missed' || batch ? 'carrier' : 'review', batch, why: String(it.why || '') };
   note.text = checkText(note);

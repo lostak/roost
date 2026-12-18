@@ -59,6 +59,8 @@ const PHASES = { early: 'Before ANOCs', anoc: 'ANOCs are out', aep: 'AEP', after
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
+const round1 = n => { const x = n * 10, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 10 + 0; };   // to a tenth: half rounds up (24.35 too, which a double can hold as 24.34999...), never -0
+const round0 = n => { const f = n - Math.floor(n); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+n.toPrecision(15)) : Math.round(n)) + 0; };   // to a whole number: half rounds up (23 of 40 is 57.5%, which a double can hold as 57.4999...: 58), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
@@ -324,9 +326,9 @@ function buildReviews(state, pols, opts) {
     } else T.residual_open += c.residual_year;
   }
   T.done = T.reviewed + T.declined; T.open = T.clients - T.done;
-  T.pct = T.clients ? Math.round(T.done / T.clients * 100) : 0;
+  T.pct = T.clients ? round0(T.done / T.clients * 100) : 0;
   T.residual = round2(T.residual); T.residual_open = round2(T.residual_open);
-  T.checks_avg = ckN ? Math.round(ckSum / ckN * 10) / 10 : null;
+  T.checks_avg = ckN ? round1(ckSum / ckN) : null;
   if (S.target && S.target.date >= today) {
     T.days_left = days(today, S.target.date);
     T.weeks_left = Math.max(1, Math.ceil((T.days_left + 1) / 7));
