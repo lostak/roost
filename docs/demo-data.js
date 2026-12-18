@@ -346,6 +346,29 @@ const DEMO_TOUCH = (() => {
   act({ action: 'template', kind: 'anniv', text: "{first}, {years} ago this month you trusted me with your coverage. Thank you! If anything has changed, or a friend needs help with Medicare, I'm a call away." });
   return st;
 })();
+// Made-up applications for the Applications page, on the demo book's own clients and dates: AEP sales matched to the
+// advance that paid them (one under the carrier's own name with "Health Plans" on the end, one paid at about half the
+// usual: short), two not paid when due (one for a new client not on the statements), Medicare Advantage written for
+// Jan 1 still waiting, one under a carrier name the statements don't use (offered to link), and one withdrawn.
+const DEMO_APPS = (() => {
+  const { applyAction, clientId } = require('../apps.js');
+  const on = '2026-11-30';
+  let st = null;
+  const add = (o, then) => { const r = applyAction(st, Object.assign({ action: 'add' }, o), on); st = r.state; if (then) st = applyAction(st, Object.assign({ id: r.id }, then), on).state; };
+  const c = name => clientId(name);
+  add({ c: c('DEMO, IRIS'), car: 'UnitedHealthcare', f: 'ma', w: '2026-11-09' });
+  add({ c: c('EXAMPLE, PAUL'), car: 'UnitedHealthcare', f: 'ma', w: '2026-11-16', x: 354 });
+  add({ c: c('DEMO, KATE'), car: 'Humana', f: 'ma', w: '2026-11-17' });
+  add({ c: c('SPECIMEN, PAUL'), car: 'WellCare Health Plans', f: 'pdp', w: '2026-11-10' });
+  add({ c: c('MOCK, CAROL'), car: 'CVS Health', f: 'ms', w: '2026-11-10', note: 'Plan G, household discount' });
+  add({ c: c('TESTER, JACK'), car: 'Humana', f: 'ms', w: '2026-09-08' });
+  add({ nm: 'Ruth Sample', car: 'Aetna', f: 'ms', w: '2026-09-14', x: 260, note: 'Referred by her sister' });
+  add({ c: c('SAMPLE, BOB'), car: 'Humana', f: 'ma', w: '2026-11-02' });
+  add({ c: c('FICTION, NOAH'), car: 'Wellcare', f: 'pdp', w: '2026-11-24' });
+  add({ nm: 'Walter Newman', car: 'UnitedHealthcare', f: 'ma', w: '2026-11-25' });
+  add({ c: c('MOCK, LEO'), car: 'UnitedHealthcare', f: 'ma', w: '2026-10-20' }, { action: 'out', why: 'withdrawn' });
+  return st;
+})();
 // Two made-up income plans: a steadier year, and a bigger AEP with more Medicare Advantage and the agent's own
 // (made-up) Medicare Advantage pay for next year.
 const DEMO_PLAN = (() => {
@@ -354,6 +377,6 @@ const DEMO_PLAN = (() => {
   st = applyAction(st, { action: 'save', scenario: { name: 'Big AEP', n: { ma: 5, pdp: 3, ms: 6, dv: 2, ann: 2 }, aep: 3, months: 24, pay: { ma: { first: 650 } }, goal: 200000 } }).state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH };
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

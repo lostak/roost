@@ -5,7 +5,7 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..", "..");
 const out = path.resolve(__dirname, "..", "core");
-const FILES = ["server.js", "parser.js", "aggregate.js", "ai.js", "clients.js", "followups.js", "seasons.js", "rates.js", "referrals.js", "cbwatch.js", "paycal.js", "switches.js", "fucheck.js", "disputes.js", "scorecard.js", "ready.js", "t65.js", "reviews.js", "plan.js", "hotkeys.js", "lite.js", "prospects.js", "lapses.js", "touch.js", "pdftext.js", "xlsxlite.js", "ziplite.js", "tailnet.js", "localguard.js", "localsecrets.js", "datacache.js", "index.html", "roost-logo.svg"];
+const FILES = ["server.js", "parser.js", "aggregate.js", "ai.js", "clients.js", "followups.js", "seasons.js", "rates.js", "referrals.js", "cbwatch.js", "paycal.js", "switches.js", "fucheck.js", "disputes.js", "scorecard.js", "ready.js", "t65.js", "reviews.js", "plan.js", "hotkeys.js", "lite.js", "prospects.js", "lapses.js", "touch.js", "apps.js", "pdftext.js", "xlsxlite.js", "ziplite.js", "tailnet.js", "localguard.js", "localsecrets.js", "datacache.js", "index.html", "roost-logo.svg"];
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });

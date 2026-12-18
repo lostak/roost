@@ -38,6 +38,7 @@ const BOOKS = {
 const { CSP } = require(path.join(ROOT, 'localguard.js'));
 const PLAN = require(path.join(ROOT, 'plan.js'));
 const TOUCH = require(path.join(ROOT, 'touch.js'));
+const APPS = require(path.join(ROOT, 'apps.js'));
 const VENDOR_TYPES = { '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2' };
 
 // Runs in the page: what's wrong with the view on screen.
@@ -117,9 +118,15 @@ async function openPage(browser, book, width, errors, scheme) {
   await page.route('http://roost.sweep/**', r => {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html, headers: { 'Content-Security-Policy': CSP } });
-    if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: page.touchState === undefined ? BOOKS[book].data   // after a Keep in touch change, built again as server.js does
+    if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: page.touchState === undefined && page.appsState === undefined ? BOOKS[book].data   // after a Keep in touch or an Applications change, built again as server.js does
       : JSON.stringify(buildSummary(demo.recs, { convention_level: 'Gold', profile: { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: demo.DEMO_T65,
-        reviews: demo.DEMO_REVIEWS, plan: page.planState || demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: page.touchState } })) });
+        reviews: demo.DEMO_REVIEWS, plan: page.planState || demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: page.touchState === undefined ? demo.DEMO_TOUCH : page.touchState,
+        apps: page.appsState === undefined ? demo.DEMO_APPS : page.appsState } })) });
+    if (u.pathname === '/api/apps' && r.request().method() === 'POST') {   // as server.js answers it, on an Applications state kept per page
+      try { const o = APPS.applyAction(page.appsState, JSON.parse(r.request().postData() || '{}')); page.appsState = o.state;
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id || null }) }); }
+      catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
+    }
     if (u.pathname === '/api/touch' && r.request().method() === 'POST') {   // as server.js answers it, on a Keep in touch state kept per page
       try { const o = TOUCH.applyAction(page.touchState, JSON.parse(r.request().postData() || '{}')); page.touchState = o.state;
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id || null, n: o.n == null ? null : o.n }) }); }
@@ -543,7 +550,7 @@ async function openPage(browser, book, width, errors, scheme) {
         // any button; nothing runs off the paper; cards aren't cut across two pages and a table's header repeats on each;
         // the print heading says what it covers; each fits a few Letter pages.
         if (width > 500) {
-          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14], ['#/plan', 'view-plan', 'plPrintBtn', 4], ['#/prospects', 'view-prospects', 'pqPrintBtn', 6], ['#/touch', 'view-touch', 'tcPrintBtn', 12]]) {
+          for (const [hash, id, btn, pages] of [['#/month', 'view-month', 'monPrintBtn', 3], ['#/yearend/2026', 'view-yearend', 'yePrintBtn', 7], ['#/scorecard', 'view-scorecard', 'scPrintBtn', 5], ['#/ready', 'view-ready', 'rdPrintBtn', 3], ['#/t65', 'view-t65', 't6PrintBtn', 4], ['#/reviews', 'view-reviews', 'rvPrintBtn', 14], ['#/plan', 'view-plan', 'plPrintBtn', 4], ['#/prospects', 'view-prospects', 'pqPrintBtn', 6], ['#/touch', 'view-touch', 'tcPrintBtn', 12], ['#/apps', 'view-apps', 'apPrintBtn', 4]]) {
             const hasBtn = await page.evaluate(([h, b]) => { location.hash = h; applyRoute(); const e = document.getElementById(b);
               window.dispatchEvent(new Event('beforeprint')); return !!e && !!e.getClientRects().length && /Print \/ PDF/.test(e.textContent); }, [hash, btn]);
             await page.emulateMedia({ media: 'print' });
@@ -594,7 +601,7 @@ async function openPage(browser, book, width, errors, scheme) {
             r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
           return r; }, width < 500);
         ok(nav.secs.join() === 'Money,Book,Clients', `${at}: the menu has Money, Book and Clients sections (${nav.secs})`);
-        ok(nav.open.join() === 'money' && nav.visible === 7, `${at}: only Pay is open on Disputes (${nav.open}, ${nav.visible} pages showing)`);
+        ok(nav.open.join() === 'money' && nav.visible === 8, `${at}: only Pay is open on Disputes (${nav.open}, ${nav.visible} pages showing)`);
         ok(nav.homeOnTop && nav.clients, `${at}: Home and the Clients links can be seen and tapped`);
         if (width < 500) ok(nav.taxes === 'view-cat-taxes' && nav.closed, `${at}: a group's name opens its overview and closes the drawer`);
         const moved = await page.evaluate(() => { location.hash = '#/cat-records'; applyRoute(); return [document.querySelector('.view.active').id, location.hash]; });
@@ -665,6 +672,102 @@ async function openPage(browser, book, width, errors, scheme) {
       ok(undone.chips === before + 3 && undone.on === 'Sweep plan 2' && page.planState.s.length === before + 2, `${at}: Undo puts it back`);
       await page.evaluate(() => { document.querySelector('#view-plan button[data-sel="pace"]').click(); });
       ok(pl.empty === (book === 'small') && pl.notes >= 4 && pl.chips === 1 + pl.saved, `${at}: ${book === 'small' ? 'a new book says the figures are typical ones' : 'a full book needs no note'}; the assumptions are listed`);
+      // Applications (#/apps; apps.js on the server): To chase lists the ones not paid when due (the longest overdue first)
+      // then the ones paid short; Enter in the form saves a new application for a client on the statements (by a coded
+      // id, the day it takes effect filled in), Save and add another keeps the carrier, line and day; Not going ahead,
+      // Paid in full and Link to a policy each change the row and the totals, and Undo puts every one back; Ask the
+      // carrier opens a dispute filled in; Home's card opens the list at its row. The book ends as it began.
+      if (book === 'demo') {
+        page.appsState = JSON.parse(JSON.stringify(demo.DEMO_APPS));   // the page posts to /api/apps, answered here as server.js does
+        const apState = () => page.evaluate(() => JSON.stringify(DATA.apps.items.map(i => [i.id, i.raw, i.status])));
+        const ap0 = await apState();
+        const a1 = await page.evaluate(() => {
+          gotoView('apps'); apPick('chase');
+          const D = DATA.apps, rows = [...document.querySelectorAll('#apList > .ap-row')], it = rows.map(li => D.items.find(i => i.id === li.dataset.id));
+          return { active: document.querySelector('.view.active').id, n: rows.length, chase: D.totals.chase, st: it.map(i => i.status), late: it.filter(i => i.status === 'late').map(i => i.days_late),
+            seg: document.querySelector('#apShow button[data-k="chase"] .pq-n').textContent, kpis: document.querySelectorAll('#apKpis .kpi').length,
+            trs: document.querySelectorAll('#apMonTable tbody tr').length, months: D.months.length + D.months.reduce((s, m) => s + m.carriers.length, 0),
+            ids: rows.every(li => /^a\d+$/.test(li.dataset.id)), links: [...document.querySelectorAll('#apList a')].every(a => a.getAttribute('href') === '#/apps') };
+        });
+        ok(a1.active === 'view-apps' && a1.n === a1.chase && a1.n >= 2 && a1.seg === String(a1.chase) && a1.kpis === 4 && a1.ids && a1.links, `${at}: #/apps To chase lists the ${a1.chase} not paid or paid short, with four summary cards`);
+        ok(a1.st.indexOf('short') > a1.st.lastIndexOf('late') && a1.late.every((d, i) => !i || a1.late[i - 1] >= d), `${at}: not paid first (the longest overdue first), then paid short (${a1.st.join(', ')})`);
+        ok(a1.trs === a1.months, `${at}: the month-by-month table has a line for each month and each carrier in it (${a1.trs})`);
+        // a new application, saved with Enter: the client from the statements, the day it takes effect filled in
+        const nw = await page.evaluate(() => {
+          const D = DATA.apps, used = new Set(D.items.map(i => i.cid)), c = D.clients.find(x => !used.has(x.id) && D.clients.filter(y => y.name === x.name).length === 1);
+          document.getElementById('apAddBtn').click();
+          const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+          set('apWho', c.name); set('apCar', 'Humana'); set('apLine', 'ma'); set('apW', '2026-11-12');
+          return { id: c.id, name: c.name, open: !document.getElementById('apFormCard').hidden, e: document.getElementById('apE').value, who: document.getElementById('apWhoNote').textContent,
+            x: document.getElementById('apX').placeholder, n: D.items.length };
+        });
+        ok(nw.open && nw.e === '2027-01-01' && nw.who === 'On your statements.' && /^usually \$/.test(nw.x), `${at}: the form knows the client is on the statements, fills in Jan 1 for AEP Medicare Advantage and says what Humana usually pays (${nw.x})`);
+        await until(() => document.activeElement && document.activeElement.id === 'apWho');   // the form puts the cursor in Client first
+        await page.focus('#apNote'); await page.keyboard.type('Sweep note'); await page.keyboard.press('Enter');
+        await until(n => DATA.apps.items.length === n + 1, nw.n);
+        const nw2 = await page.evaluate(id => { const it = DATA.apps.items.find(i => i.cid === id); return { it: it && [it.f, it.carrier, it.written, it.effective, it.note, it.raw.c, it.raw.nm || null],
+          closed: document.getElementById('apFormCard').hidden, toast: document.getElementById('fuToastMsg').textContent }; }, nw.id);
+        ok(nw2.it && nw2.it.join('|') === `ma|Humana|2026-11-12|2027-01-01|Sweep note|${nw.id}|` && nw2.closed && nw2.toast === `Application for ${nw.name} added.`, `${at}: Enter saves it by the client's coded id (${nw2.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(n => DATA.apps.items.length === n, nw.n);
+        ok(await apState() === ap0, `${at}: Undo takes it away again`);
+        // Save and add another: a new client, then the form stays open with the carrier, line and day kept
+        const more = await page.evaluate(() => { document.getElementById('apAddBtn').click();
+          const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
+          set('apWho', 'Zelda Newperson'); set('apCar', 'Aetna'); set('apLine', 'ms'); set('apW', '2026-11-20');
+          const r = { who: document.getElementById('apWhoNote').textContent, e: document.getElementById('apE').value, n: DATA.apps.items.length };
+          document.getElementById('apSaveMore').click(); return r; });
+        await until(n => DATA.apps.items.length === n + 1, more.n);
+        const more2 = await page.evaluate(() => ({ open: !document.getElementById('apFormCard').hidden, who: document.getElementById('apWho').value, car: document.getElementById('apCar').value,
+          f: document.getElementById('apLine').value, w: document.getElementById('apW').value, it: DATA.apps.items.find(i => i.name === 'Zelda Newperson') }));
+        ok(/^A new client/.test(more.who) && more.e === '2026-12-01' && more2.open && more2.who === '' && more2.car === 'Aetna' && more2.f === 'ms' && more2.w === '2026-11-20' && more2.it && more2.it.new_client && more2.it.raw.nm === 'Zelda Newperson',
+          `${at}: Save and add another saves a new client by name and keeps the carrier, line and day for the next one`);
+        await page.evaluate(() => { document.querySelector('#apForm button[data-act="cancel"]').click(); if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(n => DATA.apps.items.length === n, more.n);
+        ok(await apState() === ap0, `${at}: Undo takes it away`);
+        // Not going ahead (withdrawn) on the longest overdue, then Undo
+        const out = await page.evaluate(() => { const li = document.querySelector('#apList > .ap-row'), s = li.querySelector('select[data-act="out"]'), it = DATA.apps.items.find(i => i.id === li.dataset.id);
+          s.value = 'withdrawn'; s.dispatchEvent(new Event('change', { bubbles: true })); return { id: it.id, gap: DATA.apps.totals.gap, mine: it.gap, chase: DATA.apps.totals.chase }; });
+        await until(id => DATA.apps.items.find(i => i.id === id).status === 'out', out.id);
+        const out2 = await page.evaluate(id => ({ gap: DATA.apps.totals.gap, chase: DATA.apps.totals.chase, row: !!document.querySelector(`#apList .ap-row[data-id="${id}"]`), seg: document.querySelector('#apShow button[data-k="chase"] .pq-n').textContent }), out.id);
+        ok(Math.abs(out2.gap - (out.gap - out.mine)) < 0.005 && out2.chase === out.chase - 1 && !out2.row && out2.seg === String(out.chase - 1), `${at}: Not going ahead takes it off To chase and its ${out.mine} off the shortfall`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => DATA.apps.items.find(i => i.id === id).status === 'late', out.id);
+        ok(await apState() === ap0, `${at}: Undo puts it back`);
+        // Paid in full on a short one, then Undo
+        const pf = await page.evaluate(() => { const it = DATA.apps.items.find(i => i.status === 'short'); document.querySelector(`#apList .ap-row[data-id="${it.id}"] button[data-act="ok"]`).click(); return { id: it.id, short: DATA.apps.totals.short }; });
+        await until(id => DATA.apps.items.find(i => i.id === id).status === 'paid', pf.id);
+        const pf2 = await page.evaluate(id => ({ it: DATA.apps.items.find(i => i.id === id), short: DATA.apps.totals.short, toast: document.getElementById('fuToastMsg').textContent }), pf.id);
+        ok(pf2.it.ok && pf2.it.gap === 0 && pf2.short === pf.short - 1 && /accepted as paid in full\.$/.test(pf2.toast), `${at}: Paid in full accepts the payment (${pf2.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => DATA.apps.items.find(i => i.id === id).status === 'short', pf.id);
+        ok(await apState() === ap0, `${at}: Undo puts it back to paid short`);
+        // Link to a policy: the one under a carrier name the statements don't use
+        const lk = await page.evaluate(() => { apPick('all'); const it = DATA.apps.items.find(i => i.status === 'waiting' && i.maybe.length && i.typed_carrier === 'CVS Health');
+          const s = document.querySelector(`#apList .ap-row[data-id="${it.id}"] select[data-act="link"]`); s.value = it.maybe[0].key; s.dispatchEvent(new Event('change', { bubbles: true }));
+          return { id: it.id, carrier: it.maybe[0].carrier }; });
+        await until(id => DATA.apps.items.find(i => i.id === id).status === 'paid', lk.id);
+        const lk2 = await page.evaluate(id => { const it = DATA.apps.items.find(i => i.id === id), li = document.querySelector(`#apList .ap-row[data-id="${id}"]`);
+          return { it, pill: li.querySelector('.rd-pill').textContent, unlink: !!li.querySelector('button[data-act="unlink"]') }; }, lk.id);
+        ok(lk2.it.matched_by === 'hand' && lk2.it.carrier === lk.carrier && lk2.pill === 'Paid' && lk2.unlink, `${at}: Link to a policy marks it paid by ${lk.carrier}, with Unlink`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => DATA.apps.items.find(i => i.id === id).status === 'waiting', lk.id);
+        ok(await apState() === ap0, `${at}: Undo unlinks it`);
+        // Ask the carrier: a dispute filled in (an advance not paid, for the amount not paid)
+        const rs = await page.evaluate(() => { apPick('chase'); const it = DATA.apps.items.find(i => i.status === 'late');
+          document.querySelector(`#apList .ap-row[data-id="${it.id}"] button[data-act="raise"]`).click();
+          const r = { view: document.querySelector('.view.active').id, car: document.getElementById('dpCarrier').value, kind: document.getElementById('dpKind').value, amt: Number(document.getElementById('dpAmount').value),
+            note: document.getElementById('dpNoteIn').value, want: [it.carrier, it.gap] };
+          dpCloseForm(); return r; });
+        ok(rs.view === 'view-disputes' && rs.car === rs.want[0] && rs.kind === 'advance' && Math.abs(rs.amt - rs.want[1]) < 0.005 && /^Application written .*: no commission by /.test(rs.note),
+          `${at}: Ask the carrier opens a dispute filled in (${rs.car}, advance not paid, ${rs.amt}: ${rs.note})`);
+        // Home: the card lists what to chase; a line opens the list at its row
+        const hm = await page.evaluate(() => { gotoView('welcome'); renderWelcome(); const box = document.getElementById('welAp');
+          const a = box.querySelector('a.aph-go'), r = { shown: !box.hidden && !document.getElementById('welApLab').hidden, n: box.querySelectorAll('.sch-row').length, title: box.querySelector('h3').textContent, id: a.dataset.id };
+          a.click(); const li = document.querySelector(`#apList .ap-row[data-id="${r.id}"]`);
+          return Object.assign(r, { view: document.querySelector('.view.active').id, flash: !!li && li.classList.contains('jump-flash'), want: DATA.apps.home.title, rows: DATA.apps.home.rows.length }); });
+        ok(hm.shown && hm.n === hm.rows && hm.title === hm.want && hm.view === 'view-apps' && hm.flash, `${at}: Home's card (${hm.title}) opens Applications at the row`);
+      }
       // Keep in touch (#/touch; touch.js on the server): the week's birthdays and client anniversaries, today's first,
       // then the ones missed, then the days ahead; Copy message puts the row's message on the clipboard; Mark done
       // (a card) and Undo; a pasted list of birthdays matched to clients, with what's left out said, saved and undone;

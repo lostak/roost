@@ -45,6 +45,7 @@ const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
 const lapses = require('./lapses.js');
 const touch = require('./touch.js');
+const apps = require('./apps.js');
 const plan = require('./plan.js');
 const localsecrets = require('./localsecrets.js');
 const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
@@ -1078,6 +1079,29 @@ function handleTouch(req, res) {
   });
 }
 
+// Applications: one added, changed, marked (not going ahead, paid in full, linked to a policy), removed or put back
+// (Undo), applied and tidied by apps.js and kept in the profile (a client on the statements by a coded id, a policy by
+// a key).
+function handleApps(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 4e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const r = apps.applyAction(profile.apps, o);
+      if (apps.isEmptyState(r.state)) delete profile.apps; else profile.apps = r.state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok', id: r.id || null });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // Income planner: save, replace or delete one plan (how many policies a month of each line), applied and tidied by
 // plan.js and kept in the profile. No client data in it.
 function handlePlan(req, res) {
@@ -1247,6 +1271,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/touch' && req.method === 'POST') {
       return handleTouch(req, res);
+    }
+    if (url === '/api/apps' && req.method === 'POST') {
+      return handleApps(req, res);
     }
     if (url === '/api/plan' && req.method === 'POST') {
       return handlePlan(req, res);

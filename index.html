@@ -1000,6 +1000,65 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .pq-tools .numbox,.pq-tools .sel{flex:1 1 100%}
   .pq-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+/* Applications (apps.js): every application written, matched to its first commission; expected against paid by month */
+#apFormCard,#apListCard{margin-bottom:18px}
+#apFormCard[hidden],#apTools [hidden],#apSaveMore[hidden]{display:none}
+#apFormCard h3{margin:0 0 8px}
+.ap-list{list-style:none;margin:10px 0 0;padding:0}
+.ap-row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:start;gap:8px 16px;padding:14px 0;border-top:1px solid var(--outline-var)}
+.ap-row:first-child{border-top:none}
+.ap-row .rd-pill{margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ap-main{min-width:0}
+.ap-main .ap-name{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-main .ap-name a{color:inherit;text-decoration:none}
+.ap-main .ap-name a:hover,.ap-main .ap-name a:focus-visible{color:var(--primary);text-decoration:underline}
+.ap-sub{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--on-surface-var);overflow-wrap:anywhere}
+.ap-line{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface);overflow-wrap:anywhere}
+.ap-line.due{color:var(--neg);font-weight:600}
+.ap-note{margin:4px 0 0;font-size:12.5px;line-height:1.45;color:var(--on-surface-var);font-style:italic;overflow-wrap:anywhere}
+.ap-key{text-align:right;white-space:nowrap}
+.ap-key small{display:block;font-size:11.5px;color:var(--on-surface-var)}
+.ap-key b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.ap-acts{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.ap-acts .btn{padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.ap-acts .sel{width:auto;flex:0 1 220px;min-width:0;padding:6px 8px;font-size:12.5px}
+.ap-row.ap-paid .ap-name,.ap-row.ap-out .ap-name,.ap-row.ap-paid .ap-key b,.ap-row.ap-out .ap-key b{color:var(--on-surface-var)}
+.ap-empty{padding:14px 0 6px;font-size:13.5px;line-height:1.55;color:var(--on-surface-var)}
+.ap-empty b{display:block;color:var(--on-surface);font-size:14.5px;margin-bottom:2px}
+.ap-empty .pq-empty-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ap-row.jump-flash{border-radius:12px}
+.ap-tools .numbox{flex:0 1 260px}
+#apMonCard table{width:100%;min-width:0}
+.ap-mt tr.ap-mt-mon td{font-weight:700;border-top:2px solid var(--outline-var)}
+.ap-mt tr.ap-mt-mon td .ap-ahead{font-size:12px;font-weight:500;color:var(--on-surface-var)}
+.ap-mt tr.ap-mt-car td.ap-mt-who{padding-left:22px;font-weight:500}
+.ap-mt td.ap-mt-st{color:var(--on-surface-var);font-size:12.5px}
+.ap-mt .ap-mt-unk{display:block;font-size:11px;font-weight:500;color:var(--on-surface-var)}
+table.ap-mt th.num,table.ap-mt td.num{text-align:right;white-space:nowrap}
+#view-apps .mon-foot a{color:var(--primary);font-weight:600}
+@media print{.view.active #apFormCard,.view.active .ap-acts{display:none!important}.view.active .ap-row{break-inside:avoid}}
+/* Home: applications to chase */
+.wel-ap{padding:16px 18px}
+.wel-ap[hidden],#welApLab[hidden]{display:none}
+.wel-ap .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
+.wel-ap .rh-foot a:hover,.wel-ap .rh-foot a:focus-visible{text-decoration:underline}
+@media(max-width:640px){
+  #apKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #apKpis .card{padding:14px}
+  #apKpis .kpi .val{font-size:20px}
+  #apShow{order:3;flex-basis:100%;display:flex}
+  #apShow button{flex:1 1 auto;padding:8px 4px}
+  .ap-tools .numbox{flex:1 1 100%}
+  .ap-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .ap-row .rd-pill{grid-column:1/-1;grid-row:1}
+  .ap-main{grid-column:1;grid-row:2}
+  .ap-key{grid-column:2;grid-row:2}
+  .ap-acts{grid-column:1/-1}
+  .ap-acts .sel{flex:1 1 100%;order:3}
+  .ap-acts .btn{flex:1 1 auto;min-width:0}
+  .ap-mt tr.ap-mt-car td.ap-mt-who{padding-left:0}
+  .ap-mt tr.ap-mt-mon{background:color-mix(in srgb,var(--primary) 7%,transparent);border-radius:10px}
+}
 /* Keep in touch (touch.js): birthdays, years with you, the clients not in touch for a year, and the messages */
 #tcPasteCard,#tcFormCard,#tcListCard{margin-bottom:18px}
 #tcPasteCard[hidden],#tcFormCard[hidden],#tcPreview[hidden],#tcTools [hidden]{display:none}
@@ -2399,7 +2458,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .view table tbody td > .pq-rate{display:flex}
 .view table.rt-t tbody td.rt-who:not(:has(.rt-chk))::after{content:"\a0";display:block;font-size:12px;margin-top:4px;line-height:normal}
 /* lists of rows: every row as tall as the tallest, after the cuts; a list's header row keeps its own height */
-:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
+:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,.ap-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
 :is(#healthComps,.ins-col,#refHh) > *{margin-top:0;margin-bottom:0}
 #healthComps{row-gap:14px}
 :is(.ins-col,#refHh){row-gap:12px}
@@ -2543,6 +2602,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <a data-view="paycal"><span class="ic">&#9638;</span><span class="lbl">Pay Calendar</span></a>
         <a data-view="check"><span class="ic">&#10003;</span><span class="lbl">Carrier Check</span></a>
         <a data-view="disputes"><span class="ic">&#9873;</span><span class="lbl">Disputes</span></a>
+        <a data-view="apps" title="Applications: every one you wrote, and whether it was paid"><span class="ic">&#9998;</span><span class="lbl">Applications</span></a>
         <a data-view="rates"><span class="ic">&#37;</span><span class="lbl">Pay Rates</span></a>
         <a data-view="watch"><span class="ic">&#9719;</span><span class="lbl">Chargeback Watch</span></a>
       </div>
@@ -2676,6 +2736,8 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
         <div class="wel-more" id="welMore" hidden></div>
+        <div class="wel-sectlab" id="welApLab" hidden>Applications to chase</div>
+        <div class="card wel-ap" id="welAp" hidden></div>
         <div class="wel-sectlab" id="welRdLab" hidden>Ready to sell</div>
         <div class="card wel-rd" id="welRd" hidden></div>
         <div class="wel-sectlab" id="welScLab" hidden>Carriers to watch</div>
@@ -2704,6 +2766,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
             <button class="welchip" onclick="gotoView('cat-money')">Pay</button>
             <button class="welchip" onclick="gotoView('cat-production')">Production</button>
             <button class="welchip" onclick="gotoView('chargebacks')">Chargebacks</button>
+            <button class="welchip" onclick="gotoView('apps')">Applications</button>
             <button class="welchip" onclick="gotoView('cat-taxes')">Taxes &amp; costs</button></div>
           <div class="wb-row"><span class="wb-h">Book</span>
             <button class="welchip" onclick="gotoView('value')">Book Value</button>
@@ -2773,6 +2836,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
           <div class="hubcard" onclick="gotoView('paycal')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9638;</span><span class="hc-t">Pay Calendar</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">When each carrier pays your residual: what&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late.</div></div>
           <div class="hubcard" onclick="gotoView('check')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#10003;</span><span class="hc-t">Carrier Check</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What each carrier should have paid you vs what it did: missed residual, short pays, residual that hasn&rsquo;t started.</div></div>
           <div class="hubcard" onclick="gotoView('disputes')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9873;</span><span class="hc-t">Carrier Disputes</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Pay you&rsquo;ve raised with a carrier: when to chase it, whether your statements show it paid, and what you&rsquo;ve recovered.</div></div>
+          <div class="hubcard" onclick="gotoView('apps')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9998;</span><span class="hc-t">Applications</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Every application you wrote, matched to its first commission: what&rsquo;s waiting, what wasn&rsquo;t paid when due or was paid short, by month and carrier.</div></div>
           <div class="hubcard" onclick="gotoView('rates')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#37;</span><span class="hc-t">Pay Rates</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Each carrier&rsquo;s commission schedule from your statements: rate changes year over year, and new business paid under your rate.</div></div>
           <div class="hubcard" onclick="gotoView('watch')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9719;</span><span class="hc-t">Chargeback Watch</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Advances a carrier could still take back, when each is earned, and the policies showing trouble now.</div></div>
         </div>
@@ -4453,6 +4517,45 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <p class="hint mon-foot">How it works: a prospect is open until you mark them won or lost (lost asks why, so you can see what you lose on). A next step whose day has come shows on Home and on <a href="#/followups" data-go="followups">Follow-ups</a>; an open prospect with no next step and nothing logged for two weeks is flagged, so no one goes quiet by accident. The win rate is won out of those decided (won or lost); days to close count from the day they came in to the day you marked them won. A won prospect is matched to the client with the same name (in any order, initials left out) who first shows on your statements no more than 45 days before they came in; when two clients match, or none, pick the client yourself. A win with no policy on a statement a month on comes up on Follow-ups to check the application went through. A referral from a client, once won, can be credited to that client on <a href="#/referrals" data-go="referrals">Referrals</a>; someone turning 65 can be added from <a href="#/t65" data-go="t65">Turning 65</a>. What you keep here is saved with your settings: a name, where they came from and your notes &mdash; no date of birth, no Medicare number, no health details &mdash; and the client a prospect became by a coded id rather than their name.</p>
       </section>
 
+      <!-- APPLICATIONS (apps.js; the same view in Roost and HiStak) -->
+      <section class="view" id="view-apps">
+        <div class="mon-head">
+          <h2 class="section">Applications</h2>
+          <div class="seg" id="apShow" role="group" aria-label="Which applications to show"><button type="button" data-k="chase" class="on" aria-pressed="true">To chase</button><button type="button" data-k="waiting" aria-pressed="false">Waiting</button><button type="button" data-k="paid" aria-pressed="false">Paid</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="apAddBtn" type="button" data-act="add"><span aria-hidden="true">+</span> Application</button><button class="btn ghost" id="apPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="apCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Applications</b><span id="apPrintSub"></span></div>
+        <p class="hint mon-lede">Your statements only show what a carrier paid: an application it never paid on shows nowhere. Log each application as you write it and it&rsquo;s matched to its first commission when a statement pays it, so you know every one came through, and you can ask about the ones that didn&rsquo;t (or were paid short) while it&rsquo;s still easy to fix.</p>
+        <div class="kpis" id="apKpis"></div>
+        <div class="card chart-card" id="apFormCard" hidden>
+          <h3 id="apFormTitle">New application</h3>
+          <form class="dp-form" id="apForm" novalidate>
+            <label class="dp-field dp-wide"><span>Client</span><input id="apWho" class="numbox" list="apWhoList" maxlength="80" autocomplete="off" placeholder="A client on your statements, or a new client&rsquo;s name"><small id="apWhoNote"></small></label>
+            <label class="dp-field"><span>Carrier</span><input id="apCar" class="numbox" list="apCarList" maxlength="60" autocomplete="off" placeholder="e.g. Humana"></label>
+            <label class="dp-field"><span>Line</span><select id="apLine" class="sel"></select></label>
+            <label class="dp-field"><span>Written</span><input id="apW" class="numbox" type="date"></label>
+            <label class="dp-field"><span>Takes effect</span><input id="apE" class="numbox" type="date"></label>
+            <label class="dp-field"><span>First commission expected</span><input id="apX" class="numbox" type="number" min="0" step="0.01" inputmode="decimal" placeholder="optional"><small id="apXNote"></small></label>
+            <label class="dp-field dp-wide"><span>Note</span><input id="apNote" class="numbox" maxlength="200" autocomplete="off" placeholder="The plan, an application number, anything to remember"></label>
+            <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn tonal" id="apSaveMore" type="button" data-act="save-more">Save and add another</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="apMsg" role="status"></p></div>
+          </form>
+          <datalist id="apWhoList"></datalist><datalist id="apCarList"></datalist>
+        </div>
+        <div class="card chart-card" id="apListCard">
+          <h3 id="apListTitle">To chase</h3>
+          <p class="hint" id="apListHint"></p>
+          <div class="pq-tools ap-tools" id="apTools"><input id="apFind" class="numbox" type="search" autocomplete="off" placeholder="Find a client or carrier" aria-label="Find a client or carrier"><small id="apCount" aria-live="polite"></small></div>
+          <ul class="ap-list" id="apList"></ul>
+          <div class="pq-more" id="apMoreBar" hidden><button class="btn ghost" type="button" data-act="more" id="apMoreBtn">Show all</button></div>
+        </div>
+        <div class="card chart-card tablecard" id="apMonCard">
+          <div class="rd-head"><h3>Expected and paid, month by month</h3><span class="rd-when" id="apMonWhen"></span></div>
+          <p class="hint">By the month each application takes effect, carrier by carrier: what you expected, what the statements paid, and what&rsquo;s short (not paid when due, or paid short). The figure to take to each carrier or your FMO.</p>
+          <table class="mcards ap-mt" id="apMonTable"></table>
+        </div>
+        <p class="hint mon-foot">How it works: an application is matched to the first policy on your statements for the same client, carrier and line whose first commission came after the day it was written (up to two weeks before, for a date typed a little late); two applications for one client go to their policies in order. A client on your statements is matched by a coded id, a new client by the words of their name in any order (initials left out). It takes effect on Jan 1 when Medicare Advantage or Part D is written in AEP (Oct 15 &ndash; Dec 7), otherwise on the first of the next month (change it if it doesn&rsquo;t), and its first commission is due 45 days after that (at least 30 days after it was written). It&rsquo;s <b>not paid</b> when that day has passed by your newest statement with nothing; <b>paid short</b> when the advance is under 90% of what you said to expect or, with nothing typed, under 60% of what this carrier usually pays you for the line (the median of your own advances over two years). When the statement spells the carrier differently, or the line differs, link the policy by hand. <b>Ask the carrier</b> starts a dispute on <a href="#/disputes" data-go="disputes">Disputes</a>, filled in. What you keep here is saved with your settings: a client on your statements by a coded id rather than their name, a new client&rsquo;s name as you type it, a linked policy by a coded key, and your notes.</p>
+      </section>
+
       <!-- KEEP IN TOUCH (touch.js; the same view in Roost and HiStak) -->
       <section class="view" id="view-touch">
         <div class="mon-head">
@@ -5111,6 +5214,7 @@ const VIEW_STEPS=[
   ()=>renderPlan(),
   ()=>renderProspects(),
   ()=>renderTouch(),
+  ()=>renderApps(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -6670,6 +6774,7 @@ function renderWelcome(){
   renderRvHome();   // annual reviews: the season's pace and the review calls due
   renderPqHome();   // prospects: the next steps due
   renderTcHome();   // keep in touch: the week's birthdays and client anniversaries
+  renderApHome();   // applications: not paid when due, or paid short
   renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
@@ -6748,6 +6853,7 @@ const TOUR_STEPS=[
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
+  {ic:'&#9998;',t:'Applications',b:'Log each application as you write it: the client, the carrier, the line and the day. When a statement pays it, it&rsquo;s marked paid; one with no commission by the day it&rsquo;s due, or paid well under what you expected, shows up to chase, with the shortfall by month and carrier and a dispute filled in for you. What to chase shows on Home. Under <b>Money &rsaquo; Pay</b>.',view:'apps'},
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
   {ic:'&#8644;',t:'Plan changes',b:'When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp): the new initial commission or renewal, any chargeback on the old one, the residual a year before and after, and the like-plan changes paid as new that a carrier may adjust. Under <b>Clients</b> in the menu.',view:'switches'},
   {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Clients</b> in the menu.',view:'referrals'},
@@ -6970,7 +7076,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -11710,6 +11816,338 @@ function renderRetention(){
     : '<tbody><tr><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
 }
 
+// ================= APPLICATIONS =================
+// DATA.apps comes from apps.js (buildApps, the same file in Roost and HiStak): every application the agent logs, matched
+// to its first commission on the statements (a client on them by a coded id, a new client by name), what's waiting, what
+// wasn't paid when due or was paid short, and expected against paid by month and carrier. You add an application, mark
+// one not going ahead or paid in full, link one to a policy by hand, edit or remove it, each with Undo; it's saved with
+// your settings (/api/apps). What to chase shows on Home.
+let _apBusy=false, _apShow='chase', _apAll=false, _apQ='', _apEdit=null, _apETouched=false;
+const AP_SEG={chase:'To chase',waiting:'Waiting',paid:'Paid',all:'All'};
+const AP_TITLE={chase:'To chase',waiting:'Waiting for the first commission',paid:'Paid',all:'Every application'};
+const AP_HINT={chase:'Applications with no commission by the day it was due (as of your newest statement), the longest overdue first, then the ones paid under what you expected. Ask the carrier (or your FMO) before you assume the client left.',
+  waiting:'Written and not paid yet, and not due yet: the soonest due first. Each is due 45 days after it takes effect.',
+  paid:'Matched to a policy on your statements, with what it paid and when. A charged-back one is here too.',
+  all:'Every application you&rsquo;ve logged, the newest written first.'};
+const AP_MAX=40;
+const AP_RANK={late:0,short:1,cb:2,waiting:3,paid:4,out:5};
+function apData(){ const t=isoToday(); return (DATA&&DATA.apps)||{today:t,as_of:null,lines:{},outs:{},status_labels:{},clients:[],carriers:[],typical:{carrier:{},line:{}},items:[],months:[],
+  totals:{apps:0,live:0,paid:0,paid_full:0,short:0,cb:0,waiting:0,late:0,out:0,chase:0,expected:0,paid_amt:0,gap:0,late_amt:0,short_amt:0,next_due:null,waiting_amt:0},home:null}; }
+function apSay(msg,bad){ const m=$('#apMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function apItem(D,id){ return (D.items||[]).find(i=>i.id===id)||null; }
+// A client's link: the application's own id in the markup (never the name); a click opens the client's page.
+function apCli(it){ return it.client?`<a class="ap-cli" href="#/apps" data-id="${esc(it.id)}">${esc(it.name)}</a>`:esc(it.name); }
+function apOpenClient(name){ openClient(name,null,'apps'); }
+function apShortD(iso){ return iso?fmtDate(iso).replace(/, \d{4}$/,''):''; }
+// The same rules as apps.js: the day it takes effect when none is typed, and two names for one carrier.
+function apEffective(f,w){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(w||''))) return '';
+  const y=Number(w.slice(0,4)), m=Number(w.slice(5,7)), md=w.slice(5);
+  if((f==='ma'||f==='pdp')&&md>='10-15'&&md<='12-07') return `${y+1}-01-01`;
+  return m===12?`${y+1}-01-01`:`${y}-${String(m+1).padStart(2,'0')}-01`;
+}
+function apSameCar(a,b){
+  const x=String(a||'').toLowerCase().replace(/[^a-z0-9]/g,''), y=String(b||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(!x||!y) return false; if(x===y) return true;
+  const s=x.length<=y.length?x:y, l=x.length<=y.length?y:x;
+  return s.length>=4&&l.startsWith(s);
+}
+// What this carrier usually pays you for the line (the carrier's own figure, else the line's across carriers).
+function apTypical(D,car,f){
+  const T=D.typical||{carrier:{},line:{}}, c=(D.carriers||[]).find(b=>apSameCar(b,car));
+  const t=c&&T.carrier[c]&&T.carrier[c][f];
+  return t?{amount:t.amount,n:t.n,carrier:c}:T.line&&T.line[f]?{amount:T.line[f].amount,n:T.line[f].n,carrier:null}:null;
+}
+// The client typed: one of the book's clients (by the words of the name, in any order), or a new client.
+function apToks(s){ return [...new Set(String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/[^A-Z]+/).filter(w=>w.length>1))].sort(); }
+function apWho(D,text){
+  const t=apToks(text); if(!t.length) return {kind:'none'};
+  const C=D.clients||[], k=t.join(' ');
+  const exact=C.filter(c=>apToks(c.client).join(' ')===k);
+  if(exact.length===1) return {kind:'book',c:exact[0]};
+  if(exact.length>1) return {kind:'many',n:exact.length};
+  return {kind:'new',name:String(text).replace(/\s+/g,' ').trim()};
+}
+// An application as saved (apps.js hands it over as raw), for Undo.
+function apRaw(it){ return it&&it.raw?JSON.parse(JSON.stringify(it.raw)):null; }
+async function apPost(body,msg,undo,say){
+  if(_apBusy) return null; _apBusy=true; say=say||(m=>fuToast(m,null));
+  try{
+    const r=await fetch('/api/apps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Applications: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await apReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _apBusy=false; }
+}
+async function apReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA&&d.apps) DATA.apps=d.apps;
+  renderApps();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+const apUndo=it=>()=>apPost({action:'restore',id:it.id,rec:apRaw(it)},'Undone.');
+
+// ---- the form: a new application, or one to change ----
+function apFillLists(D){
+  $('#apWhoList').innerHTML=(D.clients||[]).map(c=>`<option value="${esc(c.name)}"></option>`).join('');
+  $('#apCarList').innerHTML=(D.carriers||[]).map(c=>`<option value="${esc(c)}"></option>`).join('');
+  $('#apLine').innerHTML=Object.entries(D.lines||{}).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');
+}
+function apWhoNote(){
+  const D=apData(), v=$('#apWho').value, W=apWho(D,v), n=$('#apWhoNote');
+  n.textContent=W.kind==='book'?'On your statements.':W.kind==='new'?'A new client: matched by name once their first commission is on a statement.':W.kind==='many'?`${W.n} clients have that name: type it as the statement has it.`:'';
+}
+function apXNote(){
+  const D=apData(), t=apTypical(D,$('#apCar').value,$('#apLine').value), n=$('#apXNote'), x=$('#apX');
+  x.placeholder=t?`usually ${fmt(t.amount)}`:'optional';
+  n.textContent=t?`Leave it blank to expect what ${t.carrier?esc(t.carrier):'your carriers'} usually pay${t.carrier?'s':''} you (${fmt(t.amount)}, from ${chkPlural(t.n,'policy','policies')}).`:'Optional: what you expect the first commission to be.';
+}
+function apSetE(){ if(_apETouched) return; $('#apE').value=apEffective($('#apLine').value,$('#apW').value); }
+function apOpenForm(id,keep){
+  const D=apData(), it=id?apItem(D,id):null, card=$('#apFormCard'); if(!card) return;
+  _apEdit=it?it.id:null; apFillLists(D);
+  const today=D.today||isoToday();
+  if(it){
+    $('#apWho').value=it.name; $('#apCar').value=it.typed_carrier; $('#apLine').value=it.f; $('#apW').value=it.written; $('#apE').value=it.effective;
+    $('#apX').value=it.x!=null?it.x:''; $('#apNote').value=it.note||''; _apETouched=!!it.effective_typed;
+  } else {
+    const k=keep||{};
+    $('#apWho').value=''; $('#apCar').value=k.car||''; $('#apLine').value=k.f||'ma'; $('#apW').value=k.w||today; $('#apX').value=''; $('#apNote').value='';
+    _apETouched=false; apSetE();
+  }
+  $('#apW').max=today;
+  $('#apFormTitle').textContent=it?`Application: ${it.name}`:'New application';
+  $('#apSaveMore').hidden=!!it;
+  apWhoNote(); apXNote(); apSay(''); card.hidden=false;
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>{ const f=$('#apWho'); if(f) f.focus(); },30);
+}
+function apCloseForm(){ _apEdit=null; const c=$('#apFormCard'); if(c) c.hidden=true; apSay(''); }
+async function apSave(more){
+  const D=apData(), W=apWho(D,$('#apWho').value);
+  if(W.kind==='none'){ apSay('Who is the application for?',true); $('#apWho').focus(); return; }
+  if(W.kind==='many'){ apSay('More than one client has that name: type it as the statement has it.',true); $('#apWho').focus(); return; }
+  const car=$('#apCar').value.trim(); if(!car){ apSay('Which carrier?',true); $('#apCar').focus(); return; }
+  const w=$('#apW').value; if(!w){ apSay('The day it was written must be a date.',true); $('#apW').focus(); return; }
+  const xs=$('#apX').value.trim(), x=xs===''?'':Number(xs);
+  if(xs!==''&&!(x>0&&x<=1e5)){ apSay('The expected commission is an amount up to $100,000.',true); $('#apX').focus(); return; }
+  const body={action:_apEdit?'edit':'add',car,f:$('#apLine').value,w,e:$('#apE').value||'',x,note:$('#apNote').value.trim()};
+  if(_apEdit) body.id=_apEdit;
+  if(W.kind==='book') body.c=W.c.id; else body.nm=W.name;
+  const was=_apEdit?apItem(D,_apEdit):null, who=W.kind==='book'?W.c.name:W.name;
+  const j=await apPost(body,was?`${who}: saved.`:`Application for ${who} added.`,was?apUndo(was):(r=>apPost({action:'remove',id:r.id},'Undone.')),m=>apSay(m,true));
+  if(!j) return;
+  if(more){ apOpenForm(null,{car,f:body.f,w}); apSay(`${who}: added. Next one?`); }
+  else apCloseForm();
+}
+
+// ---- marks ----
+function apMark(it,act,v){
+  if(act==='out') return apPost({action:'out',id:it.id,why:v},v?`${it.name}: ${((apData().outs||{})[v]||'not going ahead').toLowerCase()}.`:`${it.name}: back on the list.`,apUndo(it));
+  if(act==='ok') return apPost({action:'ok',id:it.id,v:!!v},v?`${it.name}: ${fmt(it.paid)} accepted as paid in full.`:`${it.name}: back to paid short.`,apUndo(it));
+  if(act==='link') return apPost({action:'link',id:it.id,lk:v},v?`${it.name}: linked to the policy.`:`${it.name}: unlinked.`,apUndo(it));
+  if(act==='remove') return apPost({action:'remove',id:it.id},`${it.name}: removed.`,apUndo(it));
+}
+// Raise it with the carrier: a new dispute, filled in (an advance not paid, or paid less than usual).
+function apRaise(it){
+  const D=apData(), late=it.status==='late';
+  const note=late?`Application written ${apShortD(it.written)}, took effect ${apShortD(it.effective)}: no commission by ${apShortD(it.due)}`
+    :`Paid ${fmt(it.paid)} on ${apShortD(it.paid_on)}; expected ${fmt(it.expected)}`;
+  gotoView('disputes'); dpOpenForm(null,{carrier:it.carrier,policy:late?'':(it.policy||''),kind:late?'advance':'short',amount:it.gap||null,note});
+}
+
+// ---- the page ----
+function apRows(D){
+  const q=_apQ.trim().toUpperCase(), m=i=>!q||String(i.name||'').toUpperCase().includes(q)||String(i.client||'').toUpperCase().includes(q)||String(i.carrier||'').toUpperCase().includes(q)||String(i.typed_carrier||'').toUpperCase().includes(q);
+  const I=(D.items||[]).filter(m);
+  if(_apShow==='chase') return I.filter(i=>i.status==='late'||i.status==='short').sort((a,b)=>AP_RANK[a.status]-AP_RANK[b.status]||(a.status==='late'?b.days_late-a.days_late:b.gap-a.gap)||(a.due<b.due?-1:a.due>b.due?1:0));
+  if(_apShow==='waiting') return I.filter(i=>i.status==='waiting').sort((a,b)=>(a.due<b.due?-1:a.due>b.due?1:0)||(a.written<b.written?-1:1));
+  if(_apShow==='paid') return I.filter(i=>i.status==='paid'||i.status==='cb').sort((a,b)=>(a.paid_on<b.paid_on?1:a.paid_on>b.paid_on?-1:0));
+  return I;
+}
+function apKpis(D){
+  const T=D.totals||{};
+  const k=[
+    {l:'To chase',v:String(T.chase||0),s:T.chase?`${fmt0(T.gap)} not paid or paid short`:'nothing overdue',gold:T.chase>0},
+    {l:'Waiting',v:String(T.waiting||0),s:T.waiting?`next due ${esc(apShortD(T.next_due))}${T.waiting_amt?` &middot; ${fmt0(T.waiting_amt)} to come`:''}`:'none waiting'},
+    {l:'Paid',v:`${T.paid||0} of ${T.live||0}`,s:`${fmt0(T.paid_amt)} of ${fmt0(T.expected)} expected`},
+    {l:'Logged',v:String(T.apps||0),s:T.out?`${T.out} not going ahead`:'applications you wrote'},
+  ];
+  $('#apKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
+}
+function apPill(it){
+  if(it.status==='waiting') return rdPill(it.in_days!=null&&it.in_days<=14?'soon':'todo',it.in_days!=null&&it.in_days<0?'Due':'Waiting');
+  const st={late:'late',short:'due',cb:'late',paid:'done',out:'skipped'}[it.status]||'todo';
+  return rdPill(st,(apData().status_labels||{})[it.status]||it.status);
+}
+function apLine(D,it){
+  const asOf=D.as_of?apShortD(D.as_of):'';
+  if(it.status==='late') return `<p class="ap-line due">Due ${esc(fmtDate(it.due))}: no commission on your statements${asOf?` (the newest is ${esc(asOf)})`:''}${it.days_late?`, ${chkPlural(it.days_late,'day','days')} late`:''}.${it.link_lost?' The policy you linked is no longer on your statements.':''}</p>`;
+  if(it.status==='waiting') return `<p class="ap-line">Due by ${esc(fmtDate(it.due))}${it.in_days!=null&&it.in_days>=0?` (${it.in_days===0?'today':it.in_days===1?'tomorrow':`in ${it.in_days} days`})`:''}: not on a statement yet.${it.link_lost?' The policy you linked is no longer on your statements.':''}</p>`;
+  if(it.status==='out') return `<p class="ap-line">${esc(it.out_label||'Not going ahead')}.</p>`;
+  const what=`${fmt(it.paid)} on ${esc(fmtDate(it.paid_on))}${it.product?` (${esc(titleize(it.product))})`:''}`;
+  if(it.status==='short') return `<p class="ap-line due">Paid ${what}: ${fmt(it.gap)} under the ${fmt(it.expected)} ${it.expected_from==='you'?'you expected':'this carrier usually pays you'}.</p>`
+    +(it.before?'<p class="ap-note">They had this line before: a change from one plan to another often pays the renewal rate, about half.</p>':'');
+  if(it.status==='cb') return `<p class="ap-line due">Paid ${what}, then charged back (${fmt(it.chargeback)}).</p>`;
+  return `<p class="ap-line">Paid ${what}${it.ok?', accepted as paid in full':''}${it.matched_by==='hand'?' &middot; linked by you':''}.</p>`;
+}
+function apOutSelect(it){
+  const O=apData().outs||{};
+  return `<select class="sel" data-act="out" data-id="${esc(it.id)}" aria-label="Not going ahead: why"><option value="">Not going ahead&hellip;</option>${Object.entries(O).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select>`;
+}
+function apLinkSelect(it){
+  if(!it.maybe||!it.maybe.length) return '';
+  return `<select class="sel" data-act="link" data-id="${esc(it.id)}" aria-label="Link to one of their new policies"><option value="">Link to a policy&hellip;</option>${it.maybe.map(q=>`<option value="${esc(q.key)}">${esc(q.carrier)} ${esc(q.line)}, ${esc(apShortD(q.start))} (${fmt(q.paid)})</option>`).join('')}</select>`;
+}
+function apRow(D,it){
+  const sub=[`${esc(it.carrier)} ${esc(it.line)}`,`written ${esc(apShortD(it.written))}`,`takes effect ${esc(fmtDate(it.effective))}`];
+  if(it.typed_carrier&&it.carrier!==it.typed_carrier&&!apSameCar(it.carrier,it.typed_carrier)) sub[0]+=` (typed as ${esc(it.typed_carrier)})`;
+  if(it.new_client&&!it.in_book) sub.push('new client');
+  const keyL=it.status==='paid'||it.status==='cb'?'Paid':it.status==='short'?'Short':it.status==='late'?'Not paid':'Expected';
+  const keyV=it.status==='paid'||it.status==='cb'?fmt(it.paid):it.status==='short'||it.status==='late'?(it.gap?fmt(it.gap):'&ndash;'):it.expected?fmt(it.expected):'&ndash;';
+  const keyS=it.status==='late'||it.status==='waiting'?`due ${esc(apShortD(it.due))}`:it.expected?`of ${fmt(it.expected)}`:'';
+  const nm=esc(it.name), acts=[];
+  if(it.status==='late'||it.status==='short') acts.push(`<button class="btn tonal" type="button" data-act="raise" data-id="${esc(it.id)}" aria-label="Ask the carrier about ${nm}">Ask the carrier</button>`);
+  if(it.status==='short') acts.push(`<button class="btn ghost" type="button" data-act="ok" data-id="${esc(it.id)}" aria-label="Paid in full: ${nm}">Paid in full</button>`);
+  if(it.status==='paid'&&it.ok) acts.push(`<button class="btn ghost" type="button" data-act="unok" data-id="${esc(it.id)}" aria-label="Not paid in full: ${nm}">Not paid in full</button>`);
+  if(it.status==='late'||it.status==='waiting') acts.push(apLinkSelect(it));
+  if(it.matched_by==='hand') acts.push(`<button class="btn ghost" type="button" data-act="unlink" data-id="${esc(it.id)}" aria-label="Unlink the policy: ${nm}">Unlink</button>`);
+  if(it.status==='out') acts.push(`<button class="btn ghost" type="button" data-act="back" data-id="${esc(it.id)}" aria-label="Back on the list: ${nm}">Back on the list</button>`);
+  else if(it.status==='late'||it.status==='waiting') acts.push(apOutSelect(it));
+  acts.push(`<button class="btn ghost" type="button" data-act="edit" data-id="${esc(it.id)}" aria-label="Edit: ${nm}">Edit</button>`);
+  acts.push(`<button class="btn ghost" type="button" data-act="remove" data-id="${esc(it.id)}" aria-label="Remove: ${nm}">Remove</button>`);
+  return `<li class="ap-row ap-${it.status}" data-id="${esc(it.id)}">${apPill(it)}<div class="ap-main"><b class="ap-name">${apCli(it)}</b>`
+    +`<span class="ap-sub">${sub.join(' &middot; ')}</span>${apLine(D,it)}${it.note?`<p class="ap-note" title="${esc(it.note)}">${esc(it.note)}</p>`:''}</div>`
+    +`<div class="ap-key"><small>${keyL}</small><b>${keyV}</b><small>${keyS}</small></div><div class="ap-acts">${acts.filter(Boolean).join('')}</div></li>`;
+}
+// Expected against paid, by the month it takes effect and the carrier.
+function apMonthsHtml(D){
+  const M=D.months||[];
+  if(!M.length) return '<tbody><tr><td class="hint">Log an application and each month it takes effect shows here, carrier by carrier.</td></tr></tbody>';
+  const cnt=r=>[r.late?`${r.late} not paid`:'',r.short?`${r.short} short`:'',r.waiting?`${r.waiting} waiting`:'',r.cb?`${r.cb} charged back`:''].filter(Boolean).join(', ')||'all paid';
+  const row=(r,cls,title)=>`<tr class="${cls}"><td class="mc-title mc-1 ap-mt-who">${title}</td><td class="num mc-r" data-label="Apps">${r.apps}</td><td class="num mc-r" data-label="Apps paid">${r.paid_n}</td>`
+    +`<td class="mc-wide ap-mt-st" data-label="Still open">${esc(cnt(r))}</td><td class="num mc-r" data-label="Expected">${fmt(r.expected)}${r.unknown?`<span class="ap-mt-unk">+${r.unknown} with no figure</span>`:''}</td>`
+    +`<td class="num mc-r" data-label="Paid">${fmt(r.paid)}</td><td class="num mc-r mc-2${r.gap?' neg':''}" data-label="Short">${r.gap?fmt(-r.gap):'&ndash;'}</td></tr>`;
+  return '<thead><tr><th>Month and carrier</th><th class="num">Apps</th><th class="num">Apps paid</th><th>Still open</th><th class="num">Expected</th><th class="num">Paid</th><th class="num">Short</th></tr></thead><tbody>'+M.map(m=>row(m.totals,'ap-mt-mon',`${esc(m.label)}${m.future?' <span class="ap-ahead">ahead</span>':''}`)
+    +m.carriers.map(c=>row(c,'ap-mt-car',esc(c.carrier))).join('')).join('')+'</tbody>';
+}
+function renderApps(){
+  renderApHome();
+  const box=$('#apList'); if(!box) return;
+  const D=apData(), T=D.totals||{}, I=D.items||[];
+  apKpis(D);
+  const rows=apRows(D), shown=_apAll?rows:rows.slice(0,AP_MAX);
+  const counts={chase:T.chase||0,waiting:T.waiting||0,paid:(T.paid_full||0)+(T.cb||0),all:T.apps||0};
+  document.querySelectorAll('#apShow button').forEach(b=>{ const on=b.dataset.k===_apShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+    b.innerHTML=`${AP_SEG[b.dataset.k]}<span class="pq-n">${counts[b.dataset.k]}</span>`; });
+  const f=$('#apFind'); if(f&&f.value!==_apQ) f.value=_apQ;
+  $('#apListTitle').textContent=AP_TITLE[_apShow];
+  $('#apListHint').innerHTML=AP_HINT[_apShow];
+  $('#apTools').hidden=!I.length;
+  $('#apCount').textContent=I.length?chkPlural(rows.length,'application','applications'):'';
+  let empty='';
+  if(!I.length) empty='<b>No applications logged yet.</b>Add each application as you write it (the client, the carrier, the line and the day). Once a statement pays it, it&rsquo;s marked paid; one that isn&rsquo;t paid when it&rsquo;s due shows here to chase. <span class="pq-empty-acts"><button class="btn tonal" type="button" data-act="add">Add an application</button></span>';
+  else if(!rows.length&&_apQ) empty='<b>Nothing matches.</b><span class="pq-empty-acts"><button class="btn ghost" type="button" data-act="clearq">Show all</button></span>';
+  else if(!rows.length&&_apShow==='chase') empty=`<b>Nothing to chase.</b>Every application due by your newest statement has been paid${T.waiting?`; ${chkPlural(T.waiting,'is','are')} still waiting`:''}.`;
+  else if(!rows.length&&_apShow==='waiting') empty='<b>Nothing waiting.</b>Every application has been paid, or is on <i>To chase</i>.';
+  else if(!rows.length) empty='<b>None paid yet.</b>An application is marked paid once its first commission is on a statement.';
+  box.innerHTML=empty?`<li class="ap-empty">${empty}</li>`:shown.map(it=>apRow(D,it)).join('');
+  const mb=$('#apMoreBar'); mb.hidden=_apAll||rows.length<=AP_MAX; $('#apMoreBtn').textContent=`Show all ${rows.length}`;
+  $('#apMonTable').innerHTML=apMonthsHtml(D);
+  $('#apMonWhen').textContent=D.as_of?`as of your statement of ${fmtDate(D.as_of)}`:'';
+  $('#apCsvBtn').disabled=!rows.length;
+  const ph=document.querySelector('#view-apps .mon-print-head b'); if(ph) ph.textContent=`Applications: ${AP_TITLE[_apShow]}`;
+  $('#apPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+  if(_apEdit&&!$('#apFormCard').hidden&&!apItem(D,_apEdit)) apCloseForm();
+}
+function apPick(k){ _apShow=AP_SEG[k]?k:'chase'; _apAll=false; renderApps(); }
+// Open the list at one application (from Home): the row in view.
+function apFocus(id){
+  const it=apItem(apData(),id); if(!it) return apPick('chase');
+  _apShow=it.status==='late'||it.status==='short'?'chase':'all'; _apAll=true; _apQ=''; renderApps();
+  const li=document.querySelector(`#apList .ap-row[data-id="${String(id).replace(/[^a0-9]/g,'')}"]`); if(!li) return;
+  if(li.scrollIntoView) li.scrollIntoView({block:'center'});
+  li.classList.remove('jump-flash'); void li.offsetWidth; li.classList.add('jump-flash');
+}
+function appsCsvRows(D){
+  const L=D.status_labels||{};
+  return {head:['Client','New client','Carrier','Carrier typed','Line','Written','Takes effect','Due','Status','Expected','Expected from','Paid','Paid on','Short or not paid','Product','Matched','Not going ahead','Note'],
+    rows:apRows(D).map(i=>[i.client||i.name,i.new_client?'Yes':'',i.carrier,i.typed_carrier,i.line,i.written,i.effective,i.due,L[i.status]||i.status,i.expected!=null?i.expected:'',
+      i.expected_from==='you'?'You':i.expected_from==='carrier'?'This carrier usually':i.expected_from==='line'?'This line usually':'',i.paid||'',i.paid_on||'',i.gap||'',i.product||'',
+      i.matched_by==='hand'?'By you':i.matched_by==='auto'?'Statements':'',i.out_label||'',i.note||''])};
+}
+function exportAppsCsv(){
+  const D=apData(), x=appsCsvRows(D); if(!x.rows.length) return;
+  return saveTextFile(`${APP_TAG}-applications-${_apShow}-${isoToday()}.csv`,toCsv(x.head,x.rows),'text/csv');
+}
+function apClick(e){
+  const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
+  const cli=e.target.closest('a.ap-cli'); if(cli){ e.preventDefault(); const it=apItem(apData(),cli.dataset.id); if(it&&it.client) apOpenClient(it.client); return; }   // Back returns here
+  const sb=e.target.closest('#apShow button[data-k]'); if(sb){ apPick(sb.dataset.k); return; }
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const act=b.dataset.act;
+  if(act==='add') return apOpenForm();
+  if(act==='print') return printPage();
+  if(act==='csv') return exportAppsCsv();
+  if(act==='more'){ _apAll=true; renderApps(); return; }
+  if(act==='clearq'){ _apQ=''; renderApps(); return; }
+  if(act==='cancel') return apCloseForm();
+  if(act==='save-more') return apSave(true);
+  const it=apItem(apData(),b.dataset.id); if(!it) return;
+  if(act==='edit') return apOpenForm(it.id);
+  if(act==='raise') return apRaise(it);
+  if(act==='ok') return apMark(it,'ok',true);
+  if(act==='unok') return apMark(it,'ok',false);
+  if(act==='unlink') return apMark(it,'link','');
+  if(act==='back') return apMark(it,'out','');
+  if(act==='remove') return apMark(it,'remove');
+}
+function apChange(e){
+  if(e.target.id==='apLine'||e.target.id==='apW'){ apSetE(); apXNote(); return; }
+  if(e.target.id==='apE'){ _apETouched=!!e.target.value; if(!e.target.value) apSetE(); return; }
+  if(e.target.id==='apCar'){ apXNote(); return; }
+  const s=e.target.closest('select[data-act]'); if(!s||!s.value) return;
+  const it=apItem(apData(),s.dataset.id), v=s.value; s.value='';
+  if(it) apMark(it,s.dataset.act,v);
+}
+// ---- Home: applications to chase (DATA.apps.home, from apps.js) ----
+// Not paid when due (the longest overdue first), then paid short. Hidden with none. A line opens the list at it.
+function apHomeHtml(H){
+  const pill=r=>rdPill(r.status==='late'?'late':'due',r.status==='late'?(r.days_late?`${r.days_late}d late`:'Due'):'Short');
+  return `<div class="rh-head"><h3>${esc(H.title)}</h3><a class="rh-open aph-open" href="#/apps">Applications <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<p class="rh-top">${fmt0(H.gap)} to ask the carriers about &middot; ${H.paid} of ${chkPlural(H.live,'application','applications')} paid</p>`
+    +`<ul class="sch-list">${H.rows.map(r=>`<li class="sch-row"><a class="rdh-go aph-go" href="#/apps" data-id="${esc(r.id)}">${pill(r)}<span class="sch-who"><b>${esc(r.name)}</b><small>${esc(r.carrier)} ${esc(r.line)}: ${r.status==='late'?`${fmt(r.gap||0)} not paid, due ${esc(apShortD(r.due))}`:`paid ${fmt(r.paid)} of ${fmt(r.expected)}`}</small></span></a></li>`).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="aph-open" href="#/apps">Applications</a>.</p>`:'');
+}
+function renderApHome(){
+  const box=$('#welAp'); if(!box) return;
+  const H=DATA&&DATA.apps&&DATA.apps.home, show=!!H;
+  box.hidden=!show; const lab=$('#welApLab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?apHomeHtml(H):'';
+}
+(function wireApps(){
+  const v=document.getElementById('view-apps'); if(!v) return;
+  v.addEventListener('click',apClick);
+  v.addEventListener('change',apChange);
+  v.addEventListener('input',e=>{
+    if(e.target.id==='apFind'){ _apQ=e.target.value; _apAll=false; renderApps(); return; }
+    if(e.target.id==='apWho'){ apWhoNote(); return; }
+    if(e.target.id==='apCar'){ apXNote(); return; }
+  });
+  const f=document.getElementById('apForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); apSave(false); });
+})();
+// Printed, the list is every row on screen, not the first 40.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-apps'); if(v&&v.classList.contains('active')&&!_apAll){ _apAll=true; renderApps(); } });
+(function wireApHome(){
+  const box=document.getElementById('welAp'); if(!box) return;
+  box.addEventListener('click',e=>{ const a=e.target.closest('a.aph-go, a.aph-open'); if(!a) return; e.preventDefault();
+    gotoView('apps'); if(a.dataset.id) apFocus(a.dataset.id); else apPick('chase'); });
+})();
+
 // ================= KEEP IN TOUCH =================
 // DATA.touch comes from touch.js (buildTouch, the same file in Roost and HiStak): every client with a policy in force,
 // their birthday (the month and day you keep), the day they became your client (from the statements), the last touch,
@@ -12623,6 +13061,8 @@ function cmdkCommands(){
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Carrier disputes: log one, chase it, see what you recovered',ic:'&#9873;',run:()=>gotoView('disputes')},
     {type:'action',label:'New carrier dispute',ic:'&#9873;',run:()=>{gotoView('disputes');dpOpenForm();}},
+    {type:'action',label:'Applications: every one you wrote, and whether it was paid',ic:'&#9998;',run:()=>gotoView('apps')},
+    {type:'action',label:'Add an application',ic:'&#43;',run:()=>{ gotoView('apps'); apOpenForm(); }},
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
     {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
     {type:'action',label:'Carrier scorecard: which carriers keep clients, keep advances and pay right',ic:'&#10026;',run:()=>gotoView('scorecard')},

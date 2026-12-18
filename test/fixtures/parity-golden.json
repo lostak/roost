@@ -24,27 +24,51 @@
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
   "touch.js": "6f39ec38f54acc0081f7f58026606472",
+  "apps.js": "303ad4528fc19b9e308f7ab774457c2a",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
   "lite.js": "48609472433547712b6c067e5cd68dca",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
   "test/touch.test.js": "76faf8f623a9db166f64cdca8bb13867",
+  "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "88afab5e74e74f887761df7f0128271d",
+  "test/money-edges.test.js": "2df2900828d8f8a34113b7c55cea50a1",
   "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
-  "test/fixtures/row-lists.js": "f33b23cddb3e8e8dd7c437e6a75a6138",
+  "test/fixtures/row-lists.js": "cc9525977eef3b057a3ec437f1deedcc",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/phoneparity.js": "40ff81b12038c2a69816d7bfe3abea4c",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
   "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
   "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3",
-  "row-heights CSS": "f1209eacf9aab597397f28006ebe4cad",
+  "row-heights CSS": "9139ba202f7f475116f2c3f57cf6f523",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894"
  },
  "sections": {
   "all_years": {
    "digest": "44ff9d8ba6b136d34f875fe7761d2e68"
+  },
+  "apps": {
+   "digest": "43f8883667263fa8feed2ee4034025e7",
+   "figures": {
+    "apps": 11,
+    "live": 10,
+    "paid": 4,
+    "paid_full": 3,
+    "short": 1,
+    "cb": 0,
+    "waiting": 4,
+    "late": 2,
+    "out": 1,
+    "chase": 3,
+    "expected": 2508,
+    "paid_amt": 899,
+    "gap": 662,
+    "late_amt": 485,
+    "short_amt": 177,
+    "next_due": "2027-01-15",
+    "waiting_amt": 947
+   }
   },
   "audit": {
    "digest": "7eb48167f7708bff00c9087d4bac3464"
