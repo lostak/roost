@@ -127,6 +127,7 @@ const shiftClock = (proc, ms) => new Promise(resolve => { proc.once('message', r
       ['/api/prospects', { action: 'add', name: 'Demo Lead', src: 'event' }],
       ['/api/lapses', { action: 'log', client: 'Demo Client', policy: 'D1', outcome: 'gone', reason: 'cost' }],
       ['/api/touch', { action: 'template', kind: 'birthday', text: 'Happy birthday, {first}!' }],
+      ['/api/apps', { action: 'add', nm: 'Demo Applicant', car: 'Humana', f: 'ma', w: '2026-11-02' }],
       ['/api/ai-key', { key: '' }],
       ['/api/dev-unlock', { action: 'lock' }],
       ['/api/contact', {}],
@@ -147,6 +148,7 @@ const shiftClock = (proc, ms) => new Promise(resolve => { proc.once('message', r
     eq(after.prospects.people.map(p => [p.name, p.src, p.stage]), [['Demo Lead', 'event', 'new']], '... and the prospect added');
     ok(after.lapses && after.lapses.cohorts && after.lapses.totals, '... and the lapses built with it');
     ok(after.touch && after.touch.templates.birthday === 'Happy birthday, {first}!', '... and the birthday message saved for Keep in touch');
+    ok(after.apps && after.apps.items.map(i => [i.name, i.carrier, i.line]).join() === 'Demo Applicant,Humana,Medicare Advantage', '... and the application logged');
     // Organize: only applying it moves files, so only that drops the cache.
     eq(state(await sget('/api/organize')), undefined, 'Organize preview answered');
     eq(state(await sget('/api/data')), 'hit', 'an Organize preview changes nothing: still a hit');

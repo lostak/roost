@@ -423,7 +423,7 @@ function finiteEverywhere(v, path) {
   // round2 does -2.135 -> -2.13), and they never return -0 (a "-0.0" or "-$0.00" on a page).
   const MODULES = ['aggregate.js', 'parser.js', 'cbwatch.js', 'clients.js', 'disputes.js', 'followups.js', 'fucheck.js', 'lapses.js',
     'paycal.js', 'plan.js', 'prospects.js', 'rates.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js',
-    't65.js', 'ready.js', 'touch.js'].filter(f => fs.existsSync(path.join(ROOT, f)));
+    't65.js', 'ready.js', 'touch.js', 'apps.js'].filter(f => fs.existsSync(path.join(ROOT, f)));
   const DEF = /^[ \t]*const (round[012]|r2) = (n => .*?);[ \t]*(?:\/\/.*)?$/gm;
   const CASES = {
     round0: [
@@ -468,7 +468,7 @@ function finiteEverywhere(v, path) {
     eq(bad.map(([s, i]) => `${f}:${i}: ${s.trim().slice(0, 90)}`), [], `${f}: no figure rounded inline`);
   }
   for (const [name, files] of [['round1', ['plan.js', 'prospects.js', 'rates.js', 'reviews.js', 'scorecard.js']], ['round0', ['lapses.js', 'plan.js', 'prospects.js', 'reviews.js', 'touch.js']],
-    ['r2', ['switches.js']], ['round2', ['aggregate.js', 'fucheck.js', 'plan.js', 'rates.js', 'scorecard.js', 'touch.js']]])
+    ['r2', ['switches.js']], ['round2', ['aggregate.js', 'fucheck.js', 'plan.js', 'rates.js', 'scorecard.js', 'touch.js', 'apps.js']]])
     eq(files.filter(f => !(found[name] || []).includes(f)), [], `${name} is defined (and checked) in ${files.join(', ')}`);
 
   // The figures on the pages that use them.

@@ -211,6 +211,21 @@ your machine.
   their open disputes, Home flags the ones to chase or mark paid, and the list downloads as CSV with each dispute's history.
   Disputes are saved with your settings (the phone keeps its own); a policy is kept only as a code, not its number.
   `disputes.js` is the same file in HiStak.
+- **Applications: every one you wrote, and whether it was paid** — under Money › Pay (`#/apps`), a statement only
+  shows what a carrier paid, so an application it never paid on shows nowhere. Log each application as you write it (the
+  client, picked from your statements or typed as a new client; the carrier, the line, the day written; the day it takes
+  effect, filled in as Jan 1 for Medicare Advantage and Part D written in AEP and the first of the next month otherwise;
+  what you expect, or nothing to expect what that carrier usually advances you for the line). Each is matched to the
+  first policy for the same client, carrier and line paid after it was written (a new client by the words of the name),
+  and shows as *Paid*, *Waiting* (due 45 days after it takes effect), *Not paid* (nothing by the due day, as of the newest
+  statement), *Paid short* (under 90% of what you expected, or under 60% of the carrier's usual; a like-plan change often
+  pays the renewal rate, and *Paid in full* accepts it), *Charged back* or *Not going ahead*. When a statement spells the
+  carrier differently, the client's new policies are offered to link by hand. **Ask the carrier** starts a dispute
+  filled in. *Expected and paid, month by month* lays each month's applications out carrier by carrier: expected, paid
+  and short. To chase / Waiting / Paid / All, Find, Edit, Remove, Undo on every change, *Save and add another* for a busy
+  AEP day, CSV and Print / PDF; Home's **Applications to chase** card lists the ones not paid or paid short. Saved in
+  your profile (a client on your statements by a coded id, a linked policy by a key), on the desktop and the phones.
+  `apps.js` is the same file in HiStak.
 - **Pay calendar: when each carrier pays** — under Money › Pay, each carrier's residual rhythm, learned from your
   statements: on every statement, once or twice a month on the same days (*Once a month, usually the 8th–14th*),
   every quarter or once a year. For the month in progress: how much residual is in, what's still to come and by when
