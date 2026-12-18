@@ -1,0 +1,226 @@
+'use strict';
+// Keep in touch (touch.js, in the summary as DATA.touch): birthdays the agent keeps, each client's years with you from
+// the statements, the clients not in touch for a year, and message templates. The same test in Roost and HiStak.
+// Synthetic names and dates only. Run: node test/touch.test.js
+const assert = require('assert');
+const K = require('../touch.js');
+const { buildTouch, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear, DEFAULT_TPL, MAX_LOG } = K;
+const { clientId: reviewId, applyAction: reviewLog } = require('../reviews.js');
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+const throws = (f, re, m) => { assert.throws(f, re, m); n++; };
+
+// ---- names, days and messages ----
+eq([firstName('SAMPLE, ALICE M'), firstName('SAMPLE, J ALICE'), firstName("O'NEIL, JOSÉ"), firstName('Alice Sample'), firstName('SAMPLE, J'), firstName('')],
+  ['Alice', 'Alice', 'José', 'Alice', 'J', ''], 'the first name: the first word after the comma that isn’t an initial');
+eq([plainName('SAMPLE, ALICE M'), plainName("O'NEIL-SMITH, MARY ANN"), plainName('alice sample')], ['Alice M Sample', "Mary Ann O'Neil-Smith", 'Alice Sample'], 'a name as it reads');
+eq(['01-31', '02-29', '12-31', '02-30', '04-31', '13-01', '00-10', '1-5', '2026-01-05', ''].map(validMD), [true, true, true, false, false, false, false, false, false, false], 'a birthday is a real month and day (Feb 29 too)');
+eq([onYear('02-29', 2027), onYear('02-29', 2028), onYear('12-18', 2026)], ['2027-02-28', '2028-02-29', '2026-12-18'], 'Feb 29 falls on Feb 28 in a year without one');
+eq(fillTemplate('Happy birthday, {first}! {years} with me since {since}. {name}', { first: 'Alice', name: 'Alice Sample', years: 5, since: '2021-12-20' }),
+  'Happy birthday, Alice! 5 years with me since December 2021. Alice Sample', 'a template filled in for a client');
+eq(fillTemplate("it's been {years} since", { first: 'Bo', years: 1 }), "it's been a year since", 'one year reads "a year"');
+eq(fillTemplate('Hi {first}, {nope}', {}), 'Hi there, {nope}', 'no first name: "there"; an unknown word is left alone');
+eq(clientId('SAMPLE,  alice '), reviewId('SAMPLE, ALICE'), 'a client’s id is the same as on Annual reviews (any spacing or case)');
+
+// ---- saving ----
+const T0 = '2026-12-18';
+{
+  let r = applyAction(null, { action: 'birthday', client: 'SAMPLE, ALICE', b: '03-14' }, T0);
+  const id = clientId('SAMPLE, ALICE');
+  eq([r.id, r.state], [id, { c: { [id]: { b: '03-14' } } }], 'a birthday is kept as the month and day, by a coded id');
+  ok(!JSON.stringify(r.state).includes('SAMPLE') && !JSON.stringify(r.state).includes('ALICE'), 'no name in what’s saved');
+  throws(() => applyAction(r.state, { action: 'birthday', client: 'SAMPLE, ALICE', b: '02-30' }, T0), /month and a day/, 'Feb 30 is refused');
+  throws(() => applyAction(r.state, { action: 'birthday', client: 'SAMPLE, ALICE', b: '1951-03-14' }, T0), /month and a day/, 'a full date of birth is refused (the page drops the year first)');
+  throws(() => applyAction(r.state, { action: 'birthday', id: 'nothex', b: '03-14' }, T0), /invalid client id/, 'a bad id is refused');
+  const cleared = applyAction(r.state, { action: 'birthday', id, b: '' }, T0).state;
+  ok(isEmptyState(cleared), 'clearing the only birthday leaves nothing saved');
+  // a pasted list: how many changed
+  r = applyAction(r.state, { action: 'birthdays', list: [{ id, b: '03-14' }, { client: 'BAKER, BOB', b: '07-04' }, { client: 'CRUZ, CARLA', b: '02-29' }] }, T0);
+  eq(r.n, 2, 'a list sets two new birthdays (Alice’s was already the same)');
+  eq(Object.keys(r.state.c).length, 3, 'three clients on file');
+  throws(() => applyAction(r.state, { action: 'birthdays', list: [{ client: 'BAKER, BOB', b: '07-04' }, { client: 'X', b: '99-99' }] }, T0), /month and a day/, 'one bad birthday refuses the whole list');
+  throws(() => applyAction(r.state, { action: 'birthdays', list: [] }, T0), /nothing to add/, 'an empty list is refused');
+  // Undo of a list: the earlier birthdays back, the new ones cleared
+  const undone = applyAction(r.state, { action: 'birthdays', list: [{ client: 'BAKER, BOB', b: '' }, { client: 'CRUZ, CARLA', b: '' }] }, T0);
+  eq([undone.n, undone.state], [2, { c: { [id]: { b: '03-14' } } }], 'Undo of the list clears the two it added, Alice’s stays');
+  // touches
+  let s = r.state;
+  s = applyAction(s, { action: 'log', id, kind: 'birthday', via: 'skip', y: 2026 }, T0).state;
+  s = applyAction(s, { action: 'log', id, kind: 'birthday', via: 'card', y: 2026, date: '2026-12-17' }, T0).state;
+  eq(s.c[id].t, [{ d: '2026-12-17', k: 'birthday', v: 'card', y: 2026 }], 'a second mark on the same birthday replaces the first (skipped, then a card sent)');
+  s = applyAction(s, { action: 'log', id, kind: 'birthday', via: 'call', y: 2025, date: '2025-03-14' }, T0).state;
+  eq(s.c[id].t.length, 2, 'last year’s birthday is its own mark');
+  throws(() => applyAction(s, { action: 'log', id, kind: 'birthday', via: 'card', y: 2024 }, T0), /which year/, 'a birthday more than a year away from now is refused');
+  throws(() => applyAction(s, { action: 'log', id, kind: 'birthday', via: 'card' }, T0), /which year/, 'a birthday mark needs its year');
+  throws(() => applyAction(s, { action: 'log', id, kind: 'checkin', via: 'skip' }, T0), /only a birthday or an anniversary/, 'a check-in can’t be skipped');
+  throws(() => applyAction(s, { action: 'log', id, kind: 'checkin', via: 'fax' }, T0), /how you were in touch/, 'an unknown way is refused');
+  throws(() => applyAction(s, { action: 'log', id, kind: 'party', via: 'call' }, T0), /what the touch was for/, 'an unknown kind is refused');
+  throws(() => applyAction(s, { action: 'log', id, kind: 'checkin', via: 'call', date: '2026-12-19' }, T0), /future/, 'a touch can’t be in the future');
+  s = applyAction(s, { action: 'log', id, kind: 'checkin', via: 'call', date: '2026-06-01', y: 2026 }, T0).state;
+  eq(s.c[id].t.find(e => e.k === 'checkin'), { d: '2026-06-01', k: 'checkin', v: 'call' }, 'a check-in keeps no year');
+  const was = JSON.parse(JSON.stringify(s.c[id]));
+  const i = s.c[id].t.findIndex(e => e.k === 'checkin');
+  const removed = applyAction(s, { action: 'remove', id, i }, T0).state;
+  ok(!removed.c[id].t.some(e => e.k === 'checkin') && removed.c[id].b === '03-14', 'Remove takes one touch off, the birthday stays');
+  eq(applyAction(removed, { action: 'restore', id, rec: was }, T0).state.c[id], was, 'Undo puts the record back as it was');
+  ok(!applyAction(s, { action: 'restore', id, rec: null }, T0).state.c[id], 'restoring nothing removes the client');
+  throws(() => applyAction(s, { action: 'remove', id, i: 9 }, T0), /nothing to remove/, 'removing what isn’t there is refused');
+  // the log is capped, the newest kept
+  let big = s;
+  for (let k = 0; k < MAX_LOG + 5; k++) big = applyAction(big, { action: 'log', id, kind: 'other', via: 'text', date: `2026-0${1 + (k % 9)}-${String(1 + (k % 28)).padStart(2, '0')}` }, T0).state;
+  eq(big.c[id].t.length, MAX_LOG, `a client keeps at most ${MAX_LOG} touches`);
+  // templates: only a changed one is kept
+  let t = applyAction(s, { action: 'template', kind: 'birthday', text: '  Happy <b>birthday</b>, {first}!  ' }, T0).state;
+  eq(t.tpl, { birthday: 'Happy b birthday /b , {first}!' }, 'a template is trimmed, with no markup');
+  t = applyAction(t, { action: 'template', kind: 'birthday', text: DEFAULT_TPL.birthday }, T0).state;
+  ok(!t.tpl, 'the default again: nothing kept');
+  throws(() => applyAction(s, { action: 'template', kind: 'holiday', text: 'x' }, T0), /unknown message/, 'an unknown template is refused');
+  throws(() => applyAction(s, { action: 'nope' }, T0), /client|unknown/, 'an unknown action is refused');
+  // junk from an older build is dropped on read
+  eq(sanitizeState({ c: { [id]: { b: '02-31', t: [{ d: '2026-01-01', k: 'checkin', v: 'skip' }, { d: 'x' }] }, bad: { b: '01-01' } }, tpl: { birthday: 7, x: 'y' } }),
+    { c: {} }, 'a bad birthday, a skipped check-in, a bad date, a bad id and a bad template are dropped');
+  eq(sanitizeState({ c: { ['__proto__']: { b: '01-01' } } }), { c: {} }, 'no prototype keys');
+}
+
+// ---- the book ----
+// Policies as aggregate's lifecycle rows. TODAY is Friday, Dec 18, 2026.
+const TODAY = '2026-12-18';
+// Residual: $20 a payment, 13 monthly payments over the last year ($240 a year) unless a policy says otherwise.
+const pol = (client, family, o) => Object.assign({ client, family, carrier: 'Carrier A', status: 'Yes', firstAdvance: '2023-03-10', firstResidual: '2025-12-11',
+  lastResidual: '2026-12-11', residual: 260, residualPayments: 13, hasChargeback: false, loss_type: null }, o || {});
+const POLS = [
+  // with you since Dec 20, 2021 (its first initial commission): 5 years on Sunday
+  pol('ADAMS, ALICE', 'Medicare Advantage', { firstAdvance: '2021-12-20', residual: 650 }),
+  pol('ADAMS, ALICE', 'Dental / Vision', { firstAdvance: '2023-03-10', carrier: 'Carrier B' }),
+  // a policy written before the statements begin (residual only): when Bob became a client can't be known
+  pol('BAKER, BOB', 'Med Supp', { firstAdvance: null, firstResidual: '2019-05-01' }),
+  pol('BAKER, BOB', 'Dental / Vision', { firstAdvance: '2024-02-01' }),
+  pol('CRUZ, CARLA', 'Part D (PDP)', { firstAdvance: '2025-12-10' }),
+  pol('DIAZ, DAN', 'Medicare Advantage', { hasChargeback: true, loss_type: 'chargeback' }),   // gone: not listed
+  pol('EVANS, EVE', 'Med Supp', { firstAdvance: '2022-06-01' }),
+  pol('FOX, FRED', 'Life / Final Expense', { firstAdvance: '2024-01-05' }),
+];
+const A = clientId('ADAMS, ALICE'), B = clientId('BAKER, BOB'), C = clientId('CRUZ, CARLA'), E = clientId('EVANS, EVE'), F = clientId('FOX, FRED');
+const build = (state, extra) => buildTouch(state, POLS, Object.assign({ today: TODAY, asOf: '2026-12-11' }, extra || {}));
+const set = (st, id, b) => applyAction(st, { action: 'birthday', id, b }, TODAY).state;
+{
+  const D0 = build(null);
+  eq(D0.clients.map(c => c.client), ['ADAMS, ALICE', 'BAKER, BOB', 'CRUZ, CARLA', 'EVANS, EVE', 'FOX, FRED'], 'every client with a policy in force, by name; a charged-back one is not');
+  const a = D0.clients[0], b = D0.clients[1];
+  eq([a.since, a.years, a.first, a.name, a.lines, a.policies], ['2021-12-20', 4, 'Alice', 'Alice Adams', ['Medicare Advantage', 'Dental / Vision'], 2],
+    'Alice: with you since her first initial commission, 4 full years (5 on Sunday), her lines');
+  eq([b.since, b.years], [null, null], 'Bob: a policy from before the statements, so no client anniversary');
+  eq(a.residual_year, 600 + 240, 'residual a year: $50 and $20 a month, 13 payments in the last year: $600 + $240');
+  const ann = D0.upcoming.filter(o => o.kind === 'anniv').map(o => [o.client, o.date, o.in, o.years]);
+  eq(ann, [['ADAMS, ALICE', '2026-12-20', 2, 5], ['CRUZ, CARLA', '2026-12-10', -8, 1], ['FOX, FRED', '2027-01-05', 18, 3]].sort((x, y) => (x[1] < y[1] ? -1 : 1)),
+    'client anniversaries from 14 days back to 90 ahead: Carla 1 year (missed 8 days ago), Alice 5 years on Sunday, Fred 3 years in January; Eve’s (June) is too far off');
+  const alice = D0.upcoming.find(o => o.client === 'ADAMS, ALICE');
+  ok(alice.msg.startsWith("Alice, it's been 5 years since you became my client."), 'the anniversary message is filled in: ' + alice.msg.slice(0, 60));
+  eq(D0.upcoming.find(o => o.client === 'CRUZ, CARLA').missed, true, 'an anniversary gone by unmarked is missed');
+  // quiet: no touch for a year (a new policy counts as one)
+  eq(D0.clients.map(c => [c.client, c.last_touch, c.last_how, c.quiet]), [
+    ['ADAMS, ALICE', '2023-03-10', 'sale', true], ['BAKER, BOB', '2024-02-01', 'sale', true], ['CRUZ, CARLA', '2025-12-10', 'sale', true],
+    ['EVANS, EVE', '2022-06-01', 'sale', true], ['FOX, FRED', '2024-01-05', 'sale', true]], 'the last touch is the newest policy written; every one more than a year ago');
+  eq(D0.clients.find(c => c.client === 'CRUZ, CARLA').quiet_days, 373, 'Carla: 373 days since her policy (Dec 10, 2025)');
+  eq([D0.totals.clients, D0.totals.reached, D0.totals.quiet, D0.totals.reached_pct, D0.totals.with_birthday, D0.totals.known_since], [5, 0, 5, 0, 0, 4], 'the counts');
+  ok(D0.clients[0].msg_checkin.startsWith("Hi Alice, it's been a while"), 'a check-in message for each client');
+}
+{
+  // birthdays: today, this week, missed, across the new year, on the edges of the window, and Feb 29
+  let st = null;
+  st = set(st, A, '12-18');   // today
+  st = set(st, B, '12-10');   // 8 days ago: missed
+  st = set(st, C, '01-05');   // next year
+  st = set(st, E, '12-04');   // 14 days ago: the last day it's listed
+  st = set(st, F, '03-18');   // 90 days ahead: the last day listed
+  let D = build(st);
+  const bd = D.upcoming.filter(o => o.kind === 'birthday').map(o => [o.client, o.date, o.y, o.in, o.status, o.missed]);
+  eq(bd, [['EVANS, EVE', '2026-12-04', 2026, -14, 'open', true], ['BAKER, BOB', '2026-12-10', 2026, -8, 'open', true], ['ADAMS, ALICE', '2026-12-18', 2026, 0, 'open', false],
+    ['CRUZ, CARLA', '2027-01-05', 2027, 18, 'open', false], ['FOX, FRED', '2027-03-18', 2027, 90, 'open', false]], 'birthdays in date order, each with its year and days from today');
+  eq(build(set(st, F, '03-19')).upcoming.filter(o => o.client === 'FOX, FRED' && o.kind === 'birthday').length, 0, '91 days ahead: not yet');
+  eq(build(set(st, E, '12-03')).upcoming.filter(o => o.client === 'EVANS, EVE' && o.kind === 'birthday').length, 0, '15 days ago: off the list');
+  eq(D.clients.find(c => c.client === 'BAKER, BOB').birthday_next, '2027-12-10', 'a birthday gone by: the next one is next year');
+  eq(buildTouch(set(null, C, '02-29'), POLS, { today: '2027-02-27' }).upcoming.filter(o => o.kind === 'birthday').map(o => [o.date, o.in]), [['2027-02-28', 1]], 'a Feb 29 birthday on Feb 28 in 2027');
+  ok(D.upcoming.find(o => o.client === 'ADAMS, ALICE' && o.kind === 'birthday').msg.startsWith('Happy birthday, Alice!'), 'the birthday message, with her first name');
+  // totals: today, the week (0 to 7 days), 30 days, missed
+  eq([D.totals.today, D.totals.week, D.totals.week_birthdays, D.totals.week_anniv, D.totals.month, D.totals.missed, D.totals.with_birthday],
+    [1, 2, 1, 1, 4, 3, 5], 'today 1; this week Alice’s birthday and her anniversary; 30 days adds Carla and Fred (Jan 5); missed: Eve, Bob and Carla’s anniversary');
+  // marks: done, skipped; Home and the counts follow
+  st = applyAction(st, { action: 'log', id: A, kind: 'birthday', via: 'card', y: 2026, date: '2026-12-16' }, TODAY).state;
+  st = applyAction(st, { action: 'log', id: B, kind: 'birthday', via: 'skip', y: 2026 }, TODAY).state;
+  D = build(st);
+  const a = D.upcoming.find(o => o.client === 'ADAMS, ALICE' && o.kind === 'birthday'), b = D.upcoming.find(o => o.client === 'BAKER, BOB' && o.kind === 'birthday');
+  eq([a.status, a.done, b.status, b.missed], ['done', { d: '2026-12-16', v: 'card', label: 'Card sent' }, 'skipped', false], 'a card sent; a birthday skipped is not missed');
+  eq([D.totals.today, D.totals.week, D.totals.missed, D.totals.done, D.totals.skipped], [0, 1, 2, 1, 1], 'the counts leave the marked ones out');
+  // the card is a touch: Alice is in touch now; a skip is not one
+  eq([D.clients.find(c => c.client === 'ADAMS, ALICE').quiet, D.clients.find(c => c.client === 'ADAMS, ALICE').last_how, D.clients.find(c => c.client === 'BAKER, BOB').quiet], [false, 'card', true],
+    'a card sent puts a client in touch; a skip doesn’t');
+  eq([D.totals.touches_year, D.totals.by_via.card, D.totals.reached], [1, 1, 1], 'one touch this year, by card');
+  // Home: the week first (soonest), then the week's missed (latest first), four at most
+  eq(D.home.rows.map(r => [r.client, r.kind, r.tag]), [['ADAMS, ALICE', 'anniv', 'In 2 days']], 'Home: Alice’s anniversary on Sunday (her birthday card is sent; Carla’s anniversary was missed more than a week ago)');
+  eq(D.home.title, '1 client anniversary this week', 'Home’s title');
+  eq(D.home.top, 'In touch with 1 of 5 clients in the last year', 'Home’s line');
+  // a missed one inside the week shows after the week's
+  const D2 = build(set(st, F, '12-15'));
+  eq(D2.home.rows.map(r => [r.client, r.tag, r.text]), [['ADAMS, ALICE', 'In 2 days', '5 years with you on Dec 20'], ['FOX, FRED', 'Missed', 'Birthday was Dec 15: a belated card']], 'a birthday missed 3 days ago, after the week’s');
+  eq(D2.home.top, 'In touch with 1 of 5 clients in the last year · 1 missed', 'and the line says one was missed');
+  // nothing open this week: no Home card
+  const D3 = build(applyAction(null, { action: 'log', id: A, kind: 'anniv', via: 'call', y: 2026 }, TODAY).state);
+  eq(D3.home, null, 'with the week’s one anniversary done, Home has no card');
+}
+{
+  // touches from Annual reviews: a review that reached the client counts, a "no answer" doesn't
+  let rv = reviewLog(null, { action: 'log', client: 'EVANS, EVE', outcome: 'kept', date: '2026-03-01' }, TODAY).state;
+  rv = reviewLog(rv, { action: 'log', client: 'FOX, FRED', outcome: 'noanswer', date: '2026-11-01' }, TODAY).state;
+  const D = build(null, { reviews: rv });
+  const eve = D.clients.find(c => c.client === 'EVANS, EVE'), fred = D.clients.find(c => c.client === 'FOX, FRED');
+  eq([eve.last_touch, eve.last_how, eve.quiet, eve.quiet_days], ['2026-03-01', 'review', false, 292], 'Eve’s annual review in March is her last touch');
+  eq([fred.last_touch, fred.quiet], ['2024-01-05', true], 'Fred didn’t answer: still not in touch');
+  // a touch a year and a day ago is not enough; 365 days ago still counts... exactly a year is the edge
+  const st = applyAction(null, { action: 'log', id: F, kind: 'checkin', via: 'call', date: '2025-12-18' }, TODAY).state;
+  eq(build(st).clients.find(c => c.client === 'FOX, FRED').quiet, true, 'a call exactly a year ago: due again');
+  const st2 = applyAction(null, { action: 'log', id: F, kind: 'checkin', via: 'call', date: '2025-12-19' }, TODAY).state;
+  eq(build(st2).clients.find(c => c.client === 'FOX, FRED').quiet, false, '364 days ago: still in touch');
+  // Bob's Supplement: 13 payments of $20 spread from May 2019 to Dec 2026 (one every 231.75 days): 1.575 a year, $31.50
+  eq(build(st2).totals.residual_quiet, 840 + 240 + 31.5 + 240 + 240, 'residual a year of the clients not in touch: Alice $840, Bob $271.50, Carla $240, Eve $240 (Fred is in touch)');
+}
+{
+  // the year ahead: birthdays and anniversaries per month, from this month
+  let st = set(null, A, '12-30'); st = set(st, B, '01-02'); st = set(st, C, '01-20');
+  const M = build(st).months;
+  eq(M.length, 12, 'twelve months');
+  eq(M.slice(0, 3).map(m => [m.month, m.label, m.birthdays, m.anniv, m.now]), [['2026-12', 'Dec', 1, 2, true], ['2027-01', 'Jan', 2, 1, false], ['2027-02', 'Feb', 0, 0, false]],
+    'December: Alice’s birthday, Alice’s and Carla’s anniversaries; January: two birthdays and Fred’s anniversary');
+  eq(M.reduce((s, m) => s + m.anniv, 0), 4, 'each of the four clients with a known start has one anniversary in the year ahead (Eve’s in June)');
+  // a client who started this month has no anniversary until next year
+  const M2 = buildTouch(null, [pol('NEW, NINA', 'Medicare Advantage', { firstAdvance: '2026-12-04', firstResidual: null, status: 'No Residual', residual: 0, residualPayments: 0 })], { today: TODAY }).months;
+  eq([M2[0].anniv, M2.reduce((s, m) => s + m.anniv, 0)], [0, 0], 'a client written this month: no anniversary in the year ahead');
+}
+{
+  // templates: the agent's words, filled for each client
+  const st = applyAction(null, { action: 'template', kind: 'anniv', text: 'Thank you, {first}: {years} together since {since}!' }, TODAY).state;
+  const D = build(st);
+  eq(D.upcoming.find(o => o.client === 'ADAMS, ALICE').msg, 'Thank you, Alice: 5 years together since December 2021!', 'the anniversary message in the agent’s words');
+  eq(D.templates.birthday, DEFAULT_TPL.birthday, 'the others stay the default');
+  eq(D.default_templates.anniv, DEFAULT_TPL.anniv, 'the defaults travel with the data (for Reset)');
+}
+{
+  // the demo book: something to show on every list
+  const demo = (() => { try { return require('../docs/demo-data.js'); } catch (e) { return require('./fixtures/demo-book.js'); } })();
+  const { buildSummary } = require('../aggregate.js');
+  const S = buildSummary(demo.recs, Object.assign({ convention_level: 'Gold', touch: demo.DEMO_TOUCH, reviews: demo.DEMO_REVIEWS }, { profile: { touch: demo.DEMO_TOUCH, reviews: demo.DEMO_REVIEWS } })).touch;
+  ok(S.clients.length > 50 && S.totals.with_birthday > 40 && S.totals.today >= 1 && S.totals.week >= 2 && S.totals.missed >= 1 && S.totals.done >= 1 && S.home, 'the demo book has birthdays today, this week, missed and sent, and a Home card');
+  ok(S.upcoming.every(o => o.in >= -14 && o.in <= 90) && S.upcoming.every((o, i, a) => !i || a[i - 1].date <= o.date), 'the list is in date order, inside the window');
+  ok(!JSON.stringify(demo.DEMO_TOUCH).match(/[A-Z]{3,}, [A-Z]/), 'no client name in the demo’s saved state');
+}
+// speed: a big book (thousands of clients) builds in well under a second
+{
+  const big = [];
+  for (let i = 0; i < 6000; i++) big.push(pol(`CLIENT${i}, PERSON${i}`, i % 3 ? 'Medicare Advantage' : 'Med Supp', { firstAdvance: `20${String(15 + (i % 10)).padStart(2, '0')}-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}` }));
+  const list = []; for (let i = 0; i < 3000; i++) list.push({ client: `CLIENT${i}, PERSON${i}`, b: `${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}` });
+  const st = applyAction(null, { action: 'birthdays', list }, TODAY).state;
+  const t = Date.now(); const D = buildTouch(st, big, { today: TODAY }); const took = Date.now() - t;
+  ok(D.clients.length === 6000 && D.totals.with_birthday === 3000 && took < 1500, `6,000 clients, 3,000 birthdays: built in ${took}ms`);
+}
+console.log(`touch: ${n} checks passed`);

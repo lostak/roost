@@ -1,0 +1,395 @@
+'use strict';
+// ---- Keep in touch: birthdays, years with you, and the clients you haven't been in touch with ---------------------
+// The same file in Roost and HiStak; only where the log is saved differs (Roost: the profile in config.json / the
+// phone's own store; HiStak: the account's settings).
+//
+// Clients stay with the agent who stays in touch between sales. Three reasons to reach out, from what the agent keeps
+// and what the statements say, for every client with a policy in force:
+//   birthday  the client's birthday, typed in (or pasted as a list) by the agent: the month and day only. A year that
+//             comes with it is dropped before anything is saved.
+//   anniv     the day they became your client: the first initial commission on any of their policies. A client whose
+//             first policy was written before your earliest statement has no day we can know, so none is shown.
+//   checkin   no touch in a year: nothing logged here, no annual review call that reached them (reviews.js), and no new
+//             policy written for them, for more than QUIET_DAYS. Most residual first.
+// A birthday or a client anniversary is marked done (a card, a call, a text, an email, a visit) or skipped for the
+// year; any other touch can be logged on a client too. Each reason has a message template with {first} (their first
+// name), {name}, {years} ("5 years") and {since} ("March 2021"), filled in for each client, ready to copy.
+//
+// Saved state: { c: { <client id>: { b?: 'MM-DD', t?: [ { d: 'YYYY-MM-DD', k: kind, v: via, y?: year } ] } },
+//   tpl?: { birthday?, anniv?, checkin? } }. A client is a short opaque id (the same hash of the name as reviews.js),
+// so no name sits in the saved state; only a template that differs from the default is kept.
+// Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
+
+const DAY = 864e5;
+const AHEAD_DAYS = 90;            // occasions listed this far ahead
+const BEHIND_DAYS = 14;           // a birthday or anniversary missed stays on the list this long (a belated card)
+const WEEK_DAYS = 7;
+const QUIET_DAYS = 365;           // no touch for longer than this: due a check-in
+const MAX_CLIENTS = 5000, MAX_LOG = 24, TPL_MAX = 600, BULK_MAX = 3000, HOME_MAX = 4;
+const ID_RE = /^[a-f0-9]{12}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MD_RE = /^(\d{2})-(\d{2})$/;
+const KINDS = { birthday: 'Birthday', anniv: 'Years with you', checkin: 'Check-in', other: 'Touch' };
+const OCCASIONS = ['birthday', 'anniv'];
+const VIAS = { card: 'Card', call: 'Call', text: 'Text', email: 'Email', visit: 'Visit', skip: 'Skipped' };
+const DONE = { card: 'Card sent', call: 'Called', text: 'Texted', email: 'Emailed', visit: 'Visited', skip: 'Skipped this year' };
+const TPL_KINDS = ['birthday', 'anniv', 'checkin'];
+const DEFAULT_TPL = {
+  birthday: "Happy birthday, {first}! I hope it's a wonderful day and a great year ahead. If anything about your coverage ever comes up, I'm just a call away.",
+  anniv: "{first}, it's been {years} since you became my client. Thank you for trusting me with your coverage. If anything has changed, or someone you know needs help with Medicare, I'm always glad to help.",
+  checkin: "Hi {first}, it's been a while, so I wanted to check in. How are you doing, and is your plan still working well for you? If anything has changed, I'm here to help.",
+};
+const LINE_ORDER = ['Medicare Advantage', 'Part D (PDP)', 'Med Supp', 'Dental / Vision', 'Hospital / Supplemental', 'Life / Final Expense', 'Annuity'];
+// an annual review that reached the client counts as a touch; "no answer" doesn't
+const REVIEW_TOUCH = ['kept', 'changed', 'added', 'declined', 'booked', 'callback'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
+const round0 = n => { const f = n - Math.floor(n); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+n.toPrecision(15)) : Math.round(n)) + 0; };   // to a whole number: half rounds up (23 of 40 is 57.5%, which a double can hold as 57.4999...: 58), never -0
+const ms = d => Date.parse(d + 'T00:00:00Z');
+const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
+const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
+const todayISO = () => new Date().toISOString().slice(0, 10);
+const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+const validDate = s => DATE_RE.test(String(s || '')) && !isNaN(ms(s)) && new Date(ms(s)).toISOString().slice(0, 10) === s;
+const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+const normName = s => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const short = iso => { const p = String(iso).split('-').map(Number); return `${MONTHS[p[1] - 1]} ${p[2]}`; };
+const shortY = iso => { const p = String(iso).split('-').map(Number); return `${MONTHS[p[1] - 1]} ${p[2]}, ${p[0]}`; };
+// 48-bit id from two 32-bit FNV-1a hashes, as 12 hex digits (the same scheme as reviews.js and referrals.js): the same
+// on the server, the desktop and a phone.
+function fnv(str, seed) {
+  let h = seed >>> 0;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  return h >>> 0;
+}
+const hex6 = n => (n & 0xffffff).toString(16).padStart(6, '0');
+const hash12 = s => hex6(fnv(s, 2166136261)) + hex6(fnv(s, 0x9e3779b9));
+// The same id as reviews.js, so a client's annual review counts as a touch here.
+const clientId = name => hash12('client|' + normName(name));
+
+// ---- names and dates ----
+// "SAMPLE, ALICE M" -> "Alice M Sample"; a name without a comma is kept in its order. Each word capitalised.
+const cap = w => w.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+function plainName(name) {
+  const s = String(name || '').trim().replace(/\s+/g, ' ');
+  const i = s.indexOf(',');
+  return cap(i >= 0 ? (s.slice(i + 1).trim() + ' ' + s.slice(0, i).trim()).trim() : s);
+}
+// The first name to greet them by: the first word after the comma that isn't an initial ("SAMPLE, J ALICE" -> "Alice").
+function firstName(name) {
+  const s = String(name || '').trim().replace(/\s+/g, ' ');
+  const i = s.indexOf(',');
+  const words = (i >= 0 ? s.slice(i + 1) : s).split(/[\s.]+/).filter(Boolean);
+  const w = words.find(x => x.replace(/[^\p{L}]/gu, '').length > 1) || words[0] || '';
+  return cap(w);
+}
+const leap = y => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+// 'MM-DD' as a real month and day (Feb 29 allowed: it falls on Feb 28 in other years).
+function validMD(md) {
+  const m = MD_RE.exec(String(md || '')); if (!m) return false;
+  const mo = Number(m[1]), d = Number(m[2]);
+  return mo >= 1 && mo <= 12 && d >= 1 && d <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][mo - 1];
+}
+// The day a month-day falls on in a year (Feb 29 on Feb 28 in a year that has none).
+const onYear = (md, y) => (md === '02-29' && !leap(y) ? `${y}-02-28` : `${y}-${md}`);
+const yearsText = n => (n === 1 ? 'a year' : `${n} years`);
+const sinceText = iso => (validDate(iso) ? `${MONTHS_LONG[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : '');
+// Fill a template for one client. Unknown words in braces are left as they are.
+function fillTemplate(tpl, ctx) {
+  ctx = ctx || {};
+  return String(tpl || '').replace(/\{(first|name|years|since)\}/g, (m, k) => {
+    if (k === 'first') return ctx.first || ctx.name || 'there';
+    if (k === 'name') return ctx.name || ctx.first || '';
+    if (k === 'years') return ctx.years ? yearsText(ctx.years) : 'a while';
+    return ctx.since ? sinceText(ctx.since) : '';
+  }).replace(/ +([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
+// ---- saved state ----
+function sanitizeEntry(v, today) {
+  if (!isObj(v) || !validDate(v.d) || !own(KINDS, String(v.k)) || !own(VIAS, String(v.v))) return null;
+  const e = { d: v.d, k: String(v.k), v: String(v.v) };
+  if (OCCASIONS.includes(e.k)) {
+    const y = Number(v.y); if (!Number.isInteger(y) || y < 2000 || y > 2200) return null;
+    e.y = y;
+  } else if (e.v === 'skip') return null;
+  return e;
+}
+function sanitizeLog(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const v of list) { const e = sanitizeEntry(v); if (e) out.push(e); }
+  out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));   // stable: same-day entries keep their order
+  return out.slice(-MAX_LOG);
+}
+function sanitizeRecord(r) {
+  if (!isObj(r)) return null;
+  const o = {};
+  if (validMD(r.b)) o.b = String(r.b);
+  const t = sanitizeLog(r.t); if (t.length) o.t = t;
+  return o.b || o.t ? o : null;
+}
+const lastDate = r => (r.t && r.t.length ? r.t[r.t.length - 1].d : '');
+function sanitizeState(state) {
+  const out = { c: {} };
+  if (!isObj(state)) return out;
+  const keep = [];
+  if (isObj(state.c)) for (const k of Object.keys(state.c)) {
+    if (!ID_RE.test(k) || !own(state.c, k)) continue;
+    const r = sanitizeRecord(state.c[k]); if (r) keep.push([k, r]);
+  }
+  // thousands of clients over the years: keep the ones with a birthday, then the ones touched most lately
+  if (keep.length > MAX_CLIENTS) keep.sort((a, b) => (!!b[1].b - !!a[1].b) || (lastDate(b[1]) < lastDate(a[1]) ? -1 : 1)).splice(MAX_CLIENTS);
+  for (const [k, r] of keep) out.c[k] = r;
+  if (isObj(state.tpl)) {
+    const tpl = {};
+    for (const k of TPL_KINDS) {
+      if (!own(state.tpl, k) || typeof state.tpl[k] !== 'string') continue;
+      const s = cleanText(state.tpl[k], TPL_MAX);
+      if (s && s !== DEFAULT_TPL[k]) tpl[k] = s;
+    }
+    if (Object.keys(tpl).length) out.tpl = tpl;
+  }
+  return out;
+}
+const isEmptyState = st => !st || ((!isObj(st.c) || !Object.keys(st.c).length) && (!isObj(st.tpl) || !Object.keys(st.tpl).length));
+function need(cond, msg) { if (!cond) throw new Error(msg); }
+function resolveId(o, msg) {
+  let id = String(o.id || '');
+  if (!ID_RE.test(id) && o.client != null) { const nm = cleanText(o.client, 120); need(nm, msg || 'pick the client'); id = clientId(nm); }
+  need(ID_RE.test(id), 'invalid client id');
+  return id;
+}
+
+/**
+ * Apply one change from the agent (returns { state, id?, n?, entry? } with a new, tidied state; throws on bad input).
+ *   birthday   {client | id, b}        set a client's birthday ('MM-DD'), or clear it (b: '')
+ *   birthdays  {list: [{client | id, b}]}   many at once (a pasted list, or its Undo: b '' clears); returns n, how many changed
+ *   log        {client | id, kind, via, y?, date?}   a touch: kind birthday | anniv (with y, the occasion's year; a
+ *              second mark for the same occasion replaces the first; via skip skips it) | checkin | other
+ *   remove     {id, i}                 take one touch off a client's log (by its place in the log)
+ *   restore    {id, rec}               Undo: put a client's record back as it was (none removes them)
+ *   template   {kind, text}            a message template (empty: back to the default)
+ */
+function applyAction(state, o, today) {
+  today = validDate(today) ? today : todayISO();
+  const st = sanitizeState(state);
+  o = isObj(o) ? o : {};
+  const action = String(o.action || '');
+  const Y = Number(today.slice(0, 4));
+  const room = id => need(st.c[id] || Object.keys(st.c).length < MAX_CLIENTS, `at most ${MAX_CLIENTS} clients`);
+  if (action === 'template') {
+    const k = String(o.kind || '');
+    need(TPL_KINDS.includes(k), 'unknown message');
+    const s = cleanText(o.text, TPL_MAX);
+    const tpl = Object.assign({}, st.tpl || {});
+    if (s && s !== DEFAULT_TPL[k]) tpl[k] = s; else delete tpl[k];
+    if (Object.keys(tpl).length) st.tpl = tpl; else delete st.tpl;
+    return { state: sanitizeState(st), kind: k };
+  }
+  if (action === 'birthdays') {
+    need(Array.isArray(o.list) && o.list.length, 'nothing to add');
+    need(o.list.length <= BULK_MAX, `at most ${BULK_MAX} at once`);
+    let n = 0;
+    for (const x of o.list) {
+      need(isObj(x), 'each birthday needs a client and a day');
+      const id = resolveId(x), b = String(x.b == null ? '' : x.b);
+      need(b === '' || validMD(b), 'a birthday is a month and a day');
+      const r = st.c[id] || {};
+      if ((r.b || '') !== b) n++;
+      if (b) { room(id); r.b = b; st.c[id] = r; }
+      else { delete r.b; if (r.t && r.t.length) st.c[id] = r; else delete st.c[id]; }
+    }
+    return { state: sanitizeState(st), n };
+  }
+  const id = resolveId(o);
+  if (action === 'restore') {
+    const r = sanitizeRecord(o.rec);
+    if (r) { room(id); st.c[id] = r; } else delete st.c[id];
+    return { state: sanitizeState(st), id };
+  }
+  if (action === 'remove') {
+    const r = st.c[id], i = Number(o.i);
+    need(r && r.t && Number.isInteger(i) && i >= 0 && i < r.t.length, 'nothing to remove');
+    r.t.splice(i, 1); if (!r.t.length) delete r.t;
+    if (!r.b && !r.t) delete st.c[id];
+    return { state: sanitizeState(st), id };
+  }
+  if (action === 'birthday') {
+    const b = String(o.b == null ? '' : o.b);
+    const r = st.c[id] || {};
+    if (b === '') delete r.b;
+    else { need(validMD(b), 'a birthday is a month and a day'); room(id); r.b = b; }
+    if (r.b || (r.t && r.t.length)) st.c[id] = r; else delete st.c[id];
+    return { state: sanitizeState(st), id };
+  }
+  need(action === 'log', 'unknown action');
+  const kind = String(o.kind || ''), via = String(o.via || '');
+  need(own(KINDS, kind), 'pick what the touch was for');
+  need(own(VIAS, via), 'pick how you were in touch');
+  let d = today;
+  if (o.date != null && o.date !== '') { need(validDate(o.date) && o.date >= '2000-01-01', 'the date must be a date'); need(o.date <= today, 'the date can’t be in the future'); d = o.date; }
+  const e = { d, k: kind, v: via };
+  if (OCCASIONS.includes(kind)) {
+    const y = Number(o.y);
+    need(Number.isInteger(y) && y >= Y - 1 && y <= Y + 1, 'which year’s ' + (kind === 'birthday' ? 'birthday' : 'anniversary'));
+    e.y = y;
+  } else need(via !== 'skip', 'only a birthday or an anniversary can be skipped');
+  room(id);
+  const r = st.c[id] || {};
+  const t = (r.t || []).filter(x => !(e.y && x.k === kind && x.y === e.y));   // one mark per occasion
+  t.push(e); r.t = t; st.c[id] = r;
+  return { state: sanitizeState(st), id, entry: e };
+}
+
+// ---- the book ----
+// In force: not charged back or lost, and paying residual (or written lately and waiting for it), as reviews.js.
+function inForce(p, t0) {
+  if (p.hasChargeback || p.loss_type) return false;
+  if (p.status === 'Yes') return true;
+  if (p.status !== 'No Residual') return false;
+  return p.family === 'Annuity' || (!!p.firstAdvance && t0 - ms(p.firstAdvance) <= 456 * DAY);
+}
+// Rough yearly value of a residual stream (average payment x how often it pays), as in reviews.js.
+function annualResidual(p) {
+  const n = p.residualPayments || 0;
+  if (!(p.residual > 0) || !n) return 0;
+  const span = p.firstResidual && p.lastResidual ? (ms(p.lastResidual) - ms(p.firstResidual)) / DAY : 0;
+  const perYear = (n > 1 && span > 0) ? Math.min(52, Math.max(1, 365 / (span / (n - 1)))) : 12;
+  return round2(p.residual / n * perYear);
+}
+const entryLabel = e => (OCCASIONS.includes(e.k) ? `${KINDS[e.k]} ${e.y}: ${DONE[e.v].toLowerCase()}` : `${KINDS[e.k]}: ${VIAS[e.v].toLowerCase()}`);
+
+/**
+ * state: the saved log. pols: the book's policies (aggregate's lifecycle rows). opts: { today, asOf (the newest
+ * statement, for what's in force), reviews (the annual reviews' saved log: a review that reached the client is a touch) }.
+ */
+function buildTouch(state, pols, opts) {
+  opts = opts || {};
+  const today = validDate(opts.today) ? opts.today : todayISO();
+  const asOf = validDate(opts.asOf) ? opts.asOf : today;
+  const t0 = ms(asOf < today ? asOf : today);
+  const st = sanitizeState(state);
+  const tpl = Object.assign({}, DEFAULT_TPL, st.tpl || {});
+  const rv = isObj(opts.reviews) && isObj(opts.reviews.c) ? opts.reviews.c : {};
+  const Y = Number(today.slice(0, 4));
+  const from = addDays(today, -BEHIND_DAYS), to = addDays(today, AHEAD_DAYS), yearAgo = addDays(today, -QUIET_DAYS);
+
+  // every client, with what their policies say: in force or not, since when, their newest sale
+  const by = new Map();
+  for (const p of (pols || [])) {
+    if (!p || !p.client) continue;
+    const c = by.get(p.client) || { client: p.client, active: 0, fams: new Set(), carriers: new Set(), residual_year: 0, firstAdv: null, firstAny: null, lastAdv: null };
+    const start = p.firstAdvance || p.firstResidual || null;
+    if (p.firstAdvance && (!c.firstAdv || p.firstAdvance < c.firstAdv)) c.firstAdv = p.firstAdvance;
+    if (p.firstAdvance && (!c.lastAdv || p.firstAdvance > c.lastAdv)) c.lastAdv = p.firstAdvance;
+    if (start && (!c.firstAny || start < c.firstAny)) c.firstAny = start;
+    if (inForce(p, t0)) {
+      c.active++; if (p.family) c.fams.add(p.family); if (p.carrier) c.carriers.add(p.carrier);
+      c.residual_year += annualResidual(p);
+    }
+    by.set(p.client, c);
+  }
+  const out = { today, as_of: asOf, kinds: KINDS, vias: VIAS, done_labels: DONE, templates: tpl, default_templates: DEFAULT_TPL,
+    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], months: [], totals: null, home: null };
+  const viaYear = {};
+  for (const k of Object.keys(VIAS)) if (k !== 'skip') viaYear[k] = 0;
+  let touchesYear = 0;
+  for (const c of by.values()) {
+    if (!c.active) continue;
+    const id = clientId(c.client), rec = st.c[id] || {}, log = rec.t || [];
+    // the day they became your client: their first initial commission, when nothing of theirs started before it
+    const since = c.firstAdv && c.firstAdv <= c.firstAny ? c.firstAdv : null;
+    let years = 0;
+    if (since) { years = Y - Number(since.slice(0, 4)); if (today < onYear(since.slice(5), Y)) years--; }
+    // the last touch: one logged here (not a skip), an annual review that reached them, or a new policy written
+    let last = null, lastHow = '';
+    for (const e of log) if (e.v !== 'skip' && (!last || e.d >= last)) { last = e.d; lastHow = e.v; }
+    for (const e of (Array.isArray(rv[id]) ? rv[id] : [])) if (e && REVIEW_TOUCH.includes(e.o) && validDate(e.d) && e.d <= today && (!last || e.d > last)) { last = e.d; lastHow = 'review'; }
+    if (c.lastAdv && c.lastAdv <= today && (!last || c.lastAdv > last)) { last = c.lastAdv; lastHow = 'sale'; }
+    for (const e of log) if (e.v !== 'skip' && e.d > yearAgo) { touchesYear++; viaYear[e.v]++; }
+    // in touch within the year; with no touch at all, a client who came before your statements is due one
+    const quiet = !last || last <= yearAgo;
+    const first = firstName(c.client), name = plainName(c.client);
+    let bNext = null;
+    if (rec.b) { bNext = onYear(rec.b, Y); if (bNext < today) bNext = onYear(rec.b, Y + 1); }
+    const C = { id, client: c.client, first, name, lines: LINE_ORDER.filter(f => c.fams.has(f)).concat([...c.fams].filter(f => !LINE_ORDER.includes(f)).sort()),
+      carriers: [...c.carriers].sort(), policies: c.active, residual_year: round2(c.residual_year), since, years: since ? years : null,
+      b: rec.b || null, birthday_next: bNext, last_touch: last, last_how: lastHow, quiet, quiet_days: last ? days(last, today) : null,
+      touches_year: log.filter(e => e.v !== 'skip' && e.d > yearAgo).length,
+      history: log.map((e, i) => ({ i, d: e.d, k: e.k, v: e.v, y: e.y || null, label: entryLabel(e) })).reverse(),
+      msg_checkin: fillTemplate(tpl.checkin, { first, name, years: since ? years : 0, since }) };
+    out.clients.push(C);
+    // this client's birthday and anniversary, from BEHIND_DAYS ago to AHEAD_DAYS ahead
+    const occ = [];
+    if (rec.b) for (let y = Y - 1; y <= Y + 1; y++) { const d = onYear(rec.b, y); if (d >= from && d <= to) occ.push({ kind: 'birthday', d, y }); }
+    if (since) for (let y = Y - 1; y <= Y + 1; y++) {
+      const d = onYear(since.slice(5), y), n = y - Number(since.slice(0, 4));
+      if (n >= 1 && d >= from && d <= to) occ.push({ kind: 'anniv', d, y, n });
+    }
+    for (const o of occ) {
+      const mark = log.filter(e => e.k === o.kind && e.y === o.y).pop() || null;
+      const status = !mark ? 'open' : mark.v === 'skip' ? 'skipped' : 'done';
+      const ctx = { first, name, years: o.n || (since ? years : 0), since };
+      out.upcoming.push({ id: hash12(`${o.kind}|${id}|${o.y}`), kind: o.kind, cid: id, client: c.client, first, name, date: o.d, y: o.y, in: days(today, o.d),
+        years: o.n || null, since, lines: C.lines, status, done: mark ? { d: mark.d, v: mark.v, label: DONE[mark.v] } : null,
+        missed: status === 'open' && o.d < today, msg: fillTemplate(tpl[o.kind], ctx) });
+    }
+  }
+  out.clients.sort((a, b) => (a.client < b.client ? -1 : a.client > b.client ? 1 : 0));
+  out.upcoming.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.kind === b.kind ? 0 : a.kind === 'birthday' ? -1 : 1) || (a.client < b.client ? -1 : 1));
+
+  // the year ahead: birthdays and anniversaries in each of the next 12 months (cards to buy), from this month
+  const C = out.clients;
+  for (let i = 0; i < 12; i++) {
+    const m0 = (Number(today.slice(5, 7)) - 1 + i), y = Y + Math.floor(m0 / 12), m = m0 % 12, mm = String(m + 1).padStart(2, '0');
+    let b = 0, a = 0;
+    for (const c of C) {
+      if (c.b && c.b.slice(0, 2) === mm) b++;
+      if (c.since && c.since.slice(5, 7) === mm && y > Number(c.since.slice(0, 4))) a++;
+    }
+    out.months.push({ month: `${y}-${mm}`, label: MONTHS[m], year: y, birthdays: b, anniv: a, now: i === 0 });
+  }
+
+  // the numbers
+  const U = out.upcoming, open = U.filter(o => o.status === 'open');
+  const T = { clients: C.length, with_birthday: C.filter(c => c.b).length, known_since: C.filter(c => c.since).length,
+    reached: C.filter(c => !c.quiet).length, quiet: C.filter(c => c.quiet).length, reached_pct: 0,
+    today: open.filter(o => o.in === 0).length, week: open.filter(o => o.in >= 0 && o.in <= WEEK_DAYS).length,
+    week_birthdays: open.filter(o => o.in >= 0 && o.in <= WEEK_DAYS && o.kind === 'birthday').length,
+    week_anniv: open.filter(o => o.in >= 0 && o.in <= WEEK_DAYS && o.kind === 'anniv').length,
+    month: open.filter(o => o.in >= 0 && o.in <= 30).length, missed: open.filter(o => o.in < 0).length,
+    done: U.filter(o => o.status === 'done').length, skipped: U.filter(o => o.status === 'skipped').length,
+    touches_year: touchesYear, by_via: viaYear, residual_quiet: round2(C.filter(c => c.quiet).reduce((s, c) => s + c.residual_year, 0)) };
+  T.reached_pct = T.clients ? round0(T.reached / T.clients * 100) : 0;
+  out.totals = T;
+  out.home = touchHome(out);
+  return out;
+}
+
+// Home: the birthdays and client anniversaries this week (today first), then the ones missed in the last week. Null
+// when there are none open.
+function touchHome(D) {
+  const open = D.upcoming.filter(o => o.status === 'open' && o.in >= -WEEK_DAYS && o.in <= WEEK_DAYS);
+  if (!open.length) return null;
+  const T = D.totals;
+  const rank = o => (o.in >= 0 ? 0 : 1);
+  const rows = open.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) ? b.in - a.in : a.in - b.in) || (a.client < b.client ? -1 : 1)).slice(0, HOME_MAX)
+    .map(o => ({ id: o.id, cid: o.cid, kind: o.kind, client: o.client, in: o.in, date: o.date,
+      tag: o.in === 0 ? 'Today' : o.in === 1 ? 'Tomorrow' : o.in > 0 ? `In ${o.in} days` : 'Missed',
+      text: o.kind === 'birthday' ? (o.in === 0 ? 'Birthday today' : o.in > 0 ? `Birthday ${short(o.date)}` : `Birthday was ${short(o.date)}: a belated card`)
+        : (o.in < 0 ? `${yearsText(o.years).replace(/^a /, '1 ')} with you on ${short(o.date)}: a late thank-you` : `${yearsText(o.years).replace(/^a /, '1 ')} with you ${o.in === 0 ? 'today' : 'on ' + short(o.date)}`) }));
+  const say = (b, a) => [b ? plural(b, 'birthday', 'birthdays') : '', a ? plural(a, 'client anniversary', 'client anniversaries') : ''].filter(Boolean).join(' and ');
+  const missed = open.filter(o => o.in < 0), missedWeek = missed.length;
+  const title = T.week ? `${say(T.week_birthdays, T.week_anniv)} this week`
+    : `${say(missed.filter(o => o.kind === 'birthday').length, missed.filter(o => o.kind === 'anniv').length)} missed this week`;
+  return { title, top: `In touch with ${T.reached} of ${plural(T.clients, 'client', 'clients')} in the last year` + (missedWeek && T.week ? ` · ${missedWeek} missed` : ''),
+    pct: T.reached_pct, rows, more: Math.max(0, open.length - rows.length) };
+}
+
+module.exports = { buildTouch, touchHome, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
+  KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, entryLabel, shortY };

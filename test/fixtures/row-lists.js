@@ -22,6 +22,7 @@ module.exports = [
   '#refHh > .ref-hh',
   '.t6-list > .t6-row',
   '.pq-list > .pq-row',
+  '.tc-list > .tc-row',
   '#swFlows > .sw-flow',
   '.vbreak > .vbreak-row',
   '.hist-list > .hist-row',

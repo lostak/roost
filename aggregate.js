@@ -17,6 +17,7 @@ const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
+const { buildTouch } = require('./touch.js');
 const { buildPlan } = require('./plan.js');
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const num = x => (x == null ? 0 : Number(x));
@@ -2606,6 +2607,9 @@ function buildSummary(allRecords, config) {
     followups.items.splice(cut < 0 ? followups.items.length : cut, 0, ...summary.lapses.followups);
     followups.counts = countFollowups(followups.items, followups.today);
   }
+  // Keep in touch (touch.js, the same file as HiStak's): the birthdays the agent keeps, each client's years with you from
+  // the statements, and the clients not in touch for a year (an annual review that reached them counts as a touch).
+  summary.touch = buildTouch((config.profile || {}).touch, pols, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews });
   // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
   // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
   // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was

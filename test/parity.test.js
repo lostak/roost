@@ -5,7 +5,7 @@
 // failing golden in the other until it's ported:
 //   - sources: the SHA-256 of every shared file (line endings normalized), so a shared file can't drift unnoticed;
 //   - sections: every section of the summary built from the synthetic demo book (Roost docs/demo-data.js = HiStak
-//     test/fixtures/demo-book.js, with its referral, dispute, ready, T65, review, plan, prospect and lapse state) at a
+//     test/fixtures/demo-book.js, with its referral, dispute, ready, T65, review, plan, prospect, lapse and keep-in-touch state) at a
 //     fixed clock (2026-12-01 15:00 UTC), as a digest plus its key figures (readable money numbers);
 //   - modules: aggregate.js productFamily on a table of product names, the parser on the four synthetic statement
 //     PDFs (test/fixtures/statements.js), and the shared helpers (zip, xlsx, data-cache keys).
@@ -36,9 +36,9 @@ const UPDATE = process.argv.includes('--update');
 
 // The files that are the very same in Roost and HiStak.
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
-  'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js',
+  'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js',
   'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'lite.js', 'test/lite-mode.test.js',
-  'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
+  'test/touch.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
 // Summary sections left out, and why.
 const EXCLUDED = {
   generated: 'the time the summary was built',
@@ -81,7 +81,7 @@ const demo = require(demoPath);
 const { buildSummary, productFamily } = require('../aggregate.js');
 // Roost reads the saved state from config.profile, HiStak from the account's settings (the config itself): give both.
 const state = { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: demo.DEMO_T65,
-  reviews: demo.DEMO_REVIEWS, plan: demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES };
+  reviews: demo.DEMO_REVIEWS, plan: demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: demo.DEMO_TOUCH };
 const summary = plain(buildSummary(plain(demo.recs), Object.assign({ convention_level: 'Gold' }, state, { profile: state })));
 // Follow-up ids are hashed differently on purpose (Roost: FNV, the same on its phone builds; HiStak: SHA-256), and
 // only Roost carries the saved state along: compare the rest.

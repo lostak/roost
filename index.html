@@ -1000,6 +1000,96 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .pq-tools .numbox,.pq-tools .sel{flex:1 1 100%}
   .pq-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
+/* Keep in touch (touch.js): birthdays, years with you, the clients not in touch for a year, and the messages */
+#tcPasteCard,#tcFormCard,#tcListCard{margin-bottom:18px}
+#tcPasteCard[hidden],#tcFormCard[hidden],#tcPreview[hidden],#tcTools [hidden]{display:none}
+#tcPasteCard h3,#tcFormCard h3{margin:0 0 8px}
+.tc-paste{width:100%;min-height:120px;resize:vertical;font-family:'Roboto Mono',ui-monospace,monospace;font-size:13px;line-height:1.5}
+.tc-pv-sum{margin:12px 0 8px;font-size:13.5px;line-height:1.5}
+.tc-pv{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;border-top:1px solid var(--outline-var)}
+.tc-pv li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 88px minmax(0,.9fr);gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--outline-var);font-size:12.5px}
+.tc-pv li > *{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-pv li small{color:var(--on-surface-var)}
+.tc-pv li b{font-weight:600}
+.tc-pv li .tc-pv-st{font-weight:600}
+.tc-pv li.miss .tc-pv-st{color:var(--neg)}
+.tc-pv-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.tc-pair{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:8px}
+.tc-tools .sel{flex:0 1 170px}
+.tc-list{list-style:none;margin:10px 0 0;padding:0}
+.tc-row{display:grid;grid-template-columns:118px minmax(0,1fr) auto;align-items:start;gap:8px 16px;padding:14px 0;border-top:1px solid var(--outline-var)}
+.tc-row:first-child{border-top:none}
+.tc-row .rd-pill{margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tc-main{min-width:0}
+.tc-main .tc-name{display:block;font-size:15px;font-weight:700}
+.tc-main .tc-name a{display:block;color:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-main .tc-name a:hover,.tc-main .tc-name a:focus-visible{color:var(--primary);text-decoration:underline}
+.tc-sub{display:block;margin-top:2px;font-size:12.5px;line-height:1.5;color:var(--on-surface-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-line{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-line.due{color:var(--neg);font-weight:600}
+.tc-line.msg{font-style:italic;color:var(--on-surface-var)}
+.tc-key{text-align:right;white-space:nowrap}
+.tc-key small{display:block;font-size:11.5px;color:var(--on-surface-var)}
+.tc-key b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.tc-acts{grid-column:2/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.tc-acts .btn{padding:6px 12px;font-size:12.5px;white-space:nowrap}
+.tc-acts .sel{width:auto;flex:0 1 190px;min-width:0;padding:6px 8px;font-size:12.5px}
+.tc-row.tc-done .tc-name,.tc-row.tc-done .tc-key b{color:var(--on-surface-var)}
+.tc-empty{padding:14px 0 6px;font-size:13.5px;line-height:1.55;color:var(--on-surface-var)}
+.tc-empty b{display:block;color:var(--on-surface);font-size:14.5px;margin-bottom:2px}
+.tc-empty .pq-empty-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tc-row.jump-flash{border-radius:12px}
+.tc-cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-bottom:18px}
+.tc-cards > .card{margin:0}
+.tc-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:10px;align-items:end}
+.tc-m{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.tc-m-bar{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:3px;width:100%;max-width:38px;height:72px;border-radius:8px;background:var(--surface-3);overflow:hidden;padding:0 4px;box-sizing:border-box}
+.tc-m-bar i{display:block;flex:1 1 0;height:0;border-radius:6px 6px 0 0}
+.tc-m-bar i.b{background:var(--primary)}
+.tc-m-bar i.a{background:var(--gold)}
+.tc-m-bar i.h1{height:10%}.tc-m-bar i.h2{height:20%}.tc-m-bar i.h3{height:30%}.tc-m-bar i.h4{height:40%}.tc-m-bar i.h5{height:50%}.tc-m-bar i.h6{height:60%}.tc-m-bar i.h7{height:70%}.tc-m-bar i.h8{height:80%}.tc-m-bar i.h9{height:90%}.tc-m-bar i.h10{height:100%}
+.tc-m b{font-size:13px;font-variant-numeric:tabular-nums;line-height:1}
+.tc-m b.zero{color:var(--on-surface-var);font-weight:500}
+.tc-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
+.tc-m small.yr{font-weight:700;color:var(--on-surface)}
+.tc-m.now .tc-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.tc-sw{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--primary)}
+.tc-sw.a{background:var(--gold)}
+.tc-tpl{display:grid;gap:12px;margin-top:8px}
+.tc-tpl .dp-field{margin:0}
+.tc-tpl textarea{width:100%;min-height:68px;resize:vertical;font-size:13px;line-height:1.45}
+.tc-eg{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--on-surface-var);font-style:italic;overflow-wrap:anywhere}
+#view-touch .mon-foot a{color:var(--primary);font-weight:600}
+.tc-copy-ta{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+@media print{.view.active #tcPasteCard,.view.active #tcFormCard,.view.active #tcTplCard,.view.active .tc-acts{display:none!important}.view.active .tc-row{break-inside:avoid}.view.active .tc-cards{display:block}}
+/* Home: keep in touch */
+.wel-tc{padding:16px 18px}
+.wel-tc[hidden],#welTcLab[hidden]{display:none}
+.wel-tc .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
+.wel-tc .rh-foot a:hover,.wel-tc .rh-foot a:focus-visible{text-decoration:underline}
+@media(max-width:900px){
+  .tc-cards{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  #tcKpis{grid-template-columns:1fr 1fr;gap:10px}
+  #tcKpis .card{padding:14px}
+  #tcKpis .kpi .val{font-size:20px}
+  #tcShow{order:3;flex-basis:100%;display:flex}
+  #tcShow button{flex:1 1 auto;padding:8px 4px}
+  .tc-tools .numbox,.tc-tools .sel{flex:1 1 100%}
+  .tc-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  .tc-row .rd-pill{grid-column:1/-1;grid-row:1}
+  .tc-main{grid-column:1;grid-row:2}
+  .tc-key{grid-column:2;grid-row:2}
+  .tc-acts{grid-column:1/-1}
+  .tc-acts .sel{flex:1 1 100%;order:3}
+  .tc-acts .btn{flex:1 1 0;min-width:0}
+  .tc-months{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:12px}
+  .tc-m-bar{height:48px}
+  .tc-pv li{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);row-gap:0}
+  .tc-pv li .tc-pv-cli{grid-column:1;grid-row:2}
+  .tc-pv li .tc-pv-st{grid-column:2;grid-row:2}
+}
 /* Lapses (lapses.js): persistency by the month written, the lapses to work, why clients left */
 #lpListCard{margin-bottom:18px}
 #lpListCard [hidden],#lpForm [hidden]{display:none}
@@ -2309,7 +2399,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .view table tbody td > .pq-rate{display:flex}
 .view table.rt-t tbody td.rt-who:not(:has(.rt-chk))::after{content:"\a0";display:block;font-size:12px;margin-top:4px;line-height:normal}
 /* lists of rows: every row as tall as the tallest, after the cuts; a list's header row keeps its own height */
-:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
+:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
 :is(#healthComps,.ins-col,#refHh) > *{margin-top:0;margin-bottom:0}
 #healthComps{row-gap:14px}
 :is(.ins-col,#refHh){row-gap:12px}
@@ -2518,6 +2608,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
     <div class="navsec">Clients</div>
     <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
     <a data-view="reviews" title="Annual reviews: every Medicare client, once a year before AEP"><span class="ic">&#8635;</span><span class="lbl">Annual Reviews</span></a>
+    <a data-view="touch" title="Keep in touch: birthdays, years with you, clients to check in with"><span class="ic">&#9825;</span><span class="lbl">Keep in Touch</span></a>
     <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
     <a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;</span><span class="lbl">Turning 65</span></a>
     <a data-view="prospects" title="Prospects: the people who aren't clients yet"><span class="ic">&#10022;</span><span class="lbl">Prospects</span></a>
@@ -2595,6 +2686,8 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <div class="card wel-rv" id="welRv" hidden></div>
         <div class="wel-sectlab" id="welPqLab" hidden>Prospects</div>
         <div class="card wel-pq" id="welPq" hidden></div>
+        <div class="wel-sectlab" id="welTcLab" hidden>Keep in touch</div>
+        <div class="card wel-tc" id="welTc" hidden></div>
         <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
         <div class="card wel-ref" id="welRef" hidden></div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
@@ -2621,6 +2714,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
           <div class="wb-row"><span class="wb-h">Clients</span>
             <button class="welchip" onclick="gotoView('clients')">Clients</button>
             <button class="welchip" onclick="gotoView('reviews')">Annual reviews</button>
+            <button class="welchip" onclick="gotoView('touch')">Keep in touch</button>
             <button class="welchip" onclick="gotoView('prospects')">Prospects</button>
             <button class="welchip" onclick="gotoView('referrals')">Referrals</button>
             <button class="welchip" onclick="gotoView('switches')">Plan Changes</button>
@@ -4359,6 +4453,64 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <p class="hint mon-foot">How it works: a prospect is open until you mark them won or lost (lost asks why, so you can see what you lose on). A next step whose day has come shows on Home and on <a href="#/followups" data-go="followups">Follow-ups</a>; an open prospect with no next step and nothing logged for two weeks is flagged, so no one goes quiet by accident. The win rate is won out of those decided (won or lost); days to close count from the day they came in to the day you marked them won. A won prospect is matched to the client with the same name (in any order, initials left out) who first shows on your statements no more than 45 days before they came in; when two clients match, or none, pick the client yourself. A win with no policy on a statement a month on comes up on Follow-ups to check the application went through. A referral from a client, once won, can be credited to that client on <a href="#/referrals" data-go="referrals">Referrals</a>; someone turning 65 can be added from <a href="#/t65" data-go="t65">Turning 65</a>. What you keep here is saved with your settings: a name, where they came from and your notes &mdash; no date of birth, no Medicare number, no health details &mdash; and the client a prospect became by a coded id rather than their name.</p>
       </section>
 
+      <!-- KEEP IN TOUCH (touch.js; the same view in Roost and HiStak) -->
+      <section class="view" id="view-touch">
+        <div class="mon-head">
+          <h2 class="section">Keep in touch</h2>
+          <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
+        <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays are yours to add (paste a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
+        <div class="kpis" id="tcKpis"></div>
+        <div class="card chart-card" id="tcPasteCard" hidden>
+          <h3>Add birthdays from a list</h3>
+          <p class="hint">One client a line: their name and birthday in any order, like <i>Sample, Alice 3/14/1951</i> or <i>Alice Sample, March 14</i>, or two columns copied from a spreadsheet. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
+          <form id="tcPasteForm" novalidate>
+            <label class="dp-field dp-wide"><span>Names and birthdays</span><textarea id="tcPasteIn" class="numbox tc-paste" rows="6" maxlength="200000" autocomplete="off" placeholder="Sample, Alice    03/14/1951"></textarea></label>
+            <div class="dp-form-acts"><button class="btn" type="submit">Check the list</button><button class="btn ghost" type="button" data-act="cancel-paste">Cancel</button><p class="dp-msg" id="tcPasteMsg" role="status"></p></div>
+          </form>
+          <div id="tcPreview" hidden>
+            <p class="tc-pv-sum" id="tcPvSum"></p>
+            <ul class="tc-pv" id="tcPvList"></ul>
+            <div class="tc-pv-acts"><button class="btn" type="button" data-act="save-paste" id="tcPvSave">Save birthdays</button><button class="btn ghost" type="button" data-act="cancel-paste">Cancel</button></div>
+          </div>
+        </div>
+        <div class="card chart-card" id="tcFormCard" hidden>
+          <h3 id="tcFormTitle">Birthday</h3>
+          <form class="dp-form" id="tcForm" novalidate>
+            <div class="dp-field"><span id="tcBdayL">Birthday (month and day)</span><div class="tc-pair"><select id="tcMonth" class="sel" aria-label="Month of the birthday"></select><select id="tcDay" class="sel" aria-label="Day of the birthday"></select></div></div>
+            <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="tcMsg" role="status"></p><button class="btn ghost" id="tcDelBtn" type="button" data-act="clear-bday" hidden>Remove birthday</button></div>
+          </form>
+        </div>
+        <div class="card chart-card" id="tcListCard">
+          <h3 id="tcListTitle">Coming up</h3>
+          <p class="hint" id="tcListHint"></p>
+          <div class="pq-tools tc-tools" id="tcTools"><input id="tcFind" class="numbox" type="search" autocomplete="off" placeholder="Find a client" aria-label="Find a client"><select id="tcWin" class="sel" aria-label="How far ahead"><option value="7">This week</option><option value="30" selected>Next 30 days</option><option value="90">Next 90 days</option></select><small id="tcCount" aria-live="polite"></small></div>
+          <ul class="tc-list" id="tcList"></ul>
+          <div class="pq-more" id="tcMoreBar" hidden><button class="btn ghost" type="button" data-act="more" id="tcMoreBtn">Show everyone</button></div>
+        </div>
+        <div class="tc-cards">
+          <div class="card chart-card" id="tcYearCard">
+            <div class="rd-head"><h3>The year ahead</h3><span class="rd-when" id="tcYearWhen"></span></div>
+            <div class="tc-months" id="tcMonths"></div>
+            <p class="pq-legend"><span><i class="tc-sw" aria-hidden="true"></i>birthdays</span><span><i class="tc-sw a" aria-hidden="true"></i>years with you</span></p>
+            <p class="pq-sum" id="tcYearSum"></p>
+          </div>
+          <div class="card chart-card" id="tcTplCard">
+            <h3>Your messages</h3>
+            <p class="hint">In your own words. <b>{first}</b> is the client&rsquo;s first name, <b>{name}</b> their full name, <b>{years}</b> how long they&rsquo;ve been with you (&ldquo;5 years&rdquo;) and <b>{since}</b> the month they became your client.</p>
+            <form class="tc-tpl" id="tcTplForm" novalidate>
+              <label class="dp-field"><span>Birthday</span><textarea id="tcTplBirthday" class="numbox" data-k="birthday" maxlength="600" rows="3"></textarea><small class="tc-eg" id="tcEgBirthday"></small></label>
+              <label class="dp-field"><span>Years with you</span><textarea id="tcTplAnniv" class="numbox" data-k="anniv" maxlength="600" rows="3"></textarea><small class="tc-eg" id="tcEgAnniv"></small></label>
+              <label class="dp-field"><span>Check-in</span><textarea id="tcTplCheckin" class="numbox" data-k="checkin" maxlength="600" rows="3"></textarea><small class="tc-eg" id="tcEgCheckin"></small></label>
+              <div class="dp-form-acts"><button class="btn" type="submit">Save messages</button><button class="btn ghost" type="button" data-act="tpl-reset">Back to the defaults</button><p class="dp-msg" id="tcTplMsg" role="status"></p></div>
+            </form>
+          </div>
+        </div>
+        <p class="hint mon-foot">How it works: a client is anyone with a policy in force on your statements. The day they became your client is the first initial commission on any of their policies; a client whose first policy is older than your statements has no such day here. A birthday or a client anniversary shows from 90 days ahead and, unless you mark it, stays 14 days after (a belated card still counts). <b>Not in touch</b> means nothing for more than a year: no touch logged here, no annual review that reached them on <a href="#/reviews" data-go="reviews">Annual reviews</a>, and no new policy written for them. A card, call, text, email or visit you mark is a touch; a skip isn&rsquo;t. What you keep here is saved with your settings: each client by a coded id rather than their name, a birthday as the month and day only (never the year), and your messages.</p>
+      </section>
+
       <!-- CLIENTS -->
       <section class="view" id="view-clients">
         <h2 class="section">Clients &amp; households</h2>
@@ -4958,6 +5110,7 @@ const VIEW_STEPS=[
   ()=>renderReviews(),
   ()=>renderPlan(),
   ()=>renderProspects(),
+  ()=>renderTouch(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -6516,6 +6669,7 @@ function renderWelcome(){
   renderT6Home();   // people turning 65 in or near their enrollment window
   renderRvHome();   // annual reviews: the season's pace and the review calls due
   renderPqHome();   // prospects: the next steps due
+  renderTcHome();   // keep in touch: the week's birthdays and client anniversaries
   renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
@@ -6589,6 +6743,7 @@ const TOUR_STEPS=[
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
   {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. Under <b>Clients</b> in the menu.',view:'t65'},
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. Under <b>Clients</b> in the menu.',view:'reviews'},
+  {ic:'&#9825;',t:'Keep in touch',b:'Birthdays and the day each client became yours, with a message ready to copy for each: a card, a call or a text, marked as you go. Paste birthdays from your CRM or a carrier&rsquo;s book of business (only the month and day are kept), and see the clients you haven&rsquo;t been in touch with for a year, the most residual first. The week&rsquo;s ones show on Home. Under <b>Clients</b> in the menu.',view:'touch'},
   {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
@@ -6815,7 +6970,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',prospects:'Prospects',retention:'Retention',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -11555,6 +11710,455 @@ function renderRetention(){
     : '<tbody><tr><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
 }
 
+// ================= KEEP IN TOUCH =================
+// DATA.touch comes from touch.js (buildTouch, the same file in Roost and HiStak): every client with a policy in force,
+// their birthday (the month and day you keep), the day they became your client (from the statements), the last touch,
+// the birthdays and client anniversaries from two weeks back to 90 days ahead with each one's message filled in, and the
+// year ahead. You add birthdays (one, or a pasted list), mark a card or a call, log a touch and word the messages; it's
+// saved with your settings (/api/touch), each client by a coded id. The week's ones show on Home.
+let _tcBusy=false, _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcPaste=null, _tcTplDirty=false;
+const TC_SEG={soon:'Coming up',quiet:'Not in touch',all:'Everyone'};
+const TC_TITLE={soon:'Coming up',quiet:'Not in touch for a year',all:'Everyone'};
+const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, then any missed in the last two weeks (a belated card still counts), then the days ahead. Copy the message, send it your way, then mark how.',
+  quiet:'Clients you haven&rsquo;t been in touch with for more than a year, the most residual first: no touch logged, no annual review that reached them, no new policy. A short check-in call keeps them yours.',
+  all:'Every client with a policy in force: their birthday, how long they&rsquo;ve been with you and when you were last in touch.'};
+const TC_MAX=40;
+const TC_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const TC_HOW={card:'card',call:'call',text:'text',email:'email',visit:'visit',review:'annual review',sale:'new policy'};
+const TC_VIA_OPTS=[['card','Card sent'],['call','Called'],['text','Texted'],['email','Emailed'],['visit','Visited']];
+function tcData(){ const t=isoToday(); return (DATA&&DATA.touch)||{today:t,clients:[],upcoming:[],months:[],templates:{},default_templates:{},done_labels:{},vias:{},
+  totals:{clients:0,with_birthday:0,known_since:0,reached:0,quiet:0,reached_pct:0,today:0,week:0,week_birthdays:0,week_anniv:0,month:0,missed:0,done:0,skipped:0,touches_year:0,by_via:{},residual_quiet:0},home:null}; }
+function tcSay(msg,bad){ const m=$('#tcMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function tcPasteSay(msg,bad){ const m=$('#tcPasteMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+function tcTplSay(msg,bad){ const m=$('#tcTplMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
+// A client's link: the name, as Roost's other pages link a client.
+function tcCli(name){ return `<a class="tc-cli" href="#/client/${esc(encodeURIComponent(name))}" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
+function tcOpenClient(el){ openClient(decodeURIComponent(el.dataset.client),null,'touch'); }
+function tcShortD(iso){ return fmtDate(iso).replace(/, \d{4}$/,''); }
+function tcMD(md){ if(!md) return ''; const p=String(md).split('-').map(Number); return `${TC_MONTHS[p[0]-1].slice(0,3)} ${p[1]}`; }
+function tcIn(d){ return d===0?'Today':d===1?'Tomorrow':d===-1?'Yesterday':d<0?`${-d} days ago`:`In ${d} days`; }
+function tcWeekday(iso){ return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.parse(iso+'T00:00:00Z')).getUTCDay()]; }
+function tcYears(n){ return n===1?'1 year':`${n} years`; }
+function tcDays(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
+function tcClient(D,id){ return (D.clients||[]).find(c=>c.id===id)||null; }
+function tcLast(c){ if(!c.last_touch) return 'Nothing logged yet'; const how=TC_HOW[c.last_how]||''; return `Last in touch ${fmtDate(c.last_touch)}${how?` (${how})`:''}`; }
+// A template filled in for one client, as touch.js fills it (the page shows an example as you type).
+function tcFill(tpl,ctx){
+  ctx=ctx||{};
+  return String(tpl||'').replace(/\{(first|name|years|since)\}/g,(m,k)=>{
+    if(k==='first') return ctx.first||ctx.name||'there';
+    if(k==='name') return ctx.name||ctx.first||'';
+    if(k==='years') return ctx.years?(ctx.years===1?'a year':`${ctx.years} years`):'a while';
+    return ctx.since?`${TC_MONTHS[Number(ctx.since.slice(5,7))-1]} ${ctx.since.slice(0,4)}`:'';
+  }).replace(/ +([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();
+}
+// A client's record as saved, for Undo.
+function tcRaw(c){ const o={}; if(c.b) o.b=c.b; const t=(c.history||[]).slice().reverse().map(e=>e.y?{d:e.d,k:e.k,v:e.v,y:e.y}:{d:e.d,k:e.k,v:e.v}); if(t.length) o.t=t; return o; }
+
+// ---- pasting a list of birthdays: each line's name and month-day (a year is dropped), matched to a client ----
+const TC_MON={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
+function tcMDok(m,d){ return m>=1&&m<=12&&d>=1&&d<=[31,29,31,30,31,30,31,31,30,31,30,31][m-1]; }
+function tcTidyName(s){ return String(s).replace(/\s*,(\s*,)+/g,',').replace(/^[\s,;|:"'-]+|[\s,;|:"'-]+$/g,'').replace(/\s+/g,' ').trim(); }
+// One line: the birthday in it ('MM-DD', month first as written in the US; a year is dropped) and the rest, the name.
+function tcParseLine(line){
+  const s=String(line||'').replace(/\t+/g,' , ').replace(/\b(date of birth|birth ?date|birthday|bday|dob|born)\b\s*:?/ig,' ');
+  const tries=[
+    [/(^|[^\d])(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/g,x=>[+x[3],+x[4]]],
+    [/(^|[^\d])(\d{1,2})[-\/.](\d{1,2})(?:[-\/.](?:\d{4}|\d{2}))?(?!\d)/g,x=>[+x[2],+x[3]]],
+    [/(^|[^A-Za-z])([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s+\d{4})?(?!\d)/g,x=>TC_MON[x[2].toLowerCase()]?[TC_MON[x[2].toLowerCase()],+x[3]]:null],
+    [/(^|[^\d])(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]{3,9})\.?(?:,?\s+\d{4})?(?![A-Za-z])/g,x=>TC_MON[x[3].toLowerCase()]?[TC_MON[x[3].toLowerCase()],+x[2]]:null],
+  ];
+  for(const [re,f] of tries){
+    let x;
+    while((x=re.exec(s))){
+      const r=f(x); if(!r) continue;
+      const name=tcTidyName(s.slice(0,x.index+x[1].length)+' '+s.slice(x.index+x[0].length));
+      return tcMDok(r[0],r[1])?{name,b:String(r[0]).padStart(2,'0')+'-'+String(r[1]).padStart(2,'0')}:{name,b:null,bad:true};
+    }
+  }
+  return {name:tcTidyName(s),b:null};
+}
+// A name's words for matching: any order, accents and initials left out.
+function tcToks(s){ return [...new Set(String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().split(/[^A-Z]+/).filter(w=>w.length>1))].sort(); }
+function tcIndex(clients){
+  const exact=new Map(), byTok=new Map();
+  for(const c of clients||[]){
+    const t=tcToks(c.client); if(!t.length) continue;
+    const k=t.join(' '); if(!exact.has(k)) exact.set(k,[]); exact.get(k).push(c);
+    for(const w of t){ if(!byTok.has(w)) byTok.set(w,[]); byTok.get(w).push({c,t}); }
+  }
+  return {exact,byTok};
+}
+// The clients a pasted name could be: the same words; else, with a middle name on one side only, every word of the
+// shorter name in the longer one.
+function tcFind(ix,name){
+  const t=tcToks(name); if(!t.length) return [];
+  const ex=ix.exact.get(t.join(' ')); if(ex) return ex;
+  if(t.length<2) return [];
+  const out=new Set();
+  for(const w of t) for(const {c,t:ct} of (ix.byTok.get(w)||[]))
+    if(ct.length>=2&&(t.every(x=>ct.includes(x))||ct.every(x=>t.includes(x)))) out.add(c);
+  return [...out];
+}
+function tcParseList(text,D){
+  const ix=tcIndex(D.clients), seen=new Map(), rows=[];
+  for(const raw of String(text||'').split(/\r?\n/)){
+    const line=raw.trim(); if(!line) continue;
+    if(rows.length>=3000) break;
+    const p=tcParseLine(line), r={line:line.slice(0,160),name:p.name,b:p.b,st:'',client:null,cid:null,prev:null};
+    if(!p.b) r.st='nodate';
+    else {
+      const f=tcFind(ix,p.name);
+      if(!f.length) r.st='none'; else if(f.length>1) r.st='many';
+      else { const c=f[0]; r.client=c.client; r.cid=c.id; r.prev=c.b||null; r.st=c.b===p.b?'same':c.b?'change':'add'; }
+    }
+    if(r.cid){ const k=seen.get(r.cid); if(k!=null) rows[k].st='dup'; seen.set(r.cid,rows.length); }   // the same client twice: the last line wins
+    rows.push(r);
+  }
+  const n=st=>rows.filter(r=>r.st===st).length;
+  return {rows,add:n('add'),change:n('change'),same:n('same'),none:n('none'),many:n('many'),nodate:n('nodate'),dup:n('dup')};
+}
+const TC_PV={add:'New',change:'Changes',same:'Already on file',none:'No client by that name',many:'More than one client',nodate:'No birthday read',dup:'Listed again below'};
+function tcPreviewHtml(P){
+  const bits=[];
+  if(P.add) bits.push(`<b>${P.add}</b> to add`);
+  if(P.change) bits.push(`<b>${P.change}</b> to change`);
+  if(P.same) bits.push(`${P.same} already on file`);
+  const miss=[];
+  if(P.none) miss.push(`${P.none} not matched to a client`);
+  if(P.many) miss.push(`${P.many} matching more than one client (add ${P.many===1?'it':'them'} from Everyone)`);
+  if(P.nodate) miss.push(`${P.nodate} with no birthday we could read`);
+  const sum=(bits.length?bits.join(', ')+'.':'Nothing to add.')+(miss.length?' Left out: '+miss.join(', ')+'.':'');
+  const order={none:0,many:1,nodate:2,change:3,add:4,dup:5,same:6};
+  const rows=P.rows.slice().sort((a,b)=>order[a.st]-order[b.st]).slice(0,300);
+  return {sum,list:rows.map(r=>`<li class="${r.st==='none'||r.st==='many'||r.st==='nodate'?'miss':''}"><span title="${esc(r.line)}">${esc(r.name||r.line)}</span><span class="tc-pv-cli">${r.client?titleize(r.client):'&ndash;'}</span><b>${r.b?tcMD(r.b):'&ndash;'}</b><span class="tc-pv-st">${esc(TC_PV[r.st]||'')}${r.st==='change'&&r.prev?` (was ${tcMD(r.prev)})`:''}</span></li>`).join('')
+    +(P.rows.length>300?`<li><span>And ${P.rows.length-300} more lines</span><span></span><b></b><span></span></li>`:'')};
+}
+function tcOpenPaste(){
+  _tcPaste=null; const card=$('#tcPasteCard'); if(!card) return;
+  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay('');
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>{ const t=$('#tcPasteIn'); if(t) t.focus(); },30);
+}
+function tcClosePaste(){ _tcPaste=null; const c=$('#tcPasteCard'); if(c) c.hidden=true; const t=$('#tcPasteIn'); if(t) t.value=''; tcPasteSay(''); }
+function tcCheckPaste(){
+  const text=$('#tcPasteIn').value;
+  if(!text.trim()){ tcPasteSay('Paste the names and birthdays first.',true); $('#tcPasteIn').focus(); return; }
+  _tcPaste=tcParseList(text,tcData());
+  const H=tcPreviewHtml(_tcPaste), n=_tcPaste.add+_tcPaste.change;
+  $('#tcPvSum').innerHTML=H.sum; $('#tcPvList').innerHTML=H.list;
+  const sv=$('#tcPvSave'); sv.disabled=!n; sv.textContent=n?`Save ${chkPlural(n,'birthday','birthdays')}`:'Nothing to save';
+  $('#tcPreview').hidden=false; tcPasteSay('');
+}
+async function tcSavePaste(){
+  const P=_tcPaste; if(!P) return;
+  const keep=P.rows.filter(r=>r.st==='add'||r.st==='change'); if(!keep.length) return;
+  const list=keep.map(r=>({id:r.cid,b:r.b})), undo=keep.map(r=>({id:r.cid,b:r.prev||''}));
+  const j=await tcPost({action:'birthdays',list},`${chkPlural(keep.length,'birthday','birthdays')} saved.`,()=>tcPost({action:'birthdays',list:undo},'Undone.'),m=>tcPasteSay(m,true));
+  if(j) tcClosePaste();
+}
+
+// ---- one client's birthday ----
+function tcFillDays(){
+  const m=Number($('#tcMonth').value)||1, d=$('#tcDay'), keep=d.value, n=[31,29,31,30,31,30,31,31,30,31,30,31][m-1];
+  d.innerHTML=Array.from({length:n},(_,i)=>`<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`).join('');
+  d.value=keep&&Number(keep)<=n?keep:'01';
+}
+function tcOpenForm(id){
+  const D=tcData(), c=tcClient(D,id); if(!c) return;
+  _tcEdit=c.id;
+  const mo=$('#tcMonth'); mo.innerHTML=TC_MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
+  mo.value=c.b?c.b.slice(0,2):String(new Date().getMonth()+1).padStart(2,'0');
+  $('#tcDay').value=''; tcFillDays(); if(c.b) $('#tcDay').value=c.b.slice(3);
+  $('#tcFormTitle').textContent=`Birthday: ${c.name}`;
+  $('#tcDelBtn').hidden=!c.b; tcSay('');
+  const card=$('#tcFormCard'); card.hidden=false;
+  if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
+  setTimeout(()=>{ mo.focus(); },30);
+}
+function tcCloseForm(){ _tcEdit=null; const c=$('#tcFormCard'); if(c) c.hidden=true; tcSay(''); }
+async function tcSaveBday(){
+  const D=tcData(), c=tcClient(D,_tcEdit); if(!c) return tcCloseForm();
+  const b=`${$('#tcMonth').value}-${$('#tcDay').value}`;
+  const j=await tcPost({action:'birthday',id:c.id,b},`${c.name}’s birthday: ${tcMD(b)}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
+  if(j) tcCloseForm();
+}
+async function tcClearBday(){
+  const D=tcData(), c=tcClient(D,_tcEdit); if(!c) return tcCloseForm();
+  const j=await tcPost({action:'birthday',id:c.id,b:''},`${c.name}’s birthday removed.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
+  if(j) tcCloseForm();
+}
+
+// ---- marks and touches ----
+function tcMark(o,via){
+  const D=tcData(), c=tcClient(D,o.cid); if(!c) return;
+  const what=o.kind==='birthday'?`${c.name}’s birthday`:`${c.name}, ${tcYears(o.years)} with you`;
+  const label=(D.done_labels||{})[via]||via;
+  return tcPost({action:'log',id:c.id,kind:o.kind,via,y:o.y},`${what}: ${label.toLowerCase()}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'));
+}
+function tcUnmark(o,c){
+  const e=(c.history||[]).find(x=>x.k===o.kind&&x.y===o.y); if(!e) return;
+  return tcPost({action:'remove',id:c.id,i:e.i},`${c.name}: back to do.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'));
+}
+function tcLog(c,via){
+  const kind=c.quiet?'checkin':'other', label=((tcData().vias||{})[via]||via).toLowerCase();
+  return tcPost({action:'log',id:c.id,kind,via},`${c.name}: ${label} logged.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'));
+}
+async function tcCopy(text,what){
+  let done=false;
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); done=true; } }catch(e){}
+  if(!done){
+    const ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.className='tc-copy-ta';
+    document.body.appendChild(ta); ta.select(); try{ done=document.execCommand('copy'); }catch(e){} ta.remove();
+  }
+  fuToast(done?`Copied ${what}.`:'Couldn’t copy it here: select the message and copy it.',null);
+  return done;
+}
+async function tcPost(body,msg,undo,say){
+  if(_tcBusy) return null; _tcBusy=true; say=say||(m=>fuToast(m,null));
+  try{
+    const r=await fetch('/api/touch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Keep in touch: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.',true); return null; }
+    await tcReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
+  finally{ _tcBusy=false; }
+}
+async function tcReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d&&DATA&&d.touch) DATA.touch=d.touch;
+  renderTouch();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+
+// ---- the messages ----
+const TC_TPL=[['birthday','tcTplBirthday','tcEgBirthday'],['anniv','tcTplAnniv','tcEgAnniv'],['checkin','tcTplCheckin','tcEgCheckin']];
+function tcExample(){ const y=Number(String(tcData().today||isoToday()).slice(0,4)); return {first:'Alice',name:'Alice Sample',years:5,since:`${y-5}-03-01`}; }
+function tcTplExamples(){ const ex=tcExample(); for(const [,ta,eg] of TC_TPL){ const t=$('#'+ta), e=$('#'+eg); if(t&&e) e.textContent='For example: '+tcFill(t.value,ex); } }
+function tcFillTpl(D){
+  if(_tcTplDirty) return;
+  const T=D.templates||{};
+  for(const [k,ta] of TC_TPL){ const t=$('#'+ta); if(t&&document.activeElement!==t) t.value=T[k]||''; }
+  tcTplExamples();
+}
+async function tcSaveTpl(reset){
+  const D=tcData(), T=D.templates||{}, DF=D.default_templates||{};
+  if(reset) for(const [k,ta] of TC_TPL){ const t=$('#'+ta); if(t) t.value=DF[k]||''; }
+  const ch=TC_TPL.map(([k,ta])=>[k,$('#'+ta).value.trim()]).filter(([k,v])=>v!==(T[k]||''));
+  if(!ch.length){ _tcTplDirty=false; tcTplSay(reset?'Your messages are the defaults.':'No changes to save.'); tcTplExamples(); return; }
+  if(_tcBusy) return; _tcBusy=true;
+  const was=ch.map(([k])=>[k,T[k]||'']);
+  const send=async list=>{ for(const [k,v] of list){ const r=await fetch('/api/touch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'template',kind:k,text:v})});
+    const j=await r.json().catch(()=>({})); if(!r.ok||j.status!=='ok') throw new Error(j.message?String(j.message).replace(/^Keep in touch: /,''):'Couldn’t save that'); } };
+  try{ await send(ch); }
+  catch(e){ tcTplSay(String(e.message).charAt(0).toUpperCase()+String(e.message).slice(1)+'.',true); _tcBusy=false; return; }
+  _tcBusy=false; _tcTplDirty=false; tcTplSay('');
+  await tcReload();
+  fuToast(reset?'Messages back to the defaults.':`${chkPlural(ch.length,'message','messages')} saved.`,async()=>{ try{ await send(was); }catch(e){} _tcTplDirty=false; await tcReload(); fuToast('Undone.',null); });
+}
+
+// ---- the page ----
+function tcRows(D){
+  const q=_tcQ.trim().toUpperCase(), m=x=>!q||String(x.client||'').toUpperCase().includes(q)||String(x.name||'').toUpperCase().includes(q);
+  // today's first, then the ones missed (the latest first: a belated card), then the days ahead
+  const rk=o=>o.in===0?0:o.in<0?1:2;
+  if(_tcShow==='soon') return (D.upcoming||[]).filter(o=>o.in<=_tcWin&&(o.in>=0||o.status==='open')&&m(o))
+    .sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?b.in-a.in:a.in-b.in)||(a.date<b.date?-1:a.date>b.date?1:0));
+  if(_tcShow==='quiet') return (D.clients||[]).filter(c=>c.quiet&&m(c)).sort((a,b)=>b.residual_year-a.residual_year
+    ||(b.quiet_days==null?1e9:b.quiet_days)-(a.quiet_days==null?1e9:a.quiet_days)||(a.client<b.client?-1:a.client>b.client?1:0));
+  return (D.clients||[]).filter(m);
+}
+function tcKpis(D){
+  const T=D.totals||{};
+  const wk=[T.week_birthdays?chkPlural(T.week_birthdays,'birthday','birthdays'):'',T.week_anniv?chkPlural(T.week_anniv,'anniversary','anniversaries'):''].filter(Boolean).join(' &middot; ');
+  const k=[
+    {l:'This week',v:String(T.week||0),s:T.today?`${T.today} today${wk?' &middot; '+wk:''}`:wk||'nothing in the next 7 days',gold:T.today>0},
+    {l:'Next 30 days',v:String(T.month||0),s:T.missed?`${T.missed} missed lately`:'birthdays and anniversaries'},
+    {l:'In touch this year',v:`${T.reached_pct||0}%`,s:`${T.reached||0} of ${chkPlural(T.clients||0,'client','clients')}`},
+    {l:'Birthdays on file',v:String(T.with_birthday||0),s:T.clients?`of ${chkPlural(T.clients,'client','clients')}`:'add them from a list'},
+  ];
+  $('#tcKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
+}
+function tcPill(o){
+  if(o.status==='done') return rdPill('done',(o.done&&o.done.label)||'Done');
+  if(o.status==='skipped') return rdPill('skipped','Skipped');
+  if(o.in<0) return rdPill('late','Missed');
+  return rdPill(o.in===0?'due':o.in<=7?'soon':'todo',tcIn(o.in));
+}
+function tcViaSelect(act,id,label,first){
+  return `<select class="sel" data-act="${act}" data-id="${esc(id)}" aria-label="${esc(label)}"><option value="">${first}</option>${TC_VIA_OPTS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
+}
+function tcOccRow(D,o){
+  const what=o.kind==='birthday'?'Birthday':`${tcYears(o.years)} with you`;
+  const sub=[`${what}, ${tcWeekday(o.date)} ${esc(tcShortD(o.date))}`];
+  if(o.kind==='anniv'&&o.since) sub.push(`client since ${esc(fmtDate(o.since))}`);
+  if(o.lines&&o.lines.length) sub.push(esc(o.lines.join(', ')));
+  const line=o.status==='done'?`<p class="tc-line">${esc(o.done.label)} ${esc(fmtDate(o.done.d))}.</p>`:o.status==='skipped'?'<p class="tc-line">Skipped this year.</p>'
+    :`<p class="tc-line msg" title="${esc(o.msg)}">&ldquo;${esc(o.msg)}&rdquo;</p>`;
+  const key=`<div class="tc-key"><small>${o.kind==='birthday'?'Birthday':'With you'}</small><b>${esc(tcShortD(o.date))}</b><small>${o.kind==='anniv'?esc(tcYears(o.years)):esc(tcIn(o.in).toLowerCase())}</small></div>`;
+  const nm=titleize(o.client), acts=[`<button class="btn tonal" type="button" data-act="copy" data-id="${esc(o.id)}" aria-label="Copy the message for ${nm}">Copy message</button>`];
+  if(o.status==='open'){
+    acts.push(tcViaSelect('mark',o.id,`Mark done: ${o.client}`,'Mark done&hellip;'));
+    acts.push(`<button class="btn ghost" type="button" data-act="skip" data-id="${esc(o.id)}" aria-label="Skip this year: ${nm}">Skip</button>`);
+  } else acts.push(`<button class="btn ghost" type="button" data-act="unmark" data-id="${esc(o.id)}" aria-label="Not done: ${nm}">${o.status==='skipped'?'Don&rsquo;t skip':'Not done'}</button>`);
+  return `<li class="tc-row tc-${o.status==='open'?'open':'done'}" data-id="${esc(o.id)}">${tcPill(o)}<div class="tc-main"><b class="tc-name">${tcCli(o.client)}</b>`
+    +`<span class="tc-sub">${sub.join(' &middot; ')}</span>${line}</div>${key}<div class="tc-acts">${acts.join('')}</div></li>`;
+}
+function tcCliRow(D,c){
+  const sub=[];
+  if(c.lines&&c.lines.length) sub.push(esc(c.lines.join(', ')));
+  sub.push(c.since?(c.years>=1?`${esc(tcYears(c.years))} with you (since ${esc(fmtDate(c.since))})`:`client since ${esc(fmtDate(c.since))}`):'with you from before your statements');
+  if(_tcShow!=='all') sub.push(c.b?`birthday ${esc(tcMD(c.b))}`:'no birthday on file');
+  const last=esc(tcLast(c))+'.';
+  const pill=c.quiet?rdPill('due','Not in touch'):rdPill('done','In touch');
+  const key=_tcShow==='quiet'?`<div class="tc-key"><small>Residual</small><b>${fmt0(c.residual_year)}</b><small>a year</small></div>`
+    :`<div class="tc-key"><small>Birthday</small><b>${c.b?esc(tcMD(c.b)):'&ndash;'}</b><small>${c.birthday_next?esc(tcIn(tcDays(D.today||isoToday(),c.birthday_next)).toLowerCase()):'not on file'}</small></div>`;
+  const nm=titleize(c.client);
+  const acts=[`<button class="btn tonal" type="button" data-act="copy-checkin" data-id="${esc(c.id)}" aria-label="Copy a check-in message for ${nm}">Copy check-in</button>`,
+    tcViaSelect('log',c.id,`Log a touch: ${c.client}`,'Log a touch&hellip;'),
+    `<button class="btn ghost" type="button" data-act="bday" data-id="${esc(c.id)}" aria-label="${c.b?'Change':'Add'} the birthday: ${nm}">${c.b?'Birthday':'Add birthday'}</button>`];
+  return `<li class="tc-row tc-${c.quiet?'open':'done'}" data-id="${esc(c.id)}">${pill}<div class="tc-main"><b class="tc-name">${tcCli(c.client)}</b>`
+    +`<span class="tc-sub">${sub.join(' &middot; ')}</span><p class="tc-line${c.quiet?' due':''}">${last}</p></div>${key}<div class="tc-acts">${acts.join('')}</div></li>`;
+}
+function tcMonthsHtml(D){
+  const M=D.months||[], top=Math.max(1,...M.map(m=>Math.max(m.birthdays,m.anniv)));
+  const h=v=>v?Math.max(1,Math.round(v/top*10)):0;
+  return M.map((m,i)=>`<div class="tc-m${m.now?' now':''}" title="${esc(`${TC_MONTHS[Number(m.month.slice(5))-1]} ${m.year}: ${chkPlural(m.birthdays,'birthday','birthdays')}, ${chkPlural(m.anniv,'client anniversary','client anniversaries')}`)}">`
+    +`<b class="${m.birthdays+m.anniv?'':'zero'}">${m.birthdays+m.anniv}</b><span class="tc-m-bar" aria-hidden="true"><i class="b h${h(m.birthdays)}"></i><i class="a h${h(m.anniv)}"></i></span>`
+    +`<small class="${i===0||m.label==='Jan'?'yr':''}">${esc(m.label)}${i===0?` &rsquo;${String(m.year).slice(2)}`:''}</small></div>`).join('');
+}
+function tcYearSum(D){
+  const M=D.months||[], T=D.totals||{};
+  const b=M.reduce((s,m)=>s+m.birthdays,0), a=M.reduce((s,m)=>s+m.anniv,0);
+  if(!b&&!a) return 'Add birthdays to see how many cards each month needs.';
+  const busy=M.slice().sort((x,y)=>(y.birthdays+y.anniv)-(x.birthdays+x.anniv))[0];
+  return `In the next 12 months: <b>${b}</b> ${b===1?'birthday':'birthdays'} and <b>${a}</b> client ${a===1?'anniversary':'anniversaries'}, the most in ${esc(TC_MONTHS[Number(busy.month.slice(5))-1])} (${busy.birthdays+busy.anniv}).`
+    +(T.with_birthday<T.clients?` ${chkPlural(T.clients-T.with_birthday,'client has','clients have')} no birthday on file yet.`:'');
+}
+function renderTouch(){
+  renderTcHome();
+  const box=$('#tcList'); if(!box) return;
+  const D=tcData(), T=D.totals||{}, C=D.clients||[];
+  tcKpis(D);
+  const rows=tcRows(D), shown=_tcAll?rows:rows.slice(0,TC_MAX);
+  const counts={soon:(D.upcoming||[]).filter(o=>o.status==='open'&&o.in<=_tcWin).length,quiet:T.quiet||0,all:T.clients||0};
+  document.querySelectorAll('#tcShow button').forEach(b=>{ const on=b.dataset.k===_tcShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+    b.innerHTML=`${TC_SEG[b.dataset.k]}<span class="pq-n">${counts[b.dataset.k]}</span>`; });
+  const f=$('#tcFind'); if(f&&f.value!==_tcQ) f.value=_tcQ;
+  const w=$('#tcWin'); w.hidden=_tcShow!=='soon'; w.value=String(_tcWin);
+  $('#tcListTitle').textContent=TC_TITLE[_tcShow];
+  $('#tcListHint').innerHTML=TC_HINT[_tcShow];
+  $('#tcTools').hidden=!C.length;
+  $('#tcCount').textContent=!C.length?'':_tcShow==='soon'?`${rows.length} in the list`:chkPlural(rows.length,'client','clients');
+  let empty='';
+  if(!C.length) empty='<b>No clients in force yet.</b>Add your statements: every client with a policy in force shows here, with the day they became your client.';
+  else if(!rows.length&&_tcQ) empty='<b>No client matches.</b><span class="pq-empty-acts"><button class="btn ghost" type="button" data-act="clearq">Show all</button></span>';
+  else if(!rows.length&&_tcShow==='soon') empty=T.with_birthday?`<b>Nothing in the ${_tcWin===7?'next week':`next ${_tcWin} days`}.</b>No birthday or client anniversary to mark. Look further ahead, or check in with someone on <i>Not in touch</i>.`
+    :'<b>No birthdays on file yet.</b>Add them from a list (your CRM or a carrier&rsquo;s book of business) and each one shows here with a message ready to send. <span class="pq-empty-acts"><button class="btn tonal" type="button" data-act="paste">Add birthdays</button></span>';
+  else if(!rows.length&&_tcShow==='quiet') empty='<b>You&rsquo;ve been in touch with everyone this year.</b>Every client in force has had a touch, an annual review that reached them or a new policy in the last 12 months.';
+  box.innerHTML=empty?`<li class="tc-empty">${empty}</li>`:shown.map(x=>_tcShow==='soon'?tcOccRow(D,x):tcCliRow(D,x)).join('');
+  const mb=$('#tcMoreBar'); mb.hidden=_tcAll||rows.length<=TC_MAX; $('#tcMoreBtn').textContent=`Show all ${rows.length}`;
+  $('#tcMonths').innerHTML=tcMonthsHtml(D); $('#tcYearSum').innerHTML=tcYearSum(D);
+  $('#tcYearWhen').textContent=T.clients?`${T.with_birthday} of ${chkPlural(T.clients,'birthday','birthdays')} on file`:'';
+  tcFillTpl(D);
+  $('#tcCsvBtn').disabled=!rows.length;
+  const ph=document.querySelector('#view-touch .mon-print-head b'); if(ph) ph.textContent=`Keep in touch: ${TC_TITLE[_tcShow]}${_tcShow==='soon'?` (next ${_tcWin} days)`:''}`;
+  $('#tcPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+  if(_tcEdit&&!$('#tcFormCard').hidden&&!tcClient(D,_tcEdit)) tcCloseForm();
+}
+function tcPick(k){ _tcShow=TC_SEG[k]?k:'soon'; _tcAll=false; renderTouch(); }
+// Open the list at one birthday or anniversary (from Home): the next 90 days, the row in view.
+function tcFocus(id){
+  _tcShow='soon'; _tcWin=90; _tcAll=true; _tcQ=''; renderTouch();
+  const li=document.querySelector(`#tcList .tc-row[data-id="${String(id).replace(/[^a-f0-9]/g,'')}"]`); if(!li) return;
+  if(li.scrollIntoView) li.scrollIntoView({block:'center'});
+  li.classList.remove('jump-flash'); void li.offsetWidth; li.classList.add('jump-flash');
+}
+function touchCsvRows(D){
+  const rows=tcRows(D);
+  if(_tcShow==='soon') return {head:['Client','For','Date','Years with you','Status','Marked on','How','Lines','Message'],
+    rows:rows.map(o=>[o.client,o.kind==='birthday'?'Birthday':'Years with you',o.date,o.years||'',o.status==='open'?(o.in<0?'Missed':'To do'):o.status==='done'?'Done':'Skipped',
+      o.done?o.done.d:'',o.done&&o.status==='done'?o.done.label:'',(o.lines||[]).join(', '),o.msg])};
+  return {head:['Client','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message'],
+    rows:rows.map(c=>[c.client,c.b?tcMD(c.b):'',c.since||'',c.years!=null?c.years:'',c.last_touch||'',TC_HOW[c.last_how]||'',c.quiet_days!=null?c.quiet_days:'',c.quiet?'Yes':'',
+      c.residual_year,(c.lines||[]).join(', '),c.msg_checkin])};
+}
+function exportTouchCsv(){
+  const D=tcData(), x=touchCsvRows(D); if(!x.rows.length) return;
+  return saveTextFile(`${APP_TAG}-keep-in-touch-${_tcShow}-${isoToday()}.csv`,toCsv(x.head,x.rows),'text/csv');
+}
+function tcClick(e){
+  const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
+  const cli=e.target.closest('a.tc-cli'); if(cli){ e.preventDefault(); tcOpenClient(cli); return; }   // Back returns here
+  const sb=e.target.closest('#tcShow button[data-k]'); if(sb){ tcPick(sb.dataset.k); return; }
+  const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
+  const act=b.dataset.act, D=tcData();
+  if(act==='paste') return tcOpenPaste();
+  if(act==='cancel-paste') return tcClosePaste();
+  if(act==='save-paste') return tcSavePaste();
+  if(act==='print') return printPage();
+  if(act==='csv') return exportTouchCsv();
+  if(act==='more'){ _tcAll=true; renderTouch(); return; }
+  if(act==='clearq'){ _tcQ=''; renderTouch(); return; }
+  if(act==='cancel') return tcCloseForm();
+  if(act==='clear-bday') return tcClearBday();
+  if(act==='tpl-reset') return tcSaveTpl(true);
+  const o=(D.upcoming||[]).find(x=>x.id===b.dataset.id), c=o?tcClient(D,o.cid):tcClient(D,b.dataset.id);
+  if(!c) return;
+  if(act==='copy'&&o) return tcCopy(o.msg,`the ${o.kind==='birthday'?'birthday':'anniversary'} message for ${c.name}`);
+  if(act==='copy-checkin') return tcCopy(c.msg_checkin,`a check-in message for ${c.name}`);
+  if(act==='skip'&&o) return tcMark(o,'skip');
+  if(act==='unmark'&&o) return tcUnmark(o,c);
+  if(act==='bday') return tcOpenForm(c.id);
+}
+function tcChange(e){
+  if(e.target.id==='tcWin'){ _tcWin=Number(e.target.value)||30; _tcAll=false; renderTouch(); return; }
+  if(e.target.id==='tcMonth'){ tcFillDays(); return; }
+  const s=e.target.closest('select[data-act]'); if(!s||!s.value) return;
+  const D=tcData(), via=s.value; s.value='';
+  if(s.dataset.act==='mark'){ const o=(D.upcoming||[]).find(x=>x.id===s.dataset.id); if(o) tcMark(o,via); return; }
+  if(s.dataset.act==='log'){ const c=tcClient(D,s.dataset.id); if(c) tcLog(c,via); }
+}
+// ---- Home: keep in touch (DATA.touch.home, from touch.js) ----
+// The week's birthdays and client anniversaries (today first), then the ones missed this week. Hidden with none open.
+// A line opens the list at it.
+function tcHomeHtml(H){
+  const pill=r=>rdPill(r.in<0?'late':r.in===0?'due':'soon',r.tag);
+  return `<div class="rh-head"><h3>${esc(H.title)}</h3><a class="rh-open tch-open" href="#/touch">Keep in touch <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<p class="rh-top">${esc(H.top)}</p>`
+    +`<ul class="sch-list">${H.rows.map(r=>`<li class="sch-row"><a class="rdh-go tch-go" href="#/touch" data-id="${esc(r.id)}">${pill(r)}<span class="sch-who"><b>${titleize(r.client)}</b><small>${esc(r.text)}</small></span></a></li>`).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="tch-open" href="#/touch">Keep in touch</a>.</p>`:'');
+}
+function renderTcHome(){
+  const box=$('#welTc'); if(!box) return;
+  const H=DATA&&DATA.touch&&DATA.touch.home, show=!!H;
+  box.hidden=!show; const lab=$('#welTcLab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?tcHomeHtml(H):'';
+}
+(function wireTouch(){
+  const v=document.getElementById('view-touch'); if(!v) return;
+  v.addEventListener('click',tcClick);
+  v.addEventListener('change',tcChange);
+  v.addEventListener('input',e=>{
+    if(e.target.id==='tcFind'){ _tcQ=e.target.value; _tcAll=false; renderTouch(); return; }
+    if(e.target.closest('#tcTplForm')){ _tcTplDirty=true; tcTplExamples(); }
+  });
+  const f=document.getElementById('tcForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); tcSaveBday(); });
+  const p=document.getElementById('tcPasteForm'); if(p) p.addEventListener('submit',e=>{ e.preventDefault(); tcCheckPaste(); });
+  const t=document.getElementById('tcTplForm'); if(t) t.addEventListener('submit',e=>{ e.preventDefault(); tcSaveTpl(false); });
+})();
+// Printed, the list is the call sheet: every row on screen, not the first 40.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-touch'); if(v&&v.classList.contains('active')&&!_tcAll){ _tcAll=true; renderTouch(); } });
+(function wireTcHome(){
+  // a line opens the list at it; the header link opens the page
+  const box=document.getElementById('welTc'); if(!box) return;
+  box.addEventListener('click',e=>{ const a=e.target.closest('a.tch-go, a.tch-open'); if(!a) return; e.preventDefault();
+    gotoView('touch'); if(a.dataset.id) tcFocus(a.dataset.id); else tcPick('soon'); });
+})();
+
 // ================= LAPSES =================
 // DATA.lapses comes from lapses.js (buildLapses, the same file in Roost and HiStak): how each month's business holds
 // at 3, 6 and 12 months (and each carrier's and line's), the policies clients really left in the last year with the
@@ -12027,6 +12631,8 @@ function cmdkCommands(){
     {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
     {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
+    {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
+    {type:'action',label:'Add birthdays from a list',ic:'&#43;',run:()=>{ gotoView('touch'); tcOpenPaste(); }},
     {type:'action',label:'Income planner: what the next 12 or 24 months pay for the policies you plan to write',ic:'&#10138;',run:()=>gotoView('plan')},
     {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
     {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},

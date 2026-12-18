@@ -23,21 +23,23 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
+  "touch.js": "6f39ec38f54acc0081f7f58026606472",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
   "lite.js": "48609472433547712b6c067e5cd68dca",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
+  "test/touch.test.js": "76faf8f623a9db166f64cdca8bb13867",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "11cf0f211772b0780eae68457ebc7058",
+  "test/money-edges.test.js": "88afab5e74e74f887761df7f0128271d",
   "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
-  "test/fixtures/row-lists.js": "8ded9954c9b15196e0c30015a4a27c7e",
+  "test/fixtures/row-lists.js": "f33b23cddb3e8e8dd7c437e6a75a6138",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/phoneparity.js": "40ff81b12038c2a69816d7bfe3abea4c",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
   "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
   "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3",
-  "row-heights CSS": "17357de9c016bfc786a4aff62606d67f",
+  "row-heights CSS": "f1209eacf9aab597397f28006ebe4cad",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894"
  },
  "sections": {
@@ -701,6 +703,34 @@
      ]
     ]
    ]
+  },
+  "touch": {
+   "digest": "6aa68affdb34535ba5f6a95fa5815370",
+   "figures": {
+    "clients": 115,
+    "with_birthday": 93,
+    "known_since": 115,
+    "reached": 103,
+    "quiet": 12,
+    "reached_pct": 90,
+    "today": 1,
+    "week": 6,
+    "week_birthdays": 5,
+    "week_anniv": 1,
+    "month": 26,
+    "missed": 14,
+    "done": 2,
+    "skipped": 0,
+    "touches_year": 6,
+    "by_via": {
+     "card": 2,
+     "call": 2,
+     "text": 2,
+     "email": 0,
+     "visit": 0
+    },
+    "residual_quiet": 2796.42
+   }
   },
   "trips": {
    "digest": "d9f642ee904795e9a797fabd17a7d90d"
