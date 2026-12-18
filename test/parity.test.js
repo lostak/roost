@@ -38,7 +38,7 @@ const UPDATE = process.argv.includes('--update');
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js',
   'xlsxlite.js', 'ziplite.js', 'hotkeys.js',
-  'test/money.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
+  'test/money.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
 // Summary sections left out, and why.
 const EXCLUDED = {
   generated: 'the time the summary was built',

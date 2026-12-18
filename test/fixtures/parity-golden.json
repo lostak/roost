@@ -30,6 +30,7 @@
   "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
   "test/fixtures/row-lists.js": "8ded9954c9b15196e0c30015a4a27c7e",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
+  "test/phoneparity.js": "40ff81b12038c2a69816d7bfe3abea4c",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
   "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
   "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3",
