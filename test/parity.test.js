@@ -38,13 +38,11 @@ const UPDATE = process.argv.includes('--update');
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js',
   'xlsxlite.js', 'ziplite.js',
-  'test/money.test.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
+  'test/money.test.js', 'test/convention.test.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
 // Summary sections left out, and why.
 const EXCLUDED = {
   generated: 'the time the summary was built',
   onboarding: 'HiStak builds the getting-started checklist per account, outside buildSummary',
-  convention: 'known divergence (Dec 2026): Roost counts an earlier same-family policy as replaced only if it stopped paying '
-    + 'within 60 days, and keeps your split share on a downline co-write; HiStak does neither. Port, then drop this line',
 };
 
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
@@ -68,8 +66,7 @@ const demo = require(demoPath);
 const { buildSummary, productFamily } = require('../aggregate.js');
 // Roost reads the saved state from config.profile, HiStak from the account's settings (the config itself): give both.
 const state = { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: demo.DEMO_T65,
-  reviews: demo.DEMO_REVIEWS, plan: demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES,
-  convention_pay_lag_days: 0 };   // the default differs (Roost 0 days, HiStak 30): set, so the default doesn't matter here
+  reviews: demo.DEMO_REVIEWS, plan: demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES };
 const summary = plain(buildSummary(plain(demo.recs), Object.assign({ convention_level: 'Gold' }, state, { profile: state })));
 // Follow-up ids are hashed differently on purpose (Roost: FNV, the same on its phone builds; HiStak: SHA-256), and
 // only Roost carries the saved state along: compare the rest.
