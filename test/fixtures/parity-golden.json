@@ -3,8 +3,7 @@
  "clock": "2026-12-01T15:00:00Z",
  "excluded": {
   "generated": "the time the summary was built",
-  "onboarding": "HiStak builds the getting-started checklist per account, outside buildSummary",
-  "convention": "known divergence (Dec 2026): Roost counts an earlier same-family policy as replaced only if it stopped paying within 60 days, and keeps your split share on a downline co-write; HiStak does neither. Port, then drop this line"
+  "onboarding": "HiStak builds the getting-started checklist per account, outside buildSummary"
  },
  "sources": {
   "cbwatch.js": "549a8724160faf2f1a9ec7314a647ba0",
@@ -26,7 +25,8 @@
   "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
-  "test/money.test.js": "625ab7d371a8c31aecfa69c2666d5975",
+  "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
+  "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
   "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
   "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3"
@@ -130,6 +130,9 @@
     "avg_net": 2173.47
    }
   },
+  "convention": {
+   "digest": "ed2182c4e126be2d214ded4491489be0"
+  },
   "cumulative_by_year": {
    "digest": "ccb379cf39ddd27d6f7e28ca815fb114"
   },
@@ -178,10 +181,10 @@
    "digest": "868f2209331e984c771d09e64a2aa5ad"
   },
   "growth": {
-   "digest": "9d7bcfd2e8c4b691ff62ed8f3237bbbb"
+   "digest": "9d56ed6525171b5a56dae21799408122"
   },
   "health": {
-   "digest": "0b6e344de47f86800503bf9163fcf8af"
+   "digest": "338563f1933b552b5cbd51fd90063b2f"
   },
   "holder_view": {
    "digest": "64698a3b4267b27c66925cf91c7590f4"
@@ -190,7 +193,7 @@
    "digest": "27061526d6050b98efb9b9831d968442"
   },
   "insights": {
-   "digest": "b5d64df946644c980998c9f3fed71959"
+   "digest": "d7db2f88e9303ad5d9a185b66cd23bc7"
   },
   "lapses": {
    "digest": "42e71bab961f796319677e372358845e",
@@ -337,7 +340,7 @@
    "digest": "00790821f911798ad59b6f702541ad42"
   },
   "projections": {
-   "digest": "51e61c7135bcf18dc2986bca93655ebd"
+   "digest": "730b133acdcbc043e2cdf02e9d2b3303"
   },
   "prospects": {
    "digest": "2e051fb89f62f9c10ae247d80a2ce77f",
@@ -507,10 +510,10 @@
    "digest": "119671bed70923e5e9f11137ff0583ea"
   },
   "runrate": {
-   "digest": "099eacec2c91eed39dfe46c835ad653b",
+   "digest": "a8d48e7830df092de07325c02181c233",
    "figures": {
-    "monthly": 4214.15,
-    "annual": 50536.08
+    "monthly": 3889.99,
+    "annual": 46648.68
    }
   },
   "scorecard": {
@@ -694,11 +697,11 @@
    "digest": "d9f642ee904795e9a797fabd17a7d90d"
   },
   "value": {
-   "digest": "6effe995104c2e2d729932c861b3bd19",
+   "digest": "cf75ff1af707bd1346275a3b9fca5930",
    "figures": {
-    "residual_annual": 50536.08,
+    "residual_annual": 46648.68,
     "inforce_policies": 208,
-    "book_value_mid": 148717.66
+    "book_value_mid": 137277.84
    }
   },
   "years": {

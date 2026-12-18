@@ -1343,9 +1343,12 @@ function buildSummary(allRecords, config) {
     const inWin = sortedRes.filter(r => Date.parse(r.date + 'T00:00:00Z') >= cutoff);
     const resWin = inWin.reduce((s, r) => s + num(r.residual_total), 0);
     const firstMs = inWin.length ? Date.parse(inWin[0].date + 'T00:00:00Z') : lastMs;
-    const spanDays = Math.max(1, Math.round((lastMs - firstMs) / 86400000) || windowDays);
+    // N statements pay for N pay periods, but first-to-last spans only N-1 of them: add one average period, or
+    // weekly statements read ~8% high (13 weeks of pay over 12 weeks of days).
+    const rawSpan = Math.round((lastMs - firstMs) / 86400000);
+    const spanDays = inWin.length > 1 && rawSpan > 0 ? rawSpan * inWin.length / (inWin.length - 1) : windowDays;
     const perDay = resWin / spanDays;
-    runrate.window_days = spanDays;
+    runrate.window_days = Math.round(spanDays);
     runrate.residual_in_window = round2(resWin);
     runrate.monthly = round2(perDay * 30.437);
     runrate.annual = round2(perDay * 365);

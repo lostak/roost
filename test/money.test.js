@@ -71,20 +71,24 @@ const S = buildSummary(BOOK(), { today: '2026-01-20' });
     [['P2', 'Med Supp', 6, 120], ['P1', 'Medicare Advantage', 2, 50], ['P4', 'Part D (PDP)', 3, 18]], 'residual by policy, its family and payments');
   eq(S.new_by_carrier.map(c => [c.carrier, c.total]), [['Athene', 2600], ['Humana', 620], ['Aetna', 250], ['Wellcare', 70]],
     'new business by carrier (Humana: 300 + 320)');
-  // run rate: the statements in the 90 days to Jan 7 2026 are Dec 31 and Jan 7 (26 + 26 = 52 over a 7-day span);
-  // 52 / 7 a day: x 30.437 = 226.10 a month, x 365 = 2,711.43 a year
+  // run rate: the statements in the 90 days to Jan 7 2026 are Dec 31 and Jan 7 (26 + 26 = 52). Two statements pay for
+  // two pay periods, but Dec 31 to Jan 7 spans only one (7 days), so the window is 7 x 2 / 1 = 14 days:
+  // 52 / 14 a day: x 30.437 = 113.05 a month, x 365 = 1,355.71 a year
   eq([S.runrate.last_date, S.runrate.window_days, S.runrate.residual_in_window, S.runrate.monthly, S.runrate.annual],
-    ['2026-01-07', 7, 52, 226.1, 2711.43], 'residual run rate');
-  // TODO (reported Dec 2026, not fixed here: it moves book value, cash flow and projections too): the run rate adds
-  // up every statement in the window but divides by the days from the first to the last, one pay period short. Weekly
-  // statements: 13 weeks of residual over 84 days, about 8% high. When it's fixed, this check turns on (and the one
-  // above changes with it).
-  const RUNRATE_FENCEPOST_FIXED = false;
-  if (RUNRATE_FENCEPOST_FIXED) {
-    const weekly = [];
-    for (let w = 0; w < 13; w++) weekly.push(mk(new Date(Date.UTC(2026, 0, 7) + w * 7 * 864e5).toISOString().slice(0, 10), [item('commission', 'W1', 'SAMPLE, ANN', ...MS, 70)]));
-    eq(buildSummary(weekly, {}).runrate.annual, 3650, '70 a week = 10 a day = 3,650 a year');
-  } else console.log('money: 1 todo (the residual run rate counts one pay period too many; see the TODO)');
+    ['2026-01-07', 14, 52, 113.05, 1355.71], 'residual run rate');
+  // weekly statements: 13 weeks of 70 (Jan 7 to Apr 1, 84 days apart) pay for 13 weeks = 91 days: 910 / 91 = 10 a day
+  // (the old count divided by 84 days and read 8% high: 3,954.17)
+  const weekly = [];
+  for (let w = 0; w < 13; w++) weekly.push(mk(new Date(Date.UTC(2026, 0, 7) + w * 7 * 864e5).toISOString().slice(0, 10), [item('commission', 'W1', 'SAMPLE, ANN', ...MS, 70)]));
+  const W = buildSummary(weekly, {}).runrate;
+  eq([W.window_days, W.residual_in_window, W.annual, W.monthly], [91, 910, 3650, 304.37], '70 a week = 10 a day = 3,650 a year, 304.37 a month');
+  // monthly statements: 1,000 on the 1st of Oct, Nov, Dec (61 days apart) pay for three months = 91.5 days:
+  // 3,000 / 91.5 x 365 = 11,967.21 a year (about 1,000 a month: 3,000 / 91.5 x 30.437 = 997.93)
+  const M = buildSummary(['2025-10-01', '2025-11-01', '2025-12-01'].map(d => mk(d, [item('commission', 'M1', 'SAMPLE, ANN', ...MS, 1000)])), {}).runrate;
+  eq([M.window_days, M.annual, M.monthly], [92, 11967.21, 997.93], 'monthly statements: about 1,000 a month');
+  // one statement alone: no cadence to read, so it counts as 90 days of pay
+  const O = buildSummary([mk('2025-10-01', [item('commission', 'O1', 'SAMPLE, ANN', ...MS, 900)])], {}).runrate;
+  eq([O.window_days, O.annual], [90, 3650], 'one statement: 900 over 90 days');
 }
 
 // ---- chargebacks ----
