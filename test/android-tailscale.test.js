@@ -6,7 +6,7 @@ const test = require('node:test'), assert = require('node:assert');
 const fs = require('fs'), path = require('path');
 const MAIN = path.join(__dirname, '..', 'android', 'app', 'src', 'main');
 const SRC = path.join(MAIN, 'java', 'com', 'lostak', 'roost');
-const link = fs.readFileSync(path.join(SRC, 'TailscaleLink.kt'), 'utf8');
+const link = fs.readFileSync(path.join(SRC, 'TailscaleLink.kt'), 'utf8').replace(/\r\n/g, '\n'); // Windows checkouts use CRLF
 
 test('TailscaleLink asks Tailscale itself to connect, with guard rails', () => {
   assert.match(link, /package com\.lostak\.roost\n/);
@@ -19,12 +19,12 @@ test('TailscaleLink asks Tailscale itself to connect, with guard rails', () => {
 });
 
 test('the manifest can see Tailscale (Android 11+ package visibility)', () => {
-  const m = fs.readFileSync(path.join(MAIN, 'AndroidManifest.xml'), 'utf8');
+  const m = fs.readFileSync(path.join(MAIN, 'AndroidManifest.xml'), 'utf8').replace(/\r\n/g, '\n'); // Windows checkouts use CRLF
   assert.match(m, /<queries>[\s\S]*?<package android:name="com\.tailscale\.ipn" \/>[\s\S]*?<\/queries>/);
 });
 
 test('it switches Tailscale on before reaching the desktop', () => {
-  const f = fs.readFileSync(path.join(SRC, 'MainActivity.kt'), 'utf8');
+  const f = fs.readFileSync(path.join(SRC, 'MainActivity.kt'), 'utf8').replace(/\r\n/g, '\n'); // Windows checkouts use CRLF
   const call = f.indexOf('TailscaleLink.connectIfDown(');
   const net = f.indexOf('for (u in BuildConfig.DESKTOP_SYNC_URLS');
   assert.ok(call > 0 && net > call, 'connectIfDown comes before the desktop fetch');
