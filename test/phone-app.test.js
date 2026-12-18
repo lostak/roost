@@ -1,0 +1,157 @@
+'use strict';
+// Phone parity: Roost for Android must be lossless (Bradley, Dec 18 2026: "The mobile versions of the projects should be
+// lossless"). The page the Android app ships (android/scripts/build-web.js: Roost's own index.html + Roost Mobile's
+// runtime + the Android shim) is opened at Pixel 10 size (412x923 CSS px, touch) with a fake Android bridge that hands
+// it the synthetic demo book, as Roost on the desktop does over Tailscale. Next to it, Roost's desktop page is opened at
+// 1360px. The shared rules (test/phoneparity.js, the same file in HiStak) then check:
+//  - every page in the desktop menu is in the phone's menu, and a tap on it in the drawer opens that page with its
+//    heading on screen, the drawer closed and nothing scrolling sideways; the drawer's links are one height;
+//  - every app-bar control of the desktop is on the phone's app bar or has a named home on the phone (PHONE_HOMES);
+//  - every Search (command menu) action of the desktop is on the phone, except the few LEFT_OUT ones, each with a reason;
+//  - nothing a page asks of Roost is left unanswered on the phone ("Not available in Roost Mobile"), except the
+//    laptop-only calls in LAPTOP_ONLY.
+// Then the phone homes themselves work: the Sync & data dialog's Export ZIP, Excel, Dark / light, Color theme and
+// Tour buttons; a chart's download button saves a PNG through the phone's Downloads (a download= link does nothing in an
+// Android WebView); and MainActivity pads the page by the status bar, nav bar and camera cutout.
+// Needs Playwright and mobile/vendor (see mobile/README.md); without them it prints "skipped" (SWEEP_REQUIRED=1 fails).
+// Run: node test/phone-app.test.js
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const zlib = require('zlib');
+
+const required = process.env.SWEEP_REQUIRED === '1';
+const skip = why => { if (required) { console.error('phone-app: ' + why); process.exit(1); } console.log('phone-app: skipped (' + why + ')'); process.exit(0); };
+let chromium;
+try { ({ chromium } = require('playwright')); } catch (e) { skip('Playwright not installed'); }
+const ROOT = path.join(__dirname, '..');
+if (!fs.existsSync(path.join(ROOT, 'mobile', 'vendor', 'pako-2.1.0'))) skip('mobile/vendor missing (see mobile/README.md)');
+
+const P = require('./phoneparity.js');
+const demo = require(path.join(ROOT, 'docs', 'demo-data.js'));
+const { buildAndroidPage } = require(path.join(ROOT, 'android', 'scripts', 'build-web.js'));
+
+// Desktop app-bar controls (aria-label) and where each one is on the phone, when it isn't on the phone's app bar.
+const PHONE_HOMES = {
+  '↥ Upload': 'button[aria-label="Upload statements"]',     // the same upload, with a shorter phone label
+  'Refresh': '#rmSyncBtn',                                   // Sync pulls the latest from the desktop (a refresh on the phone)
+  'Export': '#rmSyncModal button[onclick*="exportZip"]',
+  'Phone sync': '#rmSyncBtn',                                // the laptop makes the phone file; the phone reads it with Sync
+  'Take the tour': '#rmSyncModal button[onclick*="startTour"]',
+  'Color theme': '#rmAccBtn',
+  'Toggle dark or light theme': '#rmSyncModal button[onclick="toggleTheme()"]',
+};
+// Search actions the phone leaves out on purpose.
+const LEFT_OUT = {
+  'Phone sync: save a one-time copy': 'the laptop makes the phone file; the phone reads it with Sync',
+  'Phone sync: set auto-save location': 'a folder on the laptop; the phone reads it with Sync',
+};
+// /api calls the phone answers "Not available" on purpose: they work on the laptop's files.
+const LAPTOP_ONLY = ['/api/organize', '/api/dev-unlock'];
+
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z', source: 'Roost', records: demo.recs, config: {} })).toString('base64');
+
+(async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'roost-phone-'));
+  const phoneFile = path.join(tmp, 'android.html');
+  fs.writeFileSync(phoneFile, buildAndroidPage(path.join(tmp, 'base.html'), true));
+  let browser;
+  try { browser = await chromium.launch(); } catch (e) { skip('no browser for Playwright: ' + String(e.message).split('\n')[0]); }
+  let n = 0;
+  const ok = (c, m) => { assert.ok(c, m); n++; };
+  try {
+    // ---- the desktop page (1360px) on the same demo book, as the sweep opens it ----
+    const desk = await browser.newPage({ viewport: { width: 1360, height: 900 }, reducedMotion: 'reduce' });
+    const deskErrors = []; desk.on('pageerror', e => deskErrors.push(e.message));
+    await desk.route('**/*', r => {
+      const u = new URL(r.request().url());
+      if (u.pathname === '/' || u.pathname === '/index.html') return r.fulfill({ contentType: 'text/html', body: read('index.html') });
+      if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(demo.summary()) });
+      if (u.pathname.startsWith('/vendor/')) { const f = path.join(ROOT, u.pathname); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); }
+      if (u.pathname.startsWith('/api/')) return r.fulfill({ contentType: 'application/json', body: '{}' });
+      return r.abort();
+    });
+    await desk.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} });
+    await desk.goto('http://roost.test/');
+    await desk.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0, null, { timeout: 30000 });
+    const D = await desk.evaluate(P.inventory);
+
+    // ---- the Android page at Pixel 10 size, with a fake Android bridge ----
+    const phone = await browser.newPage({ viewport: P.PIXEL10, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+    const errors = []; phone.on('pageerror', e => errors.push(e.message));
+    await phone.addInitScript(b64 => {
+      window.__saved = []; window.__missing = [];
+      const cb = (id, v) => setTimeout(() => window.__roostCb(id, v), 20);
+      window.RoostAndroid = {
+        version: () => '2.9.9', load: () => '{}', save: () => {},
+        fetchDesktopSync: id => cb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: '2026-12-01T15:00:00Z', host: 'desktop' })),
+        readDesktopSync: () => b64, syncFileInfo: () => 'null', readSyncFile: () => '', clearSyncFile: () => {}, pickSyncFile: id => cb(id, 'null'),
+        saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length }); return 'ok'; },
+      };
+      try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
+    }, syncB64);
+    await phone.route(u => !u.href.startsWith('file:'), r => r.abort());   // offline: the app ships everything it needs
+    await phone.goto('file://' + phoneFile);
+    // the app syncs from the desktop when it opens (MainActivity); here the test taps Sync
+    await phone.waitForFunction(() => window.RM && RM.readyP, null, { timeout: 20000 });
+    await phone.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
+    await phone.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0, null, { timeout: 30000 });
+    await phone.evaluate(() => { RM.closeSync && RM.closeSync();
+      const f = window.fetch; window.fetch = async (u, o) => { const r = await f(u, o); if (r.status === 404) window.__missing.push(String(u)); return r; }; });
+    const Ph = await phone.evaluate(P.inventory);
+    ok(Ph.width === 412 && Ph.phone, `the phone page is ${Ph.width}px wide with the phone layout`);
+
+    // 1. menu: the same pages, each opened by a tap in the drawer
+    P.compareMenus(D, Ph, ok);
+    const sweep = await P.tapEveryPage(phone, D.views);
+    P.checkTaps(sweep, ok, 'Roost for Android');
+
+    // 2. app bar: on the phone's bar, or at its named home
+    await P.checkAppBar(phone, D, Ph, PHONE_HOMES, ok);
+
+    // 3. Search actions
+    P.checkActions(D, Ph, LEFT_OUT, ok);
+
+    // 4. nothing unanswered on the phone
+    const missing = (await phone.evaluate(() => window.__missing)).filter(u => !LAPTOP_ONLY.some(x => u.indexOf(x) >= 0));
+    ok(!missing.length, `every page's calls are answered on the phone: ${missing.slice(0, 4).join(', ')}`);
+    const fetched = [...new Set([...read('index.html').matchAll(/fetch\('(\/api\/[a-z0-9/_-]+)/gi)].map(m => m[1]))];
+    const runtime = read('mobile/mobile-runtime.js');
+    const unhandled = fetched.filter(u => !LAPTOP_ONLY.includes(u) && !/mobile-sync/.test(u) && runtime.indexOf("'" + u + "'") < 0 && runtime.indexOf('"' + u + '"') < 0);
+    ok(!unhandled.length, `Roost Mobile's runtime answers every /api call the page makes: ${unhandled.join(', ')}`);
+
+    // 5. the phone homes work
+    await phone.evaluate(() => { gotoView('welcome'); RM.openSync(); });
+    await phone.tap('#rmAccBtn');
+    const acc = await phone.evaluate(() => ({ n: document.querySelectorAll('#rmAccents button[data-acc]').length, want: ACCENTS.length,
+      shown: !document.getElementById('rmAccents').hidden, pick: (ACCENTS.find(a => a.id !== (document.body.dataset.accent || 'teal')) || {}).id }));
+    ok(acc.shown && acc.n === acc.want && acc.n > 1, `Sync & data shows the ${acc.want} colour themes (${acc.n})`);
+    await phone.tap(`#rmAccents button[data-acc="${acc.pick}"]`);
+    ok(await phone.evaluate(id => document.body.dataset.accent === id && localStorage.getItem('roost.accent') === id, acc.pick), `picking a colour theme on the phone applies and keeps it (${acc.pick})`);
+    const accRows = await phone.evaluate(() => [...document.querySelectorAll('#rmAccents button')].map(b => Math.round(b.getBoundingClientRect().height)));
+    ok(new Set(accRows).size === 1, `the colour-theme rows are one height (${[...new Set(accRows)]})`);
+    const theme0 = await phone.evaluate(() => document.body.classList.contains('dark'));
+    await phone.tap('#rmSyncModal button[onclick="toggleTheme()"]');
+    ok(await phone.evaluate(t => document.body.classList.contains('dark') !== t, theme0), 'Dark / light on the phone switches the theme');
+    await phone.evaluate(() => { RM.closeSync(); gotoView('overview'); });
+    await phone.waitForTimeout(400);
+    await phone.evaluate(() => { const b = document.querySelector('#view-overview .chart-dl') || document.querySelector('.view.active .chart-dl'); b.click(); });
+    await phone.waitForFunction(() => window.__saved.some(s => /\.png$/.test(s.name)), null, { timeout: 5000 }).catch(() => {});
+    const png = await phone.evaluate(() => window.__saved.find(s => /\.png$/.test(s.name)));
+    ok(png && png.bytes > 1000, `a chart's download button saves a PNG to the phone's Downloads (${png && png.name}, ${png && png.bytes} bytes)`);
+    await phone.evaluate(() => RM.exportZip());
+    await phone.waitForFunction(() => window.__saved.some(s => /\.zip$/.test(s.name)), null, { timeout: 15000 }).catch(() => {});
+    ok(await phone.evaluate(() => window.__saved.some(s => /\.zip$/.test(s.name) && s.bytes > 1000)), 'Export ZIP saves the workbook ZIP to the phone');
+
+    // 6. insets: the WebView is padded by the status bar, nav bar and cutout (Android 15 draws edge to edge)
+    const act = read('android/app/src/main/java/com/lostak/roost/MainActivity.kt');
+    ok(/setOnApplyWindowInsetsListener/.test(act) && /systemBars\(\)/.test(act) && /displayCutout\(\)/.test(act) && /setPadding\(/.test(act),
+      'MainActivity pads the page by the system bars and the camera cutout');
+
+    ok(!errors.length, `no page errors on the phone: ${errors.slice(0, 3).join(' | ')}`);
+    ok(!deskErrors.length, `no page errors on the desktop page: ${deskErrors.slice(0, 3).join(' | ')}`);
+  } finally { await browser.close(); fs.rmSync(tmp, { recursive: true, force: true }); }
+  console.log(`phone-app: ${n} checks passed`);
+})().catch(e => { console.error(e); process.exit(1); });

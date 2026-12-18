@@ -27,6 +27,7 @@
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
+  "test/phoneparity.js": "40ff81b12038c2a69816d7bfe3abea4c",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
   "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
   "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3"

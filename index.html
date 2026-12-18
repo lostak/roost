@@ -90,7 +90,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--surface);
 .nav{flex:0 0 218px;padding:16px 12px;position:sticky;top:61px;height:calc(100vh - 61px);overflow-y:auto}
 .nav a{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:24px;text-decoration:none;
   color:var(--on-surface-var);font-size:14px;font-weight:500;margin-bottom:3px;cursor:pointer;transition:background .15s}
-.nav a .ic{width:22px;text-align:center;font-size:16px}
+.nav a .ic{width:22px;text-align:center;font-size:16px;height:20px;line-height:20px;flex:0 0 auto}   /* one row height whatever the glyph (☻ drew 1px taller) */
 .nav a.active{background:var(--primary-container);color:var(--on-primary-container)}
 .nav a:hover:not(.active){background:var(--surface-3)}
 .navbadge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#b3261e;color:#fff;
@@ -4899,7 +4899,7 @@ function ensureChartTools(){
     const b=document.createElement('button');
     b.className='chart-dl'; b.title='Download this chart as an image'; b.setAttribute('aria-label','Download chart'); b.innerHTML='&#8681;';
     b.onclick=()=>{ const ch=(window.Chart&&Chart.getChart)?Chart.getChart(cv):null; if(!ch)return;
-      const a=document.createElement('a'); a.href=ch.toBase64Image('image/png',1); a.download=(cv.id||'chart')+'.png'; a.click(); };
+      saveImageFile((cv.id||'chart')+'.png',ch.toBase64Image('image/png',1)); };
     w.appendChild(b);
   });
 }
@@ -5675,9 +5675,7 @@ function cmpOptions(stacked,horizontal,money,buckets){
 }
 function downloadCmp(){
   if(!charts.cmp)return;
-  const a=document.createElement('a');
-  a.href=charts.cmp.toBase64Image('image/png',1);
-  a.download='comparison-'+cmp.dim+'-'+cmp.type+'.png';a.click();
+  saveImageFile('comparison-'+cmp.dim+'-'+cmp.type+'.png',charts.cmp.toBase64Image('image/png',1));
 }
 
 // ================= PROJECTIONS =================
@@ -11713,6 +11711,16 @@ function tableCsv(w){
   }
   return toCsv(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'],
     filteredClients().map(c=>[c.client||'',+c.policies||0,(c.families||[]).join('; '),+c.net||0,+c.active||0,+c.lapsed||0,c.cross_sell||'']));
+}
+// A chart picture (a data: URL). In the Android app and Roost Mobile a link with download= does nothing, so the file goes
+// through the host's downloads capability there, as saveTextFile does.
+async function saveImageFile(name,dataUrl){
+  if(window.claude&&typeof window.claude.use==='function'){
+    let dl=null; try{ dl=await window.claude.use('downloads'); }catch(e){}
+    if(dl){ const b=atob(String(dataUrl).split(',')[1]||''), u=new Uint8Array(b.length); for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);
+      try{ await dl.save({filename:name,data:u}); }catch(e){ if(!(e&&e.code==='declined')) alert('Couldn’t save '+name+': '+((e&&e.message)||e)); } return; }
+  }
+  const a=document.createElement('a'); a.href=dataUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
 async function saveTextFile(name,text,mime){
   const bytes=new TextEncoder().encode((mime==='text/calendar'?'':'\ufeff')+text);   // BOM: Excel then reads accented names correctly (not for a calendar file)

@@ -9,25 +9,35 @@ const { applyAndroidWording } = require("./android-wording.js");
 
 const root = path.resolve(__dirname, "..", "..");
 const mobile = path.join(root, "mobile");
-const tmp = path.join(mobile, "dist", "android-base.html");
-try { execFileSync(process.execPath, [path.join(mobile, "build.js"), root, tmp], { stdio: "inherit" }); }
-catch (e) { process.exit(e.status || 1); }   // build.js already said what went wrong
 
-// Sync & data wording for the desktop-over-Tailscale flow (see android-wording.js).
-let html = applyAndroidWording(fs.readFileSync(tmp, "utf8"));
-const shim = fs.readFileSync(path.join(__dirname, "..", "web", "android-shim.js"), "utf8");
+// The whole page as one HTML string (test/phone-app.test.js opens it at phone size). `tmp` is where Roost Mobile's
+// build writes its page first; it is removed afterwards.
+function buildAndroidPage(tmp = path.join(mobile, "dist", "android-base.html"), quiet = false) {
+  try { execFileSync(process.execPath, [path.join(mobile, "build.js"), root, tmp], { stdio: quiet ? "pipe" : "inherit" }); }
+  catch (e) { const err = new Error("Roost Mobile build failed" + (e.stderr ? ": " + String(e.stderr).trim() : "")); err.status = e.status || 1; throw err; }
 
-// The shim must run before any of the page's scripts.
-const head = html.indexOf("<head>");
-if (head < 0) throw new Error("no <head> in the Roost Mobile build");
-html = html.slice(0, head + 6) + "\n<script>\n" + shim.replace(/<\/script/gi, "<\\/script") + "\n</script>\n" + html.slice(head + 6);
+  // Sync & data wording for the desktop-over-Tailscale flow (see android-wording.js).
+  let html = applyAndroidWording(fs.readFileSync(tmp, "utf8"));
+  fs.rmSync(tmp, { force: true });
+  const shim = fs.readFileSync(path.join(__dirname, "..", "web", "android-shim.js"), "utf8");
 
-// Nothing may come from another site: Chart.js and the fonts are inlined by mobile/build.js.
-if (/https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com)/.test(html)) throw new Error("the page still links a CDN");
+  // The shim must run before any of the page's scripts.
+  const head = html.indexOf("<head>");
+  if (head < 0) throw new Error("no <head> in the Roost Mobile build");
+  html = html.slice(0, head + 6) + "\n<script>\n" + shim.replace(/<\/script/gi, "<\\/script") + "\n</script>\n" + html.slice(head + 6);
 
-const out = path.join(__dirname, "..", "app", "src", "main", "assets", "www");
-fs.mkdirSync(out, { recursive: true });
-fs.writeFileSync(path.join(out, "index.html"), html);
-fs.rmSync(path.join(out, "chart.umd.js"), { force: true });   // older builds shipped it as a separate file
-fs.rmSync(tmp, { force: true });
-console.log(`android web assets: ${(html.length / 1024).toFixed(0)} KB -> ${path.relative(root, out)}`);
+  // Nothing may come from another site: Chart.js and the fonts are inlined by mobile/build.js.
+  if (/https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com)/.test(html)) throw new Error("the page still links a CDN");
+  return html;
+}
+module.exports = { buildAndroidPage };
+
+if (require.main === module) {
+  let html;
+  try { html = buildAndroidPage(); } catch (e) { if (e.status) process.exit(e.status); throw e; }   // build.js already said what went wrong
+  const out = path.join(__dirname, "..", "app", "src", "main", "assets", "www");
+  fs.mkdirSync(out, { recursive: true });
+  fs.writeFileSync(path.join(out, "index.html"), html);
+  fs.rmSync(path.join(out, "chart.umd.js"), { force: true });   // older builds shipped it as a separate file
+  console.log(`android web assets: ${(html.length / 1024).toFixed(0)} KB -> ${path.relative(root, out)}`);
+}

@@ -165,8 +165,10 @@ const dialog = `
       <button class="btn tonal" onclick="RM.closeSync();RM.exportZip()" title="The full workbook plus a workbook per client"><span>&#8681;</span> Export ZIP</button>
       <button class="btn tonal" onclick="RM.closeSync();RM.exportXlsx()"><span>&#8681;</span> Export Excel</button>
       <button class="btn tonal" onclick="toggleTheme()">&#9680; Dark / light</button>
+      <button class="btn tonal" id="rmAccBtn" onclick="RM.accentPick()" aria-expanded="false" aria-controls="rmAccents">&#9672; Color theme</button>
       <button class="btn ghost" onclick="RM.closeSync();startTour()">&#63; Take the tour</button>
     </div>
+    <div id="rmAccents" class="rm-acc" role="group" aria-label="Color theme" hidden></div>
     <h4 style="margin:20px 0 6px">Import Roost files</h4>
     <p class="hint" style="margin:0 0 8px">No Google Drive set up? Pick <code>.parse_cache.json</code> and/or <code>config.json</code> from your Roost folder.</p>
     <label class="btn tonal" style="display:inline-flex;cursor:pointer">Choose files<input type="file" id="rmImport" accept=".json,application/json,text/plain" multiple hidden></label>
@@ -184,6 +186,20 @@ const dialog = `
   </div>
 </div>
 <div id="rmToast" role="status" aria-live="polite"></div>
+<script>
+// The app bar's colour-theme button has no room on a phone; the same swatches (index.html ACCENTS / applyAccent) live here.
+RM.accentPick = function () {
+  var box = document.getElementById('rmAccents'), btn = document.getElementById('rmAccBtn'); if (!box) return;
+  var draw = function () {
+    var cur = document.body.dataset.accent || 'teal';
+    box.innerHTML = ACCENTS.map(function (a) { return '<button type="button" class="rm-sw' + (a.id === cur ? ' sel' : '') + '" data-acc="' + a.id + '" aria-pressed="' + (a.id === cur) + '" title="' + a.name + '">' +
+      '<span class="palettedot" style="background:' + a.sw + '"></span><span>' + a.name + '</span></button>'; }).join('');
+  };
+  if (!box.hidden) { box.hidden = true; if (btn) btn.setAttribute('aria-expanded', 'false'); return; }
+  draw(); box.hidden = false; if (btn) btn.setAttribute('aria-expanded', 'true');
+  box.onclick = function (e) { var b = e.target.closest('button[data-acc]'); if (!b) return; applyAccent(b.dataset.acc); draw(); };
+};
+</script>
 <style>
 #rmToast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
   background:var(--on-surface,#111);color:var(--surface,#fff);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9999;transition:.2s;max-width:90vw}
@@ -202,6 +218,11 @@ const dialog = `
   .appbar .cmdk-trigger kbd{display:none}
   #rmSyncModal .modal{max-height:88vh;overflow:auto}
 }
+.rm-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.rm-acc .rm-sw{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--outline-var,rgba(127,127,127,.3));background:none;color:inherit;font:inherit;font-size:13px;cursor:pointer;min-width:0}
+.rm-acc .rm-sw span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm-acc .rm-sw .palettedot{flex:0 0 auto;width:22px;height:22px;border-radius:50%}
+.rm-acc .rm-sw.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
 .rm-spin .rm-ic{display:inline-block;animation:rmspin 1s linear infinite}
 @keyframes rmspin{to{transform:rotate(360deg)}}
 </style>
