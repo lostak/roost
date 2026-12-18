@@ -99,6 +99,8 @@ swaps.push('Chart.js inline');
 rep('<script src="plan.js"></script>', '<script>\n' + src('plan.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'plan.js inline');
 // The standard keys (hotkeys.js, the same file as HiStak's): inlined the same way.
 rep('<script src="hotkeys.js"></script>', '<script>\n' + src('hotkeys.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'hotkeys.js inline');
+// Lite mode on slow computers (lite.js, the same file as HiStak's): inlined the same way.
+rep('<script src="lite.js"></script>', '<script>\n' + src('lite.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'lite.js inline');
 // index.html declares one @font-face per weight (as HiStak), several per file, so each file is inlined ONCE: a small
 // script turns it into a blob: URL and adds the same @font-face rules pointing at it (Inter is not embedded four times).
 const faceRules = html.match(/@font-face\{[^}]*url\(vendor\/fonts\/[^)]+\.woff2\)[^}]*\}\n?/g) || [];

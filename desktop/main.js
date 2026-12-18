@@ -148,7 +148,15 @@ function createWindow() {
   win.on("closed", () => { win = null; });
   win.loadFile(path.join(__dirname, "renderer", "loading.html"));
 }
-function show() { if (!win) createWindow(); win.show(); win.focus(); }
+// Lite start (lite.js): on a slow PC a Roost started hidden at sign-in waits in the tray; opening it starts it.
+const lite = require("./lite");
+let started = false;
+function begin() { if (started) return; started = true; createWindow(); loadRoost(); }
+function show() {
+  if (!started) { startedHidden = false; begin(); }
+  if (!win) createWindow();
+  win.show(); win.focus();
+}
 
 async function loadRoost() {
   if (!dataDir || !fs.existsSync(dataDir)) {
@@ -169,6 +177,7 @@ async function loadRoost() {
 }
 async function changeFolder() {
   const d = await chooseRoostFolder(win, false);
+  if (!started) { started = true; startedHidden = false; createWindow(); }
   if (!d || d === dataDir) return;
   dataDir = d; settings.set({ ...settings.get(), dataDir });
   if (win) win.loadFile(path.join(__dirname, "renderer", "loading.html"));
@@ -271,11 +280,14 @@ if (gotLock) {
     Menu.setApplicationMenu(Menu.buildFromTemplate(menus.appMenu()));   // Edit keys; no Reload on Ctrl+R / F5 (the page refreshes in place)
     dataDir = settings.get().dataDir || guessRoostFolder();
     if (dataDir) settings.set({ ...settings.get(), dataDir });
-    createWindow();
     buildTray();
     setupUpdates();
-    await loadRoost();
+    if (lite.waitInTray({ startedHidden, threads: os.cpus().length, env: process.env })) {
+      console.log("Roost: lite start, waiting in the tray until opened");
+      return;
+    }
+    begin();
   });
   app.on("before-quit", () => { quitting = true; stopServer(); });
-  app.on("window-all-closed", () => app.quit()); // closing the window quits, like My Life
+  app.on("window-all-closed", () => { if (started) app.quit(); }); // closing the window quits, like My Life (a lite start has no window yet)
 }

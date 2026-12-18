@@ -9,6 +9,7 @@
 <script src="vendor/chart.umd-4.4.1.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="plan.js"></script>
 <script src="hotkeys.js"></script>
+<script src="lite.js"></script>
 <style>
 /* The fonts' weights are the ones the old Google Fonts link asked for (Inter 400-700, Space Grotesk 500-700, Roboto Mono
    400), one face each, exactly as HiStak's app.css: text drawn at 650/800/900 snaps to 700, the same in both apps. Each
@@ -2263,6 +2264,26 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .kpis .kpi,.view,.cmdk,.cmdk-ov{animation:none!important}
   .card,.btn,.nav a{transition:none!important}
 }
+/* ==== lite mode: begin (the same block in Roost's index.html and HiStak's app.css; lite.js, test/lite-mode.test.js) ====
+   Bradley, Dec 18 2026: a lite version "that runs cleanly on the laptop". html.lite (set by lite.js before the page
+   draws) drops what a slow computer pays for at idle: the drifting blurred aurora, the frosted-glass blur, hover lifts
+   and entrance animations. Glass turns solid in the same colour it showed over the plain background, so pop-ups stay
+   readable without the blur. Busy indicators (loading spinner, refresh button, data chip) still move. */
+html.lite #aurora{display:none}
+html.lite body{--glass:color-mix(in srgb,#fff 74%,var(--surface))}
+html.lite body.dark{--glass:color-mix(in srgb,#1b2423 86%,var(--surface))}
+html.lite *,html.lite *::before,html.lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  animation:none!important;transition:none!important}
+html.lite .card:hover{transform:none}
+html.lite .spinner{animation:spin 1s linear infinite!important}
+html.lite #refreshBtn.busy>span:first-child{animation:spin .8s linear infinite!important}
+html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternate!important}
+.palettepop .pptitle.pperf{margin-top:14px}
+.palettepop .ppseg{display:flex;gap:6px;margin:0 0 6px}
+.palettepop .ppseg .btn{flex:1;justify-content:center;padding:6px 0;min-height:0}
+.palettepop .ppseg .btn.sel{background:var(--grad-brand);color:#fff;border-color:transparent}
+.palettepop .ppwhy{font-size:11px;color:var(--on-surface-var);margin:0 2px;line-height:1.35}
+/* ==== lite mode: end ==== */
 /* ==== consistent row heights: begin (the same block in Roost's index.html and HiStak's app.css; test/rows.test.js) ====
    Bradley, Dec 18 2026: "lets keep consistent height between rows - across everything". Every row of a table, and of
    a list of rows, is as tall as the rest of its kind: text that would wrap is cut with an ellipsis (or wraps inside the
@@ -4569,8 +4590,15 @@ function applyAccent(id){
 }
 function renderPalette(){
   const cur=(document.body.dataset.accent)||'teal';
-  $('#palettePop').innerHTML='<div class="pptitle">Color theme</div><div class="pprow">'+ACCENTS.map(a=>`<div class="palitem${a.id===cur?' sel':''}" onclick="applyAccent('${a.id}')" title="${a.name}"><div class="palettedot" style="background:${a.sw}"></div><div class="pl">${a.name}</div></div>`).join('')+'</div>';
+  $('#palettePop').innerHTML='<div class="pptitle">Color theme</div><div class="pprow">'+ACCENTS.map(a=>`<div class="palitem${a.id===cur?' sel':''}" onclick="applyAccent('${a.id}')" title="${a.name}"><div class="palettedot" style="background:${a.sw}"></div><div class="pl">${a.name}</div></div>`).join('')+'</div>'+perfRow();
 }
+// Performance (lite.js): Auto / Lite / Full on this computer, under the colour themes
+function perfRow(){
+  if(!window.Lite)return '';
+  const c=Lite.choice(),s=Lite.state();
+  return '<div class="pptitle pperf">Performance</div><div class="ppseg" role="group" aria-label="Performance">'+[['auto','Auto'],['lite','Lite'],['full','Full']].map(([id,n])=>`<button class="btn ghost${id===c?' sel':''}" aria-pressed="${id===c}" onclick="setPerf('${id}')">${n}</button>`).join('')+'</div><div class="ppwhy">'+s.why+'</div>';
+}
+function setPerf(c){ if(!window.Lite)return; Lite.set(c); const p=$('#palettePop'); if(p&&p.classList.contains('open'))renderPalette(); }
 function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); p.classList.toggle('open'); }
 document.addEventListener('click',e=>{ const p=$('#palettePop'); if(p&&p.classList.contains('open')&&!e.target.closest('#palettePop')&&!(e.target.closest('button')&&/127912/.test(e.target.closest('button').innerHTML||''))) p.classList.remove('open'); });
 (function(){let a;try{a=localStorage.getItem('roost.accent');}catch(e){} if(a&&a!=='teal')document.body.dataset.accent=a;})();

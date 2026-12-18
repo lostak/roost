@@ -37,7 +37,7 @@ const UPDATE = process.argv.includes('--update');
 // The files that are the very same in Roost and HiStak.
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js',
-  'xlsxlite.js', 'ziplite.js', 'hotkeys.js',
+  'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'lite.js', 'test/lite-mode.test.js',
   'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
 // Summary sections left out, and why.
 const EXCLUDED = {
@@ -65,6 +65,14 @@ for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, 
   const block = page && (page.match(/\/\* ==== consistent row heights: begin[\s\S]*?consistent row heights: end ==== \*\//) || [])[0];
   if (!block) throw new Error('parity: the consistent-row-heights CSS block is missing');
   actual.sources['row-heights CSS'] = sha(block).slice(0, 32);
+}
+
+// The lite mode CSS (lite.js, test/lite-mode.test.js): one block, the same in Roost's index.html and HiStak's app.css.
+{
+  const page = ['app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).find(t => t.includes('==== lite mode: begin'));
+  const block = page && (page.match(/\/\* ==== lite mode: begin[\s\S]*?lite mode: end ==== \*\//) || [])[0];
+  if (!block) throw new Error('parity: the lite mode CSS block is missing');
+  actual.sources['lite mode CSS'] = sha(block).slice(0, 32);
 }
 
 // ---- the demo book's summary ----
