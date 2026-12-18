@@ -16,6 +16,19 @@ const ICON = path.join(__dirname, "build", process.platform === "win32" ? "icon.
 // core/ is unpacked from app.asar in the installed app so the server runs from real files on disk
 const CORE = path.join(__dirname, "core").replace(/app\.asar([\\/])/, "app.asar.unpacked$1");
 
+// ---------- standard keys and the right-click menu (menu.js; hotkeys.js is the page's, the same file as HiStak's) ----------
+const menus = require("./menu.js");
+let hotkeys = null;
+try { hotkeys = require(path.join(CORE, "hotkeys.js")); } catch (e) { console.log("hotkeys.js not found in core/: no right-click menu", e && e.message); }
+// Every window (the dashboard and the year-end report it opens): right-click a field or selected text for
+// Cut / Copy / Paste / Select all, greyed out when they can't apply (Electron shows no menu by itself).
+app.on("web-contents-created", (_e, wc) => {
+  wc.on("context-menu", (_ev, params) => {
+    const t = hotkeys && menus.contextMenu(params, hotkeys);
+    if (t) Menu.buildFromTemplate(t).popup({ window: BrowserWindow.fromWebContents(wc) || undefined });
+  });
+});
+
 // ---------- settings (which Roost folder to use) ----------
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
 const settings = {
@@ -213,7 +226,8 @@ function refreshTrayMenu() {
   const statements = dataDir ? path.join(dataDir, "..", "Statements") : null;
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: "Open Roost", click: show },
-    { label: "Reload statements", enabled: !!port, click: () => win && win.webContents.reload() },
+    // the page's own refresh (F5): new statements show up where you are, without starting the page over
+    { label: "Reload statements", enabled: !!port, click: () => win && win.webContents.executeJavaScript("window.Hotkeys ? Hotkeys.refresh().then(() => true) : (location.reload(), true)").catch(() => win && win.webContents.reload()) },
     { type: "separator" },
     { label: "Open Statements folder", enabled: !!statements, click: () => shell.openPath(fs.existsSync(statements) ? statements : path.join(dataDir, "..")) },
     { label: dataDir ? `Roost folder: ${dataDir}` : "Roost folder: not set", enabled: false },
@@ -254,6 +268,7 @@ if (gotLock) {
   app.on("second-instance", show);
   app.whenReady().then(async () => {
     startedHidden = selfupdate.startHidden(process.argv, app.getPath("userData"));
+    Menu.setApplicationMenu(Menu.buildFromTemplate(menus.appMenu()));   // Edit keys; no Reload on Ctrl+R / F5 (the page refreshes in place)
     dataDir = settings.get().dataDir || guessRoostFolder();
     if (dataDir) settings.set({ ...settings.get(), dataDir });
     createWindow();

@@ -25,11 +25,15 @@
   "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
+  "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
+  "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
+  "test/fixtures/row-lists.js": "8ded9954c9b15196e0c30015a4a27c7e",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
   "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
-  "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3"
+  "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3",
+  "row-heights CSS": "17357de9c016bfc786a4aff62606d67f"
  },
  "sections": {
   "all_years": {

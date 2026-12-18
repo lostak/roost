@@ -120,7 +120,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'CSV uses the same filtered rows as the table (not just the visible page)'); n++;
   assert.ok(/const rows=filteredPolicies\(\);/.test(html) && /const rows=filteredClients\(\)/.test(html), 'tables render from the shared filters'); n++;
   assert.ok((html.match(/emptyRowHtml\(/g) || []).length >= 3, 'both tables show an empty state with a way back'); n++;
-  assert.ok(/e\.key!=='\/'/.test(html) && /\.view\.active input\.searchbox/.test(html), '"/" focuses the page search'); n++;
+  // "/" and Ctrl+F (hotkeys.js, the same file as HiStak's) focus the page's search box (test/keys.test.js presses them)
+  assert.ok(require('../hotkeys.js').keyAction({ key: '/' }, false) === 'search' && /Hotkeys\.init\(\{ refresh: refreshData, search: pageSearch/.test(html) &&
+    /function pageSearch\(\)\{\s*const box=document\.querySelector\('\.view\.active input\.searchbox'\)/.test(html), '"/" focuses the page search'); n++;
   const kt = fs.readFileSync(path.join(__dirname, '..', 'android/app/src/main/java/com/lostak/roost/MainActivity.kt'), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
   assert.ok(/endsWith\("\.csv"\) -> "text\/csv"/.test(kt), 'Android saves CSV downloads as text/csv'); n++;
 }
