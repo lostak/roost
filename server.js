@@ -1160,6 +1160,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'hotkeys.js')));
     }
+    if (url === '/lite.js') {   // lite mode on slow computers (lite.js): the same file as HiStak's
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'lite.js')));
+    }
     if (Object.hasOwn(VENDOR_FILES, url)) {   // Chart.js and the fonts, shipped with Roost (vendor/): versioned names, cached for good
       res.writeHead(200, { 'Content-Type': VENDOR_FILES[url], 'Cache-Control': 'public, max-age=31536000, immutable' });
       return res.end(fs.readFileSync(path.join(APP_DIR, url.slice(1))));
