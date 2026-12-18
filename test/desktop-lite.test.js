@@ -34,4 +34,13 @@ ok(/function show\(\) \{\n  if \(!started\) \{ startedHidden = false; begin\(\);
 ok(/app\.on\("second-instance", show\)/.test(main) && /tray\.on\("click", show\)/.test(main), 'a second launch or a tray click opens it');
 ok(/window-all-closed", \(\) => \{ if \(started\) app\.quit\(\); \}/.test(main), 'a waiting Roost (no window yet) does not quit');
 ok(/"lite\.js"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop', 'package.json'), 'utf8')), 'the installer ships desktop/lite.js');
+// no separate graphics process on a slow computer (memory: measured 99 -> 42 MB private in the tray on the laptop)
+const slow = (threads, env) => L.slowPC({ threads, env: env || {} });
+eq([slow(4), slow(2), slow(8), slow(16), slow(0)], [true, true, false, false, false], 'slow computers: 4 threads or fewer');
+eq([slow(16, { ROOST_LITE_START: '1' }), slow(4, { ROOST_LITE_START: '0' })], [true, false], 'the same override as the lite start');
+const calls = [];
+L.lowMemory({ disableHardwareAcceleration: () => calls.push('disable'), commandLine: { appendSwitch: s => calls.push(s) } });
+eq(calls, ['disable', 'in-process-gpu'], 'hardware acceleration off, GPU work in the main process');
+const at = main.indexOf('if (lite.slowPC({ threads: os.cpus().length, env: process.env })) lite.lowMemory(app);');
+ok(at > 0 && at < main.indexOf('app.whenReady()'), 'main.js applies it before the app is ready');
 console.log('desktop-lite: ' + n + ' checks passed');

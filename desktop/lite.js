@@ -13,4 +13,19 @@ function waitInTray({ startedHidden, threads, env }) {
   const n = Number(threads) || 0;
   return !!startedHidden && n > 0 && n <= SLOW_THREADS;
 }
-module.exports = { SLOW_THREADS, waitInTray };
+// On a slow computer Roost also runs without a separate graphics process. Measured on the laptop (Dec 18 2026):
+// Roost in the tray went from 99 to 42 MB private (its GPU process alone was 60 MB); the laptop has under 1 GB free.
+// The page there is in lite mode (no moving effects), so the processor draws it as easily. ROOST_LITE_START=0 keeps
+// the graphics process too. Must run before the app is ready.
+const LOW_MEMORY_SWITCHES = ["in-process-gpu"];
+function slowPC({ threads, env }) {
+  if (env && env.ROOST_LITE_START === "0") return false;
+  if (env && env.ROOST_LITE_START === "1") return true;
+  const n = Number(threads) || 0;
+  return n > 0 && n <= SLOW_THREADS;
+}
+function lowMemory(app) {
+  app.disableHardwareAcceleration();
+  for (const s of LOW_MEMORY_SWITCHES) app.commandLine.appendSwitch(s);
+}
+module.exports = { SLOW_THREADS, waitInTray, slowPC, lowMemory, LOW_MEMORY_SWITCHES };

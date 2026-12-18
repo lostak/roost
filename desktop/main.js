@@ -273,6 +273,9 @@ function setupUpdates() {
 }
 const installUpdate = () => { if (updater) updater.install(); else { quitting = true; require("electron-updater").autoUpdater.quitAndInstall(true, true); } };
 
+// Slow computer: no separate graphics process (lite.js lowMemory), before the app is ready.
+if (lite.slowPC({ threads: os.cpus().length, env: process.env })) lite.lowMemory(app);
+
 if (gotLock) {
   app.on("second-instance", show);
   app.whenReady().then(async () => {
