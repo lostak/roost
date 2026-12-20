@@ -33,7 +33,7 @@ ok(/\n    begin\(\);/.test(ready), 'otherwise it starts as before');
 ok(/function show\(\) \{\n  if \(!started\) \{ startedHidden = false; begin\(\); \}/.test(main), 'opening a waiting Roost starts it, shown');
 ok(/app\.on\("second-instance", show\)/.test(main) && /tray\.on\("click", show\)/.test(main), 'a second launch or a tray click opens it');
 ok(/window-all-closed", \(\) => \{ if \(started\) app\.quit\(\); \}/.test(main), 'a waiting Roost (no window yet) does not quit');
-ok(/"lite\.js"/.test(fs.readFileSync(path.join(__dirname, '..', 'desktop', 'package.json'), 'utf8')), 'the installer ships desktop/lite.js');
+ok(require('../desktop/scripts/pkgcheck').isPacked('lite.js', JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'desktop', 'package.json'), 'utf8')).build.files), 'the installer ships desktop/lite.js');
 // no separate graphics process on a slow computer (memory: measured 99 -> 42 MB private in the tray on the laptop)
 const slow = (threads, env) => L.slowPC({ threads, env: env || {} });
 eq([slow(4), slow(2), slow(8), slow(16), slow(0)], [true, true, false, false, false], 'slow computers: 4 threads or fewer');

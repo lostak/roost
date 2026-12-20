@@ -3,26 +3,23 @@
   "productName": "Roost",
   "version": "2.1.0",
   "description": "Roost for Windows: the Roost commission dashboard as its own app.",
-  "main": "main.js",
+  "main": "boot.js",
   "private": true,
   "scripts": {
     "sync-core": "node scripts/sync-core.js",
     "start": "node scripts/sync-core.js && electron .",
-    "dist": "node scripts/sync-core.js && electron-builder --win nsis"
+    "dist": "node scripts/sync-core.js && node scripts/pkgcheck.js && electron-builder --win nsis"
   },
   "build": {
     "appId": "com.lostak.roost.desktop",
     "productName": "Roost",
     "files": [
-      "main.js",
-      "preload.js",
-      "selfupdate.js",
-      "lite.js",
-      "menu.js",
+      "*.js",
       "core/**",
       "renderer/**",
       "build/**"
     ],
+    "afterPack": "scripts/after-pack.js",
     "win": {
       "target": "nsis",
       "icon": "build/icon.ico"
