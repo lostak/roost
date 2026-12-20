@@ -24,6 +24,7 @@ module.exports = [
   '.pq-list > .pq-row',
   '.tc-list > .tc-row',
   '.ap-list > .ap-row',
+  '.ag-list > .ag-row',
   '#swFlows > .sw-flow',
   '.vbreak > .vbreak-row',
   '.hist-list > .hist-row',

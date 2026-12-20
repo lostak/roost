@@ -154,6 +154,17 @@ your machine.
   Review list, set your convention level and set this year's goal. Each step ticks itself off from what Roost
   already has; the optional ones can be skipped ("That's all I have", "Not with ASB"), and the card can be
   hidden (Search → "Getting started" brings it back). The same checklist as HiStak's.
+- **Agenda: everything with a day on it, on one list** — `#/agenda`, under Follow-ups in the menu, and **The week
+  ahead** card at the top of Home. Every dated thing the other pages know, by day, the late ones first: reviews booked
+  and call backs, prospects' next steps, birthdays and client anniversaries, Medicare Advantage passing its 90 days,
+  Turning 65 windows opening and closing (and the day to sign up by), commissions due on Applications, disputes to
+  chase, each carrier's residual (due, expected, late), estimated tax payments, licenses and E&O that run out, the days
+  advances stop being at risk, and the Medicare calendar (OEP, ANOCs, AEP). A to-do past its day stays as late for 30
+  days (90 for money owed and licenses); a day only worth knowing goes once it's passed. Two weeks of day chips to jump
+  by, a To do / Everything switch, kinds to hide (remembered), a badge in the menu for what's late or due today, and a
+  tap opens the row where it lives. **Add to calendar** saves the list as an .ics file with a reminder the morning
+  before each to-do; saved again later, the same events update instead of doubling. CSV and Print/PDF too. Nothing is
+  typed twice and nothing new is saved: `agenda.js` and its test are the same file in Roost and HiStak.
 - **Follow-ups: who to call** — a call list built from your statements, with a red badge in the menu for
   the calls that can't wait: new Medicare Advantage still inside the 90-day rapid-disenrollment window
   (a drop reverses the whole initial commission; days left counted down), fresh chargebacks with no
