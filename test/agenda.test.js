@@ -227,7 +227,7 @@ eq([G.home.late, G.home.week, G.home.more], [6, 5, G.home.count - 4], 'Home: 6 l
 // ---- the page saves the very same file (its own copy of toIcs, in index.html / app.js) ----
 {
   const ROOT = path.join(__dirname, '..');
-  const src = ['app.js', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).find(t => t.includes('function agIcs('));
+  const src = ['app.js', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).find(t => t.includes('function agIcs(')); // a Windows checkout has CRLF
   ok(!!src, 'the page has agIcs');
   const body = src.slice(src.indexOf('function agIcs('));
   const fn = new Function(body.slice(0, body.indexOf('\n}\n') + 3) + '\nreturn agIcs;')();
