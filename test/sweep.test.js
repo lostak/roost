@@ -825,7 +825,7 @@ async function openPage(browser, book, width, errors, scheme) {
           return { ids: free.map(c => c.id), open: !document.getElementById('tcPasteCard').hidden, sum: document.getElementById('tcPvSum').textContent,
             rows: document.querySelectorAll('#tcPvList li').length, miss: document.querySelectorAll('#tcPvList li.miss').length, save: document.getElementById('tcPvSave').textContent };
         });
-        ok(ps.open && ps.sum === '2 to add. Left out: 1 not matched to a client, 1 with no birthday we could read.' && ps.rows === 4 && ps.miss === 2 && ps.save === 'Save 2 birthdays',
+        ok(ps.open && ps.sum === '2 to add. Left out: 1 not matched to a client, 1 with no birthday or phone number we could read.' && ps.rows === 4 && ps.miss === 2 && ps.save === 'Save 2 birthdays',
           `${at}: a pasted list is matched to clients and says what's left out (${ps.sum})`);
         await page.evaluate(() => document.getElementById('tcPvSave').click());
         await until(ids => DATA.touch.clients.filter(c => ids.includes(c.id) && c.b).length === 2, ps.ids);
@@ -846,11 +846,39 @@ async function openPage(browser, book, width, errors, scheme) {
         await until(id => (DATA.touch.clients.find(c => c.id === id) || {}).b === '02-29', bd.id);
         const bd2 = await page.evaluate(id => ({ b: DATA.touch.clients.find(c => c.id === id).b, card: document.getElementById('tcFormCard').hidden, toast: document.getElementById('fuToastMsg').textContent,
           btn: document.querySelector(`#tcList .tc-row[data-id="${id}"] button[data-act="bday"]`).textContent }), bd.id);
-        ok(bd.open && /^Birthday: /.test(bd.title) && bd.days === 29 && bd2.b === '02-29' && bd2.card && /birthday: Feb 29\.$/.test(bd2.toast) && bd2.btn === 'Birthday',
+        ok(bd.open && /^Birthday and phone: /.test(bd.title) && bd.days === 29 && bd2.b === '02-29' && bd2.card && /birthday: Feb 29\.$/.test(bd2.toast) && bd2.btn === 'Birthday',
           `${at}: Add birthday on Everyone saves Feb 29 (${bd2.toast})`);
         await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
         await until(id => !(DATA.touch.clients.find(c => c.id === id) || {}).b, bd.id);
         ok(await tcState() === tc0, `${at}: Undo takes it away`);
+        // Add phone on Everyone: a number without an area code is refused on the page; a good one is saved as its digits and
+        // the row shows it (Text and Call on a phone, the message written in); the birthday stays; Undo takes it off
+        const ph = await page.evaluate(() => {
+          document.querySelector('#tcShow button[data-k="all"]').click();
+          const btn = document.querySelector('#tcList button[data-act="phone"]'); btn.click();
+          const c = DATA.touch.clients.find(x => x.id === btn.dataset.id);
+          const r = { id: btn.dataset.id, b: c.b || null, open: !document.getElementById('tcFormCard').hidden, month: document.getElementById('tcMonth').value, day: document.getElementById('tcDay').disabled };
+          document.getElementById('tcPhone').value = '555-0188'; document.getElementById('tcForm').requestSubmit();
+          r.bad = document.getElementById('tcMsg').textContent;
+          document.getElementById('tcPhone').value = '720.555.0188'; document.getElementById('tcForm').requestSubmit();
+          return r;
+        });
+        await until(id => (DATA.touch.clients.find(c => c.id === id) || {}).phone === '7205550188', ph.id);
+        const ph2 = await page.evaluate(id => { const c = DATA.touch.clients.find(x => x.id === id), li = document.querySelector(`#tcList .tc-row[data-id="${id}"]`);
+          return { b: c.b || null, num: li.querySelector('.tc-num').textContent, txt: li.querySelector('a.tc-txt').getAttribute('href'), call: li.querySelector('a.tc-call').getAttribute('href'), msg: c.msg_checkin,
+            add: !!li.querySelector('button[data-act="phone"]'), card: document.getElementById('tcFormCard').hidden, toast: document.getElementById('fuToastMsg').textContent }; }, ph.id);
+        ok(ph.open && ph.month === (ph.b ? ph.b.slice(0, 2) : '') && ph.day === !ph.b && ph.bad === 'A phone number is 10 digits, with the area code.', `${at}: Add phone opens at the number, the birthday as on file (${ph.month || 'none'}); a number without an area code is refused (${ph.bad})`);
+        ok(ph2.b === ph.b && ph2.num === '(720) 555-0188' && ph2.txt === 'sms:+17205550188?&body=' + encodeURIComponent(ph2.msg) && ph2.call === 'tel:+17205550188' && !ph2.add && ph2.card && /phone: \(720\) 555-0188\.$/.test(ph2.toast),
+          `${at}: the number is saved and the row can text (the check-in written in) or call it (${ph2.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => !(DATA.touch.clients.find(c => c.id === id) || {}).phone, ph.id);
+        ok(await tcState() === tc0, `${at}: Undo takes the number off`);
+        // Home: the week's birthdays with a number on file have Text beside them (the message written in); the rest don't
+        const tchm = await page.evaluate(() => { const H = DATA.touch.home; if (!H) return null; if (typeof renderTcHome === 'function') renderTcHome();
+          const lis = [...document.querySelectorAll('#welTc .tch-row')];
+          return { n: lis.length, rows: H.rows.length, ok: lis.every((li, i) => { const a = li.querySelector('a.tch-txt'); return H.rows[i].sms ? !!a && a.getAttribute('href') === H.rows[i].sms : !a; }),
+            withTxt: lis.filter(li => li.querySelector('a.tch-txt')).length }; });
+        ok(tchm && tchm.n === tchm.rows && tchm.ok && tchm.withTxt >= 1 && tchm.withTxt < tchm.n, `${at}: Home's week has Text on the ${tchm && tchm.withTxt} with a number, none on the rest`);
         // The messages: a new birthday wording shows an example as you type, fills every birthday's message once saved
         const tp = await page.evaluate(() => { const t = document.getElementById('tcTplBirthday'); t.value = 'Happy birthday, {first}! Thinking of you today.';
           t.dispatchEvent(new Event('input', { bubbles: true })); const eg = document.getElementById('tcEgBirthday').textContent; document.getElementById('tcTplForm').requestSubmit(); return eg; });

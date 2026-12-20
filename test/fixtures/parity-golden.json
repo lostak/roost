@@ -23,7 +23,7 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
-  "touch.js": "6f39ec38f54acc0081f7f58026606472",
+  "touch.js": "0a6bbb715e44ef62737e540e99c145c1",
   "apps.js": "303ad4528fc19b9e308f7ab774457c2a",
   "agenda.js": "e55400dc692adb5ea507fbd91bc521e3",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
@@ -31,7 +31,7 @@
   "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
   "lite.js": "48609472433547712b6c067e5cd68dca",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
-  "test/touch.test.js": "76faf8f623a9db166f64cdca8bb13867",
+  "test/touch.test.js": "f285d19ccc9aa3a17ae59066bb0951f0",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "48776c2e73f50a6826e1dd02202359a3",
   "test/agenda-page.test.js": "cf150d10a094014472daa9f708a0a98d",
@@ -743,10 +743,11 @@
    ]
   },
   "touch": {
-   "digest": "6aa68affdb34535ba5f6a95fa5815370",
+   "digest": "18ee2c1b017aee04ad2802d752ed9263",
    "figures": {
     "clients": 115,
     "with_birthday": 93,
+    "with_phone": 86,
     "known_since": 115,
     "reached": 103,
     "quiet": 12,
