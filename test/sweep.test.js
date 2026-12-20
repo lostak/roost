@@ -879,6 +879,22 @@ async function openPage(browser, book, width, errors, scheme) {
           return { n: lis.length, rows: H.rows.length, ok: lis.every((li, i) => { const a = li.querySelector('a.tch-txt'); return H.rows[i].sms ? !!a && a.getAttribute('href') === H.rows[i].sms : !a; }),
             withTxt: lis.filter(li => li.querySelector('a.tch-txt')).length }; });
         ok(tchm && tchm.n === tchm.rows && tchm.ok && tchm.withTxt >= 1 && tchm.withTxt < tchm.n, `${at}: Home's week has Text on the ${tchm && tchm.withTxt} with a number, none on the rest`);
+        // Call / Text on the other pages, from the numbers kept here: the client page (or Add a phone number), Annual
+        // reviews and Follow-ups; every link is that client's own number
+        const ot = await page.evaluate(() => {
+          const R = DATA.touch.reach, tels = new Set(Object.values(R).map(r => r.tel)), names = Object.keys(R);
+          const with1 = names.find(n => (DATA.clients.list || []).some(c => c.client === n));
+          openClient(with1); const cp = { num: (document.querySelector('#cliReach .tc-num') || {}).textContent, want: R[with1].phone_fmt, call: (document.querySelector('#cliReach a.tc-call') || { getAttribute: () => '' }).getAttribute('href') === R[with1].tel };
+          const none = DATA.touch.clients.find(c => !R[c.client]); if (none) openClient(none.client);
+          cp.add = none ? !!document.querySelector('#cliReach button.tc-cli-add') && !document.querySelector('#cliReach .tc-num') : true;
+          gotoView('reviews'); if (typeof renderReviews === 'function') renderReviews();
+          const rv = [...document.querySelectorAll('#view-reviews a.tc-call')].map(a => a.getAttribute('href'));
+          gotoView('followups'); if (typeof renderFollowups === 'function') renderFollowups();
+          const fu = [...document.querySelectorAll('#view-followups a.tc-call')].map(a => a.getAttribute('href'));
+          return { cp, rv: rv.length, rvOk: rv.every(h => tels.has(h)), fu: fu.length, fuOk: fu.every(h => tels.has(h)) };
+        });
+        ok(ot.cp.num === ot.cp.want && ot.cp.call && ot.cp.add, `${at}: the client page shows the number with Call and Text (${ot.cp.num}), or Add a phone number`);
+        ok(ot.rv > 0 && ot.rvOk && ot.fu > 0 && ot.fuOk, `${at}: Annual reviews (${ot.rv}) and Follow-ups (${ot.fu}) call each client's own number`);
         // The messages: a new birthday wording shows an example as you type, fills every birthday's message once saved
         const tp = await page.evaluate(() => { const t = document.getElementById('tcTplBirthday'); t.value = 'Happy birthday, {first}! Thinking of you today.';
           t.dispatchEvent(new Event('input', { bubbles: true })); const eg = document.getElementById('tcEgBirthday').textContent; document.getElementById('tcTplForm').requestSubmit(); return eg; });

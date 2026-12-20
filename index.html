@@ -1102,6 +1102,10 @@ table.ap-mt th.num,table.ap-mt td.num{text-align:right;white-space:nowrap}
 .tch-row{display:flex;align-items:center;gap:8px}
 .tch-row > .rdh-go{flex:1 1 auto;min-width:0}
 .tch-txt{display:none;flex:0 0 auto;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);text-decoration:none;font-size:18px}
+/* Call / Text on the other pages and the client page */
+.tc-cli-reach{margin:-4px 0 16px}
+.fu-acts:has(.tc-any){flex-wrap:wrap}
+@media(max-width:640px){.tc-any{flex:1 1 100%}.tc-any > *{flex:1 1 0;justify-content:center}}
 @media(hover:none),(pointer:coarse){
   .tc-reach a.btn,.tch-txt{display:inline-flex}
   .tc-reach .tc-num{display:none}
@@ -4750,6 +4754,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
       <section class="view" id="view-client">
         <a class="backlink" id="cliBack" onclick="cliGoBack()">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
+        <div id="cliReach"></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
         <div id="cliDetailRef"></div>
@@ -7201,6 +7206,7 @@ function openClient(name,policy,from){viewsReady();
   _cliBackView=CLI_BACK[from]?from:'clients';
   $('#cliBack').innerHTML='&larr; Back to '+CLI_BACK[_cliBackView];
   $('#cliDetailName').textContent=c.client;
+  const cr=$('#cliReach'); if(cr) cr.innerHTML=tcClientReach(c.client);   // Call / Text, or add a number
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
     {l:'Policies',v:String(c.policies),s:`${c.active} active · ${c.lapsed} lapsed`},
@@ -7444,10 +7450,10 @@ function fuItemHtml(it,compact){
   const meta=[it.carrier,(it.product||'').slice(0,34),it.policy].filter(Boolean).map(esc).join(' &middot; ');
   const urgent=it.kind==='ma_window'&&it.days_left<=14&&open, when=fuWhen(it);
   const why=it.kind==='cross_sell'?`Has ${esc(it.family||'coverage')} but no <b>${esc(it.missing||'common line')}</b>. An easy review conversation.`:esc(fuWhyText(it));
-  const acts=open
+  const acts=(open&&it.kind!=='prospect'&&!compact?tcReachAny(it.client):'')+(open
     ? `<button class="btn tonal" onclick="fuAct('${it.id}','done')" aria-label="Mark done">&#10003; Done</button>`
       +`<button class="btn ghost" onclick="fuAct('${it.id}','snooze')" title="Hide for two weeks">Snooze 2 wk</button>`
-    : `<button class="btn ghost" onclick="fuAct('${it.id}','reopen')">Reopen</button>`;
+    : `<button class="btn ghost" onclick="fuAct('${it.id}','reopen')">Reopen</button>`);
   return `<div class="fu-item fu-k-${it.kind}${open?'':' fu-closed'}${urgent?' fu-urgent':''}">
     <div class="fu-ic" aria-hidden="true">${k.ic}</div>
     <div class="fu-main">
@@ -10101,7 +10107,7 @@ function rvRow(D,c){
   const note=c.last&&c.last.note?`<p class="rv-note">${esc(c.last.note)}</p>`:'';
   const acts=done
     ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Details: ${esc(c.client)}">Details</button>`
-    : `<button class="btn tonal" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Log the review: ${esc(c.client)}">Log review</button>`
+    : tcReachAny(c.client)+`<button class="btn tonal" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Log the review: ${esc(c.client)}">Log review</button>`
       +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(c.id)}" aria-label="No answer: ${esc(c.client)}">No answer</button>`;
   return `<li class="rv-row rv-s-${esc(c.status)}">${pill}`
     +`<div class="rv-main"><a class="rv-name" href="#/client/${esc(encodeURIComponent(c.client))}" data-client="${esc(encodeURIComponent(c.client))}">${titleize(c.client)}</a>`
@@ -12326,6 +12332,21 @@ function tcReach(x,cid,nm,what){
     +`<a class="btn tonal tc-call" href="${esc(x.tel)}" aria-label="Call ${nm}, ${esc(x.phone_fmt)}">Call</a><span class="tc-num">${esc(x.phone_fmt)}</span></span>`;
 }
 
+// ---- Call / Text from any page: the number kept here, by the client's name (DATA.touch.reach: any client on the
+// statements, a lapsed one too). Follow-ups, Annual reviews, Retention and the client page use it.
+function tcReachOf(name){ const R=tcData().reach||{}; return Object.prototype.hasOwnProperty.call(R,name)?R[name]:null; }
+function tcReachAny(name){
+  const r=tcReachOf(name); if(!r) return '';
+  const nm=titleize(name);
+  return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}, ${esc(r.phone_fmt)}">Call</a><span class="tc-num">${esc(r.phone_fmt)}</span></span>`;
+}
+// The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
+function tcClientReach(name){
+  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}</div>`;
+  const c=(tcData().clients||[]).find(x=>x.client===name);
+  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button></div>`:'';
+}
+
 // ---- pasting a list of birthdays and phone numbers: each line's name, month-day (a year is dropped) and number, matched to a client ----
 const TC_MON={jan:1,january:1,feb:2,february:2,mar:3,march:3,apr:4,april:4,may:5,jun:6,june:6,jul:7,july:7,aug:8,august:8,sep:9,sept:9,september:9,oct:10,october:10,nov:11,november:11,dec:12,december:12};
 function tcMDok(m,d){ return m>=1&&m<=12&&d>=1&&d<=[31,29,31,30,31,30,31,31,30,31,30,31][m-1]; }
@@ -12752,6 +12773,11 @@ function renderTcHome(){
 })();
 // Printed, the list is the call sheet: every row on screen, not the first 40.
 window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-touch'); if(v&&v.classList.contains('active')&&!_tcAll){ _tcAll=true; renderTouch(); } });
+(function wireTcAny(){
+  // Add a phone number on the client page: Keep in touch's form, at the number
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button.tc-cli-add'); if(!b) return; e.preventDefault();
+    gotoView('touch'); tcPick('all'); tcOpenForm(b.dataset.id,true); });
+})();
 (function wireTcHome(){
   // a line opens the list at it; the header link opens the page
   const box=document.getElementById('welTc'); if(!box) return;
@@ -12976,7 +13002,7 @@ function lpRow(D,x){
   const note=x.last&&x.last.note?`<p class="rv-note">${esc(x.last.note)}</p>`:'';
   const acts=done
     ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Details: ${esc(x.client)}">Details</button>`
-    : `<button class="btn tonal" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="Book a save call: ${esc(x.client)}">Save call</button>`
+    : tcReachAny(x.client)+`<button class="btn tonal" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="Book a save call: ${esc(x.client)}">Save call</button>`
       +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(x.id)}" aria-label="No answer: ${esc(x.client)}">No answer</button>`
       +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved or gone: ${esc(x.client)}">Saved / gone</button>`;
   return `<li class="rv-row lp-row lp-s-${esc(x.status)}">${pill}`

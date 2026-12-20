@@ -1432,7 +1432,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const start = html.indexOf('let _rvBusy=false'), end = html.indexOf('function renderReviews(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
-  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `${html.slice(start, end)}; return { rvRow, rvIn, rvTrack, rvShort };`)(
+  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => ''; ${html.slice(start, end)}; return { rvRow, rvIn, rvTrack, rvShort };`)(
     esc, fmtDate, v => '$' + Math.round(v).toLocaleString('en-US'), plural, () => '2026-12-15', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
   const D = { today: '2026-12-15' };
   const c = { id: 'a1b2c3d4e5f6', client: 'SAMPLE, <ALICE>', status: 'callback', status_label: 'Call back', due_now: true, on: '2026-12-15', lines: ['Medicare Advantage', 'Dental / Vision'], carriers: ['Carrier A'],
@@ -1582,7 +1582,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const start = html.indexOf('let _lpBusy=false'), end = html.indexOf('function renderLapses(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
-  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `${html.slice(start, end)}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
+  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => ''; ${html.slice(start, end)}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
     esc, fmtDate, v => '$' + Math.round(v).toLocaleString('en-US'), (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-15', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
   const D = { today: '2026-12-15' };
   const x = { id: 'abcdef012345', client: 'SAMPLE, <ALICE>', policy: 'P1', carrier: 'Carrier A', product: 'MA plan', family: 'Medicare Advantage', kind: 'lapse', written: '2025-01-10', ended: '2026-12-01',
@@ -1702,6 +1702,18 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     && cr.includes('<b>$1234</b>') && cr.includes('data-act="copy-checkin"') && cr.includes('data-act="log" data-id="aaaaaaaaaaa1"') && cr.includes('>Birthday</button>'), 'a client not in touch: lines, years, birthday, the last touch, residual, Copy check-in, Log a touch');
   eq(R.tcRaw(Object.assign({}, c, { phone: '3035550123', history: [] })), { b: '03-14', p: '3035550123' }, 'Undo keeps the number');
   ok(R.tcCliRow({ today: '2026-12-18' }, Object.assign({}, c, { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123?&body=Hi%20Alice' })).includes('href="sms:+13035550123?&amp;body=Hi%20Alice"'), 'Text on a client not in touch carries the check-in');
+  // Call / Text on the other pages: by name, from DATA.touch.reach (a lapsed client too); the client page offers to add one
+  const DT = { touch: { clients: [{ id: 'aaaaaaaaaaa9', client: 'NONUM, NED' }], reach: { 'SAMPLE, ALICE': { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123' } } } };
+  const RA = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'cliKey', 'cliLink', 'cliOf', '$', 'fuToast', 'openClient',
+    `${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
+  eq(RA.tcReachAny('SAMPLE, ALICE'), '<span class="tc-reach tc-any"><a class="btn tc-txt" href="sms:+13035550123" aria-label="Text SAMPLE, ALICE">Text</a><a class="btn tonal tc-call" href="tel:+13035550123" aria-label="Call SAMPLE, ALICE, (303) 555-0123">Call</a><span class="tc-num">(303) 555-0123</span></span>',
+    'Call / Text for a client with a number (the number itself on a computer)');
+  eq([RA.tcReachAny('NONUM, NED'), RA.tcReachAny('toString'), RA.tcReachAny('')], ['', '', ''], 'no number, or a name that is no client: nothing');
+  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button></div>'
+    && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
+  ok(/const acts=\(open&&it\.kind!=='prospect'&&!compact\?tcReachAny\(it\.client\):''\)\+\(open/.test(JS), 'Follow-ups: Call / Text on each open one (not a prospect)');
+  ok(/: tcReachAny\(c\.client\)\+`<button class="btn tonal" type="button" data-act="log"/.test(JS) && /: tcReachAny\(x\.client\)\+`<button class="btn tonal" type="button" data-act="call"/.test(JS), 'Annual reviews and Retention: Call / Text before Log review / Save call');
+  ok(/const cr=\$\('#cliReach'\); if\(cr\) cr\.innerHTML=tcClientReach\(c\.client\);/.test(JS) && /id="cliDetailName"[^\n]*<\/h2>\n\s*<div id="cliReach"><\/div>/.test(PAGE), 'the client page shows it under the name');
   eq(R.tcRaw(c), { b: '03-14', t: [{ d: '2024-03-14', k: 'birthday', v: 'card', y: 2024 }, { d: '2025-06-01', k: 'checkin', v: 'call' }] }, 'Undo puts back the record as saved (oldest touch first)');
   ok(/if \(url === '\/api\/touch' && req\.method === 'POST'\) \{\n\s*return handleTouch\(req, res\);/.test(rd('server.js')) && /const r = touch\.applyAction\(profile\.touch, o\);/.test(rd('server.js')), 'the server applies one change through touch.js, in the profile');
   ok(/'\/api\/touch': function \(init\)/.test(rd('mobile/mobile-runtime.js')) && /touch: __req\('touch\.js'\)/.test(rd('mobile/build.js')) && /"touch\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone builds and the Windows app ship it');
