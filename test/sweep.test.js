@@ -922,6 +922,39 @@ async function openPage(browser, book, width, errors, scheme) {
         });
         ok(ot.cp.num === ot.cp.want && ot.cp.call && ot.cp.add, `${at}: the client page shows the number with Call and Text (${ot.cp.num}), or Add a phone number`);
         ok(ot.rv > 0 && ot.rvOk && ot.fu > 0 && ot.fuOk, `${at}: Annual reviews (${ot.rv}) and Follow-ups (${ot.fu}) call each client's own number`);
+        // Call mode (the CALL MODE block, the same in both apps): the Follow-ups button counts the calls with a number;
+        // one client at a time with their own number on Call; Reached marks their follow-ups done, No answer snoozes
+        // them to tomorrow, Back puts each back exactly; Skip to the end says what you got through; Close leaves no trace
+        const fuState = () => page.evaluate(() => fuItems().map(i => i.id + ':' + i.status + ':' + (i.until || '')).join('|'));
+        const fu0 = await fuState();
+        const cm = await page.evaluate(() => { gotoView('followups'); renderFollowups(); const b = document.getElementById('cmStartBtn'), q = cmQueue(fuItems(), tcReachOf);
+          const bad = q.calls.filter(c => c.tel !== tcReachOf(c.client).tel || c.items.some(i => i.status !== 'open' || i.kind === 'prospect' || i.client !== c.client)).length;
+          const once = new Set(q.calls.map(c => c.client)).size === q.calls.length;
+          b.click(); const bg = document.getElementById('cmBg'), r = bg && bg.querySelector('.cm-call').getBoundingClientRect();
+          return { shown: !b.hidden, n: +b.querySelector('.cm-n').textContent, calls: q.calls.length, bad, once, open: !!bg && document.body.classList.contains('cm-on'),
+            step: bg && bg.querySelector('.cm-step').textContent, who: bg && bg.querySelector('.cm-who').textContent, first: q.calls[0].client,
+            tel: bg && bg.querySelector('a.cm-call').getAttribute('href') === q.calls[0].tel, h: r ? r.height : 0, ids0: q.calls[0].ids, ids1: q.calls[1] ? q.calls[1].ids : [] }; });
+        ok(cm.shown && cm.n === cm.calls && cm.calls > 1 && !cm.bad && cm.once, `${at}: Call mode counts ${cm.calls} calls, one per client, each open and not a prospect, with their own number`);
+        ok(cm.open && cm.step === `1 of ${cm.calls}` && cm.who === cm.first && cm.tel && cm.h >= 48, `${at}: it opens on ${cm.first} (${cm.step}) with a big Call button on their number`);
+        const st = (ids) => page.evaluate(ids => ids.map(id => { const i = fuItems().find(x => x.id === id); return i.status + ':' + (i.until || ''); }), ids);
+        const tmw = await page.evaluate(() => { const t = typeof fuToday === 'function' ? fuToday() : isoToday(); return new Date(Date.parse(t + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10); });
+        await page.click('#cmBg [data-out="reached"]');
+        await until(ids => ids.every(id => fuItems().find(x => x.id === id).status === 'done') && /^2 of /.test(document.querySelector('#cmBg .cm-step').textContent), cm.ids0);
+        ok((await page.textContent('#cmBg .cm-tally')) === '1 call: 1 reached', `${at}: Reached marks ${cm.first}'s ${cm.ids0.length} follow-up(s) done and the next client comes up`);
+        await page.click('#cmBg [data-out="noanswer"]');
+        await until(ids => ids.every(id => fuItems().find(x => x.id === id).status === 'snoozed'), cm.ids1);
+        ok((await st(cm.ids1)).every(s => s === 'snoozed:' + tmw) && (await page.textContent('#cmBg .cm-tally')) === '2 calls: 1 reached, 1 no answer', `${at}: No answer snoozes them to tomorrow (${tmw})`);
+        await page.click('#cmBg [data-cm="back"]');
+        await until(ids => ids.every(id => fuItems().find(x => x.id === id).status === 'open') && /^2 of /.test(document.querySelector('#cmBg .cm-step').textContent), cm.ids1);
+        await page.click('#cmBg [data-cm="back"]');
+        await until(ids => ids.every(id => fuItems().find(x => x.id === id).status === 'open') && /^1 of /.test(document.querySelector('#cmBg .cm-step').textContent), cm.ids0);
+        ok(await fuState() === fu0, `${at}: Back twice puts both clients' follow-ups back exactly as they were`);
+        const end = await page.evaluate(() => { let k = 0; while (document.querySelector('#cmBg [data-out="skip"]') && k < 500) { document.querySelector('#cmBg [data-out="skip"]').click(); k++; }
+          const bg = document.getElementById('cmBg'); return { k, who: bg.querySelector('.cm-who').textContent, why: bg.querySelector('.cm-why').textContent, step: bg.querySelector('.cm-step').textContent }; });
+        ok(end.k === cm.calls && end.who === 'That’s the list' && end.why === `No calls yet · ${cm.calls} skipped.` && end.step === '', `${at}: Skip through all ${end.k}: "${end.why}"`);
+        ok(await fuState() === fu0, `${at}: skipping marks nothing`);
+        await page.click('#cmBg .cm-x');
+        ok(await page.evaluate(() => !document.getElementById('cmBg') && !document.body.classList.contains('cm-on')), `${at}: Close takes Call mode away`);
         // The messages: a new birthday wording shows an example as you type, fills every birthday's message once saved
         const tp = await page.evaluate(() => { const t = document.getElementById('tcTplBirthday'); t.value = 'Happy birthday, {first}! Thinking of you today.';
           t.dispatchEvent(new Event('input', { bubbles: true })); const eg = document.getElementById('tcEgBirthday').textContent; document.getElementById('tcTplForm').requestSubmit(); return eg; });

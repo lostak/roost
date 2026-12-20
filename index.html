@@ -1059,6 +1059,39 @@ table.ap-mt th.num,table.ap-mt td.num{text-align:right;white-space:nowrap}
   .ap-mt tr.ap-mt-car td.ap-mt-who{padding-left:0}
   .ap-mt tr.ap-mt-mon{background:color-mix(in srgb,var(--primary) 7%,transparent);border-radius:10px}
 }
+/* ==== call mode: begin (the same in Roost and HiStak; the parity golden holds it) ==== */
+.cm-start .cm-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;text-align:center}
+body.cm-on{overflow:hidden}
+.cm-bg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.cm{width:min(460px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:18px;
+  background:var(--surface,#fff);color:var(--on-surface,#171d1d);box-shadow:var(--shadow-2,0 10px 30px rgba(0,0,0,.3))}
+.cm-top{display:flex;align-items:center;gap:10px}
+.cm-top b{font-size:16px}
+.cm-step{flex:1;font-size:13px;font-weight:600;color:var(--on-surface-var)}
+.cm-x{min-width:44px;min-height:44px;padding:0;font-size:18px}
+.cm-card{display:flex;flex-direction:column;gap:8px}
+.cm-tags{display:flex;flex-wrap:wrap;gap:8px}
+.cm-tags .fu-tag{color:var(--accent)}
+.cm-who{margin:0;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
+.cm-why{margin:0;font-size:14.5px;line-height:1.5}
+.cm-more{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5;color:var(--on-surface-var)}
+.cm-amt{font-size:14px;color:var(--on-surface-var)}
+.cm-amt b{font-size:20px;color:var(--on-surface);font-variant-numeric:tabular-nums}
+.cm-dial{display:flex;gap:8px;margin-top:4px}
+.cm-dial .btn{flex:1;min-height:52px;justify-content:center;font-size:16px;font-weight:700;text-decoration:none}
+.cm-dial .cm-txt{flex:0 0 32%}
+.cm-outs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cm-outs .btn{min-height:48px;justify-content:center;font-size:14px}
+.cm-err{margin:0;font-size:13.5px;font-weight:600;color:#b3261e}
+.cm-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.cm-tally{font-size:12.5px;color:var(--on-surface-var);text-align:right}
+@media(max-width:640px){
+  .cm-bg{align-items:stretch;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .cm{width:100%;border-radius:0;padding:14px 16px}
+  .cm-card{flex:1}
+}
+/* ==== call mode: end ==== */
 /* Keep in touch (touch.js): birthdays, years with you, the clients not in touch for a year, and the messages */
 #tcPasteCard,#tcFormCard,#tcListCard{margin-bottom:18px}
 #tcPasteCard[hidden],#tcFormCard[hidden],#tcPreview[hidden],#tcTools [hidden]{display:none}
@@ -3362,6 +3395,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <div class="fu-bar">
           <div class="fu-filters" id="fuFilters" role="group" aria-label="Filter follow-ups"></div>
           <div class="fu-tools">
+            <button class="btn cm-start" id="cmStartBtn" data-cm="start" hidden title="Call mode: one client at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button>
             <label class="fu-showdone"><input type="checkbox" id="fuShowDone" onchange="fuToggleDone()"> Show done &amp; snoozed</label>
             <button class="btn ghost fu-csv" id="fuCsvBtn" onclick="exportFollowupsCsv()" title="Download this list (as filtered) as a spreadsheet you can sort, print or hand to an assistant"><span aria-hidden="true">&#8681;</span> CSV</button>
           </div>
@@ -7495,6 +7529,7 @@ function renderFollowups(){
     ? `<span class="hint">Showing ${fuLimit} of ${rows.length}</span> <button class="btn tonal" style="padding:5px 13px;margin-left:10px" onclick="fuMore()">Show more</button>`
     : (rows.length&&asOf?`<span class="hint">Based on statements through ${fmtDate(asOf)}.</span>`:'');
   const mv=$('#fuMoved'); if(mv) mv.innerHTML=fuMovedHtml();
+  cmSyncStart();
 }
 // Moved, not lost (DATA.followups.moved, from switches.js movedList, the same file as HiStak's): a client whose old
 // policy stopped paying (or was charged back) because Plan changes shows them on a new plan, Medicare Advantage to a
@@ -7533,6 +7568,14 @@ function fuAct(id,action,quiet,restore){
   renderFollowups(); renderWelcome(); renderClientFollowups();
   if(!quiet) fuToast(action==='done'?'Marked done.':action==='snooze'?'Snoozed for 2 weeks.':'Back on the list.',action==='reopen'?null:{id,prev});
 }
+// Call mode's marks (the CALL MODE block): a mark saved here, returning what was there so Back can put it back.
+function fuCallMark(id,m){
+  const all=loadFuState(), prev=all[id]?Object.assign({},all[id]):null, t=isoToday();
+  all[id]=m.action==='done'?{s:'done',at:t}:{s:'snooze',until:fuAddDays(t,m.days),at:t};
+  saveFuState(all); renderFollowups(); renderWelcome(); renderClientFollowups();
+  return Promise.resolve(prev);
+}
+function fuCallRevert(id,prev){ fuAct(id,'undo',true,prev); return Promise.resolve(); }
 function fuUndo(){ const u=_fuUndo; fuHideToast(); if(typeof u==='function') u(); else if(u) fuAct(u.id,'undo',true,u.prev); }
 function fuToast(msg,undo){
   const t=$('#fuToast'); if(!t) return; _fuUndo=undo;
@@ -7681,6 +7724,137 @@ document.addEventListener('click',e=>{
   if(tr){ const p=decodeURIComponent(tr.dataset.pol); _hist.pol=_hist.pol===p?null:p; renderClientHistory();
     if(_hist.pol) scrollToSection('cliHistCard'); }
 });
+
+// ================= CALL MODE =================
+// Call mode (phone first): work the follow-up list one client at a time. Each card says who, why and what's at
+// stake, with one big Call button (and Text); after the call one tap says how it went and the next client comes up:
+// Reached marks their follow-ups done, Left a voicemail snoozes them 3 days, No answer 1 day (they come back
+// tomorrow), Skip leaves them as they are. Back undoes the last one. At the end: what you got through, and how many
+// on the list have no phone number yet. Only clients with a phone number (Keep in touch) are called; prospects stay
+// on Prospects. A client with several follow-ups is one call. This block is the same in Roost and HiStak (the
+// parity golden holds it); each app saves the marks its own way (fuCallMark / fuCallRevert in its follow-ups section).
+const CM_OUT={
+  reached:{label:'Reached',ic:'&#10003;',mark:{action:'done'}},
+  voicemail:{label:'Left a voicemail',ic:'&#9993;&#65038;',mark:{action:'snooze',days:3}},
+  noanswer:{label:'No answer',ic:'&#8635;',mark:{action:'snooze',days:1}},
+  skip:{label:'Skip',ic:'&#8594;',mark:null}
+};
+const CM_ORDER=['reached','voicemail','noanswer','skip'];
+// The calls to make, in the list's own order (most urgent first): open follow-ups, not prospects, whose client has a
+// phone number; one call per client (its follow-ups' ids and kinds together, the amounts added up). no_phone: how many
+// clients on the list have no number yet.
+function cmQueue(items,reachOf){
+  const by=new Map(), none=new Set();
+  for(const it of items||[]){
+    if(!it||it.status!=='open'||it.kind==='prospect'||!it.client) continue;
+    const r=reachOf(it.client);
+    if(!r||!r.tel){ none.add(it.client); continue; }
+    let c=by.get(it.client);
+    if(!c){ c={client:it.client,ids:[],kinds:[],items:[],amount:0,phone_fmt:r.phone_fmt||'',tel:r.tel,sms:r.sms||''}; by.set(it.client,c); }
+    c.ids.push(it.id); c.items.push(it); if(!c.kinds.includes(it.kind)) c.kinds.push(it.kind);
+    if(it.amount>0) c.amount=Math.round((c.amount+it.amount)*100)/100;
+  }
+  return {calls:[...by.values()],no_phone:none.size};
+}
+// How it went, added up: "4 calls: 2 reached, 1 voicemail, 1 no answer · 1 skipped"
+function cmTally(log){
+  const n={reached:0,voicemail:0,noanswer:0,skip:0};
+  for(const l of log||[]) if(Object.prototype.hasOwnProperty.call(n,l.out)) n[l.out]++;
+  const made=n.reached+n.voicemail+n.noanswer, pl=(k,w,ws)=>`${k} ${k===1?w:ws}`;
+  const parts=[n.reached?`${n.reached} reached`:'',n.voicemail?pl(n.voicemail,'voicemail','voicemails'):'',n.noanswer?`${n.noanswer} no answer`:''].filter(Boolean);
+  const text=(made?`${pl(made,'call','calls')}: ${parts.join(', ')}`:'No calls yet')+(n.skip?` · ${n.skip} skipped`:'');
+  return {made,reached:n.reached,voicemail:n.voicemail,noanswer:n.noanswer,skipped:n.skip,text};
+}
+// Why this call, in plain words (no links: the card is for calling)
+function cmWhy(it){
+  const d=fmtDate(it.date);
+  if(it.kind==='ma_window') return `New Medicare Advantage written ${d}: a check-in call keeps it past day 90${it.days_left!=null?` (${it.days_left<=0?'last day':it.days_left+' day'+(it.days_left===1?'':'s')+' left'})`:''}.`;
+  if(it.kind==='chargeback') return `Charged back ${d} with no replacement on file. Find out what happened; a rewrite earns a fresh commission.`;
+  if(it.kind==='lapse') return `Last residual ${d}, nothing has replaced it. Save the policy or write a new one.`;
+  if(it.kind==='cross_sell') return `Has ${it.family||'coverage'} but no ${it.missing||'common line'}. An easy review conversation.`;
+  return it.why||'A call on your list.';
+}
+let CM=null;
+function cmCount(){ return cmQueue(fuItems(),tcReachOf).calls.length; }
+// the Follow-ups page's "Call mode" button: shown with the number of calls when there are any
+function cmSyncStart(){
+  const b=document.getElementById('cmStartBtn'); if(!b) return;
+  const n=cmCount(); b.hidden=!n;
+  const l=b.querySelector('.cm-n'); if(l) l.textContent=String(n);
+}
+function cmOpen(){
+  const q=cmQueue(fuItems(),tcReachOf);
+  CM={calls:q.calls,no_phone:q.no_phone,i:0,log:[],busy:false,err:''};
+  let bg=document.getElementById('cmBg');
+  if(!bg){ bg=document.createElement('div'); bg.id='cmBg'; bg.className='cm-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-label','Call mode'); document.body.appendChild(bg); }
+  document.body.classList.add('cm-on');
+  cmRender();
+  const f=bg.querySelector('.cm-call')||bg.querySelector('[data-cm="close"]'); if(f) f.focus({preventScroll:true});
+}
+function cmClose(){
+  const bg=document.getElementById('cmBg'); if(bg) bg.remove();
+  document.body.classList.remove('cm-on'); CM=null; cmSyncStart();
+}
+function cmCardHtml(c){
+  const it=c.items[0], k=FU_KINDS[it.kind]||FU_KINDS.cross_sell;
+  const tags=c.kinds.map(x=>`<span class="fu-tag">${(FU_KINDS[x]||FU_KINDS.cross_sell).tag}</span>`).join('');
+  const more=c.items.slice(1).map(x=>`<li>${esc(cmWhy(x))}</li>`).join('');
+  return `<div class="cm-card">
+    <div class="cm-tags">${tags}</div>
+    <h2 class="cm-who">${esc(c.client)}</h2>
+    <p class="cm-why">${esc(cmWhy(it))}</p>${more?`<ul class="cm-more">${more}</ul>`:''}
+    ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${c.kinds.length===1&&k.amt?k.amt:'at stake'}</div>`:''}
+    <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}</div>
+  </div>
+  <div class="cm-outs" role="group" aria-label="How did it go?">${CM_ORDER.map(o=>`<button class="btn ${o==='reached'?'':'ghost'} cm-out" data-cm="out" data-out="${o}"><span aria-hidden="true">${CM_OUT[o].ic}</span> ${CM_OUT[o].label}</button>`).join('')}</div>`;
+}
+function cmDoneHtml(){
+  const T=cmTally(CM.log), np=CM.no_phone;
+  return `<div class="cm-card cm-end">
+    <h2 class="cm-who">${CM.calls.length?'That&rsquo;s the list':'No one to call'}</h2>
+    <p class="cm-why">${CM.calls.length?esc(T.text)+'.':'No follow-up on your list has a phone number yet.'}</p>
+    ${np?`<p class="cm-why">${np} client${np===1?'':'s'} on the list ${np===1?'has':'have'} no phone number yet.</p>`:''}
+    <div class="cm-dial">${np?`<button class="btn tonal" data-cm="phones">Add phone numbers</button>`:''}<button class="btn" data-cm="close">Close</button></div>
+  </div>`;
+}
+function cmRender(){
+  const bg=document.getElementById('cmBg'); if(!bg||!CM) return;
+  const end=CM.i>=CM.calls.length, T=cmTally(CM.log);
+  bg.innerHTML=`<div class="cm">
+    <div class="cm-top"><b>Call mode</b><span class="cm-step">${end?'':`${CM.i+1} of ${CM.calls.length}`}</span><button class="btn ghost cm-x" data-cm="close" aria-label="Close call mode">&#10005;</button></div>
+    ${end?cmDoneHtml():cmCardHtml(CM.calls[CM.i])}
+    ${CM.err?`<p class="cm-err" role="alert">${esc(CM.err)}</p>`:''}
+    <div class="cm-foot">${CM.log.length?`<button class="btn ghost" data-cm="back">&#8249; Back</button>`:'<span></span>'}<span class="cm-tally" aria-live="polite">${CM.log.length?esc(T.text):''}</span></div>
+  </div>`;
+}
+// one tap after the call: mark every follow-up of this client, remember what each was, then the next client
+async function cmOut(out){
+  if(!CM||CM.busy||CM.i>=CM.calls.length||!CM_OUT[out]) return;
+  const c=CM.calls[CM.i], m=CM_OUT[out].mark, prev=[];
+  CM.busy=true; CM.err='';
+  try{ if(m) for(const id of c.ids) prev.push({id,prev:await fuCallMark(id,m)}); }
+  catch(e){ for(const p of prev.reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{}); CM.busy=false; CM.err='Could not save that. Please try again.'; cmRender(); return; }
+  CM.log.push({client:c.client,out,prev}); CM.i++; CM.busy=false; cmRender();
+}
+// Back: the last client again, their follow-ups put back as they were
+async function cmBack(){
+  if(!CM||CM.busy||!CM.log.length) return;
+  CM.busy=true; CM.err='';
+  const l=CM.log.pop();
+  for(const p of l.prev.slice().reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{});
+  CM.i--; CM.busy=false; cmRender();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-cm]'); if(!b) return;
+  const a=b.dataset.cm;
+  if(a==='start'){ e.preventDefault(); cmOpen(); }
+  else if(a==='close'){ e.preventDefault(); cmClose(); }
+  else if(a==='out'){ e.preventDefault(); cmOut(b.dataset.out); }
+  else if(a==='back'){ e.preventDefault(); cmBack(); }
+  else if(a==='phones'){ e.preventDefault(); cmClose(); gotoView('touch'); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CM) cmClose(); });
+// ================= CALL MODE end =================
 
 // ================= TAXES (1099 self-employed estimate, 2025) =================
 const TAX2025={ std:{single:15000,mfj:30000,hoh:22500}, ssBase:176100,

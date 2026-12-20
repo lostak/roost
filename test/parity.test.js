@@ -38,7 +38,7 @@ const UPDATE = process.argv.includes('--update');
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js',
   'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'lite.js', 'test/lite-mode.test.js',
-  'test/touch.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
+  'test/touch.test.js', 'test/callmode.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
 // Summary sections left out, and why.
 const EXCLUDED = {
   generated: 'the time the summary was built',
@@ -73,6 +73,16 @@ for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, 
   const block = page && (page.match(/\/\* ==== lite mode: begin[\s\S]*?lite mode: end ==== \*\//) || [])[0];
   if (!block) throw new Error('parity: the lite mode CSS block is missing');
   actual.sources['lite mode CSS'] = sha(block).slice(0, 32);
+}
+
+// Call mode (test/callmode.test.js): the page block and its styles, the same in Roost's index.html and HiStak's app.js / app.css.
+{
+  const files = ['app.js', 'app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));
+  const js = files.map(t => (t.match(/\/\/ ================= CALL MODE =================[\s\S]*?\/\/ ================= CALL MODE end =================/) || [])[0]).find(Boolean);
+  const css = files.map(t => (t.match(/\/\* ==== call mode: begin[\s\S]*?call mode: end ==== \*\//) || [])[0]).find(Boolean);
+  if (!js || !css) throw new Error('parity: the call mode block or its CSS is missing');
+  actual.sources['call mode script'] = sha(js).slice(0, 32);
+  actual.sources['call mode CSS'] = sha(css).slice(0, 32);
 }
 
 // ---- the demo book's summary ----
