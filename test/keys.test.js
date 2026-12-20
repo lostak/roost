@@ -49,7 +49,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   ok(/app\.on\("web-contents-created"[\s\S]{0,200}wc\.on\("context-menu"[\s\S]{0,200}menus\.contextMenu\(params, hotkeys\)[\s\S]{0,120}\.popup\(/.test(main), 'every window (the dashboard and the year-end report) shows it on right-click');
   ok(/Menu\.setApplicationMenu\(Menu\.buildFromTemplate\(menus\.appMenu\(\)\)\)/.test(main), 'main.js installs the app menu');
   ok(/require\(path\.join\(CORE, "hotkeys\.js"\)\)/.test(main) && /"hotkeys\.js"/.test(sync), 'the app ships hotkeys.js in core/ and loads it from there');
-  ok(pkg.build.files.includes('menu.js'), 'menu.js is packaged');
+  ok(require('../desktop/scripts/pkgcheck').isPacked('menu.js', pkg.build.files), 'menu.js is packaged');
   ok(/Reload statements[\s\S]{0,120}Hotkeys\.refresh\(\)/.test(main), 'the tray\'s Reload statements refreshes in place too');
 }
 
