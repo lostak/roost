@@ -922,6 +922,11 @@ async function openPage(browser, book, width, errors, scheme) {
       ok(!(await page.evaluate(() => document.body.classList.contains('dark'))), `${at}: the page follows the light system theme`);
       await page.route('**/api/referrals', r => r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'the server could not save it' }) }));
       await page.evaluate(() => gotoView('welcome'));
+      if (width <= 640) {   // a phone opens Home with each section folded to its heading; the label opens it
+        ok(await page.evaluate(() => document.getElementById('welRef').classList.contains('wel-fold') && document.getElementById('welRefLab').getAttribute('aria-expanded') === 'false'), `${at}: Home's referrals card starts folded on a phone`);
+        await page.click('#welRefLab');
+        ok(await page.evaluate(() => !document.getElementById('welRef').classList.contains('wel-fold')), `${at}: a tap on its label opens it`);
+      }
       const btn = page.locator('#welRef button.rh-done').first();
       ok(await btn.count() === 1, `${at}: Home's referrals card has a Thanked / Asked button`);
       await btn.click();

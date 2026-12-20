@@ -1167,10 +1167,19 @@ table.ap-mt th.num,table.ap-mt td.num{text-align:right;white-space:nowrap}
 .ag-k-t65{--ag-c:#d9822b}.ag-k-app{--ag-c:#2e8bc0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
 .ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}
 #view-agenda .mon-foot a{color:var(--primary);font-weight:600}
+/* Home: a section label folds its card to the heading and first line (folded by default on a phone) */
+.wel-sectlab.fold-tog{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:16px;margin-bottom:6px;cursor:pointer;user-select:none;border-radius:8px}
+.wel-sectlab.fold-tog::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
+.wel-sectlab.fold-tog[aria-expanded="false"]::after{transform:rotate(-45deg)}
+.wel-sectlab.fold-tog[hidden]{display:none}
+.wel-sectlab.fold-tog:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.card.wel-fold > :not(.rh-head):not(.rh-top){display:none!important}
+.card.wel-fold .rh-top{margin-bottom:0}
+@media(prefers-reduced-motion:reduce){.wel-sectlab.fold-tog::after{transition:none}}
 /* Home: the week ahead */
 .wel-ag{padding:16px 18px}
 .wel-ag[hidden],#welAgLab[hidden]{display:none}
-.wel-ag .ag-strip{margin:12px 0 4px}
+.wel-ag .ag-strip{margin:12px 0 10px}
 .wel-ag .ag-dchip{width:auto;flex:1 0 44px;min-height:62px}
 .wel-ag .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
 .wel-ag .rh-foot a:hover,.wel-ag .rh-foot a:focus-visible{text-decoration:underline}
@@ -12815,11 +12824,12 @@ function agClick(e){
 // ---- Home: the week ahead (DATA.agenda.home) ----
 // Seven day chips and what's late or due this week, to-dos first. Hidden when the week is empty.
 function agHomeHtml(D){
-  const H=D.home, rows=agRows(D).filter(i=>i.late||i.days<7);
-  const top=H.late?`${H.late} late · ${H.week} to do this week`:H.week?`${H.week} to do in the next 7 days`:'Nothing to do this week: the days worth knowing are below';
-  return `<div class="rh-head"><h3>The week ahead</h3><a class="rh-open agh-open" href="#/agenda">Agenda <span aria-hidden="true">&rarr;</span></a></div>`
-    +`<p class="rh-top">${esc(top)}</p><div class="ag-strip" role="group" aria-label="The next seven days">${agStripHtml(D,rows,7,true)}</div>`
-    +`<ul class="sch-list">${H.rows.map(r=>`<li class="sch-row"><a class="rdh-go agh-go" href="#/${esc(r.view)}" data-id="${esc(r.id)}">${rdPill(r.late?'late':r.task&&r.days<=1?'due':r.task?'todo':'ok',r.when)}<span class="sch-who"><b>${esc(r.title)}</b><small>${esc((D.kinds||{})[r.kind]||'')}</small></span></a></li>`).join('')}</ul>`
+  const H=D.home, all=D.items||[], rows=agRows(D).filter(i=>i.late||i.days<7);
+  const top=H.late?`${H.late} late · ${H.week} to do this week`:H.week?`${H.week} to do in the next 7 days`:'Nothing to do this week';
+  const items=H.rows.map(r=>all.find(i=>i.id===r.id)).filter(Boolean);
+  return `<div class="rh-head"><h3>${esc(top)}</h3><a class="rh-open agh-open" href="#/agenda">Agenda <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<div class="ag-strip" role="group" aria-label="The next seven days">${agStripHtml(D,rows,7,true)}</div>`
+    +`<ul class="ag-list">${items.map(i=>agRowHtml(i,all.indexOf(i))).join('')}</ul>`
     +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.</p>`:'');
 }
 function renderAgHome(){
@@ -12834,10 +12844,29 @@ function renderAgHome(){
   const box=document.getElementById('welAg'); if(!box) return;
   box.addEventListener('click',e=>{
     const dc=e.target.closest('.ag-dchip[data-day]'); if(dc){ gotoView('agenda'); agJump(dc.dataset.day); return; }
-    const a=e.target.closest('a.agh-go, a.agh-open'); if(!a) return; e.preventDefault();
-    if(a.classList.contains('agh-open')) return gotoView('agenda');
-    const D=agData(), i=(D.items||[]).find(x=>x.id===a.dataset.id); if(i) agOpen(i); else gotoView('agenda');
+    const row=e.target.closest('a.ag-go[data-n]'); if(row){ e.preventDefault(); agOpen((agData().items||[])[Number(row.dataset.n)]); return; }
+    const a=e.target.closest('a.agh-open'); if(!a) return; e.preventDefault(); gotoView('agenda');
   });
+})();
+// ---- Home on a phone: each section after the week ahead folds to its heading and first line ----
+// The section label is the switch (a button for touch, keyboard and screen readers). Folded by default on a phone,
+// open on a wider screen; what you choose is kept in this browser. Nothing in a card is lost: unfolding shows it all.
+const WEL_FOLD=['Ap','Rd','Sc','T6','Rv','Pq','Tc','Ref'];
+function welFoldState(){ try{ return JSON.parse(localStorage.getItem(APP_TAG+'HomeFold')||'{}')||{}; }catch(e){ return {}; } }
+function welFoldSet(k,folded){
+  const lab=document.getElementById('wel'+k+'Lab'), box=document.getElementById('wel'+k); if(!lab||!box) return;
+  box.classList.toggle('wel-fold',folded); lab.setAttribute('aria-expanded',folded?'false':'true');
+}
+(function welFoldInit(){
+  const phone=!!(window.matchMedia&&window.matchMedia('(max-width:640px)').matches), saved=welFoldState();
+  for(const k of WEL_FOLD){
+    const lab=document.getElementById('wel'+k+'Lab'), box=document.getElementById('wel'+k); if(!lab||!box) continue;
+    lab.classList.add('fold-tog'); lab.setAttribute('role','button'); lab.setAttribute('tabindex','0'); lab.setAttribute('aria-controls','wel'+k);
+    welFoldSet(k,typeof saved[k]==='boolean'?saved[k]:phone);
+    const flip=()=>{ const f=!box.classList.contains('wel-fold'), st=welFoldState(); st[k]=f; try{ localStorage.setItem(APP_TAG+'HomeFold',JSON.stringify(st)); }catch(e){} welFoldSet(k,f); };
+    lab.addEventListener('click',flip);
+    lab.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } });
+  }
 })();
 // Printed, the list is every row, not the first page.
 window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!_agAll){ _agAll=true; renderAgenda(); } });

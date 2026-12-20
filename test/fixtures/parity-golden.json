@@ -34,7 +34,7 @@
   "test/touch.test.js": "76faf8f623a9db166f64cdca8bb13867",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "48776c2e73f50a6826e1dd02202359a3",
-  "test/agenda-page.test.js": "62adc9fc494e7913c52235cdc852eae2",
+  "test/agenda-page.test.js": "cf150d10a094014472daa9f708a0a98d",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "8ac6a964df8601273b40273f37ea018b",
   "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
