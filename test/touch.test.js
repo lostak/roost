@@ -84,6 +84,23 @@ const T0 = '2026-12-18';
   eq(sanitizeState({ c: { ['__proto__']: { b: '01-01' } } }), { c: {} }, 'no prototype keys');
 }
 
+// ---- a note on a touch (what was said on a call, Call mode's Reached) ----
+{
+  const id = clientId('SAMPLE, ALICE');
+  let s = applyAction(null, { action: 'log', id, kind: 'checkin', via: 'call', note: '  Asked about <b>dental</b>;\n call back in Jan  ' }, T0).state;
+  eq(s.c[id].t, [{ d: T0, k: 'checkin', v: 'call', n: 'Asked about b dental /b ; call back in Jan' }], 'the note is kept on the touch: one line, trimmed, no markup');
+  s = applyAction(s, { action: 'log', id, kind: 'other', via: 'text', note: '   ' }, T0).state;
+  ok(!('n' in s.c[id].t[1]), 'a blank note is no note');
+  const long = applyAction(null, { action: 'log', id, kind: 'checkin', via: 'call', note: 'x'.repeat(500) }, T0).state.c[id].t[0].n;
+  ok(long.length === K.NOTE_MAX && K.NOTE_MAX === 140, `a note is one short line (${K.NOTE_MAX} characters at most)`);
+  throws(() => applyAction(null, { action: 'log', id, kind: 'checkin', via: 'call', note: 5 }, T0), /a note is text/, 'a note that is not text is refused');
+  // Undo (restore) keeps the note; a saved state keeps it; a junk one is tidied
+  const was = JSON.parse(JSON.stringify(s.c[id]));
+  eq(applyAction(applyAction(s, { action: 'remove', id, i: 0 }, T0).state, { action: 'restore', id, rec: was }, T0).state.c[id], was, 'Undo puts the note back with its touch');
+  eq(sanitizeState({ c: { [id]: { t: [{ d: T0, k: 'checkin', v: 'call', n: 7 }, { d: T0, k: 'other', v: 'call', n: ' a  b ' }] } } }).c[id].t,
+    [{ d: T0, k: 'checkin', v: 'call' }, { d: T0, k: 'other', v: 'call', n: 'a b' }], 'a saved note that is not text is dropped; one that is gets tidied');
+}
+
 // ---- the book ----
 // Policies as aggregate's lifecycle rows. TODAY is Friday, Dec 18, 2026.
 const TODAY = '2026-12-18';
@@ -105,6 +122,17 @@ const POLS = [
 const A = clientId('ADAMS, ALICE'), B = clientId('BAKER, BOB'), C = clientId('CRUZ, CARLA'), E = clientId('EVANS, EVE'), F = clientId('FOX, FRED');
 const build = (state, extra) => buildTouch(state, POLS, Object.assign({ today: TODAY, asOf: '2026-12-11' }, extra || {}));
 const set = (st, id, b) => applyAction(st, { action: 'birthday', id, b }, TODAY).state;
+{
+  // the client's history shows each touch's note; last_note is the newest touch with one
+  let s = applyAction(null, { action: 'log', id: A, kind: 'checkin', via: 'call', date: '2026-10-02', note: 'Happy with the plan' }, TODAY).state;
+  s = applyAction(s, { action: 'log', id: A, kind: 'other', via: 'text', date: '2026-11-20' }, TODAY).state;
+  s = applyAction(s, { action: 'log', id: A, kind: 'checkin', via: 'call', date: '2026-12-01', note: 'Wants a dental quote' }, TODAY).state;
+  s = applyAction(s, { action: 'log', id: A, kind: 'other', via: 'email', date: '2026-11-25' }, TODAY).state;
+  const a = build(s).clients.find(c => c.id === A);
+  eq(a.history.map(h => [h.d, h.v, h.n]), [['2026-12-01', 'call', 'Wants a dental quote'], ['2026-11-25', 'email', null], ['2026-11-20', 'text', null], ['2026-10-02', 'call', 'Happy with the plan']], 'newest first, each with its note (or none)');
+  eq(a.last_note, { d: '2026-12-01', n: 'Wants a dental quote', v: 'call' }, 'the newest note');
+  eq(build(null).clients.find(c => c.id === A).last_note, null, 'no note: null');
+}
 {
   const D0 = build(null);
   eq(D0.clients.map(c => c.client), ['ADAMS, ALICE', 'BAKER, BOB', 'CRUZ, CARLA', 'EVANS, EVE', 'FOX, FRED'], 'every client with a policy in force, by name; a charged-back one is not');

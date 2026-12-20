@@ -1089,6 +1089,8 @@ body.cm-on{overflow:hidden}
   .cm-dial .cm-call,.cm-dial .cm-txt{display:inline-flex}
   .cm-num{display:none}
 }
+.cm-note{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var)}
+.cm-note input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--outline-var,rgba(127,127,127,.4));background:var(--surface-1);color:var(--on-surface);font:inherit;font-size:15px}
 .cm-outs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cm-outs .btn{min-height:48px;justify-content:center;font-size:14px}
 .cm-err{margin:0;font-size:13.5px;font-weight:600;color:#b3261e}
@@ -1143,6 +1145,10 @@ body.cm-on{overflow:hidden}
 .tch-row{display:flex;align-items:center;gap:8px}
 .tch-row > .rdh-go{flex:1 1 auto;min-width:0}
 .tch-txt{display:none;flex:0 0 auto;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:var(--primary-container);color:var(--on-primary-container);text-decoration:none;font-size:18px}
+/* the newest note on a touch (what was said on a call) */
+.tc-note{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--on-surface);overflow-wrap:anywhere}
+.tc-note span{color:var(--on-surface-var)}
+.tc-cli-reach .tc-note{flex-basis:100%}
 /* Call / Text on the other pages and the client page */
 .tc-cli-reach{margin:-4px 0 16px}
 .fu-acts:has(.tc-any){flex-wrap:wrap}
@@ -7792,9 +7798,10 @@ function cmCount(){ return cmQueue(fuItems(),tcReachOf).calls.length; }
 function cmHomeOn(){ return cmCount()>0&&!!(window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches); }
 // a client reached: Keep in touch logs the call (a check-in for a client not in touch for a year); what the record was
 // is kept so Back can put it back. null when they aren't in Keep in touch or it couldn't be saved.
-async function cmTouch(name){
+async function cmTouch(name,note){
   const D=tcData(), c=(D.clients||[]).find(x=>x.client===name); if(!c) return null;
-  const raw=tcRaw(c), j=await tcPost({action:'log',id:c.id,kind:c.quiet?'checkin':'other',via:'call'},'',null,()=>{});
+  const body={action:'log',id:c.id,kind:c.quiet?'checkin':'other',via:'call'}; if(note) body.note=note;
+  const raw=tcRaw(c), j=await tcPost(body,'',null,()=>{});
   return j?{id:c.id,raw}:null;
 }
 async function cmUntouch(t){ if(t) await tcPost({action:'restore',id:t.id,rec:t.raw},'',null,()=>{}); }
@@ -7828,6 +7835,7 @@ function cmCardHtml(c){
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${c.kinds.length===1&&k.amt?k.amt:'at stake'}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
   </div>
+  <label class="cm-note"><span>Note, kept in Keep in touch when you tap Reached</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)"></label>
   <div class="cm-outs" role="group" aria-label="How did it go?">${CM_ORDER.map(o=>`<button class="btn ${o==='reached'?'':'ghost'} cm-out" data-cm="out" data-out="${o}"><span aria-hidden="true">${CM_OUT[o].ic}</span> ${CM_OUT[o].label}</button>`).join('')}</div>`;
 }
 function cmDoneHtml(){
@@ -7852,11 +7860,11 @@ function cmRender(){
 // one tap after the call: mark every follow-up of this client, remember what each was, then the next client
 async function cmOut(out){
   if(!CM||CM.busy||CM.i>=CM.calls.length||!CM_OUT[out]) return;
-  const c=CM.calls[CM.i], m=CM_OUT[out].mark, prev=[];
+  const c=CM.calls[CM.i], m=CM_OUT[out].mark, prev=[], ni=document.getElementById('cmNote'), note=ni?ni.value.trim().slice(0,140):'';
   CM.busy=true; CM.err='';
   try{ if(m) for(const id of c.ids) prev.push({id,prev:await fuCallMark(id,m)}); }
   catch(e){ for(const p of prev.reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{}); CM.busy=false; CM.err='Could not save that. Please try again.'; cmRender(); return; }
-  const touch=out==='reached'?await cmTouch(c.client).catch(()=>null):null;
+  const touch=out==='reached'?await cmTouch(c.client,note).catch(()=>null):null;
   CM.log.push({client:c.client,out,prev,touch}); CM.i++; CM.busy=false; cmRender();
 }
 // Back: the last client again, their follow-ups put back as they were
@@ -12512,7 +12520,7 @@ function tcFill(tpl,ctx){
   }).replace(/ +([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();
 }
 // A client's record as saved, for Undo.
-function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; const t=(c.history||[]).slice().reverse().map(e=>e.y?{d:e.d,k:e.k,v:e.v,y:e.y}:{d:e.d,k:e.k,v:e.v}); if(t.length) o.t=t; return o; }
+function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; const t=(c.history||[]).slice().reverse().map(e=>Object.assign({d:e.d,k:e.k,v:e.v},e.y?{y:e.y}:{},e.n?{n:e.n}:{})); if(t.length) o.t=t; return o; }
 
 // ---- phone numbers: a US number as its 10 digits, as touch.js keeps it (normPhone), and shown as (303) 555-1234 ----
 function tcPhoneDigits(s){
@@ -12540,9 +12548,14 @@ function tcReachAny(name){
 }
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
-  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}</div>`;
   const c=(tcData().clients||[]).find(x=>x.client===name);
-  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button></div>`:'';
+  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}${c?tcNoteHtml(c):''}</div>`;
+  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${tcNoteHtml(c)}</div>`:'';
+}
+// the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
+function tcNoteHtml(c){
+  const n=c&&c.last_note; if(!n||!n.n) return '';
+  return `<p class="tc-note"><span>${esc(fmtDate(n.d))}${(tcData().vias||{})[n.v]?`, ${esc(String(tcData().vias[n.v]).toLowerCase())}`:''}:</span> &ldquo;${esc(n.n)}&rdquo;</p>`;
 }
 
 // ---- pasting a list of birthdays and phone numbers: each line's name, month-day (a year is dropped) and number, matched to a client ----
@@ -12844,7 +12857,7 @@ function tcCliRow(D,c){
     tcViaSelect('log',c.id,`Log a touch: ${c.client}`,'Log a touch&hellip;'),
     `<button class="btn ghost" type="button" data-act="bday" data-id="${esc(c.id)}" aria-label="${c.b?'Change':'Add'} the birthday: ${nm}">${c.b?'Birthday':'Add birthday'}</button>`];
   return `<li class="tc-row tc-${c.quiet?'open':'done'}" data-id="${esc(c.id)}">${pill}<div class="tc-main"><b class="tc-name">${tcCli(c.client)}</b>`
-    +`<span class="tc-sub">${sub.join(' &middot; ')}</span><p class="tc-line${c.quiet?' due':''}">${last}</p></div>${key}<div class="tc-acts">${acts.join('')}</div></li>`;
+    +`<span class="tc-sub">${sub.join(' &middot; ')}</span><p class="tc-line${c.quiet?' due':''}">${last}</p>${tcNoteHtml(c)}</div>${key}<div class="tc-acts">${acts.join('')}</div></li>`;
 }
 function tcMonthsHtml(D){
   const M=D.months||[], top=Math.max(1,...M.map(m=>Math.max(m.birthdays,m.anniv)));

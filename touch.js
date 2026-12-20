@@ -29,6 +29,7 @@ const BEHIND_DAYS = 14;           // a birthday or anniversary missed stays on t
 const WEEK_DAYS = 7;
 const QUIET_DAYS = 365;           // no touch for longer than this: due a check-in
 const MAX_CLIENTS = 5000, MAX_LOG = 24, TPL_MAX = 600, BULK_MAX = 3000, HOME_MAX = 4;
+const NOTE_MAX = 140;   // a touch's note (what was said on a call): one short line
 const ID_RE = /^[a-f0-9]{12}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MD_RE = /^(\d{2})-(\d{2})$/;
@@ -134,6 +135,7 @@ const reach = (p, body) => (PHONE_RE.test(String(p || '')) ? { phone: p, phone_f
 function sanitizeEntry(v, today) {
   if (!isObj(v) || !validDate(v.d) || !own(KINDS, String(v.k)) || !own(VIAS, String(v.v))) return null;
   const e = { d: v.d, k: String(v.k), v: String(v.v) };
+  const n = typeof v.n === 'string' ? cleanText(v.n, NOTE_MAX) : ''; if (n) e.n = n;
   if (OCCASIONS.includes(e.k)) {
     const y = Number(v.y); if (!Number.isInteger(y) || y < 2000 || y > 2200) return null;
     e.y = y;
@@ -201,8 +203,9 @@ function resolveId(o, msg) {
  *   details    {client | id, b?, p?}   a client's birthday and phone number: only the ones sent change ('' clears)
  *   birthdays  {list: [{client | id, b?, p?}]}   many at once (a pasted list, or its Undo: '' clears; a line with
  *              neither clears the birthday); returns n, how many clients changed
- *   log        {client | id, kind, via, y?, date?}   a touch: kind birthday | anniv (with y, the occasion's year; a
- *              second mark for the same occasion replaces the first; via skip skips it) | checkin | other
+ *   log        {client | id, kind, via, y?, date?, note?}   a touch: kind birthday | anniv (with y, the occasion's year; a
+ *              second mark for the same occasion replaces the first; via skip skips it) | checkin | other; note: what
+ *              was said, one short line (NOTE_MAX characters, tidied)
  *   remove     {id, i}                 take one touch off a client's log (by its place in the log)
  *   restore    {id, rec}               Undo: put a client's record back as it was (none removes them)
  *   template   {kind, text}            a message template (empty: back to the default)
@@ -271,6 +274,7 @@ function applyAction(state, o, today) {
   let d = today;
   if (o.date != null && o.date !== '') { need(validDate(o.date) && o.date >= '2000-01-01', 'the date must be a date'); need(o.date <= today, 'the date can’t be in the future'); d = o.date; }
   const e = { d, k: kind, v: via };
+  if (o.note != null) { need(typeof o.note === 'string', 'a note is text'); const n = cleanText(o.note, NOTE_MAX); if (n) e.n = n; }
   if (OCCASIONS.includes(kind)) {
     const y = Number(o.y);
     need(Number.isInteger(y) && y >= Y - 1 && y <= Y + 1, 'which year’s ' + (kind === 'birthday' ? 'birthday' : 'anniversary'));
@@ -347,7 +351,8 @@ function buildTouch(state, pols, opts) {
     let years = 0;
     if (since) { years = Y - Number(since.slice(0, 4)); if (today < onYear(since.slice(5), Y)) years--; }
     // the last touch: one logged here (not a skip), an annual review that reached them, or a new policy written
-    let last = null, lastHow = '';
+    let last = null, lastHow = '', note = null;
+    for (const e of log) if (e.n && (!note || e.d >= note.d)) note = { d: e.d, n: e.n, v: e.v };
     for (const e of log) if (e.v !== 'skip' && (!last || e.d >= last)) { last = e.d; lastHow = e.v; }
     for (const e of (Array.isArray(rv[id]) ? rv[id] : [])) if (e && REVIEW_TOUCH.includes(e.o) && validDate(e.d) && e.d <= today && (!last || e.d > last)) { last = e.d; lastHow = 'review'; }
     if (c.lastAdv && c.lastAdv <= today && (!last || c.lastAdv > last)) { last = c.lastAdv; lastHow = 'sale'; }
@@ -359,9 +364,9 @@ function buildTouch(state, pols, opts) {
     if (rec.b) { bNext = onYear(rec.b, Y); if (bNext < today) bNext = onYear(rec.b, Y + 1); }
     const C = { id, client: c.client, first, name, lines: LINE_ORDER.filter(f => c.fams.has(f)).concat([...c.fams].filter(f => !LINE_ORDER.includes(f)).sort()),
       carriers: [...c.carriers].sort(), policies: c.active, residual_year: round2(c.residual_year), since, years: since ? years : null,
-      b: rec.b || null, phone: rec.p || null, phone_fmt: rec.p ? fmtPhone(rec.p) : null, birthday_next: bNext, last_touch: last, last_how: lastHow, quiet, quiet_days: last ? days(last, today) : null,
+      b: rec.b || null, phone: rec.p || null, phone_fmt: rec.p ? fmtPhone(rec.p) : null, birthday_next: bNext, last_touch: last, last_how: lastHow, last_note: note, quiet, quiet_days: last ? days(last, today) : null,
       touches_year: log.filter(e => e.v !== 'skip' && e.d > yearAgo).length,
-      history: log.map((e, i) => ({ i, d: e.d, k: e.k, v: e.v, y: e.y || null, label: entryLabel(e) })).reverse(),
+      history: log.map((e, i) => ({ i, d: e.d, k: e.k, v: e.v, y: e.y || null, n: e.n || null, label: entryLabel(e) })).reverse(),
       msg_checkin: fillTemplate(tpl.checkin, { first, name, years: since ? years : 0, since }) };
     const rc = reach(rec.p, C.msg_checkin); C.tel = rc ? rc.tel : null; C.sms = rc ? rc.sms : null;
     out.clients.push(C);
@@ -434,4 +439,4 @@ function touchHome(D) {
 
 module.exports = { buildTouch, touchHome, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
   normPhone, fmtPhone, telHref, smsHref,
-  KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, entryLabel, shortY };
+  KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, NOTE_MAX, entryLabel, shortY };
