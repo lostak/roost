@@ -266,6 +266,12 @@ eq([fmtPhone('123'), telHref(''), smsHref(null, 'x')], ['', '', ''], 'no links f
   const hr = D.home.rows.find(r => r.cid === A);
   eq([hr.tel, hr.sms], [oa.tel, oa.sms], 'Home’s row calls or texts too');
   eq(D.totals.with_phone, 2, 'numbers on file counted');
+  eq(D.reach['ADAMS, ALICE'], { phone: '3035551234', phone_fmt: '(303) 555-1234', tel: 'tel:+13035551234', sms: 'sms:+13035551234' }, 'other pages reach a client by name: a plain text, no message');
+  eq(Object.keys(D.reach).sort(), ['ADAMS, ALICE', 'BAKER, BOB'], 'only the clients with a number');
+  const gone = applyAction(ph, { action: 'details', client: 'DIAZ, DAN', p: '7205550111' }, TODAY).state;
+  const DG = build(gone);
+  ok(!DG.clients.some(c => c.client === 'DIAZ, DAN') && DG.reach['DIAZ, DAN'] && DG.reach['DIAZ, DAN'].tel === 'tel:+17205550111', 'a client no longer in force keeps their number for a save call (Retention)');
+  ok(!build(applyAction(null, { action: 'details', client: 'NOBODY, NED', p: '7205550112' }, TODAY).state).reach['NOBODY, NED'], 'a number for a name not on the statements reaches no page');
   ok(!JSON.stringify(ph).match(/ADAMS|ALICE|BAKER/), 'still no name in what’s saved');
 }
 // speed: a big book (thousands of clients) builds in well under a second

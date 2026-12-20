@@ -332,7 +332,10 @@ function buildTouch(state, pols, opts) {
     by.set(p.client, c);
   }
   const out = { today, as_of: asOf, kinds: KINDS, vias: VIAS, done_labels: DONE, templates: tpl, default_templates: DEFAULT_TPL,
-    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], months: [], totals: null, home: null };
+    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], months: [], totals: null, home: null, reach: {} };
+  // every client on the statements with a number kept (in force or not: a lapse's save call too), by name, for Call and
+  // Text on the other pages (Follow-ups, Annual reviews, Retention, the client page); a plain text there, no message
+  for (const c of by.values()) { const r = st.c[clientId(c.client)]; if (r && r.p) out.reach[c.client] = reach(r.p, ''); }
   const viaYear = {};
   for (const k of Object.keys(VIAS)) if (k !== 'skip') viaYear[k] = 0;
   let touchesYear = 0;
