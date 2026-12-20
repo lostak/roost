@@ -74,16 +74,69 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
     eq([c[7], !!c[4]], [want ? String(want) : '', !want], `${c[2]}: ${want} on the chip${want ? '' : ', and nothing to jump to'}`);
   }
   const home = P.agHomeHtml(AG);
-  ok(home.includes('<h3>The week ahead</h3>') && home.includes('href="#/agenda"'), 'Home: The week ahead, opening Agenda');
+  ok(home.startsWith(`<div class="rh-head"><h3>${AG.home.late} late · ${AG.home.week} to do this week</h3><a class="rh-open agh-open" href="#/agenda">`), 'Home: the heading says how many are late and to do this week, and opens Agenda');
   eq((home.match(/class="ag-dchip/g) || []).length, 7, 'Home: a week of day chips');
-  eq([...home.matchAll(/data-id="([a-f0-9]{12})"/g)].map(m => m[1]), AG.home.rows.map(r => r.id), 'Home: the rows agenda.js picked, in order');
-  ok(home.includes(`${AG.home.late} late · ${AG.home.week} to do this week`), 'Home: how many are late and to do this week');
+  const ns = [...home.matchAll(/<a class="ag-go" href="[^"]+" data-n="(\d+)"/g)].map(m => Number(m[1]));
+  eq(ns.map(k => AG.items[k].id), AG.home.rows.map(r => r.id), 'Home: the rows agenda.js picked, in order, each pointing at its agenda item');
+  ok(ns.every(k => home.includes(P.agRowHtml(AG.items[k], k))), 'Home: the rows look like the Agenda page’s (late pill, kind, detail)');
+  ok(AG.home.more ? home.includes(`And ${AG.home.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.`) : !home.includes('rh-foot'), 'Home: the rest is a tap away on Agenda');
+  const quiet = JSON.parse(JSON.stringify(AG)); quiet.home = { count: 0, late: 0, week: 0, rows: [], more: 0 };
+  ok(P.agHomeHtml(quiet).includes('<h3>Nothing to do this week</h3>'), 'Home: a quiet week says so');
+  const soon = JSON.parse(JSON.stringify(AG)); soon.home.late = 0;
+  ok(P.agHomeHtml(soon).includes(`<h3>${soon.home.week} to do in the next 7 days</h3>`), 'Home: nothing late, just the week’s count');
 }
 {
   const STAMP = Date.UTC(2026, 11, 20, 9);
   const { toIcs } = require('../agenda.js');
   eq(P.agIcs(AG.items, 'Roost', STAMP), toIcs(AG, { app: 'Roost', stamp: STAMP }), 'the calendar file the page saves is agenda.js’s');
   ok(/agIcs\(rows,APP_TAG==='histak'\?'HiStak':'Roost'\)/.test(block), 'named for the app it comes from');
+}
+
+// ---- Home on a phone: section labels fold their cards ----
+{
+  const code = cut(JS, 'const WEL_FOLD=', '// Printed, the list');
+  ok(code.length > 500, 'the page has the Home fold script');
+  const mk = id => { const cl = new Set(), at = {}, on = {};
+    return { id, attrs: at, on, classList: { add: c => cl.add(c), contains: c => cl.has(c), toggle: (c, f) => { f ? cl.add(c) : cl.delete(c); } },
+      setAttribute: (k, v) => { at[k] = String(v); }, getAttribute: k => at[k], addEventListener: (t, f) => { on[t] = f; }, has: c => cl.has(c) }; };
+  const run = (phone, saved) => {
+    const els = {}, st = {};
+    if (saved) st[(HISTAK ? 'histak' : 'roost') + 'HomeFold'] = JSON.stringify(saved);
+    const ls = { getItem: k => (k in st ? st[k] : null), setItem: (k, v) => { st[k] = String(v); } };
+    const keys = new Function(`${code}; return WEL_FOLD;`.replace('(function welFoldInit', 'return WEL_FOLD;(function welFoldInit'))();
+    for (const k of keys) { els['wel' + k] = mk('wel' + k); els['wel' + k + 'Lab'] = mk('wel' + k + 'Lab'); }
+    const document = { getElementById: id => els[id] || null };
+    const window = { matchMedia: q => ({ matches: phone && q === '(max-width:640px)' }) };
+    new Function('document', 'window', 'localStorage', 'APP_TAG', code)(document, window, ls, HISTAK ? 'histak' : 'roost');
+    return { els, keys, st };
+  };
+  const ph = run(true);
+  eq(ph.keys, ['Ap', 'Rd', 'Sc', 'T6', 'Rv', 'Pq', 'Tc', 'Ref'], 'every Home section after the week ahead folds (Money on the table stays open)');
+  for (const k of ph.keys) {
+    const lab = ph.els['wel' + k + 'Lab'];
+    eq([lab.attrs.role, lab.attrs.tabindex, lab.attrs['aria-controls'], lab.attrs['aria-expanded'], lab.has('fold-tog')], ['button', '0', 'wel' + k, 'false', true], `${k}: the label is a button for its card, folded on a phone`);
+    ok(ph.els['wel' + k].has('wel-fold'), `${k}: the card is folded`);
+  }
+  const lab = ph.els.welRdLab;
+  lab.on.click();
+  eq([lab.attrs['aria-expanded'], ph.els.welRd.has('wel-fold')], ['true', false], 'a tap opens the card');
+  eq(JSON.parse(ph.st[(HISTAK ? 'histak' : 'roost') + 'HomeFold']), { Rd: false }, 'and the choice is kept');
+  let stopped = false; lab.on.keydown({ key: 'Enter', preventDefault: () => { stopped = true; } });
+  eq([lab.attrs['aria-expanded'], stopped], ['false', true], 'Enter folds it again');
+  lab.on.keydown({ key: ' ', preventDefault: () => {} });
+  eq(lab.attrs['aria-expanded'], 'true', 'so does Space');
+  lab.on.keydown({ key: 'a', preventDefault: () => { throw new Error('no'); } });
+  eq(lab.attrs['aria-expanded'], 'true', 'other keys do nothing');
+  const wide = run(false);
+  ok(wide.keys.every(k => !wide.els['wel' + k].has('wel-fold') && wide.els['wel' + k + 'Lab'].attrs['aria-expanded'] === 'true'), 'on a wider screen every card starts open');
+  const back = run(true, { Rv: false, Sc: true });
+  eq([back.els.welRv.has('wel-fold'), back.els.welSc.has('wel-fold'), back.els.welAp.has('wel-fold')], [false, true, true], 'a saved choice wins over the phone default');
+  const bad = run(true); // a broken saved value falls back to the default
+  ok(bad.keys.every(k => bad.els['wel' + k].has('wel-fold')), 'nothing saved: folded on a phone');
+  ok(CSS.includes('.card.wel-fold > :not(.rh-head):not(.rh-top){display:none!important}'), 'a folded card keeps only its heading and first line');
+  ok(/\.wel-sectlab\.fold-tog\{[^}]*min-height:44px/.test(CSS), 'the label is a 44px touch target');
+  ok(CSS.includes('.wel-sectlab.fold-tog[hidden]{display:none}'), 'an empty section’s label stays hidden (display:flex would show it)');
+  for (const k of ph.keys) ok(PAGE.includes(`id="wel${k}Lab"`) && PAGE.includes(`id="wel${k}"`), `Home has the ${k} label and card`);
 }
 
 // ---- wiring ----
