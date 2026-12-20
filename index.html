@@ -4727,7 +4727,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
             </form>
           </div>
         </div>
-        <p class="hint mon-foot">How it works: a client is anyone with a policy in force on your statements. The day they became your client is the first initial commission on any of their policies; a client whose first policy is older than your statements has no such day here. A birthday or a client anniversary shows from 90 days ahead and, unless you mark it, stays 14 days after (a belated card still counts). <b>Not in touch</b> means nothing for more than a year: no touch logged here, no annual review that reached them on <a href="#/reviews" data-go="reviews">Annual reviews</a>, and no new policy written for them. A card, call, text, email or visit you mark is a touch; a skip isn&rsquo;t. What you keep here is saved with your settings: each client by a coded id rather than their name, a birthday as the month and day only (never the year), a phone number you add (US, 10 digits), and your messages. On a phone, a client with a number has <b>Text</b>, with the message already written in, and <b>Call</b>.</p>
+        <p class="hint mon-foot">How it works: a client is anyone with a policy in force on your statements. The day they became your client is the first initial commission on any of their policies; a client whose first policy is older than your statements has no such day here. A birthday or a client anniversary shows from 90 days ahead and, unless you mark it, stays 14 days after (a belated card still counts). <b>Not in touch</b> means nothing for more than a year: no touch logged here, no annual review that reached them on <a href="#/reviews" data-go="reviews">Annual reviews</a>, and no new policy written for them. A card, call, text, email or visit you mark is a touch; a skip isn&rsquo;t. What you keep here is saved with your settings: each client by a coded id rather than their name, a birthday as the month and day only (never the year), a phone number you add (US, 10 digits), and your messages. On a phone, a client with a number has <b>Text</b>, with the message already written in, and <b>Call</b>; tapping one marks the touch for you (Undo in the message if you didn&rsquo;t send it).</p>
       </section>
 
       <!-- CLIENTS -->
@@ -12523,6 +12523,12 @@ function tcLog(c,via){
   const kind=c.quiet?'checkin':'other', label=((tcData().vias||{})[via]||via).toLowerCase();
   return tcPost({action:'log',id:c.id,kind,via},`${c.name}: ${label} logged.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'));
 }
+// Log the touch a Text or Call link starts: an open birthday or anniversary is marked; a client gets a touch logged.
+function tcAutoLog(id,via){
+  const D=tcData(), o=(D.upcoming||[]).find(x=>x.id===id);
+  if(o) return o.status==='open'?tcMark(o,via):null;
+  const c=tcClient(D,id); return c?tcLog(c,via):null;
+}
 async function tcCopy(text,what){
   let done=false;
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); done=true; } }catch(e){}
@@ -12713,6 +12719,9 @@ function tcClick(e){
   const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
   const cli=e.target.closest('a.tc-cli'); if(cli){ e.preventDefault(); tcOpenClient(cli); return; }   // Back returns here
   const sb=e.target.closest('#tcShow button[data-k]'); if(sb){ tcPick(sb.dataset.k); return; }
+  // Text or Call on a row: the phone opens it, and the touch is logged here (a birthday or anniversary marked texted or
+  // called; a client, a check-in), with Undo in the toast for one you didn't send
+  const ln=e.target.closest('.tc-row a.tc-txt, .tc-row a.tc-call'); if(ln){ tcAutoLog(ln.closest('.tc-row').dataset.id,ln.classList.contains('tc-txt')?'text':'call'); return; }
   const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
   const act=b.dataset.act, D=tcData();
   if(act==='paste') return tcOpenPaste();
@@ -12781,7 +12790,10 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 (function wireTcHome(){
   // a line opens the list at it; the header link opens the page
   const box=document.getElementById('welTc'); if(!box) return;
-  box.addEventListener('click',e=>{ const a=e.target.closest('a.tch-go, a.tch-open'); if(!a) return; e.preventDefault();   // Text (a.tch-txt) goes to the phone's messages
+  box.addEventListener('click',e=>{
+    // Text beside a row: the phone's messages open, and the birthday or anniversary is marked texted (Undo in the toast)
+    const t=e.target.closest('a.tch-txt'); if(t){ const g=t.closest('li')&&t.closest('li').querySelector('a.tch-go'); if(g) tcAutoLog(g.dataset.id,'text'); return; }
+    const a=e.target.closest('a.tch-go, a.tch-open'); if(!a) return; e.preventDefault();
     gotoView('touch'); if(a.dataset.id) tcFocus(a.dataset.id); else tcPick('soon'); });
 })();
 

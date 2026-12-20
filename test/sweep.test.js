@@ -879,6 +879,33 @@ async function openPage(browser, book, width, errors, scheme) {
           return { n: lis.length, rows: H.rows.length, ok: lis.every((li, i) => { const a = li.querySelector('a.tch-txt'); return H.rows[i].sms ? !!a && a.getAttribute('href') === H.rows[i].sms : !a; }),
             withTxt: lis.filter(li => li.querySelector('a.tch-txt')).length }; });
         ok(tchm && tchm.n === tchm.rows && tchm.ok && tchm.withTxt >= 1 && tchm.withTxt < tchm.n, `${at}: Home's week has Text on the ${tchm && tchm.withTxt} with a number, none on the rest`);
+        // Tapping Text or Call logs the touch (the phone opens the link; here the link is stopped): an open birthday is
+        // marked texted, a client not in touch gets a call logged, Home's Text marks its birthday; Undo takes each back
+        await page.evaluate(() => { window.__stopTel = e => { if (e.target.closest && e.target.closest('a.tc-txt, a.tc-call, a.tch-txt')) e.preventDefault(); }; window.addEventListener('click', window.__stopTel); gotoView('touch'); tcPick('soon'); });
+        const tx = await page.evaluate(() => { const o = DATA.touch.upcoming.find(x => x.status === 'open' && x.tel && x.in >= 0);
+          document.querySelector(`#tcList .tc-row[data-id="${o.id}"] a.tc-txt`).click(); return o.id; });
+        await until(id => { const o = DATA.touch.upcoming.find(x => x.id === id); return !!o && o.status === 'done'; }, tx);
+        const tx2 = await page.evaluate(id => { const o = DATA.touch.upcoming.find(x => x.id === id); return { v: o.done.v, toast: document.getElementById('fuToastMsg').textContent }; }, tx);
+        ok(tx2.v === 'text' && /: texted\.$/.test(tx2.toast), `${at}: Text on a birthday marks it texted (${tx2.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => { const o = DATA.touch.upcoming.find(x => x.id === id); return !!o && o.status === 'open'; }, tx);
+        ok(await tcState() === tc0, `${at}: Undo puts it back to do`);
+        const cl = await page.evaluate(() => { tcPick('quiet'); _tcAll = true; renderTouch(); const c = DATA.touch.clients.find(x => x.quiet && x.tel && document.querySelector(`#tcList .tc-row[data-id="${x.id}"]`));
+          const n = (c.history || []).length; document.querySelector(`#tcList .tc-row[data-id="${c.id}"] a.tc-call`).click(); return { id: c.id, n }; });
+        await until(x => (DATA.touch.clients.find(c => c.id === x.id).history || []).length === x.n + 1, cl);
+        const cl2 = await page.evaluate(id => { const h = DATA.touch.clients.find(c => c.id === id).history[0]; return { k: h.k, v: h.v, toast: document.getElementById('fuToastMsg').textContent }; }, cl.id);
+        ok(cl2.k === 'checkin' && cl2.v === 'call' && /: call logged\.$/.test(cl2.toast), `${at}: Call on a client not in touch logs a check-in call (${cl2.toast})`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(x => (DATA.touch.clients.find(c => c.id === x.id).history || []).length === x.n, cl);
+        ok(await tcState() === tc0, `${at}: Undo takes the call off`);
+        const hx = await page.evaluate(() => { const H = DATA.touch.home, r = H.rows.find(x => x.sms); renderTcHome();
+          const li = [...document.querySelectorAll('#welTc .tch-row')].find(l => l.querySelector('a.tch-go').dataset.id === r.id); li.querySelector('a.tch-txt').click(); return r.id; });
+        await until(id => { const o = DATA.touch.upcoming.find(x => x.id === id); return !!o && o.status === 'done' && o.done.v === 'text'; }, hx);
+        ok(true, `${at}: Home's Text marks that birthday texted`);
+        await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
+        await until(id => { const o = DATA.touch.upcoming.find(x => x.id === id); return !!o && o.status === 'open'; }, hx);
+        ok(await tcState() === tc0, `${at}: and Undo puts it back`);
+        await page.evaluate(() => { window.removeEventListener('click', window.__stopTel); _tcAll = false; tcPick('soon'); });
         // Call / Text on the other pages, from the numbers kept here: the client page (or Add a phone number), Annual
         // reviews and Follow-ups; every link is that client's own number
         const ot = await page.evaluate(() => {
