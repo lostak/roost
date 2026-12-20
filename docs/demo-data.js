@@ -329,14 +329,17 @@ const DEMO_TOUCH = (() => {
   let st = null;
   const act = o => { st = applyAction(st, o, today).state; };
   const list = [];
+  // made-up numbers only: 555-0100 to 555-0199 is set aside for fiction; most clients have one, every fourth doesn't
+  const tel = i => (i % 4 === 1 ? {} : { p: `${i % 2 ? '720' : '303'}555${String(100 + (i % 100)).padStart(4, '0')}` });
+  const add = (c, i, b) => list.push(Object.assign({ id: c.id }, b ? { b } : {}, tel(i)));
   people.forEach((c, i) => {
-    if (i === 0) return list.push({ id: c.id, b: md(today) });
-    if (i === 1) return list.push({ id: c.id, b: md(ago(-2)) });
-    if (i === 2) return list.push({ id: c.id, b: md(ago(-5)) });
-    if (i === 3) return list.push({ id: c.id, b: md(ago(3)) });
-    if (i === 4) return list.push({ id: c.id, b: md(ago(4)) });
-    if (i % 5 === 3) return;   // no birthday on file yet
-    list.push({ id: c.id, b: `${String((i * 7) % 12 + 1).padStart(2, '0')}-${String((i * 11) % 28 + 1).padStart(2, '0')}` });
+    if (i === 0) return add(c, i, md(today));
+    if (i === 1) return add(c, i, md(ago(-2)));
+    if (i === 2) return add(c, i, md(ago(-5)));
+    if (i === 3) return add(c, i, md(ago(3)));
+    if (i === 4) return add(c, i, md(ago(4)));
+    if (i % 5 === 3) { if (i % 4 !== 1) add(c, i, null); return; }   // no birthday on file yet (a number, mostly)
+    add(c, i, `${String((i * 7) % 12 + 1).padStart(2, '0')}-${String((i * 11) % 28 + 1).padStart(2, '0')}`);
   });
   if (list.length) act({ action: 'birthdays', list });
   if (people[4]) act({ action: 'log', id: people[4].id, kind: 'birthday', via: 'card', y: Number(ago(4).slice(0, 4)), date: ago(6) });

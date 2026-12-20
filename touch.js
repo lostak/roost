@@ -15,7 +15,10 @@
 // year; any other touch can be logged on a client too. Each reason has a message template with {first} (their first
 // name), {name}, {years} ("5 years") and {since} ("March 2021"), filled in for each client, ready to copy.
 //
-// Saved state: { c: { <client id>: { b?: 'MM-DD', t?: [ { d: 'YYYY-MM-DD', k: kind, v: via, y?: year } ] } },
+// A phone number the agent keeps for a client (typed in, or pasted with the birthdays) makes each reason one tap on a
+// phone: Call (tel:) or Text with the message already written (sms:). US numbers, 10 digits, kept as digits only.
+//
+// Saved state: { c: { <client id>: { b?: 'MM-DD', p?: '3035551234', t?: [ { d: 'YYYY-MM-DD', k: kind, v: via, y?: year } ] } },
 //   tpl?: { birthday?, anniv?, checkin? } }. A client is a short opaque id (the same hash of the name as reviews.js),
 // so no name sits in the saved state; only a template that differs from the default is kept.
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
@@ -29,6 +32,7 @@ const MAX_CLIENTS = 5000, MAX_LOG = 24, TPL_MAX = 600, BULK_MAX = 3000, HOME_MAX
 const ID_RE = /^[a-f0-9]{12}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MD_RE = /^(\d{2})-(\d{2})$/;
+const PHONE_RE = /^[2-9]\d{2}[2-9]\d{6}$/;   // a US number: area code and exchange never start with 0 or 1
 const KINDS = { birthday: 'Birthday', anniv: 'Years with you', checkin: 'Check-in', other: 'Touch' };
 const OCCASIONS = ['birthday', 'anniv'];
 const VIAS = { card: 'Card', call: 'Call', text: 'Text', email: 'Email', visit: 'Visit', skip: 'Skipped' };
@@ -109,6 +113,23 @@ function fillTemplate(tpl, ctx) {
   }).replace(/ +([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
+// ---- phone numbers ----
+// A typed or pasted US number as its 10 digits, or null: "(303) 555-1234", "303.555.1234", "+1 303 555 1234" and
+// "1-303-555-1234 ext 12" all give '3035551234' (an extension is dropped: a text can't reach one).
+function normPhone(s) {
+  const t = String(s == null ? '' : s).replace(/\s*(?:x|ext\.?|extension)\s*\d{1,6}\s*$/i, '');
+  if (/[^\d\s().+\-]/.test(t)) return null;
+  let d = t.replace(/\D/g, '');
+  if (d.length === 11 && d[0] === '1') d = d.slice(1);
+  return PHONE_RE.test(d) ? d : null;
+}
+const fmtPhone = p => (PHONE_RE.test(String(p || '')) ? `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}` : '');
+const telHref = p => (PHONE_RE.test(String(p || '')) ? `tel:+1${p}` : '');
+// A text with the message written in: "sms:+1...?&body=" opens it ready to send on Android and on an iPhone alike.
+const smsHref = (p, body) => (PHONE_RE.test(String(p || '')) ? `sms:+1${p}` + (body ? `?&body=${encodeURIComponent(body)}` : '') : '');
+// What a row needs to call or text a client: null with no number on file.
+const reach = (p, body) => (PHONE_RE.test(String(p || '')) ? { phone: p, phone_fmt: fmtPhone(p), tel: telHref(p), sms: smsHref(p, body) } : null);
+
 // ---- saved state ----
 function sanitizeEntry(v, today) {
   if (!isObj(v) || !validDate(v.d) || !own(KINDS, String(v.k)) || !own(VIAS, String(v.v))) return null;
@@ -130,8 +151,9 @@ function sanitizeRecord(r) {
   if (!isObj(r)) return null;
   const o = {};
   if (validMD(r.b)) o.b = String(r.b);
+  if (typeof r.p === 'string' && PHONE_RE.test(r.p)) o.p = r.p;
   const t = sanitizeLog(r.t); if (t.length) o.t = t;
-  return o.b || o.t ? o : null;
+  return o.b || o.p || o.t ? o : null;
 }
 const lastDate = r => (r.t && r.t.length ? r.t[r.t.length - 1].d : '');
 function sanitizeState(state) {
@@ -142,8 +164,8 @@ function sanitizeState(state) {
     if (!ID_RE.test(k) || !own(state.c, k)) continue;
     const r = sanitizeRecord(state.c[k]); if (r) keep.push([k, r]);
   }
-  // thousands of clients over the years: keep the ones with a birthday, then the ones touched most lately
-  if (keep.length > MAX_CLIENTS) keep.sort((a, b) => (!!b[1].b - !!a[1].b) || (lastDate(b[1]) < lastDate(a[1]) ? -1 : 1)).splice(MAX_CLIENTS);
+  // thousands of clients over the years: keep the ones with a birthday or a number, then the ones touched most lately
+  if (keep.length > MAX_CLIENTS) keep.sort((a, b) => (!!(b[1].b || b[1].p) - !!(a[1].b || a[1].p)) || (lastDate(b[1]) < lastDate(a[1]) ? -1 : 1)).splice(MAX_CLIENTS);
   for (const [k, r] of keep) out.c[k] = r;
   if (isObj(state.tpl)) {
     const tpl = {};
@@ -158,6 +180,14 @@ function sanitizeState(state) {
 }
 const isEmptyState = st => !st || ((!isObj(st.c) || !Object.keys(st.c).length) && (!isObj(st.tpl) || !Object.keys(st.tpl).length));
 function need(cond, msg) { if (!cond) throw new Error(msg); }
+const kept = r => !!(r.b || r.p || (r.t && r.t.length));
+// A phone field from the page: '' clears it; anything else must be a US number.
+function phoneIn(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (s === '') return '';
+  const p = normPhone(s); need(p, 'a phone number is 10 digits, with the area code');
+  return p;
+}
 function resolveId(o, msg) {
   let id = String(o.id || '');
   if (!ID_RE.test(id) && o.client != null) { const nm = cleanText(o.client, 120); need(nm, msg || 'pick the client'); id = clientId(nm); }
@@ -167,8 +197,10 @@ function resolveId(o, msg) {
 
 /**
  * Apply one change from the agent (returns { state, id?, n?, entry? } with a new, tidied state; throws on bad input).
- *   birthday   {client | id, b}        set a client's birthday ('MM-DD'), or clear it (b: '')
- *   birthdays  {list: [{client | id, b}]}   many at once (a pasted list, or its Undo: b '' clears); returns n, how many changed
+ *   birthday   {client | id, b, p?}    set a client's birthday ('MM-DD'), or clear it (b: ''); with p, their phone too
+ *   details    {client | id, b?, p?}   a client's birthday and phone number: only the ones sent change ('' clears)
+ *   birthdays  {list: [{client | id, b?, p?}]}   many at once (a pasted list, or its Undo: '' clears; a line with
+ *              neither clears the birthday); returns n, how many clients changed
  *   log        {client | id, kind, via, y?, date?}   a touch: kind birthday | anniv (with y, the occasion's year; a
  *              second mark for the same occasion replaces the first; via skip skips it) | checkin | other
  *   remove     {id, i}                 take one touch off a client's log (by its place in the log)
@@ -197,12 +229,14 @@ function applyAction(state, o, today) {
     let n = 0;
     for (const x of o.list) {
       need(isObj(x), 'each birthday needs a client and a day');
-      const id = resolveId(x), b = String(x.b == null ? '' : x.b);
-      need(b === '' || validMD(b), 'a birthday is a month and a day');
+      const id = resolveId(x), hasP = x.p != null, hasB = x.b != null || !hasP;
+      const b = String(x.b == null ? '' : x.b), p = hasP ? phoneIn(x.p) : null;
+      need(!hasB || b === '' || validMD(b), 'a birthday is a month and a day');
       const r = st.c[id] || {};
-      if ((r.b || '') !== b) n++;
-      if (b) { room(id); r.b = b; st.c[id] = r; }
-      else { delete r.b; if (r.t && r.t.length) st.c[id] = r; else delete st.c[id]; }
+      if ((hasB && (r.b || '') !== b) || (hasP && (r.p || '') !== p)) n++;
+      if (hasB) { if (b) r.b = b; else delete r.b; }
+      if (hasP) { if (p) r.p = p; else delete r.p; }
+      if (kept(r)) { room(id); st.c[id] = r; } else delete st.c[id];
     }
     return { state: sanitizeState(st), n };
   }
@@ -216,15 +250,18 @@ function applyAction(state, o, today) {
     const r = st.c[id], i = Number(o.i);
     need(r && r.t && Number.isInteger(i) && i >= 0 && i < r.t.length, 'nothing to remove');
     r.t.splice(i, 1); if (!r.t.length) delete r.t;
-    if (!r.b && !r.t) delete st.c[id];
+    if (!kept(r)) delete st.c[id];
     return { state: sanitizeState(st), id };
   }
-  if (action === 'birthday') {
-    const b = String(o.b == null ? '' : o.b);
+  if (action === 'birthday' || action === 'details') {
+    const hasB = action === 'birthday' || o.b != null, hasP = o.p != null;
+    need(hasB || hasP, 'nothing to change');
+    const b = String(o.b == null ? '' : o.b), p = hasP ? phoneIn(o.p) : null;
+    need(!hasB || b === '' || validMD(b), 'a birthday is a month and a day');
     const r = st.c[id] || {};
-    if (b === '') delete r.b;
-    else { need(validMD(b), 'a birthday is a month and a day'); room(id); r.b = b; }
-    if (r.b || (r.t && r.t.length)) st.c[id] = r; else delete st.c[id];
+    if (hasB) { if (b) r.b = b; else delete r.b; }
+    if (hasP) { if (p) r.p = p; else delete r.p; }
+    if (kept(r)) { room(id); st.c[id] = r; } else delete st.c[id];
     return { state: sanitizeState(st), id };
   }
   need(action === 'log', 'unknown action');
@@ -319,10 +356,11 @@ function buildTouch(state, pols, opts) {
     if (rec.b) { bNext = onYear(rec.b, Y); if (bNext < today) bNext = onYear(rec.b, Y + 1); }
     const C = { id, client: c.client, first, name, lines: LINE_ORDER.filter(f => c.fams.has(f)).concat([...c.fams].filter(f => !LINE_ORDER.includes(f)).sort()),
       carriers: [...c.carriers].sort(), policies: c.active, residual_year: round2(c.residual_year), since, years: since ? years : null,
-      b: rec.b || null, birthday_next: bNext, last_touch: last, last_how: lastHow, quiet, quiet_days: last ? days(last, today) : null,
+      b: rec.b || null, phone: rec.p || null, phone_fmt: rec.p ? fmtPhone(rec.p) : null, birthday_next: bNext, last_touch: last, last_how: lastHow, quiet, quiet_days: last ? days(last, today) : null,
       touches_year: log.filter(e => e.v !== 'skip' && e.d > yearAgo).length,
       history: log.map((e, i) => ({ i, d: e.d, k: e.k, v: e.v, y: e.y || null, label: entryLabel(e) })).reverse(),
       msg_checkin: fillTemplate(tpl.checkin, { first, name, years: since ? years : 0, since }) };
+    const rc = reach(rec.p, C.msg_checkin); C.tel = rc ? rc.tel : null; C.sms = rc ? rc.sms : null;
     out.clients.push(C);
     // this client's birthday and anniversary, from BEHIND_DAYS ago to AHEAD_DAYS ahead
     const occ = [];
@@ -334,10 +372,10 @@ function buildTouch(state, pols, opts) {
     for (const o of occ) {
       const mark = log.filter(e => e.k === o.kind && e.y === o.y).pop() || null;
       const status = !mark ? 'open' : mark.v === 'skip' ? 'skipped' : 'done';
-      const ctx = { first, name, years: o.n || (since ? years : 0), since };
+      const ctx = { first, name, years: o.n || (since ? years : 0), since }, msg = fillTemplate(tpl[o.kind], ctx), rc = reach(rec.p, msg);
       out.upcoming.push({ id: hash12(`${o.kind}|${id}|${o.y}`), kind: o.kind, cid: id, client: c.client, first, name, date: o.d, y: o.y, in: days(today, o.d),
         years: o.n || null, since, lines: C.lines, status, done: mark ? { d: mark.d, v: mark.v, label: DONE[mark.v] } : null,
-        missed: status === 'open' && o.d < today, msg: fillTemplate(tpl[o.kind], ctx) });
+        missed: status === 'open' && o.d < today, msg, phone: rc ? rc.phone : null, phone_fmt: rc ? rc.phone_fmt : null, tel: rc ? rc.tel : null, sms: rc ? rc.sms : null });
     }
   }
   out.clients.sort((a, b) => (a.client < b.client ? -1 : a.client > b.client ? 1 : 0));
@@ -357,7 +395,7 @@ function buildTouch(state, pols, opts) {
 
   // the numbers
   const U = out.upcoming, open = U.filter(o => o.status === 'open');
-  const T = { clients: C.length, with_birthday: C.filter(c => c.b).length, known_since: C.filter(c => c.since).length,
+  const T = { clients: C.length, with_birthday: C.filter(c => c.b).length, with_phone: C.filter(c => c.phone).length, known_since: C.filter(c => c.since).length,
     reached: C.filter(c => !c.quiet).length, quiet: C.filter(c => c.quiet).length, reached_pct: 0,
     today: open.filter(o => o.in === 0).length, week: open.filter(o => o.in >= 0 && o.in <= WEEK_DAYS).length,
     week_birthdays: open.filter(o => o.in >= 0 && o.in <= WEEK_DAYS && o.kind === 'birthday').length,
@@ -379,7 +417,7 @@ function touchHome(D) {
   const T = D.totals;
   const rank = o => (o.in >= 0 ? 0 : 1);
   const rows = open.slice().sort((a, b) => rank(a) - rank(b) || (rank(a) ? b.in - a.in : a.in - b.in) || (a.client < b.client ? -1 : 1)).slice(0, HOME_MAX)
-    .map(o => ({ id: o.id, cid: o.cid, kind: o.kind, client: o.client, in: o.in, date: o.date,
+    .map(o => ({ id: o.id, cid: o.cid, kind: o.kind, client: o.client, in: o.in, date: o.date, tel: o.tel, sms: o.sms,
       tag: o.in === 0 ? 'Today' : o.in === 1 ? 'Tomorrow' : o.in > 0 ? `In ${o.in} days` : 'Missed',
       text: o.kind === 'birthday' ? (o.in === 0 ? 'Birthday today' : o.in > 0 ? `Birthday ${short(o.date)}` : `Birthday was ${short(o.date)}: a belated card`)
         : (o.in < 0 ? `${yearsText(o.years).replace(/^a /, '1 ')} with you on ${short(o.date)}: a late thank-you` : `${yearsText(o.years).replace(/^a /, '1 ')} with you ${o.in === 0 ? 'today' : 'on ' + short(o.date)}`) }));
@@ -392,4 +430,5 @@ function touchHome(D) {
 }
 
 module.exports = { buildTouch, touchHome, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
+  normPhone, fmtPhone, telHref, smsHref,
   KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, entryLabel, shortY };

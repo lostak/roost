@@ -4,7 +4,8 @@
 // Synthetic names and dates only. Run: node test/touch.test.js
 const assert = require('assert');
 const K = require('../touch.js');
-const { buildTouch, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear, DEFAULT_TPL, MAX_LOG } = K;
+const { buildTouch, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear, DEFAULT_TPL, MAX_LOG,
+  normPhone, fmtPhone, telHref, smsHref } = K;
 const { clientId: reviewId, applyAction: reviewLog } = require('../reviews.js');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -213,6 +214,59 @@ const set = (st, id, b) => applyAction(st, { action: 'birthday', id, b }, TODAY)
   ok(S.clients.length > 50 && S.totals.with_birthday > 40 && S.totals.today >= 1 && S.totals.week >= 2 && S.totals.missed >= 1 && S.totals.done >= 1 && S.home, 'the demo book has birthdays today, this week, missed and sent, and a Home card');
   ok(S.upcoming.every(o => o.in >= -14 && o.in <= 90) && S.upcoming.every((o, i, a) => !i || a[i - 1].date <= o.date), 'the list is in date order, inside the window');
   ok(!JSON.stringify(demo.DEMO_TOUCH).match(/[A-Z]{3,}, [A-Z]/), 'no client name in the demo’s saved state');
+}
+// ---- phone numbers: Call and Text in one tap ----
+eq(['(303) 555-1234', '303.555.1234', '303-555-1234', '3035551234', '+1 303 555 1234', '1 (303) 555-1234', '303-555-1234 ext 12', '303 555 1234 x9'].map(normPhone),
+  Array(8).fill('3035551234'), 'a US number in any common form is its 10 digits (an extension dropped)');
+eq(['555-1234', '103-555-1234', '303-155-1234', '2-303-555-1234', '303 555 12345', 'call 303 555 1234', '', null].map(normPhone), Array(8).fill(null),
+  'no area code, an area code or exchange starting 0/1, a non-US 11 digits, too many digits or words: not a number');
+eq([fmtPhone('3035551234'), telHref('3035551234'), smsHref('3035551234', 'Hi Alice, how are you? 50% & more'), smsHref('3035551234', '')],
+  ['(303) 555-1234', 'tel:+13035551234', 'sms:+13035551234?&body=Hi%20Alice%2C%20how%20are%20you%3F%2050%25%20%26%20more', 'sms:+13035551234'],
+  'shown as (303) 555-1234; Call is tel:+1…, Text is sms:+1… with the message written in (encoded)');
+eq([fmtPhone('123'), telHref(''), smsHref(null, 'x')], ['', '', ''], 'no links for a number that isn’t one');
+{
+  let st = applyAction(null, { action: 'details', id: A, p: '(303) 555-1234' }, TODAY).state;
+  eq(st, { c: { [A]: { p: '3035551234' } } }, 'a number alone is kept (as digits), by the coded id');
+  st = applyAction(st, { action: 'details', id: A, b: '03-14' }, TODAY).state;
+  eq(st.c[A], { b: '03-14', p: '3035551234' }, 'details: only the field sent changes (the number stays)');
+  st = applyAction(st, { action: 'birthday', id: A, b: '' }, TODAY).state;
+  eq(st.c[A], { p: '3035551234' }, 'Remove birthday keeps the number');
+  throws(() => applyAction(st, { action: 'details', id: A, p: '555-1234' }, TODAY), /10 digits, with the area code/, 'a number without an area code is refused, with why');
+  throws(() => applyAction(st, { action: 'details', id: A }, TODAY), /nothing to change/, 'details with nothing in it is refused');
+  const both = applyAction(st, { action: 'birthday', id: A, b: '07-04', p: '720 555 0199' }, TODAY).state;
+  eq(both.c[A], { b: '07-04', p: '7205550199' }, 'the birthday form saves both at once (one Undo)');
+  ok(isEmptyState(applyAction(st, { action: 'details', id: A, p: '' }, TODAY).state), 'clearing the only number leaves nothing saved');
+  eq(sanitizeState({ c: { [A]: { p: '1035551234' }, [B]: { p: '3035551234x' }, [C]: { p: 3035551234 }, [E]: { b: '01-02', p: '7205550199' } } }),
+    { c: { [E]: { b: '01-02', p: '7205550199' } } }, 'a saved number that isn’t 10 US digits (as text) is dropped');
+  const rest = applyAction(both, { action: 'restore', id: A, rec: { p: '3035551234' } }, TODAY).state;
+  eq(rest.c[A], { p: '3035551234' }, 'Undo puts the number back with the record');
+  // a number with a log: removing the last touch keeps the client (the number)
+  let lg = applyAction(st, { action: 'log', id: A, kind: 'other', via: 'call' }, TODAY).state;
+  lg = applyAction(lg, { action: 'remove', id: A, i: 0 }, TODAY).state;
+  eq(lg.c[A], { p: '3035551234' }, 'taking off the last touch keeps the number');
+  // a pasted list: numbers, birthdays, or both, counted once per client; Undo ('' each) takes them back off
+  const L = applyAction(null, { action: 'birthdays', list: [{ id: A, b: '03-14', p: '3035551234' }, { id: B, p: '7205550199' }, { id: C, b: '02-29' }] }, TODAY);
+  eq([L.n, L.state.c[A], L.state.c[B], L.state.c[C]], [3, { b: '03-14', p: '3035551234' }, { p: '7205550199' }, { b: '02-29' }], 'a list sets numbers and birthdays (3 clients changed)');
+  const L2 = applyAction(L.state, { action: 'birthdays', list: [{ id: B, p: '(720) 555-0199' }, { id: C, p: '3035550000' }] }, TODAY);
+  eq([L2.n, L2.state.c[C]], [1, { b: '02-29', p: '3035550000' }], 'the same number again is no change; a number alone keeps the birthday');
+  const U = applyAction(L.state, { action: 'birthdays', list: [{ id: A, b: '', p: '' }, { id: B, p: '' }, { id: C, b: '' }] }, TODAY);
+  ok(isEmptyState(U.state) && U.n === 3, 'Undo of the list clears what it set');
+  throws(() => applyAction(null, { action: 'birthdays', list: [{ id: A, p: '12345' }] }, TODAY), /10 digits/, 'a bad number in a list is refused');
+  // in the data: Call / Text on a client, on their birthday or anniversary (message written in), and on Home
+  const ph = applyAction(applyAction(null, { action: 'birthdays', list: [{ id: A, p: '3035551234' }, { id: B, b: '12-19' }] }, TODAY).state,
+    { action: 'details', id: B, p: '7205550199' }, TODAY).state;
+  const D = build(ph), ca = D.clients.find(c => c.id === A), cc = D.clients.find(c => c.id === C);
+  eq([ca.phone, ca.phone_fmt, ca.tel], ['3035551234', '(303) 555-1234', 'tel:+13035551234'], 'a client with a number: shown and callable');
+  eq(ca.sms, 'sms:+13035551234?&body=' + encodeURIComponent(ca.msg_checkin), 'Text on a client carries the check-in message');
+  eq([cc.phone, cc.tel, cc.sms], [null, null, null], 'no number: no links');
+  const oa = D.upcoming.find(o => o.cid === A && o.kind === 'anniv'), ob = D.upcoming.find(o => o.cid === B && o.kind === 'birthday');
+  eq([oa.tel, oa.sms], ['tel:+13035551234', 'sms:+13035551234?&body=' + encodeURIComponent(oa.msg)], 'Text on an anniversary carries that anniversary’s message');
+  eq([ob.phone_fmt, ob.sms.endsWith(encodeURIComponent(ob.msg))], ['(720) 555-0199', true], 'and on a birthday, the birthday message');
+  ok(D.upcoming.filter(o => o.cid === C).every(o => o.tel === null && o.sms === null), 'no number: the occasion has no links');
+  const hr = D.home.rows.find(r => r.cid === A);
+  eq([hr.tel, hr.sms], [oa.tel, oa.sms], 'Home’s row calls or texts too');
+  eq(D.totals.with_phone, 2, 'numbers on file counted');
+  ok(!JSON.stringify(ph).match(/ADAMS|ALICE|BAKER/), 'still no name in what’s saved');
 }
 // speed: a big book (thousands of clients) builds in well under a second
 {

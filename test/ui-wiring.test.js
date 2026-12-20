@@ -1638,7 +1638,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // the page's helpers, on made-up names
   const src = cut(JS, 'let _tcBusy=false', 'function renderTouch(');
   const R = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'cliKey', 'cliLink', 'cliOf', '$', 'fuToast', 'openClient',
-    `${src}; return { tcParseLine, tcParseList, tcFill, tcOccRow, tcCliRow, tcPreviewHtml, tcRaw, setShow: k => { _tcShow = k; } };`)(
+    `${src}; return { tcParseLine, tcParseList, tcFill, tcOccRow, tcCliRow, tcPreviewHtml, tcRaw, tcPhoneDigits, tcPhoneFmt, tcPvWhat, setShow: k => { _tcShow = k; } };`)(
     esc, iso => { const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], p = iso.split('-').map(Number); return `${M[p[1] - 1]} ${p[2]}, ${p[0]}`; },
     (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`, x => '$' + Math.round(x),
     TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
@@ -1654,8 +1654,25 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'matched by the words of the name in any order (accents and initials left out, a middle name on one side only); two clients by one name, or none, are left out; a client listed twice: the last line');
   eq([P.add, P.change, P.same, P.none, P.many, P.nodate, P.dup], [2, 1, 1, 1, 1, 1, 1], 'the counts');
   const PV = R.tcPreviewHtml(P);
-  ok(PV.sum === '<b>2</b> to add, <b>1</b> to change, 1 already on file. Left out: 1 not matched to a client, 1 matching more than one client (add it from Everyone), 1 with no birthday we could read.', 'the preview says what will be saved and what is left out: ' + PV.sum);
+  ok(PV.sum === '<b>2</b> to add, <b>1</b> to change, 1 already on file. Left out: 1 not matched to a client, 1 matching more than one client (add it from Everyone), 1 with no birthday or phone number we could read.', 'the preview says what will be saved and what is left out: ' + PV.sum);
   ok(PV.list.indexOf('No client by that name') < PV.list.indexOf('New') && PV.list.includes('Changes (was Jan 1)') && !/data-[a-z-]+="/.test(PV.list), 'the lines left out first; a change says what it was; no data-* attributes');
+  // phone numbers: read from a pasted line wherever they sit, kept as touch.js keeps them
+  const TK = require('../touch.js');
+  for (const x of ['(303) 555-0123', '303.555.0123', '+1 303 555 0123', '1-303-555-0123 ext 4', '555-0123', '103-555-0123', '303 555 0123 4', 'tel 303', ''])
+    eq(R.tcPhoneDigits(x), TK.normPhone(x), 'the page reads a number exactly as touch.js does: ' + JSON.stringify(x));
+  eq([R.tcPhoneFmt('3035550123'), R.tcPhoneFmt('')], [TK.fmtPhone('3035550123'), ''], 'and shows it the same way');
+  eq(['Sample, Alice\t03/14/1951\t(303) 555-0123', 'Bob Baker 720.555.0199 July 4', 'Cell: 303-555-0142 Carla Cruz', 'Dana Diaz, 1 (720) 555-0177 x12, DOB 1950-02-03', 'Eve Evans 555-0123 3/3', 'Fred Fox 303-555-01234']
+    .map(l => { const p = R.tcParseLine(l); return [p.name, p.b, p.p || null]; }),
+    [['Sample, Alice', '03-14', '3035550123'], ['Bob Baker', '07-04', '7205550199'], ['Carla Cruz', null, '3035550142'], ['Dana Diaz', '02-03', '7205550177'], ['Eve Evans 555-0123', '03-03', null], ['Fred Fox 303-555-01234', null, null]],
+    'a pasted line: the number (any US form, "Cell:" and an extension dropped), the birthday and the name; a number with no area code, or too long, is not read as one');
+  const CL2 = [{ id: 'cccccccccc01', client: 'SAMPLE, ALICE', b: '03-14', phone: null }, { id: 'cccccccccc02', client: 'BAKER, BOB', b: null, phone: '7205550199' },
+    { id: 'cccccccccc03', client: 'CRUZ, CARLA', b: '01-01', phone: '3035550100' }, { id: 'cccccccccc04', client: 'DIAZ, DANA', b: null, phone: null }];
+  const P2 = R.tcParseList('Alice Sample 3/14 (303) 555-0123\nBob Baker 720-555-0199\nCarla Cruz 303 555 0142\nDana Diaz 303-555-0150\nNobody Atall 303-555-0111', { clients: CL2 });
+  eq(P2.rows.map(r => [r.name, r.b, r.p, r.st]), [['Alice Sample', '03-14', '3035550123', 'add'], ['Bob Baker', null, '7205550199', 'same'], ['Carla Cruz', null, '3035550142', 'change'],
+    ['Dana Diaz', null, '3035550150', 'add'], ['Nobody Atall', null, '3035550111', 'none']], 'a number alone is enough for a line; the same number is already on file; a new one over another is a change');
+  eq([P2.bdays, P2.phones, R.tcPvWhat(P2), R.tcPvWhat({ bdays: 1, phones: 0 })], [0, 3, '3 phone numbers', '1 birthday'], 'Save counts the birthdays and the numbers that change');
+  const PV2 = R.tcPreviewHtml(P2);
+  ok(PV2.list.includes('<b>Mar 14 &middot; (303) 555-0123</b>') && PV2.list.includes('Changes (was (303) 555-0100)') && PV2.list.includes('Already on file'), 'the preview shows the birthday and the number, and what a changed number was');
   // a message, filled in as touch.js fills it
   const T = require('../touch.js');
   for (const [tpl, ctx] of [[T.DEFAULT_TPL.anniv, { first: 'Alice', name: 'Alice Sample', years: 5, since: '2021-12-20' }], ['Hi {first}, {years} since {since} , {name}!', { first: '', name: 'Bo Baker', years: 1, since: '' }], ['{first}', {}]])
@@ -1667,6 +1684,13 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     && row.includes('data-act="copy" data-id="bbbbbbbbbbb1"') && row.includes('<select class="sel" data-act="mark" data-id="bbbbbbbbbbb1"') && row.includes('<option value="card">Card sent</option>') && row.includes('data-act="skip"'),
     'a birthday in two days: its day, the message, Copy, Mark done (card, call, text, email, visit) and Skip');
   ok(!/onclick|style=|data-click/.test(row) && !/data-(?!client=)[a-z-]+="[^"]*(SAMPLE|ALICE)/.test(row), 'no inline handlers; no name in a data-* attribute (but Roost\'s own client link, which is the name)');
+  // a row with a number: Text (the message written in) and Call, the number for a computer; without one, Add phone
+  const oT = Object.assign({}, o, { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123?&body=' + encodeURIComponent(o.msg) });
+  const rowT = R.tcOccRow({}, oT);
+  ok(rowT.includes('<a class="btn tc-txt" href="sms:+13035550123?&amp;body=Happy%20birthday%2C%20Alice!%20%3C3"') && rowT.includes('<a class="btn tonal tc-call" href="tel:+13035550123"')
+    && rowT.includes('<span class="tc-num">(303) 555-0123</span>') && !rowT.includes('data-act="phone"'), 'a birthday with a number on file: Text with the message, Call, and the number');
+  ok(row.includes('data-act="phone" data-id="aaaaaaaaaaa1"') && row.includes('>Add phone</button>') && !row.includes('tel:'), 'no number: Add phone, on the client');
+  ok(rowT.indexOf('tc-reach') < rowT.indexOf('data-act="copy"'), 'Text and Call come first (on a phone, their own line)');
   const done = R.tcOccRow({}, Object.assign({}, o, { status: 'done', done: { d: '2026-12-17', v: 'card', label: 'Card sent' } }));
   ok(done.includes('<span class="rd-pill p-done">Card sent</span>') && done.includes('<p class="tc-line">Card sent Dec 17, 2026.</p>') && done.includes('data-act="unmark"') && !done.includes('data-act="mark"'), 'marked: what was sent and when, and Not done');
   const ann = R.tcOccRow({}, Object.assign({}, o, { kind: 'anniv', years: 5, since: '2021-12-20', in: -3, missed: true }));
@@ -1676,6 +1700,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const cr = R.tcCliRow({ today: '2026-12-18' }, c);
   ok(cr.includes('<span class="rd-pill p-due">Not in touch</span>') && cr.includes('Med Supp &middot; 7 years with you (since Mar 1, 2019) &middot; birthday Mar 14') && cr.includes('<p class="tc-line due">Last in touch Jun 1, 2025 (annual review).</p>')
     && cr.includes('<b>$1234</b>') && cr.includes('data-act="copy-checkin"') && cr.includes('data-act="log" data-id="aaaaaaaaaaa1"') && cr.includes('>Birthday</button>'), 'a client not in touch: lines, years, birthday, the last touch, residual, Copy check-in, Log a touch');
+  eq(R.tcRaw(Object.assign({}, c, { phone: '3035550123', history: [] })), { b: '03-14', p: '3035550123' }, 'Undo keeps the number');
+  ok(R.tcCliRow({ today: '2026-12-18' }, Object.assign({}, c, { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123?&body=Hi%20Alice' })).includes('href="sms:+13035550123?&amp;body=Hi%20Alice"'), 'Text on a client not in touch carries the check-in');
   eq(R.tcRaw(c), { b: '03-14', t: [{ d: '2024-03-14', k: 'birthday', v: 'card', y: 2024 }, { d: '2025-06-01', k: 'checkin', v: 'call' }] }, 'Undo puts back the record as saved (oldest touch first)');
   ok(/if \(url === '\/api\/touch' && req\.method === 'POST'\) \{\n\s*return handleTouch\(req, res\);/.test(rd('server.js')) && /const r = touch\.applyAction\(profile\.touch, o\);/.test(rd('server.js')), 'the server applies one change through touch.js, in the profile');
   ok(/'\/api\/touch': function \(init\)/.test(rd('mobile/mobile-runtime.js')) && /touch: __req\('touch\.js'\)/.test(rd('mobile/build.js')) && /"touch\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone builds and the Windows app ship it');
