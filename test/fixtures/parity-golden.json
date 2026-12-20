@@ -32,6 +32,7 @@
   "lite.js": "48609472433547712b6c067e5cd68dca",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
   "test/touch.test.js": "853a1989ce4f1b7350c4e5b956d81c4b",
+  "test/callmode.test.js": "c60e73a9ad7692b86fd0664df0d03cad",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "48776c2e73f50a6826e1dd02202359a3",
   "test/agenda-page.test.js": "cf150d10a094014472daa9f708a0a98d",
@@ -45,7 +46,9 @@
   "test/fixtures/clock-shift.js": "363385582be75d861c46cab76dbd3e1e",
   "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3",
   "row-heights CSS": "9139ba202f7f475116f2c3f57cf6f523",
-  "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894"
+  "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
+  "call mode script": "089772d326d3dba78d3b9075292c6d12",
+  "call mode CSS": "52b7750e56c35ec525e45c764678091d"
  },
  "sections": {
   "agenda": {
