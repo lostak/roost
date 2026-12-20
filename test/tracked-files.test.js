@@ -33,3 +33,10 @@ test('the check names a module that is not there', () => {
   const reader = { exists: (r) => (r in files ? 'file' : null), read: (r) => files[r] };
   assert.deepStrictEqual(check.walk('server.js', reader).missing, [{ file: 'newthing', from: 'server.js', spec: './newthing' }]);
 });
+
+test('every checkout gets LF line ends, Windows too (the tests read source as LF)', () => {
+  const attrs = require('node:fs').readFileSync(path.join(ROOT, '.gitattributes'), 'utf8');
+  assert.match(attrs, /^\* text=auto eol=lf$/m);
+  assert.match(attrs, /^\*\.bat text eol=crlf$/m);
+  assert.match(attrs, /^vendor\/\*\* -text$/m);
+});
