@@ -940,12 +940,15 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(width < 500 ? /^btn cm-call:/.test(cm.dial) : /^cm-num:Call from your phone/.test(cm.dial), `${at}: ${width < 500 ? 'a touch screen gets the Call link' : 'a computer shows the number to dial from the phone (no tel: link to ask which app)'}: ${cm.dial}`);
         const st = (ids) => page.evaluate(ids => ids.map(id => { const i = fuItems().find(x => x.id === id); return i.status + ':' + (i.until || ''); }), ids);
         const tmw = await page.evaluate(() => { const t = typeof fuToday === 'function' ? fuToday() : isoToday(); return new Date(Date.parse(t + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10); });
+        await page.fill('#cmNote', 'Wants a <b>dental</b> quote');
         await page.click('#cmBg [data-out="reached"]');
         await until(ids => ids.every(id => fuItems().find(x => x.id === id).status === 'done') && /^2 of /.test(document.querySelector('#cmBg .cm-step').textContent), cm.ids0);
         ok((await page.textContent('#cmBg .cm-tally')) === '1 call: 1 reached', `${at}: Reached marks ${cm.first}'s ${cm.ids0.length} follow-up(s) done and the next client comes up`);
         await until(x => ((DATA.touch.clients.find(c => c.client === x.n) || {}).history || []).length === x.h + 1, { n: cm.first, h: cm.th0 });
-        const cmT = await page.evaluate(n => { const h = (DATA.touch.clients.find(c => c.client === n) || {}).history || []; return h[0] && h[0].v; }, cm.first);
-        ok(cmT === 'call', `${at}: and Keep in touch logs the call with ${cm.first}`);
+        const cmT = await page.evaluate(n => { const c = DATA.touch.clients.find(x => x.client === n) || {}, h = c.history || [];
+          const box = document.createElement('div'); box.innerHTML = tcNoteHtml(c); return { v: h[0] && h[0].v, n: h[0] && h[0].n, shown: box.textContent, html: box.innerHTML, cli: tcClientReach(n).includes('tc-note') }; }, cm.first);
+        ok(cmT.v === 'call' && cmT.n === 'Wants a b dental /b quote', `${at}: and Keep in touch logs the call with ${cm.first}, with the note (no markup): ${cmT.n}`);
+        ok(/: “Wants a b dental \/b quote”$/.test(cmT.shown) && !/<b>/.test(cmT.html) && cmT.cli, `${at}: the note shows on their Keep in touch row and their page: ${cmT.shown}`);
         await page.click('#cmBg [data-out="noanswer"]');
         await until(ids => ids.every(id => fuItems().find(x => x.id === id).status === 'snoozed'), cm.ids1);
         ok((await st(cm.ids1)).every(s => s === 'snoozed:' + tmw) && (await page.textContent('#cmBg .cm-tally')) === '2 calls: 1 reached, 1 no answer', `${at}: No answer snoozes them to tomorrow (${tmw})`);

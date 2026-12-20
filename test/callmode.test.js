@@ -96,7 +96,8 @@ ok(/function fuCallMark\(/.test(page.js) && /function fuCallRevert\(/.test(page.
 const css = cut(page.css, CSS_A, CSS_B);
 ok(/\.cm-dial \.cm-call,\.cm-dial \.cm-txt\{display:none\}/.test(css) && /@media\(hover:none\),\(pointer:coarse\)\{\n  \.cm-dial \.cm-call,\.cm-dial \.cm-txt\{display:inline-flex\}\n  \.cm-num\{display:none\}/.test(css),
   'Call and Text links only on a touch screen; a computer shows the number (no Windows "which app" box for tel:)');
-ok(/const touch=out==='reached'\?await cmTouch\(c\.client\)/.test(block) && /await cmUntouch\(l\.touch\)/.test(block), 'only a client reached is logged in Keep in touch, and Back takes it off');
+ok(/const touch=out==='reached'\?await cmTouch\(c\.client,note\)/.test(block) && /await cmUntouch\(l\.touch\)/.test(block), 'only a client reached is logged in Keep in touch, and Back takes it off');
+ok(/<input id="cmNote" type="text" maxlength="140"/.test(block) && /if\(note\) body\.note=note;/.test(block), 'a note (one short line, as touch.js keeps it) goes with a client reached');
 ok(/function cmHomeOn\(\)\{ return cmCount\(\)>0&&!!\(window\.matchMedia&&window\.matchMedia\('\(hover:none\),\(pointer:coarse\)'\)\.matches\); \}/.test(block)
   && /c\.cm\?'data-cm="start"'/.test(page.js), "Home's call card opens Call mode only on a touch screen with someone to call");
 ok(/env\(safe-area-inset-top\)/.test(css) && /env\(safe-area-inset-bottom\)/.test(css), 'full screen on a phone, clear of the notch and the gesture bar');

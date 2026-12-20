@@ -23,7 +23,7 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
-  "touch.js": "98eb153fc75066889b441d8c946328d0",
+  "touch.js": "8585025536842898af3ff9e6f3c044d9",
   "apps.js": "303ad4528fc19b9e308f7ab774457c2a",
   "agenda.js": "e55400dc692adb5ea507fbd91bc521e3",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
@@ -31,8 +31,8 @@
   "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
   "lite.js": "48609472433547712b6c067e5cd68dca",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
-  "test/touch.test.js": "853a1989ce4f1b7350c4e5b956d81c4b",
-  "test/callmode.test.js": "14fe0f793998bf2b0ecfa8a0133a7e61",
+  "test/touch.test.js": "fc6c0ff3410574e0f28b40e93b3d7ac0",
+  "test/callmode.test.js": "59e0e7852939994fc3306f215f1875f2",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "48776c2e73f50a6826e1dd02202359a3",
   "test/agenda-page.test.js": "cf150d10a094014472daa9f708a0a98d",
@@ -47,8 +47,8 @@
   "test/fixtures/statements.js": "82e5d1a8ef59c933a3c039dd3470b4f3",
   "row-heights CSS": "9139ba202f7f475116f2c3f57cf6f523",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
-  "call mode script": "2f85e58be6af31faeb28d85a7d0c0443",
-  "call mode CSS": "2efb8a4c885c42092099c08b1f9feee0"
+  "call mode script": "8ba94aa046336f53a83b95c1f80876c6",
+  "call mode CSS": "5e3babcbed252582ab29c54dceb1dbb6"
  },
  "sections": {
   "agenda": {
@@ -746,7 +746,7 @@
    ]
   },
   "touch": {
-   "digest": "dc542d995ca9606a3e5026c3cf32c095",
+   "digest": "f43b3a8c0c83c77fa6c29894ce896006",
    "figures": {
     "clients": 115,
     "with_birthday": 93,
