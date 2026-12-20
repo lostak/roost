@@ -18,6 +18,7 @@ const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
 const { buildTouch } = require('./touch.js');
+const { buildAgenda, estTaxRows } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
 const { buildPlan } = require('./plan.js');
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
@@ -2621,6 +2622,12 @@ function buildSummary(allRecords, config) {
   // rewritten isn't a loss.
   summary.plan = buildPlan(records, latestDate, { family: productFamily, today: config.today, state: (config.profile || {}).plan,
     moved: new Set(pols.filter(p => p.loss_type === 'rewrite' && p.policy).map(p => p.policy)) });
+  // Agenda (agenda.js, the same file as HiStak's): every dated thing the pages above know (reviews, prospects, birthdays,
+  // windows, commissions due, disputes, carrier pay, estimated tax, licenses, advances turning safe, the Medicare
+  // calendar) on one list by day, the late ones first. Built last: it reads the sections above.
+  const estPaid = (((config.profile || {}).tax || {}).est_paid) || {};
+  const isPaid = (y, q) => { const v = (estPaid[y] || {})[q]; return v != null && v !== '' && isFinite(Number(v)); };   // a payment typed in, $0 too (nothing owed), as Taxes reads it
+  summary.agenda = buildAgenda(summary, { today: config.today, tax: estTaxRows(config.today || new Date().toISOString().slice(0, 10), isPaid, irsDueDate) });
   return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.

@@ -1126,6 +1126,74 @@ table.ap-mt th.num,table.ap-mt td.num{text-align:right;white-space:nowrap}
 .wel-tc[hidden],#welTcLab[hidden]{display:none}
 .wel-tc .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
 .wel-tc .rh-foot a:hover,.wel-tc .rh-foot a:focus-visible{text-decoration:underline}
+/* Agenda (agenda.js): every dated thing on one list by day, phone first. The same look in Roost and HiStak. */
+#view-agenda .mon-head{align-items:center}
+.ag-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 0 14px;scrollbar-width:thin}
+.ag-strip::-webkit-scrollbar{height:4px}
+.ag-dchip{flex:0 0 auto;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:58px;min-height:72px;padding:8px 4px;border-radius:16px;border:1px solid var(--outline-var);background:var(--surface-2,transparent);color:var(--on-surface);font:inherit;cursor:pointer}
+.ag-dchip small{font-size:11.5px;font-weight:600;color:var(--on-surface-var)}
+.ag-dchip b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ag-dchip i{display:block;min-width:20px;height:18px;padding:0 6px;border-radius:9px;font-style:normal;font-size:11.5px;font-weight:700;line-height:18px;text-align:center;background:var(--surface-3);color:var(--on-surface-var)}
+.ag-dchip.has i{background:var(--primary);color:var(--primary-c)}
+.ag-dchip.late i{background:var(--neg);color:#fff}
+.ag-dchip.today{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+.ag-dchip:disabled{cursor:default;opacity:.55}
+.ag-dchip:not(:disabled):hover,.ag-dchip:focus-visible{border-color:var(--primary)}
+.ag-kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.ag-kchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--outline-var);background:transparent;color:var(--on-surface);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ag-kchip[aria-pressed="false"]{opacity:.55;text-decoration:line-through}
+.ag-kchip .ag-dot{width:10px;height:10px;border-radius:50%;background:var(--ag-c)}
+.ag-kchip small{font-weight:700;color:var(--on-surface-var)}
+.ag-day{margin:0 0 14px}
+.ag-dayhead{position:sticky;top:var(--ag-top,64px);z-index:2;display:flex;align-items:baseline;gap:10px;margin:0;padding:8px 4px 6px;font-size:13px;font-weight:700;letter-spacing:.2px;color:var(--on-surface-var);background:var(--surface,var(--bg));scroll-margin-top:80px}
+.ag-dayhead b{font-size:15px;color:var(--on-surface)}
+.ag-day.late .ag-dayhead b{color:var(--neg)}
+.ag-list{list-style:none;margin:0;padding:0;border-radius:16px;overflow:hidden;border:1px solid var(--outline-var);background:var(--surface-1,transparent)}
+.ag-row{border-top:1px solid var(--outline-var);height:64px}
+.ag-row:first-child{border-top:0}
+.ag-go{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;column-gap:12px;height:100%;padding:0 14px 0 12px;color:inherit;text-decoration:none}
+.ag-go:hover,.ag-go:focus-visible{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.ag-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:17px;line-height:1;background:color-mix(in srgb,var(--ag-c) 18%,transparent);color:var(--ag-c)}
+.ag-txt{min-width:0}
+.ag-txt b,.ag-txt small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.ag-txt b{font-size:14.5px;font-weight:650}
+.ag-txt small{margin-top:2px;font-size:12.5px;color:var(--on-surface-var)}
+.ag-row.dated .ag-txt b{font-weight:500}
+.ag-amt{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--on-surface-var)}
+.ag-end{display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+.ag-empty{padding:18px 6px;color:var(--on-surface-var)}
+.ag-more{margin:6px 0 16px}
+.ag-k-review{--ag-c:#3f7bd9}.ag-k-prospect{--ag-c:#8b5cf6}.ag-k-touch{--ag-c:#e0567a}.ag-k-followup{--ag-c:#0f9d8a}
+.ag-k-t65{--ag-c:#d9822b}.ag-k-app{--ag-c:#2e8bc0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
+.ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}
+#view-agenda .mon-foot a{color:var(--primary);font-weight:600}
+/* Home: the week ahead */
+.wel-ag{padding:16px 18px}
+.wel-ag[hidden],#welAgLab[hidden]{display:none}
+.wel-ag .ag-strip{margin:12px 0 4px}
+.wel-ag .ag-dchip{width:auto;flex:1 0 44px;min-height:62px}
+.wel-ag .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
+.wel-ag .rh-foot a:hover,.wel-ag .rh-foot a:focus-visible{text-decoration:underline}
+/* The graph time range only where there's a graph: on a list page it's just in the way (most of all on a phone). */
+body:not(:has(.view.active canvas)) #rangeBar{display:none!important}
+.ag-dchip i:empty{visibility:hidden}
+@media(max-width:640px){
+  #view-agenda .mon-lede{display:none}
+  #agKpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+  #agKpis .ag-kpi{padding:10px 8px;min-height:0}
+  #agKpis .ag-kpi .val{font-size:20px}
+  #agKpis .ag-kpi .lbl{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #agKpis .ag-kpi .sub{display:none}
+  .ag-kinds{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:0 2px 2px}
+  .ag-kinds::-webkit-scrollbar{display:none}
+  .ag-kchip{flex:0 0 auto}
+  .ag-go{grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px;padding:0 10px}
+  .ag-ic{width:36px;height:36px;border-radius:10px;font-size:15px}
+  .ag-end .rd-pill{font-size:11px;padding:3px 8px}
+  .wel-ag .ag-dchip{flex:1 0 40px}
+}
+@media print{.view.active .ag-strip,.view.active .ag-kinds,.view.active .ag-more{display:none!important}.view.active .ag-dayhead{position:static}.view.active .ag-row{break-inside:avoid}}
+@media(prefers-reduced-motion:reduce){.ag-strip{scroll-behavior:auto}}
 @media(max-width:900px){
   .tc-cards{grid-template-columns:minmax(0,1fr)}
 }
@@ -2593,6 +2661,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
     <a data-view="overview"><span class="ic">&#9632;</span><span class="lbl">Overview</span></a>
     <a data-view="review"><span class="ic">&#9873;</span><span class="lbl">Review</span><span class="navbadge" id="reviewBadge" style="display:none"></span></a>
     <a data-view="followups"><span class="ic">&#9742;&#65038;</span><span class="lbl">Follow-ups</span><span class="navbadge" id="fuBadge" style="display:none"></span></a>
+    <a data-view="agenda" title="Agenda: everything dated, by day"><span class="ic">&#9638;</span><span class="lbl">Agenda</span><span class="navbadge" id="agBadge" style="display:none"></span></a>
     <div class="navsec">Money</div>
     <div class="navgroup" data-group="money">
       <div class="navgroup-header"><span class="ic" aria-hidden="true">&#36;</span><span class="lbl">Pay</span><span class="arrow">&#9662;</span></div>
@@ -2733,6 +2802,8 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
           <button class="wel-cta" onclick="gotoView('overview')">Open the full dashboard &rarr;</button>
         </div>
         <a class="wel-change" id="welChange" href="#/changes" hidden><span class="wc-badge" id="welChangeBadge"></span><span class="wc-text" id="welChangeText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
+        <div class="wel-sectlab" id="welAgLab" hidden>The week ahead</div>
+        <div class="card wel-ag" id="welAg" hidden></div>
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
         <div class="wel-more" id="welMore" hidden></div>
@@ -4556,6 +4627,23 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <p class="hint mon-foot">How it works: an application is matched to the first policy on your statements for the same client, carrier and line whose first commission came after the day it was written (up to two weeks before, for a date typed a little late); two applications for one client go to their policies in order. A client on your statements is matched by a coded id, a new client by the words of their name in any order (initials left out). It takes effect on Jan 1 when Medicare Advantage or Part D is written in AEP (Oct 15 &ndash; Dec 7), otherwise on the first of the next month (change it if it doesn&rsquo;t), and its first commission is due 45 days after that (at least 30 days after it was written). It&rsquo;s <b>not paid</b> when that day has passed by your newest statement with nothing; <b>paid short</b> when the advance is under 90% of what you said to expect or, with nothing typed, under 60% of what this carrier usually pays you for the line (the median of your own advances over two years). When the statement spells the carrier differently, or the line differs, link the policy by hand. <b>Ask the carrier</b> starts a dispute on <a href="#/disputes" data-go="disputes">Disputes</a>, filled in. What you keep here is saved with your settings: a client on your statements by a coded id rather than their name, a new client&rsquo;s name as you type it, a linked policy by a coded key, and your notes.</p>
       </section>
 
+      <!-- AGENDA (agenda.js; the same view in Roost and HiStak) -->
+      <section class="view" id="view-agenda">
+        <div class="mon-head">
+          <h2 class="section">Agenda</h2>
+          <div class="seg" id="agShow" role="group" aria-label="What to show"><button type="button" data-k="all" class="on" aria-pressed="true">Everything</button><button type="button" data-k="todo" aria-pressed="false">To do</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="agIcsBtn" type="button" data-act="ics" title="Save the list as a calendar file (.ics) for your phone&rsquo;s or computer&rsquo;s calendar"><span aria-hidden="true">&#9638;</span> Add to calendar</button><button class="btn ghost" id="agPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="agCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Agenda</b><span id="agPrintSub"></span></div>
+        <p class="hint mon-lede">Everything with a day on it, from every page, on one list: reviews and call backs, prospects&rsquo; next steps, birthdays, Turning 65 windows, commissions due, disputes to chase, carrier pay, estimated tax, licenses, and the Medicare calendar. What&rsquo;s late comes first. Tap a row to open it where it lives.</p>
+        <div class="kpis" id="agKpis"></div>
+        <div class="ag-strip" id="agStrip" role="group" aria-label="The next two weeks"></div>
+        <div class="ag-kinds" id="agKinds" role="group" aria-label="Kinds to show"></div>
+        <div id="agBody"></div>
+        <div class="pq-more ag-more" id="agMoreBar" hidden><button class="btn ghost" type="button" data-act="more" id="agMoreBtn">Show all</button></div>
+        <p class="hint mon-foot">How it works: nothing here is typed twice. Each row comes from the page that owns it (<a href="#/reviews" data-go="reviews">Annual reviews</a>, <a href="#/prospects" data-go="prospects">Prospects</a>, <a href="#/touch" data-go="touch">Keep in touch</a>, <a href="#/followups" data-go="followups">Follow-ups</a>, <a href="#/t65" data-go="t65">Turning 65</a>, <a href="#/apps" data-go="apps">Applications</a>, <a href="#/disputes" data-go="disputes">Disputes</a>, <a href="#/paycal" data-go="paycal">Pay calendar</a>, <a href="#/taxes" data-go="taxes">Taxes</a>, <a href="#/ready" data-go="ready">Ready to sell</a> and <a href="#/watch" data-go="watch">Chargeback watch</a>), and is done there. A thing to do that&rsquo;s past its day stays here as late for 30 days (90 for money owed and licenses); a day only worth knowing (AEP opens, a window closes, advances turn safe) goes once it&rsquo;s passed. The list looks 60 days ahead. <b>Add to calendar</b> saves the days shown as a calendar file: open it on your phone or computer and each one lands in your own calendar, with a reminder the morning before each thing to do; save it again later and the same events are updated, not doubled.</p>
+      </section>
+
       <!-- KEEP IN TOUCH (touch.js; the same view in Roost and HiStak) -->
       <section class="view" id="view-touch">
         <div class="mon-head">
@@ -5215,6 +5303,7 @@ const VIEW_STEPS=[
   ()=>renderProspects(),
   ()=>renderTouch(),
   ()=>renderApps(),
+  ()=>renderAgenda(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
   ()=>renderClients(),
@@ -6775,6 +6864,7 @@ function renderWelcome(){
   renderPqHome();   // prospects: the next steps due
   renderTcHome();   // keep in touch: the week's birthdays and client anniversaries
   renderApHome();   // applications: not paid when due, or paid short
+  renderAgHome();   // agenda: what's late and the week ahead
   renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
@@ -6847,6 +6937,7 @@ const TOUR_STEPS=[
   {ic:'&#10026;',t:'Carrier scorecard',b:'Which carriers are good to you after the sale, from your own statements: whether clients stay, whether advances are kept, whether the carrier pays right and on time, and whether it answers your disputes. Each carrier gets a grade, with what it pays you and what could still come back. Under <b>Book</b> in the menu.',view:'scorecard'},
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
   {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. Under <b>Clients</b> in the menu.',view:'t65'},
+  {ic:'&#9638;',t:'Agenda',b:'Everything with a day on it, from every page, on one list by day: reviews and call backs, prospects&rsquo; next steps, birthdays, Turning 65 windows, commissions due, disputes to chase, carrier pay, estimated tax, licenses and the Medicare calendar, what&rsquo;s late first. The week ahead is on Home; <b>Add to calendar</b> puts it in your phone&rsquo;s calendar.',view:'agenda'},
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. Under <b>Clients</b> in the menu.',view:'reviews'},
   {ic:'&#9825;',t:'Keep in touch',b:'Birthdays and the day each client became yours, with a message ready to copy for each: a card, a call or a text, marked as you go. Paste birthdays from your CRM or a carrier&rsquo;s book of business (only the month and day are kept), and see the clients you haven&rsquo;t been in touch with for a year, the most residual first. The week&rsquo;s ones show on Home. Under <b>Clients</b> in the menu.',view:'touch'},
   {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
@@ -12597,6 +12688,160 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
     gotoView('touch'); if(a.dataset.id) tcFocus(a.dataset.id); else tcPick('soon'); });
 })();
 
+// ================= AGENDA =================
+// DATA.agenda comes from agenda.js (buildAgenda, the same file in Roost and HiStak): every dated thing the other pages
+// know, by day, the late ones first. Nothing is saved but which kinds are shown (this browser) and the list/To do
+// switch. A row opens its page (at the row, where the page can); "Add to calendar" saves the list as an .ics file.
+const AG_IC={review:'&#8635;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
+  pay:'&#36;',tax:'&#167;',ready:'&#10003;',watch:'&#9684;',season:'&#10047;'};
+const AG_STRIP_DAYS=14, AG_PAGE=80;
+let _agShow='all', _agAll=false, _agOff=null;
+function agData(){ return (DATA&&DATA.agenda)||{items:[],days:[],by_kind:{},totals:{},kinds:{},order:[]}; }
+function agOff(){
+  if(_agOff) return _agOff;
+  let a=[]; try{ a=JSON.parse(localStorage.getItem(APP_TAG+'AgendaOff')||'[]'); }catch(e){}
+  _agOff=new Set(Array.isArray(a)?a.filter(k=>typeof k==='string'&&AG_IC[k]):[]); return _agOff;
+}
+function agSaveOff(){ try{ localStorage.setItem(APP_TAG+'AgendaOff',JSON.stringify([..._agOff])); }catch(e){} }
+// The rows shown: kinds switched off left out; To do = things to do only.
+function agRows(D){ const off=agOff(); return (D.items||[]).filter(i=>!off.has(i.kind)&&(_agShow!=='todo'||i.task)); }
+function agPill(i){ return rdPill('late',i.when); }
+function agRowHtml(i,n){
+  return `<li class="ag-row ag-k-${esc(i.kind)}${i.task?'':' dated'}"><a class="ag-go" href="#/${esc(i.view)}" data-n="${n}" title="${esc(i.title+(i.detail?' — '+i.detail:''))}">`
+    +`<span class="ag-ic" aria-hidden="true">${AG_IC[i.kind]||'&#8226;'}</span>`
+    +`<span class="ag-txt"><b>${esc(i.title)}</b><small>${esc(i.kind_label)}${i.detail?' &middot; '+esc(i.detail):''}</small></span>`
+    +`<span class="ag-end">${i.late?agPill(i):i.amount!=null&&i.amount>0?`<span class="ag-amt">${fmt0(i.amount)}</span>`:''}</span></a></li>`;   // the day heading says when; a late one says how late
+}
+// The next two weeks as day chips: what's on each day (late things on today's chip); a chip jumps to its day.
+function agStripHtml(D,rows,days,home){
+  const today=D.today||isoToday(), cnt={}, late=rows.filter(i=>i.late).length;
+  for(const i of rows) if(!i.late) cnt[i.date]=(cnt[i.date]||0)+1;
+  const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], out=[];
+  for(let k=0;k<days;k++){
+    const d=new Date(Date.parse(today+'T00:00:00Z')+k*864e5), iso=d.toISOString().slice(0,10), n=(cnt[iso]||0)+(k===0?late:0);
+    const lab=k===0?'Today':k===1?'Tmrw':WD[d.getUTCDay()];
+    const name=`${k===0?'Today':k===1?'Tomorrow':WD[d.getUTCDay()]+' '+fmtDate(iso)}: ${n?n+(n===1?' thing':' things'):'nothing'}${k===0&&late?', '+late+' late':''}`;
+    out.push(`<button type="button" class="ag-dchip${k===0?' today':''}${n?' has':''}${k===0&&late?' late':''}" data-day="${iso}" aria-label="${esc(name)}"${n||home?'':' disabled'}><small>${lab}</small><b>${d.getUTCDate()}</b><i>${n||''}</i></button>`);
+  }
+  return out.join('');
+}
+function renderAgenda(){
+  const v=$('#view-agenda'); if(!v) return;
+  v.style.setProperty('--ag-top',Math.max(0,headerOffset()-14)+'px');   // day headings stick just under the app bar
+  const D=agData(), T=D.totals||{}, all=D.items||[], rows=agRows(D), off=agOff();
+  $('#agShow').querySelectorAll('button[data-k]').forEach(b=>{ const on=b.dataset.k===_agShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  $('#agKpis').innerHTML=[
+    ['Late',T.late||0,T.late?'still to do, past their day':'nothing late','late'],
+    ['Today',T.today||0,'on today','today'],
+    ['This week',T.week||0,`${T.week_tasks||0} to do in the next 7 days`,'week'],
+    [(D.ahead||60)+' days',T.count||0,`${T.tasks||0} to do, the next ${D.ahead||60} days`,'all']
+  ].map(([l,n,s,k])=>`<div class="card kpi ag-kpi" data-k="${k}"><div class="lbl">${l}</div><div class="val">${n}</div><div class="sub">${esc(s)}</div></div>`).join('');
+  $('#agStrip').innerHTML=agStripHtml(D,rows,AG_STRIP_DAYS,false);
+  const order=(D.order||[]).filter(k=>(D.by_kind||{})[k]);
+  $('#agKinds').innerHTML=order.map(k=>`<button type="button" class="ag-kchip ag-k-${esc(k)}" data-kind="${esc(k)}" aria-pressed="${off.has(k)?'false':'true'}"><span class="ag-dot" aria-hidden="true"></span>${esc((D.kinds||{})[k]||k)} <small>${D.by_kind[k]}</small></button>`).join('');
+  const sub=$('#agPrintSub'); if(sub) sub.textContent=` · ${fmtDate(D.today)} to ${fmtDate(D.to)}`;
+  const body=$('#agBody');
+  if(!all.length){ body.innerHTML='<p class="ag-empty">Nothing dated in the next '+(D.ahead||60)+' days yet. Book a review, set a prospect&rsquo;s next step or add birthdays, and they show up here by day.</p>'; $('#agMoreBar').hidden=true; return; }
+  if(!rows.length){ body.innerHTML='<p class="ag-empty">Nothing to show with these filters. Turn a kind back on above, or show everything.</p>'; $('#agMoreBar').hidden=true; return; }
+  const shown=_agAll?rows:rows.slice(0,AG_PAGE), groups=[];
+  for(const i of shown){ const key=i.late?'late':i.date; let g=groups[groups.length-1]; if(!g||g.key!==key){ g={key,items:[]}; groups.push(g); } g.items.push(i); }
+  const label=g=>{ if(g.key==='late') return ['Late','still open, past their day']; const d=(D.days||[]).find(x=>x.date===g.key); const t=g.items.filter(i=>i.task).length;
+    return [d?d.label:fmtDate(g.key),`${g.items.length} thing${g.items.length===1?'':'s'}${t?`, ${t} to do`:''}`]; };
+  body.innerHTML=groups.map(g=>{ const [a,b]=label(g); return `<section class="ag-day${g.key==='late'?' late':''}" data-day="${g.key}"><h4 class="ag-dayhead"><b>${esc(a)}</b><span>${esc(b)}</span></h4>`
+    +`<ul class="ag-list">${g.items.map(i=>agRowHtml(i,all.indexOf(i))).join('')}</ul></section>`; }).join('');
+  const more=rows.length-shown.length; $('#agMoreBar').hidden=!more; $('#agMoreBtn').textContent=`Show all ${rows.length}`;
+  agBadge();
+}
+// Menu badge: what's late plus today's to-dos.
+function agBadge(){ const b=$('#agBadge'); if(!b) return; const D=agData(), n=(D.items||[]).filter(i=>i.task&&(i.late||i.days===0)).length;
+  if(n){ b.textContent=n>99?'99+':n; b.style.display=''; } else b.style.display='none'; }
+function agPick(k){ _agShow=k==='todo'?'todo':'all'; _agAll=false; renderAgenda(); }
+// A row opens its page, at the row where the page can show one.
+function agOpen(i){
+  if(!i) return;
+  gotoView(i.view);
+  const src=i.src||'';
+  if(i.kind==='touch'&&src&&typeof tcFocus==='function') tcFocus(src);
+  else if(i.kind==='prospect'&&src&&typeof pqFocus==='function') pqFocus(src);
+  else if(i.kind==='app'&&src&&typeof apFocus==='function') apFocus(src);
+}
+function agJump(day){
+  const d=document.querySelector(`#agBody .ag-day[data-day="${day}"]`)||(day===isoToday()?document.querySelector('#agBody .ag-day.late'):null);
+  if(!d&&!_agAll){ _agAll=true; renderAgenda(); return agJump(day); }
+  if(d&&d.scrollIntoView) d.scrollIntoView({block:'start'});
+}
+// The calendar file (.ics, RFC 5545): the days shown (a late one has no day left to put in a calendar). The same
+// output as agenda.js toIcs (test/agenda.test.js holds the two equal).
+function agIcs(items,app,stamp){
+  const txt=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+  const len=ch=>{ const c=ch.codePointAt(0); return c<0x80?1:c<0x800?2:c<0x10000?3:4; };
+  const fold=line=>{ const out=[]; let cur='',bytes=0; for(const ch of line){ const b=len(ch); if(bytes+b>75){ out.push(cur); cur=' '; bytes=1; } cur+=ch; bytes+=b; } out.push(cur); return out.join('\r\n'); };
+  const next=d=>new Date(Date.parse(d+'T00:00:00Z')+864e5).toISOString().slice(0,10);
+  const when=new Date(stamp||Date.now()).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'), dom=app.toLowerCase();
+  const L=['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//${app}//Agenda//EN`,'CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${txt(app+' agenda')}`];
+  for(const i of items){
+    if(i.late) continue;
+    L.push('BEGIN:VEVENT',`UID:${i.id}@${dom}`,`DTSTAMP:${when}`,`DTSTART;VALUE=DATE:${i.date.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${next(i.date).replace(/-/g,'')}`,
+      `SUMMARY:${txt(i.title)}`,`DESCRIPTION:${txt([i.detail,`${i.kind_label} in ${app}.`].filter(Boolean).join('\n'))}`,'TRANSP:TRANSPARENT',`CATEGORIES:${txt(i.kind_label)}`);
+    if(i.task) L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${txt(i.title)}`,'TRIGGER:-PT15H','END:VALARM');
+    L.push('END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(fold).join('\r\n')+'\r\n';
+}
+function agSaveIcs(){
+  const rows=agRows(agData()).filter(i=>!i.late); if(!rows.length) return;
+  return saveTextFile(`${APP_TAG}-agenda-${isoToday()}.ics`,agIcs(rows,APP_TAG==='histak'?'HiStak':'Roost'),'text/calendar');
+}
+function agCsv(){
+  const rows=agRows(agData()); if(!rows.length) return;
+  return saveTextFile(`${APP_TAG}-agenda-${isoToday()}.csv`,toCsv(['Date','When','Kind','To do','What','Details','Amount'],
+    rows.map(i=>[i.date,i.when,i.kind_label,i.task?'Yes':'',i.title,i.detail,i.amount!=null?i.amount:''])),'text/csv');
+}
+function agClick(e){
+  const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
+  const sb=e.target.closest('#agShow button[data-k]'); if(sb){ agPick(sb.dataset.k); return; }
+  const kc=e.target.closest('.ag-kchip[data-kind]'); if(kc){ const off=agOff(), k=kc.dataset.kind; if(off.has(k)) off.delete(k); else off.add(k); agSaveOff(); _agAll=false; renderAgenda(); return; }
+  const dc=e.target.closest('.ag-dchip[data-day]'); if(dc){ agJump(dc.dataset.day); return; }
+  const kp=e.target.closest('.ag-kpi[data-k]'); if(kp){ const k=kp.dataset.k; if(k==='late'||k==='today') agJump(isoToday()); else if(k==='week'){ agPick('todo'); } else agPick('all'); return; }
+  const row=e.target.closest('a.ag-go[data-n]'); if(row){ e.preventDefault(); agOpen((agData().items||[])[Number(row.dataset.n)]); return; }
+  const b=e.target.closest('button[data-act]'); if(!b) return;
+  const act=b.dataset.act;
+  if(act==='ics') return agSaveIcs();
+  if(act==='csv') return agCsv();
+  if(act==='print') return window.print();
+  if(act==='more'){ _agAll=true; renderAgenda(); }
+}
+// ---- Home: the week ahead (DATA.agenda.home) ----
+// Seven day chips and what's late or due this week, to-dos first. Hidden when the week is empty.
+function agHomeHtml(D){
+  const H=D.home, rows=agRows(D).filter(i=>i.late||i.days<7);
+  const top=H.late?`${H.late} late · ${H.week} to do this week`:H.week?`${H.week} to do in the next 7 days`:'Nothing to do this week: the days worth knowing are below';
+  return `<div class="rh-head"><h3>The week ahead</h3><a class="rh-open agh-open" href="#/agenda">Agenda <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<p class="rh-top">${esc(top)}</p><div class="ag-strip" role="group" aria-label="The next seven days">${agStripHtml(D,rows,7,true)}</div>`
+    +`<ul class="sch-list">${H.rows.map(r=>`<li class="sch-row"><a class="rdh-go agh-go" href="#/${esc(r.view)}" data-id="${esc(r.id)}">${rdPill(r.late?'late':r.task&&r.days<=1?'due':r.task?'todo':'ok',r.when)}<span class="sch-who"><b>${esc(r.title)}</b><small>${esc((D.kinds||{})[r.kind]||'')}</small></span></a></li>`).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.</p>`:'');
+}
+function renderAgHome(){
+  const box=$('#welAg'); if(!box) return;
+  const D=agData(), H=D.home, show=!!(H&&H.count);
+  box.hidden=!show; const lab=$('#welAgLab'); if(lab) lab.hidden=!show;
+  box.innerHTML=show?agHomeHtml(D):'';
+  agBadge();
+}
+(function wireAgenda(){
+  const v=document.getElementById('view-agenda'); if(v) v.addEventListener('click',agClick);
+  const box=document.getElementById('welAg'); if(!box) return;
+  box.addEventListener('click',e=>{
+    const dc=e.target.closest('.ag-dchip[data-day]'); if(dc){ gotoView('agenda'); agJump(dc.dataset.day); return; }
+    const a=e.target.closest('a.agh-go, a.agh-open'); if(!a) return; e.preventDefault();
+    if(a.classList.contains('agh-open')) return gotoView('agenda');
+    const D=agData(), i=(D.items||[]).find(x=>x.id===a.dataset.id); if(i) agOpen(i); else gotoView('agenda');
+  });
+})();
+// Printed, the list is every row, not the first page.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!_agAll){ _agAll=true; renderAgenda(); } });
+
 // ================= LAPSES =================
 // DATA.lapses comes from lapses.js (buildLapses, the same file in Roost and HiStak): how each month's business holds
 // at 3, 6 and 12 months (and each carrier's and line's), the policies clients really left in the last year with the
@@ -13061,6 +13306,8 @@ function cmdkCommands(){
     {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
     {type:'action',label:'Carrier disputes: log one, chase it, see what you recovered',ic:'&#9873;',run:()=>gotoView('disputes')},
     {type:'action',label:'New carrier dispute',ic:'&#9873;',run:()=>{gotoView('disputes');dpOpenForm();}},
+    {type:'action',label:'Agenda: everything dated, by day',ic:'&#9638;',run:()=>gotoView('agenda')},
+    {type:'action',label:'Add the agenda to your calendar (.ics)',ic:'&#9638;',run:()=>{ gotoView('agenda'); agSaveIcs(); }},
     {type:'action',label:'Applications: every one you wrote, and whether it was paid',ic:'&#9998;',run:()=>gotoView('apps')},
     {type:'action',label:'Add an application',ic:'&#43;',run:()=>{ gotoView('apps'); apOpenForm(); }},
     {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
