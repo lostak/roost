@@ -1081,6 +1081,14 @@ body.cm-on{overflow:hidden}
 .cm-dial{display:flex;gap:8px;margin-top:4px}
 .cm-dial .btn{flex:1;min-height:52px;justify-content:center;font-size:16px;font-weight:700;text-decoration:none}
 .cm-dial .cm-txt{flex:0 0 32%}
+.cm-dial .cm-call,.cm-dial .cm-txt{display:none}
+.cm-num{flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;background:var(--surface-2)}
+.cm-num span{font-size:12.5px;color:var(--on-surface-var)}
+.cm-num b{font-size:22px;font-variant-numeric:tabular-nums;user-select:all}
+@media(hover:none),(pointer:coarse){
+  .cm-dial .cm-call,.cm-dial .cm-txt{display:inline-flex}
+  .cm-num{display:none}
+}
 .cm-outs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cm-outs .btn{min-height:48px;justify-content:center;font-size:14px}
 .cm-err{margin:0;font-size:13.5px;font-weight:600;color:#b3261e}
@@ -6829,7 +6837,7 @@ function renderWelcome(){
   const set=(id,html)=>{const el=document.getElementById(id); if(el)el.innerHTML=html;};
   const lifeNet=(DATA.years||[]).reduce((s,y)=>s+(y.net||0),0);
   const pers=R.persistency, persPct=pers!=null?Math.round(pers*100):null, persLow=pers!=null&&pers<0.6;
-  const card=c=>`<div class="hubcard" onclick="gotoView('${c.view}')${c.sec?`;scrollToSection('${c.sec}')`:''}" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">${c.ic}</span><span class="hc-t">${esc(c.t)}</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">${esc(c.d)}</div></div>`;
+  const card=c=>`<div class="hubcard" ${c.cm?'data-cm="start"':`onclick="gotoView('${c.view}')${c.sec?`;scrollToSection('${c.sec}')`:''}"`} role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">${c.ic}</span><span class="hc-t">${esc(c.t)}</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">${esc(c.d)}</div></div>`;
   const kpi=k=>`<div class="card kpi kpi-go" onclick="gotoView('${k[3]}')" role="button" tabindex="0" title="Open ${esc(k[0])}"><div class="label">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`;
 
   if(isNew){
@@ -7601,8 +7609,9 @@ function exportFollowupsCsv(){
 function fuHomeCard(){
   const c=fuCount(fuItems());
   if(!(c.urgent>0)) return null;
+  const cm=cmHomeOn();   // on a phone: straight into Call mode
   return {t:`${c.urgent} client${c.urgent===1?'':'s'} to call`+(c.at_stake>0.5?` · ${fmt0(c.at_stake)} at stake`:''),
-    d:'New MA in the 90-day window, fresh chargebacks and stopped residual: your call list.',view:'followups',ic:'&#9742;&#65038;'};
+    d:cm?'Tap to call them one at a time in Call mode.':'New MA in the 90-day window, fresh chargebacks and stopped residual: your call list.',view:'followups',ic:'&#9742;&#65038;',cm};
 }
 
 // ---- Client history: every payment and status change, newest first, grouped by year ----
@@ -7731,8 +7740,11 @@ document.addEventListener('click',e=>{
 // Reached marks their follow-ups done, Left a voicemail snoozes them 3 days, No answer 1 day (they come back
 // tomorrow), Skip leaves them as they are. Back undoes the last one. At the end: what you got through, and how many
 // on the list have no phone number yet. Only clients with a phone number (Keep in touch) are called; prospects stay
-// on Prospects. A client with several follow-ups is one call. This block is the same in Roost and HiStak (the
-// parity golden holds it); each app saves the marks its own way (fuCallMark / fuCallRevert in its follow-ups section).
+// on Prospects. A client with several follow-ups is one call. A client reached counts as keeping in touch (Keep in
+// touch logs the call; Back takes it off). On a computer (a fine pointer) the card shows the number to dial from the
+// phone instead of a Call link, so Windows never asks which app should open tel:. On a phone, Home's "clients to call"
+// card opens Call mode straight away. This block is the same in Roost and HiStak (the parity golden holds it); each
+// app saves the marks its own way (fuCallMark / fuCallRevert in its follow-ups section).
 const CM_OUT={
   reached:{label:'Reached',ic:'&#10003;',mark:{action:'done'}},
   voicemail:{label:'Left a voicemail',ic:'&#9993;&#65038;',mark:{action:'snooze',days:3}},
@@ -7776,6 +7788,16 @@ function cmWhy(it){
 }
 let CM=null;
 function cmCount(){ return cmQueue(fuItems(),tcReachOf).calls.length; }
+// Home's call card opens Call mode on a phone (a touch screen) when there's someone to call
+function cmHomeOn(){ return cmCount()>0&&!!(window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches); }
+// a client reached: Keep in touch logs the call (a check-in for a client not in touch for a year); what the record was
+// is kept so Back can put it back. null when they aren't in Keep in touch or it couldn't be saved.
+async function cmTouch(name){
+  const D=tcData(), c=(D.clients||[]).find(x=>x.client===name); if(!c) return null;
+  const raw=tcRaw(c), j=await tcPost({action:'log',id:c.id,kind:c.quiet?'checkin':'other',via:'call'},'',null,()=>{});
+  return j?{id:c.id,raw}:null;
+}
+async function cmUntouch(t){ if(t) await tcPost({action:'restore',id:t.id,rec:t.raw},'',null,()=>{}); }
 // the Follow-ups page's "Call mode" button: shown with the number of calls when there are any
 function cmSyncStart(){
   const b=document.getElementById('cmStartBtn'); if(!b) return;
@@ -7804,7 +7826,7 @@ function cmCardHtml(c){
     <h2 class="cm-who">${esc(c.client)}</h2>
     <p class="cm-why">${esc(cmWhy(it))}</p>${more?`<ul class="cm-more">${more}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${c.kinds.length===1&&k.amt?k.amt:'at stake'}</div>`:''}
-    <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}</div>
+    <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
   </div>
   <div class="cm-outs" role="group" aria-label="How did it go?">${CM_ORDER.map(o=>`<button class="btn ${o==='reached'?'':'ghost'} cm-out" data-cm="out" data-out="${o}"><span aria-hidden="true">${CM_OUT[o].ic}</span> ${CM_OUT[o].label}</button>`).join('')}</div>`;
 }
@@ -7834,7 +7856,8 @@ async function cmOut(out){
   CM.busy=true; CM.err='';
   try{ if(m) for(const id of c.ids) prev.push({id,prev:await fuCallMark(id,m)}); }
   catch(e){ for(const p of prev.reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{}); CM.busy=false; CM.err='Could not save that. Please try again.'; cmRender(); return; }
-  CM.log.push({client:c.client,out,prev}); CM.i++; CM.busy=false; cmRender();
+  const touch=out==='reached'?await cmTouch(c.client).catch(()=>null):null;
+  CM.log.push({client:c.client,out,prev,touch}); CM.i++; CM.busy=false; cmRender();
 }
 // Back: the last client again, their follow-ups put back as they were
 async function cmBack(){
@@ -7842,6 +7865,7 @@ async function cmBack(){
   CM.busy=true; CM.err='';
   const l=CM.log.pop();
   for(const p of l.prev.slice().reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{});
+  await cmUntouch(l.touch).catch(()=>{});
   CM.i--; CM.busy=false; cmRender();
 }
 document.addEventListener('click',e=>{

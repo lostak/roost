@@ -690,8 +690,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US');
   const M = new Function('DATA', 'localStorage', 'fmt0', 'fmtDate', 'esc', [html.match(/const FU_KINDS=\{[\s\S]*?\n\};/)[0], one('fuAddDays'), one('fuStatus'), fnSrc('loadFuState'),
-    fnSrc('fuItems'), fnSrc('fuCount'), fnSrc('fuWhyText'), fnSrc('fuWhen'), fnSrc('followupsCsvRows'), fnSrc('fuHomeCard'), 'function isoToday(){ return "2026-09-21"; }'].join('\n')
-    + '; return { fuStatus, loadFuState, fuItems, fuCount, fuWhen, followupsCsvRows, fuHomeCard };');
+    fnSrc('fuItems'), fnSrc('fuCount'), fnSrc('fuWhyText'), fnSrc('fuWhen'), fnSrc('followupsCsvRows'), fnSrc('fuHomeCard'), 'function isoToday(){ return "2026-09-21"; }', 'let __cm=false; function cmHomeOn(){ return __cm; }'].join('\n')
+    + '; return { fuStatus, loadFuState, fuItems, fuCount, fuWhen, followupsCsvRows, fuHomeCard, cmPhone: v => { __cm = v; } };');
   const it = (id, kind, o) => Object.assign({ id: id.repeat(12), kind, client: 'C ' + id, carrier: 'Humana', product: 'P', policy: 'X' + id, family: 'Medicare Advantage', amount: 100, date: '2026-09-01' }, o || {});
   const D = { followups: { items: [it('a', 'ma_window', { days_left: 3, due: '2026-11-30' }), it('b', 'chargeback'), it('c', 'lapse'), it('d', 'cross_sell', { amount: null, missing: 'Dental/Vision', family: 'Med Supp' })],
     state: { ['a'.repeat(12)]: { s: 'done', at: '2026-09-20' }, ['b'.repeat(12)]: { s: 'snooze', until: '2026-09-30', at: '2026-09-16' } } } };
@@ -702,7 +702,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const c = F.fuCount(F.fuItems());
   ok(c.urgent === 1 && c.at_stake === 100 && c.done === 2 && c.done_week === 2 && c.by_kind.cross_sell === 1 && c.open === 2, 'counts: to call, at stake, done this week, cross-sell');
   const home = F.fuHomeCard();
-  ok(home && home.t === '1 client to call · $100 at stake' && home.view === 'followups', 'Home: N clients to call · $ at stake');
+  ok(home && home.t === '1 client to call · $100 at stake' && home.view === 'followups' && !home.cm, 'Home: N clients to call · $ at stake (on a computer it opens the list)');
+  F.cmPhone(true); const homeP = F.fuHomeCard(); F.cmPhone(false);
+  ok(homeP.cm === true && homeP.t === home.t && homeP.d === 'Tap to call them one at a time in Call mode.', 'on a phone with someone to call it opens Call mode');
   delete store.roostFollowups; D.followups.state = {};
   eq(F.fuWhen(F.fuItems()[0]), '3 days left', 'the 90-day window counts down');
   const rows = F.followupsCsvRows(F.fuItems());
