@@ -13420,8 +13420,10 @@ function csvCell(v){
   if(v==null) return '';
   if(typeof v==='number') return isFinite(v)?String(Math.round(v*100)/100):'';
   let s=String(v);
-  if(/^[=+\-@\t\r]/.test(s)) s="'"+s;   // statement text must never run as a spreadsheet formula
-  return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+  // statement text must never run as a spreadsheet formula: also after leading spaces, and the full-width signs (as in HiStak)
+  if(/^(?:[\t\r]|\s*[=+\-@＝＋－＠])/.test(s)) s="'"+s;
+  if(/[",\r\n]/.test(s)||/^\s|\s$/.test(s)) s='"'+s.replace(/"/g,'""')+'"';
+  return s;
 }
 function toCsv(header,rows){ return [header,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n'; }
 function tableCsv(w){
