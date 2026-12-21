@@ -72,6 +72,7 @@ const HISTAK_ONLY = {
   'csp-styles': "the hosted CSP (no inline styles)", 'ui-actions': "the hosted CSP's run-time styles",
   'logging': 'hosted server logs', 'settings-input': 'account settings over HTTP',
   'storage-datarights': 'tenant storage and data rights', 'tenant-isolation': 'tenant storage and data rights',
+  'backup': 'hosted backups (backup.js: database snapshot, encrypted PDFs, storage key; Roost keeps its data on the agent\'s own computer)',
   'onboarding': 'getting started, built per account (Roost: aggregate.js onboardingState)',
   'parser-golden': 'the parser (Roost: test/parser.test.js)', 'parser-quality': 'the parser (Roost: test/parser.test.js)',
   'phone-parity': 'HiStak on a phone (Roost for Android: test/phone-app.test.js; both run test/phoneparity.js)',
