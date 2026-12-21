@@ -49,7 +49,7 @@ const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'laps
 // fails here until it is ported (then it moves to SHARED or ADAPTED) or written down as one-sided, with the reason.
 // "port:" marks the missing half of a feature, queued as its own night-shift item.
 // Same name in both repos, adapted to each backend (Roost: index.html + local server; HiStak: app.js + accounts):
-const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'followups', 'keys', 'monthchanges', 'perf-ui', 'range', 'rows', 'seasons', 'smoke', 'sweep', 'taxquarters', 'tracked-files', 'ui-wiring'];
+const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'followups', 'keys', 'monthchanges', 'perf-ui', 'quality', 'range', 'rows', 'seasons', 'smoke', 'sweep', 'taxquarters', 'tracked-files', 'ui-wiring'];
 const ROOST_ONLY = {
   'android-tailscale': 'Roost for Android: the Tailscale link to the desktop',
   'corpus': "the agent's own Statements folder on their computer (HiStak has none)",
@@ -60,7 +60,6 @@ const ROOST_ONLY = {
   'parser': 'the parser (HiStak: test/parser-golden.test.js, test/parser-quality.test.js)',
   'phone-app': 'Roost for Android (HiStak on a phone: test/phone-parity.test.js; both run test/phoneparity.js)',
   'phone-sync': 'desktop <-> phone sync over the tailnet',
-  'quality': 'port: HiStak statement-quality warning (checkQuality + upload flag)',
   'secrets': 'private settings in .env on this computer',
   'tailnet': 'desktop <-> phone sync over the tailnet',
   'vendor': 'Chart.js and the fonts vendored for the local page and the phone builds (HiStak: SRI in test/hardening.test.js)',
