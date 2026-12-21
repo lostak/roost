@@ -49,7 +49,7 @@ const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'laps
 // fails here until it is ported (then it moves to SHARED or ADAPTED) or written down as one-sided, with the reason.
 // "port:" marks the missing half of a feature, queued as its own night-shift item.
 // Same name in both repos, adapted to each backend (Roost: index.html + local server; HiStak: app.js + accounts):
-const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'keys', 'perf-ui', 'rows', 'seasons', 'smoke', 'sweep', 'tracked-files', 'ui-wiring'];
+const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'keys', 'monthchanges', 'perf-ui', 'rows', 'seasons', 'smoke', 'sweep', 'tracked-files', 'ui-wiring'];
 const ROOST_ONLY = {
   'android-tailscale': 'Roost for Android: the Tailscale link to the desktop',
   'corpus': "the agent's own Statements folder on their computer (HiStak has none)",
@@ -77,7 +77,6 @@ const HISTAK_ONLY = {
   'parser-golden': 'the parser (Roost: test/parser.test.js)', 'parser-quality': 'the parser (Roost: test/parser.test.js)',
   'phone-parity': 'HiStak on a phone (Roost for Android: test/phone-app.test.js; both run test/phoneparity.js)',
   'followups': 'port: Roost follow-ups call list accuracy tests (which policies land on it and why, done/snooze)',
-  'monthchanges': 'port: Roost month changes + month ledger accuracy tests (buildMonthChanges / buildMonthLedger)',
   'taxquarters': 'port: Roost estimated-tax due dates, paid marks and calendar file tests (Roost does it in the page)',
   'yearend': 'port: Roost year-end report tests',
 };
