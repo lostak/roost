@@ -49,7 +49,7 @@ const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'laps
 // fails here until it is ported (then it moves to SHARED or ADAPTED) or written down as one-sided, with the reason.
 // "port:" marks the missing half of a feature, queued as its own night-shift item.
 // Same name in both repos, adapted to each backend (Roost: index.html + local server; HiStak: app.js + accounts):
-const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'followups', 'keys', 'monthchanges', 'perf-ui', 'quality', 'range', 'rows', 'seasons', 'smoke', 'sweep', 'taxquarters', 'tracked-files', 'ui-wiring'];
+const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'followups', 'keys', 'monthchanges', 'perf-ui', 'quality', 'range', 'rows', 'seasons', 'smoke', 'sweep', 'taxquarters', 'tracked-files', 'ui-wiring', 'yearend'];
 const ROOST_ONLY = {
   'android-tailscale': 'Roost for Android: the Tailscale link to the desktop',
   'corpus': "the agent's own Statements folder on their computer (HiStak has none)",
@@ -74,7 +74,6 @@ const HISTAK_ONLY = {
   'onboarding': 'getting started, built per account (Roost: aggregate.js onboardingState)',
   'parser-golden': 'the parser (Roost: test/parser.test.js)', 'parser-quality': 'the parser (Roost: test/parser.test.js)',
   'phone-parity': 'HiStak on a phone (Roost for Android: test/phone-app.test.js; both run test/phoneparity.js)',
-  'yearend': 'port: Roost year-end report tests',
 };
 // Summary sections left out, and why.
 const EXCLUDED = {
