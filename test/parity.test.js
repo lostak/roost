@@ -8,7 +8,8 @@
 //     test/fixtures/demo-book.js, with its referral, dispute, ready, T65, review, plan, prospect, lapse, keep-in-touch and application state) at a
 //     fixed clock (2026-12-01 15:00 UTC), as a digest plus its key figures (readable money numbers);
 //   - modules: aggregate.js productFamily on a table of product names, the parser on the four synthetic statement
-//     PDFs (test/fixtures/statements.js), and the shared helpers (zip, xlsx, data-cache keys).
+//     PDFs (test/fixtures/statements.js), and the shared helpers (zip, xlsx, data-cache keys);
+//   - the test ledger: every test/*.test.js in either repo is shared, adapted, or one-sided with its reason (below).
 // When a test here fails after a change you meant to make:
 //   1. make the same change in the other repo (copy the shared file over, or port the aggregate.js change);
 //   2. run `node test/parity.test.js --update` in one repo, review `git diff test/fixtures/parity-golden.json`;
@@ -38,7 +39,45 @@ const UPDATE = process.argv.includes('--update');
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js',
   'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'lite.js', 'test/lite-mode.test.js',
-  'test/touch.test.js', 'test/callmode.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js'];
+  'test/touch.test.js', 'test/callmode.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
+  // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
+  'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
+  'test/prospects.test.js', 'test/rates.test.js', 'test/ready.test.js', 'test/referrals.test.js', 'test/reviews.test.js', 'test/scorecard.test.js', 'test/switches.test.js',
+  'test/t65.test.js', 'test/parity.test.js'];
+
+// The test ledger: every test/*.test.js in either repo, sorted into one of four lists, so a test added to one repo only
+// fails here until it is ported (then it moves to SHARED or ADAPTED) or written down as one-sided, with the reason.
+// "port:" marks the missing half of a feature, queued as its own night-shift item.
+// Same name in both repos, adapted to each backend (Roost: index.html + local server; HiStak: app.js + accounts):
+const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'followups', 'keys', 'monthchanges', 'perf-ui', 'rows', 'seasons', 'smoke', 'sweep', 'taxquarters', 'tracked-files', 'ui-wiring'];
+const ROOST_ONLY = {
+  'android-tailscale': 'Roost for Android: the Tailscale link to the desktop',
+  'corpus': "the agent's own Statements folder on their computer (HiStak has none)",
+  'desktop-deps': 'Roost for Windows', 'desktop-lite': 'Roost for Windows', 'desktop-package': 'Roost for Windows',
+  'desktop-rescue': 'Roost for Windows', 'desktop-selfupdate': 'Roost for Windows',
+  'layout': 'port: HiStak layout checks (phone cards, desktop fit, top bar) on app.js / app.css',
+  'localguard': 'the local server guard (HiStak: reqguard.js / headers.js, test/hardening.test.js)',
+  'parser': 'the parser (HiStak: test/parser-golden.test.js, test/parser-quality.test.js)',
+  'phone-app': 'Roost for Android (HiStak on a phone: test/phone-parity.test.js; both run test/phoneparity.js)',
+  'phone-sync': 'desktop <-> phone sync over the tailnet',
+  'quality': 'port: HiStak statement-quality warning (checkQuality + upload flag)',
+  'range': 'port: HiStak graph time-range bar (initRange / bucketSeries)',
+  'secrets': 'private settings in .env on this computer',
+  'tailnet': 'desktop <-> phone sync over the tailnet',
+  'vendor': 'Chart.js and the fonts vendored for the local page and the phone builds (HiStak: SRI in test/hardening.test.js)',
+};
+const HISTAK_ONLY = {
+  'accounts-2fa': 'accounts', 'agency-accounts': 'accounts', 'session-idle': 'accounts', 'session-revoke': 'accounts',
+  'hardening': 'hosted server security', 'security-headers': 'hosted server security', 'upload-limits': 'hosted server security',
+  'csp-styles': "the hosted CSP (no inline styles)", 'ui-actions': "the hosted CSP's run-time styles",
+  'logging': 'hosted server logs', 'settings-input': 'account settings over HTTP',
+  'storage-datarights': 'tenant storage and data rights', 'tenant-isolation': 'tenant storage and data rights',
+  'backup': 'hosted backups (backup.js: database snapshot, encrypted PDFs, storage key; Roost keeps its data on the agent\'s own computer)',
+  'onboarding': 'getting started, built per account (Roost: aggregate.js onboardingState)',
+  'parser-golden': 'the parser (Roost: test/parser.test.js)', 'parser-quality': 'the parser (Roost: test/parser.test.js)',
+  'phone-parity': 'HiStak on a phone (Roost for Android: test/phone-app.test.js; both run test/phoneparity.js)',
+  'yearend': 'port: Roost year-end report tests',
+};
 // Summary sections left out, and why.
 const EXCLUDED = {
   generated: 'the time the summary was built',
@@ -186,6 +225,29 @@ for (const group of ['sources', 'sections', 'modules']) {
   }
 }
 check('excluded sections', EXCLUDED, golden.excluded);
+
+// ---- the test ledger (checked directly, not through the golden) ----
+{
+  const IS_HISTAK = fs.existsSync(path.join(ROOT, 'app.js'));
+  const MINE = IS_HISTAK ? HISTAK_ONLY : ROOST_ONLY, THEIRS = IS_HISTAK ? ROOST_ONLY : HISTAK_ONLY;
+  const here = IS_HISTAK ? 'HiStak' : 'Roost', there = IS_HISTAK ? 'Roost' : 'HiStak';
+  const shared = SHARED.filter(f => /^test\/[^/]+\.test\.js$/.test(f)).map(f => f.slice(5, -8));
+  const lists = { SHARED: shared, ADAPTED, [here.toUpperCase() + '_ONLY']: Object.keys(MINE), [there.toUpperCase() + '_ONLY']: Object.keys(THEIRS) };
+  const ledger = (what, ok, detail) => { n++; if (!ok) fails.push({ what: 'test ledger: ' + what, actual: detail, golden: '(see the test ledger at the top of test/parity.test.js)' }); };
+  // a test is on exactly one list
+  for (const t of new Set(Object.values(lists).flat())) {
+    const on = Object.keys(lists).filter(k => lists[k].includes(t));
+    ledger(`test/${t}.test.js is on one list`, on.length === 1, on.join(' + '));
+  }
+  // every test here is on the list for this repo: shared, adapted or this repo's own
+  const files = fs.readdirSync(__dirname).filter(f => f.endsWith('.test.js')).map(f => f.slice(0, -8));
+  for (const t of files) ledger(`test/${t}.test.js is listed`, shared.includes(t) || ADAPTED.includes(t) || t in MINE,
+    t in THEIRS ? `listed as ${there} only, but it is here: it was ported, move it to SHARED or ADAPTED` : `new here: add it to SHARED, ADAPTED or ${here.toUpperCase()}_ONLY (with the reason), and port it to ${there}`);
+  // and every test the ledger puts here exists
+  for (const t of [...shared, ...ADAPTED, ...Object.keys(MINE)]) ledger(`test/${t}.test.js exists in ${here}`, files.includes(t), '(missing here)');
+  // a one-sided test has its reason, and a "port:" reason names what to build
+  for (const [t, why] of Object.entries({ ...ROOST_ONLY, ...HISTAK_ONLY })) ledger(`test/${t}.test.js has a reason`, typeof why === 'string' && why.trim().length > 6 && (!why.startsWith('port:') || why.length > 20), why);
+}
 if (fails.length) {
   const dump = path.join(os.tmpdir(), 'parity-actual.json');
   fs.writeFileSync(dump, JSON.stringify({ actual, summary }, null, 1));
