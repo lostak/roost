@@ -141,6 +141,45 @@ eq(buildHome({ ...noOne, thank: [], suggestions: fresh.suggestions }).calls.map(
   'Home: a possible household only when there is nothing else');
 eq(buildReferrals([], null, {}).home, { calls: [], counts: { thank: 0, cover: 0, ask: 0, pairs: 0 }, top: null, noted: false }, 'Home: no statements, nothing to call about');
 
+// Home, worked by hand: who to cover first, what each is worth, each person once, how many of each
+{
+  const gap = (id, client, line, has, typical) => ({ id, client, line, has, typical });
+  const hh = { id: 'h1', members: [{ id: 'ann', client: 'SAMPLE, ANN', active: true }, { id: 'ben', client: 'SAMPLE, BEN', active: true },
+    { id: 'cy', client: 'DEMO, CY', active: true }, { id: 'dee', client: 'MOCK, DEE', active: true }, { id: 'eve', client: 'TESTER, EVE', active: true },
+    { id: 'fay', client: 'TESTER, FAY', active: false }, { id: 'gus', client: 'EXAMPLE, GUS', active: true }],
+    gaps: [gap('ann', 'SAMPLE, ANN', 'Dental / Vision', ['SAMPLE, BEN'], 60), gap('ann', 'SAMPLE, ANN', 'Hospital / Supplemental', ['SAMPLE, BEN', 'DEMO, CY'], 150),
+      gap('ben', 'SAMPLE, BEN', 'Life / Final Expense', ['DEMO, CY'], 300),
+      gap('cy', 'DEMO, CY', 'Dental / Vision', ['SAMPLE, BEN'], 60), gap('dee', 'MOCK, DEE', 'Dental / Vision', ['SAMPLE, BEN'], 60),
+      gap('eve', 'TESTER, EVE', 'Dental / Vision', ['SAMPLE, BEN'], 30), gap('eve', 'TESTER, EVE', 'Hospital / Supplemental', ['SAMPLE, ANN'], 30),
+      gap('gus', 'EXAMPLE, GUS', 'Dental / Vision', ['SAMPLE, BEN'], 0.1), gap('gus', 'EXAMPLE, GUS', 'Hospital / Supplemental', ['SAMPLE, BEN'], 0.2)],
+    lost: [{ id: 'fay', client: 'TESTER, FAY', lines: ['Medicare plan'] }] };
+  const base = { thank: [], households: [hh], ask: [], suggestions: [], referrers: [], referred: [] };
+  let Hc = buildHome(base, 10);
+  eq(Hc.calls.map(c => [c.kind, c.client, c.worth]), [['gap', 'SAMPLE, BEN', 300], ['gap', 'SAMPLE, ANN', 210], ['gap', 'TESTER, EVE', 60], ['gap', 'DEMO, CY', 60],
+    ['gap', 'MOCK, DEE', 60], ['gap', 'EXAMPLE, GUS', 0.3], ['winback', 'TESTER, FAY', 0]],
+    'Home cover: biggest up-front first (Ann 60+150=210), a tie goes to more lines missing (Eve), then by name; cents add up exactly (0.1+0.2=0.3); win-backs after');
+  eq([Hc.calls[1].lines, Hc.calls[1].has], [['Dental / Vision', 'Hospital / Supplemental'], ['SAMPLE, BEN', 'DEMO, CY']], 'Home cover: one call per member, every line they miss, who has them (each name once)');
+  eq(Hc.calls[6].has, ['SAMPLE, ANN', 'SAMPLE, BEN', 'DEMO, CY', 'MOCK, DEE', 'TESTER, EVE', 'EXAMPLE, GUS'], 'Home win-back: every member still with you, not the one who left');
+  eq([Hc.counts, Hc.noted], [{ thank: 0, cover: 7, ask: 0, pairs: 0 }, true], 'Home counts: a member missing two lines is one to cover, a win-back counts too; households alone mean something is noted');
+  eq(buildHome({ ...base, households: [{ ...hh, gaps: [gap('ann', 'SAMPLE, ANN', 'Dental / Vision', ['SAMPLE, BEN'], null)], lost: [] }] }).calls[0].worth, 0,
+    'Home cover: a line with no usual pay on file is worth $0, not blank');
+  // each person once: Ben to cover is not also asked; a pair with Ann (already listed) is skipped, the next pair is offered
+  const ask = (id, client) => ({ id, client, why: 'with you 2 years, 1 policy in force', referred_before: 0, net: 100, years: 2 });
+  const pair = (id, a, b, days) => ({ id, a, b, days });
+  Hc = buildHome({ thank: [], households: [{ ...hh, gaps: hh.gaps.filter(g => g.id === 'ben'), lost: [] }], ask: [ask('ben', 'SAMPLE, BEN'), ask('ann', 'SAMPLE, ANN')],
+    suggestions: [pair('p1', { id: 'ann', client: 'SAMPLE, ANN' }, { id: 'zed', client: 'OTHER, ZED' }, 3), pair('p2', { id: 'yan', client: 'OTHER, YAN' }, { id: 'zed', client: 'OTHER, ZED' }, 12)],
+    referrers: [], referred: [] }, 10);
+  eq(Hc.calls.map(c => c.kind === 'pair' ? ['pair', c.a.client, c.b.client, c.days] : [c.kind, c.client]),
+    [['gap', 'SAMPLE, BEN'], ['ask', 'SAMPLE, ANN'], ['pair', 'OTHER, YAN', 'OTHER, ZED', 12]], 'Home: each person once, across kinds and possible households');
+  eq([Hc.counts, Hc.noted], [{ thank: 0, cover: 1, ask: 2, pairs: 2 }, true], 'Home counts: every client worth asking and every possible household, listed or not');
+  // the default card: HOME_MAX calls, one of each kind before a second of any
+  const by = name => ({ id: null, name, is_client: false });
+  Hc = buildHome({ ...base, thank: [{ id: 't1', client: 'A, ONE', first: '2026-06-01', net: 10, by: by('Dr. Lee') }, { id: 't2', client: 'B, TWO', first: '2026-05-01', net: 20, by: by('Seminar') }],
+    ask: [ask('x1', 'X, ONE'), ask('x2', 'X, TWO')], referred: [{}] });
+  eq([R.HOME_MAX, Hc.calls.map(c => c.kind === 'thank' ? ['thank', c.by.name] : [c.kind, c.client])], [3, [['thank', 'Dr. Lee'], ['gap', 'SAMPLE, BEN'], ['ask', 'X, ONE']]],
+    'Home: three calls by default, a thank-you, the biggest gap and the top client to ask');
+}
+
 // marks change the lists
 marks = applyAction(marks, { action: 'thanked', id: C }, '2026-07-02').state;
 marks = applyAction(marks, { action: 'asked', id: E }, '2026-07-02').state;
