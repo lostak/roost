@@ -118,9 +118,9 @@ async function openPage(browser, book, width, errors, scheme) {
   await page.route('http://roost.sweep/**', r => {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html, headers: { 'Content-Security-Policy': CSP } });
-    if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: page.touchState === undefined && page.appsState === undefined ? BOOKS[book].data   // after a Keep in touch or an Applications change, built again as server.js does
-      : JSON.stringify(buildSummary(demo.recs, { convention_level: 'Gold', profile: { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: demo.DEMO_T65,
-        reviews: demo.DEMO_REVIEWS, plan: page.planState || demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: page.touchState === undefined ? demo.DEMO_TOUCH : page.touchState,
+    if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: page.touchState === undefined && page.appsState === undefined && !page.rvT6 ? BOOKS[book].data   // after a Keep in touch or an Applications change, built again as server.js does
+      : JSON.stringify(buildSummary(demo.recs, { convention_level: 'Gold', profile: { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: page.rvT6 ? page.rvT6.t65 : demo.DEMO_T65,
+        reviews: page.rvT6 ? page.rvT6.reviews : demo.DEMO_REVIEWS, plan: page.planState || demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: page.touchState === undefined ? demo.DEMO_TOUCH : page.touchState,
         apps: page.appsState === undefined ? demo.DEMO_APPS : page.appsState } })) });
     if (u.pathname === '/api/apps' && r.request().method() === 'POST') {   // as server.js answers it, on an Applications state kept per page
       try { const o = APPS.applyAction(page.appsState, JSON.parse(r.request().postData() || '{}')); page.appsState = o.state;
@@ -130,6 +130,13 @@ async function openPage(browser, book, width, errors, scheme) {
     if (u.pathname === '/api/touch' && r.request().method() === 'POST') {   // as server.js answers it, on a Keep in touch state kept per page
       try { const o = TOUCH.applyAction(page.touchState, JSON.parse(r.request().postData() || '{}')); page.touchState = o.state;
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id || null, n: o.n == null ? null : o.n }) }); }
+      catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
+    }
+    const rt = { '/api/reviews': 'reviews', '/api/t65': 't65' }[u.pathname];
+    if (rt && r.request().method() === 'POST') {   // as server.js answers them, on states kept per page
+      page.rvT6 = page.rvT6 || { reviews: demo.DEMO_REVIEWS, t65: demo.DEMO_T65 };
+      try { const o = require(`../${rt}.js`).applyAction(page.rvT6[rt], JSON.parse(r.request().postData() || '{}')); page.rvT6[rt] = o.state;
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id || null }) }); }
       catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
     }
     if (u.pathname === '/api/plan' && r.request().method() === 'POST') {   // as server.js answers it, on a plan state kept per page
@@ -970,6 +977,60 @@ async function openPage(browser, book, width, errors, scheme) {
           if (r.open) cmClose(); return r; });
         ok(hc && (width < 500 ? hc.cm && hc.open && /Call mode/.test(hc.d) : !hc.cm && !hc.open && hc.view === 'view-followups'), `${at}: Home's call card ${width < 500 ? 'opens Call mode' : 'opens the list'} (${JSON.stringify(hc)})`);
         ok(await fuState() === fu0, `${at}: opening it marks nothing`);
+        // Call mode for Annual reviews and Turning 65: each page's button counts who to call now; a booked review asks for the
+        // day first; an appointment and no answer save on the person; Back puts every one back exactly as it was
+        const cmSt = () => page.evaluate(() => JSON.stringify([DATA.reviews.clients.map(c => [c.id, c.status, c.on, c.history]).sort((a, b) => (a[0] < b[0] ? -1 : 1)), DATA.t65.people.map(p => [p.id, t6Raw(p)])]));
+        const cmS0 = await cmSt();
+        for (const [src, view, one, two] of [['reviews', 'reviews', 'booked', 'voicemail'], ['t65', 't65', 'appt', 'noanswer']]) {
+          const o = await page.evaluate(([src, view]) => { gotoView(view); const b = document.querySelector(`#view-${view} .cm-start`), q = CM_SRC[src].queue(); b.scrollIntoView(); b.click();
+            const bg = document.getElementById('cmBg'), W = document.documentElement.clientWidth;
+            return { shown: !b.hidden, n: +b.querySelector('.cm-n').textContent, calls: q.calls.length, who: bg && bg.querySelector('.cm-who').textContent, first: q.calls[0] && q.calls[0].client, title: bg && bg.querySelector('.cm-top b').textContent,
+              tel: bg && bg.querySelector('a.cm-call').getAttribute('href') === q.calls[0].tel, out: [...bg.querySelectorAll('*')].filter(e => e.getClientRects().length).filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 1 || r.left < -1; }).map(e => e.className + ':' + Math.round(e.getBoundingClientRect().right)),
+              small: [...bg.querySelectorAll('button,a.btn')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 36).map(e => e.textContent.trim()) }; }, [src, view]);
+          ok(o.shown && o.n === o.calls && o.calls >= 2 && o.who === o.first && o.tel, `${at}: ${o.title}: ${o.calls} to call, opening on ${o.first} with their number (${JSON.stringify(o)})`);
+          ok(!o.out.length && !o.small.length, `${at}: ${o.title} fits the screen, with buttons big enough to tap: ${o.out} ${o.small}`);
+          await page.click(`#cmBg [data-out="${one}"]`);
+          if (one === 'booked') {
+            ok(await page.evaluate(() => /day of the review/.test(document.getElementById('cmBg').textContent) && !!document.getElementById('cmOn').value && !document.querySelector('#cmBg [data-out]')), `${at}: Booked asks for the day first`);
+            await page.click('#cmBg [data-cm="save"]');
+          }
+          await until(() => /^2 of /.test(document.querySelector('#cmBg .cm-step').textContent));
+          await page.click(`#cmBg [data-out="${two}"]`);
+          await until(k => document.querySelector('#cmBg .cm-step').textContent === (k > 2 ? `3 of ${k}` : ''), o.calls);
+          const m = await page.evaluate(src => { const c = CM.calls; return { tally: document.querySelector('#cmBg .cm-tally').textContent,
+            st: src === 'reviews' ? c.slice(0, 2).map(x => { const r = DATA.reviews.clients.find(y => y.id === x.rv.id); return r.status + (r.on ? '@' + (Date.parse(r.on) - Date.parse(isoToday())) / 864e5 : ''); })
+              : c.slice(0, 2).map(x => { const r = DATA.t65.people.find(y => y.id === x.t6.id); return r.stage + (r.again ? '@' + (Date.parse(r.again) - Date.parse(isoToday())) / 864e5 : ''); }) }; }, src);
+          ok(src === 'reviews' ? m.st.join() === 'booked@7,tried' && m.tally === '2 calls: 1 booked, 1 voicemail' : /^appt,\w+@1$/.test(m.st.join()) && m.tally === '2 calls: 1 appointment, 1 no answer', `${at}: ${o.title}: both saved (${m.st}; ${m.tally})`);
+          await page.click('#cmBg [data-cm="back"]');
+          await until(() => /^2 of /.test(document.querySelector('#cmBg .cm-step').textContent));
+          await page.click('#cmBg [data-cm="back"]');
+          await until(() => /^1 of /.test(document.querySelector('#cmBg .cm-step').textContent));
+          ok(await cmSt() === cmS0, `${at}: ${o.title}: Back twice puts both back exactly as they were`);
+          await page.click('#cmBg .cm-x');
+        }
+        const navInk = await page.evaluate(() => { gotoView('welcome'); return [...new Set([...document.querySelectorAll('#nav a[data-view]:not(.active)')].map(a => { a.style.transition = 'none'; const c = getComputedStyle(a).color; a.style.transition = ''; return c; }))]; });
+        ok(navInk.length === 1, `${at}: every page in the menu is the same color, opened before or not (${navInk})`);
+        // Your pages at the top of the menu: the most opened pages show; Choose stars a page (up to five) without opening it;
+        // tapping one opens it, marks it, and leaves the menu's own groups as they were
+        const np = await page.evaluate(phone => {
+          for (const k of ['NavUse', 'NavPins']) localStorage.removeItem(APP_TAG + k); _npShown = npFresh(); npRender();
+          for (const v of ['policies', 'touch', 'policies', 'welcome', 'touch', 'policies']) gotoView(v);
+          const N = document.getElementById('nav'), list = () => [...N.querySelectorAll('#navPins a[data-np]')].map(a => a.dataset.np);
+          const r = { grown: list() }; _npShown = npFresh(); npRender(); r.used = list(); r.on = (N.querySelector('#navPins a.on') || { dataset: {} }).dataset.np;
+          if (phone) toggleNav(); return r; }, width < 500);
+        ok(np.grown.join() === 'policies,touch' && np.used.join() === 'policies,touch' && np.on === 'policies', `${at}: Your pages: the two opened most, the one you're on marked (${JSON.stringify(np)})`);
+        await page.waitForTimeout(350);
+        await page.click('#navPins [data-npa="edit"]');
+        await page.click('#nav a[data-view="yearend"]'); await page.click('#nav a[data-view="touch"]');
+        const np2 = await page.evaluate(() => { const N = document.getElementById('nav'), W = N.getBoundingClientRect().right; return { view: document.querySelector('.view.active').id, list: [...N.querySelectorAll('#navPins a[data-np]')].map(a => a.dataset.np),
+          star: N.querySelector('a[data-view="yearend"]').getAttribute('aria-checked'), fits: [...N.querySelectorAll('#navPins *')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1) }; });
+        ok(np2.view === 'view-policies' && np2.list.join() === 'yearend,policies' && np2.star === 'true' && np2.fits, `${at}: Choose keeps Year-End first and takes Keep in touch off, opening nothing (${JSON.stringify(np2)})`);
+        await page.click('#navPins [data-npa="edit"]');
+        await page.click('#navPins a[data-np="yearend"]');
+        const np3 = await page.evaluate(() => { const r = { view: document.querySelector('.view.active').id, hash: location.hash, on: document.querySelector('#navPins a.on').dataset.np, open: [...document.querySelectorAll('#nav .navgroup:not(.collapsed)')].map(g => g.dataset.group).join(),
+          drawer: document.body.classList.contains('nav-open'), role: document.querySelector('#nav a[data-view="yearend"]').getAttribute('role') };
+          for (const k of ['NavUse', 'NavPins']) localStorage.removeItem(APP_TAG + k); _npShown = npFresh(); npRender(); return r; });
+        ok(np3.view === 'view-yearend' && np3.hash === '#/yearend' && np3.on === 'yearend' && np3.open === 'book' && !np3.drawer && np3.role === 'link', `${at}: a pinned page opens in one tap, the groups below stay put (${JSON.stringify(np3)})`);
         // The messages: a new birthday wording shows an example as you type, fills every birthday's message once saved
         const tp = await page.evaluate(() => { const t = document.getElementById('tcTplBirthday'); t.value = 'Happy birthday, {first}! Thinking of you today.';
           t.dispatchEvent(new Event('input', { bubbles: true })); const eg = document.getElementById('tcEgBirthday').textContent; document.getElementById('tcTplForm').requestSubmit(); return eg; });

@@ -20,16 +20,20 @@
 // window and no call logged for 30 days). Home lists who's in a window, and who to talk to now.
 //
 // Saved state: { n: next number, items: { p1: { name, born: 'YYYY-MM', first?, partb?: 'YYYY-MM', rel?, who?, stage,
-//   plan?, called?, enrolled?, added?, note? } } }
+//   plan?, called?, enrolled?, added?, phone?, again?, note? } } }
 //   born      the month and year they were born (no day, no full date of birth); first: born on the 1st
 //   partb     the month Part B starts, when it's put off past 65 (still working)
 //   rel, who  how you know them: the spouse or partner, family of, or referred by `who` (a client, often)
 //   stage     new | contacted | appt | enrolled | lost; plan: what they enrolled in; called: the last call logged
+//   phone     their own number, 10 US digits; again: tried with no answer, not due a call again until this day
 // No Medicare number, no full date of birth, no health details are asked for or kept; text is trimmed and capped.
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
 
+const { normPhone, fmtPhone, telHref, smsHref } = require('./touch.js');   // one rule for phone numbers in the whole app
+
 const DAY = 864e5;
 const TALK_MONTHS = 6;          // start the conversation six months before Medicare starts
+const TRY_DAYS = 14;            // a call with no answer: try again in 1 to this many days
 const CALL_DAYS = 30;           // in or near a window and no call logged for this long: due a call
 const MAX_ITEMS = 500, NAME_MAX = 60, WHO_MAX = 60, NOTE_MAX = 200, HOME_MAX = 4, MONTHS_AHEAD = 12;
 const ID_RE = /^p[0-9]{1,6}$/;
@@ -77,6 +81,8 @@ function sanitizeItem(v) {
   }
   if (validDate(v.called)) out.called = v.called;
   if (validDate(v.added)) out.added = v.added;
+  const phone = normPhone(v.phone); if (phone) out.phone = phone;
+  if (validDate(v.again) && out.stage !== 'enrolled' && out.stage !== 'lost') out.again = v.again;
   const note = cleanText(v.note, NOTE_MAX); if (note) out.note = note;
   return out;
 }
@@ -123,16 +129,21 @@ function applyFields(it, o, today, adding) {
     need(rel === '' || own(RELS, rel), 'pick how you know them');
     if (rel && who) { it.rel = rel; it.who = who; } else { delete it.rel; delete it.who; }
   }
+  if (own(o, 'phone')) {
+    if (o.phone == null || o.phone === '') delete it.phone;
+    else { const ph = normPhone(o.phone); need(ph, 'a phone number is 10 digits, with the area code'); it.phone = ph; }
+  }
   if (own(o, 'note')) { const n = cleanText(o.note, NOTE_MAX); if (n) it.note = n; else delete it.note; }
 }
 
 /**
  * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
- *   add      {name, born, first?, partb?, rel?, who?, note?}         a person turning 65
- *   edit     {id, name?, born?, first?, partb?, rel?, who?, note?}
+ *   add      {name, born, first?, partb?, rel?, who?, phone?, note?}  a person turning 65
+ *   edit     {id, name?, born?, first?, partb?, rel?, who?, phone?, note?}
  *   stage    {id, stage, plan?, date?}     where they are: contacted / appointment (a call on the date) / enrolled
  *                                          (in a plan, on the date) / not going ahead / back to not contacted
  *   called   {id, date?}                   a call logged (today if no date); a person not contacted yet is now contacted
+ *   tried    {id, days}                    no answer or a voicemail: due a call again in that many days (1 to 14)
  *   delete   {id}
  *   restore  {id, item}                    Undo: put a person back as they were
  */
@@ -164,11 +175,18 @@ function applyAction(state, o, today) {
   if (action === 'called') {
     it.called = dateField(o.date);
     if (it.stage === 'new') it.stage = 'contacted';
+    delete it.again;
+    return { state: sanitizeState(st), id };
+  }
+  if (action === 'tried') {
+    const k = Number(o.days);
+    need(Number.isInteger(k) && k >= 1 && k <= TRY_DAYS, `try again in 1 to ${TRY_DAYS} days`);
+    it.again = new Date(ms(today) + k * DAY).toISOString().slice(0, 10);
     return { state: sanitizeState(st), id };
   }
   need(action === 'stage', 'unknown action');
   const stage = String(o.stage || ''); need(own(STAGES, stage), 'pick a stage');
-  it.stage = stage;
+  it.stage = stage; delete it.again;
   if (stage === 'enrolled') {
     if (o.plan != null && o.plan !== '') { need(own(PLANS, String(o.plan)), 'pick the plan'); it.plan = String(o.plan); }
     if (!it.enrolled || own(o, 'date')) it.enrolled = dateField(o.date);
@@ -244,11 +262,13 @@ function buildT65(state, pols, opts) {
     const W = windowsFor(it);
     const phase = it.stage === 'enrolled' ? 'enrolled' : it.stage === 'lost' ? 'lost' : phaseOf(W, now);
     const since = it.called ? days(it.called, today) : null;
-    const due = ACTIVE.includes(phase) && (since == null || since >= CALL_DAYS);
+    const waiting = !!it.again && it.again > today;   // tried with no answer: back on its day
+    const due = ACTIVE.includes(phase) && !waiting && (since == null || since >= CALL_DAYS);
     const p = { id, name: it.name, born: it.born, first: !!it.first, partb: it.partb || '', delayed: W.delayed,
       rel: it.rel || '', who: it.who || '', client: it.who ? (clients.get(norm(it.who)) || null) : null,
       stage: it.stage, stage_label: STAGES[it.stage], plan: it.plan || '', plan_label: it.plan ? PLANS[it.plan] : '',
       enrolled: it.enrolled || null, called: it.called || null, since_call: since, added: it.added || null, note: it.note || '',
+      phone: it.phone || '', phone_fmt: fmtPhone(it.phone), tel: telHref(it.phone), sms: smsHref(it.phone), again: it.again || null,
       phase, phase_label: PHASES[phase], due,
       turns65: mYm(W.t65), medicare_from: firstDay(W.eff), cover_from: firstDay(W.partb),
       signup_by: now < W.partb ? lastDay(W.partb - 1) : null,
@@ -301,4 +321,4 @@ function t65Home(T) {
 }
 
 module.exports = { buildT65, t65Home, applyAction, sanitizeState, isEmptyState, windowsFor, nextAep, cleanText,
-  STAGES, PLANS, RELS, PHASES, MAX_ITEMS, CALL_DAYS, TALK_MONTHS };
+  STAGES, PLANS, RELS, PHASES, MAX_ITEMS, CALL_DAYS, TRY_DAYS, TALK_MONTHS };

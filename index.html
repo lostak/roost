@@ -235,7 +235,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 }
 .mon-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
 .mon-head h2.section{margin:0;flex:1 1 auto}
-.mon-acts{display:flex;gap:8px}
+.mon-acts{display:flex;flex-wrap:wrap;gap:8px}
 .mon-acts .btn{padding:7px 13px}
 .mon-lede{margin:0 0 14px}
 .mon-note{font-size:13px;line-height:1.55;margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
@@ -1069,7 +1069,7 @@ body.cm-on{overflow:hidden}
 .cm-top{display:flex;align-items:center;gap:10px}
 .cm-top b{font-size:16px}
 .cm-step{flex:1;font-size:13px;font-weight:600;color:var(--on-surface-var)}
-.cm-x{min-width:44px;min-height:44px;padding:0;font-size:18px}
+.cm-x{min-width:44px;min-height:44px;padding:0;justify-content:center;font-size:18px}
 .cm-card{display:flex;flex-direction:column;gap:8px}
 .cm-tags{display:flex;flex-wrap:wrap;gap:8px}
 .cm-tags .fu-tag{color:var(--accent)}
@@ -1093,7 +1093,10 @@ body.cm-on{overflow:hidden}
 .cm-note input{min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--outline-var,rgba(127,127,127,.4));background:var(--surface-1);color:var(--on-surface);font:inherit;font-size:15px}
 .cm-outs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cm-outs .btn{min-height:48px;justify-content:center;font-size:14px}
+.cm-outs .btn:last-child:nth-child(odd){grid-column:1/-1}
 .cm-err{margin:0;font-size:13.5px;font-weight:600;color:#b3261e}
+.cm-via{margin:0;font-size:13.5px;color:var(--on-surface-var)}
+.cm-full{min-height:44px;justify-content:center;font-size:13.5px;white-space:normal}
 .cm-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
 .cm-tally{font-size:12.5px;color:var(--on-surface-var);text-align:right}
 @media(max-width:640px){
@@ -1102,6 +1105,26 @@ body.cm-on{overflow:hidden}
   .cm-card{flex:1}
 }
 /* ==== call mode: end ==== */
+/* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
+#navPins{margin:4px 0 2px}
+.np-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 2px 16px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
+.np-btn{min-height:32px;padding:4px 12px;border:0;border-radius:16px;background:transparent;color:var(--primary);font:inherit;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer}
+.np-btn:hover,.np-btn[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.np-reset{display:block;margin:2px 0 4px 4px}
+.np-say{margin:0;padding:2px 12px 6px 16px;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
+#navPins a{padding:8px 16px}
+#navPins a.on{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--on-surface);font-weight:600}
+/* choosing: every group open, a star on each page, the pages that can't be pinned dimmed */
+.nav.np-editing .navgroup.collapsed .navgroup-items{display:block}
+.nav.np-editing a[role="checkbox"]::after{content:"\2606";margin-left:auto;font-size:17px;line-height:1;color:var(--on-surface-var)}
+.nav.np-editing a[role="checkbox"][aria-checked="true"]::after{content:"\2605";color:var(--primary)}
+.nav.np-editing a.active{background:transparent;color:var(--on-surface-var);box-shadow:none}
+.nav.np-editing > a:not([role="checkbox"]),.nav.np-editing a[data-view^="cat-"]{opacity:.45}
+/* the narrow, icons-only menu: just the icons (their names on hover); choosing needs the full menu */
+@media(min-width:641px) and (max-width:900px){.np-h,.np-say,.np-reset{display:none}#navPins:has(a){padding-bottom:6px;border-bottom:1px solid var(--outline-var)}}
+@media(pointer:coarse){.np-btn{min-height:44px}#navPins a{padding-top:11px;padding-bottom:11px}}
+@media print{#navPins{display:none}}
+/* ==== nav pins: end ==== */
 /* Keep in touch (touch.js): birthdays, years with you, the clients not in touch for a year, and the messages */
 #tcPasteCard,#tcFormCard,#tcListCard{margin-bottom:18px}
 #tcPasteCard[hidden],#tcFormCard[hidden],#tcPreview[hidden],#tcTools [hidden]{display:none}
@@ -2501,7 +2524,7 @@ body.dark{--grad-ink:linear-gradient(rgba(0,16,24,.5),rgba(0,16,24,.5)),var(--gr
 /* an element with the hidden attribute stays hidden, whatever display its class sets (.btn is inline-flex) */
 [hidden]{display:none!important}
 /* links without a class of their own follow the theme (they were the browser's blue, 1.7:1 on dark) */
-a:not([class]){color:var(--primary)}
+a:not([class]):where(:not(.nav a)){color:var(--primary)}   /* links in text; the menu's have their own color (unopened pages used to stand out in the accent) */
 /* text colours that read at 4.5:1 on their light-theme backgrounds */
 :root{--pos:#256b29;--neg:#b3261e;--amber:#946400;--gold:#946417}
 .wival{color:var(--primary)}
@@ -2732,6 +2755,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   <div id="navBackdrop" onclick="toggleNav()"></div>
   <nav class="nav" id="nav">
     <a data-view="welcome" class="active"><span class="ic">&#9750;</span><span class="lbl">Home</span></a>
+    <div id="navPins" role="group" aria-label="Your pages"></div>
     <a data-view="overview"><span class="ic">&#9632;</span><span class="lbl">Overview</span></a>
     <a data-view="review"><span class="ic">&#9873;</span><span class="lbl">Review</span><span class="navbadge" id="reviewBadge" style="display:none"></span></a>
     <a data-view="followups"><span class="ic">&#9742;&#65038;</span><span class="lbl">Follow-ups</span><span class="navbadge" id="fuBadge" style="display:none"></span></a>
@@ -4526,7 +4550,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <div class="mon-head">
           <h2 class="section">Turning 65</h2>
           <div class="seg" id="t6Show" role="group" aria-label="Who to show"><button data-k="now" class="on" aria-pressed="true">Act now</button><button data-k="later" aria-pressed="false">Later</button><button data-k="closed" aria-pressed="false">Done</button><button data-k="all" aria-pressed="false">All</button></div>
-          <div class="mon-acts"><button class="btn tonal" id="t6NewBtn" type="button" onclick="t6OpenForm()"><span aria-hidden="true">+</span> Person</button><button class="btn ghost" id="t6PrintBtn" type="button" onclick="printPage()" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="t6CsvBtn" type="button" onclick="exportT65Csv()" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="t65" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn tonal" id="t6NewBtn" type="button" onclick="t6OpenForm()"><span aria-hidden="true">+</span> Person</button><button class="btn ghost" id="t6PrintBtn" type="button" onclick="printPage()" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="t6CsvBtn" type="button" onclick="exportT65Csv()" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Turning 65</b><span id="t6PrintSub"></span></div>
         <p class="hint mon-lede">The people about to come onto Medicare: a client&rsquo;s spouse, a referral, a friend of the family. From the month each one turns 65, their windows: when to start talking, when to sign up for cover from the first day, when the window closes, and how long a Medigap plan comes with no health questions. Who&rsquo;s in a window, or due a call, shows on Home.</p>
@@ -4538,6 +4562,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
             <div class="dp-field"><span id="t6BornL">Born (month and year)</span><div class="t6-pair"><select id="t6BornM" class="sel" aria-label="Month born"></select><input id="t6BornY" class="numbox" type="number" inputmode="numeric" min="1900" max="2100" placeholder="Year" aria-label="Year born"></div></div>
             <label class="dp-field"><span>How you know them</span><select id="t6Rel" class="sel" onchange="t6RelChange()"><option value="">A lead of your own</option><option value="spouse">Spouse or partner of</option><option value="family">Family of</option><option value="referral">Referred by</option></select></label>
             <label class="dp-field" id="t6WhoF"><span>Who (a client, or another name)</span><input id="t6Who" class="numbox" maxlength="60" autocomplete="off" list="t6Clients" placeholder="Start typing a client"></label>
+            <label class="dp-field"><span>Phone (to call from Call mode)</span><input id="t6Phone" class="numbox" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="(303) 555-0142"></label>
             <label class="dp-field dp-wide"><span>Note</span><input id="t6NoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="Best time to call, what matters to them"></label>
             <div class="t6-checks">
               <label class="t6-check"><input type="checkbox" id="t6First"> Born on the 1st of the month (Medicare starts a month earlier)</label>
@@ -4568,7 +4593,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <div class="mon-head">
           <h2 class="section">Annual reviews</h2>
           <div class="seg" id="rvShow" role="group" aria-label="Who to show"><button type="button" data-k="todo" class="on" aria-pressed="true">To do</button><button type="button" data-k="booked" aria-pressed="false">Booked</button><button type="button" data-k="done" aria-pressed="false">Done</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
-          <div class="mon-acts"><button class="btn ghost" id="rvPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="rvCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="reviews" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn ghost" id="rvPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="rvCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Annual reviews</b><span id="rvPrintSub"></span></div>
         <p class="hint mon-lede" id="rvLede">Every client with a Medicare plan in force, reviewed once a year before AEP: their doctors and prescriptions for next year, what the plan will cost, anything new. Log what happened and Roost keeps the season moving.</p>
@@ -7013,9 +7038,9 @@ const TOUR_STEPS=[
   {ic:'&#128176;',t:'What your book is worth',b:'Book Value estimates what your recurring book could sell for, with what-if sliders and a goal-by-date advisor. Find it under <b>Book</b> in the menu.',view:'value'},
   {ic:'&#10026;',t:'Carrier scorecard',b:'Which carriers are good to you after the sale, from your own statements: whether clients stay, whether advances are kept, whether the carrier pays right and on time, and whether it answers your disputes. Each carrier gets a grade, with what it pays you and what could still come back. Under <b>Book</b> in the menu.',view:'scorecard'},
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
-  {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. Under <b>Clients</b> in the menu.',view:'t65'},
+  {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. <b>Call mode</b> goes through the ones to call one at a time. Under <b>Clients</b> in the menu.',view:'t65'},
   {ic:'&#9638;',t:'Agenda',b:'Everything with a day on it, from every page, on one list by day: reviews and call backs, prospects&rsquo; next steps, birthdays, Turning 65 windows, commissions due, disputes to chase, carrier pay, estimated tax, licenses and the Medicare calendar, what&rsquo;s late first. The week ahead is on Home; <b>Add to calendar</b> puts it in your phone&rsquo;s calendar.',view:'agenda'},
-  {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. Under <b>Clients</b> in the menu.',view:'reviews'},
+  {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. <b>Call mode</b> goes through the ones to call one at a time. Under <b>Clients</b> in the menu.',view:'reviews'},
   {ic:'&#9825;',t:'Keep in touch',b:'Birthdays and the day each client became yours, with a message ready to copy for each: a card, a call or a text, marked as you go. Paste birthdays from your CRM or a carrier&rsquo;s book of business (only the month and day are kept), and see the clients you haven&rsquo;t been in touch with for a year, the most residual first. The week&rsquo;s ones show on Home. Under <b>Clients</b> in the menu.',view:'touch'},
   {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
@@ -7741,23 +7766,34 @@ document.addEventListener('click',e=>{
 });
 
 // ================= CALL MODE =================
-// Call mode (phone first): work the follow-up list one client at a time. Each card says who, why and what's at
-// stake, with one big Call button (and Text); after the call one tap says how it went and the next client comes up:
-// Reached marks their follow-ups done, Left a voicemail snoozes them 3 days, No answer 1 day (they come back
-// tomorrow), Skip leaves them as they are. Back undoes the last one. At the end: what you got through, and how many
-// on the list have no phone number yet. Only clients with a phone number (Keep in touch) are called; prospects stay
-// on Prospects. A client with several follow-ups is one call. A client reached counts as keeping in touch (Keep in
-// touch logs the call; Back takes it off). On a computer (a fine pointer) the card shows the number to dial from the
-// phone instead of a Call link, so Windows never asks which app should open tel:. On a phone, Home's "clients to call"
-// card opens Call mode straight away. This block is the same in Roost and HiStak (the parity golden holds it); each
-// app saves the marks its own way (fuCallMark / fuCallRevert in its follow-ups section).
+// Call mode (phone first): work a call list one person at a time. Three lists use it: the open follow-ups, the annual
+// reviews to do now, and the people turning 65 who are due a call (CM_SRC). Each card says who, why and what's at
+// stake, with one big Call button (and Text); after the call one tap says how it went and the next one comes up.
+//   Follow-ups: Reached marks theirs done, Left a voicemail snoozes them 3 days, No answer 1 day (back tomorrow).
+//   Annual reviews: Reviewed logs the review, Booked and Call back later ask for the day, Left a voicemail and No answer
+//   log a try (it comes back in a few days, reviews.js); a change of plan opens the full form.
+//   Turning 65: Reached logs the call, Appointment set moves them on, a voicemail brings them back in 3 days, no
+//   answer tomorrow.
+// Skip leaves them as they are. Back undoes the last one. At the end: what you got through, and how many on the list
+// have no phone number yet. Follow-ups and reviews call clients with a phone number (Keep in touch); prospects stay on
+// Prospects. A client with several follow-ups is one call. A client reached counts as keeping in touch (Keep in touch
+// logs the call; Back takes it off; a review counts by itself). On a computer (a fine pointer) the card shows the
+// number to dial from the phone instead of a Call link, so Windows never asks which app should open tel:. On a phone,
+// Home's "clients to call" card opens Call mode straight away. This block is the same in Roost and HiStak (the parity
+// golden holds it); each app saves the follow-up marks its own way (fuCallMark / fuCallRevert in its follow-ups section).
 const CM_OUT={
   reached:{label:'Reached',ic:'&#10003;',mark:{action:'done'}},
+  kept:{label:'Reviewed, no change',ic:'&#10003;',mark:null},
+  booked:{label:'Booked a review',ic:'&#9638;',mark:null,on:'The day of the review'},
+  callback:{label:'Call back later',ic:'&#9742;&#65038;',mark:null,on:'The day to call back'},
+  appt:{label:'Appointment set',ic:'&#9638;',mark:null},
   voicemail:{label:'Left a voicemail',ic:'&#9993;&#65038;',mark:{action:'snooze',days:3}},
   noanswer:{label:'No answer',ic:'&#8635;',mark:{action:'snooze',days:1}},
   skip:{label:'Skip',ic:'&#8594;',mark:null}
 };
 const CM_ORDER=['reached','voicemail','noanswer','skip'];
+const CM_ORDER_RV=['kept','booked','callback','voicemail','noanswer','skip'];
+const CM_ORDER_T6=['reached','appt','voicemail','noanswer','skip'];
 // The calls to make, in the list's own order (most urgent first): open follow-ups, not prospects, whose client has a
 // phone number; one call per client (its follow-ups' ids and kinds together, the amounts added up). no_phone: how many
 // clients on the list have no number yet.
@@ -7774,14 +7810,40 @@ function cmQueue(items,reachOf){
   }
   return {calls:[...by.values()],no_phone:none.size};
 }
+// The annual reviews to call about now, in the page's order: booked, call backs and retries whose day has come, then
+// the ones not started. One tried lately waits for its day; one booked for later isn't called.
+function cmRvQueue(clients,reachOf){
+  const calls=[]; let none=0;
+  for(const c of clients||[]){
+    if(!c||!(c.due_now||c.status==='todo')) continue;
+    const r=reachOf(c.client);
+    if(!r||!r.tel){ none++; continue; }
+    calls.push({client:c.client,rv:c,amount:c.residual_year>0?c.residual_year:0,phone_fmt:r.phone_fmt||'',tel:r.tel,sms:r.sms||''});
+  }
+  return {calls,no_phone:none};
+}
+// The people turning 65 who are due a call (t65.js), the window closing soonest first. reachOf(p): their own number, or
+// a client spouse's (via says whose).
+function cmT6Queue(people,reachOf){
+  const calls=[], none=[];
+  for(const p of people||[]){
+    if(!p||!p.due) continue;
+    const r=reachOf(p);
+    if(!r||!r.tel){ none.push(p.id); continue; }
+    calls.push({client:p.name,t6:p,amount:0,phone_fmt:r.phone_fmt||'',tel:r.tel,sms:r.sms||'',via:r.via||''});
+  }
+  return {calls,no_phone:none.length,first_none:none[0]||null};
+}
 // How it went, added up: "4 calls: 2 reached, 1 voicemail, 1 no answer · 1 skipped"
+const CM_SAY=[['reached','reached','reached'],['kept','reviewed','reviewed'],['booked','booked','booked'],['appt','appointment','appointments'],
+  ['callback','to call back','to call back'],['voicemail','voicemail','voicemails'],['noanswer','no answer','no answer'],['skip','skipped','skipped']];
 function cmTally(log){
-  const n={reached:0,voicemail:0,noanswer:0,skip:0};
+  const n={}; for(const [k] of CM_SAY) n[k]=0;
   for(const l of log||[]) if(Object.prototype.hasOwnProperty.call(n,l.out)) n[l.out]++;
-  const made=n.reached+n.voicemail+n.noanswer, pl=(k,w,ws)=>`${k} ${k===1?w:ws}`;
-  const parts=[n.reached?`${n.reached} reached`:'',n.voicemail?pl(n.voicemail,'voicemail','voicemails'):'',n.noanswer?`${n.noanswer} no answer`:''].filter(Boolean);
-  const text=(made?`${pl(made,'call','calls')}: ${parts.join(', ')}`:'No calls yet')+(n.skip?` · ${n.skip} skipped`:'');
-  return {made,reached:n.reached,voicemail:n.voicemail,noanswer:n.noanswer,skipped:n.skip,text};
+  const reached=n.reached+n.kept+n.booked+n.appt+n.callback, made=reached+n.voicemail+n.noanswer;
+  const parts=CM_SAY.filter(([k])=>k!=='skip'&&n[k]).map(([k,one,many])=>`${n[k]} ${n[k]===1?one:many}`);
+  const text=(made?`${made} call${made===1?'':'s'}: ${parts.join(', ')}`:'No calls yet')+(n.skip?` · ${n.skip} skipped`:'');
+  return {made,reached,voicemail:n.voicemail,noanswer:n.noanswer,skipped:n.skip,text};
 }
 // Why this call, in plain words (no links: the card is for calling)
 function cmWhy(it){
@@ -7792,10 +7854,17 @@ function cmWhy(it){
   if(it.kind==='cross_sell') return `Has ${it.family||'coverage'} but no ${it.missing||'common line'}. An easy review conversation.`;
   return it.why||'A call on your list.';
 }
-let CM=null;
-function cmCount(){ return cmQueue(fuItems(),tcReachOf).calls.length; }
-// Home's call card opens Call mode on a phone (a touch screen) when there's someone to call
-function cmHomeOn(){ return cmCount()>0&&!!(window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches); }
+// What a review call or a Turning 65 call saves (what reviews.js / t65.js take): one log entry, or one change.
+function cmRvBody(c,out,note,on){
+  const b={action:'log',id:c.rv.id,outcome:out==='voicemail'?'noanswer':out};
+  if(out==='voicemail') note=note?`Left a voicemail: ${note}`:'Left a voicemail';
+  if(note) b.note=note; if(CM_OUT[out].on) b.on=on;
+  return b;
+}
+function cmT6Body(c,out){
+  const id=c.t6.id;
+  return out==='reached'?{action:'called',id}:out==='appt'?{action:'stage',id,stage:'appt'}:{action:'tried',id,days:CM_OUT[out].mark.days};
+}
 // a client reached: Keep in touch logs the call (a check-in for a client not in touch for a year); what the record was
 // is kept so Back can put it back. null when they aren't in Keep in touch or it couldn't be saved.
 async function cmTouch(name,note){
@@ -7805,17 +7874,69 @@ async function cmTouch(name,note){
   return j?{id:c.id,raw}:null;
 }
 async function cmUntouch(t){ if(t) await tcPost({action:'restore',id:t.id,rec:t.raw},'',null,()=>{}); }
-// the Follow-ups page's "Call mode" button: shown with the number of calls when there are any
+// The three lists. queue: who to call; card: what the card says; save: one outcome (throws when it couldn't be saved),
+// returning what undo needs to put it back; phones: where a missing number goes.
+const CM_SRC={
+  followups:{title:'Call mode',outs:CM_ORDER,who:['client','clients'],none:'No follow-up on your list has a phone number yet.',
+    note:'Note, kept in Keep in touch when you tap Reached',
+    queue:()=>cmQueue(fuItems(),tcReachOf),
+    card(c){
+      const k=FU_KINDS[c.items[0].kind]||FU_KINDS.cross_sell;
+      return {tags:c.kinds.map(x=>(FU_KINDS[x]||FU_KINDS.cross_sell).tag),why:cmWhy(c.items[0]),more:c.items.slice(1).map(cmWhy),amt:c.kinds.length===1&&k.amt?k.amt:'at stake'};
+    },
+    // every follow-up of this client marked; one that fails puts the others back
+    async save(c,out,note){
+      const m=CM_OUT[out].mark, prev=[];
+      try{ for(const id of c.ids) prev.push({id,prev:await fuCallMark(id,m)}); }
+      catch(e){ for(const p of prev.reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{}); throw e; }
+      const touch=out==='reached'?await cmTouch(c.client,note).catch(()=>null):null;
+      return {prev,touch};
+    },
+    async undo(c,s){
+      for(const p of s.prev.slice().reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{});
+      await cmUntouch(s.touch).catch(()=>{});
+    },
+    phones(){ gotoView('touch'); }},
+  reviews:{title:'Review calls',outs:CM_ORDER_RV,who:['client','clients'],none:'No client to review now has a phone number yet.',
+    note:'Note, kept with the review (no health details)',full:'Changing plan or adding cover? Log the full review',
+    queue:()=>cmRvQueue(rvData().clients,tcReachOf),
+    card:c=>({tags:[esc(c.rv.status==='todo'?'Annual review':c.rv.status_label)],why:c.rv.next,more:[...c.rv.points,...(c.rv.last&&c.rv.last.note?[c.rv.last.note]:[])],amt:'residual a year'}),
+    async save(c,out,note,on){
+      const was=c.rv.history.slice().reverse().map(e=>rvRaw(e));
+      if(!await rvPost(cmRvBody(c,out,note,on),'',null,()=>{})) throw new Error('not saved');
+      return {was};
+    },
+    async undo(c,s){ if(!await rvPost({action:'restore',id:c.rv.id,log:s.was},'',null,()=>{})) throw new Error('not saved'); },
+    openFull(c){ gotoView('reviews'); rvOpenForm(c.rv.id); },
+    phones(){ gotoView('touch'); }},
+  t65:{title:'Turning 65 calls',outs:CM_ORDER_T6,who:['person','people'],none:'No one due a call has a phone number yet.',
+    queue:()=>cmT6Queue(t6Data().people,t6Reach),
+    card:c=>({tags:[esc(c.t6.phase_label)],why:c.t6.next,more:[c.t6.called?`Last call ${t6Ago(c.t6.since_call)}.`:'Not called yet.',...(c.t6.note?[c.t6.note]:[])],amt:''}),
+    async save(c,out){
+      const was=t6Raw(c.t6);
+      if(!await t6Post(cmT6Body(c,out),'',null,()=>{})) throw new Error('not saved');
+      return {was};
+    },
+    async undo(c,s){ if(!await t6Post({action:'restore',id:c.t6.id,item:s.was},'',null,()=>{})) throw new Error('not saved'); },
+    phones(q){ gotoView('t65'); if(q.first_none) t6OpenForm(q.first_none); }}
+};
+let CM=null;
+function cmCount(){ return CM_SRC.followups.queue().calls.length; }
+// Home's call card opens Call mode on a phone (a touch screen) when there's someone to call
+function cmHomeOn(){ return cmCount()>0&&!!(window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches); }
+// the "Call mode" button on Follow-ups, Annual reviews and Turning 65: shown with the number of calls when there are any
 function cmSyncStart(){
-  const b=document.getElementById('cmStartBtn'); if(!b) return;
-  const n=cmCount(); b.hidden=!n;
-  const l=b.querySelector('.cm-n'); if(l) l.textContent=String(n);
+  document.querySelectorAll('.cm-start').forEach(b=>{
+    const n=(CM_SRC[b.dataset.src]||CM_SRC.followups).queue().calls.length; b.hidden=!n;
+    const l=b.querySelector('.cm-n'); if(l) l.textContent=String(n);
+  });
 }
-function cmOpen(){
-  const q=cmQueue(fuItems(),tcReachOf);
-  CM={calls:q.calls,no_phone:q.no_phone,i:0,log:[],busy:false,err:''};
+function cmOpen(src){
+  const S=CM_SRC[src]||CM_SRC.followups, q=S.queue();
+  CM={src:S,q,calls:q.calls,no_phone:q.no_phone,i:0,log:[],busy:false,err:'',ask:'',note:''};
   let bg=document.getElementById('cmBg');
-  if(!bg){ bg=document.createElement('div'); bg.id='cmBg'; bg.className='cm-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-label','Call mode'); document.body.appendChild(bg); }
+  if(!bg){ bg=document.createElement('div'); bg.id='cmBg'; bg.className='cm-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); document.body.appendChild(bg); }
+  bg.setAttribute('aria-label',S.title);
   document.body.classList.add('cm-on');
   cmRender();
   const f=bg.querySelector('.cm-call')||bg.querySelector('[data-cm="close"]'); if(f) f.focus({preventScroll:true});
@@ -7824,26 +7945,32 @@ function cmClose(){
   const bg=document.getElementById('cmBg'); if(bg) bg.remove();
   document.body.classList.remove('cm-on'); CM=null; cmSyncStart();
 }
+// a day `n` days after `t` (YYYY-MM-DD)
+function cmDay(t,n){ return new Date(Date.parse(t+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
 function cmCardHtml(c){
-  const it=c.items[0], k=FU_KINDS[it.kind]||FU_KINDS.cross_sell;
-  const tags=c.kinds.map(x=>`<span class="fu-tag">${(FU_KINDS[x]||FU_KINDS.cross_sell).tag}</span>`).join('');
-  const more=c.items.slice(1).map(x=>`<li>${esc(cmWhy(x))}</li>`).join('');
+  const S=CM.src, K=S.card(c), t=isoToday();
+  const outs=CM.ask
+    ?`<label class="cm-note"><span>${CM_OUT[CM.ask].on}</span><input id="cmOn" type="date" min="${t}" max="${cmDay(t,366)}" value="${cmDay(t,7)}"></label>
+  <div class="cm-outs"><button class="btn cm-out" data-cm="save">Save</button><button class="btn ghost cm-out" data-cm="unask">Cancel</button></div>`
+    :`<div class="cm-outs" role="group" aria-label="How did it go?">${S.outs.map((o,i)=>`<button class="btn ${i===0?'':'ghost'} cm-out" data-cm="out" data-out="${o}"><span aria-hidden="true">${CM_OUT[o].ic}</span> ${CM_OUT[o].label}</button>`).join('')}</div>`
+      +(S.full?`<button class="btn ghost cm-full" data-cm="full">${S.full}</button>`:'');
   return `<div class="cm-card">
-    <div class="cm-tags">${tags}</div>
+    <div class="cm-tags">${K.tags.map(x=>`<span class="fu-tag">${x}</span>`).join('')}</div>
     <h2 class="cm-who">${esc(c.client)}</h2>
-    <p class="cm-why">${esc(cmWhy(it))}</p>${more?`<ul class="cm-more">${more}</ul>`:''}
-    ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${c.kinds.length===1&&k.amt?k.amt:'at stake'}</div>`:''}
+    <p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
+    ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${esc(c.client)}</p>`:''}
   </div>
-  <label class="cm-note"><span>Note, kept in Keep in touch when you tap Reached</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)"></label>
-  <div class="cm-outs" role="group" aria-label="How did it go?">${CM_ORDER.map(o=>`<button class="btn ${o==='reached'?'':'ghost'} cm-out" data-cm="out" data-out="${o}"><span aria-hidden="true">${CM_OUT[o].ic}</span> ${CM_OUT[o].label}</button>`).join('')}</div>`;
+  ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
+  ${outs}`;
 }
 function cmDoneHtml(){
-  const T=cmTally(CM.log), np=CM.no_phone;
+  const T=cmTally(CM.log), np=CM.no_phone, S=CM.src;
   return `<div class="cm-card cm-end">
     <h2 class="cm-who">${CM.calls.length?'That&rsquo;s the list':'No one to call'}</h2>
-    <p class="cm-why">${CM.calls.length?esc(T.text)+'.':'No follow-up on your list has a phone number yet.'}</p>
-    ${np?`<p class="cm-why">${np} client${np===1?'':'s'} on the list ${np===1?'has':'have'} no phone number yet.</p>`:''}
+    <p class="cm-why">${CM.calls.length?esc(T.text)+'.':S.none}</p>
+    ${np?`<p class="cm-why">${np} ${S.who[np===1?0:1]} on the list ${np===1?'has':'have'} no phone number yet.</p>`:''}
     <div class="cm-dial">${np?`<button class="btn tonal" data-cm="phones">Add phone numbers</button>`:''}<button class="btn" data-cm="close">Close</button></div>
   </div>`;
 }
@@ -7851,41 +7978,54 @@ function cmRender(){
   const bg=document.getElementById('cmBg'); if(!bg||!CM) return;
   const end=CM.i>=CM.calls.length, T=cmTally(CM.log);
   bg.innerHTML=`<div class="cm">
-    <div class="cm-top"><b>Call mode</b><span class="cm-step">${end?'':`${CM.i+1} of ${CM.calls.length}`}</span><button class="btn ghost cm-x" data-cm="close" aria-label="Close call mode">&#10005;</button></div>
+    <div class="cm-top"><b>${CM.src.title}</b><span class="cm-step">${end?'':`${CM.i+1} of ${CM.calls.length}`}</span><button class="btn ghost cm-x" data-cm="close" aria-label="Close call mode">&#10005;</button></div>
     ${end?cmDoneHtml():cmCardHtml(CM.calls[CM.i])}
     ${CM.err?`<p class="cm-err" role="alert">${esc(CM.err)}</p>`:''}
     <div class="cm-foot">${CM.log.length?`<button class="btn ghost" data-cm="back">&#8249; Back</button>`:'<span></span>'}<span class="cm-tally" aria-live="polite">${CM.log.length?esc(T.text):''}</span></div>
   </div>`;
 }
-// one tap after the call: mark every follow-up of this client, remember what each was, then the next client
-async function cmOut(out){
-  if(!CM||CM.busy||CM.i>=CM.calls.length||!CM_OUT[out]) return;
-  const c=CM.calls[CM.i], m=CM_OUT[out].mark, prev=[], ni=document.getElementById('cmNote'), note=ni?ni.value.trim().slice(0,140):'';
-  CM.busy=true; CM.err='';
-  try{ if(m) for(const id of c.ids) prev.push({id,prev:await fuCallMark(id,m)}); }
-  catch(e){ for(const p of prev.reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{}); CM.busy=false; CM.err='Could not save that. Please try again.'; cmRender(); return; }
-  const touch=out==='reached'?await cmTouch(c.client,note).catch(()=>null):null;
-  CM.log.push({client:c.client,out,prev,touch}); CM.i++; CM.busy=false; cmRender();
+// what's typed in the note, kept while the card is drawn again
+function cmNote(){ const ni=document.getElementById('cmNote'); return ni?ni.value.trim().slice(0,140):''; }
+// Booked and Call back later ask for the day first
+function cmAsk(out){
+  if(!CM||CM.busy) return;
+  CM.note=cmNote(); CM.ask=out; CM.err=''; cmRender();
+  const f=document.getElementById(out?'cmOn':'cmNote'); if(f&&out) f.focus({preventScroll:true});
 }
-// Back: the last client again, their follow-ups put back as they were
+// one tap after the call: save how it went, remember what it was, then the next one
+async function cmOut(out,on){
+  if(!CM||CM.busy||CM.i>=CM.calls.length||!CM.src.outs.includes(out)) return;
+  if(CM_OUT[out].on&&!on){ cmAsk(out); return; }
+  const c=CM.calls[CM.i], S=CM.src; let s=null;
+  CM.note=cmNote(); CM.busy=true; CM.err='';
+  try{ if(out!=='skip') s=await S.save(c,out,CM.note,on); }
+  catch(e){ if(CM){ CM.busy=false; CM.err='Could not save that. Please try again.'; cmRender(); } return; }
+  if(!CM) return;   // closed while it was saving
+  CM.log.push({client:c.client,out,s}); CM.i++; CM.busy=false; CM.ask=''; CM.note=''; cmRender();
+}
+// Back: the last one again, put back as they were
 async function cmBack(){
   if(!CM||CM.busy||!CM.log.length) return;
   CM.busy=true; CM.err='';
-  const l=CM.log.pop();
-  for(const p of l.prev.slice().reverse()) await fuCallRevert(p.id,p.prev).catch(()=>{});
-  await cmUntouch(l.touch).catch(()=>{});
-  CM.i--; CM.busy=false; cmRender();
+  const l=CM.log[CM.log.length-1], c=CM.calls[CM.i-1];
+  try{ if(l.s) await CM.src.undo(c,l.s); }
+  catch(e){ if(CM){ CM.busy=false; CM.err='Could not undo that. Please try again.'; cmRender(); } return; }
+  if(!CM) return;
+  CM.log.pop(); CM.i--; CM.busy=false; CM.ask=''; CM.note=''; cmRender();
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-cm]'); if(!b) return;
-  const a=b.dataset.cm;
-  if(a==='start'){ e.preventDefault(); cmOpen(); }
-  else if(a==='close'){ e.preventDefault(); cmClose(); }
-  else if(a==='out'){ e.preventDefault(); cmOut(b.dataset.out); }
-  else if(a==='back'){ e.preventDefault(); cmBack(); }
-  else if(a==='phones'){ e.preventDefault(); cmClose(); gotoView('touch'); }
+  const a=b.dataset.cm; e.preventDefault();
+  if(a==='start') cmOpen(b.dataset.src);
+  else if(a==='close') cmClose();
+  else if(a==='out') cmOut(b.dataset.out);
+  else if(a==='save'){ const d=document.getElementById('cmOn'); if(d&&d.value&&d.checkValidity()) cmOut(CM.ask,d.value); else if(d){ CM.note=cmNote(); CM.err='Pick a day from today on.'; cmRender(); } }
+  else if(a==='unask') cmAsk('');
+  else if(a==='full'){ if(CM.busy) return; const S=CM.src, c=CM.calls[CM.i]; cmClose(); S.openFull(c); }
+  else if(a==='back') cmBack();
+  else if(a==='phones'){ const S=CM.src, q=CM.q; cmClose(); S.phones(q); }
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CM) cmClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CM){ if(CM.ask) cmAsk(''); else cmClose(); } });
 // ================= CALL MODE end =================
 
 // ================= TAXES (1099 self-employed estimate, 2025) =================
@@ -9285,7 +9425,7 @@ function yeCsvRows(Y,K,X,P){
     row('Year total',String(Y.year),Y.totals,null,`${Y.statements} statements, ${Y.first} to ${Y.last}`+(Y.complete?'':' · year not complete')),
     ...Y.by_carrier.map(c=>row('Carrier',c.carrier,c,null,qs(c))),
     ...(Y.unassigned?[row('Carrier','Fees & other (not on a carrier line)',Y.unassigned,null,qs(Y.unassigned))]:[]),
-    ...(P?P.rows.filter(r=>r.st!=='ahead').map(r=>row('Estimated tax',`${r.label} (${r.covers}, due ${r.due})`,Object.assign({},blank,{net:r.income}),null,
+    ...(P?P.rows.filter(r=>r.st!=='ahead').map(r=>row('Estimated tax',`${r.label} (${r.covers.replace('–','-')}, due ${r.due})`,Object.assign({},blank,{net:r.income}),null,
       `Earned ${r.income.toFixed(2)} · suggested ${r.suggested} · `+(r.paid==null?'not marked paid':`paid ${r.paid.toFixed(2)}`))):[]),
     ...[...K.rows,K.all].filter(r=>r.reported!=null).map(r=>row('1099 check',r.label,Object.assign({},blank,{net:r.statements}),[r.reported,r.diff],
       (r.status==='ok'?'Matches':r.status==='explained'?'Likely explained: ':'Check with the carrier: ')+(r.status==='ok'?'':String(r.why).replace(/<[^>]+>/g,'').replace(/&rsquo;/g,"'")))),
@@ -10051,6 +10191,17 @@ function t6Who(p){
   const rel=esc((t6Data().rels||{})[p.rel]||'');
   return p.client?`${rel} <a href="#/client/${encodeURIComponent(p.client)}" class="t6-cli" data-client="${encodeURIComponent(p.client)}">${titleize(p.client)}</a>`:`${rel} ${esc(p.who)}`;
 }
+// The number to call: their own, or for a client's spouse the client's (Keep in touch), who can put them on. null: none.
+function t6Reach(p){
+  if(p.tel) return {tel:p.tel,sms:p.sms,phone_fmt:p.phone_fmt,via:''};
+  const r=p.rel==='spouse'&&p.client?tcReachOf(p.client):null;
+  return r&&r.tel?{tel:r.tel,sms:'',phone_fmt:r.phone_fmt,via:p.client}:null;
+}
+function t6ReachHtml(p){
+  const r=t6Reach(p); if(!r) return '';
+  const nm=esc(p.name), whose=r.via?` on ${titleize(r.via)}&rsquo;s number`:'';
+  return `<span class="tc-reach tc-any">${r.sms?`<a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a>`:''}<a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}${whose}, ${esc(r.phone_fmt)}">Call</a><span class="tc-num">${esc(r.phone_fmt)}${whose?`<small>${whose}</small>`:''}</span></span>`;
+}
 function t6Row(D,p){
   const now=D.month||'', t65=p.turns65||'';
   const bits=[`${t65<now?'Turned':t65===now?'Turns':'Turns'} 65 ${t65===now?'this month':'in '+t6Month(t65)}${p.first?' (born on the 1st)':''}`];
@@ -10059,6 +10210,7 @@ function t6Row(D,p){
   if(p.stage==='contacted'||p.stage==='appt') bits.push(esc(p.stage_label));
   if(p.called) bits.push(`${p.due?'<span class="t6-due">':''}last call ${t6Ago(p.since_call)}${p.due?'</span>':''}`);
   else if(p.due) bits.push('<span class="t6-due">not called yet</span>');
+  if(p.again) bits.push(`tried, try again ${p.again<=D.today?'now':fmtDate(p.again).replace(/, \d{4}$/,'')}`);
   const K=t6Key(D,p);
   const key=K?`<div class="t6-key"><small>${esc(K.lab)}</small><b>${esc(fmtDate(K.d).replace(/, \d{4}$/,''))}</b><small>${esc(K.sub)}</small></div>`:'<div class="t6-key"></div>';
   const opts=[['new','Not contacted'],['contacted','Contacted'],['appt','Appointment set'],...Object.entries(D.plans||{}).map(([k,v])=>['enrolled:'+k,'Enrolled: '+v]),['lost','Not going ahead']];
@@ -10068,7 +10220,7 @@ function t6Row(D,p){
   return `<li class="t6-row t6-p-${esc(p.phase)}">${rdPill(T6_PILL[p.phase]||'todo',p.phase_label)}`
     +`<div class="t6-main"><b class="t6-name">${esc(p.name)}</b><span class="t6-sub">${bits.join(' &middot; ')}</span>`
     +`<p class="t6-next">${esc(p.next)}</p>${p.note?`<p class="t6-note">${esc(p.note)}</p>`:''}${t6Strip(p)}</div>${key}`
-    +`<div class="t6-acts">${open?`<button class="btn tonal" type="button" data-act="called" data-id="${esc(p.id)}">Log a call</button>`:''}`
+    +`<div class="t6-acts">${open?t6ReachHtml(p)+`<button class="btn tonal" type="button" data-act="called" data-id="${esc(p.id)}">Log a call</button>`:''}`
     +`<select class="sel t6-stage" data-act="stage" data-id="${esc(p.id)}" aria-label="Stage: ${esc(p.name)}">${opts.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('')}</select>`
     +`<button class="btn ghost" type="button" data-act="edit" data-id="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button>${t6PqAct(p,open)}</div></li>`;
 }
@@ -10086,7 +10238,7 @@ function t6Kpis(D){
   return [
     ['In a window',String(inWin),T.signup_month?`${chkPlural(T.signup_month,'must sign up','must sign up')} this month for cover next month`:first?`${esc(first.name)}&rsquo;s closes ${esc(fmtDate(first.phase==='medigap'?first.medigap.end:first.window.end))}`:'no one right now',inWin?' gold':''],
     ['Talk now',String(T.soon||0),opens?`${esc(opens.name)}&rsquo;s window opens ${esc(fmtDate(opens.window.start))}`:'windows opening within six months',''],
-    ['Due a call',String(T.due||0),T.due?`in or near a window, no call in ${D.call_days||30} days`:P.length?'everyone near a window has had a call':'add the people you know turning 65',T.due?' gold':''],
+    ['Due a call',String(T.due||0),T.due?`in or near a window, no call in ${D.call_days||30} days`:P.length?(P.some(p=>p.again&&p.again>D.today)?'the ones with no answer come back in a day or three':'everyone near a window has had a call'):'add the people you know turning 65',T.due?' gold':''],
     [`Enrolled in ${yr}`,String(T.enrolled_year||0),plans.length?plans.join(', '):`of ${chkPlural(T.people||0,'person','people')} on your list`,''],
   ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
 }
@@ -10117,6 +10269,7 @@ function renderT65(){
     :`<li class="rd-empty">No one here.</li>`;
   const mb=$('#t6MoreBar'); mb.hidden=rows.length<=T6_MAX||_t6All; $('#t6MoreBtn').textContent=`Show all ${rows.length}`;
   $('#t6CsvBtn').disabled=!P.length;
+  cmSyncStart();
 }
 function t6Pick(k){ _t6Show=T6_SHOW.hasOwnProperty(k)?k:'now'; _t6All=false; renderT65(); }
 // The add / edit form.
@@ -10132,7 +10285,7 @@ function t6OpenForm(id){
   $('#t6Name').value=p?p.name:''; $('#t6BornM').value=p?p.born.slice(5,7):''; $('#t6BornY').value=p?p.born.slice(0,4):'';
   $('#t6First').checked=!!(p&&p.first); $('#t6Delay').checked=!!(p&&p.partb);
   $('#t6PbM').value=p&&p.partb?p.partb.slice(5,7):''; $('#t6PbY').value=p&&p.partb?p.partb.slice(0,4):'';
-  $('#t6Rel').value=p?p.rel:''; $('#t6Who').value=p?p.who:''; $('#t6NoteIn').value=p?p.note:'';
+  $('#t6Rel').value=p?p.rel:''; $('#t6Who').value=p?p.who:''; $('#t6NoteIn').value=p?p.note:''; $('#t6Phone').value=p?p.phone_fmt||'':'';
   $('#t6DelBtn').hidden=!p;
   t6RelChange(); t6DelayChange(); t6Say('');
   const card=$('#t6FormCard'); card.hidden=false;
@@ -10143,14 +10296,14 @@ function t6CloseForm(){ _t6Edit=null; $('#t6FormCard').hidden=true; t6Say(''); }
 // A person as saved, for Undo.
 function t6Raw(p){ const o={name:p.name,born:p.born,stage:p.stage};
   if(p.first)o.first=true; if(p.partb)o.partb=p.partb; if(p.rel&&p.who){o.rel=p.rel;o.who=p.who;} if(p.plan)o.plan=p.plan;
-  if(p.enrolled)o.enrolled=p.enrolled; if(p.called)o.called=p.called; if(p.added)o.added=p.added; if(p.note)o.note=p.note; return o; }
+  if(p.enrolled)o.enrolled=p.enrolled; if(p.called)o.called=p.called; if(p.added)o.added=p.added; if(p.phone)o.phone=p.phone; if(p.again)o.again=p.again; if(p.note)o.note=p.note; return o; }
 async function t6Save(){
   const name=$('#t6Name').value.trim(), bm=$('#t6BornM').value, by=$('#t6BornY').value.trim(), delay=$('#t6Delay').checked;
   const pm=$('#t6PbM').value, py=$('#t6PbY').value.trim(), rel=$('#t6Rel').value;
   if(!name){ t6Say('Put in their name.',true); return; }
   if(!bm||!/^\d{4}$/.test(by)){ t6Say('Put in the month and year they were born.',true); return; }
   if(delay&&(!pm||!/^\d{4}$/.test(py))){ t6Say('Put in the month and year Part B starts.',true); return; }
-  const body={name,born:`${by}-${bm}`,first:$('#t6First').checked,partb:delay?`${py}-${pm}`:'',rel,who:rel?$('#t6Who').value.trim():'',note:$('#t6NoteIn').value.trim()};
+  const body={name,born:`${by}-${bm}`,first:$('#t6First').checked,partb:delay?`${py}-${pm}`:'',rel,who:rel?$('#t6Who').value.trim():'',phone:$('#t6Phone').value.trim(),note:$('#t6NoteIn').value.trim()};
   if(rel&&!body.who){ t6Say('Say who they came through, or pick “A lead of your own”.',true); return; }
   const D=t6Data(), was=_t6Edit?(D.people||[]).find(p=>p.id===_t6Edit):null;
   const j=await t6Post(_t6Edit?Object.assign({action:'edit',id:_t6Edit},body):Object.assign({action:'add'},body),
@@ -10184,12 +10337,12 @@ async function t6Reload(){
 function t65CsvRows(D){
   const R=D.rels||{};
   return (D.people||[]).map(p=>[p.name,p.phase_label,p.stage_label,p.plan_label||'',p.turns65,p.first?'Yes':'',p.partb||'',p.medicare_from,p.window.start,p.signup_by||'',p.window.end,
-    p.medigap.start,p.medigap.end,p.talk_from,p.called||'',p.due?'Yes':'',p.rel&&p.who?`${R[p.rel]||''} ${p.who}`:'',p.note||'',p.next]);
+    p.medigap.start,p.medigap.end,p.talk_from,p.called||'',p.due?'Yes':'',p.phone_fmt||'',p.rel&&p.who?`${R[p.rel]||''} ${p.who}`:'',p.note||'',p.next]);
 }
 function exportT65Csv(){
   const D=t6Data();
   return saveTextFile(`${APP_TAG}-turning-65-${isoToday()}.csv`,toCsv(['Name','Where they are','Stage','Plan','Turns 65','Born on the 1st','Part B put off to','Medicare from','Window opens','Sign up by','Window closes',
-    'Medigap open enrollment from','Medigap open enrollment until','Talk from','Last call','Due a call','How you know them','Note','Next step'],t65CsvRows(D)),'text/csv');
+    'Medigap open enrollment from','Medigap open enrollment until','Talk from','Last call','Due a call','Phone','How you know them','Note','Next step'],t65CsvRows(D)),'text/csv');
 }
 function t6Click(e){
   const cli=e.target.closest('a.t6-cli');
@@ -10347,6 +10500,7 @@ function renderReviews(){
   $('#rvMoreBar').hidden=_rvAll||rows.length<=RV_MAX;
   const ph=document.querySelector('#view-reviews .mon-print-head b'); if(ph) ph.textContent=`Annual reviews for ${S.plan_year} plans: ${RV_TITLE[_rvShow]} (${T.done||0} of ${T.clients||0} reviewed)`;
   if(_rvEdit&&!$('#rvFormCard').hidden) rvFillHist();
+  cmSyncStart();
 }
 function rvPick(k){ _rvShow=RV_TITLE[k]?k:'todo'; _rvAll=false; renderReviews(); }
 // The form: log what happened for one client.
@@ -13915,6 +14069,103 @@ async function aiAsk(){
   chat.scrollTop=chat.scrollHeight;
 }
 (function(){const a=document.querySelector('#nav a[data-view="insights"]'); if(a)a.addEventListener('click',loadInsights);})();
+
+// ================= NAV PINS =================
+// "Your pages" at the top of the menu: the five pages you open most, or the ones you choose. The app counts each page
+// you open in this browser (nothing is sent anywhere), and a visit counts for half as much every three weeks, so the
+// list follows what you do now. Choose (or Edit) puts a star on every page in the menu: tap one to keep it here, tap
+// again to take it off; the ones you chose come first and stay. Home, Overview, Review, Follow-ups and Agenda are
+// always at the top already, and a group's own overview isn't a page to pin. The list never moves under your finger: it
+// is worked out when the app opens and when you edit it; while it has room, a page you start using joins at the end.
+// The links carry data-np (not data-view), so the menu's own links and the routes don't see them. This block and its
+// styles are the same in Roost and HiStak (test/navpins.test.js, the parity golden).
+const NP_MAX=5, NP_MIN=1.5, NP_HALF=21, NP_TOP=['welcome','overview','review','followups','agenda'];
+const npOk=v=>!!v&&!NP_TOP.includes(v)&&!v.startsWith('cat-');
+const npDays=(a,b)=>Math.max(0,Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5))||0;
+// The saved counts brought to today: {d: the day, l: the last page opened, s: {page: score}}; anything unreadable starts afresh.
+function npAge(u,today){
+  const out={d:today,l:u&&typeof u.l==='string'?u.l:'',s:{}}, k=u&&/^\d{4}-\d{2}-\d{2}$/.test(u.d||'')?Math.pow(.5,npDays(u.d,today)/NP_HALF):0;
+  if(k&&u.s&&typeof u.s==='object') for(const v of Object.keys(u.s)){ const n=Number(u.s[v])*k; if(npOk(v)&&n>=.05&&n<1e5) out.s[v]=Math.round(n*1e4)/1e4; }
+  return out;
+}
+// One page opened: a page opened again straight away (a reload, a tap on the page you're on) isn't a new visit.
+function npVisit(u,v,today){
+  const o=npAge(u,today); if(o.l===v) return o;
+  o.l=v; if(npOk(v)) o.s[v]=Math.round(((o.s[v]||0)+1)*1e4)/1e4;
+  return o;
+}
+// What shows: the chosen pages in the order chosen, then the most used (opened at least twice lately, not taken off).
+// views: the menu's pages in its order, which settles a tie.
+function npPick(u,pins,views){
+  const has=new Set(views), on=[...new Set(pins.on)].filter(v=>npOk(v)&&has.has(v)).slice(0,NP_MAX);
+  const s=v=>u.s[v]||0;
+  const auto=views.filter((v,i)=>npOk(v)&&views.indexOf(v)===i&&!on.includes(v)&&!pins.off.includes(v)&&s(v)>=NP_MIN).sort((a,b)=>s(b)-s(a)||views.indexOf(a)-views.indexOf(b));
+  return [...on,...auto].slice(0,NP_MAX);
+}
+// A star tapped: {on, off, full}. Off: no longer chosen, and not put back for being used a lot. On: chosen; full when
+// five are chosen already.
+function npStar(pins,shown,v){
+  const on=pins.on.filter(x=>x!==v), off=pins.off.filter(x=>x!==v);
+  if(shown.includes(v)) return {on,off:[...off,v],full:false};
+  if(on.length>=NP_MAX) return {on:pins.on,off:pins.off,full:true};
+  return {on:[...on,v],off,full:false};
+}
+let _npShown=[], _npEdit=false, _npMsg='';
+function npLoad(k){ try{ return JSON.parse(localStorage.getItem(APP_TAG+k)||'null'); }catch(e){ return null; } }
+function npStore(k,v){ try{ localStorage.setItem(APP_TAG+k,JSON.stringify(v)); }catch(e){} }
+function npPins(){ const p=npLoad('NavPins')||{}, l=a=>Array.isArray(a)?a.filter(v=>typeof v==='string'&&npOk(v)):[]; return {on:l(p.on),off:l(p.off)}; }
+function npLinks(){ return [...document.querySelectorAll('#nav a[data-view]')].filter(a=>npOk(a.dataset.view)); }
+function npFresh(){ return npPick(npAge(npLoad('NavUse'),isoToday()),npPins(),npLinks().map(a=>a.dataset.view)); }
+function npRender(){
+  const box=document.getElementById('navPins'); if(!box) return;
+  const cur=document.querySelector('#nav a.active'), at=cur&&cur.dataset.view, p=npPins(), links=npLinks();
+  const row=v=>{ const a=links.find(x=>x.dataset.view===v), name=a.querySelector('.lbl').textContent;
+    return `<a href="#/${v}" data-np="${v}" title="${esc(name)}"${v===at?' class="on" aria-current="page"':''}><span class="ic">${a.querySelector('.ic').innerHTML}</span><span class="lbl">${esc(name)}</span></a>`; };
+  box.innerHTML=`<div class="np-h"><span id="npLab">Your pages</span><button type="button" class="np-btn" data-npa="edit" aria-pressed="${_npEdit}">${_npEdit?'Done':p.on.length?'Edit':'Choose'}</button></div>`
+    +(_npEdit?`<p class="np-say" role="status">${_npMsg||'Tap a page below to keep it here, up to five.'}</p>`:'')
+    +_npShown.map(row).join('')
+    +(!_npShown.length&&!_npEdit?'<p class="np-say">The pages you open most show up here.</p>':'')
+    +(_npEdit&&(p.on.length||p.off.length)?'<button type="button" class="np-btn np-reset" data-npa="reset">Back to the ones you use most</button>':'');
+  const nav=document.getElementById('nav'); nav.classList.toggle('np-editing',_npEdit);
+  // while choosing, each page in the menu is a checkbox
+  links.forEach(a=>{ if(_npEdit){ a.setAttribute('role','checkbox'); a.setAttribute('aria-checked',String(_npShown.includes(a.dataset.view))); } else { a.setAttribute('role','link'); a.removeAttribute('aria-checked'); } });
+}
+function npEdit(on){ _npEdit=!!on; _npMsg=''; npRender(); }
+function npTap(v){
+  const r=npStar(npPins(),_npShown,v);
+  _npMsg=r.full?'That&rsquo;s five. Take one off first.':'';
+  if(!r.full){ npStore('NavPins',{on:r.on,off:r.off}); _npShown=npFresh(); }
+  npRender();
+}
+(function wireNavPins(){
+  const nav=document.getElementById('nav'); if(!nav||!document.getElementById('navPins')) return;
+  // while choosing, a tap (or Enter / Space) on a page stars it instead of opening it
+  const pick=e=>{
+    if(!_npEdit||!e.isTrusted||(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')) return;
+    const a=e.target.closest('a[data-view],.navgroup-header'); if(!a) return;
+    e.preventDefault(); e.stopPropagation();
+    if(a.dataset.view&&npOk(a.dataset.view)) npTap(a.dataset.view);
+  };
+  nav.addEventListener('click',pick,true); nav.addEventListener('keydown',pick,true);
+  nav.addEventListener('click',e=>{
+    const b=e.target.closest('[data-npa]');
+    if(b){ e.preventDefault();
+      if(b.dataset.npa==='edit') npEdit(!_npEdit); else { npStore('NavPins',{on:[],off:[]}); _npMsg=''; _npShown=npFresh(); npRender(); }
+      const f=nav.querySelector('[data-npa="edit"]'); if(f) f.focus({preventScroll:true}); return; }
+    const p=e.target.closest('a[data-np]');
+    if(p){ if(e.metaKey||e.ctrlKey||e.shiftKey) return;   // a new tab, as any link
+      // open the page and leave the groups below as they were
+      e.preventDefault(); if(_npEdit){ npTap(p.dataset.np); return; }
+      const g=nav.querySelector('.navgroup:not(.collapsed)'); gotoView(p.dataset.np); openGroup(g); return; }
+    const a=e.target.closest('a[data-view]'); if(!a) return;
+    // a page opened (from the menu, Search, a link: they all go through the menu's own link)
+    const u=npVisit(npLoad('NavUse'),a.dataset.view,isoToday()); npStore('NavUse',u);
+    if(_npShown.length<NP_MAX){ const n=npPick(u,npPins(),npLinks().map(x=>x.dataset.view)).find(v=>!_npShown.includes(v)); if(n) _npShown=[..._npShown,n]; }
+    _npEdit=false; _npMsg=''; npRender();
+  });
+  _npShown=npFresh(); npRender();
+})();
+// ================= NAV PINS end =================
 
 loadData().then(()=>{applyRoute();maybeFirstRunTour();}).catch(()=>maybeFirstRunTour());
 </script>

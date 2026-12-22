@@ -209,8 +209,8 @@ const DEMO_T65 = (() => {
   const add = (o, then) => { const r = applyAction(st, Object.assign({ action: 'add' }, o), today); st = r.state;
     for (const t of then || []) st = applyAction(st, Object.assign({ id: r.id }, t), today).state; };
   add({ name: 'Ruth Specimen', born: born(1), rel: 'spouse', who: of('SPECIMEN'), note: 'Wants to keep her doctors at the clinic' }, [{ action: 'stage', stage: 'appt', date: ago(9) }]);
-  add({ name: 'Harold Mock', born: born(2), rel: 'referral', who: of('MOCK') });
-  add({ name: 'June Fiction', born: born(-2), first: true }, [{ action: 'called', date: ago(41) }]);
+  add({ name: 'Harold Mock', born: born(2), rel: 'referral', who: of('MOCK'), phone: '(303) 555-0177' });
+  add({ name: 'June Fiction', born: born(-2), first: true, phone: '720.555.0178' }, [{ action: 'called', date: ago(41) }]);
   add({ name: 'Walt Example', born: born(-4), rel: 'family', who: of('EXAMPLE') }, [{ action: 'called', date: ago(12) }]);
   add({ name: 'Margo Tester', born: born(4), rel: 'family', who: of('TESTER') }, [{ action: 'called', date: ago(5) }]);
   add({ name: 'Rosa Demo', born: born(5), rel: 'referral', who: of('DEMO') });
