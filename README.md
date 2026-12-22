@@ -163,8 +163,15 @@ your machine.
   days (90 for money owed and licenses); a day only worth knowing goes once it's passed. Two weeks of day chips to jump
   by, a To do / Everything switch, kinds to hide (remembered), a badge in the menu for what's late or due today, and a
   tap opens the row where it lives. **Add to calendar** saves the list as an .ics file with a reminder the morning
-  before each to-do; saved again later, the same events update instead of doubling. CSV and Print/PDF too. Nothing is
-  typed twice and nothing new is saved: `agenda.js` and its test are the same file in Roost and HiStak.
+  before each to-do; saved again later, the same events update instead of doubling. CSV and Print/PDF too. Nothing
+  another page knows is typed twice; `agenda.js` and its test are the same file in Roost and HiStak.
+- **Your own to-dos, typed in plain words** — **+ To-do** on the Agenda, Home's week ahead, a client's page, Call mode
+  and Search. One line, "call Alice Sample Thursday 2pm about her dental card", is read as you type: the day, the time,
+  how often ("every 3 months") and which client (two with the name: it asks which). They sit on the Agenda with
+  everything else, stay until marked done however late, and a repeating one moves to its next day; Undo on every
+  change. One with a time goes into the calendar file at that time. Each client can also have a **Good to know** note
+  ("prefers mornings"), shown on their page and in Call mode as you call. Saved in the profile, with a coded id where
+  the client's name was typed. `todos.js`, its page block and its test are the same in Roost and HiStak.
 - **Follow-ups: who to call** — a call list built from your statements, with a red badge in the menu for
   the calls that can't wait: new Medicare Advantage still inside the 90-day rapid-disenrollment window
   (a drop reverses the whole initial commission; days left counted down), fresh chargebacks with no

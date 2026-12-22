@@ -27,7 +27,7 @@ const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs
 const dayMs = 86400000;
 const gap = (from, to) => (from && to) ? Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / dayMs) : null;
 const addDays = (iso, d) => new Date(Date.parse(iso + 'T00:00:00Z') + d * dayMs).toISOString().slice(0, 10);
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };   // the day here, not in UTC (which is already tomorrow on a US evening)
 // 48-bit id from two independent 32-bit FNV-1a hashes (24 + 24 bits), as 12 hex digits. The same on the
 // desktop and the phone, so a call marked done on one stays done on the other after a sync.
 function fnv(str, seed) {

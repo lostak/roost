@@ -8,24 +8,25 @@
  "sources": {
   "cbwatch.js": "1bb03e05836632a19c2023a2ef4533d1",
   "datacache.js": "2d064ecf5775a5a6c9cadcb457459ad7",
-  "disputes.js": "5f6d67aadc10c00e5858e897532a52d2",
+  "disputes.js": "63b56028673e4d9190972a8034184db7",
   "fucheck.js": "a61696ea31dde80b325b74d5cad5cdce",
-  "lapses.js": "a66df398f740cf6fcab9fa4506ece78a",
+  "lapses.js": "12884d8cd2703827359df618d6c44027",
   "paycal.js": "e87d4ed25c08a02f54bd604d5ae3ae99",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
-  "plan.js": "c87fabda9176ceb9d0162aecf0ce7261",
-  "prospects.js": "d7bdc78a56d1d45fdedabb5179711891",
+  "plan.js": "d6d6f3f3354ec6f2050ead1005904c3b",
+  "prospects.js": "1e05d1b648799b965029593c3548915f",
   "rates.js": "da3e027fc24f408f6fdf60f04dd60e19",
-  "ready.js": "22622fb9d9802f74778f80cdc38e81b0",
-  "referrals.js": "98b3d7c6e44ac910b21071c557e140e5",
-  "reviews.js": "4db76b2cebf7d71553c0357f694c2320",
+  "ready.js": "41bb84c4250f8bd25fdfe35aa01a6ff2",
+  "referrals.js": "46d2c31b4f85cf11b4d2e1033508181a",
+  "reviews.js": "815dc4bb0efa2c1d7dbca68ecd659ee6",
   "scorecard.js": "b5ce6a50ac9e4be0ae888c7b8e0d2109",
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
-  "t65.js": "4628c623115847cc520b403d6abc1df3",
-  "touch.js": "8585025536842898af3ff9e6f3c044d9",
-  "apps.js": "303ad4528fc19b9e308f7ab774457c2a",
-  "agenda.js": "e55400dc692adb5ea507fbd91bc521e3",
+  "t65.js": "33382db521ef650414c0c9c552d1ecf7",
+  "touch.js": "95bddc98ebb774f6561097cbd4132cfc",
+  "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
+  "agenda.js": "5f24716fc78165672625e1fef04ebdc4",
+  "todos.js": "99036653784aa9db98d44d5634aa0622",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
@@ -36,9 +37,10 @@
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "a092f068beeaee0e752dfb89a1a224e4",
-  "test/agenda-page.test.js": "cf150d10a094014472daa9f708a0a98d",
+  "test/todos.test.js": "b3f1dd8feb26d0173628af140cabea3f",
+  "test/agenda-page.test.js": "03425f9aaae009430f484842b4542cca",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "8ac6a964df8601273b40273f37ea018b",
+  "test/money-edges.test.js": "90aa7d581c22c7bbce698f31c17e7e85",
   "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
   "test/fixtures/row-lists.js": "78230dba7464a2c708ac449b7babfca0",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
@@ -61,26 +63,28 @@
   "test/scorecard.test.js": "4f4c150ae0607d21b37eaa748ec86f2a",
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
-  "test/parity.test.js": "1e630513a660a5117d805ef6fbff0c86",
+  "test/parity.test.js": "67d827ccebbe1086545aa783dd5a61b2",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "9139ba202f7f475116f2c3f57cf6f523",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
-  "call mode script": "982d6c34313d416420e68677f9e80c5c",
+  "call mode script": "02a4cf93f9a8e2753a35d04e28244301",
   "call mode CSS": "a7d4fa52a628d76df127e2b8d7676158",
+  "to-dos script": "39902bce042d9a31b2a667cf626c8e7c",
+  "to-dos CSS": "f717dd488be477eb5cd937f3327546d5",
   "nav pins script": "d07dbbd55fbbaa828241a173fa711c93",
   "nav pins CSS": "52ce880204993df97f78ec4c67d76d7c"
  },
  "sections": {
   "agenda": {
-   "digest": "af290b894e0e4e5fcf2333e015209e43",
+   "digest": "892dd60cbf02736e4e118ad24c4dd633",
    "figures": {
-    "count": 113,
-    "late": 24,
-    "today": 6,
-    "week": 18,
-    "tasks": 87,
-    "week_tasks": 15
+    "count": 119,
+    "late": 25,
+    "today": 8,
+    "week": 22,
+    "tasks": 93,
+    "week_tasks": 19
    }
   },
   "all_years": {
@@ -765,6 +769,17 @@
      ]
     ]
    ]
+  },
+  "todos": {
+   "digest": "ae6c0949cbfa76c0da0355c64713b810",
+   "figures": {
+    "open": 6,
+    "late": 1,
+    "today": 2,
+    "week": 4,
+    "done": 1,
+    "notes": 2
+   }
   },
   "touch": {
    "digest": "f43b3a8c0c83c77fa6c29894ce896006",

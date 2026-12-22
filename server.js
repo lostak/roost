@@ -43,6 +43,7 @@ const ready = require('./ready.js');
 const t65 = require('./t65.js');
 const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
+const todos = require('./todos.js');
 const lapses = require('./lapses.js');
 const touch = require('./touch.js');
 const apps = require('./apps.js');
@@ -1035,6 +1036,28 @@ function handleProspects(req, res) {
   });
 }
 
+// To-dos: one change at a time (added, done, moved to another day, a client's note), applied and tidied by todos.js and
+// kept in the profile (a client by a coded id, not their name). The page reloads its data after.
+function handleTodos(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id, copy, next } = todos.applyAction(profile.todos, o);
+      if (todos.isEmptyState(state)) delete profile.todos; else profile.todos = state;
+      cfg.profile = profile;
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      return sendJson(res, 200, { status: 'ok', id, copy: copy || null, next: next || null });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // Lapses: one entry on a lapsed policy's save log at a time (a save call booked, no answer, saved, gone and why), applied
 // and tidied by lapses.js and kept in the profile (each policy by a coded id, not the client's name or the policy number).
 function handleLapses(req, res) {
@@ -1203,6 +1226,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'plan.js')));
     }
+    if (url === '/todos.js') {   // a to-do is read as it's typed, with the same file the server keeps the list with
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'todos.js')));
+    }
     if (url === '/hotkeys.js') {   // the standard keys (F5 refreshes in place, Esc, Enter, Ctrl+F) and the right-click menu, the same file as HiStak's
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'hotkeys.js')));
@@ -1265,6 +1292,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/prospects' && req.method === 'POST') {
       return handleProspects(req, res);
+    }
+    if (url === '/api/todos' && req.method === 'POST') {
+      return handleTodos(req, res);
     }
     if (url === '/api/lapses' && req.method === 'POST') {
       return handleLapses(req, res);

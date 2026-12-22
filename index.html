@@ -8,6 +8,7 @@
      dashboard works offline and no CDN is trusted. Chart.js is pinned by its Subresource Integrity hash. -->
 <script src="vendor/chart.umd-4.4.1.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="plan.js"></script>
+<script src="todos.js"></script>
 <script src="hotkeys.js"></script>
 <script src="lite.js"></script>
 <style>
@@ -1105,6 +1106,61 @@ body.cm-on{overflow:hidden}
   .cm-card{flex:1}
 }
 /* ==== call mode: end ==== */
+/* ==== to-dos: begin (todos.js; the same in Roost and HiStak) ==== */
+.td-bg{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+.td-card{width:min(480px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;background:var(--surface,var(--bg));color:var(--on-surface);box-shadow:0 18px 60px rgba(0,0,0,.35)}
+.td-top{display:flex;align-items:center;gap:10px}
+.td-top h3{flex:1;min-width:0;margin:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-close{min-width:44px;min-height:44px;justify-content:center;padding:0}
+.td-in{width:100%;box-sizing:border-box;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--outline-var);background:var(--surface-2,transparent);color:inherit;font:inherit;font-size:16.5px}
+.td-in:focus{outline:none;border-color:var(--primary)}
+.td-area{resize:vertical;line-height:1.45}
+.td-hint,.td-got{margin:0;font-size:13.5px;line-height:1.45;color:var(--on-surface-var)}
+.td-got{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:32px;font-size:14.5px;color:var(--on-surface)}
+.td-got b{color:var(--primary)}
+.td-x{min-width:32px;min-height:32px;border:0;border-radius:50%;background:transparent;color:var(--on-surface-var);font:inherit;cursor:pointer}
+.td-pick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;font-size:13.5px}
+.td-pick .btn,.td-days .btn{min-height:44px}
+.td-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.td-days .btn{justify-content:center;white-space:nowrap}
+.td-days .btn.on{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+.td-more{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,.95fr);gap:8px}
+.td-more label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px;color:var(--on-surface-var)}
+.td-more input,.td-more select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 7px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2,transparent);color:var(--on-surface);font:inherit;font-size:13.5px;letter-spacing:-.01em}
+.td-err{margin:0;font-size:13.5px;color:var(--neg)}
+.td-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.td-acts .btn{min-height:46px;justify-content:center}
+.td-save{flex:1 1 140px}
+.td-note{margin:0 0 10px;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;background:color-mix(in srgb,var(--primary) 10%,transparent)}
+.td-note b{margin-right:4px}
+.td-list{list-style:none;margin:0 0 10px;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden;text-align:left}
+.td-row{display:flex;align-items:center;gap:4px;height:60px;padding:0 10px 0 6px;border-top:1px solid var(--outline-var)}
+.td-row:first-child{border-top:0}
+.td-check,.ag-done{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:transparent;cursor:pointer}
+.td-check span,.ag-done span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--primary);font-size:14px;font-weight:700;line-height:1}
+.td-check:focus-visible span,.ag-done:focus-visible span,.td-check:active span,.ag-done:active span{background:var(--primary);color:var(--primary-c)}
+@media(hover:hover){.td-check:hover span,.ag-done:hover span{background:var(--primary);color:var(--primary-c)}}
+.td-open{flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.td-open b,.td-open small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-open b{font-size:14.5px;font-weight:650}
+.td-open small{margin-top:2px;font-size:12.5px;color:var(--on-surface-var)}
+.td-open small.late{color:var(--neg)}
+.td-btns{display:flex;flex-wrap:wrap;gap:8px}
+.td-btns .btn{min-height:44px}
+#cliTodos{margin:0 0 18px}
+#cliTodos .td-note,#cliTodos .td-list{max-width:640px}
+.ag-k-todo{--ag-c:var(--primary)}
+.ag-row.ag-k-todo{display:flex;align-items:center}
+.ag-row.ag-k-todo .ag-go{flex:1;min-width:0}
+.ag-row.ag-k-todo .ag-done{margin-right:8px}
+.agh-new{min-height:40px}
+.cm-card .td-note,.cm-card .td-list{margin:0}
+@media(max-width:640px){
+  .td-bg{align-items:flex-start;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left))}
+  .td-card{padding:12px 14px 14px}
+}
+@media print{.view.active .ag-done{display:none}}
+/* ==== to-dos: end ==== */
 /* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
 #navPins{margin:4px 0 2px}
 .np-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 2px 16px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
@@ -1738,7 +1794,6 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
   .rangebar .sel{flex:1 1 0;min-width:0}
   .rangebar .rb-note{display:none}
 }
-body.dark .rangebar input[type=date]{color-scheme:dark}
 @media print{#rangeBar{display:none!important}}
 /* Print / Save as PDF, from any page (the browser's Print, or a page's Print / PDF button): only the page you're on,
    on white paper whatever the theme, without the app bar, the menu or the buttons; cards and table rows aren't cut
@@ -2569,6 +2624,7 @@ body:not(.dark) .hubcard:hover .hc-arrow,body:not(.dark) .wel-change:hover .hc-a
   .tax-head .btn{flex:1 1 100%;justify-content:center}
   .wel-num .rng{display:block;margin:8px 0 0}
 }
+body.dark input,body.dark select{color-scheme:dark}   /* the date, time and list pickers' own icons, light on dark */
 /* focus ring */
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,
 [role="button"]:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
@@ -4732,16 +4788,16 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <div class="mon-head">
           <h2 class="section">Agenda</h2>
           <div class="seg" id="agShow" role="group" aria-label="What to show"><button type="button" data-k="all" class="on" aria-pressed="true">Everything</button><button type="button" data-k="todo" aria-pressed="false">To do</button></div>
-          <div class="mon-acts"><button class="btn tonal" id="agIcsBtn" type="button" data-act="ics" title="Save the list as a calendar file (.ics) for your phone&rsquo;s or computer&rsquo;s calendar"><span aria-hidden="true">&#9638;</span> Add to calendar</button><button class="btn ghost" id="agPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="agCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn" id="agNewBtn" type="button" data-td="new"><span aria-hidden="true">+</span> To-do</button><button class="btn tonal" id="agIcsBtn" type="button" data-act="ics" title="Save the list as a calendar file (.ics) for your phone&rsquo;s or computer&rsquo;s calendar"><span aria-hidden="true">&#9638;</span> Add to calendar</button><button class="btn ghost" id="agPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="agCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Agenda</b><span id="agPrintSub"></span></div>
-        <p class="hint mon-lede">Everything with a day on it, from every page, on one list: reviews and call backs, prospects&rsquo; next steps, birthdays, Turning 65 windows, commissions due, disputes to chase, carrier pay, estimated tax, licenses, and the Medicare calendar. What&rsquo;s late comes first. Tap a row to open it where it lives.</p>
+        <p class="hint mon-lede">Everything with a day on it, from every page, on one list, with your own to-dos: reviews and call backs, prospects&rsquo; next steps, birthdays, Turning 65 windows, commissions due, disputes to chase, carrier pay, estimated tax, licenses, and the Medicare calendar. What&rsquo;s late comes first. Add a to-do in your own words; tap a row to open it where it lives.</p>
         <div class="kpis" id="agKpis"></div>
         <div class="ag-strip" id="agStrip" role="group" aria-label="The next two weeks"></div>
         <div class="ag-kinds" id="agKinds" role="group" aria-label="Kinds to show"></div>
         <div id="agBody"></div>
         <div class="pq-more ag-more" id="agMoreBar" hidden><button class="btn ghost" type="button" data-act="more" id="agMoreBtn">Show all</button></div>
-        <p class="hint mon-foot">How it works: nothing here is typed twice. Each row comes from the page that owns it (<a href="#/reviews" data-go="reviews">Annual reviews</a>, <a href="#/prospects" data-go="prospects">Prospects</a>, <a href="#/touch" data-go="touch">Keep in touch</a>, <a href="#/followups" data-go="followups">Follow-ups</a>, <a href="#/t65" data-go="t65">Turning 65</a>, <a href="#/apps" data-go="apps">Applications</a>, <a href="#/disputes" data-go="disputes">Disputes</a>, <a href="#/paycal" data-go="paycal">Pay calendar</a>, <a href="#/taxes" data-go="taxes">Taxes</a>, <a href="#/ready" data-go="ready">Ready to sell</a> and <a href="#/watch" data-go="watch">Chargeback watch</a>), and is done there. A thing to do that&rsquo;s past its day stays here as late for 30 days (90 for money owed and licenses); a day only worth knowing (AEP opens, a window closes, advances turn safe) goes once it&rsquo;s passed. The list looks 60 days ahead. <b>Add to calendar</b> saves the days shown as a calendar file: open it on your phone or computer and each one lands in your own calendar, with a reminder the morning before each thing to do; save it again later and the same events are updated, not doubled.</p>
+        <p class="hint mon-foot">How it works: your own to-dos live here and stay until you tap them done; one that repeats moves to its next day. Nothing else is typed twice: each other row comes from the page that owns it (<a href="#/reviews" data-go="reviews">Annual reviews</a>, <a href="#/prospects" data-go="prospects">Prospects</a>, <a href="#/touch" data-go="touch">Keep in touch</a>, <a href="#/followups" data-go="followups">Follow-ups</a>, <a href="#/t65" data-go="t65">Turning 65</a>, <a href="#/apps" data-go="apps">Applications</a>, <a href="#/disputes" data-go="disputes">Disputes</a>, <a href="#/paycal" data-go="paycal">Pay calendar</a>, <a href="#/taxes" data-go="taxes">Taxes</a>, <a href="#/ready" data-go="ready">Ready to sell</a> and <a href="#/watch" data-go="watch">Chargeback watch</a>), and is done there. A thing to do that&rsquo;s past its day stays here as late for 30 days (90 for money owed and licenses); a day only worth knowing (AEP opens, a window closes, advances turn safe) goes once it&rsquo;s passed. The list looks 60 days ahead. <b>Add to calendar</b> saves the days shown as a calendar file: open it on your phone or computer and each one lands in your own calendar, with a reminder the morning before each thing to do; save it again later and the same events are updated, not doubled.</p>
       </section>
 
       <!-- KEEP IN TOUCH (touch.js; the same view in Roost and HiStak) -->
@@ -4828,6 +4884,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <a class="backlink" id="cliBack" onclick="cliGoBack()">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
         <div id="cliReach"></div>
+        <div id="cliTodos"></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
         <div id="cliDetailRef"></div>
@@ -7039,7 +7096,7 @@ const TOUR_STEPS=[
   {ic:'&#10026;',t:'Carrier scorecard',b:'Which carriers are good to you after the sale, from your own statements: whether clients stay, whether advances are kept, whether the carrier pays right and on time, and whether it answers your disputes. Each carrier gets a grade, with what it pays you and what could still come back. Under <b>Book</b> in the menu.',view:'scorecard'},
   {ic:'&#9745;',t:'Ready to sell',b:'AHIP and each carrier&rsquo;s certification for the plan year, from the Medicare Advantage and Part D carriers on your statements, plus your state licenses and E&amp;O with the dates they renew. Mark what&rsquo;s done; what&rsquo;s due shows on Home. Under <b>Outlook</b> in the menu.',view:'ready'},
   {ic:'&#9788;',t:'Turning 65',b:'The people about to come onto Medicare &mdash; a client&rsquo;s spouse, a referral &mdash; with each one&rsquo;s windows from the month they turn 65: when to start talking, when to sign up for cover from day one, when the window closes and how long Medigap comes with no health questions. Who&rsquo;s in a window or due a call shows on Home. <b>Call mode</b> goes through the ones to call one at a time. Under <b>Clients</b> in the menu.',view:'t65'},
-  {ic:'&#9638;',t:'Agenda',b:'Everything with a day on it, from every page, on one list by day: reviews and call backs, prospects&rsquo; next steps, birthdays, Turning 65 windows, commissions due, disputes to chase, carrier pay, estimated tax, licenses and the Medicare calendar, what&rsquo;s late first. The week ahead is on Home; <b>Add to calendar</b> puts it in your phone&rsquo;s calendar.',view:'agenda'},
+  {ic:'&#9638;',t:'Agenda',b:'Everything with a day on it, from every page, on one list by day: reviews and call backs, prospects&rsquo; next steps, birthdays, Turning 65 windows, commissions due, disputes to chase, carrier pay, estimated tax, licenses and the Medicare calendar, what&rsquo;s late first. <b>+ To-do</b> adds your own in plain words (&ldquo;call Alice Thursday 2pm&rdquo;). The week ahead is on Home; <b>Add to calendar</b> puts it in your phone&rsquo;s calendar.',view:'agenda'},
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. <b>Call mode</b> goes through the ones to call one at a time. Under <b>Clients</b> in the menu.',view:'reviews'},
   {ic:'&#9825;',t:'Keep in touch',b:'Birthdays and the day each client became yours, with a message ready to copy for each: a card, a call or a text, marked as you go. Paste birthdays from your CRM or a carrier&rsquo;s book of business (only the month and day are kept), and see the clients you haven&rsquo;t been in touch with for a year, the most residual first. The week&rsquo;s ones show on Home. Under <b>Clients</b> in the menu.',view:'touch'},
   {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
@@ -7280,6 +7337,7 @@ function openClient(name,policy,from){viewsReady();
   $('#cliBack').innerHTML='&larr; Back to '+CLI_BACK[_cliBackView];
   $('#cliDetailName').textContent=c.client;
   const cr=$('#cliReach'); if(cr) cr.innerHTML=tcClientReach(c.client);   // Call / Text, or add a number
+  tdClientDraw(c.client);   // the note to know before calling, their to-dos
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
     {l:'Policies',v:String(c.policies),s:`${c.active} active · ${c.lapsed} lapsed`},
@@ -7464,7 +7522,7 @@ function saveFuState(all){
   if(DATA&&DATA.followups) DATA.followups.state=all;
   clearTimeout(_fuSaveT);
   _fuSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({followups:all})})
-    .then(r=>{ if(r.ok) try{ localStorage.removeItem('roostFollowups'); }catch(e){} }).catch(()=>{}),400);
+    .then(r=>{ if(r.ok){ try{ localStorage.removeItem('roostFollowups'); }catch(e){} agRefresh(); } }).catch(()=>{}),400);
 }
 // The items with their status as of today (saved marks plus this browser's).
 function fuItems(){
@@ -7957,11 +8015,12 @@ function cmCardHtml(c){
   return `<div class="cm-card">
     <div class="cm-tags">${K.tags.map(x=>`<span class="fu-tag">${x}</span>`).join('')}</div>
     <h2 class="cm-who">${esc(c.client)}</h2>
-    <p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${c.t6?'':tdCallHtml(c.client)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
     ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${esc(c.client)}</p>`:''}
   </div>
+  ${c.t6?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
   ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
   ${outs}`;
 }
@@ -9623,6 +9682,7 @@ async function dpPost(body,msg,undo,say){
 async function dpReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA){ if(d.disputes) DATA.disputes=d.disputes; if(d.carrier_check) DATA.carrier_check=d.carrier_check; }
   renderDisputes(); renderCheck();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -10080,6 +10140,7 @@ async function rdPost(body,msg,undo,say){
 async function rdReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA&&d.ready) DATA.ready=d.ready;
   renderReady();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -10329,6 +10390,7 @@ async function t6Post(body,msg,undo,say){
 async function t6Reload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA&&d.t65) DATA.t65=d.t65;
   renderT65();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -10568,6 +10630,7 @@ async function rvPost(body,msg,undo,say){
 async function rvReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA&&d.reviews){ DATA.reviews=d.reviews; if(d.followups) DATA.followups=d.followups; }
   renderReviews(); renderFollowups();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -11114,6 +11177,7 @@ async function pqPost(body,msg,undo,say){
 async function pqReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA&&d.prospects){ DATA.prospects=d.prospects; if(d.followups) DATA.followups=d.followups; if(d.t65) DATA.t65=d.t65; if(d.referrals) DATA.referrals=d.referrals; }
   renderProspects(); renderFollowups(); renderT65(); renderReferrals();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -11690,6 +11754,7 @@ async function refPost(body,msg,undo,say){
 async function refReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&d.referrals&&DATA) DATA.referrals=d.referrals;
   renderReferrals();
   const open=$('#view-client'); if(open&&open.classList.contains('active')) renderClientRef(_refClient);
@@ -12366,6 +12431,7 @@ async function apPost(body,msg,undo,say){
 async function apReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA&&d.apps) DATA.apps=d.apps;
   renderApps();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -12919,6 +12985,7 @@ async function tcPost(body,msg,undo,say){
 async function tcReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA&&d.touch) DATA.touch=d.touch;
   renderTouch();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -13164,9 +13231,9 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 
 // ================= AGENDA =================
 // DATA.agenda comes from agenda.js (buildAgenda, the same file in Roost and HiStak): every dated thing the other pages
-// know, by day, the late ones first. Nothing is saved but which kinds are shown (this browser) and the list/To do
-// switch. A row opens its page (at the row, where the page can); "Add to calendar" saves the list as an .ics file.
-const AG_IC={review:'&#8635;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
+// know and the agent's own to-dos (the TO-DOS block), by day, the late ones first. Nothing is saved here but which kinds
+// are shown (this browser) and the list/To do switch. A row opens its page (at the row, where the page can); "Add to calendar" saves the list as an .ics file.
+const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
   pay:'&#36;',tax:'&#167;',ready:'&#10003;',watch:'&#9684;',season:'&#10047;'};
 const AG_STRIP_DAYS=14, AG_PAGE=80;
 let _agShow='all', _agAll=false, _agOff=null;
@@ -13184,7 +13251,8 @@ function agRowHtml(i,n){
   return `<li class="ag-row ag-k-${esc(i.kind)}${i.task?'':' dated'}"><a class="ag-go" href="#/${esc(i.view)}" data-n="${n}" title="${esc(i.title+(i.detail?' — '+i.detail:''))}">`
     +`<span class="ag-ic" aria-hidden="true">${AG_IC[i.kind]||'&#8226;'}</span>`
     +`<span class="ag-txt"><b>${esc(i.title)}</b><small>${esc(i.kind_label)}${i.detail?' &middot; '+esc(i.detail):''}</small></span>`
-    +`<span class="ag-end">${i.late?agPill(i):i.amount!=null&&i.amount>0?`<span class="ag-amt">${fmt0(i.amount)}</span>`:''}</span></a></li>`;   // the day heading says when; a late one says how late
+    +`<span class="ag-end">${i.late?agPill(i):i.amount!=null&&i.amount>0?`<span class="ag-amt">${fmt0(i.amount)}</span>`:''}</span></a>`
+    +(i.kind==='todo'?`<button type="button" class="ag-done" data-td="done" data-id="${esc(i.src)}" aria-label="Done: ${esc(i.title)}"><span aria-hidden="true">&#10003;</span></button>`:'')+`</li>`;   // the day heading says when; a late one says how late
 }
 // The next two weeks as day chips: what's on each day (late things on today's chip); a chip jumps to its day.
 function agStripHtml(D,rows,days,home){
@@ -13215,7 +13283,7 @@ function renderAgenda(){
   $('#agKinds').innerHTML=order.map(k=>`<button type="button" class="ag-kchip ag-k-${esc(k)}" data-kind="${esc(k)}" aria-pressed="${off.has(k)?'false':'true'}"><span class="ag-dot" aria-hidden="true"></span>${esc((D.kinds||{})[k]||k)} <small>${D.by_kind[k]}</small></button>`).join('');
   const sub=$('#agPrintSub'); if(sub) sub.textContent=` · ${fmtDate(D.today)} to ${fmtDate(D.to)}`;
   const body=$('#agBody');
-  if(!all.length){ body.innerHTML='<p class="ag-empty">Nothing dated in the next '+(D.ahead||60)+' days yet. Book a review, set a prospect&rsquo;s next step or add birthdays, and they show up here by day.</p>'; $('#agMoreBar').hidden=true; return; }
+  if(!all.length){ body.innerHTML='<p class="ag-empty">Nothing dated in the next '+(D.ahead||60)+' days yet. Add a to-do, book a review, set a prospect&rsquo;s next step or add birthdays, and they show up here by day.</p>'; $('#agMoreBar').hidden=true; return; }
   if(!rows.length){ body.innerHTML='<p class="ag-empty">Nothing to show with these filters. Turn a kind back on above, or show everything.</p>'; $('#agMoreBar').hidden=true; return; }
   const shown=_agAll?rows:rows.slice(0,AG_PAGE), groups=[];
   for(const i of shown){ const key=i.late?'late':i.date; let g=groups[groups.length-1]; if(!g||g.key!==key){ g={key,items:[]}; groups.push(g); } g.items.push(i); }
@@ -13226,6 +13294,24 @@ function renderAgenda(){
   const more=rows.length-shown.length; $('#agMoreBar').hidden=!more; $('#agMoreBtn').textContent=`Show all ${rows.length}`;
   agBadge();
 }
+// Fresh data after a change on any page: the Agenda (and the to-dos on it) is read again too, so what was just done, moved
+// or booked leaves the list, Home's week ahead and the menu badge right away.
+function agTake(d){
+  if(!d||!DATA) return;
+  if(d.todos) DATA.todos=d.todos;
+  if(d.agenda){ DATA.agenda=d.agenda; const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')) renderAgenda(); else agBadge(); }
+}
+// The same after a change that doesn't fetch the data itself (a follow-up marked done): once, shortly after the last one.
+let _agRefT=null;
+function agRefresh(){
+  clearTimeout(_agRefT);
+  _agRefT=setTimeout(async()=>{
+    try{
+      const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+      agTake(await (await fetch('/api/data?'+qp)).json()); renderAgHome();
+    }catch(e){}
+  },500);
+}
 // Menu badge: what's late plus today's to-dos.
 function agBadge(){ const b=$('#agBadge'); if(!b) return; const D=agData(), n=(D.items||[]).filter(i=>i.task&&(i.late||i.days===0)).length;
   if(n){ b.textContent=n>99?'99+':n; b.style.display=''; } else b.style.display='none'; }
@@ -13233,6 +13319,7 @@ function agPick(k){ _agShow=k==='todo'?'todo':'all'; _agAll=false; renderAgenda(
 // A row opens its page, at the row where the page can show one.
 function agOpen(i){
   if(!i) return;
+  if(i.kind==='todo') return tdOpen({id:i.src});   // the agent's own to-do opens right here
   gotoView(i.view);
   const src=i.src||'';
   if(i.kind==='touch'&&src&&typeof tcFocus==='function') tcFocus(src);
@@ -13255,9 +13342,10 @@ function agIcs(items,app,stamp){
   const L=['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//${app}//Agenda//EN`,'CALSCALE:GREGORIAN','METHOD:PUBLISH',`X-WR-CALNAME:${txt(app+' agenda')}`];
   for(const i of items){
     if(i.late) continue;
-    L.push('BEGIN:VEVENT',`UID:${i.id}@${dom}`,`DTSTAMP:${when}`,`DTSTART;VALUE=DATE:${i.date.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${next(i.date).replace(/-/g,'')}`,
-      `SUMMARY:${txt(i.title)}`,`DESCRIPTION:${txt([i.detail,`${i.kind_label} in ${app}.`].filter(Boolean).join('\n'))}`,'TRANSP:TRANSPARENT',`CATEGORIES:${txt(i.kind_label)}`);
-    if(i.task) L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${txt(i.title)}`,'TRIGGER:-PT15H','END:VALARM');
+    L.push('BEGIN:VEVENT',`UID:${i.id}@${dom}`,`DTSTAMP:${when}`,
+      ...(i.time?[`DTSTART:${i.date.replace(/-/g,'')}T${i.time.replace(':','')}00`,'DURATION:PT30M']:[`DTSTART;VALUE=DATE:${i.date.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${next(i.date).replace(/-/g,'')}`]),
+      `SUMMARY:${txt(i.title)}`,`DESCRIPTION:${txt([i.detail,`${i.kind_label} in ${app}.`].filter(Boolean).join('\n'))}`,i.time?'TRANSP:OPAQUE':'TRANSP:TRANSPARENT',`CATEGORIES:${txt(i.kind_label)}`);
+    if(i.task) L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${txt(i.title)}`,i.time?'TRIGGER:-PT30M':'TRIGGER:-PT15H','END:VALARM');
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');
@@ -13295,7 +13383,8 @@ function agHomeHtml(D){
   return `<div class="rh-head"><h3>${esc(top)}</h3><a class="rh-open agh-open" href="#/agenda">Agenda <span aria-hidden="true">&rarr;</span></a></div>`
     +`<div class="ag-strip" role="group" aria-label="The next seven days">${agStripHtml(D,rows,7,true)}</div>`
     +`<ul class="ag-list">${items.map(i=>agRowHtml(i,all.indexOf(i))).join('')}</ul>`
-    +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.</p>`:'');
+    +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.</p>`:'')
+    +'<div class="td-btns rh-foot"><button type="button" class="btn ghost agh-new" data-td="new">+ To-do</button></div>';
 }
 function renderAgHome(){
   const box=$('#welAg'); if(!box) return;
@@ -13505,6 +13594,7 @@ async function lpPost(body,msg,undo,say){
 async function lpReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
   if(d&&DATA&&d.lapses){ DATA.lapses=d.lapses; if(d.followups) DATA.followups=d.followups; }
   renderLapses(); renderFollowups();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -13813,6 +13903,7 @@ function cmdkCommands(){
     {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
     {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
     {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
+    {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
     {type:'action',label:'Add birthdays from a list',ic:'&#43;',run:()=>{ gotoView('touch'); tcOpenPaste(); }},
@@ -14069,6 +14160,191 @@ async function aiAsk(){
   chat.scrollTop=chat.scrollHeight;
 }
 (function(){const a=document.querySelector('#nav a[data-view="insights"]'); if(a)a.addEventListener('click',loadInsights);})();
+
+// ================= TO-DOS =================
+// The agent's own to-dos (DATA.todos, from todos.js: the same file reads what's typed here and keeps the list on the
+// server). They live on the Agenda with everything else that has a day; Home's week ahead, a client's page and Call mode
+// add one too. One box takes a plain line ("Call Alice Sample Thursday 2pm about her dental card") and shows what it
+// read as you type: the day, the time, how often, the client. A tap on any of them changes it. This block is the same
+// in Roost and HiStak (the parity golden holds it): no inline handlers or styles.
+const TD_REPEATS=[['','Once'],['1w','Every week'],['2w','Every 2 weeks'],['1m','Every month'],['3m','Every 3 months'],['6m','Every 6 months'],['1y','Every year']];
+let TD=null, _tdBusy=false, _tdNames=null;
+function tdData(){ return (DATA&&DATA.todos)||{items:[],done:[],notes:{},totals:{}}; }
+function tdItem(id){ return (tdData().items||[]).find(x=>x.id===id)||null; }
+// Every client on the statements, as todos.js matches them: { id, name }, worked out once for the data on screen.
+function tdClients(){
+  const list=(DATA&&DATA.clients&&DATA.clients.list)||[];
+  if(!_tdNames||_tdNames.of!==list) _tdNames={of:list,all:list.map(c=>({id:Todos.clientId(c.client),name:c.client}))};
+  return _tdNames.all;
+}
+function tdNoteOf(name){ const N=tdData().notes||{}; return Object.prototype.hasOwnProperty.call(N,name)?N[name]:''; }
+// What the box says now: the line as read, with what was tapped (a day, a time, how often, a client) on top.
+function tdRead(){
+  const d=new Date(), v=TD.over, today=isoToday();
+  if(TD.id){   // changing one: its own day and time stay unless they're tapped; the words are taken as typed
+    let text=TD.typed.trim(); const nm=TD.cid?TD.name:'';
+    if(nm){ const i=text.toLowerCase().indexOf(nm.toLowerCase()); if(i>=0) text=text.slice(0,i)+'{c}'+text.slice(i+nm.length); }
+    return {text,date:v.date||TD.item.date,time:v.time!=null?v.time||null:TD.item.time,repeat:v.repeat!=null?v.repeat||null:TD.item.repeat,cid:TD.cid,choices:[]};
+  }
+  const r=Todos.parseQuick(TD.typed,{today,now:d.getHours()*60+d.getMinutes(),clients:TD.noClient?[]:tdClients(),cid:TD.cid||undefined,pick:TD.pick||undefined});
+  if(v.date) r.date=v.date; if(v.time!=null) r.time=v.time||null; if(v.repeat!=null) r.repeat=v.repeat||null;
+  return r;
+}
+function tdWhen(date,time){ return Todos.fmtDay(date,isoToday())+(time?`, ${Todos.fmtTime(time)}`:''); }
+function tdReadHtml(r){
+  if(!TD.id&&!TD.typed.trim()) return '<p class="td-hint">Try &ldquo;call Alice Sample Thursday 2pm about her dental card&rdquo; or &ldquo;check in with Bo every 3 months&rdquo;.</p>';
+  const c=r.cid?tdClients().find(x=>x.id===r.cid):null, who=c?Todos.plainName(c.name):r.cid?TD.name:'';
+  return `<p class="td-got"><b>${esc(tdWhen(r.date,r.time))}</b>${r.repeat?` &middot; ${esc(Todos.repeatLabel(r.repeat))}`:''}${who?` &middot; ${esc(who)}${TD.fixed?'':' <button type="button" class="td-x" data-td="noclient" aria-label="Not for '+esc(who)+'">&#10005;</button>'}`:''}</p>`
+    +(r.choices.length?`<div class="td-pick" role="group" aria-label="Which client?"><span>Which one?</span>${r.choices.slice(0,6).map(x=>`<button type="button" class="btn ghost" data-td="pick" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button type="button" class="btn ghost" data-td="noclient">Neither</button></div>`:'');
+}
+function tdSync(){
+  const r=tdRead(), t=isoToday(), box=document.getElementById('tdRead'); if(!box) return r;
+  box.innerHTML=tdReadHtml(r);
+  const q={today:t,tomorrow:Todos.parseQuick('x tomorrow',{today:t}).date,nextweek:Todos.parseQuick('x next week',{today:t}).date};
+  document.querySelectorAll('#tdBg [data-day]').forEach(b=>{ const on=q[b.dataset.day]===r.date; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  const D=document.getElementById('tdDate'), H=document.getElementById('tdTime'), R=document.getElementById('tdRepeat');
+  if(D&&document.activeElement!==D) D.value=r.date; if(H&&document.activeElement!==H) H.value=r.time||'';
+  if(R){ const v=r.repeat||''; if(![...R.options].some(o=>o.value===v)){ const o=document.createElement('option'); o.value=v; o.textContent=Todos.repeatLabel(v); R.appendChild(o); } R.value=v; }
+  return r;
+}
+function tdErr(m){ const e=document.getElementById('tdErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+// The box: { id } changes one; { client } is for that client; { text } starts it off.
+function tdOpen(o){
+  o=o||{};
+  const it=o.id?tdItem(o.id):null; if(o.id&&!it) return;
+  const cid=it?it.cid:o.client?Todos.clientId(o.client):null, name=it?it.name:o.client?Todos.plainName(o.client):'';
+  tdClose();
+  TD={id:it?it.id:null,item:it,cid,name,fixed:!!o.client,typed:it?it.title:o.text||'',over:{},pick:null,noClient:false,back:document.activeElement};
+  const bg=document.createElement('div'); bg.id='tdBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','tdTitle');
+  bg.innerHTML=`<form class="td-card" id="tdForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="tdTitle">${it?'Change this to-do':name?`To-do for ${esc(name)}`:'New to-do'}</h3><button type="button" class="btn ghost td-close" data-td="close" aria-label="Close">&#10005;</button></div>
+    <input id="tdIn" class="td-in" type="text" maxlength="300" aria-label="What to do, and when" aria-describedby="tdRead" enterkeyhint="done" placeholder="${name?'Call Thursday 2pm about the dental card':'Call Alice Thursday 2pm about her dental card'}">
+    <div id="tdRead" aria-live="polite"></div>
+    <div class="td-days" role="group" aria-label="The day"><button type="button" class="btn ghost" data-td="day" data-day="today">Today</button><button type="button" class="btn ghost" data-td="day" data-day="tomorrow">Tomorrow</button><button type="button" class="btn ghost" data-td="day" data-day="nextweek">Next week</button></div>
+    <div class="td-more"><label><span>Day</span><input id="tdDate" type="date"></label><label><span>Time</span><input id="tdTime" type="time"></label><label><span>Repeat</span><select id="tdRepeat">${TD_REPEATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label></div>
+    <p class="td-err" id="tdErr" role="alert" hidden></p>
+    <div class="td-acts">${it?'<button type="button" class="btn ghost" data-td="delete">Delete</button><button type="button" class="btn tonal" data-td="done" data-id="'+esc(it.id)+'">&#10003; Done</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Add to-do'}</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  const i=document.getElementById('tdIn'); i.value=TD.typed; tdSync(); i.focus({preventScroll:true});
+  if(!it) i.setSelectionRange(i.value.length,i.value.length);
+}
+// A note to know before calling a client, on their page and in Call mode.
+function tdNoteOpen(client){
+  tdClose();
+  TD={note:true,cid:Todos.clientId(client),name:Todos.plainName(client),client,back:document.activeElement};
+  const bg=document.createElement('div'); bg.id='tdBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','tdTitle');
+  bg.innerHTML=`<form class="td-card" id="tdForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="tdTitle">Good to know about ${esc(TD.name)}</h3><button type="button" class="btn ghost td-close" data-td="close" aria-label="Close">&#10005;</button></div>
+    <textarea id="tdNote" class="td-in td-area" rows="3" maxlength="300" aria-label="What to know before calling" placeholder="Prefers mornings. Husband is Bo. Gate code at the front desk."></textarea>
+    <p class="td-hint">Shown here and in Call mode when you call them. Leave out health details and Medicare numbers.</p>
+    <p class="td-err" id="tdErr" role="alert" hidden></p>
+    <div class="td-acts"><button type="submit" class="btn td-save">Save</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  const i=document.getElementById('tdNote'); i.value=tdNoteOf(client); i.focus({preventScroll:true});
+}
+function tdClose(){
+  const bg=document.getElementById('tdBg'); if(bg) bg.remove();
+  const b=TD&&TD.back; TD=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true});
+}
+// One change saved, then the lists that show it drawn again. Returns the answer, or null (said why in the box or a toast).
+async function tdPost(body,msg,undo){
+  if(_tdBusy) return null; _tdBusy=true;
+  const say=m=>{ if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); };
+  try{
+    const r=await fetch('/api/todos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^To-dos: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.'); return null; }
+    await tdReload();
+    if(msg) fuToast(typeof msg==='function'?msg(j):msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.'); return null; }
+  finally{ _tdBusy=false; }
+}
+async function tdReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d); tdClientDraw();
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+  if(CM&&!CM.busy){ CM.note=cmNote(); cmRender(); }
+}
+async function tdSave(){
+  if(!TD) return;
+  if(TD.note){ const was=tdNoteOf(TD.client), cid=TD.cid, text=document.getElementById('tdNote').value;
+    if(await tdPost({action:'note',cid,text},text.trim()?'Saved.':'Note cleared.',()=>tdPost({action:'note',cid,text:was},'Undone.'))) tdClose();
+    return; }
+  const r=tdSync();
+  if(!r.text){ tdErr('Say what to do.'); const i=document.getElementById('tdIn'); if(i) i.focus(); return; }
+  if(TD.id){ const was=TD.item.raw, id=TD.id;
+    if(await tdPost({action:'edit',id,text:r.text,date:r.date,time:r.time||'',repeat:r.repeat||'',cid:r.cid||''},'Saved.',()=>tdPost({action:'restore',id,item:was},'Undone.'))) tdClose();
+    return; }
+  const body={action:'add',text:r.text,date:r.date}; if(r.time) body.time=r.time; if(r.repeat) body.repeat=r.repeat; if(r.cid) body.cid=r.cid;
+  if(await tdPost(body,`On your Agenda: ${tdWhen(r.date,r.time)}.`,j=>tdPost({action:'restore',id:j.id,item:null},'Undone.'))) tdClose();
+}
+async function tdDone(id){
+  const it=tdItem(id); if(!it) return;
+  if(await tdPost({action:'done',id},j=>j.next?`Done. Next one: ${tdWhen(j.next,it.time)}.`:'Done.',j=>tdPost(Object.assign({action:'restore',id,item:it.raw},j.copy?{drop:j.copy}:{}),'Back on the list.'))&&TD&&TD.id===id) tdClose();
+}
+async function tdDelete(){
+  if(!TD||!TD.id) return; const id=TD.id, was=TD.item.raw;
+  if(await tdPost({action:'delete',id},'Deleted.',()=>tdPost({action:'restore',id,item:was},'Back on the list.'))) tdClose();
+}
+// ---- a client's page: the note, their open to-dos, and one tap to add another ----
+let _tdClient=null;
+function tdRowHtml(t){
+  return `<li class="td-row"><button type="button" class="td-check" data-td="done" data-id="${esc(t.id)}" aria-label="Done: ${esc(t.title)}"><span aria-hidden="true">&#10003;</span></button>`
+    +`<button type="button" class="td-open" data-td="open" data-id="${esc(t.id)}"><b>${esc(t.title)}</b><small${t.late?' class="late"':''}>${esc(tdWhen(t.date,t.time))}${t.late?` &middot; ${t.days===-1?'1 day':-t.days+' days'} late`:''}${t.repeat_label?` &middot; ${esc(t.repeat_label)}`:''}</small></button></li>`;
+}
+function tdClientHtml(name){
+  const note=tdNoteOf(name), items=(tdData().items||[]).filter(t=>t.client===name), nm=Todos.clientId(name);   // a coded id: no name in the page's attributes
+  return (note?`<p class="td-note"><b>Good to know</b> ${esc(note)}</p>`:'')
+    +(items.length?`<ul class="td-list">${items.map(tdRowHtml).join('')}</ul>`:'')
+    +`<div class="td-btns"><button type="button" class="btn tonal" data-td="new" data-cid="${nm}">+ To-do</button><button type="button" class="btn ghost" data-td="note" data-cid="${nm}">${note?'Change the note':'Add a note'}</button></div>`;
+}
+function tdClientDraw(name){
+  if(name!==undefined) _tdClient=name;
+  const b=$('#cliTodos'); if(b) b.innerHTML=_tdClient?tdClientHtml(_tdClient):'';
+}
+// Call mode's card: the note, what you said you'd do for them, and a to-do from the call.
+function tdCallHtml(name){
+  const note=tdNoteOf(name), items=(tdData().items||[]).filter(t=>t.client===name).slice(0,3);
+  return (note?`<p class="td-note"><b>Good to know</b> ${esc(note)}</p>`:'')+(items.length?`<ul class="td-list">${items.map(tdRowHtml).join('')}</ul>`:'');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-td]');
+  if(!b){ if(e.target.id==='tdBg') tdClose(); return; }
+  const a=b.dataset.td, who=b.dataset.cid?tdClients().find(c=>c.id===b.dataset.cid):null, client=who?who.name:'';
+  e.preventDefault();
+  if(a==='new') tdOpen(client?{client}:{});
+  else if(a==='open') tdOpen({id:b.dataset.id});
+  else if(a==='note'){ if(client) tdNoteOpen(client); }
+  else if(a==='done') tdDone(b.dataset.id);
+  else if(!TD) return;
+  else if(a==='close') tdClose();
+  else if(a==='delete') tdDelete();
+  else if(a==='pick'){ TD.pick=b.dataset.id; tdSync(); }
+  else if(a==='noclient'){ TD.noClient=true; TD.pick=null; TD.cid=null; tdSync(); }
+  else if(a==='day'){ TD.over.date=Todos.parseQuick(b.dataset.day==='today'?'x today':b.dataset.day==='tomorrow'?'x tomorrow':'x next week',{today:isoToday()}).date; tdSync(); }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='tdForm'){ e.preventDefault(); tdSave(); } });
+document.addEventListener('input',e=>{
+  if(!TD) return; const id=e.target.id, v=e.target.value;
+  if(id==='tdIn'){ TD.typed=v; tdErr(''); tdSync(); }
+  else if(id==='tdDate'){ if(v){ TD.over.date=v; tdSync(); } }
+  else if(id==='tdTime'){ TD.over.time=v; tdSync(); }
+  else if(id==='tdRepeat'){ TD.over.repeat=v; tdSync(); }
+});
+// Esc closes this box first (it can be open over Call mode); Tab stays inside it.
+document.addEventListener('keydown',e=>{
+  if(!TD) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); tdClose(); return; }
+  if(e.key!=='Tab') return;
+  const f=[...document.querySelectorAll('#tdBg button,#tdBg input,#tdBg select,#tdBg textarea')].filter(x=>x.offsetParent!==null); if(!f.length) return;
+  const at=f.indexOf(document.activeElement);
+  if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
+},true);
+// ================= TO-DOS end =================
 
 // ================= NAV PINS =================
 // "Your pages" at the top of the menu: the five pages you open most, or the ones you choose. The app counts each page

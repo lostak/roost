@@ -23,7 +23,7 @@ const demoPath = ['docs/demo-data.js', 'test/fixtures/demo-book.js'].find(has);
 const demo = require(path.join(ROOT, demoPath));
 const { buildSummary } = require('../aggregate.js');
 const state = { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: demo.DEMO_T65, reviews: demo.DEMO_REVIEWS,
-  plan: demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: demo.DEMO_TOUCH, apps: demo.DEMO_APPS };
+  plan: demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: demo.DEMO_TOUCH, apps: demo.DEMO_APPS, todos: demo.DEMO_TODOS };
 const TODAY = '2026-12-20';
 const S = buildSummary(demo.recs, Object.assign({ convention_level: 'Gold', today: TODAY }, state, { profile: state }));
 const AG = S.agenda;
@@ -153,7 +153,7 @@ ok(/\{ic:'&#9638;',t:'Agenda',b:'[^']+',view:'agenda'\}/.test(JS), 'the tour has
 ok(CSS.includes('body:not(:has(.view.active canvas)) #rangeBar{display:none!important}'), 'the graph time range shows only on a page with a graph');
 ok(CSS.includes("'.ag-list > .ag-row'") || rd('test/fixtures/row-lists.js').includes("'.ag-list > .ag-row'"), 'its rows are held to one height (rows.test.js)');
 if (!HISTAK) {
-  ok(/'apps\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')) && /agenda: __req\('agenda\.js'\)/.test(rd('mobile/build.js')), 'the phone builds bundle agenda.js');
+  ok(/'apps\.js', 'todos\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')) && /agenda: __req\('agenda\.js'\)/.test(rd('mobile/build.js')), 'the phone builds bundle agenda.js');
   ok(/"agenda\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the Windows app ships it');
 }
 

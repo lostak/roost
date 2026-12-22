@@ -37,7 +37,7 @@ const SECTIONS = ['by', 'thanked', 'asked', 'hh', 'no_pair'];
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };   // the day here, not in UTC (which is already tomorrow on a US evening)
 const normName = s => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
 // 48-bit id from two 32-bit FNV-1a hashes, as 12 hex digits: the same on the server, the desktop and a phone.
 function fnv(str, seed) {
