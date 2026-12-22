@@ -73,7 +73,7 @@
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const validDate = s => DATE_RE.test(String(s || '')) && !isNaN(ms(s));
-  const todayISO = () => new Date().toISOString().slice(0, 10);
+  const todayISO = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };   // the day here, not in UTC (which is already tomorrow on a US evening)
   const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
   // Months as 'YYYY-MM' and an index (months since year 0) for arithmetic.
   const ymIdx = ym => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7)) - 1;

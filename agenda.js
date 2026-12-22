@@ -1,6 +1,7 @@
 'use strict';
 // ---- Agenda: every dated thing in the book, on one list --------------------------------------------------------------
-// The same file in Roost and HiStak. Nothing is saved: the agenda is read from what the other pages already know.
+// The same file in Roost and HiStak. Nothing is saved here: the agenda is read from what the other pages already know,
+// and from the agent's own to-dos (todos.js), which live on this page.
 //
 // An agent's week is spread over a dozen pages: a review booked on Annual reviews, a prospect's next step, a birthday on
 // Keep in touch, a carrier's residual due on the Pay calendar, an estimated tax payment, a license that runs out, a
@@ -11,7 +12,7 @@
 //   to do    something the agent has to do (a call back, a review, a prospect's step, a card, a dispute to chase, a
 //            commission that should have come, tax to pay, a license to renew). Past its day and still open, it stays
 //            on the list as Late (for up to LATE_DAYS; money owed and licenses for up to LATE_LONG_DAYS) until it is
-//            done on its own page.
+//            done on its own page. The agent's own to-dos never drop off by themselves, however late.
 //   dated    a day worth knowing (AEP opens, a Turning 65 window closes, advances stop being at risk, a residual is
 //            expected). Gone once the day has passed.
 // Every entry: { id, date, kind, kind_label, task, late, days, when, title, detail, view, tone, amount?, src? } (src: the
@@ -24,18 +25,19 @@ const AHEAD_DAYS = 60;            // the list looks this far ahead by default
 const MAX_AHEAD = 400;            // ... and never further than this
 const LATE_DAYS = 30;             // an open to-do past its day stays on the list this long
 const LATE_LONG_DAYS = 90;        // ... money owed (tax, a commission, a dispute, a late carrier) and licenses longer
+const KEEP_KINDS = new Set(['todo']);   // ... and the agent's own to-dos until they're done
 const LONG_KINDS = new Set(['tax', 'ready', 'app', 'dispute', 'pay']);
 const WEEK_DAYS = 7;
 const HOME_MAX = 4;
 const MAX_ITEMS = 1500;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = {
-  review: 'Annual review', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
+  todo: 'To-do', review: 'Annual review', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
   app: 'Application', dispute: 'Dispute', pay: 'Pay', tax: 'Estimated tax', ready: 'Ready to sell', watch: 'Chargeback watch',
   season: 'Medicare calendar',
 };
-const KIND_ORDER = ['tax', 'ready', 't65', 'review', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
-const VIEW = { review: 'reviews', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
+const KIND_ORDER = ['todo', 'tax', 'ready', 't65', 'review', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
+const VIEW = { todo: 'agenda', review: 'reviews', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
   pay: 'paycal', tax: 'taxes', ready: 'ready', watch: 'watch', season: 'season' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -52,7 +54,7 @@ const SEASON = [
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
 const daysBetween = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
-const todayISO = () => new Date().toISOString().slice(0, 10);
+const todayISO = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };   // the day here, not in UTC (which is already tomorrow on a US evening)
 const validDate = s => typeof s === 'string' && DATE_RE.test(s) && !isNaN(ms(s)) && new Date(ms(s)).toISOString().slice(0, 10) === s;
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };
 const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
@@ -116,7 +118,7 @@ function buildAgenda(summary, opts) {
     const days = daysBetween(today, date);
     const lateMax = LONG_KINDS.has(kind) ? LATE_LONG_DAYS : LATE_DAYS;
     if (date > to) return;
-    if (days < 0 && (!task || -days > lateMax)) return;
+    if (days < 0 && (!task || (-days > lateMax && !KEEP_KINDS.has(kind)))) return;
     const id = itemId(kind, ref, date);
     if (seen.has(id)) return;
     seen.add(id);
@@ -127,6 +129,9 @@ function buildAgenda(summary, opts) {
     items.push(it);
   };
 
+  // The agent's own to-dos (todos.js): the time first, then how often it repeats.
+  for (const t of arr((S.todos || {}).items))
+    add('todo', 'd' + t.id, t.date, true, t.title, [t.time_fmt, t.repeat_label].filter(Boolean).join(' · '), Object.assign({ src: t.id }, t.time ? { time: t.time } : null));
   // Annual reviews: a booked review or a call back on its day; a client who didn't answer, again on the retry day.
   for (const c of arr((S.reviews || {}).clients)) {
     const who = personName(c.client);
@@ -225,7 +230,7 @@ function buildAgenda(summary, opts) {
 
   const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   items.sort((a, b) => (a.late !== b.late) ? (a.late ? -1 : 1) : cmp(a.date, b.date) ||
-    ((a.task !== b.task) ? (a.task ? -1 : 1) : 0) || (KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)) || cmp(a.title, b.title));
+    ((a.task !== b.task) ? (a.task ? -1 : 1) : 0) || (KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind)) || cmp(a.time || '99', b.time || '99') || cmp(a.title, b.title));
   if (items.length > MAX_ITEMS) items.length = MAX_ITEMS;
   return summarize(items, today, ahead);
 }
@@ -262,7 +267,8 @@ function agendaHome(items, today) {
 }
 
 // ---- The calendar file (.ics, RFC 5545) --------------------------------------------------------------------------
-// All-day events. A to-do gets a reminder at 9 AM the day before (15 hours before its midnight); a dated day none.
+// All-day events. A to-do gets a reminder at 9 AM the day before (15 hours before its midnight); a dated day none. The
+// agent's own to-do with a time is half an hour at that time (wherever the phone is), with a reminder 30 minutes before.
 // UIDs are the item ids, so importing a newer file updates the same events instead of adding copies.
 const icsText = t => String(t).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\r?\n/g, '\\n');
 function icsFold(line) {
@@ -288,10 +294,11 @@ function toIcs(agenda, opts) {
     if (only && !only.has(i.kind)) continue;
     if (i.late) continue;                                     // a late to-do has no day of its own left to put in a calendar
     const dt = i.date.replace(/-/g, ''), end = addDays(i.date, 1).replace(/-/g, '');
-    L.push('BEGIN:VEVENT', `UID:${i.id}@${dom}`, `DTSTAMP:${when}`, `DTSTART;VALUE=DATE:${dt}`, `DTEND;VALUE=DATE:${end}`,
+    L.push('BEGIN:VEVENT', `UID:${i.id}@${dom}`, `DTSTAMP:${when}`,
+      ...(i.time ? [`DTSTART:${dt}T${i.time.replace(':', '')}00`, 'DURATION:PT30M'] : [`DTSTART;VALUE=DATE:${dt}`, `DTEND;VALUE=DATE:${end}`]),
       `SUMMARY:${icsText(i.title)}`, `DESCRIPTION:${icsText([i.detail, `${i.kind_label} in ${app}.`].filter(Boolean).join('\n'))}`,
-      'TRANSP:TRANSPARENT', `CATEGORIES:${icsText(i.kind_label)}`);
-    if (i.task) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(i.title)}`, 'TRIGGER:-PT15H', 'END:VALARM');
+      i.time ? 'TRANSP:OPAQUE' : 'TRANSP:TRANSPARENT', `CATEGORIES:${icsText(i.kind_label)}`);
+    if (i.task) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsText(i.title)}`, i.time ? 'TRIGGER:-PT30M' : 'TRIGGER:-PT15H', 'END:VALARM');
     L.push('END:VEVENT');
   }
   L.push('END:VCALENDAR');

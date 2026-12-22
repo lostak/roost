@@ -199,7 +199,7 @@ const DEMO_READY = (() => {
 // two enrolled, one whose windows closed and one not going ahead. Spouses and referrals point at demo clients.
 const DEMO_T65 = (() => {
   const { applyAction } = require('../t65.js');
-  const d = new Date(), today = d.toISOString().slice(0, 10), now = d.getUTCFullYear() * 12 + d.getUTCMonth();
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10), now = d.getUTCFullYear() * 12 + d.getUTCMonth();
   const ym = i => `${Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, '0')}`;
   const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
   const born = off => ym(now + off - 65 * 12);    // Medicare starts `off` months from now
@@ -228,7 +228,7 @@ const DEMO_T65 = (() => {
 // call back due today and one overdue, and two no answers (one due a retry). The rest is still to do.
 const DEMO_REVIEWS = (() => {
   const { applyAction, seasonOf } = require('../reviews.js');
-  const d = new Date(), today = d.toISOString().slice(0, 10);
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
   const since = Math.max(0, Math.round((d - Date.parse(seasonOf(today).start + 'T00:00:00Z')) / 864e5));
   const ago = k => new Date(+d - Math.min(k, since) * 864e5).toISOString().slice(0, 10);
   const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
@@ -257,7 +257,7 @@ const DEMO_REVIEWS = (() => {
 // referral still to credit, one won a month ago with no policy yet), and losses with their reasons.
 const DEMO_PROSPECTS = (() => {
   const { applyAction } = require('../prospects.js');
-  const d = new Date(), today = d.toISOString().slice(0, 10);
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
   const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
   const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
   const shift = (iso, k) => new Date(Date.parse(iso + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10);
@@ -303,7 +303,7 @@ const DEMO_PROSPECTS = (() => {
 // client who didn't answer, one saved and one gone to another agent. The rest are still to work.
 const DEMO_LAPSES = (() => {
   const { applyAction } = require('../lapses.js');
-  const d = new Date(), today = d.toISOString().slice(0, 10);
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
   const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
   const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
   const L = buildSummary(recs, { convention_level: 'Gold' }).lapses.lapses;
@@ -321,7 +321,7 @@ const DEMO_LAPSES = (() => {
 // client anniversary already thanked; check-in calls with a few clients; the anniversary message in the agent's words.
 const DEMO_TOUCH = (() => {
   const { applyAction } = require('../touch.js');
-  const d = new Date(), today = d.toISOString().slice(0, 10), Y = Number(today.slice(0, 4));
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10), Y = Number(today.slice(0, 4));
   const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
   const md = iso => iso.slice(5);
   const T = buildSummary(recs, { convention_level: 'Gold' }).touch;
@@ -380,6 +380,26 @@ const DEMO_PLAN = (() => {
   st = applyAction(st, { action: 'save', scenario: { name: 'Big AEP', n: { ma: 5, pdp: 3, ms: 6, dv: 2, ann: 2 }, aep: 3, months: 24, pay: { ma: { first: 650 } }, goal: 200000 } }).state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS };
+// Made-up to-dos, set around today: one late, two today (one with a time), a few in the days ahead, one that repeats
+// every three months, one done yesterday, and what to know before calling two clients.
+const DEMO_TODOS = (() => {
+  const { applyAction, clientId } = require('../todos.js');
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
+  const on = n => new Date(Date.parse(today + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+  let st = null;
+  const add = o => { const r = applyAction(st, Object.assign({ action: 'add' }, o), today); st = r.state; return r.id; };
+  add({ text: 'Send {c} the dental brochure', cid: clientId('MOCK, CAROL'), date: on(-2) });
+  add({ text: 'Call {c} about the Plan G rate increase', cid: clientId('SAMPLE, BOB'), date: today, time: '14:00' });
+  add({ text: 'Order more business cards', date: today });
+  add({ text: 'Drop off the enrollment packet for {c}', cid: clientId('DEMO, IRIS'), date: on(1), time: '10:30' });
+  add({ text: 'Check in with {c}', cid: clientId('EXAMPLE, PAUL'), date: on(4), repeat: '3m' });
+  add({ text: 'Renew errors and omissions insurance', date: on(12), repeat: '1y' });
+  const mailed = add({ text: 'Mail {c} a thank-you card', cid: clientId('DEMO, KATE'), date: on(-1) });
+  st = applyAction(st, { action: 'done', id: mailed }, on(-1)).state;
+  st = applyAction(st, { action: 'note', cid: clientId('SAMPLE, BOB'), text: 'Prefers mornings. Put his daughter Ann on speaker for plan questions.' }, today).state;
+  st = applyAction(st, { action: 'note', cid: clientId('DEMO, IRIS'), text: 'Text first, then call. Her neighbor is a referral.' }, today).state;
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS, todos: DEMO_TODOS } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS, DEMO_TODOS };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

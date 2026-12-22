@@ -249,6 +249,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id };
       });
     },
+    '/api/todos': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.todos.applyAction(profile.todos, o);
+        if (core.todos.isEmptyState(r.state)) delete profile.todos; else profile.todos = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id, copy: r.copy || null, next: r.next || null };
+      });
+    },
     '/api/lapses': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

@@ -81,7 +81,7 @@ async function openPage(browser, width) {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html, headers: { 'Content-Security-Policy': CSP } });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: BOOK });
-    if (u.pathname === '/plan.js' || u.pathname === '/hotkeys.js' || u.pathname === '/lite.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });
+    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/hotkeys.js' || u.pathname === '/lite.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });
     if (u.pathname.startsWith('/vendor/')) {
       const f = path.join(ROOT, u.pathname.slice(1));
       if (!f.startsWith(path.join(ROOT, 'vendor') + path.sep) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
