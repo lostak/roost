@@ -556,7 +556,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const estP = { rows: [{ n: 1, label: '1st payment', covers: 'Jan–Mar', due: '2025-04-15', st: 'paid', income: 400, suggested: 90, paid: 90 },
     { n: 2, label: '2nd payment', covers: 'Apr–May', due: '2025-06-16', st: 'missed', income: 300, suggested: 70, paid: null }, { n: 3, st: 'ahead' }] };
   const er = M.yeCsvRows(Y, K, { items: [], total: 0 }, estP).filter(r => r[0] === 'Estimated tax');
-  assert.ok(er.length === 2 && er[0][1] === '1st payment (Jan–Mar, due 2025-04-15)' && er[0][7] === 400 && /suggested 90 · paid 90\.00$/.test(er[0][10]) && /not marked paid$/.test(er[1][10]) && er.every(r => r.length === 11),
+  assert.ok(er.length === 2 && er[0][1] === '1st payment (Jan-Mar, due 2025-04-15)' && er[0][7] === 400 && /suggested 90 · paid 90\.00$/.test(er[0][10]) && /not marked paid$/.test(er[1][10]) && er.every(r => r.length === 11),
     'CSV: each estimated-tax payment, with what was earned, suggested and paid'); n++;
   assert.ok(rows.every(r => r.length === 11), 'CSV: every row has every column'); n++;
   const cig = rows.find(r => r[0] === '1099 check' && r[1] === 'Cigna');
@@ -1367,8 +1367,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const D = { today: '2026-12-15', month: '2026-12', call_days: 30, aep: { start: '2027-10-15', end: '2027-12-07' }, rels: { spouse: 'Spouse or partner of', referral: 'Referred by' },
     plans: { ma: 'Medicare Advantage', ms: 'Medicare Supplement', mspd: 'Medicare Supplement + Part D' },
     totals: { people: 3, window: 1, medigap: 0, soon: 1, due: 1, enrolled_year: 1, by_plan: { mspd: 1 }, signup_month: 1 } };
-  const T = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'MONTHS', 'titleize', 'rdPill', `${html.slice(start, end)}; return { t6Row, t6Kpis, t6Key, t6Strip, t6MonthsHtml, t6Ago, t6In };`)(
-    esc, fmtDate, plural, () => '2026-12-15', { t65: D }, MON, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
+  const T = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'MONTHS', 'titleize', 'rdPill', 'tcReachOf', `${html.slice(start, end)}; return { t6Row, t6Kpis, t6Key, t6Strip, t6MonthsHtml, t6Ago, t6In };`)(
+    esc, fmtDate, plural, () => '2026-12-15', { t65: D }, MON, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`, n => (n === 'SAMPLE, ALICE' ? { tel: 'tel:+13035550101', phone_fmt: '(303) 555-0101', sms: 'x' } : null));
   eq([T.t6Ago(0), T.t6Ago(1), T.t6Ago(9), T.t6In(0), T.t6In(16), T.t6In(-2)], ['today', 'yesterday', '9 days ago', 'today', 'in 16 days', '2 days ago'], 'when, in words');
   const p = { id: 'p1', name: 'Ruth <Sample>', born: '1962-01', turns65: '2027-01', phase: 'window', phase_label: 'In their window', stage: 'appt', stage_label: 'Appointment set',
     rel: 'spouse', who: 'SAMPLE, ALICE', client: 'SAMPLE, ALICE', called: '2026-12-06', since_call: 9, due: false, signup_by: '2026-12-31', cover_from: '2027-01-01',
@@ -1379,6 +1379,10 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(row.includes('Spouse or partner of <a href="#/client/SAMPLE%2C%20ALICE" class="t6-cli" data-client="SAMPLE%2C%20ALICE">SAMPLE, ALICE</a>'), 'the client they came through links to the client page');
   ok(row.includes('<small>Sign up by</small><b>Dec 31</b><small>in 16 days</small>') && row.includes('<p class="t6-note">After &lt;4></p>'), 'the date that matters, and the note');
   ok(row.includes('data-act="called" data-id="p1">Log a call</button>') && /<select class="sel t6-stage" data-act="stage" data-id="p1" aria-label="Stage: Ruth &lt;Sample>">/.test(row) && row.includes('<option value="appt" selected>') && row.includes('<option value="enrolled:mspd">Enrolled: Medicare Supplement + Part D</option>'), 'Log a call, a labelled stage picker (the plan with Enrolled), Edit');
+  ok(row.includes('href="tel:+13035550101"') && row.includes('(303) 555-0101<small> on SAMPLE, ALICE&rsquo;s number</small>') && !row.includes('tc-txt'), 'no number of their own: the spouse\'s, which it says, with no Text');
+  const own = T.t6Row(D, Object.assign({}, p, { tel: 'tel:+13035550142', sms: 'sms:+13035550142', phone_fmt: '(303) 555-0142', again: '2026-12-18' }));
+  ok(own.includes('href="tel:+13035550142"') && own.includes('href="sms:+13035550142"') && !own.includes('555-0101') && own.includes('tried, try again Dec 18'), 'their own number, with Text; tried with no answer');
+  ok(!T.t6Row(D, Object.assign({}, p, { rel: 'referral' })).includes('tel:'), 'someone referred: not the number of who sent them');
   ok(!/onclick|style=/.test(row), 'no inline handlers or styles (a delegated listener runs the buttons)');
   const strip = T.t6Strip(p);
   eq((strip.match(/class="t6-c/g) || []).length, 12, 'the strip: twelve months');

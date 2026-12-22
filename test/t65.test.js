@@ -149,4 +149,34 @@ const one = (it, today) => buildT65({ n: 2, items: { p1: Object.assign({ stage: 
   eq([E.people.length, E.totals.people, E.home, E.months.length], [0, 0, null, 12], 'an empty list');
 }
 
+// ---- phone numbers, and a call with no answer ----
+{
+  const T = '2026-12-15', born = '1962-03';
+  const add = o => applyAction(null, Object.assign({ action: 'add', name: 'Window, Wendy', born }, o), T).state;
+  eq(['(303) 555-0142', '303.555.0142', '+1 303 555 0142 ext 9'].map(p => add({ phone: p }).items.p1.phone), ['3035550142', '3035550142', '3035550142'], 'a number however it is typed, kept as 10 digits');
+  ok(!('phone' in add({ phone: '' }).items.p1), 'no number: nothing kept');
+  for (const bad of ['555-0142', '303 555 0142 or 0143', 'call her son', '003 555 0142']) throws(() => add({ phone: bad }), /10 digits/, `not a phone number: ${bad}`);
+  let st = add({ phone: '(303) 555-0142', note: 'Mornings' });
+  const one = (s, t) => buildT65(s, [], { today: t || T }).people[0];
+  eq([one(st).phone, one(st).phone_fmt, one(st).tel, one(st).sms], ['3035550142', '(303) 555-0142', 'tel:+13035550142', 'sms:+13035550142'], 'the page gets the number, and its Call and Text links');
+  eq([one(add({})).phone, one(add({})).tel], ['', ''], 'none: empty');
+  st = applyAction(st, { action: 'edit', id: 'p1', note: 'Evenings' }, T).state;
+  eq(st.items.p1.phone, '3035550142', 'an edit that does not mention it keeps it');
+  ok(!('phone' in applyAction(st, { action: 'edit', id: 'p1', phone: '' }, T).state.items.p1), 'cleared');
+  // tried: not due a call until the day, then due again; nothing else changes
+  const D0 = buildT65(st, [], { today: T });
+  eq([D0.people[0].due, D0.totals.due, D0.home.due], [true, 1, 1], 'due a call');
+  const tried = applyAction(st, { action: 'tried', id: 'p1', days: 3 }, T).state;
+  eq([tried.items.p1.again, tried.items.p1.stage, tried.items.p1.called], ['2026-12-18', 'new', undefined], 'tried: again in three days, no call logged');
+  const D1 = buildT65(tried, [], { today: T });
+  eq([D1.people[0].due, D1.totals.due, D1.home.due, D1.home.count], [false, 0, 0, 1], 'not due while waiting; still on Home');
+  eq(['2026-12-17', '2026-12-18', '2026-12-19'].map(d => one(tried, d).due), [false, true, true], 'due again on its day');
+  eq(applyAction(st, { action: 'tried', id: 'p1', days: 5 }, '2026-12-29').state.items.p1.again, '2027-01-03', 'over the year end');
+  for (const bad of [0, 15, 1.5, 'x', null]) throws(() => applyAction(st, { action: 'tried', id: 'p1', days: bad }, T), /1 to 14 days/, `days: ${bad}`);
+  ok(!('again' in applyAction(tried, { action: 'called', id: 'p1' }, T).state.items.p1), 'a call logged clears it');
+  ok(!('again' in applyAction(tried, { action: 'stage', id: 'p1', stage: 'appt' }, T).state.items.p1), 'so does an appointment');
+  ok(!('again' in sanitizeState({ items: { p1: { name: 'X', born, stage: 'lost', again: '2026-12-18' } } }).items.p1), 'not kept for someone not going ahead');
+  eq(sanitizeState({ items: { p1: { name: 'X', born, phone: '12', again: '2026-13-01' } } }).items.p1, { name: 'X', born, stage: 'new' }, 'a bad saved number or day is dropped');
+}
+
 console.log(`t65: ${n} checks passed`);

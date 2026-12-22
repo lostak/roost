@@ -22,7 +22,7 @@
   "scorecard.js": "b5ce6a50ac9e4be0ae888c7b8e0d2109",
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
-  "t65.js": "c555628c8723b566ef48b2a85bfe40a5",
+  "t65.js": "4628c623115847cc520b403d6abc1df3",
   "touch.js": "8585025536842898af3ff9e6f3c044d9",
   "apps.js": "303ad4528fc19b9e308f7ab774457c2a",
   "agenda.js": "e55400dc692adb5ea507fbd91bc521e3",
@@ -32,7 +32,8 @@
   "lite.js": "48609472433547712b6c067e5cd68dca",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
   "test/touch.test.js": "fc6c0ff3410574e0f28b40e93b3d7ac0",
-  "test/callmode.test.js": "59e0e7852939994fc3306f215f1875f2",
+  "test/callmode.test.js": "6f8762a959ef0c85e36b949690f0dd11",
+  "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "a092f068beeaee0e752dfb89a1a224e4",
   "test/agenda-page.test.js": "cf150d10a094014472daa9f708a0a98d",
@@ -59,12 +60,14 @@
   "test/reviews.test.js": "e25d89d6d59e35551764bf9143d2f4a7",
   "test/scorecard.test.js": "4f4c150ae0607d21b37eaa748ec86f2a",
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
-  "test/t65.test.js": "6c922e7bc41d5dbd39422dccede14897",
-  "test/parity.test.js": "403126fbd3f29e106b10d89eaf16cc21",
+  "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
+  "test/parity.test.js": "9aee190ddef9d3d97366866f9db136e4",
   "row-heights CSS": "9139ba202f7f475116f2c3f57cf6f523",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
-  "call mode script": "8ba94aa046336f53a83b95c1f80876c6",
-  "call mode CSS": "5e3babcbed252582ab29c54dceb1dbb6"
+  "call mode script": "982d6c34313d416420e68677f9e80c5c",
+  "call mode CSS": "a7d4fa52a628d76df127e2b8d7676158",
+  "nav pins script": "d07dbbd55fbbaa828241a173fa711c93",
+  "nav pins CSS": "52ce880204993df97f78ec4c67d76d7c"
  },
  "sections": {
   "agenda": {
@@ -685,7 +688,7 @@
    }
   },
   "t65": {
-   "digest": "5bb04fb71a288c4c277868e16dbd868d",
+   "digest": "65f14a5ae55cfea089e05715e4571912",
    "figures": {
     "people": 13,
     "open": 6,

@@ -117,7 +117,7 @@ for (const m of mb.matchAll(/rep\('(<(?:button|a) class="btn[^']*)'/g)) { assert
     && /body\.dark\{--grad-ink:linear-gradient\(rgba\(0,16,24,\.5\),rgba\(0,16,24,\.5\)\),var\(--grad-brand\)\}/.test(qp), 'white text on the brand gradient sits on a scrim, light and dark'); n++;
   assert.ok(/\.btn,\.kpi\.accent,\.nav a\.active,\.aibubble\.you,\.wel-hero,\.visit-banner,#toTop\{background:var\(--grad-ink\)\}/.test(qp), '... on every surface that carries text'); n++;
   assert.ok(/\[hidden\]\{display:none!important\}/.test(qp), 'the hidden attribute always hides (a hidden .btn stayed visible)'); n++;
-  assert.ok(/a:not\(\[class\]\)\{color:var\(--primary\)\}/.test(qp), 'plain links follow the theme, not the browser blue'); n++;
+  assert.ok(/a:not\(\[class\]\):where\(:not\(\.nav a\)\)\{color:var\(--primary\)\}/.test(qp), 'plain links follow the theme, not the browser blue'); n++;
   assert.ok(/\[role="button"\]:focus-visible,\[tabindex\]:focus-visible\{outline:2px solid var\(--ring\)/.test(qp) && /select:focus-visible/.test(qp), 'the focus ring covers selects and card-buttons too'); n++;
   const pq = mediaBlock('  .kpis{grid-template-columns:1fr 1fr;gap:10px}');
   assert.ok(/^@media \(max-width:640px\)/.test(pq.block) && /\.seg\{flex-wrap:wrap;max-width:100%\}/.test(pq.block), 'phones: summary rows two-up, segmented switches wrap'); n++;

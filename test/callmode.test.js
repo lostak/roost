@@ -3,7 +3,8 @@
 // client with several follow-ups is one call, who is left out (no phone number, prospects, done or snoozed), what
 // each outcome saves, the running tally's words and each card's why. The block is taken from the page itself
 // (Roost index.html, HiStak app.js); with both repos checked out side by side it also checks that the script and the
-// styles are byte-identical in the two. This test is the same file in both repos (parity golden).
+// styles are byte-identical in the two. The same for the calls Annual reviews and Turning 65 make in Call mode: who
+// is called, what each outcome sends, and that the real reviews.js and t65.js take it and Back restores it. This test is the same file in both repos (parity golden).
 // Synthetic data only, no dependencies. Run: node test/callmode.test.js
 const assert = require('assert');
 const fs = require('fs');
@@ -26,7 +27,7 @@ const FU_KINDS = { ma_window: { tag: '90-day window', amt: 'initial at risk' }, 
   cross_sell: { tag: 'Cross-sell', amt: '' }, review: { tag: 'Annual review', amt: 'residual a year' }, prospect: { tag: 'Prospect', amt: '' }, save: { tag: 'Save call', amt: 'at stake' } };
 const doc = { addEventListener() {}, getElementById: () => null };
 const B = new Function('document', 'FU_KINDS', 'fmtDate', 'esc', 'fmt0', 'fuItems', 'tcReachOf', 'fuCallMark', 'fuCallRevert', 'gotoView',
-  `${block}\n; return { CM_OUT, CM_ORDER, cmQueue, cmTally, cmWhy };`)(doc, FU_KINDS, d => 'D' + d, s => String(s), v => '$' + v, () => [], () => null, null, null, null);
+  `${block}\n; return { CM_OUT, CM_ORDER, CM_ORDER_RV, CM_ORDER_T6, CM_SRC, CM_SAY, cmQueue, cmRvQueue, cmT6Queue, cmRvBody, cmT6Body, cmTally, cmWhy, cmDay };`)(doc, FU_KINDS, d => 'D' + d, s => String(s), v => '$' + v, () => [], () => null, null, null, null);
 
 // ---- the queue ----
 const reach = { 'ADAMS, AL': { phone_fmt: '(303) 555-0101', tel: 'tel:+13035550101', sms: 'sms:+13035550101?&body=' },
@@ -77,6 +78,70 @@ eq(T('skip', 'skip'), 'No calls yet · 2 skipped', 'a skip is not a call');
 eq(T('noanswer', 'bogus'), '1 call: 1 no answer', 'an unknown outcome is not counted');
 eq(B.cmTally([{ out: 'reached' }, { out: 'noanswer' }, { out: 'skip' }]), { made: 2, reached: 1, voicemail: 0, noanswer: 1, skipped: 1, text: '2 calls: 1 reached, 1 no answer · 1 skipped' });
 
+eq(T('kept', 'booked', 'callback', 'noanswer', 'skip'), '4 calls: 1 reviewed, 1 booked, 1 to call back, 1 no answer · 1 skipped', 'review calls');
+eq(T('reached', 'appt', 'appt', 'voicemail'), '4 calls: 1 reached, 2 appointments, 1 voicemail', 'Turning 65 calls');
+eq([B.cmTally([{ out: 'kept' }, { out: 'booked' }, { out: 'appt' }, { out: 'callback' }, { out: 'voicemail' }]).reached], [4], 'someone picked up in each but the voicemail');
+eq(B.CM_SAY.map(x => x[0]).sort(), Object.keys(B.CM_OUT).sort(), 'every outcome has its words in the tally');
+
+// ---- the reviews to call about: due now and not started, with a number ----
+{
+  const { buildReviews, applyAction } = require('../reviews.js');
+  const today = '2026-11-10', pol = (client, family, residual) => ({ client, family, carrier: 'Synth Health', product: 'X', status: 'Yes', residual, residualPayments: 12, firstAdvance: '2025-01-01', firstResidual: '2025-02-01', lastResidual: '2026-01-01' });
+  const names = ['ADAMS, AL', 'BAKER, BO', 'CRUZ, CY', 'DIAZ, DAN', 'EVANS, EVE', 'FOX, FAY'];
+  const pols = names.map((c, i) => pol(c, 'Medicare Advantage', 600 - i * 60));
+  let st = null; const log = (client, o, t) => { st = applyAction(st, Object.assign({ action: 'log', client }, o), t).state; };
+  log('BAKER, BO', { outcome: 'noanswer' }, '2026-11-01');                       // tried: its retry has come
+  log('CRUZ, CY', { outcome: 'noanswer' }, today);                               // tried today: not again yet
+  log('EVANS, EVE', { outcome: 'kept' }, '2026-10-20');                          // reviewed
+  log('FOX, FAY', { outcome: 'callback', on: '2026-11-20' }, '2026-11-05');      // a call back next week
+  const D = buildReviews(st, pols, { today, asOf: today }), num = { phone_fmt: '(303) 555-0101', tel: 'tel:+13035550101', sms: '' };
+  const Q = B.cmRvQueue(D.clients, c => (c === 'DIAZ, DAN' ? null : num));
+  eq(Q.calls.map(c => c.client), ['BAKER, BO', 'ADAMS, AL'], 'the retry that is due first, then the one not started; tried today, booked for later and reviewed are left out');
+  eq([Q.no_phone, Q.calls[1].amount, Q.calls[1].tel], [1, D.clients.find(c => c.client === 'ADAMS, AL').residual_year, num.tel], 'one with no number; the residual at stake and the number on the card');
+  ok(Q.calls[1].amount > 0, 'a real amount');
+  eq(B.cmRvQueue(null, () => num), { calls: [], no_phone: 0 });
+  // what each outcome logs, taken by reviews.js itself; what Back sends puts the log back exactly
+  const c = Q.calls[0], was = st.c[c.rv.id];
+  const want = { kept: ['reviewed', null], booked: ['booked', '2026-11-17'], callback: ['callback', '2026-11-17'], voicemail: ['tried', null], noanswer: ['tried', null] };
+  eq(B.CM_ORDER_RV.filter(o => o !== 'skip').sort(), Object.keys(want).sort(), 'every review outcome is checked here');
+  for (const [out, [status, on]] of Object.entries(want)) {
+    const body = B.cmRvBody(c, out, 'Synthetic note', '2026-11-17'), r = applyAction(st, body, today), row = buildReviews(r.state, pols, { today, asOf: today }).clients.find(x => x.id === c.rv.id);
+    eq([row.status, row.on, row.last.note, row.due_now], [status, on, out === 'voicemail' ? 'Left a voicemail: Synthetic note' : 'Synthetic note', false], `reviews: ${out}`);
+    eq(applyAction(r.state, { action: 'restore', id: c.rv.id, log: was }, today).state, st, `reviews: Back after ${out}`);
+  }
+  eq(B.cmRvBody(c, 'voicemail', '', ''), { action: 'log', id: c.rv.id, outcome: 'noanswer', note: 'Left a voicemail' }, 'a voicemail with no note still says so');
+  eq(B.cmRvBody(c, 'kept', '', '2026-11-17'), { action: 'log', id: c.rv.id, outcome: 'kept' }, 'a day goes only with a booking or a call back');
+}
+
+// ---- the people turning 65 to call: due a call, on their own number or a client spouse's ----
+{
+  const { buildT65, applyAction } = require('../t65.js');
+  const today = '2026-12-15'; let st = null;
+  const add = o => { st = applyAction(st, Object.assign({ action: 'add' }, o), today).state; };
+  add({ name: 'Closing, Carl', born: '1961-09', phone: '303.555.0111' });
+  add({ name: 'Window, Wendy', born: '1962-03', rel: 'spouse', who: 'ADAMS, AL' });      // no number: Al's
+  add({ name: 'Gap, Gina', born: '1961-07', rel: 'referral', who: 'BAKER, BO' });        // a referral: not Bo's number
+  add({ name: 'Later, Lou', born: '1963-01', phone: '(303) 555-0112' });                 // not yet
+  const D = buildT65(st, [{ client: 'ADAMS, AL' }, { client: 'BAKER, BO' }], { today });
+  const T6 = new Function('tcReachOf', `${cut(page.js, 'function t6Reach(p){', '\n}')}; return t6Reach;`)(c => (reach[c] || null));
+  const Q = B.cmT6Queue(D.people, T6);
+  eq(Q.calls.map(c => [c.client, c.phone_fmt, c.via]), [['Closing, Carl', '(303) 555-0111', ''], ['Window, Wendy', '(303) 555-0101', 'ADAMS, AL']], 'the window closing soonest first; a spouse on the client\'s number, which the card says');
+  eq([Q.no_phone, Q.first_none], [1, 'p3'], 'Gina has no number: the one Add phone numbers opens');
+  eq([Q.calls[0].tel, Q.calls[0].sms, Q.calls[1].sms], ['tel:+13035550111', 'sms:+13035550111', ''], 'Text only on their own number');
+  eq(B.cmT6Queue([], T6), { calls: [], no_phone: 0, first_none: null });
+  const raw = p => new Function(`${cut(page.js, 'function t6Raw(p){', 'return o; }')}; return t6Raw;`)()(p);
+  const c = Q.calls[0], want = { reached: ['contacted', today, null, false], appt: ['appt', today, null, false], voicemail: ['new', null, '2026-12-18', false], noanswer: ['new', null, '2026-12-16', false] };
+  eq(B.CM_ORDER_T6.filter(o => o !== 'skip').sort(), Object.keys(want).sort(), 'every Turning 65 outcome is checked here');
+  for (const [out, w] of Object.entries(want)) {
+    const r = applyAction(st, B.cmT6Body(c, out), today), p = buildT65(r.state, [], { today }).people.find(x => x.id === 'p1');
+    eq([p.stage, p.called, p.again, p.due], w, `turning 65: ${out}`);
+    eq(applyAction(r.state, { action: 'restore', id: 'p1', item: raw(c.t6) }, today).state, st, `turning 65: Back after ${out} (their number too)`);
+  }
+}
+eq(B.cmDay('2026-12-28', 7), '2027-01-04', 'a week on, over the year end');
+eq(Object.keys(B.CM_SRC), ['followups', 'reviews', 't65'], 'three lists');
+ok(Object.values(B.CM_SRC).every(s => s.outs.every(o => B.CM_OUT[o]) && s.outs[s.outs.length - 1] === 'skip'), 'every list\'s outcomes exist, Skip last');
+
 // ---- why ----
 eq(B.cmWhy(items[0]), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past day 90 (30 days left).');
 eq(B.cmWhy(Object.assign({}, items[0], { days_left: 1 })), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past day 90 (1 day left).');
@@ -91,12 +156,14 @@ ok(!/onclick|onchange|data-click|style="|\.style\./.test(block), 'no inline hand
 
 // ---- the page wires it ----
 ok(/id="cmStartBtn" data-cm="start" hidden/.test(read(ROOT, 'index.html')), 'the Follow-ups page has the Call mode button, hidden until there are calls');
-ok(/cmSyncStart\(\);\n\}/.test(page.js.slice(page.js.indexOf('function renderFollowups('))), 'Follow-ups keeps its count current');
+for (const [f, what] of [['renderFollowups', 'Follow-ups'], ['renderReviews', 'Annual reviews'], ['renderT65', 'Turning 65']])
+  ok(/  cmSyncStart\(\);\n\}$/.test(cut(page.js, `function ${f}(`, '\n}')), `${what} keeps its count current`);
+for (const src of ['reviews', 't65']) ok(new RegExp(`class="btn cm-start" type="button" data-cm="start" data-src="${src}" hidden`).test(read(ROOT, 'index.html')), `the ${src} page has the button, hidden until there are calls`);
 ok(/function fuCallMark\(/.test(page.js) && /function fuCallRevert\(/.test(page.js), 'this app saves the marks its own way');
 const css = cut(page.css, CSS_A, CSS_B);
 ok(/\.cm-dial \.cm-call,\.cm-dial \.cm-txt\{display:none\}/.test(css) && /@media\(hover:none\),\(pointer:coarse\)\{\n  \.cm-dial \.cm-call,\.cm-dial \.cm-txt\{display:inline-flex\}\n  \.cm-num\{display:none\}/.test(css),
   'Call and Text links only on a touch screen; a computer shows the number (no Windows "which app" box for tel:)');
-ok(/const touch=out==='reached'\?await cmTouch\(c\.client,note\)/.test(block) && /await cmUntouch\(l\.touch\)/.test(block), 'only a client reached is logged in Keep in touch, and Back takes it off');
+ok(/const touch=out==='reached'\?await cmTouch\(c\.client,note\)/.test(block) && /await cmUntouch\(s\.touch\)/.test(block), 'only a client reached is logged in Keep in touch, and Back takes it off');
 ok(/<input id="cmNote" type="text" maxlength="140"/.test(block) && /if\(note\) body\.note=note;/.test(block), 'a note (one short line, as touch.js keeps it) goes with a client reached');
 ok(/function cmHomeOn\(\)\{ return cmCount\(\)>0&&!!\(window\.matchMedia&&window\.matchMedia\('\(hover:none\),\(pointer:coarse\)'\)\.matches\); \}/.test(block)
   && /c\.cm\?'data-cm="start"'/.test(page.js), "Home's call card opens Call mode only on a touch screen with someone to call");
