@@ -132,18 +132,21 @@ function buildAgenda(summary, opts) {
   // The agent's own to-dos (todos.js): the time first, then how often it repeats.
   for (const t of arr((S.todos || {}).items))
     add('todo', 'd' + t.id, t.date, true, t.title, [t.time_fmt, t.repeat_label].filter(Boolean).join(' · '), Object.assign({ src: t.id }, t.time ? { time: t.time } : null));
+  // A review or a prospect's next step with no Scope of Appointment good for that day says so (soa.js; once the agent
+  // logs them).
+  const scope = (src, id, text) => (((S.soa || {}).missing || {})[`${src}|${id}`] ? ['Needs a Scope of Appointment', text].filter(Boolean).join(' · ') : text);
   // Annual reviews: a booked review or a call back on its day; a client who didn't answer, again on the retry day.
   for (const c of arr((S.reviews || {}).clients)) {
     const who = personName(c.client);
     if ((c.status === 'booked' || c.status === 'callback') && c.on)
-      add('review', 'r' + c.id, c.on, true, c.status === 'booked' ? `Annual review with ${who}` : `Call ${who} back about their review`, c.next || '', { src: c.id });
+      add('review', 'r' + c.id, c.on, true, c.status === 'booked' ? `Annual review with ${who}` : `Call ${who} back about their review`, scope('review', c.id, c.next || ''), { src: c.id });
     else if (c.status === 'tried' && c.retry_on)
       add('review', 'r' + c.id, c.retry_on, true, `Try ${who} again for their review`, c.next || '', { src: c.id });
   }
   // Prospects: the next step on its day.
   for (const p of arr((S.prospects || {}).people)) {
     if (!p.open || !p.next) continue;
-    add('prospect', 'p' + p.id, p.next, true, `${p.name}: ${p.step || 'next step'}`, [p.stage_label, p.line_label].filter(Boolean).join(' · '), { src: p.id });
+    add('prospect', 'p' + p.id, p.next, true, `${p.name}: ${p.step || 'next step'}`, scope('prospect', p.id, [p.stage_label, p.line_label].filter(Boolean).join(' · ')), { src: p.id });
   }
   // Keep in touch: a birthday or the day they became your client, not yet marked done (a missed one stays a while).
   for (const u of arr((S.touch || {}).upcoming)) {

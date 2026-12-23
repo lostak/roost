@@ -258,6 +258,15 @@
         cfg.profile = profile; return { status: 'ok', id: r.id, copy: r.copy || null, next: r.next || null };
       });
     },
+    '/api/soa': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.soa.applyAction(profile.soa, o);
+        if (core.soa.isEmptyState(r.state)) delete profile.soa; else profile.soa = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id };
+      });
+    },
     '/api/lapses': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {
