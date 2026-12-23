@@ -102,6 +102,14 @@ for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, 
   actual.sources['row-heights CSS'] = sha(block).slice(0, 32);
 }
 
+// A tap shows a cut text in full (phoneparity.js checkNothingLost): one block, the same in Roost's index.html and HiStak's app.js.
+{
+  const page = ['app.js', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).find(t => t.includes('==== full text on a tap: begin'));
+  const block = page && (page.match(/\/\/ ==== full text on a tap: begin[\s\S]*?full text on a tap: end ====/) || [])[0];
+  if (!block) throw new Error('parity: the full-text-on-a-tap block is missing');
+  actual.sources['full text on a tap'] = sha(block).slice(0, 32);
+}
+
 // The lite mode CSS (lite.js, test/lite-mode.test.js): one block, the same in Roost's index.html and HiStak's app.css.
 {
   const page = ['app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).find(t => t.includes('==== lite mode: begin'));

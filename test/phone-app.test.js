@@ -146,6 +146,8 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     await phone.waitForFunction(() => window.__saved.some(s => /\.zip$/.test(s.name)), null, { timeout: 15000 }).catch(() => {});
     ok(await phone.evaluate(() => window.__saved.some(s => /\.zip$/.test(s.name) && s.bytes > 1000)), 'Export ZIP saves the workbook ZIP to the phone');
 
+    await P.checkBrowserBar(phone, ok);
+    await P.checkNothingLost(phone, D.views, ok);
     // the strips behind the status and navigation bars take the page's colour, light and dark
     const strip = () => phone.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.body).backgroundColor;
       return { want: [c.fillStyle, document.body.classList.contains('dark')], got: window.__bars[window.__bars.length - 1] }; });

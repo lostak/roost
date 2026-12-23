@@ -103,7 +103,7 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await page.evaluate(() => { toggleTheme(); gotoView('agenda'); window.scrollTo(0, 0); }); await wait(800);
 
   // a to-do in plain words, typed on Android's keyboard
-  const who = await page.evaluate(() => Todos.plainName(DATA.clients.list[0].name));
+  const who = await page.evaluate(() => Todos.plainName(DATA.clients.list[0].client));
   await tap('#agNewBtn'); await until(keyboard, 8000); await wait(800);
   ok(keyboard(), 'the keyboard opens with the to-do box');
   type('Call ' + who + ' tomorrow 2pm'); await wait(900); shot('t-todo-keyboard');
@@ -124,9 +124,9 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
     ok(await page.evaluate(() => !document.getElementById('soBg') && /Test Person/.test(document.getElementById('soList').textContent)), 'the signed form is on the list'); shot('s-soa-saved'); }
 
   // Good to know and Call mode
-  await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].name)); await wait(500); await tap('#tdNote'); type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
+  await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].client)); await wait(500); await tap('#tdNote'); type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
   await page.evaluate(() => document.activeElement.blur()); await wait(600); await tap('#tdForm .td-save'); await wait(900);
-  ok(await page.evaluate(() => tdNoteOf(DATA.clients.list[0].name) === 'Prefers mornings'), 'a Good to know note is kept');
+  ok(await page.evaluate(() => tdNoteOf(DATA.clients.list[0].client) === 'Prefers mornings'), 'a Good to know note is kept');
   await page.evaluate(() => cmOpen('followups')); await wait(900); shot('c-callmode');
   await page.evaluate(() => cmClose()); await wait(400);
 
@@ -160,7 +160,8 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await tapText(/^(update|install)$/i, 30000);
   ok(await until(() => version() === pub, 90000), `it updated to the published version ${pub} (now ${version()})`);
   // (b) After that: nothing to tap, it goes in when Roost leaves the screen.
-  adb('uninstall', PKG); adb('install', '-i', PKG, old); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
+  adb('uninstall', PKG); adb('install', old); adb('install', '-r', '-i', PKG, old); // Android only records an installer that is already on the phone
+  ok(sh(`pm list packages -i ${PKG}`).includes(`installer=${PKG}`), 'Roost counts as its own installer, as after its first update'); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
   sh(`am start -W -n ${PKG}/.MainActivity`);
   await until(() => sh(`run-as ${PKG} ls cache/updates`).includes(`Roost-${pub}.apk`), 90000); await wait(2000);
   ok(version() === 1, 'the new version waits while Roost is on screen'); sh('input keyevent KEYCODE_HOME');
