@@ -58,7 +58,7 @@ jobs:
         name: Contact sheets
         run: |
           cd qa/out && ls *.png | wc -l
-          montage -label '%t' [0-9a-u]*.png -resize 360x -tile 7x -geometry +6+6 -quality 60 sheet-a.jpg || true
+          montage -label '%t' [0-9a-uz]*.png -resize 360x -tile 7x -geometry +6+6 -quality 60 sheet-a.jpg || true
           montage -label '%t' v-*.png -resize 300x -tile 8x3 -geometry +5+5 -quality 55 sheet-v.jpg || true
           montage -label '%t' w-*.png -resize 260x -tile 9x -geometry +5+5 -quality 55 sheet-w.jpg || true
           for f in sheet-*.jpg; do echo "-----BEGIN $f-----"; base64 -w 200 "$f"; echo "-----END $f-----"; done

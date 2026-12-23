@@ -33,6 +33,7 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
 
 (async () => {
   sh('wm size 1080x2400; wm density 420; settings put secure show_ime_with_hard_keyboard 1');
+  sh('settings put global hide_error_dialogs 1');   // the test phone's own launcher can be slow to start; its warning isn't Roost's
   sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
   try { sh('cmd overlay enable com.android.internal.systemui.navbar.threebutton'); } catch (e) {}
   await wait(3000);
@@ -50,14 +51,17 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: demo.recs, config: {} })).toString('base64');
   // the real app underneath; only "the desktop" is made up, and hands over the demo book
   await page.addInitScript(b64 => {
-    const R = window.RoostAndroid, W = {}; if (!R || R.__demo) return;
+    // Android may add its bridge before or after this runs, so it is taken whenever it comes
+    let R = window.RoostAndroid; const W = { __demo: 1 };
     ['version', 'load', 'save', 'bars', 'print', 'syncFileInfo', 'pickSyncFile', 'readSyncFile', 'clearSyncFile', 'saveDownload'].forEach(k => { W[k] = (...a) => R[k](...a); });
-    W.__demo = 1; W.fetchDesktopSync = id => setTimeout(() => window.__roostCb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: new Date().toISOString(), host: 'desktop' })), 20);
-    W.readDesktopSync = () => b64; Object.defineProperty(window, 'RoostAndroid', { value: W, configurable: true });
+    W.fetchDesktopSync = id => setTimeout(() => window.__roostCb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: new Date().toISOString(), host: 'desktop' })), 20);
+    W.readDesktopSync = () => b64;
+    Object.defineProperty(window, 'RoostAndroid', { configurable: true, get: () => W, set: v => { if (v !== W) R = v; } });
     try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
   }, syncB64);
-  await page.reload({ timeout: 120000 }); await state('reloaded:'); await ready(() => window.RM && RM.readyP);
+  await page.reload({ timeout: 120000 }); await state('reloaded:'); console.log('demo bridge:', await page.evaluate(() => RoostAndroid.__demo + ' ' + RoostAndroid.version())); await ready(() => window.RM && RM.readyP);
   await page.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
+  await wait(5000); await state('synced:');
   await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
   await page.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('welcome'); });
   await wait(1500);
