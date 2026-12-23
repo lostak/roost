@@ -164,7 +164,7 @@ eq(L.notes, { 'SAMPLE, ALICE M': 'Prefers mornings' }, 'notes by client');
 {   // through the app's own summary
   const { buildSummary } = require('../aggregate.js');
   const demo = require(path.join(ROOT, has('docs/demo-data.js') ? 'docs/demo-data.js' : 'test/fixtures/demo-book.js'));
-  const S = buildSummary(demo.recs, { convention_level: 'Gold', todos: demo.DEMO_TODOS, profile: { todos: demo.DEMO_TODOS } });
+  const S = buildSummary(demo.recs, { convention_level: 'Gold', todos: demo.DEMO_TODOS, profile: { todos: demo.DEMO_TODOS, soa: demo.DEMO_SOA } });
   eq(S.todos.totals, { open: 6, late: 1, today: 2, week: 4, done: 1, notes: 2 }, 'DATA.todos in the summary');
   eq(S.agenda.items.filter(i => i.kind === 'todo').map(i => i.src), S.todos.items.map(i => i.id), 'and on its Agenda');
   ok(S.todos.items.every(i => !/your client|\{c\}/.test(i.title)), 'every demo to-do found its client');
@@ -202,7 +202,7 @@ if (has('mobile/build.js')) ok(/'todos\.js'/.test(rd('mobile/build.js')) && /tod
   for (const [, name, body] of fns) ok(/agTake\(d\);/.test(body), `${name} refreshes the Agenda with it`);
   ok((PAGE.match(/agRefresh\(\);/g) || []).length >= 1, 'a follow-up marked done refreshes it too');
 }
-eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.clientId(c.client)', 'nm', 'nm'].sort((a, b) => 0), 'a client is named in the page only by a coded id');
+eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.clientId(c.client)', 'nm', 'nm', 'id'], 'a client is named in the page only by a coded id');
 
 // ---- the box itself, in a browser ----
 (async () => {

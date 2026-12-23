@@ -603,7 +603,7 @@ async function openPage(browser, book, width, errors, scheme) {
             open: [...N.querySelectorAll('.navgroup:not(.collapsed)')].map(g => g.dataset.group),
             visible: [...N.querySelectorAll('.navgroup-items a')].filter(shown).length,
             homeOnTop: !!hit && !!hit.closest('a[data-view="welcome"]'),
-            clients: ['clients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
+            clients: ['clients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'soa', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
           if (phone) { N.querySelector('.navgroup[data-group="taxes"] .navgroup-header').click();
             r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
           return r; }, width < 500);
@@ -795,7 +795,7 @@ async function openPage(browser, book, width, errors, scheme) {
             if (rk(a) > rk(b) || (rk(a) === rk(b) && (rk(a) === 1 ? a.in < b.in : a.in > b.in))) sorted = false; }
           const pills = rows.map(li => li.querySelector('.rd-pill').textContent.trim());
           return { active: document.querySelector('.view.active').id, n: rows.length, sorted, pills, ins: occ.map(o => o.in), kpis: document.querySelectorAll('#tcKpis .kpi').length,
-            open: occ.filter(o => o.status === 'open' && o.in <= 30).length, seg: document.querySelector('#tcShow button[data-k="soon"] .pq-n').textContent,
+            open: D.upcoming.filter(o => o.status === 'open' && o.in <= 30).length, seg: document.querySelector('#tcShow button[data-k="soon"] .pq-n').textContent,
             months: document.querySelectorAll('#tcMonths .tc-m').length, ids: rows.every(li => /^[a-f0-9]{12}$/.test(li.dataset.id)) };
         });
         const firstPast = t1.ins.findIndex(x => x < 0), firstAhead = t1.ins.findIndex(x => x > 0);

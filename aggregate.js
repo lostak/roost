@@ -17,6 +17,7 @@ const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
 const { buildTodos } = require('./todos.js');
+const { buildSoa } = require('./soa.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
 const { buildTouch } = require('./touch.js');
 const { buildAgenda, estTaxRows } = require('./agenda.js');
@@ -2629,6 +2630,9 @@ function buildSummary(allRecords, config) {
   // the note to know before calling a client.
   const today = config.today || localToday();
   summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today });
+  // Scope of Appointment (soa.js, the same file as HiStak's): the scopes clients and prospects signed, until when each is
+  // good, and the reviews, prospects and Turning 65 appointments coming up without one.
+  summary.soa = buildSoa((config.profile || {}).soa, new Set(pols.map(p => p.client)), { today, reviews: summary.reviews, prospects: summary.prospects, t65: summary.t65 });
   // Agenda (agenda.js, the same file as HiStak's): every dated thing the pages above know (reviews, prospects, birthdays,
   // windows, commissions due, disputes, carrier pay, estimated tax, licenses, advances turning safe, the Medicare
   // calendar) on one list by day, the late ones first. Built last: it reads the sections above.

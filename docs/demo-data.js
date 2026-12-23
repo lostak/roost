@@ -400,6 +400,24 @@ const DEMO_TODOS = (() => {
   st = applyAction(st, { action: 'note', cid: clientId('DEMO, IRIS'), text: 'Text first, then call. Her neighbor is a referral.' }, today).state;
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS, todos: DEMO_TODOS } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS, DEMO_TODOS };
+// Made-up scopes, set around today: most good, one running out, one ran out, one for Part D only, one replaced by a newer
+// one, one for next year's plans, and one for a person who isn't a client yet.
+const DEMO_SOA = (() => {
+  const { applyAction, clientId } = require('../soa.js');
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
+  const ago = n => new Date(Date.parse(today + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+  let st = null;
+  const add = (who, n, p, o) => { st = applyAction(st, Object.assign({ action: 'add', d: ago(n), p, h: 'esign' }, who.includes(',') ? { c: clientId(who) } : { nm: who }, o), today).state; };
+  add('SAMPLE, BOB', 400, ['ma', 'pdp'], { h: 'paper', w: 'Folder B' });
+  add('SAMPLE, BOB', 40, ['ma', 'pdp']);
+  add('MOCK, CAROL', 330, ['ma', 'pdp', 'dv']);
+  add('EXAMPLE, PAUL', 380, ['ma'], { h: 'call', w: 'Call recordings' });
+  add('PLACEHOLDER, GRACE', 12, ['pdp']);
+  add('DEMO, IRIS', 60, ['ma', 'pdp', 'ms'], { y: Number(ago(60).slice(0, 4)) + 1 });
+  add('DEMO, KATE', 95, ['ma', 'pdp']);
+  add('Gail Example', 9, ['ma', 'pdp', 'dv'], { h: 'paper' });
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS, todos: DEMO_TODOS, soa: DEMO_SOA } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS, DEMO_TODOS, DEMO_SOA };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

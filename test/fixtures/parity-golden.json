@@ -25,8 +25,9 @@
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
   "touch.js": "95bddc98ebb774f6561097cbd4132cfc",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "5f24716fc78165672625e1fef04ebdc4",
+  "agenda.js": "d68eb4340c19a79d58436c7c5fdacbfb",
   "todos.js": "99036653784aa9db98d44d5634aa0622",
+  "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "61a374339910a9f43bf7b420a1bfadab",
@@ -37,12 +38,13 @@
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "a092f068beeaee0e752dfb89a1a224e4",
-  "test/todos.test.js": "b3f1dd8feb26d0173628af140cabea3f",
-  "test/agenda-page.test.js": "03425f9aaae009430f484842b4542cca",
+  "test/todos.test.js": "d7365586ec769e97f7dc1ec58ef21f69",
+  "test/soa.test.js": "703a44a9761e9b04023e32378a0da70b",
+  "test/agenda-page.test.js": "77d665db6cb1728997e4a86188ed943a",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "90aa7d581c22c7bbce698f31c17e7e85",
+  "test/money-edges.test.js": "7310add1b8ed1a1ac17d6aa4fffba1db",
   "test/hotkeys.test.js": "0e94ed191f6c10474f0fa11b9112ef38",
-  "test/fixtures/row-lists.js": "78230dba7464a2c708ac449b7babfca0",
+  "test/fixtures/row-lists.js": "14e61b056817149e01f7dc8c35e4ebb5",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/phoneparity.js": "40ff81b12038c2a69816d7bfe3abea4c",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
@@ -63,21 +65,24 @@
   "test/scorecard.test.js": "4f4c150ae0607d21b37eaa748ec86f2a",
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
-  "test/parity.test.js": "67d827ccebbe1086545aa783dd5a61b2",
+  "test/parity.test.js": "a0120ba58aa5ae8fd388743731db4ca2",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "9139ba202f7f475116f2c3f57cf6f523",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
-  "call mode script": "02a4cf93f9a8e2753a35d04e28244301",
+  "call mode script": "c75804a546f91b3a7742b3d7c7977e96",
   "call mode CSS": "a7d4fa52a628d76df127e2b8d7676158",
   "to-dos script": "39902bce042d9a31b2a667cf626c8e7c",
   "to-dos CSS": "f717dd488be477eb5cd937f3327546d5",
+  "scope of appointment script": "f75b24857b38d1a03203f343c5141c41",
+  "scope of appointment CSS": "7c3e71dcc4ca38f9d8ce81b55b68b1be",
+  "scope of appointment view": "f55ab4d84314e851708d5658a8e8e420",
   "nav pins script": "d07dbbd55fbbaa828241a173fa711c93",
   "nav pins CSS": "52ce880204993df97f78ec4c67d76d7c"
  },
  "sections": {
   "agenda": {
-   "digest": "892dd60cbf02736e4e118ad24c4dd633",
+   "digest": "11aa4a575a04db06593c6097edfb5d76",
    "figures": {
     "count": 119,
     "late": 25,
@@ -665,6 +670,17 @@
   },
   "series": {
    "digest": "ae5706042d999ca19a6bfe6b6e3e0946"
+  },
+  "soa": {
+   "digest": "f0bdddb7641b4da7fe4b15d155877fad",
+   "figures": {
+    "on_file": 8,
+    "people": 7,
+    "good": 6,
+    "soon": 1,
+    "out": 1,
+    "need": 7
+   }
   },
   "statement_count": {
    "digest": "b1556dea32e9d0cdbfed038fd7787275",

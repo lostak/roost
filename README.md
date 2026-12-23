@@ -172,6 +172,13 @@ your machine.
   change. One with a time goes into the calendar file at that time. Each client can also have a **Good to know** note
   ("prefers mornings"), shown on their page and in Call mode as you call. Saved in the profile, with a coded id where
   the client's name was typed. `todos.js`, its page block and its test are the same in Roost and HiStak.
+- **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
+  client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
+  is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who
+  is coming up for a review, a prospect's next step or a Turning 65 appointment with none good for that day, and which
+  ones run out soon. Once you log them, the Agenda and Call mode say who still needs one. CSV and Print/PDF, Undo on
+  every change. It follows the 2027 rules (no 48-hour wait; keep 10 years) and is a log, not the form. Saved in
+  the profile, a client by a coded id. `soa.js`, its page and its test are the same in Roost and HiStak.
 - **Follow-ups: who to call** — a call list built from your statements, with a red badge in the menu for
   the calls that can't wait: new Medicare Advantage still inside the 90-day rapid-disenrollment window
   (a drop reverses the whole initial commission; days left counted down), fresh chargebacks with no

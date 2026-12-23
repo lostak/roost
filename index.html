@@ -1161,6 +1161,38 @@ body.cm-on{overflow:hidden}
 }
 @media print{.view.active .ag-done{display:none}}
 /* ==== to-dos: end ==== */
+/* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
+.so-list{list-style:none;margin:0;padding:0}
+.so-row{display:flex;align-items:center;gap:10px;height:64px;box-sizing:border-box;border-top:1px solid var(--outline-var)}
+.so-row:first-child{border-top:0}
+.so-open{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:10px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.so-main{flex:1;min-width:0}
+.so-main b,.so-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.so-main b{font-size:14.5px;font-weight:650}
+.so-main small{margin-top:2px;font-size:12.5px;color:var(--on-surface-var)}
+.so-row .rd-pill{flex:0 0 auto}
+.so-log{flex:0 0 auto;min-height:44px}
+.so-none{padding:12px 0;font-size:14px;color:var(--on-surface-var)}
+.so-tools{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.so-tools .numbox{flex:0 1 280px;min-width:0;min-height:44px}
+.so-tools small{color:var(--on-surface-var)}
+#view-soa .chart-card{margin-bottom:16px}
+.so-f{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px;color:var(--on-surface-var)}
+.so-f .td-in{color:var(--on-surface)}
+.so-where{min-height:44px;padding:9px 12px;font-size:14.5px}
+.so-prods{display:flex;flex-wrap:wrap;gap:8px}
+.so-prods .btn{min-height:44px;font-size:13px}
+.so-prods .btn.on{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+#cliSoa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 18px}
+#cliSoa .btn{min-height:44px}
+.so-line{flex:0 1 auto;min-width:0;font-size:13.5px;line-height:1.4;color:var(--on-surface-var)}
+.so-line b{color:var(--on-surface)}
+.so-call{display:flex;align-items:center;gap:10px;margin:0;padding:8px 8px 8px 12px;border-radius:12px;font-size:13.5px;line-height:1.4;background:color-mix(in srgb,var(--tertiary,var(--primary)) 12%,transparent)}
+.so-call span{flex:1;min-width:0}
+.so-call .btn{flex:0 0 auto;min-height:44px}
+@media(max-width:640px){.so-line{flex:1 1 100%}.so-tools .numbox{flex:1 1 100%}}
+@media print{#view-soa .so-log,#view-soa .so-tools{display:none!important}.so-row{height:auto;padding:6px 0}.so-main b,.so-main small{white-space:normal}}
+/* ==== scope of appointment: end ==== */
 /* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
 #navPins{margin:4px 0 2px}
 .np-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 2px 16px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
@@ -2895,6 +2927,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
     <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
     <a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;</span><span class="lbl">Turning 65</span></a>
     <a data-view="prospects" title="Prospects: the people who aren't clients yet"><span class="ic">&#10022;</span><span class="lbl">Prospects</span></a>
+    <a data-view="soa" title="Scope of Appointment: who has signed one, and who needs one"><span class="ic">&#10003;</span><span class="lbl">Scope of Appt</span></a>
     <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
     <a href="#" onclick="openContact();return false;" style="margin-top:8px;border-top:1px solid var(--glass-brd);padding-top:12px"><span class="ic">&#9993;&#65038;</span><span class="lbl">Contact / feedback</span></a>
   </nav>
@@ -3003,6 +3036,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
             <button class="welchip" onclick="gotoView('clients')">Clients</button>
             <button class="welchip" onclick="gotoView('reviews')">Annual reviews</button>
             <button class="welchip" onclick="gotoView('touch')">Keep in touch</button>
+            <button class="welchip" onclick="gotoView('soa')">Scope of Appointment</button>
             <button class="welchip" onclick="gotoView('prospects')">Prospects</button>
             <button class="welchip" onclick="gotoView('referrals')">Referrals</button>
             <button class="welchip" onclick="gotoView('switches')">Plan Changes</button>
@@ -4783,6 +4817,29 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <p class="hint mon-foot">How it works: an application is matched to the first policy on your statements for the same client, carrier and line whose first commission came after the day it was written (up to two weeks before, for a date typed a little late); two applications for one client go to their policies in order. A client on your statements is matched by a coded id, a new client by the words of their name in any order (initials left out). It takes effect on Jan 1 when Medicare Advantage or Part D is written in AEP (Oct 15 &ndash; Dec 7), otherwise on the first of the next month (change it if it doesn&rsquo;t), and its first commission is due 45 days after that (at least 30 days after it was written). It&rsquo;s <b>not paid</b> when that day has passed by your newest statement with nothing; <b>paid short</b> when the advance is under 90% of what you said to expect or, with nothing typed, under 60% of what this carrier usually pays you for the line (the median of your own advances over two years). When the statement spells the carrier differently, or the line differs, link the policy by hand. <b>Ask the carrier</b> starts a dispute on <a href="#/disputes" data-go="disputes">Disputes</a>, filled in. What you keep here is saved with your settings: a client on your statements by a coded id rather than their name, a new client&rsquo;s name as you type it, a linked policy by a coded key, and your notes.</p>
       </section>
 
+      <!-- SCOPE OF APPOINTMENT (soa.js; the same view in Roost and HiStak) -->
+      <section class="view" id="view-soa">
+        <div class="mon-head">
+          <h2 class="section">Scope of Appointment</h2>
+          <div class="mon-acts"><button class="btn" id="soAddBtn" type="button" data-so="new"><span aria-hidden="true">+</span> Log one</button><button class="btn ghost" id="soPrintBtn" type="button" data-so="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="soCsvBtn" type="button" data-so="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Scope of Appointment</b><span id="soPrintSub"></span></div>
+        <p class="hint mon-lede">Before you talk Medicare Advantage or Part D plans with someone, they agree to what you&rsquo;ll cover. Log each scope when it&rsquo;s signed: you&rsquo;ll see until when it&rsquo;s good, and who is coming up without one.</p>
+        <div class="kpis" id="soKpis"></div>
+        <div class="card chart-card">
+          <h3>Coming up without one</h3>
+          <p class="hint">Reviews and call backs, prospects&rsquo; next steps and Turning 65 appointments in the next 60 days with no scope good for that day.</p>
+          <ul class="so-list" id="soNeeds"></ul>
+        </div>
+        <div class="card chart-card">
+          <h3>On file</h3>
+          <div class="so-tools" id="soFindBar" hidden><input id="soFind" class="numbox" type="search" autocomplete="off" placeholder="Find a person" aria-label="Find a person"><small id="soCount" aria-live="polite"></small></div>
+          <ul class="so-list" id="soList"></ul>
+          <div class="pq-more" id="soMoreBar" hidden><button class="btn ghost" type="button" data-so="more" id="soMoreBtn">Show all</button></div>
+        </div>
+        <p class="hint mon-foot">How it works: a scope is good for 12 months from the day it was signed (to the end of the plan year, if it names one) and covers only the products it names. It has to be complete before the plan talk starts; the 48-hour wait ended with 2027 plan marketing on October 1, 2026. In person it&rsquo;s signed, on paper or a screen; on the phone a recording will do. Keep each one for 10 years. This is your log, not the form, and not legal advice: check with your carrier or FMO if you&rsquo;re unsure. The rules are in 42 CFR 422.2264 and 423.2264.</p>
+      </section>
+
       <!-- AGENDA (agenda.js; the same view in Roost and HiStak) -->
       <section class="view" id="view-agenda">
         <div class="mon-head">
@@ -4885,6 +4942,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
         <div id="cliReach"></div>
         <div id="cliTodos"></div>
+        <div id="cliSoa"></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
         <div id="cliDetailRef"></div>
@@ -5462,6 +5520,7 @@ const VIEW_STEPS=[
   ()=>renderProspects(),
   ()=>renderTouch(),
   ()=>renderApps(),
+  ()=>renderSoa(),
   ()=>renderAgenda(),
   ()=>renderCashflow(),
   ()=>renderConvention(),
@@ -7100,6 +7159,7 @@ const TOUR_STEPS=[
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. <b>Call mode</b> goes through the ones to call one at a time. Under <b>Clients</b> in the menu.',view:'reviews'},
   {ic:'&#9825;',t:'Keep in touch',b:'Birthdays and the day each client became yours, with a message ready to copy for each: a card, a call or a text, marked as you go. Paste birthdays from your CRM or a carrier&rsquo;s book of business (only the month and day are kept), and see the clients you haven&rsquo;t been in touch with for a year, the most residual first. The week&rsquo;s ones show on Home. Under <b>Clients</b> in the menu.',view:'touch'},
   {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
+  {ic:'&#10003;',t:'Scope of Appointment',b:'Log each scope when it&rsquo;s signed: until when it&rsquo;s good (12 months), what it covers, and who is coming up for a review or a first talk without one. Under <b>Clients</b> in the menu.',view:'soa'},
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
   {ic:'&#9638;',t:'Pay calendar',b:'When each carrier pays your residual, learned from your statements: every week, or once a month on the same days. What&rsquo;s in this month, what&rsquo;s still to come and by when, and which carrier is late, so you ask the carrier before you worry about clients. Under <b>Money &rsaquo; Pay</b>.',view:'paycal'},
@@ -7338,6 +7398,7 @@ function openClient(name,policy,from){viewsReady();
   $('#cliDetailName').textContent=c.client;
   const cr=$('#cliReach'); if(cr) cr.innerHTML=tcClientReach(c.client);   // Call / Text, or add a number
   tdClientDraw(c.client);   // the note to know before calling, their to-dos
+  soClientDraw(c.client);   // their Scope of Appointment
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
     {l:'Policies',v:String(c.policies),s:`${c.active} active · ${c.lapsed} lapsed`},
@@ -8015,7 +8076,7 @@ function cmCardHtml(c){
   return `<div class="cm-card">
     <div class="cm-tags">${K.tags.map(x=>`<span class="fu-tag">${x}</span>`).join('')}</div>
     <h2 class="cm-who">${esc(c.client)}</h2>
-    ${c.t6?'':tdCallHtml(c.client)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${c.t6?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
     ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${esc(c.client)}</p>`:''}
@@ -13299,6 +13360,7 @@ function renderAgenda(){
 function agTake(d){
   if(!d||!DATA) return;
   if(d.todos) DATA.todos=d.todos;
+  if(d.soa){ DATA.soa=d.soa; renderSoa(); soClientDraw(); }
   if(d.agenda){ DATA.agenda=d.agenda; const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')) renderAgenda(); else agBadge(); }
 }
 // The same after a change that doesn't fetch the data itself (a follow-up marked done): once, shortly after the last one.
@@ -13903,6 +13965,8 @@ function cmdkCommands(){
     {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
     {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
     {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
+    {type:'action',label:'Scope of Appointment: who has signed one, and who needs one',ic:'&#10003;',run:()=>gotoView('soa')},
+    {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
@@ -14345,6 +14409,161 @@ document.addEventListener('keydown',e=>{
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
 },true);
 // ================= TO-DOS end =================
+
+// ================= SCOPE OF APPOINTMENT =================
+// DATA.soa comes from soa.js (buildSoa, the same file in Roost and HiStak): the scopes clients and prospects have signed,
+// until when each is good, and who is coming up with none good for that day. One box logs a scope from this page, a
+// client's page or the coming-up list; a tap on one changes it. The form itself stays where the agent keeps it. This
+// block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or styles, no names in links.
+let SO=null, _soBusy=false, _soQ='', _soAll=false;
+const SO_MAX=40;
+function soData(){ return (DATA&&DATA.soa)||{today:isoToday(),items:[],needs:[],missing:{},clients:{},products:{},how:{},totals:{on_file:0,people:0,good:0,soon:0,out:0,need:0}}; }
+function soItem(id){ return soData().items.find(i=>i.id===id)||null; }
+function soPill(i){ return i.old&&i.status!=='out'?rdPill('skipped','Replaced'):rdPill(i.status==='ok'?'done':i.status==='soon'?'due':'late',i.status_label); }
+function soRowHtml(i){
+  const left=i.status==='out'?`Ran out ${fmtDate(i.through)}`:`Good through ${fmtDate(i.through)}`;
+  return `<li class="so-row"><button type="button" class="so-open" data-so="open" data-id="${esc(i.id)}"><span class="so-main"><b>${esc(i.name)}</b><small>${esc(left)} &middot; ${esc(i.products_label)}${i.year?` &middot; ${i.year} plans`:''}</small></span>${soPill(i)}</button></li>`;
+}
+function soNeedHtml(n,k){
+  const when=n.date?(n.late?`Was ${fmtDate(n.date)}`:Todos.fmtDay(n.date,soData().today)):'Day not set';
+  return `<li class="so-row"><span class="so-main"><b>${esc(n.name)}</b><small>${esc(when)} &middot; ${esc(n.why_text)} &middot; ${esc(n.what)}</small></span><button type="button" class="btn tonal so-log" data-so="need" data-n="${k}" aria-label="Log a scope for ${esc(n.name)}">Log it</button></li>`;
+}
+function soRows(){ const q=apToks(_soQ); return soData().items.filter(i=>!q.length||q.every(w=>apToks(i.name).some(x=>x.startsWith(w)))); }
+function renderSoa(){
+  const box=document.getElementById('soList'); if(!box) return;
+  const D=soData(), T=D.totals, rows=soRows(), shown=_soAll?rows:rows.slice(0,SO_MAX);
+  const k=[
+    {l:'Coming up without one',v:T.need,s:T.need?'have it signed before you talk plans':'in the next 60 days',gold:T.need>0},
+    {l:'Good now',v:T.good,s:`${chkPlural(T.people,'person','people')} on file`},
+    {l:'Run out soon',v:T.soon,s:'in the next 45 days'},
+    {l:'Ran out',v:T.out,s:'need a new one before the next talk'}];
+  $('#soKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
+  $('#soNeeds').innerHTML=D.needs.length?D.needs.map(soNeedHtml).join(''):`<li class="so-none">${T.on_file?'Everyone coming up has a scope good for that day.':'No reviews, prospects or Turning 65 appointments coming up for Medicare Advantage or Part D.'}</li>`;
+  $('#soFindBar').hidden=D.items.length<8; const f=$('#soFind'); if(f&&f.value!==_soQ) f.value=_soQ;
+  $('#soCount').textContent=_soQ?`${rows.length} of ${D.items.length}`:'';
+  box.innerHTML=shown.length?shown.map(soRowHtml).join(''):`<li class="so-none">${D.items.length?'No one by that name.':'None on file yet. Log one when a client signs, and you&rsquo;ll see here when it runs out.'}</li>`;
+  $('#soMoreBar').hidden=shown.length===rows.length; $('#soMoreBtn').textContent=`Show all ${rows.length}`;
+  $('#soCsvBtn').disabled=!D.items.length;
+  $('#soPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+}
+// ---- a client's page: one line under their to-dos ----
+let _soClient=null;
+function soClientDraw(name){
+  if(name!==undefined) _soClient=name;
+  const b=$('#cliSoa'); if(!b) return; if(!_soClient){ b.innerHTML=''; return; }
+  const m=soData().clients, c=Object.prototype.hasOwnProperty.call(m,_soClient)?m[_soClient]:null, id=Todos.clientId(_soClient);
+  b.innerHTML=`<span class="so-line"><b>Scope of Appointment</b> ${c?`${c.status==='out'?'ran out':'good through'} ${fmtDate(c.through)} &middot; ${esc(c.products_label)}`:'none on file'}</span>`
+    +(c?`<button type="button" class="btn ghost" data-so="open" data-id="${esc(c.id)}">Open</button>`:'')+`<button type="button" class="btn ghost" data-so="new" data-cid="${id}">Log ${c?'a new one':'one'}</button>`;
+}
+// Call mode's card: a scope to have before the plan talk, when this call is coming up without one (once scopes are logged).
+function soCallHtml(c){
+  const D=soData(); if(!D.totals.on_file) return '';
+  const k=D.needs.findIndex(n=>c.t6?n.src==='t65'&&n.ref===c.t6.id:n.client===c.client); if(k<0) return '';
+  return `<p class="so-call"><span><b>Scope of Appointment</b> ${esc(D.needs[k].why_text)}. Get one before talking plans.</span><button type="button" class="btn ghost" data-so="need" data-n="${k}">Log it</button></p>`;
+}
+// ---- the box ----
+function soErr(m){ const e=document.getElementById('soErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+// The client typed: one on the statements, by the words of the name, or a name kept as typed.
+function soWho(v){ const k=apToks(v).join(' '); if(!k) return null; const hit=tdClients().filter(c=>apToks(c.name).join(' ')===k); return hit.length===1?{c:hit[0].id}:{nm:String(v).trim()}; }
+// Good through: 12 months from the day signed, or the end of the plan year it names (as soa.js works it out).
+function soThrough(d,y){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d||'')) return '';
+  const t=new Date(Date.UTC(Number(d.slice(0,4))+1,Number(d.slice(5,7))-1,Number(d.slice(8))-1)).toISOString().slice(0,10), end=y?`${y}-12-31`:'';
+  return end&&end<t?end:t;
+}
+function soSync(){
+  const t=soThrough($('#soD').value,$('#soY').value), n=$('#soGood'); if(n) n.textContent=t?`Good through ${fmtDate(t)}. Keep it for 10 years.`:'Good for 12 months from the day they signed.';
+  document.querySelectorAll('#soBg [data-so="prod"]').forEach(b=>{ const on=SO.p.has(b.dataset.k); b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+}
+// { id } changes one; { cid, name } is for that client; { name, p } starts one off.
+function soOpen(o){
+  o=o||{}; soClose();
+  const D=soData(), it=o.id?soItem(o.id):null; if(o.id&&!it) return;
+  const y=Number(isoToday().slice(0,4)), years=[...new Set([it&&it.year,y,y+1].filter(Boolean))].sort();
+  SO={it,p:new Set(it?it.products:o.p&&o.p.length?o.p:['ma','pdp']),cid:it?it.raw.c||null:o.cid||null,back:document.activeElement};
+  const who=it?it.name:o.name||'', bg=document.createElement('div');
+  bg.id='soBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','soTitle');
+  bg.innerHTML=`<form class="td-card" id="soForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="soTitle">${it?'Scope of Appointment':'Log a Scope of Appointment'}</h3><button type="button" class="btn ghost td-close" data-so="close" aria-label="Close">&#10005;</button></div>
+    <label class="so-f"><span>Who signed</span><input id="soWhoIn" class="td-in" type="text" maxlength="80" list="soNames" placeholder="A client, or a new person&rsquo;s name"></label>
+    <datalist id="soNames"></datalist>
+    <div class="so-f"><span id="soPl">It covers</span><div class="so-prods" role="group" aria-labelledby="soPl">${Object.entries(D.products).map(([k,l])=>`<button type="button" class="btn ghost" data-so="prod" data-k="${k}">${esc(l)}</button>`).join('')}</div></div>
+    <div class="td-more"><label><span>Signed</span><input id="soD" type="date" max="${isoToday()}"></label><label><span>How</span><select id="soH">${Object.entries(D.how).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select></label><label><span>Plan year</span><select id="soY"><option value="">Any</option>${years.map(v=>`<option value="${v}">${v}</option>`).join('')}</select></label></div>
+    <label class="so-f"><span>Where you keep it (optional)</span><input id="soW" class="td-in so-where" type="text" maxlength="120" placeholder="The e-sign tool, a folder"></label>
+    <p class="td-hint" id="soGood" aria-live="polite"></p>
+    <p class="td-err" id="soErr" role="alert" hidden></p>
+    <div class="td-acts">${it?'<button type="button" class="btn ghost" data-so="remove">Remove</button><button type="button" class="btn tonal" data-so="renew">Log a new one</button>':''}<button type="submit" class="btn td-save">Save</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  $('#soNames').innerHTML=tdClients().map(c=>`<option value="${esc(Todos.plainName(c.name))}"></option>`).join('');
+  $('#soWhoIn').value=who; $('#soD').value=it?it.signed:isoToday(); $('#soH').value=it?it.how:'esign'; $('#soY').value=it&&it.year?String(it.year):''; $('#soW').value=it?it.where:'';
+  SO.who=who; soSync(); if(!who) $('#soWhoIn').focus({preventScroll:true}); else bg.querySelector('.td-save').focus({preventScroll:true});
+}
+function soClose(){ const bg=document.getElementById('soBg'); if(bg) bg.remove(); const b=SO&&SO.back; SO=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+async function soPost(body,msg,undo){
+  if(_soBusy) return null; _soBusy=true;
+  const say=m=>{ if(document.getElementById('soErr')) soErr(m); else fuToast(m,null); };
+  try{
+    const r=await fetch('/api/soa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Scope of Appointment: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.'); return null; }
+    await soReload();
+    if(msg) fuToast(msg,undo?()=>undo(j):null);
+    return j;
+  }catch(e){ say('Couldn’t save that. Try again.'); return null; }
+  finally{ _soBusy=false; }
+}
+async function soReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  agTake(d);
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+async function soSave(){
+  if(!SO) return; const v=$('#soWhoIn').value, who=SO.cid&&v===SO.who?{c:SO.cid}:soWho(v);   // the client it was opened for stays, however the name is spelled
+  if(!who){ soErr('Say who signed it.'); $('#soWhoIn').focus(); return; }
+  if(!SO.p.size){ soErr('Pick what it covers.'); return; }
+  if(!$('#soD').value){ soErr('Pick the day they signed.'); $('#soD').focus(); return; }
+  const it=SO.it, body=Object.assign({action:it?'edit':'add'},it?{id:it.id}:{},who,{d:$('#soD').value,p:[...SO.p],h:$('#soH').value,y:$('#soY').value,w:$('#soW').value});
+  const good=fmtDate(soThrough(body.d,body.y));
+  if(await soPost(body,it?'Saved.':`Logged. Good through ${good}.`,j=>soPost(it?{action:'restore',id:it.id,rec:it.raw}:{action:'remove',id:j.id},'Undone.'))) soClose();
+}
+async function soRemove(){
+  const it=SO&&SO.it; if(!it) return;
+  if(await soPost({action:'remove',id:it.id},'Removed from the list.',()=>soPost({action:'restore',id:it.id,rec:it.raw},'Back on the list.'))) soClose();
+}
+function soCsvRows(D){
+  return {head:['Name','On your statements','Signed','Good through','Status','Covers','Plan year','How','Where it is kept','Keep until'],
+    rows:D.items.map(i=>[i.name,i.client?'Yes':'No',i.signed,i.through,i.old&&i.status!=='out'?'Replaced':i.status_label,i.products_label,i.year||'',i.how_label,i.where,i.keep_until])};
+}
+function soCsv(){ const D=soData(), t=soCsvRows(D); return saveTextFile(`${APP_TAG}-scope-of-appointment-${isoToday()}.csv`,toCsv(t.head,t.rows),'text/csv'); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-so]');
+  if(!b){ if(e.target.id==='soBg') soClose(); return; }
+  const a=b.dataset.so; e.preventDefault();
+  if(a==='open') soOpen({id:b.dataset.id});
+  else if(a==='new'){ const c=b.dataset.cid?tdClients().find(x=>x.id===b.dataset.cid):null; soOpen(c?{cid:c.id,name:Todos.plainName(c.name)}:{}); }
+  else if(a==='need'){ const n=soData().needs[Number(b.dataset.n)]; if(n) soOpen({cid:n.cid,name:n.name,p:n.want}); }
+  else if(a==='more'){ _soAll=true; renderSoa(); }
+  else if(a==='csv') soCsv();
+  else if(a==='print'){ _soAll=true; renderSoa(); window.print(); }
+  else if(!SO) return;
+  else if(a==='close') soClose();
+  else if(a==='remove') soRemove();
+  else if(a==='renew'){ const it=SO.it; soOpen({cid:it.raw.c||null,name:it.name,p:it.products}); }
+  else if(a==='prod'){ const k=b.dataset.k; if(SO.p.has(k)) SO.p.delete(k); else SO.p.add(k); soErr(''); soSync(); }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='soForm'){ e.preventDefault(); soSave(); } });
+document.addEventListener('input',e=>{ if(e.target.id==='soFind'){ _soQ=e.target.value; renderSoa(); } else if(SO&&(e.target.id==='soD'||e.target.id==='soY')) soSync(); });
+document.addEventListener('keydown',e=>{
+  if(!SO) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); soClose(); return; }
+  if(e.key!=='Tab') return;
+  const f=[...document.querySelectorAll('#soBg button,#soBg input,#soBg select')].filter(x=>x.offsetParent!==null); if(!f.length) return;
+  const at=f.indexOf(document.activeElement);
+  if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
+},true);
+// ================= SCOPE OF APPOINTMENT end =================
 
 // ================= NAV PINS =================
 // "Your pages" at the top of the menu: the five pages you open most, or the ones you choose. The app counts each page
