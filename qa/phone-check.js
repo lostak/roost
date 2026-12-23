@@ -38,11 +38,15 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await wait(3000);
   try { adb('uninstall', PKG); } catch (e) {}
   adb('install', path.join(__dirname, 'apks', 'new.apk'));
-  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(4000); shot('01-first-open');
+  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); shot('01-first-open');
 
   const [device] = await _android.devices(); device.setDefaultTimeout(30000);
   let page = await (await device.webView({ pkg: PKG })).page();
-  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
+  // polled by the clock: a test phone draws few frames, and Playwright's default waits for one each time
+  const ready = (f, ms = 180000) => page.waitForFunction(f, null, { timeout: ms, polling: 500 });
+  const state = async why => console.log(why, JSON.stringify(await page.evaluate(() => ({ url: location.href, ready: document.readyState, RM: typeof RM, shown: document.visibilityState, app: typeof RoostAndroid, text: document.body ? document.body.innerText.slice(0, 200) : '' })).catch(e => String(e))));
+  await state('opened:'); await ready(() => window.RM && RM.readyP);
   const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: demo.recs, config: {} })).toString('base64');
   // the real app underneath; only "the desktop" is made up, and hands over the demo book
   await page.addInitScript(b64 => {
@@ -52,10 +56,9 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
     W.readDesktopSync = () => b64; Object.defineProperty(window, 'RoostAndroid', { value: W, configurable: true });
     try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
   }, syncB64);
-  await page.reload();
-  await page.waitForFunction(() => window.RM && RM.readyP, null, { timeout: 60000 });
+  await page.reload({ timeout: 120000 }); await state('reloaded:'); await ready(() => window.RM && RM.readyP);
   await page.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
-  await page.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0, null, { timeout: 60000 });
+  await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
   await page.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('welcome'); });
   await wait(1500);
 
@@ -163,4 +166,4 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
 
   console.log(`phone-check: ${n - bad} of ${n} passed`);
   process.exit(bad ? 1 : 0);
-})().catch(e => { console.error(e); try { shot('zz-error'); } catch (x) {} process.exit(1); });
+})().catch(e => { console.error(e); try { shot('zz-error'); console.log(sh('logcat -d -t 400').split('\n').filter(l => /chromium|lostak|AndroidRuntime|ANR/i.test(l)).slice(-40).join('\n')); } catch (x) {} process.exit(1); });
