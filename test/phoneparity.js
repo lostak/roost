@@ -105,4 +105,44 @@ function checkActions(D, Ph, leftOut, ok) {
   return 0;
 }
 
-module.exports = { PIXEL10, inventory, compareMenus, tapEveryPage, checkTaps, checkAppBar, checkActions };
+// 4. The strip a phone's browser draws above the page has the page's own colour, light and dark (it stayed white).
+async function checkBrowserBar(page, ok) {
+  const seen = [];
+  for (let i = 0; i < 2; i++) {
+    const r = await page.evaluate(() => { toggleTheme(); const c = document.createElement('canvas').getContext('2d'), hex = v => { c.fillStyle = '#123456'; c.fillStyle = v; return c.fillStyle; };
+      return { dark: document.body.classList.contains('dark'), bar: hex(document.querySelector('meta[name="theme-color"]').content), page: hex(getComputedStyle(document.body).getPropertyValue('--surface').trim()) }; });
+    ok(r.bar === r.page && r.bar !== '#123456', `the browser's bar matches the ${r.dark ? 'dark' : 'light'} page (${r.bar}, ${r.page})`);
+    seen.push(r.bar);
+  }
+  ok(seen[0] !== seen[1], 'and it changes with the theme');
+}
+
+// 5. Nothing is lost to a narrow screen: the last lines of a page clear the back-to-top button, an amount and a table's
+// "nothing here" are never cut, and a tap on a text that was cut to fit its row shows all of it (a phone has no hover).
+async function checkNothingLost(page, views, ok) {
+  const under = [], cut = []; let tapped = 0;
+  for (const v of views) {
+    const r = await page.evaluate(async v => {
+      gotoView(v); window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 60)); window.scrollTo(0, 1e7); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const a = document.querySelector('.view.active'), b = document.getElementById('toTop').getBoundingClientRect(), over = [], bad = [];
+      if (window.scrollY > 0) for (const e of a.querySelectorAll('p,td,li,button,a,small,.hint')) { const q = e.getBoundingClientRect(); if (q.width && q.right > b.left && q.bottom > b.top + 1 && q.top < b.bottom) over.push(e.textContent.trim().slice(0, 40)); }
+      for (const td of a.querySelectorAll('table tbody td')) { if (!td.clientWidth || !cutTextIn(td)) continue;
+        const t = td.innerText.replace(/\s+/g, ' ').trim(); if (td.matches(':only-child') || /^(\S+ )?[-−+]?\$[\d,.]+( → [-−+]?\$[\d,.]+)?$/.test(t)) bad.push(t); }
+      return { over, bad };
+    }, v);
+    if (r.over.length) under.push(v + ': ' + r.over[0]); if (r.bad.length) cut.push(v + ': ' + r.bad[0]);
+    if (tapped < 6) {
+      const spot = await page.evaluate(() => { const td = [...document.querySelectorAll('.view.active table tbody td')].find(e => e.clientWidth && !e.querySelector('a,button,input') && [e, ...e.querySelectorAll('*')].every(x => getComputedStyle(x).cursor !== 'pointer') && cutTextIn(e));
+        if (!td) return null; td.scrollIntoView({ block: 'center' }); const q = td.getBoundingClientRect(); return { x: q.left + 8, y: q.bottom - 6, text: cutTextIn(td) }; });
+      if (spot) { await page.waitForTimeout(150); await page.touchscreen.tap(spot.x, spot.y); await page.waitForTimeout(80);
+        const got = await page.evaluate(() => { const o = document.getElementById('fullText'); if (!o) return null; const q = o.getBoundingClientRect(); return { text: o.textContent, on: q.top >= 0 && q.bottom <= innerHeight && q.left >= 0 && q.right <= innerWidth }; });
+        ok(got && got.text === spot.text && got.on, `${v}: a tap on a cut text shows all of it on screen ("${spot.text.slice(0, 40)}", got ${JSON.stringify(got).slice(0, 80)})`); tapped++;
+        await page.touchscreen.tap(spot.x, spot.y); await page.waitForTimeout(60); ok(await page.evaluate(() => !document.getElementById('fullText')), `${v}: a second tap puts it away`); }
+    }
+  }
+  ok(tapped > 2, `cut texts were tried (${tapped})`);
+  ok(!under.length, `the last lines of every page clear the back-to-top button (${under.join(' | ')})`);
+  ok(!cut.length, `no amount and no "nothing here" is cut (${cut.join(' | ')})`);
+}
+
+module.exports = { PIXEL10, inventory, compareMenus, tapEveryPage, checkTaps, checkAppBar, checkActions, checkBrowserBar, checkNothingLost };

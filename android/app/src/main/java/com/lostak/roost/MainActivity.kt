@@ -6,8 +6,14 @@ import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.Environment
 import android.os.Message
+import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintManager
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -24,6 +30,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
@@ -45,6 +52,7 @@ import java.time.Instant
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
+    private lateinit var frame: android.widget.FrameLayout
     private val prefs by lazy { getSharedPreferences("roost", MODE_PRIVATE) }
     private val dataFile by lazy { File(filesDir, "roost-data.json") }
     private val origin = "https://appassets.androidplatform.net"
@@ -71,8 +79,9 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
         web = WebView(this)
-        val frame = android.widget.FrameLayout(this).apply { setBackgroundColor(android.graphics.Color.WHITE); addView(web) }
+        frame = android.widget.FrameLayout(this).apply { addView(web) }
         setContentView(frame)
+        paintBars(prefs.getInt("barColor", android.graphics.Color.WHITE), prefs.getBoolean("barDark", false))   // as last time, so a dark Roost doesn't open white
         // Android 15 draws apps edge to edge (under the status and navigation bars). Pad the page so
         // nothing sits under them, and lift it above the keyboard when it's open.
         ViewCompat.setOnApplyWindowInsetsListener(frame) { v, insets ->
@@ -170,6 +179,27 @@ class MainActivity : AppCompatActivity() {
         return JSONObject().put("error", last).toString()
     }
 
+    /** The strips behind the status and navigation bars, in the page's own colour (light icons on a dark one). */
+    @Suppress("DEPRECATION")   // the two bar colours: Android 14 and older; from 15 on the frame shows through
+    private fun paintBars(color: Int, dark: Boolean) {
+        window.statusBarColor = color; window.navigationBarColor = color; window.isNavigationBarContrastEnforced = false
+        frame.setBackgroundColor(color); web.setBackgroundColor(color)
+        WindowCompat.getInsetsController(window, frame).apply { isAppearanceLightStatusBars = !dark; isAppearanceLightNavigationBars = !dark }
+    }
+
+    /** Android's print screen for the page (a printer, or Save as PDF). A WebView has no window.print of its own; the page
+     *  hears "afterprint" when that screen closes, so it keeps its print layout until then. */
+    private fun printPage(title: String) {
+        val inner = web.createPrintDocumentAdapter(title)
+        val adapter = object : PrintDocumentAdapter() {
+            override fun onStart() = inner.onStart()
+            override fun onLayout(old: PrintAttributes?, new: PrintAttributes?, cancel: CancellationSignal?, cb: LayoutResultCallback?, extras: Bundle?) = inner.onLayout(old, new, cancel, cb, extras)
+            override fun onWrite(pages: Array<out PageRange>?, to: ParcelFileDescriptor?, cancel: CancellationSignal?, cb: WriteResultCallback?) = inner.onWrite(pages, to, cancel, cb)
+            override fun onFinish() { inner.onFinish(); js("window.__roostPrinted && window.__roostPrinted()") }
+        }
+        (getSystemService(PRINT_SERVICE) as PrintManager).print(title, adapter, PrintAttributes.Builder().build())
+    }
+
     private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
     private fun openExternal(u: Uri) = try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
 
@@ -198,6 +228,16 @@ class MainActivity : AppCompatActivity() {
                 if (!tmp.renameTo(dataFile)) { dataFile.writeText(json); tmp.delete() }
             }
         }
+        /** The page's background ("#rrggbb") and whether it is the dark theme. */
+        @JavascriptInterface fun bars(color: String, dark: Boolean) {
+            val c = try { android.graphics.Color.parseColor(color) } catch (_: Exception) { return }
+            prefs.edit().putInt("barColor", c).putBoolean("barDark", dark).apply()
+            runOnUiThread { paintBars(c, dark) }
+        }
+        @JavascriptInterface fun print(title: String): String {
+            runOnUiThread { try { printPage(title) } catch (_: Exception) { js("window.__roostPrinted && window.__roostPrinted()") } }
+            return "ok"
+        }
         @JavascriptInterface fun syncFileInfo(): String? = syncInfo()
         @JavascriptInterface fun fetchDesktopSync(cb: String) {
             Thread { val r = fetchDesktop(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
@@ -217,6 +257,9 @@ class MainActivity : AppCompatActivity() {
             val mime = when {
                 name.endsWith(".xlsx") -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 name.endsWith(".csv") -> "text/csv"
+                name.endsWith(".ics") -> "text/calendar"
+                name.endsWith(".png") -> "image/png"
+                name.endsWith(".zip") -> "application/zip"
                 else -> "application/octet-stream"
             }
             val values = ContentValues().apply {
@@ -226,6 +269,10 @@ class MainActivity : AppCompatActivity() {
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw Exception("couldn't create the file")
             contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: throw Exception("couldn't write the file")
+            // "Add to calendar": hand the file to the calendar app, which asks before it adds anything
+            if (mime == "text/calendar") runOnUiThread {
+                try { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) } catch (_: Exception) {}
+            }
             "ok"
         } catch (e: Exception) { e.message ?: "save failed" }
     }

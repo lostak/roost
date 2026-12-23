@@ -41,3 +41,7 @@ android/.gradle/
 android/build/
 android/app/build/
 android/local.properties
+
+# Phone check output (qa/phone-check.js)
+qa/apks/
+qa/out/

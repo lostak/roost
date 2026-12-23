@@ -88,6 +88,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
         version: () => '2.9.9', load: () => '{}', save: () => {},
         fetchDesktopSync: id => cb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: '2026-12-01T15:00:00Z', host: 'desktop' })),
         readDesktopSync: () => b64, syncFileInfo: () => 'null', readSyncFile: () => '', clearSyncFile: () => {}, pickSyncFile: id => cb(id, 'null'),
+        bars: (c, d) => { (window.__bars = window.__bars || []).push([c, d]); }, print: t => { (window.__prints = window.__prints || []).push(t); return 'ok'; },
         saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length }); return 'ok'; },
       };
       try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
@@ -145,10 +146,37 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     await phone.waitForFunction(() => window.__saved.some(s => /\.zip$/.test(s.name)), null, { timeout: 15000 }).catch(() => {});
     ok(await phone.evaluate(() => window.__saved.some(s => /\.zip$/.test(s.name) && s.bytes > 1000)), 'Export ZIP saves the workbook ZIP to the phone');
 
+    await P.checkBrowserBar(phone, ok);
+    await P.checkNothingLost(phone, D.views, ok);
+    // the strips behind the status and navigation bars take the page's colour, light and dark
+    const strip = () => phone.evaluate(() => { const c = document.createElement('canvas').getContext('2d'); c.fillStyle = getComputedStyle(document.body).backgroundColor;
+      return { want: [c.fillStyle, document.body.classList.contains('dark')], got: window.__bars[window.__bars.length - 1] }; });
+    for (let i = 0; i < 2; i++) {
+      await phone.evaluate(() => toggleTheme()); await phone.waitForTimeout(700);
+      const s = await strip(); ok(s.got[0] === s.want[0] && s.got[1] === s.want[1], `the bars' strips match the page (${s.got} vs ${s.want})`);
+    }
+    // Print / PDF opens Android's print screen, and the print layout stays on until that screen closes
+    const prints = await phone.evaluate(async () => {
+      const out = [], wait = ms => new Promise(r => setTimeout(r, ms));
+      for (const [fn, cls] of [['printMonth', 'print-month'], ['printYearEnd', 'print-yearend']]) {
+        const n0 = (window.__prints || []).length; window[fn](); await wait(1800);
+        const held = document.body.classList.contains(cls), asked = (window.__prints || []).length - n0;
+        window.__roostPrinted(); out.push({ fn, asked, held, off: !document.body.classList.contains(cls) });
+      }
+      const n0 = window.__prints.length; window.print(); window.print(); window.__roostPrinted();
+      return { out, twice: window.__prints.length - n0, media: window.matchMedia('print').matches, touch: window.matchMedia('(max-width: 640px)').matches };
+    });
+    prints.out.forEach(p => ok(p.asked === 1 && p.held && p.off, `${p.fn} opens Android's print screen once and keeps its layout until it closes: ${JSON.stringify(p)}`));
+    ok(prints.twice === 1 && !prints.media && prints.touch, `one print screen at a time, and other media questions still answer (${JSON.stringify([prints.twice, prints.media, prints.touch])})`);
+
     // 6. insets: the WebView is padded by the status bar, nav bar and cutout (Android 15 draws edge to edge)
     const act = read('android/app/src/main/java/com/lostak/roost/MainActivity.kt');
     ok(/setOnApplyWindowInsetsListener/.test(act) && /systemBars\(\)/.test(act) && /displayCutout\(\)/.test(act) && /setPadding\(/.test(act),
       'MainActivity pads the page by the system bars and the camera cutout');
+
+    ok(/fun print\(/.test(act) && /createPrintDocumentAdapter/.test(act) && /onFinish\(\)[^}]*__roostPrinted/.test(act), 'the app prints through Android and tells the page when the print screen closes');
+    ok(/fun bars\(/.test(act) && /isAppearanceLightStatusBars = !dark/.test(act) && /isAppearanceLightNavigationBars = !dark/.test(act), 'the app paints both strips in the page colour with readable icons');
+    ok(/"\.ics"\) -> "text\/calendar"/.test(act), 'a calendar file is saved as one, so the calendar app can open it');
 
     ok(!errors.length, `no page errors on the phone: ${errors.slice(0, 3).join(' | ')}`);
     ok(!deskErrors.length, `no page errors on the desktop page: ${deskErrors.slice(0, 3).join(' | ')}`);

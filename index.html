@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
 <title>Roost</title>
 <!-- Everything the page needs ships with Roost (vendor/): Chart.js and the fonts are served by Roost itself, so the
      dashboard works offline and no CDN is trusted. Chart.js is pinned by its Subresource Integrity hash. -->
@@ -2012,7 +2013,7 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
   body.nav-open #navBackdrop{display:block}
   /* the open drawer sits over the app bar, so its first links (Home, Overview) aren't hidden under it */
   body.nav-open .layout{z-index:30}
-  .main{padding:16px 14px;max-width:none}
+  .main{padding:16px 14px 76px;max-width:none} /* the last lines clear the back-to-top button */
   .kpis{grid-template-columns:1fr;gap:12px;margin-bottom:18px}
   .grid2{grid-template-columns:1fr}
   .chart-wrap{height:260px}
@@ -2229,7 +2230,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .visit-banner{display:flex;align-items:center;gap:14px;padding:12px 18px;margin-bottom:20px;border-radius:14px;
   background:var(--grad-brand);color:#fff;box-shadow:0 10px 30px -14px color-mix(in srgb,var(--accent) 70%,transparent);font-size:14px}
 .visit-banner .neg{color:#ffd9d6}
-.visit-banner button{margin-left:auto;background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;
+.visit-banner button{flex:none;white-space:nowrap;margin-left:auto;background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:10px;
   padding:7px 14px;font-family:inherit;font-weight:600;cursor:pointer;font-size:13px}
 .visit-banner button:hover{background:rgba(255,255,255,.3)}
 /* command palette */
@@ -2726,9 +2727,22 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.mcards td,.view table.chk-t td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   #taxTable td,#monSumTable td{white-space:nowrap}
   .view table:is(.pq-src,#yeCpaTable){table-layout:fixed}
-  .view table#yeCpaTable td:last-child{width:7.5em}
+  .view table#yeCpaTable td:last-child{width:9.5em}
   .view table.pq-src th{white-space:normal}
+  /* a pill is cut with an ellipsis like the text around it, not sliced by the edge of its cell */
+  .view table.mcards td > .chip{display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+  /* what a card is for is never cut: each year's rate, what a carrier can take back, both amounts of a rewrite */
+  .view table.mcards td .rt-chips{flex-wrap:wrap;overflow:visible}
+  .view table.cw-lines tbody td:is(.cw-rule,.cw-rec),.view table.cw-lines tbody td:is(.cw-rule,.cw-rec) small{white-space:normal}
+  #cbRewrites .mcards tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #cbRewrites .mcards td:is(:nth-child(2),:nth-child(3)){grid-column:auto}
 }
+/* a table's only row, "nothing here" in words: the whole sentence */
+.view table tbody td:only-child{white-space:normal;max-width:none}
+/* what a row had to cut, in full, by a tap (a phone has no hover) */
+.fulltext{position:fixed;left:16px;right:16px;z-index:85;padding:12px 16px;border-radius:14px;background:#1f2a2b;color:#fff;font-size:14.5px;line-height:1.45;
+  box-shadow:var(--shadow-2);overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+@media print{.fulltext{display:none}}
 /* ==== consistent row heights: end ==== */
 </style>
 </head>
@@ -5125,6 +5139,8 @@ function themeColors(){
 }
 function applyTheme(t){
   document.body.classList.toggle('dark',t==='dark');
+  // the strip a phone's browser draws above the page wears the page's colour too (it stayed white over the dark theme)
+  const bar=document.querySelector('meta[name="theme-color"]'); if(bar) bar.content=getComputedStyle(document.body).getPropertyValue('--surface').trim()||bar.content;
   const b=document.getElementById('themeBtn');
   if(b)b.innerHTML=(t==='dark')?'<span>&#9728;&#65038;</span><span class="btlabel"> Light</span>':'<span>&#9789;&#65038;</span><span class="btlabel"> Dark</span>';
   themeColors();
@@ -5748,6 +5764,26 @@ function renderRewrites(){
       <td class="mc-r mc-2" data-label="Offset">${e.clawed?`<span class="neg">${fmt(e.clawed)}</span> <span class="hint">&rarr;</span> `:''}${fmt0(e.new_advance)}</td>
     </tr>`).join('')+'</tbody></table>':'';
 }
+// ==== full text on a tap: begin (the same block in Roost's index.html and HiStak's app.js; test/rows.test.js) ====
+// Rows are one height, so a long text is cut with an ellipsis. A mouse shows the rest on hover; on a phone a tap does.
+function cutTextIn(td){
+  const cut=e=>{ if(!e.clientWidth) return false; const s=getComputedStyle(e); if(s.overflowX==='visible') return false;
+    return e.scrollWidth>e.clientWidth+1||(s.webkitLineClamp!=='none'&&e.scrollHeight>e.clientHeight+2); };
+  return [td,...td.querySelectorAll('*')].some(cut)?(td.innerText||'').replace(/\s*\n\s*/g,'\n').trim():'';
+}
+function fullTextClose(){ const o=document.getElementById('fullText'); if(o) o.remove(); return !!o; }
+function fullTextTap(e){
+  const had=fullTextClose(), t=e.target;
+  if(!t.closest||!matchMedia('(hover:none)').matches||t.closest('a,button,input,select,textarea,label,summary,[role="button"]')||getComputedStyle(t).cursor==='pointer') return; // what a tap already does something with
+  const td=t.closest('.view table tbody td'), text=td&&cutTextIn(td); if(!text||(had&&fullTextTap.last===td)){ fullTextTap.last=null; return; }
+  fullTextTap.last=td;
+  const o=document.createElement('div'), r=td.getBoundingClientRect(); o.id='fullText'; o.className='fulltext'; o.setAttribute('role','status'); o.style.whiteSpace='pre-line'; o.textContent=text;
+  document.body.appendChild(o); const h=o.offsetHeight, below=r.bottom+8; o.style.top=(below+h<innerHeight-12?below:Math.max(12,r.top-h-8))+'px';
+}
+document.addEventListener('click',fullTextTap);
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') fullTextClose(); });
+window.addEventListener('scroll',fullTextClose,{passive:true});
+// ==== full text on a tap: end ====
 function renderReview(){
   const rv=DATA.review||{counts:{}}; const cts=rv.counts||{};
   // nav badge

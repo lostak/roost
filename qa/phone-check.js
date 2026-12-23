@@ -1,0 +1,174 @@
+'use strict';
+// Roost for Android on a real Android system: an emulator (Android 15, 1080x2400, 3-button navigation) in
+// .github/workflows/phone-check.yml, started by hand. test/phone-app.test.js checks the same page in a desktop
+// browser; this checks what only Android has: the strips behind the status and navigation bars, the keyboard, the Back
+// button, the print screen, saved files, and the app updating itself. All data is the synthetic demo book.
+// Taps and typing go through Android itself (adb input), so a button under a bar or behind another is a failure here.
+// Needs: adb with one device, Playwright (NODE_PATH), qa/apks/new.apk (this code, a version above the published one)
+// and qa/apks/old.apk (this code as version 1, which must update itself to the published version).
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const { _android } = require('playwright');
+const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), PKG = 'com.lostak.roost';
+fs.mkdirSync(OUT, { recursive: true });
+const demo = require(path.join(ROOT, 'docs', 'demo-data.js'));
+const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
+const sh = c => adb('shell', c);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let n = 0, bad = 0;
+const ok = (v, m) => { n++; if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + m); };
+const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) {} if (Date.now() > end) return null; await wait(700); } };
+const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 })); };
+const screen = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 26 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
+  return { w, h, at: (x, y) => [...b.subarray(o + (y * w + x) * 4, o + (y * w + x) * 4 + 3)] }; };
+const version = () => Number((sh(`dumpsys package ${PKG}`).match(/versionCode=(\d+)/) || [])[1]);
+const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity)[^\n]*/) || [''])[0];
+const nodes = () => { let x = ''; try { x = adb('exec-out', 'uiautomator', 'dump', '/dev/tty'); } catch (e) {}
+  return [...x.matchAll(/<node [^>]*>/g)].map(([t]) => { const g = k => (t.match(new RegExp(k + '="([^"]*)"')) || [])[1] || ''; const b = g('bounds').match(/\d+/g).map(Number);
+    return { text: g('text') || g('content-desc'), x: (b[0] + b[2]) >> 1, y: (b[1] + b[3]) >> 1 }; }); };
+const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return e; }, ms);
+
+(async () => {
+  sh('wm size 1080x2400; wm density 420; settings put secure show_ime_with_hard_keyboard 1');
+  sh('settings put global hide_error_dialogs 1');   // the test phone's own launcher can be slow to start; its warning isn't Roost's
+  sh('settings put global window_animation_scale 0; settings put global transition_animation_scale 0; settings put global animator_duration_scale 0');
+  try { sh('cmd overlay enable com.android.internal.systemui.navbar.threebutton'); } catch (e) {}
+  await wait(3000);
+  try { adb('uninstall', PKG); } catch (e) {}
+  adb('install', path.join(__dirname, 'apks', 'new.apk'));
+  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); shot('01-first-open');
+
+  const [device] = await _android.devices(); device.setDefaultTimeout(30000);
+  let page = await (await device.webView({ pkg: PKG })).page();
+  const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
+  // polled by the clock: a test phone draws few frames, and Playwright's default waits for one each time
+  const ready = (f, ms = 180000) => page.waitForFunction(f, null, { timeout: ms, polling: 500 });
+  const state = async why => console.log(why, JSON.stringify(await page.evaluate(() => ({ url: location.href, ready: document.readyState, RM: typeof RM, shown: document.visibilityState, app: typeof RoostAndroid, text: document.body ? document.body.innerText.slice(0, 200) : '' })).catch(e => String(e))));
+  await state('opened:'); await ready(() => window.RM && RM.readyP);
+  const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: demo.recs, config: {} })).toString('base64');
+  // the real app underneath; only "the desktop" is made up, and hands over the demo book
+  await page.addInitScript(b64 => {
+    // Android may add its bridge before or after this runs, so it is taken whenever it comes
+    let R = window.RoostAndroid; const W = { __demo: 1 };
+    ['version', 'load', 'save', 'bars', 'print', 'syncFileInfo', 'pickSyncFile', 'readSyncFile', 'clearSyncFile', 'saveDownload'].forEach(k => { W[k] = (...a) => R[k](...a); });
+    W.fetchDesktopSync = id => setTimeout(() => window.__roostCb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: new Date().toISOString(), host: 'desktop' })), 20);
+    W.readDesktopSync = () => b64;
+    Object.defineProperty(window, 'RoostAndroid', { configurable: true, get: () => W, set: v => { if (v !== W) R = v; } });
+    try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
+  }, syncB64);
+  await page.reload({ timeout: 120000 }); await state('reloaded:'); console.log('demo bridge:', await page.evaluate(() => RoostAndroid.__demo + ' ' + RoostAndroid.version())); await ready(() => window.RM && RM.readyP);
+  await page.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
+  await wait(5000); await state('synced:');
+  await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
+  await page.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('welcome'); });
+  await wait(1500);
+
+  // where the page sits on the glass: below the status bar, above the navigation bar
+  const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
+  const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
+  const st = frame('statusBars'), nv = frame('navigationBars'), top = st ? st[3] : 0, bottom = nv ? nv[1] : S.h;
+  const v = await page.evaluate(() => ({ h: window.innerHeight, w: window.innerWidth, d: devicePixelRatio }));
+  console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
+  ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
+  ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
+  const tap = async sel => { const e = page.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await wait(250);
+    const r = await e.evaluate(x => { const b = x.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
+  const type = t => { sh(`input text '${t.replace(/ /g, '%s')}'`); };
+  const keyboard = () => /mInputShown=true/.test(sh('dumpsys input_method'));
+  const strips = async what => {
+    const want = await page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).map(Number)), s = screen();
+    const near = c => c.every((q, i) => Math.abs(q - want[i]) <= 6), a = s.at(s.w >> 1, 6), b = s.at(12, s.h - 8);
+    ok(near(a) && near(b), `${what}: the strips behind the bars are the page's colour (${want} above ${a} below ${b})`);
+  };
+
+  // every page, top and bottom, light and dark
+  const views = (await page.evaluate(P.inventory)).views;
+  for (const dark of [false, true]) {
+    await page.evaluate(d => { if (document.body.classList.contains('dark') !== d) toggleTheme(); }, dark); await wait(900);
+    await strips(dark ? 'dark' : 'light');
+    for (const w of views) {
+      await page.evaluate(x => { gotoView(x); window.scrollTo(0, 0); }, w); await wait(500);
+      if (!dark) shot(`v-${w}-1top`); else shot(`w-${w}-dark`);
+      if (dark) continue;
+      const m = await page.evaluate(() => { window.scrollTo(0, 1e7); const a = document.querySelector('.view.active'), H = innerHeight;
+        const last = [...a.querySelectorAll('button,a,td,li,p,h3')].filter(e => e.getClientRects().length).reduce((z, e) => Math.max(z, e.getBoundingClientRect().bottom), 0);
+        return { last, H, over: document.documentElement.scrollWidth - innerWidth }; }); await wait(300);
+      shot(`v-${w}-2end`);
+      ok(m.last <= m.H + 1 && m.over <= 1, `${w}: the last line is above the navigation bar and nothing runs off the side (${Math.round(m.last)} of ${m.H}, ${m.over})`);
+    }
+  }
+  await page.evaluate(() => { toggleTheme(); gotoView('agenda'); window.scrollTo(0, 0); }); await wait(800);
+
+  // a to-do in plain words, typed on Android's keyboard
+  const who = await page.evaluate(() => Todos.plainName(DATA.clients.list[0].client));
+  await tap('#agNewBtn'); await until(keyboard, 8000); await wait(800);
+  ok(keyboard(), 'the keyboard opens with the to-do box');
+  type('Call ' + who + ' tomorrow 2pm'); await wait(900); shot('t-todo-keyboard');
+  const box = await page.evaluate(() => { const r = document.querySelector('#tdForm .td-save').getBoundingClientRect(), i = document.getElementById('tdIn').getBoundingClientRect(); return { save: r.bottom, input: i.bottom, H: innerHeight, read: document.getElementById('tdRead').textContent }; });
+  ok(box.input < box.H && /tomorrow|2:00|2 PM/i.test(box.read), `the box and how it was read show above the keyboard ("${box.read.trim().slice(0, 80)}")`);
+  console.log('Add button', Math.round(box.save), 'of', box.H, 'above the keyboard');
+  await tap('#tdForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('tdBg')), 8000);
+  ok(await page.evaluate(() => !document.getElementById('tdBg') && /2:00/.test(document.getElementById('agBody').textContent)), 'the to-do is on the Agenda');
+  await wait(600); shot('t-todo-added');
+
+  // Scope of Appointment
+  const soa = await page.evaluate(() => (document.querySelector('#soAddBtn').closest('.view') || {}).id.replace('view-', ''));
+  await page.evaluate(x => { gotoView(x); window.scrollTo(0, 0); }, soa); await wait(600);
+  await tap('#soAddBtn'); type('Test Person'); await wait(700); shot('s-soa-keyboard');
+  if (keyboard()) { sh('input keyevent 111'); await wait(700); }
+  if (await page.evaluate(() => !document.getElementById('soForm'))) ok(false, 'closing the keyboard keeps the Scope of Appointment form open');
+  else { shot('s-soa-form'); await tap('#soForm .td-save'); await wait(1200);
+    ok(await page.evaluate(() => !document.getElementById('soBg') && /Test Person/.test(document.getElementById('soList').textContent)), 'the signed form is on the list'); shot('s-soa-saved'); }
+
+  // Good to know and Call mode
+  await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].client)); await wait(500); await tap('#tdNote'); type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
+  await page.evaluate(() => document.activeElement.blur()); await wait(600); await tap('#tdForm .td-save'); await wait(900);
+  ok(await page.evaluate(() => tdNoteOf(DATA.clients.list[0].client) === 'Prefers mornings'), 'a Good to know note is kept');
+  await page.evaluate(() => cmOpen('followups')); await wait(900); shot('c-callmode');
+  await page.evaluate(() => cmClose()); await wait(400);
+
+  // Back goes back a page, it doesn't close Roost
+  await page.evaluate(() => { gotoView('welcome'); }); await wait(400); await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
+  sh('input keyevent KEYCODE_BACK'); await wait(900);
+  ok(front().includes(PKG) && await page.evaluate(() => document.querySelector('.view.active').id === 'view-welcome'), 'Back goes to the page before');
+
+  // Print / PDF
+  await page.evaluate(() => gotoView('agenda')); await wait(500); await tap('#agPrintBtn');
+  ok(await until(() => /printspooler/.test(front()), 20000), `Print opens Android's print screen (${front().slice(0, 120)})`);
+  await wait(5000); shot('p-print');
+  for (let i = 0; i < 3 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1500); }
+  ok(front().includes(PKG) && await until(() => page.evaluate(() => !window.matchMedia('print').matches), 8000), 'closing the print screen gives the normal page back');
+
+  // a file from Roost lands in Downloads, with its own kind
+  await page.evaluate(() => agSaveIcs()); await wait(3000); shot('d-calendar');
+  const dl = sh("content query --uri content://media/external/downloads --projection _display_name:mime_type");
+  ok(/agenda[^\n]*\.ics, mime_type=text\/calendar/.test(dl), `the calendar file is in Downloads as a calendar file (${dl.trim().slice(0, 200)})`);
+  for (let i = 0; i < 3 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
+  ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
+  await device.close();
+
+  // Updating by itself, against the real published version. (a) First time: Roost asks once, Android asks once.
+  const pub = JSON.parse(execFileSync('curl', ['-fsSL', 'https://github.com/lostak/roost/releases/download/android/version.json'], { encoding: 'utf8' })).versionCode;
+  const old = path.join(__dirname, 'apks', 'old.apk');
+  adb('uninstall', PKG); adb('install', old); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
+  ok(version() === 1, 'an old Roost (version 1) is on the phone');
+  sh(`am start -W -n ${PKG}/.MainActivity`);
+  ok(await tapText(/^install$/i, 90000), 'Roost offers the new version'); await wait(2500); shot('u-android-asks');
+  await tapText(/^(update|install)$/i, 30000);
+  ok(await until(() => version() === pub, 90000), `it updated to the published version ${pub} (now ${version()})`);
+  // (b) After that: nothing to tap, it goes in when Roost leaves the screen.
+  adb('uninstall', PKG); adb('install', old); adb('install', '-r', '-i', PKG, old); // Android only records an installer that is already on the phone
+  ok(sh(`pm list packages -i ${PKG}`).includes(`installer=${PKG}`), 'Roost counts as its own installer, as after its first update'); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
+  sh(`am start -W -n ${PKG}/.MainActivity`);
+  await until(() => sh(`run-as ${PKG} ls cache/updates`).includes(`Roost-${pub}.apk`), 90000); await wait(2000);
+  ok(version() === 1, 'the new version waits while Roost is on screen'); sh('input keyevent KEYCODE_HOME');
+  ok(await until(() => version() === pub, 90000), `then it updates by itself with no taps (now ${version()})`);
+  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(4000); shot('u-after');
+  ok(front().includes(PKG), 'and the updated Roost opens');
+
+  console.log(`phone-check: ${n - bad} of ${n} passed`);
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); try { shot('zz-error'); console.log(sh('logcat -d -t 400').split('\n').filter(l => /chromium|lostak|AndroidRuntime|ANR/i.test(l)).slice(-40).join('\n')); } catch (x) {} process.exit(1); });
