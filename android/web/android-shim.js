@@ -112,6 +112,31 @@
     invalidate: async function () {}
   };
 
+  // ---------- Print / PDF -> Android's print screen (a WebView has no print of its own) ----------
+  // The page takes its print layout off at "afterprint", or after 1.5 s when it isn't printing: here it hears it only
+  // once Android's print screen has closed (MainActivity.printPage), which lays the page out again for each paper size.
+  var printing = false, realMedia = window.matchMedia ? window.matchMedia.bind(window) : null;
+  window.matchMedia = function (q) { return printing && q === 'print' ? { matches: true, media: 'print', addEventListener: function () {}, removeEventListener: function () {} } : realMedia(q); };
+  ['beforeprint', 'afterprint'].forEach(function (n) { window.addEventListener(n, function (e) { if (printing && e.isTrusted) e.stopImmediatePropagation(); }); });
+  window.__roostPrinted = function () { if (!printing) return; printing = false; window.dispatchEvent(new Event('afterprint')); };
+  window.print = function () {
+    if (printing || !B.print) return;
+    printing = true; window.dispatchEvent(new Event('beforeprint'));
+    B.print(document.title || 'Roost');
+  };
+
+  // ---------- the strips behind the phone's status and navigation bars: the page's own colour ----------
+  var barSaid = '';
+  function bars() {
+    if (!document.body || !B.bars) return;
+    var m = (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).map(Number); if (m.length < 3 || m[3] === 0) return;
+    var hex = '#' + m.slice(0, 3).map(function (v) { return ('0' + Math.round(v).toString(16)).slice(-2); }).join(''), dark = document.body.classList.contains('dark');
+    if (barSaid !== hex + dark) { barSaid = hex + dark; B.bars(hex, dark); }
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    bars(); new MutationObserver(function () { bars(); setTimeout(bars, 400); }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-accent'] });
+  });
+
   // ---------- downloads -> phone's Downloads folder ----------
   function bytesToB64(u8) {
     var s = '', CH = 0x8000;
