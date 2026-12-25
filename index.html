@@ -1834,7 +1834,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 @media print{
   @page{margin:12mm 11mm}
   html,body{background:#fff!important;color:#111!important;color-scheme:light;transition:none!important}
-  .appbar,#nav,#navBackdrop,#aurora,#rangeBar,#settingsBanner,#qualityBanner,#visitBanner,#srcChip,#toTop,#loading,#cmdkOv,.modal-overlay,.fu-toast,
+  .appbar,#nav,#navBackdrop,#aurora,#rangeBar,#settingsBanner,#unreadBanner,#qualityBanner,#visitBanner,#srcChip,#toTop,#loading,#cmdkOv,.modal-overlay,.fu-toast,
   .chart-dl,.mon-acts,.mon-lede,.view.active .seg,.view.active button,.view.active .btn,.view.active form,.view.active .tabletools,
   .view.active .searchbox,.view.active [id$="MoreBar"],.view.active .rd-date,.view.active:has(.mon-print-head) .mon-head{display:none!important}
   .layout{display:block!important}
@@ -1968,7 +1968,7 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
 .qbanner .qflag-conf{font-weight:600}
 .qbanner .qnote{margin:10px 0 0;font-size:12.5px}
 @media print{#qualityBanner{display:none!important}}
-@media print{#settingsBanner{display:none!important}}
+@media print{#settingsBanner,#unreadBanner{display:none!important}}
 .modal-foot{display:flex;justify-content:flex-end;margin-top:16px}
 .dltree{overflow-x:auto}
 .dltree ul{list-style:none;margin:0;padding-left:22px}
@@ -2958,6 +2958,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
       <span class="rb-note">Applies to all time-based graphs</span>
     </div>
     <div class="qbanner" id="settingsBanner" style="display:none" role="status"></div>
+    <div class="qbanner" id="unreadBanner" style="display:none" role="status"></div>
     <div class="qbanner" id="qualityBanner" style="display:none" role="status"></div>
     <div id="content" style="display:none">
       <button type="button" id="srcChip" class="srcchip" hidden onclick="openSourceDetails()"><span class="dot" aria-hidden="true"></span><span class="txt" id="srcChipTxt" role="status" aria-live="polite"></span></button>
@@ -5470,6 +5471,7 @@ function render(){
   renderVisitBanner();
   checkQuality();
   checkSettings();
+  checkUnread();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
     : 'No statements yet')+(d.statement_count?`<br>updated ${d.generated.replace('T',' ')}`:'');
@@ -5893,6 +5895,24 @@ function settingsNotice(n){
   const at=new Date(n.at);
   return 'Your settings file was damaged. Roost is using its own copy from '+at.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' at '
     +at.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'. Check your newest to-dos and notes; an AI key has to be entered again.'+kept;
+}
+// Statement files that are there but in no total, because they couldn't be read: named, with the reason and what to do.
+function unreadNotice(list){
+  if(!list||!list.length)return '';
+  const why={locked:'is open in another program or still being copied',nodate:'has no statement date that could be found',broken:'couldn\u2019t be read as a PDF'};
+  const one=list.length===1, shown=list.slice(0,5).map(x=>x.file+' '+(why[x.reason]||why.broken));
+  return (one?'1 statement file isn\u2019t':list.length+' statement files aren\u2019t')+' in your totals: '+shown.join('; ')+(list.length>5?'; and '+(list.length-5)+' more':'')
+    +'. '+(list.every(x=>x.reason==='locked')?'Close '+(one?'it':'them')+' and refresh.':'If '+(one?'it\u2019s a commission statement':'these are commission statements')+', download '+(one?'it':'them')+' again and upload the new copy.');
+}
+// "Got it" hides it on this device until the list changes (a 1099 kept in the same folder isn't a statement to fix).
+function checkUnread(){
+  const b=$('#unreadBanner'), list=DATA&&DATA.unread_files, t=unreadNotice(list); if(!b)return;
+  const key=t&&JSON.stringify(list); let seen=''; try{ seen=localStorage.getItem('unreadSeen')||''; }catch(e){}
+  const show=!!t&&key!==seen; b.textContent=show?t+' ':''; b.style.display=show?'block':'none';
+  if(!show)return;
+  const ok=document.createElement('button'); ok.type='button'; ok.className='btn ghost'; ok.textContent='Got it';
+  ok.onclick=()=>{ try{ localStorage.setItem('unreadSeen',key); }catch(e){} b.style.display='none'; };
+  b.appendChild(ok);
 }
 function checkSettings(){ const b=$('#settingsBanner'), t=settingsNotice(DATA&&DATA.settings_notice); if(b){ b.textContent=t; b.style.display=t?'block':'none'; } }
 // Parse-quality banner (HiStak's checkQuality): statements that parsed with low or medium confidence, from the

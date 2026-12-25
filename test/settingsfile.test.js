@@ -116,7 +116,10 @@ for (const [name, text] of [['cut short', good.slice(0, 90)], ['blank', ''], ['z
 
     // a statement that can't be opened isn't remembered as unreadable: it's read on the next look
     const pdf = path.join(root, 'Statements', '2026', 'busy.pdf'); fs.mkdirSync(pdf);   // reading a folder fails like a locked file
-    await data(); await stop(c);
+    fs.writeFileSync(path.join(root, 'Statements', '2026', 'cut.pdf'), '%PDF-1.4 nothing in it');
+    eq((await data()).unread_files, [{ file: '2026/busy.pdf', reason: 'locked' }, { file: '2026/cut.pdf', reason: 'nodate' }], 'both are named: they are in no total');
+    fs.rmdirSync(pdf); eq((await data()).unread_files, [{ file: '2026/cut.pdf', reason: 'nodate' }], 'closed or gone: no longer named');
+    fs.mkdirSync(pdf); await data(); await stop(c);
     ok(!fs.existsSync(path.join(dir, '.parse_cache.json')) || !fs.readFileSync(path.join(dir, '.parse_cache.json'), 'utf8').includes('busy.pdf'), 'not remembered');
   } finally { c.kill(); fs.rmSync(tmp, { recursive: true, force: true }); }
 
