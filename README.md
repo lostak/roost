@@ -277,6 +277,13 @@ your machine.
   each policy with its own history; Pay rates compares it with the carrier's other policies. CSV for the
   schedule and for the list; Home flags pay under the rate or a cut for this plan year. `rates.js` is the
   same file in HiStak.
+- **Medicare pay against the most CMS allows** — on Pay rates, what each carrier pays you on Medicare Advantage and Part D
+  beside the most CMS lets it pay for that plan year (2021 to 2027 are in; $725 new and $363 a renewal for 2027 in most
+  states, and the California, New Jersey, Connecticut, Pennsylvania, DC and Puerto Rico amounts when your pay matches
+  them). Each carrier shows its share of the most allowed, year by year, so one that starts keeping more stands out.
+  From July it says what January's raise should add to your renewals; from mid February, which carriers still pay last
+  year's amount, and Home says so too. January payments are left out of that check, as they're usually for December.
+  Add a year to `CMS_MAX` in `cmsmax.js` when CMS publishes it (May to July). The same file in Roost and HiStak.
 - **Carrier scorecard: which carriers are good to you** — under Book, each carrier you write with marked out of 100 on
   what happens after the sale, from your own statements: **Clients stay** (the share of its policies still paying
   residual; a client who moved to a new plan isn't lost), **Advances kept** (the share of the advances paid at least

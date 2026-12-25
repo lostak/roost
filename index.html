@@ -1162,6 +1162,35 @@ body.cm-on{overflow:hidden}
 }
 @media print{.view.active .ag-done{display:none}}
 /* ==== to-dos: end ==== */
+/* ==== most cms allows: begin (cmsmax.js; the same in Roost and HiStak) ==== */
+.cms-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.cms-row{min-width:0;height:122px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--outline-var);border-radius:14px;display:flex;flex-direction:column;justify-content:space-between}
+.cms-top{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:13px;color:var(--on-surface-var);white-space:nowrap}
+.cms-top b{font-size:15px;font-weight:650;color:var(--on-surface);overflow:hidden;text-overflow:ellipsis}
+.cms-top span{margin-left:auto}
+.cms-part{display:grid;grid-template-columns:92px minmax(0,1fr) 72px 40px;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cms-k{color:var(--on-surface-var)}
+.cms-v{overflow:hidden;text-overflow:ellipsis}
+.cms-part.none .cms-v{grid-column:2/-1;color:var(--on-surface-var)}
+.cms-s{text-align:right;font-weight:700}
+.cms-bar{width:100%;height:6px;border-radius:3px;display:block}
+.cms-bar .bg{fill:var(--surface-2)}
+.cms-bar .fg{fill:var(--primary)}
+.cms-bar.full .fg{fill:var(--pos)}
+.cms-t{display:flex;gap:10px;font-size:12px;color:var(--on-surface-var);white-space:nowrap}
+.cms-t span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cms-t em{margin-left:auto;font-style:normal;font-variant-numeric:tabular-nums}
+p.hint.cms-foot{margin-top:12px}
+.cms-note{margin:12px 0;padding:12px 14px;border-radius:14px;font-size:14px}
+.cms-note.good{background:color-mix(in srgb,var(--pos) 12%,transparent)}
+.cms-note.bad{background:color-mix(in srgb,var(--neg) 12%,transparent)}
+.cms-note>b{font-size:15.5px}
+.cms-note p{margin:4px 0 0;color:var(--on-surface-var);font-size:13px;line-height:1.45}
+.cms-note ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.cms-note li b{font-weight:650;font-size:13.5px}
+.cms-note li small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
+@media(max-width:640px){.cms-list{grid-template-columns:minmax(0,1fr)}.cms-part{grid-template-columns:86px minmax(0,1fr) 44px 38px}}
+/* ==== most cms allows: end ==== */
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
 .so-list{list-style:none;margin:0;padding:0}
 .so-row{display:flex;align-items:center;gap:10px;height:64px;box-sizing:border-box;border-top:1px solid var(--outline-var)}
@@ -4479,6 +4508,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <p class="hint mon-lede" id="rtLede">Your commission schedule with each carrier, learned from your statements: what a new policy pays and what each renewal pays, by line of business and year. See when a carrier changed its rates, and which new business came in under what that carrier pays you on the rest.</p>
         <p class="mon-note" id="rtNote" role="note" hidden></p>
         <div class="kpis" id="rtKpis"></div>
+        <div class="card chart-card" id="cmsCard" hidden></div>
         <div class="card chart-card" id="rtUnderCard">
           <div class="ann-head">
             <h3>Paid under your rate</h3>
@@ -7131,6 +7161,8 @@ function renderWelcome(){
     if(pc) cards.push({t:pc.t, d:pc.d, view:'paycal', ic:'&#9638;'});
     const rt=rtHome(DATA.rates);
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#37;'});
+    const cm=cmsHome(DATA.rates&&DATA.rates.cms);
+    if(cm) cards.push({t:cm.t, d:cm.d, view:'rates', ic:'&#37;'});
     (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'+'}));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
@@ -11509,6 +11541,7 @@ function renderRates(){
   ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
   $('#rtCsvBtn').disabled=!(R.lines||[]).length;
   $('#rtUnderCsvBtn').disabled=!(R.under||[]).length;
+  renderCms();
   // Paid under your rate (the same table as Carrier Check)
   $('#rtUnderHint').innerHTML=`New policies since ${fmtDate(since)||'&mdash;'} whose first payment came in under what the carrier pays you on its other new policies of that line that year (and renewals on policies written in the last two years paid under the carrier&rsquo;s renewal rate). Check them on the carrier&rsquo;s portal or with your upline.`;
   const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
@@ -11549,6 +11582,58 @@ function renderRates(){
     if(ck){ e.preventDefault(); openCheck(ck.dataset.carrier); }
   });
 })();
+
+// ================= MOST CMS ALLOWS =================
+// DATA.rates.cms comes from cmsmax.js (buildCms): what each carrier pays you on Medicare Advantage and Part D beside
+// the most CMS lets it pay for that plan year, what January adds to your renewals, and who is still paying last
+// year's amount once the year has turned. A card on Pay rates; the same block in Roost and HiStak.
+const CMS_LINE={'Medicare Advantage':'Medicare Advantage','Part D (PDP)':'Part D'};
+function cmsData(){ return (DATA&&DATA.rates&&DATA.rates.cms)||{rows:[],old:{count:0,gap:0,items:[]},raise:null,caps:null,next:null}; }
+function cmsUsd(v){ v=Number(v)||0; return Math.abs(v%1)<0.005?fmt0(v):fmt(v); }
+function cmsLine(f){ return CMS_LINE[f]||f; }
+// The amounts for a year in one sentence.
+function cmsYear(c,where){ return `For ${c.year}${where?' in '+where:''}: ${fmt0(c.ma[0])} for a new Medicare Advantage member and ${fmt0(c.ma[1])} a renewal year; ${fmt0(c.pdp[0])} and ${fmt0(c.pdp[1])} for Part D.`; }
+function cmsBar(share){ const w=Math.max(0,Math.min(100,Number(share)||0));
+  return `<svg class="cms-bar${share>=98?' full':''}" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true"><rect class="bg" x="0" y="0" width="100" height="6"></rect><rect class="fg" x="0" y="0" width="${w}" height="6"></rect></svg>`; }
+function cmsPart(label,p){
+  if(!p) return `<div class="cms-part none"><span class="cms-k">${label}</span><span class="cms-v">Not enough yet</span></div>`;
+  const over=p.share>103;
+  return `<div class="cms-part"><span class="cms-k">${label} ${p.year}</span><span class="cms-v"><b>${fmt0(p.paid)}</b> of ${fmt0(p.max)}</span>${cmsBar(p.share)}`
+    +`<span class="cms-s">${over?'over':p.share+'%'}</span></div>`;
+}
+// The share year by year, the newest three: where a carrier started keeping more shows as a drop.
+function cmsTrend(r){
+  const p=r.renewal&&r.renewal.by_year.length>1?r.renewal:r.new&&r.new.by_year.length>1?r.new:null;
+  if(!p) return 'One year so far';
+  return p.by_year.slice(-3).map(y=>`${y.year} ${y.share>103?'over':y.share+'%'}`).join(', ');
+}
+function cmsOldRow(i){
+  const line=cmsLine(i.family);
+  return i.kind==='renewal'
+    ? `<li><b>${esc(i.carrier)} ${esc(line)}: ${chkPlural(i.count,'renewal','renewals')} still at the ${i.year-1} amount</b><small>${cmsUsd(i.paid)} a year each; ${cmsUsd(i.expected)} for ${i.year} at the share it paid you before. ${cmsUsd(i.gap)} a year between them.</small></li>`
+    : `<li><b>${titleize(i.client)||esc(i.policy)}: new ${esc(line)} paid at the ${i.year-1} amount</b><small>${esc(i.carrier)} paid ${cmsUsd(i.paid)} on ${fmtDate(i.date)}; ${cmsUsd(i.expected)} if the plan took effect in ${i.year}. Right as paid if it took effect in December or before.</small></li>`;
+}
+function cmsCard(C){
+  const now=C.next||C.caps, rows=C.rows||[], old=C.old||{items:[]}, R=C.raise;
+  if(!rows.length) return '';
+  let h=`<h3>Against the most CMS allows</h3><p class="hint">Medicare plans pay a set amount a member, and CMS sets the most a carrier may pay each year. ${now?cmsYear(now,C.region_label):`The CMS amounts here run through ${C.last_year}.`} A carrier may pay less, and an agency may keep a part.</p>`;
+  if(old.items.length) h+=`<div class="cms-note bad"><b>Still at last year&rsquo;s amount: ${cmsUsd(old.gap)}</b><p>The raise starts in January. Some carriers catch up in February or March; if yours hasn&rsquo;t said so, ask.</p><ul>${old.items.slice(0,8).map(cmsOldRow).join('')}</ul>${old.items.length>8?`<p>and ${old.items.length-8} more</p>`:''}</div>`;
+  if(R) h+=`<div class="cms-note good"><b>${R.year} raise on your renewals: about ${fmt0(R.annual)} a year</b><p>From January, on the ${chkPlural(R.count,'member','members')} paying now, if each carrier keeps paying you the same share.</p>`
+    +`<ul>${R.rows.slice(0,6).map(r=>`<li><b>${esc(r.carrier)} ${esc(cmsLine(r.family))}: ${fmt0(r.annual)}</b><small>${chkPlural(r.count,'member','members')} at ${cmsUsd(r.each)} more a year each</small></li>`).join('')}</ul></div>`;
+  h+=`<ul class="cms-list">${rows.map(r=>`<li class="cms-row"><div class="cms-top"><b>${esc(r.carrier)}</b><span>${esc(cmsLine(r.family))}</span></div>`
+    +cmsPart('New',r.new)+cmsPart('Renewal',r.renewal)+`<small class="cms-t"><span>${esc(cmsTrend(r))}</span><em>${r.members?chkPlural(r.members,'member','members'):''}</em></small></li>`).join('')}</ul>`;
+  h+=`<p class="hint cms-foot">New is a full year&rsquo;s member (sold October 15 to January 31); renewals are a year of payments. &ldquo;Over&rdquo; means a bonus or another payment came in with it.</p>`;
+  return h;
+}
+function renderCms(){ const el=$('#cmsCard'); if(!el) return; const h=cmsCard(cmsData()); el.hidden=!h; el.innerHTML=h; }
+// Home's Money on the table: only once a carrier is paying last year's amount.
+function cmsHome(C){
+  const old=C&&C.old; if(!old||!old.count) return null;
+  const who=[...new Set(old.items.map(i=>i.carrier))];
+  return {t:`${who.length===1?who[0]:who.length+' carriers'} still paying last year’s Medicare amount`,
+    d:`${chkPlural(old.count,'payment','payments')} at the ${old.items[0].year-1} rate, about ${fmt0(old.gap)} a year short. Ask when the raise will come through.`};
+}
+// ================= MOST CMS ALLOWS end =================
 
 const APP_TAG='roost';
 // ================= CHARGEBACK WATCH =================
