@@ -15,7 +15,8 @@
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
   "plan.js": "d6d6f3f3354ec6f2050ead1005904c3b",
   "prospects.js": "1e05d1b648799b965029593c3548915f",
-  "rates.js": "da3e027fc24f408f6fdf60f04dd60e19",
+  "cmsmax.js": "65e0b39cdd9e47c1b07138000739241f",
+  "rates.js": "11740397537c5d8a12870979a7ba4f82",
   "ready.js": "41bb84c4250f8bd25fdfe35aa01a6ff2",
   "referrals.js": "46d2c31b4f85cf11b4d2e1033508181a",
   "reviews.js": "815dc4bb0efa2c1d7dbca68ecd659ee6",
@@ -43,7 +44,7 @@
   "test/soa.test.js": "703a44a9761e9b04023e32378a0da70b",
   "test/agenda-page.test.js": "b57a0b0f1b5d55b0f47d7653088fc508",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "7310add1b8ed1a1ac17d6aa4fffba1db",
+  "test/money-edges.test.js": "7dcd0f2d9e4d53fbb141400c4f26bfac",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
   "test/fixtures/row-lists.js": "14e61b056817149e01f7dc8c35e4ebb5",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
@@ -61,6 +62,7 @@
   "test/plan.test.js": "89750e57ace945c12da3b7603f064671",
   "test/prospects.test.js": "472575817f1d5e55c3b64fd157af9e27",
   "test/rates.test.js": "b01f71aa7e556eb68e7dfa15421ad89d",
+  "test/cmsmax.test.js": "992f2de241e8377e1d931de8c713d0b8",
   "test/ready.test.js": "42e90d5df862855a30708f62719779ae",
   "test/referrals.test.js": "4dcebac29e832e2ad98fe5f0553eaf83",
   "test/reviews.test.js": "e25d89d6d59e35551764bf9143d2f4a7",
@@ -69,7 +71,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "1e0ebc811aa5a462e2cd03db6b4e993f",
-  "test/parity.test.js": "0eedb8fa8bba8419a422ac209fe98d9b",
+  "test/parity.test.js": "23f53da9c7b58ef161f3c7acc532366e",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "d40c60c24c8fcfc31c1ed990f63f2786",
@@ -82,6 +84,8 @@
   "scope of appointment script": "f75b24857b38d1a03203f343c5141c41",
   "scope of appointment CSS": "7c3e71dcc4ca38f9d8ce81b55b68b1be",
   "scope of appointment view": "f55ab4d84314e851708d5658a8e8e420",
+  "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
+  "most CMS allows CSS": "9f892c02c3276857d98495d86f38262e",
   "nav pins script": "d07dbbd55fbbaa828241a173fa711c93",
   "nav pins CSS": "52ce880204993df97f78ec4c67d76d7c"
  },
@@ -457,7 +461,7 @@
    }
   },
   "rates": {
-   "digest": "02c6d959092a0904415bf8178b2c71e3",
+   "digest": "c4fa424df66f68eaa9b88c5de85db5f4",
    "figures": {
     "total": {
      "lines": 9,

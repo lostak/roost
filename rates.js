@@ -11,8 +11,10 @@
 // Part D new business sold from Oct 15 counts toward the next plan year, the year it takes effect), so
 // the page can show the schedule, flag a year where it moved, and list new business (and early renewals)
 // paid under it. Carrier Check compares each policy with its own history; this compares each policy with
-// what the carrier pays you on its others.
+// what the carrier pays you on its others. On Medicare Advantage and Part D, cmsmax.js then puts your pay beside the
+// most CMS allows for the plan year (out.cms).
 
+const { buildCms } = require('./cmsmax.js');
 const DAY = 864e5;
 const FLAT = new Set(['Medicare Advantage', 'Part D (PDP)']);   // flat dollars per member (CMS), by plan year
 const MIN_N = 3;          // payments a year needs before it sets the rate
@@ -57,7 +59,7 @@ function buildRates(records, asOf, opts) {
   const famOf = typeof opts.family === 'function' ? opts.family : () => 'Other';
   const skip = opts.skip instanceof Set ? opts.skip : new Set(opts.skip || []);
   const DAYS = opts.days || 120;
-  const out = { as_of: asOf || null, days: DAYS, years: [], lines: [], changes: [], under: [],
+  const out = { as_of: asOf || null, days: DAYS, years: [], lines: [], changes: [], under: [], cms: buildCms([], {}, null),
     total: { lines: 0, carriers: 0, under_count: 0, under_gap: 0, changes: 0, cuts: 0, raises: 0, new_checked: 0, new_on_rate: 0 } };
   if (!asOf || asOf === '0000-00-00') return out;
   const T = ms(asOf);
@@ -102,6 +104,9 @@ function buildRates(records, asOf, opts) {
     s.year = rateYear(s.date, s.family, s.kind);
     s.rate_pct = pctOf(s); s.shown = !!s.pct;
   }
+
+  // Medicare Advantage and Part D against the most CMS allows (cmsmax.js)
+  out.cms = buildCms(samples.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), cadOf, asOf);
 
   // Group by carrier + line + kind; the basis is percent when most payments carry one.
   const groups = {};
