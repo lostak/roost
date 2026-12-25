@@ -115,6 +115,14 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // 3. Search actions
     P.checkActions(D, Ph, LEFT_OUT, ok);
 
+    // 3b. every line of it fits a phone
+    await P.checkWords(phone, ok, 'Roost for Android');
+
+    // the AI page says where the answers are, and never asks a phone for a key, a config file or a restart
+    const ai = await phone.evaluate(async () => { gotoView('insights'); await aiSummarize(); document.querySelector('#aiAskInput').value = 'How am I doing?'; await aiAsk();
+      return ['#aiSetup', '#aiSummary', '#aiChat'].map(q => document.querySelector(q).textContent.replace(/\s+/g, ' ').trim()); });
+    for (const t of ai) ok(/Roost on your desktop/.test(t) && !/API|key|config|restart|environment/i.test(t), 'the AI page on a phone: ' + t);
+
     // 4. nothing unanswered on the phone
     const missing = (await phone.evaluate(() => window.__missing)).filter(u => !LAPTOP_ONLY.some(x => u.indexOf(x) >= 0));
     ok(!missing.length, `every page's calls are answered on the phone: ${missing.slice(0, 4).join(', ')}`);

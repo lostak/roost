@@ -103,6 +103,11 @@ eq(shape(H.editMenu({ isEditable: false, selectionText: 'Sample, Alice', editFla
 const m = H.editMenu({ isEditable: true, selectionText: 'a', editFlags: flags(true, true, true, true) });
 eq(m.filter(i => i.role).map(i => i.accelerator), ['CmdOrCtrl+X', 'CmdOrCtrl+C', 'CmdOrCtrl+V', 'CmdOrCtrl+A'], 'each item shows its key');
 
+// ---- a phone: titles lose the key they name, and nothing else ----
+for (const [t, want] of [['Refresh (F5)', 'Refresh'], ['Search clients, policies & views (Ctrl+K)', 'Search clients, policies & views'], ['Search (\u2318K)', 'Search'],
+  ['Download this list as a spreadsheet (CSV)', 'Download this list as a spreadsheet (CSV)'], ['The (100) rule', 'The (100) rule'], ['', '']]) eq(H.noKey(t), want, t);
+eq(H.touchOnly(), false, 'no window, no phone');
+
 // ---- refresh: one at a time ----
 (async () => {
   eq(await H.refresh(), false, 'before init there is nothing to refresh');
