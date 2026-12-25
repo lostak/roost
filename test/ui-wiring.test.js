@@ -355,7 +355,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   assert.ok(/<button class="cmdk-trigger" onclick="openCmdk\(\)"/.test(html), 'Search sits in the app bar on every view'); n++;
   assert.ok(/\.appbar\{position:sticky;top:0/.test(html), 'the app bar stays on screen, so Search is one tap away'); n++;
-  assert.ok(/class="cmdk-x" onclick="closeCmdk\(\)"/.test(html) && /@media \(max-width:640px\)\{\n  \.cmdk-ov\{[\s\S]*?\.cmdk-x\{display:block\}[\s\S]*?\.cmdk-hint\{display:none\}/.test(html), 'phone: full-width sheet with Cancel, no keyboard hints'); n++;
+  assert.ok(/class="cmdk-x" onclick="closeCmdk\(\)"/.test(html) && /@media \(max-width:640px\)\{\n  \.cmdk-ov\{[\s\S]*?\.cmdk-x\{display:block\}/.test(html) && /class="cmdk-hint" data-touch="Tap a result to open it, or Cancel to close\."/.test(html), 'phone: full-width sheet with Cancel, and a hint that says what to tap'); n++;
   assert.ok(/id="cmdkInput" type="search" enterkeyhint="go"/.test(html), 'phone keyboard shows Go'); n++;
   assert.ok(/history\.pushState\(\{cmdk:1\}/.test(html) && /window\.addEventListener\('popstate',e=>\{\n  if\(_cmdkSwallow>0\)[\s\S]*?closeCmdk\(\); \}\n\},true\);/.test(html), 'Android Back closes the search instead of leaving the view'); n++;
   assert.ok(/function cmdkRun\(i\)\{[\s\S]*?closeCmdk\(\(\)=>\{/.test(html), 'picking a result drops the search history entry first, then goes'); n++;

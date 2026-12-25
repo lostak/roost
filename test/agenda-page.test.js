@@ -139,6 +139,23 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
   for (const k of ph.keys) ok(PAGE.includes(`id="wel${k}Lab"`) && PAGE.includes(`id="wel${k}"`), `Home has the ${k} label and card`);
 }
 
+// ---- a change made on one page shows on the other when it is opened ----
+{
+  const code = cut(JS, 'function agTake(d){', '// The same after a change that doesn'), drawn = [];
+  const page = (open) => new Function('open', 'drawn', `const DATA={}, view=v=>({classList:{contains:()=>v==='view-'+open.v}}), document={getElementById:view};
+    const renderAgenda=()=>drawn.push('agenda '+(DATA.agenda||{}).n), renderWelcome=()=>drawn.push('home'), agBadge=()=>drawn.push('badge'), renderSoa=()=>{}, soClientDraw=()=>{};
+    ${code}\nreturn { agTake, viewLate };`)(open, drawn);
+  const open = { v: 'welcome' }, p = page(open), went = (v) => { open.v = v; p.viewLate(v); return drawn.splice(0); };
+  p.agTake({ agenda: { n: 7 } }); eq(drawn.splice(0), ['badge'], 'a to-do added on Home: the menu badge at once');
+  eq(went('agenda'), ['agenda 7'], 'and the Agenda is drawn with it when it is opened');
+  eq(went('agenda'), [], 'once is enough');
+  p.agTake({ agenda: { n: 6 } }); eq(drawn.splice(0), ['agenda 6'], 'one marked done on the open Agenda leaves it at once');
+  eq(went('welcome'), ['home'], 'and Home is drawn again when it is opened');
+  open.v = 'clients'; p.agTake({ agenda: { n: 5 } }); drawn.length = 0;
+  eq([went('welcome'), went('agenda')], [['home'], ['agenda 5']], 'a change on any other page reaches both');
+  ok(/\$\('#view-'\+v\)\.classList\.add\('active'\); viewLate\(v\);/.test(JS), 'opening a page from the menu, a link or its address does that');
+}
+
 // ---- wiring ----
 const nav = cut(PAGE, '<nav class="nav" id="nav">', '</nav>');
 ok(/<a data-view="followups">[^\n]*<\/a>\n\s*<a data-view="agenda" title="Agenda: everything dated, by day"><span class="ic">&#9638;<\/span><span class="lbl">Agenda<\/span><span class="navbadge" id="agBadge"/.test(nav), 'Agenda is in the menu after Follow-ups, with a badge');

@@ -147,6 +147,16 @@
     if (el && !el.hasAttribute('title')) el.setAttribute('title', String(el.textContent || '').replace(/\s+/g, ' ').trim());
   }
 
+  // A phone or tablet has no keys and nothing to hover with: its tips say what to tap (test/devicewords.mjs reads them all).
+  // data-touch="..." is an element's wording there, and a title loses the key it names: "Refresh (F5)" is "Refresh".
+  function touchOnly() { return typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(hover:none) and (pointer:coarse)').matches; }
+  function noKey(title) { return String(title || '').replace(/ \((?:F\d{1,2}|(?:Ctrl|Cmd|Alt|Shift)\+\w+|\u2318\w|\/)\)$/, ''); }
+  function dress(root) {
+    if (!touchOnly()) return;
+    root.querySelectorAll('[data-touch]').forEach(function (el) { el.textContent = el.getAttribute('data-touch'); });
+    root.querySelectorAll('[title]').forEach(function (el) { var t = el.getAttribute('title'), n = noKey(t); if (n !== t) el.setAttribute('title', n); });
+  }
+
   function init(o) {
     opts = o || {};
     if (wired || typeof window === 'undefined') return;
@@ -154,7 +164,8 @@
     window.addEventListener('keydown', onKeyCapture, true);
     window.addEventListener('keydown', onKey, false);
     document.addEventListener('mouseover', onOver, { passive: true });
+    dress(document);
   }
 
-  return { init: init, keyAction: keyAction, isTyping: isTyping, isLine: isLine, submitsItself: submitsItself, editMenu: editMenu, refresh: refresh };
+  return { init: init, keyAction: keyAction, isTyping: isTyping, isLine: isLine, submitsItself: submitsItself, editMenu: editMenu, refresh: refresh, touchOnly: touchOnly, noKey: noKey };
 });
