@@ -37,12 +37,12 @@ const UPDATE = process.argv.includes('--update');
 
 // The files that are the very same in Roost and HiStak.
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
-  'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js', 'todos.js', 'soa.js',
+  'prospects.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'safestore.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js', 'todos.js', 'soa.js',
   'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'lite.js', 'test/lite-mode.test.js',
   'test/touch.test.js', 'test/callmode.test.js', 'test/navpins.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/todos.test.js', 'test/soa.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
   // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
   'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
-  'test/prospects.test.js', 'test/rates.test.js', 'test/ready.test.js', 'test/referrals.test.js', 'test/reviews.test.js', 'test/scorecard.test.js', 'test/switches.test.js',
+  'test/prospects.test.js', 'test/rates.test.js', 'test/ready.test.js', 'test/referrals.test.js', 'test/reviews.test.js', 'test/safestore.test.js', 'test/scorecard.test.js', 'test/switches.test.js',
   'test/t65.test.js', 'test/year-turn.test.js', 'test/parity.test.js', 'test/fixtures/localhttp.js', 'test/localhttp.test.js'];
 
 // The test ledger: every test/*.test.js in either repo, sorted into one of four lists, so a test added to one repo only
@@ -60,6 +60,7 @@ const ROOST_ONLY = {
   'phone-app': 'Roost for Android (HiStak on a phone: test/phone-parity.test.js; both run test/phoneparity.js)',
   'phone-sync': 'desktop <-> phone sync over the tailnet',
   'secrets': 'private settings in .env on this computer',
+  'settingsfile': 'config.json on this computer: daily copies, and what to do when it is damaged (HiStak keeps settings in its database: test/dailycopy.test.js)',
   'tailnet': 'desktop <-> phone sync over the tailnet',
   'vendor': 'Chart.js and the fonts vendored for the local page and the phone builds (HiStak: SRI in test/hardening.test.js)',
 };
@@ -70,6 +71,7 @@ const HISTAK_ONLY = {
   'logging': 'hosted server logs', 'settings-input': 'account settings over HTTP',
   'storage-datarights': 'tenant storage and data rights', 'tenant-isolation': 'tenant storage and data rights',
   'backup': 'hosted backups (backup.js: database snapshot, encrypted PDFs, storage key; Roost keeps its data on the agent\'s own computer)',
+  'dailycopy': 'the daily copy of the hosted database, and starting from it when the database is damaged (Roost: test/settingsfile.test.js)',
   'onboarding': 'getting started, built per account (Roost: aggregate.js onboardingState)',
   'parser-golden': 'the parser (Roost: test/parser.test.js)', 'parser-quality': 'the parser (Roost: test/parser.test.js)',
   'phone-parity': 'HiStak on a phone (Roost for Android: test/phone-app.test.js; both run test/phoneparity.js)',

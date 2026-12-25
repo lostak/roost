@@ -204,6 +204,41 @@ async function phone(o) {
     eq((await p.win.fetch('/api/data').then(x => x.json())).disputes.items, [], 'phone: and deleted again');
   }
 
+  // What's saved on the phone is never taken for empty (Dec 25 2026): the next save would write that over everything.
+  {
+    const CFG = 'settings/roost-config', goals = { 2026: { net: 120000 } }, was = JSON.stringify({ [CFG]: { config: { goals, profile: { name: 'Demo Agent' } } } });
+    const open = async (text, before) => {   // the app opens on a damaged file
+      const calls = []; let win; const saved = [];
+      const b = { version: () => '1.0.test', load: () => text, loadBefore: () => { calls.push('before'); return before; }, setAside: () => { calls.push('aside'); }, save: j => { saved.push(j); return 'ok'; }, syncFileInfo: () => null };
+      const p = page(b); win = p.win; await win.RM.readyP; return { win, calls, saved };
+    };
+    for (const [name, text] of [['cut short', was.slice(0, 40)], ['blank', ''], ['all zeros', '\0\0\0']]) {
+      const p = await open(text, was);
+      eq(p.calls, ['aside', 'before'], 'phone, file ' + name + ': moved aside, then the copy');
+      eq(p.win.RM.cfg.goals, goals, 'phone, file ' + name + ': the goals are there');
+      await p.win.fetch('/api/goals', { method: 'POST', body: JSON.stringify({ year: 2027, net: 130000 }) }); await sleep(450);
+      eq(JSON.parse(p.saved.pop())[CFG].config, { goals: { ...goals, 2027: { net: 130000 } }, profile: { name: 'Demo Agent' } }, 'phone, file ' + name + ': one goal added, nothing lost');
+    }
+    const fine = await open(was, 'unused'); eq(fine.calls, [], 'phone: a good file is just read');
+    const none = await open('{', ''); eq([none.win.RoostAndroidInfo.restored, JSON.stringify(none.win.RM.cfg)], ['none', '{}'], 'phone: damaged and no copy');
+
+    // settings not read yet: a save is refused, not written over them
+    fine.win.RM.cfgRead = false;
+    const r = await fine.win.fetch('/api/goals', { method: 'POST', body: JSON.stringify({ year: 2027, net: 1 }) }).then(x => x.json(), e => ({ status: 'error', message: e.message }));
+    await sleep(450);
+    eq([r.status === 'ok', fine.saved.length], [false, 0], 'phone: nothing saved over settings that were not read'); ok(/loaded yet/.test(r.message || r.error || ''), 'phone: and it says why');
+
+    // the desktop's settings are suddenly all gone: its file is lost, so the phone keeps its own; one cleared part still syncs
+    const file = (made, config) => zlib.gzipSync(JSON.stringify({ v: 1, made, source: 'Roost', records: [], config })).toString('base64');
+    const at = d => `2026-12-${d}T10:00:00.000Z`, o = { desk: () => ({ name: 'roost-sync.json.gz', modified: at(20), host: 'desk' }), deskB64: file(at(20), { goals, profile: { name: 'Demo Agent' }, expenses: { 2026: { leads: 5 } } }) };
+    const p = await phone(o); await p.sync();
+    eq(p.RM.cfg.goals, goals, 'phone: settings came over');
+    o.deskB64 = file(at(21), {}); await p.sync();
+    eq([p.RM.cfg.goals, p.RM.cfg.profile], [goals, { name: 'Demo Agent' }], 'phone: a desktop with no settings at all clears nothing');
+    o.deskB64 = file(at(22), { goals, profile: { name: 'Demo Agent' } }); await p.sync();
+    eq([p.RM.cfg.goals, p.RM.cfg.expenses], [goals, undefined], 'phone: one part cleared on the desktop is cleared here');
+  }
+
   // Roost Mobile's build patches index.html by exact text; each spot must still exist, or the Android build breaks.
   {
     const html = read('index.html'), build = read('mobile/build.js');

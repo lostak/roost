@@ -683,6 +683,10 @@ Google Drive connector (see [`mobile/README.md`](mobile/README.md)).
 All user settings live in **`config.json`** (edit it, then restart the server).
 You never have to touch the code.
 
+Roost keeps its own copies in `config-backups/`: the newest good one, and one from the start of each of the last 14 days
+the settings changed (without the AI key). If `config.json` is ever damaged, Roost reads the newest copy, says so on the
+page, and keeps the damaged file as `config-damaged-<date>.json` before it saves anything.
+
 On a fresh checkout there is no `config.json` — copy the tracked template first:
 `cp config.example.json config.json` (Windows: `copy config.example.json config.json`).
 `config.json` is gitignored because the app also saves your goals, expenses, tax

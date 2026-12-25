@@ -200,10 +200,12 @@ async function choosePhoneSync() {
     properties: ["openDirectory", "createDirectory"], defaultPath: cur ? path.resolve(dataDir, cur) : os.homedir(),
   });
   if (pick.canceled || !pick.filePaths[0]) return;
-  const file = path.join(dataDir, "config.json");
-  let raw = {}; try { raw = JSON.parse(fs.readFileSync(file, "utf8")); } catch {}
-  raw.mobile_sync_dir = pick.filePaths[0];
-  fs.writeFileSync(file, JSON.stringify(raw, null, 2));
+  // through the server, like the page's own button: it alone writes config.json (and knows what to do when it's damaged)
+  try {
+    const r = await fetch(origin() + "/api/mobile-sync-dir", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dir: pick.filePaths[0] }) });
+    const j = await r.json();
+    if (j.status !== "ok") throw new Error(j.message || "Roost couldn't save the folder.");
+  } catch (e) { dialog.showMessageBox(win, { type: "warning", title: "Phone sync", message: "The folder wasn't saved.", detail: String((e && e.message) || e) }); return; }
   refreshTrayMenu();
   if (win && port) win.webContents.reload();   // a scan writes the file right away
   dialog.showMessageBox(win, { type: "info", title: "Phone sync", message: "Phone sync is on.",

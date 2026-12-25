@@ -70,7 +70,7 @@ function upsertEnv(file, key, value) {
   lines = lines.filter((l) => l.trim().split('=')[0].trim() !== key);
   while (lines.length && lines[lines.length - 1] === '') lines.pop();
   if (value !== null && value !== undefined) lines.push(key + '=' + value);
-  fs.writeFileSync(file, lines.join('\n') + '\n');
+  require('./safestore.js').writeFileAtomic(file, lines.join('\n') + '\n');
 }
 
 // ---------- command line: Set-Private-Settings.bat / node localsecrets.js ----------

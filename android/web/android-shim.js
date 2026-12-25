@@ -15,12 +15,23 @@
   try { AInfo.version = B.version(); } catch (e) {}
 
   // ---------- db: a small document store, persisted by the app ----------
-  var store = {};
-  try { store = JSON.parse(B.load() || '{}') || {}; } catch (e) { store = {}; }
+  // A file that's there but damaged is moved aside, not taken for an empty one: the next save would write that over
+  // everything. The page then starts from the copy made when the app was last opened (DataFile.kt).
+  function parseStore(t) { var v = JSON.parse(t); if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('not a store'); return v; }
+  function readStore() {
+    try { var t = B.load(); return parseStore(t == null ? '{}' : t); } catch (e) {}
+    try { B.setAside(); } catch (e) {}
+    try { var s = parseStore(B.loadBefore()); AInfo.restored = 'before'; return s; } catch (e) { AInfo.restored = 'none'; return {}; }
+  }
+  var store = readStore();
+  function say(msg) { var n = 0; (function go() { if (window.RM && window.RM.toast && document.getElementById('rmToast')) window.RM.toast(msg, 9000); else if (++n < 40) setTimeout(go, 250); })(); }
+  if (AInfo.restored) say('Roost’s saved data on this phone was damaged. ' + (AInfo.restored === 'before' ? 'This is the copy from the last time you opened it.' : 'There was no copy of it.') + ' Tap Sync to bring it up to date.');
   var listeners = [];
-  var saveTimer = null, notifyTimer = null;
+  var saveTimer = null, notifyTimer = null, saveFailed = false;
   function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(flush, 400); }
-  function flush() { clearTimeout(saveTimer); saveTimer = null; try { B.save(JSON.stringify(store)); } catch (e) {} }
+  function flush() { clearTimeout(saveTimer); saveTimer = null;
+    var r = 'ok'; try { r = B.save(JSON.stringify(store)); } catch (e) { r = String((e && e.message) || e); }
+    if (r && r !== 'ok') { if (!saveFailed) say('Your last change isn’t saved on this phone (' + r + '). Free up some storage, then make it again.'); saveFailed = true; } else saveFailed = false; }
   document.addEventListener('visibilitychange', function () { if (document.hidden && saveTimer) flush(); });
   window.addEventListener('pagehide', function () { if (saveTimer) flush(); });
   function copy(v) { return v == null ? v : JSON.parse(JSON.stringify(v)); }

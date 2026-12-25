@@ -70,6 +70,7 @@
     var to = setTimeout(function () { if (!RM.ready) { RM.err = 'slow'; RM.ready = true; readyResolve(); } }, 15000);
     db.doc(CFG_DOC).onSnapshot(function (d) {
       var v = d.exists ? d.data() : null;
+      if (d.exists || !(d.metadata && d.metadata.fromCache)) RM.cfgRead = true;   // now known: there, or really not there
       var next = v && v.config ? v.config : {}, j = stable(next);
       RM.cfgMeta = v ? { saved_at: v.saved_at, source: v.source } : null;
       var changed = j !== RM.cfgJson;
@@ -94,6 +95,8 @@
   function saveCfg(mutate, source) {
     var p = cfgQ.then(async function () {
       if (!RM.db) throw new Error('Storage isn’t connected — open Roost Mobile signed in to Claude.');
+      // Settings that haven't been read yet look empty: saving now would write that over the real ones.
+      if (!RM.cfgRead) throw new Error('Your saved settings haven’t loaded yet, so nothing was saved. Try again in a moment.');
       var c = clone(RM.cfg); var out = mutate(c);
       var j = stable(c);
       if (j === RM.cfgJson) return out === undefined ? c : out;   // nothing changed: don't write
@@ -476,10 +479,13 @@
     if (c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') return 'Sync isn’t available in this view. Open Roost Mobile on claude.ai.';
     return (e && e.message) ? 'Sync failed: ' + e.message : 'Sync failed.';
   }
+  function lostCfg(now, last) { return !!last && !Object.keys(now).length && Object.keys(last).length > 1; }
   // Three-way merge per settings section: take the laptop's value only where the laptop changed it
   // since the last sync, so settings edited on the phone aren't overwritten.
   function mergeCfg(mobile, laptopNow, laptopLast) {
     var out = clone(mobile), changed = [];
+    // The laptop had settings at the last sync and has none at all now: its file is lost or damaged, not cleared by hand.
+    if (lostCfg(laptopNow, laptopLast)) return { cfg: out, changed: changed };
     CFG_KEYS.forEach(function (k) {
       var now = stable(laptopNow[k]), last = laptopLast ? stable(laptopLast[k]) : undefined;
       if (laptopLast && now === last) return;                 // laptop didn't touch it
@@ -550,7 +556,7 @@
       var syncedAt = new Date().toISOString();
       if (!r.failed) {
         try { await RM.db.doc(SYNC_DOC).set({ fileId: f.id, via: via, modifiedTime: f.modifiedTime || null, made: obj.made || null, synced_at: syncedAt,
-          added: r.added, updated: r.updated, removed: removed, total: recs.length, laptop_cfg: pickCfg(obj.config || {}) }); } catch (e) {}
+          added: r.added, updated: r.updated, removed: removed, total: recs.length, laptop_cfg: lostCfg(pickCfg(obj.config), meta.laptop_cfg) ? meta.laptop_cfg : pickCfg(obj.config || {}) }); } catch (e) {}
       }
       var parts = [];
       if (r.added) parts.push(r.added + ' new');
