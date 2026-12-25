@@ -59,6 +59,7 @@ const ROOST_ONLY = {
   'parser': 'the parser (HiStak: test/parser-golden.test.js, test/parser-quality.test.js)',
   'phone-app': 'Roost for Android (HiStak on a phone: test/phone-parity.test.js; both run test/phoneparity.js)',
   'phone-sync': 'desktop <-> phone sync over the tailnet',
+  'phonesync-host': "the desktop's always-on phone-sync copy of Roost, and how it updates itself",
   'secrets': 'private settings in .env on this computer',
   'settingsfile': 'config.json on this computer: daily copies, and what to do when it is damaged (HiStak keeps settings in its database: test/dailycopy.test.js)',
   'tailnet': 'desktop <-> phone sync over the tailnet',

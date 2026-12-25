@@ -24,7 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const rec = (date, net) => ({ file: date + '.pdf', holder: 'Demo Agent', date, year: +date.slice(0, 4), pending: false, paid: true,
   pay_period_net: net, advances_total: net, residual_total: 0, chargebacks_total: 0, pending_total: 0,
   items: [{ section: 'advances', policy: 'D' + date.replace(/-/g, ''), client: 'SAMPLE, ALICE', product: 'DEMO PLAN', carrier: 'Demo Carrier', premium: 0, comm_pct: 0, payable: net, agents: [] }] });
-const syncFile = (made, recs) => zlib.gzipSync(JSON.stringify({ v: 1, made, source: 'Roost', records: recs, config: {} })).toString('base64');
+const syncFile = (made, recs, unread) => zlib.gzipSync(JSON.stringify({ v: 1, made, source: 'Roost', records: recs, config: {}, unread })).toString('base64');
 const THREE = [rec('2026-10-02', 300), rec('2026-10-09', 310), rec('2026-10-16', 320)];
 
 // A page: the shim (only when `bridge` is given) then the runtime, as android/scripts/build-web.js orders them.
@@ -124,6 +124,23 @@ async function phone(o) {
   const e = await phone({ desk: () => ({ error: 'couldn’t reach the desktop over Tailscale.' }) });
   await e.sync(true);
   eq([e.win.RoostSource.state, e.win.RoostSource.count, e.win.RoostSource.at], ['unreachable', 0, null], 'first run, desktop down: unreachable, nothing yet');
+
+  // 7) A statement the desktop can't open right now (still being copied from the laptop, open elsewhere) isn't deleted here.
+  {
+    const o = { desk: o1.desk, store: a.b.saved() }, p = await phone(o);
+    let n = 0; const send = async (recs, unread) => { const at = new Date(Date.now() + ++n * 1000).toISOString(); o.desk = () => ({ name: 'roost-sync.json.gz', modified: at, host: 'desk', bytes: 1 }); o.deskB64 = syncFile(at, recs, unread); await p.sync(false); return JSON.parse(JSON.stringify(p.RM.recs.map(r => r.date))); };
+    const all = THREE.map(r => r.date), data = async () => { const u = (await p.win.fetch('/api/data').then(x => x.json())).unread_files; return u && JSON.parse(JSON.stringify(u)); };
+    p.win.RoostCore.buildSummary = recs => ({ net: recs.reduce((s, r) => s + r.pay_period_net, 0) });
+    eq(await send(THREE.slice(0, 2), [{ file: '2026/2026-10-16.pdf', reason: 'locked' }]), all, 'the statement stays on the phone');
+    eq((await p.win.fetch('/api/data').then(x => x.json())).net, 930, 'and in the total: 300 + 310 + 320');
+    ok(/1 statement the desktop couldn’t open just now was kept/.test(p.RM.syncStatus.text), 'the dialog says so: ' + p.RM.syncStatus.text);
+    eq(await data(), undefined, 'it is in the totals here, so nothing is named as missing');
+    eq(await send([], [{ file: '2026/(the whole folder)', reason: 'locked' }]), all, 'the whole year couldn’t be opened: every statement of it stays');
+    eq(await send(THREE.slice(0, 2), [{ file: '2025/2026-10-16-other.pdf', reason: 'broken' }]), all.slice(0, 2), 'a different unread file keeps nothing: this one was really deleted');
+    eq(await data(), [{ file: '2025/2026-10-16-other.pdf', reason: 'broken' }], 'a file no device can read is named on the phone too');
+    eq(await send(THREE), all, 'readable again: all three');
+    eq(await data(), undefined, 'and nothing is named any more');
+  }
 
   // The dialog speaks of the desktop on Android: Sync button, idle status (mentions Tailscale), last-sync line.
   {
