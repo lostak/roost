@@ -4,6 +4,10 @@
 # Personal config: the app writes goals, expenses, tax, and agent names here.
 # Tracked template is config.example.json — copy it to config.json on first run.
 config.json
+# ...its copies: one per day it changed, the newest good one, and a damaged one set aside
+config-backups/
+config-damaged-*.json
+.*.tmp
 
 # Hosted edition runtime storage (SQLite DB + uploaded user PDFs — never commit user data)
 data/

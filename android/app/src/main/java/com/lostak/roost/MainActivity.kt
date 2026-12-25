@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var web: WebView
     private lateinit var frame: android.widget.FrameLayout
     private val prefs by lazy { getSharedPreferences("roost", MODE_PRIVATE) }
-    private val dataFile by lazy { File(filesDir, "roost-data.json") }
+    private val dataFile by lazy { DataFile(filesDir) }
     private val origin = "https://appassets.androidplatform.net"
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
@@ -220,14 +220,11 @@ class MainActivity : AppCompatActivity() {
 
     inner class Bridge {
         @JavascriptInterface fun version(): String = BuildConfig.VERSION_NAME
-        @JavascriptInterface fun load(): String = try { if (dataFile.exists()) dataFile.readText() else "{}" } catch (e: Exception) { "{}" }
-        @JavascriptInterface fun save(json: String) {
-            synchronized(this) {
-                val tmp = File(filesDir, "roost-data.json.tmp")
-                tmp.writeText(json)
-                if (!tmp.renameTo(dataFile)) { dataFile.writeText(json); tmp.delete() }
-            }
-        }
+        @JavascriptInterface fun load(): String = dataFile.load()
+        @JavascriptInterface fun loadBefore(): String = dataFile.loadBefore()
+        @JavascriptInterface fun setAside() = dataFile.setAside()
+        /** "ok", or why it wasn't saved (the phone's storage is full): the old file is still whole. */
+        @JavascriptInterface fun save(json: String): String = try { dataFile.save(json); "ok" } catch (e: Exception) { e.message ?: "error" }
         /** The page's background ("#rrggbb") and whether it is the dark theme. */
         @JavascriptInterface fun bars(color: String, dark: Boolean) {
             val c = try { android.graphics.Color.parseColor(color) } catch (_: Exception) { return }

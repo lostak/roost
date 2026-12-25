@@ -1834,7 +1834,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 @media print{
   @page{margin:12mm 11mm}
   html,body{background:#fff!important;color:#111!important;color-scheme:light;transition:none!important}
-  .appbar,#nav,#navBackdrop,#aurora,#rangeBar,#qualityBanner,#visitBanner,#srcChip,#toTop,#loading,#cmdkOv,.modal-overlay,.fu-toast,
+  .appbar,#nav,#navBackdrop,#aurora,#rangeBar,#settingsBanner,#qualityBanner,#visitBanner,#srcChip,#toTop,#loading,#cmdkOv,.modal-overlay,.fu-toast,
   .chart-dl,.mon-acts,.mon-lede,.view.active .seg,.view.active button,.view.active .btn,.view.active form,.view.active .tabletools,
   .view.active .searchbox,.view.active [id$="MoreBar"],.view.active .rd-date,.view.active:has(.mon-print-head) .mon-head{display:none!important}
   .layout{display:block!important}
@@ -1968,6 +1968,7 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
 .qbanner .qflag-conf{font-weight:600}
 .qbanner .qnote{margin:10px 0 0;font-size:12.5px}
 @media print{#qualityBanner{display:none!important}}
+@media print{#settingsBanner{display:none!important}}
 .modal-foot{display:flex;justify-content:flex-end;margin-top:16px}
 .dltree{overflow-x:auto}
 .dltree ul{list-style:none;margin:0;padding-left:22px}
@@ -2956,6 +2957,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
       <span class="rb-cur" id="rangeLabel"></span>
       <span class="rb-note">Applies to all time-based graphs</span>
     </div>
+    <div class="qbanner" id="settingsBanner" style="display:none" role="status"></div>
     <div class="qbanner" id="qualityBanner" style="display:none" role="status"></div>
     <div id="content" style="display:none">
       <button type="button" id="srcChip" class="srcchip" hidden onclick="openSourceDetails()"><span class="dot" aria-hidden="true"></span><span class="txt" id="srcChipTxt" role="status" aria-live="polite"></span></button>
@@ -5467,6 +5469,7 @@ function render(){
   renderSourceChip();
   renderVisitBanner();
   checkQuality();
+  checkSettings();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
     : 'No statements yet')+(d.statement_count?`<br>updated ${d.generated.replace('T',' ')}`:'');
@@ -5882,6 +5885,16 @@ function renderVisitBanner(){
     el.style.display='';
   } else { el.style.display='none'; if(!prev){try{localStorage.setItem('roost.lastVisit',JSON.stringify(cur));}catch(e){}} }
 }
+// The settings file (goals, to-dos, prospects, notes) was damaged: which copy is in use, and where the damaged one is.
+function settingsNotice(n){
+  if(!n)return '';
+  const kept=n.saved?' The damaged file was kept as '+n.saved+' in your Roost folder.':'';
+  if(n.kind!=='restored')return 'Your settings file was damaged and there was no copy of it yet, so goals, to-dos and notes start fresh.'+kept;
+  const at=new Date(n.at);
+  return 'Your settings file was damaged. Roost is using its own copy from '+at.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' at '
+    +at.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'. Check your newest to-dos and notes; an AI key has to be entered again.'+kept;
+}
+function checkSettings(){ const b=$('#settingsBanner'), t=settingsNotice(DATA&&DATA.settings_notice); if(b){ b.textContent=t; b.style.display=t?'block':'none'; } }
 // Parse-quality banner (HiStak's checkQuality): statements that parsed with low or medium confidence, from the
 // same per-statement checks as the Review page (parser.assessQuality via DATA.review), so it follows the book picker
 // and works the same in Roost Mobile and on Android. Hidden when every statement parsed cleanly.

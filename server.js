@@ -51,6 +51,8 @@ const apps = require('./apps.js');
 const plan = require('./plan.js');
 const localsecrets = require('./localsecrets.js');
 const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
+const { writeFileAtomic, retry } = require('./safestore.js');   // never a half-written file
+const { settingsFile } = require('./settingsfile.js');   // config.json, its daily copies, and what to do when it's damaged
 
 // ---- /api/data cache (datacache.js; the same file as HiStak's) ----
 // The built data (and the phone-sync file) for this computer, kept in memory only, keyed by everything it depends
@@ -92,7 +94,7 @@ function upsertEnvVar(key, value) {
     lines = lines.filter(l => l.trim().split('=')[0].trim() !== key);
     if (value !== null && value !== undefined) lines.push(key + '=' + value);
     const out = lines.filter((l, i) => !(l === '' && i === lines.length - 1)).join('\n') + '\n';
-    fs.writeFileSync(p, out);
+    writeFileAtomic(p, out);
   } catch {}
 }
 const ROOT = path.dirname(HERE);              // the Commissions folder
@@ -105,15 +107,11 @@ const PORT = process.env.PORT || 5000;
 const PARSE_VERSION = 10;
 
 // ---- user configuration (downline roster, MA thresholds) ----
+const SETTINGS = settingsFile(CONFIG_FILE);
 function loadConfig() {
-  try {
-    const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
-    return cfg && typeof cfg === 'object' ? cfg : {};
-  } catch (e) {
-    if (e.code !== 'ENOENT') console.warn('config.json is not valid JSON — using defaults:', e.message);
-    return {};
-  }
+  return SETTINGS.load();
 }
+function saveConfig(cfg) { SETTINGS.save(cfg); }
 
 // ---- where the year folders (2024/, 2025/, ...) live ----
 // Configurable via config.json "statements_dir" (resolved relative to this app
@@ -139,7 +137,7 @@ function statementsDir() {
 // ---- disk-backed mtime cache: path -> {mtime, rec} ----
 let CACHE = {};
 try { CACHE = JSON.parse(fs.readFileSync(CACHE_FILE, 'utf8')); } catch { CACHE = {}; }
-function saveCache() { try { fs.writeFileSync(CACHE_FILE, JSON.stringify(CACHE)); } catch {} }
+function saveCache() { try { writeFileAtomic(CACHE_FILE, JSON.stringify(CACHE)); } catch {} }
 
 // ---- Roost Mobile sync file ----
 // When config.json sets "mobile_sync_dir" (e.g. a Google Drive for desktop folder), every scan
@@ -177,7 +175,7 @@ function mobileSyncGzip(recs, config) {
 }
 function writeMobileSync(records) {
   const cfg = loadConfig();
-  if (!cfg.mobile_sync_dir) return;
+  if (!cfg.mobile_sync_dir || !SETTINGS.known()) return;
   try {
     const dir = path.resolve(HERE, cfg.mobile_sync_dir);
     if (!fs.existsSync(dir)) { console.warn('  Mobile sync: folder not found -', dir); return; }
@@ -226,19 +224,23 @@ function loadStatements() {
     catch { continue; }
     for (const f of files) {
       const full = path.join(folder, f);
-      let mtime;
-      try { const st = fs.statSync(full); mtime = st.mtimeMs; sig.push(full + '\t' + mtime + '\t' + st.size); } catch { continue; }
+      let mtime, size;
+      try { const st = fs.statSync(full); mtime = st.mtimeMs; size = st.size; sig.push(full + '\t' + mtime + '\t' + st.size); } catch { continue; }
       const cached = CACHE[full];
       let rec;
-      if (cached && cached.mtime === mtime && cached.v === PARSE_VERSION) {
+      if (cached && cached.mtime === mtime && cached.v === PARSE_VERSION && (cached.size === undefined || cached.size === size)) {
         rec = cached.rec;
       } else {
+        // Open in another program or still being copied: not remembered, so the next look reads it again.
+        let buf;
+        try { buf = retry(() => fs.readFileSync(full)); }
+        catch (e) { sig.push(full + '\tnot read'); skipped.push({ file: f, reason: 'could not be opened: ' + e.code }); continue; }
         try {
-          rec = parsePdfBuffer(fs.readFileSync(full), f);
+          rec = parsePdfBuffer(buf, f);
         } catch (e) {
           rec = { file: f, error: String((e && e.message) || e) };
         }
-        CACHE[full] = { mtime, v: PARSE_VERSION, rec };
+        CACHE[full] = { mtime, size, v: PARSE_VERSION, rec };
         dirty = true;
       }
       if (!rec.error && rec.date) records.push(rec);
@@ -490,7 +492,7 @@ function handleUpload(req, res) {
       for (let i = 2; i <= 20; i++) candidates.push(`${desiredBase} (${i}).pdf`);
       const name = candidates.find(n => !fs.existsSync(path.join(dir, n))) || `${desiredBase}-${Date.now()}.pdf`;
 
-      fs.writeFileSync(path.join(dir, name), buf);
+      writeFileAtomic(path.join(dir, name), buf);
       return sendJson(res, 200, { status: 'filed', name: origName, filed: name, year: Y,
         message: `Filed as ${Y}/${name}${rec.holder ? ` (${rec.holder})` : ''}`, quality: assessQuality(rec) });
     } catch (e) {
@@ -595,7 +597,7 @@ function handleDownlineOverrides(req, res) {
       const cfg = loadConfig();
       cfg.downline_include = clean(o.include);
       cfg.downline_exclude = clean(o.exclude);
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', include: cfg.downline_include, exclude: cfg.downline_exclude });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -620,7 +622,7 @@ function handleDownlineHierarchy(req, res) {
       }
       const cfg = loadConfig();
       cfg.downline_parents = parents;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', parents });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -641,7 +643,7 @@ function handleAiKey(req, res) {
       const cfg = loadConfig();
       const key = String(o.ai_key == null ? '' : o.ai_key).trim();
       if (key) cfg.ai_key = key.slice(0, 200); else delete cfg.ai_key;   // empty clears it
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', configured: !!cfg.ai_key || !!process.env.ANTHROPIC_API_KEY });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -763,7 +765,7 @@ function handleDismissGap(req, res) {
         else if (!list.includes(key)) list.push(key);
       }
       cfg.dismissed_gaps = list.slice(0, 1000);
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', dismissed_gaps: cfg.dismissed_gaps });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -785,7 +787,7 @@ function handleCarrierMap(req, res) {
         .map(m => ({ kw: String(m.kw).slice(0, 40), name: String(m.name).slice(0, 60) }))
         .slice(0, 100) : [];
       cfg.carrier_map = map;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', carrier_map: map });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -809,7 +811,7 @@ function handleGoals(req, res) {
       if (!isFinite(net) || net < 0) { delete goals[year]; }         // clearing the goal
       else { goals[year] = { net: Math.round(net) }; }
       cfg.goals = goals;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', goals });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -836,7 +838,7 @@ function handleExpenses(req, res) {
       for (const k of KEYS) { const n = Number(src[k]); if (isFinite(n) && n > 0) { clean[k] = Math.round(n); any = true; } }
       if (any) all[year] = clean; else delete all[year];
       cfg.expenses = all;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', expenses: all });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -897,7 +899,7 @@ function handleProfile(req, res) {
         }
       }
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', profile });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -919,7 +921,7 @@ function handleReferrals(req, res) {
       const { state } = referrals.applyAction(profile.referrals, o);
       if (referrals.isEmptyState(state)) delete profile.referrals; else profile.referrals = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok' });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -941,7 +943,7 @@ function handleDisputes(req, res) {
       const { state, id } = disputes.applyAction(profile.disputes, o);
       if (disputes.isEmptyState(state)) delete profile.disputes; else profile.disputes = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -963,7 +965,7 @@ function handleReady(req, res) {
       const { state, id } = ready.applyAction(profile.ready, o);
       if (ready.isEmptyState(state)) delete profile.ready; else profile.ready = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -985,7 +987,7 @@ function handleT65(req, res) {
       const { state, id } = t65.applyAction(profile.t65, o);
       if (t65.isEmptyState(state)) delete profile.t65; else profile.t65 = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1007,7 +1009,7 @@ function handleReviews(req, res) {
       const { state, id, entry } = reviews.applyAction(profile.reviews, o);
       if (reviews.isEmptyState(state)) delete profile.reviews; else profile.reviews = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id, entry: entry || null });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1029,7 +1031,7 @@ function handleProspects(req, res) {
       const { state, id } = prospects.applyAction(profile.prospects, o);
       if (prospects.isEmptyState(state)) delete profile.prospects; else profile.prospects = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1051,7 +1053,7 @@ function handleTodos(req, res) {
       const { state, id, copy, next } = todos.applyAction(profile.todos, o);
       if (todos.isEmptyState(state)) delete profile.todos; else profile.todos = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id, copy: copy || null, next: next || null });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1073,7 +1075,7 @@ function handleSoa(req, res) {
       const { state, id } = soa.applyAction(profile.soa, o);
       if (soa.isEmptyState(state)) delete profile.soa; else profile.soa = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1095,7 +1097,7 @@ function handleLapses(req, res) {
       const { state, id } = lapses.applyAction(profile.lapses, o);
       if (lapses.isEmptyState(state)) delete profile.lapses; else profile.lapses = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1117,7 +1119,7 @@ function handleTouch(req, res) {
       const r = touch.applyAction(profile.touch, o);
       if (touch.isEmptyState(r.state)) delete profile.touch; else profile.touch = r.state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id: r.id || null, n: r.n == null ? null : r.n });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1140,7 +1142,7 @@ function handleApps(req, res) {
       const r = apps.applyAction(profile.apps, o);
       if (apps.isEmptyState(r.state)) delete profile.apps; else profile.apps = r.state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id: r.id || null });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1162,7 +1164,7 @@ function handlePlan(req, res) {
       const { state, id } = plan.applyAction(profile.plan, o);
       if (plan.isEmptyState(state)) delete profile.plan; else profile.plan = state;
       cfg.profile = profile;
-      fs.writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2));
+      saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', id, plans: state.s });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1189,13 +1191,15 @@ function cachedData(holder) {
   // Optional holder "view": combine the personal + LLC books (default) or show just one.
   // Not persisted — it's a per-request lens, so a shared config.json stays untouched.
   const cfg = { ...loadConfig(), holder };
+  const notice = SETTINGS.notice();
   const devAvail = devAvailable(), devOn = devAvail && process.env.DEV_UNLOCKED === '1';
-  const key = dataKey({ what: 'data', statements: records.sig, config: cfg, today: dayStamp(), dev: [devAvail, devOn] });
+  const key = dataKey({ what: 'data', statements: records.sig, config: cfg, today: dayStamp(), dev: [devAvail, devOn], notice });
   const hit = dataCache.get(LOCAL, key);
   if (hit) return { body: hit, cache: 'hit' };
   const token = dataCache.begin(LOCAL);
   const summary = buildSummary(records, cfg);
   summary.dev_available = devAvail;                 // a developer password is set up here
+  if (notice) summary.settings_notice = notice;      // config.json was damaged: the page says so
   summary.dev_unlocked = devOn;                     // persisted dev-messaging state
   const body = Buffer.from(JSON.stringify(summary));
   dataCache.set(token, key, body);
@@ -1209,6 +1213,7 @@ function isWrite(req, url) {
 function handleTailnet(req, res, tp) {
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
   const ok = tailnet.checkTailnetRequest(req, loadConfig());
+  if (!SETTINGS.known()) return sendJson(res, 503, { status: 'error', message: 'Roost on the desktop can’t read its settings file right now. Nothing on this phone changed.' });
   if (!ok.ok) return sendJson(res, ok.code, { status: 'error', message: ok.message });
   if (tp === tailnet.PING_PATH) return sendJson(res, 200, { status: 'ok', app: 'Roost', host: require('os').hostname() });
   const sync = cachedMobileSync();
@@ -1407,7 +1412,7 @@ const server = http.createServer((req, res) => {
           if (dir) { let st = null; try { st = fs.statSync(dir); } catch {} if (!st || !st.isDirectory()) return sendJson(res, 400, { status: 'error', message: 'That folder doesn\u2019t exist: ' + dir }); }
           const raw = loadConfig();
           if (dir) raw.mobile_sync_dir = dir; else delete raw.mobile_sync_dir;
-          fs.writeFileSync(CONFIG_FILE, JSON.stringify(raw, null, 2));
+          saveConfig(raw);
           if (dir) loadStatements();          // scans, then writes roost-sync.json.gz into the folder
           return sendJson(res, 200, { status: 'ok', ...info() });
         } catch (e) { return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) }); }
@@ -1416,6 +1421,7 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/mobile-sync') {
       const sync = cachedMobileSync();
+      if (!SETTINGS.known()) return sendJson(res, 503, { status: 'error', message: 'Roost can’t read its settings file right now. Try again in a moment.' });
       if (!sync.count) return sendJson(res, 404, { status: 'error', message: 'No statements yet. Add your statement PDFs first.' });
       res.writeHead(200, {
         'Content-Type': 'application/gzip',
