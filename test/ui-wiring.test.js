@@ -370,7 +370,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDateSrc = html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
-  const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', [fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
+  const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', ['const askItems=()=>[],askTries=()=>[];', fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
     html.match(/let _srchIdx=null,_srchFor=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
     one('recentClients'), one('rememberClient'), one('cmdkClientItem'), fnSrc('cmdkResults')].join('\n')
     + '; return { srchWords, srchDist, srchWord, clientSearch, cliState, srchDate, recentClients, rememberClient, cmdkResults };');

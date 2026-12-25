@@ -33,8 +33,10 @@
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "fe669b8bbcff0e41702826e46d4d988c",
+  "askbook.js": "bcaefe0ac862f5a1114a81306812b056",
   "lite.js": "48609472433547712b6c067e5cd68dca",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
+  "test/askbook.test.js": "93741c96f647176ecdde051ba41b44b7",
   "test/touch.test.js": "fc6c0ff3410574e0f28b40e93b3d7ac0",
   "test/callmode.test.js": "6f8762a959ef0c85e36b949690f0dd11",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
@@ -44,7 +46,7 @@
   "test/soa.test.js": "703a44a9761e9b04023e32378a0da70b",
   "test/agenda-page.test.js": "b57a0b0f1b5d55b0f47d7653088fc508",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "7dcd0f2d9e4d53fbb141400c4f26bfac",
+  "test/money-edges.test.js": "a11c4c9da7979cea76f2a67754032b76",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
   "test/fixtures/row-lists.js": "14e61b056817149e01f7dc8c35e4ebb5",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
@@ -71,7 +73,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "1e0ebc811aa5a462e2cd03db6b4e993f",
-  "test/parity.test.js": "23f53da9c7b58ef161f3c7acc532366e",
+  "test/parity.test.js": "aa82f60944afc2b9e2d3c63bba107bd2",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "d40c60c24c8fcfc31c1ed990f63f2786",
@@ -86,12 +88,14 @@
   "scope of appointment view": "f55ab4d84314e851708d5658a8e8e420",
   "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
   "most CMS allows CSS": "9f892c02c3276857d98495d86f38262e",
+  "ask your book script": "24255a8b3d3877d54981660c96b3369e",
+  "ask your book CSS": "1e640ce40fc5cd0ef7bbc38618c8844f",
   "nav pins script": "d07dbbd55fbbaa828241a173fa711c93",
   "nav pins CSS": "52ce880204993df97f78ec4c67d76d7c"
  },
  "sections": {
   "agenda": {
-   "digest": "11aa4a575a04db06593c6097edfb5d76",
+   "digest": "c2802611f72009df0ce75bf8d6237d51",
    "figures": {
     "count": 119,
     "late": 25,
@@ -127,10 +131,13 @@
    }
   },
   "audit": {
-   "digest": "7eb48167f7708bff00c9087d4bac3464"
+   "digest": "58967e385c8df98d9283eb94ff647c94"
   },
   "bonuses": {
    "digest": "8c5c8624d23a32d3cc24b8885a51afba"
+  },
+  "book_split": {
+   "digest": "f015d3692dd5cad0468541d1c3c4ca51"
   },
   "carrier_check": {
    "digest": "0ffda4d3fabcd4cda0533e21979b8dbf",
@@ -165,7 +172,7 @@
    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5"
   },
   "carrier_series": {
-   "digest": "5a1b244fb916a51604bf7ca19f015714"
+   "digest": "56b85ff3dc21ddfbcf03bafb134c0ce0"
   },
   "carriers_unknown": {
    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5"
@@ -203,10 +210,10 @@
    }
   },
   "changes": {
-   "digest": "f64ba5480e4f8d155c5acb18893b17f3"
+   "digest": "eff5441e05e8367461a74bd08a95ef9a"
   },
   "chargebacks": {
-   "digest": "21ff4a4a295241cea03fcb734f1de0ae",
+   "digest": "72f31aa2b535436b9d466d74be6fe66b",
    "figures": {
     "total": -5669,
     "count": 20,
@@ -215,17 +222,17 @@
    }
   },
   "clients": {
-   "digest": "223cd8387b372574c6e810a7b6183e0d",
+   "digest": "68bd40d12e5b8cff1e38d998db237738",
    "figures": {
     "count": 120,
-    "avg_net": 2173.47
+    "avg_net": 2177.34
    }
   },
   "convention": {
    "digest": "02b83927b4f6e62f89e13d05a4d176c5"
   },
   "cumulative_by_year": {
-   "digest": "ccb379cf39ddd27d6f7e28ca815fb114"
+   "digest": "5f245d9600309e801257b5a124d0b5ad"
   },
   "disputes": {
    "digest": "e484a324350eced5a5e7db76741ecaa9",
@@ -250,32 +257,32 @@
    }
   },
   "downline": {
-   "digest": "a3185601d939ec7f15bcdaaab8bbfe21",
+   "digest": "c4c29447b13f82849d14206e4b64a02a",
    "figures": {
     "advances": 211356,
-    "residual": 55129.23,
+    "residual": 55593.23,
     "chargebacks": -5669,
-    "net": 260816.23,
-    "count": 3215
+    "net": 261280.23,
+    "count": 3231
    }
   },
   "expenses": {
    "digest": "74866238595966b3bb131acd37f10ef7"
   },
   "followups": {
-   "digest": "71b0eccd23742312510783f556cb5101"
+   "digest": "a548ff70e2b2bcb172892ae0088451df"
   },
   "forecast": {
-   "digest": "c0cc294b7aa7a6dc14f65a9540ee9fae"
+   "digest": "3a4831e137e355493410d12b198c9f8a"
   },
   "goals": {
    "digest": "64c626d179a9acf88af6bbc2772e9e12"
   },
   "growth": {
-   "digest": "ef7897a58ad48c24ce005f3af429dba2"
+   "digest": "e9deb6803a81c34cf7c2c357bd503542"
   },
   "health": {
-   "digest": "821925938035fb657fa21b3cd2057768"
+   "digest": "2af3d3b573a0c249713134cfab9179f4"
   },
   "holder_view": {
    "digest": "64698a3b4267b27c66925cf91c7590f4"
@@ -284,7 +291,7 @@
    "digest": "27061526d6050b98efb9b9831d968442"
   },
   "insights": {
-   "digest": "721725c42ce8887cfad91fe0d1d8cdba"
+   "digest": "a8781614a40ee94b21592baa3ab743f7"
   },
   "lapses": {
    "digest": "42e71bab961f796319677e372358845e",
@@ -306,19 +313,19 @@
    }
   },
   "ledger": {
-   "digest": "dafed3e68e46883f0ced5d4e56df9124"
+   "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
   },
   "monthly": {
-   "digest": "c8d4de1b9ea657a2c3e7dca96eb4d9bc",
+   "digest": "00f0c8d2439711a875f5b525b25bb02e",
    "figures": {
     "months": 26,
-    "net": 260816.23,
+    "net": 261280.23,
     "last": [
      "2026-11",
-     12868.9
+     12897.9
     ]
    }
   },
@@ -352,11 +359,11 @@
    ]
   },
   "paycal": {
-   "digest": "f9c3556ca5b395131751dd4ba506a628",
+   "digest": "6d060b0a3b5075a4e042a272230fc4c9",
    "figures": {
     "totals": {
-     "paid": 2269.9,
-     "expected": 3618.41,
+     "paid": 2298.9,
+     "expected": 3647.41,
      "to_come": 1348.51,
      "late": {
       "count": 1,
@@ -371,7 +378,7 @@
      "next_month": {
       "key": "2026-12",
       "label": "Dec 2026",
-      "expected": 3809.45,
+      "expected": 3838.45,
       "count": 5
      }
     },
@@ -387,33 +394,33 @@
    "digest": "4531ba8bc2c691c473d71c0b50413672"
   },
   "plan": {
-   "digest": "98f58839850a0cb6b85eddede25c4fd3",
+   "digest": "a74e4debbc4c13753320bd5a333b0689",
    "figures": {
     "book": {
-     "monthly": 4288.2,
-     "in_force": 218,
+     "monthly": 4317.2,
+     "in_force": 219,
      "pipeline": 34
     },
     "scenarios": [
      [
       "Steady year",
-      149161.51,
-      149161.51,
+      149512.78,
+      149512.78,
       {
-       "book": 57647.38,
+       "book": 57991.71,
        "first": 83102,
-       "renew": 9713.05,
+       "renew": 9719.99,
        "cb": -1300.92
       }
      ],
      [
       "Big AEP",
-      425269.08,
-      172848.19,
+      425998.87,
+      173201.2,
       {
-       "book": 113506.93,
+       "book": 114181.82,
        "first": 245237,
-       "renew": 71470.32,
+       "renew": 71525.22,
        "cb": -4945.17
       }
      ]
@@ -421,17 +428,17 @@
    }
   },
   "policies": {
-   "digest": "1a1f75f0b942fa432a9be7ee07bfec1a",
+   "digest": "a857209292d64b697c71001b60149841",
    "figures": {
-    "count": 232,
-    "total": 55129.23
+    "count": 233,
+    "total": 55593.23
    }
   },
   "products": {
-   "digest": "00790821f911798ad59b6f702541ad42"
+   "digest": "78e397393d868b59b366f3e8c03b28cf"
   },
   "projections": {
-   "digest": "969b795edf668f30feb5656f9fff45d9"
+   "digest": "19ec9cd3d7381149c9bbb69edf82a5c6"
   },
   "prospects": {
    "digest": "2e051fb89f62f9c10ae247d80a2ce77f",
@@ -461,7 +468,7 @@
    }
   },
   "rates": {
-   "digest": "c4fa424df66f68eaa9b88c5de85db5f4",
+   "digest": "baae935432bf88d4322d927660f1e7f6",
    "figures": {
     "total": {
      "lines": 9,
@@ -477,7 +484,7 @@
    }
   },
   "ready": {
-   "digest": "e4d6f0343e37d7b1c787ac29724a483b",
+   "digest": "0cb3b054cec75fa71e9d6ce7e37bb69d",
    "figures": {
     "carriers": 3,
     "certified": 2,
@@ -498,7 +505,7 @@
    "digest": "fbb4d32783487a30e1d7694afecc6e0e"
   },
   "referrals": {
-   "digest": "aeee4730dd916f57f34b0874a87c6d56",
+   "digest": "351b07eb5c4544e9bdf10ab7339b818f",
    "figures": {
     "clients": 120,
     "referred": 10,
@@ -519,19 +526,19 @@
    }
   },
   "residual_by_carrier": {
-   "digest": "98427cc42e6f4f99cb3984f8bb75e25e",
+   "digest": "93843248c321bae040f2983fdfc08897",
    "figures": [
     [
      "Humana",
      17334.18
     ],
     [
-     "Aetna",
-     12185.1
+     "UnitedHealthcare",
+     12620.96
     ],
     [
-     "UnitedHealthcare",
-     12156.96
+     "Aetna",
+     12185.1
     ],
     [
      "Mutual of Omaha",
@@ -544,12 +551,12 @@
    ]
   },
   "retention": {
-   "digest": "4f905e513a1d8ac6f3c88ba88868a138",
+   "digest": "00d0894e57dba5aa39972742144525d2",
    "figures": {
     "policies": 325,
-    "active": 208,
+    "active": 209,
     "lapsed": 19,
-    "no_residual": 85,
+    "no_residual": 84,
     "persistency": 0.92,
     "persistency_raw": 0.87,
     "clawback": -5669,
@@ -564,7 +571,7 @@
    "digest": "5efad39e9caf01e449d31635020d8304"
   },
   "reviews": {
-   "digest": "a7180713236c4847e37c9a4a6bd937e9",
+   "digest": "0ef3aaca9a7063907ebda98ccb6ce81b",
    "figures": {
     "clients": 107,
     "reviewed": 67,
@@ -577,8 +584,8 @@
     "due_now": 3,
     "open": 40,
     "pct": 63,
-    "residual": 50237.95,
-    "residual_open": 18575.13,
+    "residual": 50615.99,
+    "residual_open": 18771.11,
     "by_outcome": {
      "kept": 58,
      "changed": 5,
@@ -601,14 +608,14 @@
    "digest": "119671bed70923e5e9f11137ff0583ea"
   },
   "runrate": {
-   "digest": "a8d48e7830df092de07325c02181c233",
+   "digest": "478fd29dbe23c749cd869d676b216d9e",
    "figures": {
-    "monthly": 3889.99,
-    "annual": 46648.68
+    "monthly": 3919.09,
+    "annual": 46997.64
    }
   },
   "scorecard": {
-   "digest": "86466c6dda8eb68bf720f08e73a590ee",
+   "digest": "64dd7dba9fb00183d520296ebabd3347",
    "figures": {
     "totals": {
      "carriers": 6,
@@ -617,7 +624,7 @@
      "fine": 0,
      "watch": 1,
      "new": 1,
-     "residual_year": 50237.95,
+     "residual_year": 50615.99,
      "at_risk": 63356.37,
      "written_12": 167,
      "best": {
@@ -627,7 +634,7 @@
      },
      "top": {
       "carrier": "Humana",
-      "share": 30.01,
+      "share": 29.79,
       "residual_year": 15077.62
      }
     },
@@ -672,16 +679,16 @@
    }
   },
   "seasons": {
-   "digest": "cdc2b614757f047947a14d2939fa9ef8",
+   "digest": "47947d4a8ea97d66e6a17f2e85f0b39f",
    "figures": {
     "seasons": 6
    }
   },
   "series": {
-   "digest": "ae5706042d999ca19a6bfe6b6e3e0946"
+   "digest": "6e48c595d6a4984da5581ee0c643f21f"
   },
   "soa": {
-   "digest": "f0bdddb7641b4da7fe4b15d155877fad",
+   "digest": "fdfeb22fff48e22c7e2d87f0d3c5c6e6",
    "figures": {
     "on_file": 8,
     "people": 7,
@@ -743,7 +750,7 @@
    "digest": "46b68ac1696c3870d537f376868d9402"
   },
   "tax_years": {
-   "digest": "83164d731e3fe16d1660f5e24c949a36",
+   "digest": "05b510633e3d368d6f152fb0060bcd28",
    "figures": [
     [
      2024,
@@ -763,12 +770,12 @@
     ],
     [
      2025,
-     113195.15,
+     113340.15,
      [
       24994.62,
       17896.82,
-      21019.33,
-      49284.38
+      21048.33,
+      49400.38
      ],
      [
       "2025-04-15",
@@ -779,12 +786,12 @@
     ],
     [
      2026,
-     116541.16,
+     116860.16,
      [
-      32290.52,
-      21303.04,
-      33451.02,
-      29496.58
+      32377.52,
+      21390.04,
+      33538.02,
+      29554.58
      ],
      [
       "2026-04-15",
@@ -807,7 +814,7 @@
    }
   },
   "touch": {
-   "digest": "f43b3a8c0c83c77fa6c29894ce896006",
+   "digest": "fcef7e3054a7244b46e9769bd9f2fe91",
    "figures": {
     "clients": 115,
     "with_birthday": 93,
@@ -836,18 +843,18 @@
    }
   },
   "trips": {
-   "digest": "d9f642ee904795e9a797fabd17a7d90d"
+   "digest": "fca9fd857751ef437bc3bd422759641c"
   },
   "value": {
-   "digest": "2dacb60b9734617016a174123c802949",
+   "digest": "5817b9e5f5f3bd6b65f695e140fcf2d6",
    "figures": {
-    "residual_annual": 46648.68,
-    "inforce_policies": 208,
-    "book_value_mid": 137277.84
+    "residual_annual": 46997.64,
+    "inforce_policies": 209,
+    "book_value_mid": 138229.09
    }
   },
   "years": {
-   "digest": "5ab2a12ed4ba03e2d1d2048d8ff25017",
+   "digest": "86f0ee095947bbf7cbdc42955e188c95",
    "figures": [
     [
      2024,
@@ -862,19 +869,19 @@
      2025,
      53,
      99341,
-     17353.15,
+     17498.15,
      -3499,
      0,
-     113195.15
+     113340.15
     ],
     [
      2026,
      46,
      81222,
-     37489.16,
+     37808.16,
      -2170,
      0,
-     116541.16
+     116860.16
     ]
    ]
   }

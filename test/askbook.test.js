@@ -1,0 +1,242 @@
+'use strict';
+// Ask your book (askbook.js and its page block, the same in Roost and HiStak): a question in plain words gets the right
+// number, and a question it can't answer gets none.
+//   1. a small made-up book, every answer worked out by hand
+//   2. the demo book: every month, quarter, carrier and product line asked in words, against sums taken straight from
+//      the statements' lines (not from the summary the page reads)
+//   3. a word it doesn't know, put anywhere in a good question, makes it say so instead of answering another question
+//   4. the page: Search and the box on Insights show it, escaped, and leave ordinary searches alone
+// Synthetic data only. Run: node test/askbook.test.js
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const ROOT = path.join(__dirname, '..');
+const A = require('../askbook.js');
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+
+// ---- 1. by hand -----------------------------------------------------------------------------------------------------
+// Two carriers, three clients, statements on Wednesdays from Nov 5 2025; today is Friday Mar 20 2026.
+const MA = 'Medicare Advantage', MS = 'Med Supp', AN = 'Annuity';
+//        date          carrier  family new  resid  cb   client
+const LINES = [
+  ['2025-11-05', 'Acme Health', MA, 300, 0, 0, 'MARCH, JUNE'], ['2025-12-03', 'Acme Health', MA, 0, 25, 0, 'MARCH, JUNE'],
+  ['2025-12-03', 'Bluebird', MS, 200, 0, 0, "O'NEIL, PAT"], ['2026-01-07', 'Bluebird', MS, 0, 20, 0, "O'NEIL, PAT"],
+  ['2026-01-07', 'Acme Health', MA, 0, 25.5, 0, 'MARCH, JUNE'], ['2026-01-14', 'Bluebird', AN, 1000, 0, 0, 'MARCH, JUNE'],
+  ['2026-02-04', 'Acme Health', MA, 0, 25.5, 0, 'MARCH, JUNE'], ['2026-02-04', 'Bluebird', MS, 0, 20, 0, "O'NEIL, PAT"],
+  ['2026-02-11', 'Acme Health', MA, 400, 0, 0, 'LEE, ANN'], ['2026-03-04', 'Acme Health', MA, 0, 25.5, -400, 'LEE, ANN'],
+  ['2026-03-11', 'Bluebird', MS, 0, 20, 0, "O'NEIL, PAT"],
+];
+const uniq = l => [...new Set(l)], add = (l, f) => Math.round(l.reduce((s, x) => s + f(x), 0) * 100) / 100;
+function splitOf(lines) {
+  const dates = uniq(lines.map(l => l[0])), carriers = uniq(lines.map(l => l[1])), families = uniq(lines.map(l => l[2]));
+  return { dates, carriers, families, rows: lines.map(l => [dates.indexOf(l[0]), carriers.indexOf(l[1]), families.indexOf(l[2]), l[3], l[4], l[5]]) };
+}
+const pol = (carrier, family, status, first_written, advances, residual, chargebacks) => ({ policy: 'P', carrier, family, product: family, status, first_written, advances, residual, chargebacks, net: advances + residual + chargebacks });
+const BOOK = {
+  series: uniq(LINES.map(l => l[0])).map(date => { const l = LINES.filter(x => x[0] === date), a = add(l, x => x[3]), r = add(l, x => x[4]), c = add(l, x => x[5]); return { date, advances: a, residual: r, chargebacks: c, bonus: date === '2026-01-14' ? 50 : 0, net: a + r + c + (date === '2026-01-14' ? 50 : 0) }; }),
+  book_split: splitOf(LINES),
+  chargebacks: { items: [{ date: '2026-03-04', carrier: 'Acme Health', family: MA, client: 'LEE, ANN', amount: -400 }], count_rate: 25, policies_charged_back: 1, policies_written: 4, by_carrier: [{ carrier: 'Acme Health', count_rate: 50, cb_policies: 1, written: 2 }] },
+  clients: { list: [
+    { client: 'MARCH, JUNE', policies: 2, advances: 1300, residual: 101.5, chargebacks: 0, net: 1401.5, last_paid: { date: '2026-03-04', amount: 25.5 }, detail: [pol('Acme Health', MA, 'Yes', '2025-11-05', 300, 101.5, 0), pol('Bluebird', AN, 'No Residual', '2026-01-14', 1000, 0, 0)],
+      history: [{ k: 'written', d: '2025-11-05', a: 300 }, { k: 'residual', d: '2025-12-03', e: '2026-03-04', a: 101.5 }, { k: 'written', d: '2026-01-14', a: 1000 }] },
+    { client: "O'NEIL, PAT", policies: 1, advances: 200, residual: 60, chargebacks: 0, net: 260, last_paid: { date: '2026-03-11', amount: 20 }, detail: [pol('Bluebird', MS, 'Yes', '2025-12-03', 200, 60, 0)], history: [] },
+    { client: 'LEE, ANN', policies: 1, advances: 400, residual: 0, chargebacks: -400, net: 0, last_paid: { date: '2026-03-04', amount: -400 }, detail: [pol('Acme Health', MA, 'No', '2026-02-11', 400, 0, -400)], history: [] },
+    { client: 'LEE, BO', policies: 0, advances: 0, residual: 0, chargebacks: 0, net: 0, detail: [], history: [] },
+  ] },
+  policies: [{ client: 'MARCH, JUNE', 2025: 25, 2026: 76.5, total: 101.5 }],
+  paycal: { current: '2026-03', next_statements: ['2026-03-18', '2026-03-25'], carriers: [
+    { carrier: 'Acme Health', when: 'Once a month, usually the 1st–7th', usual: 25.5, status: 'paid', last_paid: { date: '2026-03-04', amount: 25.5 }, next: { from: '2026-04-01', to: '2026-04-07' }, next_month: 25.5 },
+    { carrier: 'Bluebird', when: 'Every week', usual: 20, status: 'late', last_paid: { date: '2026-03-11', amount: 20 }, next: { from: '2026-03-18', to: '2026-03-18' }, next_month: 20 }] },
+  projections: { current_year: 2026, residual_annual: 546, net_annual: 5000, net_ytd: 1212 }, forecast: { projection_band: { low: 4000, high: 6000, year: 2026 } },
+  value: { residual_annual: 546, monthly_residual: 45.5, book_value: { low: 1000, mid: 1500, high: 2000 } },
+  retention: { totals: { persistency: 0.67, active: 2, lapsed: 1 } }, cbwatch: { totals: { at_risk: 500, expected: 60, policies: 2, safe_30: 100 } },
+  lapses: { lapses: [{ client: 'LEE, ANN', carrier: 'Acme Health', family: MA, ended: '2026-03-04', status: 'open' }, { client: "O'NEIL, PAT", carrier: 'Bluebird', family: MS, ended: '2026-03-01', status: 'saved' }], by_year: [{ year: 2024, policies: 3, residual_year: 90, clawed: 200 }] },
+  followups: { counts: { open: 2 }, items: [{ client: 'LEE, ANN', status: 'open', due: '2026-03-25' }, { client: "O'NEIL, PAT", status: 'open', due: '2026-03-21' }, { client: 'LEE, BO', status: 'done', due: '2026-03-01' }] },
+  t65: { people: [{ name: 'Sam Test', turns65: '2026-04' }, { name: 'Kim Test', turns65: '2026-12' }, { name: 'Old Test', turns65: '2026-01' }, { name: 'In Test', turns65: '2026-04', enrolled: '2026-03' }] },
+  touch: { clients: [{ client: "O'NEIL, PAT", name: "Pat O'Neil", b: '03-25', phone_fmt: '(303) 555-0101' }, { client: 'MARCH, JUNE', name: 'June March', b: '01-10', phone_fmt: '(303) 555-0102' }] },
+};
+const T = '2026-03-20', Q = q => A.ask(q, BOOK, { today: T });
+const is = (q, head, value, more) => { const r = Q(q); ok(r && r.kind !== 'unsure', `answered: ${q} (${r && r.words})`); eq(r.head, head, q); if (value !== undefined) eq(r.value, value, q + ' (value)'); for (const k in more || {}) eq(r[k], more[k], `${q} (${k})`); return r; };
+const row = (r, l) => (r.rows.find(x => x.l === l) || {}).v;
+
+// money: 1,000 + 400 new, 25.50*3 + 20*3 residual, -400 back, 50 bonus = 1,186.50 this year
+let r = is('How much did I make this year?', '$1,186.50', 1186.5, { view: 'overview', asks: true });
+eq([row(r, 'New business'), row(r, 'Residuals'), row(r, 'Chargebacks'), row(r, 'Bonuses and other'), r.note], ['$1,400.00', '$136.50', '-$400.00', '$50.00', '6 statements, Jan 7 to Mar 11, 2026.'], 'what it is made of, and what it was read from');
+is('what did I earn in total', '$1,711.50', 1711.5);                 // plus 300 + 25 + 200 in 2025
+is('how much did I make last year', '$525.00', 525);
+is('income in december', '$225.00', 225, { line: 'Take-home pay in December 2025' });   // the last December, not the next one
+is('how much did acme pay me in 2026', '$76.50', 76.5, { line: 'Paid by Acme Health this year so far' });
+is('acme residuals february', '$25.50', 25.5);
+is('Bluebird med supp residuals this year', '$60.00', 60);
+is('how much annuity new business this quarter', '$1,000.00', 1000);
+is('how much did i sell in january', '$1,000.00', 1000);
+is('residuals since february', '$91.00', 91);                        // 25.50 + 20 + 25.50 + 20
+is('residuals before december', '$0.00', 0);
+is('how much did i make between january and february', '$1,541.00', 1541);
+is('how much did I make on 1/14', '$1,050.00', 1050);
+is('how much did i make in the last 30 days', '-$354.50', -354.5);    // Feb 19 on: 25.50 - 400 + 20
+is('how much was my last check', '$20.00', 20);
+is('chargebacks this year', '-$400.00', -400);
+is('how much did I lose to chargebacks from acme', '-$400.00', -400);
+is('how much bonus did i get this year', '$50.00', 50);
+is('how much is medicare paying me', '$136.50', 136.5); // no annuity: 400 + 136.50 - 400
+is('how much did i make in may', 'No statements then', null, { line: 'Your statements start Nov 5, 2025' });
+is('how much did i make last week', '$20.00', 20);
+is('how much did i make this week', 'Nothing yet', null, { kind: 'none', line: 'No statement yet this week' });
+is('how much did i make in 2023', 'No statements then', null);
+is('How much did I make in 2025?', '$525.00', 525, { note: '2 statements, Nov 5 to Dec 3, 2025. Your statements start Nov 5, 2025.' });
+is('how much more did i make in january than december', 'Up 387%', 870.5); // 1,095.50 against 225
+// "march" the month against June March the person
+is('how much did i make in march', '-$354.50', -354.5);
+is('how much did June March pay me', '$1,401.50', 1401.5, { client: 'MARCH, JUNE' });
+is('how much did june march pay me this year', '$1,076.50', 1076.5);   // the annuity and three residuals
+is('how much did oneil pay me', '$260.00', 260, { client: "O'NEIL, PAT" });
+is("what is Pat O'Neil's phone number?", '(303) 555-0101');
+is("when is pat o'neil's birthday", 'March 25');
+is("when did o'neil last pay", 'Mar 11, 2026');
+is('when did i write june march', 'Nov 5, 2025', '2025-11-05');
+is('what plans does june march have', '1 active policy', 1); eq(Q('what plans does june march have').rows.map(x => x.v), ['since Nov 2025', 'paid once, Jan 2026'], 'each policy and since when');
+is('how much did lee pay me', '2 clients', undefined, { kind: 'which' });
+// counts
+is('how many policies did i write this year', '2 policies', 2);
+is('how many annuities have i sold', '1 policy', 1);
+is('who did i write in december', '1 policy', 1); eq(Q('who did i write in december').rows[0].client, "O'NEIL, PAT", 'and who');
+is('how many active policies do i have', '2 policies', 2);
+is('how many clients do i have', '2 clients', 2);
+is('how many clients have bluebird', '1 client', 1);
+is('who has an annuity', '1 client', 1);                               // pays once: counted though it has no residual
+is('who does not have a med supp', '1 client', 1); eq(Q('who does not have a med supp').rows[0].client, 'MARCH, JUNE', 'the one without');
+is('how many new clients did i get this year', '1 new client', 1);
+is('who left this year', '1 client', 1);                               // the saved one didn't leave
+is('how many policies lapsed in 2024', '3 policies', 3);
+is('who got charged back', '1 chargeback', 1);
+is('what percent of policies get charged back', '25%', 25);
+is('how many statements this year', '6 statements', 6);
+// carriers and dates
+is('when does acme pay', 'Apr 1 to Apr 7', '2026-04-01');
+is('when does bluebird pay next', 'Late');
+is('did acme pay in february', 'Yes', 25.5 + 400);
+is('did bluebird pay in november', 'No', 0);
+is('who is late', '1 carrier', 1);
+is('when is my next statement', 'Mar 25', '2026-03-25');                // the 18th has gone by
+is('which carrier pays me the most', 'Bluebird', 1260);                 // 200 + 1,000 + 60; Acme 700 + 101.50 - 400
+is('acme vs bluebird this year', 'Bluebird', 1060);
+is('income by carrier this year', '$1,136.50', 1136.5);
+// ranks and averages
+is('what was my best month', 'January 2026', 1095.5);
+is('what was my worst month', 'December 2025', 225);                    // November (the first) and March (not over) are not whole
+is('how much do i make a month on average', '$770.50', 770.5);          // January 1,095.50 and February 445.50
+is('biggest chargeback', '-$400.00', -400);
+is('who are my top clients', 'June March', 1401.5);
+// this against last: the same weeks a year apart, or nothing to compare
+is('am i up or down from last year', 'Nothing to compare', null);
+// one page's answers
+is('what is my book worth', 'About $1,500', 1500);
+is('what am i on track to make this year', 'About $5,000', 5000);
+is('how much will i make next month', 'About $46', 45.5);
+is('what is my retention', '67%');
+is('how much could still be charged back', '$500.00', 500);
+is('who should i call', '2 follow-ups', 2); eq(Q('who should i call').rows.map(x => x.client), ["O'NEIL, PAT", 'LEE, ANN'], 'the soonest first');
+is('who turns 65 next month', '1 person', 1);
+is('who is turning 65 in december', '1 person', 1);
+is('whose birthday is next week', '1 birthday', 1);
+is('birthdays in january', '1 birthday', 1); eq(Q('birthdays in january').line, 'In January 2027', 'a birthday month is the next one');
+// typed as people type
+is('How mcuh did I maek this yaer', '$1,186.50', 1186.5);
+is('RESIDAULS FROM ACME, FEBURARY', '$25.50', 25.5);
+is('what’s my income ytd?', '$1,186.50', 1186.5);
+
+// not answered: never a number for a question that wasn't asked
+for (const q of ['how much did zebra pay me', 'how much tax do i owe', 'how many clients do i have in florida', 'what changed this month', 'how much did june march pay me in february', 'why is the sky blue', 'acme', 'march',
+  'how many active policies did i have last year', 'how much did i make except acme', 'who called me', 'how much will i make in annuities next month', 'who left in december 2024', 'how much bonus from acme', 'residuals and chargebacks this year'])
+  eq((Q(q) || { kind: 'unsure' }).kind, 'unsure', 'not answered: ' + q);
+eq(Q('how much did zebra pay me').words, ['zebra'], 'and it says which word it was');
+for (const q of ['', ' ', '?', '...', null, undefined, '<b>', '((((', 'a'.repeat(5000)]) { const x = A.ask(q, BOOK, { today: T }); ok(x === null || x.kind === 'unsure', 'nothing to answer'); }
+eq([A.ask('how much did i make', null), A.ask('how much did i make', {}), A.ask('how much did i make', { series: [] })], [null, null, null], 'no book yet');
+
+// periods, on their own
+const P = (q, last) => A.periods(q, T, last).map(p => [p.from, p.to]);
+for (const [q, want] of [['this month', ['2026-03-01', '2026-03-31']], ['last month', ['2026-02-01', '2026-02-28']], ['february', ['2026-02-01', '2026-02-28']], ['april', ['2025-04-01', '2025-04-30']], ['last march', ['2025-03-01', '2025-03-31']],
+  ['june last year', ['2025-06-01', '2025-06-30']], ['june 2024', ['2024-06-01', '2024-06-30']], ['q4', ['2025-10-01', '2025-12-31']], ['q1', ['2026-01-01', '2026-03-31']], ['last quarter', ['2025-10-01', '2025-12-31']], ['first quarter of 2025', ['2025-01-01', '2025-03-31']],
+  ['last 7 days', ['2026-03-14', '2026-03-20']], ['last two weeks', ['2026-03-07', '2026-03-20']], ['last 3 months', ['2025-12-21', '2026-03-20']], ['past year', ['2025-03-21', '2026-03-20']], ['since june', ['2025-06-01', '2026-03-20']], ['after june 5 2025', ['2025-06-06', '2026-03-20']],
+  ['november to january', ['2025-11-01', '2026-01-31']], ['from march 3 to march 9', ['2026-03-03', '2026-03-09']], ['between march and may 2025', ['2025-03-01', '2025-05-31']], ['10/1/2025 to 12/31/2025', ['2025-10-01', '2025-12-31']], ['this week', ['2026-03-16', '2026-03-22']], ['last week', ['2026-03-09', '2026-03-15']],
+  ['feb 29 2024', ['2024-02-29', '2024-02-29']], ['yesterday', ['2026-03-19', '2026-03-19']], ['second half of 2025', ['2025-07-01', '2025-12-31']], ['year to date', ['2026-01-01', '2026-12-31']]])
+  eq(P(q), [want], 'when: ' + q);
+eq(P('feb 30 2025').length === 1 && P('feb 30 2025')[0][0] !== '2025-02-30', true, 'there is no February 30');
+eq(P('june or july 2025').length, 2, 'two months are two');
+
+// ---- 2. the demo book, against its raw lines ------------------------------------------------------------------------
+const demoPath = ['docs/demo-data.js', 'test/fixtures/demo-book.js'].map(p => path.join(ROOT, p)).find(p => fs.existsSync(p));
+const demo = require(demoPath), { buildSummary, productFamily } = require('../aggregate.js');
+const S = buildSummary(demo.recs, { convention_level: 'Gold', profile: { lapses: demo.DEMO_LAPSES, touch: demo.DEMO_TOUCH, t65: demo.DEMO_T65 } });
+const LAST = demo.recs.map(x => x.date).sort().pop(), day = new Date(Date.parse(LAST) + 9 * 864e5).toISOString().slice(0, 10), D = q => A.ask(q, S, { today: day });
+const famOf = {}; for (const c of S.clients.list) for (const d of c.detail) famOf[d.product] = d.family;
+const raw = []; for (const x of demo.recs) for (const i of x.items) { const k = { advances: 'adv', commission: 'residual', chargebacks: 'cb' }[i.section]; if (k) raw.push({ d: x.date, c: i.carrier, f: famOf[i.product], k, v: i.payable }); }
+ok(raw.length > 500 && raw.every(x => x.f), 'the demo book\'s lines');
+const take = (a, b, f) => add(raw.filter(x => x.d >= a && x.d <= b && f(x)), x => x.v);
+const months = uniq(raw.map(x => x.d.slice(0, 7))).sort(), carriers = uniq(raw.map(x => x.c)), NAME = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const val = (q, want) => { const x = D(q); ok(x && x.kind === 'money', `answered: ${q}`); assert.ok(Math.abs(x.value - want) < 0.005, `${q}: ${x.value}, the statements say ${want}`); n++; };
+const said = { residual: 'residuals', adv: 'new business', cb: 'chargebacks' };
+for (const m of months) {
+  const a = m + '-01', b = m + '-31', when = `${NAME[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
+  val(`how much did i make in ${when}`, add(demo.recs.filter(x => x.date.startsWith(m)), x => x.pay_period_net));
+  for (const k in said) val(`${said[k]} in ${when}`, take(a, b, x => x.k === k));
+  for (const c of carriers) { val(`how much did ${c} pay me in ${when}`, take(a, b, x => x.c === c)); val(`${c} residuals ${when}`, take(a, b, x => x.c === c && x.k === 'residual')); }
+}
+const FAM = { 'medicare advantage': MA, 'med supp': MS, 'part d': 'Part D (PDP)', annuity: AN, dental: 'Dental / Vision', hospital: 'Hospital / Supplemental', 'final expense': 'Life / Final Expense' };
+for (const y of uniq(months.map(m => m.slice(0, 4)))) for (const [w, f] of Object.entries(FAM)) {
+  val(`${w} residuals in ${y}`, take(y, y + '-99', x => x.f === f && x.k === 'residual'));
+  for (const c of carriers) val(`how much did ${c} pay me for ${w} in ${y}`, take(y, y + '-99', x => x.f === f && x.c === c));
+}
+// it agrees with the pages it opens
+const Y = LAST.slice(0, 4);
+eq(D('chargebacks this year').value, S.chargebacks.by_year[Y], 'the Chargebacks page');
+eq(D('how much did i make this year').value, S.years.find(y => String(y.year) === Y).net, 'the year\'s total');
+eq(D('how many active policies do i have').value, S.retention.totals.active, 'Retention\'s active policies');
+eq(D('how many policies have i written all time').value, S.retention.totals.policies, 'every policy written');
+eq(S.chargebacks.items.length, S.chargebacks.count, 'every chargeback is listed');
+eq(D('who left this year').kind, 'lapsed', 'who left');
+{ // the same weeks a year apart, by hand: both ends 364 days back
+  const back = d => new Date(Date.parse(d) - 364 * 864e5).toISOString().slice(0, 10), net = (a, b) => add(demo.recs.filter(x => x.date >= a && x.date <= b), x => x.pay_period_net);
+  const x = D('am i up or down from last year'); eq([x.a, x.b], [net(Y + '-01-01', LAST), net(back(Y + '-01-01'), back(LAST))], 'this year against the same weeks of last year');
+}
+
+// ---- 3. one word it doesn't know ------------------------------------------------------------------------------------
+const GOOD = ['how much did i make this year', 'what was my best month', 'who got charged back this year', 'how many active policies do i have', 'when is my next statement', 'am i up or down from last year', 'what is my book worth', 'who should i call', 'which carrier pays me the most',
+  'how many policies did i write last year', 'residuals by month', 'who left this year', 'who turns 65 next month', 'birthdays in january', 'how much do i make a month on average'];
+for (const q of GOOD) { ok(D(q) && D(q).kind !== 'unsure', 'a good question: ' + q); const w = q.split(' '); for (const x of ['florida', 'except', 'spouse', 'zzyzx', '9999999']) for (let i = 0; i <= w.length; i++) { const t = w.slice(0, i).concat(x, w.slice(i)).join(' '), a = D(t); assert.ok(!a || a.kind === 'unsure', `answered "${t}" as if "${x}" wasn't there`); n++; } }
+for (const q of A.examples(S)) ok(D(q).kind !== 'unsure' && D(q).asks, 'an example it offers works: ' + q);
+ok(A.examples({}).length >= 4, 'examples without a book too');
+
+// ---- 4. the page ----------------------------------------------------------------------------------------------------
+const read = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : ''; };
+const js = [read('app.js'), read('index.html')].find(t => t.includes('// ================= ASK YOUR BOOK =================')), html = read('index.html');
+const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i); assert.ok(i >= 0 && j > i, 'missing ' + a); return s.slice(i, j + b.length); };
+const block = cut(js, '// ================= ASK YOUR BOOK =================', '// ================= ASK YOUR BOOK end ================='), fn = name => cut(js, `function ${name}(`, '\n}');
+ok(/<script src="\/?askbook\.js"><\/script>/.test(html) && /id="askTry"/.test(html), 'the page loads it and has the questions to try');
+const views = new Set([...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]));
+const link = v => ({ getAttribute: () => v, querySelector: () => ({ textContent: v }) });
+const cmds = [...html.matchAll(/<a data-view="([^"]+)"[^>]*>[\s\S]*?class="lbl">([^<]*)</g)].map(m => ({ type: 'view', view: m[1], label: m[2], ic: '' })).concat([...js.matchAll(/type:'action',label:'([^']+)'/g)].map(m => ({ type: 'action', label: m[1], ic: '' })));
+ok(cmds.length > 50, 'the pages and actions Search lists');
+const page = (data, today) => new Function('DATA', 'window', 'AskBook', 'document', 'isoToday', 'esc', 'cmdkCommands', 'recentClients', `${block}\nconst titleize=esc,fmt=String,srchDate=x=>x,cliState=()=>({k:'',t:''}),cmdkOpenClient=()=>{},gotoView=()=>{},$=()=>null;let _srchIdx=null,_srchFor=null;
+${(js.match(/^function polKey\([^\n]*\n/m) || [''])[0]}${/^function cliKey\(/m.test(js) ? fn('cliKey') + '\n' : ''}${['srchWords', 'srchBest', 'srchLabel'].map(f => js.match(new RegExp(`function ${f}\\([^\\n]*\\n`))[0]).join('')}${['srchDist', 'srchWord', 'srchIndex', 'clientSearch', 'cmdkResults', 'cmdkRowHtml'].map(fn).join('\n')}\n${js.match(/function cmdkClientItem\([^\n]*\n/)[0]}
+return { cmdkResults, cmdkRowHtml, askWhere, askMiss };`)(data, { AskBook: A }, A, { querySelector: s => { const v = (/data-view="([^"]+)"/.exec(s) || [])[1]; return views.has(v) ? link(v) : null; } }, () => today, x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), () => cmds, () => []);
+const U = page(S, day);
+let rows = U.cmdkResults('who got charged back this year');
+eq([rows[0].sec, rows[1].type, rows[2].type], ['Answer', 'ask', 'askrow'], 'the answer first, then its clients');
+ok(/ask-head">\d+ chargeback/.test(U.cmdkRowHtml(rows[1], 0)) && /Open chargebacks/.test(U.cmdkRowHtml(rows[1], 0)) && /id="cmdk-opt-0"/.test(U.cmdkRowHtml(rows[1], 0)), 'drawn, with the page it opens');
+rows = U.cmdkResults(''); eq(rows.filter(x => x.type === 'askq').length, 3, 'three to try before anything is typed'); ok(/How much did I make/.test(U.cmdkRowHtml(rows.find(x => x.type === 'askq'), 1)), 'in words');
+// an ordinary search is left as it was: every page, action, carrier and client by name
+for (const x of cmds) { const a = U.cmdkResults(x.label), i = a.findIndex(y => !y.sec); if (/^(who|what|when|how|which|am|is|are)\b|\?/i.test(x.label)) continue; assert.ok(a[i].type !== 'ask', `"${x.label}" opens its page, not an answer`); n++; }
+for (const q of carriers.concat(S.clients.list.map(c => c.client), S.clients.list.map(c => c.client.split(', ').reverse().join(' ')), S.clients.list.slice(0, 20).map(c => c.detail[0].policy), ['residuals', 'chargebacks', 'policies', 'best', 'aetna med supp'])) { assert.ok(!U.cmdkResults(q).some(x => x.type === 'ask'), `"${q}" is a search, not a question`); n++; }
+// every page an answer opens is in the menu
+for (const v of uniq([...read('askbook.js').matchAll(/view: (?:[^,}]*\? )?'([a-z0-9]+)'(?: : '([a-z0-9]+)')?/g)].flatMap(m => [m[1], m[2]]).filter(Boolean))) ok(views.has(v), 'a page in the menu: ' + v);
+// names from a statement are text, never markup
+{ const bad = JSON.parse(JSON.stringify(BOOK)); bad.chargebacks.items[0].client = '<IMG SRC=X>, "EVE"'; bad.clients.list[2].client = '<IMG SRC=X>, "EVE"';
+  const V = page(bad, T), out = V.cmdkResults('who got charged back this year').filter(x => !x.sec).map((x, i) => V.cmdkRowHtml(x, i)).join(''); ok(/&lt;img/i.test(out) && !/<img/i.test(out), 'escaped'); ok(!/<img/i.test(V.cmdkRowHtml(V.cmdkResults('who got charged back')[1], 0)), 'in the answer too'); }
+eq(U.askMiss({ words: ['zebra'] }), 'I don\'t know what "zebra" means here. Try one of these:', 'says the word it missed');
+ok(/const known=askNow\(q\); if\(known&&known\.kind!=='unsure'\)\{ askReply\([^\n]*return; \}/.test(js) && js.indexOf('const known=askNow(q)') < js.indexOf("fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'ask'"), 'Insights answers from the page before anything is sent');
+
+console.log(`askbook: ${n} checks passed`);

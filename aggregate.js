@@ -118,7 +118,7 @@ function reclassifyMA(records, opts) {
       if (hasAdvance.has(it.policy)) continue;   // policy already had its new-business event
       const base = polBase[it.policy] != null ? polBase[it.policy] : gMed;
       if (!(it.payable >= base * MULT && it.payable >= FLOOR)) continue;
-      if (/BONUS|ADJUST|1099|TRIP|EXPENSE|EARNINGS/i.test(`${it.policy} ${it.client} ${it.product}`)) continue;
+      if (/BONUS|ADJUST|1099|TRIP|EXPENSE|EARNINGS/i.test(tellText(it))) continue;
       (candByPol[it.policy] ||= []).push({ it, date: r.date || '', payable: it.payable, r });
     }
   }
@@ -153,9 +153,19 @@ function reclassifyMA(records, opts) {
 // Leaving them in residual produces large one-off spikes, so we move them to a
 // separate 'bonus' section and recompute every record's section totals. Genuine
 // residuals with alphanumeric policy IDs (e.g. Devoted's DAGJZU) are untouched.
+// A line that names a client, a product and a carrier is pay on a policy, so only whole words in the client's name count
+// there: a policy number with 1099 in it, a client called Tripp or an annuity with Bonus in its name is not a trip award.
+const TELL_WORD_RE = /\b(?:BONUS(?:ES)?|ADJUST(?:MENTS?|ED)?|1099(?:-?MISC)?|TRIPS?|OVERRIDES?|COMPENSATION|EARNINGS|EXPENSES?)\b/gi;
+function onPolicy(it) {
+  return !!it.policy && it.policy !== '99999' && !!it.product && it.product !== 'MISC' && !!it.carrier && it.carrier !== 'Bonus / Adjustment' && it.carrier !== 'Fees'
+    && /^[^,\d]+,\s*[^,\d]+$/.test(String(it.client || '').trim());
+}
+function tellText(it) {
+  return onPolicy(it) ? (String(it.client).match(TELL_WORD_RE) || []).join(' ') : `${it.policy || ''} ${it.client || ''} ${it.product || ''}`;
+}
 const BONUS_RE = /BONUS|ADJUST|1099|TRIP|OVERRIDE|COMPENSATION|EARNINGS/i;
 function bonusKind(it) {
-  const hay = `${it.policy || ''} ${it.client || ''} ${it.product || ''}`;
+  const hay = tellText(it);
   if (/1099|TRIP/i.test(hay)) return 'Trip / 1099 incentive';
   if (/OVERRIDE/i.test(hay)) return 'Override';
   if (/ADJUST|EARNINGS/i.test(hay)) return 'Earnings adjustment';
@@ -164,12 +174,12 @@ function bonusKind(it) {
 }
 function isBonusLine(it) {
   return it.carrier === 'Bonus / Adjustment' || it.product === 'MISC' || it.policy === '99999'
-    || BONUS_RE.test(`${it.policy || ''} ${it.client || ''} ${it.product || ''} ${it.carrier || ''}`);
+    || BONUS_RE.test(onPolicy(it) ? tellText(it) : `${tellText(it)} ${it.carrier || ''}`);
 }
 function classifyBonuses(records) {
   let count = 0, dollars = 0;
   const TRIP_RE = /1099|TRIP/i;
-  const isTripText = it => TRIP_RE.test(`${it.policy || ''} ${it.client || ''} ${it.product || ''}`);
+  const isTripText = it => TRIP_RE.test(tellText(it));
   let tripImputed = 0;
   for (const r of records) {
     for (const it of (r.items || [])) {
@@ -2330,7 +2340,25 @@ function buildSummary(allRecords, config) {
     series: Object.entries(cbSer).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([date, amount]) => ({ date, amount: round2(amount) })),
     top: cbItems.slice().sort((a, b) => a.amount - b.amount).slice(0, 30)
       .map(c => ({ ...c, loss_type: (c.policy && polLoss[c.policy]) || 'chargeback' })),
+    // every one of them, newest first (top is only the 30 biggest)
+    items: cbItems.slice().sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.amount - b.amount))
+      .map(({ date, carrier, family, client, amount }) => ({ date, carrier, family, client, amount })),
   };
+
+  // ---- pay by statement, carrier and product line together -----------------
+  // What askbook.js answers "Aetna Med Supp residuals in June" from. One row per statement, carrier and line:
+  // [date no., carrier no., family no., new business, residual, chargebacks]; the names are listed once.
+  const splitMap = new Map(), splitNo = { dates: new Map(), carriers: new Map(), families: new Map() };
+  const splitIdx = (k, v) => { const m = splitNo[k]; if (!m.has(v)) m.set(v, m.size); return m.get(v); };
+  for (const r of records) for (const it of (r.items || [])) {
+    const col = it.section === 'advances' ? 3 : it.section === 'commission' ? 4 : it.section === 'chargebacks' && isPolicyClawback(it) ? 5 : 0;
+    if (!col) continue;
+    const family = productFamily(it.product), k = r.date + '|' + it.carrier + '|' + family;
+    if (!splitMap.has(k)) splitMap.set(k, [splitIdx('dates', r.date), splitIdx('carriers', it.carrier), splitIdx('families', family), 0, 0, 0]);
+    splitMap.get(k)[col] += it.payable;
+  }
+  const bookSplit = { dates: [...splitNo.dates.keys()], carriers: [...splitNo.carriers.keys()], families: [...splitNo.families.keys()],
+    rows: [...splitMap.values()].map(x => [x[0], x[1], x[2], round2(x[3]), round2(x[4]), round2(x[5])]) };
 
   // ---- forward-looking forecast: persistency, predicted chargebacks, projection band ----
   // Everything here is an estimate from the agent's own history — labelled as such in the UI.
@@ -2580,7 +2608,7 @@ function buildSummary(allRecords, config) {
     maturity,
     holders_available: holdersAvailable,
     holder_view: holderView,
-    chargebacks, review, forecast, growth, health, rewrites,
+    chargebacks, book_split: bookSplit, review, forecast, growth, health, rewrites,
     carrier_check: carrierCheck,
     disputes,
     // Chargeback watch (cbwatch.js): advances still inside the chargeback window, and the policies showing trouble

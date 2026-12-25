@@ -89,6 +89,24 @@ eq(st.bonuses.total, 0, 'trips: bonus income excludes the trip');
 eq(st.chargebacks.total, 0, 'trips: the offsetting reversal is NOT counted as a chargeback');
 eq((st.years.find(y => y.year === 2026) || {}).net, 300, 'trips: net is cash only (300) — the trip nets to zero');
 
+// ---- pay on a policy is never a trip or a bonus, whatever letters are in it ----
+// A policy number with 1099 in it, a client called Tripp and an annuity with Bonus in its name each lost their pay to
+// the trip and bonus buckets (found Dec 25 2026); a line that says it is an override or a trip still goes there.
+{
+  const w = buildSummary([mk('2026-03-06', [
+    item('advances', 'A1', 'SMITH, JO', 'HUMANA MEDADVANTAGE', 'Humana', 300),
+    item('commission', 'H1099234', 'SMITH, JO', 'AARP MEDICARE ADVANTAGE', 'UnitedHealthcare', 29),
+    item('commission', 'M5', 'TRIPP, LINDA', 'MUTUAL MED SUPP PLAN G', 'Mutual of Omaha', 21),
+    item('commission', 'M6', 'BONUSI, ANN', 'ATHENE BONUS GOLD', 'Athene', 11),
+    item('chargebacks', 'D1099', 'TRIPPLET, RAY', 'HUMANA MEDADVANTAGE', 'Humana', -40),
+    item('commission', '1099MISC_TRIPS', 'TRIPS, 1099MISC', 'MISC', 'Bonus / Adjustment', 7000),
+    item('chargebacks', '1099MISC_TRIPS', 'TRIPS, 1099MISC', 'MISC', 'Bonus / Adjustment', -7000),
+    item('commission', 'X1', 'AGENCY, OVERRIDE', 'HUMANA MEDADVANTAGE', 'Humana', 50),
+    item('commission', '99999', 'PRODUCTION BONUS', 'MISC', 'Bonus / Adjustment', 75),
+  ])], {}), y = w.years.find(x => x.year === 2026);
+  eq([y.residual, y.chargebacks, y.bonus, w.trips.total, w.chargebacks.total].join(), '61,-40,125,7000,-40', 'policy pay stays pay; the trip, the override and the bonus go where they belong');
+}
+
 // ---- book maturity --------------------------------------------------------
 // The original 6-statement set spans ~2 months, so it's a "new" book.
 ok(s.maturity, 'maturity: present on the summary');

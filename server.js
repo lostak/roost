@@ -1268,6 +1268,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'hotkeys.js')));
     }
+    if (url === '/askbook.js') {   // a question in plain words, answered on the page (Search, Insights): the same file as HiStak's
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'askbook.js')));
+    }
     if (url === '/lite.js') {   // lite mode on slow computers (lite.js): the same file as HiStak's
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'lite.js')));

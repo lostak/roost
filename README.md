@@ -277,6 +277,13 @@ your machine.
   each policy with its own history; Pay rates compares it with the carrier's other policies. CSV for the
   schedule and for the list; Home flags pay under the rate or a cut for this plan year. `rates.js` is the
   same file in HiStak.
+- **Ask your book** — type a question in Search (or on AI Insights) and get the answer, on a phone or a computer: "How much
+  did Aetna pay me in June?", "Am I up or down from last year?", "Who got charged back this year?", "Which clients have no
+  dental?", "When does Humana pay next?". Money by date, carrier and product; counts and names; best and worst; this year
+  against the same weeks of last year; one client's pay, policies, phone and birthday; who is late; what the year is on track
+  for. It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
+  doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
+  HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
 - **Medicare pay against the most CMS allows** — on Pay rates, what each carrier pays you on Medicare Advantage and Part D
   beside the most CMS lets it pay for that plan year (2021 to 2027 are in; $725 new and $363 a renewal for 2027 in most
   states, and the California, New Jersey, Connecticut, Pennsylvania, DC and Puerto Rico amounts when your pay matches

@@ -38,7 +38,7 @@ const UPDATE = process.argv.includes('--update');
 // The files that are the very same in Roost and HiStak.
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'cmsmax.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'safestore.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js', 'todos.js', 'soa.js',
-  'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'lite.js', 'test/lite-mode.test.js',
+  'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'askbook.js', 'lite.js', 'test/lite-mode.test.js', 'test/askbook.test.js',
   'test/touch.test.js', 'test/callmode.test.js', 'test/navpins.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/todos.test.js', 'test/soa.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/devicewords.mjs', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
   // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
   'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
@@ -160,6 +160,16 @@ for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, 
   if (!js || !css) throw new Error('parity: the most CMS allows block or its CSS is missing');
   actual.sources['most CMS allows script'] = sha(js).slice(0, 32);
   actual.sources['most CMS allows CSS'] = sha(css).slice(0, 32);
+}
+
+// Ask your book (test/askbook.test.js): the page block and its styles, the same in both.
+{
+  const files = ['app.js', 'app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));
+  const js = files.map(t => (t.match(/\/\/ ================= ASK YOUR BOOK =================[\s\S]*?\/\/ ================= ASK YOUR BOOK end =================/) || [])[0]).find(Boolean);
+  const css = files.map(t => (t.match(/\/\* ==== ask your book: begin[\s\S]*?ask your book: end ==== \*\//) || [])[0]).find(Boolean);
+  if (!js || !css) throw new Error('parity: the ask your book block or its CSS is missing');
+  actual.sources['ask your book script'] = sha(js).slice(0, 32);
+  actual.sources['ask your book CSS'] = sha(css).slice(0, 32);
 }
 
 // Your pages in the menu (test/navpins.test.js): the page block and its styles, the same in both.

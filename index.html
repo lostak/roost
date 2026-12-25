@@ -11,6 +11,7 @@
 <script src="plan.js"></script>
 <script src="todos.js"></script>
 <script src="hotkeys.js"></script>
+<script src="askbook.js"></script>
 <script src="lite.js"></script>
 <style>
 /* The fonts' weights are the ones the old Google Fonts link asked for (Inter 400-700, Space Grotesk 500-700, Roboto Mono
@@ -1162,6 +1163,29 @@ body.cm-on{overflow:hidden}
 }
 @media print{.view.active .ag-done{display:none}}
 /* ==== to-dos: end ==== */
+/* ==== ask your book: begin (askbook.js; the same in Roost and HiStak) ==== */
+.cmdk-item.ask-card{flex-direction:column;align-items:stretch;gap:0;padding:14px;margin-bottom:4px;border:1px solid var(--glass-brd);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.ask-card .ask-head,.ask-card .ask-line,.ask-card .ask-l,.ask-card .ask-v,.ask-card .ask-note,.ask-card .ask-go{white-space:normal;overflow:visible}
+.ask-head{font-size:26px;font-weight:700;line-height:1.2;letter-spacing:-.4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ask-line{font-size:14px;line-height:1.4;margin-top:3px}
+.ask-rows{display:block;margin-top:10px;border-top:1px solid var(--glass-brd)}
+.ask-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--glass-brd);font-size:14px;line-height:1.35}
+.ask-l{flex:1 0 42%;min-width:0;overflow-wrap:break-word}
+.ask-v{flex:0 1 auto;min-width:0;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.ask-note{font-size:12px;line-height:1.45;color:var(--on-surface-var);margin-top:9px}
+.ask-go{font-size:13px;font-weight:600;color:var(--primary);margin-top:9px}
+.cmdk-item.ask-cli .ask-l{flex:1 0 42%;overflow:hidden;text-overflow:ellipsis}
+.cmdk-item.ask-cli .ask-v{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.ask-reply .ask-head,.ask-reply .ask-line,.ask-reply .ask-note{display:block}
+.ask-reply.aibubble{width:min(520px,100%);max-width:100%}
+.ask-row.tap{cursor:pointer;min-height:44px;align-items:center}
+.ask-row.tap .ask-l{color:var(--primary);font-weight:600}
+.ask-open{margin-top:12px}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.ask-chip{min-height:40px;padding:8px 14px;border:1px solid var(--glass-brd);border-radius:20px;background:color-mix(in srgb,var(--on-surface) 5%,transparent);color:var(--on-surface);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.ask-chip:hover{border-color:var(--accent)}
+/* ==== ask your book: end ==== */
+
 /* ==== most cms allows: begin (cmsmax.js; the same in Roost and HiStak) ==== */
 .cms-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
 .cms-row{min-width:0;height:122px;box-sizing:border-box;padding:12px 14px;border:1px solid var(--outline-var);border-radius:14px;display:flex;flex-direction:column;justify-content:space-between}
@@ -2780,7 +2804,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 <div class="cmdk-ov" id="cmdkOv">
   <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
     <div class="cmdk-top">
-      <input id="cmdkInput" type="search" enterkeyhint="go" placeholder="Client, policy #, carrier, or a view&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false"
+      <input id="cmdkInput" type="search" enterkeyhint="go" placeholder="Search, or ask a question&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false"
         role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search clients, policy numbers, carriers, products and views">
       <button type="button" class="cmdk-x" onclick="closeCmdk()" aria-label="Close search">Cancel</button>
     </div>
@@ -3615,10 +3639,10 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
       <!-- AI INSIGHTS -->
       <section class="view" id="view-insights">
         <h2 class="section">AI Insights</h2>
-        <div class="banner">Your book, read back to you in plain English. Anomalies are flagged automatically (no AI needed); the summary and the "ask your book" box use AI to interpret your own numbers. Optional and local by default &mdash; nothing leaves this machine unless you set an API key and ask.</div>
+        <div class="banner">Your book, read back to you in plain English. Anomalies are flagged automatically (no AI needed); your questions are answered from your own statements, on this device. The written summary, and a question the page can't work out, use AI if you turn it on. Optional and local by default &mdash; nothing leaves this machine unless you set an API key and ask.</div>
         <div class="card" id="aiSetup" style="margin-bottom:24px;border-left:4px solid var(--primary);display:none">
           <h3 style="margin-top:0">&#128273; Turn on AI summaries &amp; chat</h3>
-          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's stored only on this computer (in your config) and used only when you click Summarize or Ask. The anomalies below work without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">console.anthropic.com</a>.</p>
+          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's stored only on this computer (in your config) and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">console.anthropic.com</a>.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
             <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
@@ -3636,7 +3660,8 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         </div>
         <div class="card">
           <h3 style="margin-top:0">Ask your book anything</h3>
-          <p class="hint">e.g. "Which carrier should I focus retention on?" or "Am I on track for my goal?"</p>
+          <p class="hint">Answered from your own statements, on this device. Tap one to try it.</p>
+          <div class="ask-chips" id="askTry" style="margin:0 0 14px"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask a question about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
             <button class="btn" onclick="aiAsk()">Ask</button>
@@ -14111,6 +14136,43 @@ function animateCounts(){
       el.textContent=pre+f(target*e)+post; if(p<1)requestAnimationFrame(step); else el.textContent=raw;})(t0);
   });
 }
+// ================= ASK YOUR BOOK =================
+// A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
+// Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday()}):null; }
+function askWhere(a){
+  if(a.client) return 'Client';
+  const l=a.view&&document.querySelector('#nav a[data-view="'+a.view+'"]'); if(!l) return '';
+  return a.view.indexOf('cat-')===0?(l.getAttribute('title')||''):l.querySelector('.lbl').textContent.trim(); }
+function askOpen(a){ if(a.client) cmdkOpenClient(a.client); else if(askWhere(a)) gotoView(a.view); }
+// The answer itself. rows: which of its lines to show here (Search lists the clients under it, to tap).
+function askHtml(a,rows){
+  return `<span class="ask-head">${esc(a.head)}</span><span class="ask-line">${esc(a.line)}</span>`+
+    (rows.length?`<span class="ask-rows">${rows.map(r=>`<span class="ask-row"><span class="ask-l">${esc(r.l)}</span><span class="ask-v">${esc(r.v)}</span></span>`).join('')}</span>`:'')+
+    (a.note?`<span class="ask-note">${esc(a.note)}</span>`:''); }
+function askMiss(a){ const w=(a&&a.words)||[]; return (w.length?'I don\'t know what "'+w.join(' ')+'" means here.':'I can\'t answer that one from your statements.')+' Try one of these:'; }
+// Search: the answer and its clients on top, a few questions to try when nothing is typed or nothing fits.
+function askItems(q){
+  const a=askNow(q); if(!a||a.kind==='unsure'||!a.asks) return [];
+  return [{sec:'Answer'},{type:'ask',a,run:()=>askOpen(a)}].concat(a.rows.filter(r=>r.client).slice(0,8).map(r=>({type:'askrow',r,run:()=>cmdkOpenClient(r.client)}))); }
+function askTries(n){ return DATA&&window.AskBook?AskBook.examples(DATA).slice(0,n).map(q=>({type:'askq',label:q,fill:q})):[]; }
+function askItemHtml(x,at){
+  if(x.type==='ask'){ const w=askWhere(x.a);
+    return `<div class="cmdk-item ask-card${at.cls}" ${at.attrs}>${askHtml(x.a,x.a.rows.filter(r=>!r.client).slice(0,6))}${w?`<span class="ask-go">Open ${esc(w)} &#8250;</span>`:''}</div>`; }
+  if(x.type==='askrow') return `<div class="cmdk-item ask-cli${at.cls}" ${at.attrs}><span class="ic">&#9787;&#65038;</span><span class="ask-l">${esc(x.r.l)}</span><span class="ask-v">${esc(x.r.v)}</span></div>`;
+  return `<div class="cmdk-item${at.cls}" ${at.attrs}><span class="ic">?</span><span>${esc(x.label)}</span></div>`; }
+// Insights: the answer as a reply, its clients and its page a tap away.
+function askReply(el,a){
+  el.innerHTML=askHtml(a,a.rows); el.classList.add('ask-reply');
+  el.querySelectorAll('.ask-row').forEach((r,i)=>{ const c=a.rows[i]&&a.rows[i].client; if(c) askTap(r,()=>cmdkOpenClient(c)); });
+  const w=askWhere(a); if(w){ const b=document.createElement('button'); b.type='button'; b.className='btn ghost ask-open'; b.textContent='Open '+w; b.addEventListener('click',()=>askOpen(a)); el.appendChild(b); } }
+function askTap(el,f){ el.classList.add('tap'); el.setAttribute('role','button'); el.tabIndex=0; el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); }
+function askTryChips(el){
+  for(const t of askTries(6)){ const b=document.createElement('button'); b.type='button'; b.className='ask-chip'; b.textContent=t.label; b.addEventListener('click',()=>{ $('#aiAskInput').value=t.fill; aiAsk(); }); el.appendChild(b); } }
+function askUnsure(el,a){ el.textContent=askMiss(a); const d=document.createElement('div'); d.className='ask-chips'; el.appendChild(d); askTryChips(d); }
+function renderAskTry(){ const el=$('#askTry'); if(!el) return; el.textContent=''; askTryChips(el); }
+// ================= ASK YOUR BOOK end =================
+
 /* ---- command palette (Cmd/Ctrl-K) ---- */
 // Also the phone's client search: one tap on Search in the app bar, from any view.
 let _cmdkSel=0,_cmdkItems=[];
@@ -14260,18 +14322,19 @@ function cmdkResults(q){
   const list=(DATA&&DATA.clients&&DATA.clients.list)||[], cmds=cmdkCommands(), qw=srchWords(q);
   if(!qw.length){
     const rec=recentClients().map(n=>list.find(c=>c.client===n)).filter(Boolean).map(c=>cmdkClientItem({c,pol:null,by:'name'}));
-    const go=cmds.filter(x=>x.type==='view'||x.type==='action');
-    return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(rec.length?[{sec:'Go to'}]:[]).concat(go);
+    const go=cmds.filter(x=>x.type==='view'||x.type==='action'), tries=askTries(3);
+    return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(tries.length?[{sec:'Ask'}].concat(tries):[]).concat(rec.length||tries.length?[{sec:'Go to'}]:[]).concat(go);
   }
   const cli=clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
   const go=cmds.map(x=>({x,s:Math.max(srchLabel(qw,x.label),x.path?.9*srchLabel(qw,x.label+' '+x.path):0)})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
   const gs=go.length?go[0].s:0;
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
-  return gs>cs?B.concat(A):A.concat(B);
+  return askItems(q).concat(gs>cs?B.concat(A):A.concat(B));
 }
 function cmdkRowHtml(x,i){
   const sel=i===0;
+  if(x.type.indexOf('ask')===0) return askItemHtml(x,{cls:sel?' sel':'',attrs:`id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}"`});
   if(x.type==='client'){
     const c=x.c, st=cliState(c), lp=c.last_paid, ref=DATA&&DATA.retention&&DATA.retention.latest_date;
     const p=x.pol, why=p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+titleize(p.product):'')
@@ -14301,9 +14364,11 @@ window.addEventListener('popstate',e=>{
   const ov=$('#cmdkOv'); if(ov&&ov.classList.contains('open')){ _cmdkPushed=false; e.stopImmediatePropagation(); closeCmdk(); }
 },true);
 function cmdkRender(q){
-  const rows=cmdkResults(q);
+  let rows=cmdkResults(q), miss=null;
+  // nothing fits a question: say which word it was, and offer some that work
+  if(!rows.length&&q.trim()){ const a=askNow(q); if(a&&a.kind==='unsure'&&a.asks){ miss=a; rows=askTries(5); } }
   _cmdkItems=rows.filter(x=>!x.sec).slice(0,60); _cmdkSel=0;
-  let i=0, html='';
+  let i=0, html=miss?`<div class="cmdk-empty">${esc(askMiss(miss))}</div>`:'';
   for(const x of rows){ if(x.sec){ html+=`<div class="cmdk-sec" role="presentation">${x.sec}</div>`; continue; }
     if(i>=_cmdkItems.length)break; html+=cmdkRowHtml(x,i++); }
   $('#cmdkList').innerHTML=html||`<div class="cmdk-empty">No client, policy or view matches &ldquo;${esc(q)}&rdquo;.</div>`;
@@ -14316,6 +14381,7 @@ function cmdkHi(i){ if(isNaN(i))return; _cmdkSel=i;
   $('#cmdkList').querySelectorAll('.cmdk-item[data-i]').forEach(el=>{ const on=+el.dataset.i===i; el.classList.toggle('sel',on); el.setAttribute('aria-selected',on?'true':'false'); });
   const inp=$('#cmdkInput'); if(inp)inp.setAttribute('aria-activedescendant','cmdk-opt-'+i); }
 function cmdkRun(i){ const x=_cmdkItems[i]; if(!x)return;
+  if(x.fill){ const inp=$('#cmdkInput'); inp.value=x.fill; cmdkRender(x.fill); inp.focus(); return; }   // a question to try: ask it here
   closeCmdk(()=>{ if(x.type==='view')gotoView(x.view); else if(x.run)x.run(); }); }
 (function(){ const i=$('#cmdkInput'); if(!i)return;
   i.addEventListener('input',()=>cmdkRender(i.value));
@@ -14373,6 +14439,7 @@ async function saveAiKey(){
   }catch(e){msg.textContent='Could not save.';}
 }
 async function loadInsights(){
+  renderAskTry();
   if(_aiAnomsLoaded)return; _aiAnomsLoaded=true;
   try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'anomalies'})});
     renderAnoms(await r.json());}catch(e){$('#aiAnoms').innerHTML='<p class="hint">Could not load.</p>';}
@@ -14392,13 +14459,14 @@ async function aiAsk(){
   const inp=$('#aiAskInput'),chat=$('#aiChat'); const q=(inp.value||'').trim(); if(!q)return; inp.value='';
   chat.insertAdjacentHTML('beforeend',`<div class="aibubble you">${aiText(q)}</div>`);
   const id='ab'+Date.now(); chat.insertAdjacentHTML('beforeend',`<div class="aibubble bot" id="${id}"><span class="hint">Thinking…</span></div>`);
+  const known=askNow(q); if(known&&known.kind!=='unsure'){ askReply($('#'+id),known); return; }   // answered from the page; only the rest goes to the AI, when there is one
   chat.scrollTop=chat.scrollHeight;
   try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'ask',question:q})});
     const j=await r.json(); const el=$('#'+id);
-    if(j.configured===false)el.innerHTML='<span class="hint">AI isn\'t enabled yet (set an ANTHROPIC_API_KEY or add ai_key to config.json).</span>';
+    if(j.configured===false)askUnsure(el,known);
     else if(j.error)el.innerHTML='<span class="hint">'+aiText(j.error)+'</span>';
     else el.innerHTML=aiText(j.text);
-  }catch(e){const el=$('#'+id); if(el)el.innerHTML='<span class="hint">Request failed.</span>';}
+  }catch(e){const el=$('#'+id); if(el)askUnsure(el,known);}
   chat.scrollTop=chat.scrollHeight;
 }
 (function(){const a=document.querySelector('#nav a[data-view="insights"]'); if(a)a.addEventListener('click',loadInsights);})();
