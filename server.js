@@ -234,7 +234,7 @@ function loadStatements() {
         // Open in another program or still being copied: not remembered, so the next look reads it again.
         let buf;
         try { buf = retry(() => fs.readFileSync(full)); }
-        catch (e) { sig.push(full + '\tnot read'); skipped.push({ file: f, reason: 'could not be opened: ' + e.code }); continue; }
+        catch (e) { sig.push(full + '\tnot read'); skipped.push({ file: f, year: path.basename(folder), why: 'locked', reason: 'could not be opened: ' + e.code }); continue; }
         try {
           rec = parsePdfBuffer(buf, f);
         } catch (e) {
@@ -244,7 +244,7 @@ function loadStatements() {
         dirty = true;
       }
       if (!rec.error && rec.date) records.push(rec);
-      else skipped.push({ file: f, reason: rec.error ? 'parse error: ' + rec.error : 'no date found' });
+      else skipped.push({ file: f, year: path.basename(folder), why: rec.error ? 'broken' : 'nodate', reason: rec.error ? 'parse error: ' + rec.error : 'no date found' });
     }
   }
   // The background phone-sync copy (ROOST_TAILNET_ONLY) only reads: the Roost app owns the cache, client folders and sync file.
@@ -262,6 +262,7 @@ function loadStatements() {
   }
   records.sort((a, b) => (a.date < b.date ? -1 : 1));
   Object.defineProperty(records, 'sig', { value: sig.sort() });
+  Object.defineProperty(records, 'unread', { value: skipped.map(s => ({ file: s.year + '/' + s.file, reason: s.why })) });
   if (!TAILNET_ONLY) writeMobileSync(records);
   return records;
 }
@@ -1199,6 +1200,7 @@ function cachedData(holder) {
   const token = dataCache.begin(LOCAL);
   const summary = buildSummary(records, cfg);
   summary.dev_available = devAvail;                 // a developer password is set up here
+  if (records.unread.length) summary.unread_files = records.unread;   // there, but in no total: the page names them
   if (notice) summary.settings_notice = notice;      // config.json was damaged: the page says so
   summary.dev_unlocked = devOn;                     // persisted dev-messaging state
   const body = Buffer.from(JSON.stringify(summary));

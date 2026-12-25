@@ -71,4 +71,20 @@ assert.ok(/const reviewFlags = r => assessQuality\(r\)\.issues;/.test(read('aggr
   assert.strictEqual(st[0].issues[0].code, 'net_mismatch', '... as a net mismatch'); n++;
 }
 
+// Files that are there but in no total are named on the page, with what to do.
+{
+  const say = new Function(fnSrc('unreadNotice') + '; return unreadNotice;')();
+  const eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
+  eq(say(undefined), '', 'nothing unread, nothing said'); eq(say([]), '');
+  eq(say([{ file: '2026/a.pdf', reason: 'locked' }]), '1 statement file isn\u2019t in your totals: 2026/a.pdf is open in another program or still being copied. Close it and refresh.');
+  eq(say([{ file: 'a.pdf', reason: 'broken' }, { file: 'b.pdf', reason: 'nodate' }]), '2 statement files aren\u2019t in your totals: a.pdf couldn\u2019t be read as a PDF; b.pdf has no statement date that could be found. If these are commission statements, download them again and upload the new copy.');
+  assert.ok(/; and 3 more\. If these are commission statements, download them/.test(say(Array.from({ length: 8 }, (_, i) => ({ file: i + '.pdf', reason: 'broken' }))))); n++;
+    // "Got it" hides it until the list changes
+    { const el = { style: {}, kids: [], set textContent(t) { this.text = t; this.kids = []; }, appendChild(k) { this.kids.push(k); } }, kept = {};
+      const show = list => new Function('$', 'DATA', 'document', 'localStorage', fnSrc('unreadNotice') + fnSrc('checkUnread') + 'checkUnread();')(() => el, { unread_files: list }, { createElement: () => ({}) }, { getItem: k => kept[k] || null, setItem: (k, v) => { kept[k] = v; } });
+      const A = [{ file: 'a.pdf', reason: 'nodate' }], B = [...A, { file: 'b.pdf', reason: 'broken' }];
+      show(A); eq(el.style.display + el.kids.length, 'block1'); el.kids[0].onclick(); eq(el.style.display, 'none'); show(A); eq(el.style.display + el.text, 'none', 'stays away'); show(B); eq(el.style.display, 'block', 'a new one shows again'); show(undefined); eq(el.style.display, 'none'); }
+  assert.ok(/checkUnread\(\);/.test(html) && /b\.textContent=show\?t/.test(fnSrc('checkUnread')), 'shown after every load, as text (a file name is never HTML)'); n++;
+}
+
 console.log(`quality: ${n} checks passed`);
