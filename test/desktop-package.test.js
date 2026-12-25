@@ -28,6 +28,10 @@ test('every local module the root server requires is copied by sync-core (a new 
   const synced = new Set([...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
   const notCopied = reached.filter((f) => !f.includes('/') && !synced.has(f));
   assert.deepStrictEqual(notCopied, [], 'add these to FILES in desktop/scripts/sync-core.js');
+  // and the scripts the page itself asks the server for
+  const page = [...fs.readFileSync(path.join(root, 'index.html'), 'utf8').matchAll(/<script src="([a-z0-9]+\.js)"/g)].map((m) => m[1]);
+  assert.ok(page.includes('hotkeys.js') && page.includes('askbook.js'), 'the page scripts are read');
+  assert.deepStrictEqual(page.filter((f) => !synced.has(f)), [], 'page scripts missing from FILES in desktop/scripts/sync-core.js');
 });
 
 test('a module left out of the core copy is caught with its name', () => {

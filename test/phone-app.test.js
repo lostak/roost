@@ -118,10 +118,15 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // 3b. every line of it fits a phone
     await P.checkWords(phone, ok, 'Roost for Android');
 
-    // the AI page says where the answers are, and never asks a phone for a key, a config file or a restart
+    // the AI page says where the summary is, and never asks a phone for a key, a config file or a restart
     const ai = await phone.evaluate(async () => { gotoView('insights'); await aiSummarize(); document.querySelector('#aiAskInput').value = 'How am I doing?'; await aiAsk();
       return ['#aiSetup', '#aiSummary', '#aiChat'].map(q => document.querySelector(q).textContent.replace(/\s+/g, ' ').trim()); });
-    for (const t of ai) ok(/Roost on your desktop/.test(t) && !/API|key|config|restart|environment/i.test(t), 'the AI page on a phone: ' + t);
+    for (const t of ai) ok(!/API|key|config|restart|environment/i.test(t), 'the AI page on a phone: ' + t);
+    for (const t of ai.slice(0, 2)) ok(/Roost on your desktop/.test(t), 'the AI summary on a phone: ' + t);
+    // a question is answered on the phone itself (askbook.js); one it can't answer says so and offers some it can
+    ok(/(Up|Down) \d+%Take-home pay: .*same weeks/.test(ai[2]), 'a question answered on the phone: ' + ai[2]);
+    const lost = await phone.evaluate(async () => { document.querySelector('#aiChat').textContent = ''; document.querySelector('#aiAskInput').value = 'why is the sky blue'; await aiAsk(); return document.querySelector('#aiChat').textContent; });
+    ok(/I don't know what "why sky blue" means here/.test(lost) && /How much did I make this year\?/.test(lost) && !/key|config/i.test(lost), 'a question it can\'t answer: ' + lost);
 
     // 4. nothing unanswered on the phone
     const missing = (await phone.evaluate(() => window.__missing)).filter(u => !LAPTOP_ONLY.some(x => u.indexOf(x) >= 0));
