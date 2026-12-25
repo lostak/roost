@@ -43,7 +43,7 @@ const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'laps
   // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
   'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
   'test/prospects.test.js', 'test/rates.test.js', 'test/ready.test.js', 'test/referrals.test.js', 'test/reviews.test.js', 'test/scorecard.test.js', 'test/switches.test.js',
-  'test/t65.test.js', 'test/parity.test.js', 'test/fixtures/localhttp.js', 'test/localhttp.test.js'];
+  'test/t65.test.js', 'test/year-turn.test.js', 'test/parity.test.js', 'test/fixtures/localhttp.js', 'test/localhttp.test.js'];
 
 // The test ledger: every test/*.test.js in either repo, sorted into one of four lists, so a test added to one repo only
 // fails here until it is ported (then it moves to SHARED or ADAPTED) or written down as one-sided, with the reason.

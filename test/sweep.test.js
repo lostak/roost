@@ -549,7 +549,8 @@ async function openPage(browser, book, width, errors, scheme) {
           openYearEnd(2024); r.hidden24 = card.hidden;
           return r; });
         ok(ye.shown && ye.rows === ye.want && ye.rows >= 3 && /recovered in 2026/.test(ye.sum), `${at}: Year-End 2026 lists what each carrier paid back on disputes (${ye.rows})`);
-        ok(/Still open: 3 disputes/.test(ye.open) && /2027 income/.test(ye.open), `${at}: ... and notes the disputes still open`);
+        // while 2026 is this year: "Still open: 3 disputes"; once it's over: "Open at the end of 2026: 3 disputes"
+        ok((/Still open: 3 disputes/.test(ye.open) ? /2027 income/ : /Open at the end of 2026: 3 disputes[\s\S]*3 are still open/).test(ye.open), `${at}: ... and notes the disputes still open`);
         ok(ye.inside, `${at}: the disputes card fits the screen`);
         ok(ye.shown25 && /Open at the end of 2025: 1 dispute/.test(ye.open25) && /came in after the year ended/.test(ye.open25) && ye.hidden24, `${at}: 2025 notes the dispute paid after Dec 31; 2024 has no card`);
         // Print / Save as PDF (the browser's Print, or a page's Print / PDF button): the Month summary, Year-End, the
@@ -630,7 +631,7 @@ async function openPage(browser, book, width, errors, scheme) {
         const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
         const n = sel => v.querySelectorAll(sel).length, total = () => document.querySelector('#plKpis .kpi .val').textContent;
         const r = { active: v.classList.contains('active'), lib: typeof window.IncomePlan, lines: n('#plLines .pl-line'), inputs: n('#plLines input[data-f="n"]'), kpis: n('#plKpis .kpi'),
-          chart: !!(typeof charts !== 'undefined' && charts.plan), rows: n('#plTable tbody tr'), empty: !document.getElementById('plEmpty').hidden, est: /An estimate/.test(document.getElementById('plEst').textContent),
+          chart: !!(typeof charts !== 'undefined' && charts.plan), rows: n('#plTable tbody tr'), start: DATA.plan.start, empty: !document.getElementById('plEmpty').hidden, est: /An estimate/.test(document.getElementById('plEst').textContent),
           notes: n('#plNotes li'), chips: n('#plChips .pl-chip'), saved: DATA.plan.scenarios.length };
         r.t0 = total();
         const ma = document.getElementById('plN-ma'); ma.value = '9'; ma.dispatchEvent(new Event('input', { bubbles: true }));
@@ -646,7 +647,9 @@ async function openPage(browser, book, width, errors, scheme) {
         localStorage.removeItem('roostGoals');
         return r; });
       ok(pl.active && pl.lib === 'object' && pl.lines === 7 && pl.inputs === 7 && pl.kpis === 4 && pl.chart && pl.est, `${at}: #/plan shows seven lines, four summary cards, the chart, labelled an estimate`);
-      ok(pl.rows === 13 && pl.rows24 === 27 && /24 months/.test(pl.k24), `${at}: the months: 12 and a total, 24 with each year's (${pl.rows}, ${pl.rows24})`);
+      // the months, a total, and a line per year when they run into another one: 13 rows from a January, 15 from a February
+      const planRows = n => { const years = new Set(Array.from({ length: n }, (_, i) => Math.floor((+pl.start.slice(0, 4) * 12 + +pl.start.slice(5, 7) - 1 + i) / 12))).size; return n + 1 + (years > 1 ? years : 0); };
+      ok(pl.rows === planRows(12) && pl.rows24 === planRows(24) && /24 months/.test(pl.k24), `${at}: the months from ${pl.start}: 12 and a total, 24 with each year's (${pl.rows}, ${pl.rows24})`);
       ok(pl.t1 !== pl.t0 && pl.t2 !== pl.t1 && pl.ms !== '' && pl.back, `${at}: typing a count and + redraw the plan (${pl.t0} -> ${pl.t1} -> ${pl.t2}); picking the plan again resets it`);
       ok(pl.goal && pl.close >= 1 && /of the goal/.test(pl.goalLine), `${at}: the goal card says how far the plan gets and how many more a month would close it`);
       ok(pl.payInputs === 14 && pl.inside, `${at}: Your own pay per line (two figures a line) and the whole page fit the screen`);
@@ -881,10 +884,13 @@ async function openPage(browser, book, width, errors, scheme) {
         await until(id => !(DATA.touch.clients.find(c => c.id === id) || {}).phone, ph.id);
         ok(await tcState() === tc0, `${at}: Undo takes the number off`);
         // Home: the week's birthdays with a number on file have Text beside them (the message written in); the rest don't
-        const tchm = await page.evaluate(() => { const H = DATA.touch.home; if (!H) return null; if (typeof renderTcHome === 'function') renderTcHome();
+        const tchm = await page.evaluate(() => { const H = DATA.touch.home; if (!H) return null;
+          // some weeks everyone on the list has a number: take the last one's away for this check
+          const last = H.rows[H.rows.length - 1], sms = last.sms; if (H.rows.length > 1 && H.rows.every(r => r.sms)) last.sms = null; if (typeof renderTcHome === 'function') renderTcHome();
           const lis = [...document.querySelectorAll('#welTc .tch-row')];
-          return { n: lis.length, rows: H.rows.length, ok: lis.every((li, i) => { const a = li.querySelector('a.tch-txt'); return H.rows[i].sms ? !!a && a.getAttribute('href') === H.rows[i].sms : !a; }),
-            withTxt: lis.filter(li => li.querySelector('a.tch-txt')).length }; });
+          const out = { n: lis.length, rows: H.rows.length, ok: lis.every((li, i) => { const a = li.querySelector('a.tch-txt'); return H.rows[i].sms ? !!a && a.getAttribute('href') === H.rows[i].sms : !a; }),
+            withTxt: lis.filter(li => li.querySelector('a.tch-txt')).length };
+          last.sms = sms; if (typeof renderTcHome === 'function') renderTcHome(); return out; });
         ok(tchm && tchm.n === tchm.rows && tchm.ok && tchm.withTxt >= 1 && tchm.withTxt < tchm.n, `${at}: Home's week has Text on the ${tchm && tchm.withTxt} with a number, none on the rest`);
         // Tapping Text or Call logs the touch (the phone opens the link; here the link is stopped): an open birthday is
         // marked texted, a client not in touch gets a call logged, Home's Text marks its birthday; Undo takes each back
@@ -1086,6 +1092,14 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(!x.unnamed.length, `${where}: every button has a name: ${x.unnamed.slice(0, 4).join(' | ')}`);
         ok(!x.kpiOverflow.length, `${where}: summary numbers fit their cards: ${x.kpiOverflow.slice(0, 4).join(' | ')}`);
         if (r.name !== 'welcome') ok(!!x.heading, `${where}: the view has a heading`);
+      }
+      if (book === 'demo') {   // long tables: a phone starts with 60 rows (each is a card), a desktop with 300; the rest is a tap away
+        const long = await page.evaluate(() => { const out = {}, n = id => document.querySelectorAll(id + ' tbody tr:not(.tot)').length, page = innerWidth <= 640 ? 60 : 300;
+          for (const [v, w, id, all] of [['policies', 'pol', '#polTable', DATA.policies.length], ['clients', 'cli', '#cliTable', DATA.clients.list.length], ['downline', 'dl', '#dlPolTable', DATA.downline.policies.length]]) {
+            gotoView(v); const first = n(id), bar = document.getElementById(w + 'MoreBar').textContent; tableMore(w); const second = n(id); tableAll(w);
+            out[v] = { ok: first === Math.min(page, all) && second === Math.min(page * 2, all) && n(id) === all && (all <= page || bar.includes(`of ${all}`)), first, second, last: n(id), all, bar }; }
+          return out; });
+        for (const v in long) ok(long[v].ok, `${at}: ${v} opens with a page of rows and shows the rest (${JSON.stringify(long[v])})`);
       }
       ok(!errors.length, `${at}: no page errors: ${errors.slice(0, 3).join(' | ')}`);
       const csp = await page.evaluate(() => window.__csp);

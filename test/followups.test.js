@@ -67,7 +67,7 @@ const byPol = p => F.items.filter(i => i.policy === p);
 const ma = byPol('MA-NEW');
 eq(ma.length, 1, 'new MA inside the 90-day window is listed');
 eq(ma[0].kind, 'ma_window', '... as a disenrollment-window call');
-eq(ma[0].days_left, 90 - 35, '... with the days left in the window');
+eq(ma[0].days_left, 90 - 37, '... with the days left in the window, from today and not from the newest statement');
 eq(ma[0].due, '2026-08-18', '... and the day the window closes');
 eq(ma[0].amount, 350, '... and the initial commission at stake');
 eq([ma[0].client, ma[0].carrier, ma[0].date], ['TEST, NEWMA', 'Humana', '2026-05-20'], '... for that client and carrier, dated by the sale');
@@ -200,7 +200,7 @@ ok(rowsAll.every(r => r.length === rowsAll[0].length), 'every row has every colu
 const col = name => rowsAll[0].indexOf(name);
 const maRow = rowsAll.find(r => r[col('Policy')] === 'MA-NEW');
 eq([maRow[col('Type')], maRow[col('Client')], maRow[col('Amount')], maRow[col('Window closes')], maRow[col('Days left')]],
-  ['90-day window', 'TEST, NEWMA', '350', '2026-08-18', '55'], 'the MA row carries client, amount, window close and days left');
+  ['90-day window', 'TEST, NEWMA', '350', '2026-08-18', '53'], 'the MA row carries client, amount, window close and days left');
 eq(rowsAll.find(r => r[col('Policy')] === 'CB-1')[col('Amount')], '250', 'the chargeback row carries the amount clawed back');
 eq(rowsAll.slice(1).map(r => r[col('Type')]).filter((k, i, a) => a.indexOf(k) === i),
   ['90-day window', 'Chargeback', 'Residual stopped', 'Cross-sell'], 'same order as the in-app list');

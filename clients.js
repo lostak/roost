@@ -84,8 +84,11 @@ function buildClientSummaries(records) {
       } else if (isMedAdvantage(p.product)) {
         // MA residuals only begin the January AFTER enrollment. A policy still in its
         // enrollment year hasn't started paying yet, so it's on track (Yes), not dropped.
+        // The first January payment comes on the carrier's own day, so a policy that has never paid residual gets the
+        // same two months from Jan 1 as any other: the year's first statement doesn't turn last year's sales into lapses.
         const writeYear = p.firstAdvance ? Number(p.firstAdvance.slice(0, 4)) : latestYear;
-        p.residual_status = (latestYear <= writeYear) ? 'Yes' : (active ? 'Yes' : 'No');
+        const starting = !p.lastResidual && daysBetween(latest, `${writeYear + 1}-01-01`) <= RESIDUAL_ACTIVE_DAYS;
+        p.residual_status = (latestYear <= writeYear || active || starting) ? 'Yes' : 'No';
       } else {
         p.residual_status = !p.lastResidual ? 'No Residual' : (active ? 'Yes' : 'No');
       }

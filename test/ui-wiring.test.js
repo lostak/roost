@@ -818,6 +818,10 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(R[3].earned === 1000 && Math.abs(R[3].frac - 3 / 7) < 1e-9 && R[3].delta > 0, 'week: Monday to Sunday, ahead after a $1,000 Wednesday');
   eq(R.map(r => r.apps).join(), '104,26,9,2', 'apps per period at $500 an app (rounded up)');
   ok(M({ year: 2026, goal: 52000, rows, ytdNew: 0, ytdEnr: 0, asOf: '2026-11-18' }).every(r => r.apps === null), 'no apps yet: no per-app figure');
+  // the share of the year is what the statements cover; the weeks left run on today's date
+  const left = (stmt, today) => { const d = new Function('isoToday', fnSrc('dayInfo') + '; return dayInfo;')(() => today)(stmt, 2026); return [d.elapsed, Math.round(d.weeksLeft * 7), d.over].join(); };
+  eq(left('2026-11-18', '2026-12-24'), '322,7,false', 'a week is left on Dec 24, not six since the last statement');
+  eq(left('2026-12-30', '2027-01-02'), '364,0,true', '... and none once the year is over');
 }
 
 // AEP & OEP season planner (seasons.js -> DATA.seasons): a view with its own address, a target saved in the

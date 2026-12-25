@@ -71,6 +71,8 @@ function buildFollowups({ pols = [], clientList = [], latestDate, state, today }
   today = DATE_RE.test(today || '') ? today : todayISO();
   const st = sanitizeState(state);
   const since = d => gap(d, latestDate);
+  // the 90-day window runs on today's date: counted from the newest statement it would show days that are already gone
+  const asOfNow = latestDate && latestDate > today ? latestDate : today;
   const items = [];
   const base = (kind, p) => ({ id: fuId(kind, p.client, p.policy), kind, client: p.client, policy: p.policy || '',
     carrier: p.carrier || '', product: p.product || '', family: p.family || '' });
@@ -78,7 +80,7 @@ function buildFollowups({ pols = [], clientList = [], latestDate, state, today }
   for (const p of pols) {
     if (!p.client) continue;
     if (p.family === 'Medicare Advantage' && p.advances > 0 && !p.hasChargeback) {
-      const d = since(p.firstAdvance);
+      const d = gap(p.firstAdvance, asOfNow);
       if (d != null && d >= 0 && d <= MA_WINDOW_DAYS)
         items.push({ ...base('ma_window', p), amount: round2(p.advances), date: p.firstAdvance,
           due: addDays(p.firstAdvance, MA_WINDOW_DAYS), days_left: MA_WINDOW_DAYS - d });
