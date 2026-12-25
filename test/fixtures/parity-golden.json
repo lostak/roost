@@ -65,7 +65,8 @@
   "test/scorecard.test.js": "4f4c150ae0607d21b37eaa748ec86f2a",
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
-  "test/parity.test.js": "42b3dc53063979188331309f568f5fa0",
+  "test/year-turn.test.js": "1e0ebc811aa5a462e2cd03db6b4e993f",
+  "test/parity.test.js": "090a8c05c79f5b471f538d4ed69ede9b",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "d40c60c24c8fcfc31c1ed990f63f2786",
@@ -214,7 +215,7 @@
    }
   },
   "convention": {
-   "digest": "ed2182c4e126be2d214ded4491489be0"
+   "digest": "02b83927b4f6e62f89e13d05a4d176c5"
   },
   "cumulative_by_year": {
    "digest": "ccb379cf39ddd27d6f7e28ca815fb114"
@@ -252,22 +253,22 @@
    }
   },
   "expenses": {
-   "digest": "868f2209331e984c771d09e64a2aa5ad"
+   "digest": "74866238595966b3bb131acd37f10ef7"
   },
   "followups": {
-   "digest": "200834775561cfc92e264ca25c25bdcd"
+   "digest": "71b0eccd23742312510783f556cb5101"
   },
   "forecast": {
-   "digest": "8e2f2d87628346e60f93a3a0675e280b"
+   "digest": "c0cc294b7aa7a6dc14f65a9540ee9fae"
   },
   "goals": {
-   "digest": "868f2209331e984c771d09e64a2aa5ad"
+   "digest": "64c626d179a9acf88af6bbc2772e9e12"
   },
   "growth": {
-   "digest": "9d56ed6525171b5a56dae21799408122"
+   "digest": "ef7897a58ad48c24ce005f3af429dba2"
   },
   "health": {
-   "digest": "338563f1933b552b5cbd51fd90063b2f"
+   "digest": "821925938035fb657fa21b3cd2057768"
   },
   "holder_view": {
    "digest": "64698a3b4267b27c66925cf91c7590f4"
@@ -276,7 +277,7 @@
    "digest": "27061526d6050b98efb9b9831d968442"
   },
   "insights": {
-   "digest": "d7db2f88e9303ad5d9a185b66cd23bc7"
+   "digest": "721725c42ce8887cfad91fe0d1d8cdba"
   },
   "lapses": {
    "digest": "42e71bab961f796319677e372358845e",
@@ -423,7 +424,7 @@
    "digest": "00790821f911798ad59b6f702541ad42"
   },
   "projections": {
-   "digest": "730b133acdcbc043e2cdf02e9d2b3303"
+   "digest": "969b795edf668f30feb5656f9fff45d9"
   },
   "prospects": {
    "digest": "2e051fb89f62f9c10ae247d80a2ce77f",
@@ -536,7 +537,7 @@
    ]
   },
   "retention": {
-   "digest": "f1e1303c1347ccb33df7cf185779edc1",
+   "digest": "4f905e513a1d8ac6f3c88ba88868a138",
    "figures": {
     "policies": 325,
     "active": 208,
@@ -548,8 +549,8 @@
     "cb_policies": 18,
     "rewrites": 15,
     "true_lapses": 7,
-    "at_risk_count": 14,
-    "at_risk_dollars": 4632
+    "at_risk_count": 13,
+    "at_risk_dollars": 4299
    }
   },
   "review": {
@@ -831,7 +832,7 @@
    "digest": "d9f642ee904795e9a797fabd17a7d90d"
   },
   "value": {
-   "digest": "cf75ff1af707bd1346275a3b9fca5930",
+   "digest": "2dacb60b9734617016a174123c802949",
    "figures": {
     "residual_annual": 46648.68,
     "inforce_policies": 208,

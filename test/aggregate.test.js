@@ -597,7 +597,7 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   eq(F.as_of, '2026-09-16', 'follow-ups: as of the newest statement');
   eq(by('ma_window').map(i => i.client).join(), 'NEW, NORA', 'follow-ups: MA inside the 90-day window (not one past it)');
   const w = by('ma_window')[0];
-  ok(w.amount === 400 && w.date === '2026-08-05' && w.due === '2026-11-03' && w.days_left === 48, 'follow-ups: the window\'s commission, close date and days left');
+  ok(w.amount === 400 && w.date === '2026-08-05' && w.due === '2026-11-03' && w.days_left === 44, 'follow-ups: the window\'s commission, close date and days left (from today, Sep 20, not the statement of Sep 16)');
   const cb = by('chargeback')[0];
   ok(cb && cb.client === 'BACK, CARL' && cb.amount === 2000 && cb.date === '2026-09-02', 'follow-ups: a fresh chargeback with no rewrite, what was clawed back');
   const lp = by('lapse')[0];

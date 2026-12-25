@@ -1373,7 +1373,18 @@ function buildSummary(allRecords, config) {
   const curYear = allYears.length ? allYears[allYears.length - 1] : new Date().getFullYear();
   const curRecs = byYear[curYear] || [];
   const lastStmtMonth = curRecs.length ? Math.max(...curRecs.map(r => Number(r.date.slice(5, 7)))) : 12;
-  const curPartial = lastStmtMonth < 12;
+  const lastISO = records.reduce((a, r) => (r.date > a ? r.date : a), '');
+  const firstISO = records.reduce((a, r) => (!a || r.date < a ? r.date : a), '');
+  const isoMs = d => Date.parse(d + 'T00:00:00Z'), DAYMS = 86400000, iso = t => new Date(t).toISOString().slice(0, 10);
+  const dayNo = d => Math.round((isoMs(d) - Date.UTC(Number(d.slice(0, 4)), 0, 1)) / DAYMS) + 1;
+  const curThrough = lastISO ? dayNo(lastISO) : 365;
+  const curPartial = curThrough < 359;            // statements still to come this year (weekly ones run to its last week)
+  // Everything below that compares "now" with "a year ago" uses the same span of days a year apart (52 weeks, so weekly
+  // statements line up), never the calendar year: on the first statement of January a calendar year is one week long.
+  const histDays = lastISO ? Math.round((isoMs(lastISO) - isoMs(firstISO)) / DAYMS) + 1 : 0;
+  const ago = d => Math.round((isoMs(lastISO) - isoMs(d)) / DAYMS);          // 0 = the newest statement
+  const inSpan = (d, from, len) => { const n = ago(d); return n >= from && n < from + len; };
+  const spanSum = (field, from, len) => records.reduce((s, r) => s + (inSpan(r.date, from, len) ? num(r[field]) : 0), 0);
   const refYear = (allYears.includes(curYear - 1) && (byYear[curYear - 1] || []).length >= 15) ? curYear - 1 : null;
 
   function monthShares(recs, field) {
@@ -1384,51 +1395,67 @@ function buildSummary(allRecords, config) {
   const seasonSrc = refYear ? byYear[refYear] : records.filter(r => !(r.year === curYear && curPartial));
   const seasonNew = monthShares(seasonSrc.length ? seasonSrc : records, 'advances_total');
   const seasonNet = monthShares(seasonSrc.length ? seasonSrc : records, 'pay_period_net');
-  let cumNewThrough = 0; for (let i = 0; i < lastStmtMonth; i++) cumNewThrough += seasonNew[i];
-  cumNewThrough = Math.min(1, Math.max(0.05, cumNewThrough));
-  let cumNetThrough = 0; for (let i = 0; i < lastStmtMonth; i++) cumNetThrough += seasonNet[i];
-  cumNetThrough = Math.min(1, Math.max(0.05, cumNetThrough));
+  // How much of a usual year is in by the newest statement's day: last year's own share by that day (3 days' slack, as
+  // statement days move), or the months' shares with the current month counted by its days.
+  const shareThrough = (months, field) => {
+    let got = 0, tot = 0;
+    if (refYear) for (const r of byYear[refYear]) { const v = Math.max(0, num(r[field])); tot += v; if (dayNo(r.date) <= curThrough + 3) got += v; }
+    let sh = tot > 0 ? got / tot : null;
+    if (sh == null) {
+      const Y = Number((lastISO || '2000-12-31').slice(0, 4)), dd = Number((lastISO || '2000-12-31').slice(8, 10));
+      sh = 0; for (let i = 0; i < lastStmtMonth; i++) sh += months[i] * (i === lastStmtMonth - 1 ? dd / new Date(Date.UTC(Y, lastStmtMonth, 0)).getUTCDate() : 1);
+    }
+    return Math.min(1, Math.max(0.05, sh));
+  };
+  const cumNewThrough = shareThrough(seasonNew, 'advances_total');
+  const cumNetThrough = shareThrough(seasonNet, 'pay_period_net');
+  // A year's figure from the part of it that's in. Early in the year a few statements say little, so the last twelve
+  // months count for most of it and fade out over the first quarter.
+  const annualFrom = (ytd, share, field) => {
+    if (!curPartial) return round2(ytd);
+    const pace = ytd / share, w = Math.min(1, curThrough / 90);
+    return round2(histDays >= 330 && w < 1 ? Math.max(ytd, w * pace + (1 - w) * spanSum(field, 0, 364)) : pace);
+  };
 
   const newbizYtd = round2(curRecs.reduce((s, r) => s + num(r.advances_total), 0));
   const netYtd = round2(curRecs.reduce((s, r) => s + num(r.pay_period_net), 0));
-  const newbizAnnual = curPartial ? round2(newbizYtd / cumNewThrough) : newbizYtd;
-  const netAnnual = curPartial ? round2(netYtd / cumNetThrough) : netYtd;
+  const newbizAnnual = annualFrom(newbizYtd, cumNewThrough, 'advances_total');
+  const netAnnual = annualFrom(netYtd, cumNetThrough, 'pay_period_net');
   const residualAnnual = round2(runrate.annual || 0);
 
-  // policy-level persistence / retention (refYear -> curYear)
-  const annualizeRes = curPartial ? (12 / lastStmtMonth) : 1;
-  let retCount = null, retDollar = null;
-  if (refYear) {
-    const y0 = refYear, y1 = curYear;
-    let activePrev = 0, survived = 0, basePrev = 0, keptNow = 0;
-    for (const p of policies) {
-      const a = num(p[y0]), bNow = num(p[y1]);
-      if (a > 0) { activePrev++; basePrev += a; if (bNow > 0) { survived++; keptNow += bNow * annualizeRes; } }
+  // policy-level persistence / retention: the policies paying residual in the same three months a year ago, how many still
+  // pay in the last three, and at what payment (the usual payment, not the sum: a month's payment can fall either side of
+  // the window's edge)
+  const RET_DAYS = 91;
+  const usualPay = (from, len) => {      // policy -> its average residual payment in those days
+    const by = {};
+    for (const r of records) if (inSpan(r.date, from, len)) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy) {
+      const p = (by[it.policy] ||= { sum: 0, dates: new Set() }); p.sum += it.payable; p.dates.add(r.date);
     }
-    if (activePrev > 0) retCount = round2(survived / activePrev);
-    if (basePrev > 0) retDollar = round2(keptNow / basePrev);
+    const out = {}; for (const k in by) { const v = by[k].sum / by[k].dates.size; if (v > 0) out[k] = v; }
+    return out;
+  };
+  const payingNow = usualPay(0, RET_DAYS);
+  let retCount = null, retDollar = null;
+  if (histDays >= 364 + RET_DAYS) {
+    const then = usualPay(364, RET_DAYS), ks = Object.keys(then);
+    if (ks.length) {
+      retCount = round2(ks.filter(k => payingNow[k]).length / ks.length);
+      retDollar = round2(ks.reduce((a, k) => a + (payingNow[k] || 0), 0) / ks.reduce((a, k) => a + then[k], 0));
+    }
   }
   const retentionDefault = clamp(retDollar, 0.45, 0.97) ?? 0.82;
   const conversionDefault = clamp(retCount, 0.55, 0.95) ?? 0.75;
 
-  // observed new-business growth: like-for-like year over year. Compare the current
-  // year's new business THROUGH the latest statement month against the prior year
-  // through the same month, so a partial current year or a ramp-up first year
-  // doesn't distort the comparison.
-  const ytdAdv = (yr, thru) => records
-    .filter(r => r.year === yr && Number(r.date.slice(5, 7)) <= thru)
-    .reduce((s, r) => s + num(r.advances_total), 0);
-  let growthObs = null, growthYoy = null;
-  const curYtdAdv = ytdAdv(curYear, lastStmtMonth);
-  for (let py = curYear - 1; py >= allYears[0]; py--) {
-    if (!byYear[py]) continue;
-    const prevYtd = ytdAdv(py, lastStmtMonth);
-    if (prevYtd > 0) {
-      growthObs = (curYtdAdv - prevYtd) / prevYtd;
-      growthYoy = { from_year: py, to_year: curYear, through_month: lastStmtMonth,
-        from: round2(prevYtd), to: round2(curYtdAdv) };
-      break;
-    }
+  // observed growth, like for like: the last twelve months against the twelve before (or as many weeks as both years
+  // have, from 13 up), so a part year, a ramp-up first year or the turn of the year doesn't distort it.
+  let growthObs = null, growthYoy = null, netGrowth = null;
+  const growDays = Math.min(364, Math.floor((histDays - 364) / 7) * 7);
+  if (growDays >= 91) {
+    const was = spanSum('advances_total', 364, growDays), is = spanSum('advances_total', 0, growDays);
+    if (was > 0) { growthObs = (is - was) / was; growthYoy = { weeks: growDays / 7, from: round2(was), to: round2(is) }; }
+    const nWas = spanSum('pay_period_net', 364, growDays), nIs = spanSum('pay_period_net', 0, growDays);
+    if (nWas > 0) netGrowth = round2((nIs - nWas) / nWas);
   }
   const growthDefault = clamp(growthObs, -0.25, 0.25) ?? 0.05;  // cap for multi-year sanity
 
@@ -1446,26 +1473,38 @@ function buildSummary(allRecords, config) {
   // observed renewal-to-initial ratio: for policies that have BOTH an up-front
   // initial (advance) and recurring residual, how much a year of residual is worth
   // relative to the initial that created it. Median across matched policies.
-  const initByPol = {}, residByPol = {};
+  const initByPol = {}, residByPol = {}, famOf = {}, wrote = {}, famNew = {};
   for (const r of records) {
     for (const it of r.items) {
       if (!it.policy) continue;
-      if (it.section === 'advances') initByPol[it.policy] = (initByPol[it.policy] || 0) + it.payable;
-      else if (it.section === 'commission') {
+      if (it.section === 'advances') {
+        initByPol[it.policy] = (initByPol[it.policy] || 0) + it.payable;
+        const fam = famOf[it.policy] = productFamily(it.product);
+        if (!wrote[it.policy] || r.date < wrote[it.policy]) wrote[it.policy] = r.date;
+        if (inSpan(r.date, 0, 364)) famNew[fam] = (famNew[fam] || 0) + it.payable;
+      } else if (it.section === 'commission') {
         const p = (residByPol[it.policy] ||= { sum: 0, count: 0 });
         p.sum += it.payable; p.count += 1;
       }
     }
   }
-  const renewalRatios = [];
+  // Each line's ratio is weighed by its share of the last year's new business, and a line whose policies never pay a
+  // renewal (an annuity's one-time commission) counts as none, so its up-front pay doesn't turn into residual.
+  const renewalRatios = [], famRatios = {}, famNever = {};
   for (const pol in initByPol) {
-    const I = initByPol[pol], rp = residByPol[pol];
+    const I = initByPol[pol], rp = residByPol[pol], fam = famOf[pol];
+    if (I > 0 && !rp && ago(wrote[pol]) > (fam === 'Medicare Advantage' ? 430 : 270)) famNever[fam] = (famNever[fam] || 0) + 1;
     if (!rp || I <= 0 || rp.count < 1) continue;
     const annualResid = (rp.sum / rp.count) * 12;   // avg monthly residual annualized
     const ratio = annualResid / I;
-    if (ratio > 0.02 && ratio < 3) renewalRatios.push(ratio);
+    if (ratio > 0.02 && ratio < 3) { renewalRatios.push(ratio); (famRatios[fam] ||= []).push(ratio); }
   }
-  const renewalObs = renewalRatios.length >= 3 ? round2(median(renewalRatios)) : null;
+  const lineRatio = fam => famRatios[fam] ? median(famRatios[fam]) : (fam === 'Annuity' || famNever[fam] >= 3) ? 0 : median(renewalRatios);
+  let renewalObs = null;
+  if (renewalRatios.length >= 3) {
+    let w = 0, sum = 0; for (const fam in famNew) if (famNew[fam] > 0) { w += famNew[fam]; sum += famNew[fam] * lineRatio(fam); }
+    renewalObs = round2(w > 0 ? sum / w : median(renewalRatios));
+  }
   const renewalDefault = clamp(renewalObs, 0.1, 1.0) ?? 0.5;
 
   const projections = {
@@ -1487,7 +1526,7 @@ function buildSummary(allRecords, config) {
     }),
     growth_yoy: growthYoy,
     observed: { retention_dollar: retDollar, retention_count: retCount,
-      growth: growthObs == null ? null : round2(growthObs), renewal_ratio: renewalObs,
+      growth: growthObs == null ? null : round2(growthObs), net_growth: netGrowth, renewal_ratio: renewalObs,
       chargeback_rate: chargebackRate },
     defaults: { retention: round2(retentionDefault), growth: round2(growthDefault),
       conversion: round2(conversionDefault), renewal_ratio: round2(renewalDefault),
@@ -1511,13 +1550,14 @@ function buildSummary(allRecords, config) {
   const persistPct = policies.length ? round2(multiYear / policies.length) : 0;
   const avgPmts = policies.length ? round2(policies.reduce((s, p) => s + p.payments, 0) / policies.length) : 0;
   const aepShare = round2([9, 10, 11, 0].reduce((s, i) => s + seasonNew[i], 0)); // Oct,Nov,Dec,Jan
-  const mres = monthly.map(m => m.residual);
+  // Whole months only: the month still filling in would read as a drop.
+  const monthOpen = lastISO && iso(isoMs(lastISO) + 7 * DAYMS).slice(0, 7) === lastISO.slice(0, 7);
+  const whole = monthly.slice(0, monthOpen ? -1 : undefined).map(m => m.residual), sum3 = back => whole.slice(whole.length - back - 3, whole.length - back).reduce((x, y) => x + y, 0);
   let momentum = null;
-  if (mres.length >= 6) { const a = mres.slice(-3).reduce((x, y) => x + y, 0); const b = mres.slice(-6, -3).reduce((x, y) => x + y, 0);
-    if (b > 0) momentum = round2((a - b) / b); }
+  if (whole.length >= 6) { const b = sum3(3); if (b > 0) momentum = round2((sum3(0) - b) / b); }
   const residualShareNow = round2(residualAnnual / ((residualAnnual + newbizAnnual) || 1));
   let bookGrowth = null;
-  if (refYear) { const ry = years.find(x => x.year === refYear); if (ry && ry.residual > 0) bookGrowth = round2((residualAnnual - ry.residual) / ry.residual); }
+  if (whole.length >= 15) { const was = sum3(12); if (was > 0) bookGrowth = round2((sum3(0) - was) / was); }
 
   const pct = x => (x == null ? 'n/a' : (x >= 0 ? '+' : '') + Math.round(x * 100) + '%');
   const money0 = x => '$' + NF0.format(Math.round(x));
@@ -1539,7 +1579,7 @@ function buildSummary(allRecords, config) {
   if (chargebackRate >= 0.15) watch.push({ title: `Chargeback drag ${Math.round(chargebackRate * 100)}% of new business`,
     body: `Clawbacks are eroding roughly ${Math.round(chargebackRate * 100)}% of advance commissions — early lapses and rapid disenrollments. Improving first-90-day retention lifts net pay directly.` });
   if (retCount != null && retCount < 0.8) watch.push({ title: `Residual persistence ~${Math.round(retCount * 100)}%`,
-    body: `About ${Math.round((1 - retCount) * 100)}% of last year's paying policies stopped producing residual this year (members who left or switched). Each retained member compounds — see the retention slider.` });
+    body: `About ${Math.round((1 - retCount) * 100)}% of the policies paying a year ago have stopped producing residual (members who left or switched). Each retained member compounds — see the retention slider.` });
   if (momentum != null && momentum < 0) watch.push({ title: `Residual momentum ${pct(momentum)} last quarter`,
     body: `The most recent quarter of residual came in below the prior quarter — worth watching for drop-off.` });
 
@@ -1712,11 +1752,15 @@ function buildSummary(allRecords, config) {
   const clawback = round2(pols.reduce((s, p) => s + Math.min(0, p.chargebacks), 0)); // total money clawed back
   const cbPolicies = pols.filter(p => p.hasChargeback).length;
   // At-risk: Medicare Advantage written inside the ~90-day rapid-disenrollment window, where a
-  // disenrollment claws back the entire initial commission.
-  const atRisk = pols.filter(p => p.family === 'Medicare Advantage' && p.advances > 0
-      && daysAgo(p.firstAdvance) != null && daysAgo(p.firstAdvance) <= 90)
+  // disenrollment claws back the entire initial commission. The window runs on today's date, not the newest statement's.
+  const nowISO = (config.today || localToday()) > latestDate ? (config.today || localToday()) : latestDate;
+  const nowYear = Number(nowISO.slice(0, 4));
+  const pickYears = more => [...new Set([...allYears, ...more])].sort((x, y) => x - y);
+  const sinceToday = d => d ? Math.round((Date.parse(nowISO + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 86400000) : null;
+  const atRisk = pols.filter(p => p.family === 'Medicare Advantage' && p.advances > 0 && !p.hasChargeback
+      && sinceToday(p.firstAdvance) != null && sinceToday(p.firstAdvance) <= 90)
     .map(p => ({ client: p.client, policy: p.policy, carrier: p.carrier, product: p.product,
-      at_risk: p.advances, written: p.firstAdvance, days_ago: daysAgo(p.firstAdvance) }))
+      at_risk: p.advances, written: p.firstAdvance, days_ago: sinceToday(p.firstAdvance) }))
     .sort((a, b) => b.at_risk - a.at_risk);
   const lapses = pols.filter(p => p.hasChargeback || p.status === 'No')
     .map(p => ({ client: p.client, policy: p.policy, carrier: p.carrier, product: p.product, family: p.family,
@@ -1889,15 +1933,20 @@ function buildSummary(allRecords, config) {
   // new Medicare Advantage members begin paying residual next January.
   const monthlyResidual = round2(residualAnnual / 12);
   const famMA = byFamily.find(f => f.key === 'Medicare Advantage');
-  const matureMAMonthly = (famMA && famMA.active > 0) ? famMA.residual / famMA.active / 12 : 0;
-  const newMAThisYear = pols.filter(p => p.family === 'Medicare Advantage' && p.status === 'Yes'
-    && p.firstAdvance && p.firstAdvance.slice(0, 4) === String(curYear)).length;
-  const maStepUp = round2(newMAThisYear * matureMAMonthly);
+  // What one Medicare Advantage member pays a month: the usual payment of the ones paying in the last three months.
+  const maPay = pols.filter(p => p.family === 'Medicare Advantage' && payingNow[p.policy]).map(p => payingNow[p.policy]);
+  const matureMAMonthly = maPay.length ? maPay.reduce((x, y) => x + y, 0) / maPay.length : 0;
+  // New members whose residual hasn't started (one already paying is in the run-rate): this year's start next January,
+  // last year's are due now.
+  const maNotYet = pols.filter(p => p.family === 'Medicare Advantage' && p.status === 'Yes' && p.advances > 0 && !p.residualPayments && p.firstAdvance);
+  const newMAThisYear = maNotYet.filter(p => p.firstAdvance.slice(0, 4) === String(curYear)).length;
+  const newMADue = maNotYet.length - newMAThisYear;
+  const maStepUp = round2(maNotYet.length * matureMAMonthly);
   const [ly, lm] = (latestDate || (curYear + '-01-01')).split('-').map(Number);
   const cashflow = [];
   for (let i = 1; i <= 12; i++) {
     const mIdx = (lm - 1) + i, y = ly + Math.floor(mIdx / 12), mo = ((mIdx % 12) + 12) % 12;
-    const stepup = y > ly ? maStepUp : 0;               // new MA members begin paying next January
+    const stepup = (newMADue + (y > ly ? newMAThisYear : 0)) * matureMAMonthly;   // last year's new MA members are due now, this year's next January
     cashflow.push({ label: MONTHS[mo] + " '" + String(y).slice(2), year: y, month: mo + 1,
       base: monthlyResidual, stepup: round2(stepup), amount: round2(monthlyResidual + stepup) });
   }
@@ -1932,6 +1981,7 @@ function buildSummary(allRecords, config) {
     inforce_policies: active,
     monthly_residual: monthlyResidual,
     new_ma_this_year: newMAThisYear,
+    new_ma_due: newMADue,                                // written last year, first payment due any day
     ma_step_up_monthly: maStepUp,
     // Grounding figures for the what-if sliders and goal advisor:
     avg_residual_per_policy: active ? round2(residualAnnual / active) : 0,  // annual residual a typical active policy adds
@@ -1950,6 +2000,7 @@ function buildSummary(allRecords, config) {
   value.ma_renewal = {
     active_members: activeMA,
     new_this_year: newMAThisYear,
+    new_due: newMADue,
     per_member_annual: perMemberAnnual,
     retention: maRetention,
     next_year_income: round2(activeMA * perMemberAnnual * maRetention),
@@ -2174,7 +2225,9 @@ function buildSummary(allRecords, config) {
     .sort((a, b) => b.count - a.count).slice(0, 20);
   const winDays = Math.round((Date.parse(CONV_END + 'T00:00:00Z') - Date.parse(CONV_START + 'T00:00:00Z')) / 86400000) + 1;
   const convAsOf = (latestDate > CONV_START ? latestDate : CONV_START);
-  const convElapsed = Math.min(Math.max(Math.round((Date.parse(convAsOf + 'T00:00:00Z') - Date.parse(CONV_START + 'T00:00:00Z')) / 86400000) + 1, 0), winDays);
+  // the days left run on today's date; points and apps are as of the newest statement
+  const convNow = nowISO > convAsOf ? nowISO : convAsOf;
+  const convElapsed = Math.min(Math.max(Math.round((Date.parse(convNow + 'T00:00:00Z') - Date.parse(CONV_START + 'T00:00:00Z')) / 86400000) + 1, 0), winDays);
   const convention = {
     window: { start: CONV_START, end: CONV_END },
     pay_lag_days: CONV_LAG, pay_window: { start: PAY_START, end: PAY_END },
@@ -2311,7 +2364,7 @@ function buildSummary(allRecords, config) {
   const windowPolicies = windowPolSet.size;
   const predictedCbPolicies = (cbCountRateF != null) ? Math.round(windowPolicies * cbCountRateF) : null;
   // Projection band: base annual pace ± how much the agent's per-period net actually varies.
-  const curYearNet = series.filter(s => s.year === projections.current_year).map(s => s.net).filter(n => isFinite(n));
+  const curYearNet = series.filter(s => inSpan(s.date, 0, 364)).map(s => s.net).filter(n => isFinite(n));   // the last year's statements
   const base = round2(projections.net_annual || 0);
   let low = base, high = base, spreadFrac = 0;
   if (curYearNet.length >= 3) {
@@ -2439,7 +2492,7 @@ function buildSummary(allRecords, config) {
     ? retention.by_carrier.slice().sort((a, b) => (b.residual || 0) - (a.residual || 0))[0].key : null;
   const persistForScore = (forecast.persistency.m13 != null) ? forecast.persistency.m13 : (retention.totals.persistency != null ? retention.totals.persistency : null);
   // First FINITE growth figure (guard against NaN, which passes a != null check and renders "NaN%").
-  const yoy = [projections.growth_yoy, projections.observed && projections.observed.growth, bookGrowth]
+  const yoy = [projections.observed && projections.observed.net_growth, bookGrowth]
     .find(v => typeof v === 'number' && isFinite(v));
   const attention = review.counts.attention;
   // Chargeback control uses TRUE chargebacks only — office-expense fees and bonus
@@ -2562,13 +2615,18 @@ function buildSummary(allRecords, config) {
     downline,
     projections,
     insights,
+    // current_year: the newest year with statements. now_year: the year it is today, which has none in its first days.
+    // years: the ones to choose from: those, this year, and next year from November, to set its goal before it starts.
     goals: {
       config: (config.goals && typeof config.goals === 'object') ? config.goals : {},
       current_year: allYears[allYears.length - 1] || new Date().getFullYear(),
+      now_year: nowYear,
+      years: pickYears(nowISO.slice(5, 7) >= '11' ? [nowYear, nowYear + 1] : [nowYear]),
     },
     expenses: {
       config: (config.expenses && typeof config.expenses === 'object') ? config.expenses : {},
       current_year: allYears[allYears.length - 1] || new Date().getFullYear(),
+      years: pickYears([nowYear]),
     },
     tax: { config: (config.profile && config.profile.tax) || {} },
     // The Getting started checklist's saved state (hidden, skipped steps); the page works out the steps.
