@@ -168,10 +168,13 @@ function buildMobileSync(records) {
   }
   const config = {};
   for (const k of MOBILE_CFG_KEYS) if (cfg[k] !== undefined) config[k] = cfg[k];
-  return { recs, config };
+  // Files that are there but couldn't be read just now (still being copied, open elsewhere): named, so the phone keeps
+  // the statements it already has from them instead of taking them for deleted.
+  const unread = records.unread && records.unread.length ? records.unread : undefined;
+  return { recs, config, unread };
 }
-function mobileSyncGzip(recs, config) {
-  return zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: recs, config }));
+function mobileSyncGzip({ recs, config, unread }) {
+  return zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: recs, config, unread }));
 }
 function writeMobileSync(records) {
   const cfg = loadConfig();
@@ -182,21 +185,21 @@ function writeMobileSync(records) {
     // Same statements, same settings, file still there: nothing to write (spares a big book the rebuild every load).
     const quick = records.sig ? dataKey({ dir, statements: records.sig, config: cfg }) : null;
     if (quick && quick === lastMobileQuick && fs.existsSync(path.join(dir, MOBILE_SYNC_FILE))) return;
-    const { recs, config } = buildMobileSync(records);
-    const body = JSON.stringify({ records: recs, config });
+    const sync = buildMobileSync(records), { recs, config, unread } = sync;
+    const body = JSON.stringify({ records: recs, config, unread });
     const target = path.join(dir, MOBILE_SYNC_FILE);
     // A new folder, or the file was deleted: write it again even if nothing changed.
     if (dir !== lastMobileDir || !fs.existsSync(target)) { lastMobileSig = null; lastMobileDir = dir; }
     if (lastMobileSig === null) {             // first run: compare with what's already there
       try {
         const prev = JSON.parse(zlib.gunzipSync(fs.readFileSync(target)).toString('utf8'));
-        lastMobileSig = JSON.stringify({ records: prev.records, config: prev.config });
+        lastMobileSig = JSON.stringify({ records: prev.records, config: prev.config, unread: prev.unread });
       } catch { lastMobileSig = ''; }
     }
     if (body === lastMobileSig) { lastMobileQuick = quick; return; }      // unchanged: don't churn the cloud copy
     // Overwrite in place (no temp-file rename): Google Drive keeps it the same file, which the
     // Drive connector can still see. A rename would make Drive treat it as a new, unseen file.
-    fs.writeFileSync(target, mobileSyncGzip(recs, config));
+    fs.writeFileSync(target, mobileSyncGzip(sync));
     lastMobileSig = body; lastMobileQuick = quick;
     console.log(`  Mobile sync: ${recs.length} statements -> ${target}`);
   } catch (e) { console.warn('  Mobile sync failed:', e.message); }
@@ -213,6 +216,7 @@ function yearFolders() {
     .map(n => path.join(base, n));
 }
 
+const WHOLE_FOLDER = '(the whole folder)';   // a year folder that couldn't be opened, in the unread list
 function loadStatements() {
   const records = [];
   const skipped = [];
@@ -221,7 +225,7 @@ function loadStatements() {
   for (const folder of yearFolders()) {
     let files = [];
     try { files = fs.readdirSync(folder).filter(f => f.toLowerCase().endsWith('.pdf')); }
-    catch { continue; }
+    catch (e) { sig.push(folder + '\tnot read'); skipped.push({ file: WHOLE_FOLDER, year: path.basename(folder), why: 'locked', reason: 'could not be opened: ' + e.code }); continue; }
     for (const f of files) {
       const full = path.join(folder, f);
       let mtime, size;
@@ -1181,8 +1185,8 @@ function cachedMobileSync() {
   const hit = dataCache.get(LOCAL, key);
   if (hit) return { ...hit, cache: 'hit' };
   const token = dataCache.begin(LOCAL);
-  const { recs, config } = buildMobileSync(records);
-  const out = { count: recs.length, tag: tailnet.etagFor(JSON.stringify({ records: recs, config })), gz: recs.length ? mobileSyncGzip(recs, config) : null };
+  const sync = buildMobileSync(records), { recs, config, unread } = sync;
+  const out = { count: recs.length, tag: tailnet.etagFor(JSON.stringify({ records: recs, config, unread })), gz: recs.length ? mobileSyncGzip(sync) : null };
   dataCache.set(token, key, out, out.gz ? out.gz.length : 0);
   return { ...out, cache: 'miss' };
 }

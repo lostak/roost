@@ -88,6 +88,14 @@ async function waitUp() {
     const again = await get('/api/tailnet-sync', { ...owner, 'If-None-Match': r.headers.etag });
     eq(again.status, 304, 'unchanged data: 304 with the same ETag');
 
+    // A statement that can't be opened (a folder reads like a locked file) is named, so the phone keeps the one it has.
+    eq('unread' in obj, false, 'every file read: nothing named');
+    const busy = path.join(year, 'busy.pdf'); fs.mkdirSync(busy);
+    const part = await get('/api/tailnet-sync', { ...owner, 'If-None-Match': r.headers.etag });
+    eq([part.status, JSON.parse(zlib.gunzipSync(part.body).toString('utf8')).unread], [200, [{ file: '2026/busy.pdf', reason: 'locked' }]], 'the phone hears which file');
+    fs.rmdirSync(busy);
+    eq((await get('/api/tailnet-sync', { ...owner, 'If-None-Match': r.headers.etag })).status, 304, 'readable again: the same as before');
+
     // Everything else is closed on the phone-sync copy.
     for (const p of ['/', '/api/data', '/api/export', '/api/export/zip', '/api/mobile-sync', '/api/upload']) {
       eq((await get(p, owner)).status, 404, 'phone-sync copy refuses ' + p);

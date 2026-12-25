@@ -654,7 +654,12 @@ The Android app runs Roost's own dashboard and math on the phone, with no Claude
 sign-in setup. When the phone and the desktop are both on your Tailscale tailnet, **⇅ → Sync from desktop**
 pulls the statements straight from Roost on the desktop (every time the app opens, too); nothing goes
 through a cloud service. Setup is in [`android/README.md`](android/README.md). If the desktop can't be
-reached, Roost reads a file from a cloud-synced folder instead:
+reached, Roost reads a file from a cloud-synced folder instead (steps below).
+
+The desktop answers the phone from a small always-on copy of Roost (`phonesync/run.ps1`, started at sign-in). It
+updates itself: every half hour `phonesync/host.js` looks for a newer version, starts it next to the running one, and
+moves to it only after it answered a sync with every statement. `status.json` next to `run.ps1` says which version runs.
+A statement the desktop can't open at that moment (still being copied, open elsewhere) stays on the phone.
 
 1. **On the computer:** in the Windows app's tray menu choose **Set phone sync auto-save location…** and pick a folder
    in Google Drive for desktop, OneDrive or Dropbox (or set `mobile_sync_dir` in `config.json`). After

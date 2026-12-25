@@ -156,6 +156,8 @@
       if (RM.err === 'nostore') throw new Error('Storage isn’t available. Open Roost Mobile on claude.ai, signed in.');
       var s = summaryFor(qs.get('holder') || '__all__');
       s.dev_unlocked = false;
+      var un = RM.syncMeta && RM.syncMeta.unread;      // on the desktop, but not readable there and not on this phone
+      if (un && un.length) s.unread_files = un;
       return s;
     },
     '/api/goals': function (init) {
@@ -480,6 +482,18 @@
     return (e && e.message) ? 'Sync failed: ' + e.message : 'Sync failed.';
   }
   function lostCfg(now, last) { return !!last && !Object.keys(now).length && Object.keys(last).length > 1; }
+  // The desktop's unread files against the statements this phone has but the desktop didn't send: the ones to keep, and the
+  // files with nothing here to keep (those are in no total on this phone either, so the page names them).
+  function unreadSplit(unread, recs) {
+    var kept = [], missing = [];
+    (Array.isArray(unread) ? unread : []).forEach(function (u) {
+      var parts = String((u && u.file) || '').split('/'), year = parts[0], name = parts.slice(1).join('/');
+      var mine = recs.filter(function (r) { return name === '(the whole folder)' ? String(r.date).slice(0, 4) === year : !!name && r.file === name; });
+      if (mine.length) mine.forEach(function (r) { if (kept.indexOf(r) < 0) kept.push(r); });
+      else if (name) missing.push({ file: u.file, reason: u.reason });
+    });
+    return { kept: kept, missing: missing };
+  }
   // Three-way merge per settings section: take the laptop's value only where the laptop changed it
   // since the last sync, so settings edited on the phone aren't overwritten.
   function mergeCfg(mobile, laptopNow, laptopLast) {
@@ -546,17 +560,20 @@
       var r = await putRecords(recs, 'laptop');
       var keep = {}; recs.forEach(function (x) { keep[recId(x)] = 1; });
       var gone = Object.keys(RM.byId).filter(function (id) { return !keep[id] && (RM.byId[id].origin || 'laptop') === 'laptop'; });
+      // A file the desktop has but couldn't read just now is not a deleted statement: what this phone holds from it stays.
+      var un = unreadSplit(obj.unread, gone.map(function (id) { return RM.byId[id]; }));
+      gone = gone.filter(function (id) { return un.kept.indexOf(RM.byId[id]) < 0; });
       var removed = 0, held = 0;
       var laptopCount = Object.keys(RM.byId).filter(function (id) { return (RM.byId[id].origin || 'laptop') === 'laptop'; }).length;
       if (gone.length && (gone.length <= 10 || gone.length <= laptopCount * 0.2)) {
         for (var i = 0; i < gone.length; i++) { try { await RM.col.doc(gone[i]).delete(); delete RM.byId[gone[i]]; removed++; } catch (e) {} }
       } else held = gone.length;
-      if (r.added || r.updated || removed) changedAnything = true;
+      if (r.added || r.updated || removed || stable(un.missing) !== stable(meta.unread || [])) changedAnything = true;
 
       var syncedAt = new Date().toISOString();
       if (!r.failed) {
         try { await RM.db.doc(SYNC_DOC).set({ fileId: f.id, via: via, modifiedTime: f.modifiedTime || null, made: obj.made || null, synced_at: syncedAt,
-          added: r.added, updated: r.updated, removed: removed, total: recs.length, laptop_cfg: lostCfg(pickCfg(obj.config), meta.laptop_cfg) ? meta.laptop_cfg : pickCfg(obj.config || {}) }); } catch (e) {}
+          added: r.added, updated: r.updated, removed: removed, total: recs.length, unread: un.missing, laptop_cfg: lostCfg(pickCfg(obj.config), meta.laptop_cfg) ? meta.laptop_cfg : pickCfg(obj.config || {}) }); } catch (e) {}
       }
       var parts = [];
       if (r.added) parts.push(r.added + ' new');
@@ -565,6 +582,7 @@
       if (cfgChanged.length) parts.push('settings updated');
       var msg = parts.length ? parts.join(' · ') : 'Already up to date';
       if (r.failed) msg += ' · ' + r.failed + ' couldn’t be saved — tap Sync to retry';
+      if (un.kept.length) msg += ' · ' + un.kept.length + (un.kept.length === 1 ? ' statement the ' : ' statements the ') + (IS_ANDROID ? 'desktop' : 'laptop') + ' couldn’t open just now ' + (un.kept.length === 1 ? 'was' : 'were') + ' kept';
       if (held) msg += ' · ' + held + ' statements missing from the ' + (IS_ANDROID ? 'desktop’s data' : 'laptop file') + ' were kept (too many to remove automatically)';
       if (fallback) msg = 'Couldn’t reach the desktop, so this came from the sync file. ' + msg;
       say(msg + '. ' + (IS_ANDROID ? 'Desktop' : 'Laptop') + ' data from ' + niceWhen(obj.made || f.modifiedTime) + '.', !!r.failed);
