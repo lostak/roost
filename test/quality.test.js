@@ -30,7 +30,7 @@ const flagged = [
 ];
 run({ statement_count: 12, review: { statements: flagged } });
 assert.strictEqual(banner.style.display, 'block', 'flagged statements show the banner'); n++;
-assert.ok(/<details><summary>&#9888;&#65038; 2 statements parsed with low confidence &mdash; click to review<\/summary>/.test(banner.innerHTML), 'it says how many, collapsed until clicked'); n++;
+assert.ok(/<details><summary>&#9888;&#65038; 2 statements parsed with low confidence &mdash; open to review<\/summary>/.test(banner.innerHTML), 'it says how many, collapsed until clicked'); n++;
 assert.ok(banner.innerHTML.includes('qflag qflag-low') && banner.innerHTML.includes('low confidence'), 'a high-severity issue is low confidence'); n++;
 assert.ok(banner.innerHTML.includes('qflag qflag-med') && banner.innerHTML.includes('medium confidence'), 'medium issues only = medium confidence'); n++;
 assert.ok(banner.innerHTML.includes('off by $50.00') && banner.innerHTML.includes('Nov 18, 2026'), 'each statement lists its issues and date'); n++;

@@ -145,4 +145,15 @@ async function checkNothingLost(page, views, ok) {
   ok(!cut.length, `no amount and no "nothing here" is cut (${cut.join(' | ')})`);
 }
 
-module.exports = { PIXEL10, inventory, compareMenus, tapEveryPage, checkTaps, checkAppBar, checkActions, checkBrowserBar, checkNothingLost };
+// Tips fit the device (Bradley, Dec 25 2026: "make sure it is applicable to the context of the device"). Every line in the
+// page, its titles and hints too, shown or waiting in a dialog: none names a key, a mouse or "this computer".
+async function checkWords(page, ok, where, skip) {
+  const { offPhone, phoneLines } = await import('./devicewords.mjs');
+  const lines = await page.evaluate(phoneLines, skip || '');
+  const wrong = lines.map(l => ({ ...l, bad: offPhone(l.text) || (/(?:to |\/)config\.json|environment variable|API_KEY|console window|restart (?:Roost|HiStak)/i.exec(l.text) || [])[0] })).filter(l => l.bad).map(l => `${l.at} [${l.bad}] ${l.text.slice(0, 160)}`);
+  ok(lines.length > 800, `${where}: the page was read (${lines.length} lines)`);
+  ok(!wrong.length, `${where}: words that do not belong on a phone:\n  ${wrong.join('\n  ')}`);
+  return lines;
+}
+
+module.exports = { PIXEL10, inventory, compareMenus, tapEveryPage, checkTaps, checkAppBar, checkActions, checkBrowserBar, checkNothingLost, checkWords };

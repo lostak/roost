@@ -158,6 +158,14 @@ rep('or drop PDFs into your Statements folder and click Refresh',
 rep('Optional and local by default &mdash; nothing leaves this machine unless you set an API key and ask.',
   'In Roost Mobile the summary and chat are answered by Claude, only when you ask, using your book&rsquo;s numbers.', 'ai banner');
 
+// No key to paste and no config.json on a phone: where Claude can't be reached, the words say where it can.
+const between = (from, to, b, label) => { const i = html.indexOf(from), j = html.indexOf(to, i); if (i < 0 || j < 0) throw new Error('index.html changed — cannot find: ' + label); html = html.slice(0, i) + b + html.slice(j); swaps.push(label); };
+between('<h3 style="margin-top:0">&#128273; Turn on AI summaries &amp; chat</h3>', '</div>\n        <div class="card chart-card tablecard" style="margin-bottom:24px">\n          <h3>Flagged automatically</h3>',
+  '<h3 style="margin-top:0">AI summaries &amp; chat are in Roost on your desktop</h3>\n          <p class="hint" style="margin:0">They are answered there, not in this app. Everything flagged below is worked out right here, without AI.</p>\n        ', 'ai setup');
+rep("AI summaries aren\\'t enabled yet. Set an <code>ANTHROPIC_API_KEY</code> environment variable (or add <code>\"ai_key\"</code> to config.json) and restart. The anomalies above work without it.",
+  'The summary is written in Roost on your desktop, not in this app. The anomalies above work without it.', 'ai summary off');
+rep("AI isn\\'t enabled yet (set an ANTHROPIC_API_KEY or add ai_key to config.json).", 'Questions are answered in Roost on your desktop, not in this app.', 'ai chat off');
+
 // Sync & data dialog + toast, placed with Roost's other dialogs.
 const dialog = `
 <div class="modal-overlay" id="rmSyncModal" onclick="if(event.target===this)RM.closeSync()">
