@@ -1,4 +1,4 @@
-# Roost phone sync: runs a read-only, sync-only copy of Roost on 127.0.0.1:5030 that `tailscale serve`
+# Roost phone sync: runs a read-only, sync-only copy of Roost on 127.0.0.1:5031 that `tailscale serve`
 # publishes to the tailnet (port 47813, path /roost). It keeps itself up to date: see code\phonesync\host.js.
 # This file lives next to three folders: code (a git clone of Roost), data (its config.json) and logs.
 # Started by the scheduled task "Claude local - Roost phone sync" (at logon). Starts node again whenever it ends.
@@ -17,7 +17,7 @@ function Write-Log([string]$line) {
 }
 
 $env:ROOST_HOME = Join-Path $root 'data'
-$env:PORT = '5030'
+$env:PORT = '5031'
 $env:ROOST_TAILNET_ONLY = '1'
 $env:ROOST_HOST = '127.0.0.1'
 

@@ -103,7 +103,7 @@ const nextLook = (state) => state === 'offline' || state === 'stuck' ? 2 * MIN :
 function main() {
   const code = path.join(__dirname, '..'), root = path.join(code, '..');
   const home = process.env.ROOST_HOME ? path.resolve(process.env.ROOST_HOME) : path.join(root, 'data');
-  Object.assign(process.env, { ROOST_HOME: home, PORT: process.env.PORT || '5030', ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' });
+  Object.assign(process.env, { ROOST_HOME: home, PORT: process.env.PORT || '5031', ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' });
   require('../server.js');
   const file = path.join(root, 'status.json');
   let st = null, last = '';
