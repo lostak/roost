@@ -5210,7 +5210,7 @@ document.querySelectorAll('#nav a').forEach(a=>{
   a.classList.add('active'); a.setAttribute('aria-current','page');
   const v=a.dataset.view;
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
-  $('#view-'+v).classList.add('active');
+  $('#view-'+v).classList.add('active'); viewLate(v);
   openGroup(a.closest('.navgroup'));   // null for the standalone Overview -> collapses all
   markActiveGroup();
   document.body.classList.remove('nav-open');   // close the mobile drawer after choosing a view
@@ -13448,8 +13448,14 @@ function agTake(d){
   if(!d||!DATA) return;
   if(d.todos) DATA.todos=d.todos;
   if(d.soa){ DATA.soa=d.soa; renderSoa(); soClientDraw(); }
-  if(d.agenda){ DATA.agenda=d.agenda; const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')) renderAgenda(); else agBadge(); }
+  const on=v=>{ const e=document.getElementById('view-'+v); return !!e&&e.classList.contains('active'); };
+  if(!on('welcome')) _viewLate.add('welcome');
+  if(d.agenda){ DATA.agenda=d.agenda; if(on('agenda')) renderAgenda(); else { _viewLate.add('agenda'); agBadge(); } }
 }
+// The Agenda and Home were drawn before that change, so the one that isn't open is drawn again when it is opened: a to-do
+// added on Home is on the Agenda, and one marked done on the Agenda is gone from Home.
+var _viewLate=new Set();
+function viewLate(v){ if(!_viewLate.delete(v)) return; if(v==='agenda') renderAgenda(); else if(v==='welcome') renderWelcome(); }
 // The same after a change that doesn't fetch the data itself (a follow-up marked done): once, shortly after the last one.
 let _agRefT=null;
 function agRefresh(){
