@@ -79,6 +79,12 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await wait(1500);
 
   await calm();
+  // a phone changes under an open app: a new network in another country, a Bluetooth keyboard, a folded screen. The page
+  // stays as it is; it used to start again, and the words in a box were gone.
+  await page.evaluate(() => { window.__same = 1; }); sh('wm size 1000x2400'); await wait(4000);
+  ok(await page.evaluate(() => window.__same === 1 && innerHeight > 0), 'the page stays open when the phone\'s screen changes');
+  sh('wm size 1080x2400'); await wait(4000);
+
   // where the page sits on the glass: below the status bar, above the navigation bar
   const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
   const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
