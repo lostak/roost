@@ -13327,15 +13327,15 @@ function ldKnown(){
   for(const p of pqData().people||[]){ const v=p.no_call?['no','Asked not to be called']:['here',p.open?'Already on your prospects':`Already here: ${p.stage_label.toLowerCase()}`]; add(p.phone,v); add(key(p.name),v); }
   return r=>r.dnc?['no','Marked do not call']:by.get(r.phone)||by.get(key(r.name))||null;
 }
-function ldOpen(text){
+function ldOpen(text,quiet){
   LD={rows:[],private:false,busy:false}; const c=ldEl('pqLeadCard'); if(!c) return;
   c.hidden=false; pqCloseForm(); const s=ldEl('ldSrc'); s.innerHTML=ldEl('pqQSrc').innerHTML; s.value='online';
   const t=isoToday(), n=ldEl('ldNext'); n.min=t; n.value=t; ldEl('ldText').value=text||''; ldSay(''); ldDraw();
-  c.scrollIntoView({block:'start'}); if(text) ldRead(); else ldEl('ldText').focus({preventScroll:true});
+  c.scrollIntoView({block:'start'}); if(text) ldRead(); else if(!quiet) ldEl('ldText').focus({preventScroll:true});
 }
 function ldClose(){ LD=null; const c=ldEl('pqLeadCard'); if(c) c.hidden=true; ldEl('ldText').value=''; ldEl('ldOut').innerHTML=''; }
 // What came from outside the page: shared to the app, or a file dropped on it.
-function ldTake(text){ gotoView('prospects'); pqPick('open'); ldOpen(String(text||'').slice(0,1e6)); }
+function ldTake(text){ gotoView('prospects'); pqPick('open'); ldOpen(String(text||'').slice(0,1e6),true); }   // no keyboard over what's read
 async function ldRead(){
   const mine=LD, text=ldEl('ldText').value; if(!mine) return;   // as the box holds it: it makes a Windows line end a plain one
   try{ await ocrNeed('LeadRead','leadread.js'); }catch(e){ if(LD===mine) ldSay('That can’t be read right now. Check the connection and try again.',true); return; }
