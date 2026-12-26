@@ -8,6 +8,7 @@
 //   "drove to Alice yesterday"           -> the miles it was the last time
 //   "41,200 to 41,234 to the bank"       -> 34 miles, from the odometer
 //   "lunch with Bo 38.50"                -> $38.50, Meals, about Bo Example
+//   "dialer $89 every month"             -> $89, CRM / software, today and on every 26th after it, by itself
 //
 // What counts: a drive is worth its miles at the IRS standard rate of its day (irs.gov/tax-professionals/
 // standard-mileage-rates), which already holds gas, repairs and insurance, so a "gas" entry is kept but never added on
@@ -15,8 +16,14 @@
 // what for and the miles, written down at or near the time, and the car's miles for the whole year (Pub. 463).
 //
 // Saved state: { items: { k1: { d: 'YYYY-MM-DD', m: miles, t: where, p: what for, c?: client id } | { d, a: dollars,
-//   g: kind, t: what, c?: client id, r?: 1 (has the receipt), f?: its photo (receipts.js) } }, n: the next number, o?: { '2026': the car's miles that
+//   g: kind, t: what, c?: client id, r?: 1 (has the receipt), f?: its photo (receipts.js),
+//   e?: how often it repeats ('1m', '1y', '2w'), x?: the last day it may fall on, s?: [days left out],
+//   o?: its day of the month when d is shorter than that (31: on the 31st, or the month's last day) } }, n: the next number, o?: { '2026': the car's miles that
 //   year } }. A client is the coded id of todos.js and stands in the text as {c}.
+//
+// A cost that repeats is saved once and counted on each of its days up to today: nothing has to run on the day, and a
+// phone that was off misses none. buildCosts lists each time as an entry of its own, 'k12@2026-05-01' (the first: 'k12');
+// its "repeats" are the ones still going, with their next day.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./todos.js'));
   else root.Costs = factory(root.Todos);
@@ -25,7 +32,7 @@
 
   const DAY = 864e5;
   const TEXT_MAX = 120, MAX_ITEMS = 8000, MAX_MILES = 2000, MAX_AMOUNT = 1e6, RECEIPT_FROM = 75;
-  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^k[1-9]\d{0,5}$/, CID_RE = /^[a-f0-9]{12}$/, PHOTO_RE = /^[a-f0-9]{16}$/;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^k[1-9]\d{0,5}$/, TIME_RE = /^(k[1-9]\d{0,5})(?:@(\d{4}-\d{2}-\d{2}))?$/, EVERY_RE = /^(?:[1-9]|1[0-2])[wmy]$/, CID_RE = /^[a-f0-9]{12}$/, PHOTO_RE = /^[a-f0-9]{16}$/;
   // The IRS standard rate for business miles, cents a mile, from that day on. The last one holds until the next is known.
   const RATES = [['2020-01-01', 57.5], ['2021-01-01', 56], ['2022-01-01', 58.5], ['2022-07-01', 62.5], ['2023-01-01', 65.5], ['2024-01-01', 67],
     ['2025-01-01', 70], ['2026-01-01', 72.5], ['2026-07-01', 76]];
@@ -71,6 +78,22 @@
   const missing = it => !isDrive(it) && !it.r && it.a >= RECEIPT_FROM && it.g !== 'gas';   // Pub. 463: a receipt from $75 on (lodging always)
   const noReceipt = it => missing(it) || (!isDrive(it) && !it.r && it.g === 'travel' && /\b(?:hotel|motel|lodging|airbnb)\b/i.test(it.t));
 
+  // ---- costs that repeat ----
+  const AHEAD = 400, MAX_TIMES = 1200, MAX_OUT = 200;   // how far off the first one may be (days); times counted; days left out
+  /** Every day a cost falls on up to `to`, the ones left out not among them. The 31st is the 30th in a short month. */
+  function daysOf(it, to) {
+    const out = [], end = it.x && it.x < to ? it.x : to, day = it.o || Number(it.d.slice(8)); let d = it.d;
+    for (let k = 0; d <= end && k < MAX_TIMES; k++) { if (!it.s || !it.s.includes(d)) out.push(d); if (!it.e) break; d = Todos.nextDate(d, it.e, d, day); }
+    return out;
+  }
+  /** The next day after today it falls on, or null when it doesn't repeat (any more). */
+  const nextOf = (it, today) => (it.e ? daysOf(it, addDays(today, 2 * AHEAD + 366 * 12)).find(d => d > today) || null : null);
+  // One of its times as an entry. A photo shows one receipt, so it stays with the first; "I have the receipts" is said of all.
+  function timeOf(id, it, d) { const o = Object.assign({ id: d === it.d ? id : `${id}@${d}` }, it, { d }); delete o.s; if (d !== it.d && o.f) { delete o.f; delete o.r; } return o; }
+  const nextYear = d => Todos.nextDate(d, '1y', d, Number(d.slice(8)));
+  // What it comes to in a month, for "$214 a month".
+  const aMonth = it => { const n = Number(it.e.slice(0, -1)), u = it.e.slice(-1); return u === 'm' ? it.a / n : u === 'y' ? it.a / n / 12 : it.a * 365.25 / 12 / (7 * n); };
+
   // ---- reading what is typed ----
   const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
   const WD_RE = '(sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?';
@@ -104,7 +127,7 @@
    * thing was the last time) }.
    * Returns { drive, date, dated, miles, back (typed one way, counted both), known (the miles are the last drive's), amount,
    * kind, sure (the kind was typed or logged before), where, why, text, cid, choices: [{ id, name }], both (a cost in the
-   * same line as a drive: { amount, kind, text }) }.
+   * same line as a drive: { amount, kind, text }), every (a cost that repeats: '1m') }.
    */
   function parse(input, opts) {
     const o = opts || {}, today = validDate(o.today) ? o.today : todayISO(), log = Array.isArray(o.log) ? o.log : [];
@@ -116,8 +139,20 @@
     const rx = body => new RegExp('\\s' + body + END, 'i');
     const num = t => Number(String(t).replace(/,/g, ''));
 
-    let date = null;
-    for (const [body, fn] of DAYS) if (take(rx(body), m => { const d = fn(m, today); if (!d) return false; date = d; })) break;
+    // how often: "every month", "every 2 weeks", "every friday", "$89 a month", "89/mo", "monthly"
+    let every = null, date = null; const U = { w: 'w', m: 'm', q: 'm', y: 'y', a: 'y' }, often = (n, u) => { u = u[0].toLowerCase(); every = `${n * (u === 'q' ? 3 : 1)}${U[u]}`; if (!EVERY_RE.test(every)) every = null; return !!every; };
+    if (!take(rx(`every\\s+(other\\s+)?${WD_RE}`), m => { every = m[1] ? '2w' : '1w'; const wd = WD.indexOf(m[2].slice(0, 3).toLowerCase()); date = addDays(today, -((new Date(ms(today)).getUTCDay() - wd + 7) % 7)); })
+      && !take(rx('(?:of\\s+)?(?:every|each)\\s+(?:(other|second)\\s+|(\\d{1,2}|two|three|six)\\s+)?(week|month|quarter|year)s?'), m => often(m[1] ? 2 : m[2] ? { two: 2, three: 3, six: 6 }[m[2].toLowerCase()] || Number(m[2]) : 1, m[3]))
+      && !take(/\s?\/\s?(wk|week|mo|month|qtr|quarter|yr|year)\.?(?=$|[\s,;:!?)])/i, m => often(1, m[1]))
+      && !take(/(?<=\d)\s(?:a|per)\s+(week|month|quarter|year)(?!\s+ago)(?=$|[\s,.;:!?)])/i, m => often(1, m[1])))
+      take(rx('(weekly|monthly|quarterly|yearly|annually)'), m => often(1, m[1]));
+    let starts = false; if (every) s = s.replace(/\s(since|starting|beginning|from)(?:\s+on)?(?=\s(?:\d|the\s+\d|today\b|yesterday\b|last\b|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?(?:\s|$)))/i, (m, w) => { starts = !/since/i.test(w); return ''; });
+    if (!date) for (const [body, fn] of DAYS) if (take(rx(body), m => { const d = fn(m, today); if (!d) return false; date = d; })) break;
+    if (every && !date) {   // "on the 5th" is the latest 5th, "since March" the 1st of it
+      take(rx('(?:on\\s+)?the\\s+(\\d{1,2})(?:st|nd|rd|th)?'), m => { for (let k = 0; k < 3; k++) { const t = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1 - k, 1)), d = ymd(t.getUTCFullYear(), t.getUTCMonth() + 1, Number(m[1])); if (d && d <= today) { date = d; return true; } } return false; })
+        || take(rx(MON_RE), m => { date = lastMD(today, MON.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, 1); return !!date; });
+    }
+    if (starts && date) { const next = nextYear(date), off = d => Math.abs(ms(d) - ms(today)); if (off(next) < off(date)) date = next; }   // "starting Jan 5", said in December
 
     let miles = null, back = false, amount = null, drive = false;
     // the odometer, before and after: "41,200 to 41,234", "odometer 200-234"
@@ -157,7 +192,7 @@
     const choices = !o.cid && ids.length > 1 ? ids.map(id => ({ id, name: nameOf(id) })) : [];
     const tidy = t => t.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/([,;:])(?:\s*[,;:])+/g, '$1').replace(/^[\s,;:.\-–—]+/, '').replace(/[\s,;:.\-–—]+$/, '').replace(/(?:^|\s+)(?:on|at|for|to|and|from|,)$/i, '').trim();
     let text = tidy(s);
-    const out = { drive, date: date || today, dated: !!date, miles: null, back: false, known: false, amount: null, kind: null, sure: false, where: '', why: '', text: '', cid, choices, both: null };
+    const out = { drive, date: date || today, dated: !!date, miles: null, back: false, known: false, amount: null, kind: null, sure: false, where: '', why: '', text: '', cid, choices, both: null, every: null };
 
     if (drive) {
       text = tidy(text.replace(/^(?:(?:and|for|of)\s+)+/i, ''));
@@ -174,13 +209,13 @@
       if (miles == null && was) { miles = was.m; out.known = true; }
       if (!out.why) out.why = was && was.p ? was.p : cid ? 'Client visit' : '';
       out.miles = miles != null && miles > 0 && miles <= MAX_MILES ? miles : null; out.back = back && !out.known;
-      out.both = both;
+      out.both = both; out.every = every;
       return out;
     }
     const kind = KINDS.find(k => k[3] && k[3].test(text)), was = text ? log.find(x => !isDrive(x) && key(x.t) === key(text)) : null;
     out.text = cap(clean(text));
     out.amount = amount != null && amount > 0 && amount <= MAX_AMOUNT ? amount : null;
-    out.kind = was ? was.g : kind ? kind[0] : 'other'; out.sure = !!(was || kind);
+    out.kind = was ? was.g : kind ? kind[0] : 'other'; out.sure = !!(was || kind); out.every = every;
     return out;
   }
 
@@ -193,13 +228,20 @@
       const o = Object.assign({ d: v.d, m, t }, c), p = clean(v.p); if (p) o.p = p; return o;
     }
     const a = cents(v.a), t = clean(v.t); if (!(a > 0) || a > MAX_AMOUNT) return null;
-    const o = Object.assign({ d: v.d, a, g: KIND.has(v.g) ? v.g : 'other', t: t || KIND.get(KIND.has(v.g) ? v.g : 'other').label }, c); if (v.r) o.r = 1; if (PHOTO_RE.test(String(v.f || ''))) { o.r = 1; o.f = v.f; } return o;
+    const o = Object.assign({ d: v.d, a, g: KIND.has(v.g) ? v.g : 'other', t: t || KIND.get(KIND.has(v.g) ? v.g : 'other').label }, c); if (v.r) o.r = 1; if (PHOTO_RE.test(String(v.f || ''))) { o.r = 1; o.f = v.f; }
+    if (EVERY_RE.test(String(v.e || ''))) {
+      o.e = v.e; if (Number.isInteger(v.o) && v.o <= 31 && v.o > Number(v.d.slice(8)) && !/w$/.test(v.e) && Number(addDays(v.d, 1).slice(8)) === 1) o.o = v.o;
+      if (validDate(v.x)) { if (v.x < v.d) return null; o.x = v.x; }
+      const out = Array.isArray(v.s) ? [...new Set(v.s.filter(d => validDate(d) && d >= v.d && !(o.x && d > o.x)))].sort().slice(-MAX_OUT) : []; if (out.length) o.s = out;
+    }
+    return o;
   }
-  const numOf = id => Number(id.slice(1));
+  const numOf = id => parseInt(id.slice(1), 10);
   function sanitizeState(state) {
     const out = { items: {}, n: 1 }; if (!isObj(state)) return out;
     const ids = isObj(state.items) ? Object.keys(state.items).filter(k => ID_RE.test(k) && own(state.items, k)).sort((a, b) => numOf(a) - numOf(b)) : [];
-    for (const id of ids.slice(-MAX_ITEMS)) { const it = sanitizeItem(state.items[id]); if (it) out.items[id] = it; }
+    const old = ids.length > MAX_ITEMS ? new Set(ids.filter(k => !isObj(state.items[k]) || !state.items[k].e).slice(0, ids.length - MAX_ITEMS)) : null;   // what goes on by itself is no old entry
+    for (const id of ids) { if (old && old.has(id)) continue; const it = sanitizeItem(state.items[id]); if (it) out.items[id] = it; }
     out.n = Math.max(1, Number.isInteger(state.n) && state.n < 1e6 ? state.n : 1, ...ids.slice(-1).map(id => numOf(id) + 1));
     if (isObj(state.o)) { const o = {}; for (const y of Object.keys(state.o)) { const v = Math.round(Number(state.o[y])); if (/^20\d\d$/.test(y) && v > 0 && v <= 500000) o[y] = v; } if (Object.keys(o).length) out.o = o; }
     return out;
@@ -209,16 +251,20 @@
   /**
    * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
    *   drive    {date?, miles, where, why?, cid?}         a drive (no date: today)
-   *   cost     {date?, amount, kind, text?, cid?, receipt?, photo?}   photo: its id ('' takes it off)
-   *   edit     {id, ...the same fields}                  only the fields sent change ('' clears why and cid)
-   *   delete   {id}
-   *   restore  {id, item}                                Undo: put it back as it was (no item: remove it)
+   *   cost     {date?, amount, kind, text?, cid?, receipt?, photo?, every?}   photo: its id ('' takes it off); every: '1m'
+   *   edit     {id, ...the same fields, only?}           only the fields sent change ('' clears why, cid and every)
+   *   delete   {id, only?}
+   *   stop     {id}                                      it repeats no more; what is logged up to today stays
+   *   restore  {id, item} or {items: {id: item}}         Undo: put it back as it was (no item: remove it)
+   * One time of a cost that repeats ('k12@2026-05-01', or 'k12' for the first) is changed or deleted from that day on, the
+   * ones before it stay as they were; only: that one time and no other. was: what to restore, { id: the item before }.
    *   odometer {year, miles}                             all the car's miles that year ('' clears it)
    */
   function applyAction(state, o, today) {
     today = validDate(today) ? today : todayISO();
     const st = sanitizeState(state); o = isObj(o) ? o : {};
-    const action = String(o.action || ''), done = id => ({ state: sanitizeState(st), id });
+    const action = String(o.action || ''), had = {}, done = id => ({ state: sanitizeState(st), id, was: had });
+    const keep = id => { if (!own(had, id)) had[id] = own(st.items, id) ? JSON.parse(JSON.stringify(st.items[id])) : null; };
     if (action === 'odometer') {
       const y = String(o.year); need(/^20\d\d$/.test(y), 'pick the year');
       const all = Object.assign({}, st.o || {});
@@ -226,9 +272,10 @@
       else { const v = Math.round(Number(o.miles)); need(v > 0 && v <= 500000, 'the car’s miles that year must be a number'); all[y] = v; }
       st.o = all; return done(null);
     }
-    const setDate = (it, d) => { need(validDate(d) && d >= '2020-01-01', 'pick the day it was'); need(d <= addDays(today, 1), 'that day hasn’t come yet'); it.d = d; };   // one day of grace: a phone and its server can be in two time zones
+    const setDate = (it, d) => { need(validDate(d) && d >= '2020-01-01', 'pick the day it was'); need(d <= addDays(today, it.e ? AHEAD : 1), it.e ? 'that is too far off' : 'that day hasn’t come yet'); if (d !== it.d) delete it.o; it.d = d; };   // one day of grace: a phone and its server can be in two time zones
     const setClient = it => { if (o.cid != null) { if (o.cid === '') delete it.c; else { need(CID_RE.test(String(o.cid)), 'pick the client'); it.c = String(o.cid); } } };
     const setFields = (it, creating) => {
+      if (o.every != null && action !== 'drive' && !isDrive(it)) { if (o.every === '') { delete it.e; delete it.x; delete it.s; delete it.o; } else { need(EVERY_RE.test(String(o.every)), 'pick how often it repeats'); it.e = String(o.every); } }
       if (creating || o.date != null) setDate(it, o.date == null || o.date === '' ? today : o.date);
       if (isDrive(it) || action === 'drive') {
         if (creating || o.miles != null) { const m = tenth(o.miles); need(m > 0, 'how many miles was it'); need(m <= MAX_MILES, `at most ${MAX_MILES} miles a drive`); it.m = m; }
@@ -245,17 +292,34 @@
     };
     if (action === 'drive' || action === 'cost') {
       need(Object.keys(st.items).length < MAX_ITEMS, `at most ${MAX_ITEMS} drives and costs`);
-      const it = {}; setFields(it, true); const id = 'k' + st.n++; st.items[id] = it; return done(id);
+      const it = {}; setFields(it, true); const id = 'k' + st.n++; keep(id); st.items[id] = it; return done(id);
     }
-    const id = String(o.id || ''); need(ID_RE.test(id), 'no such entry');
     if (action === 'restore') {
-      if (o.item == null) { delete st.items[id]; return done(id); }
-      const it = sanitizeItem(o.item); need(it, 'nothing to put back'); st.items[id] = it; return done(id);
+      const all = isObj(o.items) ? o.items : { [String(o.id || '')]: o.item == null ? null : o.item }, ids = Object.keys(all); need(ids.length && ids.length <= 10 && ids.every(k => ID_RE.test(k)), 'no such entry');
+      for (const k of ids) { keep(k); if (all[k] == null) { delete st.items[k]; continue; } const it = sanitizeItem(all[k]); need(it, 'nothing to put back'); st.items[k] = it; }
+      return done(ids[0]);
     }
-    need(own(st.items, id), 'that entry is gone');
-    if (action === 'edit') { setFields(st.items[id], false); return done(id); }
-    need(action === 'delete', 'unknown action');
-    delete st.items[id]; return done(id);
+    const at = TIME_RE.exec(String(o.id || '')); need(at, 'no such entry');
+    const id = at[1], it = st.items[id]; need(own(st.items, id), 'that entry is gone'); keep(id);
+    const day = at[2] || it.d; need(!at[2] || (it.e && daysOf(it, day).includes(day)), 'that entry is gone');
+    need(action === 'edit' || action === 'delete' || action === 'stop', 'unknown action');
+    if (action === 'stop') { need(it.e, 'that one doesn’t repeat'); it.x = today; if (it.x < it.d || !daysOf(it, today).length) delete st.items[id]; return done(id); }
+    // starts on a later one of its days: the 31st stays the 31st, also when it starts on February 28
+    const begin = (to, d, from) => { const on = from.o || Number(from.d.slice(8)); delete to.o; if (on > Number(d.slice(8))) to.o = on; to.d = d; };
+    const first = day === daysOf(it, addDays(today, AHEAD))[0];
+    if (!it.e || (first && !o.only)) {
+      if (action === 'delete') { delete st.items[id]; return done(id); }
+      if (it.e) begin(it, day, it); setFields(it, false);
+      if (it.x && it.x < it.d) delete it.x; return done(id);
+    }
+    // one time of several, or this one and the ones after it: what was before stays as it is
+    const part = Object.assign({}, it); delete part.s;
+    begin(part, day, it);
+    if (o.only) { need(action === 'delete' || day <= today, 'that day hasn’t come yet'); delete part.e; delete part.x; delete part.o; it.s = (it.s || []).concat(day); } else { const cut = validDate(o.date) && o.date < day ? o.date : day; it.x = addDays(cut, -1); const later = (it.s || []).filter(d => d > day); if (later.length && (o.date == null || o.date === day)) part.s = later; }
+    if (day !== it.d && part.f) { delete part.f; delete part.r; }
+    if (it.x < it.d || !daysOf(it, addDays(today, AHEAD + 366 * 12)).length) delete st.items[id];
+    if (action === 'delete') return done(id);
+    const next = 'k' + st.n++; keep(next); setFields(part, false); if (part.x && part.x < part.d) delete part.x; st.items[next] = part; return done(next);
   }
 
   // ---- the year ----
@@ -294,13 +358,16 @@
 
   const byDay = (a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : numOf(b.id) - numOf(a.id));
   // names: every client's name on the statements. items: the latest first, each as saved with its id, worth and client.
+  // repeats: the costs that go on by themselves, each as its next time, the soonest first.
   function buildCosts(state, names, opts) {
     const today = opts && validDate(opts.today) ? opts.today : todayISO(), st = sanitizeState(state), by = new Map();
     for (const n of names || []) if (n) by.set(Todos.clientId(n), n);
-    const items = Object.keys(st.items).map(id => Object.assign({ id }, st.items[id])).sort(byDay);
+    const items = Object.keys(st.items).flatMap(id => (st.items[id].e ? daysOf(st.items[id], today).map(d => timeOf(id, st.items[id], d)) : [Object.assign({ id }, st.items[id])])).sort(byDay);
+    const repeats = Object.keys(st.items).filter(id => st.items[id].e).map(id => ({ id, d: nextOf(st.items[id], today) })).filter(x => x.d)
+      .map(x => timeOf(x.id, st.items[x.id], x.d)).sort((a, b) => -byDay(a, b));
     const years = [...new Set(items.map(x => Number(x.d.slice(0, 4))).concat(Object.keys(st.o || {}).map(Number)))].sort((a, b) => b - a);
-    const clients = {}; for (const x of items) if (x.c && by.has(x.c)) clients[x.c] = by.get(x.c);
-    const out = { today, items, clients, years: {} };
+    const clients = {}; for (const x of items.concat(repeats)) if (x.c && by.has(x.c)) clients[x.c] = by.get(x.c);
+    const out = { today, items, clients, years: {} }; if (repeats.length) out.repeats = repeats;
     for (const y of years) out.years[y] = yearOf(items, y, (st.o || {})[y]);
     return out;
   }
@@ -309,6 +376,8 @@
   const placeOf = (t, name) => String(t || '').split('{c}').join(name || 'a client');
   const fmtMiles = m => `${Number(m).toLocaleString('en-US', { maximumFractionDigits: 1 })} mile${Number(m) === 1 ? '' : 's'}`;
   function titleOf(it, name) { const t = placeOf(it.t, name); return !isDrive(it) && it.c && !it.t.includes('{c}') && name ? `${t}, ${name}` : t; }
+  /** The one that already logs itself under this name, so it isn't logged twice by hand. */
+  const repeating = (repeats, r) => (r && !r.drive && r.text ? (repeats || []).find(x => sameplace(x, { c: r.cid || '', t: r.text })) || null : null);
   // The drives made most in the last half year, each once, to log again with one tap: [{ m, t, p, c, times }].
   function often(items, today, max) {
     const from = addDays(today, -183), seen = [];
@@ -389,6 +458,6 @@
       .concat([['Total', '', '', '', cents(y.spent + y.gas), cents(y.deductible - y.miles_worth), '', '']]);
   }
 
-  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows, photos, receiptFiles, receiptEntries,
+  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows, repeating, aMonth, daysOf, nextOf, photos, receiptFiles, receiptEntries,
     KINDS: KINDS.map(k => ({ k: k[0], label: k[1], share: k[2] })), WHYS, RATES, RATES_TO, MAX_MILES, RECEIPT_FROM, TEXT_MAX };
 });

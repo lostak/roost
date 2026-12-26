@@ -187,6 +187,11 @@ your machine.
   share of the car's miles that were for work, and saves a mileage log (day, where, why, miles) and a list of costs as
   CSV for whoever does your taxes. Undo on every change. Saved in the profile, a client by a coded id. `costs.js`, its page
   block and its test (`test/costs.test.js`) are the same in Roost and HiStak.
+- **Costs that log themselves** — in the same box: "dialer $89 every month since August", "E&O $540 every year on Mar 3",
+  "leads $250 every 2 weeks", or pick Repeats. It's saved once and counted on each of its days, so nothing has to run (or
+  be on) that day; a cost for the 31st falls on the last day of a shorter month. Expenses says how many there are and what
+  they come to in a month, with the next of each. Change one from that day on (a new price) or only that one (its receipt),
+  skip one, or stop; what's logged stays, and every change has Undo. Typing one by hand that already logs itself says so.
 - **Record a drive as you go** — in the same box on a phone. The miles are counted from where the phone is and wait in a
   strip at the top of every page until they're logged: say where to, or tap one of today's clients. Standing still adds
   nothing, a wrong reading is left out, and a stretch without a signal counts as the straight line (and it says so).

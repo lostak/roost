@@ -271,7 +271,7 @@
         var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
         var r = core.costs.applyAction(profile.costs, o);
         if (core.costs.isEmptyState(r.state)) delete profile.costs; else profile.costs = r.state;
-        cfg.profile = profile; return { status: 'ok', id: r.id };
+        cfg.profile = profile; return { status: 'ok', id: r.id, was: r.was };
       });
     },
     // A photo of a receipt (receipts.js on the desktop, ReceiptBox.kt on the phone): kept here at once, sent on when the desktop answers.

@@ -154,6 +154,19 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await tap('.co-list .co-row'); await wait(900); if (keyboard()) { sh('input keyevent 111'); await wait(700); } if (!(await page.evaluate(() => !!document.getElementById('coForm')))) await tap('.co-list .co-row'); shot('k-drive-change');
   await tap('#coBg [data-co="delete"]'); ok(await until(() => page.evaluate(() => coData().items.length === 1), 10000), 'one deleted'); await wait(500); shot('k-undo');
 
+  // a cost that repeats: typed once, in the log on each of its days; a new price from the next one on; still there after a restart
+  { const auto = () => page.evaluate(() => coAuto().map(x => [x.t, x.a, x.d])), logged = () => page.evaluate(() => coData().items.filter(x => x.t === 'Dialer').map(x => [x.d, x.a]));
+    const want = await page.evaluate(() => { const t = new Date(isoToday() + 'T00:00:00Z'), from = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 3, 1)); const d = []; for (let k = 0; k < 5; k++) d.push(new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + k, 1)).toISOString().slice(0, 10)); return { month: from.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }), past: d.slice(0, 4).reverse(), next: d[4] }; });
+    await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); }); await wait(600); await tap('#coBox [data-co="new"]'); if (!(await until(keyboard, 6000))) await tap('#coIn'); type(`dialer 89 every month since ${want.month}`); await wait(1200); shot('k-repeat-typed');
+    ok(/^\$89\.00 . CRM \/ software . every month from .* 4 so far, \$356\.00 in all\./.test(await page.evaluate(() => document.getElementById('coRead').innerText.replace(/\s+/g, ' ').trim())), 'a cost that repeats is read, with what it comes to so far');
+    await tap('#coForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('coBg')), 10000); ok(JSON.stringify(await logged()) === JSON.stringify(want.past.map(d => [d, 89])), 'it is in the log on each of its days');
+    await tap('#coBox [data-co="auto"]'); await wait(500); shot('k-repeat-list'); await tap('.co-autos .co-row'); await wait(900); if (keyboard()) { sh('input keyevent 111'); await wait(700); } if (!(await page.evaluate(() => !!document.getElementById('coForm')))) await tap('.co-autos .co-row'); await wait(500); shot('k-repeat-next');
+    ok(await page.evaluate(() => { const b = document.querySelector('#coForm .td-save').getBoundingClientRect(); return b.bottom <= innerHeight && document.getElementById('coDel').textContent === 'Skip this one'; }), 'the next one opens, with a way to skip it');
+    await page.evaluate(() => { const i = document.getElementById('coNum'); i.focus(); i.value = '99'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await tap('#coForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('coBg')), 10000);
+    ok(JSON.stringify(await auto()) === JSON.stringify([['Dialer', 99, want.next]]) && (await logged()).every(x => x[1] === 89), 'a new price counts from the next one on');
+    const kept = await page.evaluate(async () => { const d = await (await fetch('/api/data?t=' + Date.now())).json(); return [d.costs.items.filter(x => x.t === 'Dialer').length, d.costs.repeats.length]; }); ok(kept.join() === '4,1', 'and it is kept on the phone');
+    await page.evaluate(async () => { for (const id of new Set([...coData().items, ...coAuto()].filter(x => x.t === 'Dialer').map(x => x.id.split('@')[0]))) await coPost({ action: 'delete', id }); }); ok(!(await auto()).length && !(await logged()).length, 'and gone when deleted'); }
+
   // Good to know and Call mode
   await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].client)); await wait(500); await tap('#tdNote'); type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
   await page.evaluate(() => document.activeElement.blur()); await wait(600); await tap('#tdForm .td-save'); await wait(900);

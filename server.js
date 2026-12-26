@@ -1126,11 +1126,11 @@ function handleCosts(req, res) {
       const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
       const cfg = loadConfig();
       const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
-      const { state, id } = costs.applyAction(profile.costs, o);
+      const { state, id, was } = costs.applyAction(profile.costs, o);
       if (costs.isEmptyState(state)) delete profile.costs; else profile.costs = state;
       cfg.profile = profile;
       saveConfig(cfg);
-      return sendJson(res, 200, { status: 'ok', id });
+      return sendJson(res, 200, { status: 'ok', id, was });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
     }
