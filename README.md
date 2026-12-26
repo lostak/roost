@@ -516,6 +516,11 @@ your machine.
   Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, a phone number, the source and your notes; no date of
   birth, no Medicare number, no health details; the client a prospect became by a coded id), on the desktop and the
   phones. `prospects.js` is the same file in HiStak.
+- **What each source pays back** — on Prospects, the money logged for leads, mailers, ads and seminars against what the
+  people it brought in have paid so far: what a sale cost, and how many times the money came back, for one year or all of
+  them. A cost's own words say its source ("Facebook ads 200", "postcards 340", "seminar dinner 180"); one that doesn't is
+  asked for with one tap, and any can be changed in its box. Only the policies bought since count, not a client's older ones.
+  The people of a year stand against that year's spending. `perSource` in `costs.js`; `test/sources.test.js`.
 - **Lapses: who left, why, what it cost, and how each month's business holds** — on Retention (`#/retention`, under
   Book), above the persistency charts. **Lapses to work** lists every policy a client really left in the last year
   (charged back, or its residual stopped, with nothing replacing it; a client who moved to a new plan with you, found by

@@ -49,6 +49,7 @@ jobs:
       - run: node test/bankread.test.js   # a bank's own list of charges read into the log of costs, phone and desktop size
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer
+      - run: node test/sources.test.js   # what each source of clients cost and paid back
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/viewsteps.test.js
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }

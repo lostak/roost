@@ -17,6 +17,7 @@
 //
 // Saved state: { items: { k1: { d: 'YYYY-MM-DD', m: miles, t: where, p: what for, c?: client id } | { d, a: dollars,
 //   g: kind, t: what, c?: client id, r?: 1 (has the receipt), f?: its photo (receipts.js),
+//   l?: the source of clients it was spent on, picked by hand ('-': none; else the words say it, sourceOf),
 //   e?: how often it repeats ('1m', '1y', '2w'), x?: the last day it may fall on, s?: [days left out],
 //   o?: its day of the month when d is shorter than that (31: on the 31st, or the month's last day) } }, n: the next number, o?: { '2026': the car's miles that
 //   year } }. A client is the coded id of todos.js and stands in the text as {c}.
@@ -55,6 +56,20 @@
   const KIND = new Map(KINDS.map(k => [k[0], { k: k[0], label: k[1], share: k[2] }]));
   const WHYS = ['Client visit', 'Enrollment', 'Appointment', 'Event', 'Errand'];
 
+  // Where new clients come from (prospects.js's sources), and the words of a cost that say it was spent there. The first that
+  // fits counts; one picked by hand ('l' on the entry, '-' for none of them) always does. Money for leads or marketing
+  // belongs somewhere; any other cost only when its words say so ("dinner for the seminar").
+  const SOURCES = [
+    ['t65', 'Turning 65', /\b(?:turning 65|t-?65|aging in)\b/i],
+    ['event', 'Event or seminar', /\b(?:events?|seminars?|workshops?|booth|expo|(?:health|senior|county) fair|sponsor\w*|open house|lunch and learn|giveaways?)\b/i],
+    ['mail', 'Mailer', /\b(?:mailers?|mailings?|direct mail|postcards?|eddm|every door|letters?)\b/i],
+    ['inbound', 'Inbound call', /\b(?:inbound|live transfers?|pay per call|call leads?|radio|tv|billboards?|yellow pages)\b/i],
+    ['referral', 'Referral', /\b(?:referrals?|referred|thank[- ]you (?:gifts?|cards?))\b/i],
+    ['online', 'Website or online', /\b(?:facebook|fb|instagram|google|youtube|tiktok|linkedin|nextdoor|online|internet|web(?:site)?|domain|seo|benepath|quotewizard|everquote|web leads?)\b/i],
+    ['other', 'Other', null],
+  ];
+  const SRC_KEYS = new Set(SOURCES.map(x => x[0])), FOR_SALES = new Set(['leads', 'marketing']);
+
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
   const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   const ms = d => Date.parse(d + 'T00:00:00Z');
@@ -76,6 +91,13 @@
   const worth = it => (isDrive(it) ? Math.round(Math.round(it.m * 10) * Math.round(rateFor(it.d).cents * 10) / 100) / 100 : it.a);
   const share = it => (isDrive(it) ? 1 : (KIND.get(it.g) || KIND.get('other')).share);
   const missing = it => !isDrive(it) && !it.r && it.a >= RECEIPT_FROM && it.g !== 'gas';   // Pub. 463: a receipt from $75 on (lodging always)
+  // The source a cost was spent on, or null. guessed: nobody picked it.
+  function sourceOf(it) {
+    if (isDrive(it) || it.g === 'gas') return null;
+    if (it.l) return it.l === '-' ? null : it.l;
+    const hit = SOURCES.find(x => x[2] && x[2].test(String(it.t || '')));
+    return hit && (FOR_SALES.has(it.g) || ['event', 'mail'].includes(hit[0])) ? hit[0] : null;
+  }
   const noReceipt = it => missing(it) || (!isDrive(it) && !it.r && it.g === 'travel' && /\b(?:hotel|motel|lodging|airbnb)\b/i.test(it.t));
 
   // ---- costs that repeat ----
@@ -229,6 +251,7 @@
     }
     const a = cents(v.a), t = clean(v.t); if (!(a > 0) || a > MAX_AMOUNT) return null;
     const o = Object.assign({ d: v.d, a, g: KIND.has(v.g) ? v.g : 'other', t: t || KIND.get(KIND.has(v.g) ? v.g : 'other').label }, c); if (v.r) o.r = 1; if (PHOTO_RE.test(String(v.f || ''))) { o.r = 1; o.f = v.f; }
+    if (v.l === '-' || SRC_KEYS.has(v.l)) o.l = v.l;
     if (EVERY_RE.test(String(v.e || ''))) {
       o.e = v.e; if (Number.isInteger(v.o) && v.o <= 31 && v.o > Number(v.d.slice(8)) && !/w$/.test(v.e) && Number(addDays(v.d, 1).slice(8)) === 1) o.o = v.o;
       if (validDate(v.x)) { if (v.x < v.d) return null; o.x = v.x; }
@@ -256,6 +279,7 @@
    *   many     {items: [{date, amount, kind, text}]}     several costs at once, from a bank's list (bankread.js)
    *   edit     {id, ...the same fields, only?}           only the fields sent change ('' clears why, cid and every)
    *   delete   {id, only?}
+   *   source   {ids, source}                             which source these were spent on ('-': none), all their times
    *   stop     {id}                                      it repeats no more; what is logged up to today stays
    *   restore  {id, item} or {items: {id: item}}         Undo: put it back as it was (no item: remove it)
    * One time of a cost that repeats ('k12@2026-05-01', or 'k12' for the first) is changed or deleted from that day on, the
@@ -296,6 +320,7 @@
         if (creating || o.kind != null) { need(KIND.has(o.kind), 'pick what kind of cost it is'); it.g = o.kind; }
         if (creating || o.text != null) it.t = clean(o.text) || KIND.get(it.g).label;
         if (o.photo != null) { if (o.photo === '') delete it.f; else { need(PHOTO_RE.test(String(o.photo)), 'that photo can’t be kept'); it.f = String(o.photo); } }
+        if (o.source != null) { if (o.source === '') delete it.l; else { need(o.source === '-' || SRC_KEYS.has(o.source), 'pick where the clients come from'); it.l = o.source; } }
         if (o.receipt != null) { if (o.receipt) it.r = 1; else delete it.r; }
       }
       setClient(it);
@@ -308,6 +333,12 @@
       const list = Array.isArray(o.items) ? o.items : []; need(list.length && list.length <= MAX_MANY, `up to ${MAX_MANY} costs at once`); need(Object.keys(st.items).length + list.length <= MAX_ITEMS, `at most ${MAX_ITEMS} drives and costs`);
       let id; for (const x of list) { need(isObj(x), 'nothing to log'); const one = applyAction(null, { action: 'cost', date: x.date, amount: x.amount, kind: x.kind, text: x.text }, today); id = 'k' + st.n++; had[id] = null; st.items[id] = one.state.items[one.id]; }
       return done(id);
+    }
+    if (action === 'source') {
+      const ids = [...new Set((Array.isArray(o.ids) ? o.ids : []).map(k => String(k).split('@')[0]))]; need(ids.length && ids.length <= MAX_MANY && ids.every(k => ID_RE.test(k) && own(st.items, k) && !isDrive(st.items[k])), 'no such entry');
+      need(o.source === '' || o.source === '-' || SRC_KEYS.has(o.source), 'pick where the clients come from');
+      for (const k of ids) { keep(k); if (o.source === '') delete st.items[k].l; else st.items[k].l = o.source; }
+      return done(ids[0]);
     }
     if (action === 'restore') {
       const all = isObj(o.items) ? o.items : { [String(o.id || '')]: o.item == null ? null : o.item }, ids = Object.keys(all); need(ids.length && ids.length <= MAX_MANY && ids.every(k => ID_RE.test(k)), 'no such entry');
@@ -401,6 +432,39 @@
     const lines = [...new Set(order)].filter(l => by.has(l)).sort((a, b) => n(a) - n(b)).map(l => ({ line: l, label: SCH_C[l], amount: cents([...by.get(l).values()].reduce((s, v) => s + v, 0)), from: [...by.get(l)].map(([k, v]) => [k, cents(v)]) }));
     const staff = all.rows.find(r => r.k === 'staff');
     return { lines, total: cents(all.deductible - all.home), home: all.home, staff: staff ? staff.amount : 0, miles: { work: y ? y.miles : 0, other: y && y.odometer && y.miles <= y.odometer ? tenth(y.odometer - y.miles) : null, drives: drives.length, first: drives[0] || '', last: drives[drives.length - 1] || '' }, no_receipt: y ? y.no_receipt : 0 };
+  }
+
+  // ---- what each source of clients costs, and what it paid back ----
+  /**
+   * people: prospects.js's list (src, added, stage, made: what their policies paid so far). items: the log. opts: { year
+   * (none: all of it), typed: { '2026': { leads: 4000, … } } }. The people who came in that year against the money spent that
+   * year, and what they paid up to now: { rows: [{ src, label, spent, came, open, won, lost, waiting (won, not on a statement
+   * yet), paid, each (what a sale cost), back (times the money came back), net }], loose: [{ ids, t, g, d, n, amount }] (spent on
+   * leads or marketing and on no source, the biggest first), loose_total, typed (the year's own totals for the two), total }.
+   */
+  function perSource(people, items, opts) {
+    opts = opts || {};
+    const year = opts.year ? String(opts.year) : '', inIt = d => !!d && (!year || d.slice(0, 4) === year), by = new Map(), loose = new Map();
+    const row = k => { if (!by.has(k)) by.set(k, { src: k, label: SOURCES.find(x => x[0] === k)[1], spent: 0, came: 0, open: 0, won: 0, lost: 0, waiting: 0, paid: 0 }); return by.get(k); };
+    for (const x of items || []) {
+      if (isDrive(x) || !inIt(x.d)) continue;
+      const k = sourceOf(x);
+      if (k) { row(k).spent += x.a; continue; }
+      if (!FOR_SALES.has(x.g) || x.l) continue;   // picked as none: asked and answered
+      const name = `${x.g}|${key(x.t)}`, l = loose.get(name) || { ids: [], t: x.t, g: x.g, c: x.c || null, d: x.d, n: 0, amount: 0 }, id = x.id.split('@')[0];
+      if (!l.ids.includes(id)) l.ids.push(id); if (x.d > l.d) l.d = x.d; l.n++; l.amount += x.a; loose.set(name, l);
+    }
+    for (const p of people || []) {
+      if (!SRC_KEYS.has(p.src) || !inIt(p.added)) continue;
+      const w = row(p.src); w.came++;
+      if (p.stage === 'won') { w.won++; if (p.client) w.paid += Number(p.made) || 0; else w.waiting++; } else if (p.stage === 'lost') w.lost++; else w.open++;
+    }
+    const end = w => Object.assign(w, { spent: cents(w.spent), paid: cents(w.paid), net: cents(w.paid - w.spent), each: w.spent > 0 && w.won ? Math.round(Math.round(w.spent * 100) / w.won) / 100 : null, back: w.spent > 0 ? w.paid / w.spent : null });
+    const rows = [...by.values()].map(end).sort((a, b) => b.net - a.net || b.won - a.won || b.came - a.came || (a.label < b.label ? -1 : 1));
+    const total = end(rows.reduce((t, w) => { for (const k of ['spent', 'came', 'open', 'won', 'lost', 'waiting', 'paid']) t[k] += w[k]; return t; }, { spent: 0, came: 0, open: 0, won: 0, lost: 0, waiting: 0, paid: 0 }));
+    const list = [...loose.values()].map(l => Object.assign(l, { amount: cents(l.amount) })).sort((a, b) => b.amount - a.amount || (a.d < b.d ? 1 : -1));
+    let typed = 0; for (const y of Object.keys(isObj(opts.typed) ? opts.typed : {})) if (!year || y === year) for (const k of FOR_SALES) typed += Math.max(0, Number((opts.typed[y] || {})[k]) || 0);
+    return { rows, total, loose: list, loose_total: cents(list.reduce((s, l) => s + l.amount, 0)), typed: cents(typed) };
   }
 
   const byDay = (a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : numOf(b.id) - numOf(a.id));
@@ -506,5 +570,5 @@
   }
 
   return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows, scheduleC, lineOf, repeating, aMonth, daysOf, nextOf, photos, receiptFiles, receiptEntries,
-    KINDS: KINDS.map(k => ({ k: k[0], label: k[1], share: k[2] })), WHYS, RATES, RATES_TO, MAX_MILES, RECEIPT_FROM, TEXT_MAX };
+    KINDS: KINDS.map(k => ({ k: k[0], label: k[1], share: k[2] })), SOURCES: SOURCES.map(x => ({ k: x[0], label: x[1] })), sourceOf, perSource, WHYS, RATES, RATES_TO, MAX_MILES, RECEIPT_FROM, TEXT_MAX };
 });

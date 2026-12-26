@@ -70,6 +70,7 @@ const normName = s => String(s || '').trim().replace(/\s+/g, ' ').toUpperCase();
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const short = iso => { const p = String(iso).split('-').map(Number); return `${MONTHS[p[1] - 1]} ${p[2]}, ${p[0]}`; };
 const round1 = n => { const x = n * 10, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 10 + 0; };   // to a tenth: half rounds up (24.35 too, which a double can hold as 24.34999...), never -0
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent, half up
 const round0 = n => { const f = n - Math.floor(n); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+n.toPrecision(15)) : Math.round(n)) + 0; };   // to a whole number: half rounds up (23 of 40 is 57.5%, which a double can hold as 57.4999...: 58), never -0
 // 48-bit id from two 32-bit FNV-1a hashes, as 12 hex digits (the same scheme as referrals.js and reviews.js), so a
 // linked client's id here is the id Referrals and Annual reviews know them by.
@@ -285,7 +286,7 @@ function clientsFrom(pols) {
     const since = [p.firstAdvance, p.firstResidual].filter(validDate).sort()[0] || null;
     const c = by.get(p.client) || { client: p.client, key: nameKey(p.client), since: null, policies: [] };
     if (since && (!c.since || since < c.since)) c.since = since;
-    c.policies.push({ family: p.family || '', carrier: p.carrier || '', product: p.product || '', since });
+    c.policies.push({ family: p.family || '', carrier: p.carrier || '', product: p.product || '', since, net: Number(p.net) || 0 });
     by.set(p.client, c);
   }
   return by;
@@ -362,8 +363,10 @@ function buildProspects(state, pols, opts) {
       overdue: due ? days(it.next, today) : 0, in_days: open && it.next && !due ? Math.max(0, days(today, it.next)) : null, stale, idle,
       called: it.called || null, added: it.added, moved: it.moved || null, closed: it.closed || null,
       days_open: open ? days(it.added, today) : null, days_to_close: it.closed ? days(it.added, it.closed) : null, note: it.note || '',
-      client, client_id: cid, match, policy, candidates, credit: null, check: false, cid: it.cid || '', nl: !!it.nl,
+      client, client_id: cid, match, policy, candidates, made: null, credit: null, check: false, cid: it.cid || '', nl: !!it.nl,
       phone: it.phone || '', phone_fmt: fmtPhone(it.phone), tel: telHref(it.phone), sms: smsHref(it.phone), tries: it.tries || 0, no_call: it.why === 'dnc', appt };
+    // what the policies they bought have paid so far (a client's older ones aren't this sale's)
+    if (client) { const from = addDays(it.added, -MATCH_BEFORE); p.made = round2(byId.get(cid).policies.reduce((t, x) => t + (x.since && x.since >= from ? x.net : 0), 0)); }
     p.to_call = open && (due || !it.next && (stale || it.stage === 'new' && !it.called));   // Call mode's list
     // a referral from a client (or a source) won and on the statements: offer to note it on Referrals
     if (client && it.src === 'referral' && it.via && !own(referred, cid)) {
