@@ -247,11 +247,11 @@
 
     // the time: "2pm", "2:30 pm", "at 2", "14:00", "noon"
     const hm = (h, m, ap) => {
-      h = Number(h); m = Number(m || 0);
+      const by24 = /^0/.test(h); h = Number(h); m = Number(m || 0);
       if (m > 59) return null;
       if (ap) { if (h < 1 || h > 12) return null; h = h % 12 + (/^p/i.test(ap) ? 12 : 0); }
       else if (h > 23) return null;
-      else if (h >= 1 && h <= 6) h += 12;                          // "at 2" is 2 PM
+      else if (h >= 1 && h <= 6 && !by24) h += 12;                 // "at 2" is 2 PM; "06:15" is written by the 24-hour clock
       return `${pad(h)}:${pad(m)}`;
     };
     const setTime = (h, m, ap) => { const t = hm(h, m, ap); if (!t) return false; time = t; };

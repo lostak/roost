@@ -38,6 +38,9 @@ for (const [s, title, date, time, repeat] of [
   ['ask about monthly premium for Bo next tuesday at 10', 'Ask about monthly premium for Bo Example', '2026-12-29', '10:00', null],
   ['review Part D formulary jan 5 at 9:30am', 'Review Part D formulary', '2027-01-05', '09:30', null],
   ['call back at 2', 'Call back', '2026-12-23', '14:00', null],                       // 2 PM has gone by at 3 PM: tomorrow
+  ['post the forms tomorrow 06:15', 'Post the forms', '2026-12-23', '06:15', null],   // the 24-hour clock
+  ['post the forms tomorrow 6:15', 'Post the forms', '2026-12-23', '18:15', null],
+  ['post the forms tomorrow at 06:15 pm', 'Post the forms', '2026-12-23', '18:15', null],
   ['call back at 4', 'Call back', TODAY, '16:00', null],
   ['bank deposit every friday', 'Bank deposit', '2026-12-25', null, '1w'],
   ['pay E&O dec 31 every year', 'Pay E&O', '2026-12-31', null, '1y'],

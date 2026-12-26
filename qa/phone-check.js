@@ -15,15 +15,17 @@ const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), PKG 
 fs.mkdirSync(OUT, { recursive: true });
 const demo = require(path.join(ROOT, 'docs', 'demo-data.js'));
 const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
+// a hung test phone never answers adb: no call waits for ever, so what was seen until then is still reported
+const LIMIT = { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 1 << 26 };
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
 const sh = c => adb('shell', c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-setTimeout(() => { console.error('phone-check: stuck, 35 minutes'); process.exit(1); }, 35 * 60000).unref();
+setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit(1); }, 28 * 60000).unref();
 let n = 0, bad = 0;
 const ok = (v, m) => { n++; if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + m); };
 const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) {} if (Date.now() > end) return null; await wait(700); } };
-const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 })); };
-const screen = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 26 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
+const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], LIMIT)); };
+const screen = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], LIMIT), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
   return { w, h, at: (x, y) => [...b.subarray(o + (y * w + x) * 4, o + (y * w + x) * 4 + 3)] }; };
 const version = () => Number((sh(`dumpsys package ${PKG}`).match(/versionCode=(\d+)/) || [])[1]);
 const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity)[^\n]*/) || [''])[0];
@@ -284,7 +286,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     ok(await tapText(/^allow$/i, 20000), 'Android asks whether Roost may remind you'); ok(await until(() => page.evaluate(() => document.getElementById('tdRem').checked && tdRemOn()), 10000), 'and reminders are on'); shot('y-R1-box'); await tap('.td-save'); await gone('#tdBg');
     await add({ client: noNum[0].name, text: 'call about the card' }, 4); await tap('.td-save'); await gone('#tdBg'); await add({ text: 'Post the forms' }, 4); await tap('.td-save'); await gone('#tdBg');
     ok(await until(() => page.evaluate(() => (document.getElementById('tdDue') || { innerText: '' }).innerText.includes('Water the plants')), 150000) && !shade().length, 'on screen the page says it, and the phone doesn\'t say it too'); shot('y-R2-page');
-    const due = await at('#tdDue'); ok(due.top >= 0 && due.bottom <= due.H, 'clear of the status bar'); await tap('#tdDue [data-td="done"]'); await gone('#tdDue');
+    const due = await at('#tdDue').catch(() => null); ok(due && due.top >= 0 && due.bottom <= due.H, 'clear of the status bar'); if (due) { await tap('#tdDue [data-td="done"]'); await gone('#tdDue'); }
     await home(); sh(`am kill ${PKG}`); ok(await until(() => shade().length >= 2, 240000), 'with Roost closed the phone says both others at their time'); await wait(1500);
     sh('cmd statusbar expand-notifications'); await wait(2500); const seen = words(); shot('y-R3-shade'); console.log('in the shade:', seen.slice(0, 24).join(' | '));
     ok(seen.includes('Post the forms') && seen.some(t => /^call/i.test(t) && /about the card/i.test(t)), 'what to do stands there');
