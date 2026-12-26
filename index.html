@@ -1189,6 +1189,7 @@ body.cm-on{overflow:hidden}
   .td-card{padding:12px 14px 14px}
 }
 @media print{.view.active .ag-done{display:none}}
+#tdTitle:focus,#coTitle:focus{outline:none}
 /* ==== to-dos: end ==== */
 /* ==== ask your book: begin (askbook.js; the same in Roost and HiStak) ==== */
 .cmdk-item.ask-card{flex-direction:column;align-items:stretch;gap:0;padding:14px;margin-bottom:4px;border:1px solid var(--glass-brd);background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -15192,6 +15193,8 @@ function tdSync(){
   const M=document.getElementById('tdRemRow'); if(M){ M.hidden=!r.time; if(r.time){ document.getElementById('tdRemAt').textContent=Todos.fmtTime(r.time); document.getElementById('tdRemHint').textContent=tdRemHint(); document.getElementById('tdRem').checked=tdRemOn(); } }
   return r;
 }
+// Changing one on a phone: the whole box first, the keyboard once a field is tapped.
+function boxOnTouch(){ return matchMedia('(pointer:coarse)').matches; }
 function tdErr(m){ const e=document.getElementById('tdErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
 // The box: { id } changes one; { client } is for that client; { text } starts it off.
 function tdOpen(o){
@@ -15202,7 +15205,7 @@ function tdOpen(o){
   TD={id:it?it.id:null,item:it,cid,name,fixed:!!o.client,typed:it?it.title:o.text||'',over:{},pick:null,noClient:false,back:document.activeElement};
   const bg=document.createElement('div'); bg.id='tdBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','tdTitle');
   bg.innerHTML=`<form class="td-card" id="tdForm" novalidate autocomplete="off">
-    <div class="td-top"><h3 id="tdTitle">${it?'Change this to-do':name?`To-do for ${esc(name)}`:'New to-do'}</h3><button type="button" class="btn ghost td-close" data-td="close" aria-label="Close">&#10005;</button></div>
+    <div class="td-top"><h3 id="tdTitle" tabindex="-1">${it?'Change this to-do':name?`To-do for ${esc(name)}`:'New to-do'}</h3><button type="button" class="btn ghost td-close" data-td="close" aria-label="Close">&#10005;</button></div>
     <input id="tdIn" class="td-in" type="text" maxlength="300" aria-label="What to do, and when" aria-describedby="tdRead" enterkeyhint="done" placeholder="${name?'Call Thursday 2pm about the dental card':'Call Alice Thursday 2pm about her dental card'}">
     <div id="tdRead" aria-live="polite"></div>
     <div class="td-days" role="group" aria-label="The day"><button type="button" class="btn ghost" data-td="day" data-day="today">Today</button><button type="button" class="btn ghost" data-td="day" data-day="tomorrow">Tomorrow</button><button type="button" class="btn ghost" data-td="day" data-day="nextweek">Next week</button></div>
@@ -15212,7 +15215,7 @@ function tdOpen(o){
     <div class="td-acts">${it?'<button type="button" class="btn ghost" data-td="delete">Delete</button><button type="button" class="btn tonal" data-td="done" data-id="'+esc(it.id)+'">&#10003; Done</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Add to-do'}</button></div>
   </form>`;
   document.body.appendChild(bg);
-  const i=document.getElementById('tdIn'); i.value=TD.typed; tdSync(); i.focus({preventScroll:true});
+  const i=document.getElementById('tdIn'); i.value=TD.typed; tdSync(); (it&&boxOnTouch()?document.getElementById('tdTitle'):i).focus({preventScroll:true});
   if(!it) i.setSelectionRange(i.value.length,i.value.length);
 }
 // A note to know before calling a client, on their page and in Call mode.
@@ -15427,18 +15430,19 @@ function coRead(){
 // It's saved once and costs.js counts it on each of its days, so nothing has to run for it to be logged. One of its times
 // is changed from that day on, or by itself: a photo or a receipt belongs to one, a new price to what comes after it.
 function coEvery(e){ return Todos.repeatLabel(e).toLowerCase(); }
+function coFrom(d){ return coDay(d).replace(/^(Today|Yesterday|Tomorrow)$/,w=>w.toLowerCase()); }
 function coAhead(){ return !!CO.item&&!!CO.item.e&&CO.item.d>isoToday(); }
 function coOnly(){ const it=CO.item; return !!it&&!!it.e&&!coAhead()&&(CO.scope?CO.scope==='one':!!CO.photo&&CO.photo.id!==it.f||CO.over.receipt!=null); }
 function coEveryHtml(r){
   const it=CO.item, today=isoToday();
   if(r.drive) return r.every?'<p class="td-hint">A drive is logged each time you make it, so this is one drive.</p>':'';
   const twin=it?null:Costs.repeating(coAuto(),r);
-  if(twin) return `<p class="td-hint">${esc(Costs.titleOf(twin,coName(twin.c)))} already logs itself ${coEvery(twin.e)}: ${fmt(twin.a)}, next ${esc(coDay(twin.d))}.</p>`;
+  if(twin) return `<p class="td-hint">${esc(Costs.titleOf(twin,coName(twin.c)))} already logs itself ${coEvery(twin.e)}: ${fmt(twin.a)}, next ${esc(coFrom(twin.d))}.</p>`;
   if(!r.every||!r.amount) return '';
-  if(coAhead()) return `<p class="td-hint">Logs itself on ${esc(coDay(r.date))}. A change counts from then on; what&rsquo;s logged stays as it is.</p>`;
+  if(coAhead()) return `<p class="td-hint">The next one is ${esc(coFrom(r.date))}. A change counts from then on; what&rsquo;s logged stays as it is.</p>`;
   if(it&&it.e) return `<p class="td-hint">${coOnly()?'Only this one changes.':'This one changes, and all after it. The ones before stay as they are.'}</p>`;
   const plan={d:r.date,e:r.every}, had=Costs.daysOf(plan,today).length, next=Costs.nextOf(plan,today);
-  return `<p class="td-hint">${had>1?`${had} so far, ${fmt(had*r.amount)} in all. After that it logs itself, next ${esc(coDay(next))}.`:had?`It logs itself from now on, next ${esc(coDay(next))}.`:'It logs itself from then on.'}</p>`;
+  return `<p class="td-hint">${had>1?`${had} so far, ${fmt(had*r.amount)} in all. After that it logs itself, next ${esc(coFrom(next))}.`:had?`It logs itself from now on, next ${esc(coFrom(next))}.`:'It logs itself from then on.'}</p>`;
 }
 function coReadHtml(r){
   if(!CO.item&&!CO.typed.trim()) return '<p class="td-hint">Try &ldquo;34 miles to Alice Sample and back&rdquo;, &ldquo;lunch with Bo 38.50&rdquo; or &ldquo;dialer $89 every month&rdquo;.</p>';
@@ -15452,7 +15456,7 @@ function coReadHtml(r){
       +(r.both?`<p class="td-hint">And ${fmt(r.both.amount)} for ${esc(r.both.text||'a cost')}, saved beside it.</p>`:'')+coEveryHtml(r);
   }else{
     const k=Costs.KINDS.find(x=>x.k===r.kind);
-    h=`<p class="td-got"><b>${r.amount?fmt(r.amount):'How much?'}</b> &middot; ${esc(k.label)} &middot; ${r.every&&!coOnly()?`${coEvery(r.every)} from `:''}${day}${who?` &middot; ${esc(who)}`:''}${off}</p>`+coEveryHtml(r)
+    h=`<p class="td-got"><b>${r.amount?fmt(r.amount):'How much?'}</b> &middot; ${esc(k.label)} &middot; ${r.every&&!coOnly()?`${coEvery(r.every)} from ${esc(coFrom(r.date))}`:day}${who?` &middot; ${esc(who)}`:''}${off}</p>`+coEveryHtml(r)
       +(r.kind==='gas'?'<p class="td-hint">Gas and repairs are already in the IRS rate per mile, so this is kept but not added to your costs. Log the drive.</p>':r.kind==='meals'&&r.amount?`<p class="td-hint">Half of a business meal is deductible: ${fmt(r.amount/2)}. Note who you met.</p>`:'');
   }
   return h+((r.choices||[]).length?`<div class="td-pick" role="group" aria-label="Which client?"><span>Which one?</span>${r.choices.slice(0,6).map(x=>`<button type="button" class="btn ghost" data-co="pick" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button type="button" class="btn ghost" data-co="noclient">Neither</button></div>`:'');
@@ -15616,7 +15620,7 @@ function coOpen(o){
   const again=it||cid?'':coAgainHtml(metered);
   const bg=document.createElement('div'); bg.id='coBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','coTitle');
   bg.innerHTML=`<form class="td-card" id="coForm" novalidate autocomplete="off">
-    <div class="td-top"><h3 id="coTitle">${it?(drive?'Change this drive':'Change this cost'):name?`Drive or cost for ${esc(name)}`:'Log a drive or a cost'}</h3><button type="button" class="btn ghost td-close" data-co="close" aria-label="Close">&#10005;</button></div>
+    <div class="td-top"><h3 id="coTitle" tabindex="-1">${it?(drive?'Change this drive':'Change this cost'):name?`Drive or cost for ${esc(name)}`:'Log a drive or a cost'}</h3><button type="button" class="btn ghost td-close" data-co="close" aria-label="Close">&#10005;</button></div>
     <input id="coIn" class="td-in" type="text" maxlength="200" aria-label="${it?(drive?'Where you went':'What it was for'):'What it was: miles and where to, or what it cost'}" aria-describedby="coRead" enterkeyhint="done" placeholder="${it?'':name?'34 miles and back':'34 miles to Alice and back'}">
     <div id="coRead" aria-live="polite"></div>
     ${metered&&rec.gap?`<p class="td-hint">${tdApp()} lost sight of the way for a while and counted the straight line, so check the miles.</p>`:rec&&!metered?`<p class="td-hint">${tdApp()} didn&rsquo;t see the phone move. If you did drive, type the miles.</p>`:''}
@@ -15631,7 +15635,7 @@ function coOpen(o){
     <div class="td-acts">${it?'<button type="button" class="btn ghost" id="coDel" data-co="delete">Delete</button>':rec?'<button type="button" class="btn ghost" data-co="drop">Don&rsquo;t log it</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Log it'}</button></div>
   </form>`;
   document.body.appendChild(bg);
-  const i=document.getElementById('coIn'); i.value=CO.typed; coSync(); i.focus({preventScroll:true}); coShotGet();
+  const i=document.getElementById('coIn'); i.value=CO.typed; coSync(); (it&&boxOnTouch()?document.getElementById('coTitle'):i).focus({preventScroll:true}); coShotGet();
 }
 function coClose(){
   coLookOff(); if(CO) coShotOff();
@@ -15738,7 +15742,7 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; C
 // ---- the log on Expenses, for the year picked there ----
 function coRowHtml(x){
   const drive=Costs.isDrive(x), who=coName(x.c), k=drive?null:Costs.KINDS.find(q=>q.k===x.g);
-  const ahead=x.d>isoToday()&&!!x.e, sub=[ahead?`Next ${coDay(x.d)}`:Todos.fmtDay(x.d,isoToday()),drive?Costs.placeOf(x.p,who):k.label,x.e?coEvery(x.e):'',ahead?'':Costs.noReceipt(x)?'no receipt yet':x.f?'receipt kept':''].filter(Boolean).join(' · ');
+  const ahead=x.d>isoToday()&&!!x.e, sub=[ahead?`Next ${coFrom(x.d)}`:Todos.fmtDay(x.d,isoToday()),drive?Costs.placeOf(x.p,who):k.label,x.e?coEvery(x.e):'',ahead?'':Costs.noReceipt(x)?'no receipt yet':x.f?'receipt kept':''].filter(Boolean).join(' · ');
   return `<li><button type="button" class="co-row" data-co="open" data-id="${x.id}"><span><b>${esc(Costs.titleOf(x,who))}</b><small>${esc(sub)}</small></span><strong>${drive?esc(Costs.fmtMiles(x.m)):fmt(x.a)}<small>${drive?fmt(Costs.worth(x)):x.g==='gas'?'in the mile rate':''}</small></strong></button></li>`;
 }
 function coDraw(){

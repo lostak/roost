@@ -96,7 +96,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
       await p.goto(HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && document.getElementById('content').style.display === 'block');
       const T = await p.evaluate(() => { startTour = () => {}; gotoView('expenses'); return isoToday(); }), Y = T.slice(0, 4);
-      const plus = k => new Date(Date.parse(T + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10), day = d => p.evaluate(x => coDay(x), d);
+      const plus = k => new Date(Date.parse(T + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10), day = d => p.evaluate(x => coFrom(x), d);
       const text = q => p.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => e.innerText.replace(/\s+/g, ' ').trim()), q), closed = () => p.waitForFunction(() => !document.getElementById('coBg'));
       const toast = t => p.waitForFunction(x => [...document.querySelectorAll('body *')].some(e => !e.children.length && e.textContent === x && e.offsetParent !== null), t).then(() => n++);
       const undo = async () => { await p.evaluate(() => { [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Undo' && b.offsetParent !== null).pop().click(); }); await toast('Undone.'); };
@@ -120,7 +120,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       await p.fill('#coIn', '3 miles to the bank every week'); ok(/this is one drive/.test((await text('#coRead'))[0]), `${at}: a drive doesn't repeat`); eq(await p.isVisible('#coRep'), false, `${at}: nor is it offered`); await p.keyboard.press('Escape');
 
       // a new price from one of them on, only one of them, one left out, and Undo each time
-      await open(wk[1]); eq(await text('#coBg [data-scope].on'), ['From this one on'], `${at}: which ones`); await fits('changing one'); await p.fill('#coNum', '25'); await save();
+      await open(wk[1]); eq(await text('#coBg [data-scope].on'), ['From this one on'], `${at}: which ones`); eq(await p.evaluate(() => document.activeElement.id), touch ? 'coTitle' : 'coIn', `${at}: on a phone the whole box, not the keyboard over it`); await fits('changing one'); await p.fill('#coNum', '25'); await save();
       eq(await log(), [[wk[0], 25], [wk[1], 25], [wk[2], 20], [wk[3], 20]], `${at}: from there on`); await undo(); eq(await log(), wk.map(d => [d, 20]), `${at}: Undo`);
       await open(wk[1]); await press('#coBg [data-scope="one"]'); eq([await p.isVisible('#coRep'), await text('#coDel')], [false, ['Delete this one']], `${at}: only this one`); await p.fill('#coNum', '25'); await save();
       eq(await log(), [[wk[0], 20], [wk[1], 25], [wk[2], 20], [wk[3], 20]], `${at}: only that one`); await undo();
