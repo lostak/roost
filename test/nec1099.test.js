@@ -100,7 +100,12 @@ const sheet = f => `<div style="position:relative;width:752px;height:400px;margi
         await give('#necPdf', [Buffer.from('%PDF-1.4\nnot really')]); ok(/can’t be opened/.test(await says()), `${at}: a broken one`);
         await give('#necPdf', [await print(['<p>Form 1099-MISC</p><p>Miscellaneous Information</p><p>3 Other income $900.00</p>'])]); ok(/1099-MISC/.test(await says()), `${at}: the other form`);
       }
-      eq(out, [], `${at}: nothing went anywhere`);
+      // it came another way: dropped where statements go, or photographed as a receipt; one tap brings it here
+      await p.evaluate(() => { necUndo(); openUpload(); }); await p.setInputFiles('#fileInput', { name: '1099-2.pdf', mimeType: 'application/pdf', buffer: await print([FORM.new(LEGAL[b], '6,543.21', year)]) }); await p.waitForFunction(() => /1099/.test((document.querySelector('#uploadResults .btn') || {}).textContent || ''));
+      eq(await p.innerText('#uploadResults .btn'), 'It’s a 1099: check it against your pay', `${at}: known for what it is`); await p.click('#uploadResults .btn'); await p.waitForFunction(() => _nec); await done(); ok((await says()).includes('$6,543.21') || Number(await val(b)) >= 6543.21, `${at}: and read (${await says()})`);
+      if (touch) { await p.evaluate(() => { necUndo(); gotoView('expenses'); coOpen({}); }); await p.setInputFiles('#coFile', { name: 'IMG.jpg', mimeType: 'image/jpeg', buffer: await snap(FORM.old(LEGAL[a], '2,468.10', year), 1) }); await p.waitForFunction(() => CO && CO.photo && CO.photo.nec);
+        eq([await p.innerText('#coShot span'), await p.inputValue('#coNum')], ['That’s a 1099, not a cost.', ''], `${at}: a photo of a form is no cost`); await p.click('[data-co="tonec"]'); await p.waitForFunction(() => _nec); await done(); ok((await says()).includes('$2,468.10'), `${at}: one tap, and it is on its line (${await says()})`); }
+      eq(out.filter(u => !/\/api\/upload/.test(u)), [], `${at}: nothing went anywhere`);
       await p.evaluate(() => { for (const r of necRows()) { const i = r.querySelector('input'); if (i.value) { i.value = ''; i.dispatchEvent(new Event('change', { bubbles: true })); } } }); await p.waitForTimeout(900);
       eq(errors, [], `${at}: no errors on the page`); await ctx.close();
     }

@@ -15549,7 +15549,7 @@ function coSync(){
 function coShotHtml(r){
   const p=CO.photo;
   if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><button type="button" class="btn ghost" data-co="pdf">Its PDF</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1"><input type="file" id="coPdf" accept="application/pdf,.pdf" hidden aria-hidden="true" tabindex="-1">';
-  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img${p.pdf?' class="is-page"':''} src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img${p.pdf?' class="is-page"':''} src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="${p.nec?'tonec">Check it':'unshot">Take off'}</button>`;
 }
 function coShotDraw(r){
   const b=document.getElementById('coShot'); if(!b) return;
@@ -15640,16 +15640,18 @@ async function ocrLook(c){
   return async(mode,way)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); return ReceiptRead.fromBlocks((await W.recognize(pics[way]=pics[way]||turn(e,w,h,way==='left'),{},{text:false,blocks:true})).data.blocks); };
 }
 async function ocrRead(c){
-  const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>ReceiptRead.read(await lines(mode,way),today);
+  let nec=false; const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>{ const L=await lines(mode,way); nec=nec||ReceiptRead.nec(L).form==='NEC'; return ReceiptRead.read(L,today); };
   let way='up', R=await look('4',way);
   if(R.amount==null&&!R.date) for(const w of ['right','left']){ const r=await look('4',w); if(r.amount!=null||r.date){ R=r; way=w; break; } }   // held sideways
-  for(const mode of ['6','11']) if(R.amount==null||!R.date) R=ReceiptRead.fill(R,await look(mode,way));   // read as one block, then as loose words
+  for(const mode of ['6','11']) if(!nec&&(R.amount==null||!R.date)) R=ReceiptRead.fill(R,await look(mode,way));   // read as one block, then as loose words
+  if(nec) R.nec=true;   // a tax form, not a receipt
   return R;
 }
 function coShotRead(mine,p,c){
-  clearTimeout(_ocrIdle); const said=p.pdf&&p.pdf.rows.length?ReceiptRead.read(p.pdf.rows,isoToday()):null;   // a scan in a PDF has no words of its own: read like a photo
-  p.reading=Promise.race([said&&said.amount!=null?Promise.resolve(said):ocrRead(c).then(R=>said?ReceiptRead.fill(said,R):R).catch(()=>said),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
+  clearTimeout(_ocrIdle); const said=p.pdf&&p.pdf.rows.length?ReceiptRead.read(p.pdf.rows,isoToday()):null; if(said) said.nec=ReceiptRead.nec(p.pdf.rows).form==='NEC';   // a scan in a PDF has no words of its own: read like a photo
+  p.reading=Promise.race([said&&(said.amount!=null||said.nec)?Promise.resolve(said):ocrRead(c).then(R=>said?ReceiptRead.fill(said,R):R).catch(()=>said),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
     p.reading=null; clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); if(CO!==mine||mine.photo!==p) return;
+    if(R&&R.nec){ p.nec=true; coSync(); return; }
     p.got=R&&(R.amount!=null||R.text)?R:null; const i=document.getElementById('coIn');
     if(p.got&&!mine.item&&!mine.typed.trim()) i.value=mine.typed=p.words=R.text||'Receipt';
     coSync(); if(!mine.typed.trim()) i.focus({preventScroll:true});
@@ -15664,12 +15666,12 @@ function coShotSays(r){
   return r;
 }
 function coShotNote(p,r){
-  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(!G||G.amount==null||!r) return p.pdf&&p.pdf.pages>2?`The first 2 of its ${p.pdf.pages} pages are with it`:'The receipt is with it';
+  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(p.nec) return 'That’s a 1099, not a cost.'; if(!G||G.amount==null||!r) return p.pdf&&p.pdf.pages>2?`The first 2 of its ${p.pdf.pages} pages are with it`:'The receipt is with it';
   if(G.cur!=='USD') return `The receipt says ${G.amount.toFixed(2)} ${G.cur}. ${r.amount?'Logged in dollars.':'What was it in dollars?'}`;
   return r.amount===G.amount?`Read from the ${p.pdf?'PDF':'photo'}. Is it right?`:`The receipt says ${fmt(G.amount)}`;
 }
 function coShotTake(file){   // a big picture takes a slow phone some seconds: the box says so, and Log it waits for it
-  const mine=CO, p={}; if(!mine||!file) return; coErr(''); coShotOff(); mine.photo=p;
+  const mine=CO, p={file}; if(!mine||!file) return; coErr(''); coShotOff(); mine.photo=p;
   p.making=(async()=>{
     try{ Object.assign(p,await coShotMake(file)); }catch(e){ p.bad=e.message; }
     p.making=null; if(CO!==mine||mine.photo!==p){ if(p.url) URL.revokeObjectURL(p.url); return; }
@@ -15681,8 +15683,9 @@ function coShotTake(file){   // a big picture takes a slow phone some seconds: t
 // A receipt that didn't come through this box (shared from a mail, dropped where statements go): a new cost with it.
 function coTakeFile(file){ if(!CO||CO.item||CO.photo){ gotoView('expenses'); coOpen({}); } coShotTake(file); }   // a new one already open takes it
 function coOffer(li,file){
-  if(window.NoPhotos) return; const b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.textContent='It’s a receipt: log its cost';
-  b.addEventListener('click',()=>{ closeUpload(); coTakeFile(file); }); li.appendChild(b);
+  if(window.NoPhotos) return; const b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.textContent='It’s a receipt: log its cost'; let form=false;
+  b.addEventListener('click',()=>{ closeUpload(); if(form) necFrom([file]); else coTakeFile(file); }); li.appendChild(b);
+  if(/\.pdf$/i.test(file.name)||file.type==='application/pdf') necIs(file).then(y=>{ if(y){ form=true; b.textContent='It’s a 1099: check it against your pay'; } }).catch(()=>{});
 }
 function coShotOff(){ if(CO.photo&&CO.photo.url) URL.revokeObjectURL(CO.photo.url); CO.photo=null; }
 // Sent before its cost, once; the cost then holds its id. false: it didn't go, and the box says why.
@@ -15773,6 +15776,9 @@ async function necFile(pick,say){
       if(F.form) out.push(F); }
     return out; });
 }
+// A form that came another way (shared from a mail, dropped where statements go, photographed as a receipt)
+const necIs=file=>coPdfOpen(file,async doc=>{ for(let i=1;i<=Math.min(3,doc.numPages);i++){ const g=await doc.getPage(i); if(ReceiptRead.nec(await coPdfRows(g,g.getViewport({scale:1}))).form==='NEC') return true; } return false; });
+function necFrom(files){ openYearEnd(); const c=document.getElementById('ye1099Card'); if(c) c.scrollIntoView({block:'start'}); necTake(files); }
 const necRows=()=>[...document.querySelectorAll('#ye1099List .ye-row[data-key]')], necLabel=k=>{ const r=necRows().find(x=>x.dataset.key===k); return r?r.querySelector('.ye-who b').textContent:k; };
 function necShown(){ return Number((document.getElementById('ye1099List')||{dataset:{}}).dataset.year); }
 function necYear(y){ if(necShown()===y) return true; const s=document.getElementById('yeYear'); if(!yeYears().some(x=>x.year===y)) return false; s.value=String(y); s.dispatchEvent(new Event('change',{bubbles:true})); return necShown()===y; }
@@ -16129,6 +16135,7 @@ document.addEventListener('click',e=>{
   else if(a==='pack') coPack(b);
   else if(a==='necshot'||a==='necpdf') document.getElementById(a==='necpdf'?'necPdf':'necShot').click();
   else if(a==='necundo') necUndo();
+  else if(a==='tonec'){ const f=CO&&CO.photo&&CO.photo.file; coClose(); if(f) necFrom([f]); }
   else if(a==='need'){ _coNeed=!_coNeed; _coShow=CO_SHOW; coDraw(); }
   else if(a==='auto'){ _coAuto=!_coAuto; coDraw(); const g=document.querySelector('#coBox [data-co="auto"]'); if(g) g.focus({preventScroll:true}); }
   else if(a==='stop') coDriveStop();
