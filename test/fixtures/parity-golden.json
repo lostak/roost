@@ -56,7 +56,7 @@
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "de61cd87b49241aca9461b6e2eb5aa90",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
-  "test/fixtures/row-lists.js": "e5c74672ba5dd13f972a87000732ce14",
+  "test/fixtures/row-lists.js": "87ee5db60e3bb4f3fc6f1d198544c9e5",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/phoneparity.js": "94dfc4e7b9fab2b702482613de99ada0",
   "test/devicewords.mjs": "7d467ee2ab9957cf40f09e947e73c5c1",

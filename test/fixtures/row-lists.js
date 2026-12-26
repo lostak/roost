@@ -2,7 +2,7 @@
 // The lists whose items are rows, as "container > item" (the same in Roost and HiStak: test/rows.test.js checks that
 // every item of each measures the same height). Tables need no list: every table's body rows are checked.
 module.exports = [
-  '.onb-list > .onb-step',
+  '.onb-list > .onb-step:not(.onb-donesum)',   // the line that sums up what's done is a line, not a step
   '.rh-list > .rh-row',
   '.sch-list > .sch-row',
   '#healthComps > .hc-item',
