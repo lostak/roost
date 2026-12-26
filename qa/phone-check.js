@@ -289,7 +289,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const due = await at('#tdDue').catch(() => null); ok(due && due.top >= 0 && due.bottom <= due.H, 'clear of the status bar'); if (due) { await tap('#tdDue [data-td="done"]'); await gone('#tdDue'); }
     await home(); sh(`am kill ${PKG}`); ok(await until(() => shade().length >= 2, 240000), 'with Roost closed the phone says both others at their time'); await wait(1500);
     sh('cmd statusbar expand-notifications'); await wait(2500); const seen = words(); shot('y-R3-shade'); console.log('in the shade:', seen.slice(0, 24).join(' | '));
-    ok(seen.includes('Post the forms') && seen.some(t => /^call/i.test(t) && /about the card/i.test(t)), 'what to do stands there');
+    ok(seen.includes('Post the forms') && seen.some(t => /: call about the card$/i.test(t)), 'what to do stands there');
     const call = shade().find(r => /about the card/i.test(r)) || ''; ok(/"Call"/.test(call) && /"In 10 minutes"/.test(call) && !/"Call"/.test(shade().find(r => /Post the forms/.test(r)) || ''), 'a client\'s has Call; every one can wait ten minutes');
     ok(await tapText(/^Post the forms$/, 10000) && await inRoost(), 'a tap opens Roost'); await again(new Error('Target closed')); ok(await tdHas('Post the forms'), 'at that to-do'); await page.evaluate(() => tdDone(TD.id)); await gone('#tdBg');
     ok(await until(() => page.evaluate(() => RoostAndroid.remindAllowed()), 5000) && await until(() => !shade().some(r => /Post the forms/.test(r)), 15000), 'done: it leaves the shade'); }
@@ -306,7 +306,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const seen = words(); ok(seen.includes('Recording your drive') && seen.some(t => /^1\.[4-6] miles$/.test(t)), `with the screen off it counts on: 1.5 miles (${seen.filter(t => /mile/.test(t)).join(', ')})`);
     ok(await tapText(/^stop and log$/i, 15000) && await inRoost() && await until(() => page.evaluate(() => /^1\.[4-6] miles to $/.test((document.getElementById('coIn') || {}).value || '')), 20000), 'Stop and log opens the box with the miles in it'); await wait(800); shot('y-I-log');
     type('the bank'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#coBg'); ok(await page.evaluate(() => { const x = coData().items[0]; return x.t === 'The bank' && x.m >= 1.4 && x.m <= 1.6 && document.getElementById('coDrive').hidden && RoostAndroid.driveState() === ''; }), 'it is in the log, and nothing of it stays'); await wait(1200); shot('y-J-logged');
-    ok(await until(() => !/ServiceRecord.*DriveService/.test(sh(`dumpsys activity services ${PKG}`)), 15000), 'the phone\'s location is let go'); }
+    ok(await until(() => !/ServiceRecord.*DriveService/.test(sh(`dumpsys activity services ${PKG}`)), 15000), 'the phone\'s location is let go'); sh('cmd statusbar collapse'); }
   // A commission statement shared from another app: in the book here at once, on the desktop when it answers. The desktop is
   // out of reach at first, and Roost is closed: the way it is when a mail comes in on the road.
   { const { FIXTURES, fixturePdf } = require(path.join(ROOT, 'test', 'fixtures', 'statements.js')), f = path.join(__dirname, 'mail-statement.pdf'); fs.writeFileSync(f, fixturePdf(FIXTURES[0]));

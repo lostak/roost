@@ -31,7 +31,7 @@ class DriveMeter(val from: Long, metres: Double = 0.0, moved: Long = from) {
     fun add(f: Fix): Boolean {
         val a = at
         if (!(f.acc <= ROUGH) || !(Math.abs(f.lat) <= 90) || !(Math.abs(f.lon) <= 180) || (a != null && f.t <= a.t)) return false
-        if (a == null) { at = f; return false }
+        if (a == null || (a.t < from - OLD && f.t - a.t > OLD)) { at = f; return false }   // a reading kept from before you set off is where the phone was, not the start
         val d = between(a, f); val ms = f.t - a.t
         if (d < max(STEP, 1.5 * max(f.acc, a.acc))) { bad = 0; return false }
         if (d / (ms / 1000.0) > TOO_FAST) { if (++bad >= 3) { at = f; bad = 0 }; return false }   // a wrong reading; three in a row and the one before them was wrong
@@ -45,7 +45,7 @@ class DriveMeter(val from: Long, metres: Double = 0.0, moved: Long = from) {
 
     companion object {
         private const val ROUGH = 60.0; private const val STEP = 25.0; private const val TOO_FAST = 70.0
-        private const val GAP_MS = 3 * 60_000L; private const val GAP_M = 1000.0
+        private const val GAP_MS = 3 * 60_000L; private const val GAP_M = 1000.0; private const val OLD = 60_000L
         const val PARKED = 20 * 60_000L; const val OVER = 3 * 3_600_000L
 
         fun of(json: String): DriveMeter? = try {

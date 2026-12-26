@@ -335,7 +335,7 @@
   // test/fixtures/drive-cases.json. s: { from, m: metres so far, moved: when it last moved, at: the last place counted from,
   // bad, gap: part of it was a straight line }. A place counts once the phone is clearly away from the last one, so standing
   // still adds nothing however much the reading wanders.
-  const ROUGH = 60, STEP = 25, TOO_FAST = 70, GAP_MS = 3 * 60e3, GAP_M = 1000, PARKED = 20 * 60e3;   // metres, metres, metres a second
+  const ROUGH = 60, STEP = 25, TOO_FAST = 70, GAP_MS = 3 * 60e3, GAP_M = 1000, PARKED = 20 * 60e3, OLD = 60e3;   // metres, metres, metres a second
   function metres(a, b) {
     const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2), y = Math.sin((b.lon - a.lon) * r / 2);
     return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * r) * Math.cos(b.lat * r) * y * y)));
@@ -343,7 +343,7 @@
   const driveNew = t => ({ from: t, m: 0, moved: t, at: null, bad: 0, gap: false });
   function driveFix(s, f) {
     if (!(f.acc <= ROUGH) || !(Math.abs(f.lat) <= 90) || !(Math.abs(f.lon) <= 180) || (s.at && f.t <= s.at.t)) return s;
-    if (!s.at) { s.at = f; return s; }
+    if (!s.at || (s.at.t < s.from - OLD && f.t - s.at.t > OLD)) { s.at = f; return s; }   // a reading kept from before you set off is where the phone was, not the start
     const d = metres(s.at, f), ms = f.t - s.at.t;
     if (d < Math.max(STEP, 1.5 * Math.max(f.acc, s.at.acc))) { s.bad = 0; return s; }
     if (d / (ms / 1000) > TOO_FAST) { if (++s.bad >= 3) { s.at = f; s.bad = 0; } return s; }   // a wrong reading; three in a row and the one before them was wrong
