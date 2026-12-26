@@ -88,10 +88,22 @@
   // words of a carrier's name that don't say which carrier it is
   const COMMON = /^(the|of|and|american|national|life|health|healthcare|insurance|company|co|inc|group|mutual|united|financial|senior|first|new|care|plans?|assurance|general|standard|security|western|states?|one)$/;
 
+  // kinds of cost, by the words for them, where they mean nothing else (Expenses' own names and the everyday ones)
+  const KINDS = [['marketing', /\b(?:marketing|advertising|ads?|mailers?|postcards?|seminars?|events?)\b/], ['eo', /\b(?:e and o|e&o|licen[sc](?:e|es|ing)|ahip)\b/], ['crm', /\b(?:crm|software|subscriptions?)\b/], ['staff', /\b(?:staff|assistant|va)\b/],
+    ['meals', /\b(?:meals?|lunch(?:es)?|dinners?|food)\b/], ['parking', /\b(?:parking|tolls?)\b/], ['travel', /\b(?:travel|hotels?|flights?)\b/], ['office', /\b(?:office|postage|stamps?|printing)\b/], ['gas', /\b(?:gas|fuel|repairs?)\b/]];
   // what the words ask about; a word is taken once, so the longer, clearer phrases come first
   const CONCEPTS = [
     ['doing', /\bhow (?:am i|are we) doing\b|\bhow (?:is|are) (?:my |the )?(?:business|things|book)(?: (?:going|doing|looking))?\b|\bhow is (?:it|everything) going\b|\bhow is (?=(?:my |the |this )?(?:year|month) )/],
     ['t65', /\b(?:turn(?:s|ing|ed)? 65|t65|(?:is|be|are) 65|new to medicare|age(?:s|ing)? in(?:to medicare)?)\b/],
+    // the agent's own work: costs and drives, prospects, appointments (a client called Miles is still a name: ask())
+    ['deduct', /\b(?:write ?offs?|written off|deduct(?:ible|ions?|s)?)\b/],
+    ['appt', /\b(?:appointments?|appts?|meetings?)\b/],
+    ['miles', /\b(?:miles?|mileage|drives?|drove|driven|driving)\b/],
+    ['spend', /\b(?:spends?|spent|spending|costs?|(?<!final )expenses?)\b/],
+    ['lead', /\b(?:prospects?|leads?)\b/],
+    ['source', /\b(?:sources?|(?:come|came|coming) from|where(?= .*\b(?:come|came|coming)\b))\b/],
+    ['won', /\b(?:won|wins?|winning|clos(?:e|ed|ing)(?= (?:rate|this|last|in|so|today|yet)\b)|close(?= $))\b/],
+    ...KINDS.map(([k, re]) => ['k:' + k, re]),
     ['many', /\b(?:how many|number of|count of|count)\b/],
     ['tenure', /\bhow long\b|\bsince when\b/],
     ['much', /\b(?:how much|how big|what amount)\b/],
@@ -134,6 +146,7 @@
     ['need', /\b(?:should|need|needs|today)\b/],
     ['list', /\b(?:list|show|see|tell|give|find)\b/],
   ];
+  const OWN = new Set(['deduct', 'appt', 'miles', 'spend', 'lead', 'source', 'won']);
   const STOP = new Set(('i me my mine we our ours us you your the a an is are was were be been being am do does did had will would can could to of for from in at by and or but so far any all it its '
     + 'that this those these there please how get got gets getting total totals amount amounts out off up now right currently yet already just only still about around roughly really actually hey hi ok okay roost histak '
     + 'book business if they them their he she his her as into over back down per during time times much many some one ones did went go going come came coming brought bring total sum entire whole ago let know want wondering looking').split(' '));
@@ -312,7 +325,8 @@
     const P = periods(s.replace(/\s+/g, ' '), C); s = P.rest;
     if (!P.list.length && !families.length) { const m = /\bmedicare\b/.exec(s); if (m && !/new to medicare/.test(full)) { families.push(...MEDICARE); famNames.push('Medicare'); takeOut(m); } }
     else { const m = /\bmedicare\b/.exec(s); if (m) { if (!families.length) { families.push(...MEDICARE); famNames.push('Medicare'); } takeOut(m); } }
-    for (const [k, re] of CONCEPTS) { let m; while ((m = re.exec(s))) { has.add(k); takeOut(m); } }
+    // the words of the agent's own work only when nobody on the statements is called that
+    for (const [k, re] of CONCEPTS) { let m; while ((m = re.exec(s))) { if ((OWN.has(k) || k.startsWith('k:')) && inNames.has(m[0])) break; has.add(k); takeOut(m); } }
 
     // 4. what is left has to be small words, or part of one client's name
     const left = s.replace(/#/g, ' ').split(' ').filter(w => w && !STOP.has(w));
@@ -327,7 +341,7 @@
 
     const asks = /^ (?:how|what|when|who|whom|whose|which|did|do|does|has|have|is|are|am|will|can|show|tell|list|give|compare|where)\b/.test(full) || /\?\s*$/.test(String(text));
     const f = { carriers, families, carrierName: carriers.join(' and '), familyName: famNames.join(' and ') };
-    const Q = { C, D, has, f, P: P.list, who, several, asks, text: full, today, q0 };
+    const Q = { C, D, has, f, P: P.list, who, several, asks, text: full, today, now: (opt && opt.now) || null, q0 };
     const r = answer(Q); if (!r) return unsure([], full);
     // a question in few words ("aetna residuals june") counts as one too, when it names a carrier, product, client or date
     r.asks = asks || (P.list.length > 0 && has.size > 0) || ((carriers.length > 0 || families.length > 0) && (has.has('residual') || has.has('cb') || has.has('adv') || has.has('many')));
@@ -361,6 +375,7 @@
     }
     if (who.length > 1) return { kind: 'which', head: count(who.length, 'client'), line: 'More than one client has that name. Which one?', rows: who.map(c => ({ l: nameOf(c.client), v: count(c.policies, 'policy', 'policies'), client: c.client })), note: '', view: 'clients', client: null };
     if (who.length) return aboutClient(Q, who[0], done, use);
+    if ([...has].some(k => OWN.has(k) || k.startsWith('k:'))) return ownWork(Q, done, use);
 
     // ---- one page's own answer ----
     if (h('worth')) {
@@ -606,7 +621,83 @@
     return done({ kind: 'money', metric, value: v, head: money(v), line: f.carriers.length && metric === 'net' ? `Paid by ${f.carrierName}${f.familyName ? ' for ' + f.familyName : ''} ${p.label}` : `${tag} ${p.label}`, rows, note: noteOf(p), view: f.carriers.length ? 'carriers' : f.families.length && metric === 'net' ? 'products' : M.view }, ok);
   }
 
+  // ---- the agent's own work: what it cost, the miles, the prospects and the appointments ----
+  const costsOf = () => (typeof module === 'object' && module.exports ? require('./costs.js') : typeof window !== 'undefined' && window.Costs) || null;
+  const dayOf = (iso, today) => (iso === today ? 'Today' : iso === addDays(today, 1) ? 'Tomorrow' : iso === addDays(today, -1) ? 'Yesterday' : (ms(iso) - ms(today)) / DAY > 0 && (ms(iso) - ms(today)) / DAY < 7 ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(ms(iso)).getUTCDay()] + ', ' + short(iso) : iso.slice(0, 4) === today.slice(0, 4) ? short(iso) : long(iso));
+  function apptAnswer(Q, items, done, use, who) {
+    const { D, has, today, now } = Q, h = k => has.has(k), p = ahead(Q.P[0], today), past = h('last') || !!p && p.to < today;
+    if (past) return null;   // how the past ones went is on the Agenda, not here
+    use('appt', 'many', 'when', 'who', 'next', 'client', 'day', 'have', 'lead', 'last');
+    const hit = items.filter(t => t.appt && t.date >= (p ? p.from : today) && (!p || t.date <= p.to) && !(t.date === today && now && t.time && t.time < now)).sort((a, b) => (a.date + (a.time || '99') < b.date + (b.time || '99') ? -1 : 1));
+    const at = t => dayOf(t.date, today) + (t.time_fmt ? ', ' + t.time_fmt : ''), place = t => (t.appt.where ? `At ${t.appt.where}` : t.appt.how_label || '');
+    if ((h('when') || h('next')) && !h('many') && !p || who) {
+      const t = hit[0]; if (!t) return done({ kind: 'appt', value: null, head: 'None', line: who ? `No appointment with ${who} coming up` : 'No appointments coming up', view: 'agenda' }, { client: true, period: true });
+      return done({ kind: 'appt', value: t.date, head: at(t), line: t.title, rows: [{ l: 'Where', v: place(t) || 'Not set' }, { l: 'Confirmed', v: t.appt.sure ? 'Yes' : t.appt.asked ? 'Texted, no answer yet' : 'Not asked yet' }], view: 'agenda' }, { client: true, period: true });
+    }
+    return done({ kind: 'appts', value: hit.length, head: count(hit.length, 'appointment'), line: p ? cap(p.label.replace(' so far', '')) : 'Coming up', rows: hit.slice(0, 8).map(t => ({ l: t.name || t.title, v: at(t), client: t.client || undefined })), view: 'agenda' }, { period: true });
+  }
+  function ownWork(Q, done, use) {
+    const { D, has, f, today } = Q, h = k => has.has(k), ok = { period: true };
+    if (f.carriers.length || f.families.length || Q.P.length > 1 || h('versus') || h('avg') || h('worst')) return null;
+    const cy = +today.slice(0, 4), p = Q.P[0] || { from: mk(cy, 1, 1), to: mk(cy, 12, 31), label: 'this year so far', unit: 'year', year: cy }, X = costsOf(), items = (D.costs && D.costs.items) || [], inIt = items.filter(x => inP(x.d, p)), typed = (D.expenses && D.expenses.config) || {};
+    const kinds = [...has].filter(k => k.startsWith('k:')).map(k => k.slice(2));
+    if (h('appt')) return apptAnswer(Q, (D.todos && D.todos.items) || [], done, use);
+    if (!Q.P.length && h('year')) use('year');
+    if (p.from > today) return null;
+
+    // what each source, and a sale, cost and paid back
+    if (h('source') || h('lead') && (h('best') || h('spend') && h('by')) || h('spend') && h('write') && !kinds.length) {
+      if (!X || kinds.length || h('miles') || h('deduct') || Q.P.length && p.unit !== 'year' && p.unit !== 'all') return null;
+      const year = Q.P.length && p.unit === 'year' ? p.year : 0, S = X.perSource((D.prospects || {}).people, items, { year, typed }), T2 = S.total, tail = year ? `, of who came in in ${year}` : '';
+      use('source', 'lead', 'best', 'pay', 'which', 'what', 'client', 'much', 'spend', 'by', 'write', 'have', 'who', 'policy', 'won', 'adv');
+      if (h('spend') && !h('source') && !h('best')) {
+        if (T2.each == null) return done({ kind: 'sale', value: null, head: 'Not known yet', line: T2.spent ? `No sale from a prospect yet${tail}` : 'No cost for leads or marketing is on a source yet', view: 'prospects' }, ok);
+        return done({ kind: 'sale', value: T2.each, head: money(T2.each), line: `What a sale cost you${tail}`, rows: S.rows.filter(w => w.each != null).slice(0, 6).map(w => ({ l: w.label, v: money(w.each) })), note: `${money(T2.spent)} spent on sources, ${count(T2.won, 'sale')}.`, view: 'prospects' }, ok);
+      }
+      const won = S.rows.filter(w => w.paid > 0).sort((a, b) => b.paid - a.paid); if (!won.length) return done({ kind: 'source', value: null, head: 'Not known yet', line: `No prospect has paid on a statement yet${tail}`, rows: S.rows.slice(0, 6).map(w => ({ l: w.label, v: count(w.came, 'person', 'people') })), view: 'prospects' }, ok);
+      return done({ kind: 'source', key: won[0].src, value: won[0].paid, head: won[0].label, line: `Brought in the most: ${money(won[0].paid)} from ${count(won[0].won, 'sale')}${tail}`, rows: won.slice(0, 6).map(w => ({ l: w.label, v: money(w.paid) + (w.spent ? ` for ${money(w.spent)}` : '') })), view: 'prospects' }, ok);
+    }
+    // nothing kept yet is not the same as nothing spent
+    if ((h('spend') || h('deduct') || kinds.length || h('miles')) && X && !items.length && !Object.values(typed).some(y => Object.values(y || {}).some(a => +a > 0))) { use('spend', 'miles', 'deduct', 'much', 'many', 'pay', 'what', 'lead', 'phone', ...kinds.map(k => 'k:' + k)); return done({ kind: 'nocosts', value: null, head: 'Nothing kept yet', line: 'Add a cost or a drive on Expenses and ask again', view: 'expenses' }, ok); }
+    if (h('spend') || h('deduct') || kinds.length) {
+      if (!X || h('miles') || h('won')) return null;
+      const y = p.unit === 'year' ? p.year : null, own = (y && typed[y]) || {}, log = y && ((D.costs || {}).years || {})[y];
+      if (h('deduct')) {
+        if (!y || kinds.length || h('lead') || h('spend')) return null; use('deduct', 'much', 'many'); const T2 = X.together(own, log || null);
+        return done({ kind: 'deduct', value: T2.deductible, head: money(T2.deductible), line: `What you can deduct ${p.label}, going by your costs and drives`, rows: T2.rows.filter(x => x.deductible).slice(0, 6).map(x => ({ l: x.label, v: money(x.deductible) })), view: 'expenses' }, ok);
+      }
+      if (h('lead')) kinds.push('leads'); if (kinds.includes('gas') && kinds.length > 1) return null;
+      use('spend', 'much', 'lead', 'pay', 'what', ...kinds.map(k => 'k:' + k)); if (h('phone')) { use('phone'); kinds.push('phone'); }
+      const name = k => (X.KINDS.find(x => x.k === k) || { label: k }).label, mine = inIt.filter(x => !X.isDrive(x) && (kinds.length ? kinds.includes(x.g) : x.g !== 'gas')), by = {};
+      for (const x of mine) by[x.g] = (by[x.g] || 0) + x.a;
+      let whole = 0; for (const k of X.KINDS.map(x => x.k)) if (k !== 'gas' && +own[k] > 0 && (!kinds.length || kinds.includes(k))) { by[k] = (by[k] || 0) + +own[k]; whole += +own[k]; }
+      const v = round2(sum(Object.values(by), x => x)), rows = Object.entries(by).sort((a, b) => b[1] - a[1]), left = !y && Object.keys(typed).filter(k => k >= p.from.slice(0, 4) && k <= p.to.slice(0, 4) && Object.entries(typed[k] || {}).some(([g, a]) => a > 0 && (!kinds.length || kinds.includes(g))));
+      return done({ kind: 'spend', value: v, head: money(v), line: `${kinds.length ? kinds.map(name).join(' and ') : 'Costs'} ${p.label}`, rows: rows.length > 1 ? rows.slice(0, 6).map(([k, a]) => ({ l: name(k), v: money(a) })) : mine.slice(0, 6).map(x => ({ l: short(x.d), v: money(x.a) })),
+        note: kinds.includes('gas') ? 'Already in the IRS rate per mile, so it isn’t added to your costs.' : left && left.length ? `Without the totals typed for all of ${left.join(' and ')}.` : whole && whole !== v ? `${money(whole)} of it typed as a total for the year.` : 'Drives not counted.', view: 'expenses' }, ok);
+    }
+    if (h('miles')) {
+      if (!X || h('lead') || h('won')) return null; use('miles', 'many', 'much', 'what'); const d = inIt.filter(x => X.isDrive(x)), v = round1(sum(d, x => x.m));
+      return done({ kind: 'miles', value: v, head: X.fmtMiles(v), line: `Driven for work ${p.label}`, rows: [{ l: 'Off your taxable income', v: money(sum(d, x => X.worth(x))) }, { l: 'Drives', v: N0.format(d.length) }], view: 'expenses' }, ok);
+    }
+    if (h('lead') || h('won')) {
+      const P = D.prospects || {}, all = P.people || [], who = l => l.slice(0, 8).map(x => ({ l: x.name, v: x.stage_label || '' })); if (h('pay') || h('much') || h('phone')) return null;
+      if (h('won') && !h('lead') && !h('rate')) return null;
+      if (h('won') || h('lapse')) {
+        use('won', 'lead', 'many', 'rate', 'who', 'which', 'what', 'lapse'); const at = x => !Q.P.length || inP(x.closed, p), w = all.filter(x => x.stage === 'won' && at(x)), l = all.filter(x => x.stage === 'lost' && at(x)), when = Q.P.length ? ' ' + p.label : ', all time';
+        if (h('rate')) return done({ kind: 'winrate', value: w.length + l.length ? round0(w.length / (w.length + l.length) * 100) : null, head: w.length + l.length ? round0(w.length / (w.length + l.length) * 100) + '%' : 'Not known yet', line: `Of the prospects decided, won${when}`, rows: [{ l: 'Won', v: N0.format(w.length) }, { l: 'Lost', v: N0.format(l.length) }], view: 'prospects' }, ok);
+        if (h('won') && h('lapse')) return null; const hit = (h('won') ? w : l).sort((a, b) => ((a.closed || '') < (b.closed || '') ? 1 : -1));
+        return done({ kind: h('won') ? 'won' : 'lost', value: hit.length, head: count(hit.length, 'prospect'), line: (h('won') ? 'Won' : 'Lost') + when, rows: hit.slice(0, 8).map(x => ({ l: x.name, v: x.closed ? short(x.closed) : '', client: x.client || undefined })), view: 'prospects' }, ok);
+      }
+      use('lead', 'many', 'who', 'which', 'what', 'active', 'call', 'next', 'newcli');
+      if (h('call')) { if (Q.P.length && p.from !== today) return null; const hit = all.filter(x => x.to_call); return done({ kind: 'leadcall', value: hit.length, head: count(hit.length, 'prospect'), line: 'To call now', rows: who(hit), view: 'prospects' }, ok); }
+      if (Q.P.length) { const hit = all.filter(x => inP(x.added, p)); return done({ kind: 'leads', value: hit.length, head: count(hit.length, 'prospect'), line: `Came in ${p.label}`, rows: who(hit), view: 'prospects' }, ok); }
+      const open = all.filter(x => x.open), by = groupBy(open, x => x.stage_label); return done({ kind: 'leads', value: open.length, head: count(open.length, 'open prospect'), line: `${count(all.length, 'prospect')} in all`, rows: by.map(x => ({ l: x.k, v: N0.format(x.n) })), view: 'prospects' }, ok);
+    }
+    return null;
+  }
+
   function aboutClient(Q, c, done, use) {
+    if (Q.has.has('appt')) return apptAnswer(Q, ((Q.D.todos && Q.D.todos.items) || []).filter(t => t.client === c.client), done, use, nameOf(c.client));
     const { C, D, has, f, today } = Q, h = k => has.has(k), name = nameOf(c.client), ok = { client: true, carrier: true, family: true }, base = { client: c.client, view: 'clients' };
     const t = ((D.touch && D.touch.clients) || []).find(x => x.client === c.client), pols = (c.detail || []).filter(d => polMatch(d, f)), filtered = f.carriers.length || f.families.length;
     const of = [f.carrierName, f.familyName].filter(Boolean).join(' ');
@@ -653,7 +744,8 @@
 
   function examples(D) {
     const paid = ((D && D.paycal && D.paycal.carriers) || []).slice().sort((a, b) => b.usual - a.usual).map(c => c.carrier), a = paid[0], b = paid[1] || a;
-    return ['How much did I make this year?', a ? `How much did ${a} pay me last month?` : null, 'Am I up or down from last year?', b ? `When does ${b} pay next?` : null, 'What was my best month?', 'Who got charged back this year?', 'How many policies did I write in the last 90 days?', 'What is my book worth?'].filter(Boolean);
+    const own = [((D && D.todos && D.todos.items) || []).some(t => t.appt) ? 'When is my next appointment?' : null, ((D && D.costs && D.costs.items) || []).some(x => x.m == null) ? 'How much did I spend this year?' : null, ((D && D.prospects && D.prospects.people) || []).some(x => x.made > 0) ? 'Which source paid the most?' : null].filter(Boolean);
+    return ['How much did I make this year?', ...own.slice(0, 2), a ? `How much did ${a} pay me last month?` : null, 'Am I up or down from last year?', b ? `When does ${b} pay next?` : null, 'What was my best month?', 'Who got charged back this year?', 'How many policies did I write in the last 90 days?', 'What is my book worth?'].filter(Boolean);
   }
 
   // words it knows by themselves, for forgiving a slip of one letter
@@ -662,6 +754,7 @@
     + 'compare compared versus against than better worse ahead behind last this next since before after between through until today yesterday january february march april may june july august september october november december '
     + 'write wrote written sold sales enrolled lapsed lapse left lost dropped cancelled canceled active worth value track projected projection forecast expected follow birthday birthdays phone number risk retention persistency '
     + 'turning medicare advantage supplement supplements dental vision hospital annuity annuities life insurance first second third fourth should could would there their where these those about still people product products total most least each every latest newest recent '
+    + 'prospect prospects appointment appointments mileage miles spend spent spending expense expenses source sources deduct deductible marketing '
     + 'started start other doing going things money after change changes changed charge charges come calls march along being never under until while right which white words whole').split(' ').concat([...STOP]));
 
   return { ask, examples, norm, periods: (t, today, last) => periods(norm(t), { today, last: last || today }).list };

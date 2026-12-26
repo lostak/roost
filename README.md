@@ -377,7 +377,9 @@ your machine.
   did Aetna pay me in June?", "Am I up or down from last year?", "Who got charged back this year?", "Which clients have no
   dental?", "When does Humana pay next?". Money by date, carrier and product; counts and names; best and worst; this year
   against the same weeks of last year; one client's pay, policies, phone and birthday; who is late; what the year is on track
-  for. It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
+  for. Your own work too: what you spent and on what, miles, what you can deduct, the next appointment,
+  prospects to call, your win rate, which source paid the most and what a sale costs you.
+  It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
 - **Medicare pay against the most CMS allows** — on Pay rates, what each carrier pays you on Medicare Advantage and Part D
@@ -516,6 +518,15 @@ your machine.
   Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, a phone number, the source and your notes; no date of
   birth, no Medicare number, no health details; the client a prospect became by a coded id), on the desktop and the
   phones. `prospects.js` is the same file in HiStak.
+- **My card, as a code on your phone** — *My card* on Prospects and in Search: your name, agency, number, email and website as
+  a QR code. Someone points their phone's camera at it and saves you as a contact; it works with no signal, since the code
+  holds the contact itself. Then *Got their number? Add them* starts a prospect. Once it's filled in, the texts you send about
+  an appointment say who they're from. `card.js` (the same file in Roost and HiStak); `test/card.test.js`.
+- **What each source pays back** — on Prospects, the money logged for leads, mailers, ads and seminars against what the
+  people it brought in have paid so far: what a sale cost, and how many times the money came back, for one year or all of
+  them. A cost's own words say its source ("Facebook ads 200", "postcards 340", "seminar dinner 180"); one that doesn't is
+  asked for with one tap, and any can be changed in its box. Only the policies bought since count, not a client's older ones.
+  The people of a year stand against that year's spending. `perSource` in `costs.js`; `test/sources.test.js`.
 - **Lapses: who left, why, what it cost, and how each month's business holds** — on Retention (`#/retention`, under
   Book), above the persistency charts. **Lapses to work** lists every policy a client really left in the last year
   (charged back, or its residual stopped, with nothing replacing it; a client who moved to a new plan with you, found by

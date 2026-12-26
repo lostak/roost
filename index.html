@@ -1229,6 +1229,13 @@ body.cm-on{overflow:hidden}
 }
 @media print{.view.active .ag-done{display:none}}
 #tdTitle:focus,#coTitle:focus{outline:none}
+/* my card */
+.me-card{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.me-card b{font-size:19px;margin-top:8px}.me-card span{color:var(--on-surface-var)}
+.me-code{width:min(280px,100%);aspect-ratio:1;background:#fff;color:#1a1c1c;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.me-code svg{display:block;width:100%;height:100%}.me-code p{padding:16px;margin:0}.me-how{text-align:center}
+.me-form{display:grid;gap:10px}.me-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var)}
+.me-form input{height:48px;width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2);color:var(--on-surface);font:inherit;font-size:16px}
 /* ==== to-dos: end ==== */
 /* ==== ask your book: begin (askbook.js; the same in Roost and HiStak) ==== */
 .cmdk-item.ask-card{flex-direction:column;align-items:stretch;gap:0;padding:14px;margin-bottom:4px;border:1px solid var(--glass-brd);background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -1580,6 +1587,18 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .bk-acts{position:sticky;bottom:-16px;margin:0 -18px -16px;padding:10px 18px 16px;background:var(--surface,var(--bg))}
 .bk-acts .td-save{flex:1}
 @media (max-width:640px){.bk-acts{bottom:-14px;margin:0 -14px -14px;padding:10px 14px 14px}}
+/* what each source pays back */
+.sp-list{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));grid-auto-rows:1fr;gap:10px}
+.sp-row{border:1px solid var(--outline-var);border-radius:14px;padding:12px 14px;font-variant-numeric:tabular-nums}
+.sp-row p{margin:0;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
+.sp-row .sp-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14.5px;color:var(--on-surface)}
+.sp-say{font-size:13px;font-weight:700;white-space:nowrap}.sp-say.good{color:var(--pos)}.sp-say.short{color:var(--on-surface-var);font-weight:600}
+.sp-row svg{display:block;width:100%;height:14px;margin:8px 0;border-radius:3px}
+.sp-row rect.t{fill:var(--surface-3,var(--outline-var));opacity:.55}.sp-row rect.s{fill:var(--on-surface-var)}.sp-row rect.p{fill:var(--primary)}
+.sp-ask{list-style:none;margin:8px 0 0;padding:0}
+.sp-ask li{display:grid;grid-template-columns:minmax(0,1fr) 150px;align-items:center;gap:12px;height:60px;border-bottom:1px solid var(--outline-var)}
+.sp-ask b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-ask small{white-space:nowrap;font-size:12.5px;color:var(--on-surface-var)}
+.sp-ask select{width:100%;height:44px;min-width:0}#spYear{height:44px;width:auto}.sp-foot{margin:14px 0 0}.sp-foot .btn,#spLoose .btn{min-height:44px}.sp-key{margin-top:10px}.sp-key i{background:var(--primary)}.sp-key i.s{background:var(--on-surface-var)}
 /* ==== drives and costs: end ==== */
 /* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
 #navPins{margin:4px 0 2px}
@@ -5186,7 +5205,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="mon-head">
           <h2 class="section">Prospects</h2>
           <div class="seg" id="pqShow" role="group" aria-label="Which prospects to show"><button type="button" data-k="open" class="on" aria-pressed="true">Open</button><button type="button" data-k="won" aria-pressed="false">Won</button><button type="button" data-k="lost" aria-pressed="false">Lost</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
-          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="prospects" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn tonal" id="pqNewBtn" type="button" data-act="new"><span aria-hidden="true">+</span> Prospect</button><button class="btn ghost" id="pqPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="pqCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="prospects" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn tonal" id="pqNewBtn" type="button" data-act="new"><span aria-hidden="true">+</span> Prospect</button><button class="btn ghost" type="button" data-mc="open">My card</button><button class="btn ghost" id="pqPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="pqCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Prospects</b><span id="pqPrintSub"></span></div>
         <p class="hint mon-lede">The people who aren&rsquo;t clients yet: a referral, someone turning 65, a name from a seminar, an inbound call. Keep where each came from, where they stand and the day of your next step; the steps that are due show on Home and in Follow-ups. When one is won, their policy is matched to them as soon as it&rsquo;s on a statement.</p>
@@ -5242,6 +5261,14 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <div class="pq-months" id="pqMonths"></div>
           <p class="pq-legend"><span><i class="pq-sw" aria-hidden="true"></i>came in</span><span><i class="pq-sw w" aria-hidden="true"></i>won</span></p>
           <p class="pq-sum" id="pqSum"></p>
+        </div>
+        <div class="card chart-card" id="spCard" hidden>
+          <div class="rd-head"><h3>What each source pays back</h3><select id="spYear" class="sel" aria-label="Which year"></select></div>
+          <p class="hint" id="spHint"></p>
+          <ul class="sp-list" id="spList"></ul>
+          <p class="pq-legend sp-key" id="spKey"><span><i class="pq-sw s" aria-hidden="true"></i>spent</span><span><i class="pq-sw" aria-hidden="true"></i>paid back</span></p>
+          <div id="spLoose"></div>
+          <p class="sp-foot"><button type="button" class="btn tonal" data-co="new">+ Log a cost</button></p>
         </div>
         <p class="hint mon-foot">How it works: a prospect is open until you mark them won or lost (lost asks why, so you can see what you lose on). A next step whose day has come shows on Home and on <a href="#/followups" data-go="followups">Follow-ups</a>; an open prospect with no next step and nothing logged for two weeks is flagged, so no one goes quiet by accident. The win rate is won out of those decided (won or lost); days to close count from the day they came in to the day you marked them won. A won prospect is matched to the client with the same name (in any order, initials left out) who first shows on your statements no more than 45 days before they came in; when two clients match, or none, pick the client yourself. A win with no policy on a statement a month on comes up on Follow-ups to check the application went through. A referral from a client, once won, can be credited to that client on <a href="#/referrals" data-go="referrals">Referrals</a>; someone turning 65 can be added from <a href="#/t65" data-go="t65">Turning 65</a>. What you keep here is saved with your settings: a name, their phone number, where they came from and your notes &mdash; no date of birth, no Medicare number, no health details &mdash; and the client a prospect became by a coded id rather than their name.</p>
       </section>
@@ -11991,6 +12018,7 @@ function renderProspects(){
   }
   $('#pqCsvBtn').disabled=!P.length;
   const ph=document.querySelector('#view-prospects .mon-print-head b'); if(ph) ph.textContent=`Prospects: ${PQ_TITLE[_pqShow]} (${T.open||0} open, ${T.won_year||0} won this year)`;
+  spDraw();
   if(_pqEdit&&!$('#pqFormCard').hidden&&!P.some(p=>p.id===_pqEdit)) pqCloseForm();
 }
 function pqPick(k){ _pqShow=PQ_TITLE[k]?k:'open'; _pqAll=false; renderProspects(); }
@@ -15084,7 +15112,7 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday()}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5)}):null; }
 function askWhere(a){
   if(a.client) return 'Client';
   const l=a.view&&document.querySelector('#nav a[data-view="'+a.view+'"]'); if(!l) return '';
@@ -15157,6 +15185,7 @@ function cmdkCommands(){
     {type:'action',label:'New appointment',ic:'&#9638;',run:()=>tdOpen({meet:true})},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
     {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#43;',run:()=>coOpen({})},
+    {type:'action',label:'My card: a code that saves your number on their phone',ic:'&#9638;',run:()=>mcOpen()},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
@@ -15530,7 +15559,7 @@ function tdClose(){
 // One change saved, then the lists that show it drawn again. Returns the answer, or null (said why in the box or a toast).
 async function tdPost(body,msg,undo){
   if(_tdBusy) return null; _tdBusy=true;
-  const say=m=>{ if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); };
+  const say=m=>{ if(MC) mcErr(m); else if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); };
   try{
     const r=await fetch('/api/todos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -15743,7 +15772,7 @@ function mtOffer(o){
   document.body.appendChild(bg); mtDraw(); document.getElementById('mtTitle').focus({preventScroll:true});
 }
 const mtSlot=at=>tdWhen(at.slice(0,10),at.slice(11));
-function mtOfferText(){ return Todos.apptText('offer',{first:(MT.offer.name||'').split(' ')[0],times:MT.times},(tdData().words||{}).offer,isoToday()); }
+function mtOfferText(){ return Todos.apptText('offer',{first:(MT.offer.name||'').split(' ')[0],times:MT.times,me:mcName()},(tdData().words||{}).offer,isoToday()); }
 function mtHoursHtml(){
   const H=tdData().hours||{}, on=MT.days||(MT.days=H.days||'12345'), hs=(v,id)=>`<select id="${id}">${Array.from({length:24},(x,i)=>`${String(i).padStart(2,'0')}:00`).concat(/:00$/.test(v)?[]:[v]).sort().map(h=>`<option value="${h}"${h===v?' selected':''}>${esc(Todos.fmtTime(h))}</option>`).join('')}</select>`;
   return `<p class="td-hint">Times are offered in these hours, around your appointments and holidays.</p><div class="mt-acts"><label>From${hs(H.from||'09:00','mtFrom')}</label><label>To${hs(H.to||'17:00','mtTo')}</label><div class="mt-days" role="group" aria-label="The days you work">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<button type="button" class="btn ghost${on.includes(i)?' on':''}" data-mt="day" data-n="${i}" aria-pressed="${on.includes(i)}" aria-label="${d}">${d[0]}</button>`).join('')}</div><button type="button" class="btn wide" data-mt="hours">Save my hours</button></div>`;
@@ -15753,7 +15782,7 @@ function mtOfferHtml(words){
   if(MT.edit==='offer') return words('offer'); if(MT.edit==='hours') return mtHoursHtml();
   if(sent) return `<p class="mt-q">Which one did they pick?</p><div class="mt-acts">${MT.times.filter(x=>x.slice(0,10)>=now).map(x=>`<button type="button" class="btn tonal wide" data-mt="picked" data-at="${esc(x)}">${esc(mtSlot(x))}</button>`).join('')}<button type="button" class="btn ghost" data-mt="picked" data-at="">Another time</button><button type="button" class="btn ghost" data-mt="ask">Offer again</button><button type="button" class="btn ghost" data-mt="drop">Take it off</button>${r?`<a class="btn ghost" href="${esc(r.tel)}">Call</a>`:''}</div>`;
   if(!MT.times.length) return '<p class="td-hint">No free hour in the next three weeks.</p><div class="mt-acts"><button type="button" class="btn wide" data-mt="edit" data-kind="hours">Change my hours</button></div>';
-  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x))}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button></div>`;
+  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x))}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button>${mcNudge()}</div>`;
 }
 // The text is on its way: the times are kept on a to-do for tomorrow, and a prospect waits for the answer.
 async function mtOffered(){
@@ -15782,15 +15811,15 @@ function mtSend(t,kind,text){
 function mtDraw(){
   const bg=document.getElementById('mtBg'); if(!bg||!MT) return; const t=MT.offer||MT.missed||MT.met||tdItem(MT.id); if(!t) return mtClose();
   const A=t.appt||{}, W=tdData().words||{}, r=mtReach(t), call=r?`<a class="btn tonal" href="${esc(r.tel)}">Call</a>`:'', top=`<div class="td-top"><h3 id="mtTitle" tabindex="-1">${esc(MT.offer?MT.edit==='hours'?'My hours':`${MT.sent&&!MT.again?'Set a time with':'Offer times to'} ${t.name}`:MT.missed?`Missed: ${t.title}`:MT.met?`Kept: ${t.title}`:t.title)}</h3><button type="button" class="btn ghost td-close" data-mt="close" aria-label="Close">&#10005;</button></div>`;
-  const words=k=>MT.edit===k?`<label class="td-hint" for="mtWords">Your words, for everyone. {first} is their first name, ${k==='offer'?'{times} the times':'{when} the day and time'}${k==='confirm'?', {place} where':''}.</label><textarea id="mtWords" class="td-in td-area" rows="4" maxlength="400">${esc(W[k]||'')}</textarea><div class="mt-acts"><button type="button" class="btn" data-mt="words" data-kind="${k}">Save the words</button><button type="button" class="btn ghost" data-mt="usual" data-kind="${k}">Use the usual ones</button></div>`:'';
+  const words=k=>MT.edit===k?`<label class="td-hint" for="mtWords">Your words, for everyone. {first} is their first name, ${k==='offer'?'{times} the times':'{when} the day and time'}${k==='confirm'?', {place} where':''}, {me} your name.</label><textarea id="mtWords" class="td-in td-area" rows="4" maxlength="400">${esc(W[k]||'')}</textarea><div class="mt-acts"><button type="button" class="btn" data-mt="words" data-kind="${k}">Save the words</button><button type="button" class="btn ghost" data-mt="usual" data-kind="${k}">Use the usual ones</button></div>`:'';
   let body;
   if(MT.offer) body=mtOfferHtml(words);
   else if(MT.met) body=mtDriveHtml(t);
-  else if(MT.missed) body=words('missed')||`<div class="mt-acts">${mtSend(t,'missed',A.missed).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn tonal" data-mt="again">Set a new time</button><button type="button" class="btn tonal" data-mt="offer">Offer times</button><button type="button" class="btn ghost wide" data-mt="edit" data-kind="missed">Change the words</button></div>`;
+  else if(MT.missed) body=words('missed')||`<div class="mt-acts">${mtSend(t,'missed',A.missed).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn tonal" data-mt="again">Set a new time</button><button type="button" class="btn tonal" data-mt="offer">Offer times</button><button type="button" class="btn ghost wide" data-mt="edit" data-kind="missed">Change the words</button>${mcNudge()}</div>`;
   else if(MT.ask||mtPast(t)) body=mtFacts(t)+`<p class="mt-q">How did it go?</p><div class="mt-acts"><button type="button" class="btn" data-mt="out" data-out="kept">&#10003; We met</button><button type="button" class="btn tonal" data-mt="out" data-out="noshow">No-show</button><button type="button" class="btn ghost" data-mt="change">Move it</button>${call.replace('tonal','ghost')}</div>`;
   else body=mtFacts(t)+(words('confirm')||(A.sure?`<p class="mt-q">&#10003; They said yes</p><div class="mt-acts">${call}<button type="button" class="btn ghost" data-mt="sure" data-on="0">Not confirmed after all</button>`
     :`<div class="mt-acts">${mtSend(t,'confirm',A.text).replace('<p class="mt-msg"','<p class="mt-msg wide"')}${A.asked?`<small class="td-hint wide">Texted ${A.asked===isoToday()?'today':fmtDate(A.asked)}.</small>`:''}<button type="button" class="btn tonal" data-mt="sure" data-on="1">&#10003; They said yes</button><button type="button" class="btn ghost" data-mt="edit" data-kind="confirm">Change the words</button>${call}`)
-      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button></div>`);
+      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button>${mcNudge()}</div>`);
   bg.innerHTML=`<div class="td-card">${top}${body}<p class="td-err" id="mtErr" role="alert" hidden></p></div>`;
 }
 const mtErr=m=>{ const e=document.getElementById('mtErr'); if(e){ e.textContent=m; e.hidden=!m; } };
@@ -15831,7 +15860,7 @@ async function mtTake(b){
     if(k==='confirm'&&!t.appt.asked) { if(await tdPost({action:'asked',id:t.id},'',null)) mtDraw(); }
   }
 }
-function mtFill(kind,t,words){ return Todos.apptText(kind,{first:(t.name||'').split(' ')[0],date:t.date,time:t.time,how:t.appt.how,where:t.appt.where},words,isoToday()); }
+function mtFill(kind,t,words){ return Todos.apptText(kind,{first:(t.name||'').split(' ')[0],date:t.date,time:t.time,how:t.appt.how,where:t.appt.where,me:mcName()},words,isoToday()); }
 // The card at the top of Agenda: the ones to say how it went, then the next week's.
 function mtList(){ const all=(tdData().items||[]).filter(t=>t.appt), past=all.filter(mtPast); return {past,next:all.filter(t=>!mtPast(t)&&t.days<=MT_DAYS)}; }
 function mtCard(){
@@ -15847,6 +15876,55 @@ document.addEventListener('keydown',e=>{ if(!MT||TD) return; if(e.key==='Escape'
   if(e.key!=='Tab') return; const f=[...document.querySelectorAll('#mtBg button,#mtBg a,#mtBg textarea,#mtBg select,#mtBg input')].filter(x=>x.offsetParent!==null), at=f.indexOf(document.activeElement); if(!f.length) return;
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); } },true);
 setInterval(()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!document.hidden) mtCard(); },60000);   // one whose time comes asks how it went
+// ---- my card ----
+// The agent's own name and number as a code (card.js) that someone's phone camera saves as a contact, made on this device.
+// It's kept with the to-dos' texts, which say who they're from once it's filled in.
+let MC=null;
+const mcName=()=>(tdData().me||{}).name||'';
+const mcPhone=p=>p&&p.length===10?`(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}`:p||'';
+function mcNudge(){ return mcName()?'':'<button type="button" class="btn ghost wide me-ask" data-mc="open">Say who it&rsquo;s from: add my name</button>'; }
+function mcOpen(edit,then){
+  mcClose(); MC={edit:!!edit||!mcName(),then:then||null,back:document.activeElement};
+  const bg=document.createElement('div'); bg.id='mcBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mcTitle');
+  document.body.appendChild(bg); mcDraw();
+}
+function mcClose(){ const bg=document.getElementById('mcBg'); if(bg) bg.remove(); const b=MC&&MC.back; MC=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function mcErr(m){ const e=document.getElementById('mcErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+function mcText(m){ return `Hi, it’s ${m.name}${m.org?`, ${m.org}`:''}.${m.phone?` My number is ${mcPhone(m.phone)}.`:''}${m.email?` ${m.email}`:''}${m.web?` ${m.web}`:''}`; }
+function mcDraw(){
+  const bg=document.getElementById('mcBg'), m=tdData().me||{}; if(!bg||!MC) return;
+  const top=t=>`<div class="td-top"><h3 id="mcTitle" tabindex="-1">${t}</h3><button type="button" class="btn ghost td-close" data-mc="close" aria-label="Close">&#10005;</button></div>`;
+  const field=(k,label,type,more)=>`<label><span>${label}</span><input id="mc-${k}" type="${type}" value="${esc(k==='phone'?mcPhone(m.phone):m[k]||'')}" ${more||''}></label>`;
+  bg.innerHTML=MC.edit?`<form class="td-card" id="mcForm" novalidate>${top('My card')}
+    <p class="td-hint">Shown as a code: someone points their phone&rsquo;s camera at it and has you in their contacts. The texts you send about an appointment say your name too.</p>
+    <div class="me-form">${field('name','Your name','text','maxlength="60" autocomplete="name"')}${field('org','Agency (optional)','text','maxlength="60" autocomplete="organization"')}${field('phone','Phone','tel','maxlength="24" autocomplete="tel-national"')}${field('email','Email (optional)','email','maxlength="80" autocomplete="email"')}${field('web','Website (optional)','text','maxlength="120" inputmode="url" autocapitalize="none" autocomplete="url"')}</div>
+    <p class="td-err" id="mcErr" role="alert" hidden></p>
+    <div class="td-acts">${m.name?'<button type="button" class="btn ghost" data-mc="clear">Take it off</button>':''}<button type="submit" class="btn td-save">Save</button></div></form>`
+    :`<div class="td-card">${top('My card')}<div class="me-card"><div class="me-code" id="mcCode"></div><b>${esc(m.name)}</b>${m.org?`<span>${esc(m.org)}</span>`:''}<span>${[mcPhone(m.phone),m.email,m.web].filter(Boolean).map(esc).join('<br>')}</span></div>
+    <p class="td-hint me-how">They point their phone&rsquo;s camera at it and tap to save you. Their phone needs no app for it.</p>
+    <div class="mt-acts"><button type="button" class="btn wide" data-mc="add">Got their number? Add them</button>${boxOnTouch()?`<a class="btn tonal" href="sms:?&amp;body=${encodeURIComponent(mcText(m))}">Text it</a>`:'<button type="button" class="btn tonal" data-mc="copy">Copy as a text</button>'}<button type="button" class="btn ghost" data-mc="edit">Change</button></div><p class="td-err" id="mcErr" role="alert" hidden></p></div>`;
+  if(!MC.edit) mcCode(m);
+  const f=document.getElementById(MC.edit&&!boxOnTouch()?'mc-name':'mcTitle'); if(f) f.focus({preventScroll:true});
+}
+async function mcCode(m){
+  const box=document.getElementById('mcCode');
+  try{ await ocrNeed('MyCard','card.js'); box.innerHTML=MyCard.svg(MyCard.vcard(m),`A code with the contact of ${m.name}`); }
+  catch(e){ box.innerHTML='<p>The code can&rsquo;t be drawn right now. Check the connection and open this again.</p>'; }
+}
+async function mcSave(clear){
+  const v=k=>clear?'':document.getElementById('mc-'+k).value.trim(), body={action:'me',name:v('name'),org:v('org'),phone:v('phone'),email:v('email'),web:v('web')};
+  if(!clear&&!body.name){ mcErr('Put in your name.'); return; }
+  const r=await tdPost(body,clear?'Your card is off.':'Saved.',null); if(!r||!MC) return;
+  if(clear||MC.then==='text'){ mcClose(); if(MT) mtDraw(); return; } MC.edit=false; mcDraw();
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='mcBg'){ mcClose(); return; }
+  const b=e.target.closest('[data-mc]'); if(!b) return; const a=b.dataset.mc;
+  if(a==='open') mcOpen(false,b.classList.contains('me-ask')?'text':null); else if(a==='close') mcClose(); else if(a==='edit'){ MC.edit=true; mcDraw(); } else if(a==='clear') mcSave(true); else if(a==='copy') navigator.clipboard.writeText(mcText(tdData().me)).then(()=>fuToast('Copied.',null),()=>mcErr('Couldn’t copy that.'));
+  else if(a==='add'){ mcClose(); gotoView('prospects'); pqOpenForm(null,{src:'event',title:'Someone you just met'}); }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='mcForm'){ e.preventDefault(); mcSave(); } });
+window.addEventListener('keydown',e=>{ if(!MC) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); mcClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('mcBg'),e); } },true);
 // ================= TO-DOS end =================
 
 // ================= DRIVES AND COSTS =================
@@ -15922,6 +16000,8 @@ function coSync(){
   document.querySelectorAll('#coBg [data-day]').forEach(b=>{ const on=(b.dataset.day==='today'?t:y)===r.date; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
   put(g('coDate'),r.date); put(g('coNum'),r.drive?r.miles||'':r.amount||''); g('coNumL').textContent=r.drive?'Miles':'Amount $';
   g('coWhyL').hidden=!r.drive; g('coKindL').hidden=!!r.drive; put(g('coWhy'),Costs.placeOf(r.why,coName(r.cid))); put(g('coKind'),r.kind||'other');
+  const src=v=>Costs.sourceOf({g:r.kind,t:r.text,l:v}), l=CO.over.src!=null?CO.over.src:CO.item&&CO.item.l||'';   // what it was spent on: picked, or as the words say
+  g('coSrcL').hidden=!!r.drive||!(l||src('')||['leads','marketing'].includes(r.kind)); put(g('coSrc'),l||src('')||'');
   const only=coOnly(), rep=g('coRep'); g('coRepL').hidden=!!r.drive||only;
   if(r.every&&![...rep.options].some(o=>o.value===r.every)) rep.add(new Option(Todos.repeatLabel(r.every),r.every)); put(rep,r.every||'');
   g('coDate').max=r.every&&!r.drive&&!only?String(Number(t.slice(0,4))+1)+t.slice(4).replace('02-29','02-28'):t;
@@ -16250,7 +16330,7 @@ function coOpen(o){
     ${again?`<div id="coAgainBox"><p class="td-hint">${metered?'Where to?':'With one tap:'}</p><div class="co-again">${again}</div></div>`:''}
     ${!it&&!rec&&!coDrive()&&coWheel().can()?'<button type="button" class="btn tonal co-rec" id="coRecord" data-co="record">Record a drive as you go</button><button type="button" class="btn ghost" id="coAllow" data-co="allow" hidden>Open the phone&rsquo;s settings</button>':''}
     <div class="td-days co-two" role="group" aria-label="The day"${it&&it.d>isoToday()?' hidden':''}><button type="button" class="btn ghost" data-co="day" data-day="today">Today</button><button type="button" class="btn ghost" data-co="day" data-day="yesterday">Yesterday</button></div>
-    <div class="td-more" id="coMore"><label><span id="coNumL">Miles</span><input id="coNum" type="text" inputmode="decimal" autocomplete="off"></label><label><span>Day</span><input id="coDate" type="date" max="${isoToday()}"></label><label id="coWhyL"><span>What for</span><input id="coWhy" type="text" maxlength="120" list="coWhys"><datalist id="coWhys">${Costs.WHYS.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist></label><label id="coKindL" hidden><span>Kind</span><select id="coKind">${Costs.KINDS.map(k=>`<option value="${k.k}">${esc(k.label)}</option>`).join('')}</select></label><label id="coRepL" class="co-rep" hidden><span>Repeats</span><select id="coRep">${it&&it.e?'':'<option value="">No, just this once</option>'}${['1w','2w','1m','3m','6m','1y'].map(e=>`<option value="${e}">${Todos.repeatLabel(e)}</option>`).join('')}</select></label></div>
+    <div class="td-more" id="coMore"><label><span id="coNumL">Miles</span><input id="coNum" type="text" inputmode="decimal" autocomplete="off"></label><label><span>Day</span><input id="coDate" type="date" max="${isoToday()}"></label><label id="coWhyL"><span>What for</span><input id="coWhy" type="text" maxlength="120" list="coWhys"><datalist id="coWhys">${Costs.WHYS.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist></label><label id="coKindL" hidden><span>Kind</span><select id="coKind">${Costs.KINDS.map(k=>`<option value="${k.k}">${esc(k.label)}</option>`).join('')}</select></label><label id="coSrcL" class="co-rep" hidden><span>To find clients</span><select id="coSrc"><option value="">Not said</option>${Costs.SOURCES.map(x=>`<option value="${x.k}">${esc(x.label)}</option>`).join('')}<option value="-">None of these</option></select></label><label id="coRepL" class="co-rep" hidden><span>Repeats</span><select id="coRep">${it&&it.e?'':'<option value="">No, just this once</option>'}${['1w','2w','1m','3m','6m','1y'].map(e=>`<option value="${e}">${Todos.repeatLabel(e)}</option>`).join('')}</select></label></div>
     <label class="co-check" id="coRecL" hidden><input type="checkbox" id="coRec"><span>I have the receipt <small class="td-hint">(the IRS wants one from &#36;${Costs.RECEIPT_FROM} on, and for every hotel)</small></span></label>
     <div class="co-shot" id="coShot"></div>
     ${it&&it.e?`<div class="co-scope">${coAhead()?'':'<div class="td-days co-two" role="group" aria-label="What to change"><button type="button" class="btn ghost" data-co="scope" data-scope="after">From this one on</button><button type="button" class="btn ghost" data-co="scope" data-scope="one">Only this one</button></div>'}${!it.x||it.x>isoToday()?'<button type="button" class="btn ghost" data-co="end">Stop repeating</button>':''}</div>`:''}
@@ -16290,9 +16370,43 @@ async function coReload(){
   if(!d||!d.costs||!DATA) return;
   agTake(d); if(d.expenses) DATA.expenses=Object.assign({},d.expenses,{config:expensesSaved()});
   // the pages that add the log up, as they are opened next or now
-  renderExpenses(); renderHubs(); renderTaxes(); renderYearEnd(); coClientDraw();
+  renderExpenses(); renderHubs(); renderTaxes(); renderYearEnd(); coClientDraw(); spDraw();
 }
 const coBack=items=>coPost({action:'restore',items},'Undone.');
+// ---- what each source of clients pays back (on Prospects) ----
+// The money logged for leads, mailers and seminars against what the people it brought in have paid so far (Costs.perSource).
+let _spYear='', _spAll=false;
+function spFacts(w){ return [w.came?`${w.came} came in`:'Nobody came in yet',w.won?`${w.won} won`:'',w.each!=null?`${fmt0(w.each)} a sale`:''].filter(Boolean).join(' &middot; '); }
+function spMoney(w){ return `${w.spent?`${fmt0(w.spent)} spent`:'No cost logged'} &middot; ${w.paid||w.won>w.waiting?`${fmt0(w.paid)} paid back`:w.waiting?`${w.waiting} not on a statement yet`:'nothing paid back yet'}`; }
+function spSay(w){
+  if(!w.spent) return w.paid>0?['','All yours']:['',''];
+  if(w.back>=1) return ['good',w.back>=1.05?`${w.back>=9.95?Math.round(w.back):Math.round(w.back*10)/10} times back`:'Paid for itself'];
+  return w.paid>0?['short',`${fmt0(-w.net)} to go`]:['short','Nothing back yet'];
+}
+function spRow(w,top){
+  const x=v=>Math.max(0,Math.min(100,top>0?v/top*100:0)).toFixed(2), [k,say]=spSay(w);
+  return `<li class="sp-row"><p class="sp-top"><b>${esc(w.label)}</b><span class="sp-say ${k}">${say||'&nbsp;'}</span></p><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="6"></rect><rect class="s" width="${x(w.spent)}" height="6"></rect><rect class="t" y="8" width="100" height="6"></rect><rect class="p" y="8" width="${x(w.paid)}" height="6"></rect></svg><p>${spFacts(w)}</p><p>${spMoney(w)}</p></li>`;
+}
+function spDraw(){
+  const card=document.getElementById('spCard'); if(!card||!DATA) return;
+  const P=pqData().people||[], I=coData().items, now=isoToday().slice(0,4), typed=expensesSaved(), of=y=>Costs.perSource(P,I,{year:y,typed});
+  const years=[...new Set(P.map(p=>p.added.slice(0,4)).concat(I.filter(x=>Costs.sourceOf(x)||!Costs.isDrive(x)&&['leads','marketing'].includes(x.g)).map(x=>x.d.slice(0,4))))].filter(y=>y<=now).sort().reverse();
+  card.hidden=!years.length; if(card.hidden) return;
+  const year=years.includes(_spYear)?_spYear:years.length>1?'':years[0];   // none picked: all of it, a sale pays for years
+  const pick=document.getElementById('spYear'), S=of(year), T=S.total, top=Math.max(...S.rows.map(w=>Math.max(w.spent,w.paid)),0);
+  pick.innerHTML='<option value="">All years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join(''); pick.value=year; pick.hidden=years.length<2;
+  document.getElementById('spHint').innerHTML=T.spent?`${fmt0(T.spent)} spent, ${T.came} came in, ${T.won} won${T.each!=null?`: <b>${fmt0(T.each)} a sale</b>`:''}. <b>${fmt0(T.paid)}</b> paid back so far${year?` by the people of ${year}`:''}.`
+    :`Log what you pay to find clients (&ldquo;Facebook ads 200&rdquo;, &ldquo;postcards 340&rdquo;) and each source shows what a sale cost and what it paid back.`;
+  document.getElementById('spList').innerHTML=S.rows.map(w=>spRow(w,top)).join(''); document.getElementById('spKey').hidden=!top;
+  const L=S.loose, some=_spAll?L:L.slice(0,4);
+  document.getElementById('spLoose').innerHTML=(L.length?`<p class="pq-sub-h">Where did these bring people in from?</p><ul class="sp-ask">${some.map((x,i)=>`<li><span><b>${esc(Costs.placeOf(x.t,coName(x.c)))}</b><small>${fmt(x.amount)}${x.n>1?` in ${x.n} payments`:` &middot; ${esc(coDay(x.d))}`}</small></span><select class="sel" data-sp="${esc(x.ids.join(' '))}" aria-label="Where ${esc(Costs.placeOf(x.t,coName(x.c)))} brings people in from"><option value="">Pick one</option>${Costs.SOURCES.map(o=>`<option value="${o.k}">${esc(o.label)}</option>`).join('')}<option value="-">None of these</option></select></li>`).join('')}</ul>${L.length>some.length?`<button type="button" class="btn ghost" data-co="spall">Show all ${L.length}</button>`:''}`:'')
+    +(S.typed?`<p class="hint">${fmt0(S.typed)} for leads and marketing was typed as a total for the year, so it&rsquo;s on no source. Logged one by one, it is.</p>`:'');
+}
+document.addEventListener('change',e=>{ const t=e.target; if(t.id==='spYear'){ _spYear=t.value; spDraw(); } else if(t.dataset&&t.dataset.sp) spPick(t); });
+async function spPick(sel){
+  const ids=sel.dataset.sp.split(' '), v=sel.value; if(!v) return;
+  sel.disabled=true; if(!await coPost({action:'source',ids,source:v},'Saved.',coBack)){ sel.disabled=false; sel.value=''; }
+}
 async function coSave(){
   if(!CO) return;
   const wait=CO.photo; if(wait&&(wait.making||wait.reading)&&!coRead().amount){   // the photo is about to say what it was
@@ -16304,7 +16418,7 @@ async function coSave(){
   const mine=CO, save=document.querySelector('#coForm .td-save'), shot=CO.photo&&(!r.drive||r.both)?CO.photo:null;
   if(shot&&!shot.id){ if(mine.sending) return; mine.sending=true; save.disabled=true; const went=await coShotSend(); mine.sending=false; save.disabled=false; if(!went||CO!==mine) return; }
   const pic=shot?{photo:shot.id}:!r.drive&&CO.item&&CO.item.f?{photo:''}:{};
-  const f=r.drive?{date:r.date,miles:r.miles,where:r.where,why:r.why||'',cid:r.cid||''}:{date:r.date,amount:r.amount,kind:r.kind,text:r.text,receipt:!!shot||!!r.receipt,cid:r.cid||'',...pic,...(r.every&&!coOnly()?{every:r.every}:{})};
+  const f=r.drive?{date:r.date,miles:r.miles,where:r.where,why:r.why||'',cid:r.cid||''}:{date:r.date,amount:r.amount,kind:r.kind,text:r.text,receipt:!!shot||!!r.receipt,cid:r.cid||'',...pic,...(CO.over.src!=null?{source:CO.over.src}:{}),...(r.every&&!coOnly()?{every:r.every}:{})};
   if(CO.item){ if(await coPost(Object.assign({action:'edit',id:CO.item.id},coOnly()?{only:true}:{},f),'Saved.',coBack)) coClose();
     return; }
   const more=r.both?[{action:'cost',date:r.date,amount:r.both.amount,kind:r.both.kind,text:r.both.text,cid:r.cid||'',...pic,...(shot?{receipt:true}:{})}]:[];
@@ -16542,6 +16656,7 @@ document.addEventListener('click',e=>{
   else if(a==='drop'){ const d=CO.drive; coDriveDone(); coClose(); fuToast('Not logged.',()=>{ _coBack=d; coDriveDraw(); }); }
   else if(a==='pick'){ CO.pick=b.dataset.id; coSync(); }
   else if(a==='noclient'){ CO.noClient=true; CO.pick=null; coSync(); }
+  else if(a==='spall'){ _spAll=true; spDraw(); }
   else if(a==='day'){ const t=isoToday(); CO.over.date=b.dataset.day==='today'?t:new Date(Date.parse(t+'T00:00:00Z')-864e5).toISOString().slice(0,10); coSync(); }
   else if(a==='again'){ const x=coOffers()[Number(b.dataset.i)]; if(!x) return; const m=CO.drive&&CO.drive.miles||x.m; document.getElementById('coIn').value=CO.typed=`${m?`${m} miles`:'Drove'} to ${coPlace(x)}`; CO.over=Object.assign({why:x.p||(x.c?'Client visit':'')},CO.drive?{date:coDriveDay(CO.drive)}:{}); CO.pick=x.c; coErr(''); coSync(); if(!m) document.getElementById('coNum').focus(); }
 });
@@ -16553,6 +16668,7 @@ document.addEventListener('input',e=>{
   else if(id==='coNum'){ CO.over.num=v.replace(/[^\d.]/g,''); coErr(''); coSync(); }
   else if(id==='coWhy'){ CO.over.why=v; coSync(); }
   else if(id==='coKind'){ CO.over.kind=v; coSync(); }
+  else if(id==='coSrc'){ CO.over.src=v; coSync(); }
   else if(id==='coRep'){ CO.over.every=v; coSync(); }
   else if(id==='coRec'){ CO.over.receipt=e.target.checked; coSync(); }
 });

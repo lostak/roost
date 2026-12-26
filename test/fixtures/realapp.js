@@ -53,4 +53,4 @@ async function start() {
   if (HISTAK) cookie = (await request('POST', '/api/login', { username: 'agent', password: 'other-device-1' })).headers['set-cookie'][0].split(';')[0];
 }
 const cookieFor = () => cookie ? [{ name: cookie.split('=')[0], value: cookie.split('=').slice(1).join('='), url: AT }] : [];
-module.exports = { AT, HOME: AT + (HISTAK ? '/app' : '/'), HISTAK, start, request, cookieFor, wait };
+module.exports = { AT, HOME: AT + (HISTAK ? '/app' : '/'), HISTAK, BOOK, start, request, cookieFor, wait };
