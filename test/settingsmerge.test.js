@@ -40,6 +40,12 @@ eq(merge({}, { ai_key: 'x', statements_dir: 'y', goals: {} }, {}), { goals: {} }
 eq(M.stable({ b: 1, a: [{ d: 1, c: undefined }] }), M.stable({ a: [{ d: 1 }], b: 1 }), 'the order of the keys means nothing');
 { const evil = JSON.parse('{"profile":{"__proto__":{"x":1},"a":1}}'); merge({}, evil, { profile: { b: 1 } }); eq({}.x, undefined, 'nothing gets into Object itself'); }
 
+{ // calls counted on both sides since they last met are all there, one taken back on the phone is gone, and the goal is the last one set
+  const D = require('../todos.js'), call = (st, at, out, on) => D.applyAction(st, { action: 'called', at, out, ...(on === false ? { on } : {}) }, '2026-12-26').state, P = st => ({ profile: { todos: st } });
+  const base = call(call({}, '2026-12-22T10:00', 'r'), '2026-12-22T10:05', 'n'); let mine = call(call(base, '2026-12-26T09:00', 'a'), '2026-12-22T10:05', 'n', false); mine = D.applyAction(mine, { action: 'callgoal', n: 30 }, '2026-12-26').state;
+  const out = D.sanitizeState(merge(P(base), P(mine), P(call(base, '2026-12-25T15:00', 'v'))).profile.todos, '2026-12-26').k;
+  eq(out, { g: 30, l: ['2612221000r', '2612251500v', '2612260900a'] }, 'calls made on the phone and the desktop');
+}
 // ---- random days with the real modules ----
 let seed = 7; const rnd = k => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % k; };
 const mod = f => require(`../${f}.js`), T = mod('touch'), D = mod('todos'), Q = mod('prospects'), S = mod('soa'), R = mod('reviews'), G = mod('ready'), K = mod('costs');
@@ -98,6 +104,6 @@ ok(kept > 3000 && clash > 60, `the random days had something in them: ${kept} en
     return [...s.matchAll(/^( *)function sanitize\w+\([\s\S]*?\n\1\}/gm)].map(m => m[0].replace(/\s*\/\/.*$/gm, '')).join('\n'); });
   mark.forEach((m, i) => ok(m.length > 100 || files[i] === 'seasons', files[i] + ': found what it keeps'));
   const now = crypto.createHash('sha256').update(mark.join('\n')).digest('hex').slice(0, 16);
-  eq([M.SETTINGS_V, now], [7, 'a32a412bb5de4d77'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
+  eq([M.SETTINGS_V, now], [8, '801b33b17a36e6ae'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
 }
 console.log(`settingsmerge: ${n} checks passed (${days} random days, ${kept} entries, ${clash} clashes)`);

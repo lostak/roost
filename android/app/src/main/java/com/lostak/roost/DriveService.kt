@@ -65,7 +65,9 @@ class DriveService : Service(), LocationListener {
     override fun onDestroy() { running = false; self = null; ticks.removeCallbacks(tick); getSystemService(LocationManager::class.java).removeUpdates(this); save(this); super.onDestroy() }
 
     private fun note(m: DriveMeter): Notification {
-        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, "Drives being recorded", NotificationManager.IMPORTANCE_LOW).apply { description = "While Roost counts the miles of a drive" })
+        // silent, but not LOW: Android keeps LOW ones off a locked screen, and "Stop and log" is wanted right there
+        getSystemService(NotificationManager::class.java).apply { deleteNotificationChannel("drive") }.createNotificationChannel(NotificationChannel(CHANNEL, "Drives being recorded", NotificationManager.IMPORTANCE_DEFAULT)
+            .apply { description = "While Roost counts the miles of a drive"; setSound(null, null); enableVibration(false) })
         fun open(what: String, code: Int) = PendingIntent.getActivity(this, code, Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN).putExtra(DayWidget.OPEN, what)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val icon: android.graphics.drawable.Icon? = null
@@ -77,7 +79,7 @@ class DriveService : Service(), LocationListener {
     }
 
     companion object {
-        private const val ID = 7; private const val CHANNEL = "drive"; private const val FILE = "roost-drive.json"
+        private const val ID = 7; private const val CHANNEL = "driving"; private const val FILE = "roost-drive.json"
         @Volatile private var running = false; @Volatile private var self: DriveService? = null
         private var read = false; private var now: DriveMeter? = null; private var on = false
 

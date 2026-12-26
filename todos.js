@@ -27,6 +27,10 @@
 // Before there is a time: a to-do for someone can hold the times offered to them, f?: ['YYYY-MM-DDTHH:MM', up to three].
 // freeTimes() finds them in the agent's working hours, h?: { a: from, b: to, d: '12345' the days }, around everything that
 // has a time already, the times others were offered among it, and not on a holiday.
+//
+// And the calls made in Call mode, k?: { g?: how many a week is the goal, l: ['2612261012r', ...] } : the day and time on the
+// agent's own clock and how it went (CALLS), nothing about who. callStats() adds them up: this week, what calls turn into,
+// and the time of day people pick up.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Todos = factory();
@@ -56,6 +60,8 @@
     offer: 'Hi {first}, it’s {me}. Would one of these times work for you: {times}? If not, tell me what does.',
   };
   const ME_MAX = 60, MAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i, WEB_RE = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"]*)?$/i;
+  const CALLS = { a: 'an appointment', r: 'reached', v: 'a voicemail', n: 'no answer' }, CALL_RE = /^\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[arvn]$/, CALL_AT = /^20(\d{2})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+  const CALL_DAYS = 200, MAX_CALLS = 6000, CALL_GOAL_MAX = 999;
   const UNIT = { d: 'day', w: 'week', m: 'month', y: 'year' };
 
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -441,7 +447,15 @@
     }
     const h = sanitizeHours(state.h); if (h) out.h = h;
     const me = sanitizeMe(state.me); if (me) out.me = me;
+    const k = sanitizeCalls(state.k, today); if (k) out.k = k;
     return out;
+  }
+  function sanitizeCalls(v, today) {
+    if (!isObj(v)) return null;
+    const out = {}, from = validDate(today) ? addDays(today, -CALL_DAYS).slice(2).replace(/-/g, '') : '', l = (Array.isArray(v.l) ? v.l : []).filter(x => typeof x === 'string' && CALL_RE.test(x) && x.slice(0, 6) >= from).sort().slice(-MAX_CALLS);
+    if (Number.isInteger(v.g) && v.g > 0 && v.g <= CALL_GOAL_MAX) out.g = v.g;
+    if (l.length) out.l = l;
+    return Object.keys(out).length ? out : null;
   }
   function sanitizeMe(v) {
     if (!isObj(v)) return null;
@@ -450,7 +464,7 @@
     if (o) out.o = o; if (/^\d{10}$/.test(String(v.p || ''))) out.p = String(v.p); if (MAIL_RE.test(e)) out.e = e; if (WEB_RE.test(w)) out.w = w;
     return out;
   }
-  const isEmptyState = st => !isObj(st) || (!(Array.isArray(st.i) && st.i.length) && !(isObj(st.n) && Object.keys(st.n).length) && !(isObj(st.t) && Object.keys(st.t).length) && !isObj(st.h) && !isObj(st.me));
+  const isEmptyState = st => !isObj(st) || (!(Array.isArray(st.i) && st.i.length) && !(isObj(st.n) && Object.keys(st.n).length) && !(isObj(st.t) && Object.keys(st.t).length) && !isObj(st.h) && !isObj(st.me) && !isObj(st.k));
 
   /**
    * Apply one change from the agent (returns { state, id?, copy?, next? } with a new, tidied state; throws on bad input).
@@ -461,6 +475,8 @@
    *   (offer: up to three times on a to-do for someone; made an appointment at one of them, they've said yes to it already)
    *   hours    {from, to, days}        the working hours times are offered in; days: '12345' is Monday to Friday
    *   me       {name, org, phone, email, web}   the agent's card (all of them empty: none)
+   *   called   {at, out, on}           a call made: when (the agent's own clock) and how it went (CALLS); on: false takes one back
+   *   callgoal {n}                     how many calls a week is the goal (0: none)
    *   words    {kind, text}            the agent's own words for a text ('' the usual ones)
    *   done     {id, out?}                    done today; a repeating one moves to its next date and leaves a done copy (copy)
    *   move     {id, date}              another day
@@ -492,6 +508,17 @@
       if (!n && !e && !w && !d && !text('org')) { delete st.me; return { state: sanitizeState(st, today), id: 'me' }; }
       need(n, 'the card needs your name'); need(!d && !text('phone') || /^\d{10}$/.test(d), 'a phone number is 10 digits'); need(!e || MAIL_RE.test(e), 'that email address isn’t one'); need(!w || WEB_RE.test(w), 'that website isn’t one'); need(d || e, 'put in your phone number or your email');
       st.me = { n, o: text('org'), p: d, e, w }; return { state: sanitizeState(st, today), id: 'me' };
+    }
+    if (action === 'called') {
+      const m = CALL_AT.exec(String(o.at)), x = m ? m.slice(1).join('') + o.out : ''; need(CALL_RE.test(x) && validDate(String(o.at).slice(0, 10)) && own(CALLS, String(o.out)), 'when was the call, and how did it go');
+      need(String(o.at).slice(0, 10) <= addDays(today, 1), 'that call is still to come');   // a phone ahead of the server's day is fine
+      const k = Object.assign({}, st.k || {}), l = (k.l || []).slice(), i = l.indexOf(x);
+      if (o.on !== false) l.push(x); else if (i >= 0) l.splice(i, 1);
+      k.l = l; st.k = k; return { state: sanitizeState(st, today), id: 'called' };
+    }
+    if (action === 'callgoal') {
+      need(Number.isInteger(o.n) && o.n >= 0 && o.n <= CALL_GOAL_MAX, `a goal is a whole number up to ${CALL_GOAL_MAX}`);
+      st.k = Object.assign({}, st.k || {}, { g: o.n }); return { state: sanitizeState(st, today), id: 'callgoal' };
     }
     if (action === 'hours') {
       need(TIME_RE.test(String(o.from)) && TIME_RE.test(String(o.to)) && minutes(String(o.to)) - minutes(String(o.from)) >= 60, 'the hours must end at least an hour after they start'); need(/^[0-6]{1,7}$/.test(String(o.days)), 'pick a day you work');
@@ -577,7 +604,46 @@
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
     const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
     return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign({}, me ? WORDING_ME : WORDING, words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '' } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
+      calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] },
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
+  }
+
+  const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent, half up
+  /** The Monday of a day's week. */
+  const weekOf = d => addDays(d, -((new Date(d + 'T00:00:00Z').getUTCDay() + 6) % 7));
+  const hourSaid = h => (h % 24 === 0 ? 'midnight' : h === 12 ? 'noon' : `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`);
+  /**
+   * What the calls come to. calls: buildTodos().calls ({ goal, list }). opts: { today, appts: { kept, noshow }, series: the
+   * summary's statements ({ date, enrollments, advances }), apps_week: how many applications a week the year's goal takes }.
+   *   week     this week so far: made, reached, appts, left (to the goal, null without one)
+   *   weeks    the last 8, oldest first: { week, made }; streak: how many weeks in a row before this one made the goal
+   *   span     the last 90 days, or since the first call counted: made, reached, appts, policies written and their first pay
+   *   per      { calls, pay } a policy and a call, once there are 4 weeks, 30 calls and 2 policies to say it from; else null
+   *   suggest  the calls a week the year's goal takes at that rate, or null
+   *   best     { from, to, rate, all, calls } the two hours people pick up most, when they stand out from the rest; else null
+   */
+  function callStats(calls, opts) {
+    const o = isObj(opts) ? opts : {}, today = validDate(o.today) ? o.today : todayISO(), goal = (calls && calls.goal) || 0;
+    const list = ((calls && calls.list) || []).filter(x => CALL_RE.test(x)).map(x => ({ d: `20${x.slice(0, 2)}-${x.slice(2, 4)}-${x.slice(4, 6)}`, h: Number(x.slice(6, 8)), out: x[10] }));
+    const sum = l => ({ made: l.length, reached: l.filter(x => x.out === 'r' || x.out === 'a').length, appts: l.filter(x => x.out === 'a').length });
+    const w0 = weekOf(today), weeks = [], by = new Map(); for (const x of list) { const w = weekOf(x.d); by.set(w, (by.get(w) || 0) + 1); }
+    for (let i = 7; i >= 0; i--) { const w = addDays(w0, -7 * i); weeks.push({ week: w, made: by.get(w) || 0 }); }
+    const week = sum(list.filter(x => x.d >= w0)); week.left = goal ? Math.max(0, goal - week.made) : null;
+    let streak = 0; while (goal && (by.get(addDays(w0, -7 * (streak + 1))) || 0) >= goal) streak++;
+    const first = list.reduce((a, x) => (!a || x.d < a ? x.d : a), ''), since = first > addDays(today, -89) ? first : addDays(today, -89), late = list.filter(x => x.d >= since), days = first ? daysBetween(since, today) + 1 : 0;
+    const paid = (Array.isArray(o.series) ? o.series : []).filter(r => first && r && r.date >= since && r.date <= today), add = f => paid.reduce((n, r) => n + (Number(r[f]) || 0), 0);
+    const span = Object.assign(sum(late), { since: first ? since : null, days, policies: add('enrollments'), pay: round2(add('advances')), kept: (o.appts && o.appts.kept) || 0, noshow: (o.appts && o.appts.noshow) || 0 });
+    const per = days >= 28 && span.made >= 30 && span.policies >= 2 ? { calls: Math.max(1, Math.round(span.made / span.policies)), pay: Math.round(span.pay / span.made) } : null;
+    const suggest = per && o.apps_week > 0 ? Math.min(CALL_GOAL_MAX, Math.ceil(o.apps_week * span.made / span.policies)) : null;
+    // two hours at a time; one stands out when it beats all the others together by 10 points and by more than chance (one in twenty)
+    let best = null; const at = new Map(); for (const x of late) { const b = x.h - x.h % 2; at.set(b, (at.get(b) || []).concat(x)); }
+    if (span.made >= 50) for (const [h, l] of at) {
+      const a = sum(l), rest = span.made - a.made; if (a.made < 15 || rest < 15) continue;
+      const p = a.reached / a.made, q = (span.reached - a.reached) / rest, all = span.reached / span.made, z = (p - q) / Math.sqrt(all * (1 - all) * (1 / a.made + 1 / rest) || 1);
+      if (p - q >= .1 && z >= 1.645 && (!best || p > best.p)) best = { p, from: hourSaid(h), to: hourSaid(h + 2), rate: Math.round(p * 100), all: Math.round(all * 100), calls: a.made };
+    }
+    if (best) delete best.p;
+    return { today, goal, week, weeks, streak, span, per, suggest, best, total: list.length };
   }
 
   /** The day and time of each person's next open appointment, by a client's, a prospect's or a Turning 65 person's id. */
@@ -593,6 +659,6 @@
     return { d, h: `${pad(Math.floor(q / 60))}:${pad(q % 60)}` };
   }
 
-  return { parseQuick, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
+  return { parseQuick, callStats, CALLS, CALL_DAYS, CALL_GOAL_MAX, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
     TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS };
 });

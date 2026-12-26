@@ -80,7 +80,7 @@ class Reminders : BroadcastReceiver() {
             val icon: android.graphics.drawable.Icon? = null
             // the phone app opens with the number in it; nothing is dialled by itself
             val call = if (i.tel.isEmpty()) null else PendingIntent.getActivity(context, "tel|${i.id}".hashCode(), Intent(Intent.ACTION_DIAL, android.net.Uri.parse(i.tel)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            // a locked phone says that one is due, not whom it is about
+            // a phone set to hide what's private while locked says that one is due, not whom it is about
             nm.notify(i.id, 1, build(i.title).setStyle(Notification.BigTextStyle().bigText(i.title)).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(build(if (i.kind == RemindBook.APPT) "An appointment is coming up" else "A to-do is due").build())
                 .apply { if (call != null) addAction(Notification.Action.Builder(icon, "Call", call).build()) }
                 .addAction(Notification.Action.Builder(icon, "In 10 minutes", nap).build()).build())

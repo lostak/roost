@@ -624,6 +624,13 @@ your machine.
   exact due date with what's still to pay on it (or ✓ if marked paid), payments past your statements at a
   quarter of the year's tax at your pace so far, and starts the tax reserve from the months of set-aside
   already banked toward the next payment, not $0. The same as HiStak's tax calendar.
+- **What your calls come to** — on Goals, from the calls you save in Call mode: this week against a weekly goal you set, the last
+  8 weeks, how many people you reach, how many of those become appointments, how many calls it takes to write a policy and what a
+  call is worth in first pay (your own statements since the first call), the calls a week the year's goal takes at that rate, and
+  the two hours of the day people pick up most, once that is more than chance. Call mode's last card says where the week stands.
+  Ask it too: "how many calls did I make this week", "best time to call", "how many calls does it take to write a policy".
+  Only the day, the time and how it went are kept, never who; Back takes a call off again, and calls made on the phone and the
+  desktop add up. `callStats` in `todos.js`; `test/calls.test.js`.
 - **Goals, paced by timeframe** — set a net-paid goal for the year and Goals shows, for the year, this
   quarter, this month and this week, what you've earned against where the goal says you should be by now,
   the full target for each, and how many applications each needs at your average commission per app; then

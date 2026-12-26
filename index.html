@@ -1121,6 +1121,32 @@ body.cm-on{overflow:hidden}
   .cm{width:100%;border-radius:0;padding:14px 16px}
   .cm-card{flex:1}
 }
+.cg-line{margin:8px 0;font-size:14.5px;line-height:1.5}
+.cg-prog{display:block;width:100%;height:10px;border:0;border-radius:5px;overflow:hidden;background:var(--surface-2);-webkit-appearance:none;appearance:none}
+.cg-prog::-webkit-progress-bar{background:var(--surface-2)}
+.cg-prog::-webkit-progress-value{background:var(--accent);border-radius:5px}
+.cg-prog::-moz-progress-bar{background:var(--accent)}
+.cg-prog.met::-webkit-progress-value{background:var(--good,#2e7d4f)}
+.cg-prog.met::-moz-progress-bar{background:var(--good,#2e7d4f)}
+.cg-bars{display:block;width:100%;max-width:460px;height:auto;margin:14px 0 4px}
+.cg-bars rect{fill:var(--accent);opacity:.45}
+.cg-bars rect.met,.cg-bars rect.now{opacity:1}
+.cg-bars text{font-size:11px;font-weight:600;text-anchor:middle;fill:var(--on-surface);stroke:var(--surface,#fff);stroke-width:3px;paint-order:stroke}
+.cg-bars text.d{font-weight:400;fill:var(--on-surface-var)}
+.cg-bars line{stroke:var(--on-surface-var);stroke-width:1;stroke-dasharray:4 4}
+.cg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 48px}
+.cg-rows{margin:10px 0}
+.cg-rows>div{display:flex;align-items:center;gap:10px;height:44px;border-top:1px solid var(--outline-var,rgba(127,127,127,.3));font-size:14.5px}
+.cg-rows>.cg-h{border-top:0;height:30px;font-size:12.5px;font-weight:600;color:var(--on-surface-var)}
+.cg-rows span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg-rows small{font-size:12.5px;color:var(--on-surface-var);white-space:nowrap}
+.cg-rows b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.cg-acts,.cg-goal{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.cg-acts .btn,.cg-goal .btn,.cg-goal input{min-height:44px}
+.cg-goal label{flex:0 0 100%;font-size:14px;font-weight:600}
+.cg-card .hint{font-size:12.5px;line-height:1.45}
+.cg-goal input{width:96px}
+.cm-week{margin:0;font-size:14.5px;font-weight:600}
 /* ==== call mode: end ==== */
 /* ==== to-dos: begin (todos.js; the same in Roost and HiStak) ==== */
 .td-bg{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
@@ -4693,6 +4719,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <div id="goalBreakdown"></div>
           <div style="margin-top:14px" id="goalAppsAnalysis"></div>
         </div>
+        <div class="card cg-card" id="callsCard"></div>
         <div class="card chart-card">
           <h3 id="goalTrajTitle">Goal trajectory</h3>
           <div class="controls" style="flex-wrap:wrap;gap:10px 18px">
@@ -7267,6 +7294,7 @@ function renderGoals(){
   renderGoalBreakdown(_goalCtx);
   renderGoalTraj();
 
+  cgDraw();
   goalInsights({year,goal,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,needed,delta,projected,gap,avgWk,needWk,di,asOf,ended,finalDelta,avgApp,avgWkYear,bestMon,bestNet});
 }
 // Trajectory to Dec 31 of the selected year (never past year-end), monthly, with scenarios.
@@ -8878,7 +8906,7 @@ function cmOpen(src){
 }
 function cmClose(){
   const bg=document.getElementById('cmBg'); if(bg) bg.remove();
-  document.body.classList.remove('cm-on'); CM=null; cmSyncStart();
+  document.body.classList.remove('cm-on'); CM=null; cmSyncStart(); cgDraw();
 }
 // a day `n` days after `t` (YYYY-MM-DD)
 function cmDay(t,n){ return new Date(Date.parse(t+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
@@ -8905,7 +8933,7 @@ function cmDoneHtml(){
   const T=cmTally(CM.log), np=CM.no_phone, S=CM.src;
   return `<div class="cm-card cm-end">
     <h2 class="cm-who">${CM.calls.length?'That&rsquo;s the list':'No one to call'}</h2>
-    <p class="cm-why">${CM.calls.length?esc(T.text)+'.':S.none}</p>
+    <p class="cm-why">${CM.calls.length?esc(T.text)+'.':S.none}</p>${T.made?`<p class="cm-week">${cgWeek(cgStats())}.</p>`:''}
     ${np?`<p class="cm-why">${np} ${S.who[np===1?0:1]} on the list ${np===1?'has':'have'} no phone number yet.</p>`:''}
     <div class="cm-dial">${np?`<button class="btn tonal" data-cm="phones">Add phone numbers</button>`:''}<button class="btn" data-cm="close">Close</button></div>
   </div>`;
@@ -8938,7 +8966,8 @@ async function cmOut(out,on){
   try{ if(out!=='skip') s=await S.save(c,out,CM.note,on); if(at){ const j=await tdPost(at,'',null); if(!j){ await S.undo(c,s); throw new Error('not saved'); } s.td=j.id; } }
   catch(e){ if(CM){ CM.busy=false; CM.err='Could not save that. Please try again.'; cmRender(); } return; }
   if(!CM) return;   // closed while it was saving
-  CM.log.push({client:c.client,out,s}); CM.i++; CM.busy=false; CM.ask=''; CM.note=''; cmRender();
+  const at0=out==='skip'?null:cgCount(out);
+  CM.log.push({client:c.client,out,s,at:at0}); CM.i++; CM.busy=false; CM.ask=''; CM.note=''; cmRender();
 }
 // The appointment made on this call, for the Agenda: the day, and the time and place if they were put in.
 function cmMeet(c,out,on){
@@ -8955,6 +8984,7 @@ async function cmBack(){
   try{ if(l.s){ if(l.s.td) await tdPost({action:'restore',id:l.s.td,item:null},'',null); await CM.src.undo(c,l.s); } }
   catch(e){ if(CM){ CM.busy=false; CM.err='Could not undo that. Please try again.'; cmRender(); } return; }
   if(!CM) return;
+  if(l.at) cgCount(l.out,l.at);
   CM.log.pop(); CM.i--; CM.busy=false; CM.ask=''; CM.note=''; cmRender();
 }
 document.addEventListener('click',e=>{
@@ -8967,9 +8997,77 @@ document.addEventListener('click',e=>{
   else if(a==='unask') cmAsk('');
   else if(a==='full'){ if(CM.busy) return; const S=CM.src, c=CM.calls[CM.i]; cmClose(); S.openFull(c); }
   else if(a==='back') cmBack();
+  else if(a==='goal'||a==='goaloff'){ _cgEdit=a==='goal'; cgDraw(); const f=document.getElementById('cgGoal'); if(f) f.focus({preventScroll:true}); }
+  else if(a==='goalsave') cgGoal();
   else if(a==='phones'){ const S=CM.src, q=CM.q; cmClose(); S.phones(q); }
 });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CM){ if(CM.ask) cmAsk(''); else cmClose(); } });
+// ---- What your calls come to (todos.js callStats): every call Call mode saves is counted by its day, its time and how it went,
+// never who. One that can't be saved waits on this device and goes with the next. The card on Goals: this week against the
+// goal, the last 8 weeks, what calls turn into, and the time of day people pick up.
+const CG_OUT={reached:'r',good:'r',help:'r',kept:'r',callback:'r',declined:'r',dnc:'r',booked:'a',appt:'a',meet:'a',voicemail:'v',noanswer:'n'};
+let _cgBusy=false, _cgEdit=false;
+function cgWait(l){ try{ if(l) localStorage.setItem(keptName('calls'),JSON.stringify(l.slice(-500))); const v=JSON.parse(localStorage.getItem(keptName('calls'))||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return l||[]; } }
+function cgAt(){ const d=new Date(), p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; }
+const cgKey=x=>x.at.slice(2).replace(/\D/g,'')+x.out;
+// what's saved, with what still waits on this device
+function cgCalls(){
+  const c=tdData().calls||{goal:0,list:[]}, list=(c.list||[]).slice();
+  for(const x of cgWait()){ if(x.on===false){ const i=list.indexOf(cgKey(x)); if(i>=0) list.splice(i,1); } else list.push(cgKey(x)); }
+  return {goal:c.goal||0,list};
+}
+async function cgSend(body){
+  const r=await fetch('/api/todos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}), j=await r.json().catch(()=>({}));
+  return r.ok&&j.status==='ok'?'ok':r.status===400?'no':'later';
+}
+async function cgFlush(){
+  if(_cgBusy) return; _cgBusy=true;
+  try{
+    for(let q=cgWait();q.length;q=cgWait()){
+      const x=q[0], s=await cgSend({action:'called',at:x.at,out:x.out,on:x.on!==false}); if(s==='later') break;
+      const goal=cgCalls().goal, rest=cgWait(); rest.shift(); cgWait(rest);
+      if(s==='ok'&&DATA&&DATA.todos){ DATA.todos.calls={goal,list:cgTake((DATA.todos.calls||{}).list||[],x)}; }
+    }
+  }catch(e){} finally{ _cgBusy=false; }
+}
+function cgTake(list,x){ const l=list.slice(); if(x.on===false){ const i=l.indexOf(cgKey(x)); if(i>=0) l.splice(i,1); } else l.push(cgKey(x)); return l; }
+// one call made, or taken back; which one it was, for Back
+function cgCount(out,was){
+  const o=CG_OUT[out]; if(!o) return null; const q=cgWait(), x=was?{at:was.at,out:o,on:false}:{at:cgAt(),out:o};
+  const i=was?q.findIndex(y=>y.on!==false&&y.at===x.at&&y.out===o):-1; if(i>0||i===0&&!_cgBusy) q.splice(i,1); else q.push(x);
+  cgWait(q); cgFlush(); return x;
+}
+function cgStats(){
+  const T=tdData(), c=typeof _goalCtx!=='undefined'&&_goalCtx, now=isoToday(), left=c&&c.di&&!c.ended&&c.goal&&String(c.year)===now.slice(0,4)&&c.di.weeksLeft>=4&&c.ytdEnr>0&&c.ytdNew>0;
+  return Todos.callStats(cgCalls(),{today:now,appts:T.appts,series:(DATA&&DATA.series)||[],apps_week:left?Math.max(0,c.gap)/(c.ytdNew/c.ytdEnr)/c.di.weeksLeft:0});
+}
+const cgN=(n,one)=>`${n} ${one}${n===1?'':'s'}`;
+// this week in one line: "23 of 40 calls this week, 17 to go"
+function cgWeek(S){ const w=S.week; return S.goal?`${w.made} of ${S.goal} calls this week${w.left?`, ${w.left} to go`:': goal met'}`:`${cgN(w.made,'call')} this week`; }
+function cgBars(S){
+  const W=S.weeks, top=Math.max(1,S.goal,...W.map(w=>w.made)), y=n=>Math.round(64*n/top*10)/10;
+  return `<svg class="cg-bars" viewBox="0 -14 320 106" role="img" aria-label="Calls a week, the last 8 weeks: ${W.map(w=>w.made).join(', ')}">`+(S.goal?`<line x1="0" x2="320" y1="${74-y(S.goal)}" y2="${74-y(S.goal)}"/>`:'')
+    +W.map((w,i)=>`<rect class="${i===7?'now':S.goal&&w.made>=S.goal?'met':''}" x="${i*40+6}" y="${74-Math.max(2,y(w.made))}" width="28" height="${Math.max(2,y(w.made))}" rx="4"/><text x="${i*40+20}" y="${70-Math.max(2,y(w.made))}">${w.made||''}</text><text class="d" x="${i*40+20}" y="89">${Number(w.week.slice(5,7))}/${Number(w.week.slice(8))}</text>`).join('')
+    +'</svg>';
+}
+function cgHtml(){
+  const S=cgStats(), P=S.span, pc=(a,b)=>b?Math.round(a/b*100)+'%':'', start=`<div class="cg-acts"><button class="btn cm-start" data-cm="start" data-src="followups" hidden><span aria-hidden="true">&#9742;&#65038;</span> Call mode<span class="cm-n"></span></button>`;
+  const goal=_cgEdit?`<div class="cg-goal"><label for="cgGoal">Calls a week</label><input type="number" id="cgGoal" class="numbox" min="0" max="${Todos.CALL_GOAL_MAX}" step="1" inputmode="numeric" value="${S.goal||S.suggest||''}"><button class="btn tonal" data-cm="goalsave">Save</button><button class="btn ghost" data-cm="goaloff">Cancel</button></div>`:'';
+  const set=_cgEdit?'':`<button class="btn ghost" data-cm="goal">${S.goal?'Change the weekly goal':'Set a weekly goal'}</button>`, foot='<p class="hint">Counted from Call mode: the day, the time and how it went, never who. Skips and texts don&rsquo;t count.</p>';
+  if(!S.total&&!S.goal) return `<h3>What your calls come to</h3><p class="cg-line">Make your calls in Call mode, and this shows how many it takes to write a policy, what a call is worth, and the time of day people pick up.</p>${start}${set}</div>${goal}${foot}`;
+  const rows=[['Calls',P.made,''],['Reached',P.reached,P.made?`${pc(P.reached,P.made)} of calls`:''],['Appointments set',P.appts,P.reached?`${pc(P.appts,P.reached)} of reached`:''],['Appointments kept',P.kept,P.kept+P.noshow?`of ${P.kept+P.noshow} marked`:''],['Policies on your statements',P.policies,P.pay>0?`${fmt0(P.pay)} first pay`:'']];
+  const say=[S.per?`About <b>${cgN(S.per.calls,'call')}</b> for each policy${S.per.pay>0?`, and <b>${fmt0(S.per.pay)}</b> of first pay for each call`:''}.`:`What a call is worth shows after 4 weeks, 30 calls and 2 policies.`,
+    S.best?`Best time to call: <b>${S.best.from} to ${S.best.to}</b>. You reach ${S.best.rate}% then, ${S.best.all}% over all.`:P.made>=50?'No time of day stands out yet: people pick up about the same.':'',
+    S.suggest?`Your goal for the year takes about <b>${S.suggest} calls a week</b> at that rate.`:''].filter(Boolean);
+  return `<h3>What your calls come to</h3><p class="cg-line"><b>${cgWeek(S)}</b>${S.week.made?` &middot; ${S.week.reached} reached${S.week.appts?`, ${cgN(S.week.appts,'appointment')}`:''}`:''}${S.streak>1?` &middot; goal met ${S.streak} weeks in a row`:''}</p>
+    ${S.goal?`<progress class="cg-prog${S.week.left?'':' met'}" max="${S.goal}" value="${Math.min(S.goal,S.week.made)}" aria-label="${cgWeek(S)}"></progress>`:''}
+    <div class="cg-two"><div>${cgBars(S)}${say.map(x=>`<p class="cg-line">${x}</p>`).join('')}</div><div class="cg-rows"><div class="cg-h">${P.days>=90?'The last 90 days':P.since?`Since ${fmtDate(P.since)}`:'So far'}</div>${rows.map(([a,b,c])=>`<div><span>${a}</span><small>${c}</small><b>${b}</b></div>`).join('')}</div></div>${start}${set}</div>${goal}${foot}`;
+}
+function cgDraw(){ const b=document.getElementById('callsCard'); if(!b||!DATA) return; b.innerHTML=cgHtml(); cmSyncStart(); if(cgWait().length) cgFlush(); }
+async function cgGoal(){
+  const i=document.getElementById('cgGoal'), n=i&&i.value.trim()===''?0:Number(i&&i.value); if(!i||!Number.isInteger(n)||n<0||n>Todos.CALL_GOAL_MAX){ fuToast(`A whole number up to ${Todos.CALL_GOAL_MAX}.`,null); return; }
+  if(await tdPost({action:'callgoal',n},n?`${n} calls a week it is.`:'No weekly goal now.',null)){ _cgEdit=false; cgDraw(); }
+}
 // ================= CALL MODE end =================
 
 // ================= TAXES (1099 self-employed estimate) =================
