@@ -15382,15 +15382,19 @@ async function coShotMake(file){
   const jpeg=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).split(',')[1]); f.onerror=no; f.readAsDataURL(b); });
   return {jpeg,url:URL.createObjectURL(b)};
 }
-async function coShotTake(file){
-  const mine=CO; if(!mine||!file) return; coErr('');
-  try{ const p=await coShotMake(file); if(CO!==mine){ URL.revokeObjectURL(p.url); return; } coShotOff(); CO.photo=p; coSync(); const i=document.getElementById('coIn'); if(!CO.typed.trim()) i.focus({preventScroll:true}); }
-  catch(e){ if(CO===mine) coErr(e.message); }
+function coShotTake(file){   // a big picture takes a slow phone some seconds: the box says so, and Log it waits for it
+  const mine=CO, p={}; if(!mine||!file) return; coErr(''); coShotOff(); mine.photo=p;
+  p.making=(async()=>{
+    try{ Object.assign(p,await coShotMake(file)); }catch(e){ p.bad=e.message; }
+    p.making=null; if(CO!==mine||mine.photo!==p){ if(p.url) URL.revokeObjectURL(p.url); return; }
+    if(p.bad){ mine.photo=null; coErr(p.bad); }
+    coSync(); const i=document.getElementById('coIn'); if(!mine.typed.trim()) i.focus({preventScroll:true});
+  })(); coSync();
 }
 function coShotOff(){ if(CO.photo&&CO.photo.url) URL.revokeObjectURL(CO.photo.url); CO.photo=null; }
 // Sent before its cost, once; the cost then holds its id. false: it didn't go, and the box says why.
 async function coShotSend(){
-  const p=CO.photo; if(!p||p.id) return true;
+  const p=CO.photo; if(p&&p.making){ await p.making; if(p.bad||!CO||CO.photo!==p) return false; } if(!p||p.id) return true;
   const r=await fetch('/api/receipt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jpeg:p.jpeg})}).catch(()=>null), j=r?await r.json().catch(()=>({})):{};
   if(!r||!r.ok||!j.id){ const m=String(j.message||''); coErr(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save the photo. Try again.'); return false; }
   p.id=j.id; return true;

@@ -110,6 +110,12 @@ function png(w, h, rgb) {
       await p.click('#coForm .td-save'); await p.waitForSelector('#steadyBar'); ok(!!(await p.$('#coBg')), `${at}: no signal: the box waits`); down = false; await p.evaluate(() => dispatchEvent(new Event('online'))); await closed(); await p.unroute(/\/api\/(receipt|costs)$/);
       ok(/^receipt,(receipt,)*costs,costs$/.test(seen.join()), `${at}: the photo, the drive, the parking (${seen})`); ok((await item('Parking')).f && !(await item('The bank')).f, `${at}: with the parking, not the drive`);
 
+      // a big picture on a slow phone: the box says it's coming, and Log it waits for it
+      await p.evaluate(() => { const real = window.__cib = window.createImageBitmap; window.createImageBitmap = (...a) => new Promise(r => { window.__go = r; }).then(() => real(...a)); });
+      await p.click('#coBox [data-co="new"]'); await p.fill('#coIn', 'Stamps $9'); await pick(wide); eq(await text('#coShot span'), ['Getting the photo…'], `${at}: it says the photo is coming`);
+      await p.click('#coForm .td-save'); await p.waitForTimeout(150); eq([!!(await p.$('#coBg')), await item('Stamps')], [true, undefined], `${at}: Log it waits`); await p.evaluate(() => { window.__go(); window.createImageBitmap = window.__cib; }); await closed();
+      ok((await item('Stamps')).f, `${at}: then it goes with its photo`); await undo(); await p.waitForFunction(() => !coData().items.some(x => x.t === 'Stamps'));
+
       // what still needs one, and the ZIP for the tax preparer
       await p.click('#coBox [data-co="new"]'); await p.fill('#coIn', 'Facebook ads $120'); await save(); await p.click('.co-need [data-co="need"]'); eq((await rows()).map(t => t.split(' Today')[0]), ['Facebook ads'], `${at}: only what still needs one`); await p.click('.co-need [data-co="need"]'); eq((await rows()).length, 4, `${at}: all again`);
       const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-co="zip"]')]), z = unzip(fs.readFileSync(await file.path())), d = await p.evaluate(() => isoToday());
