@@ -159,6 +159,7 @@
       s.dev_unlocked = false;
       var un = RM.syncMeta && RM.syncMeta.unread;      // on the desktop, but not readable there and not on this phone
       if (un && un.length) s.unread_files = un;
+      if (IS_ANDROID && window.RoostAndroidInfo && RoostAndroidInfo.day) RoostAndroidInfo.day(s.agenda);   // the home screen widget
       return s;
     },
     '/api/goals': function (init) {

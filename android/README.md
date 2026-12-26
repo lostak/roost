@@ -11,6 +11,13 @@ Roost's own dashboard on your phone, with no Claude account or Google sign-in ne
 | Downloads | The phone's Downloads folder |
 | Claude AI summary / ask | Not available (anomaly flags still work) |
 
+## Your day on the home screen
+A widget with the Agenda's calls, to-dos and dates: what's late, today and the next week. A tap on a line opens it in
+Roost, **+** a new to-do. Add it with **Put on home screen** on the Agenda page (or in ⇅ Sync & data, where client names
+can be left off it), or from the phone's own widget list. It turns to the next day by itself; what it shows is a small
+file in the app's private storage (`DayWidget.kt`, `WidgetDay.kt`, written by `web/android-shim.js`). A long press on
+Roost's icon has New to-do, Call lists and Ask your book.
+
 ## Getting your statements onto the phone
 **Over Tailscale (automatic).** When the phone and the desktop are both on your tailnet, Roost pulls the latest
 statements and settings straight from Roost on the desktop every time it opens (and when you tap ⇅). Nothing

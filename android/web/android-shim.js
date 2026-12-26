@@ -153,6 +153,55 @@
     bars(); new MutationObserver(function () { bars(); setTimeout(bars, 400); }).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-accent'] });
   });
 
+  // ---------- "Your day" on the home screen (DayWidget.kt), and the places the widget and the icon's shortcuts open ----------
+  // The app keeps the next two weeks of the agenda in a file of its own; what's late or today is worked out on the day the
+  // widget shows it (WidgetDay.kt). With "Show names" off, no client's name leaves the page: only what kind of thing it is.
+  var KEY = 'roost.widgetNames', wTimer = null, wSaid = '';
+  function names() { try { return localStorage.getItem(KEY) !== 'off'; } catch (e) { return true; } }
+  function clock(t) { var m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? ((+m[1] + 11) % 12 + 1) + ':' + m[2] + (+m[1] < 12 ? ' AM' : ' PM') : ''; }
+  function dayItems(agenda) {
+    var last = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), off = typeof agOff === 'function' ? agOff() : new Set(), show = names();
+    return ((agenda && agenda.items) || []).filter(function (i) { return i.date <= last && !off.has(i.kind); }).slice(0, 200).map(function (i) {
+      return { id: i.id, date: i.date, task: !!i.task, kind: i.kind, time: clock(i.time), title: show ? i.title : i.kind_label, sub: show ? (i.kind_label + (i.detail && i.kind !== 'todo' ? ' · ' + i.detail : '')) : '' };
+    });
+  }
+  function toWidget(agenda) {
+    if (!B.widget || !agenda) return;
+    var t = JSON.stringify({ v: 1, items: dayItems(agenda) });
+    if (t !== wSaid) { wSaid = t; B.widget(t); }
+  }
+  AInfo.day = function (agenda) { clearTimeout(wTimer); wTimer = setTimeout(function () { toWidget(agenda); }, 400); };   // mobile-runtime.js: each time the numbers are worked out
+  document.addEventListener('visibilitychange', function () { if (document.hidden && typeof DATA !== 'undefined' && DATA) { clearTimeout(wTimer); toWidget(DATA.agenda); } else setTimeout(widgetUi, 600); });
+
+  function widgetUi() {
+    if (!B.widgetState) return;
+    var st = B.widgetState(), box = document.getElementById('rmWidget'), acts = document.querySelector('#view-agenda .mon-acts'), btn = document.getElementById('agWidBtn');
+    if (!btn && acts) { btn = document.createElement('button'); btn.type = 'button'; btn.id = 'agWidBtn'; btn.className = 'btn tonal'; btn.textContent = 'Put on home screen'; btn.onclick = function () { B.addWidget(); }; acts.appendChild(btn); }
+    if (btn) btn.hidden = st !== 'can';
+    if (box) {
+      box.hidden = st === 'no'; var a = document.getElementById('rmWidAdd'), c = document.getElementById('rmWidNames');
+      a.hidden = st !== 'can'; a.onclick = function () { B.addWidget(); };
+      c.checked = names(); c.onchange = function () { try { localStorage.setItem(KEY, c.checked ? 'on' : 'off'); } catch (e) {} toWidget(DATA.agenda); };
+    }
+  }
+  var written = new WeakSet(); document.addEventListener('input', function (e) { if (e.target) written.add(e.target); }, true);
+  function go(what) {
+    // a box left open: something typed in it stays, otherwise it makes way
+    var open = [].slice.call(document.querySelectorAll('[aria-modal="true"]')).filter(function (e) { return e.getClientRects().length; });
+    if (open.some(function (m) { return [].slice.call(m.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=search]),textarea')).some(function (e) { return written.has(e) && e.getClientRects().length && e.value.trim(); }); })) return;
+    for (var k = 0; k < 3 && open.some(function (e) { return e.isConnected && e.getClientRects().length; }); k++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    if (what === 'new') { gotoView('agenda'); tdOpen({}); }
+    else if (what === 'calls') gotoView('lists');
+    else if (what === 'ask') { gotoView('insights'); var q = document.getElementById('aiAskInput'); if (q) q.focus(); }
+    else { var it = (agData().items || []).filter(function (i) { return i.id === what; })[0]; if (it) agOpen(it); else gotoView('agenda'); }
+  }
+  // Asked for by the app (onNewIntent) and once at the start; what's wanted waits for the page to have its data.
+  window.__roostOpen = function () {
+    if (!B.takeOpen) return; var what = B.takeOpen(); if (!what) return;
+    var n = 0; (function wait() { if (typeof DATA !== 'undefined' && DATA && DATA.agenda && document.querySelector('.view.active')) go(what); else if (++n < 200) setTimeout(wait, 150); })();
+  };
+  window.addEventListener('load', function () { setTimeout(function () { widgetUi(); window.__roostOpen(); }, 300); });
+
   // ---------- downloads -> phone's Downloads folder ----------
   function bytesToB64(u8) {
     var s = '', CH = 0x8000;

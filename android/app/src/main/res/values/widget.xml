@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_day_name">Your day</string>
+    <string name="widget_day_about">Today\'s calls and to-dos, what\'s late and what\'s coming</string>
+    <string name="short_todo">New to-do</string>
+    <string name="short_calls">Call lists</string>
+    <string name="short_ask">Ask your book</string>
+    <color name="w_card">#F7FBFB</color>
+    <color name="w_ink">#13292B</color>
+    <color name="w_soft">#4A6162</color>
+    <color name="w_chip">#E6EFEF</color>
+    <color name="w_today">#CDEBEA</color>
+    <color name="w_today_ink">#004F52</color>
+    <color name="w_late">#FADFD6</color>
+    <color name="w_late_ink">#8A2F12</color>
+    <style name="WidgetChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+</resources>

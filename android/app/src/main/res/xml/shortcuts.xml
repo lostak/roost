@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="todo" android:enabled="true" android:icon="@drawable/shortcut_todo" android:shortcutShortLabel="@string/short_todo">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.lostak.roost" android:targetClass="com.lostak.roost.MainActivity">
+            <extra android:name="open" android:value="new" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="calls" android:enabled="true" android:icon="@drawable/shortcut_calls" android:shortcutShortLabel="@string/short_calls">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.lostak.roost" android:targetClass="com.lostak.roost.MainActivity">
+            <extra android:name="open" android:value="calls" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="ask" android:enabled="true" android:icon="@drawable/shortcut_ask" android:shortcutShortLabel="@string/short_ask">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.lostak.roost" android:targetClass="com.lostak.roost.MainActivity">
+            <extra android:name="open" android:value="ask" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -2,6 +2,8 @@ package com.lostak.roost
 
 import android.app.AlertDialog
 import android.app.Dialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -134,10 +136,18 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else finish() }
         })
+        if (savedInstanceState == null) wanted = intent?.getStringExtra(DayWidget.OPEN)
         web.loadUrl("$origin/assets/www/index.html")
         Updater.check(this)
     }
 
+    /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "calls", "ask". The page takes it once its data is there. */
+    @Volatile private var wanted: String? = null
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        wanted = intent.getStringExtra(DayWidget.OPEN) ?: return
+        js("window.__roostOpen && window.__roostOpen()")
+    }
     override fun onStart() { super.onStart(); Updater.onScreen = true }
     /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
     override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
@@ -256,6 +266,17 @@ class MainActivity : AppCompatActivity() {
             prefs.edit().putInt("barColor", c).putBoolean("barDark", dark).apply()
             runOnUiThread { paintBars(c, dark) }
         }
+        /** The next days for the home screen widget; "" empties it. */
+        @JavascriptInterface fun widget(json: String) { try { DayWidget.write(this@MainActivity, json) } catch (_: Exception) { /* no storage left: the widget keeps what it had */ } }
+        @JavascriptInterface fun takeOpen(): String = (wanted ?: "").also { wanted = null }
+        /** "placed", "can" (the phone's launcher lets an app offer its widget) or "no". */
+        @JavascriptInterface fun widgetState(): String = when {
+            DayWidget.placed(this@MainActivity) -> "placed"
+            AppWidgetManager.getInstance(this@MainActivity).isRequestPinAppWidgetSupported -> "can"
+            else -> "no"
+        }
+        /** Android asks "Add to home screen?" and puts it there. */
+        @JavascriptInterface fun addWidget(): Boolean = AppWidgetManager.getInstance(this@MainActivity).requestPinAppWidget(ComponentName(this@MainActivity, DayWidget::class.java), null, null)
         @JavascriptInterface fun print(title: String): String {
             runOnUiThread { try { printPage(title) } catch (_: Exception) { js("window.__roostPrinted && window.__roostPrinted()") } }
             return "ok"

@@ -189,6 +189,10 @@ const dialog = `
       <button class="btn ghost" onclick="RM.closeSync();startTour()">&#63; Take the tour</button>
     </div>
     <div id="rmAccents" class="rm-acc" role="group" aria-label="Color theme" hidden></div>
+    <div id="rmWidget" hidden><h4 style="margin:20px 0 6px">Home screen widget</h4>
+      <p class="hint" style="margin:0 0 8px">Your day on the home screen: today&rsquo;s calls and to-dos, what&rsquo;s late and what&rsquo;s coming.</p>
+      <div style="display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center"><button class="btn tonal" id="rmWidAdd" type="button">Put on home screen</button>
+      <label class="hint" style="display:inline-flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" id="rmWidNames"> Show client names on it</label></div></div>
     <h4 style="margin:20px 0 6px">Import Roost files</h4>
     <p class="hint" style="margin:0 0 8px">No Google Drive set up? Pick <code>.parse_cache.json</code> and/or <code>config.json</code> from your Roost folder.</p>
     <label class="btn tonal" style="display:inline-flex;cursor:pointer">Choose files<input type="file" id="rmImport" accept=".json,application/json,text/plain" multiple hidden></label>
