@@ -162,7 +162,7 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   console.log('new clients:', nc || 'none in the demo book', await page.evaluate(() => JSON.stringify(ncData().totals)));
   if (nc) { await tap('#ncList .nc-open'); await wait(800); shot('n-1-client'); const c = await at('#ncBg .td-card'); ok(c.top >= 0 && c.bottom <= c.H + 1, `the check-in card fits between the bars (${c.top}-${c.bottom} of ${c.H})`);
     if (await page.evaluate(() => { const e = document.querySelector('#ncOuts [data-o="ok"]'); return !!e; })) { const nm = await page.evaluate(() => document.getElementById('ncTitle').textContent); await tap('#ncOuts [data-o="ok"]'); await gone('#ncBg'); await wait(900); shot('n-2-logged');
-      ok(await page.evaluate(n => ncData().people.some(p => p.name === n && p.steps.some(s => s.o === 'ok' || s.out === 'ok' || s.done || s.state === 'done')), nm), 'All good is kept on that client'); }
+      ok(await page.evaluate(n => ncData().people.some(p => p.name === n && p.steps.some(s => s.st === 'done' && s.on)), nm), 'All good is kept on that client'); }
     await page.evaluate(() => ncClose()); }
 
   // Ask your book, typed
