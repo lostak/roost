@@ -290,7 +290,9 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   adb('uninstall', PKG); adb('install', old); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
   ok(version() === 1, 'an old Roost (version 1) is on the phone');
   // the test phone sometimes has Wi-Fi without the internet behind it: that isn't Roost's to pass or fail
-  for (let i = 0; i < 4 && !await until(() => /VALIDATED/.test(sh('dumpsys connectivity | grep "NetworkAgentInfo{" || true')), 20000); i++) { console.log('the test phone has no internet; Wi-Fi off and on'); sh('svc wifi disable; svc data disable'); await wait(3000); sh('svc wifi enable; svc data enable'); }
+  for (let i = 0; i < 4 && !await until(() => /VALIDATED/.test(sh('dumpsys connectivity | grep "NetworkAgentInfo{" || true')), 20000); i++) {
+    if (i === 1) { console.log('the test phone has no internet; starting it again'); adb('reboot'); await wait(6000); adb('wait-for-device'); await until(() => /1/.test(sh('getprop sys.boot_completed || true')), 180000); await wait(8000); sh('input keyevent 82; wm dismiss-keyguard || true'); }
+    else { console.log('the test phone has no internet; Wi-Fi off and on'); sh('svc wifi disable; svc data disable'); await wait(3000); sh('svc wifi enable; svc data enable'); } }
   sh(`am start -W -n ${PKG}/.MainActivity`);
   ok(await tapText(/^install$/i, 90000), 'Roost offers the new version'); await wait(2500); shot('u-android-asks');
   await tapText(/^(update|install)$/i, 30000);

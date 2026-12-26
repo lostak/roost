@@ -1835,4 +1835,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     for (const f of ['apps.js', 'test/apps.test.js']) ok(H(f) === rd(f), f + " is the same file as HiStak's");
   }
 }
+{ // On a phone: a slow press on a button never selects its words, and an added statement's whole name shows, the answer under it
+  const PAGE = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');
+  assert.ok(PAGE.includes('\nbutton,.btn{-webkit-user-select:none;user-select:none}'), "a button's words can't be selected"); n++;
+  assert.ok(/@media\(max-width:560px\)\{\.ur(:not\(\.shared-ask\))?\{flex-direction:column;[^}]*\} \.ur-name\{max-width:none;white-space:normal;overflow-wrap:anywhere\}/.test(PAGE), 'the added statements stack on a phone'); n++;
+}
 console.log(`ui-wiring: ${n} checks passed`);
