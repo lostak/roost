@@ -26,19 +26,19 @@ const MAX_AHEAD = 400;            // ... and never further than this
 const LATE_DAYS = 30;             // an open to-do past its day stays on the list this long
 const LATE_LONG_DAYS = 90;        // ... money owed (tax, a commission, a dispute, a late carrier) and licenses longer
 const KEEP_KINDS = new Set(['todo']);   // ... and the agent's own to-dos until they're done
-const LONG_KINDS = new Set(['tax', 'ready', 'app', 'dispute', 'pay']);
+const LONG_KINDS = new Set(['tax', 'form', 'ready', 'app', 'dispute', 'pay']);
 const WEEK_DAYS = 7;
 const HOME_MAX = 4;
 const MAX_ITEMS = 1500;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = {
   todo: 'To-do', review: 'Annual review', newclient: 'New client', list: 'Call list', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
-  app: 'Application', dispute: 'Dispute', pay: 'Pay', tax: 'Estimated tax', ready: 'Ready to sell', watch: 'Chargeback watch',
+  app: 'Application', dispute: 'Dispute', pay: 'Pay', tax: 'Estimated tax', form: 'Tax forms', ready: 'Ready to sell', watch: 'Chargeback watch',
   season: 'Medicare calendar',
 };
-const KIND_ORDER = ['todo', 'tax', 'ready', 't65', 'review', 'newclient', 'list', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
+const KIND_ORDER = ['todo', 'tax', 'form', 'ready', 't65', 'review', 'newclient', 'list', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
 const VIEW = { todo: 'agenda', review: 'reviews', newclient: 'newclients', list: 'lists', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
-  pay: 'paycal', tax: 'taxes', ready: 'ready', watch: 'watch', season: 'season' };
+  pay: 'paycal', tax: 'taxes', form: 'yearend', ready: 'ready', watch: 'watch', season: 'season' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The Medicare year, the same every year (CMS): month-day, what happens, whether it is a day to act on.
@@ -97,6 +97,20 @@ function estTaxRows(today, isPaid, dueDate) {
     for (const Q of EST_QUARTERS) out.push({ year: ty, q: Q.q, covers: Q.covers, due: due(`${Q.next ? ty + 1 : ty}-${Q.md}`), paid: !!(isPaid && isPaid(ty, Q.q)) });
   return out;
 }
+/**
+ * The 1099s of last year: carriers send theirs by January 31 (or the next business day), and so does the agent to people paid
+ * for help. A carrier has to send one from $600 on through 2025, from $2,000 for 2026. taxYears: buildTaxYears' result;
+ * typed: the amounts put in on the Year-end report, { year: { carrier: amount, __all__: one for everything } }; staff: what
+ * was paid to people that year.
+ * @returns { year, due, from, owed, missing: [carriers], started, staff } or null when there's no pay to report.
+ */
+function taxForms(today, taxYears, typed, staff, dueDate) {
+  const year = Number(String(today).slice(0, 4)) - 1, Y = arr((taxYears || {}).years).find(y => Number(y.year) === year); if (!Y) return null;
+  const from = year < 2026 ? 600 : 2000, got = (typed || {})[year] || {}, has = k => got[k] != null && got[k] !== '';
+  const owed = arr(Y.by_carrier).filter(c => c.carrier && c.carrier !== 'Other' && (Number(c.net) || 0) - Math.min(0, Number(c.chargebacks) || 0) >= from).map(c => c.carrier);
+  const paid = Number(staff) || 0, iso = `${year + 1}-01-31`; if (!owed.length && paid < from) return null;
+  return { year, from, due: typeof dueDate === 'function' ? dueDate(iso) : iso, owed: owed.length, missing: has('__all__') ? [] : owed.filter(c => !has(c)), started: Object.keys(got).some(has), staff: paid >= from ? round2(paid) : 0 };
+}
 /** Estimated tax rows as given (tidied): [{ year, q, due, paid, covers? }]. */
 function taxRows(rows) {
   return arr(rows).filter(r => r && validDate(r.due) && Number(r.q) >= 1 && Number(r.q) <= 4)
@@ -105,7 +119,7 @@ function taxRows(rows) {
 
 /**
  * Build the agenda from a built summary (any section may be missing).
- * opts: { today, days (ahead, default 60), tax: [{ year, q, due, paid, covers? }] }
+ * opts: { today, days (ahead, default 60), tax: [{ year, q, due, paid, covers? }], forms: taxForms' answer }
  */
 function buildAgenda(summary, opts) {
   const o = opts || {}, S = summary || {};
@@ -213,6 +227,14 @@ function buildAgenda(summary, opts) {
     if (r.paid || (!tracks && r.due < today)) continue;
     add('tax', `q${r.q}-${r.year}`, r.due, true, `Q${r.q} ${r.year} estimated tax due`, `Form 1040-ES${r.covers ? ' for ' + r.covers + ' income' : ''}, and your state’s. Mark it paid on Taxes.`);
   }
+  // 1099s: the day they're due, then the ones still to come, for an agent who puts them in here (the app can't know of others).
+  const F = o.forms;
+  if (F && validDate(F.due)) {
+    const m = arr(F.missing), some = m.length < F.owed, names = m.slice(0, m.length > 3 ? 2 : 3).join(', ') + (m.length > 3 ? ` and ${m.length - 2} more` : '');
+    if (m.length && (F.due >= today || F.started)) add('form', `in-${F.year}`, F.due, true, some ? `Still to come: the ${F.year} 1099${m.length === 1 ? '' : 's'} from ${names}` : `Your ${F.year} 1099s should be here`,
+      some ? 'Check each on the Year-end report when it comes, or ask the carrier for it.' : `One from each carrier that paid you ${money(F.from)} or more, or one from your agency or FMO. Check them on the Year-end report.`);
+    if (F.staff) add('form', `out-${F.year}`, F.due, false, `Last day to send your own ${F.year} 1099s`, `You paid people ${money(F.staff)} for help. Anyone in the U.S. paid ${money(F.from)} or more by check, cash or transfer gets one from you.`);
+  }
   // Ready to sell: a license or E&O that runs out (a to-do: renew it); the certifications still to do before Oct 1.
   const rd = S.ready || {};
   for (const d of arr(rd.dated)) {
@@ -312,5 +334,5 @@ function toIcs(agenda, opts) {
   return L.map(icsFold).join('\r\n') + '\r\n';
 }
 
-module.exports = { buildAgenda, agendaHome, toIcs, taxRows, estTaxRows, EST_QUARTERS, whenText, personName, itemId, KINDS, KIND_ORDER, VIEW, SEASON,
+module.exports = { buildAgenda, agendaHome, toIcs, taxRows, estTaxRows, taxForms, EST_QUARTERS, whenText, personName, itemId, KINDS, KIND_ORDER, VIEW, SEASON,
   AHEAD_DAYS, MAX_AHEAD, LATE_DAYS, LATE_LONG_DAYS, HOME_MAX };

@@ -1673,7 +1673,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .ag-empty{padding:18px 6px;color:var(--on-surface-var)}
 .ag-more{margin:6px 0 16px}
 .ag-k-review{--ag-c:#3f7bd9}.ag-k-prospect{--ag-c:#8b5cf6}.ag-k-touch{--ag-c:#e0567a}.ag-k-followup{--ag-c:#0f9d8a}
-.ag-k-t65{--ag-c:#d9822b}.ag-k-newclient{--ag-c:#1f9d55}.ag-k-list{--ag-c:#0e7c86}.ag-k-app{--ag-c:#2e8bc0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
+.ag-k-t65{--ag-c:#d9822b}.ag-k-newclient{--ag-c:#1f9d55}.ag-k-list{--ag-c:#0e7c86}.ag-k-app{--ag-c:#2e8bc0}.ag-k-form{--ag-c:#6d5bd0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
 .ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}
 #view-agenda .mon-foot a{color:var(--primary);font-weight:600}
 /* Home: a section label folds its card to the heading and first line (folded by default on a phone) */
@@ -2071,6 +2071,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .ye-in input:focus{outline:2px solid var(--accent-2);outline-offset:0;border-color:transparent}
 .ye-res{font-size:13px;line-height:1.5;padding-top:6px}
 .ye-res small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:2px}
+#ye1099Card,#coSch{scroll-margin-top:108px}
 #yeWhys{display:none}
 @media screen{.ye-res small{display:none}#yeWhys{display:block}#yeWhys p{max-width:86ch;margin:12px 0 0;padding-left:10px;border-left:3px solid var(--neg);font-size:14px;line-height:1.5}#yeWhys p.s-explained{border-color:var(--amber)}}
 .ye-tag{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -14213,7 +14214,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // DATA.agenda comes from agenda.js (buildAgenda, the same file in Roost and HiStak): every dated thing the other pages
 // know and the agent's own to-dos (the TO-DOS block), by day, the late ones first. Nothing is saved here but which kinds
 // are shown (this browser) and the list/To do switch. A row opens its page (at the row, where the page can); "Add to calendar" saves the list as an .ics file.
-const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',newclient:'&#9737;',list:'&#9776;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
+const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',newclient:'&#9737;',list:'&#9776;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',form:'&#9636;',dispute:'&#9873;',
   pay:'&#36;',tax:'&#167;',ready:'&#10003;',watch:'&#9684;',season:'&#10047;'};
 const AG_STRIP_DAYS=14, AG_PAGE=80;
 let _agShow='all', _agAll=false, _agOff=null;
@@ -14310,6 +14311,7 @@ function agPick(k){ _agShow=k==='todo'?'todo':'all'; _agAll=false; renderAgenda(
 function agOpen(i){
   if(!i) return;
   if(i.kind==='todo') return tdOpen({id:i.src});   // the agent's own to-do opens right here
+  if(i.kind==='form'){ openYearEnd(); const c=document.getElementById(i.task?'ye1099Card':'coSch'); if(c) c.scrollIntoView({block:'start'}); return; }
   gotoView(i.view);
   const src=i.src||'';
   if(i.kind==='touch'&&src&&typeof tcFocus==='function') tcFocus(src);

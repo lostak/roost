@@ -18,12 +18,12 @@ const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
 const { buildTodos } = require('./todos.js');
 const { buildSoa } = require('./soa.js');
-const { buildCosts } = require('./costs.js');
+const { buildCosts, together } = require('./costs.js');
 const { buildNewClients } = require('./newclients.js');
 const { buildLists } = require('./lists.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
 const { buildTouch, clientId: touchId, plainName, firstName } = require('./touch.js');
-const { buildAgenda, estTaxRows } = require('./agenda.js');
+const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
 const { buildPlan } = require('./plan.js');
 // The day here, not in UTC (which is already tomorrow on a US evening).
@@ -2740,7 +2740,8 @@ function buildSummary(allRecords, config) {
   // calendar) on one list by day, the late ones first. Built last: it reads the sections above.
   const estPaid = (((config.profile || {}).tax || {}).est_paid) || {};
   const isPaid = (y, q) => { const v = (estPaid[y] || {})[q]; return v != null && v !== '' && isFinite(Number(v)); };   // a payment typed in, $0 too (nothing owed), as Taxes reads it
-  summary.agenda = buildAgenda(summary, { today, tax: estTaxRows(today, isPaid, irsDueDate) });
+  const lastYear = Number(today.slice(0, 4)) - 1, helpers = (together((summary.expenses.config || {})[lastYear] || {}, summary.costs.years[lastYear]).rows.find(x => x.k === 'staff') || {}).amount;
+  summary.agenda = buildAgenda(summary, { today, tax: estTaxRows(today, isPaid, irsDueDate), forms: taxForms(today, summary.tax_years, (((config.profile || {}).tax || {}).form1099), helpers, irsDueDate) });
   return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.

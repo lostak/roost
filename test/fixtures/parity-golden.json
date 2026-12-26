@@ -27,7 +27,7 @@
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
   "touch.js": "daa693d2ad13e44f542cb1c6f02d6ea5",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "3d264cccf306d77dd675ee8b29f514b8",
+  "agenda.js": "6ba99293658d6318a780e11f31ce7f7d",
   "todos.js": "d5303c528719cf3298a190a1d2cfc887",
   "costs.js": "63b61e5eab23527601506783c75d0c72",
   "receipts.js": "52a61051f5807eeb2b66ef97a6745973",
@@ -56,7 +56,7 @@
   "test/callmode.test.js": "b98a1b86a6d8e6b51d75df26201353af",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "8a5e9f312e8c8d0c61eb8fd977887870",
-  "test/agenda.test.js": "a092f068beeaee0e752dfb89a1a224e4",
+  "test/agenda.test.js": "a1fc99230e06d295188a5ff96d36fd20",
   "test/todos.test.js": "7c952fcaa1a306905db572dfe317f338",
   "test/soa.test.js": "703a44a9761e9b04023e32378a0da70b",
   "test/costs.test.js": "bfdcc149ffe2289112e3035d6ec89161",
@@ -136,7 +136,7 @@
  },
  "sections": {
   "agenda": {
-   "digest": "6eafee24683d12af2aace05a5bbbef8f",
+   "digest": "03c70b668a8650f99d46e8206070831b",
    "figures": {
     "count": 145,
     "late": 28,
