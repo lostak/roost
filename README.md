@@ -199,6 +199,13 @@ your machine.
   to take only some of its charges or change the kind. One Undo takes them all out again. `bankread.js` knows the columns
   and signs of Chase, American Express, Citi, Capital One, Discover, Apple Card, Bank of America, Wells Fargo and US Bank,
   works out the rest from what the lines say, and is held to all of them by `test/bankread.test.js`.
+- **Tax time** — Year-end, *On your Schedule C*: the year's income and costs on the lines of the form (advertising, car, contract
+  labor, insurance, licenses, half of the meals…), to the same cent as Expenses and Taxes. It says what's still missing: a
+  receipt, the car's miles, a 1099-NEC you owe someone you paid. A room at home used only for work goes on by its square
+  feet (Expenses; the IRS's $5 each, up to 300, for the months it was used) and lowers the tax estimates too. *Everything for your tax preparer* makes one ZIP on the
+  device: a summary to open or print, income, costs and the mileage log as spreadsheets, and every receipt photo. The lines
+  and the 1099-NEC limit ($600 through 2025, $2,000 for 2026) are in `costs.js` and `coOwe1099`; `test/schedulec.test.js`
+  holds 400 made-up years to the cent.
 - **Did the pay arrive?** — Monthly summary, *Did it arrive?*: pick your bank's list of deposits (CSV, QFX or OFX) and every
   paycheck on your statements is looked up in it, a few days either side. It names the ones that never came, came as another
   amount, or came with no statement here, and leaves the newest ones time to land. Who pays you is learned from the exact

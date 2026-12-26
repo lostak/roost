@@ -244,9 +244,10 @@
     for (const id of ids) { if (old && old.has(id)) continue; const it = sanitizeItem(state.items[id]); if (it) out.items[id] = it; }
     out.n = Math.max(1, Number.isInteger(state.n) && state.n < 1e6 ? state.n : 1, ...ids.slice(-1).map(id => numOf(id) + 1));
     if (isObj(state.o)) { const o = {}; for (const y of Object.keys(state.o)) { const v = Math.round(Number(state.o[y])); if (/^20\d\d$/.test(y) && v > 0 && v <= 500000) o[y] = v; } if (Object.keys(o).length) out.o = o; }
+    if (isObj(state.h)) { const h = {}; for (const y of Object.keys(state.h)) { const v = isObj(state.h[y]) ? state.h[y] : {}, a = Math.round(Number(v.a)), m = Math.round(Number(v.m == null ? 12 : v.m)); if (/^20\d\d$/.test(y) && a > 0 && a <= 5000 && m > 0) h[y] = m < 12 ? { a, m } : { a }; } if (Object.keys(h).length) out.h = h; }
     return out;
   }
-  const isEmptyState = st => !isObj(st) || (!(isObj(st.items) && Object.keys(st.items).length) && !(isObj(st.o) && Object.keys(st.o).length));
+  const isEmptyState = st => !isObj(st) || (!(isObj(st.items) && Object.keys(st.items).length) && !['o', 'h'].some(k => isObj(st[k]) && Object.keys(st[k]).length));
 
   /**
    * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
@@ -260,6 +261,7 @@
    * One time of a cost that repeats ('k12@2026-05-01', or 'k12' for the first) is changed or deleted from that day on, the
    * ones before it stay as they were; only: that one time and no other. was: what to restore, { id: the item before }.
    *   odometer {year, miles}                             all the car's miles that year ('' clears it)
+   *   home     {year, feet, months?}                     the room at home used only for work ('' clears it; no months: 12)
    */
   function applyAction(state, o, today) {
     today = validDate(today) ? today : todayISO();
@@ -272,6 +274,13 @@
       if (o.miles == null || o.miles === '') delete all[y];
       else { const v = Math.round(Number(o.miles)); need(v > 0 && v <= 500000, 'the car’s miles that year must be a number'); all[y] = v; }
       st.o = all; return done(null);
+    }
+    if (action === 'home') {
+      const y = String(o.year); need(/^20\d\d$/.test(y), 'pick the year');
+      const all = Object.assign({}, st.h || {});
+      if (o.feet == null || o.feet === '') delete all[y];
+      else { const a = Math.round(Number(o.feet)), m = o.months == null || o.months === '' ? 12 : Math.round(Number(o.months)); need(a > 0 && a <= 5000, 'the square feet of the room must be a number'); need(m > 0 && m <= 12, 'a year has 1 to 12 months'); all[y] = { a, m }; }
+      st.h = all; return done(null);
     }
     const setDate = (it, d) => { need(validDate(d) && d >= '2020-01-01', 'pick the day it was'); need(d <= addDays(today, it.e ? AHEAD : 1), it.e ? 'that is too far off' : 'that day hasn’t come yet'); if (d !== it.d) delete it.o; it.d = d; };   // one day of grace: a phone and its server can be in two time zones
     const setClient = it => { if (o.cid != null) { if (o.cid === '') delete it.c; else { need(CID_RE.test(String(o.cid)), 'pick the client'); it.c = String(o.cid); } } };
@@ -330,7 +339,11 @@
 
   // ---- the year ----
   // One year of the log: miles and their worth, each kind's cost and what of it is deductible.
-  function yearOf(items, year, odometer) {
+  // The room at home used only for work, by the IRS's simplified option: $5 a square foot, up to 300, for the months it was
+  // used (irs.gov, Rev. Proc. 2013-13; Schedule C line 30). It's no money spent: it lowers the tax and not the profit he sees.
+  const HOME_RATE = 5, HOME_MAX = 300;
+  const homeWorth = h => (h ? cents(Math.min(HOME_MAX, h.a) * (h.m || 12) / 12 * HOME_RATE) : 0);
+  function yearOf(items, year, odometer, home) {
     const y = { year, drives: 0, miles: 0, miles_worth: 0, costs: 0, spent: 0, total: 0, deductible: 0, gas: 0, no_receipt: 0, kinds: {}, odometer: odometer || null, share: null };
     const rates = new Map();
     for (const it of items) {
@@ -345,11 +358,12 @@
     y.miles = tenth(y.miles); y.miles_worth = cents(y.miles_worth); y.spent = cents(y.spent); y.gas = cents(y.gas);
     y.total = cents(y.spent + y.miles_worth); y.deductible = cents(y.deductible + y.miles_worth);
     y.rates = [...rates].map(([c, m]) => ({ cents: c, miles: m }));
+    if (home) y.home = { feet: home.a, months: home.m || 12, worth: homeWorth(home) };
     if (y.odometer) y.share = y.miles <= y.odometer ? Math.round(y.miles / y.odometer * 1000) / 10 : null;
     return y;
   }
   // The year's costs: what was typed for the whole year on Expenses, and the log on top. rows: [{ k, label, typed, logged,
-  // amount, deductible }], the biggest first; typed is { leads: 4000, ... }.
+  // amount, deductible }], the biggest first; typed is { leads: 4000, ... }. home: the home office, in deductible and in no row.
   function together(typed, y) {
     const rows = [];
     for (const [k, label, part] of KINDS) {
@@ -358,8 +372,35 @@
       if (t + l > 0) rows.push({ k, label, typed: t, logged: l, amount: cents(t + l), deductible: cents((t + l) * part) });
     }
     if (y && y.miles_worth > 0) rows.push({ k: 'miles', label: 'Driving', typed: 0, logged: y.miles_worth, amount: y.miles_worth, deductible: y.miles_worth });
-    rows.sort((a, b) => b.amount - a.amount);
-    return { rows, total: cents(rows.reduce((s, r) => s + r.amount, 0)), deductible: cents(rows.reduce((s, r) => s + r.deductible, 0)) };
+    rows.sort((a, b) => b.amount - a.amount); const home = y && y.home ? y.home.worth : 0;
+    return { rows, total: cents(rows.reduce((s, r) => s + r.amount, 0)), deductible: cents(rows.reduce((s, r) => s + r.deductible, 0) + home), home };
+  }
+
+  // ---- the same costs by the lines of the tax form ----
+  // Schedule C (Form 1040), Part II, as on the 2026 form; where a kind goes by what the thing was, the words decide.
+  const SCH_C = { 8: 'Advertising', 9: 'Car and truck expenses', 11: 'Contract labor', 15: 'Insurance (other than health)', 18: 'Office expense', '20b': 'Rent: other business property', 23: 'Taxes and licenses', '24a': 'Travel', '24b': 'Deductible meals', 25: 'Utilities', '27b': 'Other expenses (listed in Part V)' };
+  const LINE_OF = { leads: '8', marketing: '8', eo: '15', crm: '27b', staff: '11', meals: '24b', parking: '9', travel: '24a', phone: '25', office: '18', other: '27b', miles: '9' };
+  const LICENSE_RE = /\b(?:licen[sc]\w*|appointment fees?|ahip|nipr|ce|continuing ed\w*|certif\w*|renewal fee|exam)\b/i, RENT_RE = /\b(?:rent|co-?working|office space|suite)\b/i;
+  const lineOf = (g, t) => (g === 'eo' && LICENSE_RE.test(t || '') && !/\b(?:e\s?&\s?o|insurance|errors)\b/i.test(t) ? '23' : g === 'office' && RENT_RE.test(t || '') ? '20b' : LINE_OF[g] || '27b');
+  /**
+   * What goes on which line. items: the log; typed: the year's own totals ({ leads: 4000 }); y: yearOf(). Returns { lines:
+   * [{ line, label, amount, from: [[what, amount]] }] in the form's order, total (line 28), home (line 30); the two are together().deductible to the cent,
+   * staff (what was paid to people), miles: { work, other (null: the car's miles aren't typed), drives, first, last }, no_receipt }.
+   */
+  function scheduleC(items, year, typed, y) {
+    const by = new Map(), add = (line, what, amount) => { if (!(amount > 0)) return; if (!by.has(line)) by.set(line, new Map()); const m = by.get(line); m.set(what, (m.get(what) || 0) + amount); };
+    const all = together(typed, y), mine = items.filter(x => Number(x.d.slice(0, 4)) === year && !isDrive(x) && x.g !== 'gas'), drives = items.filter(x => Number(x.d.slice(0, 4)) === year && isDrive(x)).map(x => x.d).sort();
+    for (const r of all.rows) {
+      if (r.k === 'miles') { add('9', `${fmtMiles(y.miles)} at the IRS rate`, r.deductible); continue; }
+      const part = KIND.get(r.k).share, on = new Map(); if (r.typed) on.set(LINE_OF[r.k], r.typed);
+      for (const x of mine) if (x.g === r.k) { const l = lineOf(x.g, x.t); on.set(l, (on.get(l) || 0) + x.a); }
+      // a kind on two lines still adds up to its own cent
+      let left = r.deductible; [...on].forEach(([l, a], i) => { const v = i === on.size - 1 ? cents(left) : cents(a * part); left -= v; add(l, r.k === 'meals' ? `half of $${r.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : r.label, v); });
+    }
+    const order = Object.keys(LINE_OF).map(k => LINE_OF[k]).concat('20b', '23'), n = l => parseInt(l, 10) + (/b$/.test(l) ? 0.5 : 0);
+    const lines = [...new Set(order)].filter(l => by.has(l)).sort((a, b) => n(a) - n(b)).map(l => ({ line: l, label: SCH_C[l], amount: cents([...by.get(l).values()].reduce((s, v) => s + v, 0)), from: [...by.get(l)].map(([k, v]) => [k, cents(v)]) }));
+    const staff = all.rows.find(r => r.k === 'staff');
+    return { lines, total: cents(all.deductible - all.home), home: all.home, staff: staff ? staff.amount : 0, miles: { work: y ? y.miles : 0, other: y && y.odometer && y.miles <= y.odometer ? tenth(y.odometer - y.miles) : null, drives: drives.length, first: drives[0] || '', last: drives[drives.length - 1] || '' }, no_receipt: y ? y.no_receipt : 0 };
   }
 
   const byDay = (a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : numOf(b.id) - numOf(a.id));
@@ -371,10 +412,10 @@
     const items = Object.keys(st.items).flatMap(id => (st.items[id].e ? daysOf(st.items[id], today).map(d => timeOf(id, st.items[id], d)) : [Object.assign({ id }, st.items[id])])).sort(byDay);
     const repeats = Object.keys(st.items).filter(id => st.items[id].e).map(id => ({ id, d: nextOf(st.items[id], today) })).filter(x => x.d)
       .map(x => timeOf(x.id, st.items[x.id], x.d)).sort((a, b) => -byDay(a, b));
-    const years = [...new Set(items.map(x => Number(x.d.slice(0, 4))).concat(Object.keys(st.o || {}).map(Number)))].sort((a, b) => b - a);
+    const years = [...new Set(items.map(x => Number(x.d.slice(0, 4))).concat(Object.keys(Object.assign({}, st.o, st.h)).map(Number)))].sort((a, b) => b - a);
     const clients = {}; for (const x of items.concat(repeats)) if (x.c && by.has(x.c)) clients[x.c] = by.get(x.c);
     const out = { today, items, clients, years: {} }; if (repeats.length) out.repeats = repeats;
-    for (const y of years) out.years[y] = yearOf(items, y, (st.o || {})[y]);
+    for (const y of years) out.years[y] = yearOf(items, y, (st.o || {})[y], (st.h || {})[y]);
     return out;
   }
 
@@ -464,6 +505,6 @@
       .concat([['Total', '', '', '', cents(y.spent + y.gas), cents(y.deductible - y.miles_worth), '', '']]);
   }
 
-  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows, repeating, aMonth, daysOf, nextOf, photos, receiptFiles, receiptEntries,
+  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows, scheduleC, lineOf, repeating, aMonth, daysOf, nextOf, photos, receiptFiles, receiptEntries,
     KINDS: KINDS.map(k => ({ k: k[0], label: k[1], share: k[2] })), WHYS, RATES, RATES_TO, MAX_MILES, RECEIPT_FROM, TEXT_MAX };
 });

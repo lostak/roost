@@ -1433,6 +1433,8 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-list{list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
 .co-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border:0;border-top:1px solid var(--outline-var);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .co-list li:first-child .co-row{border-top:0}
+.co-list:not(#bkList){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+.co-list:not(#bkList)>li{display:flex;min-width:0}
 .co-row>span{flex:1;min-width:0}
 .co-row b,.co-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .co-row b{font-size:14.5px;font-weight:650}
@@ -1442,6 +1444,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-foot{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:16px}
 .co-foot .btn{min-height:44px}
 .co-foot label{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-size:13px;color:var(--on-surface-var)}
+.co-foot .co-homem{flex:0 1 110px}
 .co-foot input{min-height:44px;width:100%;box-sizing:border-box}
 .co-worth{margin:0;font-size:15px}
 .td-days[hidden],.td-more[hidden],.td-more label[hidden],.co-check[hidden]{display:none}
@@ -1466,11 +1469,25 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-need .btn{min-height:44px}
 .co-cli{font-size:14.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
 .co-cli .btn{min-height:44px}
+/* the year by the lines of the tax form */
+#coSch table{width:100%;min-width:0}
+#coSch td:first-child,#coSch td:first-child small{white-space:normal;max-width:none;overflow:visible}
+#coSch td{vertical-align:top;padding-left:0;padding-right:0}
+.co-sch td small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--on-surface-var);white-space:normal}
+.co-sch td:last-child{text-align:right;white-space:nowrap;padding-left:12px}
+.co-sch .tot td{font-weight:700}
+.co-todo{margin:14px 0 0;padding-left:20px;font-size:14px;line-height:1.5}
+.co-pack{width:100%;min-height:48px;justify-content:center;margin-top:14px;white-space:normal}
+.co-packed{margin:8px 0 0;font-size:13px;color:var(--on-surface-var)}
+#coSch{margin-bottom:24px}
+@media(min-width:641px){#coSch .co-pack{width:auto;padding:0 28px}}
+@media print{.co-pack,.co-packed{display:none}}
 /* costs from a bank's own list: by place, a tick each */
 .bk-go{width:100%;min-height:48px;justify-content:center;margin:0 0 12px}
 .bk-card{gap:10px}
 .bk-list{flex:none}
-.bk-list>li+li{border-top:1px solid var(--outline-var)}
+.bk-list>li{border-top:1px solid var(--outline-var)}
+.bk-list>li:first-child{border-top-color:transparent}
 .bk-row{display:flex;align-items:stretch}
 .bk-row .co-row{border-top:0;padding-left:4px;min-width:0;flex:1}
 .bk-row .co-row small{white-space:nowrap}
@@ -1482,7 +1499,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .bk-kind select{flex:1;min-width:0;min-height:44px;padding:8px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2,transparent);color:var(--on-surface);font:inherit}
 .bk-none{padding:14px}
 .bk-line{border-top:0;cursor:default}
-.bk-line small{white-space:nowrap}
+.bk-line small{white-space:normal}
 .bk-line.bad b{color:var(--error)}
 .bk-turn .btn{min-height:44px;padding:6px 12px;vertical-align:middle}
 .bk-acts{position:sticky;bottom:-16px;margin:0 -18px -16px;padding:10px 18px 16px;background:var(--surface,var(--bg))}
@@ -4386,7 +4403,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         </div>
         <div class="card" id="ye1099Card">
           <div class="ye-chk-head"><h3>Check against your 1099s</h3><span class="ye-chk-sum" id="ye1099Sum" role="status" aria-live="polite"></span></div>
-          <p class="hint ye-chk-lede">Type box 1 of each carrier&rsquo;s 1099-NEC (box 7 on an older 1099-MISC). Roost compares it with that carrier&rsquo;s pay on your statements, after chargebacks, and flags any that are more than $25 off. One 1099 from your agency or FMO? Use the last line. Saved with your other Roost settings.</p>
+          <p class="hint ye-chk-lede">Type box 1 of each carrier&rsquo;s 1099-NEC (1a on the 2026 form). For 2026 a carrier only has to send one from &#36;2,000 on; pay without a 1099 still counts. Roost compares it with that carrier&rsquo;s pay on your statements, after chargebacks, and flags any that are more than $25 off. One 1099 from your agency or FMO? Use the last line. Saved with your other Roost settings.</p>
           <div class="ye-chk" id="ye1099List"></div>
         </div>
         <div class="card" id="yeDpCard" hidden>
@@ -4396,6 +4413,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <p class="mon-note ye-dp-note" id="yeDpOpen" role="note" hidden></p>
           <p class="ye-dp-go"><a href="#/disputes" id="yeDpLink">Open Disputes &rarr;</a></p>
         </div>
+        <div class="card" id="coSch"></div>
         <div class="card" id="yeCpaCard">
           <h3>For your CPA</h3>
           <table id="yeCpaTable" class="mon-t"></table>
@@ -9839,7 +9857,7 @@ function yeParts(Y){
 }
 function yeExpenses(year){
   // what's deductible: the miles at the IRS rate, half of the meals (Costs.together)
-  const T=coTogether(year), y=coYear(year), items=T.rows.map(x=>[x.k==='miles'?`Driving, ${Costs.fmtMiles(y.miles)} at the IRS rate`:x.k==='meals'?`Meals, half of ${fmt(x.amount)}`:x.label,x.deductible]);
+  const T=coTogether(year), y=coYear(year), items=T.rows.map(x=>[x.k==='miles'?`Driving, ${Costs.fmtMiles(y.miles)} at the IRS rate`:x.k==='meals'?`Meals, half of ${fmt(x.amount)}`:x.label,x.deductible]).concat(T.home?[['Home office',T.home]]:[]);
   return {items,total:T.deductible};
 }
 // ================= ESTIMATED TAX: the four 1040-ES payments, from what you actually earned =================
@@ -10122,6 +10140,7 @@ function renderYearEnd(year){
     cpa+=line('Statements&rsquo; own year-to-date',R.printed_ytd,'',ok?'the highest printed year-to-date agrees with the total above'
       :`differs from the total above by ${fmt0(R.diff)}: <a href="#" onclick="gotoView('audit');return false">see why on Audit</a>`); }
   $('#yeCpaTable').innerHTML='<tbody>'+cpa+'</tbody>';
+  coSchedule(Y);
   $('#yePrintTitle').textContent=`Commission income: ${Y.year}`+(Y.complete?'':' (so far)');
   const who=[...new Set(((DATA.series||[]).filter(s=>String(s.date).slice(0,4)===String(Y.year)).map(s=>s.holder)).filter(Boolean))].join(' + ');
   $('#yePrintSub').textContent=(who?who+' · ':'')+`${Y.statements} statement${Y.statements===1?'':'s'}, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}`;
@@ -15611,12 +15630,55 @@ function coZip(files){
   const pack=l=>{ const v=new DataView(new ArrayBuffer(l.reduce((s,x)=>s+x[0],0))); let i=0; for(const [n,x] of l){ if(n===2) v.setUint16(i,x,true); else v.setUint32(i,x,true); i+=n; } return new Uint8Array(v.buffer); };
   for(const f of files){
     const nm=new TextEncoder().encode(f.name); let c=0xFFFFFFFF; for(const b of f.data) c=T[(c^b)&255]^(c>>>8); c=(c^0xFFFFFFFF)>>>0;
-    const [y,m,d]=f.name.slice(0,10).split('-').map(Number), same=[[2,0x800],[2,0],[2,12<<11],[2,(y-1980)<<9|m<<5|d],[4,c],[4,f.data.length],[4,f.data.length],[2,nm.length],[2,0]];
+    const [y,m,d]=(f.day||f.name.slice(0,10)).split('-').map(Number), same=[[2,0x800],[2,0],[2,12<<11],[2,(y-1980)<<9|m<<5|d],[4,c],[4,f.data.length],[4,f.data.length],[2,nm.length],[2,0]];
     const h=pack([[4,0x04034b50],[2,20],...same]); out.push(h,nm,f.data);
     dir.push(pack([[4,0x02014b50],[2,20],[2,20],...same,[2,0],[2,0],[2,0],[4,0],[4,at]]),nm); at+=h.length+nm.length+f.data.length;
   }
   const n=dir.reduce((s,x)=>s+x.length,0), all=[...out,...dir,pack([[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,n],[4,at],[2,0]])], z=new Uint8Array(at+n+22); let i=0;
   for(const x of all){ z.set(x,i); i+=x.length; } return z;
+}
+// ---- tax time: the year's costs by the lines of Schedule C, and one ZIP for whoever does the taxes ----
+// On the Year-end report. The lines are the 2026 form's (irs.gov/pub/irs-pdf/f1040sc.pdf); costs.js puts each cost on its line.
+let _coYe=null;
+function coHomeSay(year){ const h=(coYear(year)||{}).home; return h?`${h.feet} square feet${h.feet>300?' (300 count)':''}${h.months<12?`, ${h.months} month${h.months===1?'':'s'}`:''}, at $5 each`:''; }
+function coSchData(Y){ const y=coYear(Y.year), S=Costs.scheduleC(coData().items,Y.year,expensesSaved()[Y.year]||{},y), trip=Y.trip_imputed>=0.005?Y.trip_imputed:0, gross=Math.round((Y.totals.net+trip)*100)/100; S.home=Math.min(S.home,Math.max(0,Math.round((gross-S.total)*100)/100)); return Object.assign(S,{trip,gross,net:Math.round((gross-S.total-S.home)*100)/100}); }
+// A person paid the IRS limit or more gets a 1099-NEC from him by January 31, or the Monday after: $600 through 2025, $2,000 for 2026.
+function coOwe1099(year,staff){ const from=year<2026?600:2000; if(!(staff>=from)) return ''; const d=new Date(Date.UTC(year+1,0,31)); while([0,6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate()+1);
+  return `Anyone in the U.S. you paid ${fmt0(from)} or more in ${year} by check, cash or transfer gets a 1099-NEC from you by ${d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}${year>2026?' (the limit can rise a little each year)':''}.`; }
+function coSchedule(Y){
+  _coYe=Y; const b=document.getElementById('coSch'); if(!b) return; const S=coSchData(Y), row=(l,k,sub,v,c)=>`<tr${c?` class="${c}"`:''}><td><b>${l?`Line ${l} · `:''}${esc(k)}</b><small>${esc(sub)}</small></td><td class="num">${v}</td></tr>`;
+  const some=S.lines.map(l=>row(l.line,l.label,l.from.map(([k,v])=>l.from.length>1?`${k} ${fmt(v)}`:k).join(' · '),fmt(l.amount))).join('');
+  const m=S.miles, todo=[S.no_receipt?`${S.no_receipt} cost${S.no_receipt===1?' has':'s have'} no receipt.`:'',!S.home?'Is a room at home used only for work? Type its size on Expenses: it can take up to $1,500 off your profit.':'',m.work&&m.other==null?'Your tax form asks for all the miles on your car this year: type them on Expenses.':'',coOwe1099(Y.year,S.staff)].filter(Boolean);
+  b.innerHTML=`<h3>On your Schedule C</h3><p class="hint ye-chk-lede">Where each figure goes if you file as a sole proprietor or a single-member LLC. With an S corp, your preparer uses the same groups.</p>
+    <table class="mon-t co-sch"><tbody>${row('1','Gross receipts',S.trip?`net commissions ${fmt(Y.totals.net)} · trips and awards ${fmt(S.trip)}`:'your net commissions; check it against your 1099s',fmt(S.gross))}${some||`<tr><td><b>No costs in ${Y.year} yet</b><small>log them on Expenses, or bring in your bank&rsquo;s file there</small></td><td></td></tr>`}${row('28','Total expenses',S.home?'without the home office':'a home office comes after this',fmt(S.total),'tot')}${S.home?row('30','Home office',coHomeSay(Y.year),fmt(S.home)):''}${row('31','Net profit',S.home?'after the home office':'what the tax is worked out on',fmt(S.net),'tot')}${m.work?row('44','Miles on your car',m.other==null&&!m.drives?'typed for the year':m.other==null?`${m.drives} drive${m.drives===1?'':'s'} logged on ${m.drives===1?'its':'their'} day`:`for work; ${Costs.fmtMiles(m.other)} other or commuting`,Costs.fmtMiles(m.work)):''}</tbody></table>
+    ${todo.length?`<ul class="co-todo">${todo.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+    <button type="button" class="btn co-pack" data-co="pack">Everything for your tax preparer (ZIP)</button>
+    <p class="hint co-packed">A summary to open or print, your income, costs and mileage as spreadsheets${coData().items.some(x=>x.f&&Number(x.d.slice(0,4))===Y.year)?', and the receipts':''}. It&rsquo;s saved on this device; you choose who gets it.</p>`;
+}
+function coPackHtml(Y,S,rows){
+  const f=v=>typeof v==='number'?fmt(v):esc(v), groups=[]; for(const r of rows){ if(!groups.length||groups[groups.length-1][0]!==r[0]) groups.push([r[0],[]]); groups[groups.length-1][1].push(r); }
+  const T=(h,l)=>`<h2>${esc(h)}</h2><table>${l.map(r=>`<tr${r[3]?' class="t"':''}><td>${esc(r[0])}${r[1]?`<small>${esc(r[1])}</small>`:''}</td><td>${r[2]}</td></tr>`).join('')}</table>`;
+  const say=t=>String(t).replace(/\d{4}-\d\d-\d\d/g,d=>fmtDate(d)).replace(/(^|\s)(-?\d+\.\d\d)(?![\d%])/g,(w,q,v)=>q+fmt(Number(v)));
+  const pr=(estPlanFor(Y)||{}).rows||[], paid=pr.filter(r=>r.paid!=null), est=pr.map(r=>[`${r.label}, due ${fmtDate(r.due)}`,'',r.paid==null?'not marked paid':fmt(r.paid)]).concat(paid.length?[['Paid in all','',fmt(paid.reduce((t,r)=>t+r.paid,0)),1]]:[]);
+  const m=S.miles, open=[S.no_receipt?`${S.no_receipt} cost${S.no_receipt===1?'':'s'} with no receipt kept (hotels, and $${Costs.RECEIPT_FROM} or more).`:'',m.work&&m.other==null?'All the miles driven in the year aren’t noted.':'',Y.complete?'':`Not every statement of ${Y.year} is in yet: income runs through ${fmtDate(Y.last)}.`].filter(Boolean);
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tax summary ${Y.year}</title><style>body{font:15px/1.5 system-ui,sans-serif;color:#1a2020;max-width:760px;margin:0 auto;padding:24px}h1{font-size:24px;margin:0}h2{font-size:17px;margin:26px 0 6px}p{margin:4px 0}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-top:1px solid #d5dcdc;vertical-align:top}td:last-child{text-align:right;white-space:nowrap;padding-left:16px;font-variant-numeric:tabular-nums}small{display:block;color:#566}.t td{font-weight:700}@media print{body{padding:0}h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body>
+<h1>Tax summary ${Y.year}</h1><p>Self-employed insurance agent. ${Y.statements} commission statements, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}. Made with ${tdApp()} on ${fmtDate(isoToday())}.</p>
+${open.length?`<ul>${open.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+${T('Schedule C',[['Line 1 · Gross receipts',S.trip?`net commissions ${fmt(Y.totals.net)}, trips and awards ${fmt(S.trip)}`:'net commissions, after chargebacks',fmt(S.gross)],...S.lines.map(l=>[`Line ${l.line} · ${l.label}`,l.from.map(([k,v])=>`${k} ${fmt(v)}`).join(' · '),fmt(l.amount)]),['Line 28 · Total expenses','',fmt(S.total),1],...(S.home?[['Line 30 · Business use of home',coHomeSay(Y.year),fmt(S.home)]]:[]),['Line 31 · Net profit',S.home?'':'no home office noted',fmt(S.net),1]])}
+${m.work?T('Schedule C, Part IV: the car',[['Line 44a · Business miles',m.drives?`${m.drives} drive${m.drives===1?'':'s'} logged, ${fmtDate(m.first)}${m.drives===1?'':` to ${fmtDate(m.last)}`}`:'typed for the year',Costs.fmtMiles(m.work)],['Lines 44b and 44c · Commuting and other miles','',m.other==null?'not noted':Costs.fmtMiles(m.other)]]):''}
+${est.length?T('Estimated tax you marked paid',est):''}
+${groups.filter(g=>g[0]!=='Expense'&&!/^Estimated tax/.test(g[0])).map(([h,l])=>T(h==='Carrier'?'Income by carrier':h==='Quarter'?'Income by quarter':h,l.map(r=>[say(r[1]),(r[8]===''||r[8]==null?'':`the 1099 says ${fmt(Number(r[8]))} · `)+say(r[10]||''),r[7]===''?'':f(r[7])]))).join('')}
+<p><small>From the agent’s own records. Not tax advice.</small></p></body></html>`;
+}
+async function coPack(btn){
+  const Y=_coYe; if(!Y) return; btn.disabled=true;
+  const y=Y.year, S=coSchData(Y), rows=yeCsvRows(Y,yeCheck(Y,load1099()[y]||{}),yeExpenses(y),estPlanFor(Y)), txt=(n,t,bom)=>({name:n,day:isoToday(),data:new TextEncoder().encode((bom?'\ufeff':'')+t)}), sheet=(n,l)=>txt(n,toCsv(l[0],l.slice(1)),true);
+  const files=[txt(`1 Summary ${y}.html`,coPackHtml(Y,S,rows)),sheet(`2 Income ${y}.csv`,[['Section','Quarter / carrier','New business','Residual','Bonuses & overrides','Chargebacks','Fees & other','Net','1099 reported','Difference','Note'],...rows])], mine=coData().items.filter(x=>Number(x.d.slice(0,4))===y);
+  if(mine.some(x=>!Costs.isDrive(x))) files.push(sheet(`3 Costs ${y}.csv`,Costs.costRows(coData().items,y,coName))); if(mine.some(Costs.isDrive)) files.push(sheet(`4 Mileage log ${y}.csv`,Costs.mileageRows(coData().items,y,coName)));
+  const want=Costs.receiptFiles(coData().items,y,coName); let got=0;
+  for(const f of want){ try{ const r=await fetch('/api/receipt?id='+f.id); if(r.ok){ files.push({name:`Receipts/${f.name}`,day:f.name.slice(0,10),data:new Uint8Array(await r.arrayBuffer())}); got++; } }catch(e){} }
+  await saveBytesFile(`tax-${y}.zip`,coZip(files),'application/zip'); btn.disabled=false;
+  const miss=want.length-got; if(miss) fuToast(`${miss} receipt photo${miss===1?' isn’t':'s aren’t'} here yet, so ${miss===1?'it isn’t':'they aren’t'} in the ZIP.`,null);
 }
 async function coReceipts(btn){
   const want=Costs.receiptFiles(coData().items,EXP_YEAR,coName), got=[], year=EXP_YEAR; btn.disabled=true;
@@ -15895,6 +15957,8 @@ function coDraw(){
     h+=`<div class="co-foot"><label><span>All miles on your car in ${year}, work or not${y.share!=null?`: ${y.share}% was for work`:y.odometer?': less than you drove for work, so check it':' (your tax form asks)'}</span><input id="coOdo" class="numbox" type="text" inputmode="numeric" value="${y.odometer||''}" data-year="${year}"></label>
       ${y.drives?'<button type="button" class="btn tonal" data-co="csvmiles">Mileage log (CSV)</button>':''}${y.costs?'<button type="button" class="btn tonal" data-co="csvcosts">Costs (CSV)</button>':''}${mine.some(x=>x.f)?'<button type="button" class="btn tonal" data-co="zip">Receipts (ZIP)</button>':''}</div>`;
   }
+  const hm=y&&y.home;
+  h+=`<div class="co-foot co-home"><label><span>A room at home used only for work, in square feet${hm?`: ${fmt(hm.worth)} off your ${year} profit${hm.feet>300?' (300 is the most that counts)':''}`:' (each takes $5 off your taxable profit, up to 300)'}</span><input id="coHome" class="numbox" type="text" inputmode="numeric" value="${hm?hm.feet:''}" data-year="${year}"></label>${hm?`<label class="co-homem"><span>Months in ${year}</span><input id="coHomeM" class="numbox" type="text" inputmode="numeric" value="${hm.months}" data-year="${year}"></label>`:''}</div>`;
   box.innerHTML=h+'</div>';
   if(typing!=null){ const i=document.getElementById('coOdo'); if(i){ i.value=typing; i.focus({preventScroll:true}); } }
 }
@@ -15919,6 +15983,7 @@ document.addEventListener('click',e=>{
   else if(a==='csvmiles') coCsv('miles');
   else if(a==='csvcosts') coCsv('costs');
   else if(a==='zip') coReceipts(b);
+  else if(a==='pack') coPack(b);
   else if(a==='need'){ _coNeed=!_coNeed; _coShow=CO_SHOW; coDraw(); }
   else if(a==='auto'){ _coAuto=!_coAuto; coDraw(); const g=document.querySelector('#coBox [data-co="auto"]'); if(g) g.focus({preventScroll:true}); }
   else if(a==='stop') coDriveStop();
@@ -15950,7 +16015,7 @@ document.addEventListener('input',e=>{
   else if(id==='coRep'){ CO.over.every=v; coSync(); }
   else if(id==='coRec'){ CO.over.receipt=e.target.checked; coSync(); }
 });
-document.addEventListener('change',e=>{ if(e.target.id==='coFile'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
+document.addEventListener('change',e=>{ if(e.target.id==='coFile'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id==='coHome'||e.target.id==='coHomeM'){ const n=q=>(document.getElementById(q)||{value:''}).value.replace(/[^\d]/g,''), f=n('coHome'); coPost({action:'home',year:Number(e.target.dataset.year),feet:f,months:f?n('coHomeM'):''},f?'Saved.':'Cleared.'); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
 // Esc closes this box first; Tab stays inside it.
 document.addEventListener('keydown',e=>{
   if(!CO) return;
