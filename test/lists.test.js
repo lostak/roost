@@ -110,6 +110,11 @@ eq(L.sanitizeState(JSON.parse(JSON.stringify(st))), st, 'a good save is unchange
 // ---- the text ----
 eq([L.fillMsg('Hi {first}, {NAME}!  ', P[0]), L.fillMsg('', P[1]).slice(0, 7), L.telOf(P[0]), L.smsOf('Hi {first} & co', P[0]), L.smsOf('x', P[2]), L.fmtPhone('3035550101')], ['Hi Ann, Ann Adams!', 'Hi Bo, ', 'tel:+13035550101', 'sms:+13035550101?&body=Hi%20Ann%20%26%20co', '', '(303) 555-0101'], 'filled in, and ready for the phone');
 ok(!L.STARTERS.some(s => /switch|enroll|open enrollment|another plan/i.test(s.m + s.n)) && !L.STARTERS.some(s => s.r.st), 'no starter brings up switching plans or picks people who left');
+// the wishes come in their own weeks only, first in the row, to people with a number
+{ const pol = [{ client: 'DEMO, ANA', family: 'Med Supp', carrier: 'A', firstAdvance: '2024-01-10', status: 'Active' }], at = today => { const T = { clients: [{ client: 'DEMO, ANA', id: 'aaaaaaaaaaaa', name: 'Ana Demo', first: 'Ana', lines: ['Med Supp'], carriers: ['A'], policies: 1 }], reach: { 'DEMO, ANA': { phone: '3035550123' } } };
+    return L.buildLists({}, pol, { today, touch: T, clientId: () => 'aaaaaaaaaaaa', plainName: x => x, firstName: () => 'Ana' }).starters.map(x => x.n).filter(x => /^Happy/.test(x)); };
+  for (const [d, want] of [['2026-11-17', []], ['2026-11-18', ['Happy Thanksgiving']], ['2026-11-28', ['Happy Thanksgiving']], ['2026-12-09', []], ['2026-12-10', ['Happy holidays']], ['2026-12-25', ['Happy holidays']], ['2026-12-26', ['Happy New Year']], ['2027-01-15', ['Happy New Year']], ['2027-01-16', []], ['2027-07-01', []]]) eq(at(d), want, d);
+  ok(L.STARTERS.filter(x => x.w).every(x => x.r.ph === 'yes' && !/medicare|plan|call me|quote/i.test(x.m)), 'a wish sells nothing'); }
 
 // ---- the Agenda ----
 { let s = L.applyAction(null, { action: 'save', n: 'Dental' }, TODAY); const lid = s.id; s = L.applyAction(s.state, { action: 'log', id: lid, c: A, o: 'cb', on: '2027-01-05', n: 'After her trip' }, TODAY).state; s = L.applyAction(s, { action: 'log', id: lid, c: B, o: 'vm' }, TODAY).state;
@@ -188,9 +193,9 @@ if (has('mobile/build.js')) ok(/'lists\.js'/.test(rd('mobile/build.js')) && /lis
       const rule = (f, v) => page.click(`#lsRules [data-f="${f}"][data-v="${v}"]`);
       const fits = () => page.evaluate(() => $('#lsCount b').textContent);
       const boxOk = m => page.evaluate(() => { const c = document.querySelector('#lsBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('button,input,a,select,textarea')].filter(b => b.offsetParent && b.checkVisibility({ contentVisibilityAuto: true })).every(b => b.getBoundingClientRect().height >= 44); }).then(x => ok(x, m));
-      eq([await text('.ls-start b'), await text('.ls-start .ls-n')], [['Medicare, no dental or vision', 'Not heard from in a year', 'Medicare, no life cover', 'Medicare Supplement, no Part D', 'With you 5 years or more', 'One policy, room for more', 'Phone number missing'], ['2', '1', '3', '1', '1', '3', '2']], `${at}: lists to start from, with their counts`);
+      eq([await text('.ls-start b'), await text('.ls-start .ls-n')], [['Happy New Year', 'Medicare, no dental or vision', 'Not heard from in a year', 'Medicare, no life cover', 'Medicare Supplement, no Part D', 'With you 5 years or more', 'One policy, room for more', 'Phone number missing'], ['2', '2', '1', '3', '1', '1', '3', '2']], `${at}: lists to start from, with their counts`);
       // make one from a starter: the count follows every tap
-      await page.click('.ls-start'); await boxOk(`${at}: the box fits, everything is big enough to tap`);
+      await page.locator('.ls-start').nth(1).click(); await boxOk(`${at}: the box fits, everything is big enough to tap`);
       eq([await page.inputValue('#lsNameIn'), await fits(), await text('#lsRules .ls-chip.on')], ['Medicare, no dental or vision', '2', ['In force', 'Medicare Advantage', 'Part D (PDP)', 'Med Supp', 'Dental / Vision']], `${at}: started off`);
       await rule('not', 'dv'); eq(await fits(), '3', `${at}: a rule off`); await rule('has', 'dv'); eq(await fits(), '4', `${at}: another on`); await rule('not', 'dv'); eq([await fits(), await text('#lsRules [data-f="has"].on')], ['2', ['Medicare Advantage', 'Part D (PDP)', 'Med Supp']], `${at}: have and don’t have never both`);
       await page.click('.ls-more summary'); await rule('yr', '5'); eq([await fits(), await page.evaluate(() => $('.ls-more').open)], ['1', true], `${at}: more rules, still open`); await rule('yr', '5'); eq(await fits(), '2', `${at}: tapped again, off`);

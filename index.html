@@ -1148,6 +1148,37 @@ body.cm-on{overflow:hidden}
 .cg-goal input{width:96px}
 .cm-week{margin:0;font-size:14.5px;font-weight:600}
 /* ==== call mode: end ==== */
+/* ==== your year: begin (the same in Roost and HiStak; the parity golden holds it) ==== */
+body.ys-on{overflow:hidden}
+.ys-bg{position:fixed;inset:0;z-index:92;display:flex;justify-content:center;align-items:flex-start;overflow:auto;color:#fff;background:linear-gradient(160deg,#06343a,#0c5b57);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.ys-policies{background:linear-gradient(160deg,#1d2a6b,#3a3a9c)}.ys-pay{background:linear-gradient(160deg,#0b4a2f,#12693f)}.ys-book{background:linear-gradient(160deg,#4b2160,#6d2f7a)}
+.ys-carriers{background:linear-gradient(160deg,#5b2a16,#81401c)}.ys-people{background:linear-gradient(160deg,#6a1f3d,#8c2f4f)}.ys-calls{background:linear-gradient(160deg,#123f63,#1a5b86)}
+.ys{width:min(520px,100%);min-height:100%;display:flex;flex-direction:column;padding:14px 20px 18px;box-sizing:border-box}
+.ys-top{display:flex;align-items:center;gap:12px}
+.ys-prog{flex:1;display:flex;gap:4px}.ys-prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}.ys-prog i.on{background:#fff}
+.ys button{min-height:48px;padding:0 20px;border-radius:24px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.ys button:disabled{visibility:hidden}.ys button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ys .ys-x{flex:none;width:48px;padding:0;border:0;font-size:18px}
+.ys-page{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:18px 0;outline:none!important}
+.ys-page>*{flex:none;animation:ysIn .45s both}.ys-page>:nth-child(3){animation-delay:.06s}.ys-page>:nth-child(n+4){animation-delay:.14s}
+@keyframes ysIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ys-n{margin:0;font-size:13px;opacity:.85}
+.ys-big{margin:0;font-size:clamp(56px,20vw,104px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff;overflow-wrap:anywhere}
+.ys-big.long{font-size:clamp(36px,11vw,60px);letter-spacing:-.02em}
+.ys-unit{margin:0 0 6px;font-size:22px;line-height:1.25;font-weight:600}
+.ys-say{margin:0;font-size:16.5px;line-height:1.5}.ys-say.small{font-size:13.5px;opacity:.9}
+.ys-bars{width:100%;margin-top:14px}.ys-bars rect{fill:rgba(255,255,255,.55)}.ys-bars rect.b{fill:#fff}.ys-bars rect.o{fill:rgba(255,255,255,.22)}.ys-bars text{fill:#fff;font-size:10px;text-anchor:middle}
+.ys-cars{display:grid;gap:14px;margin-top:10px}.ys-cars div{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:16px}
+.ys-cars progress{grid-column:1/-1;width:100%;height:10px;border:0;border-radius:5px;overflow:hidden;appearance:none;-webkit-appearance:none;background:rgba(255,255,255,.22)}
+.ys-cars progress::-webkit-progress-bar{background:rgba(255,255,255,.22)}.ys-cars progress::-webkit-progress-value{background:#fff}.ys-cars progress::-moz-progress-bar{background:#fff}
+.ys-foot{display:flex;justify-content:space-between;gap:12px}.ys .ys-foot button{min-width:120px}.ys .go{background:#fff;color:#10302f;border-color:#fff}
+.ys-do{display:grid;gap:10px;margin-top:12px}.ys-do label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px}.ys-do input{width:22px;height:22px;accent-color:#fff}
+@media(prefers-reduced-motion:reduce){.ys-page>*{animation:none}}
+@media(max-height:560px){.ys-big{font-size:48px}.ys-big.long{font-size:36px}}
+/* on its side: the words beside the picture, and the buttons always in reach */
+@media(max-height:560px) and (min-width:640px){.ys{width:min(860px,100%)}.ys-page{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:6px 28px}.ys-page>*{grid-column:1}.ys-page>.ys-bars,.ys-page>.ys-cars,.ys-page>.ys-do{grid-column:2;grid-row:1/span 6;align-self:center;margin:0}}
+/* ==== your year: end ==== */
 /* ==== to-dos: begin (todos.js; the same in Roost and HiStak) ==== */
 .td-bg{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .td-card{width:min(480px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;background:var(--surface,var(--bg));color:var(--on-surface);box-shadow:0 18px 60px rgba(0,0,0,.35)}
@@ -3051,6 +3082,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .appbar>#holderWrap{flex:1 1 0;min-width:0;justify-content:flex-end}
   #holderWrap .holderbtn{min-width:0}
 }
+/* Between a phone and a desktop (a phone on its side, a tablet, a narrow window): the buttons with words lose them, or the
+   bar is wider than the screen and the whole page slides sideways (test/yearstory.test.js holds both apps to it) */
+@media (min-width:641px) and (max-width:1180px){
+  .appbar{flex-wrap:wrap;gap:8px}
+  .appbar .btlabel,.appbar .cmdk-trigger kbd,.appbar #meta{display:none}
+  .appbar .btn{padding:8px 12px;white-space:nowrap}
+}
 @media (max-width:360px){
   .appbar{column-gap:4px}
   .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px;min-width:34px}
@@ -3476,6 +3514,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <button class="wel-cta" onclick="gotoView('overview')">Open the full dashboard &rarr;</button>
         </div>
         <a class="wel-change" id="welChange" href="#/changes" hidden><span class="wc-badge" id="welChangeBadge"></span><span class="wc-text" id="welChangeText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
+        <a class="wel-change" id="welYear" href="#" data-ys="open" hidden><span class="wc-badge" aria-hidden="true">&#10038;</span><span class="wc-text" id="welYearText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
         <div class="wel-sectlab" id="welAgLab" hidden>The week ahead</div>
         <div class="card wel-ag" id="welAg" hidden></div>
         <div class="wel-sectlab" id="welNcLab" hidden>New clients</div>
@@ -4502,6 +4541,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <button id="yeNext" type="button" aria-label="Next year">&#8250;</button>
           </div>
           <div class="mon-acts">
+            <button class="btn tonal" id="yeStoryBtn" type="button" data-ys="open" title="The year, one thing at a time, and a picture to keep"><span aria-hidden="true">&#10038;</span> The year&rsquo;s story</button>
             <button class="btn tonal" id="yePrintBtn" onclick="printYearEnd()" title="Print this report, or save it as a PDF"><span>&#9113;</span> Print / PDF</button>
             <button class="btn ghost" id="yeCsvBtn" onclick="exportYearEndCsv()" title="Download this year as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
           </div>
@@ -6111,6 +6151,7 @@ function render(){
   renderOnboarding();
   renderWelcome();
   renderHomeChange();
+  ysHome();
   applyMaturityNotes();
   if(DATA&&DATA.dev_unlocked&&!_devUnlocked)_setDevLock(true);   // restore persisted dev mode
   // Home first: on Home the other views fill in the background a few at a time, so Home shows at once
@@ -15547,6 +15588,111 @@ async function aiAsk(){
   chat.scrollTop=chat.scrollHeight;
 }
 (function(){const a=document.querySelector('#nav a[data-view="insights"]'); if(a)a.addEventListener('click',loadInsights);})();
+
+// ================= YOUR YEAR =================
+// The year's work told one thing at a time (policies, pay, what the book pays by itself, carriers, people, calls), full
+// screen, and a picture of it to keep or send: no client in it, and no money unless it's asked for. ysBuild() works it all
+// out from what the statements say (test/yearstory.test.js); a year is compared with the same stretch of the year before,
+// and only when the statements go back far enough. The same block in Roost and HiStak (the parity golden holds it).
+const YS_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function ysYear(today){ return Number(today.slice(0,4))-(today.slice(5,7)==='01'?1:0); }   // in January, the year that just ended
+function ysBuild(D,today,year){
+  const series=(D&&D.series)||[], own=series.filter(s=>s.year===year&&s.date<=today).sort((a,b)=>a.date<b.date?-1:1); if(!own.length) return null;
+  const last=own[own.length-1].date, done=today.slice(0,4)>String(year), upTo=done?`${year-1}-12-31`:`${year-1}${last.slice(4)}`;
+  const first=series.reduce((m,s)=>s.date<m?s.date:m,'9999'), fair=first<=`${year-1}-01-31`, before=fair?series.filter(s=>s.year===year-1&&s.date<=upTo):[];
+  const sum=(rows,k)=>rows.reduce((t,s)=>t+(Number(s[k])||0),0), per=(rows,k)=>YS_MONTHS.map((_,i)=>sum(rows.filter(s=>Number(s.date.slice(5,7))===i+1),k));
+  const top=a=>{ const m=Math.max(...a); return m>0?{month:YS_MONTHS[a.indexOf(m)],n:m}:null; };
+  const wrote=per(own,'enrollments'), net=per(own,'net'), res=per(own,'residual'), resB=per(series.filter(s=>s.year===year-1),'residual');
+  // what the book pays by itself: the last three whole months with pay, against the same three a year before
+  const end=done?12:Number(last.slice(0,4))<Number(today.slice(0,4))||last.slice(5,7)<today.slice(5,7)?Number(last.slice(5,7)):Number(last.slice(5,7))-1, idx=[end-3,end-2,end-1], avg=a=>idx.reduce((t,i)=>t+a[i],0)/3;
+  const book=end>=3&&avg(res)>0?{month:avg(res),before:first<=`${year-1}-${String(end-2).padStart(2,'0')}-01`&&avg(resB)>0?avg(resB):null,from:YS_MONTHS[end-3],to:YS_MONTHS[end-1],bars:res.slice(0,end),old:resB.slice(0,end)}:null;
+  const cars=((D.new_by_carrier)||[]).map(c=>({n:c.carrier,v:Number(c[year])||0})).filter(c=>c.v>0).sort((a,b)=>b.v-a.v), carSum=cars.reduce((t,c)=>t+c.v,0);
+  const people=((D.lists)||{}).people||[], y2=String(year).slice(2), calls=((((D.todos)||{}).calls)||{}).list||[], mine=calls.filter(c=>c.slice(0,2)===y2), out=k=>mine.filter(c=>c.slice(-1)===k).length;
+  return {year,done,last,first:own[0].date,statements:own.length,
+    policies:{n:sum(own,'enrollments'),before:before.length?sum(before,'enrollments'):null,bars:wrote,best:top(wrote)},
+    pay:{net:sum(own,'net'),advances:sum(own,'advances'),residual:sum(own,'residual'),back:sum(own,'chargebacks'),before:before.length?sum(before,'net'):null,bars:net,best:top(net)},
+    book, carriers:cars.slice(0,4).map(c=>({n:c.n,v:c.v,share:Math.round(c.v/carSum*100)})),
+    people:{fresh:people.filter(p=>p.s&&p.s.slice(0,4)===String(year)&&p.s>first).length,now:people.filter(p=>p.on).length},
+    calls:mine.length>=20?{made:mine.length,reached:out('a')+out('r'),appts:out('a'),since:`20${mine[0].slice(0,2)}-${mine[0].slice(2,4)}-${mine[0].slice(4,6)}`}:null};
+}
+const ysNum=n=>Math.round(n).toLocaleString('en-US'), ysMany=(n,one,many)=>`${ysNum(n)} ${n===1?one:many}`;
+// "12% more than by the same day in 2025", or nothing when there's no fair year to hold it against
+function ysAgainst(n,before,Y){
+  if(!(before>0)) return ''; const p=Math.round((n-before)/before*100), when=Y.done?`in ${Y.year-1}`:`by the same day in ${Y.year-1}`;
+  return p===0?`About the same as ${when}.`:`<b>${Math.abs(p)}% ${p>0?'more':'less'}</b> than ${when}.`;
+}
+function ysBars(a,o){
+  const W=320, w=W/a.length, top=Math.max(1,...a,...((o&&o.old)||[])), h=n=>Math.max(n>0?3:0,Math.round(96*Math.max(0,n)/top)), best=a.indexOf(Math.max(...a));
+  return `<svg class="ys-bars" viewBox="0 0 ${W} 118" role="img" aria-label="${o.label}: ${a.map((n,i)=>`${YS_MONTHS[i].slice(0,3)} ${o.money?fmt0(n):ysNum(n)}`).join(', ')}">`
+    +a.map((n,i)=>(o.old&&o.old[i]>0?`<rect class="o" x="${(i*w+w*.1).toFixed(1)}" y="${98-h(o.old[i])}" width="${(w*.8).toFixed(1)}" height="${h(o.old[i])}" rx="3"/>`:'')
+      +`<rect class="${i===best?'b':''}" x="${(i*w+w*(o.old?.28:.14)).toFixed(1)}" y="${98-h(n)}" width="${(w*(o.old?.44:.72)).toFixed(1)}" height="${h(n)}" rx="3"/><text x="${(i*w+w/2).toFixed(1)}" y="114">${YS_MONTHS[i][0]}</text>`).join('')+'</svg>';
+}
+// the pages: { k: name, big, unit, say: [lines], art }
+function ysPages(Y){
+  const P=[], add=(k,big,unit,say,art)=>P.push({k,big,unit,say:say.filter(Boolean),art:art||''}), p=Y.policies, m=Y.pay, b=Y.book;
+  add('start',String(Y.year),Y.done?'Your year':'Your year so far',[`${ysMany(Y.statements,'statement','statements')}, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}.`]);
+  if(p.n>0) add('policies',ysNum(p.n),p.n===1?'policy written':'policies written',[ysAgainst(p.n,p.before,Y),p.best?`Best month: <b>${p.best.month}</b>, with ${ysNum(p.best.n)}.`:''],ysBars(p.bars,{label:'Policies a month'}));
+  add('pay',fmt0(m.net),'earned',[ysAgainst(m.net,m.before,Y),`${fmt0(m.advances)} from new policies, ${fmt0(m.residual)} from the ones you already had${m.back<0?`, and ${fmt0(-m.back)} taken back`:''}.`,m.best?`Best month: <b>${m.best.month}</b>, ${fmt0(m.best.n)}.`:''],ysBars(m.bars,{label:'Earned a month',money:true}));
+  if(b) add('book',fmt0(b.month),'a month, without a sale',[`What your book paid by itself, ${b.from} to ${b.to} on average.`,b.before?`A year before it was ${fmt0(b.before)}${b.month>b.before?`: <b>${fmt0(b.month-b.before)} a month more</b>.`:'.'}`:''],ysBars(b.bars,{label:'Residual a month',money:true,old:b.before?b.old:null}));
+  if(Y.carriers.length>1) add('carriers',esc(Y.carriers[0].n),`${Y.carriers[0].share}% of your new commission`,[],`<div class="ys-cars">${Y.carriers.map(c=>`<div><span>${esc(c.n)}</span><b>${c.share}%</b><progress max="100" value="${c.share}" aria-hidden="true"></progress></div>`).join('')}</div>`);
+  if(Y.people.now>0) add('people',ysNum(Y.people.fresh||Y.people.now),Y.people.fresh?(Y.people.fresh===1?'person became your client':'people became your clients'):'people count on you',[Y.people.fresh?`${ysMany(Y.people.now,'person counts','people count')} on you now.`:'']);
+  if(Y.calls) add('calls',ysNum(Y.calls.made),'calls in Call mode',[`${ysMany(Y.calls.reached,'person','people')} reached${Y.calls.appts?`, ${ysMany(Y.calls.appts,'appointment','appointments')} set`:''}, since ${fmtDate(Y.calls.since)}.`]);
+  add('end',Y.done?`${Y.year+1}`:'To be continued',Y.done?'is yours to write':`${Y.year} isn’t over yet`,[]); return P;
+}
+let YS=null;
+function ysOpen(year){
+  const y=Number(year)||ysYear(isoToday()), Y=ysBuild(DATA,isoToday(),y); if(!Y){ fuToast(`No statements from ${y} yet.`,null); return; }
+  ysClose(true); YS={Y,P:ysPages(Y),i:0,money:false,back:document.activeElement};
+  const bg=document.createElement('div'); bg.id='ysBg'; bg.className='ys-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-label',`Your ${Y.year}`);
+  document.body.appendChild(bg); document.body.classList.add('ys-on'); ysDraw();
+}
+function ysClose(quiet){ const bg=document.getElementById('ysBg'), b=YS&&YS.back; YS=null; if(bg) bg.remove(); document.body.classList.remove('ys-on'); if(!quiet&&b&&b.isConnected) b.focus({preventScroll:true}); }
+function ysDraw(){
+  const bg=document.getElementById('ysBg'), {P,i,Y}=YS, p=P[i], end=i===P.length-1, long=p.big.length>9;
+  bg.className=`ys-bg ys-${p.k}`;
+  bg.innerHTML=`<div class="ys"><div class="ys-top"><div class="ys-prog" aria-hidden="true">${P.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><button type="button" class="ys-x" data-ys="close" aria-label="Close">&#10005;</button></div>
+    <div class="ys-page" id="ysPage" tabindex="-1" aria-live="polite"><p class="ys-n">${i+1} of ${P.length}</p><h2 class="ys-big${long?' long':''}">${p.big}</h2><p class="ys-unit">${p.unit}</p>${p.say.map(x=>`<p class="ys-say">${x}</p>`).join('')}${p.art}${end?ysEnd(Y):''}</div>
+    <div class="ys-foot"><button type="button" data-ys="prev"${i?'':' disabled'}>Back</button><button type="button" class="go" data-ys="${end?'close':'next'}">${end?'Done':'Next'}</button></div></div>`;
+  document.getElementById('ysPage').focus({preventScroll:true});
+}
+function ysEnd(Y){ return `<div class="ys-do"><button type="button" data-ys="goal">Set a goal for ${Y.done?Y.year+1:Number(Y.year)+(isoToday().slice(5,7)==='12'?1:0)}</button><button type="button" data-ys="pic">Save it as a picture</button><label><input type="checkbox" id="ysMoney"${YS.money?' checked':''}> With the money in it</label></div><p class="ys-say small">The picture has no client in it.</p>`; }
+function ysGo(d){ const n=YS.i+d; if(n<0||n>=YS.P.length) return; YS.i=n; ysDraw(); }
+// what the picture says: [number, words], the most telling first
+function ysFacts(Y,money){
+  const F=[]; if(Y.policies.n>0) F.push([ysNum(Y.policies.n),Y.policies.n===1?'policy written':'policies written']);
+  if(money){ F.push([fmt0(Y.pay.net),'earned']); if(Y.book) F.push([fmt0(Y.book.month),'a month from the book']); }
+  if(Y.people.fresh) F.push([ysNum(Y.people.fresh),Y.people.fresh===1?'new client':'new clients']); if(Y.people.now) F.push([ysNum(Y.people.now),'people looked after']);
+  if(Y.calls) F.push([ysNum(Y.calls.made),'calls made']); if(!money&&Y.policies.best) F.push([Y.policies.best.month,'best month']); return F.slice(0,5);
+}
+function ysPicture(Y,money){
+  const c=document.createElement('canvas'), W=c.width=1080, H=c.height=1350, x=c.getContext('2d'), F=ysFacts(Y,money), font='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  const g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#06343a'); g.addColorStop(1,'#0c5b57'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  const top=Math.max(1,...Y.policies.bars), w=(W-160)/12; Y.policies.bars.forEach((n,i)=>{ x.fillStyle='rgba(255,255,255,.12)'; const h=n>0?20+140*n/top:6; x.fillRect(80+i*w+8,H-80-h,w-16,h); });
+  x.fillStyle='#8ff0e2'; x.font=`600 44px ${font}`; x.fillText('My year',80,130); x.fillStyle='#fff'; x.font=`800 190px ${font}`; x.fillText(String(Y.year),70,300);
+  F.forEach(([n,t],i)=>{ const y=440+i*148; x.fillStyle='#fff'; x.font=`800 84px ${font}`; x.fillText(n,80,y,W-160); x.fillStyle='#b9ece6'; x.font=`500 40px ${font}`; x.fillText(t,80,y+50,W-160); });
+  return c;
+}
+async function ysSave(){
+  const Y=YS&&YS.Y; if(!Y) return; const c=ysPicture(Y,YS.money), b=await new Promise(ok=>c.toBlob(ok,'image/png')); if(!b) return;
+  await saveBytesFile(`my-${Y.year}.png`,new Uint8Array(await b.arrayBuffer()),'image/png');
+}
+// Home says it's there from the middle of December to the end of January
+function ysHome(){
+  const a=document.getElementById('welYear'); if(!a) return; const t=isoToday(), md=t.slice(5), y=ysYear(t), on=(md>='12-15'||md<='01-31')&&!!DATA&&(DATA.series||[]).some(s=>s.year===y);
+  a.hidden=!on; if(on){ a.dataset.y=y; document.getElementById('welYearText').innerHTML=`<b>Your ${y}${ysBuild(DATA,t,y).done?'':' so far'}</b>: what you wrote, what it paid, who you helped.`; }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-ys]'); if(!b){ return; } const a=b.dataset.ys;
+  if(a==='open'){ e.preventDefault(); ysOpen(b.dataset.y||(typeof _yeYear!=='undefined'&&_yeYear)); return; } if(!YS) return;
+  if(a==='close') ysClose(); else if(a==='next') ysGo(1); else if(a==='prev') ysGo(-1); else if(a==='pic') ysSave(); else if(a==='goal'){ ysClose(true); gotoView('goals'); }
+});
+document.addEventListener('change',e=>{ if(e.target.id==='ysMoney'&&YS) YS.money=e.target.checked; });
+window.addEventListener('keydown',e=>{ if(!YS) return; const k=e.key;
+  if(k==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); ysClose(); } else if(k==='ArrowRight'){ e.preventDefault(); ysGo(1); } else if(k==='ArrowLeft'){ e.preventDefault(); ysGo(-1); }
+  else if(k==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('ysBg'),e); } },true);
+{ let x0=null,y0=0; document.addEventListener('touchstart',e=>{ x0=YS&&e.touches.length===1?e.touches[0].clientX:null; y0=x0===null?0:e.touches[0].clientY; },{passive:true});
+  document.addEventListener('touchend',e=>{ if(!YS||x0===null) return; const t=e.changedTouches[0], dx=t.clientX-x0; x0=null; if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(t.clientY-y0)) ysGo(dx<0?1:-1); },{passive:true}); }
+// ================= YOUR YEAR end =================
 
 // ================= TO-DOS =================
 // The agent's own to-dos (DATA.todos, from todos.js: the same file reads what's typed here and keeps the list on the

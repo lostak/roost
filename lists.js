@@ -285,7 +285,14 @@
   const fmtPhone = p => (digits(p) ? `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}` : '');
 
   // ---- lists to start from: only the ones someone in this book fits are offered ----
+  // w: only between these days of the year (month and day; it may run over New Year). A wish asks for nothing and names no
+  // plan, so it isn't marketing; there is none for the January to March enrollment period, which can't be advertised
+  // (42 CFR 422.2263).
+  const inWindow = (w, today) => { const d = today.slice(5); return !w || (w[0] <= w[1] ? d >= w[0] && d <= w[1] : d >= w[0] || d <= w[1]); };
   const STARTERS = [
+    { n: 'Happy New Year', w: ['12-26', '01-15'], r: { ph: 'yes' }, m: 'Happy New Year, {first}! I hope it’s a healthy and happy one. Thank you for letting me look after your coverage. If you ever need anything, just call.' },
+    { n: 'Happy holidays', w: ['12-10', '12-25'], r: { ph: 'yes' }, m: 'Happy holidays, {first}! Thank you for letting me look after your coverage this year. I hope you have a wonderful time with the people you love.' },
+    { n: 'Happy Thanksgiving', w: ['11-18', '11-28'], r: { ph: 'yes' }, m: 'Happy Thanksgiving, {first}! I’m thankful for clients like you. I hope you have a wonderful day.' },
     { n: 'Medicare, no dental or vision', r: { has: ['ma', 'pdp', 'ms'], not: ['dv'] }, m: 'Hi {first}, I was looking over your coverage and wanted to ask you about dental and vision. When is a good time for a quick call?' },
     { n: 'Not heard from in a year', r: { q: 12 }, m: 'Hi {first}, it’s been a while, so I wanted to check in. How are you doing? If anything has changed, I’m here to help.' },
     { n: 'Medicare, no life cover', r: { has: ['ma', 'pdp', 'ms'], not: ['life'] }, m: 'Hi {first}, I was looking over your coverage and had a question about final expenses. When is a good time for a quick call?' },
@@ -337,7 +344,7 @@
     for (const l of st.l) for (const r of work(l, people, today).rows)
       if (r.back && r.status !== 'done') agenda.push({ ref: `${l.id}${r.p.id}`, date: r.due, title: `Call ${r.p.name} back`, detail: r.last.n ? `${l.n}: ${r.last.n}` : l.n, src: `${l.id}:${r.p.id}` });
     return { today, people, lists: st.l, labels, agenda, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
-      starters: STARTERS.map(s => Object.assign({ count: people.filter(p => fits(p, s.r, today)).length }, s)).filter(s => s.count > 0),
+      starters: STARTERS.filter(s => inWindow(s.w, today)).map(s => Object.assign({ count: people.filter(p => fits(p, s.r, today)).length }, s)).filter(s => s.count > 0),
       carriers: uniq(people.flatMap(p => p.c)).sort() };
   }
 
