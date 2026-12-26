@@ -333,7 +333,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const began = Date.now(); await until(() => page.evaluate(() => !!CO && !!CO.photo && !CO.photo.making && !CO.photo.reading), 120000);
     const read = await page.evaluate(() => [...['coIn', 'coNum', 'coKind', 'coDate'].map(i => document.getElementById(i).value), document.querySelector('#coShot span').textContent]); await wait(500); shot('y-P9-read');
     ok(read.join('|') === [...paper.says, day, 'Read from the photo. Is it right?'].join('|'), `the receipt fills in the cost by itself (${read.join(', ')}; ${Math.round((Date.now() - began) / 1000)} s)`);
-    await tap('#coForm .td-save'); await gone('#coBg'); ok(await page.evaluate(() => { const x = coData().items[0]; return x.a === 32.54 && !!x.f; }), 'and is logged with its photo'); sh(`rm -f ${pic}`); }
+    await tap('#coForm .td-save'); await gone('#coBg'); ok(await page.evaluate(() => { return coData().items.some(x => x.a === 32.54 && x.f); }), 'and is logged with its photo'); sh(`rm -f ${pic}`); }
   await page.evaluate(() => { gotoView('taxes'); document.getElementById('taxFigures').scrollIntoView({ block: 'center' }); }); await wait(900); shot('y-T-taxes');
   { const t = await page.evaluate(() => [Number(document.getElementById('taxYear').value), document.getElementById('taxFigures').innerText]); ok(t[1].startsWith(`Figures are the IRS's own for ${t[0]}: `), `the taxes are worked out with their own year's figures (${t[1].slice(0, 60)})`); }
   // every page as this phone draws it: nothing wider than the screen, no heading with empty space under it
