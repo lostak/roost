@@ -65,6 +65,11 @@ for (const f of ['index.html', 'app.js']) { const at = path.join(__dirname, '..'
       await p.click('#uploadResults .btn'); await done(); eq((await says()).slice(0, 1).concat((await says())[2]), ['Dialer Demo', d], `${at}: and read`); ok(await p.evaluate(() => !document.querySelector('#uploadModal.open') && document.getElementById('view-expenses').classList.contains('active')), `${at}: in the box for a cost`); await shut();
       eq(out.filter(u => !/\/api\/receipt/.test(u)), [], `${at}: nothing left for another site`);
 
+      // a photo that won't open the first time (only in the phone's cloud, or just saved) opens the second; one that never does says so
+      const slow = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 90; c.getContext('2d').fillRect(0, 0, 60, 90); const b = await new Promise(k => c.toBlob(k)), from = no => { const f = new File([b], 'a.png', { type: b.type }), read = f.arrayBuffer.bind(f); let n = 0; f.arrayBuffer = () => ++n <= no ? Promise.reject(new DOMException('gone', 'NotReadableError')) : read(); return f; };
+        const good = await coShotMake(from(1)), bad = await coShotMake(from(9)).catch(e => e.message); return [good.c.width, good.c.height, good.jpeg.length > 100, bad]; });
+      eq(slow, [60, 90, true, 'That one couldn’t be opened. Pick it again.'], `${at}: a photo that opens late`);
+
       // text a PDF maps to signs in its own way (every letter with an empty one before it)
       if (!touch) { const { makePdf } = require('./fixtures/statements.js'), two = await p.evaluate(async b => (await coPdf(new File([Uint8Array.from(atob(b), x => x.charCodeAt(0))], 'a.pdf'))).rows, makePdf([[{ t: 'Total', x: 60, y: 500, size: 12 }, { t: '$89.00', x: 420, y: 500, size: 12 }]]).toString('base64')); eq(two, ['Total  $89.00'], 'empty signs between the letters go'); }
       // every mailed receipt in the list, through the file and back: the same as from its lines

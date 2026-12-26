@@ -15545,8 +15545,13 @@ async function coShotGet(){   // the photo a cost already has
   catch(e){ p.no=/^[A-Z].*\.$/.test(e.message)?e.message:'The photo can’t be shown right now.'; }
   if(CO===mine&&CO.photo===p) coSync(); else if(p.url) URL.revokeObjectURL(p.url);
 }
-async function coShotMake(file){
-  const pdf=/^%PDF-/m.test(await file.slice(0,1024).text())?await coPdf(file):null;
+// The whole file is taken in first: a photo that is only in a phone's cloud, or was saved a moment ago, can fail to open the
+// first time it's asked for.
+async function coShotBytes(file){
+  for(let i=0;;i++){ try{ return new Blob([await file.arrayBuffer()],{type:file.type}); }catch(e){ if(i===2) throw new Error('That one couldn’t be opened. Pick it again.'); await new Promise(ok=>setTimeout(ok,400*(i+1))); } }
+}
+async function coShotMake(pick){
+  const file=await coShotBytes(pick), pdf=/^%PDF-/m.test(await file.slice(0,1024).text())?await coPdf(file):null;
   let img=pdf&&pdf.sheet; try{ img=img||await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); }
   const k=Math.min(1,Math.sqrt(2.2e6/(img.width*img.height)),3200/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable
   const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
