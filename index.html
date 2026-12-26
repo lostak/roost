@@ -2198,8 +2198,8 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
   .layout{display:block;min-height:0}
   .nav{position:fixed;top:0;left:0;height:100dvh;width:264px;max-width:84vw;flex-basis:auto;z-index:60;
     background:var(--surface-1);box-shadow:2px 0 18px rgba(0,0,0,.28);padding:18px 12px;
-    transform:translateX(-100%);transition:transform .22s ease}
-  body.nav-open .nav{transform:none}
+    transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}   /* closed: no shadow along the edge, nothing to tab into */
+  body.nav-open .nav{transform:none;visibility:visible;transition:transform .22s ease}
   .nav .lbl{display:inline}
   .navgroup-header{display:flex}
   .navgroup-items{margin:2px 0 8px 8px;padding-left:6px;border-left:1px solid var(--outline-var)}
@@ -2286,8 +2286,8 @@ body.dark[data-accent="amber"]{--accent:#e0912f;--accent-2:#e86a9a;--accent-3:#d
 /* back-to-top (mobile) */
 #toTop{position:fixed;right:16px;bottom:16px;z-index:55;width:46px;height:46px;border-radius:50%;border:none;
   background:var(--grad-brand);color:#fff;font-size:22px;line-height:1;box-shadow:var(--glow);cursor:pointer;
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-#toTop.show{opacity:1;pointer-events:auto;transform:none}
+  opacity:0;pointer-events:none;transform:translateY(8px);visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .3s}
+#toTop.show{opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto;transform:none}
 @media(min-width:641px){#toTop{display:none!important}}
 /* Base surface lives on BODY (which carries the .dark class), so it's theme-aware. The aurora
    sits just above it (z-index:0) and below the app content (.appbar/.layout are positioned above). */
@@ -2595,8 +2595,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fu-empty p{margin:6px 0 0}
 .fu-toast{position:fixed;left:50%;bottom:22px;z-index:80;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;
   border-radius:14px;background:#1f2a2b;color:#fff;font-size:14px;box-shadow:var(--shadow-2);
-  opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .18s,transform .18s}
-.fu-toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  opacity:0;pointer-events:none;transform:translate(-50%,12px);visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .3s}
+.fu-toast.show{opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto;transform:translate(-50%,0)}
 .fu-toast .btn.ghost{color:#8fe3dc;padding:6px 12px}
 .fu-toast.no-undo .btn.ghost{display:none}
 @media(max-width:640px){

@@ -138,7 +138,6 @@ class MainActivity : AppCompatActivity() {
         })
         if (savedInstanceState == null) wanted = intent?.getStringExtra(DayWidget.OPEN)
         web.loadUrl("$origin/assets/www/index.html")
-        Updater.check(this)
     }
 
     /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "calls", "ask". The page takes it once its data is there. */
@@ -148,10 +147,10 @@ class MainActivity : AppCompatActivity() {
         wanted = intent.getStringExtra(DayWidget.OPEN) ?: return
         js("window.__roostOpen && window.__roostOpen()")
     }
-    override fun onStart() { super.onStart(); Updater.onScreen = true }
+    override fun onStart() { super.onStart(); Updater.shown(this) }
     /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
     override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
-    override fun onStop() { Updater.onScreen = false; Updater.installIfReady(this); super.onStop() }
+    override fun onStop() { Updater.hidden(this); super.onStop() }
 
     private var firstLoad = true
     private var lastAutoSync = 0L

@@ -246,8 +246,10 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(await tapText(/^From the home screen$/, 10000) && await inRoost() && await tdHas('From the home screen'), 'a tap on it opens that to-do'); await page.evaluate(() => tdClose());
   await home(); sh(`am kill ${PKG}`); await wait(1500); ok(await tapText(/^From the home screen$/, 10000) && await inRoost(), 'with Roost closed the row opens it'); await again(new Error('Target closed')); ok(await until(() => page.evaluate(() => (document.getElementById('tdIn') || {}).value === 'From the home screen'), 40000), 'at that to-do'); shot('y-8-cold');
   await page.evaluate(() => tdClose()); sh('cmd uimode night yes'); await home(); shot('y-9-widget-dark'); sh('cmd uimode night no'); await wait(1500);
-  // the way the launcher opens an icon's shortcut (a new task, the old one cleared): the page starts afresh
-  sh(`am start -a android.intent.action.VIEW -f 0x1000C000 -n ${PKG}/.MainActivity --es open ask`); await wait(1500); await again(new Error('Target closed')); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
+  // the icon's shortcuts: with Roost open the same page goes there; closed, the way the launcher does it (a new task)
+  sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open ask`); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
+  await home(); sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -a android.intent.action.VIEW -f 0x1000C000 -n ${PKG}/.MainActivity --es open calls`); await inRoost(); await again(new Error('Target closed'));
+  ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-lists'), 30000), 'and with Roost closed its Call lists'); await wait(800);
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
 
@@ -261,6 +263,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const old = path.join(__dirname, 'apks', 'old.apk');
   adb('uninstall', PKG); adb('install', old); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
   ok(version() === 1, 'an old Roost (version 1) is on the phone');
+  // the test phone sometimes has Wi-Fi without the internet behind it: that isn't Roost's to pass or fail
+  for (let i = 0; i < 4 && !await until(() => /VALIDATED/.test(sh('dumpsys connectivity | grep "NetworkAgentInfo{" || true')), 20000); i++) { console.log('the test phone has no internet; Wi-Fi off and on'); sh('svc wifi disable; svc data disable'); await wait(3000); sh('svc wifi enable; svc data enable'); }
   sh(`am start -W -n ${PKG}/.MainActivity`);
   ok(await tapText(/^install$/i, 90000), 'Roost offers the new version'); await wait(2500); shot('u-android-asks');
   await tapText(/^(update|install)$/i, 30000);
