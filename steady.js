@@ -59,9 +59,16 @@
   const nap = ms => new Promise(done => { const t = setTimeout(done, ms); waking = () => { clearTimeout(t); done(); }; });
   const down = r => r.status === 502 || r.status === 503 || r.status === 504;   // the server is starting again behind its proxy
 
+  // above the keyboard, which covers the page's bottom without making the page shorter
+  function place() { const v = root.visualViewport; if (bar) bar.style.setProperty('--kb', (v ? Math.max(0, Math.round(innerHeight - v.offsetTop - v.height)) : 0) + 'px'); }
+  if (root.visualViewport) { visualViewport.addEventListener('resize', place); visualViewport.addEventListener('scroll', place); }
+  const waits = s => s.tries > 0 || s.slow;   // found nobody, or has been asking for a while
   function show() {
-    const late = line.filter(s => s.tries > 0).length;
+    const late = line.some(waits);
+    // a sheet whose save is on its way stands still: what's changed in it now would be saved as a second one
+    for (const e of document.querySelectorAll('[data-waits]')) { e.inert = false; e.removeAttribute('data-waits'); }
     if (!late) { if (bar) { bar.remove(); bar = null; } return; }
+    for (const e of document.querySelectorAll('[aria-modal="true"]')) if (e.getClientRects().length) { e.inert = true; e.setAttribute('data-waits', ''); }
     if (!bar) {
       bar = document.createElement('div'); bar.id = 'steadyBar'; bar.setAttribute('role', 'status'); bar.setAttribute('aria-busy', 'true');   // aria-busy: fresh.js leaves the page alone meanwhile
       const p = document.createElement('span'), b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.textContent = 'Don\u2019t save';
@@ -70,14 +77,15 @@
     }
     const n = line.length, t = (n === 1 ? '1 change isn\u2019t' : n + ' changes aren\u2019t') + ' saved yet' + (navigator.onLine === false ? ': no connection' : '') + '. Keep this page open, ' + (n === 1 ? 'it goes' : 'they go') + ' through by ' + (n === 1 ? 'itself.' : 'themselves.');
     if (bar.firstChild.textContent !== t) bar.firstChild.textContent = t;
+    place();
   }
   async function run() {
     if (running) return; running = true;
     while (line.length) {
       const s = line[0]; let r = null;
-      const gone = new AbortController(), clock = setTimeout(() => gone.abort(), 25e3);   // a dead spot can leave a request hanging for minutes
+      const gone = new AbortController(), clock = setTimeout(() => gone.abort(), 25e3), slow = setTimeout(() => { s.slow = true; show(); }, 4e3);   // a dead spot can leave a request hanging for minutes
       try { r = await send(s.url, Object.assign({ signal: gone.signal }, s.opts)); } catch (e) { r = null; }
-      clearTimeout(clock);
+      clearTimeout(clock); clearTimeout(slow);
       if (line[0] !== s) continue;             // dropped meanwhile
       if (r && !down(r)) { line.shift(); s.done(r); show(); continue; }
       s.tries++; show();
@@ -87,7 +95,7 @@
   }
   root.fetch = function (url, o) {
     if (!saves(url, o)) return send(url, o);
-    const sig = url + '\n' + o.body, same = line.find(s => s.sig === sig && s.tries > 0);
+    const sig = url + '\n' + o.body, same = line.find(s => s.sig === sig && waits(s));
     if (same) return same.promise.then(r => r.clone());
     const s = { url: url, sig: sig, tries: 0 };
     s.opts = Object.assign({}, o, { headers: Object.assign({}, o.headers, { [HEAD]: newId() }) });
@@ -98,6 +106,6 @@
   };
   addEventListener('online', () => { if (waking) waking(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && waking) waking(); });
-  addEventListener('beforeunload', e => { if (line.some(s => s.tries > 0)) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', e => { if (line.some(waits)) { e.preventDefault(); e.returnValue = ''; } });
   root.Steady = { waiting: () => line.length };
 })(typeof window !== 'undefined' ? window : this);
