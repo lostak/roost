@@ -20,7 +20,7 @@ const PATCHES = [
   ['No Google Drive set up? Pick <code>.parse_cache.json</code> and/or <code>config.json</code> from your Roost folder.',
     'Can&rsquo;t reach the desktop over Tailscale? Copy <code>.parse_cache.json</code> and/or <code>config.json</code> from your Roost folder to this phone and pick them here.', 'dialog import hint'],
   ['Stored privately with Roost Mobile (only you can read it) and available on any device you&rsquo;re signed in to Claude on.',
-    'Stored privately in the app on this phone, with no account. Your statements stay on this phone and your desktop: Sync copies them over Tailscale, and nothing on this phone is sent back.', 'dialog your data'],
+    'Stored privately in the app on this phone, with no account. Sync copies your statements here from your desktop over Tailscale. Calls, to-dos, notes, phone numbers and goals go both ways, whichever one you enter them on. A statement you add on this phone stays here.', 'dialog your data'],
   ['Delete every statement and setting saved in Roost Mobile, on every device? Your laptop and its PDFs aren&rsquo;t touched.',
     'Delete every statement and setting saved on this phone? Roost on your desktop and its PDFs aren&rsquo;t touched, and Sync brings them back.', 'dialog delete confirm'],
 ];

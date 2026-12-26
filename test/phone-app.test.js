@@ -48,7 +48,7 @@ const LEFT_OUT = {
   'Phone sync: set auto-save location': 'a folder on the laptop; the phone reads it with Sync',
 };
 // /api calls the phone answers "Not available" on purpose: they work on the laptop's files.
-const LAPTOP_ONLY = ['/api/organize', '/api/dev-unlock'];
+const LAPTOP_ONLY = ['/api/organize', '/api/dev-unlock', '/api/data-key'];   // data-key: only asked where fresh.js runs, on a server's page
 
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z', source: 'Roost', records: demo.recs, config: {} })).toString('base64');

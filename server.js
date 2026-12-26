@@ -1243,7 +1243,7 @@ function cachedMobileSync() {
   return { ...out, cache: 'miss' };
 }
 // The data every page shows (the body of /api/data), from the data cache when nothing it depends on has changed.
-function cachedData(holder) {
+function cachedData(holder, keyOnly) {
   const records = loadStatements();
   // Optional holder "view": combine the personal + LLC books (default) or show just one.
   // Not persisted — it's a per-request lens, so a shared config.json stays untouched.
@@ -1251,8 +1251,9 @@ function cachedData(holder) {
   const notice = SETTINGS.notice();
   const devAvail = devAvailable(), devOn = devAvail && process.env.DEV_UNLOCKED === '1';
   const key = dataKey({ what: 'data', statements: records.sig, config: cfg, today: dayStamp(), dev: [devAvail, devOn], notice });
+  if (keyOnly) return { key };   // an open page asking whether its numbers are old
   const hit = dataCache.get(LOCAL, key);
-  if (hit) return { body: hit, cache: 'hit' };
+  if (hit) return { body: hit, cache: 'hit', key };
   const token = dataCache.begin(LOCAL);
   const summary = buildSummary(records, cfg);
   summary.dev_available = devAvail;                 // a developer password is set up here
@@ -1261,7 +1262,7 @@ function cachedData(holder) {
   summary.dev_unlocked = devOn;                     // persisted dev-messaging state
   const body = Buffer.from(JSON.stringify(summary));
   dataCache.set(token, key, body);
-  return { body, cache: 'miss' };
+  return { body, cache: 'miss', key };
 }
 // Anything that can change what the pages show (every POST, and Organize when it moves files) drops the cache,
 // both as it arrives and once it's answered.
@@ -1454,7 +1455,12 @@ const server = http.createServer((req, res) => {
       const params = new URLSearchParams(req.url.split('?')[1] || '');
       const d = cachedData(params.get('holder') || '__all__');
       res.setHeader('X-Data-Cache', d.cache);   // hit or miss (no data in it)
+      res.setHeader('X-Data-Key', d.key);
       return send(res, 200, 'application/json', d.body);
+    }
+    if (url === '/api/data-key') {   // has anything the numbers are made from changed since the page read them? (fresh.js)
+      const holder = new URLSearchParams(req.url.split('?')[1] || '').get('holder') || '__all__';
+      return send(res, 200, 'application/json', JSON.stringify({ key: cachedData(holder, true).key }));
     }
     // Developer messaging unlock (Roost, local). Only exists when this computer's .env has DEV_UNLOCK_HASH (an scrypt
     // hash; the password itself is never stored or in source). The right password persists DEV_UNLOCKED=1 to .env so

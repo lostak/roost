@@ -62,7 +62,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await state('opened:'); await ready(() => window.RM && RM.readyP);
   // "the desktop" is Roost's own server on this computer (qa/desktop.js), with the demo book, reached as over Tailscale
   const desk = await desktop({ recs: demo.recs }); ok(desk.count === demo.recs.length, `Roost on the desktop has the demo book (${desk.count} statements)`);
-  const line47813 = on => adb('reverse', ...(on ? ['tcp:47813', 'tcp:47813'] : ['--remove', 'tcp:47813'])); line47813(true);
+  adb('reverse', 'tcp:47813', 'tcp:47813');
   await page.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} });
   await page.reload({ timeout: 120000 }); await state('reloaded:'); console.log('version:', await page.evaluate(() => RoostAndroid.version())); await ready(() => window.RM && RM.readyP);
   await page.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
@@ -197,18 +197,18 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   desk.change(c => { c.profile.todos = require(path.join(ROOT, 'todos.js')).applyAction(c.profile.todos, { action: 'add', text: 'added at the desk', date: day }, day).state; });
   await page.evaluate(() => { gotoView('agenda'); window.scrollTo(0, 0); }); await tap('#rmSyncBtn'); await wait(700); await tap('#rmSyncGo');
   ok(await until(() => page.evaluate(() => JSON.stringify(DATA.todos || DATA.agenda).includes('added at the desk')), 30000), 'a to-do added on the desktop is on the phone after Sync'); shot('y-1-sync');
-  await page.evaluate(() => RM.closeSync()); line47813(false);
+  await page.evaluate(() => RM.closeSync()); desk.line(false);
   const add = async t => { await tap('#agNewBtn'); await until(keyboard, 8000); await wait(500); type(t); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#tdBg'); await wait(600); };
-  await add('no signal here'); await wait(3500); await page.evaluate(() => window.scrollTo(0, 0)); await wait(500); shot('y-2-waiting');
+  await add('No signal here'); await wait(3500); await page.evaluate(() => window.scrollTo(0, 0)); await wait(500); shot('y-2-waiting');
   const chip = await page.evaluate(() => document.getElementById('srcChipTxt').textContent);
-  ok(/Your changes go to the desktop when it answers/.test(chip) && !J(dc().todos).includes('no signal here'), `with no connection the page says the change is waiting (${chip})`);
+  ok(/Your changes go to the desktop when it answers/.test(chip) && !J(dc().todos).includes('No signal here'), `with no connection the page says the change is waiting (${chip})`);
   sh('input keyevent KEYCODE_HOME'); await wait(1500); sh(`am force-stop ${PKG}`); await wait(1000);
   desk.change(c => { c.profile.todos = require(path.join(ROOT, 'todos.js')).applyAction(c.profile.todos, { action: 'add', text: 'meanwhile at the desk', date: day }, day).state; });
-  line47813(true); sh(`am start -W -n ${PKG}/.MainActivity`);
-  ok(await until(() => J(dc().todos).includes('no signal here'), 60000), 'closed and opened again: it reaches the desktop by itself');
-  ok(['added at the desk', 'meanwhile at the desk', 'no signal here'].every(t => J(dc().todos).includes(t)), 'and nothing written on the desktop meanwhile is lost'); console.log('desktop heard:', desk.seen.join(', '));
+  desk.line(true); sh(`am start -W -n ${PKG}/.MainActivity`);
+  ok(await until(() => J(dc().todos).includes('No signal here'), 60000), 'closed and opened again: it reaches the desktop by itself');
+  ok(['added at the desk', 'meanwhile at the desk', 'No signal here'].every(t => J(dc().todos).includes(t)), 'and nothing written on the desktop meanwhile is lost'); console.log('desktop heard:', desk.seen.join(', '));
   await calm(); await again(new Error('Target closed')); await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
-  await page.evaluate(() => gotoView('agenda')); ok(await until(() => page.evaluate(() => JSON.stringify(DATA.agenda).includes('meanwhile at the desk') && JSON.stringify(DATA.agenda).includes('no signal here')), 30000), 'the phone shows both'); await wait(800); shot('y-3-both');
+  await page.evaluate(() => gotoView('agenda')); ok(await until(() => page.evaluate(() => JSON.stringify(DATA.agenda).includes('meanwhile at the desk') && JSON.stringify(DATA.agenda).includes('No signal here')), 30000), 'the phone shows both'); await wait(800); shot('y-3-both');
 
   // Ask your book, typed
   await page.evaluate(() => { gotoView('insights'); }); await wait(700); await tap('#aiAskInput'); await until(keyboard, 8000); type('how many clients do I have'); await wait(700); shot('q-1-typed');

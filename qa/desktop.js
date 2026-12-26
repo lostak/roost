@@ -23,7 +23,9 @@ async function desktop({ recs, port = 47813, inner = 47814 }) {
   fs.writeFileSync(CONF, JSON.stringify({ tailnet_owner: 'owner@example.com' }));
   const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(inner), ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' }, stdio: ['ignore', 'ignore', 'inherit'] });
   const seen = [];
+  let away = false;   // out of reach: a request finds nobody, also on a connection the phone still had open
   const serve = http.createServer((req, res) => {
+    if (away) return req.socket.destroy();
     const headers = { ...req.headers, 'tailscale-user-login': 'owner@example.com' };
     const q = http.request({ host: '127.0.0.1', port: inner, path: req.url.replace(/^\/roost\/?/, '/api/tailnet-sync'), method: req.method, headers, agent: false }, r => { seen.push(`${req.method} ${r.statusCode}`); res.writeHead(r.statusCode, r.headers); r.pipe(res); });
     q.on('error', () => { res.writeHead(502); res.end(); }); req.pipe(q);
@@ -31,7 +33,7 @@ async function desktop({ recs, port = 47813, inner = 47814 }) {
   await new Promise(r => serve.listen(port, '127.0.0.1', r));
   const count = () => new Promise(r => { http.get({ host: '127.0.0.1', port, path: '/roost', agent: false }, x => { x.resume(); r(x.statusCode === 200 ? Number(x.headers['x-roost-statements']) : 0); }).on('error', () => r(0)); });
   let n = 0; for (let i = 0; i < 150 && !n; i++) { n = await count(); if (!n) await new Promise(r => setTimeout(r, 200)); }
-  return { count: n, seen, conf: () => JSON.parse(fs.readFileSync(CONF, 'utf8')), change: f => { const c = JSON.parse(fs.readFileSync(CONF, 'utf8')); f(c); fs.writeFileSync(CONF, JSON.stringify(c)); },
+  return { count: n, seen, line: on => { away = !on; if (away) serve.closeAllConnections(); }, conf: () => JSON.parse(fs.readFileSync(CONF, 'utf8')), change: f => { const c = JSON.parse(fs.readFileSync(CONF, 'utf8')); f(c); fs.writeFileSync(CONF, JSON.stringify(c)); },
     stop: () => { serve.close(); child.kill(); fs.rmSync(tmp, { recursive: true, force: true }); } };
 }
 module.exports = { desktop };

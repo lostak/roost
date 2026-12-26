@@ -500,7 +500,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/\$\('#yePrintBtn'\)\.style\.display=window\.RoostAndroid\?'none':''/.test(html), 'no Print button in the Android app (its web view can\'t print)'); n++;
   assert.ok(/onclick="exportYearEndCsv\(\)"/.test(html) && /function exportYearEndCsv\(\)\{[\s\S]*?yeCsvRows\([\s\S]*?saveTextFile\(/.test(html), 'CSV of the year'); n++;
   assert.ok(/list\.addEventListener\('input',e=>\{ if\(e\.target\.matches\('\.ye-in input'\)\) update\(e\.target,false\); \}\);/.test(html), 'typing a 1099 updates the check as you type'); n++;
-  assert.ok(/function save1099\(all\)\{[\s\S]*?localStorage\.setItem\('roost1099'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{tax:\{form1099:all\}\}/.test(html), '1099 amounts save to this browser and the tax profile'); n++;
+  assert.ok(/function save1099\(all\)\{[\s\S]*?keep\('F1099',all\)[\s\S]*?taxYearsSend[\s\S]*?\['F1099','form1099'\][\s\S]*?keptPost\('\/api\/profile',\{tax:\{\[f\]:all\}\}\)/.test(html), '1099 amounts save to this browser and the tax profile'); n++;
   assert.ok(/history\.replaceState\(null,'',yeRoute\(_yeYear\)\)/.test(html), 'picking a year updates the address in place'); n++;
   assert.ok(/@media\(max-width:640px\)\{\n  #view-yearend \.tablecard table\.mon-t\{min-width:0\}/.test(html), 'phone layout for the report tables'); n++;
   // The profile endpoint (desktop server and phone runtime) keeps the 1099s next to the other tax settings.
@@ -514,11 +514,11 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const store = {};
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const ctx = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', ['const fmt=v=>"$"+Number(v).toFixed(2), esc=s=>String(s);', html.match(/const YE_ALL='__all__';/)[0], html.match(/const YE_TOL=\d+;/)[0],
-    one('yeTol'), one('yeAmt'), one('yeDefaultYear'), one('yeRoute'), fnSrc('load1099'), fnSrc('yeWhy'), fnSrc('yeCheck'), fnSrc('yeCsvRows'),
+    one('yeTol'), one('yeAmt'), one('yeDefaultYear'), one('yeRoute'), "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('load1099'), fnSrc('yeWhy'), fnSrc('yeCheck'), fnSrc('yeCsvRows'),
     one('yeDisputes'), html.match(/const yeKey=.*;/)[0], fnSrc('yeRecovered'), html.match(/const yeList=.*;/)[0], fnSrc('yeDpOpenText'), fnSrc('yeDpCsvRows')].join('\n')
     + '; return { yeTol, yeAmt, yeRoute, load1099, yeWhy, yeCheck, yeCsvRows, yeRecovered, yeDpOpenText, yeDpCsvRows };');
   const DATA = { tax_years: { default_year: 2025 }, tax: { config: { form1099: { 2025: { Humana: 1000, Aetna: 50 } } } } };
-  store.roost1099 = JSON.stringify({ 2025: { Aetna: 60 }, 2024: { Humana: 5 } });
+  store['roost.kept.F1099'] = JSON.stringify({ 2025: { Aetna: 60 }, 2024: { Humana: 5 } });
   const M = ctx(fmt0, fmtDate, DATA, localStorage);
   assert.strictEqual(M.yeRoute(2025), '#/yearend', 'the year to file has the short address'); n++;
   assert.strictEqual(M.yeRoute(2024), '#/yearend/2024', 'other years carry theirs'); n++;
@@ -593,8 +593,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   for (const id of ['taxEstNext', 'taxEstList', 'taxEstFoot']) { assert.ok(tx.includes(`id="${id}"`), `Taxes has #${id}`); n++; }
   assert.ok(!html.includes('id="taxQtrTable"') && !/\['Q2','Apr&ndash;May','Jun 16'\]/.test(html), 'the fixed quarter table (total ÷ 4, hard-coded dates) is gone'); n++;
   assert.ok(/renderYe1099\(Y\);\n  renderYeDisputes\(Y\);\n  estRender\('yeEstList','yeEstNext',Y\);/.test(html), 'the year-end report shows the year\'s payments'); n++;
-  assert.ok(/function taxCompute\(\)\{[\s\S]*?renderTaxEst\(\);[\s\S]*?\n\}/.test(html), 'Taxes shows the next payment, and follows its settings'); n++;
-  assert.ok(/function saveEstPaid\(all\)\{[\s\S]*?localStorage\.setItem\('roostEstPaid'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{tax:\{est_paid:all\}\}/.test(html), 'payments marked paid save to this browser and the tax profile'); n++;
+  assert.ok(/function taxCompute\(e\)\{[\s\S]*?renderTaxEst\(\);[\s\S]*?\n\}/.test(html), 'Taxes shows the next payment, and follows its settings'); n++;
+  assert.ok(/function saveEstPaid\(all\)\{[\s\S]*?keep\('EstPaid',all\)[\s\S]*?taxYearsSend[\s\S]*?\['EstPaid','est_paid'\][\s\S]*?keptPost\('\/api\/profile',\{tax:\{\[f\]:all\}\}\)/.test(html), 'payments marked paid save to this browser and the tax profile'); n++;
   assert.ok(/document\.addEventListener\('input',e=>\{ if\(e\.target\.matches\('\.est-in input'\)\) update\(e\.target,false\); \}\);/.test(html), 'typing a payment updates the plan as you type'); n++;
   assert.ok(/document\.addEventListener\('click',e=>\{ const b=e\.target\.closest\('\.est-mark'\);/.test(html), '"Mark $X paid" fills in the suggested amount'); n++;
   assert.ok(/@media\(max-width:640px\)\{\n  \.est-row\{grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\) 112px;/.test(html), 'phone layout for the payments'); n++;
@@ -609,11 +609,11 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const store = {};
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [html.match(/const TAX2025=\{[\s\S]*?\} \};/)[0], html.match(/const YE_TOL=\d+;/)[0],
-    html.match(/const EST_COVERS=\[[^\]]*\];/)[0], fnSrc('bracketTax'), fnSrc('calcTax'), one('loadLocalTax'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
+    html.match(/const EST_COVERS=\[[^\]]*\];/)[0], fnSrc('bracketTax'), fnSrc('calcTax'), "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
     fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estNextHtml'), 'function isoToday(){ return "2026-12-12"; }'].join('\n')
     + '; return { calcTax, taxInputs, estTaxOn, loadEstPaid, estPlan, estNextHtml };')(fmt0, d => d,
     { tax: { config: { status: 'single', stateRate: 5, est_paid: { 2026: { 1: 100 } } } } }, localStorage);
-  store.roostEstPaid = JSON.stringify({ 2026: { 2: 200 } });
+  store['roost.kept.EstPaid'] = JSON.stringify({ 2026: { 2: 200 } });
   assert.deepStrictEqual(M.loadEstPaid(), { 2026: { 1: 100, 2: 200 } }, 'payments marked paid: saved and this browser\'s together'); n++;
   const inp = M.taxInputs();
   assert.ok(inp.status === 'single' && inp.entity === 'sole' && inp.stateRate === 5 && inp.expenses === null && inp.salary === null, 'the Taxes settings, with defaults'); n++;
