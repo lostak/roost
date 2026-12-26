@@ -15,7 +15,7 @@
 
 // What the stored sections look like. Raise it when a module starts keeping a new field (test/settingsmerge.test.js says
 // so): a phone that doesn't know the field would drop it, and the desktop would take that for "removed on the phone".
-const SETTINGS_V = 4;
+const SETTINGS_V = 5;
 // The settings the phone holds too: all the numbers use and everything typed in. No paths, no keys, no AI key.
 const SYNC_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps'];
 
@@ -91,20 +91,23 @@ function list(base, mine, theirs, first) {
   return out;
 }
 
-// A prospect remembers the Turning 65 person it came from by number: where the phone's new p7 has to become p9, its
-// prospects follow. (The only number one section keeps of another's.)
+// Numbers one section keeps of another's: a prospect remembers the Turning 65 person it came from, and an appointment (todos.js)
+// the prospect or Turning 65 person it is with. Where the phone's new p7 or q7 has to become another number, they follow.
 function follow(base, mine, theirs) {
-  const at = c => (isObj(c) && isObj(c.profile) && isObj(c.profile.t65) && isObj(c.profile.t65.items) ? c.profile.t65.items : {});
-  const B = at(base), M = at(mine), T = at(theirs), clash = Object.keys(M).filter(k => NUMBERED.test(k) && !own(B, k) && own(T, k) && !same(M[k], T[k]));
-  if (!clash.length) return mine;
-  const out = clone(mine), items = out.profile.t65.items, people = isObj(out.profile.prospects) && isObj(out.profile.prospects.items) ? out.profile.prospects.items : {};
-  let next = Math.max(0, ...[...Object.keys(B), ...Object.keys(M), ...Object.keys(T)].filter(k => NUMBERED.test(k)).map(numOf)) + 1;
-  for (const k of clash) {
-    const id = k[0] + next++; items[id] = items[k]; delete items[k];
-    for (const q of Object.keys(people)) if (isObj(people[q]) && people[q].t65 === k && !(isObj(base) && base.profile && base.profile.prospects && base.profile.prospects.items && own(base.profile.prospects.items, q))) people[q].t65 = id;
+  const at = (c, s) => (isObj(c) && isObj(c.profile) && isObj(c.profile[s]) && isObj(c.profile[s].items) ? c.profile[s].items : {});
+  let out = null;
+  for (const s of ['t65', 'prospects']) {
+    const B = at(base, s), M = at(mine, s), T = at(theirs, s), clash = Object.keys(M).filter(k => NUMBERED.test(k) && !own(B, k) && own(T, k) && !same(M[k], T[k]));
+    if (!clash.length) continue;
+    out = out || clone(mine); const P = out.profile, items = P[s].items, todos = isObj(P.todos) && Array.isArray(P.todos.i) ? P.todos.i : [];
+    let next = Math.max(0, ...[...Object.keys(B), ...Object.keys(M), ...Object.keys(T)].filter(k => NUMBERED.test(k)).map(numOf)) + 1;
+    const to = new Map(clash.map(k => [k, k[0] + next++]));
+    for (const [k, id] of to) { items[id] = items[k]; delete items[k]; }
+    for (const x of todos) if (isObj(x) && to.has(x.p)) x.p = to.get(x.p);
+    if (s === 't65') { const had = at(base, 'prospects'), people = at(out, 'prospects'); for (const q of Object.keys(people)) if (isObj(people[q]) && to.has(people[q].t65) && !own(had, q)) people[q].t65 = to.get(people[q].t65); }
+    if (typeof P[s].n === 'number') P[s].n = Math.max(P[s].n, next);
   }
-  if (typeof out.profile.t65.n === 'number') out.profile.t65.n = Math.max(out.profile.t65.n, next);
-  return out;
+  return out || mine;
 }
 
 /** base: what both last agreed on (null: never), mine: the phone's settings, theirs: the desktop's. Returns new settings. */

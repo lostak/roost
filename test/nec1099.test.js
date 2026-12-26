@@ -60,7 +60,7 @@ const sheet = f => `<div style="position:relative;width:752px;height:400px;margi
       const [a, b] = keys.filter(k => LEGAL[k]); ok(a && b, `two carriers to try (${keys})`);
       const val = k => p.evaluate(k => necRows().find(r => r.dataset.key === k).querySelector('input').value, k), says = () => p.innerText('#necSays'), done = () => p.waitForFunction(() => _nec && !_nec.busy), kept = y => p.evaluate(y => load1099()[y] || {}, y);
       const give = async (id, files) => { await p.setInputFiles(id, files.map((buffer, i) => id === '#necPdf' ? { name: `f${i}.pdf`, mimeType: 'application/pdf', buffer } : { name: `IMG_${i}.jpg`, mimeType: 'image/jpeg', buffer })); await p.waitForFunction(() => _nec && _nec.busy); await done(); };
-      const fits = async m => ok(await p.evaluate(() => { const c = document.getElementById('ye1099Card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#necBox button,#necBox select')].every(b => b.getBoundingClientRect().height >= 40); }), `${at}: it fits, ${m}`);
+      const fits = async m => ok(await p.evaluate(() => { const c = document.getElementById('ye1099Card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...document.querySelectorAll('#necBox button,#necBox select')].every(b => b.getBoundingClientRect().height >= 40); }), `${at}: it fits, ${m}`);
       await fits('before'); ok(/isn’t kept/.test(await says()), `${at}: says what happens to the picture`);
 
       // a photo, a little crooked

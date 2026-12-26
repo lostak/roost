@@ -14,7 +14,7 @@
   "paycal.js": "e87d4ed25c08a02f54bd604d5ae3ae99",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
   "plan.js": "d6d6f3f3354ec6f2050ead1005904c3b",
-  "prospects.js": "bd0a084d8155572f0dc07b6890b1f205",
+  "prospects.js": "9fd50fd1e3437e542bcdab0b031a1789",
   "cmsmax.js": "65e0b39cdd9e47c1b07138000739241f",
   "rates.js": "11740397537c5d8a12870979a7ba4f82",
   "ready.js": "41bb84c4250f8bd25fdfe35aa01a6ff2",
@@ -27,8 +27,8 @@
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
   "touch.js": "daa693d2ad13e44f542cb1c6f02d6ea5",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "6ba99293658d6318a780e11f31ce7f7d",
-  "todos.js": "d5303c528719cf3298a190a1d2cfc887",
+  "agenda.js": "fbdb284135bd26c27e5ef8eaea822e92",
+  "todos.js": "ac0645ddbb3123bfea7b6cf5852b1712",
   "costs.js": "63b61e5eab23527601506783c75d0c72",
   "receipts.js": "52a61051f5807eeb2b66ef97a6745973",
   "receiptread.js": "f04cc63db9e5de34815ae0bccc6c7d76",
@@ -58,24 +58,25 @@
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "8a5e9f312e8c8d0c61eb8fd977887870",
   "test/agenda.test.js": "a1fc99230e06d295188a5ff96d36fd20",
-  "test/todos.test.js": "7c952fcaa1a306905db572dfe317f338",
-  "test/soa.test.js": "703a44a9761e9b04023e32378a0da70b",
-  "test/costs.test.js": "bfdcc149ffe2289112e3035d6ec89161",
-  "test/costsrepeat.test.js": "0a28ebe0243e97594ad02da2773a636b",
-  "test/receipts.test.js": "ebf8b7420af78ce971ef64c2b23e2f81",
-  "test/receiptread.test.js": "9ffe4fd5659a6f8a2ea74f25e931a01b",
-  "test/receiptpdf.test.js": "2918425ebe794efd2bbe2da42aca2037",
-  "test/nec1099.test.js": "f8651c0be023ebabeed22d5163b0a866",
+  "test/todos.test.js": "a3e7a11984bcfaa57c3deff0908d9e08",
+  "test/soa.test.js": "c172a7f9266c5ae5b3feb682efd4a844",
+  "test/costs.test.js": "5a73e987a2a96ce2a4e1e83c8cd5df4f",
+  "test/costsrepeat.test.js": "5cddd7e00a8997408dd10feff02cc376",
+  "test/receipts.test.js": "22c7cfe7aefb3b4094f050eead1701cb",
+  "test/receiptread.test.js": "60e3dee2d4fabaa3ccc6ab1d61ec952b",
+  "test/receiptpdf.test.js": "0d9f9e938880aac43cadccc90dff0229",
+  "test/nec1099.test.js": "9fc2d0eea28c610a492c02108e325224",
   "test/leadread.test.js": "4e46d2f8a9251c8951461e2c1501c798",
-  "test/leads.test.js": "802e45f292be487991ff0b6c2fea796a",
+  "test/leads.test.js": "4016919a19e5e16b274b179f7634610b",
+  "test/appts.test.js": "5ddf3fc4c3912cc64ae1b3819cde7d6e",
   "test/bankread.test.js": "af1d695c7b356ad108392073ffef2f77",
-  "test/schedulec.test.js": "682dc8dbcead93307744527e81d56da3",
+  "test/schedulec.test.js": "012a0adc8a2a1bdf8f7e1bf6bf1f56cf",
   "test/fixtures/receipt-cases.json": "1f45ce4d316560a38b1cba9e7440ed73",
   "test/fixtures/port.js": "7e6d65e54d6dec360ebd61cd6959b5bf",
   "test/fixtures/took.js": "2bbc38d26f804cb64ca1c4359018b766",
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
-  "test/newclients.test.js": "dbc176ae4ede92cd1a4c29f3f8caf141",
-  "test/lists.test.js": "0246089a390bcd3638f3db8f27a9547c",
+  "test/newclients.test.js": "9e4c7f225fe48482df85c306e2f63308",
+  "test/lists.test.js": "237c4ea203c033db78b8eb9ec51d5afe",
   "test/agenda-page.test.js": "9171c2c69dd9b9410e5dbc29566f8185",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "de61cd87b49241aca9461b6e2eb5aa90",
@@ -105,16 +106,16 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "3a868eca7b81b8c925be17c32665bf30",
+  "test/parity.test.js": "6c2f0e367dc8027f648def51b19a056b",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "f353a507c1f2e64186e8822c4b56473b",
   "full text on a tap": "1db55b1870db84a70a16bc668ec1b87a",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
-  "call mode script": "9d9db9650aec8582055906fc3b5e506f",
+  "call mode script": "fa2a3f099add4505b24a4a27dd50ae53",
   "call mode CSS": "a7d4fa52a628d76df127e2b8d7676158",
-  "to-dos script": "daf09627c88b25148447c8a8bd8ed47e",
-  "to-dos CSS": "b0c396596b8bdd66bd36e37c7e2b4263",
+  "to-dos script": "694f83d59be93ffbf52b86cec82d5eab",
+  "to-dos CSS": "1af781c9d0492539f385780494c6d1a9",
   "drives and costs script": "4a8ad31f641d8cf5567227f033a66ec4",
   "drives and costs CSS": "e9127195c6366bd8f83f28eddd22b066",
   "leads script": "72596543db4ce13d18f0c913377dc508",
@@ -142,14 +143,14 @@
  },
  "sections": {
   "agenda": {
-   "digest": "03c70b668a8650f99d46e8206070831b",
+   "digest": "e603648612074085c32c683cfb591f89",
    "figures": {
-    "count": 145,
+    "count": 146,
     "late": 28,
     "today": 14,
-    "week": 28,
-    "tasks": 118,
-    "week_tasks": 25
+    "week": 29,
+    "tasks": 119,
+    "week_tasks": 26
    }
   },
   "all_years": {
@@ -516,7 +517,7 @@
    "digest": "19ec9cd3d7381149c9bbb69edf82a5c6"
   },
   "prospects": {
-   "digest": "169525106dcfab72cc6a6a95f1e21f91",
+   "digest": "d755e70c1ba65cd98185f5f6287ee65b",
    "figures": {
     "people": 24,
     "to_call": 5,
@@ -764,7 +765,7 @@
    "digest": "6e48c595d6a4984da5581ee0c643f21f"
   },
   "soa": {
-   "digest": "fdfeb22fff48e22c7e2d87f0d3c5c6e6",
+   "digest": "c405cbf0acf997563a462c8295cb21a5",
    "figures": {
     "on_file": 8,
     "people": 7,
@@ -879,12 +880,12 @@
    ]
   },
   "todos": {
-   "digest": "ae6c0949cbfa76c0da0355c64713b810",
+   "digest": "64c9b3e26eab7f9cba39ed54e6b4f056",
    "figures": {
-    "open": 6,
+    "open": 8,
     "late": 1,
     "today": 2,
-    "week": 4,
+    "week": 6,
     "done": 1,
     "notes": 2
    }

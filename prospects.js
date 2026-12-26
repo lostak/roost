@@ -324,11 +324,14 @@ function buildProspects(state, pols, opts) {
     people: [], by_source: [], months: [], by_t65: {}, totals: null, followups: [], home: null };
   // Won prospects are matched oldest win first, so two with the same name take the clients in the order they came.
   const order = Object.entries(st.items).sort((a, b) => ((a[1].closed || '') < (b[1].closed || '') ? -1 : (a[1].closed || '') > (b[1].closed || '') ? 1 : 0));
-  for (const [id, it] of order) {
-    const open = OPEN.includes(it.stage);
+  const appts = isObj(opts.appts) ? opts.appts : {};
+  for (const [id, saved] of order) {
+    const open = OPEN.includes(saved.stage);
+    // an appointment made with them (todos.js) is their next step, on its own day; it is asked about where it is listed
+    const appt = open && own(appts, id) ? appts[id] : null, it = appt ? Object.assign({}, saved, { next: appt.date, step: 'Appointment' }) : saved;
     const touched = [it.added, it.called, it.moved].filter(Boolean).sort().pop();
     const idle = days(touched, today);
-    const due = open && !!it.next && it.next <= today;
+    const due = open && !appt && !!it.next && it.next <= today;
     const stale = open && !it.next && idle >= STALE_DAYS;
     const viaClient = it.via ? (byNorm.get(normName(it.via)) || null) : null;
     const T = it.t65 ? t65.get(it.t65) : null;
@@ -356,11 +359,11 @@ function buildProspects(state, pols, opts) {
       t65: it.t65 || '', t65_person: T ? { id: T.id, name: T.name, turns65: T.turns65, phase: T.phase, phase_label: T.phase_label } : null,
       line: it.line || '', line_label: it.line ? LINES[it.line] : '', stage: it.stage, stage_label: STAGES[it.stage], open,
       reason: it.why || '', reason_label: it.why ? LOST[it.why] : '', next: it.next || null, step: it.step || '', due,
-      overdue: due ? days(it.next, today) : 0, in_days: open && it.next && !due ? days(today, it.next) : null, stale, idle,
+      overdue: due ? days(it.next, today) : 0, in_days: open && it.next && !due ? Math.max(0, days(today, it.next)) : null, stale, idle,
       called: it.called || null, added: it.added, moved: it.moved || null, closed: it.closed || null,
       days_open: open ? days(it.added, today) : null, days_to_close: it.closed ? days(it.added, it.closed) : null, note: it.note || '',
       client, client_id: cid, match, policy, candidates, credit: null, check: false, cid: it.cid || '', nl: !!it.nl,
-      phone: it.phone || '', phone_fmt: fmtPhone(it.phone), tel: telHref(it.phone), sms: smsHref(it.phone), tries: it.tries || 0, no_call: it.why === 'dnc' };
+      phone: it.phone || '', phone_fmt: fmtPhone(it.phone), tel: telHref(it.phone), sms: smsHref(it.phone), tries: it.tries || 0, no_call: it.why === 'dnc', appt };
     p.to_call = open && (due || !it.next && (stale || it.stage === 'new' && !it.called));   // Call mode's list
     // a referral from a client (or a source) won and on the statements: offer to note it on Referrals
     if (client && it.src === 'referral' && it.via && !own(referred, cid)) {
@@ -427,6 +430,7 @@ function buildProspects(state, pols, opts) {
 }
 
 // The next step, in words.
+const clock = h => { const n = Number(h.slice(0, 2)); return `${n % 12 || 12}:${h.slice(3)} ${n < 12 ? 'AM' : 'PM'}`; };
 function nextText(p, today) {
   if (p.stage === 'won') {
     const won = p.closed ? `Won ${short(p.closed)}${p.days_to_close != null ? `, ${plural(p.days_to_close, 'day', 'days')} after they came in` : ''}.` : 'Won.';
@@ -438,6 +442,7 @@ function nextText(p, today) {
   if (p.stage === 'lost') return `Lost${p.closed ? ' ' + short(p.closed) : ''}: ${(p.reason_label || 'no reason').toLowerCase()}.`;
   const step = p.step || 'Next step';
   if (p.due) return p.overdue ? `${step}: was due ${short(p.next)} (${plural(p.overdue, 'day', 'days')} ago).` : `${step}: today.`;
+  if (p.appt) return `Appointment: ${p.in_days === 0 && p.next >= today ? 'today' : short(p.next)}${p.appt.time ? ` at ${clock(p.appt.time)}` : ''}${p.in_days === 1 ? ' (tomorrow)' : ''}.`;
   if (p.next) return `${step}: ${short(p.next)}${p.in_days === 1 ? ' (tomorrow)' : ''}.`;
   if (p.to_call && !p.stale) return 'New: not called yet.';
   if (p.stale) return `No next step, and nothing logged for ${plural(p.idle, 'day', 'days')}. Set one, or mark them lost.`;

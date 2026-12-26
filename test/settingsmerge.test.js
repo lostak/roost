@@ -32,6 +32,9 @@ eq(merge(P({ prospects: { n: 3, items: { q2: { name: 'Same' } } } }), P({ prospe
 { // a prospect made from a Turning 65 person keeps pointing at that person when the number changes
   const m = merge(P({ t65: { n: 1, items: {} } }), P({ t65: { n: 2, items: { p1: { name: 'Phone' } } }, prospects: { n: 2, items: { q1: { name: 'Phone', t65: 'p1' } } } }), P({ t65: { n: 2, items: { p1: { name: 'Desk' } } } })).profile;
   eq([m.t65.items, m.prospects.items.q1.t65, m.t65.n], [{ p1: { name: 'Desk' }, p2: { name: 'Phone' } }, 'p2', 3], 'Turning 65: the prospect follows its person');
+  const one = (nm, at) => P({ prospects: { n: 2, items: { q1: { name: nm } } }, todos: { i: at ? [{ id: 'a'.repeat(12), t: 'Meet {c}', d: '2027-01-08', m: 'phone', p: 'q1' }] : [] } });
+  const a = merge(P({ prospects: { n: 1, items: {} }, todos: { i: [] } }), one('Phone', true), one('Desk', false)).profile;
+  eq([a.prospects.items, a.todos.i.map(x => x.p), a.prospects.n], [{ q1: { name: 'Desk' }, q2: { name: 'Phone' } }, ['q2'], 3], 'an appointment follows its prospect');
 }
 eq(merge({}, { ai_key: 'x', statements_dir: 'y', goals: {} }, {}), { goals: {} }, 'only the settings both hold');
 eq(M.stable({ b: 1, a: [{ d: 1, c: undefined }] }), M.stable({ a: [{ d: 1 }], b: 1 }), 'the order of the keys means nothing');
@@ -95,6 +98,6 @@ ok(kept > 3000 && clash > 60, `the random days had something in them: ${kept} en
     return [...s.matchAll(/^( *)function sanitize\w+\([\s\S]*?\n\1\}/gm)].map(m => m[0].replace(/\s*\/\/.*$/gm, '')).join('\n'); });
   mark.forEach((m, i) => ok(m.length > 100 || files[i] === 'seasons', files[i] + ': found what it keeps'));
   const now = crypto.createHash('sha256').update(mark.join('\n')).digest('hex').slice(0, 16);
-  eq([M.SETTINGS_V, now], [4, 'a09d9dc1b5af7511'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
+  eq([M.SETTINGS_V, now], [5, '336d2fa6bf04ff7e'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
 }
 console.log(`settingsmerge: ${n} checks passed (${days} random days, ${kept} entries, ${clash} clashes)`);

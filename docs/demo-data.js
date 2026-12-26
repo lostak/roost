@@ -393,6 +393,10 @@ const DEMO_TODOS = (() => {
   add({ text: 'Order more business cards', date: today });
   add({ text: 'Drop off the enrollment packet for {c}', cid: clientId('DEMO, IRIS'), date: on(1), time: '10:30' });
   add({ text: 'Check in with {c}', cid: clientId('EXAMPLE, PAUL'), date: on(4), repeat: '3m' });
+  // appointments: a client who said yes, and a prospect still to confirm
+  const met = add({ text: 'Review Part D with {c}', cid: clientId('DEMO, KATE'), date: on(1), time: '15:00', how: 'office' });
+  st = applyAction(st, { action: 'sure', id: met }, today).state;
+  add({ text: 'Appointment with {c}', pid: 'q3', date: on(2), time: '10:00', how: 'home', where: '12 Sample St' });
   add({ text: 'Renew errors and omissions insurance', date: on(12), repeat: '1y' });
   const mailed = add({ text: 'Mail {c} a thank-you card', cid: clientId('DEMO, KATE'), date: on(-1) });
   st = applyAction(st, { action: 'done', id: mailed }, on(-1)).state;

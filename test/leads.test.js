@@ -28,7 +28,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       const paste = async (t, k) => { await p.fill('#ldText', t); await p.waitForFunction(k => document.querySelectorAll('.ld-row').length === k, k); };
       const people = () => p.evaluate(() => pqData().people.map(x => [x.name, x.phone, x.src, x.via, x.line, x.next === isoToday()])), toast = re => p.waitForFunction(re => new RegExp(re).test((document.querySelector('#fuToast,.fu-toast,.toast') || document.body).innerText), re);
       const fits = async m => ok(await p.evaluate(() => { const c = document.getElementById('pqLeadCard'), hs = [...document.querySelectorAll('.ld-row')].map(r => Math.round(r.getBoundingClientRect().height));
-        return document.documentElement.scrollWidth <= innerWidth && c.scrollWidth <= c.clientWidth && new Set(hs).size < 2 && [...c.querySelectorAll('button,.ld-name,.ld-tel')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 44 && b.scrollWidth <= b.clientWidth); }), `${at}: ${m}: fits, rows equal, room for a finger`);
+        return document.documentElement.scrollWidth <= document.documentElement.clientWidth && c.scrollWidth <= c.clientWidth && new Set(hs).size < 2 && [...c.querySelectorAll('button,.ld-name,.ld-tel')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 44 && b.scrollWidth <= b.clientWidth); }), `${at}: ${m}: fits, rows equal, room for a finger`);
       await p.click('[data-ld="open"]'); await fits('empty'); ok(await p.isHidden('#ldEnd'), `${at}: nothing to add yet`);
 
       // a mail; nothing leaves the page while it's read

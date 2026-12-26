@@ -163,7 +163,7 @@ if (has('mobile/build.js')) ok(/'soa\.js'/.test(rd('mobile/build.js')) && /soa: 
       eq(await text('#soNeeds .so-main'), ['Will Demo Mon, Dec 28 · None on file · Annual review'], `${at}: who is coming up without one`);
       eq(await text('#soKpis .val'), ['1', '4', '1', '0'], `${at}: the counts`);
       eq((await text('#soList .so-open'))[0], 'Bo Example Good through Dec 19, 2027 · Medicare Advantage, Part D Good', `${at}: the list, the newest first`);
-      ok(await page.evaluate(() => { const hs = new Set([...document.querySelectorAll('.so-row')].map(r => r.getBoundingClientRect().height)); return hs.size === 1 && document.documentElement.scrollWidth <= innerWidth; }), `${at}: every row the same height, nothing sticking out`);
+      ok(await page.evaluate(() => { const hs = new Set([...document.querySelectorAll('.so-row')].map(r => r.getBoundingClientRect().height)); return hs.size === 1 && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }), `${at}: every row the same height, nothing sticking out`);
       // log it for them: the name and the product filled in
       await page.click('#soNeeds [data-so="need"]');
       eq([await page.inputValue('#soWhoIn'), await text('.so-prods .on'), await text('#soGood')], ['Will Demo', ['Medicare Advantage'], ['Good through Dec 21, 2027. Keep it for 10 years.']], `${at}: filled in`);

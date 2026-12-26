@@ -76,12 +76,12 @@ class Reminders : BroadcastReceiver() {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val nap = PendingIntent.getBroadcast(context, i.id.hashCode(), Intent(context, Reminders::class.java).setAction(NAP).putExtra(ID, i.id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             fun build(title: String) = Notification.Builder(context, CHANNEL).setSmallIcon(R.drawable.widget_mark).setColor(0xFF00696B.toInt())
-                .setContentTitle(title).setContentText("To-do").setCategory(Notification.CATEGORY_REMINDER).setContentIntent(open).setAutoCancel(true).setShowWhen(true)
+                .setContentTitle(title).setContentText(if (i.kind == RemindBook.APPT) "Appointment" else "To-do").setCategory(Notification.CATEGORY_REMINDER).setContentIntent(open).setAutoCancel(true).setShowWhen(true)
             val icon: android.graphics.drawable.Icon? = null
             // the phone app opens with the number in it; nothing is dialled by itself
             val call = if (i.tel.isEmpty()) null else PendingIntent.getActivity(context, "tel|${i.id}".hashCode(), Intent(Intent.ACTION_DIAL, android.net.Uri.parse(i.tel)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             // a locked phone says that one is due, not whom it is about
-            nm.notify(i.id, 1, build(i.title).setStyle(Notification.BigTextStyle().bigText(i.title)).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(build("A to-do is due").build())
+            nm.notify(i.id, 1, build(i.title).setStyle(Notification.BigTextStyle().bigText(i.title)).setVisibility(Notification.VISIBILITY_PRIVATE).setPublicVersion(build(if (i.kind == RemindBook.APPT) "An appointment is coming up" else "A to-do is due").build())
                 .apply { if (call != null) addAction(Notification.Action.Builder(icon, "Call", call).build()) }
                 .addAction(Notification.Action.Builder(icon, "In 10 minutes", nap).build()).build())
         }

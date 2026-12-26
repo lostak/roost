@@ -213,10 +213,11 @@
   // To-dos with a time, reminded of by the phone (Reminders.kt), also with Roost closed. Off sends an empty list.
   // The phone knows one by its place on the agenda (i.id, what a tap on it opens), the page by the to-do itself (i.src).
   var remSaid = '';
-  function remOf(k, v) { return ((typeof agData === 'function' && agData().items) || []).filter(function (i) { return i.kind === 'todo' && i[k] === v; })[0] || {}; }
+  function remOf(k, v) { return ((typeof agData === 'function' && agData().items) || []).filter(function (i) { return (i.kind === 'todo' || i.kind === 'appt') && i[k] === v; })[0] || {}; }
   function toReminders(agenda) {
     if (!B.reminders || typeof tdRemOn !== 'function') return;
-    var t = JSON.stringify(!tdRemOn() || !agenda ? [] : (agenda.items || []).filter(function (i) { return i.kind === 'todo' && i.time; }).slice(0, 200).map(function (i) { return { id: i.id, title: names() ? i.title : 'To-do', at: i.date + 'T' + i.time, tel: tdTel(tdItem(i.src)) }; }));
+    var t = JSON.stringify(!tdRemOn() || !agenda ? [] : (agenda.items || []).filter(function (i) { return (i.kind === 'todo' || i.kind === 'appt') && i.time; }).slice(0, 200).map(function (i) { var ap = i.kind === 'appt', r = Todos.remindAt({ d: i.date, h: i.time, m: ap ? 'open' : '' });   // an appointment an hour before
+      return { id: i.id, title: ap ? clock(i.time) + ': ' + (names() ? i.title : 'an appointment') : names() ? i.title : 'To-do', at: r.d + 'T' + r.h, kind: ap ? 'appt' : '', tel: tdTel(tdItem(i.src)) }; }));
     if (t !== remSaid) { remSaid = t; B.reminders(t); }
   }
   if (B.reminders) {

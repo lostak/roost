@@ -163,7 +163,7 @@ for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'dri
       await write('gas 42'); ok(/already in the IRS rate per mile/.test((await text('#coRead'))[0]), `${at}: gas is in the rate already`); await save();
       eq(await text('.co-sum dd'), ['68 miles 1 drive', `${m2(W68)} at ${rate}¢ a mile`, '$144.50 1 needs a receipt'], `${at}: the year adds up`);
       eq(await text('.co-list .co-row'), ['Gas Today · Gas & repairs $42.00 in the mile rate', 'Lunch with Zed Today · Meals · no receipt yet $138.50', `Parking, ${who} Today · Parking & tolls $6.00`, `${who} Today · Client visit 68 miles ${m2(W68)}`], `${at}: the list`);
-      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${at}: nothing sticks out`);
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${at}: nothing sticks out`);
       // the pages that add it up: all of it is a cost; the taxes take half the lunch (69.25) and none of the gas
       const cost = Math.round((W68 + 144.5) * 100) / 100, off = Math.round((W68 + 75.25) * 100) / 100;
       eq(await p.evaluate(y => [coTogether(y).total, coTogether(y).deductible, yeExpenses(y).total, estExpenses(y, {})], Y), [cost, off, off, off], `${at}: Expenses, Year-End and Estimated tax`);
@@ -199,7 +199,7 @@ for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'dri
         eq(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(keptName('drive')))).sort()), ['from', 'gap', 'm', 'moved', 'on'], `${at}: kept without where it was`);
         // the page is closed on the way and opened again: it goes on, and says that a part may be missing
         await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && !document.getElementById('coDrive').hidden); ok(/^0\.1 miles Recording/.test(await strip()), `${at}: goes on after a reload`);
-        eq(await p.evaluate(() => { const r = document.querySelector('#coDrive .btn').getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), true, `${at}: the strip fits`);
+        eq(await p.evaluate(() => { const r = document.querySelector('#coDrive .btn').getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }), true, `${at}: the strip fits`);
         await p.click('#coDrive [data-co="stop"]'); eq(await p.inputValue('#coIn'), '0.1 miles to ', `${at}: the miles are filled in`);
         ok((await text('#coBg .td-hint')).some(t => /check the miles/.test(t)), `${at}: a part may be a straight line`); ok(/^0\.1 miles Not logged yet/.test(await strip()), `${at}: stopped, not logged yet`);
         await p.keyboard.press('Escape'); ok(/Log it$/.test(await strip()), `${at}: still there after Esc`); await p.click('#coDrive [data-co="stop"]');

@@ -177,6 +177,15 @@ your machine.
   One with a time can remind you when it comes (*Remind me at 2:15 PM* in its box; off until turned on, per device),
   with Call, Done and *In 10 min*: on the phone also with Roost closed or after a restart (`Reminders.kt`; a locked
   phone doesn't show whom it is about), on a computer while Roost is open.
+- **Appointments, confirmed before you drive there** — **+ Appointment** on the Agenda, on a prospect's row, in Search and
+  in Call mode. One line, "meet Alice Sample Thursday 2pm at 12 Oak St", is read as you type: who, when, how (their
+  home, your office, by phone, on video, elsewhere) and where. The place opens in maps and goes in the calendar file.
+  It offers a text to confirm the time, in your own words if you like; **Confirm** and **They said yes** show who still
+  has to answer, and moving it to another time asks again. The reminder comes an hour before. Once its time has come
+  it asks *How did it go?*: a no-show brings the text for a new time, and puts a prospect back on the call list. The
+  card on the Agenda says how many were kept in the last 90 days. A prospect's next step is their appointment, so
+  nobody is told to call them before it. Nothing is sent by the app itself. `test/appts.test.js`; the same in Roost
+  and HiStak.
 - **Drives and costs in one line** — Expenses, `#/expenses` (also Home, Search, a client's page, and *Log a drive or cost* under a long press on
   Roost's Android icon). Type it the way
   you'd text it: "34 miles to Alice Sample and back", "41,200 to 41,234 to the bank", "lunch with Bo 38.50", "Facebook

@@ -206,7 +206,7 @@ class MainActivity : AppCompatActivity() {
             var bad = if (uris.isEmpty()) "nothing" else ""; var picture = false; var words = said != null && box.takeWords(said.toByteArray())
             for (u in uris) try {
                 val name = contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue, text); if (r == "picture") picture = true else if (r == "words") words = true else if (r != "ok") bad = r
+                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue, text || contentResolver.getType(u)?.startsWith("text/") == true); if (r == "picture") picture = true else if (r == "words") words = true else if (r != "ok") bad = r
             } catch (_: Exception) { bad = "unreadable" }
             if (words) { wanted = "lead"; js("window.__roostOpen && window.__roostOpen()"); return@Thread }
             if (picture) { wanted = "receipt"; js("window.__roostOpen && window.__roostOpen()"); return@Thread }
