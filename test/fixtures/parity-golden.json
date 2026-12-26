@@ -66,7 +66,7 @@
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "de61cd87b49241aca9461b6e2eb5aa90",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
-  "test/fixtures/row-lists.js": "87ee5db60e3bb4f3fc6f1d198544c9e5",
+  "test/fixtures/row-lists.js": "2f6a73c80cbd76681827bf1478ae64f8",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/phoneparity.js": "94dfc4e7b9fab2b702482613de99ada0",
   "test/devicewords.mjs": "7d467ee2ab9957cf40f09e947e73c5c1",
@@ -90,11 +90,11 @@
   "test/scorecard.test.js": "4f4c150ae0607d21b37eaa748ec86f2a",
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
-  "test/year-turn.test.js": "1e0ebc811aa5a462e2cd03db6b4e993f",
+  "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
   "test/parity.test.js": "88366eacaa2813f1899f8701716705a7",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
-  "row-heights CSS": "d40c60c24c8fcfc31c1ed990f63f2786",
+  "row-heights CSS": "f353a507c1f2e64186e8822c4b56473b",
   "full text on a tap": "1db55b1870db84a70a16bc668ec1b87a",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
   "call mode script": "2b5d72de2a860529aad70cbd33ef3f00",
@@ -306,13 +306,13 @@
    "digest": "ea8f9c287aef0c6be65332a87323cd8b"
   },
   "forecast": {
-   "digest": "3a4831e137e355493410d12b198c9f8a"
+   "digest": "0dcf74c9afc4dfd783963c6e1d7e6ebe"
   },
   "goals": {
    "digest": "64c626d179a9acf88af6bbc2772e9e12"
   },
   "growth": {
-   "digest": "e9deb6803a81c34cf7c2c357bd503542"
+   "digest": "cc34c47fef63cf8a58972373300c5cd2"
   },
   "health": {
    "digest": "2af3d3b573a0c249713134cfab9179f4"
