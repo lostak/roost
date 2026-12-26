@@ -7866,7 +7866,8 @@ function renderExpenses(){
   if(charts.exp){charts.exp.destroy();delete charts.exp;}
   const E=DATA.expenses||{config:{},current_year:(DATA.all_years||[]).slice(-1)[0]};
   const years=E.years||DATA.all_years||[];
-  if(EXP_YEAR==null||!years.includes(EXP_YEAR)) EXP_YEAR=E.current_year;
+  // January before its first statement: a year with a drive or a cost in it is the one to open on
+  if(EXP_YEAR==null||!years.includes(EXP_YEAR)){ const now=Number(isoToday().slice(0,4)); EXP_YEAR=years.includes(now)&&coData().items.some(x=>x.d.startsWith(now+'-'))?now:E.current_year; }
   const sel=$('#expYear');
   sel.innerHTML=years.map(y=>`<option value="${y}"${y===EXP_YEAR?' selected':''}>${y}</option>`).join('');
   sel.onchange=()=>{EXP_YEAR=Number(sel.value);renderExpenses();};

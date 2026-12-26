@@ -116,6 +116,9 @@ function png(w, h, rgb) {
       await p.click('#coForm .td-save'); await p.waitForTimeout(150); eq([!!(await p.$('#coBg')), await item('Stamps')], [true, undefined], `${at}: Log it waits`); await p.evaluate(() => { window.__go(); window.createImageBitmap = window.__cib; }); await closed();
       ok((await item('Stamps')).f, `${at}: then it goes with its photo`); await undo(); await p.waitForFunction(() => !coData().items.some(x => x.t === 'Stamps'));
 
+      // the book here ends years ago: opened again, the page is on the year with something logged in it, as in January
+      eq(await p.evaluate(() => { EXP_YEAR = null; renderExpenses(); return [EXP_YEAR, DATA.expenses.current_year < EXP_YEAR]; }), [Y, true], `${at}: opens on the year with the log`);
+
       // what still needs one, and the ZIP for the tax preparer
       await p.click('#coBox [data-co="new"]'); await p.fill('#coIn', 'Facebook ads $120'); await save(); await p.click('.co-need [data-co="need"]'); eq((await rows()).map(t => t.split(' Today')[0]), ['Facebook ads'], `${at}: only what still needs one`); await p.click('.co-need [data-co="need"]'); eq((await rows()).length, 4, `${at}: all again`);
       const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-co="zip"]')]), z = unzip(fs.readFileSync(await file.path())), d = await p.evaluate(() => isoToday());
