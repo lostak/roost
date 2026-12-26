@@ -445,9 +445,9 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     await tap('#view-prospects .cm-start'); await until(() => page.evaluate(() => !!document.querySelector('.cm-card')), 10000); await wait(600); shot('y-L3-call');
     ok(await page.evaluate(() => { const b = [...document.querySelectorAll('.cm-out')], l = b[b.length - 1].getBoundingClientRect(); return b.length === 8 && l.bottom <= innerHeight && document.querySelector('.cm-call').href.startsWith('tel:+1303555'); }), 'Call mode calls them, with every answer in reach'); await tap('[data-out="noanswer"]');
     ok(await until(() => page.evaluate(() => pqData().people.filter(p => p.tries === 1 && p.in_days === 1).length === 1), 20000), 'no answer: tomorrow'); await page.evaluate(() => cmClose());
-    const f = path.join(OUT, 'pick-leads.csv'), at = '/sdcard/Download/pick-leads.csv'; fs.writeFileSync(f, 'Name,Phone\r\nIvy Placeholder,3035550145\r\n'); sh('mkdir -p /sdcard/Download'); adb('push', f, at); sh(`content call --uri content://media --method scan_file --arg ${at}`);
+    const list = path.join(OUT, 'pick-leads.csv'), spot = '/sdcard/Download/pick-leads.csv'; fs.writeFileSync(list, 'Name,Phone\r\nIvy Placeholder,3035550145\r\n'); sh('mkdir -p /sdcard/Download'); adb('push', list, spot); sh(`content call --uri content://media --method scan_file --arg ${spot}`);
     await page.evaluate(() => { ldOpen(''); document.querySelector('[data-ld="file"]').scrollIntoView({ block: 'center' }); }); await wait(700); await tap('[data-ld="file"]'); await wait(3000); shot('y-L4-files');
-    ok(await tapText(/pick-leads/i, 20000) && await inRoost(), 'a list is picked from the phone\'s files'); who = await leads(1); ok(who === 'view-prospects|+Ivy Placeholder (303) 555-0145', `and read (${who})`); sh(`rm -f ${at}`);
+    ok(await tapText(/pick-leads/i, 20000) && await inRoost(), 'a list is picked from the phone\'s files'); who = await leads(1); ok(who === 'view-prospects|+Ivy Placeholder (303) 555-0145', `and read (${who})`); sh(`rm -f ${spot}`);
     await page.evaluate(async () => { ldClose(); await pqPost({ action: 'delete', ids: pqData().people.map(p => p.id) }, ''); }); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
