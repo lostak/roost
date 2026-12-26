@@ -48,6 +48,7 @@ const prospects = require('./prospects.js');
 const todos = require('./todos.js');
 const soa = require('./soa.js');
 const costs = require('./costs.js');
+const receipts = require('./receipts.js');
 const newclients = require('./newclients.js');
 const lists = require('./lists.js');
 const lapses = require('./lapses.js');
@@ -285,9 +286,9 @@ function loadStatements() {
 // (their policies, new business, residual, chargebacks, net, residual-active status) and a README. Pure (no
 // file system), so Roost Mobile / Android build the same ZIP in the browser. Roost keeps your statement PDFs in
 // your own Statements folder, so they aren't copied in (HiStak adds them because it stores them for you).
-function buildExportZip(records, cfg, stamp) {
+function buildExportZip(records, cfg, stamp, photosOf) {   // photosOf(costs): the photos of receipts this device has
   stamp = stamp || new Date().toISOString().slice(0, 10);
-  const entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(buildSummary(records, cfg)) }];
+  const summary = buildSummary(records, cfg), entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(summary) }];
   const clients = buildClientSummaries(prepareRecords(records, cfg));
   const used = new Set(); let clientCount = 0, policyCount = 0;
   for (const [client, policies] of Object.entries(clients)) {
@@ -297,11 +298,13 @@ function buildExportZip(records, cfg, stamp) {
     entries.push({ name: `Clients/${folder}/${safe}.xlsx`, data: clientWorkbook(policies) });
     clientCount++; policyCount += Object.keys(policies).length;
   }
+  const photos = photosOf ? photosOf(summary.costs) : []; entries.push(...photos);
   entries.push({ name: 'README.txt', data:
     `Roost export - ${stamp}\r\n\r\n` +
     `commissions-${stamp}.xlsx    Full workbook (yearly, statements, carriers, policies)\r\n` +
     `Clients/<name>/<name>.xlsx   One workbook per client: their policies, new business,\r\n` +
-    `                             residual, chargebacks, net, and residual-active status.\r\n\r\n` +
+    `                             residual, chargebacks, net, and residual-active status.\r\n` +
+    (photos.length ? `Receipts/<year>/*.jpg        Your photos of receipts, named by day, cost and amount.\r\n` : '') + '\r\n' +
     `${clientCount} client folder(s), ${policyCount} policies, from ${records.length} statement(s).\r\n` +
     `Your statement PDFs stay in the Statements folder on the computer running Roost. Contains client names - store it securely.\r\n` });
   return { zip: buildZip(entries), clients: clientCount, policies: policyCount };
@@ -1082,6 +1085,34 @@ function handleTodos(req, res) {
 
 // Drives and costs: one logged, changed, removed or put back (Undo), or the car's miles for a year, applied and tidied by
 // costs.js and kept in the profile (a client by a coded id).
+// A photo of a receipt (receipts.js), kept in the folder beside the settings; its cost holds only the id.
+const receiptBox = () => receipts.box(path.join(HERE, 'receipts'), { read: f => fs.readFileSync(f), write: (f, b) => writeFileAtomic(f, b) });
+function keepReceipt(res, buf, id) {
+  try {
+    const mine = receiptBox(), cfg = loadConfig();
+    if (SETTINGS.known()) mine.tidy(costs.photos((cfg.profile || {}).costs), Date.now());
+    if (id && receipts.idOf(buf) !== id) return sendJson(res, 400, { status: 'error', message: 'the photo didn’t arrive whole' });
+    return sendJson(res, 200, { status: 'ok', id: mine.save(buf) });
+  } catch (e) { return sendJson(res, typeof e.code === 'number' ? e.code : 500, { status: 'error', message: typeof e.code === 'number' ? e.message : 'the photo couldn’t be kept' }); }
+}
+function readBytes(req, res, max, cb) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > max) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => cb(Buffer.concat(chunks)));
+}
+function handleReceipt(req, res) {
+  if (req.method === 'POST') return readBytes(req, res, receipts.MAX_BYTES * 1.4, b => {
+    let buf; try { buf = receipts.fromBody(JSON.parse(b.toString('utf8'))); } catch { return sendJson(res, 400, { status: 'error', message: 'that isn’t a photo' }); }
+    keepReceipt(res, buf);
+  });
+  return sendReceipt(res, new URLSearchParams(req.url.split('?')[1] || '').get('id'), 'The photo isn’t on this computer yet. It comes over when Roost is opened on the phone.');
+}
+function sendReceipt(res, id, none) {
+  const buf = receiptBox().load(id || '');
+  if (!buf) return sendJson(res, 404, { status: 'error', message: none });
+  res.writeHead(200, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store' }); return res.end(buf);
+}
 function handleCosts(req, res) {
   const chunks = []; let size = 0;
   req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
@@ -1335,16 +1366,23 @@ function takePhoneStatement(req, res) {
   req.on('error', () => { try { res.end(); } catch {} });
   req.on('end', () => { const r = fileStatement(Buffer.concat(chunks), name); sendJson(res, r.code, r.body); });
 }
+// A photo of a receipt taken on the phone, under the id it has there. Same guard again.
+function takePhoneReceipt(req, res) {
+  if (req.headers.origin || req.headers['sec-fetch-site'] || req.headers['x-roost-phone'] !== '1') { req.resume(); return sendJson(res, 403, { status: 'error', message: 'Only the Roost app can send photos.' }); }
+  readBytes(req, res, receipts.MAX_BYTES + 1024, buf => keepReceipt(res, buf, String(req.headers['x-roost-name'] || '')));
+}
 function handleTailnet(req, res, tp) {
   if (req.method === 'POST' && tp === tailnet.SYNC_PATH) {
     const who = tailnet.checkTailnetRequest(req, loadConfig());
     if (!who.ok) { req.resume(); return sendJson(res, who.code, { status: 'error', message: who.message }); }
+    if (/^image\/jpeg\b/i.test(req.headers['content-type'] || '')) return takePhoneReceipt(req, res);
     return /^application\/pdf\b/i.test(req.headers['content-type'] || '') ? takePhoneStatement(req, res) : takePhoneSettings(req, res);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
   const ok = tailnet.checkTailnetRequest(req, loadConfig());
   if (!SETTINGS.known()) return sendJson(res, 503, { status: 'error', message: 'Roost on the desktop can’t read its settings file right now. Nothing on this phone changed.' });
   if (!ok.ok) return sendJson(res, ok.code, { status: 'error', message: ok.message });
+  const photo = new URLSearchParams(String(req.url).split('?')[1] || '').get('receipt'); if (photo != null) return sendReceipt(res, photo, 'That photo isn’t here.');
   if (tp === tailnet.PING_PATH) return sendJson(res, 200, { status: 'ok', app: 'Roost', host: require('os').hostname() });
   const sync = cachedMobileSync();
   if (!sync.count) return sendJson(res, 404, { status: 'error', message: 'No statements on the desktop yet.' });
@@ -1476,6 +1514,9 @@ const server = http.createServer((req, res) => {
     if (url === '/api/todos' && req.method === 'POST') {
       return handleTodos(req, res);
     }
+    if (url === '/api/receipt' && (req.method === 'POST' || req.method === 'GET')) {
+      return handleReceipt(req, res);
+    }
     if (url === '/api/costs' && req.method === 'POST') {
       return handleCosts(req, res);
     }
@@ -1598,7 +1639,7 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/export/zip') {
       const stamp = new Date().toISOString().slice(0, 10);
-      const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp);
+      const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp, C => costs.receiptEntries(C, todos.plainName, receiptBox().load));
       res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="roost-export-${stamp}.zip"` });
       return res.end(zip);
     }

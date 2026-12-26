@@ -26,6 +26,12 @@ test('the home screen widget: only what a home screen can draw, readable in ligh
   const shim = fs.readFileSync(path.join(MAIN, '..', '..', '..', 'web', 'android-shim.js'), 'utf8');
   for (const [, v] of read('xml', 'shortcuts.xml').matchAll(/android:name="open" android:value="(\w+)"/g)) assert.ok(shim.includes(`what === '${v}'`), v);
 });
+test('a receipt is photographed by the phone\'s own camera app, into one file only it may write', () => {
+  const m = fs.readFileSync(path.join(MAIN, 'AndroidManifest.xml'), 'utf8'), k = fs.readFileSync(path.join(MAIN, 'java', 'com', 'lostak', 'roost', 'MainActivity.kt'), 'utf8');
+  assert.ok(!/<uses-permission[^>]*CAMERA/.test(m), 'asking for the camera itself would make Android ask before every other app\'s camera too');
+  assert.match(m, /<queries>[\s\S]*android\.media\.action\.IMAGE_CAPTURE[\s\S]*<\/queries>/); assert.match(m, /android:authorities="\$\{applicationId\}\.shot" android:exported="false" android:grantUriPermissions="true"/);
+  assert.match(fs.readFileSync(path.join(MAIN, 'res', 'xml', 'shot_paths.xml'), 'utf8'), /<paths><cache-path name="shot" path="shot\/" \/><\/paths>/); assert.ok(k.includes('File(File(cacheDir, "shot")') && k.includes('"$packageName.shot"'));
+});
 test('a drive is recorded by a service Android lets go on with the screen off, and only while its notification shows', () => {
   const m = fs.readFileSync(path.join(MAIN, 'AndroidManifest.xml'), 'utf8'), k = f => fs.readFileSync(path.join(MAIN, 'java', 'com', 'lostak', 'roost', f), 'utf8');
   assert.match(m, /<service android:name="\.DriveService" android:exported="false" android:foregroundServiceType="location" \/>/);

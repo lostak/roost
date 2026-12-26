@@ -13,12 +13,13 @@ const http = require('./fixtures/localhttp.js');
 const { spawn } = require('child_process');
 const M = require('../settingsmerge.js');
 const ROOT = path.join(__dirname, '..');
+const receipts = require('../receipts.js');
 const { FIXTURES, fixturePdf } = require('./fixtures/statements.js');
 const { parseStatement, parseStatementNew, isNewFormat, assessQuality } = require('../parser.js');
 const { extractText, extractPages } = require('../pdftext.js');
 // server.js's own reader, as mobile/build.js takes it into the phone's bundle
 const parsePdfBuffer = new Function('extractText', 'extractPages', 'parseStatement', 'parseStatementNew', 'isNewFormat', /function parsePdfBuffer[\s\S]*?\n\}/.exec(fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8'))[0] + '; return parsePdfBuffer;')(extractText, extractPages, parseStatement, parseStatementNew, isNewFormat);
-const mods = { settingsmerge: M, touch: require('../touch.js'), todos: require('../todos.js'), prospects: require('../prospects.js'), lists: require('../lists.js') };
+const mods = { settingsmerge: M, touch: require('../touch.js'), todos: require('../todos.js'), prospects: require('../prospects.js'), lists: require('../lists.js'), costs: require('../costs.js') };
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepStrictEqual(a === undefined ? a : JSON.parse(JSON.stringify(a)), b, m); n++; };
@@ -41,8 +42,8 @@ const desk = (part, o) => { const c = conf(); c.profile = c.profile || {}; c.pro
 
 const PORT = 5950 + Math.floor(Math.random() * 40);
 const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' }, stdio: 'ignore' });
-const call = (method, headers, body) => new Promise((res, rej) => {
-  const q = http.request({ host: '127.0.0.1', port: PORT, path: '/api/tailnet-sync', method, headers: { 'Tailscale-User-Login': 'owner@example.com', ...headers } }, r => { const c = []; r.on('data', x => c.push(x)); r.on('end', () => res({ status: r.statusCode, body: Buffer.concat(c) })); });
+const call = (method, headers, body, query = '') => new Promise((res, rej) => {
+  const q = http.request({ host: '127.0.0.1', port: PORT, path: '/api/tailnet-sync' + query, method, headers: { 'Tailscale-User-Login': 'owner@example.com', ...headers } }, r => { const c = []; r.on('data', x => c.push(x)); r.on('end', () => res({ status: r.statusCode, body: Buffer.concat(c) })); });
   q.on('error', rej); q.end(body);
 });
 
@@ -76,6 +77,16 @@ function phone(net, store) {
         if (net.lostPdf) { net.lostPdf = false; r.error = 'the connection dropped'; break; }
         if (a.status === 200) { r.filed++; box.out = box.out.filter(y => y !== x); } else if (a.status === 422) { r.refused.push({ name: x.name, message: o.message }); box.out = box.out.filter(y => y !== x); } }
       r.waiting = box.out.length; back(id, r); } });
+  // the app's box of receipt photos (ReceiptBox.kt; its own rules are tested in ReceiptBoxTest.kt)
+  const pics = net.pics = net.pics || { has: new Map(), out: new Set() };
+  Object.assign(w.RoostAndroid, { keepReceipt: (b64, used) => { const b = Buffer.from(b64, 'base64'); net.used = used; if (!receipts.isJpeg(b)) return ''; const id = receipts.idOf(b); pics.has.set(id, b); pics.out.add(id); return id; },
+    readReceipt: id => (pics.has.has(id) ? pics.has.get(id).toString('base64') : null), waitingReceipts: () => pics.out.size,
+    fetchReceipt: async (cb, id) => { const back = (c, v) => w.__roostCb(c, v); if (net.off) return back(cb, 'away'); const a = await call('GET', {}, null, '?receipt=' + id); if (a.status === 200) pics.has.set(id, a.body); back(cb, a.status === 200 ? 'ok' : 'gone'); },
+    sendReceipts: async cb => { const r = { sent: 0 }; for (const id of [...pics.out]) { if (net.off) { r.error = 'no'; break; }
+        const a = await call('POST', { 'X-Roost-Phone': '1', 'Content-Type': 'image/jpeg', 'X-Roost-Name': id }, pics.has.get(id));
+        if (net.lostPic) { net.lostPic = false; r.error = 'the connection dropped'; break; }
+        if (a.status === 200 && a.body.toString('utf8').includes(id)) { pics.out.delete(id); r.sent++; } else { r.error = 'answered ' + a.status; break; } }
+      r.waiting = pics.out.size; back(cb, r); } });
   Object.assign(w, { DATA: { agenda: { items: [] } }, uploads: [], openUpload: () => w.uploads.push('open'), uploadFiles: async fs => { for (const f of fs) { const j = await (await w.fetch('/api/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f })).json(); w.uploads.push(j.status === 'error' ? j.message : j.status); } } });
   w.document.querySelector = () => ({}); w.document.querySelectorAll = () => [];
   vm.createContext(w);
@@ -174,6 +185,24 @@ const call1 = (id, note) => ({ action: 'log', id, kind: 'other', via: 'call', no
     eq([await send({ Origin: 'https://example.com' }, file), await send({ 'X-Roost-Phone': '' }, file), await send({ 'Tailscale-User-Login': 'other@example.com' }, file), await send({ 'Sec-Fetch-Site': 'cross-site' }, file)], [403, 403, 403, 403], 'only the app, only the owner');
     eq([await send({}, Buffer.from('%PDF-1.4 no statement')), await send({}, Buffer.from('MZ not a pdf'))], [422, 400], 'and only a statement');
     eq([await send({ 'X-Roost-Name': '..%2F..%2Fevil.pdf' }, fixturePdf(FIXTURES[1])), fs.existsSync(path.join(tmp, 'evil.pdf')), filed()], [200, false, now + 1], 'the name it came with never decides where it goes');
+
+    // ---- a photo of a receipt: with its cost on the phone at once, on the desktop when it answers, and the other way round ----
+    const pic = c => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, c), Buffer.from([0xff, 0xd9])]), dir = path.join(path.dirname(CONF), 'receipts'), onDesk = () => (fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []);
+    const photo = b => q.w.fetch('/api/receipt', { method: 'POST', body: JSON.stringify({ jpeg: b.toString('base64') }) }).then(r => r.json()), look = id => q.w.fetch('/api/receipt?id=' + id);
+    net2.off = true; const g = await photo(pic(65)); eq([g.status, g.id, onDesk(), q.w.RoostSource.waiting], ['ok', receipts.idOf(pic(65)), [], true], 'no connection: the photo is kept on the phone and waits');
+    ok(!q.w.NoPhotos, 'the page offers photos'); eq((await photo(Buffer.from('not a picture'))).status, 'error', 'only a photo is kept');
+    await q.act('costs', { action: 'cost', kind: 'meals', text: 'Lunch', amount: 24.5, photo: g.id });
+    const shown = await look(g.id); eq([shown.status, shown.headers.get('content-type'), Buffer.from(await shown.arrayBuffer()).equals(pic(65))], [200, 'image/jpeg', true], 'and shown from there, byte for byte');
+    net2.off = false; net2.lostPic = true; await q.RM.sendReceipts(); await sleep(20); eq([onDesk(), net2.pics.out.size], [[g.id + '.jpg'], 1], 'it arrives and the answer is lost: it still waits');
+    await q.RM.sendReceipts(); await q.sync(); eq([onDesk(), net2.pics.out.size, !!q.w.RoostSource.waiting], [[g.id + '.jpg'], 0, false], 'sent again: there once, and nothing waits');
+    ok(fs.readFileSync(path.join(dir, g.id + '.jpg')).equals(pic(65)), 'the very same photo'); ok(JSON.stringify(conf().profile.costs).includes(g.id), 'and its cost with it'); equal(q, 'with a photo');
+    const id2 = receipts.idOf(pic(66)); fs.writeFileSync(path.join(dir, id2 + '.jpg'), pic(66));                 // added on the desktop
+    net2.off = true; const away = await look(id2); eq([away.status, /doesn.t answer/.test((await away.json()).message)], [404, true], 'one from the desktop while it is out of reach: it says so');
+    net2.off = false; eq([(await look(id2)).status, net2.pics.has.has(id2), net2.pics.out.has(id2)], [200, true, false], 'then it comes over, stays, and isn\u2019t sent back');
+    eq([(await look('0123456789abcdef')).status, (await look('../roost')).status, (await call('GET', {}, null, '?receipt=..%2Froost.config')).status], [404, 404, 404], 'one that is nowhere, and what isn\u2019t a photo at all');
+    const sendPic = (h, b) => call('POST', { 'X-Roost-Phone': '1', 'Content-Type': 'image/jpeg', 'X-Roost-Name': receipts.idOf(b), ...h }, b).then(r => r.status), stood = onDesk();
+    eq([await sendPic({ Origin: 'https://example.com' }, pic(67)), await sendPic({ 'X-Roost-Phone': '' }, pic(67)), await sendPic({ 'Tailscale-User-Login': 'other@example.com' }, pic(67)), await sendPic({ 'Sec-Fetch-Site': 'cross-site' }, pic(67)), await sendPic({ 'X-Roost-Name': id2 }, pic(67)), await sendPic({}, Buffer.alloc(500, 77))], [403, 403, 403, 403, 400, 400], 'only the app, only the owner, only whole photos');
+    eq((await call('GET', { 'Tailscale-User-Login': 'other@example.com' }, null, '?receipt=' + g.id)).status, 403, 'and nobody else sees one'); eq(onDesk(), stood, 'nothing came of those');
     console.log(`phone-twoway: ${n} checks passed`);
   } catch (e) { console.error(e); process.exitCode = 1; }
   finally { child.kill(); fs.rmSync(tmp, { recursive: true, force: true }); setTimeout(() => process.exit(), 100); }

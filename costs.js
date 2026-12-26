@@ -15,7 +15,7 @@
 // what for and the miles, written down at or near the time, and the car's miles for the whole year (Pub. 463).
 //
 // Saved state: { items: { k1: { d: 'YYYY-MM-DD', m: miles, t: where, p: what for, c?: client id } | { d, a: dollars,
-//   g: kind, t: what, c?: client id, r?: 1 (has the receipt) } }, n: the next number, o?: { '2026': the car's miles that
+//   g: kind, t: what, c?: client id, r?: 1 (has the receipt), f?: its photo (receipts.js) } }, n: the next number, o?: { '2026': the car's miles that
 //   year } }. A client is the coded id of todos.js and stands in the text as {c}.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./todos.js'));
@@ -25,7 +25,7 @@
 
   const DAY = 864e5;
   const TEXT_MAX = 120, MAX_ITEMS = 8000, MAX_MILES = 2000, MAX_AMOUNT = 1e6, RECEIPT_FROM = 75;
-  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^k[1-9]\d{0,5}$/, CID_RE = /^[a-f0-9]{12}$/;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^k[1-9]\d{0,5}$/, CID_RE = /^[a-f0-9]{12}$/, PHOTO_RE = /^[a-f0-9]{16}$/;
   // The IRS standard rate for business miles, cents a mile, from that day on. The last one holds until the next is known.
   const RATES = [['2020-01-01', 57.5], ['2021-01-01', 56], ['2022-01-01', 58.5], ['2022-07-01', 62.5], ['2023-01-01', 65.5], ['2024-01-01', 67],
     ['2025-01-01', 70], ['2026-01-01', 72.5], ['2026-07-01', 76]];
@@ -193,7 +193,7 @@
       const o = Object.assign({ d: v.d, m, t }, c), p = clean(v.p); if (p) o.p = p; return o;
     }
     const a = cents(v.a), t = clean(v.t); if (!(a > 0) || a > MAX_AMOUNT) return null;
-    const o = Object.assign({ d: v.d, a, g: KIND.has(v.g) ? v.g : 'other', t: t || KIND.get(KIND.has(v.g) ? v.g : 'other').label }, c); if (v.r) o.r = 1; return o;
+    const o = Object.assign({ d: v.d, a, g: KIND.has(v.g) ? v.g : 'other', t: t || KIND.get(KIND.has(v.g) ? v.g : 'other').label }, c); if (v.r) o.r = 1; if (PHOTO_RE.test(String(v.f || ''))) { o.r = 1; o.f = v.f; } return o;
   }
   const numOf = id => Number(id.slice(1));
   function sanitizeState(state) {
@@ -209,7 +209,7 @@
   /**
    * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
    *   drive    {date?, miles, where, why?, cid?}         a drive (no date: today)
-   *   cost     {date?, amount, kind, text?, cid?, receipt?}
+   *   cost     {date?, amount, kind, text?, cid?, receipt?, photo?}   photo: its id ('' takes it off)
    *   edit     {id, ...the same fields}                  only the fields sent change ('' clears why and cid)
    *   delete   {id}
    *   restore  {id, item}                                Undo: put it back as it was (no item: remove it)
@@ -238,6 +238,7 @@
         if (creating || o.amount != null) { const a = cents(o.amount); need(a > 0, 'how much was it'); need(a <= MAX_AMOUNT, 'that is more than it can hold'); it.a = a; }
         if (creating || o.kind != null) { need(KIND.has(o.kind), 'pick what kind of cost it is'); it.g = o.kind; }
         if (creating || o.text != null) it.t = clean(o.text) || KIND.get(it.g).label;
+        if (o.photo != null) { if (o.photo === '') delete it.f; else { need(PHOTO_RE.test(String(o.photo)), 'that photo can’t be kept'); it.f = String(o.photo); } }
         if (o.receipt != null) { if (o.receipt) it.r = 1; else delete it.r; }
       }
       setClient(it);
@@ -353,6 +354,27 @@
   }
   const driveMiles = s => tenth(s.m / 1609.344), parked = (s, now) => now - s.moved >= PARKED;
 
+  // ---- photos of receipts ----
+  const photos = state => Object.values(sanitizeState(state).items).map(x => x.f).filter(Boolean);
+  // One year's photos with the names they get in the ZIP, the oldest first: "2026-05-01 Facebook ads $120.00.jpg".
+  function receiptFiles(items, year, nameOf) {
+    const used = new Set();
+    return items.filter(x => x.f && Number(x.d.slice(0, 4)) === year).sort((a, b) => -byDay(a, b)).map(x => {
+      const base = `${x.d} ${titleOf(x, nameOf(x.c))} $${x.a.toFixed(2)}`.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim();
+      let name = base, i = 2; while (used.has(name.toLowerCase())) name = `${base} (${i++})`;
+      used.add(name.toLowerCase()); return { id: x.f, name: name + '.jpg' };
+    });
+  }
+
+  // The same photos as entries for an export ZIP: Receipts/<year>/<name>.jpg. load(id) gives the photo, or nothing when it isn't on this device.
+  function receiptEntries(C, nameOf, load) {
+    const out = [];
+    for (const y of Object.keys(C.years)) for (const f of receiptFiles(C.items, Number(y), c => (C.clients[c] ? nameOf(C.clients[c]) : ''))) {
+      const data = load(f.id); if (data) out.push({ name: `Receipts/${y}/${f.name}`, data });
+    }
+    return out;
+  }
+
   // The two lists a tax preparer asks for, one year, the oldest first, as rows of cells.
   function mileageRows(items, year, nameOf) {
     const mine = items.filter(x => isDrive(x) && Number(x.d.slice(0, 4)) === year).sort((a, b) => -byDay(a, b)), y = yearOf(items, year);
@@ -363,10 +385,10 @@
   function costRows(items, year, nameOf) {
     const mine = items.filter(x => !isDrive(x) && Number(x.d.slice(0, 4)) === year).sort((a, b) => -byDay(a, b)), y = yearOf(items, year);
     return [['Date', 'What', 'Kind', 'Client', 'Amount', 'Deductible', 'Receipt', 'Note']]
-      .concat(mine.map(x => [x.d, placeOf(x.t, nameOf(x.c)), KIND.get(x.g).label, x.c ? nameOf(x.c) : '', x.a, cents(x.a * share(x)), x.r ? 'Yes' : 'No', x.g === 'gas' ? 'Part of the IRS rate per mile' : x.g === 'meals' ? 'Meals: 50% deductible' : '']))
+      .concat(mine.map(x => [x.d, placeOf(x.t, nameOf(x.c)), KIND.get(x.g).label, x.c ? nameOf(x.c) : '', x.a, cents(x.a * share(x)), x.f ? 'Photo' : x.r ? 'Yes' : 'No', x.g === 'gas' ? 'Part of the IRS rate per mile' : x.g === 'meals' ? 'Meals: 50% deductible' : '']))
       .concat([['Total', '', '', '', cents(y.spent + y.gas), cents(y.deductible - y.miles_worth), '', '']]);
   }
 
-  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows,
+  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows, photos, receiptFiles, receiptEntries,
     KINDS: KINDS.map(k => ({ k: k[0], label: k[1], share: k[2] })), WHYS, RATES, RATES_TO, MAX_MILES, RECEIPT_FROM, TEXT_MAX };
 });

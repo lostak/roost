@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the one picture a camera app may write: a receipt's (MainActivity, onShowFileChooser) -->
+<paths><cache-path name="shot" path="shot/" /></paths>

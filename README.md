@@ -194,6 +194,13 @@ your machine.
   miles, with *Stop and log*), and a restart loses nothing. Only the miles are kept, never the way, and nothing
   about the place leaves the phone. `costs.js` and `DriveMeter.kt` are held to the same made-up drives
   (`test/fixtures/drive-cases.json`).
+- **A photo of the receipt with its cost** — take it or pick one in the same box; it is there again when the cost is
+  opened. The device makes it small first and leaves out the place and time a camera writes into its pictures. Expenses
+  counts the costs that still need one and shows them, and *Receipts (ZIP)* saves a year's photos named by day, cost and
+  amount for whoever does your taxes (they are in the export ZIP too). On Android the photo is kept in the app
+  (`ReceiptBox.kt`) and goes to the desktop when it answers; one added there comes over when you look at it. The desktop
+  keeps them in `receipts/` beside the settings. One no cost has any more goes after 30 days. `receipts.js`,
+  `test/receipts.test.js`, `test/phone-twoway.test.js`.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who

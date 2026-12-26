@@ -63,9 +63,24 @@ class MainActivity : AppCompatActivity() {
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
-        fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        // the camera writes into the file it was given and says nothing more; a picked file comes back by name
+        val shot = shotFile().takeIf { r.resultCode == RESULT_OK && r.data?.data == null && r.data?.clipData == null && it.length() > 0 }?.let { arrayOf(shotUri()) }
+        fileCallback?.onReceiveValue(shot ?: WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
         fileCallback = null
     }
+    private fun typeInPage(tries: Int) {
+        if (!web.hasWindowFocus()) { if (tries > 0) web.postDelayed({ typeInPage(tries - 1) }, 150); return }   // still coming on screen
+        web.requestFocus()
+        web.evaluateJavascript("window.__typeIn && window.__typeIn()") { getSystemService(android.view.inputmethod.InputMethodManager::class.java).showSoftInput(web, 0) }
+    }
+    private fun shotFile() = File(File(cacheDir, "shot").apply { mkdirs() }, "receipt.jpg")
+    private fun shotUri(): Uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.shot", shotFile())
+    /** A picture for a cost: the camera beside the phone's own pictures. Roost never holds the camera itself, so it needs no permission for it. */
+    private fun withCamera(pick: Intent): Intent = try {
+        shotFile().delete(); val to = shotUri()
+        val cam = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, to).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = android.content.ClipData.newRawUri("", to) }
+        if (cam.resolveActivity(packageManager) == null) pick else Intent.createChooser(pick, "The receipt").putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam))
+    } catch (_: Exception) { pick }
     private var contactsCb: String? = null
     @Volatile private var contacts = "[]"
     private val askContacts = registerForActivityResult(ActivityResultContracts.RequestPermission()) { yes ->
@@ -132,7 +147,7 @@ class MainActivity : AppCompatActivity() {
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = cb
-                return try { pickFiles.launch(params.createIntent().apply { putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) }); true }
+                return try { pickFiles.launch(params.createIntent().apply { putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) }.let { if (params.acceptTypes.any { t -> t.startsWith("image/") }) withCamera(it) else it }); true }
                 catch (e: Exception) { fileCallback = null; false }
             }
             // window.open: the year-end report writes into a blank window; real links go to the browser.
@@ -210,6 +225,33 @@ class MainActivity : AppCompatActivity() {
         }
         JSONObject().put("filed", filed).put("refused", refused).put("waiting", box.waiting().size).apply { err?.let { put("error", it) } }.toString()
     }
+    /** The photos of receipts taken here, to the desktop. {sent, waiting, error?} */
+    private val receipts by lazy { ReceiptBox(File(filesDir, "receipts")) }
+    private val sendingReceipts = Any()
+    private fun sendReceipts(): String = synchronized(sendingReceipts) {
+        var sent = 0; var err: String? = null
+        for (f in receipts.waiting()) {
+            val r = JSONObject(postDesktop(f.readBytes(), "image/jpeg", f.nameWithoutExtension))
+            if (r.optInt("status") == 200 && r.optString("answer").contains(f.nameWithoutExtension)) { receipts.sent(f); sent++ }
+            else { err = r.optString("error").ifEmpty { "the desktop answered ${r.optInt("status")}" }; break }   // an older Roost there: it waits for the desktop's update
+        }
+        JSONObject().put("sent", sent).put("waiting", receipts.waiting().size).apply { err?.let { put("error", it) } }.toString()
+    }
+    /** Tailscale switched off by Android? Switch it back on first (TailscaleLink), and give it a few seconds. */
+    private fun tailscaleOn() { if (TailscaleLink.connectIfDown(this) == "asked") for (i in 0 until 16) { if (TailscaleLink.vpnUp(this)) break; Thread.sleep(500) } }
+    /** One added on the desktop, from there: "ok", "gone" (not there either) or "away" (the desktop can't be reached). */
+    private fun fetchReceipt(id: String): String {
+        if (receipts.load(id) != null) return "ok"
+        tailscaleOn()
+        for (u in BuildConfig.DESKTOP_SYNC_URLS.split(" ").filter { it.isNotBlank() }) try {
+            val c = URL("$u?receipt=${Uri.encode(id)}").openConnection() as HttpURLConnection
+            c.connectTimeout = 4000; c.readTimeout = 30000; c.useCaches = false
+            val code = c.responseCode
+            if (code == 200 && c.contentType.orEmpty().startsWith("image/jpeg")) return if (receipts.keep(c.inputStream.use { it.readBytes() }, sent = true) == id) "ok" else "gone"
+            if (code == 404) return "gone"
+        } catch (_: Exception) { /* the next address */ }
+        return "away"
+    }
     /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
     override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
     override fun onStop() { Reminders.hidden(this); Updater.hidden(this); super.onStop() }
@@ -229,8 +271,7 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var desktopBytes: ByteArray? = null
     /** GET the sync file from Roost on the desktop over the tailnet. Returns JSON {name, modified, host} or {error}. */
     private fun fetchDesktop(): String {
-        // Tailscale switched off by Android? Switch it back on first (TailscaleLink), and give it a few seconds.
-        if (TailscaleLink.connectIfDown(this) == "asked") for (i in 0 until 16) { if (TailscaleLink.vpnUp(this)) break; Thread.sleep(500) }
+        tailscaleOn()
         var last = "couldn’t reach the desktop over Tailscale. Is Tailscale on and the desktop awake?"
         for (u in BuildConfig.DESKTOP_SYNC_URLS.split(" ").filter { it.isNotBlank() }) {
             try {
@@ -259,7 +300,7 @@ class MainActivity : AppCompatActivity() {
      */
     private fun sendDesktop(body: String): String = postDesktop(body.toByteArray(), "application/json", null)
     private fun postDesktop(bytes: ByteArray, type: String, name: String?): String {
-        if (TailscaleLink.connectIfDown(this) == "asked") for (i in 0 until 16) { if (TailscaleLink.vpnUp(this)) break; Thread.sleep(500) }
+        tailscaleOn()
         for (u in BuildConfig.DESKTOP_SYNC_URLS.split(" ").filter { it.isNotBlank() }) {
             try {
                 val c = URL(u).openConnection() as HttpURLConnection
@@ -330,6 +371,9 @@ class MainActivity : AppCompatActivity() {
         }
         /** The next days for the home screen widget; "" empties it. */
         @JavascriptInterface fun widget(json: String) { try { DayWidget.write(this@MainActivity, json) } catch (_: Exception) { /* no storage left: the widget keeps what it had */ } }
+        /** A box opened from outside the page (a notification, the icon, the widget) is ready to type in: until the page is touched
+         *  Android gives it neither the keyboard nor the keys of one that's plugged in. */
+        @JavascriptInterface fun keyboard() = runOnUiThread { typeInPage(12) }
         @JavascriptInterface fun takeOpen(): String = (wanted ?: "").also { wanted = null }
         /** "placed", "can" (the phone's launcher lets an app offer its widget) or "no". */
         @JavascriptInterface fun widgetState(): String = when {
@@ -389,6 +433,13 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun sendStatements(cb: String) {
             Thread { val r = this@MainActivity.sendStatements(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
         }
+        // Photos of receipts: one kept ("" when it isn't a photo; used: those the log has), one read, one asked of the desktop, how many
+        // wait for it, and sending them (ReceiptBox.kt)
+        @JavascriptInterface fun keepReceipt(b64: String, used: String): String = try { receipts.tidy(used.split(",").toSet(), System.currentTimeMillis()); receipts.keep(Base64.decode(b64, Base64.DEFAULT)) ?: "" } catch (e: Exception) { "" }
+        @JavascriptInterface fun readReceipt(id: String): String? = receipts.load(id)?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
+        @JavascriptInterface fun fetchReceipt(cb: String, id: String) { Thread { done(cb, this@MainActivity.fetchReceipt(id)) }.start() }
+        @JavascriptInterface fun waitingReceipts(): Int = receipts.waiting().size
+        @JavascriptInterface fun sendReceipts(cb: String) { Thread { done(cb, this@MainActivity.sendReceipts()) }.start() }
         @JavascriptInterface fun readDesktopSync(): String? = desktopBytes?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun pickSyncFile(cb: String) = runOnUiThread {
             syncPickCb = cb

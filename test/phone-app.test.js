@@ -92,7 +92,9 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
         bars: (c, d) => { (window.__bars = window.__bars || []).push([c, d]); }, print: t => { (window.__prints = window.__prints || []).push(t); return 'ok'; },
         widget: t => { (window.__widget = window.__widget || []).push(JSON.parse(t)); }, widgetState: () => window.__widSt || 'can', addWidget: () => { window.__added = (window.__added || 0) + 1; return true; },
         reminders: t => { (window.__rem = window.__rem || []).push(JSON.parse(t)); }, remindLater: (id, m) => { window.__nap = [id, m]; }, remindAllowed: () => true, remindAsk: id => cb(id, 'ok'), remindSettings: () => {},
-        takeOpen: () => { const w = window.__want || ''; window.__want = ''; return w; },
+        keepReceipt: (b, used) => { window.__pic = b; window.__used = used; return '0123456789abcdef'; }, readReceipt: id => (window.__pic && id === '0123456789abcdef' ? window.__pic : null), waitingReceipts: () => (window.__pic ? 1 : 0),
+        fetchReceipt: (id, p) => cb(id, 'away'), sendReceipts: id => cb(id, JSON.stringify({ sent: 0, waiting: 1, error: 'off' })),
+        keyboard: () => { window.__kb = document.activeElement.id; }, takeOpen: () => { const w = window.__want || ''; window.__want = ''; return w; },
         saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length }); return 'ok'; },
       };
       try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
@@ -154,9 +156,17 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
       ok(bar.ok && bar.all && bar.book > w * 0.8, `${w}px: ${JSON.stringify(bar)}`); }
     await phone.setViewportSize(P.PIXEL10);
     // a drive logged on the phone is kept on the phone and counted
-    eq((await open('cost')).view, 'view-expenses', 'Log a drive or cost'); eq(await phone.evaluate(() => document.activeElement.id), 'coIn', 'ready to type');
+    eq((await open('cost')).view, 'view-expenses', 'Log a drive or cost'); eq(await phone.evaluate(() => document.activeElement.id), 'coIn', 'ready to type'); await phone.waitForFunction(() => window.__kb === 'coIn'); ok(true, 'and the app is asked for the keyboard');
     await phone.fill('#coIn', '34 miles to the demo office and back'); await phone.click('#coForm .td-save'); await phone.waitForFunction(() => !document.getElementById('coBg'));
     eq(await phone.evaluate(() => { const x = coData().items[0], y = coYear(Number(isoToday().slice(0, 4))); return [x.m, x.t, y.miles, y.miles_worth]; }), [68, 'The demo office', 68, Math.round(68 * await phone.evaluate(() => Costs.rateFor(isoToday()).cents)) / 100], 'a drive is in the phone\'s own log, at the rate of the day');
+    // a photo of a receipt goes to the app, small and as a JPEG, and is shown from there
+    const big = await phone.evaluate(async () => { const c = document.createElement('canvas'); c.width = 3000; c.height = 4000; const x = c.getContext('2d'); x.fillStyle = '#eee'; x.fillRect(0, 0, 3000, 4000); x.fillStyle = '#111'; x.fillRect(300, 300, 900, 200); return c.toDataURL('image/png').split(',')[1]; });
+    await open('cost'); await phone.fill('#coIn', 'lunch 24.50'); await phone.setInputFiles('#coFile', { name: 'receipt.png', mimeType: 'image/png', buffer: Buffer.from(big, 'base64') }); await phone.waitForSelector('#coShot img');
+    await phone.click('#coForm .td-save'); await phone.waitForFunction(() => !document.getElementById('coBg'));
+    const kept = await phone.evaluate(() => { const it = coData().items.find(x => x.f), b = atob(window.__pic); return { f: it.f, a: it.a, jpeg: b.charCodeAt(0) === 0xff && b.charCodeAt(1) === 0xd8, size: b.length, id: it.id, wait: RoostSource.waiting }; });
+    ok(kept.f === '0123456789abcdef' && kept.a === 24.5 && kept.jpeg && kept.size < 5e5 && kept.wait === true, 'the photo is in the app with its cost, and waits for the desktop: ' + JSON.stringify(kept));
+    await phone.evaluate(id => coOpen({ id }), kept.id); await phone.waitForFunction(() => { const i = document.querySelector('#coShot img'); return i && i.naturalWidth > 0; }); eq(await phone.evaluate(() => { const i = document.querySelector('#coShot img'); return Math.abs(i.naturalWidth / i.naturalHeight - 0.75) < 0.01 && i.naturalWidth < 3000; }), true, 'and is shown again, its own shape');
+    await phone.evaluate(() => { window.__pic = ''; coClose(); }); await phone.evaluate(id => coOpen({ id }), kept.id); await phone.waitForFunction(() => /desktop/.test(document.getElementById('coShot').innerText)); ok(true, 'out of reach: it says where the photo is'); await phone.evaluate(() => coClose());
     eq((await open('calls')).view, 'view-lists', 'Call lists'); const askIt = await open('ask'); ok(askIt.view === 'view-insights' && askIt.focus === 'aiAskInput', 'Ask your book, ready to type');
     const touch = agenda.length && await phone.evaluate(() => { const i = DATA.agenda.items.find(x => x.kind === 'touch' || x.kind === 'newclient'); return i && [i.id, i.view]; });
     if (touch) eq((await open(touch[0])).view, 'view-' + touch[1], 'a client\'s row opens its own page'); eq((await open('gone')).view, 'view-agenda', 'a row whose thing is done opens the agenda');
@@ -168,7 +178,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     await phone.evaluate(() => { const c = document.getElementById('rmWidNames'); c.checked = true; c.onchange(); RM.closeSync(); });
 
     // 4. nothing unanswered on the phone
-    const missing = (await phone.evaluate(() => window.__missing)).filter(u => !LAPTOP_ONLY.some(x => u.indexOf(x) >= 0));
+    const missing = (await phone.evaluate(() => window.__missing)).filter(u => u !== '/api/receipt?id=0123456789abcdef' && !LAPTOP_ONLY.some(x => u.indexOf(x) >= 0));
     ok(!missing.length, `every page's calls are answered on the phone: ${missing.slice(0, 4).join(', ')}`);
     const fetched = [...new Set([...read('index.html').matchAll(/fetch\('(\/api\/[a-z0-9/_-]+)/gi)].map(m => m[1]))];
     const runtime = read('mobile/mobile-runtime.js');

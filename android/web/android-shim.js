@@ -110,6 +110,14 @@
     waiting: function () { return B.waitingStatements(); },
     send: async function () { try { return JSON.parse(await nativeAsync('sendStatements')); } catch (e) { return { filed: 0, refused: [], waiting: B.waitingStatements(), error: 'couldn’t reach the desktop' }; } }
   };
+  // Photos of receipts: kept in the app (ReceiptBox.kt); the desktop gets them when it answers, and has the ones added there.
+  if (B.keepReceipt) AInfo.receipts = {
+    keep: function (b64, used) { return B.keepReceipt(b64, used.join(',')); },
+    load: function (id) { return B.readReceipt(id) || ''; },
+    fetch: async function (id) { try { return await nativeAsync('fetchReceipt', id); } catch (e) { return 'away'; } },
+    waiting: function () { return B.waitingReceipts(); },
+    send: async function () { try { return JSON.parse(await nativeAsync('sendReceipts')); } catch (e) { return { sent: 0, waiting: B.waitingReceipts(), error: 'couldn’t reach the desktop' }; } }
+  };
   var adding = false;
   async function addShared() {
     var S = AInfo.statements; if (!S || adding) return; adding = true;
@@ -256,9 +264,16 @@
     else { var it = (agData().items || []).filter(function (i) { return i.id === what; })[0]; if (it) agOpen(it); else gotoView('agenda'); }
   }
   // Asked for by the app (onNewIntent) and once at the start; what's wanted waits for the page to have its data.
+  // The box it opened is for typing: the app gives the page the keyboard, and the cursor stays in that box.
+  var typing = null;
+  window.__typeIn = function () { if (typing && typing.isConnected) typing.focus({ preventScroll: true }); typing = null; };
+  function typeNow(n) {
+    var e = document.activeElement;
+    if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|date|time)$/.test(e.type)) { typing = e; B.keyboard(); } else if (n < 20) setTimeout(typeNow, 200, n + 1);
+  }
   window.__roostOpen = function () {
     if (!B.takeOpen) return; var what = B.takeOpen() || (AInfo.statements && AInfo.statements.shared().length ? 'statements' : ''); if (!what) return;
-    var n = 0; (function wait() { if (typeof DATA !== 'undefined' && DATA && DATA.agenda && document.querySelector('.view.active')) go(what); else if (++n < 200) setTimeout(wait, 150); })();
+    var n = 0; (function wait() { if (typeof DATA !== 'undefined' && DATA && DATA.agenda && document.querySelector('.view.active')) { go(what); if (B.keyboard && /^(new|cost|drivestop|ask)$/.test(what)) setTimeout(typeNow, 400, 0); } else if (++n < 200) setTimeout(wait, 150); })();
   };
   window.addEventListener('load', function () { setTimeout(function () { widgetUi(); window.__roostOpen(); }, 300); });
 

@@ -1447,6 +1447,17 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .co-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
 .co-check input{width:22px;height:22px;flex:0 0 auto}
+.co-shot{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.co-shot[hidden]{display:none}
+.co-shot .btn{min-height:44px}
+.co-shot>span{flex:1;min-width:0}
+.co-thumb{flex:0 0 auto;width:52px;height:52px;padding:0;border:1px solid var(--outline-var);border-radius:10px;overflow:hidden;background:none;cursor:pointer}
+.co-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.co-pic{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,.88)}
+.co-pic img{flex:1;min-height:0;max-width:100%;object-fit:contain}
+.co-pic .btn{min-height:48px;min-width:140px}
+.co-need{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
+.co-need .btn{min-height:44px}
 .co-cli{font-size:14.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
 .co-cli .btn{min-height:44px}
 /* ==== drives and costs: end ==== */
@@ -14515,7 +14526,9 @@ async function saveImageFile(name,dataUrl){
   const a=document.createElement('a'); a.href=dataUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
 async function saveTextFile(name,text,mime){
-  const bytes=new TextEncoder().encode((mime==='text/calendar'?'':'\ufeff')+text);   // BOM: Excel then reads accented names correctly (not for a calendar file)
+  return saveBytesFile(name,new TextEncoder().encode((mime==='text/calendar'?'':'\ufeff')+text),mime);   // BOM: Excel then reads accented names correctly (not for a calendar file)
+}
+async function saveBytesFile(name,bytes,mime){
   // Roost Mobile and the Android app save through the host's downloads capability.
   if(window.claude&&typeof window.claude.use==='function'){
     let dl=null; try{ dl=await window.claude.use('downloads'); }catch(e){}
@@ -15289,7 +15302,7 @@ document.addEventListener('keydown',e=>{
 // the totals typed for a year are put together by Costs.together, and Expenses, Taxes, Estimated tax and Year-End all read
 // that. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or styles.
 const CO_SHOW=30;
-let CO=null, _coBusy=false, _coShow=CO_SHOW, _coClient=null;
+let CO=null, _coBusy=false, _coShow=CO_SHOW, _coNeed=false, _coClient=null;
 function coData(){ return (DATA&&DATA.costs)||{items:[],clients:{},years:{}}; }
 function coYear(year){ return (coData().years||{})[year]||null; }
 function coTogether(year){ return Costs.together(expensesSaved()[year]||{},coYear(year)); }
@@ -15335,10 +15348,80 @@ function coSync(){
   document.querySelectorAll('#coBg [data-day]').forEach(b=>{ const on=(b.dataset.day==='today'?t:y)===r.date; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
   put(g('coDate'),r.date); put(g('coNum'),r.drive?r.miles||'':r.amount||''); g('coNumL').textContent=r.drive?'Miles':'Amount $';
   g('coWhyL').hidden=!r.drive; g('coKindL').hidden=!!r.drive; put(g('coWhy'),Costs.placeOf(r.why,coName(r.cid))); put(g('coKind'),r.kind||'other');
-  g('coRecL').hidden=!!r.drive; g('coRec').checked=!!r.receipt;
+  g('coRecL').hidden=!!r.drive; g('coRec').checked=!!r.receipt; coShotDraw(r);
   const blank=!CO.item&&!CO.typed.trim(), again=g('coAgainBox'); if(again) again.hidden=!(blank||CO.drive&&!r.where); if(g('coRecord')) g('coRecord').hidden=!blank;
   g('coMore').hidden=blank; if(blank) g('coRecL').hidden=true;   // nothing to correct yet
   return r;
+}
+// ---- a photo of the receipt ----
+// Made small here before it's sent (and without where and when it was taken), so it goes through on a phone's connection;
+// kept by receipts.js, the cost holds only its id. What this device can't keep (window.NoPhotos) isn't offered.
+function coShotHtml(){
+  const p=CO.photo;
+  if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1">';
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?'The receipt is with it':p.no||'Getting the photo…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
+}
+function coShotDraw(r){
+  const b=document.getElementById('coShot'); if(!b) return;
+  b.hidden=!!window.NoPhotos&&!CO.photo||r.drive&&!r.both; const h=coShotHtml(); if(CO.shotHtml!==h){ CO.shotHtml=h; b.innerHTML=h; }
+  if(CO.photo) document.getElementById('coRecL').hidden=true;
+}
+async function coShotGet(){   // the photo a cost already has
+  const mine=CO, p=CO.photo; if(!p||p.url||!p.id) return;
+  try{ const r=await fetch('/api/receipt?id='+p.id); if(!r.ok) throw new Error((await r.json()).message); p.url=URL.createObjectURL(await r.blob()); }
+  catch(e){ p.no=/^[A-Z].*\.$/.test(e.message)?e.message:'The photo can’t be shown right now.'; }
+  if(CO===mine&&CO.photo===p) coSync(); else if(p.url) URL.revokeObjectURL(p.url);
+}
+async function coShotMake(file){
+  let img; try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); }
+  const k=Math.min(1,Math.sqrt(2.2e6/(img.width*img.height)),3200/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); if(img.close) img.close();
+  let b=null; for(const q of [.8,.65,.5]){ b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q)); if(b&&b.size<=5e5) break; }
+  if(!b) throw new Error('That picture can’t be read. Try another one.');
+  const jpeg=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).split(',')[1]); f.onerror=no; f.readAsDataURL(b); });
+  return {jpeg,url:URL.createObjectURL(b)};
+}
+async function coShotTake(file){
+  const mine=CO; if(!mine||!file) return; coErr('');
+  try{ const p=await coShotMake(file); if(CO!==mine){ URL.revokeObjectURL(p.url); return; } coShotOff(); CO.photo=p; coSync(); const i=document.getElementById('coIn'); if(!CO.typed.trim()) i.focus({preventScroll:true}); }
+  catch(e){ if(CO===mine) coErr(e.message); }
+}
+function coShotOff(){ if(CO.photo&&CO.photo.url) URL.revokeObjectURL(CO.photo.url); CO.photo=null; }
+// Sent before its cost, once; the cost then holds its id. false: it didn't go, and the box says why.
+async function coShotSend(){
+  const p=CO.photo; if(!p||p.id) return true;
+  const r=await fetch('/api/receipt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jpeg:p.jpeg})}).catch(()=>null), j=r?await r.json().catch(()=>({})):{};
+  if(!r||!r.ok||!j.id){ const m=String(j.message||''); coErr(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save the photo. Try again.'); return false; }
+  p.id=j.id; return true;
+}
+function coLook(){
+  const p=CO&&CO.photo; if(!p||!p.url) return; coLookOff();
+  const d=document.createElement('div'); d.id='coPic'; d.className='co-pic'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','The receipt');
+  d.innerHTML=`<img src="${p.url}" alt="The receipt"><button type="button" class="btn" data-co="lookoff">Close</button>`;
+  document.body.appendChild(d); d.querySelector('button').focus();
+}
+function coLookOff(){ const d=document.getElementById('coPic'); if(!d) return false; d.remove(); const b=document.querySelector('#coShot .co-thumb'); if(b) b.focus({preventScroll:true}); return true; }
+// The year's photos in one ZIP for a tax preparer, named by day, cost and amount. Photos are small already, so they're stored as they are.
+function coZip(files){
+  const T=coZip.t||(coZip.t=Uint32Array.from({length:256},(_,n)=>{ for(let k=0;k<8;k++) n=n&1?0xEDB88320^(n>>>1):n>>>1; return n>>>0; })), out=[], dir=[]; let at=0;
+  const pack=l=>{ const v=new DataView(new ArrayBuffer(l.reduce((s,x)=>s+x[0],0))); let i=0; for(const [n,x] of l){ if(n===2) v.setUint16(i,x,true); else v.setUint32(i,x,true); i+=n; } return new Uint8Array(v.buffer); };
+  for(const f of files){
+    const nm=new TextEncoder().encode(f.name); let c=0xFFFFFFFF; for(const b of f.data) c=T[(c^b)&255]^(c>>>8); c=(c^0xFFFFFFFF)>>>0;
+    const [y,m,d]=f.name.slice(0,10).split('-').map(Number), same=[[2,0x800],[2,0],[2,12<<11],[2,(y-1980)<<9|m<<5|d],[4,c],[4,f.data.length],[4,f.data.length],[2,nm.length],[2,0]];
+    const h=pack([[4,0x04034b50],[2,20],...same]); out.push(h,nm,f.data);
+    dir.push(pack([[4,0x02014b50],[2,20],[2,20],...same,[2,0],[2,0],[2,0],[4,0],[4,at]]),nm); at+=h.length+nm.length+f.data.length;
+  }
+  const n=dir.reduce((s,x)=>s+x.length,0), all=[...out,...dir,pack([[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,n],[4,at],[2,0]])], z=new Uint8Array(at+n+22); let i=0;
+  for(const x of all){ z.set(x,i); i+=x.length; } return z;
+}
+async function coReceipts(btn){
+  const want=Costs.receiptFiles(coData().items,EXP_YEAR,coName), got=[], year=EXP_YEAR; btn.disabled=true;
+  for(const f of want){ try{ const r=await fetch('/api/receipt?id='+f.id); if(r.ok) got.push({name:f.name,data:new Uint8Array(await r.arrayBuffer())}); }catch(e){} }
+  btn.disabled=false; const miss=want.length-got.length;
+  if(!got.length){ fuToast('The photos can’t be reached right now. Try again later.',null); return; }
+  await saveBytesFile(`${APP_TAG}-receipts-${year}.zip`,coZip(got),'application/zip');
+  if(miss) fuToast(`${miss} photo${miss===1?' isn’t':'s aren’t'} here yet, so ${miss===1?'it isn’t':'they aren’t'} in the ZIP.`,null);
 }
 function coErr(m){ const e=document.getElementById('coErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
 function coOffers(){ return Costs.offer(coData().items,tdData(),isoToday(),3).filter(x=>!x.c||coName(x.c)); }
@@ -15353,7 +15436,7 @@ function coOpen(o){
   const cid=o.client?Todos.clientId(o.client):null, drive=it&&Costs.isDrive(it), name=o.client?Todos.plainName(o.client):'';
   coClose();
   const rec=o.drive||null, metered=!!rec&&rec.miles>0;
-  CO={item:it,cid,name,drive:rec,fixed:!!cid,typed:it?Costs.placeOf(it.t,coName(it.c)):metered?`${rec.miles} miles to `:o.text||'',over:rec?{date:coDriveDay(rec)}:{},pick:null,noClient:false,back:document.activeElement};
+  CO={item:it,cid,name,drive:rec,fixed:!!cid,typed:it?Costs.placeOf(it.t,coName(it.c)):metered?`${rec.miles} miles to `:o.text||'',over:rec?{date:coDriveDay(rec)}:{},pick:null,noClient:false,photo:it&&it.f?{id:it.f}:null,back:document.activeElement};
   const again=it||cid?'':coAgainHtml(metered);
   const bg=document.createElement('div'); bg.id='coBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','coTitle');
   bg.innerHTML=`<form class="td-card" id="coForm" novalidate autocomplete="off">
@@ -15366,13 +15449,15 @@ function coOpen(o){
     <div class="td-days co-two" role="group" aria-label="The day"><button type="button" class="btn ghost" data-co="day" data-day="today">Today</button><button type="button" class="btn ghost" data-co="day" data-day="yesterday">Yesterday</button></div>
     <div class="td-more" id="coMore"><label><span id="coNumL">Miles</span><input id="coNum" type="text" inputmode="decimal" autocomplete="off"></label><label><span>Day</span><input id="coDate" type="date" max="${isoToday()}"></label><label id="coWhyL"><span>What for</span><input id="coWhy" type="text" maxlength="120" list="coWhys"><datalist id="coWhys">${Costs.WHYS.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist></label><label id="coKindL" hidden><span>Kind</span><select id="coKind">${Costs.KINDS.map(k=>`<option value="${k.k}">${esc(k.label)}</option>`).join('')}</select></label></div>
     <label class="co-check" id="coRecL" hidden><input type="checkbox" id="coRec"><span>I have the receipt <small class="td-hint">(the IRS wants one from &#36;${Costs.RECEIPT_FROM} on, and for every hotel)</small></span></label>
+    <div class="co-shot" id="coShot"></div>
     <p class="td-err" id="coErr" role="alert" hidden></p>
     <div class="td-acts">${it?'<button type="button" class="btn ghost" data-co="delete">Delete</button>':rec?'<button type="button" class="btn ghost" data-co="drop">Don&rsquo;t log it</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Log it'}</button></div>
   </form>`;
   document.body.appendChild(bg);
-  const i=document.getElementById('coIn'); i.value=CO.typed; coSync(); i.focus({preventScroll:true});
+  const i=document.getElementById('coIn'); i.value=CO.typed; coSync(); i.focus({preventScroll:true}); coShotGet();
 }
 function coClose(){
+  coLookOff(); if(CO) coShotOff();
   const bg=document.getElementById('coBg'); if(bg) bg.remove();
   const b=CO&&CO.back; CO=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true});
 }
@@ -15409,11 +15494,14 @@ async function coSave(){
   if(r.drive&&!r.miles){ coErr('How many miles was it?'); at('coNum'); return; }
   if(r.drive&&!r.where){ coErr('Say where you went.'); at('coIn'); return; }
   if(!r.drive&&!r.amount){ coErr(CO.typed.trim()?'How much was it?':'Say what it was.'); at(CO.typed.trim()?'coNum':'coIn'); return; }
-  const f=r.drive?{date:r.date,miles:r.miles,where:r.where,why:r.why||'',cid:r.cid||''}:{date:r.date,amount:r.amount,kind:r.kind,text:r.text,receipt:!!r.receipt,cid:r.cid||''};
+  const mine=CO, save=document.querySelector('#coForm .td-save'), shot=CO.photo&&(!r.drive||r.both)?CO.photo:null;
+  if(shot&&!shot.id){ if(mine.sending) return; mine.sending=true; save.disabled=true; const went=await coShotSend(); mine.sending=false; save.disabled=false; if(!went||CO!==mine) return; }
+  const pic=shot?{photo:shot.id}:!r.drive&&CO.item&&CO.item.f?{photo:''}:{};
+  const f=r.drive?{date:r.date,miles:r.miles,where:r.where,why:r.why||'',cid:r.cid||''}:{date:r.date,amount:r.amount,kind:r.kind,text:r.text,receipt:!!shot||!!r.receipt,cid:r.cid||'',...pic};
   if(CO.item){ const id=CO.item.id, was=Object.assign({},CO.item); delete was.id;
     if(await coPost(Object.assign({action:'edit',id},f),'Saved.',()=>coPost({action:'restore',id,item:was},'Undone.'))) coClose();
     return; }
-  const more=r.both?[{action:'cost',date:r.date,amount:r.both.amount,kind:r.both.kind,text:r.both.text,cid:r.cid||''}]:[];
+  const more=r.both?[{action:'cost',date:r.date,amount:r.both.amount,kind:r.both.kind,text:r.both.text,cid:r.cid||'',...pic,...(shot?{receipt:true}:{})}]:[];
   const said=r.drive?`Logged: ${Costs.fmtMiles(r.miles)}, ${fmt(Costs.worth({d:r.date,m:r.miles}))}${r.both?` and ${fmt(r.both.amount)}`:''}.`:`Logged: ${fmt(r.amount)}, ${Costs.KINDS.find(k=>k.k===r.kind).label}.`;
   const was=EXP_YEAR; EXP_YEAR=Number(r.date.slice(0,4));   // the year on screen is the one just added to
   if(await coPost(Object.assign({action:r.drive?'drive':'cost'},f),said,coTake,more)){ if(CO&&CO.drive) coDriveDone(); coClose(); } else EXP_YEAR=was;
@@ -15467,26 +15555,27 @@ document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; C
 // ---- the log on Expenses, for the year picked there ----
 function coRowHtml(x){
   const drive=Costs.isDrive(x), who=coName(x.c), k=drive?null:Costs.KINDS.find(q=>q.k===x.g);
-  const sub=[Todos.fmtDay(x.d,isoToday()),drive?Costs.placeOf(x.p,who):k.label,Costs.noReceipt(x)?'no receipt yet':''].filter(Boolean).join(' · ');
+  const sub=[Todos.fmtDay(x.d,isoToday()),drive?Costs.placeOf(x.p,who):k.label,Costs.noReceipt(x)?'no receipt yet':x.f?'receipt kept':''].filter(Boolean).join(' · ');
   return `<li><button type="button" class="co-row" data-co="open" data-id="${x.id}"><span><b>${esc(Costs.titleOf(x,who))}</b><small>${esc(sub)}</small></span><strong>${drive?esc(Costs.fmtMiles(x.m)):fmt(x.a)}<small>${drive?fmt(Costs.worth(x)):x.g==='gas'?'in the mile rate':''}</small></strong></button></li>`;
 }
 function coDraw(){
   const box=document.getElementById('coBox'); if(!box||!DATA) return;
-  const year=EXP_YEAR, y=coYear(year), mine=coData().items.filter(x=>Number(x.d.slice(0,4))===year), typing=box.contains(document.activeElement)&&document.activeElement.id==='coOdo'?document.activeElement.value:null;
+  const year=EXP_YEAR, y=coYear(year), mine=coData().items.filter(x=>Number(x.d.slice(0,4))===year), need=mine.filter(Costs.noReceipt), list=_coNeed&&need.length?need:mine, typing=box.contains(document.activeElement)&&document.activeElement.id==='coOdo'?document.activeElement.value:null;
   let h=`<div class="card co-card"><h3 class="co-h">Drives and costs</h3><p class="td-hint">One line when it happens. Miles count at the IRS rate of the day, and it all lands on Taxes and Year-End.</p>
     <button type="button" class="btn co-new" data-co="new">+ Log a drive or a cost</button>`;
   if(!mine.length) h+=`<p class="td-hint">${coData().items.length?`Nothing logged in ${year}.`:'Say it the way you&rsquo;d text it: &ldquo;34 miles to Alice and back&rdquo;, &ldquo;lunch with Bo 38.50&rdquo;.'}</p>`;
   else{
     h+=`<dl class="co-sum"><div><dt>Driven for work</dt><dd>${esc(Costs.fmtMiles(y.miles))}<small>${y.drives} drive${y.drives===1?'':'s'}</small></dd></div><div><dt>Worth</dt><dd>${fmt(y.miles_worth)}<small>${y.rates.length?`at ${y.rates.map(x=>coRate(x.cents)).join(' and ')} a mile`:'no drives yet'}</small></dd></div><div><dt>Costs logged</dt><dd>${fmt(y.spent)}<small>${y.no_receipt?`${y.no_receipt} need${y.no_receipt===1?'s':''} a receipt`:`${y.costs} logged`}</small></dd></div></dl>`;
+    if(need.length) h+=`<div class="co-need"><span>${list===mine?`${need.length} cost${need.length===1?'':'s'} still need${need.length===1?'s':''} a receipt.`:'Only what still needs a receipt.'}</span><button type="button" class="btn ghost" data-co="need">${list===mine?'Show':'Show all'}</button></div>`;
     let mon='';
     const by={}; for(const x of mine){ const m=x.d.slice(0,7), b=by[m]||(by[m]={mi:0,usd:0}); if(Costs.isDrive(x)) b.mi+=x.m; else if(x.g!=='gas') b.usd+=x.a; }
-    for(const x of mine.slice(0,_coShow)){ const m=x.d.slice(0,7); if(m!==mon){ if(mon) h+='</ul>'; mon=m; const b=by[m], n=new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1,1)).toLocaleString('en-US',{month:'long',timeZone:'UTC'});
+    for(const x of list.slice(0,_coShow)){ const m=x.d.slice(0,7); if(m!==mon){ if(mon) h+='</ul>'; mon=m; const b=by[m], n=new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1,1)).toLocaleString('en-US',{month:'long',timeZone:'UTC'});
         h+=`<p class="co-mon"><span>${n}</span><span>${[b.mi?Costs.fmtMiles(b.mi):'',b.usd?fmt(b.usd):''].filter(Boolean).join(' · ')}</span></p><ul class="co-list">`; }
       h+=coRowHtml(x); }
     h+='</ul>';
-    if(mine.length>_coShow) h+=`<div class="co-foot"><button type="button" class="btn ghost" data-co="more">Show ${Math.min(mine.length-_coShow,200)} more</button></div>`;
+    if(list.length>_coShow) h+=`<div class="co-foot"><button type="button" class="btn ghost" data-co="more">Show ${Math.min(list.length-_coShow,200)} more</button></div>`;
     h+=`<div class="co-foot"><label><span>All miles on your car in ${year}, work or not${y.share!=null?`: ${y.share}% was for work`:y.odometer?': less than you drove for work, so check it':' (your tax form asks)'}</span><input id="coOdo" class="numbox" type="text" inputmode="numeric" value="${y.odometer||''}" data-year="${year}"></label>
-      ${y.drives?'<button type="button" class="btn tonal" data-co="csvmiles">Mileage log (CSV)</button>':''}${y.costs?'<button type="button" class="btn tonal" data-co="csvcosts">Costs (CSV)</button>':''}</div>`;
+      ${y.drives?'<button type="button" class="btn tonal" data-co="csvmiles">Mileage log (CSV)</button>':''}${y.costs?'<button type="button" class="btn tonal" data-co="csvcosts">Costs (CSV)</button>':''}${mine.some(x=>x.f)?'<button type="button" class="btn tonal" data-co="zip">Receipts (ZIP)</button>':''}</div>`;
   }
   box.innerHTML=h+'</div>';
   if(typing!=null){ const i=document.getElementById('coOdo'); if(i){ i.value=typing; i.focus({preventScroll:true}); } }
@@ -15511,10 +15600,16 @@ document.addEventListener('click',e=>{
   else if(a==='more'){ _coShow+=200; coDraw(); }
   else if(a==='csvmiles') coCsv('miles');
   else if(a==='csvcosts') coCsv('costs');
+  else if(a==='zip') coReceipts(b);
+  else if(a==='need'){ _coNeed=!_coNeed; _coShow=CO_SHOW; coDraw(); }
   else if(a==='stop') coDriveStop();
   else if(!CO) return;
   else if(a==='close') coClose();
   else if(a==='delete') coDelete();
+  else if(a==='shot') document.getElementById('coFile').click();
+  else if(a==='unshot'){ coShotOff(); coErr(''); coSync(); }
+  else if(a==='look') coLook();
+  else if(a==='lookoff') coLookOff();
   else if(a==='record') coDriveStart();
   else if(a==='allow') window.RoostDrive.settings(b.dataset.off==='1');
   else if(a==='drop'){ const d=CO.drive; coDriveDone(); coClose(); fuToast('Not logged.',()=>{ _coBack=d; coDriveDraw(); }); }
@@ -15533,12 +15628,13 @@ document.addEventListener('input',e=>{
   else if(id==='coKind'){ CO.over.kind=v; coSync(); }
   else if(id==='coRec'){ CO.over.receipt=e.target.checked; coSync(); }
 });
-document.addEventListener('change',e=>{ if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
+document.addEventListener('change',e=>{ if(e.target.id==='coFile'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
 // Esc closes this box first; Tab stays inside it.
 document.addEventListener('keydown',e=>{
   if(!CO) return;
-  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); coClose(); return; }
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); if(!coLookOff()) coClose(); return; }
   if(e.key!=='Tab') return;
+  if(document.getElementById('coPic')){ e.preventDefault(); return; }
   const f=[...document.querySelectorAll('#coBg button,#coBg input,#coBg select')].filter(x=>x.offsetParent!==null); if(!f.length) return;
   const at=f.indexOf(document.activeElement);
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
