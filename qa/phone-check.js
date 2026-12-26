@@ -17,7 +17,11 @@ const demo = require(path.join(ROOT, 'docs', 'demo-data.js'));
 const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
 // a hung test phone never answers adb: no call waits for ever, so what was seen until then is still reported
 const LIMIT = { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 1 << 26 };
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
+const adbOnce = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
+// the line to the test phone can drop for a moment ("device offline") while the phone runs on: wait for it, ask once more
+const adb = (...a) => { try { return adbOnce(...a); } catch (e) {
+  if (!/device offline|device '[^']*' not found|no devices/.test(String(e.stderr))) throw e;
+  console.log('the line to the test phone dropped; waiting for it'); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); return adbOnce(...a); } };
 const sh = c => adb('shell', c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit(1); }, 28 * 60000).unref();
@@ -50,12 +54,12 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   adb('install', path.join(__dirname, 'apks', 'new.apk'));
   sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); await calm(); shot('01-first-open');
 
-  const [device] = await _android.devices(); device.setDefaultTimeout(30000);
+  let [device] = await _android.devices(); device.setDefaultTimeout(30000);
   // the test phone sometimes drops Playwright's line to the page while Roost itself runs on: take a new line to the same
   // page and ask again. If Roost really went away there is no page to find, and that fails.
   let line = await (await device.webView({ pkg: PKG })).page();
   const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
-    line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
+    [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
   const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
     : typeof line[k] === 'function' ? line[k].bind(line) : line[k] });
   const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
