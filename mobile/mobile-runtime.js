@@ -253,7 +253,7 @@
         var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
         var r = core.prospects.applyAction(profile.prospects, o);
         if (core.prospects.isEmptyState(r.state)) delete profile.prospects; else profile.prospects = r.state;
-        cfg.profile = profile; return { status: 'ok', id: r.id };
+        cfg.profile = profile; return { status: 'ok', id: r.id, ids: r.ids };
       });
     },
     '/api/todos': function (init) {

@@ -1056,11 +1056,11 @@ function handleProspects(req, res) {
       const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
       const cfg = loadConfig();
       const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
-      const { state, id } = prospects.applyAction(profile.prospects, o);
+      const { state, id, ids } = prospects.applyAction(profile.prospects, o);
       if (prospects.isEmptyState(state)) delete profile.prospects; else profile.prospects = state;
       cfg.profile = profile;
       saveConfig(cfg);
-      return sendJson(res, 200, { status: 'ok', id });
+      return sendJson(res, 200, { status: 'ok', id, ids });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
     }
@@ -1445,6 +1445,10 @@ const server = http.createServer((req, res) => {
     if (url === '/costs.js') {   // a drive or a cost is read as it's typed, with the same file the server keeps the log with
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'costs.js')));
+    }
+    if (url === '/leadread.js') {   // the people in a mail, a message or a list
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'leadread.js')));
     }
     if (url === '/receiptread.js') {   // what a receipt says, from the words on its photo
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });

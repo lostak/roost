@@ -17,7 +17,11 @@ const demo = require(path.join(ROOT, 'docs', 'demo-data.js'));
 const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
 // a hung test phone never answers adb: no call waits for ever, so what was seen until then is still reported
 const LIMIT = { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 1 << 26 };
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
+const adbOnce = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
+// the line to the test phone can drop for a moment ("device offline") while the phone runs on: wait for it, ask once more
+const adb = (...a) => { try { return adbOnce(...a); } catch (e) {
+  if (!/device offline|device '[^']*' not found|no devices/.test(String(e.stderr))) throw e;
+  console.log('the line to the test phone dropped; waiting for it'); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); return adbOnce(...a); } };
 const sh = c => adb('shell', c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit(1); }, 28 * 60000).unref();
@@ -50,12 +54,12 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   adb('install', path.join(__dirname, 'apks', 'new.apk'));
   sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); await calm(); shot('01-first-open');
 
-  const [device] = await _android.devices(); device.setDefaultTimeout(30000);
+  let [device] = await _android.devices(); device.setDefaultTimeout(30000);
   // the test phone sometimes drops Playwright's line to the page while Roost itself runs on: take a new line to the same
   // page and ask again. If Roost really went away there is no page to find, and that fails.
   let line = await (await device.webView({ pkg: PKG })).page();
   const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
-    line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
+    [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
   const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
     : typeof line[k] === 'function' ? line[k].bind(line) : line[k] });
   const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
@@ -348,6 +352,17 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const read = await page.evaluate(() => [...['coIn', 'coNum', 'coKind', 'coDate'].map(i => document.getElementById(i).value), document.querySelector('#coShot span').textContent]); await wait(500); shot('y-P9-read');
     ok(read.join('|') === [...paper.says, day, 'Read from the photo. Is it right?'].join('|'), `the receipt fills in the cost by itself (${read.join(', ')}; ${Math.round((Date.now() - began) / 1000)} s)`);
     await tap('#coForm .td-save'); await gone('#coBg'); ok(await page.evaluate(() => { return coData().items.some(x => x.a === 32.54 && x.f); }), 'and is logged with its photo'); sh(`rm -f ${pic}`); }
+  // Photos of two 1099s on the Year-end page, picked together: each amount lands on its carrier's line, checked against the statements
+  { const form = require('./form-photo.js'), pics = ['a', 'b'].map(x => `/sdcard/Pictures/form-${x}.jpg`), SUMS = [['4,321.09', '4321.09'], ['1,234.56', '1234.56']]; await page.evaluate(() => openYearEnd()); await wait(900);
+    const [keys, year] = await page.evaluate(() => [necRows().map(r => r.dataset.key).filter(k => k !== YE_ALL && k.length > 4).slice(0, 2), necShown()]); sh('mkdir -p /sdcard/Pictures');
+    for (const [i, key] of keys.entries()) { const file = path.join(OUT, `form-${i}.jpg`); fs.writeFileSync(file, Buffer.from((await page.evaluate(form.draw, [key.toUpperCase() + ' INSURANCE COMPANY', SUMS[i][0], year])).split(',')[1], 'base64')); adb('push', file, pics[i]); sh(`content call --uri content://media --method scan_file --arg ${pics[i]}`); } await wait(2500);
+    await page.evaluate(() => document.getElementById('necBox').scrollIntoView({ block: 'center' })); await wait(700); shot('y-N1-before'); await tap('[data-co="necshot"]'); ok(await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000), 'Photo of a 1099 offers the camera and the pictures'); await wait(800);
+    await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000); const shown = await until(() => { const l = nodes().filter(k => /form-[ab]|^photo taken on|^media item/i.test(k.text)); return l.length > 1 && l; }, 20000) || [];
+    for (const k of shown.slice(0, 2)) { sh(`input tap ${k.x} ${k.y}`); await wait(900); } shot('y-N2-pictures'); await tapText(/^(add|done|select|open)\b/i, 8000); await inRoost();
+    const began = Date.now(); await until(() => page.evaluate(() => !!_nec && !_nec.busy), 240000); const got = await page.evaluate(ks => [ks.map(k => necRows().find(r => r.dataset.key === k).querySelector('input').value), ks.map(k => (load1099()[necShown()] || {})[k]), document.getElementById('necSays').innerText.replace(/\s+/g, ' ')], keys); await wait(500); shot('y-N3-read');
+    ok(keys.length === 2 && SUMS.every(([, v], i) => got[0][i] === v && got[1][i] === Number(v)), `both forms' amounts are on the lines of ${keys.join(' and ')} (${got.join(' | ')}; ${Math.round((Date.now() - began) / 1000)} s)`);
+    ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'and the page fits');
+    if (await page.evaluate(() => !!document.querySelector('[data-co="necundo"]'))) { await tap('[data-co="necundo"]'); await wait(500); } ok(await page.evaluate(ks => ks.every(k => necRows().find(r => r.dataset.key === k).querySelector('input').value === ''), keys), 'Undo takes them off'); sh(`rm -f ${pics.join(' ')}`); }
   // the bank's own file, from the phone's Downloads: ticked by place, and what isn't ticked stays on the phone
   { const f = path.join(OUT, 'bank-demo.csv'), at = '/sdcard/Download/bank-demo.csv', d = k => page.evaluate(n => { const x = new Date(Date.parse(isoToday() + 'T00:00:00Z') - n * 864e5).toISOString(); return `${x.slice(5, 7)}/${x.slice(8, 10)}/${x.slice(0, 4)}`; }, k), had = await page.evaluate(() => coData().items.length);
     fs.writeFileSync(f, `Transaction Date,Post Date,Description,Category,Type,Amount,Memo\n${await d(2)},,Payment Thank You-Mobile,,Payment,400.00,\n${await d(3)},,ZOOM.US 888-799-9666,Services,Sale,-29.99,\n${await d(33)},,ZOOM.US 888-799-9666,Services,Sale,-29.99,\n${await d(4)},,GROCERY BARN 0123 DENVER CO,Groceries,Sale,-61.20,\n`); sh('mkdir -p /sdcard/Download'); adb('push', f, at); sh(`content call --uri content://media --method scan_file --arg ${at}`);
@@ -419,7 +434,21 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     await tap('#uploadResults .ur.err .btn'); let said2 = await filled(); await wait(700); shot('y-F2-pdf-read'); ok(said2 === `Dialer Demo|89|${day}|Read from the PDF. Is it right?`, `one tap, and its cost is filled in (${said2})`);
     await tap('#coForm .td-save'); await gone('#coBg'); ok(await page.evaluate(() => coData().items.some(x => x.t === 'Dialer Demo' && x.a === 89 && x.f)), 'logged with the page as its picture'); await page.evaluate(() => coOpen({ id: coData().items.find(x => x.t === 'Dialer Demo').id })); await until(() => page.evaluate(() => { const i = document.querySelector('#coShot img'); return !!i && i.naturalWidth > 0; }), 20000); if (keyboard()) { sh('input keyevent 111'); await wait(700); } await tap('#coShot .co-thumb'); await wait(900); shot('y-F3-pdf-look'); await tap('[data-co="lookoff"]'); await page.evaluate(() => coClose());
     ok(await share('shared-receipt.jpg', Buffer.from((await page.evaluate(paper.draw, us)).split(',')[1], 'base64'), true), 'a picture of a receipt is shared to Roost'); said2 = await filled(); await wait(700); shot('y-F4-picture-read');
-    ok(said2 === [paper.says[0], paper.says[1], day, 'Read from the photo. Is it right?'].join('|'), `a new cost opens with it, filled in (${said2})`); ok(await page.evaluate(() => !RoostAndroid.hasPicture() && !RoostAndroid.takePicture()), 'and the picture is handed over once'); await page.evaluate(() => coClose()); }
+    ok(said2 === [paper.says[0], paper.says[1], day, 'Read from the photo. Is it right?'].join('|'), `a new cost opens with it, filled in (${said2})`); ok(await page.evaluate(() => !RoostAndroid.hasPicture() && !RoostAndroid.takePicture()), 'and the picture is handed over once'); await page.evaluate(() => coClose());
+    // leads: a list shared from Files, a message shared as words; checked, added, called one after the other
+    const leads = async k => { await until(() => page.evaluate(k => document.querySelectorAll('.ld-row').length === k, k), 40000); return page.evaluate(() => [document.querySelector('.view.active').id, ...[...document.querySelectorAll('.ld-row')].map(r => `${r.querySelector('.ld-on').checked ? '+' : '-'}${r.querySelector('.ld-name').value} ${r.querySelector('.ld-tel').value}`)].join('|')); };
+    ok(await share('new-leads.csv', Buffer.from('Name,Phone,Notes\r\nZoe Sample,3035550142,Call after lunch\r\nBob Example,(303) 555-0143,\r\n')), 'a list of leads is shared to Roost'); let who = await leads(2); await wait(900); shot('y-L1-leads');
+    ok(who === 'view-prospects|+Zoe Sample (303) 555-0142|+Bob Example (303) 555-0143', `both are on Prospects to check (${who})`); await page.evaluate(() => document.getElementById('ldAdd').scrollIntoView({ block: 'center' })); await wait(500); await tap('#ldAdd');
+    ok(await until(() => page.evaluate(() => (pqData().people || []).length === 2 && document.getElementById('pqLeadCard').hidden), 20000), 'one tap adds them'); await wait(700); shot('y-L2-prospects');
+    sh(`am start -W -n ${PKG}/.MainActivity -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "'Hi, my name is Ella Sample, call me at 303-555-0144. Zoe Sample 303-555-0142 told me about you'"`); who = await leads(1); ok(/^view-prospects\|\+Ella Sample \(303\) 555-0144/.test(who), `a message is read too (${who})`);
+    ok(await page.evaluate(() => !RoostAndroid.hasWords() && !RoostAndroid.takeWords()), 'and handed over once'); await page.evaluate(() => { ldClose(); document.querySelector('#view-prospects .cm-start').scrollIntoView({ block: 'center' }); }); await wait(500);
+    await tap('#view-prospects .cm-start'); await until(() => page.evaluate(() => !!document.querySelector('.cm-card')), 10000); await wait(600); shot('y-L3-call');
+    ok(await page.evaluate(() => { const b = [...document.querySelectorAll('.cm-out')], l = b[b.length - 1].getBoundingClientRect(); return b.length === 8 && l.bottom <= innerHeight && document.querySelector('.cm-call').href.startsWith('tel:+1303555'); }), 'Call mode calls them, with every answer in reach'); await tap('[data-out="noanswer"]');
+    ok(await until(() => page.evaluate(() => pqData().people.filter(p => p.tries === 1 && p.in_days === 1).length === 1), 20000), 'no answer: tomorrow'); await page.evaluate(() => cmClose());
+    const list = path.join(OUT, 'pick-leads.csv'), spot = '/sdcard/Download/pick-leads.csv'; fs.writeFileSync(list, 'Name,Phone\r\nIvy Placeholder,3035550145\r\n'); sh('mkdir -p /sdcard/Download'); adb('push', list, spot); sh(`content call --uri content://media --method scan_file --arg ${spot}`);
+    await page.evaluate(() => { ldOpen(''); document.querySelector('[data-ld="file"]').scrollIntoView({ block: 'center' }); }); await wait(700); await tap('[data-ld="file"]'); await wait(3000); shot('y-L4-files');
+    ok(await tapText(/pick-leads/i, 20000) && await inRoost(), 'a list is picked from the phone\'s files'); who = await leads(1); ok(who === 'view-prospects|+Ivy Placeholder (303) 555-0145', `and read (${who})`); sh(`rm -f ${spot}`);
+    await page.evaluate(async () => { ldClose(); await pqPost({ action: 'delete', ids: pqData().people.map(p => p.id) }, ''); }); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
 

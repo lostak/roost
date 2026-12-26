@@ -180,6 +180,34 @@ eq([G.home.late, G.home.week, G.home.more], [6, 5, G.home.count - 4], 'Home: 6 l
   eq(soon.items.filter(i => i.kind === 'tax').map(i => `${i.date} ${i.when}`), ['2027-01-15 In 13 days'], 'last year’s Q4 comes up in January');
 }
 
+// ---- last year's 1099s ----
+{
+  const { taxForms } = A, car = (carrier, net, chargebacks) => ({ carrier, net, chargebacks: chargebacks || 0 });
+  const years = { years: [{ year: 2025, by_carrier: [car('Humana', 700), car('Cigna', 599.99)] }, { year: 2026, by_carrier: [car('Humana', 9000), car('Aetna', 1500, -600), car('Cigna', 1999.99), car('GTL', 2000), car('Other', 9000)] }] };
+  const f = (today, typed, staff) => taxForms(today, years, typed, staff, irsDueDate), on = (today, typed, staff) => buildAgenda({}, { today, forms: f(today, typed, staff) }).items.filter(i => i.kind === 'form').map(i => [i.date, i.when, i.title, i.view, i.task]);
+  eq(f('2027-01-10'), { year: 2026, from: 2000, due: '2027-02-01', owed: 3, missing: ['Humana', 'Aetna', 'GTL'], started: false, staff: 0 }, '$2,000 for 2026, on what was paid before chargebacks; January 31, 2027 is a Sunday, so Monday');
+  eq([f('2026-01-10').from, f('2026-01-10').missing, f('2026-01-10').due], [600, ['Humana'], '2026-02-02'], '$600 through 2025; January 31, 2026 is a Saturday');
+  eq([f('2029-01-10'), f('2026-05-01', { 2025: { Humana: 700 } }).missing], [null, []], 'no pay that year: nothing to say; one put in isn’t missing');
+  eq(on('2027-01-10'), [['2027-02-01', 'In 22 days', 'Your 2026 1099s should be here', 'yearend', true]], 'on the day they’re due');
+  eq(on('2027-02-10'), [], 'none put in here: after the day the app can’t know, and says nothing');
+  eq(on('2027-02-10', { 2026: { Humana: 9000 } }), [['2027-02-01', '9 days late', 'Still to come: the 2026 1099s from Aetna, GTL', 'yearend', true]], 'one put in: the others are named');
+  eq(on('2027-02-10', { 2026: { Humana: 9000, Aetna: 2100, GTL: 0 } }), [], 'all of them in ($0 typed counts)');
+  eq(on('2027-01-10', { 2026: { __all__: 22000 } }), [], 'one from the agency covers them all');
+  eq(on('2027-01-10', { 2026: { Humana: 1, Aetna: 1, GTL: 1 } }, 2000), [['2027-02-01', 'In 22 days', 'Last day to send your own 2026 1099s', 'yearend', false]], 'the agent’s own, to people paid for help');
+  eq(on('2027-02-02', { 2026: { __all__: 1 } }, 9999), [], '... gone after the day'); eq(on('2027-01-10', { 2026: { __all__: 1 } }, 1999.99), [], '... and only from the limit on');
+}
+
+// ... from the whole book: the year's statements, the amounts put in (each app keeps them in its own place) and the costs logged
+{
+  const { buildSummary } = require('../aggregate.js'), { bigBook } = require('./fixtures/big-book.js'), roost = !fs.existsSync(path.join(__dirname, '..', 'app.css'));
+  const book = bigBook({ clients: 60, weeks: 40 }), y = Math.max(...book.map(r => +String(r.date).slice(0, 4))), costs = { items: { k1: { d: `${y}-03-02`, a: 700, g: 'staff', t: 'Pat, phone calls' } }, n: 2 };
+  const at = (day, typed, c) => buildSummary(JSON.parse(JSON.stringify(book)), roost ? { today: day, profile: { tax: { form1099: typed }, costs: c } } : { today: day, form1099: typed, costs: c }).agenda.items.filter(i => i.kind === 'form').map(i => i.title);
+  const first = at(`${y + 1}-01-10`), all = Object.fromEntries((buildSummary(JSON.parse(JSON.stringify(book)), { today: `${y + 1}-01-10` }).tax_years.years.find(x => x.year === y).by_carrier).map(c => [c.carrier, 1]));
+  eq(first, [`Your ${y} 1099s should be here`], 'on the Agenda in January');
+  eq(at(`${y + 1}-01-10`, { [y]: all }, y < 2026 ? costs : undefined), y < 2026 ? [`Last day to send your own ${y} 1099s`] : [], 'all put in: only the agent’s own are left');
+  const big = 'Athene'; ok(all[big], 'the book has it'); const part = { ...all }; delete part[big]; eq(at(`${y + 1}-02-20`, { [y]: part }), [`Still to come: the ${y} 1099 from ${big}`], 'and the one still to come');
+}
+
 // ---- the ids: the same thing on the same day keeps its id ----
 {
   const again = buildAgenda(JSON.parse(JSON.stringify(S)), { today: TODAY, tax: TAX });

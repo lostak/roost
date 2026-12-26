@@ -30,6 +30,14 @@ class StatementBoxTest {
         for (h in listOf("RIFF1234WEBP", "\u0000\u0000\u0000\u0018ftypheic", "GIF89a      ")) assertTrue(h, StatementBox.isPicture(h.toByteArray(Charsets.ISO_8859_1)))
         for (h in listOf("RIFF1234WAVE", "\u0000\u0000\u0000\u0018ftypmp42", "%PDF-1.4 abcdef", "")) assertTrue(h, !StatementBox.isPicture(h.toByteArray(Charsets.ISO_8859_1)))
     }
+    @Test fun wordsAreHandedOverOnce() {
+        val said = "Name: Zoë Sample\nPhone: 303-555-0142"; assertTrue(box.takeWords("older".toByteArray())); assertTrue(box.takeWords(said.toByteArray()))
+        assertTrue(StatementBox(dir).hasWords()); assertEquals(said, box.handWords()!!.toString(Charsets.UTF_8)); assertEquals(null, box.handWords()); assertTrue(!box.hasWords())
+        assertEquals("words", box.take("leads.csv", said.toByteArray().inputStream(), true)); assertTrue(box.shared().isEmpty()); assertTrue(!box.hasWords(System.currentTimeMillis() + 90_000_000))   // forgotten after a day
+        for (b in listOf(ByteArray(0), "  \n".toByteArray(), byteArrayOf(80, 75, 3, 4, 0, 0), ByteArray(StatementBox.MAX_WORDS + 1) { 65 })) assertTrue(!box.takeWords(b)); assertTrue(!box.hasWords())
+        assertEquals("not a PDF", box.take("leads.csv", said.toByteArray().inputStream()))   // only what came as text
+        val jpg = byteArrayOf(-1, -40, -1, -32) + ByteArray(20) { it.toByte() }; assertEquals("picture", box.take("odd.txt", jpg.inputStream(), true))
+    }
     @Test fun aNameIsOnlyAName() {
         assertEquals(".._.._etc_passwd.pdf".trimStart('.'), StatementBox.clean("../../etc/passwd").trimStart('.')); assertEquals("statement.pdf", StatementBox.clean("...pdf")); assertEquals("statement.pdf", StatementBox.clean(""))
         assertEquals("José Sample (2).pdf", StatementBox.clean("José Sample (2).PDF"))

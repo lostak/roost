@@ -22,6 +22,7 @@ import android.provider.OpenableColumns
 import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.MimeTypeMap
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -65,7 +66,9 @@ class MainActivity : AppCompatActivity() {
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         // the camera writes into the file it was given and says nothing more; a picked file comes back by name
         val shot = shotFile().takeIf { r.resultCode == RESULT_OK && r.data?.data == null && r.data?.clipData == null && it.length() > 0 }?.let { arrayOf(shotUri()) }
-        fileCallback?.onReceiveValue(shot ?: WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        // where several can be picked they come back as a list, even a single one; WebView's own parseResult reads only the one by name
+        val many = r.data?.clipData?.takeIf { r.resultCode == RESULT_OK }?.let { c -> (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } }?.takeIf { it.isNotEmpty() }?.toTypedArray()
+        fileCallback?.onReceiveValue(shot ?: many ?: WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
         fileCallback = null
     }
     private fun typeInPage(tries: Int) {
@@ -79,7 +82,7 @@ class MainActivity : AppCompatActivity() {
     private fun withCamera(pick: Intent): Intent = try {
         shotFile().delete(); val to = shotUri()
         val cam = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, to).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = android.content.ClipData.newRawUri("", to) }
-        if (cam.resolveActivity(packageManager) == null) pick else Intent.createChooser(pick, "The receipt").putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam))
+        if (cam.resolveActivity(packageManager) == null) pick else Intent.createChooser(pick, "Take or pick a picture").putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam))
     } catch (_: Exception) { pick }
     private var contactsCb: String? = null
     @Volatile private var contacts = "[]"
@@ -147,7 +150,8 @@ class MainActivity : AppCompatActivity() {
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = cb
-                return try { pickFiles.launch(params.createIntent().apply { putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) }.let { if (params.acceptTypes.any { t -> t.startsWith("image/") }) withCamera(it) else it }); true }
+                return try { pickFiles.launch(params.createIntent().apply { putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
+                    val kinds = FileKinds.of(params.acceptTypes) { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }; type = kinds.singleOrNull() ?: "*/*"; if (kinds.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, kinds.toTypedArray()) }.let { if (params.acceptTypes.any { t -> t.startsWith("image/") }) withCamera(it) else it }); true }
                 catch (e: Exception) { fileCallback = null; false }
             }
             // window.open: the year-end report writes into a blank window; real links go to the browser.
@@ -187,7 +191,7 @@ class MainActivity : AppCompatActivity() {
         if (isDestroyed) otherwise() else web.evaluateJavascript("window.__roostDue&&__roostDue(${JSONObject.quote(id)})?1:0") { if (it != "1") otherwise() }
     }
 
-    /** Commission statements, and receipts as a PDF or a picture, shared from another app: copied in while Android still lets us read them,
+    /** Commission statements, receipts as a PDF or a picture, and leads as words or a list, shared from another app: copied in while Android still lets us read them,
      *  then the page is told, which reads them, adds them to the book and shows what happened. */
     private val box by lazy { StatementBox(File(filesDir, "statements")) }
     private fun takeStatements(i: Intent?): Boolean {
@@ -197,12 +201,14 @@ class MainActivity : AppCompatActivity() {
             Intent.ACTION_SEND_MULTIPLE -> i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty().filterNotNull()
             else -> return false
         }.filter { it.scheme == "content" }.take(60)
+        val said = if (uris.isEmpty() && i?.action == Intent.ACTION_SEND) i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() else null; val text = i?.type?.startsWith("text/") == true
         Thread {
-            var bad = if (uris.isEmpty()) "nothing" else ""; var picture = false
+            var bad = if (uris.isEmpty()) "nothing" else ""; var picture = false; var words = said != null && box.takeWords(said.toByteArray())
             for (u in uris) try {
                 val name = contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue); if (r == "picture") picture = true else if (r != "ok") bad = r
+                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue, text); if (r == "picture") picture = true else if (r == "words") words = true else if (r != "ok") bad = r
             } catch (_: Exception) { bad = "unreadable" }
+            if (words) { wanted = "lead"; js("window.__roostOpen && window.__roostOpen()"); return@Thread }
             if (picture) { wanted = "receipt"; js("window.__roostOpen && window.__roostOpen()"); return@Thread }
             if (box.shared().isEmpty()) { if (bad.isNotEmpty()) runOnUiThread { Toast.makeText(this, "Roost couldn’t open that file" + (if (bad == "too big") ": it’s over 25 MB" else "."), Toast.LENGTH_LONG).show() }; return@Thread }
             wanted = "statements"; js("window.__roostOpen && window.__roostOpen()")
@@ -432,6 +438,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun keepStatement(name: String, b64: String): String = try { box.keep(name, Base64.decode(b64, Base64.DEFAULT)); "ok" } catch (e: Exception) { e.message ?: "error" }
         @JavascriptInterface fun hasPicture(): Boolean = box.hasPicture()
         @JavascriptInterface fun takePicture(): String? = box.takePicture()?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
+        @JavascriptInterface fun hasWords(): Boolean = box.hasWords()
+        @JavascriptInterface fun takeWords(): String? = box.handWords()?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun waitingStatements(): Int = box.waiting().size
         @JavascriptInterface fun sendStatements(cb: String) {
             Thread { val r = this@MainActivity.sendStatements(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
