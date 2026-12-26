@@ -2157,6 +2157,7 @@ tr.sel td{background:var(--primary-container);color:var(--on-primary-container)}
 .dz-sub{font-size:12.5px;color:var(--on-surface-var);margin-top:6px}
 .dz-link{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline}
 .upload-results{list-style:none;margin:16px 0 0;padding:0}
+@media (hover:none) and (pointer:coarse){.dz-drop{display:none}.dz-link{display:inline-block;padding:10px 6px}}
 .ur{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:10px;margin-bottom:7px;font-size:13px;background:var(--surface-1)}
 .ur-name{font-weight:600;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
 .ur-msg{color:var(--on-surface-var);margin-left:auto;text-align:right}
@@ -2969,7 +2970,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
   <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
     <div class="cmdk-top">
       <input id="cmdkInput" type="search" enterkeyhint="go" placeholder="Search, or ask a question&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false"
-        role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search clients, policy numbers, carriers, products and views">
+        role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search clients, phone and policy numbers, carriers, products and views">
       <button type="button" class="cmdk-x" onclick="closeCmdk()" aria-label="Close search">Cancel</button>
     </div>
     <div class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results"></div>
@@ -3018,9 +3019,9 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
     </div>
     <div class="dropzone" id="dropzone">
       <div class="dz-icon">&#8613;</div>
-      <div class="dz-main">Drop statement PDFs here</div>
-      <div class="dz-sub">or <label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden></label><br>
-        each PDF is read and filed into the right year automatically</div>
+      <div class="dz-main">Add statement PDFs</div>
+      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden></label><br>
+        each PDF is read and filed into the right year automatically<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
     </div>
     <ul class="upload-results" id="uploadResults"></ul>
     <div class="modal-foot">
@@ -7597,7 +7598,7 @@ const TOUR_STEPS=[
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
   {ic:'&#8644;',t:'Plan changes',b:'When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp): the new initial commission or renewal, any chargeback on the old one, the residual a year before and after, and the like-plan changes paid as new that a carrier may adjust. Under <b>Clients</b> in the menu.',view:'switches'},
   {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Clients</b> in the menu.',view:'referrals'},
-  {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
+  {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, phone number, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
 ];
 let _tourI=0;
@@ -9203,7 +9204,8 @@ document.addEventListener('click',e=>{
 // The rows the Clients table shows (search applied) — also what its CSV download contains.
 function filteredClients(){
   const q=(($('#cliSearch')||{}).value||'').trim().toLowerCase();
-  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
+  const tel=new Set(telMatches(q).map(m=>m.client));
+  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||tel.has(c.client)||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
     +' '+(c.detail||[]).map(p=>p.policy+' '+p.product).join(' ')).toLowerCase().includes(q));
 }
 function renderClients(){
@@ -13359,6 +13361,22 @@ function tcReachAny(name){
   const nm=titleize(name);
   return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}, ${esc(r.phone_fmt)}">Call</a><span class="tc-num">${esc(r.phone_fmt)}</span></span>`;
 }
+// ---- Who's calling: a phone number typed or pasted into Search finds the client it belongs to ----
+// "303 555 0142", "+1 (303) 555-0142", or its last digits (four or more); '' when it isn't one
+function telDigits(q){ const s=String(q||'').trim(); if(!/^\+?[\d\s().\-\u2010-\u2013]{4,22}$/.test(s)) return ''; let d=s.replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); return d.length>=4&&d.length<=10?d:''; }
+// The clients (names) whose number that is: the whole number, else one ending that way, else one starting that way
+function telMatches(q){
+  const d=telDigits(q); if(!d) return [];
+  const how=p=>p===d?3:p.endsWith(d)?2:p.startsWith(d)?1:0;
+  return Object.entries(tcData().reach||{}).map(([client,r])=>({client,s:how(r.phone||''),fmt:r.phone_fmt})).filter(x=>x.s).sort((a,b)=>b.s-a.s||(a.client<b.client?-1:1));
+}
+// What Search shows for one: who it is, or for a whole number nobody has, a to-do to call it back
+function telItems(q,list){
+  const hits=telMatches(q).map(m=>({m,c:list.find(c=>c.client===m.client)})).filter(x=>x.c).slice(0,8);
+  if(hits.length) return [{sec:'Phone number'}].concat(hits.map(({m,c})=>Object.assign(cmdkClientItem({c,pol:null,by:'phone'}),{tel:m.fmt})));
+  const d=telDigits(q), f=tcPhoneFmt(d);
+  return f&&!/^[01]/.test(d)?[{sec:'Phone number'},{type:'action',label:`No client has ${f}. New to-do: call back`,ic:'&#9742;&#65038;',sub:'to-do',run:()=>tdOpen({text:`Call ${f} back today`})}]:[];
+}
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
   const c=(tcData().clients||[]).find(x=>x.client===name);
@@ -14546,7 +14564,7 @@ document.addEventListener('click',e=>{
 
 // ---- statement upload ----
 let _uploadPrevFocus=null;
-function openUpload(){ $('#uploadResults').innerHTML=''; const m=$('#uploadModal'); _uploadPrevFocus=document.activeElement; m.classList.add('open');
+function openUpload(){ $('#uploadResults').innerHTML=''; $('#dzShare').hidden=!(window.RoostAndroidInfo&&RoostAndroidInfo.statements); const m=$('#uploadModal'); _uploadPrevFocus=document.activeElement; m.classList.add('open');
   const x=m.querySelector('.modal-x'); if(x)setTimeout(()=>x.focus(),20); }
 function closeUpload(){ $('#uploadModal').classList.remove('open');
   if(_uploadPrevFocus&&_uploadPrevFocus.focus){try{_uploadPrevFocus.focus();}catch(e){}} _uploadPrevFocus=null; }
@@ -14803,14 +14821,14 @@ function cmdkResults(q){
   const gs=go.length?go[0].s:0;
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
-  return askItems(q).concat(gs>cs?B.concat(A):A.concat(B));
+  return telItems(q,list).concat(askItems(q)).concat(gs>cs?B.concat(A):A.concat(B));
 }
 function cmdkRowHtml(x,i){
   const sel=i===0;
   if(x.type.indexOf('ask')===0) return askItemHtml(x,{cls:sel?' sel':'',attrs:`id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}"`});
   if(x.type==='client'){
     const c=x.c, st=cliState(c), lp=c.last_paid, ref=DATA&&DATA.retention&&DATA.retention.latest_date;
-    const p=x.pol, why=p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+titleize(p.product):'')
+    const p=x.pol, why=x.tel?'Phone '+esc(x.tel)+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):''):p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+titleize(p.product):'')
       :c.policies+' polic'+(c.policies===1?'y':'ies')+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):'');
     return `<div class="cmdk-item cmdk-cli${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
       <span class="ic">&#9787;&#65038;</span><span class="cl-main"><span class="cl-name">${titleize(c.client)}</span><span class="cl-why">${why}</span></span>

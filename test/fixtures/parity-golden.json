@@ -42,7 +42,7 @@
   "test/fresh.test.js": "3d62c70f6233cc9ccf9fadd8480bbf0f",
   "test/otherdevice.test.js": "f4bdf04e955bc18d077ac3d4665e6138",
   "test/steady.test.js": "a8f40aa1189bfa3feaf93077b4929830",
-  "test/contacts.test.js": "4e78ddd50cfbc19b0d2502628595b579",
+  "test/contacts.test.js": "733b6c75ea259e64d03ac304e86ea67f",
   "test/fixtures/realapp.js": "7ad731f6bc3f08ebaef8f10c74feeec7",
   "test/signs.test.js": "3f1399c985e27264a0e44a85de5d56af",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",

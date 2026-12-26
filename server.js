@@ -456,6 +456,49 @@ function sendJson(res, code, obj) { send(res, code, 'application/json', JSON.str
 // <statements>/<year>/<M-D-YY>.pdf, named from that date, in the right year folder.
 // Existing statements for the same date are left untouched (reported as duplicates).
 const MAX_UPLOAD = 25 * 1024 * 1024; // 25 MB safety cap (statements are ~60 KB)
+// A statement PDF, checked and filed as <year>/<M-D-YY> - <agent>.pdf: from the page (handleUpload) or a phone (takePhoneStatement).
+function fileStatement(buf, origName) {
+  const say = (code, body) => ({ code, body });
+  try {
+    if (buf.slice(0, 5).toString('latin1') !== '%PDF-')
+      return say(400, { status: 'error', name: origName, message: 'Not a PDF file' });
+
+    let rec = null;
+    try { rec = parsePdfBuffer(buf, origName); } catch {}
+    if (!rec || !rec.date)
+      return say(422, { status: 'error', name: origName,
+        message: 'Could not read a statement date from this PDF. Make sure it’s a commission statement.' });
+
+    const [Y, M, D] = rec.date.split('-').map(Number);
+    const base = `${M}-${D}-${String(Y).slice(2)}`;
+    const dir = path.join(statementsDir(), String(Y));
+    fs.mkdirSync(dir, { recursive: true });
+
+    // Agents who run an LLC get two statements per pay period (one to their name, one to the
+    // LLC). Both must be kept, so de-duplicate by file CONTENT, not by date: an identical file
+    // is a true duplicate; a different statement for the same date is filed under its own name.
+    const sameBytes = (p) => { try { return Buffer.compare(fs.readFileSync(p), buf) === 0; } catch { return false; } };
+    const existing = fs.readdirSync(dir).filter(n => n.startsWith(base) && n.toLowerCase().endsWith('.pdf'));
+    for (const n of existing) if (sameBytes(path.join(dir, n)))
+      return say(200, { status: 'duplicate', name: origName, filed: n, year: Y,
+        message: `Already filed as ${Y}/${n}` });
+
+    // File as "M-D-YY - Agent Name.pdf" so every statement shows whose book it is (and the
+    // personal vs. LLC statement of a pair stay distinct). Falls back to "M-D-YY.pdf" only
+    // when the holder couldn't be read.
+    const safeHolder = String(rec.holder || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const desiredBase = safeHolder ? `${base} - ${safeHolder}` : base;
+    const candidates = [`${desiredBase}.pdf`];
+    for (let i = 2; i <= 20; i++) candidates.push(`${desiredBase} (${i}).pdf`);
+    const name = candidates.find(n => !fs.existsSync(path.join(dir, n))) || `${desiredBase}-${Date.now()}.pdf`;
+
+    writeFileAtomic(path.join(dir, name), buf);
+    return say(200, { status: 'filed', name: origName, filed: name, year: Y,
+      message: `Filed as ${Y}/${name}${rec.holder ? ` (${rec.holder})` : ''}`, quality: assessQuality(rec) });
+  } catch (e) {
+    return say(500, { status: 'error', name: origName, message: String((e && e.message) || e) });
+  }
+}
 function handleUpload(req, res) {
   const qs = req.url.split('?')[1] || '';
   const nm = /(?:^|&)name=([^&]*)/.exec(qs);
@@ -472,46 +515,7 @@ function handleUpload(req, res) {
   req.on('error', () => { try { res.end(); } catch {} });
   req.on('end', () => {
     if (aborted) return sendJson(res, 413, { status: 'error', name: origName, message: 'File too large' });
-    try {
-      const buf = Buffer.concat(chunks);
-      if (buf.slice(0, 5).toString('latin1') !== '%PDF-')
-        return sendJson(res, 400, { status: 'error', name: origName, message: 'Not a PDF file' });
-
-      let rec = null;
-      try { rec = parsePdfBuffer(buf, origName); } catch {}
-      if (!rec || !rec.date)
-        return sendJson(res, 422, { status: 'error', name: origName,
-          message: 'Could not read a statement date from this PDF. Make sure it’s a commission statement.' });
-
-      const [Y, M, D] = rec.date.split('-').map(Number);
-      const base = `${M}-${D}-${String(Y).slice(2)}`;
-      const dir = path.join(statementsDir(), String(Y));
-      fs.mkdirSync(dir, { recursive: true });
-
-      // Agents who run an LLC get two statements per pay period (one to their name, one to the
-      // LLC). Both must be kept, so de-duplicate by file CONTENT, not by date: an identical file
-      // is a true duplicate; a different statement for the same date is filed under its own name.
-      const sameBytes = (p) => { try { return Buffer.compare(fs.readFileSync(p), buf) === 0; } catch { return false; } };
-      const existing = fs.readdirSync(dir).filter(n => n.startsWith(base) && n.toLowerCase().endsWith('.pdf'));
-      for (const n of existing) if (sameBytes(path.join(dir, n)))
-        return sendJson(res, 200, { status: 'duplicate', name: origName, filed: n, year: Y,
-          message: `Already filed as ${Y}/${n}` });
-
-      // File as "M-D-YY - Agent Name.pdf" so every statement shows whose book it is (and the
-      // personal vs. LLC statement of a pair stay distinct). Falls back to "M-D-YY.pdf" only
-      // when the holder couldn't be read.
-      const safeHolder = String(rec.holder || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
-      const desiredBase = safeHolder ? `${base} - ${safeHolder}` : base;
-      const candidates = [`${desiredBase}.pdf`];
-      for (let i = 2; i <= 20; i++) candidates.push(`${desiredBase} (${i}).pdf`);
-      const name = candidates.find(n => !fs.existsSync(path.join(dir, n))) || `${desiredBase}-${Date.now()}.pdf`;
-
-      writeFileAtomic(path.join(dir, name), buf);
-      return sendJson(res, 200, { status: 'filed', name: origName, filed: name, year: Y,
-        message: `Filed as ${Y}/${name}${rec.holder ? ` (${rec.holder})` : ''}`, quality: assessQuality(rec) });
-    } catch (e) {
-      return sendJson(res, 500, { status: 'error', name: origName, message: String((e && e.message) || e) });
-    }
+    const r = fileStatement(Buffer.concat(chunks), origName); sendJson(res, r.code, r.body);
   });
 }
 
@@ -1299,11 +1303,20 @@ function takePhoneSettings(req, res) {
     } catch (e) { return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) }); }
   });
 }
+// A statement added on the phone (shared from a mail there): the PDF, filed here like one dropped on the page. Same guard as the settings.
+function takePhoneStatement(req, res) {
+  if (req.headers.origin || req.headers['sec-fetch-site'] || req.headers['x-roost-phone'] !== '1') { req.resume(); return sendJson(res, 403, { status: 'error', message: 'Only the Roost app can send statements.' }); }
+  let name = 'statement.pdf'; try { name = decodeURIComponent(String(req.headers['x-roost-name'] || name)).replace(/[\r\n]/g, '').replace(/[\\/]/g, '_').slice(0, 200) || name; } catch {}
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > MAX_UPLOAD) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => { const r = fileStatement(Buffer.concat(chunks), name); sendJson(res, r.code, r.body); });
+}
 function handleTailnet(req, res, tp) {
   if (req.method === 'POST' && tp === tailnet.SYNC_PATH) {
     const who = tailnet.checkTailnetRequest(req, loadConfig());
     if (!who.ok) { req.resume(); return sendJson(res, who.code, { status: 'error', message: who.message }); }
-    return takePhoneSettings(req, res);
+    return /^application\/pdf\b/i.test(req.headers['content-type'] || '') ? takePhoneStatement(req, res) : takePhoneSettings(req, res);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
   const ok = tailnet.checkTailnetRequest(req, loadConfig());

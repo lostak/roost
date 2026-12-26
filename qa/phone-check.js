@@ -262,6 +262,20 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open ask`); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
   await home(); sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -a android.intent.action.VIEW -f 0x1000C000 -n ${PKG}/.MainActivity --es open calls`); await inRoost(); await again(new Error('Target closed'));
   ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-lists'), 30000), 'and with Roost closed its Call lists'); await wait(800);
+  // A commission statement shared from another app: in the book here at once, on the desktop when it answers. The desktop is
+  // out of reach at first, and Roost is closed: the way it is when a mail comes in on the road.
+  { const { FIXTURES, fixturePdf } = require(path.join(ROOT, 'test', 'fixtures', 'statements.js')), f = path.join(__dirname, 'mail-statement.pdf'); fs.writeFileSync(f, fixturePdf(FIXTURES[0]));
+    adb('push', f, '/sdcard/Download/mail-statement.pdf'); fs.rmSync(f); sh('content call --uri content://media --method scan_file --arg /sdcard/Download/mail-statement.pdf'); await wait(2500);
+    const id = (sh(`content query --uri content://media/external/file --projection _id --where "_display_name='mail-statement.pdf'"`).match(/_id=(\d+)/) || [])[1];
+    ok(sh(`cmd package query-activities --brief -a android.intent.action.SEND -t application/pdf`).includes(PKG) && sh(`cmd package query-activities --brief -a android.intent.action.VIEW -d content://x/y -t application/pdf`).includes(PKG), 'Roost is among the apps a PDF can be shared to, and opened with');
+    const had = await page.evaluate(() => RM.recs.length), at = desk.pdfs(); desk.line(false); sh(`am force-stop ${PKG}`); await wait(1500);
+    sh(`am start -W -n ${PKG}/.MainActivity -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/file/${id} --grant-read-uri-permission`);
+    await inRoost(); await again(new Error('Target closed')); await ready(() => window.RM && RM.recs && document.querySelector('#uploadResults .ur.ok, #uploadResults .ur.dup'));
+    await wait(1500); await calm(); shot('y-A-statement'); const said = await page.evaluate(() => document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '));
+    ok(/mail-statement\.pdf Saved/.test(said), `the shared statement is read (${said})`); ok(await page.evaluate(() => RM.recs.length) === had + 1, 'and in the book on the phone');
+    ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 1 && RoostSource.waiting === true), 30000) && desk.pdfs() === at, 'with the desktop out of reach it waits, and the page says so');
+    desk.line(true); await page.evaluate(() => { closeUpload(); RM.sendStatements(); });
+    ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 0), 60000) && desk.pdfs() === at + 1, 'then the desktop has filed it, once'); await wait(800); shot('y-B-desktop-has-it'); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
 

@@ -384,16 +384,18 @@
       var head = String.fromCharCode.apply(null, bytes.subarray(0, 5));
       if (head !== '%PDF-') return { _status: 400, status: 'error', name: name, message: 'Not a PDF file' };
       var rec = null; try { rec = core.parsePdfBuffer(Buffer.from(bytes), name); } catch (e) {}
-      bytes = null; // the PDF itself is never stored
       if (rec && rec.no_text) return { _status: 422, status: 'error', name: name, message: 'No readable text — this looks like a scanned image.' };
       if (!rec || !rec.date) return { _status: 422, status: 'error', name: name, message: 'Could not read a statement date from this PDF. Make sure it’s a commission statement.' };
       var id = recId(rec);
+      var box = stmtBox();
       if (RM.byId[id]) return { status: 'duplicate', name: name, message: 'Already in Roost (' + shortDate(rec.date) + (rec.holder ? ', ' + rec.holder : '') + ')' };
       RM.busy++;
       try {
         var r = await putRecords([rec], 'mobile');
         if (r.failed) return { _status: 500, status: 'error', name: name, message: 'Couldn’t save: ' + r.error };
       } finally { RM.busy--; }
+      // Android keeps the PDF until the desktop has filed it; anywhere else it is never stored
+      if (box && box.keep(name, bytes) === 'ok') { updateSyncUi(); setTimeout(RM.sendStatements, 300); }
       return { status: 'filed', name: name, year: rec.year, message: 'Saved ' + shortDate(rec.date) + ' · ' + money2(rec.pay_period_net) + (rec.holder ? ' (' + rec.holder + ')' : ''),
         quality: core.assessQuality ? core.assessQuality(rec) : null };
     },
@@ -472,7 +474,7 @@
     return RM.recs.length ? { state: 'local', from: null, count: RM.recs.length, at: null, made: null, note: null } : null;
   }
   function publishSource() {
-    var s = sourceNow(); if (s && toSend()) s = Object.assign({}, s, { waiting: true, note: s.note || RM.sendNote || null });
+    var s = sourceNow(); if (s && (toSend() || stmtsWaiting())) s = Object.assign({}, s, { waiting: true, note: s.note || RM.sendNote || null });
     var j = JSON.stringify(s);
     if (j === lastSourceJson) return;
     lastSourceJson = j; window.RoostSource = s; RM.source = s;
@@ -580,6 +582,22 @@
     return sending;
   };
   function later(ms) { clearTimeout(sendTimer); sendTimer = setTimeout(function () { if (toSend()) RM.send(); }, ms); }
+  // Statements added on this phone, to the desktop: the PDFs wait in the app (StatementBox.kt) until it has filed them.
+  var stSending = null, stTimer = null, stTries = 0;
+  function stmtBox() { var a = window.RoostAndroidInfo; return IS_ANDROID && a && a.statements || null; }
+  function stmtsWaiting() { var b = stmtBox(); return b ? b.waiting() : 0; }
+  RM.sendStatements = function () {
+    if (stSending || !stmtsWaiting()) return stSending || Promise.resolve();
+    clearTimeout(stTimer);
+    stSending = stmtBox().send().then(function (r) {
+      if (r.filed) toast(r.filed === 1 ? 'The desktop has the statement too' : 'The desktop has the ' + r.filed + ' statements too', 4000);
+      if (r.refused && r.refused.length) toast('The desktop couldn’t file ' + r.refused.map(function (x) { return x.name; }).join(', ') + ': ' + r.refused[0].message, 9000);
+      if (r.waiting) { stTries++; if (!document.hidden) stTimer = setTimeout(RM.sendStatements, Math.min(30, Math.pow(3, stTries)) * 60e3 / 6); } else stTries = 0;
+    }).finally(function () { stSending = null; updateSyncUi(); });
+    return stSending;
+  };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { stTries = 0; RM.sendStatements(); } });
+  window.addEventListener('online', function () { setTimeout(RM.sendStatements, 2500); });
   RM.changed = function () { if (!sender()) return; updateSyncUi(); if (toSend()) later(1500); };
   document.addEventListener('visibilitychange', function () { if (toSend()) { sendTries = 0; if (document.hidden) RM.send(); else later(500); } });
   window.addEventListener('online', function () { if (toSend()) later(2000); });
@@ -679,6 +697,7 @@
       RM.syncing = false; RM.busy--; updateSyncUi();
       if (changedAnything && typeof window.loadData === 'function') window.loadData(false);
       if (toSend()) RM.send();
+      RM.sendStatements();
     }
   };
 

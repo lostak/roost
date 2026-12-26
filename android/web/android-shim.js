@@ -100,6 +100,24 @@
     try { var r = JSON.parse(await nativeAsync('sendDesktop', JSON.stringify(o))); if (r.answer) { try { r.answer = JSON.parse(r.answer); } catch (e) { r.answer = {}; } } return r; }
     catch (e) { return { error: 'couldn’t reach the desktop' }; }
   };
+  // Statements added on this phone (a PDF shared from a mail, or picked in the upload box): the book here has them at once,
+  // the PDF waits in the app until Roost on the desktop has filed it (StatementBox.kt).
+  if (B.sharedStatements) AInfo.statements = {
+    shared: function () { return JSON.parse(B.sharedStatements()); },
+    file: function (x) { var b = atob(B.readStatement(x.id) || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], x.name, { type: 'application/pdf' }); },
+    drop: function (id) { B.dropStatement(id); },
+    keep: function (name, u8) { return B.keepStatement(name, bytesToB64(u8)); },
+    waiting: function () { return B.waitingStatements(); },
+    send: async function () { try { return JSON.parse(await nativeAsync('sendStatements')); } catch (e) { return { filed: 0, refused: [], waiting: B.waitingStatements(), error: 'couldn’t reach the desktop' }; } }
+  };
+  var adding = false;
+  async function addShared() {
+    var S = AInfo.statements; if (!S || adding) return; adding = true;
+    try { for (var l = S.shared(), first = true; l.length; l = S.shared()) {   // more can arrive meanwhile
+      if (first) openUpload(); first = false;
+      try { await uploadFiles(l.map(S.file)); } finally { l.forEach(function (x) { S.drop(x.id); }); }
+    } } finally { adding = false; }
+  }
   var mcp = {
     callTool: async function (server, tool, args) {
       if (server !== 'Google Drive') throw { code: 'server_not_connected', message: server + ' isn’t available in the Android app' };
@@ -199,12 +217,13 @@
     for (var k = 0; k < 3 && open.some(function (e) { return e.isConnected && e.getClientRects().length; }); k++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     if (what === 'new') { gotoView('agenda'); tdOpen({}); }
     else if (what === 'calls') gotoView('lists');
+    else if (what === 'statements') addShared();
     else if (what === 'ask') { gotoView('insights'); var q = document.getElementById('aiAskInput'); if (q) q.focus(); }
     else { var it = (agData().items || []).filter(function (i) { return i.id === what; })[0]; if (it) agOpen(it); else gotoView('agenda'); }
   }
   // Asked for by the app (onNewIntent) and once at the start; what's wanted waits for the page to have its data.
   window.__roostOpen = function () {
-    if (!B.takeOpen) return; var what = B.takeOpen(); if (!what) return;
+    if (!B.takeOpen) return; var what = B.takeOpen() || (AInfo.statements && AInfo.statements.shared().length ? 'statements' : ''); if (!what) return;
     var n = 0; (function wait() { if (typeof DATA !== 'undefined' && DATA && DATA.agenda && document.querySelector('.view.active')) go(what); else if (++n < 200) setTimeout(wait, 150); })();
   };
   window.addEventListener('load', function () { setTimeout(function () { widgetUi(); window.__roostOpen(); }, 300); });

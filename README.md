@@ -71,6 +71,8 @@ your machine.
 - **In-browser upload** — drag statement PDFs onto the page and they're dated,
   named, and filed into the right year folder automatically. Duplicates are
   detected and skipped.
+- **Statements from a mail on the phone** — share the PDF to Roost for Android: it's in the book on the phone at once, and
+  filed on the desktop as soon as it answers.
 - **File organizer** — the Review page can re-read every statement and rename /
   re-file any that were named wrong or dropped in by hand (e.g. a Nov-2024
   statement saved as `11-14-25.pdf`), filing each as `<year>/M-D-YY - Agent Name.pdf` from the

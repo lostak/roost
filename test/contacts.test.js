@@ -76,6 +76,17 @@ eq(ctRows([ctPerson('Dana Diaz', [{ t: '303-555-0114' }, { t: '303-555-0115' }],
       eq(await p.evaluate(() => { const a = document.getElementById('tcPasteIn').getBoundingClientRect(), b = document.querySelector('#tcPasteForm .dp-form-acts').getBoundingClientRect(); return [document.getElementById('tcCtBtn').hidden, document.getElementById('tcCtPick').hidden, b.top - a.bottom >= 8]; }), [false, false, true], 'the browser\'s own list is offered, with what it can\'t do');
       await p.click('#tcCtBtn'); await p.waitForSelector('#tcPvList input'); eq(await p.evaluate(() => window.asked), [['name', 'tel'], { multiple: true }], 'it asks for names and numbers only');
       await p.click('#tcPvSave'); await p.waitForSelector('#tcPasteCard[hidden]', { state: 'attached' }); eq((await told())[1], [1, '3035550151', ''], 'the one picked is saved');
+      // Who's calling: that number typed or pasted into Search, whole or its last digits, in any shape
+      const find = async q => { await p.evaluate(() => openCmdk()); await p.fill('#cmdkInput', q); return p.evaluate(() => [...document.querySelectorAll('#cmdkList .cmdk-item')].map(e => e.innerText.replace(/\s+/g, ' '))); };
+      const nm = who[1].client.split(',')[0].toLowerCase();
+      for (const q of ['+1 (303) 555-0151', '3035550151', '303.555.0151', '555-0151', '0151']) ok((r => r[0].toLowerCase().includes(nm) && r[0].includes('Phone (303) 555-0151'))(await find(q)), `${q} finds who it is`);
+      ok((r => /^\S* ?No client has \(303\) 555-0199\. New to-do: call back/.test(r[0]))(await find('303 555 0199')), 'a number nobody has: a to-do to call back');
+      eq(await p.evaluate(() => ['2026', '12/25', 'D1042', '555', '303-555-01511', 'Alice 0151'].map(telDigits)), ['2026', '', '', '', '', ''], 'dates, policy numbers and words are not phone numbers');
+      eq(await p.evaluate(() => telItems('2026', DATA.clients.list)), [], 'nothing is offered for a few digits nobody\'s number has');
+      await p.click('#cmdkList .cmdk-item'); await p.waitForSelector('#tdIn'); eq(await p.inputValue('#tdIn'), 'Call (303) 555-0199 back today', 'the to-do, written'); await p.click('[data-td="close"]');
+      await find('555-0151'); await p.click('#cmdkList .cmdk-item'); await p.waitForFunction(n => new RegExp(n, 'i').test((document.querySelector('.view.active h1, .view.active h2, #cliDetailName') || {}).textContent || ''), nm); n++;
+      eq(await p.evaluate(t => { document.getElementById('cliSearch').value = t; const r = filteredClients().map(c => c.client); document.getElementById('cliSearch').value = ''; return r; }, '(303) 555-0151'), [who[1].client], 'the Clients page finds it too');
+      await p.evaluate(() => { location.hash = '#/touch'; }); await p.waitForSelector('#view-touch.active');
       // A button stretched over a phone's width keeps its words in the middle
       eq(await p.evaluate(() => [...document.querySelectorAll('.tc-acts .btn')].filter(b => b.offsetWidth > 60).slice(0, 12).filter(b => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), o = b.getBoundingClientRect(); return Math.abs((t.left + t.right) / 2 - (o.left + o.right) / 2) > 3; }).map(b => b.textContent)), [], 'button words are centred');
       eq(errors, [], 'no page errors');

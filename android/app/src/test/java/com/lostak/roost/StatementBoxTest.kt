@@ -1,0 +1,37 @@
+package com.lostak.roost
+
+import java.io.File
+import org.junit.Test
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+
+class StatementBoxTest {
+    private val dir = File(System.getProperty("java.io.tmpdir"), "roost-box-${System.nanoTime()}").apply { deleteOnExit() }
+    private val box = StatementBox(dir)
+    private fun pdf(s: String) = "%PDF-1.4 $s".toByteArray()
+
+    @Test fun sharedOnesWaitInOrderUntilTheyAreDropped() {
+        assertEquals("ok", box.take("12-18-26 - Pat Sample.pdf", pdf("a").inputStream())); assertEquals("ok", box.take("12-18-26 - Pat Sample.pdf", pdf("b").inputStream()))
+        assertEquals(listOf("00001-12-18-26 - Pat Sample.pdf", "00002-12-18-26 - Pat Sample.pdf"), box.shared().map { it.name })
+        assertArrayEquals(pdf("b"), box.read("00002-12-18-26 - Pat Sample.pdf")); assertEquals("12-18-26 - Pat Sample.pdf", StatementBox.nameOf(box.shared()[0].name))
+        box.drop("00001-12-18-26 - Pat Sample.pdf"); assertEquals(1, StatementBox(dir).shared().size)
+    }
+    @Test fun onlyPdfsOfASaneSize() {
+        assertEquals("not a PDF", box.take("photo.pdf", "JFIF....".toByteArray().inputStream())); assertEquals("not a PDF", box.take("empty.pdf", ByteArray(0).inputStream()))
+        val endless = object : java.io.InputStream() { override fun read() = 0; override fun read(b: ByteArray, off: Int, len: Int) = len }
+        assertEquals("too big", box.take("big.pdf", endless)); assertTrue(box.shared().isEmpty())
+    }
+    @Test fun aNameIsOnlyAName() {
+        assertEquals(".._.._etc_passwd.pdf".trimStart('.'), StatementBox.clean("../../etc/passwd").trimStart('.')); assertEquals("statement.pdf", StatementBox.clean("...pdf")); assertEquals("statement.pdf", StatementBox.clean(""))
+        assertEquals("José Sample (2).pdf", StatementBox.clean("José Sample (2).PDF"))
+        box.take("../../../evil", pdf("x").inputStream()); assertEquals(File(dir, "shared").canonicalPath, box.shared().single().canonicalFile.parent)
+        assertEquals(null, box.read("../out/00001-a.pdf"))
+    }
+    @Test fun oneWaitsForTheDesktopOnceAndGoesWhenItIsFiled() {
+        box.keep("a.pdf", pdf("a")); box.keep("a again.pdf", pdf("a")); box.keep("b.pdf", pdf("b")); assertEquals(2, box.waiting().size)
+        val (a, b) = box.waiting()
+        assertEquals(StatementBox.Answer.LATER, box.answered(a, 400, "error")); assertEquals(StatementBox.Answer.LATER, box.answered(a, 200, "")); assertEquals(StatementBox.Answer.LATER, box.answered(a, 503, "error")); assertEquals(2, box.waiting().size)
+        assertEquals(StatementBox.Answer.FILED, box.answered(a, 200, "filed")); assertEquals(StatementBox.Answer.REFUSED, box.answered(b, 422, "error")); assertTrue(box.waiting().isEmpty())
+    }
+}

@@ -28,6 +28,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -35,11 +36,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
-import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.Instant
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Roost for Android. Shows Roost Mobile (Roost's own dashboard + modules, built by
@@ -148,7 +150,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else finish() }
         })
-        if (savedInstanceState == null) wanted = intent?.getStringExtra(DayWidget.OPEN)
+        if (savedInstanceState == null) { wanted = intent?.getStringExtra(DayWidget.OPEN); takeStatements(intent) }
         web.loadUrl("$origin/assets/www/index.html")
     }
 
@@ -156,10 +158,50 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var wanted: String? = null
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (takeStatements(intent)) return
         wanted = intent.getStringExtra(DayWidget.OPEN) ?: return
         js("window.__roostOpen && window.__roostOpen()")
     }
     override fun onStart() { super.onStart(); Updater.shown(this) }
+
+    /** Commission statements shared from another app (a mail's PDF): copied in while Android still lets us read them,
+     *  then the page is told, which reads them, adds them to the book and shows what happened. */
+    private val box by lazy { StatementBox(File(filesDir, "statements")) }
+    private fun takeStatements(i: Intent?): Boolean {
+        @Suppress("DEPRECATION") val uris = when (i?.action) {
+            Intent.ACTION_VIEW -> listOf(i.data ?: return false)   // the icon's shortcuts are a VIEW too, with nothing to open
+            Intent.ACTION_SEND -> listOfNotNull(i.getParcelableExtra<Uri>(Intent.EXTRA_STREAM))
+            Intent.ACTION_SEND_MULTIPLE -> i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty().filterNotNull()
+            else -> return false
+        }.filter { it.scheme == "content" }.take(60)
+        Thread {
+            var bad = if (uris.isEmpty()) "nothing" else ""
+            for (u in uris) try {
+                val name = contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue); if (r != "ok") bad = r
+            } catch (_: Exception) { bad = "unreadable" }
+            if (box.shared().isEmpty()) { if (bad.isNotEmpty()) runOnUiThread { Toast.makeText(this, "Roost couldn’t open that PDF" + (if (bad == "too big") ": it’s over 25 MB" else "."), Toast.LENGTH_LONG).show() }; return@Thread }
+            wanted = "statements"; js("window.__roostOpen && window.__roostOpen()")
+        }.start()
+        return true
+    }
+
+    /** The statements added on this phone, to the desktop, which files them with the others. {filed, refused: [...], waiting, error?} */
+    private val sendingStatements = Any()
+    private fun sendStatements(): String = synchronized(sendingStatements) {
+        val refused = JSONArray(); var filed = 0; var err: String? = null
+        for (f in box.waiting()) {
+            val r = JSONObject(postDesktop(f.readBytes(), "application/pdf", StatementBox.nameOf(f.name)))
+            if (r.has("error")) { err = r.optString("error"); break }
+            val a = try { JSONObject(r.optString("answer")) } catch (_: Exception) { JSONObject() }
+            when (box.answered(f, r.optInt("status"), a.optString("status"))) {
+                StatementBox.Answer.FILED -> filed++
+                StatementBox.Answer.REFUSED -> refused.put(JSONObject().put("name", StatementBox.nameOf(f.name)).put("message", a.optString("message")))
+                StatementBox.Answer.LATER -> err = a.optString("message").ifEmpty { "the desktop answered ${r.optInt("status")}" }
+            }
+        }
+        JSONObject().put("filed", filed).put("refused", refused).put("waiting", box.waiting().size).apply { err?.let { put("error", it) } }.toString()
+    }
     /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
     override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
     override fun onStop() { Updater.hidden(this); super.onStop() }
@@ -207,15 +249,16 @@ class MainActivity : AppCompatActivity() {
      * {status, answer: the desktop's own JSON} once a desktop answered, or {error}. The header says it's the app:
      * a web page can't send it (server.js takePhoneSettings).
      */
-    private fun sendDesktop(body: String): String {
+    private fun sendDesktop(body: String): String = postDesktop(body.toByteArray(), "application/json", null)
+    private fun postDesktop(bytes: ByteArray, type: String, name: String?): String {
         if (TailscaleLink.connectIfDown(this) == "asked") for (i in 0 until 16) { if (TailscaleLink.vpnUp(this)) break; Thread.sleep(500) }
-        val bytes = body.toByteArray()
         for (u in BuildConfig.DESKTOP_SYNC_URLS.split(" ").filter { it.isNotBlank() }) {
             try {
                 val c = URL(u).openConnection() as HttpURLConnection
                 c.connectTimeout = 4000; c.readTimeout = 30000; c.useCaches = false
                 c.requestMethod = "POST"; c.doOutput = true; c.setFixedLengthStreamingMode(bytes.size)
-                c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("X-Roost-Phone", "1")
+                c.setRequestProperty("Content-Type", type); c.setRequestProperty("X-Roost-Phone", "1")
+                if (name != null) c.setRequestProperty("X-Roost-Name", Uri.encode(name))
                 c.outputStream.use { it.write(bytes) }
                 val code = c.responseCode
                 val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
@@ -304,6 +347,16 @@ class MainActivity : AppCompatActivity() {
         }
         @JavascriptInterface fun sendDesktop(cb: String, body: String) {
             Thread { val r = this@MainActivity.sendDesktop(body); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
+        }
+        // Statements: [{id, name}] shared from another app, one of them, done with it; one added here kept for the desktop,
+        // how many wait for it, and sending them (StatementBox.kt)
+        @JavascriptInterface fun sharedStatements(): String = JSONArray().apply { box.shared().forEach { put(JSONObject().put("id", it.name).put("name", StatementBox.nameOf(it.name))) } }.toString()
+        @JavascriptInterface fun readStatement(id: String): String? = box.read(id)?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
+        @JavascriptInterface fun dropStatement(id: String) = box.drop(id)
+        @JavascriptInterface fun keepStatement(name: String, b64: String): String = try { box.keep(name, Base64.decode(b64, Base64.DEFAULT)); "ok" } catch (e: Exception) { e.message ?: "error" }
+        @JavascriptInterface fun waitingStatements(): Int = box.waiting().size
+        @JavascriptInterface fun sendStatements(cb: String) {
+            Thread { val r = this@MainActivity.sendStatements(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
         }
         @JavascriptInterface fun readDesktopSync(): String? = desktopBytes?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun pickSyncFile(cb: String) = runOnUiThread {
