@@ -281,10 +281,10 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-lists'), 30000), 'and with Roost closed its Call lists'); await wait(800);
   // A to-do with a time reminds at that time: on the page while Roost is on screen, by the phone when it is closed
   { const clock = m => sh(`date -d @$(($(date +%s) + ${m * 60})) +%H:%M`).trim(), shade = () => sh('dumpsys notification --noredact').split('NotificationRecord(').filter(r => r.includes(`pkg=${PKG}`));
-    const add = async (o, m) => { await page.evaluate(([x, t]) => tdOpen({ client: x.client, text: `${x.text} today ${t}` }), [o, clock(m)]); await wait(700); };
+    const add = async (o, m) => { await page.evaluate(([x, t]) => tdOpen({ client: x.cid && tdClients().find(c => c.id === x.cid).name, text: `${x.text} today ${t}` }), [o, clock(m)]); await wait(700); };
     await page.evaluate(() => { gotoView('agenda'); window.scrollTo(0, 0); }); await add({ text: 'Water the plants' }, 2); await tap('#tdRem');
     ok(await tapText(/^allow$/i, 20000), 'Android asks whether Roost may remind you'); ok(await until(() => page.evaluate(() => document.getElementById('tdRem').checked && tdRemOn()), 10000), 'and reminders are on'); shot('y-R1-box'); await tap('.td-save'); await gone('#tdBg');
-    await add({ client: noNum[0].name, text: 'call about the card' }, 4); await tap('.td-save'); await gone('#tdBg'); await add({ text: 'Post the forms' }, 4); await tap('.td-save'); await gone('#tdBg');
+    await add({ cid: noNum[0].id, text: 'call about the card' }, 4); await tap('.td-save'); await gone('#tdBg'); await add({ text: 'Post the forms' }, 4); await tap('.td-save'); await gone('#tdBg');
     ok(await until(() => page.evaluate(() => (document.getElementById('tdDue') || { innerText: '' }).innerText.includes('Water the plants')), 150000) && !shade().length, 'on screen the page says it, and the phone doesn\'t say it too'); shot('y-R2-page');
     const due = await at('#tdDue').catch(() => null); ok(due && due.top >= 0 && due.bottom <= due.H, 'clear of the status bar'); if (due) { await tap('#tdDue [data-td="done"]'); await gone('#tdDue'); }
     await home(); sh(`am kill ${PKG}`); ok(await until(() => shade().length >= 2, 240000), 'with Roost closed the phone says both others at their time'); await wait(1500);
@@ -294,11 +294,13 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     ok(await tapText(/^Post the forms$/, 10000) && await inRoost(), 'a tap opens Roost'); await again(new Error('Target closed')); ok(await tdHas('Post the forms'), 'at that to-do'); await page.evaluate(() => tdDone(TD.id)); await gone('#tdBg');
     ok(await until(() => page.evaluate(() => RoostAndroid.remindAllowed()), 5000) && await until(() => !shade().some(r => /Post the forms/.test(r)), 15000), 'done: it leaves the shade'); }
   // A drive recorded on the way: the test phone is driven up a road, first with Roost open, then stopped and opened again, then with the screen off
-  { let y = 0; const geo = () => adb('emu', 'geo', 'fix', '-105.25', (40 + y / 111195).toFixed(6)), drive = async n => { for (let i = 0; i < n; i++) { y += 150; geo(); await wait(3500); } };
+  { let y = 0, mock = false; const lat = () => (40 + y / 111195).toFixed(6), geo = () => mock ? sh(`cmd location providers set-test-provider-location gps --location ${lat()},-105.25 --accuracy 5`) : adb('emu', 'geo', 'fix', '-105.25', lat()), drive = async n => { for (let i = 0; i < n; i++) { y += 150; geo(); await wait(3500); } };
     const strip = () => page.evaluate(() => { const e = document.getElementById('coDrive'); return e.hidden ? '' : e.innerText.replace(/\s+/g, ' '); }), miles = async () => parseFloat(await strip()) || 0;
     geo(); await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); coOpen({}); }); await wait(900); shot('y-F-record'); await tap('#coRecord');
     ok(await tapText(/^while using the app$/i, 20000), 'Android asks whether Roost may see where the phone is'); ok(await until(async () => /^0 miles Recording your drive/.test(await strip()), 20000), 'and the drive is being recorded');
-    await wait(6000); await drive(6); ok(await until(async () => await miles() >= 0.4, 15000), `the miles go up on the way (${await strip()})`); shot('y-G-driving');
+    await wait(6000); await drive(6);
+    if (await miles() < 0.3) { console.log('the test phone\'s own GPS says nothing; a made-up one instead'); sh('appops set com.android.shell android:mock_location allow; cmd location providers add-test-provider gps; cmd location providers set-test-provider-enabled gps true'); mock = true; geo(); await wait(3000); await drive(6); }
+    ok(await until(async () => await miles() >= 0.4, 15000), `the miles go up on the way (${await strip()})`); shot('y-G-driving');
     const was = await miles(); sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await again(new Error('Target closed')); ok(await until(async () => await miles() >= was - 0.05 && /Recording/.test(await strip()), 40000), `stopped on the way and opened again it goes on (${await strip()})`);
     await wait(4000); await home(); sh('input keyevent KEYCODE_SLEEP'); await drive(10); sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'); await wait(2500); sh('cmd statusbar expand-notifications'); await wait(2500); shot('y-H-shade');
     const seen = words(); ok(seen.includes('Recording your drive') && seen.some(t => /^1\.[4-6] miles$/.test(t)), `with the screen off it counts on: 1.5 miles (${seen.filter(t => /mile/.test(t)).join(', ')})`);
@@ -325,7 +327,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     sh('am start -W -a android.intent.action.VIEW_DOWNLOADS'); const row = await until(() => nodes().find(k => /^second-statement/.test(k.text)), 30000); shot('y-C-files');
     if (row) sh(`input swipe ${row.x} ${row.y} ${row.x} ${row.y} 1200`); await wait(1500); await tapText(/^share$/i, 15000); await wait(3000); shot('y-D-share');
     ok(row && await tapText(/^Roost$/, 20000) && await inRoost(), 'Roost stands in Android\'s Share menu');
-    ok(await until(() => page.evaluate(() => /second-statement\.pdf Saved/.test(document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))), 60000) && await page.evaluate(() => RM.recs.length) === had + 2, 'a PDF shared from there is in the book'); await wait(800); shot('y-E-shared');
+    ok(await until(() => page.evaluate(() => /second-statement\.pdf Saved/.test(document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))), 60000) && await page.evaluate(() => RM.recs.length) === had + 2, `a PDF shared from there is in the book (${await page.evaluate(() => document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))})`);
+    ok((sh('dumpsys activity activities').match(new RegExp(`Hist +#\\d+: ActivityRecord\\{[^}]*${PKG}/\\.MainActivity`, 'g')) || []).length === 1, 'and there is still one Roost, not a second one inside Files'); await wait(800); shot('y-E-shared');
     await page.evaluate(() => { closeUpload(); }); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();

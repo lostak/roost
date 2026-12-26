@@ -15427,7 +15427,7 @@ async function coDelete(){
 // every page until it's logged. Only the miles are kept, never the way.
 let _coMeter=null, _coBack=null, _coDrawn='';
 const CO_WEB={
-  can:()=>matchMedia('(pointer:coarse)').matches&&window.isSecureContext&&'geolocation' in navigator,
+  can:()=>(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/.test(navigator.userAgent))&&window.isSecureContext&&'geolocation' in navigator,
   save(){ const m=_coMeter; try{ if(m) localStorage.setItem(keptName('drive'),JSON.stringify({from:m.s.from,m:m.s.m,moved:m.s.moved,gap:m.s.gap,on:m.on})); else localStorage.removeItem(keptName('drive')); }catch(e){} },
   load(){ if(_coMeter) return; const k=kept('drive'); if(!(k.from>0)) return;   // the page was closed on the way: what was driven meanwhile isn't in it
     _coMeter={s:Object.assign(Costs.driveNew(k.from),{m:Number(k.m)||0,moved:k.moved||k.from,gap:!!(k.gap||k.on)}),on:!!k.on}; if(k.on) CO_WEB.watch(); },

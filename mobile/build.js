@@ -243,6 +243,11 @@ RM.accentPick = function () {
   .appbar .btn{padding-left:11px;padding-right:11px}
   .appbar .cmdk-trigger{flex:1 1 auto;min-width:0}
   .appbar .cmdk-trigger kbd{display:none}
+  /* more than one book: the picker has a line of its own */
+  .appbar:has(#holderWrap:not([style*="none"])){flex-wrap:wrap!important;row-gap:8px!important}
+  .appbar:has(#holderWrap:not([style*="none"])) .cmdk-trigger{flex:1 1 0;min-width:56px}
+  .appbar>#holderWrap{order:9!important;flex:1 0 100%!important}
+  #holderWrap .holderbtn{width:100%;min-height:44px;justify-content:space-between}
   #rmSyncModal .modal{max-height:88vh;overflow:auto}
 }
 .rm-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}

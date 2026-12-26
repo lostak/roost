@@ -91,6 +91,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
         readDesktopSync: () => b64, syncFileInfo: () => 'null', readSyncFile: () => '', clearSyncFile: () => {}, pickSyncFile: id => cb(id, 'null'),
         bars: (c, d) => { (window.__bars = window.__bars || []).push([c, d]); }, print: t => { (window.__prints = window.__prints || []).push(t); return 'ok'; },
         widget: t => { (window.__widget = window.__widget || []).push(JSON.parse(t)); }, widgetState: () => window.__widSt || 'can', addWidget: () => { window.__added = (window.__added || 0) + 1; return true; },
+        reminders: t => { (window.__rem = window.__rem || []).push(JSON.parse(t)); }, remindLater: (id, m) => { window.__nap = [id, m]; }, remindAllowed: () => true, remindAsk: id => cb(id, 'ok'), remindSettings: () => {},
         takeOpen: () => { const w = window.__want || ''; window.__want = ''; return w; },
         saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length }); return 'ok'; },
       };
@@ -141,6 +142,17 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     const rowTap = await open(mine.id); ok(rowTap.box === 'Order dental cards', 'a tap on a row opens that to-do');
     const fresh = await open('new'); ok(fresh.box === '' && fresh.focus === 'tdIn' && fresh.view === 'view-agenda', 'the + opens a new to-do, ready to type');
     await phone.fill('#tdIn', 'half a thought'); const stay = await open('calls'); ok(stay.box === 'half a thought', 'something half written is not taken away'); await phone.evaluate(() => tdClose());
+    // a to-do's time: the phone gets it with the number to call, and tells the page by the same id (found Dec 26 2026: neither worked)
+    await phone.evaluate(async () => { const c = tcData().clients[0]; await fetch('/api/touch', { method: 'POST', body: JSON.stringify({ action: 'details', id: c.id, p: '3035550144' }) });
+      await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'add', text: 'Call {c}', cid: c.id, date: isoToday(), time: '15:10' }) }); await loadData(true); await tdRemSet(true); }); await phone.waitForTimeout(1100);
+    const rem = await phone.evaluate(() => { const l = window.__rem[window.__rem.length - 1], a = l.find(x => /T15:10$/.test(x.at)), b = l.find(x => x.title === 'Order dental cards'), said = window.__roostDue(a.id), t = document.getElementById('tdDue'), box = t && t.innerText.replace(/\s+/g, ' ');
+      const call = t && t.querySelector('a.btn'), href = call && call.getAttribute('href'); if (t) t.querySelector('[data-td="nap"]').click(); return { ids: l.every(x => DATA.agenda.items.some(i => i.id === x.id)), tel: [a.tel, b.tel], said, box, href, nap: window.__nap, same: !!window.__nap && window.__nap[0] === a.id, gone: window.__roostDue('none') }; });
+    ok(rem.ids && rem.said === true && rem.gone === false && /^Call .* 3:10 PM/.test(rem.box), 'at its time the page says it: ' + JSON.stringify(rem)); ok(/3035550144$/.test(rem.tel[0]) && rem.tel[1] === '' && rem.href === rem.tel[0], 'with the number to call: ' + rem.tel); ok(rem.same && rem.nap[1] === 10, 'In 10 min reaches the phone');
+    // more than one book: the picker fits the phone's top bar
+    for (const w of [360, 412]) { await phone.setViewportSize({ width: w, height: 800 }); const bar = await phone.evaluate(() => { const was = DATA.holders_available; DATA.holders_available = ['Alex Agent', 'Alex Agent Insurance Services LLC']; renderHolderSel(DATA);
+      const W = innerWidth, r = [...document.querySelectorAll('.appbar>*')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect()), out = { ok: r.every(x => x.left >= 0 && x.right <= W && x.width >= 30), book: document.getElementById('holderBtn').offsetWidth, all: document.documentElement.scrollWidth <= W }; DATA.holders_available = was; renderHolderSel(DATA); return out; });
+      ok(bar.ok && bar.all && bar.book > w * 0.8, `${w}px: ${JSON.stringify(bar)}`); }
+    await phone.setViewportSize(P.PIXEL10);
     // a drive logged on the phone is kept on the phone and counted
     eq((await open('cost')).view, 'view-expenses', 'Log a drive or cost'); eq(await phone.evaluate(() => document.activeElement.id), 'coIn', 'ready to type');
     await phone.fill('#coIn', '34 miles to the demo office and back'); await phone.click('#coForm .td-save'); await phone.waitForFunction(() => !document.getElementById('coBg'));

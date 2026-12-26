@@ -199,20 +199,22 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden && typeof DATA !== 'undefined' && DATA) { clearTimeout(wTimer); toWidget(DATA.agenda); } else setTimeout(widgetUi, 600); });
 
   // To-dos with a time, reminded of by the phone (Reminders.kt), also with Roost closed. Off sends an empty list.
+  // The phone knows one by its place on the agenda (i.id, what a tap on it opens), the page by the to-do itself (i.src).
   var remSaid = '';
+  function remOf(k, v) { return ((typeof agData === 'function' && agData().items) || []).filter(function (i) { return i.kind === 'todo' && i[k] === v; })[0] || {}; }
   function toReminders(agenda) {
     if (!B.reminders || typeof tdRemOn !== 'function') return;
-    var t = JSON.stringify(!tdRemOn() || !agenda ? [] : (agenda.items || []).filter(function (i) { return i.kind === 'todo' && i.time; }).slice(0, 200).map(function (i) { return { id: i.id, title: names() ? i.title : 'To-do', at: i.date + 'T' + i.time, tel: tdTel(tdItem(i.id.slice(1))) }; }));
+    var t = JSON.stringify(!tdRemOn() || !agenda ? [] : (agenda.items || []).filter(function (i) { return i.kind === 'todo' && i.time; }).slice(0, 200).map(function (i) { return { id: i.id, title: names() ? i.title : 'To-do', at: i.date + 'T' + i.time, tel: tdTel(tdItem(i.src)) }; }));
     if (t !== remSaid) { remSaid = t; B.reminders(t); }
   }
   if (B.reminders) {
     window.RoostReminders = {
       ask: function () { return nativeAsync('remindAsk'); },
       sync: function () { remSaid = ''; toReminders(typeof DATA !== 'undefined' && DATA && DATA.agenda); },
-      later: function (id, min) { B.remindLater('d' + id, min); },
+      later: function (id, min) { var i = remOf('src', id); if (i.id) B.remindLater(i.id, min); },
       settings: function () { B.remindSettings(); }
     };
-    window.__roostDue = function (id) { var t = tdItem(String(id).slice(1)); if (t) tdDue(t); return !!t; };
+    window.__roostDue = function (id) { var t = tdItem(remOf('id', String(id)).src); if (t) tdDue(t); return !!t; };
   }
 
   function widgetUi() {
@@ -239,6 +241,7 @@
     };
   }
   function go(what) {
+    if (what === 'statements' && (adding || !AInfo.statements.shared().length)) return;   // told twice: what the first one shows stays
     // a box left open: something typed in it stays, otherwise it makes way
     var open = [].slice.call(document.querySelectorAll('[aria-modal="true"]')).filter(function (e) { return e.getClientRects().length; });
     if (open.some(function (m) { return [].slice.call(m.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=search]),textarea')).some(function (e) { return written.has(e) && e.getClientRects().length && e.value.trim(); }); })) return;
