@@ -38,7 +38,7 @@ const UPDATE = process.argv.includes('--update');
 // The files that are the very same in Roost and HiStak.
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'cmsmax.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'safestore.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js', 'todos.js', 'soa.js', 'newclients.js', 'lists.js',
-  'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'askbook.js', 'lite.js', 'fresh.js', 'test/fresh.test.js', 'test/lite-mode.test.js', 'test/askbook.test.js',
+  'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'askbook.js', 'lite.js', 'fresh.js', 'test/fresh.test.js', 'test/signs.test.js', 'test/lite-mode.test.js', 'test/askbook.test.js',
   'test/touch.test.js', 'test/callmode.test.js', 'test/navpins.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/todos.test.js', 'test/soa.test.js', 'test/newclients.test.js', 'test/lists.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/devicewords.mjs', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
   // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
   'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
@@ -51,6 +51,7 @@ const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'laps
 // Same name in both repos, adapted to each backend (Roost: index.html + local server; HiStak: app.js + accounts):
 const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'followups', 'keys', 'layout', 'monthchanges', 'perf-ui', 'quality', 'range', 'rows', 'seasons', 'smoke', 'sweep', 'taxquarters', 'tracked-files', 'ui-wiring', 'yearend'];
 const ROOST_ONLY = {
+  'android-config': 'Roost for Android: the page is kept when the phone changes (screen, keyboard, network)',
   'android-tailscale': 'Roost for Android: the Tailscale link to the desktop',
   'corpus': "the agent's own Statements folder on their computer (HiStak has none)",
   'desktop-deps': 'Roost for Windows', 'desktop-lite': 'Roost for Windows', 'desktop-package': 'Roost for Windows',

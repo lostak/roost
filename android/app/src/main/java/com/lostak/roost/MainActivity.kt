@@ -139,6 +139,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStart() { super.onStart(); Updater.onScreen = true }
+    /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
+    override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
     override fun onStop() { Updater.onScreen = false; Updater.installIfReady(this); super.onStop() }
 
     private var firstLoad = true
@@ -200,7 +202,7 @@ class MainActivity : AppCompatActivity() {
         (getSystemService(PRINT_SERVICE) as PrintManager).print(title, adapter, PrintAttributes.Builder().build())
     }
 
-    private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+    private fun js(code: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript(code, null) }
     private fun openExternal(u: Uri) = try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
 
     private fun syncUri(): Uri? = prefs.getString("syncUri", null)?.let { Uri.parse(it) }

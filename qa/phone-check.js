@@ -31,6 +31,12 @@ const nodes = () => { let x = ''; try { x = adb('exec-out', 'uiautomator', 'dump
     return { text: g('text') || g('content-desc'), x: (b[0] + b[2]) >> 1, y: (b[1] + b[3]) >> 1 }; }); };
 const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return e; }, ms);
 
+// "Pixel Launcher isn't responding" is the test phone being slow, and it lies over Roost and takes its taps: tap Wait.
+// The same box about Roost itself is a failure.
+const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys window windows').match(/Application Not Responding: [\w.]+/) || [''])[0]; if (!w) return;
+  if (w.includes(PKG)) { ok(false, 'Roost answers'); } else console.log('closing:', w);
+  await tapText(/^Wait$/, 5000); await wait(1500); } };
+
 (async () => {
   sh('wm size 1080x2400; wm density 420; settings put secure show_ime_with_hard_keyboard 1');
   sh('settings put global hide_error_dialogs 1');   // the test phone's own launcher can be slow to start; its warning isn't Roost's
@@ -39,10 +45,16 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await wait(3000);
   try { adb('uninstall', PKG); } catch (e) {}
   adb('install', path.join(__dirname, 'apks', 'new.apk'));
-  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); shot('01-first-open');
+  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); await calm(); shot('01-first-open');
 
   const [device] = await _android.devices(); device.setDefaultTimeout(30000);
-  let page = await (await device.webView({ pkg: PKG })).page();
+  // the test phone sometimes drops Playwright's line to the page while Roost itself runs on: take a new line to the same
+  // page and ask again. If Roost really went away there is no page to find, and that fails.
+  let line = await (await device.webView({ pkg: PKG })).page();
+  const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
+    line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
+  const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
+    : typeof line[k] === 'function' ? line[k].bind(line) : line[k] });
   const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
   // polled by the clock: a test phone draws few frames, and Playwright's default waits for one each time
   const ready = (f, ms = 180000) => page.waitForFunction(f, null, { timeout: ms, polling: 500 });
@@ -66,6 +78,13 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await page.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('welcome'); });
   await wait(1500);
 
+  await calm();
+  // a phone changes under an open app: a new network in another country, a Bluetooth keyboard, a folded screen. The page
+  // stays as it is; it used to start again, and the words in a box were gone.
+  await page.evaluate(() => { window.__same = 1; }); sh('wm size 1000x2400'); await wait(4000);
+  ok(await page.evaluate(() => window.__same === 1 && innerHeight > 0), 'the page stays open when the phone\'s screen changes');
+  sh('wm size 1080x2400'); await wait(4000);
+
   // where the page sits on the glass: below the status bar, above the navigation bar
   const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
   const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
@@ -74,8 +93,10 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
   ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
   ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
-  const tap = async sel => { const e = page.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await wait(250);
-    const r = await e.evaluate(x => { const b = x.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
+  // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
+  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
+    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); if (b.top < 70 || b.bottom > innerHeight - 10) e.scrollIntoView({ block: 'center' }); }, sel); await wait(300);
+    const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
   const type = t => { sh(`input text '${t.replace(/ /g, '%s')}'`); };
   const keyboard = () => /mInputShown=true/.test(sh('dumpsys input_method'));
   const strips = async what => {
@@ -129,6 +150,56 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   ok(await page.evaluate(() => tdNoteOf(DATA.clients.list[0].client) === 'Prefers mornings'), 'a Good to know note is kept');
   await page.evaluate(() => cmOpen('followups')); await wait(900); shot('c-callmode');
   await page.evaluate(() => cmClose()); await wait(400);
+
+  // Call lists: make one with taps and Android's keyboard, call the first person, say how it went
+  const at = sel => page.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), H: innerHeight }; }, sel);
+  const gone = sel => until(() => page.evaluate(q => !document.querySelector(q), sel), 10000);
+  await page.evaluate(() => { gotoView('lists'); window.scrollTo(0, 0); }); await wait(600);
+  await tap('#lsNewBtn'); await wait(600); await tap('#lsNameIn'); await until(keyboard, 8000); type('Dental calls'); await wait(900); shot('l-1-name-keyboard');
+  const ni = await at('#lsNameIn'); ok(keyboard() && ni.top >= 0 && ni.bottom <= ni.H, `the name box shows above the keyboard (${ni.top}-${ni.bottom} of ${ni.H})`);
+  await page.evaluate(() => document.activeElement.blur()); await wait(800);
+  await tap('#lsRules [data-f="q"][data-v="6"]'); await wait(500); shot('l-2-rules');
+  const fits = Number(await page.evaluate(() => document.querySelector('#lsCount b').textContent)), sv = await at('#lsForm .td-save');
+  ok(fits > 0 && sv.bottom <= sv.H + 1, `the count and Make the list stay above the navigation bar (${fits} fit, button ends ${sv.bottom} of ${sv.H})`);
+  await tap('#lsForm .td-save'); ok(await gone('#lsBg'), 'the list is made'); await wait(800); shot('l-3-list');
+  ok(await page.evaluate(n => document.getElementById('lsName').textContent === 'Dental calls' && lsWork(lsList(_lsId)).rows.length === n, fits), `it has the ${fits} people the count promised`);
+  const dial = await page.evaluate(() => { const a = document.querySelector('#lsRows a.nc-dial'); return a && a.getAttribute('href'); });
+  if (dial) { await tap('#lsRows a.nc-dial'); ok(await until(() => !front().includes(PKG), 15000), `Call opens Android's dialer (${front().slice(0, 110)})`); await wait(1500); shot('l-4-dialer');
+    for (let i = 0; i < 4 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); }
+    ok(front().includes(PKG), 'Back from the dialer is Roost again'); await wait(800); shot('l-5-after-call'); }
+  else console.log('no one on the list has a phone number in the demo book');
+  if (await page.evaluate(() => !document.querySelector('#lsOuts'))) await tap('#lsRows .nc-open');
+  await wait(700); const lsWho = await page.evaluate(() => document.getElementById('lsTitle').textContent); shot('l-6-person');
+  await tap('#lsOuts [data-o="ok"]'); await gone('#lsBg'); await wait(1200);
+  ok(await page.evaluate(w => { const r = lsWork(lsList(_lsId)).rows.find(x => x.p.name === w); return !!r && r.status === 'done'; }, lsWho), `Reached moves them to Done`); shot('l-7-reached');
+  // nobody in the demo book has a phone number: give one, and it's back on the list ready to call
+  if (!dial) { await page.evaluate(() => lsShowList(_lsId)); await tap('#lsRows .nc-open'); await wait(700); const who = await page.evaluate(() => document.getElementById('lsTitle').textContent);
+    await tap('#lsOuts ~ [data-ls="phone"], #lsBg [data-ls="phone"]'); await until(keyboard, 8000); await wait(600); const pi = await at('#tcPhone'); shot('l-7b-phone');
+    ok(keyboard() && pi.top >= 0 && pi.bottom <= pi.H, `the phone box shows above the keyboard (${pi.top}-${pi.bottom} of ${pi.H})`);
+    type('3035550142'); await wait(500); sh('input keyevent KEYCODE_ENTER');
+    ok(await until(() => page.evaluate(w => { const t = document.getElementById('lsTitle'), c = document.querySelector('#lsBg .cm-call'); return !!t && t.textContent === w && !!c && c.getAttribute('href') === 'tel:+13035550142'; }, who), 10000), 'saved, and back on that person with a Call button'); shot('l-7c-back');
+    await tap('#lsBg .cm-call'); ok(await until(() => !front().includes(PKG), 15000), `Call opens Android's dialer (${front().slice(0, 110)})`); await wait(1500); shot('l-4-dialer');
+    for (let i = 0; i < 4 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); }
+    ok(front().includes(PKG), 'Back from the dialer is Roost again'); await wait(800); await page.evaluate(() => { if (LS) lsClose(true); }); }
+  await page.evaluate(() => { gotoView('lists'); window.scrollTo(0, 0); }); await tap('#view-lists [data-cm="start"]'); await wait(900); shot('l-8-callmode');
+  ok(await page.evaluate(() => !!CM && CM.src.title && document.querySelectorAll('.cm-out').length >= 4), 'Call mode opens on the list, with its buttons'); 
+  const out = await at('.cm-outs'); ok(out.bottom <= out.H + 1, `its buttons are above the navigation bar (${out.bottom} of ${out.H})`);
+  sh('input keyevent KEYCODE_BACK'); await wait(900); ok(front().includes(PKG), 'Back in Call mode stays in Roost'); await page.evaluate(() => { if (CM) cmClose(); }); await wait(400);
+
+  // New clients: open one, log a check-in
+  await page.evaluate(() => { gotoView('newclients'); window.scrollTo(0, 0); }); await wait(700);
+  const nc = await page.evaluate(() => { for (const k of ['call', 'all', 'wait', 'done']) { try { ncPick(k); } catch (e) {} if (document.querySelector('#ncList .nc-open')) return k + ' ' + document.querySelectorAll('#ncList .nc-open').length; } return ''; });
+  console.log('new clients:', nc || 'none in the demo book', await page.evaluate(() => JSON.stringify(ncData().totals)));
+  if (nc) { await tap('#ncList .nc-open'); await wait(800); shot('n-1-client'); const c = await at('#ncBg .td-card'); ok(c.top >= 0 && c.bottom <= c.H + 1, `the check-in card fits between the bars (${c.top}-${c.bottom} of ${c.H})`);
+    if (await page.evaluate(() => { const e = document.querySelector('#ncOuts [data-o="ok"]'); return !!e; })) { const nm = await page.evaluate(() => document.getElementById('ncTitle').textContent); await tap('#ncOuts [data-o="ok"]'); await gone('#ncBg'); await wait(900); shot('n-2-logged');
+      ok(await page.evaluate(n => ncData().people.some(p => p.name === n && p.steps.some(s => s.st === 'done' && s.on)), nm), 'All good is kept on that client'); }
+    await page.evaluate(() => ncClose()); }
+
+  // Ask your book, typed
+  await page.evaluate(() => { gotoView('insights'); }); await wait(700); await tap('#aiAskInput'); await until(keyboard, 8000); type('how many clients do I have'); await wait(700); shot('q-1-typed');
+  const qi = await at('#aiAskInput'); ok(qi.top >= 0 && qi.bottom <= qi.H, `the question box shows above the keyboard (${qi.top}-${qi.bottom} of ${qi.H})`);
+  sh('input keyevent KEYCODE_ENTER'); await wait(1500); await page.evaluate(() => document.activeElement.blur()); await wait(700); shot('q-2-answer');
+  const ans = await page.evaluate(() => document.getElementById('aiChat').innerText); ok(/\d/.test(ans), `it answers (${ans.replace(/\s+/g, ' ').slice(0, 140)})`);
 
   // Back goes back a page, it doesn't close Roost
   await page.evaluate(() => { gotoView('welcome'); }); await wait(400); await page.evaluate(() => { gotoView('agenda'); }); await wait(500);

@@ -27,6 +27,16 @@
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/space-grotesk-5.3.1-latin-wght.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/space-grotesk-5.3.1-latin-wght.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Roboto Mono';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/roboto-mono-5.3.1-latin-wght.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* The signs (phone, warning, mail, plane ...): Android has no plain version of them and draws colored emoji, so they
+   come from one small file as part of each family (13 signs of Noto Sans Symbols; test/signs.test.js). */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:500;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
+@font-face{font-family:'Roboto Mono';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/signs-1.woff2) format('woff2');unicode-range:U+2197,U+23F8,U+2600,U+260E,U+2610-2611,U+263B,U+263D,U+267B,U+2696,U+26A0,U+2708-2709}
 :root{
   --primary:#00696e; --primary-c:#ffffff; --primary-container:#9df0f4; --on-primary-container:#00201f;
   --gold:#c0872f; --gold-2:#e0a94a; --gold-container:#ffe3ab; --on-gold-container:#3a2900;
@@ -13187,7 +13197,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // the messages; it's saved with your settings (/api/touch), each client by a coded id. The week's ones show on Home.
 // With a number on file, a phone gets Text (the message already written in) and Call on every row and on Home; a
 // computer shows the number.
-let _tcBusy=false, _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcPaste=null, _tcTplDirty=false;
+let _tcBusy=false, _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcBack=null, _tcPaste=null, _tcTplDirty=false;
 const TC_SEG={soon:'Coming up',quiet:'Not in touch',all:'Everyone'};
 const TC_TITLE={soon:'Coming up',quiet:'Not in touch for a year',all:'Everyone'};
 const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, then any missed in the last two weeks (a belated card still counts), then the days ahead. Copy the message, send it your way, then mark how.',
@@ -13393,9 +13403,10 @@ function tcFillDays(){
   d.disabled=!mv; d.value=mv?(keep&&Number(keep)<=n?keep:'01'):'';
 }
 // Add birthday opens at this month; Add phone at the number (and no birthday, unless one is on file).
-function tcOpenForm(id,atPhone){
+// back: where to go once it's saved or cancelled (a call list, New clients, the client page), else you stay on Keep in touch
+function tcOpenForm(id,atPhone,back){
   const D=tcData(), c=tcClient(D,id); if(!c) return;
-  _tcEdit=c.id;
+  _tcEdit=c.id; _tcBack=back||null;
   const mo=$('#tcMonth'); mo.innerHTML='<option value="">No birthday</option>'+TC_MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
   mo.value=c.b?c.b.slice(0,2):atPhone?'':String(new Date().getMonth()+1).padStart(2,'0');
   $('#tcDay').value=''; tcFillDays(); if(c.b) $('#tcDay').value=c.b.slice(3);
@@ -13406,7 +13417,7 @@ function tcOpenForm(id,atPhone){
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
   setTimeout(()=>{ (atPhone?ph:mo).focus(); },30);
 }
-function tcCloseForm(){ _tcEdit=null; const c=$('#tcFormCard'); if(c) c.hidden=true; tcSay(''); }
+function tcCloseForm(){ _tcEdit=null; const c=$('#tcFormCard'), back=_tcBack; _tcBack=null; if(c) c.hidden=true; tcSay(''); if(back) back(); }
 async function tcSaveBday(){
   const D=tcData(), c=tcClient(D,_tcEdit); if(!c) return tcCloseForm();
   const m=$('#tcMonth').value, b=m?`${m}-${$('#tcDay').value}`:'', typed=$('#tcPhone').value.trim(), p=typed?tcPhoneDigits(typed):'';
@@ -13608,7 +13619,7 @@ function renderTouch(){
   $('#tcCsvBtn').disabled=!rows.length;
   const ph=document.querySelector('#view-touch .mon-print-head b'); if(ph) ph.textContent=`Keep in touch: ${TC_TITLE[_tcShow]}${_tcShow==='soon'?` (next ${_tcWin} days)`:''}`;
   $('#tcPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
-  if(_tcEdit&&!$('#tcFormCard').hidden&&!tcClient(D,_tcEdit)) tcCloseForm();
+  if(_tcEdit&&!$('#tcFormCard').hidden&&!tcClient(D,_tcEdit)){ _tcBack=null; tcCloseForm(); }
 }
 function tcPick(k){ _tcShow=TC_SEG[k]?k:'soon'; _tcAll=false; renderTouch(); }
 // Open the list at one birthday or anniversary (from Home): the next 90 days, the row in view.
@@ -13701,7 +13712,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 (function wireTcAny(){
   // Add a phone number on the client page: Keep in touch's form, at the number
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button.tc-cli-add'); if(!b) return; e.preventDefault();
-    gotoView('touch'); tcPick('all'); tcOpenForm(b.dataset.id,true); });
+    gotoView('touch'); tcPick('all'); { const who=$('#cliDetailName').textContent; tcOpenForm(b.dataset.id,true,()=>openClient(who,null,_cliBackView)); } });
 })();
 (function wireTcHome(){
   // a line opens the list at it; the header link opens the page
@@ -15050,7 +15061,7 @@ document.addEventListener('click',e=>{
     else if(a==='out') ncOut(b.dataset.o);
     else if(a==='needhelp'){ const h=$('#ncHelp'); h.hidden=!h.hidden; if(!h.hidden) h.querySelector('button').focus(); }
     else if(a==='client'){ ncClose(true); openClient(r.client,null,'newclients'); }
-    else if(a==='tcphone'){ ncClose(true); gotoView('touch'); tcPick('all'); tcOpenForm(r.id,true); }
+    else if(a==='tcphone'){ ncClose(true); gotoView('touch'); tcPick('all'); tcOpenForm(r.id,true,()=>{ gotoView('newclients'); ncOpen(r.id); }); }
     else if(a==='phone') ncDo(r,{action:'phone',p:$('#ncPhone').value},'Phone number saved.').then(j=>{ if(j) ncOpen(r.id); });
     else if(a==='start') ncDo(r,{action:'start',d:$('#ncSt').value},'Start day changed.').then(j=>{ if(j){ if(ncPerson(r.id)) ncOpen(r.id); else ncClose(); } });
     else if(a==='aside') ncDo(r,{action:'aside',start:r.start},`No calls for ${r.name}.`).then(j=>{ if(j) ncClose(); });
@@ -15322,7 +15333,7 @@ document.addEventListener('click',e=>{
     else if(a==='callback'){ const h=$('#lsCb'); h.hidden=!h.hidden; if(!h.hidden) h.querySelector('button').focus(); }
     else if(a==='copy') tcCopy($('#lsText').textContent,'the text');
     else if(a==='client'){ lsClose(true); openClient(p.client,null,'lists'); }
-    else if(a==='phone'){ lsClose(true); gotoView('touch'); tcPick('all'); tcOpenForm(p.id,true); }
+    else if(a==='phone'){ lsClose(true); gotoView('touch'); tcPick('all'); tcOpenForm(p.id,true,()=>{ gotoView('lists'); lsOpen(p.id); }); }
     else if(a==='unlog'){ const t=s.r.log.filter((x,i)=>i!==Number(b.dataset.k)); lsPost({action:'person',id:s.id,c:p.id,t:t.length?t:null},'Entry removed.',()=>lsPost({action:'person',id:s.id,c:p.id,t:s.r.log},'Undone.')).then(j=>{ if(j){ lsClose(true); lsOpen(p.id); } }); }
   }
 });
