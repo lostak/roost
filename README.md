@@ -488,9 +488,17 @@ your machine.
   offers the likely clients and you pick, and a win with no policy a month on comes up on Follow-ups to check the
   application went through. **Where your clients come from**: the open pipeline by stage, then by source (prospects, won,
   lost, win rate, days to close, what you lose on) and the last 12 months (came in, won, the win rate and days to close).
+  Each has a **phone number**, with Call and Text on the row; Find and Search know them by it, so a call from a prospect
+  is recognized. **Call mode** calls the ones due (and new ones not called yet) one after the other: Reached, Appointment
+  set, Call back later (both ask for the day), Left a voicemail (again in 3 days), No answer (tomorrow, and it counts the
+  tries), Not interested, and Don't call again, which closes them and remembers the number. **From a message or list**:
+  paste a lead company's mail, a text message or rows of a spreadsheet, pick a CSV, take a photo of a card, or share it
+  from another app; everyone in it is shown first, ticked unless they're already a prospect or a client, or asked not to
+  be called, and one tap adds them, with one Undo. It's read on the device (`leadread.js`); a date of birth, a Medicare
+  number and health details are left out.
   **Turning 65** adds a person to Prospects in one tap and shows who's there already; on **Referrals** a client you asked
   can start a prospect, and a won referral can be credited to whoever sent it. Open / Won / Lost / All, a source filter,
-  Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, the source and your notes; no date of
+  Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, a phone number, the source and your notes; no date of
   birth, no Medicare number, no health details; the client a prospect became by a coded id), on the desktop and the
   phones. `prospects.js` is the same file in HiStak.
 - **Lapses: who left, why, what it cost, and how each month's business holds** — on Retention (`#/retention`, under

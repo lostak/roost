@@ -43,6 +43,8 @@ jobs:
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/nec1099.test.js   # a 1099, from a photo or a PDF, on its carrier's line
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
+      - run: node test/leads.test.js   # a lead's mail, a list or a photo of a card on Prospects, and Call mode on them
+        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/bankread.test.js   # a bank's own list of charges read into the log of costs, phone and desktop size
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer

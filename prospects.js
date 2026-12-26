@@ -14,19 +14,25 @@
 //   - conversion by source and by month: how many came in, won, lost, the win rate (won of those decided) and the
 //     average days from added to won;
 //   - a prospect who came from Turning 65 keeps that link (Turning 65 shows they're on Prospects), and a referral
-//     won from a client can be credited to that client on Referrals.
+//     won from a client can be credited to that client on Referrals;
+//   - each has their own phone number, so Call mode calls them one after the other and one tap says how it went; one
+//     who asks not to be called again is closed and stays on the list, so the same lead bought twice isn't called.
+// Leads come in one at a time or many at once, read from a mail, a message or a list (leadread.js).
 //
 // Saved state: { n: next number, items: { q1: { name, src, via?, t65?, line?, stage, why?, next?, step?, called?,
-//   added, moved?, closed?, note?, cid?, nl? } } }
+//   added, moved?, closed?, note?, cid?, nl?, phone?, tries? } } }
 //   src      referral | t65 | event | inbound | online | mail | other;  via: who referred them / which event (text)
 //   t65      the Turning 65 entry they came from (its id);  line: what they're looking at (ma, ms, pdp, ...)
 //   stage    new | contacted | appt | app | won | lost;  why: the reason a prospect was lost
 //   next     the next step's day;  step: what it is ("Call back", "Send the quotes")
 //   called   the last contact logged;  added: the day they came in;  moved: the last stage change;  closed: won / lost
 //   cid      the client they became, linked by hand, as a coded id (a hash of the name, as reviews.js), never a name;
+//   phone    10 US digits;  tries: calls in a row with no answer or a voicemail, since the last time they spoke
 //   nl       "not linked": a won prospect the agent said isn't the client the name matched
 // No date of birth, no Medicare number, no health details; text is trimmed and capped.
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
+
+const { normPhone, fmtPhone, telHref, smsHref } = require('./touch.js');   // one rule for phone numbers in the whole app
 
 const DAY = 864e5;
 const STALE_DAYS = 14;          // open, no next step, nothing logged for this long: flagged
@@ -34,6 +40,7 @@ const MATCH_BEFORE = 45;        // a won prospect matches a client first seen up
 const CHECK_FROM = 30;          // won with no policy on a statement: check the application from 30 days after
 const CHECK_UNTIL = 120;        // ... until four months
 const NEXT_MAX = 366;           // a next step at most a year out
+const MANY_MAX = 200;           // the most added at once
 const MAX_ITEMS = 2000, NAME_MAX = 60, VIA_MAX = 60, STEP_MAX = 60, NOTE_MAX = 200, HOME_MAX = 4, MONTHS_BACK = 12;
 const ID_RE = /^q[0-9]{1,6}$/;
 const CID_RE = /^[a-f0-9]{12}$/;
@@ -44,7 +51,7 @@ const OPEN = ['new', 'contacted', 'appt', 'app'];
 const SOURCES = { referral: 'Referral', t65: 'Turning 65', event: 'Event or seminar', inbound: 'Inbound call', online: 'Website or online',
   mail: 'Mailer', other: 'Other' };
 const LOST = { price: 'Price or benefits', stayed: 'Kept their current plan', agent: 'Went with another agent', noreach: 'Couldn’t reach them',
-  timing: 'Not ready yet', ineligible: 'Not eligible', other: 'Other' };
+  timing: 'Not ready yet', ineligible: 'Not eligible', no: 'Not interested', dnc: 'Asked not to be called', other: 'Other' };
 const LINES = { ma: 'Medicare Advantage', ms: 'Medicare Supplement', pdp: 'Part D', dvh: 'Dental / Vision', hosp: 'Hospital / Supplemental',
   life: 'Life / Final Expense', other: 'Other' };
 // A line as the statements name it (aggregate's families), to pick the policy a won prospect bought.
@@ -98,6 +105,8 @@ function sanitizeItem(v) {
   if (validDate(v.moved)) out.moved = v.moved;
   if ((out.stage === 'won' || out.stage === 'lost') && validDate(v.closed)) out.closed = v.closed < out.added ? out.added : v.closed;
   const note = cleanText(v.note, NOTE_MAX); if (note) out.note = note;
+  const phone = normPhone(v.phone); if (phone) out.phone = phone;
+  const tries = Math.floor(Number(v.tries)); if (OPEN.includes(out.stage) && tries > 0) out.tries = Math.min(99, tries);
   if (out.stage === 'won') {
     if (CID_RE.test(String(v.cid || ''))) out.cid = String(v.cid);
     else if (v.nl === true) out.nl = true;
@@ -143,6 +152,28 @@ function applyFields(it, o, today, adding) {
   if (adding || own(o, 'next') || own(o, 'step'))
     setNext(it, own(o, 'next') ? o.next : it.next, own(o, 'step') ? o.step : it.step, today, !adding && (!own(o, 'next') || o.next === it.next));
   if (own(o, 'note')) { const n = cleanText(o.note, NOTE_MAX); if (n) it.note = n; else delete it.note; }
+  if (own(o, 'phone')) {
+    if (o.phone == null || o.phone === '') delete it.phone;
+    else { const ph = normPhone(o.phone); need(ph, 'a phone number is 10 digits, with the area code'); it.phone = ph; }
+  }
+}
+// How a call went, all of it in one change. on: the day of the appointment or to call back.
+const CALLS = { ok: 1, meet: 1, cb: 1, vm: 3, na: 1, no: 1, dnc: 1 };   // vm, na: back in this many days
+function applyCall(it, o, today) {
+  const out = String(o.out || ''); need(own(CALLS, out), 'say how the call went'); need(OPEN.includes(it.stage), 'they’re already won or lost');
+  const said = cleanText(o.note, NOTE_MAX);
+  if (said) it.note = cleanText(`${said}${it.note ? ' · ' + it.note : ''}`, NOTE_MAX);   // what was said last comes first
+  if (out === 'vm' || out === 'na') {
+    it.tries = (it.tries || 0) + 1;
+    setNext(it, addDays(today, CALLS[out]), it.step || 'Call again', today, false);
+    return;
+  }
+  delete it.tries; it.called = today;
+  if (out === 'no' || out === 'dnc') { it.stage = 'lost'; it.why = out; it.moved = it.closed = today; delete it.next; delete it.step; return; }
+  const stage = out === 'meet' ? 'appt' : it.stage === 'new' ? 'contacted' : it.stage;
+  if (stage !== it.stage) { it.stage = stage; it.moved = today; }
+  if (out === 'ok') { delete it.next; delete it.step; return; }
+  need(o.on, 'pick the day'); setNext(it, o.on, out === 'meet' ? 'Appointment' : 'Call back', today, false);
 }
 // The next step: a day (today or later, at most a year out) and what it is. An empty day clears it.
 function setNext(it, next, step, today, unchanged) {
@@ -156,15 +187,19 @@ function setNext(it, next, step, today, unchanged) {
 
 /**
  * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
- *   add      {name, src, via?, t65?, line?, next?, step?, note?, date?}   a prospect (date: the day they came in)
- *   edit     {id, name?, src?, via?, line?, next?, step?, note?, date?}
+ *   add      {name, src, via?, t65?, line?, next?, step?, note?, date?, phone?}   a prospect (date: the day they came in)
+ *   many     {items: [add's fields]}       up to 200 at once, all or none (returns ids too)
+ *   edit     {id, name?, src?, via?, line?, next?, step?, note?, date?, phone?}
+ *   call     {id, out, on?, note?}         how a call went: ok (spoke), meet (an appointment on a day), cb (call back on
+ *                                          a day), vm (a voicemail: again in 3 days), na (no answer: tomorrow), no (not
+ *                                          interested), dnc (asked not to be called)
  *   stage    {id, stage, reason?, date?}   where they are now; won / lost close them (lost needs the reason), on the
  *                                          date (today if none); moving back to an open stage reopens them
  *   next     {id, next, step?}             the next step and its day ('' clears it)
  *   called   {id, date?}                   a contact logged (today if none); a new prospect is now contacted
  *   link     {id, client | cid}            a won prospect is this client (by name, or its coded id); client '': not the
  *                                          client the name matched
- *   delete   {id}
+ *   delete   {id}   or {ids: [...]}, as many as were added at once
  *   restore  {id, item}                    Undo: put a prospect back as they were
  */
 function applyAction(state, o, today) {
@@ -178,6 +213,20 @@ function applyAction(state, o, today) {
     need(!after || v >= after, 'that’s before they came in');
     return v;
   };
+  if (action === 'many') {
+    need(Array.isArray(o.items) && o.items.length, 'no one to add'); need(o.items.length <= MANY_MAX, `at most ${MANY_MAX} at once`);
+    need(Object.keys(st.items).length + o.items.length <= MAX_ITEMS, `at most ${MAX_ITEMS} prospects: delete some old ones first`);
+    const ids = o.items.map(x => {
+      const it = { stage: 'new', added: today }; applyFields(it, Object.assign({}, isObj(x) ? x : {}, { t65: null }), today, true);
+      const id = 'q' + st.n; st.items[id] = it; st.n++; return id;
+    });
+    return { state: sanitizeState(st), id: ids[0], ids };
+  }
+  if (action === 'delete' && Array.isArray(o.ids)) {
+    const ids = o.ids.map(String); need(ids.length && ids.length <= MANY_MAX && ids.every(x => ID_RE.test(x)), 'invalid prospect id');
+    for (const x of ids) delete st.items[x];
+    return { state: sanitizeState(st), id: ids[0] };
+  }
   if (action === 'add') {
     need(Object.keys(st.items).length < MAX_ITEMS, `at most ${MAX_ITEMS} prospects: delete some old ones first`);
     if (o.t65 != null && o.t65 !== '') need(!Object.values(st.items).some(x => x.t65 === String(o.t65)), 'they’re already on your prospects');
@@ -199,8 +248,9 @@ function applyAction(state, o, today) {
   if (action === 'delete') { delete st.items[id]; return { state: sanitizeState(st), id }; }
   if (action === 'edit') { applyFields(it, o, today, false); return { state: sanitizeState(st), id }; }
   if (action === 'next') { setNext(it, o.next, o.step, today, false); return { state: sanitizeState(st), id }; }
+  if (action === 'call') { applyCall(it, o, today); return { state: sanitizeState(st), id }; }
   if (action === 'called') {
-    it.called = dateField(o.date, it.added);
+    it.called = dateField(o.date, it.added); delete it.tries;
     if (it.stage === 'new') { it.stage = 'contacted'; it.moved = it.called; }
     return { state: sanitizeState(st), id };
   }
@@ -309,7 +359,9 @@ function buildProspects(state, pols, opts) {
       overdue: due ? days(it.next, today) : 0, in_days: open && it.next && !due ? days(today, it.next) : null, stale, idle,
       called: it.called || null, added: it.added, moved: it.moved || null, closed: it.closed || null,
       days_open: open ? days(it.added, today) : null, days_to_close: it.closed ? days(it.added, it.closed) : null, note: it.note || '',
-      client, client_id: cid, match, policy, candidates, credit: null, check: false, cid: it.cid || '', nl: !!it.nl };
+      client, client_id: cid, match, policy, candidates, credit: null, check: false, cid: it.cid || '', nl: !!it.nl,
+      phone: it.phone || '', phone_fmt: fmtPhone(it.phone), tel: telHref(it.phone), sms: smsHref(it.phone), tries: it.tries || 0, no_call: it.why === 'dnc' };
+    p.to_call = open && (due || !it.next && (stale || it.stage === 'new' && !it.called));   // Call mode's list
     // a referral from a client (or a source) won and on the statements: offer to note it on Referrals
     if (client && it.src === 'referral' && it.via && !own(referred, cid)) {
       const by = viaClient ? clientId(viaClient) : null;
@@ -330,7 +382,7 @@ function buildProspects(state, pols, opts) {
 
   // the numbers
   const P = out.people, year = today.slice(0, 4);
-  const T = { people: P.length, open: 0, new: 0, contacted: 0, appt: 0, app: 0, won: 0, lost: 0, due: 0, stale: 0, upcoming: 0,
+  const T = { people: P.length, to_call: P.filter(p => p.to_call).length, open: 0, new: 0, contacted: 0, appt: 0, app: 0, won: 0, lost: 0, due: 0, stale: 0, upcoming: 0,
     won_year: 0, lost_year: 0, added_year: 0, rate: null, avg_days: null, rate_year: null, avg_days_year: null, waiting: 0, linked: 0, check: 0, credit: 0 };
   const rateOf = (won, lost) => won + lost ? round0(won / (won + lost) * 100) : null;
   const avgOf = l => l.length ? round1(l.reduce((s, x) => s + x, 0) / l.length) : null;
@@ -387,6 +439,7 @@ function nextText(p, today) {
   const step = p.step || 'Next step';
   if (p.due) return p.overdue ? `${step}: was due ${short(p.next)} (${plural(p.overdue, 'day', 'days')} ago).` : `${step}: today.`;
   if (p.next) return `${step}: ${short(p.next)}${p.in_days === 1 ? ' (tomorrow)' : ''}.`;
+  if (p.to_call && !p.stale) return 'New: not called yet.';
   if (p.stale) return `No next step, and nothing logged for ${plural(p.idle, 'day', 'days')}. Set one, or mark them lost.`;
   return 'No next step yet: set the day of your next call.';
 }
@@ -437,4 +490,4 @@ function prospectsHome(R) {
 }
 
 module.exports = { buildProspects, prospectFollowups, prospectsHome, applyAction, sanitizeState, isEmptyState, clientId, nameKey,
-  STAGES, OPEN, SOURCES, LOST, LINES, MAX_ITEMS, STALE_DAYS, CHECK_FROM, MATCH_BEFORE };
+  STAGES, OPEN, SOURCES, LOST, LINES, MAX_ITEMS, MANY_MAX, STALE_DAYS, CHECK_FROM, MATCH_BEFORE };

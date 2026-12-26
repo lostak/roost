@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
         if (isDestroyed) otherwise() else web.evaluateJavascript("window.__roostDue&&__roostDue(${JSONObject.quote(id)})?1:0") { if (it != "1") otherwise() }
     }
 
-    /** Commission statements, and receipts as a PDF or a picture, shared from another app: copied in while Android still lets us read them,
+    /** Commission statements, receipts as a PDF or a picture, and leads as words or a list, shared from another app: copied in while Android still lets us read them,
      *  then the page is told, which reads them, adds them to the book and shows what happened. */
     private val box by lazy { StatementBox(File(filesDir, "statements")) }
     private fun takeStatements(i: Intent?): Boolean {
@@ -197,12 +197,14 @@ class MainActivity : AppCompatActivity() {
             Intent.ACTION_SEND_MULTIPLE -> i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty().filterNotNull()
             else -> return false
         }.filter { it.scheme == "content" }.take(60)
+        val said = if (uris.isEmpty() && i?.action == Intent.ACTION_SEND) i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() else null; val text = i?.type?.startsWith("text/") == true
         Thread {
-            var bad = if (uris.isEmpty()) "nothing" else ""; var picture = false
+            var bad = if (uris.isEmpty()) "nothing" else ""; var picture = false; var words = said != null && box.takeWords(said.toByteArray())
             for (u in uris) try {
                 val name = contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue); if (r == "picture") picture = true else if (r != "ok") bad = r
+                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue, text); if (r == "picture") picture = true else if (r == "words") words = true else if (r != "ok") bad = r
             } catch (_: Exception) { bad = "unreadable" }
+            if (words) { wanted = "lead"; js("window.__roostOpen && window.__roostOpen()"); return@Thread }
             if (picture) { wanted = "receipt"; js("window.__roostOpen && window.__roostOpen()"); return@Thread }
             if (box.shared().isEmpty()) { if (bad.isNotEmpty()) runOnUiThread { Toast.makeText(this, "Roost couldn’t open that file" + (if (bad == "too big") ": it’s over 25 MB" else "."), Toast.LENGTH_LONG).show() }; return@Thread }
             wanted = "statements"; js("window.__roostOpen && window.__roostOpen()")
@@ -432,6 +434,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun keepStatement(name: String, b64: String): String = try { box.keep(name, Base64.decode(b64, Base64.DEFAULT)); "ok" } catch (e: Exception) { e.message ?: "error" }
         @JavascriptInterface fun hasPicture(): Boolean = box.hasPicture()
         @JavascriptInterface fun takePicture(): String? = box.takePicture()?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
+        @JavascriptInterface fun hasWords(): Boolean = box.hasWords()
+        @JavascriptInterface fun takeWords(): String? = box.handWords()?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun waitingStatements(): Int = box.waiting().size
         @JavascriptInterface fun sendStatements(cb: String) {
             Thread { val r = this@MainActivity.sendStatements(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()

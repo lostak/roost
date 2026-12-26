@@ -224,4 +224,31 @@ const find = (out, name) => out.people.find(p => p.name === name);
   eq(build(st).people[0].t65_person, null, 'a Turning 65 entry deleted since: no window shown');
 }
 
+// ---- phone numbers, calls and many at once ----
+{
+  let st = add(null, { name: 'Pat Phone', src: 'online', phone: '+1 (303) 555-0142', next: TODAY, step: 'Call' }).state;
+  const P = s => build(s).people[0], call = (s, o) => act(s, Object.assign({ action: 'call', id: 'q1' }, o));
+  eq([P(st).phone, P(st).phone_fmt, P(st).tel, P(st).sms, P(st).to_call], ['3035550142', '(303) 555-0142', 'tel:+13035550142', 'sms:+13035550142', true], 'their own number, and due a call today');
+  { let e = ''; try { add(null, { name: 'X', phone: '555-0142' }); } catch (x) { e = x.message; } eq(/10 digits/.test(e), true, 'a short number is refused'); }
+  eq(P(act(st, { action: 'edit', id: 'q1', phone: '' })).phone, '', 'a number taken off');
+  const vm = call(st, { out: 'vm' }), na = call(vm, { out: 'na', note: 'Try after 5' }), day = d => new Date(Date.parse(TODAY) + d * 864e5).toISOString().slice(0, 10);
+  eq([P(vm).next, P(vm).step, P(vm).tries, P(vm).stage, P(vm).to_call], [day(3), 'Call', 1, 'new', false], 'a voicemail: the same step in three days');
+  eq([P(na).next, P(na).tries, P(na).note, P(na).called], [day(1), 2, 'Try after 5', null], 'no answer: tomorrow, the second try, never counted as a contact');
+  const ok1 = call(na, { out: 'ok', note: 'Wants two quotes' });
+  eq([P(ok1).stage, P(ok1).tries, P(ok1).next, P(ok1).called, P(ok1).note, P(ok1).to_call], ['contacted', 0, null, TODAY, 'Wants two quotes · Try after 5', false], 'spoke: contacted, the count starts again, nothing left due');
+  const meet = call(na, { out: 'meet', on: day(6) }), cb = call(meet, { out: 'cb', on: day(9) });
+  eq([P(meet).stage, P(meet).next, P(meet).step], ['appt', day(6), 'Appointment'], 'an appointment on its day'); eq([P(cb).stage, P(cb).next, P(cb).step], ['appt', day(9), 'Call back'], 'a call back keeps the stage');
+  eq([P(call(st, { out: 'no' })).stage, P(call(st, { out: 'no' })).reason_label, P(call(st, { out: 'no' })).no_call], ['lost', 'Not interested', false], 'not interested: lost');
+  const dnc = call(st, { out: 'dnc' }); eq([P(dnc).stage, P(dnc).reason_label, P(dnc).closed, P(dnc).no_call, P(dnc).to_call, P(dnc).phone], ['lost', 'Asked not to be called', TODAY, true, false, '3035550142'], 'asked not to be called: closed, and still known by the number');
+  for (const o of [{ out: 'meet' }, { out: 'cb', on: '2020-01-01' }, { out: 'zzz' }, {}]) { let e = ''; try { call(st, o); } catch (x) { e = x.message; } eq(!!e, true, `a call that can’t be: ${JSON.stringify(o)} (${e})`); }
+  let e = ''; try { call(dnc, { out: 'na' }); } catch (x) { e = x.message; } eq(/already/.test(e), true, 'a closed one isn’t called');
+  eq(sanitizeState(JSON.parse(JSON.stringify(na))), na, 'saved and read back the same');
+  // many at once: all or none, and one Undo
+  const R = applyAction(st, { action: 'many', items: [{ name: 'A One', src: 'mail', phone: '3035550101', next: TODAY, step: 'Call' }, { name: 'B Two', src: '', note: 'x' }] }, TODAY);
+  eq([R.ids, Object.keys(R.state.items).length, R.state.items.q3.src, build(R.state).totals.to_call], [['q2', 'q3'], 3, 'other', 3], 'two added; one never called and with no day is due too');
+  e = ''; try { applyAction(st, { action: 'many', items: [{ name: 'A' }, { name: '' }] }, TODAY); } catch (x) { e = x.message; } eq(/name/.test(e), true, 'one bad one: none is added');
+  e = ''; try { applyAction(st, { action: 'many', items: Array.from({ length: 201 }, () => ({ name: 'A' })) }, TODAY); } catch (x) { e = x.message; } eq(/at most 200/.test(e), true, 'at most 200');
+  eq(applyAction(R.state, { action: 'delete', ids: R.ids }, TODAY).state.items, st.items, 'and taken off together');
+}
+
 console.log(`prospects: ${n} checks passed`);

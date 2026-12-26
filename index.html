@@ -1404,6 +1404,32 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 @media(max-width:640px){.so-line{flex:1 1 100%}.so-tools .numbox{flex:1 1 100%}}
 @media print{#view-soa .so-log,#view-soa .so-tools{display:none!important}.so-row{height:auto;padding:6px 0}.so-main b,.so-main small{white-space:normal}}
 /* ==== scope of appointment: end ==== */
+/* ==== leads: begin (leadread.js; the same in Roost and HiStak) ==== */
+#pqLeadCard textarea{width:100%;min-height:104px;resize:vertical;font-size:14px;line-height:1.45}
+.ld-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.ld-acts .btn{min-height:44px}
+.ld-sum{margin:14px 0 6px;font-size:13.5px;line-height:1.5}
+.ld-list{list-style:none;margin:0;padding:0;max-height:min(60vh,560px);overflow:auto;border-top:1px solid var(--outline-var)}
+.ld-row{display:grid;grid-template-columns:28px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr);align-items:center;gap:4px 10px;height:60px;border-bottom:1px solid var(--outline-var)}
+.ld-row .ld-on{width:22px;height:22px;margin:0;accent-color:var(--primary)}
+.ld-row .numbox{width:100%;min-width:0;height:44px}
+.ld-why{min-width:0;font-size:12.5px;color:var(--on-surface-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-row.known .ld-why{font-weight:600;color:var(--on-surface)}
+.ld-row.known.no .ld-why{color:var(--neg)}
+.ld-end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px 12px;align-items:end;margin-top:14px}
+.ld-end[hidden]{display:none}
+.ld-end .dp-field{margin:0}
+.ld-end .btn{min-height:44px;white-space:nowrap}
+@media(max-width:640px){
+  .ld-row{grid-template-columns:28px minmax(0,1fr) 124px;column-gap:8px;height:80px;align-content:center}
+  .ld-row .numbox{padding-left:9px;padding-right:6px}.ld-row .ld-tel{font-size:14px}
+  .ld-why{grid-column:2/-1}
+  .ld-end{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .ld-end .btn{grid-column:1/-1}
+  .ld-acts .btn{flex:1 1 auto;justify-content:center}
+}
+@media print{#pqLeadCard{display:none!important}}
+/* ==== leads: end ==== */
 /* ==== drives and costs: begin (costs.js; the same in Roost and HiStak) ==== */
 .co-card{padding:18px;margin-bottom:24px}
 .co-h{margin:0 0 4px;font-size:17px}
@@ -5121,7 +5147,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="mon-head">
           <h2 class="section">Prospects</h2>
           <div class="seg" id="pqShow" role="group" aria-label="Which prospects to show"><button type="button" data-k="open" class="on" aria-pressed="true">Open</button><button type="button" data-k="won" aria-pressed="false">Won</button><button type="button" data-k="lost" aria-pressed="false">Lost</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
-          <div class="mon-acts"><button class="btn tonal" id="pqNewBtn" type="button" data-act="new"><span aria-hidden="true">+</span> Prospect</button><button class="btn ghost" id="pqPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="pqCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="prospects" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn tonal" id="pqNewBtn" type="button" data-act="new"><span aria-hidden="true">+</span> Prospect</button><button class="btn ghost" id="pqPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="pqCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Prospects</b><span id="pqPrintSub"></span></div>
         <p class="hint mon-lede">The people who aren&rsquo;t clients yet: a referral, someone turning 65, a name from a seminar, an inbound call. Keep where each came from, where they stand and the day of your next step; the steps that are due show on Home and in Follow-ups. When one is won, their policy is matched to them as soon as it&rsquo;s on a statement.</p>
@@ -5131,9 +5157,19 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <label class="dp-field pq-q-name"><span>Quick add: name</span><input id="pqQName" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Ann Example"></label>
             <label class="dp-field"><span>Where from</span><select id="pqQSrc" class="sel"></select></label>
             <label class="dp-field"><span>Next call</span><input id="pqQNext" class="numbox" type="date"></label>
-            <div class="pq-quick-acts"><button class="btn" type="submit">Add</button><button class="btn ghost" type="button" data-act="more-fields">More details</button></div>
+            <div class="pq-quick-acts"><button class="btn" type="submit">Add</button><button class="btn ghost" type="button" data-act="more-fields">More details</button><button class="btn ghost" type="button" data-ld="open">From a message or list</button></div>
             <p class="dp-msg" id="pqQuickMsg" role="status"></p>
           </form>
+        </div>
+        <div class="card chart-card" id="pqLeadCard" hidden>
+          <h3>From a message or a list</h3>
+          <p class="hint">Paste a mail, a text message or rows from a spreadsheet, or pick a file or a photo of a card. It&rsquo;s read right here and nothing is sent anywhere; you check each person before they&rsquo;re added.</p>
+          <textarea id="ldText" class="numbox" rows="4" autocomplete="off" spellcheck="false" aria-label="The message or the list" placeholder="Name: Ann Example&#10;Phone: (303) 555-0142"></textarea>
+          <div class="ld-acts"><button class="btn tonal" type="button" data-ld="file">Pick a file</button><button class="btn tonal" type="button" data-ld="photo">Photo of a card</button><button class="btn ghost" type="button" data-ld="cancel">Cancel</button></div>
+          <input type="file" id="ldFile" accept=".csv,.txt,.tsv,text/csv,text/plain,text/comma-separated-values" hidden aria-hidden="true" tabindex="-1"><input type="file" id="ldPhoto" accept="image/*" hidden aria-hidden="true" tabindex="-1">
+          <p class="dp-msg" id="ldMsg" role="status"></p>
+          <div id="ldOut"></div>
+          <div class="ld-end" id="ldEnd" hidden><label class="dp-field"><span>Where from</span><select id="ldSrc" class="sel"></select></label><label class="dp-field"><span>First call</span><input id="ldNext" class="numbox" type="date"></label><button class="btn" type="button" id="ldAdd" data-ld="add">Add</button></div>
         </div>
         <div class="card chart-card" id="pqFormCard" hidden>
           <h3 id="pqFormTitle">Add a prospect</h3>
@@ -5141,6 +5177,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <label class="dp-field"><span>Name</span><input id="pqName" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Ann Example"></label>
             <label class="dp-field"><span>Where they came from</span><select id="pqSrc" class="sel"></select></label>
             <label class="dp-field" id="pqViaF"><span id="pqViaL">Referred by (a client, or a name)</span><input id="pqVia" class="numbox" maxlength="60" autocomplete="off" list="pqClients" placeholder="Start typing a client"></label>
+            <label class="dp-field"><span>Phone</span><input id="pqPhone" class="numbox" type="tel" maxlength="24" autocomplete="off" placeholder="(303) 555-0142"></label>
             <label class="dp-field"><span>Looking at</span><select id="pqLine" class="sel"><option value="">Not sure yet</option></select></label>
             <label class="dp-field"><span>Came in</span><input id="pqDate" class="numbox" type="date"></label>
             <div class="dp-field" id="pqNextF"><span id="pqNextL">Next step</span><div class="pq-pair"><input id="pqNext" class="numbox" type="date" aria-label="Day of the next step"><input id="pqStep" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Call back" aria-label="What the next step is"></div></div>
@@ -5167,7 +5204,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <p class="pq-legend"><span><i class="pq-sw" aria-hidden="true"></i>came in</span><span><i class="pq-sw w" aria-hidden="true"></i>won</span></p>
           <p class="pq-sum" id="pqSum"></p>
         </div>
-        <p class="hint mon-foot">How it works: a prospect is open until you mark them won or lost (lost asks why, so you can see what you lose on). A next step whose day has come shows on Home and on <a href="#/followups" data-go="followups">Follow-ups</a>; an open prospect with no next step and nothing logged for two weeks is flagged, so no one goes quiet by accident. The win rate is won out of those decided (won or lost); days to close count from the day they came in to the day you marked them won. A won prospect is matched to the client with the same name (in any order, initials left out) who first shows on your statements no more than 45 days before they came in; when two clients match, or none, pick the client yourself. A win with no policy on a statement a month on comes up on Follow-ups to check the application went through. A referral from a client, once won, can be credited to that client on <a href="#/referrals" data-go="referrals">Referrals</a>; someone turning 65 can be added from <a href="#/t65" data-go="t65">Turning 65</a>. What you keep here is saved with your settings: a name, where they came from and your notes &mdash; no date of birth, no Medicare number, no health details &mdash; and the client a prospect became by a coded id rather than their name.</p>
+        <p class="hint mon-foot">How it works: a prospect is open until you mark them won or lost (lost asks why, so you can see what you lose on). A next step whose day has come shows on Home and on <a href="#/followups" data-go="followups">Follow-ups</a>; an open prospect with no next step and nothing logged for two weeks is flagged, so no one goes quiet by accident. The win rate is won out of those decided (won or lost); days to close count from the day they came in to the day you marked them won. A won prospect is matched to the client with the same name (in any order, initials left out) who first shows on your statements no more than 45 days before they came in; when two clients match, or none, pick the client yourself. A win with no policy on a statement a month on comes up on Follow-ups to check the application went through. A referral from a client, once won, can be credited to that client on <a href="#/referrals" data-go="referrals">Referrals</a>; someone turning 65 can be added from <a href="#/t65" data-go="t65">Turning 65</a>. What you keep here is saved with your settings: a name, their phone number, where they came from and your notes &mdash; no date of birth, no Medicare number, no health details &mdash; and the client a prospect became by a coded id rather than their name.</p>
       </section>
 
       <!-- APPLICATIONS (apps.js; the same view in Roost and HiStak) -->
@@ -8536,10 +8573,12 @@ document.addEventListener('click',e=>{
 //   Turning 65: Reached logs the call, Appointment set moves them on, a voicemail brings them back in 3 days, no
 //   answer tomorrow.
 //   New clients: All good, Needs help (asks for the day to look at it again), a voicemail or no answer (newclients.js).
+//   Prospects: Reached, Appointment set and Call back later (ask for the day), Not interested, Don't call again (they stay on
+//   the list, closed), a voicemail or no answer (prospects.js).
 //   Call lists: Reached, Call back later (asks for the day), Not interested, Texted, a voicemail or no answer (lists.js).
 // Skip leaves them as they are. Back undoes the last one. At the end: what you got through, and how many on the list
-// have no phone number yet. Follow-ups and reviews call clients with a phone number (Keep in touch); prospects stay on
-// Prospects. A client with several follow-ups is one call. A client reached counts as keeping in touch (Keep in touch
+// have no phone number yet. Follow-ups and reviews call clients with a phone number (Keep in touch); prospects have
+// their own list. A client with several follow-ups is one call. A client reached counts as keeping in touch (Keep in touch
 // logs the call; Back takes it off; a review counts by itself). On a computer (a fine pointer) the card shows the
 // number to dial from the phone instead of a Call link, so Windows never asks which app should open tel:. On a phone,
 // Home's "clients to call" card opens Call mode straight away. This block is the same in Roost and HiStak (the parity
@@ -8550,6 +8589,8 @@ const CM_OUT={
   booked:{label:'Booked a review',ic:'&#9638;',mark:null,on:'The day of the review'},
   callback:{label:'Call back later',ic:'&#9742;&#65038;',mark:null,on:'The day to call back'},
   appt:{label:'Appointment set',ic:'&#9638;',mark:null},
+  meet:{label:'Appointment set',ic:'&#9638;',mark:null,on:'The day of the appointment'},
+  dnc:{label:'Don&rsquo;t call again',ic:'&#8856;',mark:null},
   voicemail:{label:'Left a voicemail',ic:'&#9993;&#65038;',mark:{action:'snooze',days:3}},
   noanswer:{label:'No answer',ic:'&#8635;',mark:{action:'snooze',days:1}},
   good:{label:'All good',ic:'&#10003;',mark:null},
@@ -8562,6 +8603,7 @@ const CM_ORDER=['reached','voicemail','noanswer','skip'];
 const CM_ORDER_RV=['kept','booked','callback','voicemail','noanswer','skip'];
 const CM_ORDER_T6=['reached','appt','voicemail','noanswer','skip'];
 const CM_ORDER_NC=['good','help','voicemail','noanswer','skip'];
+const CM_ORDER_PQ=['reached','meet','callback','voicemail','noanswer','declined','dnc','skip'];
 const CM_ORDER_LS=['reached','callback','voicemail','noanswer','texted','declined','skip'];
 // The calls to make, in the list's own order (most urgent first): open follow-ups, not prospects, whose client has a
 // phone number; one call per client (its follow-ups' ids and kinds together, the amounts added up). no_phone: how many
@@ -8608,18 +8650,23 @@ function cmNcQueue(people){
   const due=(people||[]).filter(r=>r&&r.call), calls=due.filter(r=>r.tel);
   return {calls:calls.map(r=>({client:r.client||r.name,nc:r,amount:r.risk>0?r.risk:0,phone_fmt:r.phone_fmt||'',tel:r.tel,sms:r.sms||''})),no_phone:due.length-calls.length};
 }
+// The prospects to call now (prospects.js): a next step whose day has come, then the ones gone quiet or not called yet.
+function cmPqQueue(people){
+  const due=(people||[]).filter(p=>p&&p.to_call), calls=due.filter(p=>p.tel), none=due.find(p=>!p.tel);
+  return {calls:calls.map(p=>({client:p.name,pq:p,amount:0,phone_fmt:p.phone_fmt||'',tel:p.tel,sms:p.sms||''})),no_phone:due.length-calls.length,first_none:none?none.id:null};
+}
 // One of the agent's own call lists (lists.js), in its order: the ones to call today.
 function cmLsQueue(l,rows){
   const due=(rows||[]).filter(r=>r.status==='call'), calls=due.filter(r=>Lists.telOf(r.p));
   return {calls:calls.map(r=>({client:r.p.client,ls:{id:l.id,r},amount:r.p.y>0?r.p.y:0,phone_fmt:Lists.fmtPhone(r.p.p),tel:Lists.telOf(r.p),sms:Lists.smsOf(l.m,r.p)})),no_phone:due.length-calls.length};
 }
 // How it went, added up: "4 calls: 2 reached, 1 voicemail, 1 no answer · 1 skipped"
-const CM_SAY=[['reached','reached','reached'],['good','all good','all good'],['help','needs help','need help'],['kept','reviewed','reviewed'],['booked','booked','booked'],['appt','appointment','appointments'],
-  ['callback','to call back','to call back'],['declined','not interested','not interested'],['texted','texted','texted'],['voicemail','voicemail','voicemails'],['noanswer','no answer','no answer'],['skip','skipped','skipped']];
+const CM_SAY=[['reached','reached','reached'],['good','all good','all good'],['help','needs help','need help'],['kept','reviewed','reviewed'],['booked','booked','booked'],['appt','appointment','appointments'],['meet','appointment','appointments'],
+  ['callback','to call back','to call back'],['declined','not interested','not interested'],['dnc','not to be called','not to be called'],['texted','texted','texted'],['voicemail','voicemail','voicemails'],['noanswer','no answer','no answer'],['skip','skipped','skipped']];
 function cmTally(log){
   const n={}; for(const [k] of CM_SAY) n[k]=0;
   for(const l of log||[]) if(Object.prototype.hasOwnProperty.call(n,l.out)) n[l.out]++;
-  const reached=n.reached+n.good+n.help+n.kept+n.booked+n.appt+n.callback+n.declined, made=reached+n.voicemail+n.noanswer;
+  const reached=n.reached+n.good+n.help+n.kept+n.booked+n.appt+n.meet+n.callback+n.declined+n.dnc, made=reached+n.voicemail+n.noanswer;
   const parts=CM_SAY.filter(([k])=>k!=='skip'&&k!=='texted'&&n[k]).map(([k,one,many])=>`${n[k]} ${n[k]===1?one:many}`);
   const text=[made?`${made} call${made===1?'':'s'}: ${parts.join(', ')}`:n.texted?'':'No calls yet',n.texted?`${n.texted} texted`:'',n.skip?`${n.skip} skipped`:''].filter(Boolean).join(' · ');
   return {made,reached,voicemail:n.voicemail,noanswer:n.noanswer,skipped:n.skip,text};
@@ -8646,6 +8693,8 @@ function cmT6Body(c,out){
 }
 const CM_NC={good:'ok',help:'help',voicemail:'vm',noanswer:'na'};
 function cmNcBody(c,out,note,on){ const b={action:'log',id:c.nc.id,s:c.nc.step,o:CM_NC[out]}; if(note) b.n=note; if(CM_OUT[out].on) b.on=on; return b; }
+const CM_PQ={reached:'ok',meet:'meet',callback:'cb',voicemail:'vm',noanswer:'na',declined:'no',dnc:'dnc'};
+function cmPqBody(c,out,note,on){ const b={action:'call',id:c.pq.id,out:CM_PQ[out]}; if(note) b.note=note; if(CM_OUT[out].on) b.on=on; return b; }
 const CM_LS={reached:'ok',callback:'cb',voicemail:'vm',noanswer:'na',texted:'tx',declined:'no'};
 function cmLsWhy(l,r){
   const p=r.p, t=lsData().today, last=Lists.say(r,t);
@@ -8717,6 +8766,14 @@ const CM_SRC={
     },
     async undo(c,s){ if(!await ncPost({action:'restore',id:c.nc.id,rec:s.was},'',null,()=>{})) throw new Error('not saved'); },
     phones(){ gotoView('newclients'); ncPick('call'); }},
+  prospects:{title:'Prospect calls',outs:CM_ORDER_PQ,who:['prospect','prospects'],none:'No prospect due a call has a phone number yet.',
+    note:'Note, kept with the prospect (no health details)',
+    queue:()=>cmPqQueue(pqData().people),
+    card(c){ const p=c.pq; return {tags:[esc(p.stage_label)],why:p.next_text,more:[`${p.src_label}${p.via?`: ${p.via}`:''}, came in ${pqAgo(pqDays(p.added,pqData().today||isoToday()))}.`,
+      ...(p.line_label?[`Looking at ${p.line_label}.`]:[]),...(p.tries?[p.tries===1?'Tried once, no luck yet.':`Tried ${p.tries} times, no luck yet.`]:[]),...(p.note?[p.note]:[])],amt:''}; },
+    async save(c,out,note,on){ const was=pqRaw(c.pq); if(!await pqPost(cmPqBody(c,out,note,on),'',null,()=>{})) throw new Error('not saved'); return {was}; },
+    async undo(c,s){ if(!await pqPost({action:'restore',id:c.pq.id,item:s.was},'',null,()=>{})) throw new Error('not saved'); },
+    phones(q){ gotoView('prospects'); if(q.first_none) pqOpenForm(q.first_none); }},
   lists:{title:'Call list',outs:CM_ORDER_LS,who:['client','clients'],none:'No one to call on this list has a phone number yet.',
     note:'Note, kept on the list (no health details)',
     queue(){ const l=lsList(_lsId); return l?cmLsQueue(l,lsWork(l).rows):{calls:[],no_phone:0}; },
@@ -8735,7 +8792,7 @@ let CM=null;
 function cmCount(){ return cmList(CM_SRC.followups).calls.length; }
 // Home's call card opens Call mode on a phone (a touch screen) when there's someone to call
 function cmHomeOn(){ return cmCount()>0&&!!(window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches); }
-// the "Call mode" button on Follow-ups, Annual reviews, Turning 65, New clients and a call list: shown with the number of calls when there are any
+// the "Call mode" button on Follow-ups, Annual reviews, Turning 65, Prospects, New clients and a call list: shown with the number of calls when there are any
 function cmSyncStart(){
   document.querySelectorAll('.cm-start').forEach(b=>{
     const n=cmList(CM_SRC[b.dataset.src]||CM_SRC.followups).calls.length; b.hidden=!n;
@@ -8759,7 +8816,7 @@ function cmClose(){
 // a day `n` days after `t` (YYYY-MM-DD)
 function cmDay(t,n){ return new Date(Date.parse(t+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
 function cmCardHtml(c){
-  const S=CM.src, K=S.card(c), t=isoToday(), out=!!c.t6||!!(c.nc&&!c.nc.client);   // out: not on the statements yet
+  const S=CM.src, K=S.card(c), t=isoToday(), out=!!c.t6||!!c.pq||!!(c.nc&&!c.nc.client);   // out: not on the statements yet
   const outs=CM.ask
     ?`<label class="cm-note"><span>${CM_OUT[CM.ask].on}</span><input id="cmOn" type="date" min="${t}" max="${cmDay(t,366)}" value="${cmDay(t,7)}"></label>
   <div class="cm-outs"><button class="btn cm-out" data-cm="save">Save</button><button class="btn ghost cm-out" data-cm="unask">Cancel</button></div>`
@@ -11752,9 +11809,9 @@ function pqShort(d){ return fmtDate(d).replace(/, \d{4}$/,''); }
 function pqTwo(d){ const t=pqData().today||isoToday(); return String(d).slice(0,4)===String(t).slice(0,4)?pqShort(d):fmtDate(d); }
 function pqMatch(p,k){ return k==='all'||(k==='open'?p.open:p.stage===k); }
 function pqRows(D){
-  const q=_pqQ.trim().toUpperCase();
+  const q=_pqQ.trim().toUpperCase(), d=telDigits(q);
   return (D.people||[]).filter(p=>pqMatch(p,_pqShow)&&(!_pqSrc||p.src===_pqSrc)
-    &&(!q||[p.name,p.via,p.step,p.note,p.client||''].some(x=>String(x||'').toUpperCase().includes(q))));
+    &&(!q||[p.name,p.via,p.step,p.note,p.client||''].some(x=>String(x||'').toUpperCase().includes(q))||!!d&&!!p.phone&&p.phone.includes(d)));
 }
 function pqKpis(D){
   const T=D.totals||{}, yr=String(D.today||isoToday()).slice(0,4);
@@ -11813,6 +11870,10 @@ function pqStageOpts(D,p){
   const cur=p.stage==='lost'?'lost:'+(p.reason||'other'):p.stage;
   return o.map(([v,l])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`).join('');
 }
+function pqReachHtml(p){
+  const nm=esc(p.name);
+  return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(p.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(p.tel)}" aria-label="Call ${nm}, ${esc(p.phone_fmt)}">Call</a><span class="tc-num">${esc(p.phone_fmt)}</span></span>`;
+}
 function pqRow(D,p){
   const T=D.today||isoToday();
   const pill=p.due?rdPill(p.overdue?'late':'due',p.overdue?'Overdue':'Due today'):p.stale?rdPill('due','No next step'):rdPill(PQ_PILL[p.stage]||'todo',p.stage_label);
@@ -11823,11 +11884,13 @@ function pqRow(D,p){
   else sub.push(`came in ${esc(pqTwo(p.added))}`);
   if(p.open&&p.called) sub.push(`last contact ${pqAgo(pqDays(p.called,T))}`);
   if(p.open&&p.stage!=='new'&&(p.due||p.stale)) sub.push(esc(p.stage_label));   // else the pill says it
+  if(p.tries) sub.push(p.tries===1?'tried once':`tried ${p.tries} times`);
   let next=esc(p.next_text);
   if(p.stage==='won'&&p.client) next=next.replace(/^(Won [^.]*\.) On your statements/,`$1 ${pqCli(p.client)} on your statements`);
   const K=pqKey(D,p);
   const key=K&&K.d?`<div class="pq-key"><small>${esc(K.lab)}</small><b>${esc(pqTwo(K.d))}</b><small>${esc(K.sub)}</small></div>`:'<div class="pq-key"></div>';
   const acts=[];
+  if(p.tel&&!p.no_call) acts.push(pqReachHtml(p));
   if(p.open) acts.push(`<button class="btn tonal" type="button" data-act="called" data-id="${esc(p.id)}" aria-label="Log a call: ${esc(p.name)}">Log a call</button>`);
   if(p.stage==='won'){
     if(p.match==='auto') acts.push(`<button class="btn ghost" type="button" data-act="unlink" data-id="${esc(p.id)}" aria-label="${esc(p.name)} isn&rsquo;t ${titleize(p.client)}">Not them</button>`);
@@ -11893,7 +11956,7 @@ function pqOpenForm(id,preset,focus){
   const dl=$('#pqClients'); if(dl&&!dl.options.length) dl.innerHTML=((DATA&&DATA.clients&&DATA.clients.list)||[]).slice(0,3000).map(c=>`<option value="${esc(c.client)}"></option>`).join('');
   const v=Object.assign({},p||{},preset||{}), t=isoToday();
   $('#pqFormTitle').textContent=p?`Edit: ${p.name}`:preset&&preset.title?preset.title:'Add a prospect';
-  $('#pqName').value=v.name||''; $('#pqSrc').value=v.src||_pqLastSrc; $('#pqVia').value=v.via||''; $('#pqLine').value=v.line||'';
+  $('#pqName').value=v.name||''; $('#pqSrc').value=v.src||_pqLastSrc; $('#pqVia').value=v.via||''; $('#pqLine').value=v.line||''; $('#pqPhone').value=tcPhoneFmt(v.phone)||v.phone||'';
   $('#pqDate').value=v.added||t; $('#pqDate').max=t;
   $('#pqNext').value=v.next||''; $('#pqNext').min=p&&p.next&&p.next<t?p.next:t; $('#pqStep').value=v.step||''; $('#pqNoteIn').value=v.note||'';
   const open=!p||p.open; $('#pqNextF').hidden=!open;
@@ -11914,11 +11977,11 @@ function pqFocus(id){
 // A prospect as saved, for Undo.
 function pqRaw(p){ const o={name:p.name,src:p.src,stage:p.stage,added:p.added};
   if(p.via)o.via=p.via; if(p.t65)o.t65=p.t65; if(p.line)o.line=p.line; if(p.reason)o.why=p.reason; if(p.next)o.next=p.next; if(p.step)o.step=p.step;
-  if(p.called)o.called=p.called; if(p.moved)o.moved=p.moved; if(p.closed)o.closed=p.closed; if(p.note)o.note=p.note; if(p.cid)o.cid=p.cid; if(p.nl)o.nl=true; return o; }
+  if(p.called)o.called=p.called; if(p.moved)o.moved=p.moved; if(p.closed)o.closed=p.closed; if(p.note)o.note=p.note; if(p.cid)o.cid=p.cid; if(p.nl)o.nl=true; if(p.phone)o.phone=p.phone; if(p.tries)o.tries=p.tries; return o; }
 async function pqSave(){
   const name=$('#pqName').value.trim(), D=pqData(), was=_pqEdit?(D.people||[]).find(p=>p.id===_pqEdit):null;
   if(!name){ pqSay('Put in their name.',true); $('#pqName').focus(); return; }
-  const body={name,src:$('#pqSrc').value,via:$('#pqVia').value.trim(),line:$('#pqLine').value,date:$('#pqDate').value,note:$('#pqNoteIn').value.trim()};
+  const body={name,src:$('#pqSrc').value,via:$('#pqVia').value.trim(),line:$('#pqLine').value,date:$('#pqDate').value,note:$('#pqNoteIn').value.trim(),phone:$('#pqPhone').value.trim()};
   if(!was||was.open){ body.next=$('#pqNext').value; body.step=body.next?$('#pqStep').value.trim():''; }
   _pqLastSrc=body.src;
   if(was){
@@ -11966,7 +12029,7 @@ async function pqReload(){
 }
 // From Turning 65: the person goes onto Prospects, linked to their entry there.
 function pqFromT65(p){
-  return pqPost({action:'add',name:p.name,src:'t65',t65:p.id,via:p.who||'',note:p.note||''},`${p.name} is on Prospects.`,j=>pqPost({action:'delete',id:j.id},'Undone.'));
+  return pqPost({action:'add',name:p.name,src:'t65',t65:p.id,via:p.who||'',note:p.note||'',phone:p.phone||''},`${p.name} is on Prospects.`,j=>pqPost({action:'delete',id:j.id},'Undone.'));
 }
 // From Referrals: a client gave you a name; the form opens with the referral filled in.
 function pqFromReferral(id){
@@ -11989,12 +12052,12 @@ async function pqCredit(p){
 }
 function prospectsCsvRows(D){
   return (D.people||[]).map(p=>[p.name,p.stage_label,p.reason_label||'',p.src_label,p.via||'',p.line_label||'',p.added,p.next||'',p.step||'',p.called||'',p.closed||'',
-    p.days_to_close!=null?p.days_to_close:'',p.client||'',p.t65_person?`${p.t65_person.phase_label}, turns 65 ${p.t65_person.turns65}`:'',p.note||'',p.next_text]);
+    p.days_to_close!=null?p.days_to_close:'',p.client||'',p.phone_fmt||'',p.t65_person?`${p.t65_person.phase_label}, turns 65 ${p.t65_person.turns65}`:'',p.note||'',p.next_text]);
 }
 function exportProspectsCsv(){
   const D=pqData(); if(!(D.people||[]).length) return;
   return saveTextFile(`${APP_TAG}-prospects-${isoToday()}.csv`,toCsv(['Name','Stage','Lost because','Where from','Referred by / event','Looking at','Came in','Next step on','Next step',
-    'Last contact','Won or lost on','Days to close','Client on your statements','Turning 65','Note','Where they stand'],prospectsCsvRows(D)),'text/csv');
+    'Last contact','Won or lost on','Days to close','Client on your statements','Phone','Turning 65','Note','Where they stand'],prospectsCsvRows(D)),'text/csv');
 }
 function pqClick(e){
   const go=e.target.closest('[data-go]'); if(go){ e.preventDefault(); gotoView(go.dataset.go); return; }
@@ -13197,6 +13260,104 @@ function renderRetention(){
     : '<tbody><tr><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
 }
 
+// ================= LEADS =================
+// Prospects › "From a message or a list": what's pasted, a file (CSV or text), a photo of a card or what was shared to the
+// app is read on this device (leadread.js); each person is shown to check first, with who is already a prospect or a
+// client, or asked not to be called. Only the ones ticked are added, in one change with one Undo. The same in Roost and
+// HiStak (the parity golden).
+let LD=null, _ldWait=0;
+const LD_AT_ONCE=100;
+const ldEl=id=>document.getElementById(id);
+function ldSay(msg,bad){ const m=ldEl('ldMsg'); if(m){ m.textContent=msg||''; m.classList.toggle('neg',!!bad); } }
+// Whether they're known: by their number, else by their name (any order, initials left out).
+function ldKnown(){
+  const key=s=>[...new Set(String(s||'').toUpperCase().replace(/[^A-Z]+/g,' ').trim().split(' ').filter(w=>w.length>1))].sort().join(' ');
+  const by=new Map(), add=(k,v)=>{ if(k&&(!by.has(k)||v[0]==='no')) by.set(k,v); };
+  for(const c of (DATA&&DATA.clients&&DATA.clients.list)||[]) add(key(c.client),['client','A client of yours']);
+  for(const r of Object.values(tcData().reach||{})) add(r.phone,['client','A client’s number']);
+  for(const p of pqData().people||[]){ const v=p.no_call?['no','Asked not to be called']:['here',p.open?'Already on your prospects':`Already here: ${p.stage_label.toLowerCase()}`]; add(p.phone,v); add(key(p.name),v); }
+  return r=>r.dnc?['no','Marked do not call']:by.get(r.phone)||by.get(key(r.name))||null;
+}
+function ldOpen(text){
+  LD={rows:[],private:false,busy:false}; const c=ldEl('pqLeadCard'); if(!c) return;
+  c.hidden=false; pqCloseForm(); const s=ldEl('ldSrc'); s.innerHTML=ldEl('pqQSrc').innerHTML; s.value='online';
+  const t=isoToday(), n=ldEl('ldNext'); n.min=t; n.value=t; ldEl('ldText').value=text||''; ldSay(''); ldDraw();
+  c.scrollIntoView({block:'start'}); if(text) ldRead(); else ldEl('ldText').focus({preventScroll:true});
+}
+function ldClose(){ LD=null; const c=ldEl('pqLeadCard'); if(c) c.hidden=true; ldEl('ldText').value=''; ldEl('ldOut').innerHTML=''; }
+// What came from outside the page: shared to the app, or a file dropped on it.
+function ldTake(text){ gotoView('prospects'); pqPick('open'); ldOpen(String(text||'').slice(0,1e6)); }
+async function ldRead(){
+  const mine=LD, text=ldEl('ldText').value; if(!mine) return;   // as the box holds it: it makes a Windows line end a plain one
+  try{ await ocrNeed('LeadRead','leadread.js'); }catch(e){ if(LD===mine) ldSay('That can’t be read right now. Check the connection and try again.',true); return; }
+  if(LD!==mine||ldEl('ldText').value!==text) return;   // more was typed meanwhile
+  const R=LeadRead.read(text); mine.rows=R.leads.map(l=>Object.assign({on:null},l)); mine.private=R.private;
+  ldSay(!text.trim()||mine.rows.length?'':'No name or phone number found in that.',true); ldDraw();
+}
+async function ldFile(file,photo){
+  const mine=LD; if(!mine||!file) return; ldSay(photo?'Reading the photo…':'Reading the file…'); let text='';
+  try{
+    if(photo){
+      let img; try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); }
+      clearTimeout(_ocrIdle); const c=coCanvas(img,2.2e6,3200), look=async()=>(await (await ocrLook(c))('11','up')).join('\n');
+      text=await Promise.race([look(),new Promise((ok,no)=>setTimeout(no,OCR_WAIT,new Error('That took too long. Try a closer photo.')))]); _ocrIdle=setTimeout(ocrStop,6e4);
+    } else {
+      if(file.size>2e6) throw new Error('That file is over 2 MB. Send it in parts.');
+      const b=new Uint8Array(await file.arrayBuffer());
+      if(b[0]===0x50&&b[1]===0x4b||b[0]===0xd0&&b[1]===0xcf) throw new Error('That’s an Excel file. Save it as CSV, or copy its rows and paste them here.');
+      if(b[0]===0x25&&b[1]===0x50) throw new Error('That’s a PDF. Copy its text and paste it here, or take a photo of it.');
+      try{ text=new TextDecoder('utf-8',{fatal:true}).decode(b); }catch(e){ text=new TextDecoder(b[0]===0xff&&b[1]===0xfe?'utf-16le':'windows-1252').decode(b); }
+    }
+  }catch(e){ if(LD===mine) ldSay(/^That/.test(e.message)?e.message:'That can’t be read. Try another one.',true); return; }
+  if(LD!==mine) return; ldEl('ldText').value=text; ldSay(''); await ldRead();
+}
+// ticked: what the person chose, else everyone with a name who isn't known yet
+const ldOn=(r,known)=>!!r.name&&(r.on==null?!known:r.on);
+function ldRows(){ const of=ldKnown(); return LD.rows.map((r,i)=>{ const known=of(r); return {r,i,known,on:ldOn(r,known)}; }); }
+function ldWhy(x){
+  if(x.known) return x.known[1]; if(!x.r.name) return 'Put in their name';
+  const L=(pqData().lines||{})[x.r.line], bits=[x.r.phone?'':'No phone number',L||'',x.r.note].filter(Boolean); return bits.join(' · ');
+}
+function ldSum(rows){
+  const n=rows.length, k=s=>rows.filter(x=>x.known&&x.known[0]===s).length;
+  const bits=[k('here')?`${k('here')} already on your prospects`:'',k('client')?`${k('client')} already ${k('client')===1?'a client':'clients'}`:'',k('no')?`${k('no')} not to be called`:''].filter(Boolean);
+  return `${n===1?'1 person':`${n} people`} found${bits.length?`: ${bits.join(', ')}`:''}.`+(LD.private?' Dates of birth, Medicare numbers and health details are left out.':'');
+}
+function ldDraw(){
+  const out=ldEl('ldOut'); if(!out||!LD) return; const rows=ldRows();
+  out.innerHTML=rows.length?`<p class="ld-sum">${esc(ldSum(rows))}</p><ul class="ld-list">${rows.map(x=>`<li class="ld-row${x.known?' known '+x.known[0]:''}" data-i="${x.i}">`
+    +`<input type="checkbox" class="ld-on" aria-label="Add this person"${x.on?' checked':''}><input class="numbox ld-name" maxlength="60" autocomplete="off" aria-label="Name" placeholder="Name" value="${esc(x.r.name)}">`
+    +`<input class="numbox ld-tel" type="tel" maxlength="24" autocomplete="off" aria-label="Phone" placeholder="Phone" value="${esc(tcPhoneFmt(x.r.phone)||x.r.phone)}"><small class="ld-why">${esc(ldWhy(x))||'&nbsp;'}</small></li>`).join('')}</ul>`:'';
+  ldEl('ldEnd').hidden=!rows.length; ldBtn();
+}
+function ldBtn(){ const b=ldEl('ldAdd'), n=LD?ldRows().filter(x=>x.on).length:0; b.disabled=!n||LD.busy; b.textContent=LD&&LD.busy?'Adding…':n===1?'Add 1 prospect':`Add ${n} prospects`; }
+// A name or number put right: the row keeps the caret, only what it says beside it changes.
+function ldType(e){
+  const li=e.target.closest('.ld-row'); if(!li||!LD) return; const r=LD.rows[+li.dataset.i];
+  if(e.target.classList.contains('ld-on')) r.on=e.target.checked; else if(e.target.classList.contains('ld-name')) r.name=e.target.value.trim(); else { r.phone=e.target.value.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''); }
+  const x=ldRows()[+li.dataset.i]; li.className='ld-row'+(x.known?' known '+x.known[0]:''); li.querySelector('.ld-why').textContent=ldWhy(x)||'\u00a0'; li.querySelector('.ld-on').checked=x.on; ldBtn();
+}
+async function ldAdd(){
+  if(!LD||LD.busy) return; const mine=LD, go=ldRows().filter(x=>x.on).map(x=>x.r), src=ldEl('ldSrc').value, next=ldEl('ldNext').value;
+  const wrong=go.find(r=>r.phone&&!tcPhoneFmt(r.phone)); if(wrong){ ldSay(`${wrong.name}: a phone number is 10 digits, with the area code.`,true); return; }
+  if(!go.length) return; mine.busy=true; ldBtn(); ldSay('');
+  const items=go.map(r=>{ const o={name:r.name,src:r.src||src,next,step:next?'Call':''}; for(const k of ['phone','via','line','note']) if(r[k]) o[k]=r[k]; return o; });
+  const ids=[]; let ok=true;
+  for(let i=0;ok&&i<items.length;i+=LD_AT_ONCE){ const j=await pqPost({action:'many',items:items.slice(i,i+LD_AT_ONCE)},'',null,m=>ldSay(m,true)); ok=!!j; if(j) ids.push(...(j.ids||[])); }
+  mine.busy=false; const undo=async()=>{ for(let i=0;i<ids.length;i+=LD_AT_ONCE) if(!await pqPost({action:'delete',ids:ids.slice(i,i+LD_AT_ONCE)},'')) return; fuToast('Undone.',null); };
+  if(ids.length) fuToast(ids.length===1?`${items[0].name} is on your prospects.`:`${ids.length} people are on your prospects.`,undo);
+  if(LD!==mine) return; if(ok){ ldClose(); pqPick('open'); } else { mine.rows=mine.rows.filter(r=>!go.slice(0,ids.length).includes(r)); ldDraw(); }
+}
+(function wireLeads(){
+  const c=ldEl('pqLeadCard'); if(!c) return;
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ld]'); if(!b) return; const a=b.dataset.ld;
+    if(a==='open') ldOpen(''); else if(a==='cancel') ldClose(); else if(a==='file') ldEl('ldFile').click(); else if(a==='photo') ldEl('ldPhoto').click(); else if(a==='add') ldAdd(); });
+  c.addEventListener('input',e=>{ if(e.target.id==='ldText'){ clearTimeout(_ldWait); _ldWait=setTimeout(ldRead,200); } else ldType(e); });
+  c.addEventListener('change',e=>{ if(e.target.type!=='file') return; const f=e.target.files[0], photo=e.target.id==='ldPhoto'; e.target.value=''; ldFile(f,photo); });
+  c.addEventListener('dragover',e=>e.preventDefault()); c.addEventListener('drop',e=>{ const f=e.dataTransfer&&e.dataTransfer.files[0]; if(!f) return; e.preventDefault(); ldFile(f,/^image\//.test(f.type)); });
+})();
+// ================= LEADS end =================
+
 // ================= APPLICATIONS =================
 // DATA.apps comes from apps.js (buildApps, the same file in Roost and HiStak): every application the agent logs, matched
 // to its first commission on the statements (a client on them by a coded id, a new client by name), what's waiting, what
@@ -13614,7 +13775,8 @@ function telMatches(q){
 function telItems(q,list){
   const hits=telMatches(q).map(m=>({m,c:list.find(c=>c.client===m.client)})).filter(x=>x.c).slice(0,8);
   if(hits.length) return [{sec:'Phone number'}].concat(hits.map(({m,c})=>Object.assign(cmdkClientItem({c,pol:null,by:'phone'}),{tel:m.fmt})));
-  const d=telDigits(q), f=tcPhoneFmt(d);
+  const d=telDigits(q), f=tcPhoneFmt(d), people=d?(pqData().people||[]).filter(p=>p.phone&&(p.phone===d||p.phone.endsWith(d)||p.phone.startsWith(d))).slice(0,8):[];
+  if(people.length) return [{sec:'Phone number'}].concat(people.map(p=>({type:'action',label:p.name,ic:'&#9742;&#65038;',sub:`prospect, ${p.phone_fmt}`,run:()=>{ gotoView('prospects'); pqFocus(p.id); }})));
   return f&&!/^[01]/.test(d)?[{sec:'Phone number'},{type:'action',label:`No client has ${f}. New to-do: call back`,ic:'&#9742;&#65038;',sub:'to-do',run:()=>tdOpen({text:`Call ${f} back today`})}]:[];
 }
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
