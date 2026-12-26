@@ -326,6 +326,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     console.log('pictures:', words().slice(0, 24).join(' | ')); ok(await tapText(/receipt-demo|^photo taken on|^media item/i, 20000), 'a picture already on the phone can be picked'); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000);
     ok(await inRoost() && await until(thumb, 20000), 'and is with the cost'); await tap('#coForm .td-save'); await gone('#coBg'); const two = await newest(); ok(two.f && two.f !== one.f && two.a === 24.5, 'saved in place of the first'); await wait(900); shot('y-P8-changed');
     ok(await until(() => desk.receipts().includes(two.f + '.jpg'), 60000), 'and the desktop gets it by itself'); sh(`rm -f ${pic}`); }
+  await page.evaluate(() => { gotoView('taxes'); document.getElementById('taxFigures').scrollIntoView({ block: 'center' }); }); await wait(900); shot('y-T-taxes');
+  { const t = await page.evaluate(() => [Number(document.getElementById('taxYear').value), document.getElementById('taxFigures').innerText]); ok(t[1].startsWith(`Figures are the IRS's own for ${t[0]}: `), `the taxes are worked out with their own year's figures (${t[1].slice(0, 60)})`); }
   // A commission statement shared from another app: in the book here at once, on the desktop when it answers. The desktop is
   // out of reach at first, and Roost is closed: the way it is when a mail comes in on the road.
   { const { FIXTURES, fixturePdf } = require(path.join(ROOT, 'test', 'fixtures', 'statements.js')), f = path.join(__dirname, 'mail-statement.pdf'); fs.writeFileSync(f, fixturePdf(FIXTURES[0]));
