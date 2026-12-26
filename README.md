@@ -179,6 +179,15 @@ your machine.
   ones run out soon. Once you log them, the Agenda and Call mode say who still needs one. CSV and Print/PDF, Undo on
   every change. It follows the 2027 rules (no 48-hour wait; keep 10 years) and is a log, not the form. Saved in
   the profile, a client by a coded id. `soa.js`, its page and its test are the same in Roost and HiStak.
+- **New clients: the first 90 days** — Clients › New Clients, `#/newclients`. Everyone in the first three months of a plan or
+  about to start one, from your applications and from new policies on your statements, one line a person. Each check-in
+  call has a stretch of days, what to ask for that line, and one tap for how it went (all good, needs help and when to
+  look again, voicemail, no answer, skip), with Undo. Medicare Advantage gets four calls, Part D and Medicare Supplement
+  three, the rest two. The page says how many calls a workday reach everyone in time, the commission still at risk, and
+  how many stayed past 90 days. Call mode works the list; the calls are on the Agenda, Home and the client's page; a call
+  logged on Keep in touch counts, and a good one here takes the client off Follow-ups' 90-day call for 30 days. CSV and
+  Print/PDF. No question or message brings up switching plans (42 CFR 422.2263(b)(7)). Saved in
+  the profile, each person by a coded id. `newclients.js`, its page and its test are the same in Roost and HiStak.
 - **Follow-ups: who to call** — a call list built from your statements, with a red badge in the menu for
   the calls that can't wait: new Medicare Advantage still inside the 90-day rapid-disenrollment window
   (a drop reverses the whole initial commission; days left counted down), fresh chargebacks with no

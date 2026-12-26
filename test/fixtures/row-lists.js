@@ -26,6 +26,7 @@ module.exports = [
   '.ap-list > .ap-row',
   '.ag-list > .ag-row',
   '.so-list > .so-row',
+  '.nc-list > .nc-row',
   '.td-list > .td-row',
   '#swFlows > .sw-flow',
   '.vbreak > .vbreak-row',

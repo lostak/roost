@@ -423,7 +423,7 @@ function finiteEverywhere(v, path) {
   // round2 does -2.135 -> -2.13), and they never return -0 (a "-0.0" or "-$0.00" on a page).
   const MODULES = ['aggregate.js', 'parser.js', 'cbwatch.js', 'clients.js', 'disputes.js', 'followups.js', 'fucheck.js', 'lapses.js',
     'paycal.js', 'plan.js', 'prospects.js', 'rates.js', 'cmsmax.js', 'askbook.js', 'referrals.js', 'reviews.js', 'scorecard.js', 'seasons.js', 'switches.js',
-    't65.js', 'ready.js', 'touch.js', 'apps.js', 'todos.js', 'soa.js', 'agenda.js'].filter(f => fs.existsSync(path.join(ROOT, f)));
+    't65.js', 'ready.js', 'touch.js', 'apps.js', 'todos.js', 'soa.js', 'newclients.js', 'agenda.js'].filter(f => fs.existsSync(path.join(ROOT, f)));
   const DEF = /^[ \t]*const (round[012]|r2) = (n => .*?);[ \t]*(?:\/\/.*)?$/gm;
   const CASES = {
     round0: [

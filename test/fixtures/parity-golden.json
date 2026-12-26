@@ -25,11 +25,12 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
-  "touch.js": "95bddc98ebb774f6561097cbd4132cfc",
+  "touch.js": "7e2467176267d657f716028ccb999960",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "d68eb4340c19a79d58436c7c5fdacbfb",
+  "agenda.js": "e58cc45cd1db08da60fcaabe3661d053",
   "todos.js": "99036653784aa9db98d44d5634aa0622",
   "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
+  "newclients.js": "e25f2a3d7cf4ed7d62ddabe68de1e27b",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "fe669b8bbcff0e41702826e46d4d988c",
@@ -38,17 +39,18 @@
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
   "test/askbook.test.js": "93741c96f647176ecdde051ba41b44b7",
   "test/touch.test.js": "fc6c0ff3410574e0f28b40e93b3d7ac0",
-  "test/callmode.test.js": "6f8762a959ef0c85e36b949690f0dd11",
+  "test/callmode.test.js": "086bbeb18c7fd1f5588195fe4d4abd7a",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "a092f068beeaee0e752dfb89a1a224e4",
   "test/todos.test.js": "d7365586ec769e97f7dc1ec58ef21f69",
   "test/soa.test.js": "703a44a9761e9b04023e32378a0da70b",
-  "test/agenda-page.test.js": "b57a0b0f1b5d55b0f47d7653088fc508",
+  "test/newclients.test.js": "dbc176ae4ede92cd1a4c29f3f8caf141",
+  "test/agenda-page.test.js": "8857e7ffc74749b328c3189878258f1e",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "a11c4c9da7979cea76f2a67754032b76",
+  "test/money-edges.test.js": "0f25229c8ad6774c7f1159e64c608638",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
-  "test/fixtures/row-lists.js": "14e61b056817149e01f7dc8c35e4ebb5",
+  "test/fixtures/row-lists.js": "e5c74672ba5dd13f972a87000732ce14",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
   "test/phoneparity.js": "94dfc4e7b9fab2b702482613de99ada0",
   "test/devicewords.mjs": "7d467ee2ab9957cf40f09e947e73c5c1",
@@ -73,19 +75,22 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "1e0ebc811aa5a462e2cd03db6b4e993f",
-  "test/parity.test.js": "aa82f60944afc2b9e2d3c63bba107bd2",
+  "test/parity.test.js": "731783a1962d8a524786ebc22456fcd5",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "d40c60c24c8fcfc31c1ed990f63f2786",
   "full text on a tap": "1db55b1870db84a70a16bc668ec1b87a",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
-  "call mode script": "c75804a546f91b3a7742b3d7c7977e96",
+  "call mode script": "ed209719ff501585fd84ef7dea0e96a0",
   "call mode CSS": "a7d4fa52a628d76df127e2b8d7676158",
   "to-dos script": "39902bce042d9a31b2a667cf626c8e7c",
   "to-dos CSS": "f717dd488be477eb5cd937f3327546d5",
   "scope of appointment script": "f75b24857b38d1a03203f343c5141c41",
   "scope of appointment CSS": "7c3e71dcc4ca38f9d8ce81b55b68b1be",
   "scope of appointment view": "f55ab4d84314e851708d5658a8e8e420",
+  "new clients script": "8d7697ac44fb0c65180d3aa09683addf",
+  "new clients CSS": "c98249f72fa4da0a4a2ccd7393a47497",
+  "new clients view": "edb5ff375cd0acefa344670fa9273a82",
   "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
   "most CMS allows CSS": "9f892c02c3276857d98495d86f38262e",
   "ask your book script": "24255a8b3d3877d54981660c96b3369e",
@@ -95,14 +100,14 @@
  },
  "sections": {
   "agenda": {
-   "digest": "c2802611f72009df0ce75bf8d6237d51",
+   "digest": "9a3b1260f4d75f67b0f4ebbd2381239a",
    "figures": {
-    "count": 119,
-    "late": 25,
-    "today": 8,
-    "week": 22,
-    "tasks": 93,
-    "week_tasks": 19
+    "count": 144,
+    "late": 28,
+    "today": 13,
+    "week": 27,
+    "tasks": 117,
+    "week_tasks": 24
    }
   },
   "all_years": {
@@ -270,7 +275,7 @@
    "digest": "74866238595966b3bb131acd37f10ef7"
   },
   "followups": {
-   "digest": "a548ff70e2b2bcb172892ae0088451df"
+   "digest": "ea8f9c287aef0c6be65332a87323cd8b"
   },
   "forecast": {
    "digest": "3a4831e137e355493410d12b198c9f8a"
@@ -357,6 +362,28 @@
      2940
     ]
    ]
+  },
+  "newclients": {
+   "digest": "d439a42c77adaa5b44446464b00fc0e9",
+   "figures": {
+    "people": 39,
+    "started": 28,
+    "starting": 11,
+    "call": 12,
+    "help": 1,
+    "late": 3,
+    "tried": 0,
+    "no_phone": 4,
+    "risk": 28053.67,
+    "reached": 3,
+    "aside": 0,
+    "past": 57,
+    "stayed": 56,
+    "left": 1,
+    "per_day": 8,
+    "pace_calls": 12,
+    "until": "2026-12-01"
+   }
   },
   "paycal": {
    "digest": "6d060b0a3b5075a4e042a272230fc4c9",
@@ -814,7 +841,7 @@
    }
   },
   "touch": {
-   "digest": "fcef7e3054a7244b46e9769bd9f2fe91",
+   "digest": "568aadf4b8b2eb41d6ec039eaaf436a1",
    "figures": {
     "clients": 115,
     "with_birthday": 93,

@@ -27,7 +27,7 @@ const FU_KINDS = { ma_window: { tag: '90-day window', amt: 'initial at risk' }, 
   cross_sell: { tag: 'Cross-sell', amt: '' }, review: { tag: 'Annual review', amt: 'residual a year' }, prospect: { tag: 'Prospect', amt: '' }, save: { tag: 'Save call', amt: 'at stake' } };
 const doc = { addEventListener() {}, getElementById: () => null };
 const B = new Function('document', 'FU_KINDS', 'fmtDate', 'esc', 'fmt0', 'fuItems', 'tcReachOf', 'fuCallMark', 'fuCallRevert', 'gotoView',
-  `${block}\n; return { CM_OUT, CM_ORDER, CM_ORDER_RV, CM_ORDER_T6, CM_SRC, CM_SAY, cmQueue, cmRvQueue, cmT6Queue, cmRvBody, cmT6Body, cmTally, cmWhy, cmDay };`)(doc, FU_KINDS, d => 'D' + d, s => String(s), v => '$' + v, () => [], () => null, null, null, null);
+  `${block}\n; return { CM_OUT, CM_ORDER, CM_ORDER_RV, CM_ORDER_T6, CM_ORDER_NC, CM_SRC, CM_SAY, cmQueue, cmRvQueue, cmT6Queue, cmNcQueue, cmRvBody, cmT6Body, cmNcBody, cmTally, cmWhy, cmDay };`)(doc, FU_KINDS, d => 'D' + d, s => String(s), v => '$' + v, () => [], () => null, null, null, null);
 
 // ---- the queue ----
 const reach = { 'ADAMS, AL': { phone_fmt: '(303) 555-0101', tel: 'tel:+13035550101', sms: 'sms:+13035550101?&body=' },
@@ -139,7 +139,17 @@ eq(B.CM_SAY.map(x => x[0]).sort(), Object.keys(B.CM_OUT).sort(), 'every outcome 
   }
 }
 eq(B.cmDay('2026-12-28', 7), '2027-01-04', 'a week on, over the year end');
-eq(Object.keys(B.CM_SRC), ['followups', 'reviews', 't65'], 'three lists');
+{   // new clients: the ones due with a number, in the page's order; each outcome is one newclients.js takes
+  const NC = require('../newclients.js'), today = '2026-12-28', id = NC.nameId('Pat New');
+  const r = (name, o) => Object.assign({ id, name, client: null, call: true, step: 'card', risk: 354, tel: 'tel:+13035550143', phone_fmt: '(303) 555-0143', sms: 'sms:x', raw: null }, o);
+  const Q = B.cmNcQueue([r('Pat New'), r('No Number', { tel: '' }), r('Later', { call: false }), r('Alice', { client: 'SAMPLE, ALICE', risk: 0 })]);
+  eq([Q.calls.map(c => [c.client, c.amount, c.phone_fmt]), Q.no_phone], [[['Pat New', 354, '(303) 555-0143'], ['SAMPLE, ALICE', 0, '(303) 555-0143']], 1], 'who to call, and one with no number');
+  const want = { good: { s: 'card', o: 'ok', d: today, n: 'x' }, help: { s: 'card', o: 'help', d: today, n: 'x', on: '2027-01-04' }, voicemail: { s: 'card', o: 'vm', d: today, n: 'x' }, noanswer: { s: 'card', o: 'na', d: today, n: 'x' } };
+  eq(B.CM_ORDER_NC.filter(o => o !== 'skip').sort(), Object.keys(want).sort(), 'every new-client outcome is checked here');
+  for (const out of Object.keys(want)) eq(NC.applyAction(null, B.cmNcBody(Q.calls[0], out, 'x', '2027-01-04'), today).state.c[id].t, [want[out]], out);
+  eq(B.cmTally([{ out: 'good' }, { out: 'help' }, { out: 'noanswer' }]).text, '3 calls: 1 all good, 1 needs help, 1 no answer', 'added up');
+}
+eq(Object.keys(B.CM_SRC), ['followups', 'reviews', 't65', 'newclients'], 'four lists');
 ok(Object.values(B.CM_SRC).every(s => s.outs.every(o => B.CM_OUT[o]) && s.outs[s.outs.length - 1] === 'skip'), 'every list\'s outcomes exist, Skip last');
 
 // ---- why ----

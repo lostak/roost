@@ -32,12 +32,12 @@ const HOME_MAX = 4;
 const MAX_ITEMS = 1500;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = {
-  todo: 'To-do', review: 'Annual review', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
+  todo: 'To-do', review: 'Annual review', newclient: 'New client', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
   app: 'Application', dispute: 'Dispute', pay: 'Pay', tax: 'Estimated tax', ready: 'Ready to sell', watch: 'Chargeback watch',
   season: 'Medicare calendar',
 };
-const KIND_ORDER = ['todo', 'tax', 'ready', 't65', 'review', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
-const VIEW = { todo: 'agenda', review: 'reviews', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
+const KIND_ORDER = ['todo', 'tax', 'ready', 't65', 'review', 'newclient', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
+const VIEW = { todo: 'agenda', review: 'reviews', newclient: 'newclients', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
   pay: 'paycal', tax: 'taxes', ready: 'ready', watch: 'watch', season: 'season' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -143,6 +143,8 @@ function buildAgenda(summary, opts) {
     else if (c.status === 'tried' && c.retry_on)
       add('review', 'r' + c.id, c.retry_on, true, `Try ${who} again for their review`, c.next || '', { src: c.id });
   }
+  // New clients (newclients.js): the check-in calls of their first 90 days, and the days new plans start.
+  for (const r of arr((S.newclients || {}).agenda)) add('newclient', r.ref, r.date, r.task, r.title, r.detail, r.src ? { src: r.src } : null);
   // Prospects: the next step on its day.
   for (const p of arr((S.prospects || {}).people)) {
     if (!p.open || !p.next) continue;
