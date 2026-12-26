@@ -422,6 +422,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.deepStrictEqual(M.cliState({ policies: 3, active: 1 }).t, '1 of 3 active', 'status: some active'); n++;
   assert.deepStrictEqual(M.cliState(list[1]).t, 'Charged back', 'status: lapsed with a clawback'); n++;
   assert.deepStrictEqual(M.cliState(list[2]).t, 'Lapsed', 'status: lapsed'); n++;
+  { const line = new Function(fnSrc('cliPolLine') + '; return cliPolLine;')();
+    assert.deepStrictEqual([line({ policies: 8, active: 4, lapsed: 0 }), line({ policies: 3, active: 2, lapsed: 1 })], ['4 active · 0 lapsed · 4 no residual', '2 active · 1 lapsed'], 'the parts under the Policies tile add up to it'); n++; }
   assert.deepStrictEqual(M.cliState(list[3]).t, 'No residual', 'status: paid up front (annuity)'); n++;
   assert.strictEqual(M.srchDate('2026-11-18', '2026-12-02'), 'Nov 18', 'latest payment this year: no year'); n++;
   assert.strictEqual(M.srchDate('2025-08-27', '2026-12-02'), 'Aug 27, 2025', 'an older one says the year'); n++;

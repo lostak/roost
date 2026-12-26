@@ -7815,6 +7815,8 @@ function renderExpenses(){
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
 const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',lists:'Call lists',newclients:'New clients',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+// "4 active · 0 lapsed · 4 no residual": a policy that never paid one is neither, and the three add up to the tile
+function cliPolLine(c){ const r=c.policies-c.active-c.lapsed; return `${c.active} active · ${c.lapsed} lapsed${r>0?` · ${r} no residual`:''}`; }
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -7831,7 +7833,7 @@ function openClient(name,policy,from){viewsReady();
   soClientDraw(c.client);   // their Scope of Appointment
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
-    {l:'Policies',v:String(c.policies),s:`${c.active} active · ${c.lapsed} lapsed`},
+    {l:'Policies',v:String(c.policies),s:cliPolLine(c)},
     {l:'New business',v:fmt0(c.advances),s:'initial commissions'},
     {l:'Residual',v:fmt0(c.residual),s:c.chargebacks?`${fmt0(c.chargebacks)} charged back`:'recurring'}
   ];
