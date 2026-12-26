@@ -106,6 +106,13 @@ is('who did i write in december', '1 policy', 1); eq(Q('who did i write in decem
 is('how many active policies do i have', '2 policies', 2);
 is('how many clients do i have', '2 clients', 2);
 is('how many clients have bluebird', '1 client', 1);
+// Call lists count everyone in force, policies that pay once too. Where that isn't the same number, the answer says both.
+{
+  const rows = d => A.ask('how many clients do i have', d, { today: T }).rows.map(x => x.l + ': ' + x.v), three = { clients: [{}, {}, {}] };
+  eq(rows({ ...BOOK, touch: three })[0], 'In force on your call lists, with the ones that pay once: 3', 'both numbers when they differ');
+  eq(rows({ ...BOOK, touch: { clients: [{}, {}] } }).length, 1, 'once when they are the same');
+  eq(rows(BOOK).length, 1, 'and without the lists, as before');
+}
 is('who has an annuity', '1 client', 1);                               // pays once: counted though it has no residual
 is('who does not have a med supp', '1 client', 1); eq(Q('who does not have a med supp').rows[0].client, 'MARCH, JUNE', 'the one without');
 is('how many new clients did i get this year', '1 new client', 1);
