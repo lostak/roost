@@ -1483,7 +1483,15 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-packed{margin:8px 0 0;font-size:13px;color:var(--on-surface-var)}
 #coSch{margin-bottom:24px}
 @media(min-width:641px){#coSch .co-pack{width:auto;padding:0 28px}}
-@media print{.co-pack,.co-packed{display:none}}
+#necBox{margin:0 0 14px;font-size:14px;line-height:1.5}
+#necBox p{margin:8px 0 0}
+.nec-do{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.nec-do .btn,.nec-ok .btn{min-height:48px;justify-content:center;white-space:normal}
+#necBox .nec-ok{display:flex;align-items:center;gap:12px;margin-top:4px;color:var(--on-surface-var)}
+.nec-ask{display:grid;gap:6px;margin-top:12px}
+.nec-ask select{font:inherit;min-height:48px;width:100%;max-width:420px;padding:0 12px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface)}
+@media(min-width:641px){.nec-do{display:flex}.nec-do .btn{padding:0 24px}}
+@media print{.co-pack,.co-packed,#necBox{display:none}}
 /* costs from a bank's own list: by place, a tick each */
 .bk-go{width:100%;min-height:48px;justify-content:center;margin:0 0 12px}
 .bk-card{gap:10px}
@@ -2063,6 +2071,8 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .ye-in input:focus{outline:2px solid var(--accent-2);outline-offset:0;border-color:transparent}
 .ye-res{font-size:13px;line-height:1.5;padding-top:6px}
 .ye-res small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:2px}
+#yeWhys{display:none}
+@media screen{.ye-res small{display:none}#yeWhys{display:block}#yeWhys p{max-width:86ch;margin:12px 0 0;padding-left:10px;border-left:3px solid var(--neg);font-size:14px;line-height:1.5}#yeWhys p.s-explained{border-color:var(--amber)}}
 .ye-tag{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ye-row.s-ok .ye-tag{color:var(--pos)}
 .ye-row.s-explained .ye-tag{color:var(--amber)}
@@ -2086,7 +2096,8 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
   #yeKpis .kpi .val{font-size:20px}
   .ye-row{grid-template-columns:minmax(0,1fr) 132px;gap:4px 12px}
   .ye-row.ye-hdr{display:none}
-  .ye-res{grid-column:1/-1;padding-top:2px}
+  .ye-who{grid-row:span 2}
+  .ye-res{grid-column:2;padding-top:0;text-align:right}
   .ye-res .hint{display:none}
 }
 /* Print / PDF of the year-end report: only the report, on white, whatever the theme */
@@ -9847,7 +9858,7 @@ function yeCheck(Y,entries){
   // a carrier you typed a 1099 for that has nothing on this year's statements: worth knowing
   for(const k of Object.keys(entries)) if(k!==YE_ALL&&!rows.some(r=>r.key===k)&&yeAmt(entries[k])!=null)
     rows.push(row(k,k,0,{}));
-  const all=row(YE_ALL,'One 1099 for everything (agency or FMO)',Y.totals.net,{chargebacks:Y.totals.chargebacks,last:at(E.last),next:at(E.next_first),trip:Y.trip_imputed||0,recovered:yeRecovered(Y.year)});
+  const all=row(YE_ALL,'All in one 1099 (agency or FMO)',Y.totals.net,{chargebacks:Y.totals.chargebacks,last:at(E.last),next:at(E.next_first),trip:Y.trip_imputed||0,recovered:yeRecovered(Y.year)});
   const got=rows.filter(r=>r.reported!=null), flagged=[...got,...(all.reported!=null?[all]:[])].filter(r=>r.status!=='ok');
   const sum=(a,k)=>Math.round(a.reduce((s,r)=>s+r[k],0)*100)/100;
   return {rows,all,entered:got.length,carriers:(Y.by_carrier||[]).length,flagged:flagged.length,
@@ -10214,6 +10225,9 @@ function yeShow(K){
     el.querySelector('.ye-res').innerHTML=r.status==='none'?'<span class="hint">Not entered</span>'
       :`<span class="ye-tag">${r.status==='ok'?'&#10003; Matches':(r.diff>0?'+':'')+fmt(r.diff)}</span>${r.status==='ok'?'':`<small>${r.why}</small>`}`;
   }
+  // On screen the reasons stand below the list, so its rows stay short and alike; on paper each is in its row.
+  let why=$('#yeWhys'); if(!why){ why=document.createElement('div'); why.id='yeWhys'; list.after(why); }
+  why.innerHTML=[...K.rows,K.all].filter(r=>r.why&&r.status!=='ok').map(r=>`<p class="s-${r.status}"><b>${esc(r.label)}:</b> ${r.why}</p>`).join('');
   $('#ye1099Card').classList.toggle('ye-empty',!K.entered&&K.all.reported==null);
   $('#ye1099Sum').innerHTML=!K.entered&&K.all.reported==null?`${K.carriers} carrier${K.carriers===1?'':'s'} to check`
     :K.flagged?`<span class="ye-bad">${K.flagged} to look at</span>${K.entered?` &middot; ${K.entered} of ${K.carriers} entered`:''}`
@@ -15551,12 +15565,15 @@ async function coShotGet(){   // the photo a cost already has
 async function coShotBytes(file){
   for(let i=0;;i++){ try{ return new Blob([await file.arrayBuffer()],{type:file.type}); }catch(e){ if(i===2) throw new Error('That one couldn’t be opened. Pick it again.'); await new Promise(ok=>setTimeout(ok,400*(i+1))); } }
 }
+function coCanvas(img,area,side){
+  const k=Math.min(1,Math.sqrt(area/(img.width*img.height)),side/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); if(img.close) img.close(); return c;
+}
 async function coShotMake(pick){
   const file=await coShotBytes(pick), pdf=/^%PDF-/m.test(await file.slice(0,1024).text())?await coPdf(file):null;
   let img=pdf&&pdf.sheet; try{ img=img||await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); }
-  const k=Math.min(1,Math.sqrt(2.2e6/(img.width*img.height)),3200/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable
-  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
-  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); if(img.close) img.close();
+  const c=coCanvas(img,2.2e6,3200);
   let b=null; for(const q of [.8,.65,.5]){ b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q)); if(b&&b.size<=5e5) break; }
   if(!b) throw new Error('That picture can’t be read. Try another one.');
   const jpeg=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).split(',')[1]); f.onerror=no; f.readAsDataURL(b); });
@@ -15565,26 +15582,35 @@ async function coShotMake(pick){
 // A receipt that came by mail is a PDF: its first two pages are drawn as one picture, the one the cost keeps, and its words
 // are taken as they stand in the file, with no guessing. By pdf.js (vendor/pdf-5.7.284), loaded with the first one, on this device.
 const PDF_DIR='vendor/pdf-5.7.284/';
-async function coPdf(file){
-  let P,job,doc; const pages=[], rows=[];
+async function coPdfOpen(file,each){
+  let P,job;
   try{ [P]=await Promise.all([import(ocrUrl(PDF_DIR+'pdf.min.js')),ocrNeed('ReceiptRead','receiptread.js')]); }catch(e){ throw new Error('PDFs can’t be opened right now. Try again, or take a photo of it.'); }
   P.GlobalWorkerOptions.workerSrc=ocrUrl(PDF_DIR+'pdf.worker.min.js');
-  try{
-    job=P.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWasm:false,enableXfa:false,maxImageSize:6e7,verbosity:0}); doc=await job.promise;
-    for(let i=1;i<=Math.min(2,doc.numPages);i++){
-      const g=await doc.getPage(i), v0=g.getViewport({scale:1}), v=g.getViewport({scale:Math.min(4,Math.sqrt(2.2e6/Math.min(2,doc.numPages)/(v0.width*v0.height)))}), c=document.createElement('canvas');
-      c.width=Math.max(1,Math.ceil(v.width)); c.height=Math.max(1,Math.ceil(v.height)); const x=c.getContext('2d',{willReadFrequently:true}); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
-      await g.render({canvasContext:x,viewport:v,canvas:c}).promise;
-      const a=x.getImageData(0,0,c.width,c.height).data; let k=a.length-1; while(k>0&&(k%4===3||a[k]>235)) k--;   // the empty rest of the page goes, so the print is shown larger
-      pages.push([c,Math.max(1,Math.min(c.height,Math.max(Math.ceil(k/4/c.width)+Math.round(c.width*.06),Math.round(c.width/3))))]);
-      const words=[], from=g.streamTextContent().getReader(); for(;;){ const {done,value}=await from.read(); if(done) break; words.push(...value.items); }   // not getTextContent: it needs a newer browser (Chrome 124)
-      rows.push(...ReceiptRead.rows(words.map(t=>({...t,str:/\0/.test(t.str)?t.str.replace(/\0/g,'').replace(/\s+/g,' '):t.str||''})).filter(t=>t.str.trim()).map(t=>{ const [x0,y1]=v.convertToViewportPoint(t.transform[4],t.transform[5]), h=Math.hypot(t.transform[2],t.transform[3])*v.scale; return {t:t.str,x0,x1:x0+t.width*v.scale,y0:y1-h,y1}; }),0,true));
-    }
-  }catch(e){ throw new Error(e&&e.name==='PasswordException'?'That PDF is locked with a password. Take a photo of it instead.':'That PDF can’t be opened. Take a photo of it instead.'); }
+  try{ job=P.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWasm:false,enableXfa:false,maxImageSize:6e7,verbosity:0}); return await each(await job.promise); }
+  catch(e){ throw new Error(e&&e.name==='PasswordException'?'That PDF is locked with a password. Take a photo of it instead.':'That PDF can’t be opened. Take a photo of it instead.'); }
   finally{ if(job) job.destroy().catch(()=>{}); }
+}
+const coPdfView=(g,area)=>{ const v=g.getViewport({scale:1}); return g.getViewport({scale:Math.min(4,Math.sqrt(area/(v.width*v.height)))}); };
+async function coPdfDraw(g,v){
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.ceil(v.width)); c.height=Math.max(1,Math.ceil(v.height)); const x=c.getContext('2d',{willReadFrequently:true}); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+  await g.render({canvasContext:x,viewport:v,canvas:c}).promise; return c;
+}
+async function coPdfRows(g,v){
+  const words=[], from=g.streamTextContent().getReader(); for(;;){ const {done,value}=await from.read(); if(done) break; words.push(...value.items); }   // not getTextContent: it needs a newer browser (Chrome 124)
+  return ReceiptRead.rows(words.map(t=>({...t,str:/\0/.test(t.str)?t.str.replace(/\0/g,'').replace(/\s+/g,' '):t.str||''})).filter(t=>t.str.trim()).map(t=>{ const [x0,y1]=v.convertToViewportPoint(t.transform[4],t.transform[5]), h=Math.hypot(t.transform[2],t.transform[3])*v.scale; return {t:t.str,x0,x1:x0+t.width*v.scale,y0:y1-h,y1}; }),0,true);
+}
+async function coPdf(file){
+  const pages=[], rows=[], n=await coPdfOpen(file,async doc=>{
+    for(let i=1;i<=Math.min(2,doc.numPages);i++){
+      const g=await doc.getPage(i), v=coPdfView(g,2.2e6/Math.min(2,doc.numPages)), c=await coPdfDraw(g,v);
+      const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data; let k=a.length-1; while(k>0&&(k%4===3||a[k]>235)) k--;   // the empty rest of the page goes, so the print is shown larger
+      pages.push([c,Math.max(1,Math.min(c.height,Math.max(Math.ceil(k/4/c.width)+Math.round(c.width*.06),Math.round(c.width/3))))]);
+      rows.push(...await coPdfRows(g,v));
+    }
+    return doc.numPages; });
   const sheet=document.createElement('canvas'); sheet.width=Math.max(...pages.map(([c])=>c.width)); sheet.height=pages.reduce((a,[,h])=>a+h,0);
   const x=sheet.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,sheet.width,sheet.height); let y=0; for(const [c,h] of pages){ x.drawImage(c,0,0,c.width,h,0,y,c.width,h); y+=h; }
-  return {sheet,rows,pages:doc.numPages};
+  return {sheet,rows,pages:n};
 }
 // ---- the receipt, read ----
 // A photo of a receipt fills in the place, the total, the day and the kind, so a cost is logged by taking its picture. The
@@ -15600,18 +15626,22 @@ function ocrStart(){
   return _ocr;
 }
 function ocrStop(){ const w=_ocr; _ocr=null; if(w) w.then(x=>x.terminate()).catch(()=>{}); }   // it holds some 100 MB: gone a minute after the last receipt
-async function ocrRead(c){
-  const W=await ocrStart(), today=isoToday();
+// A picture made ready for the reader: lines(mode, turned) are its words as rows, looked at in one of the reader's ways.
+async function ocrLook(c){
+  const W=await ocrStart();
   // The reader gets the light and dark as they are (PGM: a line of size, then a byte a dot), never packed into a picture first.
   const pgm=(g,w,h)=>{ const top=new TextEncoder().encode(`P5\n${w} ${h}\n255\n`), out=new Uint8Array(top.length+g.length); out.set(top); out.set(g,top.length); return out; };
   const turn=(g,w,h,back)=>{ const t=new Uint8Array(g.length); for(let y=0;y<h;y++) for(let x=0;x<w;x++) t[back?(w-1-x)*h+y:x*h+h-1-y]=g[y*w+x]; return pgm(t,h,w); };
   const w=c.width, h=c.height, d=c.getContext('2d').getImageData(0,0,w,h).data, g=new Uint8Array(w*h);
   for(let i=0;i<g.length;i++) g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
-  const e=ReceiptRead.even(g,w,h);
-  const look=async(pic,mode)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); return ReceiptRead.read(ReceiptRead.fromBlocks((await W.recognize(pic,{},{text:false,blocks:true})).data.blocks),today); };
-  let pic=pgm(e,w,h), R=await look(pic,'4');
-  if(R.amount==null&&!R.date) for(const back of [false,true]){ const t=turn(e,w,h,back), r=await look(t,'4'); if(r.amount!=null||r.date){ R=r; pic=t; break; } }   // held sideways
-  for(const mode of ['6','11']) if(R.amount==null||!R.date) R=ReceiptRead.fill(R,await look(pic,mode));   // read as one block, then as loose words
+  const e=ReceiptRead.even(g,w,h), pics={up:pgm(e,w,h)};
+  return async(mode,way)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); return ReceiptRead.fromBlocks((await W.recognize(pics[way]=pics[way]||turn(e,w,h,way==='left'),{},{text:false,blocks:true})).data.blocks); };
+}
+async function ocrRead(c){
+  const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>ReceiptRead.read(await lines(mode,way),today);
+  let way='up', R=await look('4',way);
+  if(R.amount==null&&!R.date) for(const w of ['right','left']){ const r=await look('4',w); if(r.amount!=null||r.date){ R=r; way=w; break; } }   // held sideways
+  for(const mode of ['6','11']) if(R.amount==null||!R.date) R=ReceiptRead.fill(R,await look(mode,way));   // read as one block, then as loose words
   return R;
 }
 function coShotRead(mine,p,c){
@@ -15689,6 +15719,7 @@ function coSchData(Y){ const y=coYear(Y.year), S=Costs.scheduleC(coData().items,
 function coOwe1099(year,staff){ const from=year<2026?600:2000; if(!(staff>=from)) return ''; const d=new Date(Date.UTC(year+1,0,31)); while([0,6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate()+1);
   return `Anyone in the U.S. you paid ${fmt0(from)} or more in ${year} by check, cash or transfer gets a 1099-NEC from you by ${d.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})}${year>2026?' (the limit can rise a little each year)':''}.`; }
 function coSchedule(Y){
+  if(_nec&&!_nec.busy&&_nec.at!==Y.year) _nec=null; necBox();
   _coYe=Y; const b=document.getElementById('coSch'); if(!b) return; const S=coSchData(Y), row=(l,k,sub,v,c)=>`<tr${c?` class="${c}"`:''}><td><b>${l?`Line ${l} · `:''}${esc(k)}</b><small>${esc(sub)}</small></td><td class="num">${v}</td></tr>`;
   const some=S.lines.map(l=>row(l.line,l.label,l.from.map(([k,v])=>l.from.length>1?`${k} ${fmt(v)}`:k).join(' · '),fmt(l.amount))).join('');
   const m=S.miles, todo=[S.no_receipt?`${S.no_receipt} cost${S.no_receipt===1?' has':'s have'} no receipt.`:'',!S.home?'Is a room at home used only for work? Type its size on Expenses: it can take up to $1,500 off your profit.':'',m.work&&m.other==null?'Your tax form asks for all the miles on your car this year: type them on Expenses.':'',coOwe1099(Y.year,S.staff)].filter(Boolean);
@@ -15723,6 +15754,73 @@ async function coPack(btn){
   try{ await saveBytesFile(`tax-${y}.zip`,coZip(files),'application/zip'); }finally{ btn.disabled=false; }
   const miss=want.length-got; if(miss) fuToast(`${miss} receipt photo${miss===1?' isn’t':'s aren’t'} here yet, so ${miss===1?'it isn’t':'they aren’t'} in the ZIP.`,null);
 }
+// ---- a 1099, read ----
+// In "Check against your 1099s": photos or PDFs of the forms fill in their amounts, any number at once, each on its carrier's
+// line (receiptread.js: nec, payerIn). A PDF can hold several forms, one a page. Read on this device; only the amount is kept.
+const NEC_PAGES=20; let _nec=null, _necRun=0, _necSeen={};
+async function necFile(pick,say){
+  const file=await coShotBytes(pick), good=f=>f.form==='NEC'&&f.amount!=null, from=async c=>{   // a picture of a form
+    const lines=await ocrLook(c); let F=ReceiptRead.nec(await lines('4','up')), way='up';
+    if(!F.form) for(const w of ['right','left']){ const f=ReceiptRead.nec(await lines('4',w)); if(f.form){ F=f; way=w; break; } }
+    for(const mode of ['11','6']) if(!F.form||F.form==='NEC'&&(F.amount==null||!F.payer||!F.year)){ const f=ReceiptRead.nec(await lines(mode,way)); F=F.form?{form:F.form==='NEC'||f.form==='NEC'?'NEC':F.form,amount:F.amount!=null?F.amount:f.amount,year:F.year||f.year,payer:F.payer||f.payer,near:F.near+'\n'+f.near}:f; }
+    return F; };
+  if(!/^%PDF-/m.test(await file.slice(0,1024).text())){ await ocrNeed('ReceiptRead','receiptread.js'); let img; try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); } return [await from(coCanvas(img,4e6,3200))]; }
+  return coPdfOpen(file,async doc=>{ const out=[], n=Math.min(NEC_PAGES,doc.numPages);
+    for(let i=1;i<=n;i++){ if(n>1) say(` (page ${i} of ${n})`); const g=await doc.getPage(i), v=coPdfView(g,4e6), rows=await coPdfRows(g,v); let F=ReceiptRead.nec(rows);
+      if(!good(F)&&(F.form==='NEC'||rows.join('').length<40)){ const f=await from(await coPdfDraw(g,v)); if(!F.form) F=f; else F={...F,amount:f.amount,year:F.year||f.year,payer:F.payer||f.payer,near:F.near+'\n'+f.near}; }   // a scan, or amounts typed into the form's boxes
+      if(F.form) out.push(F); }
+    return out; });
+}
+const necRows=()=>[...document.querySelectorAll('#ye1099List .ye-row[data-key]')], necLabel=k=>{ const r=necRows().find(x=>x.dataset.key===k); return r?r.querySelector('.ye-who b').textContent:k; };
+function necShown(){ return Number((document.getElementById('ye1099List')||{dataset:{}}).dataset.year); }
+function necYear(y){ if(necShown()===y) return true; const s=document.getElementById('yeYear'); if(!yeYears().some(x=>x.year===y)) return false; s.value=String(y); s.dispatchEvent(new Event('change',{bubbles:true})); return necShown()===y; }
+// The same company, read from a photo once and from a PDF the next time: up to two letters apart.
+function necSame(a,b){
+  if(Math.abs(a.length-b.length)>2) return false; let row=Array.from({length:b.length+1},(_,i)=>i);
+  for(let i=1;i<=a.length;i++){ const next=[i]; for(let j=1;j<=b.length;j++) next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1)); row=next; } return row[b.length]<=2;
+}
+// Into the line as if typed, so it's saved and checked the same way. Two companies of one carrier each send a form: added
+// together. The same company's form again (a copy, or a corrected one) takes the place of the first.
+function necPut(run,year,key,F){
+  const row=necRows().find(x=>x.dataset.key===key); if(!row) return; const i=row.querySelector('input'), at=`${year}|${key}`, seen=_necSeen[at]=_necSeen[at]||{};
+  if(!run.was.has(at)) run.was.set(at,[year,key,i.value,{...seen}]);
+  const k=(F.payer||'').toLowerCase().replace(/[^a-z0-9]/g,''), same=Object.keys(seen).find(s=>seen[s]===F.amount||necSame(s,k)); if(same!=null) delete seen[same]; seen[k]=F.amount; const all=Object.values(seen), sum=Math.round(all.reduce((s,v)=>s+v,0)*100)/100;
+  i.value=sum.toFixed(2); i.dispatchEvent(new Event('change',{bubbles:true})); run.in.set(at,[year,key,sum,all.length]);
+}
+async function necTake(files){
+  files=[...files||[]]; if(!files.length) return; const run=_nec={id:++_necRun,in:new Map(),was:new Map(),ask:[],bad:[],busy:'',start:necShown()}, on=()=>_nec===run; clearTimeout(_ocrIdle);
+  for(let k=0;k<files.length;k++){ const say=x=>{ run.busy=`Reading ${files.length>1?`${k+1} of ${files.length}`:'it'}${x||''}…`; if(on()) necBox(); }; say();
+    let forms=[]; const nth=files.length>1?`Number ${k+1}`:'That one';
+    try{ forms=await Promise.race([necFile(files[k],say),new Promise((ok,no)=>setTimeout(no,OCR_WAIT*2,new Error('That took too long. Type its amount instead.')))]); if(!on()) return; }catch(e){ if(!on()) return; run.bad.push(/^That/.test(e&&e.message)?e.message.replace(/^That one/,nth):`${nth} can’t be read right now. Type its amount instead.`); continue; }
+    if(!forms.some(f=>f.form)){ run.bad.push(`${nth} doesn’t look like a 1099-NEC, or it’s too blurry to read.`); continue; }
+    const done=new Set();
+    for(const F of forms){ const id=[F.form,F.amount,F.payer,F.year].join('|'); if(!F.form||done.has(id)) continue; done.add(id); const who=F.payer?`from ${F.payer}`:nth.toLowerCase();
+      if(F.form==='MISC'){ run.bad.push(`The one ${who} is a 1099-MISC (prizes, trips or rent), so it isn’t part of this check. Give it to your tax preparer too.`); continue; }
+      if(F.amount==null){ if(!forms.some(f=>f.amount!=null&&f.payer===F.payer)) run.bad.push(`The amount on the one ${who} can’t be made out. Type it on its line.`); continue; }
+      const year=F.year||run.start; if(!necYear(year)){ run.bad.push(`The one ${who} is for ${year}, and there are no statements from ${year} here.`); continue; }
+      const key=ReceiptRead.payerIn(F.payer||'',necRows().map(r=>r.dataset.key).filter(x=>x!==YE_ALL))||ReceiptRead.payerIn(F.near,necRows().map(r=>r.dataset.key).filter(x=>x!==YE_ALL));
+      if(key) necPut(run,year,key,F); else run.ask.push({year,F}); } }
+  run.busy=''; run.at=necShown(); clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); necBox(); const b=document.querySelector('#necSays select'); if(b) b.focus({preventScroll:true});
+}
+// The buttons and what came of them, above the list. Called with the Year-end page.
+function necBox(){
+  const list=document.getElementById('ye1099List'); if(!list||window.NoPhotos) return; let b=document.getElementById('necBox');
+  if(!b){ b=document.createElement('div'); b.id='necBox'; list.before(b);
+    b.innerHTML='<div class="nec-do"><button type="button" class="btn ghost" data-co="necshot">Photo of a 1099</button><button type="button" class="btn ghost" data-co="necpdf">Its PDF</button></div><input type="file" id="necShot" accept="image/*" multiple hidden aria-hidden="true" tabindex="-1"><input type="file" id="necPdf" accept="application/pdf,.pdf" multiple hidden aria-hidden="true" tabindex="-1"><div id="necSays" role="status" aria-live="polite"></div>'; }
+  const s=document.getElementById('necSays'), R=_nec; b.querySelectorAll('.nec-do button').forEach(x=>x.disabled=!!(R&&R.busy)); if(!R){ s.innerHTML='<p class="hint">Fills in its amount. It&rsquo;s read on this device and the picture isn&rsquo;t kept.</p>'; return; }
+  if(R.busy){ s.innerHTML=`<p>${esc(R.busy)}</p>`; return; }
+  const got=[...R.in.values()], years=new Set(got.map(x=>x[0])), names=necRows().map((r,i)=>[i,r.querySelector('.ye-who b').textContent]);
+  s.innerHTML=(got.length?`<p><b>${got.map(([y,k,v,n])=>`${esc(necLabel(k))} ${fmt(v)}${n>1?` (${n} forms together)`:''}${years.size>1?`, ${y}`:''}`).join('<br>')}</b></p><p class="nec-ok"><span>${got.length===1?'Is that what the form says?':'Is that what the forms say?'}</span><button type="button" class="btn ghost" data-co="necundo">Undo</button></p>`:'')
+    +R.ask.map((a,i)=>`<label class="nec-ask"><span><b>${fmt(a.F.amount)}</b> from ${a.F.payer?esc(a.F.payer):'a payer that can&rsquo;t be made out'}. Whose is it?</span><select data-nec="${i}"><option value="">Pick a line</option>${a.year===necShown()?names.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join(''):''}<option value="none">None of these</option></select></label>`).join('')
+    +R.bad.map(x=>`<p>${esc(x)}</p>`).join('');
+}
+function necPick(sel){
+  const R=_nec, a=R&&R.ask[Number(sel.dataset.nec)]; if(!a||!sel.value) return; R.ask.splice(Number(sel.dataset.nec),1);
+  if(sel.value==='none') R.bad.push(`${a.F.payer||'That payer'} isn’t on your ${a.year} statements. If it paid you, a statement may be missing.`);
+  else necPut(R,a.year,necRows()[Number(sel.value)].dataset.key,a.F);
+  necBox();
+}
+function necUndo(){ const R=_nec; if(!R) return; const back=necShown(); for(const [at,[y,k,v,seen]] of R.was){ if(!necYear(y)) continue; const row=necRows().find(x=>x.dataset.key===k); if(!row) continue; const i=row.querySelector('input'); i.value=v; i.dispatchEvent(new Event('change',{bubbles:true})); _necSeen[at]=seen; } necYear(back); _nec=null; necBox(); }
 async function coReceipts(btn){
   const want=Costs.receiptFiles(coData().items,EXP_YEAR,coName), got=[], year=EXP_YEAR; btn.disabled=true;
   for(const f of want){ try{ const r=await fetch('/api/receipt?id='+f.id); if(r.ok) got.push({name:f.name,data:new Uint8Array(await r.arrayBuffer())}); }catch(e){} }
@@ -16027,6 +16125,8 @@ document.addEventListener('click',e=>{
   else if(a==='csvcosts') coCsv('costs');
   else if(a==='zip') coReceipts(b);
   else if(a==='pack') coPack(b);
+  else if(a==='necshot'||a==='necpdf') document.getElementById(a==='necpdf'?'necPdf':'necShot').click();
+  else if(a==='necundo') necUndo();
   else if(a==='need'){ _coNeed=!_coNeed; _coShow=CO_SHOW; coDraw(); }
   else if(a==='auto'){ _coAuto=!_coAuto; coDraw(); const g=document.querySelector('#coBox [data-co="auto"]'); if(g) g.focus({preventScroll:true}); }
   else if(a==='stop') coDriveStop();
@@ -16058,7 +16158,7 @@ document.addEventListener('input',e=>{
   else if(id==='coRep'){ CO.over.every=v; coSync(); }
   else if(id==='coRec'){ CO.over.receipt=e.target.checked; coSync(); }
 });
-document.addEventListener('change',e=>{ if(e.target.id==='coFile'||e.target.id==='coPdf'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id==='coHome'||e.target.id==='coHomeM'){ const n=q=>(document.getElementById(q)||{value:''}).value.replace(/[^\d]/g,''), f=n('coHome'); coPost({action:'home',year:Number(e.target.dataset.year),feet:f,months:f?n('coHomeM'):''},f?'Saved.':'Cleared.'); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
+document.addEventListener('change',e=>{ if(e.target.id==='necShot'||e.target.id==='necPdf'){ const l=[...e.target.files]; e.target.value=''; necTake(l); return; } if(e.target.dataset&&e.target.dataset.nec){ necPick(e.target); return; } if(e.target.id==='coFile'||e.target.id==='coPdf'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id==='coHome'||e.target.id==='coHomeM'){ const n=q=>(document.getElementById(q)||{value:''}).value.replace(/[^\d]/g,''), f=n('coHome'); coPost({action:'home',year:Number(e.target.dataset.year),feet:f,months:f?n('coHomeM'):''},f?'Saved.':'Cleared.'); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
 // Esc closes this box first; Tab stays inside it.
 document.addEventListener('keydown',e=>{
   if(!CO) return;
