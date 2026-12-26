@@ -100,11 +100,26 @@ async function waitUp() {
     for (const p of ['/', '/api/data', '/api/export', '/api/export/zip', '/api/mobile-sync', '/api/upload']) {
       eq((await get(p, owner)).status, 404, 'phone-sync copy refuses ' + p);
     }
-    const post = await new Promise((resolve) => {
-      const q = http.request({ host: '127.0.0.1', port: PORT, path: '/api/tailnet-sync', method: 'POST', headers: owner }, (res) => { res.resume(); resolve(res.statusCode); });
-      q.end('{}');
+    const ask = (method, headers, body) => new Promise((resolve) => {
+      const q = http.request({ host: '127.0.0.1', port: PORT, path: '/api/tailnet-sync', method, headers }, (res) => { const c = []; res.on('data', x => c.push(x)); res.on('end', () => resolve([res.statusCode, Buffer.concat(c).toString()])); });
+      q.end(body);
     });
-    eq(post, 405, 'read-only');
+    eq((await ask('PUT', owner, '{}'))[0], 405, 'nothing but reading and the app\'s own changes (phone-twoway.test.js)');
+    const conf = fs.readFileSync(path.join(home, 'config.json'), 'utf8'), tag = obj.cfg_tag;
+    const change = (o) => JSON.stringify({ settings_v: 99, push: 'abcdefgh1234', was: tag, config: { goals: { 2026: { net: 5 } } }, ...o }), app = { ...owner, 'X-Roost-Phone': '1' };
+    ok(/^"[\w-]{27}"$/.test(tag), 'the sync file carries the mark of the settings');
+    for (const [h, b, code, why] of [
+      [owner, change(), 403, 'without the app\'s header (a form on a web page)'],
+      [{ ...app, Origin: 'http://desktop.example.ts.net:47813' }, change(), 403, 'from a web page, even this address\'s own'],
+      [{ ...app, 'Sec-Fetch-Site': 'none' }, change(), 403, 'from a browser at all'],
+      [{ 'X-Roost-Phone': '1' }, change(), 403, 'with no Tailscale login'],
+      [{ ...app, 'Tailscale-User-Login': 'other@example.com' }, change(), 403, 'from another login'],
+      [app, 'not json', 400, 'that isn\'t JSON'], [app, change({ config: null }), 400, 'with no settings'], [app, change({ config: [] }), 400, 'that isn\'t settings'],
+      [app, change({ config: { goals: 'x' } }), 400, 'of the wrong shape'], [app, change({ push: '../x' }), 400, 'with a bad mark'],
+      [app, change({ settings_v: 0 }), 426, 'from a Roost older than the settings here'], [app, change({ was: '"old"' }), 409, 'made against older settings'],
+    ]) { eq((await ask('POST', h, b))[0], code, 'a change ' + why + ': refused'); eq(fs.readFileSync(path.join(home, 'config.json'), 'utf8'), conf, 'and nothing was written'); }
+    eq((await ask('POST', app, change({ config: { goals: { 2026: { net: 5 } }, ai_key: 'k', tailnet_owner: 'other@example.com', statements_dir: '/x', allowed_hosts: ['*'] } })))[0], 200, 'the app\'s own change is taken');
+    eq(JSON.parse(fs.readFileSync(path.join(home, 'config.json'), 'utf8')), { tailnet_owner: 'owner@example.com', goals: { 2026: { net: 5 } }, phone_push: 'abcdefgh1234' }, 'only what a phone holds: not who may sync, the folders or a key');
 
     // The background copy never writes the Roost app's files.
     eq(fs.readFileSync(path.join(home, '.parse_cache.json'), 'utf8'), cacheBefore, 'parse cache untouched');

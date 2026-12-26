@@ -181,6 +181,29 @@ class MainActivity : AppCompatActivity() {
         return JSONObject().put("error", last).toString()
     }
 
+    /**
+     * What was changed on this phone, to Roost on the desktop (POST to the same address). Returns JSON
+     * {status, answer: the desktop's own JSON} once a desktop answered, or {error}. The header says it's the app:
+     * a web page can't send it (server.js takePhoneSettings).
+     */
+    private fun sendDesktop(body: String): String {
+        if (TailscaleLink.connectIfDown(this) == "asked") for (i in 0 until 16) { if (TailscaleLink.vpnUp(this)) break; Thread.sleep(500) }
+        val bytes = body.toByteArray()
+        for (u in BuildConfig.DESKTOP_SYNC_URLS.split(" ").filter { it.isNotBlank() }) {
+            try {
+                val c = URL(u).openConnection() as HttpURLConnection
+                c.connectTimeout = 4000; c.readTimeout = 30000; c.useCaches = false
+                c.requestMethod = "POST"; c.doOutput = true; c.setFixedLengthStreamingMode(bytes.size)
+                c.setRequestProperty("Content-Type", "application/json"); c.setRequestProperty("X-Roost-Phone", "1")
+                c.outputStream.use { it.write(bytes) }
+                val code = c.responseCode
+                val text = (if (code < 400) c.inputStream else c.errorStream)?.bufferedReader()?.use { it.readText() } ?: ""
+                return JSONObject().put("status", code).put("answer", text).toString()
+            } catch (_: Exception) { /* try the next address: the same changes sent twice are taken once */ }
+        }
+        return JSONObject().put("error", "couldn’t reach the desktop").toString()
+    }
+
     /** The strips behind the status and navigation bars, in the page's own colour (light icons on a dark one). */
     @Suppress("DEPRECATION")   // the two bar colours: Android 14 and older; from 15 on the frame shows through
     private fun paintBars(color: Int, dark: Boolean) {
@@ -240,6 +263,9 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun syncFileInfo(): String? = syncInfo()
         @JavascriptInterface fun fetchDesktopSync(cb: String) {
             Thread { val r = fetchDesktop(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
+        }
+        @JavascriptInterface fun sendDesktop(cb: String, body: String) {
+            Thread { val r = this@MainActivity.sendDesktop(body); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()
         }
         @JavascriptInterface fun readDesktopSync(): String? = desktopBytes?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun pickSyncFile(cb: String) = runOnUiThread {

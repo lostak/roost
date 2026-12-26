@@ -40,7 +40,7 @@ function page(bridge) {
     dispatchEvent: e => { if (e.type === 'roost:source') events.push(e.detail); return target.dispatchEvent(e); },
     document: { hidden: false, addEventListener() {}, getElementById: id => els[id] || null },
     pako: { ungzip: (u8, o) => zlib.gunzipSync(Buffer.from(u8)).toString(o && o.to === 'string' ? 'utf8' : undefined) },
-    RoostCore: {}, RoostBuffer: Buffer,
+    RoostCore: { settingsmerge: require('../settingsmerge.js') }, RoostBuffer: Buffer,
   };
   win.window = win; win.fetch = async () => { throw new Error('no network in tests'); };
   if (bridge) win.RoostAndroid = bridge;
@@ -175,7 +175,7 @@ async function phone(o) {
   {
     const fu = require('../followups.js'), { buildSummary } = require('../aggregate.js');
     const b = bridge({ desk: () => ({ error: 'off' }) }), p = page(b);
-    p.win.RoostCore = { buildSummary, followups: fu };
+    p.win.RoostCore = { buildSummary, followups: fu, settingsmerge: require('../settingsmerge.js') };
     vm.runInContext(RUNTIME, p.win, { filename: 'mobile-runtime.js' });
     b.win = p.win; await p.win.RM.readyP;
     const ma = (date, policy) => Object.assign(rec(date, 300), { items: [{ section: 'advances', policy, client: 'SAMPLE, BOB', product: 'HUMANA MEDADVANTAGE PPO', carrier: 'Humana', premium: 0, comm_pct: 0, payable: 300, agents: [] }] });

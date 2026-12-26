@@ -117,9 +117,9 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
 {
   // 1099 amounts: saved in the tax profile, and this browser's copy wins for the same carrier
   const DATA = { tax_years: { default_year: 2025 }, tax: { config: { form1099: { 2025: { Humana: 900, Aetna: 400 } } } } };
-  const store = { roost1099: JSON.stringify({ 2025: { Humana: 1000 }, 2024: { Aetna: 50 } }) };
+  const store = { 'roost.kept.F1099': JSON.stringify({ 2025: { Humana: 1000 }, 2024: { Aetna: 50 } }) };
   const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', ['const fmt=v=>"$"+Number(v).toFixed(2);', one('esc'), app.match(/const YE_ALL='__all__';/)[0], app.match(/const YE_TOL=\d+;/)[0],
-    one('yeTol'), one('yeAmt'), one('yeDefaultYear'), one('load1099'), fnSrc('yeWhy'), fnSrc('yeCheck'), fnSrc('yeCsvRows'), fnSrc('csvCell'), one('toCsv'),
+    one('yeTol'), one('yeAmt'), one('yeDefaultYear'), "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), one('load1099'), fnSrc('yeWhy'), fnSrc('yeCheck'), fnSrc('yeCsvRows'), fnSrc('csvCell'), one('toCsv'),
     one('yeDisputes'), app.match(/const yeKey=.*;/)[0], fnSrc('yeRecovered'), app.match(/const yeList=.*;/)[0], fnSrc('yeDpOpenText'), fnSrc('yeDpCsvRows')].join('\n')
     + '; return { yeAmt, yeDefaultYear, load1099, yeWhy, yeCheck, yeCsvRows, csvCell, toCsv, yeRecovered, yeDpOpenText, yeDpCsvRows };')(fmt0, d => d, DATA,
     { getItem: k => (k in store ? store[k] : null) });
@@ -176,11 +176,11 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
 {
   // The plan: the Taxes engine, annualized income, what's paid (the account keeps {q1: {amount, at}}).
   const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [app.match(/const TAX2025=\{[\s\S]*?\} \};/)[0], app.match(/const YE_TOL=\d+;/)[0],
-    app.match(/const EST_COVERS=\[[^\]]*\];/)[0], fnSrc('bracketTax'), fnSrc('calcTax'), one('loadLocalTax'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
+    app.match(/const EST_COVERS=\[[^\]]*\];/)[0], fnSrc('bracketTax'), fnSrc('calcTax'), "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
     fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estNextHtml')].join('\n')
     + '; return { calcTax, taxInputs, estTaxOn, loadEstPaid, estPlan, estNextHtml };')(fmt0, d => d,
     { tax: { config: { status: 'single', stateRate: 5, est_paid: { 2026: { 1: 100 }, 2025: { 4: 900 } } } } },
-    { getItem: k => (k === 'roostEstPaid' ? JSON.stringify({ 2026: { 3: 250.5 } }) : null) });
+    { getItem: k => (k === 'roost.kept.EstPaid' ? JSON.stringify({ 2026: { 3: 250.5 } }) : null) });
   deq(M.loadEstPaid(), { 2026: { 1: 100, 3: 250.5 }, 2025: { 4: 900 } }, 'payments marked paid: the tax profile and this browser, merged');
   const inp = M.taxInputs();
   ok(inp.status === 'single' && inp.entity === 'sole' && inp.stateRate === 5 && inp.expenses === null && inp.salary === null, 'the Taxes settings, with defaults');
@@ -223,8 +223,8 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
   ok(/onclick="printYearEnd\(\)"/.test(ye) && /onclick="exportYearEndCsv\(\)"/.test(ye), 'print and CSV buttons');
   for (const f of ['openYearEnd', 'printYearEnd', 'exportYearEndCsv']) ok(new RegExp('function ' + f + '\\(').test(app), `${f} is defined`);
   ok(/document\.addEventListener\('click',e=>\{ const b=e\.target\.closest\('\.est-mark'\);/.test(app), 'Mark paid buttons are wired');
-  ok(/fetch\('\/api\/profile',\{method:'POST',headers:\{'Content-Type':'application\/json'\},body:JSON\.stringify\(\{tax:\{form1099:all\}\}\)\}\)/.test(app), '1099 amounts save to the tax profile');
-  ok(/localStorage\.setItem\('roostEstPaid',JSON\.stringify\(all\)\)/.test(app) && /DATA\.tax\.config=Object\.assign\(\{\},DATA\.tax\.config\|\|\{\},\{est_paid:all\}\)/.test(app), 'payments marked paid are kept (the calendar file and Cash Flow read the same marks)');
+  ok(/\['F1099','form1099'\][\s\S]{0,160}?keptPost\('\/api\/profile',\{tax:\{\[f\]:all\}\}\)/.test(app), '1099 amounts save to the tax profile');
+  ok(/keep\('EstPaid',all\)/.test(app) && /DATA\.tax\.config=Object\.assign\(\{\},DATA\.tax\.config\|\|\{\},\{est_paid:all\}\)/.test(app), 'payments marked paid are kept (the calendar file and Cash Flow read the same marks)');
   ok(/\(\)=>renderYearEnd\(\),\n/.test(app), 'the report renders with the rest of the dashboard');
   // On a phone Roost keeps each row on one line (quarter or carrier, then Net) with the split underneath (HiStak: phone cards)
   ok(/<table id="yeQtrTable" class="mon-t"><\/table>/.test(ye) && /<table id="yeCarTable" class="mon-t"><\/table>/.test(ye), 'the report tables');

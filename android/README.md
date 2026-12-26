@@ -41,6 +41,17 @@ PDFs.
 PDFs uploaded on the phone are parsed on the phone and only their numbers are kept. They don't flow back
 to the computer.
 
+**What you enter goes both ways (Tailscale only).** Calls, to-dos, prospects, reviews, goals and the rest of the settings
+are saved on the phone, then sent to the desktop with a POST to the same address: a moment after each change, as Roost
+goes to the background, at the next opening, and when the connection is back. The line at the top says when something is
+still waiting. The desktop takes it only from the app (a header no web page can send), from the tailnet's owner, and only
+if its own settings are still the ones the phone started from; if not, it hands back the newer ones, the phone puts the
+two together (`settingsmerge.js`) and sends that. Statements, folders and keys can't be changed this way. Raise
+`SETTINGS_V` there when a module starts keeping a new field; a phone that's behind keeps its changes until it's updated.
+
+Roost's window on the same computer opens the folder the phone syncs with when it has none of its own yet
+(`phonesync/host.js` leaves its place in `~/.roost/home.json`).
+
 ## Install and updates
 Download **Roost.apk** from https://github.com/lostak/roost/releases/tag/android on the phone and install
 it (allow installs from your browser if asked). Every push to `main` that touches Roost builds a new APK;
@@ -56,5 +67,5 @@ over Roost, so only install Roost from the release page above.
 mkdir -p mobile/vendor && cd mobile/vendor
 for p in pako@2.1.0 buffer@6.0.3 base64-js@1.5.1 ieee754@1.2.1; do npm pack $p && d=${p/@/-} && mkdir -p $d && tar xzf $d.tgz -C $d; done
 cd ../.. && node android/scripts/build-web.js
-cd android && gradle :app:assembleDebug
+cd android && gradle :app:assembleRelease   # what phones get; the debug build is for .github/workflows/phone-check.yml
 ```

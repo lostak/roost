@@ -708,7 +708,10 @@ A statement the desktop can't open at that moment (still being copied, open else
   USB, Drive in a browser) and pick it from **⇅ → Sync from desktop**. Save a new one after new statements.
 
 Statements live in the app's private storage on the phone. PDFs uploaded on the phone are parsed there
-and only their numbers are kept; they don't flow back to the computer. **Search** in the top bar finds a
+and only their numbers are kept; they don't flow back to the computer. Everything else you enter does, over Tailscale:
+a call you log, a to-do, a prospect, a goal is saved on the phone first and sent a moment later (or as soon as the desktop
+answers), and what's entered on the computer comes over at the next sync. Both are compared entry by entry with what they
+last agreed on (`settingsmerge.js`), so neither writes over the other. **Search** in the top bar finds a
 client by name, policy number, carrier or product from any screen. The AI summary/ask isn't
 available on the phone (anomaly flags still work). Details in [`android/README.md`](android/README.md).
 

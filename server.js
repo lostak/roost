@@ -148,7 +148,8 @@ function saveCache() { try { writeFileAtomic(CACHE_FILE, JSON.stringify(CACHE));
 // Google Drive connector. It holds only the extracted statement numbers and the settings the
 // calculations use: never PDFs, file paths, ai_key or statements_dir.
 const MOBILE_SYNC_FILE = 'roost-sync.json.gz';
-const MOBILE_CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps'];
+const settingsmerge = require('./settingsmerge.js');
+const MOBILE_CFG_KEYS = settingsmerge.SYNC_KEYS;
 const MOBILE_REC_KEYS = ['file', 'holder', 'date', 'year', 'pending', 'paid', 'no_pay_reason', 'pay_period_net', 'advances_total', 'residual_total',
   'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text'];
 let lastMobileSig = null, lastMobileDir = null, lastMobileQuick = null;
@@ -176,8 +177,11 @@ function buildMobileSync(records) {
   const unread = records.unread && records.unread.length ? records.unread : undefined;
   return { recs, config, unread };
 }
+const phoneTag = (cfg) => tailnet.etagFor(settingsmerge.stable(settingsmerge.pick(cfg)));
+const phoneHead = (cfg) => ({ settings_v: settingsmerge.SETTINGS_V, cfg_tag: phoneTag(cfg), push: cfg.phone_push || null });
 function mobileSyncGzip({ recs, config, unread }) {
-  return zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: recs, config, unread }));
+  // cfg_tag, push and settings_v: what a phone needs to send its own changes back (takePhoneSettings)
+  return zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: recs, config, unread, ...phoneHead(loadConfig()) }));
 }
 function writeMobileSync(records) {
   const cfg = loadConfig();
@@ -1234,12 +1238,12 @@ function cachedMobileSync() {
   if (hit) return { ...hit, cache: 'hit' };
   const token = dataCache.begin(LOCAL);
   const sync = buildMobileSync(records), { recs, config, unread } = sync;
-  const out = { count: recs.length, tag: tailnet.etagFor(JSON.stringify({ records: recs, config, unread })), gz: recs.length ? mobileSyncGzip(sync) : null };
+  const out = { count: recs.length, tag: tailnet.etagFor(JSON.stringify({ records: recs, config, unread, push: cfg.phone_push })), gz: recs.length ? mobileSyncGzip(sync) : null };
   dataCache.set(token, key, out, out.gz ? out.gz.length : 0);
   return { ...out, cache: 'miss' };
 }
 // The data every page shows (the body of /api/data), from the data cache when nothing it depends on has changed.
-function cachedData(holder) {
+function cachedData(holder, keyOnly) {
   const records = loadStatements();
   // Optional holder "view": combine the personal + LLC books (default) or show just one.
   // Not persisted — it's a per-request lens, so a shared config.json stays untouched.
@@ -1247,8 +1251,9 @@ function cachedData(holder) {
   const notice = SETTINGS.notice();
   const devAvail = devAvailable(), devOn = devAvail && process.env.DEV_UNLOCKED === '1';
   const key = dataKey({ what: 'data', statements: records.sig, config: cfg, today: dayStamp(), dev: [devAvail, devOn], notice });
+  if (keyOnly) return { key };   // an open page asking whether its numbers are old
   const hit = dataCache.get(LOCAL, key);
-  if (hit) return { body: hit, cache: 'hit' };
+  if (hit) return { body: hit, cache: 'hit', key };
   const token = dataCache.begin(LOCAL);
   const summary = buildSummary(records, cfg);
   summary.dev_available = devAvail;                 // a developer password is set up here
@@ -1257,14 +1262,48 @@ function cachedData(holder) {
   summary.dev_unlocked = devOn;                     // persisted dev-messaging state
   const body = Buffer.from(JSON.stringify(summary));
   dataCache.set(token, key, body);
-  return { body, cache: 'miss' };
+  return { body, cache: 'miss', key };
 }
 // Anything that can change what the pages show (every POST, and Organize when it moves files) drops the cache,
 // both as it arrives and once it's answered.
 function isWrite(req, url) {
   return (req.method !== 'GET' && req.method !== 'HEAD') || (url === '/api/organize' && /(?:^|&)apply=1(?:&|$)/.test(req.url.split('?')[1] || ''));
 }
+// What was logged, added or changed on the phone, taken into config.json. The phone has already put its changes together
+// with the settings it last got from here (settingsmerge.js) and names them (`was`): if anything changed here since, it
+// gets the newer ones back instead (409), puts it together again and asks once more. So neither side writes over the
+// other. Only the settings a phone holds can change: never the statements, the folders, the AI key or who may sync.
+function takePhoneSettings(req, res) {
+  // A web page open on another of your devices can reach this address too. A page can't leave out Origin, and can't add
+  // this header without being asked first, which nothing here answers.
+  if (req.headers.origin || req.headers['sec-fetch-site'] || req.headers['x-roost-phone'] !== '1') { req.resume(); return sendJson(res, 403, { status: 'error', message: 'Only the Roost app can send changes.' }); }
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 4e6) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+      if (!isObj(o) || !isObj(o.config) || !/^[a-z0-9]{8,32}$/.test(String(o.push))) return sendJson(res, 400, { status: 'error', message: 'Those changes aren\u2019t readable.' });
+      if (!(Number(o.settings_v) >= settingsmerge.SETTINGS_V)) return sendJson(res, 426, { status: 'error', message: 'Update Roost on this phone first; the changes stay here until then.' });
+      const cfg = loadConfig(), now = settingsmerge.pick(cfg), next = settingsmerge.pick(o.config);
+      if (!SETTINGS.known()) return sendJson(res, 503, { status: 'error', message: 'Roost on the desktop can\u2019t read its settings file right now. The changes stay on this phone.' });
+      if (o.was !== phoneTag(cfg)) return sendJson(res, 409, { status: 'newer', config: now, ...phoneHead(cfg) });
+      for (const k of Object.keys(next)) if (typeof next[k] !== 'object' || (now[k] !== undefined && Array.isArray(next[k]) !== Array.isArray(now[k]))) return sendJson(res, 400, { status: 'error', message: 'Those changes aren\u2019t readable.' });
+      if (!Object.keys(next).length && Object.keys(now).length > 1) return sendJson(res, 400, { status: 'error', message: 'The phone sent no settings at all, so nothing here changed.' });   // a phone that lost its own
+      for (const k of MOBILE_CFG_KEYS) if (next[k] === undefined) delete cfg[k]; else cfg[k] = next[k];
+      cfg.phone_push = String(o.push);
+      saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', ...phoneHead(cfg) });
+    } catch (e) { return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) }); }
+  });
+}
 function handleTailnet(req, res, tp) {
+  if (req.method === 'POST' && tp === tailnet.SYNC_PATH) {
+    const who = tailnet.checkTailnetRequest(req, loadConfig());
+    if (!who.ok) { req.resume(); return sendJson(res, who.code, { status: 'error', message: who.message }); }
+    return takePhoneSettings(req, res);
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
   const ok = tailnet.checkTailnetRequest(req, loadConfig());
   if (!SETTINGS.known()) return sendJson(res, 503, { status: 'error', message: 'Roost on the desktop can’t read its settings file right now. Nothing on this phone changed.' });
@@ -1416,7 +1455,12 @@ const server = http.createServer((req, res) => {
       const params = new URLSearchParams(req.url.split('?')[1] || '');
       const d = cachedData(params.get('holder') || '__all__');
       res.setHeader('X-Data-Cache', d.cache);   // hit or miss (no data in it)
+      res.setHeader('X-Data-Key', d.key);
       return send(res, 200, 'application/json', d.body);
+    }
+    if (url === '/api/data-key') {   // has anything the numbers are made from changed since the page read them? (fresh.js)
+      const holder = new URLSearchParams(req.url.split('?')[1] || '').get('holder') || '__all__';
+      return send(res, 200, 'application/json', JSON.stringify({ key: cachedData(holder, true).key }));
     }
     // Developer messaging unlock (Roost, local). Only exists when this computer's .env has DEV_UNLOCK_HASH (an scrypt
     // hash; the password itself is never stored or in source). The right password persists DEV_UNLOCKED=1 to .env so

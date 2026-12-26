@@ -2938,6 +2938,9 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   box-shadow:var(--shadow-2);overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 @media print{.fulltext{display:none}}
 /* ==== consistent row heights: end ==== */
+/* ==== kept until saved: begin ==== */
+#taxFollow:empty{display:none}#taxFollow{margin-top:12px;display:grid;gap:8px}.tax-follow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.tax-follow .btn{white-space:nowrap}
+/* ==== kept until saved: end ==== */
 </style>
 </head>
 <body>
@@ -4293,6 +4296,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
             <div class="sl"><label for="taxSaved">Already saved for taxes $ <span class="hint">(this year)</span></label><input type="number" id="taxSaved" class="numbox" style="width:100%" step="500"></div>
             <div class="sl" id="taxSalaryWrap" style="display:none"><label for="taxSalary">Reasonable W-2 salary $ <span class="hint">(S-corp)</span></label><input type="number" id="taxSalary" class="numbox" style="width:100%" step="1000"></div>
           </div>
+          <div id="taxFollow" class="hint" role="status" aria-live="polite"></div>
         </div>
         <div class="card" id="taxAccrualCard" style="margin-bottom:24px;border-left:4px solid var(--primary)">
           <h3 style="margin-top:0">This tax year &mdash; accruing now</h3>
@@ -5615,13 +5619,15 @@ async function loadData(force,quiet){
     initRange();
     render();
     $('#loading').style.display='none';$('#content').style.display='block';
+    dataKey=r.headers&&r.headers.get('X-Data-Key')||'';
+    if(!_keptSent){ _keptSent=true; keptSend(); taxYearsSend(); }
     return true;
   }catch(e){ if(quiet)return false; $('#loading').innerHTML='Could not load data: '+e; return false; }
 }
 // F5, Ctrl+R, the Refresh button and Search's "Refresh data": fetch the data again and redraw it where you are. The
 // page, the client or month that's open, the scroll, the time range and what's typed in a search box all stay put
 // (a browser reload would start the page over). hotkeys.js runs one at a time.
-async function refreshData(){
+async function refreshData(quiet){
   // the scroll is kept relative to the page's own top, so a banner that comes or goes above it doesn't shift what you see
   const viewTop=()=>{ const v=document.querySelector('.view.active'); return v?v.getBoundingClientRect().top+window.scrollY:0; };
   const x=window.scrollX, y=window.scrollY, top=viewTop(), btn=document.getElementById('refreshBtn');
@@ -5629,10 +5635,79 @@ async function refreshData(){
   try{
     const ok=await loadData(true,true);
     if(ok){ applyRoute(); window.scrollTo(x,Math.max(0,y+viewTop()-top)); }
-    fuToast(ok?'Refreshed: '+(DATA.statement_count||0).toLocaleString('en-US')+' statement'+(DATA.statement_count===1?'':'s'):'Couldn\u2019t refresh. Showing what was loaded before.');
+    if(quiet!==true) fuToast(ok?'Refreshed: '+(DATA.statement_count||0).toLocaleString('en-US')+' statement'+(DATA.statement_count===1?'':'s'):'Couldn\u2019t refresh. Showing what was loaded before.');
     return ok;
   } finally { if(btn){btn.classList.remove('busy');btn.removeAttribute('aria-busy');} }
 }
+// Something was changed on another device, or a new day began, while this page was open: the same refresh by itself, with
+// nothing said, when nobody is in the middle of something (fresh.js decides when).
+let _keptSent=false, dataKey='';   // what the numbers on screen were made from (the server's digest, X-Data-Key)
+const holderParam=()=>holderView&&holderView!=='__all__'?'holder='+encodeURIComponent(holderView):'';
+if(window.Fresh) Fresh.data({
+  old:async()=>{ if(!dataKey) return false; const r=await fetch('/api/data-key?'+holderParam(),{cache:'no-store'}); return r.ok&&(await r.json()).key!==dataKey; },
+  take:()=>refreshData(true) });
+// ==== kept until saved: begin (the same block in Roost and HiStak, test/parity.test.js) ====
+// Goals, expenses, taxes and the profile are kept on this device only until the server has them. They used to stay
+// here for good and win over it, so a goal changed on the phone never showed on the computer that had once set one.
+// (The old copies are under other names and aren't read any more. In HiStak each account has its own.)
+function keptName(k){ return APP_TAG+'.kept.'+k+(typeof ME!=='undefined'&&ME&&ME.id!=null?'.'+ME.id:''); }
+function keptText(k){ try{ return localStorage.getItem(keptName(k))||''; }catch(e){ return ''; } }
+function kept(k){ try{ const o=JSON.parse(keptText(k)||'{}'); return o&&typeof o==='object'&&!Array.isArray(o)?o:{}; }catch(e){ return {}; } }
+function keep(k,o){ try{ if(Object.keys(o).length) localStorage.setItem(keptName(k),JSON.stringify(o)); else localStorage.removeItem(keptName(k)); }catch(e){} }
+// The server has these fields now: they leave this device, unless they were changed again while it was answering.
+function keptDone(k,sent){ const o=kept(k); for(const f of Object.keys(sent)) if(JSON.stringify(o[f])===JSON.stringify(sent[f])) delete o[f]; keep(k,o); }
+async function keptPost(url,body){ try{ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json(); return r.ok&&j&&j.status==='ok'; }catch(e){ return false; } }
+// What couldn't be saved the last time (no connection, the page closed too soon) goes out when the page opens again.
+async function keptSend(){
+  for(const [y,g] of Object.entries(kept('Goals'))) if(await keptPost('/api/goals',{year:+y,net:g&&g.net?g.net:''})) keptDone('Goals',{[y]:g});
+  for(const [y,x] of Object.entries(kept('Expenses'))) if(await keptPost('/api/expenses',{year:+y,expenses:x})) keptDone('Expenses',{[y]:x});
+  const p=kept('Profile'); if(Object.keys(p).length&&await keptPost('/api/profile',p)) keptDone('Profile',p);
+  const t=kept('Tax'); if(Object.keys(t).length&&await keptPost('/api/profile',{tax:t})) keptDone('Tax',t);
+}
+// Goals and expenses by year, what's still on its way included. A goal taken away is kept as null until it's saved.
+function goalsSaved(){ const o=Object.assign({},(DATA&&DATA.goals&&DATA.goals.config)||{},kept('Goals')); for(const y of Object.keys(o)) if(!o[y]) delete o[y]; return o; }
+function expensesSaved(){ return Object.assign({},(DATA&&DATA.expenses&&DATA.expenses.config)||{},kept('Expenses')); }
+// What was typed on Taxes. Income, expenses and the S-corp salary stay the app's own figures (this year's projection,
+// your Expenses page, 40% of the profit) until something is typed there, and again once the box is emptied.
+function taxSaved(){
+  const s=Object.assign({},(DATA&&DATA.tax&&DATA.tax.config)||{},kept('Tax'));
+  for(const k of ['income','expenses','salary']) if(!(Number(s[k])>0)) delete s[k];
+  return s;
+}
+const TAX_KEY={taxStatus:'status',taxEntity:'entity',taxIncome:'income',taxExpenses:'expenses',taxOther:'other',taxRetire:'retire',taxState:'stateRate',taxSalary:'salary',taxSaved:'saved'};
+let _taxSaveT=null;
+function taxFill(){
+  const s=taxSaved(), def=taxDefaults(), income=s.income!=null?s.income:def.income, expenses=s.expenses!=null?s.expenses:def.expenses;
+  const v={taxStatus:s.status||'single',taxEntity:s.entity||'sole',taxIncome:income,taxExpenses:expenses,taxOther:s.other!=null?s.other:0,
+    taxRetire:s.retire!=null?s.retire:0,taxState:s.stateRate!=null?s.stateRate:4.4,taxSaved:s.saved!=null?s.saved:0,
+    taxSalary:s.salary!=null?s.salary:Math.round(Math.max(0,income-expenses)*0.4)};
+  for(const id of Object.keys(v)){ const el=$('#'+id); if(el&&el!==document.activeElement&&el.value!==String(v[id])) el.value=v[id]; }
+  taxFollowNote(s,def);
+}
+// Something was changed on the Taxes form (id: its box): only that is saved, a moment later.
+function taxTyped(id,value){
+  const f=TAX_KEY[id]; if(!f) return;
+  const o=kept('Tax'); o[f]=value; keep('Tax',o);
+  clearTimeout(_taxSaveT); _taxSaveT=setTimeout(taxSend,500);
+}
+async function taxSend(){
+  const o=kept('Tax'); if(!Object.keys(o).length||!await keptPost('/api/profile',{tax:o})) return;
+  if(DATA){ DATA.tax=DATA.tax||{}; DATA.tax.config=Object.assign({},DATA.tax.config||{},o); }
+  keptDone('Tax',o);
+}
+// A figure that was saved some time ago, next to what the statements and the Expenses page say now.
+function taxFollowNote(s,def){
+  const n=$('#taxFollow'); if(!n) return;
+  const off=(a,b)=>a!=null&&b>0&&Math.abs(a-b)>Math.max(100,b*0.01), out=[];
+  if(off(s.income,def.income)) out.push(['income',`Your saved income is ${fmt0(s.income)}. Your statements now point to ${fmt0(def.income)} for the year.`]);
+  if(off(s.expenses,def.expenses)) out.push(['expenses',`Your saved expenses are ${fmt0(s.expenses)}. Your Expenses page adds up to ${fmt0(def.expenses)}.`]);
+  n.innerHTML=out.map(([k,t])=>`<span class="tax-follow">${t} <button type="button" class="btn ghost" data-taxfollow="${k}">Use ${fmt0(def[k])}</button></span>`).join('');
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-taxfollow]'); if(!b) return;
+  const s=taxSaved(), def=taxDefaults(), net=Math.max(0,(s.income!=null?s.income:def.income)-(s.expenses!=null?s.expenses:def.expenses));
+  if(s.salary!=null&&Math.abs(s.salary-Math.round(net*0.4))<=1) taxTyped('taxSalary',0);   // the 40% that came with it
+  taxTyped(b.dataset.taxfollow==='income'?'taxIncome':'taxExpenses',0); taxFill(); taxCompute(); });
+// ==== kept until saved: end ====
 function refreshNow(){ if(window.Hotkeys) Hotkeys.refresh().catch(()=>{}); else refreshData(); }
 
 // ---- where the data came from (phone apps) ----
@@ -5655,9 +5730,10 @@ function sourceText(s,now){
   const j=a=>a.filter(Boolean).join(' \u00b7 ');
   switch(s.state){
     case 'syncing': return {tone:'busy',text:'Syncing from '+name+'\u2026'};
-    case 'ok': return {tone:'ok',text:j(['Synced from '+name,cnt,ago])};
+    // waiting: something logged on this phone hasn't reached the desktop yet
+    case 'ok': return s.waiting?{tone:'warn',text:j(['Your changes go to the desktop when it answers',ago&&'synced '+ago])}:{tone:'ok',text:j(['Synced from '+name,cnt,ago])};
     case 'fallback': return {tone:'warn',text:j(['Desktop not reachable, using last file',cnt,made&&'file from '+made])};
-    case 'unreachable': return {tone:'warn',text:j(['Desktop not reachable',last||(n?'showing saved data':'nothing synced yet'),cnt])};
+    case 'unreachable': return {tone:'warn',text:j(['Desktop not reachable',s.waiting&&'your changes are kept here',last||(n?'showing saved data':'nothing synced yet'),cnt])};
     case 'error': return {tone:'bad',text:j(['Sync didn\u2019t finish',last,cnt])};
     case 'local': return n?{tone:'idle',text:cnt+' on this device'}:null;
   }
@@ -6773,14 +6849,12 @@ function dayInfo(dateStr,year){   // the share of the year your statements cover
   return {yearDays,elapsed,frac:elapsed/yearDays,weeksLeft:Math.max(0,(yearDays-gone)/7),over:gone>yearDays};
 }
 const weeksText=w=>{const n=Math.max(1,Math.round(w));return `${n} week${n===1?'':'s'}`;};
-function loadLocalGoals(){try{return JSON.parse(localStorage.getItem('roostGoals')||'{}')||{};}catch(e){return {};}}
 async function saveGoal(){
   const year=Number($('#goalYear').value), net=Number($('#goalInput').value);
   // 1) store on-device immediately so tracking works right away
-  const local=loadLocalGoals();
-  if(isFinite(net)&&net>0) local[year]={net:Math.round(net)}; else delete local[year];
-  try{localStorage.setItem('roostGoals',JSON.stringify(local));}catch(e){}
-  DATA.goals.config=Object.assign({},DATA.goals.config,local);
+  const goal=isFinite(net)&&net>0?{net:Math.round(net)}:null;
+  keep('Goals',Object.assign(kept('Goals'),{[year]:goal}));
+  DATA.goals.config=goalsSaved();
   renderGoals(); renderOnboarding();
   // 2) also persist to config.json on the server (needs the updated server running)
   $('#goalSaveMsg').textContent='Saving…';
@@ -6788,7 +6862,7 @@ async function saveGoal(){
     const r=await fetch('/api/goals',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({year,net:isFinite(net)?net:''})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
-    if(r.ok&&j&&j.status==='ok'){$('#goalSaveMsg').textContent='Saved.';setTimeout(()=>{$('#goalSaveMsg').textContent='';},1800);}
+    if(r.ok&&j&&j.status==='ok'){keptDone('Goals',{[year]:goal});$('#goalSaveMsg').textContent='Saved.';setTimeout(()=>{$('#goalSaveMsg').textContent='';},1800);}
     else{$('#goalSaveMsg').textContent='Saved on this device. Reopen Roost and save again to keep it.';}
   }catch(e){$('#goalSaveMsg').textContent='Saved on this device. Roost can\'t be reached right now, so save again when it can.';}
 }
@@ -6802,7 +6876,7 @@ function renderGoals(){
   sel.innerHTML=years.map(y=>`<option value="${y}"${y===GOAL_YEAR?' selected':''}>${y}</option>`).join('');
   sel.onchange=()=>{GOAL_YEAR=Number(sel.value);renderGoals();};
   const year=GOAL_YEAR;
-  const cfgGoals=Object.assign({},G.config,loadLocalGoals()); // on-device overrides until server persists
+  const cfgGoals=goalsSaved(); // on-device overrides until server persists
   const goal=(cfgGoals[year]&&Number(cfgGoals[year].net))||0;
   if(document.activeElement!==$('#goalInput')) $('#goalInput').value=goal?goal:'';
 
@@ -7055,7 +7129,7 @@ function renderDigest(){
   const R=DATA.retention&&DATA.retention.totals;
   if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) are in the rapid-disenrollment window &mdash; worth a retention touch. <a href="#" onclick="gotoView('retention');return false;">See Retention &rarr;</a>`);
   // goal pace (uses saved goal incl. on-device)
-  const gy=(DATA.goals&&DATA.goals.current_year), gcfg=Object.assign({},(DATA.goals&&DATA.goals.config)||{},(typeof loadLocalGoals==='function'?loadLocalGoals():{}));
+  const gy=(DATA.goals&&DATA.goals.current_year), gcfg=goalsSaved();
   const goal=gy&&gcfg[gy]&&Number(gcfg[gy].net);
   if(goal){
     const rows=ser.filter(s=>s.year===gy); const ytd=rows.reduce((a,r)=>a+r.net,0);
@@ -7660,19 +7734,17 @@ async function copyContact(){
 // ================= EXPENSES & TRUE PROFIT =================
 const EXP_CATS=[['leads','Leads'],['marketing','Marketing'],['eo','E&O / licensing'],['crm','CRM / software'],['staff','Staff / VA'],['other','Other']];
 let EXP_YEAR=null;
-function loadLocalExpenses(){try{return JSON.parse(localStorage.getItem('roostExpenses')||'{}')||{};}catch(e){return {};}}
 async function saveExpenses(){
   const year=Number($('#expYear').value);
   const exp={}; EXP_CATS.forEach(([k])=>{const n=Number($('#exp_'+k).value); if(isFinite(n)&&n>0)exp[k]=Math.round(n);});
-  const local=loadLocalExpenses(); local[year]=exp;
-  try{localStorage.setItem('roostExpenses',JSON.stringify(local));}catch(e){}
-  DATA.expenses.config=Object.assign({},DATA.expenses.config,local);
+  keep('Expenses',Object.assign(kept('Expenses'),{[year]:exp}));
+  DATA.expenses.config=expensesSaved();
   renderExpenses();
   $('#expSaveMsg').textContent='Saving…';
   try{
     const r=await fetch('/api/expenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year,expenses:exp})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
-    if(r.ok&&j&&j.status==='ok'){$('#expSaveMsg').textContent='Saved.';setTimeout(()=>{$('#expSaveMsg').textContent='';},1800);}
+    if(r.ok&&j&&j.status==='ok'){keptDone('Expenses',{[year]:exp});$('#expSaveMsg').textContent='Saved.';setTimeout(()=>{$('#expSaveMsg').textContent='';},1800);}
     else{$('#expSaveMsg').textContent='Saved on this device. Reopen Roost and save again to keep it.';}
   }catch(e){$('#expSaveMsg').textContent='Saved on this device. Roost can\'t be reached right now, so save again when it can.';}
 }
@@ -7685,7 +7757,7 @@ function renderExpenses(){
   sel.innerHTML=years.map(y=>`<option value="${y}"${y===EXP_YEAR?' selected':''}>${y}</option>`).join('');
   sel.onchange=()=>{EXP_YEAR=Number(sel.value);renderExpenses();};
   const year=EXP_YEAR;
-  const cfg=Object.assign({},E.config,loadLocalExpenses());
+  const cfg=expensesSaved();
   const exp=cfg[year]||{};
   EXP_CATS.forEach(([k])=>{const el=$('#exp_'+k); if(document.activeElement!==el) el.value=exp[k]?exp[k]:'';});
   const totalExp=EXP_CATS.reduce((s,[k])=>s+(Number(exp[k])||0),0);
@@ -7832,8 +7904,8 @@ function onbChecklist(D,st,level,goals){
   return {steps,done,total:steps.length,complete:done===steps.length,hidden:st.hidden};
 }
 function onbNow(){
-  const lp=loadLocalProfile(), level=lp.convention_level!=null?lp.convention_level:(DATA.convention&&DATA.convention.level);
-  return onbChecklist(DATA,loadOnbState(),level,Object.assign({},(DATA.goals&&DATA.goals.config)||{},loadLocalGoals()));
+  const lp=kept('Profile'), level=lp.convention_level!=null?lp.convention_level:(DATA.convention&&DATA.convention.level);
+  return onbChecklist(DATA,loadOnbState(),level,goalsSaved());
 }
 function renderOnboarding(){
   const card=$('#onbCard'); if(!card) return;
@@ -8559,11 +8631,10 @@ function calcTax(inp){
   const total=seOrPayroll+fed+state+addlMed;
   return {netProfit,seOrPayroll,halfSE,qbi,agi,taxable,fed,state,addlMed,total};
 }
-function loadLocalTax(){try{return JSON.parse(localStorage.getItem('roostTax')||'{}')||{};}catch(e){return {};}}
 function taxDefaults(){
   const yrs=DATA.years||[],cur=yrs[yrs.length-1]||{},proj=DATA.projections||{};
   const income=Math.round(proj.net_annual||cur.net||0);
-  const E=Object.assign({},(DATA.expenses&&DATA.expenses.config)||{},(typeof loadLocalExpenses==='function'?loadLocalExpenses():{}));
+  const E=expensesSaved();
   const eobj=E[(DATA.expenses&&DATA.expenses.current_year)]||{};
   const expenses=Object.values(eobj).reduce((s,v)=>s+(Number(v)||0),0);
   return {income,expenses};
@@ -8571,30 +8642,17 @@ function taxDefaults(){
 let _taxInit=false;
 function renderTaxes(){
   if(!DATA)return;
-  const saved=Object.assign({},(DATA.tax&&DATA.tax.config)||{},loadLocalTax());
-  const def=taxDefaults();
   if(!_taxInit){
-    $('#taxStatus').value=saved.status||'single';
-    $('#taxEntity').value=saved.entity||'sole';
-    // Pre-fill from projected annual net. A stored 0 (or blank) falls back to the default so the
-    // estimate never sticks at $0 just because an old empty value was saved.
-    $('#taxIncome').value=(saved.income!=null&&Number(saved.income)>0)?saved.income:def.income;
-    $('#taxExpenses').value=saved.expenses!=null?saved.expenses:def.expenses;
-    $('#taxOther').value=saved.other!=null?saved.other:0;
-    $('#taxRetire').value=saved.retire!=null?saved.retire:0;
-    $('#taxState').value=saved.stateRate!=null?saved.stateRate:4.4;
-    $('#taxSaved').value=saved.saved!=null?saved.saved:0;
-    const _ty=(DATA.projections&&DATA.projections.current_year)||((DATA.years||[]).slice(-1)[0]||{}).year;
-    if(_ty&&$('#taxYear'))$('#taxYear').value=_ty;
-    const np=Math.max(0,(Number($('#taxIncome').value)||0)-(Number($('#taxExpenses').value)||0));
-    $('#taxSalary').value=saved.salary!=null?saved.salary:Math.round(np*0.4);
     ['taxStatus','taxEntity','taxIncome','taxExpenses','taxOther','taxRetire','taxState','taxSaved','taxSalary'].forEach(id=>{
       $('#'+id).addEventListener('input',taxCompute); $('#'+id).addEventListener('change',taxCompute);});
     _taxInit=true;
   }
+  const _ty=(DATA.projections&&DATA.projections.current_year)||((DATA.years||[]).slice(-1)[0]||{}).year;
+  if(_ty&&$('#taxYear'))$('#taxYear').value=_ty;
+  taxFill();
   taxCompute();
 }
-function taxCompute(){
+function taxCompute(e){
   if(charts.tax){charts.tax.destroy();delete charts.tax;}
   const inp={status:$('#taxStatus').value, entity:$('#taxEntity').value,
     income:Number($('#taxIncome').value)||0, expenses:Number($('#taxExpenses').value)||0,
@@ -8602,8 +8660,13 @@ function taxCompute(){
     stateRate:Number($('#taxState').value)||0, salary:Number($('#taxSalary').value)||0,
     saved:Number($('#taxSaved').value)||0};
   $('#taxSalaryWrap').style.display=inp.entity==='scorp'?'':'none';
-  try{localStorage.setItem('roostTax',JSON.stringify(inp));}catch(e){}
-  fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tax:inp})}).catch(()=>{});
+  // Only what a person changed is saved. Drawing the page must not: it used to save the first projection ever shown as
+  // if it had been typed, and the estimate then stayed on that figure whatever the statements said.
+  const tid=e&&e.target&&TAX_KEY[e.target.id]?e.target.id:'';
+  if(tid){ const f=TAX_KEY[tid], blank=String(e.target.value).trim()==='';
+    if(e.type==='input'||JSON.stringify(taxSaved()[f])!==JSON.stringify(inp[f])) taxTyped(tid,blank?0:inp[f]);
+    if(blank&&e.type==='change'){ setTimeout(()=>{ taxFill(); taxCompute(); },0); }
+    taxFollowNote(taxSaved(),taxDefaults()); }
   const r=calcTax(inp);
   const eff=r.netProfit?Math.round(r.total/r.netProfit*100):0;
   const setAside=Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1);
@@ -8625,7 +8688,7 @@ function taxCompute(){
   const projIncome=Math.max(0,P.net_annual!=null?P.net_annual:ytdIncome); // projected full-year net at current pace
   const asOf=(DATA.series&&DATA.series.length)?DATA.series[DATA.series.length-1].date:null;
   let frac=0.5; if(asOf){const [ay,am,ad]=asOf.split('-').map(Number);frac=Math.min(1,Math.max(0.02,((Date.UTC(ay,am-1,ad)-Date.UTC(ay,0,1))/864e5+1)/365));}
-  const gcfg=Object.assign({},(DATA.goals&&DATA.goals.config)||{},(typeof loadLocalGoals==='function'?loadLocalGoals():{}));
+  const gcfg=goalsSaved();
   const goalNet=(gcfg[taxYr]&&Number(gcfg[taxYr].net)>0)?Number(gcfg[taxYr].net):null;
   // Run the same calcTax engine on each income scenario (keeping status/entity/state the same);
   // expenses are prorated for the partial-year accrued figure so profit stays apples-to-apples.
@@ -8700,19 +8763,18 @@ function taxCompute(){
 }
 
 // ================= CONVENTION TRACKER =================
-function loadLocalProfile(){try{return JSON.parse(localStorage.getItem('roostProfile')||'{}')||{};}catch(e){return {};}}
 async function saveConventionLevel(){
   const lv=Number($('#convLevel').value);
-  const local=loadLocalProfile();
-  if(isFinite(lv)&&lv>=1)local.convention_level=lv; else delete local.convention_level;
-  try{localStorage.setItem('roostProfile',JSON.stringify(local));}catch(e){}
-  DATA.convention.level=(local.convention_level!=null)?local.convention_level:null;
+  const local=kept('Profile');
+  local.convention_level=isFinite(lv)&&lv>=1?lv:'';
+  keep('Profile',local);
+  DATA.convention.level=local.convention_level||null;
   renderConvention(); renderOnboarding();
   $('#convLevelMsg').textContent='Saving…';
   try{
     const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_level:isFinite(lv)?lv:''})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
-    if(r.ok&&j&&j.status==='ok'){$('#convLevelMsg').textContent='Saved to your profile.';setTimeout(()=>{$('#convLevelMsg').textContent='';},1800);}
+    if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_level:local.convention_level});$('#convLevelMsg').textContent='Saved to your profile.';setTimeout(()=>{$('#convLevelMsg').textContent='';},1800);}
     else $('#convLevelMsg').textContent='Saved on this device. Reopen Roost and save again to keep it.';
   }catch(e){$('#convLevelMsg').textContent='Saved on this device. Roost can\'t be reached right now, so save again when it can.';}
 }
@@ -8723,25 +8785,25 @@ async function toggleConventionExclude(policy,wantExcluded,auto){
   if(wantExcluded){ if(!auto)exc.add(policy); }   // auto-replacements already exclude; only force non-auto ones
   else { if(auto)inc.add(policy); }               // override an auto-replacement back in
   const incL=[...inc], excL=[...exc];
-  const local=loadLocalProfile(); local.convention_include=incL; local.convention_exclude=excL;
-  try{localStorage.setItem('roostProfile',JSON.stringify(local));}catch(e){}
+  const local=kept('Profile'); local.convention_include=incL; local.convention_exclude=excL;
+  keep('Profile',local);
   try{
     const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_include:incL,convention_exclude:excL})});
     const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
-    if(r.ok&&j&&j.status==='ok')await loadData(true);
+    if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_include:incL,convention_exclude:excL});await loadData(true);}
   }catch(e){}
 }
 document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('convExcl'))
   toggleConventionExclude(decodeURIComponent(e.target.dataset.policy),e.target.checked,e.target.dataset.auto==='1');});
 async function saveConventionLag(){
   const days=Math.max(0,Math.min(180,Math.round(Number($('#convLag').value)||0)));
-  const local=loadLocalProfile(); local.convention_pay_lag_days=days;
-  try{localStorage.setItem('roostProfile',JSON.stringify(local));}catch(e){}
+  const local=kept('Profile'); local.convention_pay_lag_days=days;
+  keep('Profile',local);
   $('#convLevelMsg').textContent='Recalculating…';
   try{
     const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_pay_lag_days:days})});
     const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
-    if(r.ok&&j&&j.status==='ok'){$('#convLevelMsg').textContent='';await loadData(true);}
+    if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_pay_lag_days:days});$('#convLevelMsg').textContent='';await loadData(true);}
     else $('#convLevelMsg').textContent='Saved on this device. Reopen Roost to recalculate.';
   }catch(e){$('#convLevelMsg').textContent='Saved on this device. Reopen Roost to recalculate.';}
 }
@@ -8750,13 +8812,13 @@ async function saveConventionSelf(){
   const checked=[...box.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value);
   const extra=($('#convSelfExtra').value||'').split(',').map(s=>s.trim()).filter(Boolean);
   const names=[...new Set([...checked,...extra])];
-  const local=loadLocalProfile(); local.self_names=names;
-  try{localStorage.setItem('roostProfile',JSON.stringify(local));}catch(e){}
+  const local=kept('Profile'); local.self_names=names;
+  keep('Profile',local);
   $('#convSelfMsg').textContent='Saving & recalculating…';
   try{
     const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({self_names:names})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
-    if(r.ok&&j&&j.status==='ok'){$('#convSelfMsg').textContent='Saved. Recalculating…'; await loadData(true); $('#convSelfExtra').value='';}
+    if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{self_names:names});$('#convSelfMsg').textContent='Saved. Recalculating…'; await loadData(true); $('#convSelfExtra').value='';}
     else $('#convSelfMsg').textContent='Saved on this device. Reopen Roost so points recalculate with your names.';
   }catch(e){$('#convSelfMsg').textContent='Saved on this device. Reopen Roost to recalculate.';}
 }
@@ -8766,7 +8828,7 @@ function renderConvention(){
   const num0=n=>Math.round(n).toLocaleString();
   const pPts=V.personal_points!=null?V.personal_points:V.points, dPts=V.downline_points||0;
   const combinedPts=V.combined_points!=null?V.combined_points:(pPts+dPts);
-  const local=loadLocalProfile();
+  const local=kept('Profile');
   const lv=(local.convention_level!=null)?local.convention_level:(V.level!=null?V.level:'');
   const sel=$('#convLevel');
   sel.innerHTML='<option value="">Select your level…</option>'+(V.levels||[]).map(l=>`<option value="${l.level}"${l.level===lv?' selected':''}>Level ${l.level}</option>`).join('');
@@ -8930,7 +8992,7 @@ function convSimTotals(fams){
   const addApps=fams.reduce((s,f)=>s+f.apps,0);
   const projP=pPts+addPts, projMA=(V.points_ma||0)+addMA;
   const projC=(V.combined_points!=null?V.combined_points:pPts)+addPts;
-  const local=loadLocalProfile();
+  const local=kept('Profile');
   const lv=(local.convention_level!=null)?local.convention_level:V.level;
   const lt=(V.levels||[]).find(l=>l.level===lv);
   const usePersonal=lt&&lt.personal;
@@ -9485,17 +9547,17 @@ function yeTol(){ return YE_TOL; }
 // "$12,345.67", "12345.67" or "12,345" -> 12345.67; blank or not a number -> null.
 function yeAmt(v){ const s=String(v==null?'':v).replace(/[$,\s]/g,''); if(!s) return null; const n=Number(s); return isFinite(n)?Math.round(n*100)/100:null; }
 function load1099(){
-  let local={}; try{ local=JSON.parse(localStorage.getItem('roost1099')||'{}')||{}; }catch(e){}
+  const local=kept('F1099');
   const saved=(DATA&&DATA.tax&&DATA.tax.config&&DATA.tax.config.form1099)||{};
   const out={};
   for(const y of new Set([...Object.keys(saved),...Object.keys(local)])) out[y]=Object.assign({},saved[y]||{},local[y]||{});
   return out;
 }
 function save1099(all){
-  try{ localStorage.setItem('roost1099',JSON.stringify(all)); }catch(e){}
+  keep('F1099',all);
   if(DATA){ DATA.tax=DATA.tax||{}; DATA.tax.config=Object.assign({},DATA.tax.config||{},{form1099:all}); }
   clearTimeout(_yeSaveT);
-  _yeSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tax:{form1099:all}})}).catch(()=>{}),600);
+  _yeSaveT=setTimeout(taxYearsSend,600);
 }
 // Why a 1099 differs from the statements. ctx: chargebacks (negative), the statement at each edge of the
 // year ({date, amt}), and the trip value (only for the one-1099-for-everything line).
@@ -9538,7 +9600,7 @@ function yeParts(Y){
     .filter(([k])=>k==='advances'||k==='residual'||k==='chargebacks'||Math.abs(T[k])>=0.005);
 }
 function yeExpenses(year){
-  const E=Object.assign({},(DATA.expenses&&DATA.expenses.config)||{},(typeof loadLocalExpenses==='function'?loadLocalExpenses():{}));
+  const E=expensesSaved();
   const o=E[year]||{}, items=Object.entries(o).filter(([,v])=>Number(v)).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),Number(v)]);
   return {items,total:Math.round(items.reduce((s,x)=>s+x[1],0)*100)/100};
 }
@@ -9551,7 +9613,7 @@ function yeExpenses(year){
 // underpayment penalty. What you mark paid is kept per year in the tax profile (est_paid) and this browser.
 let _estSaveT=null;
 function taxInputs(){
-  const s=Object.assign({},(DATA&&DATA.tax&&DATA.tax.config)||{},loadLocalTax());
+  const s=taxSaved();
   return {status:s.status||'single',entity:s.entity||'sole',expenses:s.expenses!=null?Number(s.expenses)||0:null,
     other:Number(s.other)||0,retire:Number(s.retire)||0,stateRate:s.stateRate!=null?Number(s.stateRate)||0:4.4,
     salary:s.salary!=null?Number(s.salary)||0:null};
@@ -9567,17 +9629,21 @@ function estTaxOn(inp,income,expenses){
   return {fed:Math.max(0,(r.total-r.state-pay)-(b.total-b.state)),state:Math.max(0,r.state-b.state)};
 }
 function loadEstPaid(){
-  let local={}; try{ local=JSON.parse(localStorage.getItem('roostEstPaid')||'{}')||{}; }catch(e){}
+  const local=kept('EstPaid');
   const saved=(DATA&&DATA.tax&&DATA.tax.config&&DATA.tax.config.est_paid)||{};
   const out={};
   for(const y of new Set([...Object.keys(saved),...Object.keys(local)])) out[y]=Object.assign({},saved[y]||{},local[y]||{});
   return out;
 }
 function saveEstPaid(all){
-  try{ localStorage.setItem('roostEstPaid',JSON.stringify(all)); }catch(e){}
+  keep('EstPaid',all);
   if(DATA){ DATA.tax=DATA.tax||{}; DATA.tax.config=Object.assign({},DATA.tax.config||{},{est_paid:all}); }
   clearTimeout(_estSaveT);
-  _estSaveT=setTimeout(()=>fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tax:{est_paid:all}})}).catch(()=>{}),600);
+  _estSaveT=setTimeout(taxYearsSend,600);
+}
+// The 1099 amounts and the payments marked paid, on their way to the settings file (kept here until they're in it).
+async function taxYearsSend(){
+  for(const [k,f] of [['F1099','form1099'],['EstPaid','est_paid']]){ const all=kept(k); if(Object.keys(all).length&&await keptPost('/api/profile',{tax:{[f]:all}})) keptDone(k,all); }
 }
 const EST_COVERS=['Jan–Mar','Apr–May','Jun–Aug','Sep–Dec'];
 // The year's four payments. paid: {1: amount, ...}; expenses: the year's business expenses (annual).
@@ -11163,7 +11229,7 @@ function plBase(){
 // The goal for the plan's first year (Goals, this browser's included) and what the statements already show for it.
 function plGoal(B){
   const year=Number(String(B.start).slice(0,4));
-  const cfg=Object.assign({},(DATA&&DATA.goals&&DATA.goals.config)||{},typeof loadLocalGoals==='function'?loadLocalGoals():{});
+  const cfg=goalsSaved();
   const net=(cfg[year]&&Number(cfg[year].net))||0;
   const ytd=((DATA&&DATA.series)||[]).filter(s=>s.year===year&&String(s.date)<B.start).reduce((a,s)=>a+(Number(s.net)||0),0);
   return {year,net,ytd};

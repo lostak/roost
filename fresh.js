@@ -6,6 +6,10 @@
 //  - page: asks when it comes back to the front after a minute away, and every ten minutes. A newer build is moved into
 //    by reloading, on the same view and at the same place, but only when nothing would be lost (safe()): nothing being
 //    typed, no box open, no call mode, nothing loading; and in the middle of a visit only after two quiet minutes.
+//  - the numbers too: the page hands over how to tell that its data is old and how to read it again (data()). A call
+//    logged on the phone, or a new day, then shows on the computer that was left open, under the same rules and in place.
+//    Only asked when someone is there: coming back, or after a touch since the last ask. A page left alone asks nothing,
+//    so it can't keep a sign-in alive.
 // A page without a stamp has no server behind it (Roost for Android, a demo file): there this does nothing.
 (function (root) {
   'use strict';
@@ -45,6 +49,7 @@
   if (!mine || !/^https?:$/.test(location.protocol)) return;
   const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } }, del(k) { try { sessionStorage.removeItem(k); } catch (e) { /* private mode */ } } };
   let next = '', hiddenAt = 0, touched = Date.now(), typed = [];
+  let data = null, stale = false, asked = Date.now(), taking = null;
   const seen = el => !!(el && el.isConnected && el.getClientRects().length);
   const texty = el => !!el && (el.isContentEditable || /^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|range)$/.test(el.type)));
   const says = el => String(el.isContentEditable ? el.textContent : el.value).trim();
@@ -71,7 +76,20 @@
     } catch (e) { /* no signal, or the server is restarting: the next ask */ }
     return next;
   }
-  const back = async () => { if (await ask()) move(); };
+  // The page's own numbers: { old(): is there newer data (a promise), take(): read it again in place }.
+  async function askData() {
+    asked = Date.now();
+    if (!data) return false;
+    try { stale = !!(await data.old()); } catch (e) { /* no signal: the next ask */ }
+    return stale;
+  }
+  function take() {
+    if (!stale || taking || !safe()) return taking || false;
+    stale = false;
+    taking = Promise.resolve().then(data.take).catch(() => {}).then(() => { taking = null; });
+    return taking;
+  }
+  const back = async () => { if (await ask() && move()) return; if (await askData()) await take(); };
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) hiddenAt = Date.now();
     else if (hiddenAt && Date.now() - hiddenAt >= AWAY) back();
@@ -79,8 +97,8 @@
   addEventListener('pageshow', e => { if (e.persisted) back(); });
   for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(ev, () => { touched = Date.now(); }, { passive: true, capture: true });
   addEventListener('input', e => { const el = e.target; if (texty(el) && el.type !== 'search') typed = typed.filter(x => x !== el && x.isConnected).concat(el); }, true);
-  setInterval(() => { if (!document.hidden) ask(); }, EVERY);
-  setInterval(() => { if (next && !document.hidden && Date.now() - touched >= IDLE) move(); }, RETRY);
+  setInterval(() => { if (!document.hidden) { ask(); if (touched > asked) askData(); } }, EVERY);
+  setInterval(() => { if (document.hidden || Date.now() - touched < IDLE) return; if (!(next && move())) take(); }, RETRY);
 
   // after moving: the same place on the page, once it is long enough again (its numbers arrive after it)
   let was = null;
@@ -92,5 +110,5 @@
       if (document.documentElement.scrollHeight - innerHeight >= was[1]) { clearInterval(iv); scrollTo(0, was[1]); }
     }, 200);
   }
-  root.Fresh = { mine: mine, ask: ask, safe: safe, back: back };
+  root.Fresh = { mine: mine, ask: ask, safe: safe, back: back, data(d) { data = d; } };
 })(typeof window !== 'undefined' ? window : this);

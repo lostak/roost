@@ -625,7 +625,7 @@ async function openPage(browser, book, width, errors, scheme) {
       // the plan gets and how many more a month would close the gap; Your own pay per line opens; everything fits. A book
       // with two statements shows the typical-figures note.
       const pl = await page.evaluate(async () => {
-        localStorage.setItem('roostGoals', JSON.stringify({ [String(Number(DATA.plan.start.slice(0, 4)))]: { net: 400000 } }));
+        keep('Goals', { [String(Number(DATA.plan.start.slice(0, 4)))]: { net: 400000 } });
         location.hash = '#/plan'; applyRoute();
         const W = document.documentElement.clientWidth, v = document.getElementById('view-plan');
         const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
@@ -644,7 +644,7 @@ async function openPage(browser, book, width, errors, scheme) {
         r.inside = fits('#plFormCard *') && fits('#plKpis *') && fits('#plGoalCard *') && fits('#plChartCard *') && fits('#plAssumeCard *');
         v.querySelector('#plHorizon button[data-m="12"]').click(); document.getElementById('plPay').open = false;
         v.querySelector('button[data-sel="pace"]').click(); r.back = total() === r.t0;
-        localStorage.removeItem('roostGoals');
+        keep('Goals', {});
         return r; });
       ok(pl.active && pl.lib === 'object' && pl.lines === 7 && pl.inputs === 7 && pl.kpis === 4 && pl.chart && pl.est, `${at}: #/plan shows seven lines, four summary cards, the chart, labelled an estimate`);
       // the months, a total, and a line per year when they run into another one: 13 rows from a January, 15 from a February

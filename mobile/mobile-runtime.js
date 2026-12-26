@@ -102,6 +102,7 @@
       if (j === RM.cfgJson) return out === undefined ? c : out;   // nothing changed: don't write
       RM.cfg = c; RM.cfgJson = j;                                   // our own echo won't trigger a reload
       await RM.db.doc(CFG_DOC).set({ config: c, saved_at: new Date().toISOString(), source: source || 'mobile' });
+      if (source !== 'laptop sync' && RM.changed) RM.changed();
       return out === undefined ? c : out;
     });
     cfgQ = p.catch(function () {});
@@ -470,7 +471,8 @@
     return RM.recs.length ? { state: 'local', from: null, count: RM.recs.length, at: null, made: null, note: null } : null;
   }
   function publishSource() {
-    var s = sourceNow(), j = JSON.stringify(s);
+    var s = sourceNow(); if (s && toSend()) s = Object.assign({}, s, { waiting: true, note: s.note || RM.sendNote || null });
+    var j = JSON.stringify(s);
     if (j === lastSourceJson) return;
     lastSourceJson = j; window.RoostSource = s; RM.source = s;
     try { window.dispatchEvent(new CustomEvent('roost:source', { detail: s })); } catch (e) {}
@@ -512,22 +514,78 @@
     });
     return { kept: kept, missing: missing };
   }
-  // Three-way merge per settings section: take the laptop's value only where the laptop changed it
-  // since the last sync, so settings edited on the phone aren't overwritten.
+  // The desktop's settings and this phone's, put together entry by entry against what both last agreed on
+  // (settingsmerge.js): what was logged or added on either side stays, whatever happened on the other.
   function mergeCfg(mobile, laptopNow, laptopLast) {
-    var out = clone(mobile), changed = [];
     // The laptop had settings at the last sync and has none at all now: its file is lost or damaged, not cleared by hand.
-    if (lostCfg(laptopNow, laptopLast)) return { cfg: out, changed: changed };
-    CFG_KEYS.forEach(function (k) {
-      var now = stable(laptopNow[k]), last = laptopLast ? stable(laptopLast[k]) : undefined;
-      if (laptopLast && now === last) return;                 // laptop didn't touch it
-      if (stable(out[k]) === now) return;                      // already the same
-      if (laptopNow[k] === undefined) { if (laptopLast) { delete out[k]; changed.push(k); } return; }
-      out[k] = clone(laptopNow[k]); changed.push(k);
-    });
+    if (lostCfg(laptopNow, laptopLast)) return { cfg: clone(mobile), changed: [] };
+    var merged = core.settingsmerge.mergeSettings(laptopLast, mobile, laptopNow), out = clone(mobile), changed = [];
+    CFG_KEYS.forEach(function (k) { if (stable(merged[k]) === stable(out[k])) return; changed.push(k); if (merged[k] === undefined) delete out[k]; else out[k] = merged[k]; });
     return { cfg: out, changed: changed };
   }
+
+  // ---------- this phone's changes, sent to the desktop (Android) ----------
+  // Everything typed or logged here is saved on the phone first, and sent a moment later, when Roost goes to the
+  // background, and at the next opening or when the connection is back. The desktop takes it only if nothing changed there
+  // since this phone last heard; if something did, it says what, the two are put together here, and it's sent again.
+  //   syncMeta.laptop_cfg  what the desktop had when we last heard; anything different in RM.cfg is still to send
+  //   syncMeta.cfg_tag     the desktop's own mark for that
+  //   syncMeta.sent        the last few sendings with no answer: the mark the desktop keeps (push) says which one did arrive
+  var sending = null, sendTimer = null, sendTries = 0;
+  function sender() { var a = window.RoostAndroidInfo; return IS_ANDROID && a && a.send ? a.send : null; }
+  function twoWay() { var m = RM.syncMeta; return !!(sender() && m && m.cfg_tag && m.laptop_cfg); }
+  function toSend() { return twoWay() && stable(pickCfg(RM.cfg)) !== stable(RM.syncMeta.laptop_cfg); }
+  async function saveMeta(o) { var m = Object.assign({}, RM.syncMeta || {}, o); RM.syncMeta = m; if (RM.db) await RM.db.doc(SYNC_DOC).set(m); }
+  // What to compare with: what arrived without us hearing about it counts as agreed.
+  function arrived(push) { return ((RM.syncMeta && RM.syncMeta.sent) || []).filter(function (x) { return !!push && x.id === push; })[0]; }
+  function agreed(push) { var a = arrived(push); return a ? a.cfg : (RM.syncMeta && RM.syncMeta.laptop_cfg) || null; }
+  function newId() { var s = ''; while (s.length < 16) s += Math.floor(Math.random() * 36).toString(36); return s; }
+  // Puts the desktop's settings into this phone's, as they stand at the moment it's saved (saveCfg runs one at a time, so
+  // nothing logged meanwhile is missed). Resolves to the sections that changed here.
+  function takeDesktop(now, base) {
+    return saveCfg(function (c) {
+      var m = mergeCfg(pickCfg(c), now, base);
+      m.changed.forEach(function (k) { if (m.cfg[k] === undefined) delete c[k]; else c[k] = m.cfg[k]; });
+      return m.changed;
+    }, 'laptop sync');
+  }
+  RM.send = function () {
+    if (sending) return sending;
+    if (RM.syncing) { later(2000); return Promise.resolve(); }   // the sync sends what's left when it's done
+    clearTimeout(sendTimer); sendTimer = null;
+    sending = (async function () {
+      var redraw = false, note = null;
+      try {
+        await RM.readyP; await cfgQ;
+        for (var i = 0; i < 6 && toSend(); i++) {
+          var cfg = pickCfg(RM.cfg), id = newId();
+          await saveMeta({ sent: (RM.syncMeta.sent || []).slice(-3).concat({ id: id, cfg: cfg }) });
+          var r = await sender()({ settings_v: core.settingsmerge.SETTINGS_V, push: id, was: RM.syncMeta.cfg_tag, config: cfg }), a = (r && r.answer) || {};
+          if (r && r.status === 200 && a.status === 'ok') { await saveMeta({ laptop_cfg: cfg, cfg_tag: a.cfg_tag, sent: null, synced_at: new Date().toISOString() }); sendTries = 0; continue; }
+          if (r && r.status === 409 && a.config) {        // the desktop has something newer: put together, then again
+            var now = pickCfg(a.config), base = agreed(a.push);
+            if ((await takeDesktop(now, base)).length) redraw = true;
+            await saveMeta({ laptop_cfg: now, cfg_tag: a.cfg_tag, sent: null }); continue;
+          }
+          note = (r && r.error) || a.message || 'the desktop answered ' + (r && r.status); break;
+        }
+      } catch (e) { note = String((e && e.message) || e); }
+      finally { sending = null; }
+      RM.sendNote = toSend() ? note : null;
+      if (RM.sendNote) { sendTries++; if (!document.hidden) later(Math.min(30, Math.pow(3, sendTries)) * 60e3 / 6); }
+      updateSyncUi();
+      if (redraw && typeof window.loadData === 'function') window.loadData(false);
+    })();
+    return sending;
+  };
+  function later(ms) { clearTimeout(sendTimer); sendTimer = setTimeout(function () { if (toSend()) RM.send(); }, ms); }
+  RM.changed = function () { if (!sender()) return; updateSyncUi(); if (toSend()) later(1500); };
+  document.addEventListener('visibilitychange', function () { if (toSend()) { sendTries = 0; if (document.hidden) RM.send(); else later(500); } });
+  window.addEventListener('online', function () { if (toSend()) later(2000); });
+
   RM.sync = async function () {
+    if (RM.syncing) return;
+    if (sending) await sending;
     if (RM.syncing) return;
     var say = function (t, bad) { RM.syncStatus = { text: t, bad: !!bad }; updateSyncUi(); };
     await RM.readyP;
@@ -567,9 +625,8 @@
       var cfgChanged = [];
       if (obj.config && typeof obj.config === 'object') {
         var laptopNow = pickCfg(obj.config);
-        var m = mergeCfg(RM.cfg || {}, laptopNow, meta.laptop_cfg || null);
-        cfgChanged = m.changed;
-        if (cfgChanged.length) { await saveCfg(function (c) { CFG_KEYS.forEach(function (k) { if (m.cfg[k] === undefined) delete c[k]; else c[k] = m.cfg[k]; }); }, 'laptop sync'); changedAnything = true; }
+        cfgChanged = await takeDesktop(laptopNow, agreed(obj.push));
+        if (cfgChanged.length) changedAnything = true;
       }
 
       // statements: add new, update changed, remove laptop statements the laptop no longer has
@@ -590,8 +647,14 @@
 
       var syncedAt = new Date().toISOString();
       if (!r.failed) {
-        try { await RM.db.doc(SYNC_DOC).set({ fileId: f.id, via: via, modifiedTime: f.modifiedTime || null, made: obj.made || null, synced_at: syncedAt,
-          added: r.added, updated: r.updated, removed: removed, total: recs.length, unread: un.missing, laptop_cfg: lostCfg(pickCfg(obj.config), meta.laptop_cfg) ? meta.laptop_cfg : pickCfg(obj.config || {}) }); } catch (e) {}
+        // A desktop that answered itself and speaks the same settings can be sent changes (cfg_tag). One whose settings are gone can't.
+        var emptied = lostCfg(pickCfg(obj.config), meta.laptop_cfg);
+        RM.syncMeta = { fileId: f.id, via: via, modifiedTime: f.modifiedTime || null, made: obj.made || null, synced_at: syncedAt,
+          added: r.added, updated: r.updated, removed: removed, total: recs.length, unread: un.missing,
+          cfg_tag: !fallback && !emptied && obj.settings_v === core.settingsmerge.SETTINGS_V && obj.cfg_tag ? obj.cfg_tag : null,
+          sent: fallback && !arrived(obj.push) && meta.sent ? meta.sent : null,
+          laptop_cfg: emptied ? meta.laptop_cfg : pickCfg(obj.config || {}) };
+        try { await RM.db.doc(SYNC_DOC).set(RM.syncMeta); } catch (e) {}
       }
       var parts = [];
       if (r.added) parts.push(r.added + ' new');
@@ -614,6 +677,7 @@
     finally {
       RM.syncing = false; RM.busy--; updateSyncUi();
       if (changedAnything && typeof window.loadData === 'function') window.loadData(false);
+      if (toSend()) RM.send();
     }
   };
 
@@ -635,7 +699,7 @@
         var f = files[i];
         try {
           var obj = JSON.parse(await f.text());
-          if (isRoostConfig(obj)) { var c = pickCfg(obj); await saveCfg(function (x) { CFG_KEYS.forEach(function (k) { if (c[k] !== undefined) x[k] = c[k]; }); }, f.name); notes.push(f.name + ': settings imported'); changed = true; continue; }
+          if (isRoostConfig(obj)) { var c = pickCfg(obj); await saveCfg(function (x) { Object.assign(x, core.settingsmerge.mergeSettings(null, pickCfg(x), c)); }, f.name); notes.push(f.name + ': settings imported'); changed = true; continue; }
           var recs = recordsFromJson(obj);
           var r = await putRecords(recs, 'laptop', { keepExisting: true });
           notes.push(f.name + ': ' + r.added + ' added' + (r.failed ? ', ' + r.failed + ' failed' : ''));
@@ -685,7 +749,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var inp = $('rmImport'); if (inp) inp.addEventListener('change', function () { if (inp.files.length) RM.importFiles([].slice.call(inp.files)).then(function () { inp.value = ''; }); });
     var how = $('rmHow');
-    if (how && IS_ANDROID) how.textContent = 'Roost pulls statements and settings straight from Roost on your desktop over Tailscale each time it opens (and when you tap Sync). If the desktop can’t be reached, it reads roost-sync.json.gz from your cloud folder instead (you pick it once). Statements added on this phone stay here; settings you change here are kept unless you change the same setting on the desktop.';
+    if (how && IS_ANDROID) how.textContent = 'Roost pulls statements and settings straight from Roost on your desktop over Tailscale each time it opens (and when you tap Sync). If the desktop can’t be reached, it reads roost-sync.json.gz from your cloud folder instead (you pick it once). Calls, to-dos and everything else you enter here go to the desktop by themselves, and what you enter there comes here. Statements added on this phone stay here.';
     var m = $('rmSyncModal'); if (m) m.addEventListener('keydown', function (e) { if (e.key === 'Escape') RM.closeSync(); });
     // File organizing works on the laptop's folders; on the phone, say so instead.
     var org = $('organizeResult'); var card = org && org.closest('.card');

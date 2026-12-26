@@ -9,7 +9,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const zlib = require('zlib');
+const { desktop } = require('./desktop.js');
 const { _android } = require('playwright');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), PKG = 'com.lostak.roost';
 fs.mkdirSync(OUT, { recursive: true });
@@ -60,18 +60,11 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const ready = (f, ms = 180000) => page.waitForFunction(f, null, { timeout: ms, polling: 500 });
   const state = async why => console.log(why, JSON.stringify(await page.evaluate(() => ({ url: location.href, ready: document.readyState, RM: typeof RM, shown: document.visibilityState, app: typeof RoostAndroid, text: document.body ? document.body.innerText.slice(0, 200) : '' })).catch(e => String(e))));
   await state('opened:'); await ready(() => window.RM && RM.readyP);
-  const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: new Date().toISOString(), source: 'Roost', records: demo.recs, config: {} })).toString('base64');
-  // the real app underneath; only "the desktop" is made up, and hands over the demo book
-  await page.addInitScript(b64 => {
-    // Android may add its bridge before or after this runs, so it is taken whenever it comes
-    let R = window.RoostAndroid; const W = { __demo: 1 };
-    ['version', 'load', 'save', 'bars', 'print', 'syncFileInfo', 'pickSyncFile', 'readSyncFile', 'clearSyncFile', 'saveDownload'].forEach(k => { W[k] = (...a) => R[k](...a); });
-    W.fetchDesktopSync = id => setTimeout(() => window.__roostCb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: new Date().toISOString(), host: 'desktop' })), 20);
-    W.readDesktopSync = () => b64;
-    Object.defineProperty(window, 'RoostAndroid', { configurable: true, get: () => W, set: v => { if (v !== W) R = v; } });
-    try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
-  }, syncB64);
-  await page.reload({ timeout: 120000 }); await state('reloaded:'); console.log('demo bridge:', await page.evaluate(() => RoostAndroid.__demo + ' ' + RoostAndroid.version())); await ready(() => window.RM && RM.readyP);
+  // "the desktop" is Roost's own server on this computer (qa/desktop.js), with the demo book, reached as over Tailscale
+  const desk = await desktop({ recs: demo.recs }); ok(desk.count === demo.recs.length, `Roost on the desktop has the demo book (${desk.count} statements)`);
+  adb('reverse', 'tcp:47813', 'tcp:47813');
+  await page.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} });
+  await page.reload({ timeout: 120000 }); await state('reloaded:'); console.log('version:', await page.evaluate(() => RoostAndroid.version())); await ready(() => window.RM && RM.readyP);
   await page.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
   await wait(5000); await state('synced:');
   await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
@@ -195,6 +188,28 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
       ok(await page.evaluate(n => ncData().people.some(p => p.name === n && p.steps.some(s => s.st === 'done' && s.on)), nm), 'All good is kept on that client'); }
     await page.evaluate(() => ncClose()); }
 
+  // Both ways. What was done on the phone up to here is on the desktop; what's added there comes over; with no
+  // connection it's kept, also when the app is closed, and sent by itself at the next opening.
+  const J = x => JSON.stringify(x || ''), dc = () => desk.conf().profile || {};
+  ok(await until(() => J(dc().touch).includes('3035550142'), 30000), 'the phone number typed on the phone is on the desktop');
+  ok(J(dc().lists).includes('"o":"ok"') && J(dc().newclients).includes('"o":"ok"'), 'so are the call list, the call marked Reached and the check-in');
+  const day = await page.evaluate(() => isoToday());
+  desk.change(c => { c.profile.todos = require(path.join(ROOT, 'todos.js')).applyAction(c.profile.todos, { action: 'add', text: 'added at the desk', date: day }, day).state; });
+  await page.evaluate(() => { gotoView('agenda'); window.scrollTo(0, 0); }); await tap('#rmSyncBtn'); await wait(700); await tap('#rmSyncGo');
+  ok(await until(() => page.evaluate(() => JSON.stringify(DATA.todos || DATA.agenda).includes('added at the desk')), 30000), 'a to-do added on the desktop is on the phone after Sync'); shot('y-1-sync');
+  await page.evaluate(() => RM.closeSync()); desk.line(false);
+  const add = async t => { await tap('#agNewBtn'); await until(keyboard, 8000); await wait(500); type(t); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#tdBg'); await wait(600); };
+  await add('No signal here'); await wait(3500); await page.evaluate(() => window.scrollTo(0, 0)); await wait(500); shot('y-2-waiting');
+  const chip = await page.evaluate(() => document.getElementById('srcChipTxt').textContent);
+  ok(/Your changes go to the desktop when it answers/.test(chip) && !J(dc().todos).includes('No signal here'), `with no connection the page says the change is waiting (${chip})`);
+  sh('input keyevent KEYCODE_HOME'); await wait(1500); sh(`am force-stop ${PKG}`); await wait(1000);
+  desk.change(c => { c.profile.todos = require(path.join(ROOT, 'todos.js')).applyAction(c.profile.todos, { action: 'add', text: 'meanwhile at the desk', date: day }, day).state; });
+  desk.line(true); sh(`am start -W -n ${PKG}/.MainActivity`);
+  ok(await until(() => J(dc().todos).includes('No signal here'), 60000), 'closed and opened again: it reaches the desktop by itself');
+  ok(['added at the desk', 'meanwhile at the desk', 'No signal here'].every(t => J(dc().todos).includes(t)), 'and nothing written on the desktop meanwhile is lost'); console.log('desktop heard:', desk.seen.join(', '));
+  await calm(); await again(new Error('Target closed')); await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
+  await page.evaluate(() => gotoView('agenda')); ok(await until(() => page.evaluate(() => JSON.stringify(DATA.agenda).includes('meanwhile at the desk') && JSON.stringify(DATA.agenda).includes('No signal here')), 30000), 'the phone shows both'); await wait(800); shot('y-3-both');
+
   // Ask your book, typed
   await page.evaluate(() => { gotoView('insights'); }); await wait(700); await tap('#aiAskInput'); await until(keyboard, 8000); type('how many clients do I have'); await wait(700); shot('q-1-typed');
   const qi = await at('#aiAskInput'); ok(qi.top >= 0 && qi.bottom <= qi.H, `the question box shows above the keyboard (${qi.top}-${qi.bottom} of ${qi.H})`);
@@ -220,6 +235,11 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   for (let i = 0; i < 3 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
+
+  // What phones really get (the release build) goes over this one and keeps everything.
+  desk.stop(); adb('install', '-r', path.join(__dirname, 'apks', 'ship.apk')); ok(version() === 900001, 'the shipped build installs over it');
+  sh(`am start -W -n ${PKG}/.MainActivity`); ok(await until(() => nodes().some(k => /statements|clients/i.test(k.text)), 60000), 'it opens with the book'); await calm(); await wait(2500); shot('y-4-shipped');
+  ok(!/DEBUGGABLE/.test(sh(`dumpsys package ${PKG} | grep -i flags`)), 'and a computer it is plugged into can\'t read its files');
 
   // Updating by itself, against the real published version. (a) First time: Roost asks once, Android asks once.
   const pub = JSON.parse(execFileSync('curl', ['-fsSL', 'https://github.com/lostak/roost/releases/download/android/version.json'], { encoding: 'utf8' })).versionCode;

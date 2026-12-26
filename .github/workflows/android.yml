@@ -30,10 +30,10 @@ jobs:
         with: { gradle-version: '8.10.2' }
       - working-directory: android
         env: { ROOST_VERSION_CODE: '${{ github.run_number }}', ROOST_VERSION_NAME: '1.0.${{ github.run_number }}' }
-        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleRelease
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk Roost.apk
+          cp android/app/build/outputs/apk/release/app-release.apk Roost.apk
           url="https://github.com/${{ github.repository }}/releases/download/android/Roost.apk"
           sha=$(sha256sum Roost.apk | cut -d' ' -f1)
           printf '{"versionCode":%s,"versionName":"1.0.%s","apk":"%s","sha256":"%s"}\n' "${{ github.run_number }}" "${{ github.run_number }}" "$url" "$sha" > version.json

@@ -21,6 +21,7 @@ const grab = (re, what) => { const m = html.match(re); if (!m) throw new Error('
 const fnSrc = name => grab(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'), name);
 const one = name => grab(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'), name);
 const SRC = [grab(/const YE_TOL=\d+;/, 'YE_TOL'), one('yeAmt'), grab(/const EST_COVERS=\[[^\]]*\];/, 'EST_COVERS'),
+  "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'),
   fnSrc('loadEstPaid'), fnSrc('estPlan'), one('estPlanFor'), fnSrc('estNextDue'),
   grab(/const EST_PAY_MONTH=\{[^}]*\};/, 'EST_PAY_MONTH'), grab(/const EST_FROM=\[[^\]]*\];/, 'EST_FROM'), fnSrc('estMonthsBanked'),
   grab(/const EST_DUE_MD=\[[^\]]*\];/, 'EST_DUE_MD'), fnSrc('estDueDate'), one('estYearTax'), fnSrc('estSchedule'),
@@ -35,7 +36,7 @@ const PAY_IN = grab(/const payIn=m=>\{.*\};/, 'payIn');
 const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
 // The page with these years on file, these payments marked paid (the tax profile) and this browser's copy.
 const page = (YS, saved, local) => {
-  const store = local === undefined ? {} : { roostEstPaid: typeof local === 'string' ? local : JSON.stringify(local) };
+  const store = local === undefined ? {} : { 'roost.kept.EstPaid': typeof local === 'string' ? local : JSON.stringify(local) };
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const DATA = { tax: { config: { est_paid: saved || {} } } };
   const P = new Function('DATA', 'localStorage', 'YS', 'fmt0', 'fmtDate', SRC + '\nreturn { yeAmt, loadEstPaid, estPlan, estPlanFor, estNextDue, '
