@@ -192,6 +192,13 @@ your machine.
   be on) that day; a cost for the 31st falls on the last day of a shorter month. Expenses says how many there are and what
   they come to in a month, with the next of each. Change one from that day on (a new price) or only that one (its receipt),
   skip one, or stop; what's logged stays, and every change has Undo. Typing one by hand that already logs itself says so.
+- **Costs from a bank or card statement** — Expenses, *From a bank or card statement*: pick the file your bank's site gives
+  you (CSV, QFX, OFX or QBO) and tick what was for work. It's read on the device and sent nowhere; only what's ticked is
+  logged. Charges stand by place ("Zoom, 3 times, $89.97"), the ones logged before are ticked already with their kind, and
+  what's in the log, payments, transfers and refunds are left out, so the same file twice adds nothing twice. Open a place
+  to take only some of its charges or change the kind. One Undo takes them all out again. `bankread.js` knows the columns
+  and signs of Chase, American Express, Citi, Capital One, Discover, Apple Card, Bank of America, Wells Fargo and US Bank,
+  works out the rest from what the lines say, and is held to all of them by `test/bankread.test.js`.
 - **Record a drive as you go** — in the same box on a phone. The miles are counted from where the phone is and wait in a
   strip at the top of every page until they're logged: say where to, or tap one of today's clients. Standing still adds
   nothing, a wrong reading is left out, and a stretch without a signal counts as the straight line (and it says so).

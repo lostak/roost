@@ -31,7 +31,7 @@
   'use strict';
 
   const DAY = 864e5;
-  const TEXT_MAX = 120, MAX_ITEMS = 8000, MAX_MILES = 2000, MAX_AMOUNT = 1e6, RECEIPT_FROM = 75;
+  const TEXT_MAX = 120, MAX_ITEMS = 8000, MAX_MANY = 500, MAX_MILES = 2000, MAX_AMOUNT = 1e6, RECEIPT_FROM = 75;
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^k[1-9]\d{0,5}$/, TIME_RE = /^(k[1-9]\d{0,5})(?:@(\d{4}-\d{2}-\d{2}))?$/, EVERY_RE = /^(?:[1-9]|1[0-2])[wmy]$/, CID_RE = /^[a-f0-9]{12}$/, PHOTO_RE = /^[a-f0-9]{16}$/;
   // The IRS standard rate for business miles, cents a mile, from that day on. The last one holds until the next is known.
   const RATES = [['2020-01-01', 57.5], ['2021-01-01', 56], ['2022-01-01', 58.5], ['2022-07-01', 62.5], ['2023-01-01', 65.5], ['2024-01-01', 67],
@@ -252,6 +252,7 @@
    * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
    *   drive    {date?, miles, where, why?, cid?}         a drive (no date: today)
    *   cost     {date?, amount, kind, text?, cid?, receipt?, photo?, every?}   photo: its id ('' takes it off); every: '1m'
+   *   many     {items: [{date, amount, kind, text}]}     several costs at once, from a bank's list (bankread.js)
    *   edit     {id, ...the same fields, only?}           only the fields sent change ('' clears why, cid and every)
    *   delete   {id, only?}
    *   stop     {id}                                      it repeats no more; what is logged up to today stays
@@ -294,8 +295,13 @@
       need(Object.keys(st.items).length < MAX_ITEMS, `at most ${MAX_ITEMS} drives and costs`);
       const it = {}; setFields(it, true); const id = 'k' + st.n++; keep(id); st.items[id] = it; return done(id);
     }
+    if (action === 'many') {
+      const list = Array.isArray(o.items) ? o.items : []; need(list.length && list.length <= MAX_MANY, `up to ${MAX_MANY} costs at once`); need(Object.keys(st.items).length + list.length <= MAX_ITEMS, `at most ${MAX_ITEMS} drives and costs`);
+      let id; for (const x of list) { need(isObj(x), 'nothing to log'); const one = applyAction(null, { action: 'cost', date: x.date, amount: x.amount, kind: x.kind, text: x.text }, today); id = 'k' + st.n++; had[id] = null; st.items[id] = one.state.items[one.id]; }
+      return done(id);
+    }
     if (action === 'restore') {
-      const all = isObj(o.items) ? o.items : { [String(o.id || '')]: o.item == null ? null : o.item }, ids = Object.keys(all); need(ids.length && ids.length <= 10 && ids.every(k => ID_RE.test(k)), 'no such entry');
+      const all = isObj(o.items) ? o.items : { [String(o.id || '')]: o.item == null ? null : o.item }, ids = Object.keys(all); need(ids.length && ids.length <= MAX_MANY && ids.every(k => ID_RE.test(k)), 'no such entry');
       for (const k of ids) { keep(k); if (all[k] == null) { delete st.items[k]; continue; } const it = sanitizeItem(all[k]); need(it, 'nothing to put back'); st.items[k] = it; }
       return done(ids[0]);
     }

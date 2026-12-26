@@ -1466,6 +1466,25 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-need .btn{min-height:44px}
 .co-cli{font-size:14.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
 .co-cli .btn{min-height:44px}
+/* costs from a bank's own list: by place, a tick each */
+.bk-go{width:100%;min-height:48px;justify-content:center;margin:0 0 12px}
+.bk-card{gap:10px}
+.bk-list{flex:none}
+.bk-list>li+li{border-top:1px solid var(--outline-var)}
+.bk-row{display:flex;align-items:stretch}
+.bk-row .co-row{border-top:0;padding-left:4px;min-width:0;flex:1}
+.bk-row .co-row small{white-space:nowrap}
+.bk-tick{flex:none;width:48px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bk-tick input,.bk-more .co-check input{width:22px;height:22px;flex:none;accent-color:var(--primary)}
+.bk-more{padding:0 14px 10px 14px}
+.bk-more .co-check b{margin-left:auto;font-variant-numeric:tabular-nums}
+.bk-kind{display:flex;align-items:center;gap:10px;font-size:14px}
+.bk-kind select{flex:1;min-width:0;min-height:44px;padding:8px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2,transparent);color:var(--on-surface);font:inherit}
+.bk-none{padding:14px}
+.bk-turn .btn{min-height:44px;padding:6px 12px;vertical-align:middle}
+.bk-acts{position:sticky;bottom:-16px;margin:0 -18px -16px;padding:10px 18px 16px;background:var(--surface,var(--bg))}
+.bk-acts .td-save{flex:1}
+@media (max-width:640px){.bk-acts{bottom:-14px;margin:0 -14px -14px;padding:10px 14px 14px}}
 /* ==== drives and costs: end ==== */
 /* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
 #navPins{margin:4px 0 2px}
@@ -15739,6 +15758,91 @@ function coDriveStop(){ const d=coDrive(); if(!d) return; if(d.on) coWheel().sto
 function coDriveDone(){ _coBack=null; coWheel().done(); coDriveDraw(); }
 setInterval(()=>{ if(!document.hidden&&(window.RoostDrive||_coMeter)) coDriveDraw(); },4000);
 document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; CO_WEB.awake(); coDriveDraw(); });
+// ---- costs from a bank's or a card's own list ----
+// The file from the bank's site (CSV, OFX, QFX, QBO) is read here by bankread.js and goes nowhere; only what's ticked is
+// logged. By place, not by line: a dialer paid nine times is one tick. The places logged before are ticked already, what's
+// in the log is left out, and so are payments, transfers and what was paid back.
+const BK_MOST=500;
+let BK=null;
+function bkFile(){
+  let f=document.getElementById('bkFile'); if(!f){ f=document.createElement('input'); f.type='file'; f.id='bkFile'; f.hidden=true; f.tabIndex=-1; f.setAttribute('aria-hidden','true'); document.body.appendChild(f);
+    if(!window.RoostDrive) f.accept='text/csv,text/comma-separated-values,application/csv,application/vnd.ms-excel,application/x-ofx,application/vnd.intu.qfx,application/vnd.intu.qbo,application/octet-stream,text/plain,.csv,.ofx,.qfx,.qbo'; }   // without it Chrome on a phone offers the camera; Android's own window takes only the first kind, so there it's any file
+  f.value=''; f.click();
+}
+async function bkTake(file){
+  if(!file) return; const back=BK?BK.back:document.activeElement; let text='';
+  try{
+    await ocrNeed('BankRead','bankread.js'); if(file.size>2e7) throw new Error('big');
+    const b=new Uint8Array(await file.arrayBuffer()), as=n=>new TextDecoder(n).decode(b); text=b[0]===255&&b[1]===254?as('utf-16le'):as('utf-8'); if(text.includes('\uFFFD')) text=as('windows-1252');
+  }catch(e){ fuToast('Couldn’t read that file. Try again.',null); return; }
+  const r=BankRead.read(text), last=new Date(Date.parse(isoToday()+'T00:00:00Z')+864e5).toISOString().slice(0,10);
+  bkShow({rows:r.rows.filter(x=>x.d>='2020-01-01'&&x.d<=last),bad:r.bad,unsure:r.unsure,pdf:/^%PDF/.test(text),back});
+}
+function bkShow(o){
+  bkClose(true); const p=BankRead.places(o.rows,coData().items); BK=Object.assign(o,{p,on:new Map(p.list.map(g=>[g.key,new Set(g.known?g.rows.keys():[])])),kind:{},open:'',q:''});
+  const bg=document.createElement('div'); bg.id='bkBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','bkTitle');
+  const some=(n,w)=>`${n} ${w}${n===1?'':'s'}`, left=[p.logged?`${p.logged} ${p.logged===1?'is':'are'} logged already`:'',p.moved?`${some(p.moved,'payment')} or transfer${p.moved===1?'':'s'} left out`:'',p.back?`${p.back} paid back`:'',o.bad?`${some(o.bad,'line')} couldn&rsquo;t be read`:''].filter(Boolean).join(', ');
+  const any=p.list.length>0;
+  bg.innerHTML=`<form class="td-card bk-card" id="bkForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="bkTitle" tabindex="-1">${any?'What was for work?':o.rows.length?'Nothing new in it':'No charges found'}</h3><button type="button" class="btn ghost td-close" data-bk="close" aria-label="Close">&#10005;</button></div>
+    ${o.rows.length?`<p class="td-hint">${esc(coDay(p.from))} to ${esc(coDay(p.to))}: ${any?`${some(p.charges,'charge')} at ${some(p.list.length,'place')}`:'no charge that isn&rsquo;t logged'}.${left?` ${left}.`:''} The file stays on this device.</p>`:`<p class="td-hint">${o.pdf?'That&rsquo;s a PDF. ':''}On your bank&rsquo;s site, look for <b>Download</b> or <b>Export</b> beside the list of transactions and pick <b>CSV</b> (QFX and OFX work too). Then pick that file here.</p>`}
+    ${p.list.length>12?'<input id="bkQ" class="td-in bk-q" type="search" placeholder="Find a place" aria-label="Find a place">':''}
+    ${any?'<ul class="co-list bk-list" id="bkList"></ul>':''}
+    ${o.rows.length?`<p class="td-hint bk-turn">${o.unsure?'The bank doesn&rsquo;t say which lines are money you spent. ':''}Deposits here instead of charges? <button type="button" class="btn ghost" data-bk="turn">Turn it round</button></p>`:''}
+    <p class="td-err" id="coErr" role="alert" hidden></p>
+    <div class="td-acts bk-acts">${any?'':'<button type="button" class="btn ghost" data-bk="file">Pick another file</button>'}<button type="${any?'submit':'button'}" class="btn td-save"${any?' id="bkSave"':' data-bk="close"'}>${any?'':'Done'}</button></div>
+  </form>`;
+  document.body.appendChild(bg); bkList(); bkSum(); document.getElementById('bkTitle').focus({preventScroll:true});
+}
+function bkClose(keep){ const bg=document.getElementById('bkBg'); if(bg) bg.remove(); const b=BK&&BK.back; BK=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function bkKind(g){ return BK.kind[g.key]||g.kind; }
+function bkRow(g,i){
+  const on=BK.on.get(g.key), n=g.rows.length, open=BK.open===g.key, k=Costs.KINDS.find(x=>x.k===bkKind(g));
+  return `<div class="bk-row"><label class="bk-tick"><input type="checkbox" data-bk="all" data-i="${i}" aria-labelledby="bkN${i}"${on.size===n?' checked':''}></label><button type="button" class="co-row" data-bk="open" data-i="${i}" aria-expanded="${open}"><span><b id="bkN${i}">${esc(g.name)}</b><small>${esc(`${k.label} · ${n>1?`${n} times`:coDay(g.rows[0].d)}`)}</small></span><strong>${fmt(g.sum)}</strong></button></div>`
+    +(open?`<div class="bk-more"><label class="bk-kind"><span>Kind</span><select data-bk="kind" data-i="${i}">${Costs.KINDS.map(x=>`<option value="${x.k}"${x.k===k.k?' selected':''}>${esc(x.label)}</option>`).join('')}</select></label>${n>1?g.rows.map((r,j)=>`<label class="co-check"><input type="checkbox" data-bk="one" data-i="${i}" data-j="${j}"${on.has(j)?' checked':''}><span>${esc(coDay(r.d))}</span><b>${fmt(r.a)}</b></label>`).join(''):''}</div>`:'');
+}
+function bkHalf(i){ const g=BK.p.list[i], c=document.querySelector(`#bkList [data-bk="all"][data-i="${i}"]`), n=BK.on.get(g.key).size; if(c){ c.checked=n===g.rows.length; c.indeterminate=n>0&&n<g.rows.length; } }
+function bkList(){
+  const ul=document.getElementById('bkList'); if(!ul) return; const q=BK.q.trim().toLowerCase(), l=BK.p.list.map((g,i)=>[g,i]).filter(x=>!q||x[0].name.toLowerCase().includes(q));
+  ul.innerHTML=l.length?l.map(([g,i])=>`<li data-i="${i}">${bkRow(g,i)}</li>`).join(''):'<li class="td-hint bk-none">No place by that name.</li>'; l.forEach(x=>bkHalf(x[1]));
+}
+function bkPicked(){ return BK.p.list.flatMap(g=>[...BK.on.get(g.key)].sort((a,b)=>a-b).map(j=>({date:g.rows[j].d,amount:g.rows[j].a,kind:bkKind(g),text:g.name}))); }
+function bkSum(){
+  const b=document.getElementById('bkSave'); if(!b) return; const l=bkPicked(), sum=l.reduce((s,x)=>s+x.amount,0);
+  b.disabled=!l.length||l.length>BK_MOST; b.textContent=!l.length?'Tick what was for work':l.length>BK_MOST?`Up to ${BK_MOST} at once`:`Log ${l.length} cost${l.length===1?'':'s'}, ${fmt(sum)}`;
+}
+async function bkSave(){
+  if(!BK) return; const items=bkPicked(); if(!items.length||items.length>BK_MOST) return;
+  const was=EXP_YEAR, b=document.getElementById('bkSave'); b.disabled=true; EXP_YEAR=Number(items.reduce((d,x)=>x.date>d?x.date:d,'').slice(0,4));
+  if(await coPost({action:'many',items},`Logged ${items.length} cost${items.length===1?'':'s'}, ${fmt(items.reduce((s,x)=>s+x.amount,0))}.`,coBack)) bkClose(); else{ EXP_YEAR=was; if(BK) bkSum(); }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-bk]'); if(!b){ if(e.target.id==='bkBg') bkClose(); return; }
+  const a=b.dataset.bk, i=Number(b.dataset.i);
+  if(a==='file') bkFile();
+  else if(!BK) return;
+  else if(a==='close') bkClose();
+  else if(a==='turn') bkShow({rows:BK.rows.map(r=>Object.assign({},r,{a:-r.a})),bad:BK.bad,unsure:false,back:BK.back});
+  else if(a==='open'){ const g=BK.p.list[i], was=BK.p.list.findIndex(x=>x.key===BK.open); BK.open=BK.open===g.key?'':g.key;
+    for(const k of [...new Set([was,i])]){ const li=k<0?null:document.querySelector(`#bkList li[data-i="${k}"]`); if(li){ li.innerHTML=bkRow(BK.p.list[k],k); bkHalf(k); } } const f=document.querySelector(`#bkList li[data-i="${i}"] .co-row`); if(f) f.focus({preventScroll:true}); }
+});
+document.addEventListener('change',e=>{
+  if(e.target.id==='bkFile'){ bkTake(e.target.files[0]); return; }
+  const a=e.target.dataset&&e.target.dataset.bk; if(!a||!BK) return; const i=Number(e.target.dataset.i), g=BK.p.list[i], on=g&&BK.on.get(g.key);
+  if(a==='all'){ on.clear(); if(e.target.checked) for(const j of g.rows.keys()) on.add(j); document.querySelectorAll(`#bkList li[data-i="${i}"] [data-bk="one"]`).forEach(c=>{ c.checked=e.target.checked; }); }
+  else if(a==='one'){ if(e.target.checked) on.add(Number(e.target.dataset.j)); else on.delete(Number(e.target.dataset.j)); }
+  else if(a==='kind'){ BK.kind[g.key]=e.target.value; const t=document.querySelector(`#bkList li[data-i="${i}"] .co-row small`); t.textContent=t.textContent.replace(/^.* · /,`${Costs.KINDS.find(x=>x.k===e.target.value).label} · `); if(!on.size) for(const j of g.rows.keys()) on.add(j); document.querySelectorAll(`#bkList li[data-i="${i}"] [data-bk="one"]`).forEach(c=>{ c.checked=on.has(Number(c.dataset.j)); }); }
+  bkHalf(i); bkSum();
+});
+document.addEventListener('input',e=>{ if(e.target.id==='bkQ'&&BK){ BK.q=e.target.value; bkList(); } });
+document.addEventListener('submit',e=>{ if(e.target.id==='bkForm'){ e.preventDefault(); bkSave(); } });
+document.addEventListener('keydown',e=>{
+  if(!BK) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); bkClose(); return; }
+  if(e.key!=='Tab') return;
+  const f=[...document.querySelectorAll('#bkBg button,#bkBg input,#bkBg select')].filter(x=>x.offsetParent!==null&&!x.disabled), at=f.indexOf(document.activeElement);
+  if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
+},true);
 // ---- the log on Expenses, for the year picked there ----
 function coRowHtml(x){
   const drive=Costs.isDrive(x), who=coName(x.c), k=drive?null:Costs.KINDS.find(q=>q.k===x.g);
@@ -15749,7 +15853,8 @@ function coDraw(){
   const box=document.getElementById('coBox'); if(!box||!DATA) return;
   const year=EXP_YEAR, y=coYear(year), mine=coData().items.filter(x=>Number(x.d.slice(0,4))===year), need=mine.filter(Costs.noReceipt), list=_coNeed&&need.length?need:mine, typing=box.contains(document.activeElement)&&document.activeElement.id==='coOdo'?document.activeElement.value:null;
   let h=`<div class="card co-card"><h3 class="co-h">Drives and costs</h3><p class="td-hint">One line when it happens. Miles count at the IRS rate of the day, and it all lands on Taxes and Year-End.</p>
-    <button type="button" class="btn co-new" data-co="new">+ Log a drive or a cost</button>`;
+    <button type="button" class="btn co-new" data-co="new">+ Log a drive or a cost</button>
+    <button type="button" class="btn ghost bk-go" data-bk="file">From a bank or card statement</button>`;
   const auto=coAuto(), monthly=auto.reduce((s,x)=>s+Costs.aMonth(x),0);
   if(auto.length&&year>=Number(isoToday().slice(0,4))) h+=`<div class="co-need"><span>${auto.length} cost${auto.length===1?' logs itself':'s log themselves'}, ${fmt(monthly)} a month.</span><button type="button" class="btn ghost" data-co="auto" aria-expanded="${_coAuto?'true':'false'}">${_coAuto?'Hide':'Show'}</button></div>${_coAuto?`<ul class="co-list co-autos">${auto.map(coRowHtml).join('')}</ul>`:''}`;
   if(!mine.length) h+=`<p class="td-hint">${coData().items.length?`Nothing logged in ${year}.`:'Say it the way you&rsquo;d text it: &ldquo;34 miles to Alice and back&rdquo;, &ldquo;lunch with Bo 38.50&rdquo;, &ldquo;dialer $89 every month&rdquo;.'}</p>`;
