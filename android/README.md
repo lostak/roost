@@ -11,6 +11,12 @@ Roost's own dashboard on your phone, with no Claude account or Google sign-in ne
 | Downloads | The phone's Downloads folder |
 | Claude AI summary / ask | Not available (anomaly flags still work) |
 
+## Phone numbers from the contacts
+
+Keep in touch, "Birthdays & phones", "Fill in from my contacts": Android asks once (READ_CONTACTS, for nothing else), the
+app hands names, numbers and birthdays to the page (`PhoneContacts.kt`), and the page matches them to the clients. Only
+what's saved for a client is kept; everyone else is counted and forgotten. `test/contacts.test.js`, `PhoneContactsTest.kt`.
+
 ## Your day on the home screen
 A widget with the Agenda's calls, to-dos and dates: what's late, today and the next week. A tap on a line opens it in
 Roost, **+** a new to-do. Add it with **Put on home screen** on the Agenda page (or in ⇅ Sync & data, where client names

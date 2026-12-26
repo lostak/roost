@@ -233,6 +233,18 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const dl = sh("content query --uri content://media/external/downloads --projection _display_name:mime_type");
   ok(/agenda[^\n]*\.ics, mime_type=text\/calendar/.test(dl), `the calendar file is in Downloads as a calendar file (${dl.trim().slice(0, 200)})`);
   for (let i = 0; i < 3 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
+  // Numbers from the phone's own contacts: Android asks, the clients among them are found, only what's saved is kept
+  const noNum = await page.evaluate(() => tcData().clients.filter(c => !c.phone && !c.b).slice(0, 2).map(c => ({ id: c.id, name: c.name })));
+  [[noNum[0].name, '3035550171', '1950-04-05'], [noNum[1].name, '3035550172', ''], ['Zed Plumber', '3035550173', '']].forEach(([name, tel, b]) => {
+    const C = 'content://com.android.contacts', q = t => `'${t}'`;
+    sh(`content insert --uri ${C}/raw_contacts --bind account_type:n: --bind account_name:n:`);
+    const id = Math.max(...[...sh(`content query --uri ${C}/raw_contacts --projection _id`).matchAll(/_id=(\d+)/g)].map(x => +x[1])), add = (type, ...v) => sh(`content insert --uri ${C}/data --bind raw_contact_id:i:${id} --bind mimetype:s:vnd.android.cursor.item/${type} ${v.map(x => '--bind ' + q(x)).join(' ')}`);
+    add('name', 'data1:s:' + name); add('phone_v2', 'data1:s:' + tel, 'data2:i:2'); if (b) add('contact_event', 'data1:s:' + b, 'data2:i:3');
+  });
+  await page.evaluate(() => { gotoView('touch'); window.scrollTo(0, 0); }); await wait(800); await tap('#tcPasteBtn'); await wait(700); await tap('#tcCtBtn');
+  ok(await tapText(/^allow$/i, 20000), 'Roost asks before it reads the contacts'); ok(await until(() => page.evaluate(() => document.querySelectorAll('#tcPvList input:checked').length === 2), 20000), 'and finds the clients among them'); shot('t-1-contacts');
+  ok(await page.evaluate(() => /1 contact not a client/i.test(document.getElementById('tcPvSum').textContent) && !/Zed/.test(document.getElementById('tcPvList').textContent)), 'someone who is not a client is only counted');
+  await tap('#tcPvSave'); ok(await until(() => page.evaluate(w => { const c = i => tcData().clients.find(x => x.id === w[i].id); return c(0).phone === '3035550171' && c(0).b === '04-05' && c(1).phone === '3035550172'; }, noNum), 15000), 'their numbers and the birthday are saved'); await wait(800); shot('t-2-saved');
   // "Your day" on the home screen: put there from Agenda, the day's lines on it, each a tap from its place, + for a new to-do
   const home = async () => { sh('input keyevent KEYCODE_HOME'); await wait(2500); await calm(); }, words = () => nodes().map(k => k.text).filter(Boolean);
   const inRoost = () => until(() => front().includes(PKG), 15000), tdHas = v => until(() => page.evaluate(x => { const i = document.getElementById('tdIn'); return !!i && (x == null ? !i.value : i.value.includes(x)); }, v), 15000);
@@ -276,8 +288,9 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await until(() => sh(`run-as ${PKG} ls cache/updates`).includes(`Roost-${pub}.apk`), 90000); await wait(2000);
   ok(version() === 1, 'the new version waits while Roost is on screen'); sh('input keyevent KEYCODE_HOME');
   ok(await until(() => version() === pub, 90000), `then it updates by itself with no taps (now ${version()})`);
-  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(4000); shot('u-after');
-  ok(front().includes(PKG), 'and the updated Roost opens');
+  // Android stops the old one a moment after the new version number shows: opened in that same moment it goes with it
+  await wait(3000); sh('logcat -c'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(6000); shot('u-after');
+  ok(front().includes(PKG) && !new RegExp('Process: ' + PKG.replace(/\./g, '\\.')).test(sh('logcat -d -s AndroidRuntime:E')), 'and the updated Roost opens');
 
   console.log(`phone-check: ${n - bad} of ${n} passed`);
   process.exit(bad ? 1 : 0);

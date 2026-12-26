@@ -64,6 +64,18 @@ class MainActivity : AppCompatActivity() {
         fileCallback?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
         fileCallback = null
     }
+    private var contactsCb: String? = null
+    @Volatile private var contacts = "[]"
+    private val askContacts = registerForActivityResult(ActivityResultContracts.RequestPermission()) { yes ->
+        val cb = contactsCb ?: return@registerForActivityResult
+        contactsCb = null
+        if (yes) readContacts(cb) else done(cb, "no")
+    }
+    private fun done(cb: String, result: String) = js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(result)})")
+    private fun readContacts(cb: String) { Thread {
+        val r = try { contacts = PhoneContacts.read(contentResolver); "ok" } catch (e: Exception) { e.message ?: "error" }
+        done(cb, r)
+    }.start() }
     private var syncPickCb: String? = null
     private val pickSync = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val cb = syncPickCb ?: return@registerForActivityResult
@@ -280,6 +292,12 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread { try { printPage(title) } catch (_: Exception) { js("window.__roostPrinted && window.__roostPrinted()") } }
             return "ok"
         }
+        /** The phone's contacts for Keep in touch: "ok" and then takeContacts(), or "no" without permission. */
+        @JavascriptInterface fun contacts(cb: String) = runOnUiThread {
+            if (checkSelfPermission(android.Manifest.permission.READ_CONTACTS) == android.content.pm.PackageManager.PERMISSION_GRANTED) readContacts(cb)
+            else { contactsCb = cb; askContacts.launch(android.Manifest.permission.READ_CONTACTS) }
+        }
+        @JavascriptInterface fun takeContacts(): String = contacts.also { contacts = "[]" }
         @JavascriptInterface fun syncFileInfo(): String? = syncInfo()
         @JavascriptInterface fun fetchDesktopSync(cb: String) {
             Thread { val r = fetchDesktop(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()

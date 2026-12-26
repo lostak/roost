@@ -10,7 +10,7 @@ const { bigBook } = require('./big-book.js');
 const ROOT = path.join(__dirname, '..', '..');
 const HISTAK = fs.existsSync(path.join(ROOT, 'app.css'));
 const PARSE_VERSION = +(/const PARSE_VERSION = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8'))[1]);
-const PORT = 7600 + Math.floor(Math.random() * 300), AT = `http://127.0.0.1:${PORT}`;
+const PORT = 20000 + process.pid % 12000, AT = `http://127.0.0.1:${PORT}`;
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'realapp-'));
 const BOOK = bigBook({ clients: 60, weeks: 40 });
 let child = null, cookie = '';

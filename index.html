@@ -700,7 +700,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .t6-m b.zero{color:var(--on-surface-var);font-weight:500}
 .t6-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
 .t6-m small.yr{font-weight:700;color:var(--on-surface)}
-.t6-m.now .t6-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.t6-m.now .t6-m-bar{outline:2px solid var(--accent-2);outline-offset:1px}
 .t6-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12.5px;color:var(--on-surface-var)}
 .t6-legend span{display:inline-flex;align-items:center;gap:6px}
 .t6-sw{display:inline-block;width:18px;height:7px;border-radius:4px;background:var(--primary)}
@@ -767,7 +767,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .pl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
 .pl-chip{font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:16px;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-chip.on{background:var(--primary);border-color:var(--primary);color:var(--primary-c)}
-.pl-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.pl-chip:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .pl-lines{list-style:none;margin:0;padding:0}
 .pl-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:9px 0;border-top:1px solid var(--outline-var)}
 .pl-line:first-child{border-top:none}
@@ -779,7 +779,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .pl-step .numbox{width:64px;text-align:center;padding:7px 4px;font-variant-numeric:tabular-nums}
 .pl-step button{font-family:inherit;width:32px;height:32px;border-radius:50%;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);font-size:17px;line-height:1;cursor:pointer;padding:0}
 .pl-step button:hover{background:var(--surface-3)}
-.pl-step button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.pl-step button:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
 .pl-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;margin:12px 0 4px}
 .pl-pay{margin:10px 0 4px;border:1px solid var(--outline-var);border-radius:14px;padding:0 14px}
 .pl-pay summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:600;color:var(--on-surface)}
@@ -946,7 +946,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .pq-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
 .pq-m small.yr{font-weight:700;color:var(--on-surface)}
 .pq-m em{font-style:normal;font-size:10.5px;color:var(--on-surface-var);white-space:nowrap}
-.pq-m.now .pq-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.pq-m.now .pq-m-bar{outline:2px solid var(--accent-2);outline-offset:1px}
 .pq-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:12.5px;color:var(--on-surface-var)}
 .pq-legend span{display:inline-flex;align-items:center;gap:6px}
 .pq-sw{display:inline-block;width:12px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--primary) 30%,var(--surface-3))}
@@ -1414,9 +1414,20 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 #tcPasteCard[hidden],#tcFormCard[hidden],#tcPreview[hidden],#tcTools [hidden]{display:none}
 #tcPasteCard h3,#tcFormCard h3{margin:0 0 8px}
 .tc-paste{width:100%;min-height:120px;resize:vertical;font-family:'Roboto Mono',ui-monospace,monospace;font-size:13px;line-height:1.5}
+.tc-src{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.tc-src [hidden]{display:none}
+.tc-src .hint{flex:1 1 100%;margin:0}
+.tc-file{position:relative;cursor:pointer}
+.tc-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.tc-file:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+.ct-on{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.ct-on input{width:18px;height:18px;accent-color:var(--primary);margin:0}
+.ls-nums{margin:8px 0 0}
 .tc-pv-sum{margin:12px 0 8px;font-size:13.5px;line-height:1.5}
 .tc-pv{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;border-top:1px solid var(--outline-var)}
-.tc-pv li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 88px minmax(0,.9fr);gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--outline-var);font-size:12.5px}
+.ct-found #tcPasteForm,.ct-found>.hint{display:none}   /* what was found in the contacts stands alone, not under the box for a pasted list */
+.ct-found .tc-pv{max-height:min(460px,52vh)}
+.tc-pv li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 168px minmax(0,.9fr);gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--outline-var);font-size:12.5px}
 .tc-pv li > *{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc-pv li small{color:var(--on-surface-var)}
 .tc-pv li b{font-weight:600}
@@ -1481,7 +1492,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-m b.zero{color:var(--on-surface-var);font-weight:500}
 .tc-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
 .tc-m small.yr{font-weight:700;color:var(--on-surface)}
-.tc-m.now .tc-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.tc-m.now .tc-m-bar{outline:2px solid var(--accent-2);outline-offset:1px}
 .tc-sw{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--primary)}
 .tc-sw.a{background:var(--gold)}
 .tc-tpl{display:grid;gap:12px;margin-top:8px}
@@ -1542,7 +1553,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .wel-sectlab.fold-tog::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
 .wel-sectlab.fold-tog[aria-expanded="false"]::after{transform:rotate(-45deg)}
 .wel-sectlab.fold-tog[hidden]{display:none}
-.wel-sectlab.fold-tog:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.wel-sectlab.fold-tog:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .card.wel-fold > :not(.rh-head):not(.rh-top){display:none!important}
 .card.wel-fold .rh-top{margin-bottom:0}
 @media(prefers-reduced-motion:reduce){.wel-sectlab.fold-tog::after{transition:none}}
@@ -1929,7 +1940,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .ye-in span{display:none;font-size:12px;color:var(--on-surface-var)}
 .ye-in input{width:100%;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;text-align:right;padding:7px 10px;border-radius:10px;
   border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface)}
-.ye-in input:focus{outline:2px solid var(--primary);outline-offset:0;border-color:transparent}
+.ye-in input:focus{outline:2px solid var(--accent-2);outline-offset:0;border-color:transparent}
 .ye-res{font-size:13px;line-height:1.5;padding-top:6px}
 .ye-res small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:2px}
 .ye-tag{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -5129,8 +5140,10 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays are yours to add (paste a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
         <div class="kpis" id="tcKpis"></div>
         <div class="card chart-card" id="tcPasteCard" hidden>
-          <h3>Add birthdays and phone numbers from a list</h3>
-          <p class="hint">One client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
+          <h3>Add birthdays and phone numbers</h3>
+          <div class="tc-src"><button class="btn tonal" type="button" id="tcCtBtn" data-act="contacts" hidden>Fill in from my contacts</button><label class="btn ghost tc-file"><input type="file" id="tcCtFile" accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/comma-separated-values,text/plain"> Contacts file</label>
+            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.</p></div>
+          <p class="hint">Or paste a list, one client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
           <form id="tcPasteForm" novalidate>
             <label class="dp-field dp-wide"><span>Names, birthdays and phone numbers</span><textarea id="tcPasteIn" class="numbox tc-paste" rows="6" maxlength="200000" autocomplete="off" placeholder="Sample, Alice    03/14/1951    (303) 555-0123"></textarea></label>
             <div class="dp-form-acts"><button class="btn" type="submit">Check the list</button><button class="btn ghost" type="button" data-act="cancel-paste">Cancel</button><p class="dp-msg" id="tcPasteMsg" role="status"></p></div>
@@ -13455,12 +13468,13 @@ function tcPreviewHtml(P){
 }
 function tcOpenPaste(){
   _tcPaste=null; const card=$('#tcPasteCard'); if(!card) return;
-  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay('');
+  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay(''); $('#tcCtBtn').hidden=!ctCan(); $('#tcCtFile').value=''; card.classList.remove('ct-found');
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>{ const t=$('#tcPasteIn'); if(t) t.focus(); },30);
+  setTimeout(()=>{ const t=ctCan()?$('#tcCtBtn'):$('#tcPasteIn'); if(t) t.focus(); },30);
 }
 function tcClosePaste(){ _tcPaste=null; const c=$('#tcPasteCard'); if(c) c.hidden=true; const t=$('#tcPasteIn'); if(t) t.value=''; tcPasteSay(''); }
 function tcCheckPaste(){
+  $('#tcPasteCard').classList.remove('ct-found');
   const text=$('#tcPasteIn').value;
   if(!text.trim()){ tcPasteSay('Paste the names and birthdays first.',true); $('#tcPasteIn').focus(); return; }
   _tcPaste=tcParseList(text,tcData());
@@ -13471,12 +13485,137 @@ function tcCheckPaste(){
 }
 async function tcSavePaste(){
   const P=_tcPaste; if(!P) return;
-  const keep=P.rows.filter(r=>r.st==='add'||r.st==='change'); if(!keep.length) return;
+  const keep=P.rows.filter(r=>(r.st==='add'||r.st==='change')&&!r.off); if(!keep.length) return;
   // only what a line has is sent (a line with a number alone keeps the birthday on file); Undo puts each back
   const one=(r,b,p)=>{ const x={id:r.cid}; if(r.b) x.b=b; if(r.p) x.p=p; return x; };
   const list=keep.map(r=>one(r,r.b,r.p)), undo=keep.map(r=>one(r,r.prev||'',r.prevP||''));
   const j=await tcPost({action:'birthdays',list},`${tcPvWhat(P)} saved.`.replace(/^./,c=>c.toUpperCase()),()=>tcPost({action:'birthdays',list:undo},'Undone.'),m=>tcPasteSay(m,true));
   if(j) tcClosePaste();
+}
+
+// ---- the same from your own contacts, or a contacts file (Google, iPhone, Outlook): matched here on the page, and only
+// what's saved for a client leaves it. Fills in what's missing; a number or birthday already on file stays as it is. ----
+function ctBday(s){
+  const t=String(s||'').trim(), x=/^(?:\d{4}|--?)-?(\d{2})-?(\d{2})(?!\d)/.exec(t);
+  if(x) return tcMDok(+x[1],+x[2])?x[1]+'-'+x[2]:null;
+  return tcParseDate(t).b;
+}
+// A person as the sources give them -> {name, tels:[10 digits, a mobile first], b:'MM-DD' or null}.
+function ctPerson(name,tels,b){
+  const t=(tels||[]).map(x=>({d:tcPhoneDigits(x.t),m:!!x.m})).filter(x=>x.d).sort((a,c)=>c.m-a.m).map(x=>x.d);
+  return {name:tcTidyName(name||''),tels:[...new Set(t)],b:b?ctBday(b):null};
+}
+function ctQp(s){ // quoted-printable, as older Android phones write it, in UTF-8
+  const by=[]; const t=s.replace(/=\r?\n/g,'');
+  for(let i=0;i<t.length;i++){ if(t[i]==='='&&/^[0-9A-F]{2}$/i.test(t.substr(i+1,2))){ by.push(parseInt(t.substr(i+1,2),16)); i+=2; } else by.push(...new TextEncoder().encode(t[i])); }
+  return new TextDecoder().decode(new Uint8Array(by));
+}
+function ctVcf(text){
+  const out=[]; let c=null;
+  const lines=String(text).replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').replace(/(ENCODING=QUOTED-PRINTABLE[^\n]*)((?:=\n[^\n]*)+)/gi,m=>m.replace(/=\n/g,'')).split('\n');
+  for(const l of lines){
+    const i=l.indexOf(':'); if(i<0) continue;
+    const head=l.slice(0,i).toUpperCase().split(';'), k=head[0].replace(/^[^.]*\./,''); let v=l.slice(i+1);
+    if(k==='BEGIN'){ c={fn:'',n:'',tels:[],b:''}; continue; }
+    if(!c) continue;
+    if(k==='END'){ out.push(ctPerson(c.fn||c.n,c.tels,c.b)); c=null; continue; }
+    if(head.some(h=>h.includes('QUOTED-PRINTABLE'))) v=ctQp(v);
+    const un=x=>x.replace(/\\n/gi,' ').replace(/\\(.)/g,'$1').trim();
+    if(k==='FN') c.fn=un(v);
+    else if(k==='N'){ const p=v.split(/(?<!\\);/).map(un); c.n=[p[1],p[2],p[0]].filter(Boolean).join(' '); }
+    else if(k==='TEL') c.tels.push({t:un(v).replace(/^tel:/i,''),m:/CELL|MOBILE|IPHONE/.test(head.slice(1).join(';'))});
+    else if(k==='BDAY') c.b=un(v);
+  }
+  return out;
+}
+function ctCells(text){
+  const rows=[], first=text.slice(0,(text.indexOf('\n')+1)||text.length), sep=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  let r=[], v='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ v+='"'; i++; } else q=false; } else v+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===sep){ r.push(v); v=''; }
+    else if(ch==='\n'){ r.push(v); rows.push(r); r=[]; v=''; }
+    else if(ch!=='\r') v+=ch; }
+  if(v||r.length){ r.push(v); rows.push(r); }
+  return rows;
+}
+// A spreadsheet of contacts, by its column names; null when it isn't one (then it's read as a pasted list).
+function ctCsv(text){
+  const rows=ctCells(String(text)), H=(rows[0]||[]).map(h=>h.trim().toLowerCase()), at=re=>H.findIndex(h=>re.test(h));
+  const full=at(/^(full |display |client |file as)?name$|^(client|contact|file as|member)$/), gi=at(/^(first|given)[ _]?name$/), mi=at(/^(middle|additional)[ _]?name$/), fa=at(/^(last|family)[ _]?name$|^surname$/);
+  const tel=H.map((h,i)=>/phone|mobile|cell|^tel/.test(h)&&!/type|label|ext|fax|pager|telex|tty/.test(h)?i:-1).filter(i=>i>=0), bd=at(/birth|^dob$|^bday$/);
+  if(rows.length<2||(full<0&&(gi<0||fa<0))||(!tel.length&&bd<0)) return null;
+  const kind=i=>{ const x=/^(phone \d+)/.exec(H[i]), k=x?H.findIndex(h=>h.startsWith(x[1])&&/type|label/.test(h)):-1; return r=>/mobile|cell/.test(H[i])||(k>=0&&/mobile|cell/i.test(r[k]||'')); };
+  const mob=tel.map(kind);
+  return rows.slice(1).map(r=>ctPerson([gi,mi,fa].map(i=>i<0?'':r[i]||'').join(' ').trim()||(full<0?'':r[full]),
+    tel.flatMap((i,k)=>String(r[i]||'').split(':::').map(t=>({t:t.trim(),m:mob[k](r)}))),bd<0?'':r[bd])).filter(p=>p.name);
+}
+function ctRead(text){ return /BEGIN:VCARD/i.test(text)?ctVcf(text):ctCsv(text); }
+// The clients found among them, one row each: what would be added (add), what is there already (same), another number
+// than the one on file (kept), two contacts of that name with different numbers (many). Contacts who aren't clients are only counted.
+function ctRows(people,D){
+  const ix=tcIndex(D.clients), by=new Map(); let none=0, many=0;
+  for(const p of people){
+    if(!p.tels.length&&!p.b) continue;
+    const f=tcFind(ix,p.name); if(!f.length){ none++; continue; }
+    if(f.length>1){ many++; continue; }
+    if(!by.has(f[0].id)) by.set(f[0].id,{c:f[0],ps:[]}); by.get(f[0].id).ps.push(p);
+  }
+  const rows=[];
+  for(const {c,ps} of by.values()){
+    const W=ps.filter(p=>p.tels.length), tels=W.length?W[0].tels.filter(t=>W.every(p=>p.tels.includes(t))):[], bs=[...new Set(ps.map(p=>p.b).filter(Boolean))];
+    const r={line:ps[0].name,name:ps[0].name,client:c.client,cid:c.id,prev:c.b||null,prevP:c.phone||null,b:null,p:null,st:'same'};
+    if(!c.b&&bs.length===1) r.b=bs[0];
+    if(!c.phone&&tels.length) r.p=tels[0];
+    if(r.b||r.p) r.st='add';
+    else if(!c.phone&&W.length||!c.b&&bs.length>1) r.st='many';
+    else if(c.phone&&W.length&&!W.some(p=>p.tels.includes(c.phone))){ r.st='kept'; }
+    rows.push(r);
+  }
+  rows.sort((a,b)=>a.client<b.client?-1:1);
+  const n=st=>rows.filter(r=>r.st===st).length;
+  return ctCount({ct:true,rows,none,add:n('add'),change:0,same:n('same'),kept:n('kept'),many:n('many')+many});
+}
+function ctCount(P){ const on=P.rows.filter(r=>r.st==='add'&&!r.off); P.bdays=on.filter(r=>r.b).length; P.phones=on.filter(r=>r.p).length; return P; }
+function ctHtml(P){
+  const bits=[P.add?`<b>${P.add}</b> ${P.add===1?'client':'clients'} to fill in. Untick anyone who only has the same name.`:'Nothing new for your clients in there.'], more=[];
+  if(P.same) more.push(`${P.same} already on file`);
+  if(P.kept) more.push(`${P.kept} with another number on file, left as it is`);
+  if(P.many) more.push(`${P.many} that could be more than one person, left out`);
+  if(P.none) more.push(`${P.none} ${P.none===1?'contact':'contacts'} not a client`);
+  const o={add:0,kept:1,many:2,same:3};
+  return {sum:bits.join('')+(more.length?` ${more.join(', ')}.`.replace(/^ ./,x=>x.toUpperCase()):''),
+    list:P.rows.slice().sort((a,b)=>o[a.st]-o[b.st]).slice(0,600).map(r=>`<li><span title="${esc(r.name)}">${esc(r.name)}</span><span class="tc-pv-cli">${titleize(r.client)}</span><b>${[r.b?tcMD(r.b):'',r.p?esc(tcPhoneFmt(r.p)):''].filter(Boolean).join(' &middot; ')||'&ndash;'}</b><span class="tc-pv-st">`
+      +(r.st==='add'?`<label class="ct-on"><input type="checkbox" data-ct="${esc(r.cid)}"${r.off?'':' checked'} aria-label="Save for ${titleize(r.client)}"> Save</label>`:esc({same:'Already on file',kept:'Another number on file',many:'More than one person'}[r.st]))+`</span></li>`).join('')};
+}
+function ctShow(people){
+  _tcPaste=ctRows(people,tcData()); const H=ctHtml(_tcPaste); $('#tcPasteCard').classList.add('ct-found');
+  $('#tcPvSum').innerHTML=H.sum; $('#tcPvList').innerHTML=H.list; ctSaveBtn(); $('#tcPreview').hidden=false; tcPasteSay('');
+  if($('#tcPreview').scrollIntoView) $('#tcPreview').scrollIntoView({block:'nearest'});
+}
+function ctSaveBtn(){ const P=ctCount(_tcPaste), sv=$('#tcPvSave'), w=tcPvWhat(P); sv.disabled=!w; sv.textContent=w?`Save ${w}`:'Nothing to save'; }
+// Straight from the contacts: Roost for Android reads them itself (__contacts), Chrome on a phone has you pick (Select all).
+function ctCan(){ return typeof window.__contacts==='function'||!!(navigator.contacts&&navigator.contacts.select&&window.isSecureContext); }
+async function ctPick(){
+  if(typeof window.__contacts==='function') return (await window.__contacts()).map(x=>ctPerson(x.name,x.tels,x.b));
+  return (await navigator.contacts.select(['name','tel'],{multiple:true})).map(x=>ctPerson((x.name||[])[0],(x.tel||[]).map(t=>({t})),''));
+}
+async function ctFromContacts(){
+  tcPasteSay('Reading your contacts…');
+  let l; try{ l=await ctPick(); }catch(e){ tcPasteSay(e&&e.say||'Your contacts couldn’t be read. A contacts file works too.',true); return; }
+  if(!l.length){ tcPasteSay(''); return; }
+  ctShow(l);
+}
+async function ctFromFile(f){
+  if(!f) return; if(f.size>30e6){ tcPasteSay('That file is too big for a list of contacts.',true); return; }
+  const by=new Uint8Array(await f.arrayBuffer()); let t;
+  if((by[0]===0xFF&&by[1]===0xFE)||(by[0]===0xFE&&by[1]===0xFF)) t=new TextDecoder(by[0]===0xFF?'utf-16le':'utf-16be').decode(by);
+  else try{ t=new TextDecoder('utf-8',{fatal:true}).decode(by); }catch(e){ t=new TextDecoder('windows-1252').decode(by); }
+  if(/\u0000/.test(t)){ tcPasteSay('Pick a .vcf or .csv file. From Excel, save the list as CSV first.',true); return; }
+  const l=ctRead(t.replace(/^\ufeff/,''));
+  if(l) return ctShow(l);
+  $('#tcPasteIn').value=t.slice(0,200000); tcCheckPaste();   // a plain list of names, birthdays and numbers
 }
 
 // ---- one client's birthday and phone number ----
@@ -13735,6 +13874,7 @@ function tcClick(e){
   const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
   const act=b.dataset.act, D=tcData();
   if(act==='paste') return tcOpenPaste();
+  if(act==='contacts') return ctFromContacts();
   if(act==='cancel-paste') return tcClosePaste();
   if(act==='save-paste') return tcSavePaste();
   if(act==='print') return printPage();
@@ -13756,6 +13896,8 @@ function tcClick(e){
 function tcChange(e){
   if(e.target.id==='tcWin'){ _tcWin=Number(e.target.value)||30; _tcAll=false; renderTouch(); return; }
   if(e.target.id==='tcMonth'){ tcFillDays(); return; }
+  if(e.target.id==='tcCtFile'){ ctFromFile(e.target.files[0]); return; }
+  if(e.target.dataset.ct){ const r=_tcPaste&&_tcPaste.rows.find(x=>x.cid===e.target.dataset.ct); if(r){ r.off=!e.target.checked; ctSaveBtn(); } return; }
   const s=e.target.closest('select[data-act]'); if(!s||!s.value) return;
   const D=tcData(), via=s.value; s.value='';
   if(s.dataset.act==='mark'){ const o=(D.upcoming||[]).find(x=>x.id===s.dataset.id); if(o) tcMark(o,via); return; }
@@ -15204,7 +15346,7 @@ function lsOneHtml(l,D){
   const w=lsWork(l), q=apToks(_lsQ), rows=w.rows.filter(r=>r.status===_lsShow&&(!q.length||q.every(x=>apToks(r.p.name).some(y=>y.startsWith(x))))), shown=_lsAll?rows:rows.slice(0,LS_MAX), n=w.rows.length;
   const none=_lsQ?'No one by that name here.':!n?'No one in your book fits these rules today. Someone who starts to fit joins the list.':{call:'No one left to call today.',wait:'No one waiting for a day.',done:'No one yet. Reached and not interested land here.'}[_lsShow];
   return `<div class="card chart-card ls-one"><div class="ls-top"><h3 id="lsName">${esc(l.n)}</h3><button type="button" class="btn ghost" data-ls="edit">Change</button></div>
-    <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>
+    <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>${w.no_phone?'<button type="button" class="btn ghost ls-nums" data-ls="numbers">Add phone numbers</button>':''}
     ${w.asked?`<p class="ls-warn"><b>${w.asked===1?'1 of them':`${w.asked} of them`} left a Medicare Advantage or Part D plan.</b> Medicare rules don&rsquo;t allow a call to someone who left unless they asked for it.</p>`:''}
     <div class="nc-tools"><div class="seg" id="lsShow" role="group" aria-label="Which part of the list to show">${[['call','To call'],['wait','Waiting'],['done','Done']].map(([k,t])=>`<button type="button" data-ls="show" data-k="${k}" class="${k===_lsShow?'on':''}" aria-pressed="${k===_lsShow}">${t} ${w[k]}</button>`).join('')}</div><input id="lsFind" class="numbox" type="search" autocomplete="off" placeholder="Find a person" aria-label="Find a person"${n<8?' hidden':''}></div>
     <p class="hint">${rows.length?LS_HINT[_lsShow]:''}</p>
@@ -15404,6 +15546,7 @@ document.addEventListener('click',e=>{
   else if(a==='labels') lsLabels(b.dataset.id);
   else if(a==='csv') lsCsv();
   else if(a==='print'){ _lsAll=true; renderLists(); window.print(); }
+  else if(a==='numbers'){ gotoView('touch'); tcOpenPaste(); }
   else if(a==='again') lsPost({action:'again',id:_lsId},'Everyone is back to call.',()=>lsPost({action:'undo'},'Undone.'));
   else if(a==='close') lsClose();
   else if(LSE){

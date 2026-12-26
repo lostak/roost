@@ -88,6 +88,13 @@
   function nativeAsync(method, arg) {
     return new Promise(function (resolve) { var id = 'c' + (++cbN); cbs[id] = resolve; if (arg === undefined) B[method](id); else B[method](id, arg); });
   }
+  // Names, numbers and birthdays in the phone's contacts, read only when asked for on Keep in touch (Android asks first).
+  if (B.contacts) window.__contacts = async function () {
+    var r = await nativeAsync('contacts');
+    if (r === 'no') { var e = new Error('no'); e.say = 'Roost may not read your contacts. Allow it in Android’s settings for Roost (Permissions, Contacts), or use a contacts file.'; throw e; }
+    if (r !== 'ok') throw new Error(r);
+    return JSON.parse(B.takeContacts());
+  };
   // This phone's changes, to Roost on the desktop: { status, answer } or { error } (mobile-runtime.js sends them).
   if (B.sendDesktop) AInfo.send = async function (o) {
     try { var r = JSON.parse(await nativeAsync('sendDesktop', JSON.stringify(o))); if (r.answer) { try { r.answer = JSON.parse(r.answer); } catch (e) { r.answer = {}; } } return r; }
