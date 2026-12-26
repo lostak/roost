@@ -1410,6 +1410,19 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-new{width:100%;margin:12px 0;min-height:52px;justify-content:center;font-size:16px}
 .co-again{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .co-again .btn{min-height:44px;max-width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-rec{width:100%;min-height:48px;margin-top:10px;justify-content:center}
+#coAllow{width:100%;min-height:44px;justify-content:center}
+.co-rec[hidden],#coAllow[hidden],.co-strip[hidden]{display:none}
+.co-strip{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--surface,var(--bg));color:var(--on-surface);border:1px solid var(--outline-var);border-left:5px solid var(--primary)}
+.co-strip .btn{min-height:44px;flex:none}
+.co-going{flex:1;min-width:0;line-height:1.3}
+.co-going b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.co-going small{font-size:13px;opacity:.8}
+.co-dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--outline-var)}
+.co-dot.on{background:var(--primary);animation:co-on 2s ease-in-out infinite}
+@keyframes co-on{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.co-dot.on{animation:none}}
+@media print{.co-strip{display:none}}
 .co-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0 0;padding:0}
 .co-sum div{min-width:0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--primary) 8%,transparent)}
 .co-sum dt{font-size:12.5px;color:var(--on-surface-var)}
@@ -3218,6 +3231,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
   </nav>
   <main class="main">
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
+    <div class="co-strip" id="coDrive" role="status" hidden></div>
     <div class="rangebar" id="rangeBar" style="display:none" role="group" aria-label="Time range for the graphs">
       <span class="rb-lbl">Time range</span>
       <input type="date" id="rangeFrom" onchange="onRangeChange()" class="sel" aria-label="From">
@@ -5868,6 +5882,7 @@ function render(){
   checkQuality();
   checkSettings();
   checkUnread();
+  coDriveDraw();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
     : 'No statements yet')+(d.statement_count?`<br>updated ${d.generated.replace('T',' ')}`:'');
@@ -15321,33 +15336,38 @@ function coSync(){
   put(g('coDate'),r.date); put(g('coNum'),r.drive?r.miles||'':r.amount||''); g('coNumL').textContent=r.drive?'Miles':'Amount $';
   g('coWhyL').hidden=!r.drive; g('coKindL').hidden=!!r.drive; put(g('coWhy'),Costs.placeOf(r.why,coName(r.cid))); put(g('coKind'),r.kind||'other');
   g('coRecL').hidden=!!r.drive; g('coRec').checked=!!r.receipt;
-  const blank=!CO.item&&!CO.typed.trim(), again=g('coAgainBox'); if(again) again.hidden=!blank;
+  const blank=!CO.item&&!CO.typed.trim(), again=g('coAgainBox'); if(again) again.hidden=!(blank||CO.drive&&!r.where); if(g('coRecord')) g('coRecord').hidden=!blank;
   g('coMore').hidden=blank; if(blank) g('coRecL').hidden=true;   // nothing to correct yet
   return r;
 }
 function coErr(m){ const e=document.getElementById('coErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
-function coAgainHtml(){
-  return Costs.often(coData().items,isoToday(),3).filter(x=>!x.c||coName(x.c)).map(x=>`<button type="button" class="btn ghost" data-co="again" data-m="${x.m}" data-c="${x.c||''}" data-k="${coData().items.find(i=>i.m===x.m&&i.t===x.t&&(i.c||null)===x.c).id}">${esc(Costs.fmtMiles(x.m))} to ${esc(Costs.placeOf(x.t,coName(x.c)).replace(/^(The|A|An|My)\b/,w=>w.toLowerCase()))}</button>`).join('');
+function coOffers(){ return Costs.offer(coData().items,tdData(),isoToday(),3).filter(x=>!x.c||coName(x.c)); }
+function coPlace(x){ return Costs.placeOf(x.t,coName(x.c)).replace(/^(The|A|An|My)\b/,w=>w.toLowerCase()); }
+function coAgainHtml(d){
+  return coOffers().map((x,i)=>`<button type="button" class="btn ghost" data-co="again" data-i="${i}">${d||!x.m?'To ':`${esc(Costs.fmtMiles(x.m))} to `}${esc(coPlace(x))}</button>`).join('');
 }
-// The box: { id } changes one; { client } is for that client; { text } starts it off.
+// The box: { id } changes one; { client } is for that client; { text } starts it off; { drive } is one that was recorded.
 function coOpen(o){
   o=o||{};
   const it=o.id?coItem(o.id):null; if(o.id&&!it) return;
   const cid=o.client?Todos.clientId(o.client):null, drive=it&&Costs.isDrive(it), name=o.client?Todos.plainName(o.client):'';
   coClose();
-  CO={item:it,cid,name,fixed:!!cid,typed:it?Costs.placeOf(it.t,coName(it.c)):o.text||'',over:{},pick:null,noClient:false,back:document.activeElement};
-  const again=it||cid?'':coAgainHtml();
+  const rec=o.drive||null, metered=!!rec&&rec.miles>0;
+  CO={item:it,cid,name,drive:rec,fixed:!!cid,typed:it?Costs.placeOf(it.t,coName(it.c)):metered?`${rec.miles} miles to `:o.text||'',over:rec?{date:coDriveDay(rec)}:{},pick:null,noClient:false,back:document.activeElement};
+  const again=it||cid?'':coAgainHtml(metered);
   const bg=document.createElement('div'); bg.id='coBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','coTitle');
   bg.innerHTML=`<form class="td-card" id="coForm" novalidate autocomplete="off">
     <div class="td-top"><h3 id="coTitle">${it?(drive?'Change this drive':'Change this cost'):name?`Drive or cost for ${esc(name)}`:'Log a drive or a cost'}</h3><button type="button" class="btn ghost td-close" data-co="close" aria-label="Close">&#10005;</button></div>
     <input id="coIn" class="td-in" type="text" maxlength="200" aria-label="${it?(drive?'Where you went':'What it was for'):'What it was: miles and where to, or what it cost'}" aria-describedby="coRead" enterkeyhint="done" placeholder="${it?'':name?'34 miles and back':'34 miles to Alice and back'}">
     <div id="coRead" aria-live="polite"></div>
-    ${again?`<div id="coAgainBox"><p class="td-hint">One you make often:</p><div class="co-again">${again}</div></div>`:''}
+    ${metered&&rec.gap?`<p class="td-hint">${tdApp()} lost sight of the way for a while and counted the straight line, so check the miles.</p>`:rec&&!metered?`<p class="td-hint">${tdApp()} didn&rsquo;t see the phone move. If you did drive, type the miles.</p>`:''}
+    ${again?`<div id="coAgainBox"><p class="td-hint">${metered?'Where to?':'With one tap:'}</p><div class="co-again">${again}</div></div>`:''}
+    ${!it&&!rec&&!coDrive()&&coWheel().can()?'<button type="button" class="btn tonal co-rec" id="coRecord" data-co="record">Record a drive as you go</button><button type="button" class="btn ghost" id="coAllow" data-co="allow" hidden>Open the phone&rsquo;s settings</button>':''}
     <div class="td-days co-two" role="group" aria-label="The day"><button type="button" class="btn ghost" data-co="day" data-day="today">Today</button><button type="button" class="btn ghost" data-co="day" data-day="yesterday">Yesterday</button></div>
     <div class="td-more" id="coMore"><label><span id="coNumL">Miles</span><input id="coNum" type="text" inputmode="decimal" autocomplete="off"></label><label><span>Day</span><input id="coDate" type="date" max="${isoToday()}"></label><label id="coWhyL"><span>What for</span><input id="coWhy" type="text" maxlength="120" list="coWhys"><datalist id="coWhys">${Costs.WHYS.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist></label><label id="coKindL" hidden><span>Kind</span><select id="coKind">${Costs.KINDS.map(k=>`<option value="${k.k}">${esc(k.label)}</option>`).join('')}</select></label></div>
     <label class="co-check" id="coRecL" hidden><input type="checkbox" id="coRec"><span>I have the receipt <small class="td-hint">(the IRS wants one from &#36;${Costs.RECEIPT_FROM} on, and for every hotel)</small></span></label>
     <p class="td-err" id="coErr" role="alert" hidden></p>
-    <div class="td-acts">${it?'<button type="button" class="btn ghost" data-co="delete">Delete</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Log it'}</button></div>
+    <div class="td-acts">${it?'<button type="button" class="btn ghost" data-co="delete">Delete</button>':rec?'<button type="button" class="btn ghost" data-co="drop">Don&rsquo;t log it</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Log it'}</button></div>
   </form>`;
   document.body.appendChild(bg);
   const i=document.getElementById('coIn'); i.value=CO.typed; coSync(); i.focus({preventScroll:true});
@@ -15396,12 +15416,54 @@ async function coSave(){
   const more=r.both?[{action:'cost',date:r.date,amount:r.both.amount,kind:r.both.kind,text:r.both.text,cid:r.cid||''}]:[];
   const said=r.drive?`Logged: ${Costs.fmtMiles(r.miles)}, ${fmt(Costs.worth({d:r.date,m:r.miles}))}${r.both?` and ${fmt(r.both.amount)}`:''}.`:`Logged: ${fmt(r.amount)}, ${Costs.KINDS.find(k=>k.k===r.kind).label}.`;
   const was=EXP_YEAR; EXP_YEAR=Number(r.date.slice(0,4));   // the year on screen is the one just added to
-  if(await coPost(Object.assign({action:r.drive?'drive':'cost'},f),said,coTake,more)) coClose(); else EXP_YEAR=was;
+  if(await coPost(Object.assign({action:r.drive?'drive':'cost'},f),said,coTake,more)){ if(CO&&CO.drive) coDriveDone(); coClose(); } else EXP_YEAR=was;
 }
 async function coDelete(){
   if(!CO||!CO.item) return; const id=CO.item.id, was=Object.assign({},CO.item); delete was.id;
   if(await coPost({action:'delete',id},'Deleted.',()=>coPost({action:'restore',id,item:was},'Back in the log.'))) coClose();
 }
+// A drive measured on the way. Roost on Android counts with the screen off too (window.RoostDrive, DriveService.kt); a
+// browser counts while the page is on screen, so it keeps the screen on. What's counted waits in the strip at the top of
+// every page until it's logged. Only the miles are kept, never the way.
+let _coMeter=null, _coBack=null, _coDrawn='';
+const CO_WEB={
+  can:()=>matchMedia('(pointer:coarse)').matches&&window.isSecureContext&&'geolocation' in navigator,
+  save(){ const m=_coMeter; try{ if(m) localStorage.setItem(keptName('drive'),JSON.stringify({from:m.s.from,m:m.s.m,moved:m.s.moved,gap:m.s.gap,on:m.on})); else localStorage.removeItem(keptName('drive')); }catch(e){} },
+  load(){ if(_coMeter) return; const k=kept('drive'); if(!(k.from>0)) return;   // the page was closed on the way: what was driven meanwhile isn't in it
+    _coMeter={s:Object.assign(Costs.driveNew(k.from),{m:Number(k.m)||0,moved:k.moved||k.from,gap:!!(k.gap||k.on)}),on:!!k.on}; if(k.on) CO_WEB.watch(); },
+  watch(){ const m=_coMeter; if(m.id!=null) return;
+    m.id=navigator.geolocation.watchPosition(p=>{ if(m.first){ m.first('ok'); m.first=null; } Costs.driveFix(m.s,{t:p.timestamp,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}); CO_WEB.save(); coDriveDraw(); },
+      e=>{ if(m.first&&e.code===1){ m.first('no'); m.first=null; } },{enableHighAccuracy:true,maximumAge:0});
+    CO_WEB.awake(); },
+  awake(){ if(_coMeter&&_coMeter.on&&!document.hidden&&navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ if(_coMeter&&_coMeter.on) _coMeter.lock=l; else l.release(); }).catch(()=>{}); },
+  // allowed or not is known once the browser has asked; the first reading may take longer than anyone waits
+  start(){ const m=_coMeter={s:Costs.driveNew(Date.now()),on:true};
+    return new Promise(ok=>{ m.first=ok; CO_WEB.watch(); const look=()=>{ if(!m.first) return; const q=navigator.permissions&&navigator.permissions.query; (q?navigator.permissions.query({name:'geolocation'}):Promise.resolve({state:'granted'})).catch(()=>({state:'granted'})).then(s=>{ if(!m.first) return; if(s.state==='granted'){ m.first('ok'); m.first=null; } else setTimeout(look,700); }); }; setTimeout(look,700); })
+      .then(r=>{ if(r==='ok') CO_WEB.save(); else CO_WEB.done(); return r; }); },
+  stop(){ const m=_coMeter; if(!m) return; m.on=false; if(m.id!=null) navigator.geolocation.clearWatch(m.id); m.id=null; if(m.lock) m.lock.release().catch(()=>{}); m.lock=null; CO_WEB.save(); },
+  done(){ CO_WEB.stop(); _coMeter=null; CO_WEB.save(); },
+  state(){ CO_WEB.load(); const m=_coMeter; return m?{on:m.on,miles:Costs.driveMiles(m.s),from:m.s.from,parked:Costs.parked(m.s,Date.now()),gap:m.s.gap}:null; },
+};
+function coWheel(){ return window.RoostDrive||CO_WEB; }
+function coDrive(){ return _coBack||coWheel().state(); }
+function coDriveDay(d){ const x=new Date(d.from), p=n=>String(n).padStart(2,'0'); return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`; }
+function coDriveDraw(){
+  const b=document.getElementById('coDrive'); if(!b||!DATA) return;
+  const d=coDrive(); let h='';
+  if(d){ const day=coDriveDay(d), at=`${day===isoToday()?'':coDay(day)+', '}${Todos.fmtTime(new Date(d.from).toTimeString().slice(0,5))}`;
+    h=`<span class="co-dot${d.on?' on':''}" aria-hidden="true"></span><span class="co-going"><b>${esc(Costs.fmtMiles(d.miles))}</b><small>${d.on?(d.parked?'Still driving?':'Recording your drive'):'Not logged yet'} &middot; ${esc(at)}</small></span><button type="button" class="btn" data-co="stop">${d.on?'Stop and log':'Log it'}</button>`; }
+  if(h!==_coDrawn){ _coDrawn=h; b.innerHTML=h; b.hidden=!h; }
+}
+async function coDriveStart(){
+  const n=window.RoostDrive, r=await coWheel().start();
+  if(r==='ok'){ coClose(); fuToast(n?'Counting the miles, with the screen off too.':`Counting the miles. Leave ${tdApp()} open on the screen until you’re there.`,null); coDriveDraw(); return; }
+  coErr(r==='off'?'Your phone’s location is off. Turn it on, then try again.':r==='rough'?`${tdApp()} needs your precise location to count the miles.`:`${tdApp()} isn’t allowed to see where the phone is.${n?'':' Allow Location for this site in your browser’s settings.'}`);
+  const g=document.getElementById('coAllow'); if(g){ g.hidden=!n; g.dataset.off=r==='off'?'1':''; }
+}
+function coDriveStop(){ const d=coDrive(); if(!d) return; if(d.on) coWheel().stop(); coOpen({drive:Object.assign({},d,{on:false})}); coDriveDraw(); }
+function coDriveDone(){ _coBack=null; coWheel().done(); coDriveDraw(); }
+setInterval(()=>{ if(!document.hidden&&(window.RoostDrive||_coMeter)) coDriveDraw(); },4000);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; CO_WEB.awake(); coDriveDraw(); });
 // ---- the log on Expenses, for the year picked there ----
 function coRowHtml(x){
   const drive=Costs.isDrive(x), who=coName(x.c), k=drive?null:Costs.KINDS.find(q=>q.k===x.g);
@@ -15449,13 +15511,17 @@ document.addEventListener('click',e=>{
   else if(a==='more'){ _coShow+=200; coDraw(); }
   else if(a==='csvmiles') coCsv('miles');
   else if(a==='csvcosts') coCsv('costs');
+  else if(a==='stop') coDriveStop();
   else if(!CO) return;
   else if(a==='close') coClose();
   else if(a==='delete') coDelete();
+  else if(a==='record') coDriveStart();
+  else if(a==='allow') window.RoostDrive.settings(b.dataset.off==='1');
+  else if(a==='drop'){ const d=CO.drive; coDriveDone(); coClose(); fuToast('Not logged.',()=>{ _coBack=d; coDriveDraw(); }); }
   else if(a==='pick'){ CO.pick=b.dataset.id; coSync(); }
   else if(a==='noclient'){ CO.noClient=true; CO.pick=null; coSync(); }
   else if(a==='day'){ const t=isoToday(); CO.over.date=b.dataset.day==='today'?t:new Date(Date.parse(t+'T00:00:00Z')-864e5).toISOString().slice(0,10); coSync(); }
-  else if(a==='again'){ const x=coItem(b.dataset.k); if(!x) return; const i=document.getElementById('coIn'); i.value=CO.typed=`${x.m} miles to ${Costs.placeOf(x.t,coName(x.c)).replace(/^(The|A|An|My)\b/,w=>w.toLowerCase())}`; CO.over={why:x.p||''}; coErr(''); coSync(); }
+  else if(a==='again'){ const x=coOffers()[Number(b.dataset.i)]; if(!x) return; const m=CO.drive&&CO.drive.miles||x.m; document.getElementById('coIn').value=CO.typed=`${m?`${m} miles`:'Drove'} to ${coPlace(x)}`; CO.over=Object.assign({why:x.p||(x.c?'Client visit':'')},CO.drive?{date:coDriveDay(CO.drive)}:{}); CO.pick=x.c; coErr(''); coSync(); if(!m) document.getElementById('coNum').focus(); }
 });
 document.addEventListener('submit',e=>{ if(e.target.id==='coForm'){ e.preventDefault(); coSave(); } });
 document.addEventListener('input',e=>{

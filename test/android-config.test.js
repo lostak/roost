@@ -26,3 +26,11 @@ test('the home screen widget: only what a home screen can draw, readable in ligh
   const shim = fs.readFileSync(path.join(MAIN, '..', '..', '..', 'web', 'android-shim.js'), 'utf8');
   for (const [, v] of read('xml', 'shortcuts.xml').matchAll(/android:name="open" android:value="(\w+)"/g)) assert.ok(shim.includes(`what === '${v}'`), v);
 });
+test('a drive is recorded by a service Android lets go on with the screen off, and only while its notification shows', () => {
+  const m = fs.readFileSync(path.join(MAIN, 'AndroidManifest.xml'), 'utf8'), k = f => fs.readFileSync(path.join(MAIN, 'java', 'com', 'lostak', 'roost', f), 'utf8');
+  assert.match(m, /<service android:name="\.DriveService" android:exported="false" android:foregroundServiceType="location" \/>/);
+  for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION']) assert.ok(m.includes(`android.permission.${p}"`), p);
+  assert.ok(!m.includes('ACCESS_BACKGROUND_LOCATION'), 'never the place with Roost closed and no notification');
+  const s = k('DriveService.kt'); assert.ok(s.indexOf('startForeground(ID') < s.indexOf('requestLocationUpdates(')); assert.ok(!/URL|http|Log\./.test(s), 'the place goes nowhere');
+  const shim = fs.readFileSync(path.join(MAIN, '..', '..', '..', 'web', 'android-shim.js'), 'utf8'); for (const w of ['drive', 'drivestop']) assert.ok(s.includes(`open("${w}"`) && shim.includes(`what === '${w}'`), w);
+});

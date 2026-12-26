@@ -75,6 +75,8 @@ class MainActivity : AppCompatActivity() {
     }
     private var remindCb: String? = null
     private val askRemind = registerForActivityResult(ActivityResultContracts.RequestPermission()) { remindCb?.let { cb -> remindCb = null; done(cb, if (Reminders.allowed(this)) "ok" else "no") } }
+    private var driveCb: String? = null
+    private val askDrive = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { driveCb?.let { cb -> driveCb = null; done(cb, DriveService.start(this)) } }
     private fun done(cb: String, result: String) = js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(result)})")
     private fun readContacts(cb: String) { Thread {
         val r = try { contacts = PhoneContacts.read(contentResolver); "ok" } catch (e: Exception) { e.message ?: "error" }
@@ -156,7 +158,7 @@ class MainActivity : AppCompatActivity() {
         web.loadUrl("$origin/assets/www/index.html")
     }
 
-    /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "cost", "calls", "ask". The page takes it once its data is there. */
+    /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "cost", "drive", "drivestop", "calls", "ask". The page takes it once its data is there. */
     @Volatile private var wanted: String? = null
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -347,6 +349,19 @@ class MainActivity : AppCompatActivity() {
             else { remindCb = cb; askRemind.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
         }
         @JavascriptInterface fun remindSettings() = runOnUiThread { try { startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)) } catch (_: Exception) { /* a phone without that page */ } }
+        /** Counts the miles of a drive (DriveService.kt). Android asks the first time: "ok", "no", "rough" (only roughly allowed) or "off" (the phone's location is off). */
+        @JavascriptInterface fun driveStart(cb: String) = runOnUiThread {
+            val r = DriveService.can(this@MainActivity)
+            if (r == "ok" || r == "off") done(cb, DriveService.start(this@MainActivity))
+            else { driveCb = cb; askDrive.launch(listOfNotNull(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION, if (android.os.Build.VERSION.SDK_INT >= 33) android.Manifest.permission.POST_NOTIFICATIONS else null).toTypedArray()) }
+        }
+        @JavascriptInterface fun driveState(): String = DriveService.state(this@MainActivity)
+        @JavascriptInterface fun driveStop() = DriveService.finish(this@MainActivity)
+        @JavascriptInterface fun driveDone() = DriveService.done(this@MainActivity)
+        /** The phone's own page for what was refused: where Roost may read the place, or the phone's location switch. */
+        @JavascriptInterface fun driveSettings(off: Boolean) = runOnUiThread { try {
+            startActivity(if (off) Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS) else Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        } catch (_: Exception) { /* a phone without that page */ } }
         @JavascriptInterface fun print(title: String): String {
             runOnUiThread { try { printPage(title) } catch (_: Exception) { js("window.__roostPrinted && window.__roostPrinted()") } }
             return "ok"

@@ -227,6 +227,17 @@
     }
   }
   var written = new WeakSet(); document.addEventListener('input', function (e) { if (e.target) written.add(e.target); }, true);
+  // A drive measured on the way, by the phone, with the screen off too (DriveService.kt). The page draws it (coTrip).
+  if (B.driveStart) {
+    window.RoostDrive = {
+      can: function () { return true; },
+      start: function () { return nativeAsync('driveStart'); },
+      state: function () { try { return JSON.parse(B.driveState() || 'null'); } catch (e) { return null; } },
+      stop: function () { B.driveStop(); },
+      done: function () { B.driveDone(); },
+      settings: function (off) { B.driveSettings(!!off); }
+    };
+  }
   function go(what) {
     // a box left open: something typed in it stays, otherwise it makes way
     var open = [].slice.call(document.querySelectorAll('[aria-modal="true"]')).filter(function (e) { return e.getClientRects().length; });
@@ -234,6 +245,8 @@
     for (var k = 0; k < 3 && open.some(function (e) { return e.isConnected && e.getClientRects().length; }); k++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     if (what === 'new') { gotoView('agenda'); tdOpen({}); }
     else if (what === 'cost') { gotoView('expenses'); coOpen({}); }
+    else if (what === 'drivestop') coDriveStop();
+    else if (what === 'drive') coDriveDraw();
     else if (what === 'calls') gotoView('lists');
     else if (what === 'statements') addShared();
     else if (what === 'ask') { gotoView('insights'); var q = document.getElementById('aiAskInput'); if (q) q.focus(); }

@@ -155,7 +155,7 @@
     const cid = o.cid || (ids.length === 1 ? ids[0] : null);
     const nameOf = id => { const c = clients.find(x => x.id === id); return c ? Todos.plainName(c.name) : ''; };
     const choices = !o.cid && ids.length > 1 ? ids.map(id => ({ id, name: nameOf(id) })) : [];
-    const tidy = t => t.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/([,;:])(?:\s*[,;:])+/g, '$1').replace(/^[\s,;:.\-–—]+/, '').replace(/[\s,;:.\-–—]+$/, '').replace(/\s+(?:on|at|for|to|and|from|,)$/i, '').trim();
+    const tidy = t => t.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/([,;:])(?:\s*[,;:])+/g, '$1').replace(/^[\s,;:.\-–—]+/, '').replace(/[\s,;:.\-–—]+$/, '').replace(/(?:^|\s+)(?:on|at|for|to|and|from|,)$/i, '').trim();
     let text = tidy(s);
     const out = { drive, date: date || today, dated: !!date, miles: null, back: false, known: false, amount: null, kind: null, sure: false, where: '', why: '', text: '', cid, choices, both: null };
 
@@ -318,6 +318,41 @@
     return seen.sort((a, b) => b.times - a.times || (a.d < b.d ? 1 : -1)).slice(0, max || 3);
   }
 
+  // What to offer instead of typing: the clients on today's to-dos (visited today, most likely) with the miles of the last
+  // drive to them, then the drives made most. todos: { items, done } of todos.js. m is null for one never driven to.
+  function offer(items, todos, today, max) {
+    const out = [], add = x => { if (!out.some(y => sameplace(x, y))) out.push(x); };
+    for (const t of [].concat(todos && todos.items || [], todos && todos.done || [])) {
+      if (!t.cid || !(t.done ? t.done === today : t.date === today) || out.length >= 3) continue;
+      const was = items.find(x => isDrive(x) && x.c === t.cid && x.t === '{c}'); add({ m: was ? was.m : null, t: '{c}', p: was && was.p || '', c: t.cid });
+    }
+    for (const x of often(items, today, max || 3)) add(x);
+    return out.slice(0, max || 3);
+  }
+
+  // ---- a drive measured on the way ----
+  // The miles, added up from where the phone says it is. Roost for Android does the same in DriveMeter.kt; both are held to
+  // test/fixtures/drive-cases.json. s: { from, m: metres so far, moved: when it last moved, at: the last place counted from,
+  // bad, gap: part of it was a straight line }. A place counts once the phone is clearly away from the last one, so standing
+  // still adds nothing however much the reading wanders.
+  const ROUGH = 60, STEP = 25, TOO_FAST = 70, GAP_MS = 3 * 60e3, GAP_M = 1000, PARKED = 20 * 60e3;   // metres, metres, metres a second
+  function metres(a, b) {
+    const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2), y = Math.sin((b.lon - a.lon) * r / 2);
+    return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * r) * Math.cos(b.lat * r) * y * y)));
+  }
+  const driveNew = t => ({ from: t, m: 0, moved: t, at: null, bad: 0, gap: false });
+  function driveFix(s, f) {
+    if (!(f.acc <= ROUGH) || !(Math.abs(f.lat) <= 90) || !(Math.abs(f.lon) <= 180) || (s.at && f.t <= s.at.t)) return s;
+    if (!s.at) { s.at = f; return s; }
+    const d = metres(s.at, f), ms = f.t - s.at.t;
+    if (d < Math.max(STEP, 1.5 * Math.max(f.acc, s.at.acc))) { s.bad = 0; return s; }
+    if (d / (ms / 1000) > TOO_FAST) { if (++s.bad >= 3) { s.at = f; s.bad = 0; } return s; }   // a wrong reading; three in a row and the one before them was wrong
+    if (ms > GAP_MS && d > GAP_M) s.gap = true;   // no signal in between: the straight line is the least it can have been
+    s.m += d; s.moved = f.t; s.at = f; s.bad = 0;
+    return s;
+  }
+  const driveMiles = s => tenth(s.m / 1609.344), parked = (s, now) => now - s.moved >= PARKED;
+
   // The two lists a tax preparer asks for, one year, the oldest first, as rows of cells.
   function mileageRows(items, year, nameOf) {
     const mine = items.filter(x => isDrive(x) && Number(x.d.slice(0, 4)) === year).sort((a, b) => -byDay(a, b)), y = yearOf(items, year);
@@ -332,6 +367,6 @@
       .concat([['Total', '', '', '', cents(y.spent + y.gas), cents(y.deductible - y.miles_worth), '', '']]);
   }
 
-  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, titleOf, placeOf, fmtMiles, mileageRows, costRows,
+  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows,
     KINDS: KINDS.map(k => ({ k: k[0], label: k[1], share: k[2] })), WHYS, RATES, RATES_TO, MAX_MILES, RECEIPT_FROM, TEXT_MAX };
 });

@@ -187,6 +187,13 @@ your machine.
   share of the car's miles that were for work, and saves a mileage log (day, where, why, miles) and a list of costs as
   CSV for whoever does your taxes. Undo on every change. Saved in the profile, a client by a coded id. `costs.js`, its page
   block and its test (`test/costs.test.js`) are the same in Roost and HiStak.
+- **Record a drive as you go** — in the same box on a phone. The miles are counted from where the phone is and wait in a
+  strip at the top of every page until they're logged: say where to, or tap one of today's clients. Standing still adds
+  nothing, a wrong reading is left out, and a stretch without a signal counts as the straight line (and it says so).
+  On Android the phone counts with the screen off too (`DriveService.kt`, `DriveMeter.kt`; a notification shows the
+  miles, with *Stop and log*), and a restart loses nothing. Only the miles are kept, never the way, and nothing
+  about the place leaves the phone. `costs.js` and `DriveMeter.kt` are held to the same made-up drives
+  (`test/fixtures/drive-cases.json`).
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who

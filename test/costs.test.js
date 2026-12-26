@@ -118,6 +118,21 @@ ok(JSB.length > 9000 && !/ on(click|input|change|submit)=/.test(JSB) && !/ style
 ok(/\/api\/costs/.test(rd('server.js')) && /<script src="\/?costs\.js">/.test(rd('index.html')) && /<div id="coBox">/.test(rd('index.html')) && /<div id="cliCosts">/.test(rd('index.html')), 'the server takes changes; Expenses and a client\'s page have it');
 if (has('mobile/build.js')) ok(/'costs\.js'/.test(rd('mobile/build.js')) && /costs: __req\('costs\.js'\)/.test(rd('mobile/build.js')) && /'\/api\/costs'/.test(rd('mobile/mobile-runtime.js')) && /"costs\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone build and the Windows app carry it');
 
+// ---- a drive measured on the way: made-up drives, the miles worked out from their route (DriveMeterTest.kt reads the same) ----
+for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'drive-cases.json'), 'utf8')).cases) {
+  const s = C.driveNew(0); for (const [t, lat, lon, acc] of c.fixes) C.driveFix(s, { t, lat, lon, acc });
+  ok(Math.abs(C.driveMiles(s) - c.miles) <= c.tol + 1e-9, `${c.name}: ${C.driveMiles(s)} miles, not ${c.miles}`); eq(s.gap, !!c.gap, `${c.name}: a straight line in it`);
+}
+{ const s = C.driveNew(0), bad = [{ t: 1, lat: NaN, lon: 0, acc: 5 }, { t: 1, lat: 0, lon: 0 }, { t: 1, lat: 91, lon: 0, acc: 5 }]; for (const f of bad) C.driveFix(s, f); eq(s.at, null, 'a reading that isn\'t one');
+  eq([C.parked(s, 20 * 60e3 - 1), C.parked(s, 20 * 60e3)], [false, true], 'parked after twenty minutes'); }
+{ const r = C.parse('12.4 miles to ', { today: '2026-12-26' }); eq([r.miles, r.where], [12.4, ''], 'not said where to yet'); }
+// ---- what's offered instead of typing ----
+{ const A = 'a'.repeat(12), B = 'b'.repeat(12), D = 'd'.repeat(12), day = '2026-12-26';
+  const log = [{ id: 'k3', d: '2026-12-01', m: 34, t: '{c}', c: A, p: 'Enrollment' }, { id: 'k2', d: '2026-11-01', m: 9, t: 'The bank' }, { id: 'k1', d: '2026-10-01', m: 9, t: 'The bank' }];
+  const todos = { items: [{ cid: A, date: day }, { cid: B, date: day }, { cid: D, date: '2026-12-27' }, { cid: null, date: day }], done: [{ cid: D, date: '2026-12-20', done: day }, { cid: 'e'.repeat(12), date: day, done: '2026-12-25' }] };
+  eq(C.offer(log, todos, day, 4).map(x => [x.m, x.t, x.c, x.p]), [[34, '{c}', A, 'Enrollment'], [null, '{c}', B, ''], [null, '{c}', D, ''], [9, 'The bank', null, '']], 'today\'s clients first, then the drives made most');
+  eq(C.offer(log, null, day, 3).map(x => x.t), ['The bank', '{c}'], 'nothing planned: what is driven most'); }
+
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; }
   if (!chromium) { console.log(`costs: ${n} checks passed (the page part skipped: no browser)`); return; }
@@ -171,6 +186,30 @@ if (has('mobile/build.js')) ok(/'costs\.js'/.test(rd('mobile/build.js')) && /cos
       await p.evaluate(() => openClient(tdClients()[0].name)); eq(await text('#cliCosts .co-cli span'), ['Drives and costs 1 drive, 68 miles · $6.00'], `${at}: on the client's page`);
       await p.click('#cliCosts [data-co="new"]'); eq(await text('#coTitle'), [`Drive or cost for ${who}`], `${at}: for them`); await p.keyboard.press('Escape'); eq(await p.$('#coBg'), null, `${at}: Esc closes it`);
       ok(await p.evaluate(nm => ![...document.querySelectorAll('#coBox *,#cliCosts *')].some(e => [...e.attributes].some(a => a.value.includes(nm) || a.value.includes(nm.toUpperCase()))), who), `${at}: no name in the page's attributes`);
+      // a drive recorded on the way (a phone): counted from where it is, waiting in the strip until it is logged
+      eq(await p.evaluate(() => CO_WEB.can()), touch, `${at}: offered on a phone only`);
+      if (touch) {
+        const strip = () => p.evaluate(() => { const e = document.getElementById('coDrive'); return e.hidden ? '' : e.innerText.replace(/\s+/g, ' ').trim(); });
+        await p.evaluate(() => gotoView('expenses')); await p.click('#coBox [data-co="new"]'); await p.click('#coRecord'); await p.waitForFunction(() => /isn’t allowed/.test(document.getElementById('coErr').textContent)); eq(await strip(), '', `${at}: not allowed, not recording`);
+        await ctx.grantPermissions(['geolocation']); await ctx.setGeolocation({ latitude: 40, longitude: -105.25, accuracy: 5 });
+        await p.click('#coRecord'); await closed(); ok(/^0 miles Recording your drive · \d+:\d\d [AP]M Stop and log$/.test(await strip()), `${at}: ${await strip()}`);
+        await p.click('#coBox [data-co="new"]'); eq(await p.$('#coRecord'), null, `${at}: one drive at a time`); await p.keyboard.press('Escape');
+        for (let i = 1; i <= 4; i++) { await p.waitForTimeout(1300); await ctx.setGeolocation({ latitude: 40 + i * 60 / 111195, longitude: -105.25, accuracy: 5 }); }
+        await p.waitForFunction(() => /^0\.1 miles/.test(document.getElementById('coDrive').innerText)); n++;
+        eq(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(keptName('drive')))).sort()), ['from', 'gap', 'm', 'moved', 'on'], `${at}: kept without where it was`);
+        // the page is closed on the way and opened again: it goes on, and says that a part may be missing
+        await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && !document.getElementById('coDrive').hidden); ok(/^0\.1 miles Recording/.test(await strip()), `${at}: goes on after a reload`);
+        eq(await p.evaluate(() => { const r = document.querySelector('#coDrive .btn').getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; }), true, `${at}: the strip fits`);
+        await p.click('#coDrive [data-co="stop"]'); eq(await p.inputValue('#coIn'), '0.1 miles to ', `${at}: the miles are filled in`);
+        ok((await text('#coBg .td-hint')).some(t => /check the miles/.test(t)), `${at}: a part may be a straight line`); ok(/^0\.1 miles Not logged yet/.test(await strip()), `${at}: stopped, not logged yet`);
+        await p.keyboard.press('Escape'); ok(/Log it$/.test(await strip()), `${at}: still there after Esc`); await p.click('#coDrive [data-co="stop"]');
+        eq(await text('#coAgainBox .btn'), [`To ${who}`], `${at}: where to, with one tap`); await p.click('#coAgainBox .btn'); ok((await text('#coRead'))[0].startsWith(`0.1 miles · Today · ${who}`), `${at}: ${await text('#coRead')}`);
+        await save(); eq([await strip(), await p.evaluate(() => localStorage.getItem(keptName('drive')))], ['', null], `${at}: logged, so nothing of it stays`);
+        eq(await p.evaluate(() => { const x = coData().items.find(i => i.m === 0.1); return [x.t, x.p, !!x.c, x.d === isoToday()]; }), ['{c}', 'Client visit', true, true], `${at}: in the log`);
+        // not wanted after all, and Undo
+        await p.evaluate(() => { _coBack = { on: false, miles: 7.5, from: Date.now(), parked: false, gap: false }; coDriveDraw(); }); await p.click('#coDrive [data-co="stop"]'); await p.click('#coForm [data-co="drop"]'); await closed(); eq(await strip(), '', `${at}: dropped`);
+        await undo(); ok(/^7\.5 miles Not logged yet/.test(await strip()), `${at}: Undo brings it back`); await p.click('#coDrive [data-co="stop"]'); await p.click('#coForm [data-co="drop"]'); await closed();
+      }
       // clean for the next size
       await p.evaluate(async () => { for (const x of [...coData().items]) await fetch('/api/costs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id: x.id }) }); });
       eq(errors, [], `${at}: no errors on the page`);
