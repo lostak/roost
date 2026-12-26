@@ -179,6 +179,15 @@ your machine.
   ones run out soon. Once you log them, the Agenda and Call mode say who still needs one. CSV and Print/PDF, Undo on
   every change. It follows the 2027 rules (no 48-hour wait; keep 10 years) and is a log, not the form. Saved in
   the profile, a client by a coded id. `soa.js`, its page and its test are the same in Roost and HiStak.
+- **Call lists: make your own** — Clients › Call Lists, `#/lists`. Say who should be on it (what they have or don't, carrier, not
+  in touch for so long, how long they've been with you, birthday or plan month, policies, phone, your own labels), see how
+  many that is as you tap, write the text to send, and work through them: Call, Text, one tap for how it went, with Undo. A
+  list is its rules, so it keeps itself up to date; someone already called stays on it. Call backs return on their day (and on
+  the Agenda), a voicemail after 3 days, no answer the next day, a text with no reply after 5. Call mode works any list.
+  Labels go on a client's card or page, and "Do not call" keeps someone out of every list and out of Call mode. Lists to
+  start from come with their counts. CSV with each person's text for a mail merge, and a printed call sheet. People who left a
+  Medicare Advantage or Part D plan are pointed out: they have to ask for the call (42 CFR 422.2264 and 423.2264). Saved in
+  the profile, each client by a coded id. `lists.js`, its page and its test are the same in Roost and HiStak.
 - **New clients: the first 90 days** — Clients › New Clients, `#/newclients`. Everyone in the first three months of a plan or
   about to start one, from your applications and from new policies on your statements, one line a person. Each check-in
   call has a stretch of days, what to ask for that line, and one tap for how it went (all good, needs help and when to

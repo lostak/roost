@@ -144,7 +144,7 @@ async function openPage(browser, book, width, errors, scheme) {
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id, plans: o.state.s }) }); }
       catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
     }
-    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });   // as server.js serves it
+    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/lists.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });   // as server.js serves it
     if (u.pathname.startsWith('/vendor/')) {   // as server.js serves them
       const f = path.join(ROOT, u.pathname.slice(1));
       if (!f.startsWith(path.join(ROOT, 'vendor') + path.sep) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
@@ -604,7 +604,7 @@ async function openPage(browser, book, width, errors, scheme) {
             open: [...N.querySelectorAll('.navgroup:not(.collapsed)')].map(g => g.dataset.group),
             visible: [...N.querySelectorAll('.navgroup-items a')].filter(shown).length,
             homeOnTop: !!hit && !!hit.closest('a[data-view="welcome"]'),
-            clients: ['clients', 'newclients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'soa', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
+            clients: ['clients', 'lists', 'newclients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'soa', 'switches'].every(v => shown(N.querySelector(`a[data-view="${v}"]`))) };
           if (phone) { N.querySelector('.navgroup[data-group="taxes"] .navgroup-header').click();
             r.taxes = document.querySelector('.view.active').id; r.closed = !document.body.classList.contains('nav-open'); }
           return r; }, width < 500);

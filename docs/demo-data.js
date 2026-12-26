@@ -435,6 +435,23 @@ const DEMO_NEWCLIENTS = (() => {
   act('EXAMPLE, DAVID', { action: 'log', s: 'card', o: 'skip' }, 1);
   return st;
 })();
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS, todos: DEMO_TODOS, soa: DEMO_SOA, newclients: DEMO_NEWCLIENTS } });
-module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS, DEMO_TODOS, DEMO_SOA, DEMO_NEWCLIENTS };
+// Made-up call lists, worked a little: reached, a voicemail, a call back today, one texted, one not interested; and labels.
+const DEMO_LISTS = (() => {
+  const { applyAction } = require('../lists.js'), { clientId } = require('../touch.js');
+  const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
+  const ago = n => new Date(Date.parse(today + 'T00:00:00Z') - n * 864e5).toISOString().slice(0, 10);
+  let st = null; const act = (o, n) => { const r = applyAction(st, o, ago(n || 0)); st = r.state; return r.id; };
+  const label = (who, ...g) => act({ action: 'labels', c: clientId(who), g });
+  label('DEMO, CAROL', 'VIP'); label('DEMO, KATE', 'VIP', 'Prefers texts'); label('DEMO, BOB', 'Spanish speaker'); label('EXAMPLE, DAVID', 'Do not call');
+  const a = act({ action: 'save', n: 'Dental calls, winter', r: { has: ['ma', 'pdp', 'ms'], not: ['dv'] }, m: 'Hi {first}, I was looking over your coverage and wanted to ask you about dental and vision. When is a good time for a quick call?' }, 6);
+  const log = (who, o, n, x) => act(Object.assign({ action: 'log', id: a, c: clientId(who), o }, x), n);
+  log('DEMO, CAROL', 'ok', 5, { n: 'Wants a quote for two' }); log('DEMO, BOB', 'cb', 4, { on: today, n: 'After lunch' }); log('DEMO, KATE', 'tx', 1);
+  log('SAMPLE, BOB', 'vm', 1); log('TESTER, JACK', 'no', 2);
+  act({ action: 'save', n: 'VIP thank-you calls', r: { lab: ['VIP'] }, m: 'Hi {first}, thank you for trusting me with your coverage. If I can ever help you or someone you know, just call.' });
+  // the same ids every time the demo is built, so its pictures and tests don't change
+  st.l.forEach((l, i) => { l.id = 'ldemo00' + (i + 1); });
+  return st;
+})();
+const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS, todos: DEMO_TODOS, soa: DEMO_SOA, newclients: DEMO_NEWCLIENTS, lists: DEMO_LISTS } });
+module.exports = { recs, summary, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS, DEMO_TODOS, DEMO_SOA, DEMO_NEWCLIENTS, DEMO_LISTS };
 if (require.main === module) process.stdout.write(JSON.stringify(summary()));

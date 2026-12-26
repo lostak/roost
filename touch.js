@@ -23,6 +23,7 @@
 // so no name sits in the saved state; only a template that differs from the default is kept.
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
 
+const { contacts } = require('./lists.js');
 const DAY = 864e5;
 const AHEAD_DAYS = 90;            // occasions listed this far ahead
 const BEHIND_DAYS = 14;           // a birthday or anniversary missed stays on the list this long (a belated card)
@@ -309,7 +310,8 @@ const entryLabel = e => (OCCASIONS.includes(e.k) ? `${KINDS[e.k]} ${e.y}: ${DONE
 /**
  * state: the saved log. pols: the book's policies (aggregate's lifecycle rows). opts: { today, asOf (the newest
  * statement, for what's in force), reviews (the annual reviews' saved log: a review that reached the client is a touch),
- * checkins (the New clients log, newclients.js: so is a check-in call that did) }.
+ * checkins (the New clients log, newclients.js: so is a check-in call that did), lists (the call lists' saved state,
+ * lists.js: so is someone reached or texted from one) }.
  */
 function buildTouch(state, pols, opts) {
   opts = opts || {};
@@ -319,6 +321,7 @@ function buildTouch(state, pols, opts) {
   const st = sanitizeState(state);
   const tpl = Object.assign({}, DEFAULT_TPL, st.tpl || {});
   const rv = isObj(opts.reviews) && isObj(opts.reviews.c) ? opts.reviews.c : {};
+  const listed = contacts(opts.lists);
   const checkins = isObj(opts.checkins) && isObj(opts.checkins.c) ? opts.checkins.c : {};
   const Y = Number(today.slice(0, 4));
   const from = addDays(today, -BEHIND_DAYS), to = addDays(today, AHEAD_DAYS), yearAgo = addDays(today, -QUIET_DAYS);
@@ -360,6 +363,8 @@ function buildTouch(state, pols, opts) {
     for (const e of (Array.isArray(rv[id]) ? rv[id] : [])) if (e && REVIEW_TOUCH.includes(e.o) && validDate(e.d) && e.d <= today && (!last || e.d > last)) { last = e.d; lastHow = 'review'; }
     const met = checkins[id] ? arr(checkins[id].t).filter(e => e && (e.o === 'ok' || e.o === 'help') && validDate(e.d) && e.d <= today).map(e => e.d).sort().pop() : null;   // a check-in call on New clients
     if (met && (!last || met > last)) { last = met; lastHow = 'call'; }
+    const on = own(listed, id) && listed[id].d <= today ? listed[id] : null;   // from a call list
+    if (on && (!last || on.d > last)) { last = on.d; lastHow = on.v; }
     if (c.lastAdv && c.lastAdv <= today && (!last || c.lastAdv > last)) { last = c.lastAdv; lastHow = 'sale'; }
     for (const e of log) if (e.v !== 'skip' && e.d > yearAgo) { touchesYear++; viaYear[e.v]++; }
     // in touch within the year; with no touch at all, a client who came before your statements is due one
