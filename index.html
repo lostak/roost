@@ -15491,13 +15491,15 @@ function ocrStart(){
 function ocrStop(){ const w=_ocr; _ocr=null; if(w) w.then(x=>x.terminate()).catch(()=>{}); }   // it holds some 100 MB: gone a minute after the last receipt
 async function ocrRead(c){
   const W=await ocrStart(), today=isoToday();
-  const turn=(from,deg)=>{ const t=document.createElement('canvas'); t.width=from.height; t.height=from.width; const x=t.getContext('2d'); x.translate(t.width/2,t.height/2); x.rotate(deg*Math.PI/180); x.drawImage(from,-from.width/2,-from.height/2); return t; };
-  const x=c.getContext('2d'), d=x.getImageData(0,0,c.width,c.height), g=new Uint8Array(c.width*c.height);
-  for(let i=0;i<g.length;i++) g[i]=(d.data[i*4]*77+d.data[i*4+1]*150+d.data[i*4+2]*29)>>8;
-  const e=ReceiptRead.even(g,c.width,c.height); for(let i=0;i<g.length;i++) d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=e[i]; x.putImageData(d,0,0);
+  // The reader gets the light and dark as they are (PGM: a line of size, then a byte a dot), never packed into a picture first.
+  const pgm=(g,w,h)=>{ const top=new TextEncoder().encode(`P5\n${w} ${h}\n255\n`), out=new Uint8Array(top.length+g.length); out.set(top); out.set(g,top.length); return out; };
+  const turn=(g,w,h,back)=>{ const t=new Uint8Array(g.length); for(let y=0;y<h;y++) for(let x=0;x<w;x++) t[back?(w-1-x)*h+y:x*h+h-1-y]=g[y*w+x]; return pgm(t,h,w); };
+  const w=c.width, h=c.height, d=c.getContext('2d').getImageData(0,0,w,h).data, g=new Uint8Array(w*h);
+  for(let i=0;i<g.length;i++) g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
+  const e=ReceiptRead.even(g,w,h);
   const look=async(pic,mode)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); return ReceiptRead.read(ReceiptRead.fromBlocks((await W.recognize(pic,{},{text:false,blocks:true})).data.blocks),today); };
-  let R=await look(c,'4'), pic=c;
-  if(R.amount==null&&!R.date) for(const deg of [90,270]){ const t=turn(c,deg), r=await look(t,'4'); if(r.amount!=null||r.date){ R=r; pic=t; break; } }   // held sideways
+  let pic=pgm(e,w,h), R=await look(pic,'4');
+  if(R.amount==null&&!R.date) for(const back of [false,true]){ const t=turn(e,w,h,back), r=await look(t,'4'); if(r.amount!=null||r.date){ R=r; pic=t; break; } }   // held sideways
   for(const mode of ['6','11']) if(R.amount==null||!R.date) R=ReceiptRead.fill(R,await look(pic,mode));   // read as one block, then as loose words
   return R;
 }
