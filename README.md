@@ -135,7 +135,7 @@ your machine.
   fetch your numbers again and redraw them where you are: the same page, the same client, the same scroll and what's
   typed in a search box, with no full reload (Ctrl+Shift+R still reloads everything). **Esc** closes the open dialog or
   menu, **Enter** submits a one-line form, **Ctrl+F** or **/** goes to the page's search box (or Search where a page has
-  none), and none of these fire while you type in a field. Every row of a table or list is the same height as its
+  none), and none of these fire while you type in a field. On a phone **Back** does the same: it closes the open sheet, box or menu, and turns the page only when nothing is open. Every row of a table or list is the same height as its
   neighbours: long names and notes are cut with an ellipsis (full text on hover) instead of making some rows taller,
   on a phone too. `hotkeys.js` and the row-height rules are the same as HiStak's.
 - **Little things** — download any chart as a PNG (hover the chart), click a

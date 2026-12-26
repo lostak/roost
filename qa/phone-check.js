@@ -213,7 +213,9 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await page.evaluate(() => { gotoView('lists'); window.scrollTo(0, 0); }); await tap('#view-lists [data-cm="start"]'); await wait(900); shot('l-8-callmode');
   ok(await page.evaluate(() => !!CM && CM.src.title && document.querySelectorAll('.cm-out').length >= 4), 'Call mode opens on the list, with its buttons'); 
   const out = await at('.cm-outs'); ok(out.bottom <= out.H + 1, `its buttons are above the navigation bar (${out.bottom} of ${out.H})`);
-  sh('input keyevent KEYCODE_BACK'); await wait(900); ok(front().includes(PKG), 'Back in Call mode stays in Roost'); await page.evaluate(() => { if (CM) cmClose(); }); await wait(400);
+  sh('input keyevent KEYCODE_BACK'); await wait(900); ok(front().includes(PKG) && await page.evaluate(() => !CM && document.querySelector('.view.active').id === 'view-lists'), 'Back closes Call mode, and the list behind it stays'); await wait(400);
+  await page.evaluate(() => { tdOpen({}); }); await wait(900); for (let i = 0; i < 2 && await page.evaluate(() => !!TD); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1100); }   // the keyboard goes first, if it's up
+  ok(front().includes(PKG) && await page.evaluate(() => !TD && document.querySelector('.view.active').id === 'view-lists'), 'Back closes a new to-do too');
 
   // New clients: open one, log a check-in
   await page.evaluate(() => { gotoView('newclients'); window.scrollTo(0, 0); }); await wait(700);

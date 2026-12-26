@@ -171,7 +171,9 @@ class MainActivity : AppCompatActivity() {
             }
         }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else finish() }
+            // something open on the page holds a history entry, so Back closes it first (hotkeys.js). At the start Roost only steps
+            // aside, as other apps do: opening it again finds the page as it was, with nothing to load
+            override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else if (!moveTaskToBack(true)) finish() }
         })
         if (savedInstanceState == null) { wanted = intent?.getStringExtra(DayWidget.OPEN); takeStatements(intent) }
         web.loadUrl("$origin/assets/www/index.html")

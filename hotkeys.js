@@ -8,6 +8,8 @@
 //   Ctrl+F (Cmd+F), /            the page's search (its own search box, or the Search palette). Inside a field
 //                                Ctrl+F is left to the browser (its find bar).
 //   Esc                          closes the open dialog or menu, the top one first.
+//   Back                         (a phone's button or gesture, the browser's arrow) does what Esc does while something
+//                                is open, instead of turning the page behind it or leaving the app.
 //   Enter                        in a single-line field: submits its form, or presses the button its
 //                                data-enter="#id" names (data-enter="none": Enter does nothing there).
 //   Right-click                  Cut / Copy / Paste / Select all, greyed out when they can't apply. Browsers draw
@@ -22,6 +24,10 @@
 //   refresh()  fetches and redraws the data in place; may return a promise (one refresh at a time)
 //   search()   focuses the page's search
 //   layers     [{ open: () => bool, close: () => void }, ...] the dialogs and menus, the top-most first
+//              (menu: true = one that isn't marked up as a dialog, so Back has to be told). A sheet with role="dialog" and
+//              aria-modal="true" is found without being named, and closes on Esc by itself. The Search palette (.cmdk) keeps
+//              its own history entry.
+//   watch      a selector of the ones that open by a class, so Back knows about them the moment they do
 (function (factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -157,6 +163,54 @@
     root.querySelectorAll('[title]').forEach(function (el) { var t = el.getAttribute('title'), n = noKey(t); if (n !== t) el.setAttribute('title', n); });
   }
 
+  // ---- Back closes what is open ----
+  // Everything open holds one history entry, { layer: how many are open }. Back then lands on the entry below: more is
+  // open than that entry says, so the top one closes, the way Esc closes it. Closed any other way (its own button, Save),
+  // the entry is taken off again; one left under a page turned in the meantime is passed when Back reaches it.
+  var held = 0, heldAt = '', quietTill = 0;
+  function sheets() {
+    var all = document.querySelectorAll('[role="dialog"][aria-modal="true"]'), out = [];
+    for (var i = 0; i < all.length; i++) if (all[i].getClientRects().length && !all[i].classList.contains('cmdk')) out.push(all[i]);
+    return out;
+  }
+  // how many are open: every sheet, and every menu
+  function openCount() {
+    var n = sheets().length, l = layers();
+    for (var i = 0; i < l.length; i++) { try { if (l[i] && l[i].menu && l[i].open()) n++; } catch (e) { /* closed */ } }
+    return n;
+  }
+  function depth(state) { return state && state.layer > 0 ? state.layer : 0; }
+  function closeTop() {
+    var s = sheets(), to = s[s.length - 1] || document.body;
+    to.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  }
+  function sync() {
+    var n = openCount();
+    if (n > held) {
+      try { while (held < n) { if (depth(history.state) <= held) history.pushState({ layer: held + 1 }, '', location.href); held++; } heldAt = location.hash; } catch (e) { held = n; }   // a sandboxed frame may refuse
+    } else if (n < held) {
+      held = n;
+      setTimeout(function () {
+        var over = depth(history.state) - openCount();
+        if (over > 0) { quietTill = Date.now() + 1000; try { history.go(-over); } catch (e) { quietTill = 0; } }
+      }, 60);
+    }
+  }
+  function onPop(e) {
+    if (quietTill) { var mine = Date.now() < quietTill; quietTill = 0; if (mine) { e.stopImmediatePropagation(); return; } }
+    var to = depth(e.state), n = openCount();
+    held = Math.min(to, n);
+    if (n > to) { if (location.hash === heldAt) e.stopImmediatePropagation(); closeTop(); Promise.resolve().then(sync); }
+    else if (n < to) { e.stopImmediatePropagation(); history.back(); }
+  }
+  function watchLayers() {
+    if (typeof MutationObserver === 'undefined' || !window.history || !history.pushState) return;
+    var o = new MutationObserver(sync), named = opts.watch ? document.querySelectorAll(opts.watch) : [];
+    o.observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
+    for (var i = 0; i < named.length; i++) o.observe(named[i], { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('popstate', onPop, true);
+  }
+
   function init(o) {
     opts = o || {};
     if (wired || typeof window === 'undefined') return;
@@ -165,6 +219,7 @@
     window.addEventListener('keydown', onKey, false);
     document.addEventListener('mouseover', onOver, { passive: true });
     dress(document);
+    watchLayers();
   }
 
   return { init: init, keyAction: keyAction, isTyping: isTyping, isLine: isLine, submitsItself: submitsItself, editMenu: editMenu, refresh: refresh, touchOnly: touchOnly, noKey: noKey };

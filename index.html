@@ -15484,15 +15484,15 @@ function pageSearch(){
   if(box&&box.offsetParent!==null){ box.focus(); box.select(); } else openCmdk();
 }
 const layerOpen=(sel,cls)=>{ const el=document.querySelector(sel); return !!el&&el.classList.contains(cls||'open'); };
-if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, layers: [
+if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, watch: '.modal-overlay,#settingsOverlay,#phoneSyncPop,#palettePop,#holderWrap', layers: [
   { open: ()=>layerOpen('#cmdkOv'), close: ()=>closeCmdk() },
   { open: ()=>layerOpen('#tourModal'), close: endTour },
   { open: ()=>layerOpen('#contactModal'), close: closeContact },
   { open: ()=>layerOpen('#uploadModal'), close: closeUpload },
-  { open: ()=>layerOpen('#phoneSyncPop'), close: ()=>document.getElementById('phoneSyncPop').classList.remove('open') },
-  { open: ()=>layerOpen('#palettePop'), close: ()=>document.getElementById('palettePop').classList.remove('open') },
-  { open: ()=>layerOpen('#holderWrap'), close: closeHolderMenu },
-  { open: ()=>document.body.classList.contains('nav-open'), close: toggleNav },
+  { menu: true, open: ()=>layerOpen('#phoneSyncPop'), close: ()=>document.getElementById('phoneSyncPop').classList.remove('open') },
+  { menu: true, open: ()=>layerOpen('#palettePop'), close: ()=>document.getElementById('palettePop').classList.remove('open') },
+  { menu: true, open: ()=>layerOpen('#holderWrap'), close: closeHolderMenu },
+  { menu: true, open: ()=>document.body.classList.contains('nav-open'), close: toggleNav },
 ]});
 
 /* ---- AI insights ---- */

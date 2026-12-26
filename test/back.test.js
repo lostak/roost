@@ -1,0 +1,56 @@
+'use strict';
+// The Back button of a phone (or the browser's arrow) with something open: it closes that, the way Esc does, and the page
+// behind it stays where it was; with nothing open it turns the page (hotkeys.js, "Back closes what is open"). In the real
+// app, for every sheet, box and menu. The same file in Roost and HiStak. Run: node test/back.test.js
+const assert = require('assert');
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; };
+const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; }
+  if (!chromium) { console.log('back: no browser, nothing checked'); return; }
+  const { HOME, HISTAK, start, cookieFor } = require('./fixtures/realapp.js');
+  await start(); const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true }); await ctx.addCookies(cookieFor());
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(String(e)));
+    await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
+    await p.goto(HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
+    const wait = ms => p.waitForTimeout(ms), at = () => p.evaluate(() => [location.hash, document.querySelector('.view.active').id.slice(5)]);
+    const open = () => p.evaluate(() => [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].filter(d => d.getClientRects().length).length + (document.body.classList.contains('nav-open') ? 1 : 0)
+      + ['#settingsOverlay', '#palettePop', '#phoneSyncPop', '#holderWrap'].filter(s => document.querySelector(s + '.open')).length);
+    const back = async () => { await p.evaluate(() => history.back()); await wait(180); };
+    await p.evaluate(() => gotoView('goals')); await p.evaluate(() => gotoView('clients')); await wait(60);
+    const here = await at(); eq(here[1], 'clients'); const len = await p.evaluate(() => history.length);
+
+    // every sheet, box and menu there is: opened, then Back
+    const WAYS = [['a to-do', 'tdOpen({})'], ['Call mode', "cmOpen('followups')"], ['times to offer', 'mtOffer({ client: DATA.clients.list[0].client })'], ['My card', 'mcOpen()'], ['a cost', 'coOpen({})'], ['a call list', 'lsEdit({})'], ['a scope', 'soOpen({})'],
+      ['the upload box', 'openUpload()'], ['Contact us', 'openContact()'], ['the menu', 'toggleNav()'], ...(HISTAK ? [['Settings', 'openSettings()']] : [])];
+    for (const [what, js] of WAYS) {
+      await p.evaluate(js); await wait(120); eq(await open(), 1, `${what} is open`);
+      await back(); eq([await open(), await at()], [0, here], `Back closes ${what}, and the page stays`);
+      // closed with its own Esc or button: the next Back turns the page, not nothing
+      await p.evaluate(js); await wait(120); await p.keyboard.press('Escape'); await wait(200); eq([await open(), await at(), await p.evaluate(() => (history.state || {}).layer || 0)], [0, here, 0], `${what} closed by itself leaves nothing behind`);
+    }
+    ok(await p.evaluate(() => history.length) <= len + 1, 'and the history has not grown');
+    await back(); eq((await at())[1], 'goals', 'then Back turns the page'); await p.evaluate(() => gotoView('clients')); await wait(60);
+
+    // the page is turned while the menu is open: Back goes to the page before, in one press
+    await p.evaluate(() => toggleNav()); await wait(100); await p.evaluate(() => document.querySelector('#nav a[data-view="residuals"]').click()); await wait(150); eq([await open(), (await at())[1]], [0, 'residuals']);
+    await back(); await wait(150); eq((await at())[1], 'clients', 'one press, not two');
+
+    // a step inside a sheet: Back undoes the step, then closes the sheet
+    await p.evaluate(() => { cmOpen('followups'); }); await wait(100); await p.evaluate(() => cmAsk('later')); await wait(60); ok(await p.evaluate(() => !!CM.ask), 'a question in Call mode');
+    await back(); eq(await p.evaluate(() => [!!CM, CM && CM.ask]), [true, ''], 'the question goes, Call mode stays'); await p.touchscreen.tap(200, 5); await back(); eq([await open(), (await at())[1]], [0, 'clients'], 'then Call mode');
+    // one over another: the receipt's picture over the cost
+    await p.evaluate(() => { coOpen({}); }); await wait(100);
+    await p.evaluate(() => { const d = document.createElement('div'); d.id = 'coPic'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.textContent = 'over'; d.className = 'co-pic'; document.body.appendChild(d); }); await wait(100); eq(await open(), 2);
+    await back(); eq(await p.evaluate(() => [!!document.getElementById('coPic'), !!document.getElementById('coBg')]), [false, true], 'the picture first'); await back(); eq([await open(), (await at())[1]], [0, 'clients'], 'then the cost');
+    // the Search palette keeps its own entry, and still does
+    await p.evaluate(() => openCmdk()); await wait(100); await back(); eq([await p.evaluate(() => document.querySelector('#cmdkOv').classList.contains('open')), (await at())[1]], [false, 'clients'], 'Back closes Search');
+    await back(); eq((await at())[1], 'goals', 'and then turns the page');
+    eq(errs, []);
+  } finally { await browser.close(); }
+  console.log(`back: ${n} checks passed`); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });
