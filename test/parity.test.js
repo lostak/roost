@@ -39,7 +39,7 @@ const UPDATE = process.argv.includes('--update');
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'cmsmax.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'safestore.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js', 'todos.js', 'costs.js', 'receipts.js', 'soa.js', 'newclients.js', 'lists.js',
   'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'askbook.js', 'lite.js', 'fresh.js', 'steady.js', 'test/fresh.test.js', 'test/otherdevice.test.js', 'test/steady.test.js', 'test/contacts.test.js', 'test/viewsteps.test.js', 'test/fixtures/realapp.js', 'test/signs.test.js', 'test/lite-mode.test.js', 'test/askbook.test.js',
-  'test/touch.test.js', 'test/callmode.test.js', 'test/navpins.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/todos.test.js', 'test/soa.test.js', 'test/costs.test.js', 'test/receipts.test.js', 'test/newclients.test.js', 'test/lists.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/devicewords.mjs', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
+  'test/touch.test.js', 'test/callmode.test.js', 'test/navpins.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/todos.test.js', 'test/soa.test.js', 'test/costs.test.js', 'test/receipts.test.js', 'test/taxes.test.js', 'test/newclients.test.js', 'test/lists.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/devicewords.mjs', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
   // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
   'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
   'test/prospects.test.js', 'test/rates.test.js', 'test/cmsmax.test.js', 'test/ready.test.js', 'test/referrals.test.js', 'test/reviews.test.js', 'test/safestore.test.js', 'test/scorecard.test.js', 'test/switches.test.js',
@@ -154,6 +154,13 @@ for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, 
   if (!js || !css) throw new Error('parity: the drives and costs block or its CSS is missing');
   actual.sources['drives and costs script'] = sha(js).slice(0, 32);
   actual.sources['drives and costs CSS'] = sha(css).slice(0, 32);
+}
+
+// The tax figures of each year and the tax worked out from them (test/taxes.test.js).
+{
+  const js = ['app.js', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => (fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').match(/\/\/ =+ TAX FIGURES =+\n[\s\S]*?\/\/ =+ TAX FIGURES end =+/) || [])[0]).find(Boolean);
+  if (!js) throw new Error('parity: the tax figures block is missing');
+  actual.sources['tax figures script'] = sha(js).slice(0, 32);
 }
 
 // Scope of Appointment (test/soa.test.js): the page block, its styles and its view, the same in both.

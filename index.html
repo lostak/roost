@@ -4384,7 +4384,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
                 <option value="sole">Sole proprietor / single-member LLC (direct)</option>
                 <option value="scorp">Through an LLC/corp with S-corp election</option>
               </select></div>
-            <div class="sl"><label for="taxYear">Tax year</label><input id="taxYear" class="numbox" style="width:100%" value="2025" disabled></div>
+            <div class="sl"><label for="taxYear">Tax year</label><input id="taxYear" class="numbox" style="width:100%" value="" disabled></div>
             <div class="sl tax-wide"><label for="taxIncome">1099 net commission income $ <span class="hint">(pre-filled from your projected annual net &mdash; edit to your expected full-year figure)</span></label><input type="number" id="taxIncome" class="numbox" style="width:100%" step="1000"></div>
             <div class="sl"><label for="taxExpenses">Business expenses $</label><input type="number" id="taxExpenses" class="numbox" style="width:100%" step="500"></div>
             <div class="sl"><label for="taxOther">Other household income $ <span class="hint">(spouse W-2, etc.)</span></label><input type="number" id="taxOther" class="numbox" style="width:100%" step="1000"></div>
@@ -4429,7 +4429,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         </div>
         <h2 class="section" style="margin-top:8px">Tax playbook for 1099 agents</h2>
         <div class="grid2"><div class="ins-col" id="taxTips1"></div><div class="ins-col" id="taxTips2"></div></div>
-        <p class="hint" style="margin-top:18px">Figures use the latest finalized (2025) federal brackets, standard deduction, and Social Security wage base as an estimate; later tax years shift slightly with inflation. Insurance agents are <b>not</b> a specified service trade for QBI, so the 20% deduction applies regardless of income. This is an estimate to guide savings and quarterly payments &mdash; your CPA's return is authoritative.</p>
+        <p class="hint" style="margin-top:18px"><span id="taxFigures"></span> Insurance agents are <b>not</b> a specified service trade for QBI, so the 20% deduction applies regardless of income. This is an estimate to guide savings and quarterly payments &mdash; your CPA's return is authoritative.</p>
       </section>
 
       <!-- CASH FLOW -->
@@ -8717,38 +8717,63 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CM){ if(CM.ask) cmAsk(''); else cmClose(); } });
 // ================= CALL MODE end =================
 
-// ================= TAXES (1099 self-employed estimate, 2025) =================
-const TAX2025={ std:{single:15000,mfj:30000,hoh:22500}, ssBase:176100,
-  addlMedThresh:{single:200000,mfj:250000,hoh:200000},
-  brackets:{ single:[[0,.10],[11925,.12],[48475,.22],[103350,.24],[197300,.32],[250525,.35],[626350,.37]],
-    mfj:[[0,.10],[23850,.12],[96950,.22],[206700,.24],[394600,.32],[501050,.35],[751600,.37]],
-    hoh:[[0,.10],[17000,.12],[64850,.22],[103350,.24],[197300,.32],[250500,.35],[626350,.37]] } };
-function bracketTax(t,status){const b=TAX2025.brackets[status]||TAX2025.brackets.single;let tax=0;
-  for(let i=0;i<b.length;i++){const lo=b[i][0],hi=i+1<b.length?b[i+1][0]:Infinity;if(t>lo)tax+=(Math.min(t,hi)-lo)*b[i][1];else break;}return tax;}
+// ================= TAXES (1099 self-employed estimate) =================
+// ================= TAX FIGURES =================
+// The federal figures of each tax year, from the IRS and Social Security themselves (test/taxes.test.js checks them
+// against the tax each table prints at every step). TO DO EVERY NOVEMBER: the next year's, in Roost and HiStak.
+//   2025: Rev. Proc. 2024-40, the standard deduction as raised by the One Big Beautiful Bill (Rev. Proc. 2025-32)
+//   2026: Rev. Proc. 2025-32, Social Security's wage base $184,500, Notice 2025-67
+//   2027: Rev. Proc. 2026-35, Social Security's wage base $192,300, Notice 2026-66
+// from: the taxable income each rate starts at. sep: the most that can go into a SEP-IRA or Solo 401(k) (section 415(c)).
+// qbiMin/qbiFrom: the least the QBI deduction is, and the income from the business it takes.
+const TAX_RATES=[.10,.12,.22,.24,.32,.35,.37], TAX_YEARS={
+  2025:{std:{single:15750,mfj:31500,hoh:23625}, ssBase:176100, sep:70000, qbiMin:0, qbiFrom:0, from:{
+    single:[0,11925,48475,103350,197300,250525,626350], mfj:[0,23850,96950,206700,394600,501050,751600], hoh:[0,17000,64850,103350,197300,250500,626350]}},
+  2026:{std:{single:16100,mfj:32200,hoh:24150}, ssBase:184500, sep:72000, qbiMin:400, qbiFrom:1000, from:{
+    single:[0,12400,50400,105700,201775,256225,640600], mfj:[0,24800,100800,211400,403550,512450,768700], hoh:[0,17700,67450,105700,201750,256200,640600]}},
+  2027:{std:{single:16600,mfj:33200,hoh:24925}, ssBase:192300, sep:75000, qbiMin:415, qbiFrom:1030, from:{
+    single:[0,12800,52025,109125,208325,264550,661375], mfj:[0,25600,104050,218250,416650,529100,793650], hoh:[0,18250,69650,109100,208300,264550,661350]}}};
+const TAX_MED_FROM={single:200000,mfj:250000,hoh:200000};   // the 0.9% on top of Medicare; fixed by law, not indexed
+// The figures for a tax year; a year without its own yet has the nearest one's (.year says which).
+function taxFigures(year){
+  const ys=Object.keys(TAX_YEARS).map(Number), y=ys.filter(x=>x<=(Number(year)||new Date().getFullYear())).pop()||ys[0];
+  return Object.assign({year:y},TAX_YEARS[y]);
+}
+function taxFiguresNote(year){
+  const F=taxFigures(year);
+  return F.year===Number(year)||!Number(year)?`Figures are the IRS's own for ${F.year}: brackets, standard deduction (${fmt0(F.std.single)} single, ${fmt0(F.std.mfj)} married) and the Social Security wage base (${fmt0(F.ssBase)}).`
+    :`Figures are the IRS's for ${F.year}, the nearest to ${Number(year)} it has here; each year's are a little different.`;
+}
+function bracketTax(t,status,year){const b=taxFigures(year).from, from=b[status]||b.single; let tax=0;
+  for(let i=0;i<from.length&&t>from[i];i++) tax+=(Math.min(t,from[i+1]||Infinity)-from[i])*TAX_RATES[i]; return tax;}
+// inp.year: the tax year; without it, this year's.
 function calcTax(inp){
+  const F=taxFigures(inp.year), of=m=>m[inp.status]||m.single;
   const netProfit=Math.max(0,(inp.income||0)-(inp.expenses||0));
   let seOrPayroll=0,halfSE=0,qbiIncome=0,indIncome=0,seWages=0;
   if(inp.entity==='scorp'){
     const sal=Math.max(0,Math.min(inp.salary||0,netProfit));
-    const payroll=Math.min(sal,TAX2025.ssBase)*0.124+sal*0.029;
+    const payroll=Math.min(sal,F.ssBase)*0.124+sal*0.029;
     const dist=Math.max(0,netProfit-sal-payroll/2);
     seOrPayroll=payroll; qbiIncome=dist; indIncome=sal+dist; seWages=sal;
   }else{
     const seBase=netProfit*0.9235;
-    seOrPayroll=Math.min(seBase,TAX2025.ssBase)*0.124+seBase*0.029;
+    seOrPayroll=Math.min(seBase,F.ssBase)*0.124+seBase*0.029;
     halfSE=seOrPayroll/2; qbiIncome=Math.max(0,netProfit-halfSE); indIncome=netProfit; seWages=seBase;
   }
   const agi=Math.max(0,indIncome-halfSE+(inp.other||0)-(inp.retire||0));
-  const std=TAX2025.std[inp.status]||TAX2025.std.single;
+  const std=of(F.std);
   const tbq=Math.max(0,agi-std);
-  const qbi=Math.min(0.20*qbiIncome,0.20*tbq);
+  const least=F.qbiMin&&qbiIncome>=F.qbiFrom?F.qbiMin:0;
+  const qbi=Math.min(tbq,Math.max(least,Math.min(0.20*qbiIncome,0.20*tbq)));
   const taxable=Math.max(0,tbq-qbi);
-  const fed=bracketTax(taxable,inp.status);
-  const addlMed=Math.max(0,(seWages+(inp.other||0))-(TAX2025.addlMedThresh[inp.status]||TAX2025.addlMedThresh.single))*0.009;
+  const fed=bracketTax(taxable,inp.status,F.year);
+  const addlMed=Math.max(0,(seWages+(inp.other||0))-of(TAX_MED_FROM))*0.009;
   const state=Math.max(0,agi-std)*((inp.stateRate||0)/100);
   const total=seOrPayroll+fed+state+addlMed;
   return {netProfit,seOrPayroll,halfSE,qbi,agi,taxable,fed,state,addlMed,total};
 }
+// ================= TAX FIGURES end =================
 function taxDefaults(){
   const yrs=DATA.years||[],cur=yrs[yrs.length-1]||{},proj=DATA.projections||{};
   const income=Math.round(proj.net_annual||cur.net||0);
@@ -8770,7 +8795,7 @@ function renderTaxes(){
 }
 function taxCompute(e){
   if(charts.tax){charts.tax.destroy();delete charts.tax;}
-  const inp={status:$('#taxStatus').value, entity:$('#taxEntity').value,
+  const inp={year:Number($('#taxYear').value)||0, status:$('#taxStatus').value, entity:$('#taxEntity').value,
     income:Number($('#taxIncome').value)||0, expenses:Number($('#taxExpenses').value)||0,
     other:Number($('#taxOther').value)||0, retire:Number($('#taxRetire').value)||0,
     stateRate:Number($('#taxState').value)||0, salary:Number($('#taxSalary').value)||0,
@@ -8783,6 +8808,7 @@ function taxCompute(e){
     if(e.type==='input'||JSON.stringify(taxSaved()[f])!==JSON.stringify(inp[f])) taxTyped(tid,blank?0:inp[f]);
     if(blank&&e.type==='change'){ setTimeout(()=>{ taxFill(); taxCompute(); },0); }
     taxFollowNote(taxSaved(),taxDefaults()); }
+  $('#taxFigures').textContent=taxFiguresNote(inp.year);
   const r=calcTax(inp);
   const eff=r.netProfit?Math.round(r.total/r.netProfit*100):0;
   const setAside=Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1);
@@ -8873,7 +8899,7 @@ function taxCompute(e){
     +card('Self-employed health insurance',`Your health premiums are deductible above the line &mdash; don't leave that on the table.`);
   $('#taxTips2').innerHTML='<h3>&#128161; Optimize</h3>'
     +card('You get the 20% QBI deduction',`Insurance agents aren't a "specified service" business, so the 20% qualified-business-income deduction applies at any income level. It's built into the estimate above.`)
-    +card('Fund a retirement plan',`A SEP-IRA (up to ~25% of net self-employment, ~$70k for 2025) or Solo 401(k) cuts your taxable income dollar-for-dollar &mdash; one of the biggest levers you have.`)
+    +card('Fund a retirement plan',`A SEP-IRA (about 25% of what you net, at most ${fmt0(taxFigures(inp.year).sep)} for ${taxFigures(inp.year).year}) or Solo 401(k) cuts your taxable income dollar-for-dollar &mdash; one of the biggest levers you have.`)
     +card('Consider an S-corp',`Once net profit clears ~$80&ndash;100k, an S-corp election can save thousands by moving profit above a reasonable salary out of the 15.3% SE tax. Toggle "How you're paid" above to see your number.`)
     +card('Separate business banking',`A dedicated business account and clean books protect your deductions in an audit and make the S-corp path painless.`);
 }
@@ -9774,7 +9800,7 @@ function estPlan(Y,inp,paid,expenses,today){
     const v=paid[p.n], got=v!=null&&v!==''&&isFinite(Number(v))?Math.round(Number(v)*100)/100:null;
     const o=Object.assign({},p,{covers:EST_COVERS[p.n-1],paid:got,target:null,suggested:null,fed:null,state:null,catchup:0});
     if(p.status!=='ahead'){
-      const m=p.months_so_far||p.months, t=estTaxOn(inp,m>0?p.income_to_date*12/m:0,expenses);
+      const m=p.months_so_far||p.months, t=estTaxOn(Object.assign({},inp,{year:Y.year}),m>0?p.income_to_date*12/m:0,expenses);
       const tf=t.fed*p.n/4, ts=t.state*p.n/4, target=tf+ts, sug=Math.max(0,Math.round(target-paidBefore));
       o.target=Math.round(target); o.suggested=sug;
       o.fed=target>0?Math.round(sug*tf/target):0; o.state=sug-o.fed;

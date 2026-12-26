@@ -194,6 +194,10 @@ your machine.
   miles, with *Stop and log*), and a restart loses nothing. Only the miles are kept, never the way, and nothing
   about the place leaves the phone. `costs.js` and `DriveMeter.kt` are held to the same made-up drives
   (`test/fixtures/drive-cases.json`).
+- **Each tax year with its own figures** — Taxes, Estimated tax, Year-End and Cash Flow use the IRS's brackets and
+  standard deduction and Social Security's wage base of the year they are about (2025, 2026 and 2027 are in; a year without
+  its own takes the nearest and says so). Every November the next year's go into `TAX_YEARS` in both repos;
+  `test/taxes.test.js` checks each table against the tax the IRS prints beside it.
 - **A photo of the receipt with its cost** — take it or pick one in the same box; it is there again when the cost is
   opened. The device makes it small first and leaves out the place and time a camera writes into its pictures. Expenses
   counts the costs that still need one and shows them, and *Receipts (ZIP)* saves a year's photos named by day, cost and

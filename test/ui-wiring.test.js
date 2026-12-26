@@ -610,14 +610,14 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleString('en-US');
   const store = {};
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
-  const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [html.match(/const TAX2025=\{[\s\S]*?\} \};/)[0], html.match(/const YE_TOL=\d+;/)[0],
-    html.match(/const EST_COVERS=\[[^\]]*\];/)[0], fnSrc('bracketTax'), fnSrc('calcTax'), "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
+  const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [html.match(/\/\/ =+ TAX FIGURES =+\n[\s\S]*?\/\/ =+ TAX FIGURES end =+/)[0], html.match(/const YE_TOL=\d+;/)[0],
+    html.match(/const EST_COVERS=\[[^\]]*\];/)[0], "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
     fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estNextHtml'), 'function isoToday(){ return "2026-12-12"; }'].join('\n')
     + '; return { calcTax, taxInputs, estTaxOn, loadEstPaid, estPlan, estNextHtml };')(fmt0, d => d,
     { tax: { config: { status: 'single', stateRate: 5, est_paid: { 2026: { 1: 100 } } } } }, localStorage);
   store['roost.kept.EstPaid'] = JSON.stringify({ 2026: { 2: 200 } });
   assert.deepStrictEqual(M.loadEstPaid(), { 2026: { 1: 100, 2: 200 } }, 'payments marked paid: saved and this browser\'s together'); n++;
-  const inp = M.taxInputs();
+  const inp = Object.assign({ year: 2025 }, M.taxInputs()), in26 = Object.assign({}, inp, { year: 2026 });
   assert.ok(inp.status === 'single' && inp.entity === 'sole' && inp.stateRate === 5 && inp.expenses === null && inp.salary === null, 'the Taxes settings, with defaults'); n++;
   // The tax the commissions add: other household income is covered by its own withholding.
   const t = M.estTaxOn(inp, 100000, 10000), full = M.calcTax(Object.assign({}, inp, { income: 100000, expenses: 10000 }));
@@ -654,7 +654,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // An open period annualizes over the months so far; periods ahead have nothing to pay yet
   const cur = { year: 2026, est_periods: [per(1, 30000, 30000, { months_so_far: 1.5, status: 'open', due: '2026-04-15' }),
     per(2, 0, 30000, { status: 'ahead', months_so_far: 0, due: '2026-06-15' }), per(3, 0, 30000, { status: 'ahead', months_so_far: 0 }), per(4, 0, 30000, { status: 'ahead', months_so_far: 0 })] };
-  const P6 = M.estPlan(cur, inp, {}, 0, '2026-02-15'), ann = M.estTaxOn(inp, 30000 * 12 / 1.5, 0);
+  const P6 = M.estPlan(cur, inp, {}, 0, '2026-02-15'), ann = M.estTaxOn(in26, 30000 * 12 / 1.5, 0);
   assert.ok(Math.abs(P6.rows[0].target - Math.round((ann.fed + ann.state) / 4)) <= 1, 'open: annualized over the months so far'); n++;
   assert.ok(P6.rows.slice(1).every(r => r.st === 'ahead' && r.suggested === null), 'ahead: nothing to pay yet'); n++;
   assert.ok(P6.rows[0].fed + P6.rows[0].state === P6.rows[0].suggested && P6.rows[0].state > 0, 'the payment split into federal and state'); n++;

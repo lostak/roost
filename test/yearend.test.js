@@ -175,14 +175,14 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
 }
 {
   // The plan: the Taxes engine, annualized income, what's paid (the account keeps {q1: {amount, at}}).
-  const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [app.match(/const TAX2025=\{[\s\S]*?\} \};/)[0], app.match(/const YE_TOL=\d+;/)[0],
-    app.match(/const EST_COVERS=\[[^\]]*\];/)[0], fnSrc('bracketTax'), fnSrc('calcTax'), "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
+  const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [app.match(/\/\/ =+ TAX FIGURES =+\n[\s\S]*?\/\/ =+ TAX FIGURES end =+/)[0], app.match(/const YE_TOL=\d+;/)[0],
+    app.match(/const EST_COVERS=\[[^\]]*\];/)[0], "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
     fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estNextHtml')].join('\n')
     + '; return { calcTax, taxInputs, estTaxOn, loadEstPaid, estPlan, estNextHtml };')(fmt0, d => d,
     { tax: { config: { status: 'single', stateRate: 5, est_paid: { 2026: { 1: 100 }, 2025: { 4: 900 } } } } },
     { getItem: k => (k === 'roost.kept.EstPaid' ? JSON.stringify({ 2026: { 3: 250.5 } }) : null) });
   deq(M.loadEstPaid(), { 2026: { 1: 100, 3: 250.5 }, 2025: { 4: 900 } }, 'payments marked paid: the tax profile and this browser, merged');
-  const inp = M.taxInputs();
+  const inp = Object.assign({ year: 2025 }, M.taxInputs()), in26 = Object.assign({}, inp, { year: 2026 });
   ok(inp.status === 'single' && inp.entity === 'sole' && inp.stateRate === 5 && inp.expenses === null && inp.salary === null, 'the Taxes settings, with defaults');
   const t = M.estTaxOn(inp, 100000, 10000), full = M.calcTax(Object.assign({}, inp, { income: 100000, expenses: 10000 }));
   ok(Math.abs(t.fed + t.state - full.total) < 0.01 && t.state > 0, 'with no other income: all of the tax, federal and state');
@@ -202,7 +202,7 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
   ok(P4.rows[0].st === 'paid' && P4.rows[1].st === 'short' && P4.rows[1].left === P4.rows[1].suggested - 1 && P4.next.n === 2, 'within $25 is paid; paid short: the rest is due by its date');
   const cur = { year: 2026, est_periods: [per(1, 30000, 30000, { months_so_far: 1.5, status: 'open', due: '2026-04-15' }),
     per(2, 0, 30000, { status: 'ahead', months_so_far: 0 }), per(3, 0, 30000, { status: 'ahead', months_so_far: 0 }), per(4, 0, 30000, { status: 'ahead', months_so_far: 0 })] };
-  const P6 = M.estPlan(cur, inp, {}, 0, '2026-02-15'), ann = M.estTaxOn(inp, 30000 * 12 / 1.5, 0);
+  const P6 = M.estPlan(cur, inp, {}, 0, '2026-02-15'), ann = M.estTaxOn(in26, 30000 * 12 / 1.5, 0);
   ok(Math.abs(P6.rows[0].target - Math.round((ann.fed + ann.state) / 4)) <= 1, 'open: annualized over the months so far');
   ok(P6.rows.slice(1).every(r => r.st === 'ahead' && r.suggested === null), 'ahead: nothing to pay yet');
   const line = M.estNextHtml(P6, { last: '2026-02-11' }, '2026-02-15');
