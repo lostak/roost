@@ -199,6 +199,10 @@ your machine.
   to take only some of its charges or change the kind. One Undo takes them all out again. `bankread.js` knows the columns
   and signs of Chase, American Express, Citi, Capital One, Discover, Apple Card, Bank of America, Wells Fargo and US Bank,
   works out the rest from what the lines say, and is held to all of them by `test/bankread.test.js`.
+- **Did the pay arrive?** — Monthly summary, *Did it arrive?*: pick your bank's list of deposits (CSV, QFX or OFX) and every
+  paycheck on your statements is looked up in it, a few days either side. It names the ones that never came, came as another
+  amount, or came with no statement here, and leaves the newest ones time to land. Who pays you is learned from the exact
+  amounts; two paychecks sent as one count as both. The file stays on the device.
 - **Record a drive as you go** — in the same box on a phone. The miles are counted from where the phone is and wait in a
   strip at the top of every page until they're logged: say where to, or tap one of today's clients. Standing still adds
   nothing, a wrong reading is left out, and a stretch without a signal counts as the straight line (and it says so).

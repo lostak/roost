@@ -63,7 +63,7 @@
     return text < 0 ? null : { from: 0, date, debit: -1, credit: -1, amount, text, more: -1, say: [] };
   }
 
-  const IN = /\b(?:thank you|payments? received|payroll|direct dep(?:osit)?|dir dep|mobile deposit|ach deposit|deposit from|refund(?:ed)?|cash ?back (?:bonus|reward)|statement credit|interest (?:paid|payment|earned)|zelle (?:from|payment from)|transfer from|return)\b/i;
+  const IN = /\b(?:thank you|payments? received|payroll|direct dep(?:osit)?|dir dep|commissions?|mobile deposit|ach deposit|deposit from|refund(?:ed)?|cash ?back (?:bonus|reward)|statement credit|interest (?:paid|payment|earned)|zelle (?:from|payment from)|transfer from|return)\b/i;
   const OUT = /\b(?:purchase|pos|debit card|checkcard|withdrawal|atm|check (?:#|no|\d)|zelle (?:to|payment to)|transfer to|autopay payment to|bill ?pay(?:ment)?|recurring payment authorized|(?:service|annual|late|maintenance) fee|sale)\b/i;
   function fromCsv(text) {
     const all = cells(text), c = columns(all); if (!c) return { rows: [], bad: 0, unsure: false, none: true };
@@ -121,12 +121,15 @@
     ['meals', /\b(?:restaurant|cafe|caf\u00e9|coffee|starbucks|dunkin\w*|chipotle|mcdonald\w*|panera|subway|grill|bistro|pizza\w*|taco|taqueria|diner|bakery|brew\w*|kitchen|sushi|bbq|burger\w*|wendy\w*|chick-?fil-?a|eatery|deli|bagel\w*|noodles?|steakhouse|tavern)\b/i],
   ];
   const UPPER = new Set(['usps', 'ups', 'llc', 'nipr', 'ahip', 'crm', 'bp', 'usa', 'us', 'atm', 'cvs', 'ihop', 'bbq', 'aarp', 'uhc', 'ce', 'ii', 'iii']), STATES = 'AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY';
-  function nameOf(t) {
+  const names = new Map();
+  function nameOf(t) { let r = names.get(t); if (!r) { if (names.size > 5000) names.clear(); names.set(t, r = nameFrom(t)); } return r; }
+  function nameFrom(t) {
     let s = ' ' + plain(t).replace(/[\u0000-\u001f<>{}]/g, ' ') + ' ';
     s = s.replace(/^\s*(?:(?:pos|visa|dbt crd|debit card|checkcard|check card|ach|web|recurring|card|purchase|authorized|payment|debit|withdrawal|dda|pur|on|pre-?auth\w*|signature|pin|ap|aplpay|apple pay|gpay|external|online)\s+|\d{2}\/\d{2}(?:\/\d{2,4})?\s+|\d{4}\s+|#\d+\s+|-\s+)+/i, ' ').trim();
     s = s.replace(/^(?:sq|tst|pp|paypal|sp|in|py|fsp|cke|clv|spo|ec|bt|ppl|sqc|wpy|2co\.com|dri|dnh|ap)\s*\*\s*/i, '');
     for (const [re, name, kind] of KNOWN) if (re.test(s)) return { name, kind };
     s = s.split(/\s{3,}/)[0];
+    s = s.replace(/\s(?:des|indn|co id|orig co|co entry)\s*:.*$/i, ' ');   // a transfer's own fields
     s = s.replace(/\*\s*(?=[a-z0-9]*\d)[a-z0-9]{4,}.*$/i, ' ').replace(/\*/g, ' ').replace(/\s(?:(?:www\.|https?:)\S+|\S+\.(?:com|net|org|us|io|co)(?:\/\S*)?)(?=\s|$)/gi, ' ')
       .replace(/\s\(?\d{3}\)?[-.\s]?\d{3}[-.]?\d{4}.*$/, ' ').replace(/\s\d{3}-\d{7}.*$/, ' ').replace(/\s(?:card|ref|id|conf|trace|web id|ppd id|auth)\s*[:#]?\s*[a-z]*\d{3,}.*$/i, ' ').replace(/\s[sp]\d{9,}.*$/i, ' ')
       .replace(/\s#?\s?\d{3,}(?=\s|$)/g, ' ').replace(/\s#\s?\d+(?=\s|$)/g, ' ').replace(new RegExp(`\\s(?:${STATES})(?:\\s+(?:us|usa))?\\s*$`), ' ').replace(/\s(?:inc|llc|corp|co|ltd)\.?(?=\s|$)/gi, ' ').replace(/[\s,;:#-]+$/, '').replace(/\s+/g, ' ').trim();
@@ -162,5 +165,46 @@
     out.list = [...by.values()].sort((a, b) => b.known - a.known || b.rows.length - a.rows.length || b.sum - a.sum || (a.name < b.name ? -1 : 1)); for (const g of out.list) g.rows.reverse();
     return out;
   }
-  return { read, places, nameOf, dayOf, moneyOf };
+  // ---- did the pay arrive ----
+  const EARLY = 4, GRACE = 12;   // days before and after the day on a statement that its money may come in
+  /**
+   * The paychecks on the statements against the money that came in. checks: [{ d, a, who }]. Returns { from, to, came: [{ d, a,
+   * who, on, by }], other: [{ d, a, who, on, by, got }] (from the same payer, not the amount on the statement), missing: [{ d, a,
+   * who }], soon: [...] (its days aren't over in this file yet), extra: [{ on, a, by }] (from that payer, with no statement here),
+   * asked (how many paychecks the file covers), sum (of those that came) }.
+   * Who pays isn't asked: it's whoever sent the exact amounts. Two paychecks sent as one count as both.
+   */
+  function arrived(rows, checks) {
+    const out = { from: '', to: '', came: [], other: [], missing: [], soon: [], extra: [], asked: 0, sum: 0 };
+    for (const r of rows) { if (!out.from || r.d < out.from) out.from = r.d; if (r.d > out.to) out.to = r.d; }
+    if (!rows.length) return out;
+    const day = d => Date.parse(d + 'T00:00:00Z') / 864e5, first = day(out.from), last = day(out.to), ins = rows.filter(r => r.a < 0 && !/\b(?:refund|return|transfer from|thank you|interest)\b/i.test(r.t)).map(r => { const by = nameOf(r.t).name; return { on: r.d, n: day(r.d), a: cents(-r.a), by, k: key(by).replace(/\b\w*\d\w*\b/g, '').replace(/\s+/g, ' ').trim(), used: false }; });
+    const list = checks.filter(c => c.a > 0 && day(c.d) + GRACE >= first && day(c.d) - EARLY <= last).map(c => ({ d: c.d, a: cents(c.a), who: c.who || '', n: day(c.d), done: false })).sort((a, b) => a.n - b.n);
+    const near = (c, i) => i.n >= c.n - EARLY && i.n <= c.n + GRACE, payer = new Map(), take = (c, i) => { c.done = true; i.used = true; payer.set(i.k, (payer.get(i.k) || 0) + 1); out.came.push({ d: c.d, a: c.a, who: c.who, on: i.on, by: i.by }); };
+    // the exact amounts, the surest first: the only one it can be, then from who has paid before, then the nearest day
+    const at = new Map(); for (const i of ins) { if (!at.has(i.a)) at.set(i.a, []); at.get(i.a).push(i); }
+    const can = c => (at.get(c.a) || []).filter(i => !i.used && near(c, i));
+    for (const c of list) { const l = can(c); if (l.length === 1 && !list.some(o => o !== c && o.a === c.a && near(o, l[0]))) take(c, l[0]); }
+    for (let left = list.filter(c => !c.done); left.length;) {
+      const may = left.map(c => ({ c, l: can(c) })).filter(x => x.l.length).sort((a, b) => a.l.length - b.l.length || a.c.n - b.c.n)[0]; if (!may) break;
+      take(may.c, may.l.sort((a, b) => (payer.get(b.k) || 0) - (payer.get(a.k) || 0) || Math.abs(a.n - may.c.n) - Math.abs(b.n - may.c.n))[0]); left = left.filter(c => !c.done);
+    }
+    for (const a of list) for (const b of list) if (!a.done && !b.done && a !== b && a.n <= b.n && b.n - a.n <= GRACE + EARLY) { const i = (at.get(cents(a.a + b.a)) || []).find(x => !x.used && near(a, x) && near(b, x)); if (i) { take(a, i); take(b, i); } }
+    // the same payer on its usual day, with another amount
+    const lags = out.came.map(c => day(c.on) - day(c.d)).sort((a, b) => a - b), usual = lags[lags.length >> 1], off = (c, i) => Math.abs(i.n - c.n - usual);
+    for (const [c, i] of list.filter(c => !c.done).flatMap(c => ins.filter(i => !i.used && payer.has(i.k) && off(c, i) <= 3).map(i => [c, i])).sort((a, b) => off(...a) - off(...b) || a[0].n - b[0].n))
+      if (!c.done && !i.used) { c.done = i.used = true; out.other.push({ d: c.d, a: c.a, who: c.who, on: i.on, by: i.by, got: i.a }); }
+    for (const c of list) if (!c.done) { const one = { d: c.d, a: c.a, who: c.who }; if (c.n + GRACE > last) out.soon.push(one); else if (c.n - EARLY >= first) out.missing.push(one); else c.out = true; }   // out: it may have come in before the file begins
+    out.extra = ins.filter(i => !i.used && payer.has(i.k)).map(i => ({ on: i.on, a: i.a, by: i.by })); out.asked = list.filter(c => !c.out).length;
+    out.sum = cents(out.came.reduce((s, c) => s + c.a, 0)); const late = (a, b) => ((a.d || a.on) < (b.d || b.on) ? 1 : -1);
+    for (const k of ['came', 'other', 'missing', 'soon', 'extra']) out[k].sort(late);
+    return out;
+  }
+  // Your own paychecks are the surest sign of which way is in: rows with the signs they need for those to have come in.
+  function rightWay(rows, checks) {
+    const n = [0, 0], day = d => Date.parse(d + 'T00:00:00Z') / 864e5, at = new Map(); for (const r of rows) { const a = Math.abs(r.a); if (!at.has(a)) at.set(a, []); at.get(a).push(r); }
+    for (const c of checks) for (const side of [0, 1]) if (c.a > 0 && (at.get(cents(c.a)) || []).some(r => (r.a > 0) === !!side && day(r.d) >= day(c.d) - EARLY && day(r.d) <= day(c.d) + GRACE)) n[side]++;
+    return n[1] > n[0] ? rows.map(r => Object.assign({}, r, { a: -r.a })) : rows;
+  }
+  return { read, places, arrived, rightWay, nameOf, dayOf, moneyOf };
 });

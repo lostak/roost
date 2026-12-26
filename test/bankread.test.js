@@ -133,6 +133,27 @@ for (const [t, want] of [['PURCHASE AUTHORIZED ON 12/03 KING SOOPERS #0123 LOUIS
   for (const items of [[], null, [{ date: '2026-12-01', amount: 0, kind: 'crm', text: 'x' }], [{ date: '2026-12-01', amount: 1, kind: 'nope', text: 'x' }], [null], Array(501).fill(all[0])]) { assert.throws(() => C.applyAction(null, { action: 'many', items }, '2026-12-26')); n++; }
 }
 
+// ---- did the pay arrive ----
+{
+  const pay = [['2026-10-02', 1000.1], ['2026-10-09', 900], ['2026-10-16', 850.25], ['2026-10-23', 700], ['2026-10-30', 640], ['2026-11-06', 300], ['2026-11-13', 200], ['2026-11-20', 410], ['2026-11-27', 0], ['2026-12-18', 505]].map(([d, a]) => ({ d, a }));
+  const came = [['2026-10-06', 1000.1], ['2026-10-13', 900], ['2026-10-20', 850.25], ['2026-11-03', 590], ['2026-11-17', 500], ['2026-11-24', 77.7]].map(([d, a], i) => ({ d, a: -a, t: `SAMPLE FMO LLC DES:COMMISSION ID:${1000 + i} INDN:A SAMPLE` }));
+  const rows = came.concat([{ d: '2026-10-21', a: -700, t: 'TRANSFER FROM SAVINGS' }, { d: '2026-10-25', a: -45, t: 'A FRIEND' }, { d: '2026-10-07', a: 61.2, t: 'GROCERY BARN' }, { d: '2026-12-20', a: 5, t: 'GROCERY BARN' }, { d: '2026-10-01', a: 5, t: 'GROCERY BARN' }]);
+  const r = B.arrived(rows, pay), short = l => l.map(x => [x.d || x.on, x.a, x.on && x.d ? x.on : null]);
+  eq(short(r.came), [['2026-11-13', 200, '2026-11-17'], ['2026-11-06', 300, '2026-11-17'], ['2026-10-16', 850.25, '2026-10-20'], ['2026-10-09', 900, '2026-10-13'], ['2026-10-02', 1000.1, '2026-10-06']], 'the exact amounts, and two paid as one');
+  eq(r.other.map(x => [x.d, x.a, x.got, x.on]), [['2026-11-20', 410, 77.7, '2026-11-24'], ['2026-10-30', 640, 590, '2026-11-03']], 'another amount than the statement says');
+  eq([short(r.missing), short(r.soon), r.extra, r.asked, r.sum], [[['2026-10-23', 700, null]], [['2026-12-18', 505, null]], [], 9, 3250.35], 'one never came, one may still come; a transfer of the same amount is not the pay');
+  const x = B.arrived(rows.concat({ d: '2026-12-10', a: -321, t: 'SAMPLE FMO LLC DES:COMMISSION ID:2000' }), pay); eq(x.extra.map(e => [e.on, e.a]), [['2026-12-10', 321]], 'pay with no statement here');
+  eq([B.rightWay(rows.map(q => ({ d: q.d, a: -q.a, t: q.t })), pay), B.rightWay(rows, pay) === rows], [rows, true], 'a file read the wrong way round is turned by your own pay');
+  eq([B.arrived([], pay).asked, B.arrived(rows, []).asked], [0, 0], 'nothing to go by');
+  // a year of weekly pay, two the same amount in a row, some dropped at random: exactly those are missing
+  let seed = 7; const rnd = m => (seed = (seed * 16807) % 2147483647) % m;
+  for (let k = 0; k < 60; k++) {
+    const list = Array.from({ length: 52 }, (v, i) => ({ d: new Date(Date.UTC(2025, 0, 3 + i * 7)).toISOString().slice(0, 10), a: rnd(9) ? 500 + rnd(90000) / 100 : 512.5 })), gone = new Set(Array.from({ length: rnd(5) }, () => 2 + rnd(46)));
+    const bank = [{ d: '2024-12-20', a: 1, t: 'X' }, { d: '2026-02-01', a: 1, t: 'X' }].concat(list.flatMap((c, i) => (gone.has(i) ? [] : [{ d: new Date(Date.parse(c.d) + (2 + rnd(3)) * 864e5).toISOString().slice(0, 10), a: -c.a, t: `FMO PAY 88${i}` }])));
+    const g = B.arrived(bank, list), lost = [...gone].map(i => Math.round(list[i].a * 100)).sort(); eq([g.missing.concat(g.other).map(c => Math.round(c.a * 100)).sort(), g.extra.length, g.asked], [lost, 0, 52], `a year of pay ${k}`);
+  }
+}
+
 // ---- the page: the file picked, ticked and logged ----
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; }
@@ -176,6 +197,19 @@ for (const [t, want] of [['PURCHASE AUTHORIZED ON 12/03 KING SOOPERS #0123 LOUIS
       await p.evaluate(() => { [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Undo' && b.offsetParent !== null).pop().click(); }); await toast('Undone.'); eq((await log()).length, 2, `${at}: Undo takes all three out`);
       await pick('x.qfx', OFX.replace(/2026120(\d)/g, (m, d) => iso(-20 + Number(d)).replace(/-/g, ''))); eq((await text('#bkList b')).filter(t => !t.startsWith('$')).length, 3, `${at}: a QFX file`); await p.click('#bkBg [data-bk="turn"]'); await p.waitForFunction(() => /Vistaprint/.test(document.getElementById('bkForm').textContent)); n++; await p.keyboard.press('Escape');
       await pick('x.pdf', '%PDF-1.4 not a list'); eq([await text('#bkTitle'), (await text('#bkForm .td-hint'))[0].startsWith('That’s a PDF. On your bank’s site')], [['No charges found'], true], `${at}: says what to pick instead`); await p.click('#bkBg .td-save'); await closed();
+      // did the pay arrive: the statements' own paychecks, one left out, one short, and one with no statement
+      const checks = await p.evaluate(() => bkChecks()), last = checks.slice(-6), m2 = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), us = (d, k) => { const x = new Date(Date.parse(d + 'T00:00:00Z') + k * 864e5).toISOString(); return `${x.slice(5, 7)}/${x.slice(8, 10)}/${x.slice(0, 4)}`; };
+      ok(last.length === 6, `${at}: paychecks to go by`); const lines = last.map((c, i) => (i === 1 ? '' : `${us(c.d, 3)},SAMPLE FMO DES:COMMISSION ID:${i},${(i === 3 ? c.a - 10 : c.a).toFixed(2)}`)).filter(Boolean);
+      const bank = `Date,Description,Amount\n${us(last[0].d, 0)},GROCERY BARN,-5.00\n${lines.join('\n')}\n${us(last[5].d, 20)},SAMPLE FMO DES:COMMISSION ID:9,77.70\n${us(last[5].d, 30)},GROCERY BARN,-6.00`;
+      const pays = async body => { const f = path.join(dir, 'pay.csv'); fs.writeFileSync(f, body); const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#view-month [data-bk="payfile"]')]); await c.setFiles(f); await p.waitForSelector('#bkBg'); };
+      await p.evaluate(() => gotoView('month')); await pays(bank); const dOf = d => new Date(d + 'T00:00:00Z').toLocaleString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC', ...(d.slice(0, 4) === T.slice(0, 4) ? {} : { year: 'numeric' }) }), asked = await p.evaluate(d => bkChecks().filter(c => c.d >= d).length, last[0].d);
+      if (asked === 6) {
+        eq([await text('#bkTitle'), (await text('#bkForm .td-hint'))[0].includes(`: 4 of 6 paychecks on your statements came in, ${m2(last.reduce((s, c, i) => s + (i === 1 || i === 3 ? 0 : c.a), 0))}.`)], [['2 paychecks to ask about'], true], `${at}: what came (${(await text('#bkForm .td-hint'))[0]})`);
+        eq((await text('#bkPayList .co-row')).map(t => t.replace(/ Statement of.*$/, '')), [`${m2(last[1].a)} isn’t there`, `${m2(last[3].a - 10)} came, not ${m2(last[3].a)}`, `$77.70 with no statement here Came ${await dOf(new Date(Date.parse(last[5].d) + 20 * 864e5).toISOString().slice(0, 10))} · Sample Fmo`], `${at}: each of them`);
+        ok(await p.evaluate(() => { const c = document.querySelector('#bkBg .td-card'), r = c.getBoundingClientRect(); return r.right <= innerWidth && r.bottom <= innerHeight && c.scrollWidth <= c.clientWidth && new Set([...document.querySelectorAll('#bkPayList .co-row')].map(e => Math.round(e.getBoundingClientRect().height))).size === 1 && [...document.querySelectorAll('#bkPayList b,#bkPayList small')].every(e => e.scrollWidth <= e.clientWidth + 1); }), `${at}: it fits, nothing is cut off`); if (process.env.SHOT) await p.screenshot({ path: path.join(process.env.SHOT, `pay-${w}.png`) });
+      }
+      await p.click('#bkBg [data-bk="costs"]'); await p.waitForSelector('#bkList'); eq((await text('#bkList .bk-row')).map(t => t.split(' Other')[0]), ['Grocery Barn'], `${at}: the costs of the same file`); await p.click('#bkBg [data-bk="pay"]'); await p.waitForSelector('#bkPayList'); n++; await p.keyboard.press('Escape'); await closed();
+      await pays('Date,Description,Amount\n' + last.map(c => `${us(c.d, 2)},GROCERY BARN,-5.00`).join('\n') + `\n${us(last[5].d, 30)},GROCERY BARN,-5.00`); eq([await text('#bkTitle'), await p.$('#bkPayList')], [['Your pay isn’t in this file'], null], `${at}: another account's file`); await p.click('#bkBg .td-save'); await closed();
       await post({ action: 'restore', items: { k1: null, k2: null } }); eq(await log(), [], `${at}: clean`);
       eq(errors, [], `${at}: no errors on the page`); await ctx.close();
     }
