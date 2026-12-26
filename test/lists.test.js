@@ -201,6 +201,9 @@ if (has('mobile/build.js')) ok(/'lists\.js'/.test(rd('mobile/build.js')) && /lis
       eq([await text('#lsName'), await text('.ls-one > .ls-rule'), await text('#lsRows .nc-main'), await text('#lsShow button')], [['Dental calls'], ['Have Medicare Advantage, Part D or Medicare Supplement, no dental or vision'], ['Cy Cole Med Supp · Humana', 'Ann Adams Medicare Advantage · Humana'], ['To call 2', 'Waiting 0', 'Done 0']], `${at}: the list, most residual first`);
       eq((await text('#lsRows .nc-dial')).length, isTouch ? 1 : 0, `${at}: a call button only on a phone, for the one with a number`);
       ok(await page.evaluate(() => new Set([...document.querySelectorAll('.ls-row')].map(r => r.getBoundingClientRect().height)).size === 1 && document.documentElement.scrollWidth <= innerWidth), `${at}: rows one height, nothing wider than the screen`);
+      // no phone number yet: Keep in touch's form at the number, then back on that person's card
+      await page.click('#lsRows .ls-row:nth-child(1) .nc-open'); eq(await text('#lsTitle'), ['Cy Cole'], `${at}: no number yet`); await page.click('#lsBg [data-ls="phone"]');
+      eq(await page.evaluate(() => [!document.getElementById('lsBg'), went.splice(-2).map(x => Array.isArray(x) ? (x[2](), [typeof x[0], x[1]]) : x), went.pop(), $('#lsTitle').textContent]), [true, ['touch', ['string', true]], 'lists', 'Cy Cole'], `${at}: and back`); await page.click('#lsBg [data-ls="close"]');
       // a person: what they have, the text, a call back on its day
       await page.click('#lsRows .ls-row:nth-child(2) .nc-open'); await boxOk(`${at}: their card fits`);
       eq([await text('#lsTitle'), await text('#lsText'), await page.getAttribute('.cm-txt', 'href')], [['Ann Adams'], ['Hi Ann, about dental'], 'sms:+13035550101?&body=Hi%20Ann%2C%20about%20dental'], `${at}: their text`);

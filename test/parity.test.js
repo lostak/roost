@@ -51,6 +51,7 @@ const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'laps
 // Same name in both repos, adapted to each backend (Roost: index.html + local server; HiStak: app.js + accounts):
 const ADAPTED = ['aggregate', 'data-cache-server', 'export-zip', 'followups', 'keys', 'layout', 'monthchanges', 'perf-ui', 'quality', 'range', 'rows', 'seasons', 'smoke', 'sweep', 'taxquarters', 'tracked-files', 'ui-wiring', 'yearend'];
 const ROOST_ONLY = {
+  'android-config': 'Roost for Android: the page is kept when the phone changes (screen, keyboard, network)',
   'android-tailscale': 'Roost for Android: the Tailscale link to the desktop',
   'corpus': "the agent's own Statements folder on their computer (HiStak has none)",
   'desktop-deps': 'Roost for Windows', 'desktop-lite': 'Roost for Windows', 'desktop-package': 'Roost for Windows',

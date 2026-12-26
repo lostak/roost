@@ -170,6 +170,15 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await wait(700); const lsWho = await page.evaluate(() => document.getElementById('lsTitle').textContent); shot('l-6-person');
   await tap('#lsOuts [data-o="ok"]'); await gone('#lsBg'); await wait(1200);
   ok(await page.evaluate(w => { const r = lsWork(lsList(_lsId)).rows.find(x => x.p.name === w); return !!r && r.status === 'done'; }, lsWho), `Reached moves them to Done`); shot('l-7-reached');
+  // nobody in the demo book has a phone number: give one, and it's back on the list ready to call
+  if (!dial) { await page.evaluate(() => lsShowList(_lsId)); await tap('#lsRows .nc-open'); await wait(700); const who = await page.evaluate(() => document.getElementById('lsTitle').textContent);
+    await tap('#lsOuts ~ [data-ls="phone"], #lsBg [data-ls="phone"]'); await until(keyboard, 8000); await wait(600); const pi = await at('#tcPhone'); shot('l-7b-phone');
+    ok(keyboard() && pi.top >= 0 && pi.bottom <= pi.H, `the phone box shows above the keyboard (${pi.top}-${pi.bottom} of ${pi.H})`);
+    type('3035550142'); await wait(500); sh('input keyevent KEYCODE_ENTER');
+    ok(await until(() => page.evaluate(w => { const t = document.getElementById('lsTitle'), c = document.querySelector('#lsBg .cm-call'); return !!t && t.textContent === w && !!c && c.getAttribute('href') === 'tel:+13035550142'; }, who), 10000), 'saved, and back on that person with a Call button'); shot('l-7c-back');
+    await tap('#lsBg .cm-call'); ok(await until(() => !front().includes(PKG), 15000), `Call opens Android's dialer (${front().slice(0, 110)})`); await wait(1500); shot('l-4-dialer');
+    for (let i = 0; i < 4 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); }
+    ok(front().includes(PKG), 'Back from the dialer is Roost again'); await wait(800); await page.evaluate(() => { if (LS) lsClose(true); }); }
   await page.evaluate(() => { gotoView('lists'); window.scrollTo(0, 0); }); await tap('#view-lists [data-cm="start"]'); await wait(900); shot('l-8-callmode');
   ok(await page.evaluate(() => !!CM && CM.src.title && document.querySelectorAll('.cm-out').length >= 4), 'Call mode opens on the list, with its buttons'); 
   const out = await at('.cm-outs'); ok(out.bottom <= out.H + 1, `its buttons are above the navigation bar (${out.bottom} of ${out.H})`);

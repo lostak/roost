@@ -2,7 +2,7 @@
 // Keep in touch (touch.js, in the summary as DATA.touch): birthdays the agent keeps, each client's years with you from
 // the statements, the clients not in touch for a year, and message templates. The same test in Roost and HiStak.
 // Synthetic names and dates only. Run: node test/touch.test.js
-const assert = require('assert');
+const assert = require('assert'), fs = require('fs'), path = require('path');
 const K = require('../touch.js');
 const { buildTouch, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear, DEFAULT_TPL, MAX_LOG,
   normPhone, fmtPhone, telHref, smsHref } = K;
@@ -310,5 +310,14 @@ eq([fmtPhone('123'), telHref(''), smsHref(null, 'x')], ['', '', ''], 'no links f
   const st = applyAction(null, { action: 'birthdays', list }, TODAY).state;
   const t = Date.now(); const D = buildTouch(st, big, { today: TODAY }); const took = Date.now() - t;
   ok(D.clients.length === 6000 && D.totals.with_birthday === 3000 && took < 1500, `6,000 clients, 3,000 birthdays: built in ${took}ms`);
+}
+// saved or cancelled, the form goes back to where it was opened from, once; someone gone from the book just closes it
+{
+  const page = ['app.js', 'index.html'].map(f => path.join(__dirname, '..', f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n');
+  const line = page.match(/function tcCloseForm\(\)\{[^\n]*\}\n/)[0], set = page.match(/ {2}_tcEdit=c\.id;( _tcBack=back\|\|null;)\n/), gone = page.match(/if\(_tcEdit&&[^\n]*!tcClient\(D,_tcEdit\)\)(\{[^\n]*?\})/);
+  ok(set && gone, 'the form remembers where it was opened from');
+  const went = new Function('went', `let _tcEdit='x',_tcBack=null;const $=()=>({}),tcSay=()=>{};${line}
+    const open=back=>{${set[1]}}; open(()=>went.push('lists')); tcCloseForm(); tcCloseForm(); open(()=>went.push('newclients')); open(); tcCloseForm(); open(()=>went.push('gone')); ${gone[1]} return went;`)([]);
+  assert.deepStrictEqual(went, ['lists']); n++;
 }
 console.log(`touch: ${n} checks passed`);
