@@ -57,6 +57,7 @@ const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
 const todayISO = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };   // the day here, not in UTC (which is already tomorrow on a US evening)
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+const arr = a => (Array.isArray(a) ? a : []);
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 const validDate = s => DATE_RE.test(String(s || '')) && !isNaN(ms(s)) && new Date(ms(s)).toISOString().slice(0, 10) === s;
 const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
@@ -307,7 +308,8 @@ const entryLabel = e => (OCCASIONS.includes(e.k) ? `${KINDS[e.k]} ${e.y}: ${DONE
 
 /**
  * state: the saved log. pols: the book's policies (aggregate's lifecycle rows). opts: { today, asOf (the newest
- * statement, for what's in force), reviews (the annual reviews' saved log: a review that reached the client is a touch) }.
+ * statement, for what's in force), reviews (the annual reviews' saved log: a review that reached the client is a touch),
+ * checkins (the New clients log, newclients.js: so is a check-in call that did) }.
  */
 function buildTouch(state, pols, opts) {
   opts = opts || {};
@@ -317,6 +319,7 @@ function buildTouch(state, pols, opts) {
   const st = sanitizeState(state);
   const tpl = Object.assign({}, DEFAULT_TPL, st.tpl || {});
   const rv = isObj(opts.reviews) && isObj(opts.reviews.c) ? opts.reviews.c : {};
+  const checkins = isObj(opts.checkins) && isObj(opts.checkins.c) ? opts.checkins.c : {};
   const Y = Number(today.slice(0, 4));
   const from = addDays(today, -BEHIND_DAYS), to = addDays(today, AHEAD_DAYS), yearAgo = addDays(today, -QUIET_DAYS);
 
@@ -355,6 +358,8 @@ function buildTouch(state, pols, opts) {
     for (const e of log) if (e.n && (!note || e.d >= note.d)) note = { d: e.d, n: e.n, v: e.v };
     for (const e of log) if (e.v !== 'skip' && (!last || e.d >= last)) { last = e.d; lastHow = e.v; }
     for (const e of (Array.isArray(rv[id]) ? rv[id] : [])) if (e && REVIEW_TOUCH.includes(e.o) && validDate(e.d) && e.d <= today && (!last || e.d > last)) { last = e.d; lastHow = 'review'; }
+    const met = checkins[id] ? arr(checkins[id].t).filter(e => e && (e.o === 'ok' || e.o === 'help') && validDate(e.d) && e.d <= today).map(e => e.d).sort().pop() : null;   // a check-in call on New clients
+    if (met && (!last || met > last)) { last = met; lastHow = 'call'; }
     if (c.lastAdv && c.lastAdv <= today && (!last || c.lastAdv > last)) { last = c.lastAdv; lastHow = 'sale'; }
     for (const e of log) if (e.v !== 'skip' && e.d > yearAgo) { touchesYear++; viaYear[e.v]++; }
     // in touch within the year; with no touch at all, a client who came before your statements is due one

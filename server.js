@@ -45,6 +45,7 @@ const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
 const todos = require('./todos.js');
 const soa = require('./soa.js');
+const newclients = require('./newclients.js');
 const lapses = require('./lapses.js');
 const touch = require('./touch.js');
 const apps = require('./apps.js');
@@ -1088,6 +1089,28 @@ function handleSoa(req, res) {
   });
 }
 
+// New clients: one check-in call logged, a start day or phone number set, or Undo, applied and tidied by newclients.js and
+// kept in the profile (each person by a coded id, never their name).
+function handleNewClients(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id } = newclients.applyAction(profile.newclients, o);
+      if (newclients.isEmptyState(state)) delete profile.newclients; else profile.newclients = state;
+      cfg.profile = profile;
+      saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', id });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // Lapses: one entry on a lapsed policy's save log at a time (a save call booked, no answer, saved, gone and why), applied
 // and tidied by lapses.js and kept in the profile (each policy by a coded id, not the client's name or the policy number).
 function handleLapses(req, res) {
@@ -1336,6 +1359,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/soa' && req.method === 'POST') {
       return handleSoa(req, res);
+    }
+    if (url === '/api/newclients' && req.method === 'POST') {
+      return handleNewClients(req, res);
     }
     if (url === '/api/lapses' && req.method === 'POST') {
       return handleLapses(req, res);

@@ -1215,6 +1215,71 @@ p.hint.cms-foot{margin-top:12px}
 .cms-note li small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
 @media(max-width:640px){.cms-list{grid-template-columns:minmax(0,1fr)}.cms-part{grid-template-columns:86px minmax(0,1fr) 44px 38px}}
 /* ==== most cms allows: end ==== */
+/* ==== new clients: begin (newclients.js; the same in Roost and HiStak) ==== */
+.nc-list{list-style:none;margin:0;padding:0}
+.nc-row{display:flex;align-items:center;gap:10px;height:64px;box-sizing:border-box;border-top:1px solid var(--outline-var)}
+.nc-row:first-child{border-top:0}
+.nc-open{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:12px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nc-main{flex:1;min-width:0}
+.nc-main b,.nc-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nc-main b{font-size:14.5px;font-weight:650}
+.nc-main small{margin-top:2px;font-size:12.5px;color:var(--on-surface-var)}
+.nc-row.hot .nc-main small{color:var(--on-surface)}
+.nc-dots{flex:0 0 auto;display:flex;align-items:center;gap:5px}
+.nc-dots i{width:9px;height:9px;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--outline-var)}
+.nc-dots .d-done{border-color:var(--pos);background:var(--pos)}
+.nc-dots .d-now{border-color:var(--gold);background:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}
+.nc-dots .d-help{border-color:var(--neg);background:var(--neg);box-shadow:0 0 0 3px color-mix(in srgb,var(--neg) 22%,transparent)}
+.nc-dots .d-passed,.nc-dots .d-skip{border-style:dashed}
+.nc-dial{display:none;flex:0 0 44px;height:44px;border-radius:50%;place-items:center;text-decoration:none;color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent)}
+@media(hover:none),(pointer:coarse){.nc-dial{display:grid}}
+.nc-none{padding:12px 0;font-size:14px;line-height:1.5;color:var(--on-surface-var)}
+.nc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.nc-tools .seg{max-width:100%}
+.nc-tools .seg button{min-height:44px;white-space:nowrap}
+.nc-tools .numbox{flex:0 1 240px;min-width:0;min-height:44px}
+#view-newclients .chart-card{margin-bottom:16px}
+#ncTitle:focus{outline:none}
+.nc-card>.btn{min-height:46px;justify-content:center}
+.nc-sub{margin:-6px 0 0;font-size:13.5px;line-height:1.45;color:var(--on-surface-var)}
+.nc-track{display:block;width:100%;height:auto;overflow:visible}
+.nc-track .rail{stroke:var(--outline-var);stroke-width:4;stroke-linecap:round}
+.nc-track .gone{stroke:var(--primary);stroke-width:4;stroke-linecap:round}
+.nc-track circle{fill:var(--surface,#fff);stroke:var(--outline-var);stroke-width:2.5}
+.nc-track .d-done{fill:var(--pos);stroke:var(--pos)}
+.nc-track .d-now{fill:var(--gold);stroke:var(--gold)}
+.nc-track .d-help{fill:var(--neg);stroke:var(--neg)}
+.nc-track .d-passed,.nc-track .d-skip{stroke-dasharray:3 2.5}
+.nc-track text{fill:var(--on-surface-var);font-size:11px}
+.nc-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px 10px;margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.35;color:var(--on-surface-var)}
+.nc-steps b{display:block;font-weight:650;color:var(--on-surface)}
+.nc-ask{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.nc-ask b{font-size:14px}
+.nc-ask ul{margin:6px 0 0;padding-left:18px;font-size:14px;line-height:1.5}
+.nc-help{margin:0;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45;background:color-mix(in srgb,var(--neg) 12%,transparent)}
+.nc-outs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nc-outs .btn{min-height:48px;justify-content:center}
+.nc-f{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px;color:var(--on-surface-var)}
+.nc-f .td-in{min-height:46px;padding:9px 12px;font-size:15px;color:var(--on-surface)}
+.nc-pair{display:flex;align-items:flex-end;gap:8px}
+.nc-pair .nc-f{flex:1}
+.nc-pair .btn{min-height:46px}
+.nc-log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--on-surface-var)}
+.nc-log li{display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--outline-var)}
+.nc-log span{flex:1;min-width:0;overflow-wrap:anywhere}
+.nc-log button{min-width:44px;min-height:44px;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+#cliNc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+#cliNc:empty{display:none}
+#cliNc .btn{min-height:44px}
+.nc-line{flex:0 1 auto;min-width:0;font-size:13.5px;line-height:1.4;color:var(--on-surface-var)}
+.nc-line b{color:var(--on-surface)}
+.wel-nc{padding:16px 18px}
+.wel-nc[hidden],#welNcLab[hidden]{display:none}
+.wel-nc .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
+.nch-go{grid-template-columns:auto minmax(0,1fr)}
+@media(max-width:640px){.nc-line{flex:1 1 100%}.nc-tools .numbox{flex:1 1 100%}.nc-tools .seg{width:100%}.nc-tools .seg button{flex:1;padding:8px 6px}}
+@media print{#view-newclients .nc-tools,.nc-dial{display:none!important}.nc-row{height:auto;padding:6px 0}.nc-main b,.nc-main small{white-space:normal}}
+/* ==== new clients: end ==== */
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
 .so-list{list-style:none;margin:0;padding:0}
 .so-row{display:flex;align-items:center;gap:10px;height:64px;box-sizing:border-box;border-top:1px solid var(--outline-var)}
@@ -1392,7 +1457,7 @@ p.hint.cms-foot{margin-top:12px}
 .ag-empty{padding:18px 6px;color:var(--on-surface-var)}
 .ag-more{margin:6px 0 16px}
 .ag-k-review{--ag-c:#3f7bd9}.ag-k-prospect{--ag-c:#8b5cf6}.ag-k-touch{--ag-c:#e0567a}.ag-k-followup{--ag-c:#0f9d8a}
-.ag-k-t65{--ag-c:#d9822b}.ag-k-app{--ag-c:#2e8bc0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
+.ag-k-t65{--ag-c:#d9822b}.ag-k-newclient{--ag-c:#1f9d55}.ag-k-app{--ag-c:#2e8bc0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
 .ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}
 #view-agenda .mon-foot a{color:var(--primary);font-weight:600}
 /* Home: a section label folds its card to the heading and first line (folded by default on a phone) */
@@ -2989,6 +3054,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
     </div>
     <div class="navsec">Clients</div>
     <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
+    <a data-view="newclients" title="New clients: the check-in calls of their first 90 days"><span class="ic">&#9737;</span><span class="lbl">New Clients</span></a>
     <a data-view="reviews" title="Annual reviews: every Medicare client, once a year before AEP"><span class="ic">&#8635;</span><span class="lbl">Annual Reviews</span></a>
     <a data-view="touch" title="Keep in touch: birthdays, years with you, clients to check in with"><span class="ic">&#9825;</span><span class="lbl">Keep in Touch</span></a>
     <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
@@ -3060,6 +3126,8 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <a class="wel-change" id="welChange" href="#/changes" hidden><span class="wc-badge" id="welChangeBadge"></span><span class="wc-text" id="welChangeText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
         <div class="wel-sectlab" id="welAgLab" hidden>The week ahead</div>
         <div class="card wel-ag" id="welAg" hidden></div>
+        <div class="wel-sectlab" id="welNcLab" hidden>New clients</div>
+        <div class="card wel-nc" id="welNc" hidden></div>
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
         <div class="wel-more" id="welMore" hidden></div>
@@ -3105,6 +3173,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
             <button class="welchip" onclick="gotoView('clients')">Clients</button>
             <button class="welchip" onclick="gotoView('reviews')">Annual reviews</button>
             <button class="welchip" onclick="gotoView('touch')">Keep in touch</button>
+            <button class="welchip" onclick="gotoView('newclients')">New clients</button>
             <button class="welchip" onclick="gotoView('soa')">Scope of Appointment</button>
             <button class="welchip" onclick="gotoView('prospects')">Prospects</button>
             <button class="welchip" onclick="gotoView('referrals')">Referrals</button>
@@ -4889,6 +4958,24 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <p class="hint mon-foot">How it works: an application is matched to the first policy on your statements for the same client, carrier and line whose first commission came after the day it was written (up to two weeks before, for a date typed a little late); two applications for one client go to their policies in order. A client on your statements is matched by a coded id, a new client by the words of their name in any order (initials left out). It takes effect on Jan 1 when Medicare Advantage or Part D is written in AEP (Oct 15 &ndash; Dec 7), otherwise on the first of the next month (change it if it doesn&rsquo;t), and its first commission is due 45 days after that (at least 30 days after it was written). It&rsquo;s <b>not paid</b> when that day has passed by your newest statement with nothing; <b>paid short</b> when the advance is under 90% of what you said to expect or, with nothing typed, under 60% of what this carrier usually pays you for the line (the median of your own advances over two years). When the statement spells the carrier differently, or the line differs, link the policy by hand. <b>Ask the carrier</b> starts a dispute on <a href="#/disputes" data-go="disputes">Disputes</a>, filled in. What you keep here is saved with your settings: a client on your statements by a coded id rather than their name, a new client&rsquo;s name as you type it, a linked policy by a coded key, and your notes.</p>
       </section>
 
+      <!-- NEW CLIENTS (newclients.js; the same view in Roost and HiStak) -->
+      <section class="view" id="view-newclients">
+        <div class="mon-head">
+          <h2 class="section">New clients</h2>
+          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="newclients" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn tonal" type="button" data-nc="add" title="Log an application: the person joins this list"><span aria-hidden="true">+</span> Application</button><button class="btn ghost" id="ncPrintBtn" type="button" data-nc="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="ncCsvBtn" type="button" data-nc="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>New clients</b><span id="ncPrintSub"></span></div>
+        <p class="hint mon-lede">The first 90 days decide who stays. Everyone you just wrote is here, with the next check-in call, what to ask, and one tap for how it went.</p>
+        <div class="kpis" id="ncKpis"></div>
+        <div class="card chart-card">
+          <div class="nc-tools"><div class="seg" id="ncShow" role="group" aria-label="Which list to show"><button type="button" data-nc="show" data-k="call">To call</button><button type="button" data-nc="show" data-k="soon">Coming up</button><button type="button" data-nc="show" data-k="past">Past 90 days</button></div><input id="ncFind" class="numbox" type="search" autocomplete="off" placeholder="Find a person" aria-label="Find a person"></div>
+          <p class="hint" id="ncHint"></p>
+          <ul class="nc-list" id="ncList"></ul>
+          <div class="pq-more" id="ncMoreBar" hidden><button class="btn ghost" type="button" data-nc="more" id="ncMoreBtn">Show all</button></div>
+        </div>
+        <p class="hint mon-foot">How it works: people come from your applications and from new policies on your statements. Medicare Advantage gets four calls: before it starts, in the first weeks, a month in, and in the third month, because a client who leaves in that time takes the whole first-year commission back. Part D and Medicare Supplement get three, everything else two. A call or visit you log on Keep in touch counts. From January 1 to March 31, ask how the plan is working, but don&rsquo;t bring up switching plans or that they can switch unless they ask (42 CFR 422.2263(b)(7)); someone who already moved to another plan is off this list, and that rule says not to call them about it. Not legal advice: check with your carrier or FMO if you&rsquo;re unsure.</p>
+      </section>
+
       <!-- SCOPE OF APPOINTMENT (soa.js; the same view in Roost and HiStak) -->
       <section class="view" id="view-soa">
         <div class="mon-head">
@@ -5014,6 +5101,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
         <div id="cliReach"></div>
         <div id="cliTodos"></div>
+        <div id="cliNc"></div>
         <div id="cliSoa"></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
@@ -5596,6 +5684,7 @@ const VIEW_STEPS=[
   ()=>renderProspects(),
   ()=>renderTouch(),
   ()=>renderApps(),
+  ()=>renderNewClients(),
   ()=>renderSoa(),
   ()=>renderAgenda(),
   ()=>renderCashflow(),
@@ -7224,6 +7313,7 @@ function renderWelcome(){
   renderTcHome();   // keep in touch: the week's birthdays and client anniversaries
   renderApHome();   // applications: not paid when due, or paid short
   renderAgHome();   // agenda: what's late and the week ahead
+  renderNcHome();   // new clients: the check-in calls due
   renderScHome();   // carriers the scorecard marks Watch
   // The convention trip card works at every stage of a book, so it's shared.
   const tripCard=document.getElementById('welTrip'), tripLab=document.getElementById('welTripLab');
@@ -7300,6 +7390,7 @@ const TOUR_STEPS=[
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. <b>Call mode</b> goes through the ones to call one at a time. Under <b>Clients</b> in the menu.',view:'reviews'},
   {ic:'&#9825;',t:'Keep in touch',b:'Birthdays and the day each client became yours, with a message ready to copy for each: a card, a call or a text, marked as you go. Paste birthdays from your CRM or a carrier&rsquo;s book of business (only the month and day are kept), and see the clients you haven&rsquo;t been in touch with for a year, the most residual first. The week&rsquo;s ones show on Home. Under <b>Clients</b> in the menu.',view:'touch'},
   {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
+  {ic:'&#9737;',t:'New clients',b:'Everyone you just wrote, with the check-in calls of their first 90 days: who to call, by when, what to ask, and one tap for how it went. Under <b>Clients</b> in the menu.',view:'newclients'},
   {ic:'&#10003;',t:'Scope of Appointment',b:'Log each scope when it&rsquo;s signed: until when it&rsquo;s good (12 months), what it covers, and who is coming up for a review or a first talk without one. Under <b>Clients</b> in the menu.',view:'soa'},
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
@@ -7527,7 +7618,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',newclients:'New clients',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -7539,6 +7630,7 @@ function openClient(name,policy,from){viewsReady();
   $('#cliDetailName').textContent=c.client;
   const cr=$('#cliReach'); if(cr) cr.innerHTML=tcClientReach(c.client);   // Call / Text, or add a number
   tdClientDraw(c.client);   // the note to know before calling, their to-dos
+  ncClientDraw(c.client);   // their first 90 days
   soClientDraw(c.client);   // their Scope of Appointment
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
@@ -8027,14 +8119,15 @@ document.addEventListener('click',e=>{
 });
 
 // ================= CALL MODE =================
-// Call mode (phone first): work a call list one person at a time. Three lists use it: the open follow-ups, the annual
-// reviews to do now, and the people turning 65 who are due a call (CM_SRC). Each card says who, why and what's at
+// Call mode (phone first): work a call list one person at a time. Four lists use it: the open follow-ups, the annual
+// reviews to do now, the people turning 65 who are due a call, and new clients due a check-in (CM_SRC). Each card says who, why and what's at
 // stake, with one big Call button (and Text); after the call one tap says how it went and the next one comes up.
 //   Follow-ups: Reached marks theirs done, Left a voicemail snoozes them 3 days, No answer 1 day (back tomorrow).
 //   Annual reviews: Reviewed logs the review, Booked and Call back later ask for the day, Left a voicemail and No answer
 //   log a try (it comes back in a few days, reviews.js); a change of plan opens the full form.
 //   Turning 65: Reached logs the call, Appointment set moves them on, a voicemail brings them back in 3 days, no
 //   answer tomorrow.
+//   New clients: All good, Needs help (asks for the day to look at it again), a voicemail or no answer (newclients.js).
 // Skip leaves them as they are. Back undoes the last one. At the end: what you got through, and how many on the list
 // have no phone number yet. Follow-ups and reviews call clients with a phone number (Keep in touch); prospects stay on
 // Prospects. A client with several follow-ups is one call. A client reached counts as keeping in touch (Keep in touch
@@ -8050,11 +8143,14 @@ const CM_OUT={
   appt:{label:'Appointment set',ic:'&#9638;',mark:null},
   voicemail:{label:'Left a voicemail',ic:'&#9993;&#65038;',mark:{action:'snooze',days:3}},
   noanswer:{label:'No answer',ic:'&#8635;',mark:{action:'snooze',days:1}},
+  good:{label:'All good',ic:'&#10003;',mark:null},
+  help:{label:'Needs help',ic:'&#9873;',mark:null,on:'The day to look at it again'},
   skip:{label:'Skip',ic:'&#8594;',mark:null}
 };
 const CM_ORDER=['reached','voicemail','noanswer','skip'];
 const CM_ORDER_RV=['kept','booked','callback','voicemail','noanswer','skip'];
 const CM_ORDER_T6=['reached','appt','voicemail','noanswer','skip'];
+const CM_ORDER_NC=['good','help','voicemail','noanswer','skip'];
 // The calls to make, in the list's own order (most urgent first): open follow-ups, not prospects, whose client has a
 // phone number; one call per client (its follow-ups' ids and kinds together, the amounts added up). no_phone: how many
 // clients on the list have no number yet.
@@ -8095,13 +8191,18 @@ function cmT6Queue(people,reachOf){
   }
   return {calls,no_phone:none.length,first_none:none[0]||null};
 }
+// The new clients whose check-in is due (newclients.js), in the page's order; one not on the statements yet by their name.
+function cmNcQueue(people){
+  const due=(people||[]).filter(r=>r&&r.call), calls=due.filter(r=>r.tel);
+  return {calls:calls.map(r=>({client:r.client||r.name,nc:r,amount:r.risk>0?r.risk:0,phone_fmt:r.phone_fmt||'',tel:r.tel,sms:r.sms||''})),no_phone:due.length-calls.length};
+}
 // How it went, added up: "4 calls: 2 reached, 1 voicemail, 1 no answer · 1 skipped"
-const CM_SAY=[['reached','reached','reached'],['kept','reviewed','reviewed'],['booked','booked','booked'],['appt','appointment','appointments'],
+const CM_SAY=[['reached','reached','reached'],['good','all good','all good'],['help','needs help','need help'],['kept','reviewed','reviewed'],['booked','booked','booked'],['appt','appointment','appointments'],
   ['callback','to call back','to call back'],['voicemail','voicemail','voicemails'],['noanswer','no answer','no answer'],['skip','skipped','skipped']];
 function cmTally(log){
   const n={}; for(const [k] of CM_SAY) n[k]=0;
   for(const l of log||[]) if(Object.prototype.hasOwnProperty.call(n,l.out)) n[l.out]++;
-  const reached=n.reached+n.kept+n.booked+n.appt+n.callback, made=reached+n.voicemail+n.noanswer;
+  const reached=n.reached+n.good+n.help+n.kept+n.booked+n.appt+n.callback, made=reached+n.voicemail+n.noanswer;
   const parts=CM_SAY.filter(([k])=>k!=='skip'&&n[k]).map(([k,one,many])=>`${n[k]} ${n[k]===1?one:many}`);
   const text=(made?`${made} call${made===1?'':'s'}: ${parts.join(', ')}`:'No calls yet')+(n.skip?` · ${n.skip} skipped`:'');
   return {made,reached,voicemail:n.voicemail,noanswer:n.noanswer,skipped:n.skip,text};
@@ -8126,6 +8227,8 @@ function cmT6Body(c,out){
   const id=c.t6.id;
   return out==='reached'?{action:'called',id}:out==='appt'?{action:'stage',id,stage:'appt'}:{action:'tried',id,days:CM_OUT[out].mark.days};
 }
+const CM_NC={good:'ok',help:'help',voicemail:'vm',noanswer:'na'};
+function cmNcBody(c,out,note,on){ const b={action:'log',id:c.nc.id,s:c.nc.step,o:CM_NC[out]}; if(note) b.n=note; if(CM_OUT[out].on) b.on=on; return b; }
 // a client reached: Keep in touch logs the call (a check-in for a client not in touch for a year); what the record was
 // is kept so Back can put it back. null when they aren't in Keep in touch or it couldn't be saved.
 async function cmTouch(name,note){
@@ -8179,13 +8282,24 @@ const CM_SRC={
       return {was};
     },
     async undo(c,s){ if(!await t6Post({action:'restore',id:c.t6.id,item:s.was},'',null,()=>{})) throw new Error('not saved'); },
-    phones(q){ gotoView('t65'); if(q.first_none) t6OpenForm(q.first_none); }}
+    phones(q){ gotoView('t65'); if(q.first_none) t6OpenForm(q.first_none); }},
+  newclients:{title:'New client calls',outs:CM_ORDER_NC,who:['person','people'],none:'No new client due a call has a phone number yet.',
+    note:'Note, kept with the call (no health details)',
+    queue:()=>cmNcQueue(ncData().people),
+    card:c=>({tags:[esc(c.nc.step_label)],why:`${c.nc.carrier} ${c.nc.line}, ${ncStart(c.nc)}. ${c.nc.text}.`,more:c.nc.ask,amt:'of commission at risk'}),
+    async save(c,out,note,on){
+      const was=c.nc.raw;
+      if(!await ncPost(cmNcBody(c,out,note,on),'',null,()=>{})) throw new Error('not saved');
+      return {was};
+    },
+    async undo(c,s){ if(!await ncPost({action:'restore',id:c.nc.id,rec:s.was},'',null,()=>{})) throw new Error('not saved'); },
+    phones(){ gotoView('newclients'); ncPick('call'); }}
 };
 let CM=null;
 function cmCount(){ return CM_SRC.followups.queue().calls.length; }
 // Home's call card opens Call mode on a phone (a touch screen) when there's someone to call
 function cmHomeOn(){ return cmCount()>0&&!!(window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches); }
-// the "Call mode" button on Follow-ups, Annual reviews and Turning 65: shown with the number of calls when there are any
+// the "Call mode" button on Follow-ups, Annual reviews, Turning 65 and New clients: shown with the number of calls when there are any
 function cmSyncStart(){
   document.querySelectorAll('.cm-start').forEach(b=>{
     const n=(CM_SRC[b.dataset.src]||CM_SRC.followups).queue().calls.length; b.hidden=!n;
@@ -8209,7 +8323,7 @@ function cmClose(){
 // a day `n` days after `t` (YYYY-MM-DD)
 function cmDay(t,n){ return new Date(Date.parse(t+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
 function cmCardHtml(c){
-  const S=CM.src, K=S.card(c), t=isoToday();
+  const S=CM.src, K=S.card(c), t=isoToday(), out=!!c.t6||!!(c.nc&&!c.nc.client);   // out: not on the statements yet
   const outs=CM.ask
     ?`<label class="cm-note"><span>${CM_OUT[CM.ask].on}</span><input id="cmOn" type="date" min="${t}" max="${cmDay(t,366)}" value="${cmDay(t,7)}"></label>
   <div class="cm-outs"><button class="btn cm-out" data-cm="save">Save</button><button class="btn ghost cm-out" data-cm="unask">Cancel</button></div>`
@@ -8218,12 +8332,12 @@ function cmCardHtml(c){
   return `<div class="cm-card">
     <div class="cm-tags">${K.tags.map(x=>`<span class="fu-tag">${x}</span>`).join('')}</div>
     <h2 class="cm-who">${esc(c.client)}</h2>
-    ${c.t6?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
     ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${esc(c.client)}</p>`:''}
   </div>
-  ${c.t6?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
+  ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
   ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
   ${outs}`;
 }
@@ -13490,7 +13604,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // DATA.agenda comes from agenda.js (buildAgenda, the same file in Roost and HiStak): every dated thing the other pages
 // know and the agent's own to-dos (the TO-DOS block), by day, the late ones first. Nothing is saved here but which kinds
 // are shown (this browser) and the list/To do switch. A row opens its page (at the row, where the page can); "Add to calendar" saves the list as an .ics file.
-const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
+const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',newclient:'&#9737;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
   pay:'&#36;',tax:'&#167;',ready:'&#10003;',watch:'&#9684;',season:'&#10047;'};
 const AG_STRIP_DAYS=14, AG_PAGE=80;
 let _agShow='all', _agAll=false, _agOff=null;
@@ -13557,6 +13671,7 @@ function agTake(d){
   if(!d||!DATA) return;
   if(d.todos) DATA.todos=d.todos;
   if(d.soa){ DATA.soa=d.soa; renderSoa(); soClientDraw(); }
+  if(d.newclients){ DATA.newclients=d.newclients; renderNewClients(); }
   const on=v=>{ const e=document.getElementById('view-'+v); return !!e&&e.classList.contains('active'); };
   if(!on('welcome')) _viewLate.add('welcome');
   if(d.agenda){ DATA.agenda=d.agenda; if(on('agenda')) renderAgenda(); else { _viewLate.add('agenda'); agBadge(); } }
@@ -13589,6 +13704,7 @@ function agOpen(i){
   if(i.kind==='touch'&&src&&typeof tcFocus==='function') tcFocus(src);
   else if(i.kind==='prospect'&&src&&typeof pqFocus==='function') pqFocus(src);
   else if(i.kind==='app'&&src&&typeof apFocus==='function') apFocus(src);
+  else if(i.kind==='newclient'&&src&&typeof ncOpen==='function') ncOpen(src);
 }
 function agJump(day){
   const d=document.querySelector(`#agBody .ag-day[data-day="${day}"]`)||(day===isoToday()?document.querySelector('#agBody .ag-day.late'):null);
@@ -14205,6 +14321,7 @@ function cmdkCommands(){
     {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
     {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
     {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
+    {type:'action',label:'New clients: the check-in calls of their first 90 days',ic:'&#9737;',run:()=>gotoView('newclients')},
     {type:'action',label:'Scope of Appointment: who has signed one, and who needs one',ic:'&#10003;',run:()=>gotoView('soa')},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
@@ -14655,6 +14772,187 @@ document.addEventListener('keydown',e=>{
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
 },true);
 // ================= TO-DOS end =================
+
+// ================= NEW CLIENTS =================
+// DATA.newclients comes from newclients.js (buildNewClients, the same file in Roost and HiStak): everyone in the first
+// three months of a plan or about to start one, the check-in call due, what to ask, and who stayed. A tap on a person opens
+// their card: their 90 days on a line, the questions, Call and Text, and one tap for how it went (Undo in the toast). Call
+// mode works the same list. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or
+// styles, no names in links.
+let NC=null, _ncBusy=false, _ncQ='', _ncAll=false, _ncShow='call', _ncClient=null;
+const NC_MAX=40;
+function ncData(){ return (DATA&&DATA.newclients)||{today:isoToday(),steps:{},outs:{},people:[],ended:[],agenda:[],home:null,totals:{people:0,started:0,starting:0,call:0,help:0,late:0,tried:0,no_phone:0,risk:0,reached:0,aside:0,past:0,stayed:0,left:0,per_day:0,pace_calls:0,until:null}}; }
+function ncPerson(id){ return ncData().people.find(r=>r.id===id)||null; }
+function ncDots(r){ return `<span class="nc-dots" aria-hidden="true">${r.steps.map(s=>`<i class="d-${r.status==='help'&&s.key===r.step?'help':esc(s.st)}"></i>`).join('')}</span>`; }
+function ncPlan(r){ const more=r.plans.length-1; return `${esc(r.carrier)} ${esc(r.line)}${more>0?` and ${more} more`:''}`.trim(); }
+function ncStart(r){ return `${r.in_days>0?'starts':'started'} ${r.about?'about ':''}${fmtDate(r.start)}`; }
+function ncRowHtml(r){
+  return `<li class="nc-row${r.status==='help'||r.late?' hot':''}"><button type="button" class="nc-open" data-nc="open" data-id="${esc(r.id)}"><span class="nc-main"><b>${esc(r.name)}</b><small>${esc(r.text)} &middot; ${ncPlan(r)}</small></span>${ncDots(r)}</button>`
+    +(r.call&&r.tel?`<a class="nc-dial" href="${esc(r.tel)}" aria-label="Call ${esc(r.name)}"><span aria-hidden="true">&#9742;&#65038;</span></a>`:'')+`</li>`;
+}
+function ncPastHtml(e){
+  const how=e.stayed?'Stayed past three months':`Left early${e.left_on?`, ${fmtDate(e.left_on)}`:''}`;
+  return `<li class="nc-row"><span class="nc-main"><b>${esc(e.name)}</b><small>${how} &middot; ${esc(e.carrier)} ${esc(e.line)}, from ${e.about?'about ':''}${fmtDate(e.start)}</small></span>${rdPill(e.stayed?'done':'late',e.stayed?'Stayed':'Left')}</li>`;
+}
+const NC_HINT={call:'The last day to call comes first, then the most commission at risk.',soon:'Nothing to do yet: a try again, the next check-in, or all calls made.',past:'Plans that started in the last 12 months and are past their first three, or ended before.'};
+function ncRows(){
+  const D=ncData(), q=apToks(_ncQ), hit=r=>!q.length||q.every(w=>apToks(r.name).some(x=>x.startsWith(w)));
+  const l=_ncShow==='past'?D.ended.slice().sort((a,b)=>(a.stayed?1:0)-(b.stayed?1:0)):D.people.filter(r=>_ncShow==='call'?r.call:!r.call);
+  return l.filter(hit);
+}
+function renderNewClients(){
+  renderNcHome(); ncClientDraw();
+  const box=document.getElementById('ncList'); if(!box) return;
+  const D=ncData(), T=D.totals, rows=ncRows(), shown=_ncAll?rows:rows.slice(0,NC_MAX);
+  const k=[
+    {l:'To call now',v:T.call,s:T.call?`make ${T.per_day} a workday to reach everyone in time`:'no check-in due today',gold:T.call>0},
+    {l:'In their first 90 days',v:T.started,s:T.starting?`${T.starting} more about to start`:'since their plan started'},
+    {l:'Commission at risk',v:fmt0(T.risk),s:'what you&rsquo;d lose if they all left now'},
+    {l:'Stayed past 90 days',v:T.past?`${T.stayed} of ${T.past}`:'&ndash;',s:T.past?'plans started in the last 12 months':'shows once a plan is three months old'}];
+  $('#ncKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
+  const n={call:T.call,soon:D.people.length-T.call,past:D.ended.length};
+  document.querySelectorAll('#ncShow button').forEach(b=>{ const on=b.dataset.k===_ncShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); b.textContent=`${{call:'To call',soon:'Coming up',past:'Past 90 days'}[b.dataset.k]} ${n[b.dataset.k]}`; });
+  $('#ncFind').hidden=D.people.length+D.ended.length<8; if($('#ncFind').value!==_ncQ) $('#ncFind').value=_ncQ;
+  $('#ncHint').textContent=rows.length?NC_HINT[_ncShow]:'';
+  const none=_ncQ?'No one by that name here.':!D.people.length&&!D.ended.length?'No one yet. Log an application, and the person is here from that day with every check-in worked out.':_ncShow==='call'?'No check-in due today.':_ncShow==='soon'?'No one waiting for their next check-in.':'No plan has reached three months yet.';
+  box.innerHTML=shown.length?shown.map(_ncShow==='past'?ncPastHtml:ncRowHtml).join(''):`<li class="nc-none">${none}</li>`;
+  $('#ncMoreBar').hidden=shown.length===rows.length; $('#ncMoreBtn').textContent=`Show all ${rows.length}`;
+  $('#ncCsvBtn').disabled=!D.people.length;
+  $('#ncPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+  cmSyncStart();
+}
+// ---- a client's page: one line while they're new ----
+function ncClientDraw(name){
+  if(name!==undefined) _ncClient=name;
+  const b=$('#cliNc'); if(!b) return; const r=_ncClient?ncData().people.find(x=>x.client===_ncClient):null;
+  b.innerHTML=r?`<span class="nc-line"><b>First 90 days</b> ${esc(r.text)}</span>${ncDots(r)}<button type="button" class="btn ghost" data-nc="open" data-id="${esc(r.id)}">Open</button>`:'';
+}
+// ---- Home ----
+function ncHomeHtml(H){
+  return `<div class="rh-head"><h3>${esc(H.title)}</h3><a class="rh-open" data-nc="go" href="#/newclients">New clients <span aria-hidden="true">&rarr;</span></a></div>`
+    +(H.top?`<p class="rh-top">${esc(H.top)}</p>`:'')
+    +`<ul class="sch-list">${H.rows.map(r=>`<li class="sch-row"><a class="rdh-go nch-go" data-nc="go" data-id="${esc(r.id)}" href="#/newclients">${rdPill(r.help||r.late?'late':'due',r.help?'Help':'Call')}<span class="sch-who"><b>${esc(r.name)}</b><small>${esc(r.text)}</small></span></a></li>`).join('')}</ul>`
+    +(H.more?`<p class="rh-foot">And ${H.more} more on <a data-nc="go" href="#/newclients">New clients</a>.</p>`:'');
+}
+function renderNcHome(){
+  const box=$('#welNc'); if(!box) return; const H=ncData().home;
+  box.hidden=!H; const lab=$('#welNcLab'); if(lab) lab.hidden=!H;
+  box.innerHTML=H?ncHomeHtml(H):'';
+}
+// ---- a person's card ----
+// Their 90 days on a line: how far along they are, and a dot for each check-in.
+function ncTrack(r){
+  const t=d=>Date.parse(d+'T00:00:00Z'), a=t(r.start)-10*864e5, b=t(r.end), x=d=>Math.round(10+300*Math.max(0,Math.min(1,(t(d)-a)/(b-a)))), now=x(ncData().today), s0=x(r.start);
+  const mid=s=>new Date((t(s.from)+t(s.by))/2).toISOString().slice(0,10);
+  return `<svg class="nc-track" viewBox="0 0 320 42" role="img" aria-label="Day ${r.day} of about 90"><line class="rail" x1="10" y1="14" x2="310" y2="14"/>${now>10?`<line class="gone" x1="10" y1="14" x2="${now}" y2="14"/>`:''}`
+    +r.steps.map(s=>`<circle class="d-${r.status==='help'&&s.key===r.step?'help':esc(s.st)}" cx="${x(s.on&&s.on<=r.end?s.on:mid(s))}" cy="14" r="7"/>`).join('')
+    +`<text x="${s0}" y="38" text-anchor="middle">Start</text><text x="310" y="38" text-anchor="end">3 months, ${esc(fmtDate(r.end).replace(/,.*/,''))}</text></svg>`;
+}
+function ncStepText(r,s){
+  const d=x=>fmtDate(x).replace(/, \d{4}$/,'');
+  return s.st==='done'?`Reached ${d(s.on)}`:s.st==='skip'?'Skipped':s.st==='passed'?'No call logged':s.st==='now'?`By ${d(s.by)}`:`From ${d(s.from)}`;
+}
+function ncOpen(id){
+  const back=NC&&NC.id===id?NC.back:document.activeElement; ncClose(true);
+  const r=ncPerson(id), D=ncData(); if(!r) return;
+  NC={id,r,help:false,back};
+  const bg=document.createElement('div'), can=r.status!=='aside'&&r.step;
+  bg.id='ncBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','ncTitle');
+  bg.innerHTML=`<div class="td-card nc-card">
+    <div class="td-top"><h3 id="ncTitle" tabindex="-1">${esc(r.name)}</h3><button type="button" class="btn ghost td-close" data-nc="close" aria-label="Close">&#10005;</button></div>
+    <p class="nc-sub">${r.plans.map(p=>`${esc(p.carrier)} ${esc(p.line)}, ${p.start>D.today?'starts':'started'} ${p.about?'about ':''}${fmtDate(p.start)}`).join('<br>')}</p>
+    ${ncTrack(r)}
+    <ul class="nc-steps">${r.steps.map(s=>`<li><b>${esc(s.label)}</b>${esc(ncStepText(r,s))}</li>`).join('')}</ul>
+    ${r.status==='help'?`<p class="nc-help"><b>Needs help</b> ${esc(r.note||'Look at this again')} &middot; ${r.call?'now':fmtDate(r.due)}</p>`:''}
+    ${can?`<div class="nc-ask"><b>${r.status==='next'?`Next call, from ${fmtDate(r.due).replace(/, \d{4}$/,'')}`:'Ask about'}</b><ul>${r.ask.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:`<p class="td-hint">${esc(r.text)}.</p>`}
+    ${r.tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(r.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(r.phone_fmt)}</a><a class="btn tonal cm-txt" href="${esc(r.sms)}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(r.phone_fmt)}</b></div></div>`
+      :r.client?`<button type="button" class="btn tonal" data-nc="tcphone">Add a phone number</button>`
+      :`<div class="nc-pair"><label class="nc-f"><span>Phone</span><input id="ncPhone" class="td-in" type="tel" autocomplete="off" maxlength="24" placeholder="(303) 555-0123"></label><button type="button" class="btn tonal" data-nc="phone">Save</button></div>`}
+    ${can?`<label class="nc-f"><span>Note (optional, no health details)</span><input id="ncNote" class="td-in" type="text" maxlength="140" autocomplete="off" placeholder="What was said"></label>
+    <div class="nc-outs" id="ncOuts" role="group" aria-label="How did it go?"><button type="button" class="btn" data-nc="out" data-o="ok">All good</button><button type="button" class="btn tonal" data-nc="needhelp">Needs help</button><button type="button" class="btn ghost" data-nc="out" data-o="vm">Left a voicemail</button><button type="button" class="btn ghost" data-nc="out" data-o="na">No answer</button></div>
+    <div class="nc-pair" id="ncHelp" hidden><label class="nc-f"><span>Look at it again on</span><input id="ncOn" class="td-in" type="date" min="${D.today}" value="${cmDay(D.today,3)}"></label><button type="button" class="btn" data-nc="out" data-o="help">Save</button></div>`:''}
+    <p class="td-err" id="ncErr" role="alert" hidden></p>
+    ${r.history.length?`<ul class="nc-log" aria-label="Calls logged">${r.history.map((h,k)=>`<li><span>${fmtDate(h.d)} &middot; ${esc(h.label)}${h.n?` &middot; &ldquo;${esc(h.n)}&rdquo;`:''}</span>${h.rid===r.id?`<button type="button" data-nc="unlog" data-k="${k}" aria-label="Remove this entry">&#10005;</button>`:''}</li>`).join('')}</ul>`:''}
+    <div class="nc-pair"><label class="nc-f"><span>${r.about?'The app&rsquo;s guess. Plan starts':'Plan starts'}</span><input id="ncSt" class="td-in" type="date" value="${esc(r.start)}"></label><button type="button" class="btn ghost" data-nc="start">Change</button></div>
+    <div class="td-acts">${can&&r.status!=='help'?'<button type="button" class="btn ghost" data-nc="out" data-o="skip">Skip this call</button>':''}<button type="button" class="btn ghost" data-nc="${r.status==='aside'?'unaside':'aside'}">${r.status==='aside'?'Put back on the list':'No calls for them'}</button>${r.client?'<button type="button" class="btn ghost" data-nc="client">Client page</button>':''}</div>
+  </div>`;
+  document.body.appendChild(bg); $('#ncTitle').focus({preventScroll:true});
+}
+function ncClose(keep){ const bg=document.getElementById('ncBg'); if(bg) bg.remove(); const b=NC&&NC.back; NC=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function ncErr(m){ const e=document.getElementById('ncErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+async function ncPost(body,msg,undo,say){
+  if(_ncBusy) return null; _ncBusy=true;
+  const tell=say||(m=>{ if(document.getElementById('ncErr')) ncErr(m); else fuToast(m,null); });
+  try{
+    const r=await fetch('/api/newclients',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^New clients: /,''):''; tell(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.'); return null; }
+    await ncReload();
+    if(msg) fuToast(msg,undo||null);
+    return j;
+  }catch(e){ tell('Couldn’t save that. Try again.'); return null; }
+  finally{ _ncBusy=false; }
+}
+// A check-in also answers Follow-ups' 90-day call and counts on Keep in touch, so those are fetched again with it.
+async function ncReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d.followups){ DATA.followups=d.followups; renderFollowups(); }
+  if(d.touch){ DATA.touch=d.touch; renderTouch(); }
+  agTake(d);
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+const NC_SAID={ok:'All good',help:'Needs help',vm:'Voicemail left',na:'No answer',skip:'Call skipped'};
+async function ncDo(r,body,msg){ const raw=r.raw; return ncPost(Object.assign({id:r.id},body),msg,()=>ncPost({action:'restore',id:r.id,rec:raw},'Undone.')); }
+async function ncOut(o){
+  if(!NC) return; const r=NC.r, n=$('#ncNote').value.trim(), body={action:'log',s:r.step,o}; if(n) body.n=n;
+  if(o==='help'){ const on=$('#ncOn'); if(!on.value||!on.checkValidity()){ ncErr('Pick a day from today on.'); return; } body.on=on.value; }
+  const j=await ncDo(r,body,`${r.name}: ${NC_SAID[o]}.`); if(j) ncClose();
+}
+function ncCsvRows(D){
+  return {head:['Name','On your statements','Carrier','Line','Other policies','Starts','Start is a guess','Check-in','Status','Call by','Tries','Last reached','How it went','Note','Commission at risk','Phone'],
+    rows:D.people.map(r=>[r.name,r.client?'Yes':'No',r.carrier,r.line,r.plans.length-1||'',r.start,r.about?'Yes':'',r.step_label,r.text,r.by||'',r.tries||'',r.last?r.last.d:'',r.last?D.outs[r.last.o]:'',r.last?r.last.n:'',r.risk,r.phone_fmt])};
+}
+function ncCsv(){ const D=ncData(), t=ncCsvRows(D); return saveTextFile(`${APP_TAG}-new-clients-${isoToday()}.csv`,toCsv(t.head,t.rows),'text/csv'); }
+function ncPick(k){ _ncShow=NC_HINT[k]?k:'call'; _ncAll=false; renderNewClients(); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-nc]');
+  if(!b){ if(e.target.id==='ncBg') ncClose(); return; }
+  const a=b.dataset.nc; e.preventDefault();
+  if(a==='open') ncOpen(b.dataset.id);
+  else if(a==='go'){ gotoView('newclients'); ncPick('call'); if(b.dataset.id) ncOpen(b.dataset.id); }
+  else if(a==='show') ncPick(b.dataset.k);
+  else if(a==='add'){ gotoView('apps'); apOpenForm(null); }
+  else if(a==='more'){ _ncAll=true; renderNewClients(); }
+  else if(a==='csv') ncCsv();
+  else if(a==='print'){ _ncAll=true; renderNewClients(); window.print(); }
+  else if(!NC) return;
+  else{
+    const r=NC.r;
+    if(a==='close') ncClose();
+    else if(a==='out') ncOut(b.dataset.o);
+    else if(a==='needhelp'){ const h=$('#ncHelp'); h.hidden=!h.hidden; if(!h.hidden) h.querySelector('button').focus(); }
+    else if(a==='client'){ ncClose(true); openClient(r.client,null,'newclients'); }
+    else if(a==='tcphone'){ ncClose(true); gotoView('touch'); tcPick('all'); tcOpenForm(r.id,true); }
+    else if(a==='phone') ncDo(r,{action:'phone',p:$('#ncPhone').value},'Phone number saved.').then(j=>{ if(j) ncOpen(r.id); });
+    else if(a==='start') ncDo(r,{action:'start',d:$('#ncSt').value},'Start day changed.').then(j=>{ if(j){ if(ncPerson(r.id)) ncOpen(r.id); else ncClose(); } });
+    else if(a==='aside') ncDo(r,{action:'aside',start:r.start},`No calls for ${r.name}.`).then(j=>{ if(j) ncClose(); });
+    else if(a==='unaside') ncDo(r,{action:'back'},`${r.name} is back on the list.`).then(j=>{ if(j) ncClose(); });
+    else if(a==='unlog'){ const h=r.history[Number(b.dataset.k)]; if(h) ncDo(r,{action:'remove',i:h.i},'Entry removed.').then(j=>{ if(j){ if(ncPerson(r.id)) ncOpen(r.id); else ncClose(); } }); }
+  }
+});
+document.addEventListener('input',e=>{ if(e.target.id==='ncFind'){ _ncQ=e.target.value; _ncAll=false; renderNewClients(); } });
+document.addEventListener('keydown',e=>{
+  if(!NC||!document.getElementById('ncBg')) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); ncClose(); return; }
+  if(e.key!=='Tab') return;
+  const f=[...document.querySelectorAll('#ncBg button,#ncBg a[href],#ncBg input')].filter(x=>x.offsetParent!==null); if(!f.length) return;
+  const at=f.indexOf(document.activeElement);
+  if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
+},true);
+// Printed, the list is the call sheet: every row on screen, not the first 40.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-newclients'); if(v&&v.classList.contains('active')&&!_ncAll){ _ncAll=true; renderNewClients(); } });
+// ================= NEW CLIENTS end =================
 
 // ================= SCOPE OF APPOINTMENT =================
 // DATA.soa comes from soa.js (buildSoa, the same file in Roost and HiStak): the scopes clients and prospects have signed,
