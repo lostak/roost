@@ -18,6 +18,7 @@ const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
 const sh = c => adb('shell', c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
+setTimeout(() => { console.error('phone-check: stuck, 35 minutes'); process.exit(1); }, 35 * 60000).unref();
 let n = 0, bad = 0;
 const ok = (v, m) => { n++; if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + m); };
 const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) {} if (Date.now() > end) return null; await wait(700); } };
@@ -283,13 +284,21 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const id = (sh(`content query --uri content://media/external/file --projection _id --where "_display_name='mail-statement.pdf'"`).match(/_id=(\d+)/) || [])[1];
     ok(sh(`cmd package query-activities --brief -a android.intent.action.SEND -t application/pdf`).includes(PKG) && sh(`cmd package query-activities --brief -a android.intent.action.VIEW -d content://x/y -t application/pdf`).includes(PKG), 'Roost is among the apps a PDF can be shared to, and opened with');
     const had = await page.evaluate(() => RM.recs.length), at = desk.pdfs(); desk.line(false); sh(`am force-stop ${PKG}`); await wait(1500);
-    sh(`am start -W -n ${PKG}/.MainActivity -a android.intent.action.SEND -t application/pdf --eu android.intent.extra.STREAM content://media/external/file/${id} --grant-read-uri-permission`);
+    // adb can hand over the right to read a file only with "Open with"; the Share button is pressed for real below
+    sh(`am start -W -n ${PKG}/.MainActivity -a android.intent.action.VIEW -d content://media/external/file/${id} -t application/pdf --grant-read-uri-permission`);
     await inRoost(); await again(new Error('Target closed')); await ready(() => window.RM && RM.recs && document.querySelector('#uploadResults .ur.ok, #uploadResults .ur.dup'));
     await wait(1500); await calm(); shot('y-A-statement'); const said = await page.evaluate(() => document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '));
     ok(/mail-statement\.pdf Saved/.test(said), `the shared statement is read (${said})`); ok(await page.evaluate(() => RM.recs.length) === had + 1, 'and in the book on the phone');
     ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 1 && RoostSource.waiting === true), 30000) && desk.pdfs() === at, 'with the desktop out of reach it waits, and the page says so');
     desk.line(true); await page.evaluate(() => { closeUpload(); RM.sendStatements(); });
-    ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 0), 60000) && desk.pdfs() === at + 1, 'then the desktop has filed it, once'); await wait(800); shot('y-B-desktop-has-it'); }
+    ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 0), 60000) && desk.pdfs() === at + 1, 'then the desktop has filed it, once'); await wait(800); shot('y-B-desktop-has-it');
+    // the Share button of another app: Android's own Files, with Roost open behind it
+    fs.writeFileSync(f, fixturePdf(FIXTURES[1])); adb('push', f, '/sdcard/Download/second-statement.pdf'); fs.rmSync(f); sh('content call --uri content://media --method scan_file --arg /sdcard/Download/second-statement.pdf');
+    sh('am start -W -a android.intent.action.VIEW_DOWNLOADS'); const row = await until(() => nodes().find(k => /^second-statement/.test(k.text)), 30000); shot('y-C-files');
+    if (row) sh(`input swipe ${row.x} ${row.y} ${row.x} ${row.y} 1200`); await wait(1500); await tapText(/^share$/i, 15000); await wait(3000); shot('y-D-share');
+    ok(row && await tapText(/^Roost$/, 20000) && await inRoost(), 'Roost stands in Android\'s Share menu');
+    ok(await until(() => page.evaluate(() => /second-statement\.pdf Saved/.test(document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))), 60000) && await page.evaluate(() => RM.recs.length) === had + 2, 'a PDF shared from there is in the book'); await wait(800); shot('y-E-shared');
+    await page.evaluate(() => { closeUpload(); }); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
 

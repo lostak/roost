@@ -164,7 +164,7 @@ for (const id of ['agShow', 'agIcsBtn', 'agPrintBtn', 'agCsvBtn', 'agKpis', 'agS
   ok(view.includes(`id="${id}"`), `the page has #${id}`);
 ok(!/\sstyle="|\sonclick="/.test(view), 'no inline styles or handlers (HiStak’s CSP forbids them)');
 ok(PAGE.indexOf('id="welAg"') > 0 && PAGE.indexOf('id="welAg"') < PAGE.indexOf('id="welMoneyLab"'), 'Home: The week ahead comes first, before Money on the table');
-ok(/\(\)=>renderAgenda\(\),/.test(JS) && /renderAgHome\(\);   \/\/ agenda: what's late and the week ahead/.test(JS), 'drawn with the other views, and on Home');
+ok(/\['\w+',\(\)=>renderAgenda\(\)\],/.test(JS) && /renderAgHome\(\);   \/\/ agenda: what's late and the week ahead/.test(JS), 'drawn with the other views, and on Home');
 ok(/label:'Agenda: everything dated, by day'[^\n]*gotoView\('agenda'\)/.test(JS) && /label:'Add the agenda to your calendar \(\.ics\)'[^\n]*agSaveIcs\(\)/.test(JS), 'Search finds it, and saves the calendar file');
 ok(/\{ic:'&#9638;',t:'Agenda',b:'[^']+',view:'agenda'\}/.test(JS), 'the tour has it');
 ok(CSS.includes('body:not(:has(.view.active canvas)) #rangeBar{display:none!important}'), 'the graph time range shows only on a page with a graph');

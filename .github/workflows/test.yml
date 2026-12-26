@@ -29,5 +29,7 @@ jobs:
           npx playwright install --with-deps chromium
       - run: node test/sweep.test.js
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
+      - run: node test/viewsteps.test.js
+        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/perf-ui.test.js   # speed with a big book (synthetic): Home and five heavy pages, generous budgets
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }

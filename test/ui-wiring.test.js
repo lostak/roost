@@ -278,7 +278,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const mon = html.slice(html.indexOf('id="view-month"'), html.indexOf('id="view-taxes"'));
   for (const id of ['monPrev', 'monMonth', 'monNext', 'monPrintBtn', 'monCsvBtn', 'monNote', 'monKpis', 'monSumTable', 'monCarTable', 'monStmtTable', 'monFoot', 'monPrintTitle']) {
     assert.ok(mon.includes(`id="${id}"`), `Month Summary has #${id}`); n++; }
-  assert.ok(/\(\)=>renderTaxes\(\),\n  \(\)=>renderMonthSummary\(\),/.test(html), 'render() fills the month summary'); n++;
+  assert.ok(/\['\w+',\(\)=>renderTaxes\(\)\],\n  \['\w+',\(\)=>renderMonthSummary\(\)\],/.test(html), 'render() fills the month summary'); n++;
   assert.ok(/else if\(r\.view==='month'\) openMonth\(r\.arg\);/.test(html), '#/month/2026-10 opens that month'); n++;
   assert.ok(/onclick="printMonth\(\)"/.test(html) && /function printMonth\(\)\{[\s\S]*?classList\.add\('print-month'\)[\s\S]*?window\.print\(\)/.test(html), 'Print / PDF prints the summary'); n++;
   assert.ok(/@media print\{[\s\S]*?body\.print-month \.appbar[\s\S]*?\.view:not\(#view-month\)/.test(html), 'printing hides everything but the summary'); n++;
@@ -313,7 +313,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(views.has('check') && html.includes('id="view-check"'), 'Carrier Check is a view'); n++;
   const chk = html.slice(html.indexOf('id="view-check"'), html.indexOf('<!-- CLIENTS -->'));
   for (const id of ['chkKind', 'chkCsvBtn', 'chkNote', 'chkKpis', 'chkCarriers', 'chkFoot']) { assert.ok(chk.includes(`id="${id}"`), `Carrier Check has #${id}`); n++; }
-  assert.ok(/\(\)=>renderMonthSummary\(\),\n  \(\)=>renderCheck\(\),/.test(html), 'render() fills the carrier check'); n++;
+  assert.ok(/\['\w+',\(\)=>renderMonthSummary\(\)\],\n  \['\w+',\(\)=>renderCheck\(\)\],/.test(html), 'render() fills the carrier check'); n++;
   assert.ok(/else if\(r\.view==='check'\) openCheck\(r\.arg\);/.test(html), '#/check/<carrier> opens that carrier'); n++;
   assert.ok(/segPick\('#chkKind','k',v=>\{ _chkKind=v\|\|'all'; renderCheck\(\); \}\)/.test(html), 'the kind filter re-renders'); n++;
   assert.ok(/onclick="exportCheckCsv\(\)"/.test(html) && /function exportCheckCsv\(\)\{[\s\S]*?checkCsvRows\(rows\)[\s\S]*?saveTextFile\(/.test(html), 'CSV of the rows shown'); n++;
@@ -489,7 +489,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ye = html.slice(html.indexOf('id="view-yearend"'), html.indexOf('id="view-taxes"'));
   for (const id of ['yePrev', 'yeYear', 'yeNext', 'yePrintBtn', 'yeCsvBtn', 'yeNote', 'yeKpis', 'yeQtrTable', 'yeCarTable', 'ye1099Card', 'ye1099Sum', 'ye1099List', 'yeCpaTable', 'yeFoot', 'yePrintTitle']) {
     assert.ok(ye.includes(`id="${id}"`), `Year-end has #${id}`); n++; }
-  assert.ok(/\(\)=>renderCheck\(\),\n  \(\)=>renderYearEnd\(\),/.test(html), 'render() fills the year-end report'); n++;
+  assert.ok(/\['\w+',\(\)=>renderCheck\(\)\],\n  \['\w+',\(\)=>renderYearEnd\(\)\],/.test(html), 'render() fills the year-end report'); n++;
   assert.ok(/else if\(r\.view==='yearend'\) openYearEnd\(r\.arg\);/.test(html), '#/yearend/2025 opens that year'); n++;
   assert.ok(/onclick="openYearEnd\(\)"><span>&#128196;<\/span> Year-end report &amp; 1099 check<\/button>/.test(html), 'Taxes opens the year-end report'); n++;
   assert.ok(!/function yearEndReport\(/.test(html) && !/yearEndReport\(\)/.test(html), 'the old pop-up summary is gone'); n++;
@@ -675,7 +675,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/id="fuToast"[^>]*>[\s\S]*?onclick="fuUndo\(\)">Undo<\/button>/.test(html), 'a toast with Undo after Done / Snooze');
   ok(/id="cliDetailFuCard"[\s\S]*?id="cliDetailFu"/.test(html) && /function openClient\(name,policy,from\)\{[\s\S]*?renderClientFollowups\(c\.client\);/.test(html), 'the client page lists that client\'s open follow-ups');
   ok(/id="cliBack" onclick="cliGoBack\(\)"/.test(html) && /function fuOpenClient\(id\)\{[^\n]*openClient\(it\.client,null,'followups'\)/.test(html), 'a client opened from the call list goes back to it');
-  ok(/\(\)=>renderReview\(\),\n  \(\)=>renderFollowups\(\),/.test(html), 'the list renders with the rest of the dashboard');
+  ok(/\['\w+',\(\)=>renderReview\(\)\],\n  \['\w+',\(\)=>renderFollowups\(\)\],/.test(html), 'the list renders with the rest of the dashboard');
   ok(/const fu=fuHomeCard\(\);\n    if\(fu\) cards\.unshift\(fu\);/.test(html), 'Home leads with the calls to make');
   ok(/function saveFuState\(all\)\{[\s\S]*?localStorage\.setItem\('roostFollowups'[\s\S]*?fetch\('\/api\/profile'[\s\S]*?\{followups:all\}[\s\S]*?localStorage\.removeItem\('roostFollowups'\)/.test(html),
     'marks save to this browser, then the profile (and the browser copy goes once saved)');
@@ -838,7 +838,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const sv = html.slice(html.indexOf('id="view-season"'), html.indexOf('<!-- EXPENSES -->'));
   for (const id of ['seaPrev', 'seaPick', 'seaNext', 'seaCsvBtn', 'seaNote', 'seaKpis', 'seaTgtApps', 'seaTgtComm', 'seaSave', 'seaSuggest', 'seaBars', 'seaPace',
     'seaChart', 'seaFamTable', 'seaCarTable', 'seaCallCard', 'seaCallTable', 'seaCallCsvBtn', 'seaPolTable', 'seaFoot']) ok(sv.includes(`id="${id}"`), `the season view has #${id}`);
-  ok(/\(\)=>renderGoals\(\),\n  \(\)=>renderSeason\(\),/.test(html), 'render() fills it');
+  ok(/\['\w+',\(\)=>renderGoals\(\)\],\n  \['\w+',\(\)=>renderSeason\(\)\],/.test(html), 'render() fills it');
   ok(/else if\(r\.view==='season'\) openSeason\(r\.arg\);/.test(html), '#/season/aep-2026 opens that season');
   ok(/gotoView\('season'\)" role="button"/.test(html), 'the Outlook overview has a card for it');
   ok(/label:'AEP & OEP: season target, pace and who to call'[^\n]*openSeason\(\)/.test(html), 'Search finds it');
@@ -891,7 +891,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const rv = html.slice(html.indexOf('id="view-rates"'), html.indexOf('<!-- CLIENTS -->'));
   for (const id of ['rtCsvBtn', 'rtNote', 'rtKpis', 'rtUnderCard', 'rtUnderCsvBtn', 'rtUnderHint', 'rtUnderTable', 'rtChgCard', 'rtChanges', 'rtTable', 'rtFoot'])
     ok(rv.includes(`id="${id}"`), `the Pay rates view has #${id}`);
-  ok(/\(\)=>renderYearEnd\(\),\n  \(\)=>renderRates\(\),/.test(html), 'render() fills it');
+  ok(/\['\w+',\(\)=>renderYearEnd\(\)\],\n  \['\w+',\(\)=>renderRates\(\)\],/.test(html), 'render() fills it');
   ok(/gotoView\('rates'\)" role="button"/.test(html), 'the Money overview has a card for it');
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
@@ -928,7 +928,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   for (const id of ['refCsvBtn', 'refKpis', 'refRecCard', 'refWho', 'refMode', 'refBy', 'refSave', 'refMsg', 'refCliList', 'refByList', 'refThank',
     'refAsk', 'refAskMore', 'refAskCsvBtn', 'refHh', 'refHhCsvBtn', 'refPairsWrap', 'refPairs', 'refPairsMore', 'refTable'])
     ok(v.includes(`id="${id}"`), `the Referrals view has #${id}`);
-  ok(/\(\)=>renderPayCal\(\),\n  \(\)=>renderReferrals\(\),/.test(html), 'render() fills it');
+  ok(/\['\w+',\(\)=>renderPayCal\(\)\],\n  \['\w+',\(\)=>renderReferrals\(\)\],/.test(html), 'render() fills it');
   ok(/<button class="welchip" onclick="gotoView\('referrals'\)">Referrals<\/button>/.test(html), "Home's Dig deeper has it under Clients");
   ok(/label:'Referrals & households[^\n]*gotoView\('referrals'\)/.test(html), 'Search finds it');
   ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
@@ -1009,7 +1009,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const v = html.slice(html.indexOf('id="view-watch"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['cwKind', 'cwCsvBtn', 'cwLede', 'cwNote', 'cwKpis', 'cwListCard', 'cwListTitle', 'cwListHint', 'cwTable', 'cwMore', 'cwSched', 'cwCarriers', 'cwLines', 'cwFoot'])
     ok(v.includes(`id="${id}"`), `the Chargeback watch view has #${id}`);
-  ok(/\(\)=>renderRates\(\),\n  \(\)=>renderCbWatch\(\),/.test(html), 'render() fills it');
+  ok(/\['\w+',\(\)=>renderRates\(\)\],\n  \['\w+',\(\)=>renderCbWatch\(\)\],/.test(html), 'render() fills it');
   ok(/gotoView\('watch'\)" role="button"/.test(html), 'the Money overview has a card for it');
   ok(/label:'Chargeback watch[^\n]*gotoView\('watch'\)/.test(html), 'Search finds it');
   ok(/t:'Chargeback watch'[^\n]*view:'watch'\}/.test(html), 'the tour shows it');
@@ -1047,7 +1047,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const v = html.slice(html.indexOf('id="view-paycal"'), html.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['pcCsvBtn', 'pcNote', 'pcKpis', 'pcNowCard', 'pcNowTitle', 'pcNowHint', 'pcNow', 'pcGridCard', 'pcLegend', 'pcGrid', 'pcStmtCard', 'pcStmtHint', 'pcStmts'])
     ok(v.includes(`id="${id}"`), `the Pay calendar view has #${id}`);
-  ok(/\(\)=>renderCbWatch\(\),\n  \(\)=>renderPayCal\(\),/.test(html), 'render() fills it');
+  ok(/\['\w+',\(\)=>renderCbWatch\(\)\],\n  \['\w+',\(\)=>renderPayCal\(\)\],/.test(html), 'render() fills it');
   ok(/gotoView\('paycal'\)" role="button"/.test(html), 'the Money overview has a card for it');
   ok(/label:'Pay calendar[^\n]*gotoView\('paycal'\)/.test(html), 'Search finds it');
   ok(/t:'Pay calendar'[^\n]*view:'paycal'\}/.test(html), 'the tour shows it');
@@ -1099,7 +1099,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const v = page.slice(page.indexOf('id="view-switches"'), page.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['swYear', 'swCsvBtn', 'swNote', 'swKpis', 'swListCard', 'swListTitle', 'swKind', 'swListHint', 'swTable', 'swMore', 'swFlows', 'swCarriers'])
     ok(v.includes(`id="${id}"`), `the Plan changes view has #${id}`);
-  ok(/\(\)=>renderReferrals\(\),\n  \(\)=>renderSwitches\(\),/.test(js), 'render() fills it');
+  ok(/\['\w+',\(\)=>renderReferrals\(\)\],\n  \['\w+',\(\)=>renderSwitches\(\)\],/.test(js), 'render() fills it');
   ok(/<button class="welchip" onclick="gotoView\('switches'\)">Plan Changes<\/button>/.test(page), "Home's Dig deeper has it under Clients");
   ok(/label:'Plan changes[^\n]*gotoView\('switches'\)/.test(js), 'Search finds it');
   ok(/t:'Plan changes'[^\n]*view:'switches'\}/.test(js), 'the tour shows it');
@@ -1173,7 +1173,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'dpCarrierList', 'dpPolicyList', 'dpListCard', 'dpListTitle', 'dpListHint', 'dpList', 'dpMore', 'dpSuggestCard', 'dpSuggest', 'dpCarriers'])
     ok(v.includes(`id="${id}"`), `the Disputes view has #${id}`);
   ok([...v.matchAll(/<input id="(dp[A-Za-z]+)"/g)].every(m => new RegExp(`<label class="dp-field[^"]*"><span>[^<]+</span><input id="${m[1]}"`).test(v)), 'every form field sits in its label');
-  ok(/\(\)=>renderSwitches\(\),\n  \(\)=>renderDisputes\(\),/.test(js), 'render() fills it');
+  ok(/\['\w+',\(\)=>renderSwitches\(\)\],\n  \['\w+',\(\)=>renderDisputes\(\)\],/.test(js), 'render() fills it');
   ok(/gotoView\('disputes'\)" role="button"/.test(html), 'the Money overview has a card for it');
   ok(/label:'Carrier disputes[^\n]*gotoView\('disputes'\)/.test(js) && /label:'New carrier dispute'[^\n]*dpOpenForm\(\)/.test(js), 'Search finds it, and starts a new one');
   ok(/t:'Carrier disputes'[^\n]*view:'disputes'\}/.test(js), 'the tour shows it');
@@ -1266,7 +1266,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const v = html.slice(html.indexOf('id="view-scorecard"'), html.indexOf('<!-- BOOK VALUE -->'));
   ok(['scShow', 'scCsvBtn', 'scNote', 'scKpis', 'scList', 'scTableCard', 'scTable'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, CSV, note, summary, cards and table');
   ok(/<h2 class="section">Carrier scorecard<\/h2>/.test(v) && /not a rating of the carrier/.test(v), 'a heading, and the page says what the grade is');
-  ok(/\(\)=>renderDisputes\(\),\n  \(\)=>renderScorecard\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderDisputes\(\)\],\n  \['\w+',\(\)=>renderScorecard\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/label:'Carrier scorecard: [^']+',ic:'&#10026;',run:\(\)=>gotoView\('scorecard'\)/.test(html), 'Search finds it');
   ok(/view:'scorecard'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'the tour shows it');
   ok(/summary\.scorecard = buildScorecard\(pols, latestDate, \{ check: carrierCheck, paycal: summary\.paycal, cbwatch: summary\.cbwatch, disputes \}\);\n/.test(read('aggregate.js')), 'the summary carries it');
@@ -1317,7 +1317,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const v = html.slice(html.indexOf('id="view-ready"'), html.indexOf('<!-- CARRIER SCORECARD'));
   ok(['rdNewBtn', 'rdCsvBtn', 'rdKpis', 'rdFormCard', 'rdForm', 'rdKind', 'rdState', 'rdLabel', 'rdExpires', 'rdNoteIn', 'rdYear', 'rdCarrierForm', 'rdCarrierIn', 'rdDated'].every(id => v.includes(`id="${id}"`)), 'the view has its summary, form, plan-year list and licenses');
   ok(/<h2 class="section">Ready to sell<\/h2>/.test(v) && /no license or policy numbers/.test(v), 'a heading, and the page says what it keeps');
-  ok(/\(\)=>renderScorecard\(\),\n  \(\)=>renderReady\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderScorecard\(\)\],\n  \['\w+',\(\)=>renderReady\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/label:'Ready to sell: [^']+',ic:'&#9745;',run:\(\)=>gotoView\('ready'\)/.test(html) && /view:'ready'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welRdLab" hidden>Ready to sell<\/div>\n\s*<div class="card wel-rd" id="welRd" hidden><\/div>/.test(html) && /renderRdHome\(\);/.test(html), 'Home has a Ready to sell card, hidden when nothing is due');
   ok(/summary\.ready = buildReady\(\(config\.profile \|\| \{\}\)\.ready, pols, \{ today: config\.today \}\);/.test(read('aggregate.js')), 'the summary carries it');
@@ -1359,7 +1359,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const v = html.slice(html.indexOf('id="view-t65"'), html.indexOf('<!-- CLIENTS -->'));
   ok(['t6Show', 't6NewBtn', 't6PrintBtn', 't6CsvBtn', 't6PrintSub', 't6Kpis', 't6FormCard', 't6Form', 't6Name', 't6BornM', 't6BornY', 't6Rel', 't6Who', 't6Clients', 't6NoteIn', 't6First', 't6Delay', 't6PbM', 't6PbY', 't6DelBtn', 't6YearCard', 't6Months', 't6ListCard', 't6List', 't6Legend', 't6MoreBar'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, summary, form, year ahead and list');
   ok(/<h2 class="section">Turning 65<\/h2>/.test(v) && /no Medicare number, no full date of birth/.test(v), 'a heading, and the page says what it keeps');
-  ok(/\(\)=>renderReady\(\),\n  \(\)=>renderT65\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderReady\(\)\],\n  \['\w+',\(\)=>renderT65\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/label:'Turning 65: [^']+',ic:'&#9788;',run:\(\)=>gotoView\('t65'\)/.test(html) && /view:'t65'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welT6Lab" hidden>Turning 65<\/div>\n\s*<div class="card wel-t6" id="welT6" hidden><\/div>/.test(html) && /renderT6Home\(\);   \/\/ people turning 65/.test(html), 'Home has a Turning 65 card, hidden when no one is near a window');
   ok(/\['scPrintSub','rdPrintSub','t6PrintSub','rvPrintSub','plPrintSub','pqPrintSub'\]/.test(html), 'the print heading says when it was printed');
@@ -1429,7 +1429,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'rvHist', 'rvPaceCard', 'rvProgress', 'rvPace', 'rvMonths', 'rvScriptCard', 'rvOpener', 'rvScriptList', 'rvListCard', 'rvFind', 'rvList', 'rvMoreBar'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, summary, form, season, script and list');
   ok(/<h2 class="section">Annual reviews<\/h2>/.test(v) && /no health details/.test(v) && /coded id rather than their name/.test(v), 'a heading, and the page says what it keeps (no health details in the note)');
   ok(!/onclick|onsubmit|onchange|style=/.test(v), 'no inline handlers or styles in the view (delegated listeners, as in HiStak)');
-  ok(/\(\)=>renderT65\(\),\n  \(\)=>renderReviews\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderT65\(\)\],\n  \['\w+',\(\)=>renderReviews\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/label:'Annual reviews: [^']+',ic:'&#8635;',run:\(\)=>gotoView\('reviews'\)/.test(html) && /view:'reviews'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welRvLab" hidden>Annual reviews<\/div>\n\s*<div class="card wel-rv" id="welRv" hidden><\/div>/.test(html) && /renderRvHome\(\);   \/\/ annual reviews/.test(html), 'Home has an Annual reviews card, hidden when there is nothing to show');
   ok(/reviews:'Annual reviews'/.test(html) && /openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'reviews'\)/.test(html), 'a client opened from Annual reviews comes back to it');
@@ -1495,7 +1495,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'plChartCard', 'plChart', 'plGoalCard', 'plTrack', 'plGoalLine', 'plClose', 'plTable', 'plAssumeCard', 'plNotes'].every(id => v.includes(`id="${id}"`)), 'the view has its plan, chart, goal, months and assumptions');
   ok(/<h2 class="section">Income planner<\/h2>/.test(v) && /<b>An estimate\.<\/b>/.test(v) && /typical one is used and the page says so/.test(v), 'a heading; labelled an estimate; says when a figure is a typical one');
   ok(!/onclick|onsubmit|onchange|oninput|style=/.test(v), 'no inline handlers or styles in the view (delegated listeners, as in HiStak)');
-  ok(/\(\)=>renderReviews\(\),\n  \(\)=>renderPlan\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderReviews\(\)\],\n  \['\w+',\(\)=>renderPlan\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/label:'Income planner: [^']+',ic:'&#10138;',run:\(\)=>gotoView\('plan'\)/.test(html) && /view:'plan'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/onclick="gotoView\('plan'\)" role="button"/.test(html), 'the Analysis overview links it');
   ok(/summary\.plan = buildPlan\(records, latestDate, \{ family: productFamily, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
@@ -1529,7 +1529,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'the view has its filter, cards, quick add, form, list and conversion');
   ok(/<h2 class="section">Prospects<\/h2>/.test(v) && /no date of birth, no Medicare number, no health details/.test(v) && /coded id rather than their name/.test(v), 'a heading, and the page says what it keeps');
   ok(!/onclick|onsubmit|onchange|oninput|style=/.test(v), 'no inline handlers or styles in the view (delegated listeners, as in HiStak)');
-  ok(/\(\)=>renderPlan\(\),\n  \(\)=>renderProspects\(\),/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderPlan\(\)\],\n  \['\w+',\(\)=>renderProspects\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/label:'Prospects: [^']+',ic:'&#10022;',run:\(\)=>gotoView\('prospects'\)/.test(html) && /view:'prospects'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welPqLab" hidden>Prospects<\/div>\n\s*<div class="card wel-pq" id="welPq" hidden><\/div>/.test(html) && /renderPqHome\(\);   \/\/ prospects/.test(html), 'Home has a Prospects card, hidden with none open');
   ok(/prospects:'Prospects'/.test(html) && /function pqOpenClient\(name\)\{ openClient\(name,null,'prospects'\); \}/.test(html), 'a client opened from Prospects comes back to it');
@@ -1641,7 +1641,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'the page has its lists, the paste and birthday forms, the year ahead and the messages');
   ok(!/onclick|onsubmit|onchange|oninput|style=|data-click/.test(v), 'no inline handlers or styles in the view (delegated listeners)');
   ok(/a birthday as the month and day only \(never the year\)/.test(v) && /coded id rather than their name/.test(v), 'the page says what it keeps');
-  ok(/\(\)=>renderProspects\(\),\n  \(\)=>renderTouch\(\),/.test(JS) && /renderTcHome\(\);   \/\/ keep in touch/.test(JS), 'the view is drawn with the rest, and Home has its card');
+  ok(/\['\w+',\(\)=>renderProspects\(\)\],\n  \['\w+',\(\)=>renderTouch\(\)\],/.test(JS) && /renderTcHome\(\);   \/\/ keep in touch/.test(JS), 'the view is drawn with the rest, and Home has its card');
   ok(/<div class="wel-sectlab" id="welTcLab" hidden>Keep in touch<\/div>\n\s*<div class="card wel-tc" id="welTc" hidden><\/div>/.test(PAGE), 'Home has a Keep in touch card, hidden with nothing this week');
   ok(/label:'Keep in touch: [^']+',ic:'&#9825;',run:\(\)=>gotoView\('touch'\)/.test(JS) && /label:'Add birthdays from a list'[^\n]*tcOpenPaste\(\)/.test(JS) && /view:'touch'\}/.test(JS.slice(JS.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/touch:'Keep in touch'/.test(JS), 'a client opened from it comes back to it');
@@ -1760,7 +1760,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'apWhoList', 'apCarList', 'apListCard', 'apFind', 'apList', 'apMoreBar', 'apMonCard', 'apMonTable', 'apMonWhen'].every(id => v.includes(`id="${id}"`)), 'the page has its lists, the form, and the month-by-month table');
   ok(!/onclick|onsubmit|onchange|oninput|style=|data-click/.test(v), 'no inline handlers or styles in the view (delegated listeners)');
   ok(/a client on your statements by a coded id rather than their name/.test(v), 'the page says what it keeps');
-  ok(/\(\)=>renderTouch\(\),\n  \(\)=>renderApps\(\),/.test(JS) && /renderApHome\(\);   \/\/ applications/.test(JS), 'the view is drawn with the rest, and Home has its card');
+  ok(/\['\w+',\(\)=>renderTouch\(\)\],\n  \['\w+',\(\)=>renderApps\(\)\],/.test(JS) && /renderApHome\(\);   \/\/ applications/.test(JS), 'the view is drawn with the rest, and Home has its card');
   ok(/<div class="wel-sectlab" id="welApLab" hidden>Applications to chase<\/div>\n\s*<div class="card wel-ap" id="welAp" hidden><\/div>/.test(PAGE), 'Home has an Applications card under Money on the table, hidden with nothing to chase');
   ok(/label:'Applications: [^']+',ic:'&#9998;',run:\(\)=>gotoView\('apps'\)/.test(JS) && /label:'Add an application'[^\n]*apOpenForm\(\)/.test(JS) && /view:'apps'\}/.test(JS.slice(JS.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/apps:'Applications'/.test(JS), 'a client opened from it comes back to it');

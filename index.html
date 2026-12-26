@@ -5481,7 +5481,7 @@ document.querySelectorAll('#nav a').forEach(a=>{
   a.setAttribute('tabindex','0'); a.setAttribute('role','link');
   a.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); a.click(); } });
   a.onclick=()=>{
-  viewsReady();
+  viewReady(a.dataset.view);
   document.querySelectorAll('#nav a').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current');});
   a.classList.add('active'); a.setAttribute('aria-current','page');
   const v=a.dataset.view;
@@ -5516,8 +5516,6 @@ function setRoute(h){
 function applyRoute(){
   const r=parseRoute(location.hash);
   if(!r||!DATA||!DATA.statement_count) return;
-  // Home is drawn by render(); the other views keep filling in behind it. Any other address draws them now.
-  if(r.view!=='welcome') viewsReady();
   _routing=true;
   try{
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
@@ -5854,81 +5852,82 @@ function render(){
   queueViews();
   animateCounts();
 }
-// Every view but Home, in the order render() draws them. Opening a view, a route, a click or a key
-// finishes the rest at once first (viewsReady), so nothing is ever seen half-drawn.
+// Every view but Home, each step with the view it draws ('*': notes and buttons on whatever is there), in render()'s
+// order. The view on screen, or being opened, is drawn at once (viewReady); the others fill in behind it a few at a time.
+// Drawing all of them first held a page opened from a link, a refresh or the phone's widget back for seconds on a slow
+// phone. A view only reads the data and what its own steps set: test/viewsteps.test.js opens each alone and compares.
 const VIEW_STEPS=[
-  ()=>renderOverviewTrend(),
-  ()=>renderLifetime(),
-  ()=>renderYearTable(),
-  ()=>renderNewBusiness(),
-  ()=>renderResidual(),
-  ()=>renderBonuses(),
-  ()=>renderChargebacks(),
-  ()=>renderReview(),
-  ()=>renderFollowups(),
-  ()=>renderCarrierTeach(),
-  ()=>renderForecast(),
-  ()=>renderGrow(),
-  ()=>renderCumulative(),
-  ()=>renderCarriers(),
-  ()=>renderProducts(),
-  ()=>renderRetention(),
-  ()=>renderValue(),
-  ()=>renderDownline(),
-  ()=>buildMetricChips(),
-  ()=>renderComparison(),
-  ()=>renderProjections(),
-  ()=>renderGoals(),
-  ()=>renderSeason(),
-  ()=>renderExpenses(),
-  ()=>renderTaxes(),
-  ()=>renderMonthSummary(),
-  ()=>renderCheck(),
-  ()=>renderYearEnd(),
-  ()=>renderRates(),
-  ()=>renderCbWatch(),
-  ()=>renderPayCal(),
-  ()=>renderReferrals(),
-  ()=>renderSwitches(),
-  ()=>renderDisputes(),
-  ()=>renderScorecard(),
-  ()=>renderReady(),
-  ()=>renderT65(),
-  ()=>renderReviews(),
-  ()=>renderPlan(),
-  ()=>renderProspects(),
-  ()=>renderTouch(),
-  ()=>renderApps(),
-  ()=>renderLists(),
-  ()=>renderNewClients(),
-  ()=>renderSoa(),
-  ()=>renderAgenda(),
-  ()=>renderCashflow(),
-  ()=>renderConvention(),
-  ()=>renderClients(),
-  ()=>renderAudit(),
-  ()=>renderPolicies(DATA.all_years),
-  ()=>renderReclassNotes(),
-  ()=>ensureChartTools()
+  ['overview',()=>renderOverviewTrend()],
+  ['overview',()=>renderLifetime()],
+  ['overview',()=>renderYearTable()],
+  ['newbusiness',()=>renderNewBusiness()],
+  ['residuals',()=>renderResidual()],
+  ['bonuses',()=>renderBonuses()],
+  ['chargebacks',()=>renderChargebacks()],
+  ['review',()=>renderReview()],
+  ['followups',()=>renderFollowups()],
+  ['review',()=>renderCarrierTeach()],
+  ['forecast',()=>renderForecast()],
+  ['grow',()=>renderGrow()],
+  ['cumulative',()=>renderCumulative()],
+  ['carriers',()=>renderCarriers()],
+  ['products',()=>renderProducts()],
+  ['retention',()=>renderRetention()],
+  ['value',()=>renderValue()],
+  ['downline',()=>renderDownline()],
+  ['compare',()=>buildMetricChips()],
+  ['compare',()=>renderComparison()],
+  ['projections',()=>renderProjections()],
+  ['goals',()=>renderGoals()],
+  ['season',()=>renderSeason()],
+  ['expenses',()=>renderExpenses()],
+  ['taxes',()=>renderTaxes()],
+  ['month',()=>renderMonthSummary()],
+  ['check',()=>renderCheck()],
+  ['yearend',()=>renderYearEnd()],
+  ['rates',()=>renderRates()],
+  ['watch',()=>renderCbWatch()],
+  ['paycal',()=>renderPayCal()],
+  ['referrals',()=>renderReferrals()],
+  ['switches',()=>renderSwitches()],
+  ['disputes',()=>renderDisputes()],
+  ['scorecard',()=>renderScorecard()],
+  ['ready',()=>renderReady()],
+  ['t65',()=>renderT65()],
+  ['reviews',()=>renderReviews()],
+  ['plan',()=>renderPlan()],
+  ['prospects',()=>renderProspects()],
+  ['touch',()=>renderTouch()],
+  ['apps',()=>renderApps()],
+  ['lists',()=>renderLists()],
+  ['newclients',()=>renderNewClients()],
+  ['soa',()=>renderSoa()],
+  ['agenda',()=>renderAgenda()],
+  ['cashflow',()=>renderCashflow()],
+  ['convention',()=>renderConvention()],
+  ['clients',()=>renderClients()],
+  ['audit',()=>renderAudit()],
+  ['policies',()=>renderPolicies(DATA.all_years)],
+  ['*',()=>renderReclassNotes()],
+  ['*',()=>ensureChartTools()]
 ];
 var _viewQ=[], _viewT=null;
-function viewsReady(){
-  if(_viewT){clearTimeout(_viewT);_viewT=null;}
-  while(_viewQ.length){ const f=_viewQ.shift(); try{f();}catch(e){console.error(e);} }
+function viewStep(s){ try{ s[1](); }catch(e){ console.error(e); } }
+function viewReady(v){
+  const now=_viewQ.filter(s=>s[0]===v); if(!now.length) return;
+  _viewQ=_viewQ.filter(s=>s[0]!==v); now.forEach(viewStep); _viewQ.filter(s=>s[0]==='*').forEach(viewStep);
 }
 function drainViews(){
   _viewT=null; const t0=performance.now();
-  while(_viewQ.length&&performance.now()-t0<12){ const f=_viewQ.shift(); try{f();}catch(e){console.error(e);} }
+  while(_viewQ.length&&performance.now()-t0<12)viewStep(_viewQ.shift());
   if(_viewQ.length)_viewT=setTimeout(drainViews,0);
 }
 function queueViews(){
   if(_viewT){clearTimeout(_viewT);_viewT=null;}
   _viewQ=VIEW_STEPS.slice();
-  const home=document.getElementById('view-welcome');
-  if(home&&home.classList.contains('active'))_viewT=setTimeout(drainViews,0);
-  else viewsReady();
+  const on=document.querySelector('.view.active'); if(on) viewReady(on.id.slice(5));
+  _viewT=setTimeout(drainViews,0);
 }
-['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,viewsReady,{capture:true,passive:true}));
 // Add a hover "download PNG" button to every chart so an agent can drop any graph
 // straight into an email or report. One button per chart-wrap, created once.
 function ensureChartTools(){
@@ -7244,7 +7243,7 @@ function chgHeadline(m){
 }
 // "What changed" has its own address: #/changes (the latest finished month) or #/changes/2026-10.
 function chgRoute(key){ const C=DATA&&DATA.changes; return '#/changes'+(key&&!(C&&key===C.default_key)?'/'+key:''); }
-function openChanges(key){viewsReady();
+function openChanges(key){viewReady('overview');
   const C=DATA&&DATA.changes, months=(C&&C.months)||[];
   const was=_routing; _routing=true;
   try{ if(!$('#view-overview').classList.contains('active')) gotoView('overview'); } finally{ _routing=was; }
@@ -7570,7 +7569,7 @@ function applyMaturityNotes(){
     ? `<b>Preliminary.</b> Retention stabilizes once your policies have been through a full renewal cycle.`
     : "");
 }
-function gotoView(v){viewsReady();const a=document.querySelector(`#nav a[data-view="${v}"]`); if(a)a.click();}
+function gotoView(v){const a=document.querySelector(`#nav a[data-view="${v}"]`); if(a)a.click();}
 // Height of the sticky app bar, so in-page scrolls land below it instead of under it.
 function headerOffset(){const bar=document.querySelector('.appbar');return (bar?bar.offsetHeight:61)+14;}
 // Scroll a summary KPI's detail section into view with a brief highlight. scrollIntoView can't
@@ -7836,7 +7835,7 @@ const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',
 function cliPolLine(c){ const r=c.policies-c.active-c.lapsed; return `${c.active} active · ${c.lapsed} lapsed${r>0?` · ${r} no residual`:''}`; }
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
-function openClient(name,policy,from){viewsReady();
+function openClient(name,policy,from){viewReady('clients');
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
@@ -9475,7 +9474,7 @@ function monNoPay(r){ return r.no_pay_reason==='below_minimum'?'No check: under 
 function monParts(m){ return MON_PARTS.filter(([k])=>k!=='other'&&k!=='bonus'||Math.abs(m.totals[k])>=0.005||Math.abs(m.ytd[k])>=0.005); }
 function monYtdLabel(m){ const a=Number(m.ytd.from_key.slice(5,7)), b=Number(m.key.slice(5,7));
   return a===b?MONTHS[b-1]+' '+m.year:`${MONTHS[a-1]}&ndash;${MONTHS[b-1]} ${m.year}`; }
-function openMonth(key){viewsReady();
+function openMonth(key){viewReady('month');
   const was=_routing; _routing=true;
   try{ if(!$('#view-month').classList.contains('active')) gotoView('month'); } finally{ _routing=was; }
   renderMonthSummary(key||monDefaultKey());
@@ -9585,7 +9584,7 @@ const YE_ALL='__all__';       // one 1099 for everything, from an agency or FMO
 function yeYears(){ return (DATA&&DATA.tax_years&&DATA.tax_years.years)||[]; }
 function yeDefaultYear(){ const T=DATA&&DATA.tax_years; return (T&&T.default_year)||null; }
 function yeRoute(y){ return '#/yearend'+(y&&y!==yeDefaultYear()?'/'+y:''); }
-function openYearEnd(y){viewsReady();
+function openYearEnd(y){viewReady('yearend');
   const was=_routing; _routing=true;
   try{ if(!$('#view-yearend').classList.contains('active')) gotoView('yearend'); } finally{ _routing=was; }
   renderYearEnd(y?Number(y):yeDefaultYear());
@@ -10120,7 +10119,7 @@ function exportCheckCsv(){
   const csv=toCsv(['Carrier','Client','Policy','Product','Line of business','What','Should have paid','Paid','Short','Last paid','Due','Why'],checkCsvRows(rows));
   return saveTextFile(`roost-carrier-check-${C.as_of||isoToday()}.csv`,csv,'text/csv');
 }
-function openCheck(carrier){viewsReady();
+function openCheck(carrier){viewReady('check');
   const was=_routing; _routing=true;
   try{ if(!$('#view-check').classList.contains('active')) gotoView('check'); } finally{ _routing=was; }
   const C=chkData();
@@ -12689,7 +12688,7 @@ function saveSeaTarget(key,t){
     .then(r=>{ if(r.ok) try{ localStorage.removeItem('roostSeasonTargets'); }catch(e){} }).catch(()=>{}),400);
 }
 function seaRoute(key){ return '#/season'+(key?'/'+encodeURIComponent(key):''); }
-function openSeason(key){viewsReady();
+function openSeason(key){viewReady('season');
   const was=_routing; _routing=true;
   try{ if(!$('#view-season').classList.contains('active')) gotoView('season'); } finally{ _routing=was; }
   renderSeason(key?String(key).toLowerCase():null);
