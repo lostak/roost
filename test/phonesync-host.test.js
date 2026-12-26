@@ -20,7 +20,7 @@ const origin = path.join(tmp, 'origin'), root = path.join(tmp, 'roost-sync'), co
 const trialDir = path.join(root, 'trial');
 const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 const release = (file, text, m) => { fs.writeFileSync(path.join(origin, file), text); git(origin, 'add', '-A'); git(origin, 'commit', '-qm', m); return git(origin, 'rev-parse', 'HEAD'); };
-const PORT = 5920 + Math.floor(Math.random() * 60);
+const PORT = require('./fixtures/port.js').freePort();
 const POINTER = path.join(tmp, 'pointer', 'home.json');
 
 (async () => {

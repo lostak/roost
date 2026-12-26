@@ -137,8 +137,9 @@ ok(!L.STARTERS.some(s => /switch|enroll|open enrollment|another plan/i.test(s.m 
 { // a big book: 5,000 clients, 30 lists
   const big = []; for (let i = 0; i < 5000; i++) big.push(pol(`BIG${i}, CLIENT${i}`, 'X' + i, [MA, MS, DV][i % 3], '2024-05-02'));
   let s = null; for (let i = 0; i < 30; i++) s = L.applyAction(s, { action: 'save', n: 'L' + i, r: { has: ['ma'] } }, TODAY).state;
-  const touch = TC.buildTouch(null, big, { today: TODAY, asOf: '2026-12-15' }), t0 = process.hrtime.bigint(), D = L.buildLists(s, big, { today: TODAY, touch, clientId: TC.clientId, plainName: TC.plainName, firstName: TC.firstName }), ms = Number(process.hrtime.bigint() - t0) / 1e6;
-  eq(L.work(D.lists[0], D.people, TODAY).call, 1667, 'counted'); ok(ms < 1500, `5,000 clients and 30 lists in ${Math.round(ms)} ms`);
+  const touch = TC.buildTouch(null, big, { today: TODAY, asOf: '2026-12-15' });
+  const { out: D, ms } = require('./fixtures/took.js').took(1500, () => L.buildLists(s, big, { today: TODAY, touch, clientId: TC.clientId, plainName: TC.plainName, firstName: TC.firstName }));
+  eq(L.work(D.lists[0], D.people, TODAY).call, 1667, 'counted'); ok(ms < 1500, `5,000 clients and 30 lists in ${ms} ms`);
 }
 
 // ---- the page ----

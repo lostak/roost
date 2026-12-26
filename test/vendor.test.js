@@ -127,7 +127,7 @@ ok(!/https?:|\*/.test(CSP), 'the CSP trusts no other site');
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'roost-vendor-home-'));
 fs.mkdirSync(path.join(home, 'Statements'));
-const PORT = 6600 + Math.floor(Math.random() * 300);
+const PORT = require('./fixtures/port.js').freePort();
 const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], {
   env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_HOST: '127.0.0.1', ROOST_TAILNET_ONLY: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
 const get = (p) => new Promise((resolve, reject) => {

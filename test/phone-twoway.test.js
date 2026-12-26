@@ -40,7 +40,7 @@ write({ ...PRIVATE, goals: { 2026: { net: 90000 } } });
 const DAY = '2026-12-26', alice = mods.touch.clientId('SAMPLE, ALICE'), bob = mods.touch.clientId('SAMPLE, BOB');
 const desk = (part, o) => { const c = conf(); c.profile = c.profile || {}; c.profile[part] = mods[part].applyAction(c.profile[part], o, DAY).state; write(c); };
 
-const PORT = 5950 + Math.floor(Math.random() * 30);   // not 5985: Windows answers there itself (WinRM)
+const PORT = require('./fixtures/port.js').freePort();
 const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe'] });
 let said = ''; for (const o of [child.stdout, child.stderr]) o.on('data', b => { said = (said + b).slice(-3000); });
 const call = (method, headers, body, query = '') => new Promise((res, rej) => {

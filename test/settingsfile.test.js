@@ -88,13 +88,14 @@ for (const [name, text] of [['cut short', good.slice(0, 90)], ['blank', ''], ['z
 
 // ---- the real server: a damaged file, one click, nothing lost ----
 (async () => {
-  const root = path.join(tmp, 'Commissions'), dir = path.join(root, 'roost'), port = 5900 + (process.pid % 90);
+  const root = path.join(tmp, 'Commissions'), dir = path.join(root, 'roost'), port = require('./fixtures/port.js').freePort();
   fs.mkdirSync(dir, { recursive: true }); fs.mkdirSync(path.join(root, 'Clients')); fs.mkdirSync(path.join(root, 'Statements', '2026'), { recursive: true });
   const file = path.join(dir, 'config.json'); fs.writeFileSync(file, good);
   const boot = async () => {
-    const c = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, ROOST_HOME: dir, PORT: String(port) }, stdio: 'ignore' });
-    for (let i = 0; i < 600; i++) { try { await fetch(`http://127.0.0.1:${port}/api/data`); return c; } catch { await new Promise(r => setTimeout(r, 50)); } }
-    throw new Error('the server did not start');
+    const c = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, ROOST_HOME: dir, PORT: String(port) }, stdio: ['ignore', 'pipe', 'pipe'] }); let out = '', why;
+    c.stdout.on('data', b => { out += b; }); c.stderr.on('data', b => { out += b; });
+    for (let i = 0; i < 600; i++) { try { await fetch(`http://127.0.0.1:${port}/api/data`); return c; } catch (e) { why = e.cause || e; await new Promise(r => setTimeout(r, 50)); } }
+    throw new Error(`the server did not start on ${port}: ${why}\n${out.slice(-1500)}`);
   };
   const stop = c => new Promise(r => { c.on('exit', r); c.kill(); });
   const data = async () => (await fetch(`http://127.0.0.1:${port}/api/data`)).json();
