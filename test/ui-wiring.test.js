@@ -1251,6 +1251,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'Records joined Book: an old #/cat-records address opens the Book overview');
   ok(/\.navgroup-header\{display:flex\}\n  \.navgroup-items\{[^}]*\}\n  \.navgroup\.collapsed \.navgroup-items\{display:none\}/.test(html), "on a phone the menu's groups open one at a time");
   ok(/body\.nav-open \.layout\{z-index:30\}/.test(html), 'the open phone menu sits over the app bar');
+  ok(/\.nav\{position:fixed[^}]*visibility:hidden[^}]*\}/.test(html) && /body\.nav-open \.nav\{transform:none;visibility:visible;/.test(html),
+    'the closed phone menu is really gone: its shadow lay as a grey strip on the left edge of every page (seen in the real app), and Tab went into it');
   ok(/type:'view',path:where\(a\),sub:where\(a\)\|\|'view',/.test(html) && /x\.path\?\.9\*srchLabel\(qw,x\.label\+' '\+x\.path\):0/.test(html), 'Search shows where each page sits in the menu, and searches that too');
   ok(!/Under <b>Business<\/b>|Under <b>Book &amp; clients<\/b>/.test(html), 'the tour names the menu as it is');
   ok(/<div class="wel-browse">[\s\S]*?<span class="wb-h">Money<\/span>[\s\S]*?<span class="wb-h">Book<\/span>[\s\S]*?<span class="wb-h">Clients<\/span>/.test(html), "Home's Dig deeper follows Money / Book / Clients");
