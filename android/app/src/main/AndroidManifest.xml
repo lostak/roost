@@ -1,8 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- asked for only when "Fill in from my contacts" is tapped (Keep in touch) -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- a to-do with a time reminds at that time (Reminders.kt): Android asks when it is turned on -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- "Record this drive" (DriveService.kt): asked for at the first drive; the miles are counted only while its notification shows -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <!-- Tailscale: see that it is installed and ask it to connect (TailscaleLink.kt). -->
-    <queries><package android:name="com.tailscale.ipn" /></queries>
+    <queries><package android:name="com.tailscale.ipn" />
+        <!-- is there a camera app to take a receipt's photo with? -->
+        <intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent></queries>
     <!-- Updates: Roost installs the APK it downloaded (silently on Android 12+ once it installed itself). -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
@@ -12,15 +27,28 @@
         android:label="Roost"
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/Theme.Roost">
+        <!-- singleTask: one Roost. As singleTop a PDF shared from Files opened a second one inside Files, with a page and a copy of the book of its own. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
+            android:launchMode="singleTask"
             android:configChanges="mcc|mnc|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|colorMode"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- a commission statement from a mail or the phone's files: Share, or Open with (StatementBox.kt) -->
+            <intent-filter android:label="Add statement to Roost">
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+            <intent-filter android:label="Add statement to Roost">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:mimeType="application/pdf" />
             </intent-filter>
             <!-- long press on the icon: New to-do, Call lists, Ask your book -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
@@ -35,6 +63,18 @@
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_day_info" />
         </receiver>
         <service android:name=".DayWidgetService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <service android:name=".DriveService" android:exported="false" android:foregroundServiceType="location" />
+        <receiver android:name=".Reminders" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.shot" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/shot_paths" />
+        </provider>
         <receiver android:name=".InstallReceiver" android:exported="false" />
     </application>
 </manifest>

@@ -265,6 +265,28 @@
         cfg.profile = profile; return { status: 'ok', id: r.id, copy: r.copy || null, next: r.next || null };
       });
     },
+    '/api/costs': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.costs.applyAction(profile.costs, o);
+        if (core.costs.isEmptyState(r.state)) delete profile.costs; else profile.costs = r.state;
+        cfg.profile = profile; return { status: 'ok', id: r.id };
+      });
+    },
+    // A photo of a receipt (receipts.js on the desktop, ReceiptBox.kt on the phone): kept here at once, sent on when the desktop answers.
+    '/api/receipt': async function (init, qs) {
+      var box = rcptBox(), id = qs.get('id') || '';
+      if (!box) return { _status: 404, status: 'error', message: 'Photos of receipts are kept in Roost on the laptop and in the Android app.' };
+      if (init.method === 'POST') {
+        var costs = ((RM.cfg || {}).profile || {}).costs, got = box.keep(String(body(init).jpeg || ''), core.costs.photos(costs));
+        if (!got) return { _status: 400, status: 'error', message: 'that isn’t a photo' };
+        updateSyncUi(); setTimeout(RM.sendReceipts, 300); return { status: 'ok', id: got };
+      }
+      var why = /^[0-9a-f]{16}$/.test(id) ? box.load(id) ? 'ok' : await box.fetch(id) : 'gone';
+      if (why !== 'ok') return { _status: 404, status: 'error', message: why === 'away' ? 'The photo is on the desktop, which doesn’t answer right now.' : 'The photo isn’t on this phone or the desktop.' };
+      return { _bytes: Uint8Array.from(atob(box.load(id)), function (c) { return c.charCodeAt(0); }), _type: 'image/jpeg' };
+    },
     '/api/soa': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {
@@ -384,16 +406,18 @@
       var head = String.fromCharCode.apply(null, bytes.subarray(0, 5));
       if (head !== '%PDF-') return { _status: 400, status: 'error', name: name, message: 'Not a PDF file' };
       var rec = null; try { rec = core.parsePdfBuffer(Buffer.from(bytes), name); } catch (e) {}
-      bytes = null; // the PDF itself is never stored
       if (rec && rec.no_text) return { _status: 422, status: 'error', name: name, message: 'No readable text — this looks like a scanned image.' };
       if (!rec || !rec.date) return { _status: 422, status: 'error', name: name, message: 'Could not read a statement date from this PDF. Make sure it’s a commission statement.' };
       var id = recId(rec);
+      var box = stmtBox();
       if (RM.byId[id]) return { status: 'duplicate', name: name, message: 'Already in Roost (' + shortDate(rec.date) + (rec.holder ? ', ' + rec.holder : '') + ')' };
       RM.busy++;
       try {
         var r = await putRecords([rec], 'mobile');
         if (r.failed) return { _status: 500, status: 'error', name: name, message: 'Couldn’t save: ' + r.error };
       } finally { RM.busy--; }
+      // Android keeps the PDF until the desktop has filed it; anywhere else it is never stored
+      if (box && box.keep(name, bytes) === 'ok') { updateSyncUi(); setTimeout(RM.sendStatements, 300); }
       return { status: 'filed', name: name, year: rec.year, message: 'Saved ' + shortDate(rec.date) + ' · ' + money2(rec.pay_period_net) + (rec.holder ? ' (' + rec.holder + ')' : ''),
         quality: core.assessQuality ? core.assessQuality(rec) : null };
     },
@@ -419,6 +443,7 @@
     var mk = function (status, obj) { return new Response(JSON.stringify(obj), { status: status, headers: { 'Content-Type': 'application/json' } }); };
     if (!h) return Promise.resolve(mk(404, { status: 'error', message: 'Not available in Roost Mobile' }));
     return Promise.resolve().then(function () { return h(init || {}, qs); }).then(function (res) {
+      if (res && res._bytes) return new Response(res._bytes, { headers: { 'Content-Type': res._type } });
       var st = (res && res._status) || 200; if (res && res._status) delete res._status; return mk(st, res);
     }, function (e) { return mk(400, { status: 'error', message: String((e && e.message) || e) }); });
   };
@@ -445,7 +470,12 @@
     if (!dl) { toast('Downloads aren’t available in this view'); return; }
     try {
       var stamp = new Date().toISOString().slice(0, 10);
-      var buf = core.buildExportZip(sortedRecs(), Object.assign({}, RM.cfg), stamp).zip;
+      // the photos of receipts too: those added on the desktop are fetched first
+      var box = rcptBox(), ids = box ? core.costs.photos(((RM.cfg || {}).profile || {}).costs) : [];
+      for (var i = 0; i < ids.length; i++) if (!box.load(ids[i]) && await box.fetch(ids[i]) === 'away') break;
+      var buf = core.buildExportZip(sortedRecs(), Object.assign({}, RM.cfg), stamp, function (C) {
+        return box ? core.costs.receiptEntries(C, core.todos.plainName, function (id) { var b = box.load(id); return b ? Buffer.from(b, 'base64') : null; }) : [];
+      }).zip;
       var u8 = new Uint8Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
       await dl.save({ filename: 'roost-export-' + stamp + '.zip', data: u8 });
     } catch (e) {
@@ -472,7 +502,7 @@
     return RM.recs.length ? { state: 'local', from: null, count: RM.recs.length, at: null, made: null, note: null } : null;
   }
   function publishSource() {
-    var s = sourceNow(); if (s && toSend()) s = Object.assign({}, s, { waiting: true, note: s.note || RM.sendNote || null });
+    var s = sourceNow(); if (s && (toSend() || stmtsWaiting() || rcptsWaiting())) s = Object.assign({}, s, { waiting: true, note: s.note || RM.sendNote || null });
     var j = JSON.stringify(s);
     if (j === lastSourceJson) return;
     lastSourceJson = j; window.RoostSource = s; RM.source = s;
@@ -580,6 +610,35 @@
     return sending;
   };
   function later(ms) { clearTimeout(sendTimer); sendTimer = setTimeout(function () { if (toSend()) RM.send(); }, ms); }
+  // Statements added on this phone, to the desktop: the PDFs wait in the app (StatementBox.kt) until it has filed them.
+  var stSending = null, stTimer = null, stTries = 0;
+  function stmtBox() { var a = window.RoostAndroidInfo; return IS_ANDROID && a && a.statements || null; }
+  function stmtsWaiting() { var b = stmtBox(); return b ? b.waiting() : 0; }
+  RM.sendStatements = function () {
+    if (stSending || !stmtsWaiting()) return stSending || Promise.resolve();
+    clearTimeout(stTimer);
+    stSending = stmtBox().send().then(function (r) {
+      if (r.filed) toast(r.filed === 1 ? 'The desktop has the statement too' : 'The desktop has the ' + r.filed + ' statements too', 4000);
+      if (r.refused && r.refused.length) toast('The desktop couldn’t file ' + r.refused.map(function (x) { return x.name; }).join(', ') + ': ' + r.refused[0].message, 9000);
+      if (r.waiting) { stTries++; if (!document.hidden) stTimer = setTimeout(RM.sendStatements, Math.min(30, Math.pow(3, stTries)) * 60e3 / 6); } else stTries = 0;
+    }).finally(function () { stSending = null; updateSyncUi(); });
+    return stSending;
+  };
+  // Photos of receipts, the same way and without a word: the cost itself says what matters.
+  var rcSending = null, rcTimer = null, rcTries = 0;
+  function rcptBox() { var a = window.RoostAndroidInfo; return IS_ANDROID && a && a.receipts || null; }
+  function rcptsWaiting() { var b = rcptBox(); return b ? b.waiting() : 0; }
+  Object.defineProperty(window, 'NoPhotos', { configurable: true, get: function () { return !rcptBox(); } });   // the page then doesn't offer them
+  RM.sendReceipts = function () {
+    if (rcSending || !rcptsWaiting()) return rcSending || Promise.resolve();
+    clearTimeout(rcTimer);
+    rcSending = rcptBox().send().then(function (r) {
+      if (r.waiting) { rcTries++; if (!document.hidden) rcTimer = setTimeout(RM.sendReceipts, Math.min(30, Math.pow(3, rcTries)) * 60e3 / 6); } else rcTries = 0;
+    }).finally(function () { rcSending = null; updateSyncUi(); });
+    return rcSending;
+  };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { stTries = rcTries = 0; RM.sendStatements(); RM.sendReceipts(); } });
+  window.addEventListener('online', function () { setTimeout(RM.sendStatements, 2500); setTimeout(RM.sendReceipts, 3000); });
   RM.changed = function () { if (!sender()) return; updateSyncUi(); if (toSend()) later(1500); };
   document.addEventListener('visibilitychange', function () { if (toSend()) { sendTries = 0; if (document.hidden) RM.send(); else later(500); } });
   window.addEventListener('online', function () { if (toSend()) later(2000); });
@@ -679,6 +738,7 @@
       RM.syncing = false; RM.busy--; updateSyncUi();
       if (changedAnything && typeof window.loadData === 'function') window.loadData(false);
       if (toSend()) RM.send();
+      RM.sendStatements(); RM.sendReceipts();
     }
   };
 

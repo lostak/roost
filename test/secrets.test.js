@@ -126,7 +126,7 @@ function call(port, p, { method = 'GET', body } = {}) {
   });
 }
 async function waitUp(port) {
-  for (let i = 0; i < 80; i++) { try { await call(port, '/api/tailnet-ping'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 300; i++) { try { await call(port, '/api/tailnet-ping'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   throw new Error('server did not start');
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

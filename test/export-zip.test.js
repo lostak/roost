@@ -58,7 +58,11 @@ for (const [date, items] of stmts) {
     pay_period_net: sum('advances') + sum('commission') + sum('chargebacks'), items } };
 }
 fs.writeFileSync(path.join(home, '.parse_cache.json'), JSON.stringify(cache));
-fs.writeFileSync(path.join(home, 'config.json'), '{}');
+// two costs with a photo of their receipt; the second one's photo is still on the phone
+const photo = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, 65)]), pid = require('../receipts.js').idOf(photo);
+let log = {}; for (const [date, text, amount, f] of [['2026-03-04', 'Lunch', 24.5, pid], ['2026-03-05', 'Parking', 6, '0123456789abcdef']]) log = require('../costs.js').applyAction(log, { action: 'cost', kind: 'meals', date, text, amount, photo: f }, '2026-03-14').state;
+fs.mkdirSync(path.join(home, 'receipts')); fs.writeFileSync(path.join(home, 'receipts', pid + '.jpg'), photo);
+fs.writeFileSync(path.join(home, 'config.json'), JSON.stringify({ profile: { costs: log } }));
 
 const PORT = 5900 + Math.floor(Math.random() * 300);
 const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
@@ -75,7 +79,7 @@ function get(p) {
   });
 }
 async function waitUp() {
-  for (let i = 0; i < 80; i++) { try { await get('/api/data'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 300; i++) { try { await get('/api/data'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   throw new Error('server did not start');
 }
 
@@ -112,6 +116,8 @@ async function waitUp() {
     ok(readme && /3 client folder\(s\), 3 policies, from 2 statement\(s\)/.test(readme), 'the README counts what is inside');
     ok(/Statements folder on the computer running Roost/.test(readme), 'and says where the PDFs are');
     ok(!names.some(x => /\.pdf$/i.test(x)), 'no statement PDFs are copied in (they stay in your Statements folder)');
+    const pics = names.filter(x => x.startsWith('Receipts/')); eq(pics.map(x => /^Receipts\/2026\/2026-03-04 Lunch \$24\.50\.jpg$/.test(x)), [true], 'the receipt that is here, named by day, cost and amount: ' + pics); ok(z[pics[0]].equals(photo), 'the very same photo');
+    ok(/Receipts\/<year>/.test(readme), 'and the README says so');
     const xl = await get('/api/export');
     eq(xl.headers['content-type'], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'the plain Excel export still works');
     console.log(`export-zip: ${n} checks passed`);

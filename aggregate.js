@@ -18,6 +18,7 @@ const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
 const { buildTodos } = require('./todos.js');
 const { buildSoa } = require('./soa.js');
+const { buildCosts } = require('./costs.js');
 const { buildNewClients } = require('./newclients.js');
 const { buildLists } = require('./lists.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
@@ -2718,6 +2719,10 @@ function buildSummary(allRecords, config) {
   // the note to know before calling a client.
   const today = config.today || localToday();
   summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today });
+  // Drives and costs (costs.js, the same file as HiStak's): the log of what the work costs, with each year's miles, their
+  // worth at the IRS rate of their day, and what of it is deductible. A year with a log can be picked on Expenses.
+  summary.costs = buildCosts((config.profile || {}).costs, new Set(pols.map(p => p.client)), { today });
+  summary.expenses.years = pickYears([nowYear, ...Object.keys(summary.costs.years).map(Number)]);
   // Scope of Appointment (soa.js, the same file as HiStak's): the scopes clients and prospects signed, until when each is
   // good, and the reviews, prospects and Turning 65 appointments coming up without one.
   summary.soa = buildSoa((config.profile || {}).soa, new Set(pols.map(p => p.client)), { today, reviews: summary.reviews, prospects: summary.prospects, t65: summary.t65 });

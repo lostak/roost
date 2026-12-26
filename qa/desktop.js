@@ -33,7 +33,9 @@ async function desktop({ recs, port = 47813, inner = 47814 }) {
   await new Promise(r => serve.listen(port, '127.0.0.1', r));
   const count = () => new Promise(r => { http.get({ host: '127.0.0.1', port, path: '/roost', agent: false }, x => { x.resume(); r(x.statusCode === 200 ? Number(x.headers['x-roost-statements']) : 0); }).on('error', () => r(0)); });
   let n = 0; for (let i = 0; i < 150 && !n; i++) { n = await count(); if (!n) await new Promise(r => setTimeout(r, 200)); }
-  return { count: n, seen, line: on => { away = !on; if (away) serve.closeAllConnections(); }, conf: () => JSON.parse(fs.readFileSync(CONF, 'utf8')), change: f => { const c = JSON.parse(fs.readFileSync(CONF, 'utf8')); f(c); fs.writeFileSync(CONF, JSON.stringify(c)); },
+  const pdfs = () => fs.readdirSync(path.join(tmp, 'Statements'), { recursive: true }).filter(f => /\.pdf$/.test(f)).length;
+  const receipts = () => { const d = path.join(home, 'receipts'); return fs.existsSync(d) ? fs.readdirSync(d) : []; };
+  return { count: n, seen, pdfs, receipts, line: on => { away = !on; if (away) serve.closeAllConnections(); }, conf: () => JSON.parse(fs.readFileSync(CONF, 'utf8')), change: f => { const c = JSON.parse(fs.readFileSync(CONF, 'utf8')); f(c); fs.writeFileSync(CONF, JSON.stringify(c)); },
     stop: () => { serve.close(); child.kill(); fs.rmSync(tmp, { recursive: true, force: true }); } };
 }
 module.exports = { desktop };

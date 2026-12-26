@@ -144,7 +144,7 @@ async function openPage(browser, book, width, errors, scheme) {
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id, plans: o.state.s }) }); }
       catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
     }
-    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/lists.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js' || u.pathname === '/fresh.js' || u.pathname === '/steady.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });   // as server.js serves it
+    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/costs.js' || u.pathname === '/lists.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js' || u.pathname === '/fresh.js' || u.pathname === '/steady.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });   // as server.js serves it
     if (u.pathname.startsWith('/vendor/')) {   // as server.js serves them
       const f = path.join(ROOT, u.pathname.slice(1));
       if (!f.startsWith(path.join(ROOT, 'vendor') + path.sep) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
@@ -193,8 +193,8 @@ async function openPage(browser, book, width, errors, scheme) {
         const q = await page.evaluate(() => { render(); const left = _viewQ.length; document.querySelector('#polTable').innerHTML = '';
           gotoView('policies'); return { left, after: _viewQ.length, rows: document.querySelectorAll('#polTable tbody tr').length, steps: VIEW_STEPS.length }; });
         ok(q.left === q.steps && q.steps > 30, `${at}: on Home, render() queues the other ${q.steps} views instead of drawing them`);
-        ok(q.after === 0 && q.rows > 10, `${at}: opening a view finishes the queue first (Policies has its ${q.rows} rows)`);
-        await page.evaluate(() => gotoView('welcome'));
+        ok(q.after > 30 && q.after < q.left && q.rows > 10, `${at}: opening a view draws it at once and leaves the others for later (Policies has its ${q.rows} rows)`);
+        await page.evaluate(() => gotoView('welcome')); await page.waitForFunction(() => !_viewQ.length);
         const cards = await page.evaluate(() => document.querySelectorAll('#welMoney .hubcard').length);
         ok(cards >= 1 && cards <= 4, `${at}: Home shows ${cards} Money-on-the-table cards (at most four)`);
         await page.keyboard.press('Tab');
@@ -1115,7 +1115,7 @@ async function openPage(browser, book, width, errors, scheme) {
       const page = await openPage(browser, 'demo', width, errors, 'light');
       ok(!(await page.evaluate(() => document.body.classList.contains('dark'))), `${at}: the page follows the light system theme`);
       await page.route('**/api/referrals', r => r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'the server could not save it' }) }));
-      await page.evaluate(() => gotoView('welcome'));
+      await page.evaluate(() => gotoView('welcome')); await page.waitForFunction(() => !_viewQ.length);
       if (width <= 640) {   // a phone opens Home with each section folded to its heading; the label opens it
         ok(await page.evaluate(() => document.getElementById('welRef').classList.contains('wel-fold') && document.getElementById('welRefLab').getAttribute('aria-expanded') === 'false'), `${at}: Home's referrals card starts folded on a phone`);
         await page.click('#welRefLab');

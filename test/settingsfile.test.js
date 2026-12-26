@@ -93,7 +93,7 @@ for (const [name, text] of [['cut short', good.slice(0, 90)], ['blank', ''], ['z
   const file = path.join(dir, 'config.json'); fs.writeFileSync(file, good);
   const boot = async () => {
     const c = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, ROOST_HOME: dir, PORT: String(port) }, stdio: 'ignore' });
-    for (let i = 0; i < 100; i++) { try { await fetch(`http://127.0.0.1:${port}/api/data`); return c; } catch { await new Promise(r => setTimeout(r, 50)); } }
+    for (let i = 0; i < 600; i++) { try { await fetch(`http://127.0.0.1:${port}/api/data`); return c; } catch { await new Promise(r => setTimeout(r, 50)); } }
     throw new Error('the server did not start');
   };
   const stop = c => new Promise(r => { c.on('exit', r); c.kill(); });

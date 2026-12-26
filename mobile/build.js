@@ -39,7 +39,7 @@ def('fs', `const no = () => { throw new Error('No file system in Roost Mobile');
 module.exports = { readFileSync: no, writeFileSync: no, mkdirSync: no, existsSync: () => false, readdirSync: () => [], statSync: no };`);
 def('path', `module.exports = { join: (...a) => a.join('/'), resolve: (...a) => a.join('/'), dirname: p => String(p).replace(/\\/[^/]*$/, ''), basename: p => String(p).split('/').pop() };`);
 def('https', `module.exports = { request() { throw new Error('No direct network in Roost Mobile'); } };`);
-for (const f of ['settingsmerge.js', 'pdftext.js', 'parser.js', 'xlsxlite.js', 'ziplite.js', 'cmsmax.js', 'clients.js', 'followups.js', 'seasons.js', 'rates.js', 'referrals.js', 'cbwatch.js', 'paycal.js', 'switches.js', 'fucheck.js', 'disputes.js', 'scorecard.js', 'ready.js', 't65.js', 'reviews.js', 'plan.js', 'prospects.js', 'lapses.js', 'touch.js', 'apps.js', 'todos.js', 'soa.js', 'newclients.js', 'lists.js', 'agenda.js', 'aggregate.js']) def(f, src(f));
+for (const f of ['settingsmerge.js', 'pdftext.js', 'parser.js', 'xlsxlite.js', 'ziplite.js', 'cmsmax.js', 'clients.js', 'followups.js', 'seasons.js', 'rates.js', 'referrals.js', 'cbwatch.js', 'paycal.js', 'switches.js', 'fucheck.js', 'disputes.js', 'scorecard.js', 'ready.js', 't65.js', 'reviews.js', 'plan.js', 'prospects.js', 'lapses.js', 'touch.js', 'apps.js', 'todos.js', 'costs.js', 'soa.js', 'newclients.js', 'lists.js', 'agenda.js', 'aggregate.js']) def(f, src(f));
 def('ai.js', src('ai.js') + '\nmodule.exports.SYSTEM_SUMMARY = SYSTEM_SUMMARY; module.exports.SYSTEM_ASK = SYSTEM_ASK;\n');
 
 // parsePdfBuffer + buildWorkbook come straight out of server.js so they stay in step with Roost.
@@ -79,7 +79,7 @@ __Buffer = __req('buffer').Buffer;
 global.RoostBuffer = __Buffer;
 var A = __req('aggregate.js'), S = __req('server-bits.js');
 global.RoostCore = { buildSummary: A.buildSummary, prepareRecords: A.prepareRecords, onboardingState: A.onboardingState,
-  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'), seasons: __req('seasons.js'), referrals: __req('referrals.js'), disputes: __req('disputes.js'), ready: __req('ready.js'), t65: __req('t65.js'), reviews: __req('reviews.js'), plan: __req('plan.js'), prospects: __req('prospects.js'), lapses: __req('lapses.js'), touch: __req('touch.js'), apps: __req('apps.js'), todos: __req('todos.js'), soa: __req('soa.js'), newclients: __req('newclients.js'), lists: __req('lists.js'), agenda: __req('agenda.js'),
+  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'), seasons: __req('seasons.js'), referrals: __req('referrals.js'), disputes: __req('disputes.js'), ready: __req('ready.js'), t65: __req('t65.js'), reviews: __req('reviews.js'), plan: __req('plan.js'), prospects: __req('prospects.js'), lapses: __req('lapses.js'), touch: __req('touch.js'), apps: __req('apps.js'), todos: __req('todos.js'), costs: __req('costs.js'), soa: __req('soa.js'), newclients: __req('newclients.js'), lists: __req('lists.js'), agenda: __req('agenda.js'),
   settingsmerge: __req('settingsmerge.js'), assessQuality: __req('parser.js').assessQuality };
 })(window);`;
 
@@ -99,6 +99,8 @@ swaps.push('Chart.js inline');
 rep('<script src="plan.js"></script>', '<script>\n' + src('plan.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'plan.js inline');
 // Reading a typed to-do (todos.js): inlined the same way.
 rep('<script src="todos.js"></script>', '<script>\n' + src('todos.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'todos.js inline');
+// Reading a typed drive or cost (costs.js): inlined the same way, after todos.js, which it reads names with.
+rep('<script src="costs.js"></script>', '<script>\n' + src('costs.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'costs.js inline');
 // Who fits a call list (lists.js), counted as its rules are tapped: inlined the same way.
 rep('<script src="lists.js"></script>', '<script>\n' + src('lists.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'lists.js inline');
 // The standard keys (hotkeys.js, the same file as HiStak's): inlined the same way.
@@ -241,6 +243,11 @@ RM.accentPick = function () {
   .appbar .btn{padding-left:11px;padding-right:11px}
   .appbar .cmdk-trigger{flex:1 1 auto;min-width:0}
   .appbar .cmdk-trigger kbd{display:none}
+  /* more than one book: the picker has a line of its own */
+  .appbar:has(#holderWrap:not([style*="none"])){flex-wrap:wrap!important;row-gap:8px!important}
+  .appbar:has(#holderWrap:not([style*="none"])) .cmdk-trigger{flex:1 1 0;min-width:56px}
+  .appbar>#holderWrap{order:9!important;flex:1 0 100%!important}
+  #holderWrap .holderbtn{width:100%;min-height:44px;justify-content:space-between}
   #rmSyncModal .modal{max-height:88vh;overflow:auto}
 }
 .rm-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}

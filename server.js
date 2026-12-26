@@ -47,6 +47,8 @@ const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
 const todos = require('./todos.js');
 const soa = require('./soa.js');
+const costs = require('./costs.js');
+const receipts = require('./receipts.js');
 const newclients = require('./newclients.js');
 const lists = require('./lists.js');
 const lapses = require('./lapses.js');
@@ -284,9 +286,9 @@ function loadStatements() {
 // (their policies, new business, residual, chargebacks, net, residual-active status) and a README. Pure (no
 // file system), so Roost Mobile / Android build the same ZIP in the browser. Roost keeps your statement PDFs in
 // your own Statements folder, so they aren't copied in (HiStak adds them because it stores them for you).
-function buildExportZip(records, cfg, stamp) {
+function buildExportZip(records, cfg, stamp, photosOf) {   // photosOf(costs): the photos of receipts this device has
   stamp = stamp || new Date().toISOString().slice(0, 10);
-  const entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(buildSummary(records, cfg)) }];
+  const summary = buildSummary(records, cfg), entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(summary) }];
   const clients = buildClientSummaries(prepareRecords(records, cfg));
   const used = new Set(); let clientCount = 0, policyCount = 0;
   for (const [client, policies] of Object.entries(clients)) {
@@ -296,11 +298,13 @@ function buildExportZip(records, cfg, stamp) {
     entries.push({ name: `Clients/${folder}/${safe}.xlsx`, data: clientWorkbook(policies) });
     clientCount++; policyCount += Object.keys(policies).length;
   }
+  const photos = photosOf ? photosOf(summary.costs) : []; entries.push(...photos);
   entries.push({ name: 'README.txt', data:
     `Roost export - ${stamp}\r\n\r\n` +
     `commissions-${stamp}.xlsx    Full workbook (yearly, statements, carriers, policies)\r\n` +
     `Clients/<name>/<name>.xlsx   One workbook per client: their policies, new business,\r\n` +
-    `                             residual, chargebacks, net, and residual-active status.\r\n\r\n` +
+    `                             residual, chargebacks, net, and residual-active status.\r\n` +
+    (photos.length ? `Receipts/<year>/*.jpg        Your photos of receipts, named by day, cost and amount.\r\n` : '') + '\r\n' +
     `${clientCount} client folder(s), ${policyCount} policies, from ${records.length} statement(s).\r\n` +
     `Your statement PDFs stay in the Statements folder on the computer running Roost. Contains client names - store it securely.\r\n` });
   return { zip: buildZip(entries), clients: clientCount, policies: policyCount };
@@ -456,6 +460,49 @@ function sendJson(res, code, obj) { send(res, code, 'application/json', JSON.str
 // <statements>/<year>/<M-D-YY>.pdf, named from that date, in the right year folder.
 // Existing statements for the same date are left untouched (reported as duplicates).
 const MAX_UPLOAD = 25 * 1024 * 1024; // 25 MB safety cap (statements are ~60 KB)
+// A statement PDF, checked and filed as <year>/<M-D-YY> - <agent>.pdf: from the page (handleUpload) or a phone (takePhoneStatement).
+function fileStatement(buf, origName) {
+  const say = (code, body) => ({ code, body });
+  try {
+    if (buf.slice(0, 5).toString('latin1') !== '%PDF-')
+      return say(400, { status: 'error', name: origName, message: 'Not a PDF file' });
+
+    let rec = null;
+    try { rec = parsePdfBuffer(buf, origName); } catch {}
+    if (!rec || !rec.date)
+      return say(422, { status: 'error', name: origName,
+        message: 'Could not read a statement date from this PDF. Make sure it’s a commission statement.' });
+
+    const [Y, M, D] = rec.date.split('-').map(Number);
+    const base = `${M}-${D}-${String(Y).slice(2)}`;
+    const dir = path.join(statementsDir(), String(Y));
+    fs.mkdirSync(dir, { recursive: true });
+
+    // Agents who run an LLC get two statements per pay period (one to their name, one to the
+    // LLC). Both must be kept, so de-duplicate by file CONTENT, not by date: an identical file
+    // is a true duplicate; a different statement for the same date is filed under its own name.
+    const sameBytes = (p) => { try { return Buffer.compare(fs.readFileSync(p), buf) === 0; } catch { return false; } };
+    const existing = fs.readdirSync(dir).filter(n => n.startsWith(base) && n.toLowerCase().endsWith('.pdf'));
+    for (const n of existing) if (sameBytes(path.join(dir, n)))
+      return say(200, { status: 'duplicate', name: origName, filed: n, year: Y,
+        message: `Already filed as ${Y}/${n}` });
+
+    // File as "M-D-YY - Agent Name.pdf" so every statement shows whose book it is (and the
+    // personal vs. LLC statement of a pair stay distinct). Falls back to "M-D-YY.pdf" only
+    // when the holder couldn't be read.
+    const safeHolder = String(rec.holder || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const desiredBase = safeHolder ? `${base} - ${safeHolder}` : base;
+    const candidates = [`${desiredBase}.pdf`];
+    for (let i = 2; i <= 20; i++) candidates.push(`${desiredBase} (${i}).pdf`);
+    const name = candidates.find(n => !fs.existsSync(path.join(dir, n))) || `${desiredBase}-${Date.now()}.pdf`;
+
+    writeFileAtomic(path.join(dir, name), buf);
+    return say(200, { status: 'filed', name: origName, filed: name, year: Y,
+      message: `Filed as ${Y}/${name}${rec.holder ? ` (${rec.holder})` : ''}`, quality: assessQuality(rec) });
+  } catch (e) {
+    return say(500, { status: 'error', name: origName, message: String((e && e.message) || e) });
+  }
+}
 function handleUpload(req, res) {
   const qs = req.url.split('?')[1] || '';
   const nm = /(?:^|&)name=([^&]*)/.exec(qs);
@@ -472,46 +519,7 @@ function handleUpload(req, res) {
   req.on('error', () => { try { res.end(); } catch {} });
   req.on('end', () => {
     if (aborted) return sendJson(res, 413, { status: 'error', name: origName, message: 'File too large' });
-    try {
-      const buf = Buffer.concat(chunks);
-      if (buf.slice(0, 5).toString('latin1') !== '%PDF-')
-        return sendJson(res, 400, { status: 'error', name: origName, message: 'Not a PDF file' });
-
-      let rec = null;
-      try { rec = parsePdfBuffer(buf, origName); } catch {}
-      if (!rec || !rec.date)
-        return sendJson(res, 422, { status: 'error', name: origName,
-          message: 'Could not read a statement date from this PDF. Make sure it’s a commission statement.' });
-
-      const [Y, M, D] = rec.date.split('-').map(Number);
-      const base = `${M}-${D}-${String(Y).slice(2)}`;
-      const dir = path.join(statementsDir(), String(Y));
-      fs.mkdirSync(dir, { recursive: true });
-
-      // Agents who run an LLC get two statements per pay period (one to their name, one to the
-      // LLC). Both must be kept, so de-duplicate by file CONTENT, not by date: an identical file
-      // is a true duplicate; a different statement for the same date is filed under its own name.
-      const sameBytes = (p) => { try { return Buffer.compare(fs.readFileSync(p), buf) === 0; } catch { return false; } };
-      const existing = fs.readdirSync(dir).filter(n => n.startsWith(base) && n.toLowerCase().endsWith('.pdf'));
-      for (const n of existing) if (sameBytes(path.join(dir, n)))
-        return sendJson(res, 200, { status: 'duplicate', name: origName, filed: n, year: Y,
-          message: `Already filed as ${Y}/${n}` });
-
-      // File as "M-D-YY - Agent Name.pdf" so every statement shows whose book it is (and the
-      // personal vs. LLC statement of a pair stay distinct). Falls back to "M-D-YY.pdf" only
-      // when the holder couldn't be read.
-      const safeHolder = String(rec.holder || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
-      const desiredBase = safeHolder ? `${base} - ${safeHolder}` : base;
-      const candidates = [`${desiredBase}.pdf`];
-      for (let i = 2; i <= 20; i++) candidates.push(`${desiredBase} (${i}).pdf`);
-      const name = candidates.find(n => !fs.existsSync(path.join(dir, n))) || `${desiredBase}-${Date.now()}.pdf`;
-
-      writeFileAtomic(path.join(dir, name), buf);
-      return sendJson(res, 200, { status: 'filed', name: origName, filed: name, year: Y,
-        message: `Filed as ${Y}/${name}${rec.holder ? ` (${rec.holder})` : ''}`, quality: assessQuality(rec) });
-    } catch (e) {
-      return sendJson(res, 500, { status: 'error', name: origName, message: String((e && e.message) || e) });
-    }
+    const r = fileStatement(Buffer.concat(chunks), origName); sendJson(res, r.code, r.body);
   });
 }
 
@@ -1075,6 +1083,56 @@ function handleTodos(req, res) {
   });
 }
 
+// Drives and costs: one logged, changed, removed or put back (Undo), or the car's miles for a year, applied and tidied by
+// costs.js and kept in the profile (a client by a coded id).
+// A photo of a receipt (receipts.js), kept in the folder beside the settings; its cost holds only the id.
+const receiptBox = () => receipts.box(path.join(HERE, 'receipts'), { read: f => fs.readFileSync(f), write: (f, b) => writeFileAtomic(f, b) });
+function keepReceipt(res, buf, id) {
+  try {
+    const mine = receiptBox(), cfg = loadConfig();
+    if (SETTINGS.known()) mine.tidy(costs.photos((cfg.profile || {}).costs), Date.now());
+    if (id && receipts.idOf(buf) !== id) return sendJson(res, 400, { status: 'error', message: 'the photo didn’t arrive whole' });
+    return sendJson(res, 200, { status: 'ok', id: mine.save(buf) });
+  } catch (e) { return sendJson(res, typeof e.code === 'number' ? e.code : 500, { status: 'error', message: typeof e.code === 'number' ? e.message : 'the photo couldn’t be kept' }); }
+}
+function readBytes(req, res, max, cb) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > max) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => cb(Buffer.concat(chunks)));
+}
+function handleReceipt(req, res) {
+  if (req.method === 'POST') return readBytes(req, res, receipts.MAX_BYTES * 1.4, b => {
+    let buf; try { buf = receipts.fromBody(JSON.parse(b.toString('utf8'))); } catch { return sendJson(res, 400, { status: 'error', message: 'that isn’t a photo' }); }
+    keepReceipt(res, buf);
+  });
+  return sendReceipt(res, new URLSearchParams(req.url.split('?')[1] || '').get('id'), 'The photo isn’t on this computer yet. It comes over when Roost is opened on the phone.');
+}
+function sendReceipt(res, id, none) {
+  const buf = receiptBox().load(id || '');
+  if (!buf) return sendJson(res, 404, { status: 'error', message: none });
+  res.writeHead(200, { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'private, no-store' }); return res.end(buf);
+}
+function handleCosts(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id } = costs.applyAction(profile.costs, o);
+      if (costs.isEmptyState(state)) delete profile.costs; else profile.costs = state;
+      cfg.profile = profile;
+      saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', id });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // Scope of Appointment: one logged, changed, removed or put back (Undo), applied and tidied by soa.js and kept in the
 // profile (a client on the statements by a coded id; someone not on them yet by name).
 function handleSoa(req, res) {
@@ -1299,16 +1357,32 @@ function takePhoneSettings(req, res) {
     } catch (e) { return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) }); }
   });
 }
+// A statement added on the phone (shared from a mail there): the PDF, filed here like one dropped on the page. Same guard as the settings.
+function takePhoneStatement(req, res) {
+  if (req.headers.origin || req.headers['sec-fetch-site'] || req.headers['x-roost-phone'] !== '1') { req.resume(); return sendJson(res, 403, { status: 'error', message: 'Only the Roost app can send statements.' }); }
+  let name = 'statement.pdf'; try { name = decodeURIComponent(String(req.headers['x-roost-name'] || name)).replace(/[\r\n]/g, '').replace(/[\\/]/g, '_').slice(0, 200) || name; } catch {}
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > MAX_UPLOAD) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => { const r = fileStatement(Buffer.concat(chunks), name); sendJson(res, r.code, r.body); });
+}
+// A photo of a receipt taken on the phone, under the id it has there. Same guard again.
+function takePhoneReceipt(req, res) {
+  if (req.headers.origin || req.headers['sec-fetch-site'] || req.headers['x-roost-phone'] !== '1') { req.resume(); return sendJson(res, 403, { status: 'error', message: 'Only the Roost app can send photos.' }); }
+  readBytes(req, res, receipts.MAX_BYTES + 1024, buf => keepReceipt(res, buf, String(req.headers['x-roost-name'] || '')));
+}
 function handleTailnet(req, res, tp) {
   if (req.method === 'POST' && tp === tailnet.SYNC_PATH) {
     const who = tailnet.checkTailnetRequest(req, loadConfig());
     if (!who.ok) { req.resume(); return sendJson(res, who.code, { status: 'error', message: who.message }); }
-    return takePhoneSettings(req, res);
+    if (/^image\/jpeg\b/i.test(req.headers['content-type'] || '')) return takePhoneReceipt(req, res);
+    return /^application\/pdf\b/i.test(req.headers['content-type'] || '') ? takePhoneStatement(req, res) : takePhoneSettings(req, res);
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') return sendJson(res, 405, { status: 'error', message: 'Read-only.' });
   const ok = tailnet.checkTailnetRequest(req, loadConfig());
   if (!SETTINGS.known()) return sendJson(res, 503, { status: 'error', message: 'Roost on the desktop can’t read its settings file right now. Nothing on this phone changed.' });
   if (!ok.ok) return sendJson(res, ok.code, { status: 'error', message: ok.message });
+  const photo = new URLSearchParams(String(req.url).split('?')[1] || '').get('receipt'); if (photo != null) return sendReceipt(res, photo, 'That photo isn’t here.');
   if (tp === tailnet.PING_PATH) return sendJson(res, 200, { status: 'ok', app: 'Roost', host: require('os').hostname() });
   const sync = cachedMobileSync();
   if (!sync.count) return sendJson(res, 404, { status: 'error', message: 'No statements on the desktop yet.' });
@@ -1361,6 +1435,10 @@ const server = http.createServer((req, res) => {
     if (url === '/todos.js') {   // a to-do is read as it's typed, with the same file the server keeps the list with
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'todos.js')));
+    }
+    if (url === '/costs.js') {   // a drive or a cost is read as it's typed, with the same file the server keeps the log with
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'costs.js')));
     }
     if (url === '/lists.js') {   // who fits a call list is counted as its rules are tapped, with the same file the server keeps the lists with
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
@@ -1435,6 +1513,12 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/todos' && req.method === 'POST') {
       return handleTodos(req, res);
+    }
+    if (url === '/api/receipt' && (req.method === 'POST' || req.method === 'GET')) {
+      return handleReceipt(req, res);
+    }
+    if (url === '/api/costs' && req.method === 'POST') {
+      return handleCosts(req, res);
     }
     if (url === '/api/soa' && req.method === 'POST') {
       return handleSoa(req, res);
@@ -1555,7 +1639,7 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/export/zip') {
       const stamp = new Date().toISOString().slice(0, 10);
-      const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp);
+      const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp, C => costs.receiptEntries(C, todos.plainName, receiptBox().load));
       res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="roost-export-${stamp}.zip"` });
       return res.end(zip);
     }

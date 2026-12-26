@@ -11,6 +11,18 @@ Roost's own dashboard on your phone, with no Claude account or Google sign-in ne
 | Downloads | The phone's Downloads folder |
 | Claude AI summary / ask | Not available (anomaly flags still work) |
 
+## A statement from a mail
+Open the PDF, tap Share (or Open with), then Roost. It's read on the phone and counted at once; the PDF itself waits in the
+app's private storage until Roost on the desktop has filed it with the others, also after a restart or days without a
+connection (`StatementBox.kt`; the desktop takes it at the sync address, from the app and its owner only: `takePhoneStatement`
+in `server.js`). The upload box on the phone does the same. `StatementBoxTest.kt`, `test/phone-twoway.test.js`.
+
+## Phone numbers from the contacts
+
+Keep in touch, "Birthdays & phones", "Fill in from my contacts": Android asks once (READ_CONTACTS, for nothing else), the
+app hands names, numbers and birthdays to the page (`PhoneContacts.kt`), and the page matches them to the clients. Only
+what's saved for a client is kept; everyone else is counted and forgotten. `test/contacts.test.js`, `PhoneContactsTest.kt`.
+
 ## Your day on the home screen
 A widget with the Agenda's calls, to-dos and dates: what's late, today and the next week. A tap on a line opens it in
 Roost, **+** a new to-do. Add it with **Put on home screen** on the Agenda page (or in ⇅ Sync & data, where client names
@@ -21,7 +33,7 @@ Roost's icon has New to-do, Call lists and Ask your book.
 ## Getting your statements onto the phone
 **Over Tailscale (automatic).** When the phone and the desktop are both on your tailnet, Roost pulls the latest
 statements and settings straight from Roost on the desktop every time it opens (and when you tap ⇅). Nothing
-goes through a cloud folder. On the desktop, a background copy of Roost (`ROOST_TAILNET_ONLY=1`, read-only, port
+goes through a cloud folder. On the desktop, a background copy of Roost (`ROOST_TAILNET_ONLY=1`, port
 5030 on 127.0.0.1) is published to the tailnet by Tailscale Serve:
 
     tailscale serve --bg --http=47813 --set-path /roost http://127.0.0.1:5030/api/tailnet-sync

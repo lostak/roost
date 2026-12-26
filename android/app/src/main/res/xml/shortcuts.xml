@@ -5,6 +5,11 @@
             <extra android:name="open" android:value="new" />
         </intent>
     </shortcut>
+    <shortcut android:shortcutId="cost" android:enabled="true" android:icon="@drawable/shortcut_cost" android:shortcutShortLabel="@string/short_cost">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.lostak.roost" android:targetClass="com.lostak.roost.MainActivity">
+            <extra android:name="open" android:value="cost" />
+        </intent>
+    </shortcut>
     <shortcut android:shortcutId="calls" android:enabled="true" android:icon="@drawable/shortcut_calls" android:shortcutShortLabel="@string/short_calls">
         <intent android:action="android.intent.action.VIEW" android:targetPackage="com.lostak.roost" android:targetClass="com.lostak.roost.MainActivity">
             <extra android:name="open" android:value="calls" />

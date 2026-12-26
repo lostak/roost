@@ -132,9 +132,9 @@ for (const m of mb.matchAll(/rep\('(<(?:button|a) class="btn[^']*)'/g)) { assert
   // Home first, the rest in the background
   const r = fnSrc('render');
   assert.ok(/queueViews\(\);\n  animateCounts\(\);\n\}$/.test(r) && !/renderPolicies/.test(r), 'render() draws Home and queues the other views'); n++;
-  assert.ok(/function gotoView\(v\)\{viewsReady\(\);/.test(html) && /function applyRoute\(\)\{[\s\S]{0,260}if\(r\.view!=='welcome'\) viewsReady\(\);/.test(html), 'opening a view or a route finishes the queue first (Home, drawn by render(), lets it fill in behind)'); n++;
-  for (const f of ['openClient', 'openChanges', 'openMonth', 'openYearEnd', 'openCheck', 'openSeason']) { assert.ok(new RegExp(`function ${f}\\([^)]*\\)\\{viewsReady\\(\\);`).test(html), `${f} finishes the queue first`); n++; }
-  assert.ok(/\['pointerdown','keydown','touchstart'\]\.forEach\(t=>document\.addEventListener\(t,viewsReady,/.test(html), 'any tap or key finishes it too'); n++;
+  assert.ok(/a\.onclick=\(\)=>\{\n  viewReady\(a\.dataset\.view\);/.test(html) && /if\(on\) viewReady\(on\.id\.slice\(5\)\);\n  _viewT=setTimeout\(drainViews,0\);/.test(html), 'opening a view draws that one at once, and the rest fills in behind the one on screen (test/viewsteps.test.js)'); n++;
+  for (const [f, v] of [['openClient', 'clients'], ['openChanges', 'overview'], ['openMonth', 'month'], ['openYearEnd', 'yearend'], ['openCheck', 'check'], ['openSeason', 'season']]) { assert.ok(new RegExp(`function ${f}\\([^)]*\\)\\{viewReady\\('${v}'\\);`).test(html), `${f} draws its view first`); n++; }
+  assert.ok(!/viewsReady/.test(html), 'a first touch or key never has to wait for pages nobody opened'); n++;
   // Home: four cards, the rest as chips; the steps already done fold into one line; bonuses' empty state
   assert.ok(/welMore\(cards\.filter\(c=>!keep\.includes\(c\)\)\)/.test(fnSrc('renderWelcome')) && html.includes('<div class="wel-more" id="welMore" hidden></div>'), 'Home: what does not fit in four cards is a line of chips'); n++;
   assert.ok(/fold=doneSteps\.length>1/.test(fnSrc('renderOnboarding')), 'Getting started folds the steps already done'); n++;

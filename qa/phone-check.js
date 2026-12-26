@@ -15,14 +15,17 @@ const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'out'), PKG 
 fs.mkdirSync(OUT, { recursive: true });
 const demo = require(path.join(ROOT, 'docs', 'demo-data.js'));
 const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
+// a hung test phone never answers adb: no call waits for ever, so what was seen until then is still reported
+const LIMIT = { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 1 << 26 };
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
 const sh = c => adb('shell', c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
+setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit(1); }, 28 * 60000).unref();
 let n = 0, bad = 0;
 const ok = (v, m) => { n++; if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + m); };
 const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) {} if (Date.now() > end) return null; await wait(700); } };
-const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 1 << 26 })); };
-const screen = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 1 << 26 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
+const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], LIMIT)); };
+const screen = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], LIMIT), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
   return { w, h, at: (x, y) => [...b.subarray(o + (y * w + x) * 4, o + (y * w + x) * 4 + 3)] }; };
 const version = () => Number((sh(`dumpsys package ${PKG}`).match(/versionCode=(\d+)/) || [])[1]);
 const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity)[^\n]*/) || [''])[0];
@@ -137,6 +140,20 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   else { shot('s-soa-form'); await tap('#soForm .td-save'); await wait(1200);
     ok(await page.evaluate(() => !document.getElementById('soBg') && /Test Person/.test(document.getElementById('soList').textContent)), 'the signed form is on the list'); shot('s-soa-saved'); }
 
+  // a drive, from a long press on Roost's icon: typed on Android's keyboard, worth its miles at the IRS rate, then changed and undone
+  sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open cost`); ok(await until(() => page.evaluate(() => !!document.getElementById('coForm') && document.activeElement.id === 'coIn'), 15000), 'the icon\'s Log a drive or cost opens its box');
+  ok(await until(keyboard, 8000), 'with the keyboard up'); type('34 miles to ' + who + ' and back'); await wait(1500); shot('k-drive-keyboard');
+  const read = await page.evaluate(() => { const b = document.querySelector('#coForm .td-save').getBoundingClientRect(), i = document.getElementById('coIn').getBoundingClientRect(), r = document.getElementById('coRead'); return { save: Math.round(b.bottom), input: i.bottom, seen: r.getBoundingClientRect().bottom, H: innerHeight, text: r.innerText.replace(/\s+/g, ' ').trim(), rate: Costs.rateFor(isoToday()).cents }; });
+  ok(/^68 miles . there and back . Today/.test(read.text) && read.text.includes('$' + (Math.round(68 * read.rate) / 100).toFixed(2)) && read.seen <= read.H, `the drive as it was read, above the keyboard ("${read.text.slice(0, 90)}")`);
+  ok(read.save <= read.H, `Log it is above the keyboard (${read.save} of ${read.H})`);
+  await tap('#coForm .td-save'); ok(await until(() => page.evaluate(() => !document.getElementById('coBg') && coData().items.length === 1 && coData().items[0].m === 68), 10000), 'the drive is in the log');
+  await wait(900); shot('k-drive-logged');
+  await tap('#coBox [data-co="new"]'); if (!(await until(keyboard, 6000))) await tap('#coIn'); type('lunch 88.50 yesterday'); await wait(900); await tap('#coForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('coBg')), 10000);
+  ok(await page.evaluate(() => coData().items.length === 2 && Object.values(coData().years).reduce((s, y) => s + y.miles, 0) === 68), 'a cost beside it, and the year adds up');
+  await page.evaluate(() => { const l = document.querySelector('.co-list'); l && l.scrollIntoView({ block: 'center' }); }); await wait(600); shot('k-log');
+  await tap('.co-list .co-row'); await wait(900); if (keyboard()) { sh('input keyevent 111'); await wait(700); } if (!(await page.evaluate(() => !!document.getElementById('coForm')))) await tap('.co-list .co-row'); shot('k-drive-change');
+  await tap('#coBg [data-co="delete"]'); ok(await until(() => page.evaluate(() => coData().items.length === 1), 10000), 'one deleted'); await wait(500); shot('k-undo');
+
   // Good to know and Call mode
   await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].client)); await wait(500); await tap('#tdNote'); type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
   await page.evaluate(() => document.activeElement.blur()); await wait(600); await tap('#tdForm .td-save'); await wait(900);
@@ -233,6 +250,18 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const dl = sh("content query --uri content://media/external/downloads --projection _display_name:mime_type");
   ok(/agenda[^\n]*\.ics, mime_type=text\/calendar/.test(dl), `the calendar file is in Downloads as a calendar file (${dl.trim().slice(0, 200)})`);
   for (let i = 0; i < 3 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
+  // Numbers from the phone's own contacts: Android asks, the clients among them are found, only what's saved is kept
+  const noNum = await page.evaluate(() => tcData().clients.filter(c => !c.phone && !c.b).slice(0, 2).map(c => ({ id: c.id, name: c.name })));
+  [[noNum[0].name, '3035550171', '1950-04-05'], [noNum[1].name, '3035550172', ''], ['Zed Plumber', '3035550173', '']].forEach(([name, tel, b]) => {
+    const C = 'content://com.android.contacts', q = t => `'${t}'`;
+    sh(`content insert --uri ${C}/raw_contacts --bind account_type:n: --bind account_name:n:`);
+    const id = Math.max(...[...sh(`content query --uri ${C}/raw_contacts --projection _id`).matchAll(/_id=(\d+)/g)].map(x => +x[1])), add = (type, ...v) => sh(`content insert --uri ${C}/data --bind raw_contact_id:i:${id} --bind mimetype:s:vnd.android.cursor.item/${type} ${v.map(x => '--bind ' + q(x)).join(' ')}`);
+    add('name', 'data1:s:' + name); add('phone_v2', 'data1:s:' + tel, 'data2:i:2'); if (b) add('contact_event', 'data1:s:' + b, 'data2:i:3');
+  });
+  await page.evaluate(() => { gotoView('touch'); window.scrollTo(0, 0); }); await wait(800); await tap('#tcPasteBtn'); await wait(700); await tap('#tcCtBtn');
+  ok(await tapText(/^allow$/i, 20000), 'Roost asks before it reads the contacts'); ok(await until(() => page.evaluate(() => document.querySelectorAll('#tcPvList input:checked').length === 2), 20000), 'and finds the clients among them'); shot('t-1-contacts');
+  ok(await page.evaluate(() => /1 contact not a client/i.test(document.getElementById('tcPvSum').textContent) && !/Zed/.test(document.getElementById('tcPvList').textContent)), 'someone who is not a client is only counted');
+  await tap('#tcPvSave'); ok(await until(() => page.evaluate(w => { const c = i => tcData().clients.find(x => x.id === w[i].id); return c(0).phone === '3035550171' && c(0).b === '04-05' && c(1).phone === '3035550172'; }, noNum), 15000), 'their numbers and the birthday are saved'); await wait(800); shot('t-2-saved');
   // "Your day" on the home screen: put there from Agenda, the day's lines on it, each a tap from its place, + for a new to-do
   const home = async () => { sh('input keyevent KEYCODE_HOME'); await wait(2500); await calm(); }, words = () => nodes().map(k => k.text).filter(Boolean);
   const inRoost = () => until(() => front().includes(PKG), 15000), tdHas = v => until(() => page.evaluate(x => { const i = document.getElementById('tdIn'); return !!i && (x == null ? !i.value : i.value.includes(x)); }, v), 15000);
@@ -250,6 +279,78 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open ask`); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
   await home(); sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -a android.intent.action.VIEW -f 0x1000C000 -n ${PKG}/.MainActivity --es open calls`); await inRoost(); await again(new Error('Target closed'));
   ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-lists'), 30000), 'and with Roost closed its Call lists'); await wait(800);
+  // A to-do with a time reminds at that time: on the page while Roost is on screen, by the phone when it is closed
+  { const clock = m => sh(`date -d @$(($(date +%s) + ${m * 60})) +%H:%M`).trim(), shade = () => sh('dumpsys notification --noredact').split('NotificationRecord(').filter(r => r.includes(`pkg=${PKG}`));
+    const add = async (o, m) => { await page.evaluate(([x, t]) => tdOpen({ client: x.cid && tdClients().find(c => c.id === x.cid).name, text: `${x.text} today ${t}` }), [o, clock(m)]); await wait(700); };
+    await page.evaluate(() => { gotoView('agenda'); window.scrollTo(0, 0); }); await add({ text: 'Water the plants' }, 2); await tap('#tdRem');
+    ok(await tapText(/^allow$/i, 20000), 'Android asks whether Roost may remind you'); ok(await until(() => page.evaluate(() => document.getElementById('tdRem').checked && tdRemOn()), 10000), 'and reminders are on'); shot('y-R1-box'); await tap('.td-save'); await gone('#tdBg');
+    await add({ cid: noNum[0].id, text: 'call about the card' }, 4); await tap('.td-save'); await gone('#tdBg'); await add({ text: 'Post the forms' }, 4); await tap('.td-save'); await gone('#tdBg');
+    ok(await until(() => page.evaluate(() => (document.getElementById('tdDue') || { innerText: '' }).innerText.includes('Water the plants')), 150000) && !shade().length, 'on screen the page says it, and the phone doesn\'t say it too'); shot('y-R2-page');
+    const due = await at('#tdDue').catch(() => null); ok(due && due.top >= 0 && due.bottom <= due.H, 'clear of the status bar'); if (due) { await tap('#tdDue [data-td="done"]'); await gone('#tdDue'); }
+    await home(); sh(`am kill ${PKG}`); ok(await until(() => shade().length >= 2, 240000), 'with Roost closed the phone says both others at their time'); await wait(1500);
+    sh('cmd statusbar expand-notifications'); await wait(2500); const seen = words(); shot('y-R3-shade'); console.log('in the shade:', seen.slice(0, 24).join(' | '));
+    ok(seen.includes('Post the forms') && seen.some(t => /: call about the card$/i.test(t)), 'what to do stands there');
+    const call = shade().find(r => /about the card/i.test(r)) || ''; ok(/"Call"/.test(call) && /"In 10 minutes"/.test(call) && !/"Call"/.test(shade().find(r => /Post the forms/.test(r)) || ''), 'a client\'s has Call; every one can wait ten minutes');
+    ok(await tapText(/^Post the forms$/, 10000) && await inRoost(), 'a tap opens Roost'); await again(new Error('Target closed')); ok(await tdHas('Post the forms'), 'at that to-do'); await page.evaluate(() => tdDone(TD.id)); await gone('#tdBg');
+    ok(await until(() => page.evaluate(() => RoostAndroid.remindAllowed()), 5000) && await until(() => !shade().some(r => /Post the forms/.test(r)), 15000), 'done: it leaves the shade'); }
+  // A drive recorded on the way: the test phone is driven up a road, first with Roost open, then stopped and opened again, then with the screen off
+  { let y = 0, mock = false; const lat = () => (40 + y / 111195).toFixed(6), geo = () => mock ? sh(`cmd location providers set-test-provider-location gps --location ${lat()},-105.25 --accuracy 5`) : adb('emu', 'geo', 'fix', '-105.25', lat()), drive = async n => { for (let i = 0; i < n; i++) { y += 150; geo(); await wait(3500); } };
+    const strip = () => page.evaluate(() => { const e = document.getElementById('coDrive'); return e.hidden ? '' : e.innerText.replace(/\s+/g, ' '); }), miles = async () => parseFloat(await strip()) || 0;
+    geo(); await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); coOpen({}); }); await wait(900); shot('y-F-record'); await tap('#coRecord');
+    ok(await tapText(/^while using the app$/i, 20000), 'Android asks whether Roost may see where the phone is'); ok(await until(async () => /^0 miles Recording your drive/.test(await strip()), 20000), 'and the drive is being recorded');
+    await wait(6000); await drive(6);
+    if (await miles() < 0.3) { console.log('the test phone\'s own GPS says nothing; a made-up one instead'); sh('appops set com.android.shell android:mock_location allow; cmd location providers add-test-provider gps; cmd location providers set-test-provider-enabled gps true'); mock = true; geo(); await wait(3000); await drive(6); }
+    ok(await until(async () => await miles() >= 0.4, 15000), `the miles go up on the way (${await strip()})`); shot('y-G-driving');
+    const was = await miles(); sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await again(new Error('Target closed')); ok(await until(async () => await miles() >= was - 0.05 && /Recording/.test(await strip()), 40000), `stopped on the way and opened again it goes on (${await strip()})`);
+    await wait(4000); await home(); sh('input keyevent KEYCODE_SLEEP'); await drive(10); sh('input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'); await wait(2500); sh('cmd statusbar expand-notifications'); await wait(2500); shot('y-H-shade');
+    const seen = words(); ok(seen.includes('Recording your drive') && seen.some(t => /^1\.[4-6] miles$/.test(t)), `with the screen off it counts on: 1.5 miles (${seen.filter(t => /mile/.test(t)).join(', ')})`);
+    ok(await tapText(/^stop and log$/i, 15000) && await inRoost() && await until(() => page.evaluate(() => /^1\.[4-6] miles to $/.test((document.getElementById('coIn') || {}).value || '')), 20000), 'Stop and log opens the box with the miles in it'); ok(await until(keyboard, 8000), 'ready to type where to'); await wait(800); shot('y-I-log');
+    type('the bank'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#coBg'); ok(await page.evaluate(() => { const x = coData().items[0]; return x.t === 'The bank' && x.m >= 1.4 && x.m <= 1.6 && document.getElementById('coDrive').hidden && RoostAndroid.driveState() === ''; }), 'it is in the log, and nothing of it stays'); await wait(1200); shot('y-J-logged');
+    ok(await until(() => !/ServiceRecord.*DriveService/.test(sh(`dumpsys activity services ${PKG}`)), 15000), 'the phone\'s location is let go'); sh('cmd statusbar collapse'); }
+  // A photo of a receipt: taken with the phone's own camera with the desktop out of reach, then one picked from the phone's pictures
+  { const file = path.join(OUT, 'y-I-log.png'), pic = '/sdcard/Pictures/receipt-demo.png'; sh('mkdir -p /sdcard/Pictures'); adb('push', file, pic); sh(`content call --uri content://media --method scan_file --arg ${pic}`);
+    const thumb = () => page.evaluate(() => { const i = document.querySelector('#coShot img'); return !!i && i.complete && i.naturalWidth > 0; }), newest = () => page.evaluate(() => coData().items.find(x => x.t === 'Lunch') || {});
+    desk.line(false); await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); coOpen({}); }); await wait(900); if (!keyboard()) await tap('#coIn'); type('lunch 24.50'); await wait(900); shot('y-P1-box'); await tap('[data-co="shot"]');
+    await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); shot('y-P2-choose'); ok(await tapText(/^camera$/i, 10000), 'Photo of the receipt offers the phone\'s camera');
+    let taken = false; for (let i = 0; i < 25 && !front().includes(PKG + '/.MainActivity'); i++) { await calm(); const k = nodes(), press = rx => { const e = k.find(q => rx.test(q.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return !!e; };
+      if (press(/^(next|allow|got it|ok|while using the app|only this time|turn on|no thanks)$/i)) { await wait(1500); continue; } if (press(/^(done|save|accept)$/i)) { await wait(2500); continue; }
+      if (!taken && press(/shutter|^take photo$|^photo$/i)) { taken = true; await wait(4000); shot('y-P3-camera'); continue; } if (i === 8 || i === 16) { console.log('in the camera:', k.map(q => q.text).filter(Boolean).slice(0, 20).join(' | ')); shot('y-P3-stuck' + i); taken = false; } await wait(1500); }
+    ok(await until(thumb, 20000), 'the photo taken is with the cost'); await wait(700); shot('y-P4-with-photo'); await tap('#coForm .td-save'); await gone('#coBg');
+    const one = await newest(); ok(one.a === 24.5 && /^[0-9a-f]{16}$/.test(one.f) && await page.evaluate(() => RoostAndroid.waitingReceipts()) === 1 && !desk.receipts().length, `in the log, and it waits for the desktop (${JSON.stringify(one)})`); await wait(1000); shot('y-P5-logged');
+    const store = sh(`run-as ${PKG} ls files/receipts/new`).trim(); ok(store === one.f + '.jpg', `kept in Roost's own storage (${store})`);
+    desk.line(true); await page.evaluate(() => RM.sendReceipts()); ok(await until(() => page.evaluate(() => RoostAndroid.waitingReceipts() === 0), 60000) && desk.receipts().join() === one.f + '.jpg', 'then the desktop has it, once');
+    // not on the phone any more, as with one added on the desktop: it comes from there
+    sh(`run-as ${PKG} rm files/receipts/kept/${one.f}.jpg`); await page.evaluate(id => coOpen({ id }), one.id); ok(await until(thumb, 30000), 'one that is only on the desktop comes over'); await wait(500); if (keyboard()) { sh('input keyevent 111'); await wait(700); }
+    if (await page.evaluate(() => !document.getElementById('coForm'))) ok(false, 'closing the keyboard keeps the cost open'); await tap('#coShot .co-thumb'); await wait(900); shot('y-P6-look'); await tap('[data-co="lookoff"]');
+    await tap('[data-co="unshot"]'); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); console.log('to pick from:', words().slice(0, 14).join(' | ')); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000); shot('y-P7-pictures');
+    console.log('pictures:', words().slice(0, 24).join(' | ')); ok(await tapText(/receipt-demo|^photo taken on|^media item/i, 20000), 'a picture already on the phone can be picked'); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000);
+    ok(await inRoost() && await until(thumb, 20000), 'and is with the cost'); await tap('#coForm .td-save'); await gone('#coBg'); const two = await newest(); ok(two.f && two.f !== one.f && two.a === 24.5, 'saved in place of the first'); await wait(900); shot('y-P8-changed');
+    ok(await until(() => desk.receipts().includes(two.f + '.jpg'), 60000), 'and the desktop gets it by itself'); sh(`rm -f ${pic}`); }
+  await page.evaluate(() => { gotoView('taxes'); document.getElementById('taxFigures').scrollIntoView({ block: 'center' }); }); await wait(900); shot('y-T-taxes');
+  { const t = await page.evaluate(() => [Number(document.getElementById('taxYear').value), document.getElementById('taxFigures').innerText]); ok(t[1].startsWith(`Figures are the IRS's own for ${t[0]}: `), `the taxes are worked out with their own year's figures (${t[1].slice(0, 60)})`); }
+  // A commission statement shared from another app: in the book here at once, on the desktop when it answers. The desktop is
+  // out of reach at first, and Roost is closed: the way it is when a mail comes in on the road.
+  { const { FIXTURES, fixturePdf } = require(path.join(ROOT, 'test', 'fixtures', 'statements.js')), f = path.join(__dirname, 'mail-statement.pdf'); fs.writeFileSync(f, fixturePdf(FIXTURES[0]));
+    adb('push', f, '/sdcard/Download/mail-statement.pdf'); fs.rmSync(f); sh('content call --uri content://media --method scan_file --arg /sdcard/Download/mail-statement.pdf'); await wait(2500);
+    const id = (sh(`content query --uri content://media/external/file --projection _id --where "_display_name='mail-statement.pdf'"`).match(/_id=(\d+)/) || [])[1];
+    ok(sh(`cmd package query-activities --brief -a android.intent.action.SEND -t application/pdf`).includes(PKG) && sh(`cmd package query-activities --brief -a android.intent.action.VIEW -d content://x/y -t application/pdf`).includes(PKG), 'Roost is among the apps a PDF can be shared to, and opened with');
+    const had = await page.evaluate(() => RM.recs.length), at = desk.pdfs(); desk.line(false); sh(`am force-stop ${PKG}`); await wait(1500);
+    // adb can hand over the right to read a file only with "Open with"; the Share button is pressed for real below
+    sh(`am start -W -n ${PKG}/.MainActivity -a android.intent.action.VIEW -d content://media/external/file/${id} -t application/pdf --grant-read-uri-permission`);
+    await inRoost(); await again(new Error('Target closed')); await ready(() => window.RM && RM.recs && document.querySelector('#uploadResults .ur.ok, #uploadResults .ur.dup'));
+    await wait(1500); await calm(); shot('y-A-statement'); const said = await page.evaluate(() => document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '));
+    ok(/mail-statement\.pdf Saved/.test(said), `the shared statement is read (${said})`); ok(await page.evaluate(() => RM.recs.length) === had + 1, 'and in the book on the phone');
+    ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 1 && RoostSource.waiting === true), 30000) && desk.pdfs() === at, 'with the desktop out of reach it waits, and the page says so');
+    desk.line(true); await page.evaluate(() => { closeUpload(); RM.sendStatements(); });
+    ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 0), 60000) && desk.pdfs() === at + 1, 'then the desktop has filed it, once'); await wait(800); shot('y-B-desktop-has-it');
+    // the Share button of another app: Android's own Files, with Roost open behind it
+    fs.writeFileSync(f, fixturePdf(FIXTURES[1])); adb('push', f, '/sdcard/Download/second-statement.pdf'); fs.rmSync(f); sh('content call --uri content://media --method scan_file --arg /sdcard/Download/second-statement.pdf');
+    sh('am start -W -a android.intent.action.VIEW_DOWNLOADS'); const row = await until(() => nodes().find(k => /^second-statement/.test(k.text)), 30000); shot('y-C-files');
+    if (row) sh(`input swipe ${row.x} ${row.y} ${row.x} ${row.y} 1200`); await wait(1500); await tapText(/^share$/i, 15000); await wait(3000); shot('y-D-share');
+    ok(row && await tapText(/^Roost$/, 20000) && await inRoost(), 'Roost stands in Android\'s Share menu');
+    ok(await until(() => page.evaluate(() => /second-statement\.pdf Saved/.test(document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))), 60000) && await page.evaluate(() => RM.recs.length) === had + 2, `a PDF shared from there is in the book (${await page.evaluate(() => document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))})`);
+    ok((sh('dumpsys activity activities').match(new RegExp(`Hist +#\\d+: ActivityRecord\\{[^}]*${PKG}/\\.MainActivity`, 'g')) || []).length === 1, 'and there is still one Roost, not a second one inside Files'); await wait(800); shot('y-E-shared');
+    await page.evaluate(() => { closeUpload(); }); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
 
@@ -264,7 +365,9 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   adb('uninstall', PKG); adb('install', old); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
   ok(version() === 1, 'an old Roost (version 1) is on the phone');
   // the test phone sometimes has Wi-Fi without the internet behind it: that isn't Roost's to pass or fail
-  for (let i = 0; i < 4 && !await until(() => /VALIDATED/.test(sh('dumpsys connectivity | grep "NetworkAgentInfo{" || true')), 20000); i++) { console.log('the test phone has no internet; Wi-Fi off and on'); sh('svc wifi disable; svc data disable'); await wait(3000); sh('svc wifi enable; svc data enable'); }
+  for (let i = 0; i < 4 && !await until(() => /VALIDATED/.test(sh('dumpsys connectivity | grep "NetworkAgentInfo{" || true')), 20000); i++) {
+    if (i === 1) { console.log('the test phone has no internet; starting it again'); adb('reboot'); await wait(6000); adb('wait-for-device'); await until(() => /1/.test(sh('getprop sys.boot_completed || true')), 180000); await wait(8000); sh('input keyevent 82; wm dismiss-keyguard || true'); }
+    else { console.log('the test phone has no internet; Wi-Fi off and on'); sh('svc wifi disable; svc data disable'); await wait(3000); sh('svc wifi enable; svc data enable'); } }
   sh(`am start -W -n ${PKG}/.MainActivity`);
   ok(await tapText(/^install$/i, 90000), 'Roost offers the new version'); await wait(2500); shot('u-android-asks');
   await tapText(/^(update|install)$/i, 30000);
@@ -276,8 +379,9 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await until(() => sh(`run-as ${PKG} ls cache/updates`).includes(`Roost-${pub}.apk`), 90000); await wait(2000);
   ok(version() === 1, 'the new version waits while Roost is on screen'); sh('input keyevent KEYCODE_HOME');
   ok(await until(() => version() === pub, 90000), `then it updates by itself with no taps (now ${version()})`);
-  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(4000); shot('u-after');
-  ok(front().includes(PKG), 'and the updated Roost opens');
+  // Android stops the old one a moment after the new version number shows: opened in that same moment it goes with it
+  await wait(3000); sh('logcat -c'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(6000); shot('u-after');
+  ok(front().includes(PKG) && !new RegExp('Process: ' + PKG.replace(/\./g, '\\.')).test(sh('logcat -d -s AndroidRuntime:E')), 'and the updated Roost opens');
 
   console.log(`phone-check: ${n - bad} of ${n} passed`);
   process.exit(bad ? 1 : 0);

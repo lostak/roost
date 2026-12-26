@@ -88,11 +88,44 @@
   function nativeAsync(method, arg) {
     return new Promise(function (resolve) { var id = 'c' + (++cbN); cbs[id] = resolve; if (arg === undefined) B[method](id); else B[method](id, arg); });
   }
+  // Names, numbers and birthdays in the phone's contacts, read only when asked for on Keep in touch (Android asks first).
+  if (B.contacts) window.__contacts = async function () {
+    var r = await nativeAsync('contacts');
+    if (r === 'no') { var e = new Error('no'); e.say = 'Roost may not read your contacts. Allow it in Android’s settings for Roost (Permissions, Contacts), or use a contacts file.'; throw e; }
+    if (r !== 'ok') throw new Error(r);
+    return JSON.parse(B.takeContacts());
+  };
   // This phone's changes, to Roost on the desktop: { status, answer } or { error } (mobile-runtime.js sends them).
   if (B.sendDesktop) AInfo.send = async function (o) {
     try { var r = JSON.parse(await nativeAsync('sendDesktop', JSON.stringify(o))); if (r.answer) { try { r.answer = JSON.parse(r.answer); } catch (e) { r.answer = {}; } } return r; }
     catch (e) { return { error: 'couldn’t reach the desktop' }; }
   };
+  // Statements added on this phone (a PDF shared from a mail, or picked in the upload box): the book here has them at once,
+  // the PDF waits in the app until Roost on the desktop has filed it (StatementBox.kt).
+  if (B.sharedStatements) AInfo.statements = {
+    shared: function () { return JSON.parse(B.sharedStatements()); },
+    file: function (x) { var b = atob(B.readStatement(x.id) || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], x.name, { type: 'application/pdf' }); },
+    drop: function (id) { B.dropStatement(id); },
+    keep: function (name, u8) { return B.keepStatement(name, bytesToB64(u8)); },
+    waiting: function () { return B.waitingStatements(); },
+    send: async function () { try { return JSON.parse(await nativeAsync('sendStatements')); } catch (e) { return { filed: 0, refused: [], waiting: B.waitingStatements(), error: 'couldn’t reach the desktop' }; } }
+  };
+  // Photos of receipts: kept in the app (ReceiptBox.kt); the desktop gets them when it answers, and has the ones added there.
+  if (B.keepReceipt) AInfo.receipts = {
+    keep: function (b64, used) { return B.keepReceipt(b64, used.join(',')); },
+    load: function (id) { return B.readReceipt(id) || ''; },
+    fetch: async function (id) { try { return await nativeAsync('fetchReceipt', id); } catch (e) { return 'away'; } },
+    waiting: function () { return B.waitingReceipts(); },
+    send: async function () { try { return JSON.parse(await nativeAsync('sendReceipts')); } catch (e) { return { sent: 0, waiting: B.waitingReceipts(), error: 'couldn’t reach the desktop' }; } }
+  };
+  var adding = false;
+  async function addShared() {
+    var S = AInfo.statements; if (!S || adding) return; adding = true;
+    try { for (var l = S.shared(), first = true; l.length; l = S.shared()) {   // more can arrive meanwhile
+      if (first) openUpload(); first = false;
+      try { await uploadFiles(l.map(S.file)); } finally { l.forEach(function (x) { S.drop(x.id); }); }
+    } } finally { adding = false; }
+  }
   var mcp = {
     callTool: async function (server, tool, args) {
       if (server !== 'Google Drive') throw { code: 'server_not_connected', message: server + ' isn’t available in the Android app' };
@@ -170,8 +203,27 @@
     var t = JSON.stringify({ v: 1, items: dayItems(agenda) });
     if (t !== wSaid) { wSaid = t; B.widget(t); }
   }
-  AInfo.day = function (agenda) { clearTimeout(wTimer); wTimer = setTimeout(function () { toWidget(agenda); }, 400); };   // mobile-runtime.js: each time the numbers are worked out
+  AInfo.day = function (agenda) { clearTimeout(wTimer); wTimer = setTimeout(function () { toWidget(agenda); toReminders(agenda); }, 400); };   // mobile-runtime.js: each time the numbers are worked out
   document.addEventListener('visibilitychange', function () { if (document.hidden && typeof DATA !== 'undefined' && DATA) { clearTimeout(wTimer); toWidget(DATA.agenda); } else setTimeout(widgetUi, 600); });
+
+  // To-dos with a time, reminded of by the phone (Reminders.kt), also with Roost closed. Off sends an empty list.
+  // The phone knows one by its place on the agenda (i.id, what a tap on it opens), the page by the to-do itself (i.src).
+  var remSaid = '';
+  function remOf(k, v) { return ((typeof agData === 'function' && agData().items) || []).filter(function (i) { return i.kind === 'todo' && i[k] === v; })[0] || {}; }
+  function toReminders(agenda) {
+    if (!B.reminders || typeof tdRemOn !== 'function') return;
+    var t = JSON.stringify(!tdRemOn() || !agenda ? [] : (agenda.items || []).filter(function (i) { return i.kind === 'todo' && i.time; }).slice(0, 200).map(function (i) { return { id: i.id, title: names() ? i.title : 'To-do', at: i.date + 'T' + i.time, tel: tdTel(tdItem(i.src)) }; }));
+    if (t !== remSaid) { remSaid = t; B.reminders(t); }
+  }
+  if (B.reminders) {
+    window.RoostReminders = {
+      ask: function () { return nativeAsync('remindAsk'); },
+      sync: function () { remSaid = ''; toReminders(typeof DATA !== 'undefined' && DATA && DATA.agenda); },
+      later: function (id, min) { var i = remOf('src', id); if (i.id) B.remindLater(i.id, min); },
+      settings: function () { B.remindSettings(); }
+    };
+    window.__roostDue = function (id) { var t = tdItem(remOf('id', String(id)).src); if (t) tdDue(t); return !!t; };
+  }
 
   function widgetUi() {
     if (!B.widgetState) return;
@@ -181,24 +233,47 @@
     if (box) {
       box.hidden = st === 'no'; var a = document.getElementById('rmWidAdd'), c = document.getElementById('rmWidNames');
       a.hidden = st !== 'can'; a.onclick = function () { B.addWidget(); };
-      c.checked = names(); c.onchange = function () { try { localStorage.setItem(KEY, c.checked ? 'on' : 'off'); } catch (e) {} toWidget(DATA.agenda); };
+      c.checked = names(); c.onchange = function () { try { localStorage.setItem(KEY, c.checked ? 'on' : 'off'); } catch (e) {} toWidget(DATA.agenda); toReminders(DATA.agenda); };
     }
   }
   var written = new WeakSet(); document.addEventListener('input', function (e) { if (e.target) written.add(e.target); }, true);
+  // A drive measured on the way, by the phone, with the screen off too (DriveService.kt). The page draws it (coTrip).
+  if (B.driveStart) {
+    window.RoostDrive = {
+      can: function () { return true; },
+      start: function () { return nativeAsync('driveStart'); },
+      state: function () { try { return JSON.parse(B.driveState() || 'null'); } catch (e) { return null; } },
+      stop: function () { B.driveStop(); },
+      done: function () { B.driveDone(); },
+      settings: function (off) { B.driveSettings(!!off); }
+    };
+  }
   function go(what) {
+    if (what === 'statements' && (adding || !AInfo.statements.shared().length)) return;   // told twice: what the first one shows stays
     // a box left open: something typed in it stays, otherwise it makes way
     var open = [].slice.call(document.querySelectorAll('[aria-modal="true"]')).filter(function (e) { return e.getClientRects().length; });
     if (open.some(function (m) { return [].slice.call(m.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=search]),textarea')).some(function (e) { return written.has(e) && e.getClientRects().length && e.value.trim(); }); })) return;
     for (var k = 0; k < 3 && open.some(function (e) { return e.isConnected && e.getClientRects().length; }); k++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     if (what === 'new') { gotoView('agenda'); tdOpen({}); }
+    else if (what === 'cost') { gotoView('expenses'); coOpen({}); }
+    else if (what === 'drivestop') coDriveStop();
+    else if (what === 'drive') coDriveDraw();
     else if (what === 'calls') gotoView('lists');
+    else if (what === 'statements') addShared();
     else if (what === 'ask') { gotoView('insights'); var q = document.getElementById('aiAskInput'); if (q) q.focus(); }
     else { var it = (agData().items || []).filter(function (i) { return i.id === what; })[0]; if (it) agOpen(it); else gotoView('agenda'); }
   }
   // Asked for by the app (onNewIntent) and once at the start; what's wanted waits for the page to have its data.
+  // The box it opened is for typing: the app gives the page the keyboard, and the cursor stays in that box.
+  var typing = null;
+  window.__typeIn = function () { if (typing && typing.isConnected) typing.focus({ preventScroll: true }); typing = null; };
+  function typeNow(n) {
+    var e = document.activeElement;
+    if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|date|time)$/.test(e.type)) { typing = e; B.keyboard(); } else if (n < 20) setTimeout(typeNow, 200, n + 1);
+  }
   window.__roostOpen = function () {
-    if (!B.takeOpen) return; var what = B.takeOpen(); if (!what) return;
-    var n = 0; (function wait() { if (typeof DATA !== 'undefined' && DATA && DATA.agenda && document.querySelector('.view.active')) go(what); else if (++n < 200) setTimeout(wait, 150); })();
+    if (!B.takeOpen) return; var what = B.takeOpen() || (AInfo.statements && AInfo.statements.shared().length ? 'statements' : ''); if (!what) return;
+    var n = 0; (function wait() { if (typeof DATA !== 'undefined' && DATA && DATA.agenda && document.querySelector('.view.active')) { go(what); if (B.keyboard && /^(new|cost|drivestop|ask)$/.test(what)) setTimeout(typeNow, 400, 0); } else if (++n < 200) setTimeout(wait, 150); })();
   };
   window.addEventListener('load', function () { setTimeout(function () { widgetUi(); window.__roostOpen(); }, 300); });
 

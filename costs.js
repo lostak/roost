@@ -1,0 +1,394 @@
+// ---- Drives and costs: what the work costs, logged when it happens, in one typed line -----------------------------
+// The same file in Roost and HiStak; only where the log is saved differs (Roost: the profile in config.json / the phone's
+// own store; HiStak: the account's settings). It runs on the server (the log and its yearly totals, in the summary as
+// DATA.costs) and in the page (reading what is typed, as it is typed), so it has no Node modules and no I/O. Reading a
+// client's name is todos.js's, the same as for a to-do.
+//
+//   "34 miles to Alice Sample and back"  -> 68 miles, Alice Sample, a client visit; worth 68 x the IRS rate of that day
+//   "drove to Alice yesterday"           -> the miles it was the last time
+//   "41,200 to 41,234 to the bank"       -> 34 miles, from the odometer
+//   "lunch with Bo 38.50"                -> $38.50, Meals, about Bo Example
+//
+// What counts: a drive is worth its miles at the IRS standard rate of its day (irs.gov/tax-professionals/
+// standard-mileage-rates), which already holds gas, repairs and insurance, so a "gas" entry is kept but never added on
+// top. Of a business meal half is deductible (Pub. 463); all of it is a cost. For a drive the IRS wants the day, where to,
+// what for and the miles, written down at or near the time, and the car's miles for the whole year (Pub. 463).
+//
+// Saved state: { items: { k1: { d: 'YYYY-MM-DD', m: miles, t: where, p: what for, c?: client id } | { d, a: dollars,
+//   g: kind, t: what, c?: client id, r?: 1 (has the receipt), f?: its photo (receipts.js) } }, n: the next number, o?: { '2026': the car's miles that
+//   year } }. A client is the coded id of todos.js and stands in the text as {c}.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./todos.js'));
+  else root.Costs = factory(root.Todos);
+})(typeof self !== 'undefined' ? self : this, function (Todos) {
+  'use strict';
+
+  const DAY = 864e5;
+  const TEXT_MAX = 120, MAX_ITEMS = 8000, MAX_MILES = 2000, MAX_AMOUNT = 1e6, RECEIPT_FROM = 75;
+  const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^k[1-9]\d{0,5}$/, CID_RE = /^[a-f0-9]{12}$/, PHOTO_RE = /^[a-f0-9]{16}$/;
+  // The IRS standard rate for business miles, cents a mile, from that day on. The last one holds until the next is known.
+  const RATES = [['2020-01-01', 57.5], ['2021-01-01', 56], ['2022-01-01', 58.5], ['2022-07-01', 62.5], ['2023-01-01', 65.5], ['2024-01-01', 67],
+    ['2025-01-01', 70], ['2026-01-01', 72.5], ['2026-07-01', 76]];
+  const RATES_TO = '2026-12-31';   // the last day the IRS has published a rate for
+  // [key, name, share of it that's deductible, the words that mean it]. The first six are the Expenses page's own kinds.
+  const KINDS = [
+    ['leads', 'Leads', 1, /\b(?:leads?|lead vendor|live transfers?|benepath|shared list)\b/i],
+    ['marketing', 'Marketing', 1, /\b(?:marketing|ads?|adverti[sz]\w*|facebook|google ads|flyers?|postcards?|mailers?|business cards?|brochures?|signs?|banners?|booth|sponsor\w*|website|domain|giveaways?|event)\b/i],
+    ['eo', 'E&O / licensing', 1, /(?:\be\s?&\s?o\b|\berrors and omissions\b|\blicen[sc]\w*\b|\bappointment fees?\b|\bahip\b|\bnipr\b|\bce\b|\bcontinuing ed\w*\b|\bcertification\b)/i],
+    ['crm', 'CRM / software', 1, /\b(?:crm|software|subscription|app|dialer|zoom|microsoft|office 365|quickbooks|docusign|dropbox|chatgpt|claude|hosting)\b/i],
+    ['staff', 'Staff / VA', 1, /\b(?:staff|va|virtual assistant|assistant|payroll|contractor|admin help)\b/i],
+    ['meals', 'Meals', 0.5, /\b(?:lunch|dinner|breakfast|brunch|coffee|meal|meals|restaurant|drinks|starbucks|cafe|snacks?)\b/i],
+    ['parking', 'Parking & tolls', 1, /\b(?:parking|parked|meter|tolls?)\b/i],
+    ['travel', 'Travel', 1, /\b(?:hotel|motel|lodging|airbnb|flight|airfare|airline|uber|lyft|taxi|cab|train|bus|rental car|luggage|baggage)\b/i],
+    ['phone', 'Phone & internet', 1, /\b(?:phone|cell|internet|wifi|wi-fi|verizon|t-mobile|at&t|comcast|xfinity)\b/i],
+    ['office', 'Office & postage', 1, /\b(?:office|postage|stamps?|shipping|ups|fedex|usps|printer|printing|print|ink|toner|paper|folders?|envelopes?|desk|chair|laptop|computer|monitor|staples|rent)\b/i],
+    ['gas', 'Gas & repairs', 0, /\b(?:gas|gasoline|fuel|diesel|oil change|tires?|car wash|car repair|car insurance|mechanic|brakes?|registration)\b/i],
+    ['other', 'Other', 1, null],
+  ];
+  const KIND = new Map(KINDS.map(k => [k[0], { k: k[0], label: k[1], share: k[2] }]));
+  const WHYS = ['Client visit', 'Enrollment', 'Appointment', 'Event', 'Errand'];
+
+  const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const ms = d => Date.parse(d + 'T00:00:00Z');
+  const iso = t => new Date(t).toISOString().slice(0, 10);
+  const pad = n => String(n).padStart(2, '0');
+  const addDays = (d, n) => iso(ms(d) + n * DAY);
+  const validDate = s => typeof s === 'string' && DATE_RE.test(s) && !isNaN(ms(s)) && iso(ms(s)) === s;
+  const todayISO = () => { const d = new Date(); return iso(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };   // the day here, not in UTC
+  const cents = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+  const tenth = n => Math.round((Number(n) + 1e-9) * 10) / 10;
+  const clean = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, TEXT_MAX).trim();
+  const cap = s => (s && !s.startsWith('{c}') ? s[0].toUpperCase() + s.slice(1) : s);
+  function need(cond, msg) { if (!cond) throw new Error(msg); }
+
+  // ---- worth ----
+  function rateFor(d) { let r = RATES[0]; for (const x of RATES) if (x[0] <= d) r = x; return { cents: r[1], sure: d >= RATES[0][0] && d <= RATES_TO }; }
+  const isDrive = it => isObj(it) && it.m != null;
+  // Whole tenths of a mile times whole tenths of a cent, so half a cent is really half: 30.2 miles at 72.5¢ is $21.90 (21.895).
+  const worth = it => (isDrive(it) ? Math.round(Math.round(it.m * 10) * Math.round(rateFor(it.d).cents * 10) / 100) / 100 : it.a);
+  const share = it => (isDrive(it) ? 1 : (KIND.get(it.g) || KIND.get('other')).share);
+  const missing = it => !isDrive(it) && !it.r && it.a >= RECEIPT_FROM && it.g !== 'gas';   // Pub. 463: a receipt from $75 on (lodging always)
+  const noReceipt = it => missing(it) || (!isDrive(it) && !it.r && it.g === 'travel' && /\b(?:hotel|motel|lodging|airbnb)\b/i.test(it.t));
+
+  // ---- reading what is typed ----
+  const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+  const WD_RE = '(sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:day)?';
+  const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const MON_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?';
+  const END = '(?=$|[\\s,.;:!?)])';
+  const ymd = (y, m, d) => { const s = `${y}-${pad(m)}-${pad(d)}`; return validDate(s) ? s : null; };
+  // what's logged has happened: a month and day with no year is the latest one, not the next
+  function lastMD(today, m, d, yr) {
+    if (yr) return ymd(Number(yr) < 100 ? 2000 + Number(yr) : Number(yr), m, d);
+    for (let y = Number(today.slice(0, 4)), k = 0; k < 5; k++) { const x = ymd(y - k, m, d); if (x && x <= today) return x; }
+    return null;
+  }
+  const DAYS = [
+    ['(?:on\\s+)?(today|this morning|this afternoon|tonight)', (m, t) => t],
+    ['the\\s+day before yesterday', (m, t) => addDays(t, -2)],
+    ['(?:on\\s+)?(?:yesterday|last night)', (m, t) => addDays(t, -1)],
+    ['(\\d{1,3})\\s+days?\\s+ago', (m, t) => addDays(t, -Number(m[1]))],
+    ['(?:a|one)\\s+week\\s+ago', (m, t) => addDays(t, -7)],
+    [`(?:on\\s+)?(last\\s+)?${WD_RE}`, (m, t) => { const wd = WD.indexOf(m[2].slice(0, 3).toLowerCase()), n = (new Date(ms(t)).getUTCDay() - wd + 7) % 7; return addDays(t, -(n || (m[1] ? 7 : 0))); }],
+    [`(?:on\\s+)?${MON_RE}\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(20\\d\\d))?`, (m, t) => lastMD(t, MON.indexOf(m[1].slice(0, 3).toLowerCase()) + 1, Number(m[2]), m[3])],
+    ['(?:on\\s+)?(20\\d\\d)-(\\d{2})-(\\d{2})', m => ymd(Number(m[1]), Number(m[2]), Number(m[3]))],
+    ['(?:on\\s+)?(\\d{1,2})/(\\d{1,2})(?:/(20\\d\\d|\\d\\d))?', (m, t) => lastMD(t, Number(m[1]), Number(m[2]), m[3])],
+  ];
+  const key = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}{}]+/gu, ' ').replace(/\b(?:the|a|an|my)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const sameplace = (a, b) => (a.c || '') === (b.c || '') && key(a.t) === key(b.t);
+
+  /**
+   * Read one typed line. opts: { today, clients: [{ id, name }], cid (the client it's for already), pick (the one picked when
+   * a name fits several), log: [entries as saved, the latest first] (for the miles of a drive made before, and the kind a
+   * thing was the last time) }.
+   * Returns { drive, date, dated, miles, back (typed one way, counted both), known (the miles are the last drive's), amount,
+   * kind, sure (the kind was typed or logged before), where, why, text, cid, choices: [{ id, name }], both (a cost in the
+   * same line as a drive: { amount, kind, text }) }.
+   */
+  function parse(input, opts) {
+    const o = opts || {}, today = validDate(o.today) ? o.today : todayISO(), log = Array.isArray(o.log) ? o.log : [];
+    let s = ' ' + String(input == null ? '' : input).replace(/[\u0000-\u001f\u007f<>{}]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300) + ' ';
+    const clients = Array.isArray(o.clients) ? o.clients : [];
+    const who = Todos.findClient(s, o.cid ? [] : clients, o.pick);
+    s = who.s;
+    const take = (re, fn) => { const m = re.exec(s); if (!m) return false; const r = fn(m); if (r === false || r === null) return false; s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); return true; };
+    const rx = body => new RegExp('\\s' + body + END, 'i');
+    const num = t => Number(String(t).replace(/,/g, ''));
+
+    let date = null;
+    for (const [body, fn] of DAYS) if (take(rx(body), m => { const d = fn(m, today); if (!d) return false; date = d; })) break;
+
+    let miles = null, back = false, amount = null, drive = false;
+    // the odometer, before and after: "41,200 to 41,234", "odometer 200-234"
+    take(/\s(?:(?:odo(?:meter)?|from)\s+)?(\d{1,3},\d{3}|\d{4,6})(?:\.(\d))?\s*(?:-|–|—|to)\s*(\d{1,3},\d{3}|\d{4,6})(?:\.(\d))?(?:\s*(?:mi|miles?))?(?=$|[\s,.;:!?)])/i, m => {
+      const a = num(m[1]) + Number(m[2] || 0) / 10, b = num(m[3]) + Number(m[4] || 0) / 10; if (!(b > a) || b - a > MAX_MILES) return false; miles = tenth(b - a); });
+    if (miles == null) take(/\s(\d{1,4}(?:\.\d{1,2})?)\s*-?\s*(?:mi\.?|miles?)(?=$|[\s,.;:!?)])/i, m => { miles = tenth(Number(m[1])); });
+    if (miles == null) take(/\smiles\s+(?=to\s.*?\s(\d{1,4}(?:\.\d)?)[\s.]*$)/i, m => { miles = tenth(Number(m[1])); s = s.replace(/\s\d{1,4}(?:\.\d)?[\s.]*$/, ' '); });   // "miles to the Denver office 45"
+    if (take(/[\s,](?:each way|one way and back|there and back|both ways|and back(?: again)?|(?:x|×)\s?2)(?=$|[\s,.;:!?)])/i, () => {})) { back = true; drive = true; if (miles != null) miles = tenth(miles * 2); }
+    take(/[\s,](?:round[ -]?trip|total)(?=$|[\s,.;:!?)])/i, m => { if (/total/i.test(m[0]) && miles == null) return false; if (/round/i.test(m[0])) drive = true; });   // "68 miles round trip" is 68
+    if (take(/\s(?:i\s+)?(?:drive|drove|driving|drives|mileage)(?:\s+(?:out|over))?(?=$|[\s,.;:!?)])/i, () => {}) || miles != null) drive = true;
+
+    const money = /\s(?:for\s+)?\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?=$|[\s,;:!?)]|\.(?:\s|$))/i;
+    let both = null;
+    if (drive) {   // "... and $6 parking": a cost of its own, saved beside the drive
+      take(/[\s,](?:(?:and|plus|with|\+)\s+)?\$\s?(\d+(?:\.\d{1,2})?)(?:\s+(?:(?:for|of|in)\s+)?([^,.;$]*))?/i, m => {
+        const t = String(m[2] || '').replace(/\{c\}/g, '').trim(), k = KINDS.find(x => x[3] && x[3].test(t));
+        if (!(num(m[1]) > 0)) return false;
+        both = { amount: cents(num(m[1])), kind: k ? k[0] : 'other', text: cap(clean(t)) };
+      });
+    }
+    else {
+      take(money, m => { amount = cents(num(m[1])); }) ||
+      take(/\s(?:for\s+)?(\d{1,3}(?:,\d{3})*\.\d{2}|\d+\.\d{2})(?:\s*(?:dollars|bucks|usd))?(?=$|[\s,;:!?)]|\.(?:\s|$))/i, m => { amount = cents(num(m[1])); }) ||
+      take(/\s(?:for\s+)?(\d{1,3}(?:,\d{3})+|\d+)\s*(?:dollars|bucks|usd)(?=$|[\s,.;:!?)])/i, m => { amount = cents(num(m[1])); });
+      if (amount == null) {   // a bare whole number: the last one, or the first when the line starts with it
+        const all = s.match(/\s\$?\d[\d,.]*(?=\s)/g) || [];
+        const first = /^\s(\d{1,3}(?:,\d{3})+|\d+)(?=\s)/.exec(s), last = /\s(?:for\s+)?(\d{1,3}(?:,\d{3})+|\d+)[\s.]*$/i.exec(s), m = last || first || (all.length === 1 ? /\s(\d{1,3}(?:,\d{3})+|\d+)(?=\s)/.exec(s) : null);
+        if (m) { amount = cents(num(m[1])); s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length) + ' '; }
+      }
+    }
+
+    // a name by itself after the day and the numbers are gone ("lunch with bo")
+    let ids = who.ids;
+    if (!ids.length && !o.cid) { const again = Todos.findClient(s, clients, o.pick, true); ids = again.ids; s = again.s; }
+    const cid = o.cid || (ids.length === 1 ? ids[0] : null);
+    const nameOf = id => { const c = clients.find(x => x.id === id); return c ? Todos.plainName(c.name) : ''; };
+    const choices = !o.cid && ids.length > 1 ? ids.map(id => ({ id, name: nameOf(id) })) : [];
+    const tidy = t => t.replace(/\s+/g, ' ').replace(/\s+([,.;:!?])/g, '$1').replace(/([,;:])(?:\s*[,;:])+/g, '$1').replace(/^[\s,;:.\-–—]+/, '').replace(/[\s,;:.\-–—]+$/, '').replace(/(?:^|\s+)(?:on|at|for|to|and|from|,)$/i, '').trim();
+    let text = tidy(s);
+    const out = { drive, date: date || today, dated: !!date, miles: null, back: false, known: false, amount: null, kind: null, sure: false, where: '', why: '', text: '', cid, choices, both: null };
+
+    if (drive) {
+      text = tidy(text.replace(/^(?:(?:and|for|of)\s+)+/i, ''));
+      const at = /(?:^|\s)to\s+/i.exec(' ' + text), rest = at ? (' ' + text).slice(at.index + at[0].length) : text;
+      const pre = at ? tidy((' ' + text).slice(0, at.index)) : '';
+      const cut = /\s*(?:,|;|\s-\s|\s–\s|\sfor\s|\sabout\s|\sre:?\s|\(|:\s)\s*/i.exec(rest);
+      let where = tidy(cut ? rest.slice(0, cut.index) : rest), why = tidy(cut ? rest.slice(cut.index + cut[0].length).replace(/\)$/, '') : '');
+      if (!at && /^(?:for|about)\s/i.test(rest)) { why = tidy(rest.replace(/^(?:for|about)\s+/i, '')); where = ''; }
+      if (/^(?:see|visit|meet|meet with|enroll|sign up|help)\s+\{c\}$/i.test(where)) { if (/^(?:enroll|sign up)/i.test(where) && !why) why = 'Enrollment'; where = '{c}'; }
+      if (pre && !why) why = pre;
+      if (!where && cid) where = '{c}';
+      out.where = cap(clean(where)); out.why = cap(clean(why));
+      const was = out.where ? log.find(x => isDrive(x) && sameplace(x, { c: cid || '', t: out.where })) : null;
+      if (miles == null && was) { miles = was.m; out.known = true; }
+      if (!out.why) out.why = was && was.p ? was.p : cid ? 'Client visit' : '';
+      out.miles = miles != null && miles > 0 && miles <= MAX_MILES ? miles : null; out.back = back && !out.known;
+      out.both = both;
+      return out;
+    }
+    const kind = KINDS.find(k => k[3] && k[3].test(text)), was = text ? log.find(x => !isDrive(x) && key(x.t) === key(text)) : null;
+    out.text = cap(clean(text));
+    out.amount = amount != null && amount > 0 && amount <= MAX_AMOUNT ? amount : null;
+    out.kind = was ? was.g : kind ? kind[0] : 'other'; out.sure = !!(was || kind);
+    return out;
+  }
+
+  // ---- saved state ----
+  function sanitizeItem(v) {
+    if (!isObj(v) || !validDate(v.d)) return null;
+    const c = CID_RE.test(String(v.c || '')) ? { c: v.c } : {};
+    if (v.m != null) {
+      const m = tenth(v.m), t = clean(v.t); if (!(m > 0) || m > MAX_MILES || !t) return null;
+      const o = Object.assign({ d: v.d, m, t }, c), p = clean(v.p); if (p) o.p = p; return o;
+    }
+    const a = cents(v.a), t = clean(v.t); if (!(a > 0) || a > MAX_AMOUNT) return null;
+    const o = Object.assign({ d: v.d, a, g: KIND.has(v.g) ? v.g : 'other', t: t || KIND.get(KIND.has(v.g) ? v.g : 'other').label }, c); if (v.r) o.r = 1; if (PHOTO_RE.test(String(v.f || ''))) { o.r = 1; o.f = v.f; } return o;
+  }
+  const numOf = id => Number(id.slice(1));
+  function sanitizeState(state) {
+    const out = { items: {}, n: 1 }; if (!isObj(state)) return out;
+    const ids = isObj(state.items) ? Object.keys(state.items).filter(k => ID_RE.test(k) && own(state.items, k)).sort((a, b) => numOf(a) - numOf(b)) : [];
+    for (const id of ids.slice(-MAX_ITEMS)) { const it = sanitizeItem(state.items[id]); if (it) out.items[id] = it; }
+    out.n = Math.max(1, Number.isInteger(state.n) && state.n < 1e6 ? state.n : 1, ...ids.slice(-1).map(id => numOf(id) + 1));
+    if (isObj(state.o)) { const o = {}; for (const y of Object.keys(state.o)) { const v = Math.round(Number(state.o[y])); if (/^20\d\d$/.test(y) && v > 0 && v <= 500000) o[y] = v; } if (Object.keys(o).length) out.o = o; }
+    return out;
+  }
+  const isEmptyState = st => !isObj(st) || (!(isObj(st.items) && Object.keys(st.items).length) && !(isObj(st.o) && Object.keys(st.o).length));
+
+  /**
+   * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
+   *   drive    {date?, miles, where, why?, cid?}         a drive (no date: today)
+   *   cost     {date?, amount, kind, text?, cid?, receipt?, photo?}   photo: its id ('' takes it off)
+   *   edit     {id, ...the same fields}                  only the fields sent change ('' clears why and cid)
+   *   delete   {id}
+   *   restore  {id, item}                                Undo: put it back as it was (no item: remove it)
+   *   odometer {year, miles}                             all the car's miles that year ('' clears it)
+   */
+  function applyAction(state, o, today) {
+    today = validDate(today) ? today : todayISO();
+    const st = sanitizeState(state); o = isObj(o) ? o : {};
+    const action = String(o.action || ''), done = id => ({ state: sanitizeState(st), id });
+    if (action === 'odometer') {
+      const y = String(o.year); need(/^20\d\d$/.test(y), 'pick the year');
+      const all = Object.assign({}, st.o || {});
+      if (o.miles == null || o.miles === '') delete all[y];
+      else { const v = Math.round(Number(o.miles)); need(v > 0 && v <= 500000, 'the car’s miles that year must be a number'); all[y] = v; }
+      st.o = all; return done(null);
+    }
+    const setDate = (it, d) => { need(validDate(d) && d >= '2020-01-01', 'pick the day it was'); need(d <= addDays(today, 1), 'that day hasn’t come yet'); it.d = d; };   // one day of grace: a phone and its server can be in two time zones
+    const setClient = it => { if (o.cid != null) { if (o.cid === '') delete it.c; else { need(CID_RE.test(String(o.cid)), 'pick the client'); it.c = String(o.cid); } } };
+    const setFields = (it, creating) => {
+      if (creating || o.date != null) setDate(it, o.date == null || o.date === '' ? today : o.date);
+      if (isDrive(it) || action === 'drive') {
+        if (creating || o.miles != null) { const m = tenth(o.miles); need(m > 0, 'how many miles was it'); need(m <= MAX_MILES, `at most ${MAX_MILES} miles a drive`); it.m = m; }
+        if (creating || o.where != null) { need(typeof o.where === 'string' && clean(o.where), 'say where you went'); it.t = clean(o.where); }
+        if (o.why != null) { const p = clean(o.why); if (p) it.p = p; else delete it.p; }
+      } else {
+        if (creating || o.amount != null) { const a = cents(o.amount); need(a > 0, 'how much was it'); need(a <= MAX_AMOUNT, 'that is more than it can hold'); it.a = a; }
+        if (creating || o.kind != null) { need(KIND.has(o.kind), 'pick what kind of cost it is'); it.g = o.kind; }
+        if (creating || o.text != null) it.t = clean(o.text) || KIND.get(it.g).label;
+        if (o.photo != null) { if (o.photo === '') delete it.f; else { need(PHOTO_RE.test(String(o.photo)), 'that photo can’t be kept'); it.f = String(o.photo); } }
+        if (o.receipt != null) { if (o.receipt) it.r = 1; else delete it.r; }
+      }
+      setClient(it);
+    };
+    if (action === 'drive' || action === 'cost') {
+      need(Object.keys(st.items).length < MAX_ITEMS, `at most ${MAX_ITEMS} drives and costs`);
+      const it = {}; setFields(it, true); const id = 'k' + st.n++; st.items[id] = it; return done(id);
+    }
+    const id = String(o.id || ''); need(ID_RE.test(id), 'no such entry');
+    if (action === 'restore') {
+      if (o.item == null) { delete st.items[id]; return done(id); }
+      const it = sanitizeItem(o.item); need(it, 'nothing to put back'); st.items[id] = it; return done(id);
+    }
+    need(own(st.items, id), 'that entry is gone');
+    if (action === 'edit') { setFields(st.items[id], false); return done(id); }
+    need(action === 'delete', 'unknown action');
+    delete st.items[id]; return done(id);
+  }
+
+  // ---- the year ----
+  // One year of the log: miles and their worth, each kind's cost and what of it is deductible.
+  function yearOf(items, year, odometer) {
+    const y = { year, drives: 0, miles: 0, miles_worth: 0, costs: 0, spent: 0, total: 0, deductible: 0, gas: 0, no_receipt: 0, kinds: {}, odometer: odometer || null, share: null };
+    const rates = new Map();
+    for (const it of items) {
+      if (Number(it.d.slice(0, 4)) !== year) continue;
+      const w = worth(it);
+      if (isDrive(it)) { y.drives++; y.miles += it.m; y.miles_worth += w; const c = rateFor(it.d).cents; rates.set(c, tenth((rates.get(c) || 0) + it.m)); continue; }
+      y.costs++;
+      if (it.g === 'gas') { y.gas += w; continue; }
+      y.spent += w; y.kinds[it.g] = cents((y.kinds[it.g] || 0) + w); y.deductible += w * share(it);
+      if (noReceipt(it)) y.no_receipt++;
+    }
+    y.miles = tenth(y.miles); y.miles_worth = cents(y.miles_worth); y.spent = cents(y.spent); y.gas = cents(y.gas);
+    y.total = cents(y.spent + y.miles_worth); y.deductible = cents(y.deductible + y.miles_worth);
+    y.rates = [...rates].map(([c, m]) => ({ cents: c, miles: m }));
+    if (y.odometer) y.share = y.miles <= y.odometer ? Math.round(y.miles / y.odometer * 1000) / 10 : null;
+    return y;
+  }
+  // The year's costs: what was typed for the whole year on Expenses, and the log on top. rows: [{ k, label, typed, logged,
+  // amount, deductible }], the biggest first; typed is { leads: 4000, ... }.
+  function together(typed, y) {
+    const rows = [];
+    for (const [k, label, part] of KINDS) {
+      if (k === 'gas') continue;
+      const t = Math.max(0, Number(isObj(typed) ? typed[k] : 0) || 0), l = y && y.kinds[k] || 0;
+      if (t + l > 0) rows.push({ k, label, typed: t, logged: l, amount: cents(t + l), deductible: cents((t + l) * part) });
+    }
+    if (y && y.miles_worth > 0) rows.push({ k: 'miles', label: 'Driving', typed: 0, logged: y.miles_worth, amount: y.miles_worth, deductible: y.miles_worth });
+    rows.sort((a, b) => b.amount - a.amount);
+    return { rows, total: cents(rows.reduce((s, r) => s + r.amount, 0)), deductible: cents(rows.reduce((s, r) => s + r.deductible, 0)) };
+  }
+
+  const byDay = (a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : numOf(b.id) - numOf(a.id));
+  // names: every client's name on the statements. items: the latest first, each as saved with its id, worth and client.
+  function buildCosts(state, names, opts) {
+    const today = opts && validDate(opts.today) ? opts.today : todayISO(), st = sanitizeState(state), by = new Map();
+    for (const n of names || []) if (n) by.set(Todos.clientId(n), n);
+    const items = Object.keys(st.items).map(id => Object.assign({ id }, st.items[id])).sort(byDay);
+    const years = [...new Set(items.map(x => Number(x.d.slice(0, 4))).concat(Object.keys(st.o || {}).map(Number)))].sort((a, b) => b - a);
+    const clients = {}; for (const x of items) if (x.c && by.has(x.c)) clients[x.c] = by.get(x.c);
+    const out = { today, items, clients, years: {} };
+    for (const y of years) out.years[y] = yearOf(items, y, (st.o || {})[y]);
+    return out;
+  }
+
+  // ---- how it reads ----
+  const placeOf = (t, name) => String(t || '').split('{c}').join(name || 'a client');
+  const fmtMiles = m => `${Number(m).toLocaleString('en-US', { maximumFractionDigits: 1 })} mile${Number(m) === 1 ? '' : 's'}`;
+  function titleOf(it, name) { const t = placeOf(it.t, name); return !isDrive(it) && it.c && !it.t.includes('{c}') && name ? `${t}, ${name}` : t; }
+  // The drives made most in the last half year, each once, to log again with one tap: [{ m, t, p, c, times }].
+  function often(items, today, max) {
+    const from = addDays(today, -183), seen = [];
+    for (const x of items) {
+      if (!isDrive(x) || x.d < from) continue;
+      const had = seen.find(y => sameplace(x, y)); if (had) had.times++; else seen.push({ m: x.m, t: x.t, p: x.p || '', c: x.c || null, times: 1, d: x.d });
+    }
+    return seen.sort((a, b) => b.times - a.times || (a.d < b.d ? 1 : -1)).slice(0, max || 3);
+  }
+
+  // What to offer instead of typing: the clients on today's to-dos (visited today, most likely) with the miles of the last
+  // drive to them, then the drives made most. todos: { items, done } of todos.js. m is null for one never driven to.
+  function offer(items, todos, today, max) {
+    const out = [], add = x => { if (!out.some(y => sameplace(x, y))) out.push(x); };
+    for (const t of [].concat(todos && todos.items || [], todos && todos.done || [])) {
+      if (!t.cid || !(t.done ? t.done === today : t.date === today) || out.length >= 3) continue;
+      const was = items.find(x => isDrive(x) && x.c === t.cid && x.t === '{c}'); add({ m: was ? was.m : null, t: '{c}', p: was && was.p || '', c: t.cid });
+    }
+    for (const x of often(items, today, max || 3)) add(x);
+    return out.slice(0, max || 3);
+  }
+
+  // ---- a drive measured on the way ----
+  // The miles, added up from where the phone says it is. Roost for Android does the same in DriveMeter.kt; both are held to
+  // test/fixtures/drive-cases.json. s: { from, m: metres so far, moved: when it last moved, at: the last place counted from,
+  // bad, gap: part of it was a straight line }. A place counts once the phone is clearly away from the last one, so standing
+  // still adds nothing however much the reading wanders.
+  const ROUGH = 60, STEP = 25, TOO_FAST = 70, GAP_MS = 3 * 60e3, GAP_M = 1000, PARKED = 20 * 60e3, OLD = 60e3;   // metres, metres, metres a second
+  function metres(a, b) {
+    const r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2), y = Math.sin((b.lon - a.lon) * r / 2);
+    return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(x * x + Math.cos(a.lat * r) * Math.cos(b.lat * r) * y * y)));
+  }
+  const driveNew = t => ({ from: t, m: 0, moved: t, at: null, bad: 0, gap: false });
+  function driveFix(s, f) {
+    if (!(f.acc <= ROUGH) || !(Math.abs(f.lat) <= 90) || !(Math.abs(f.lon) <= 180) || (s.at && f.t <= s.at.t)) return s;
+    if (!s.at || (s.at.t < s.from - OLD && f.t - s.at.t > OLD)) { s.at = f; return s; }   // a reading kept from before you set off is where the phone was, not the start
+    const d = metres(s.at, f), ms = f.t - s.at.t;
+    if (d < Math.max(STEP, 1.5 * Math.max(f.acc, s.at.acc))) { s.bad = 0; return s; }
+    if (d / (ms / 1000) > TOO_FAST) { if (++s.bad >= 3) { s.at = f; s.bad = 0; } return s; }   // a wrong reading; three in a row and the one before them was wrong
+    if (ms > GAP_MS && d > GAP_M) s.gap = true;   // no signal in between: the straight line is the least it can have been
+    s.m += d; s.moved = f.t; s.at = f; s.bad = 0;
+    return s;
+  }
+  const driveMiles = s => tenth(s.m / 1609.344), parked = (s, now) => now - s.moved >= PARKED;
+
+  // ---- photos of receipts ----
+  const photos = state => Object.values(sanitizeState(state).items).map(x => x.f).filter(Boolean);
+  // One year's photos with the names they get in the ZIP, the oldest first: "2026-05-01 Facebook ads $120.00.jpg".
+  function receiptFiles(items, year, nameOf) {
+    const used = new Set();
+    return items.filter(x => x.f && Number(x.d.slice(0, 4)) === year).sort((a, b) => -byDay(a, b)).map(x => {
+      const base = `${x.d} ${titleOf(x, nameOf(x.c))} $${x.a.toFixed(2)}`.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim();
+      let name = base, i = 2; while (used.has(name.toLowerCase())) name = `${base} (${i++})`;
+      used.add(name.toLowerCase()); return { id: x.f, name: name + '.jpg' };
+    });
+  }
+
+  // The same photos as entries for an export ZIP: Receipts/<year>/<name>.jpg. load(id) gives the photo, or nothing when it isn't on this device.
+  function receiptEntries(C, nameOf, load) {
+    const out = [];
+    for (const y of Object.keys(C.years)) for (const f of receiptFiles(C.items, Number(y), c => (C.clients[c] ? nameOf(C.clients[c]) : ''))) {
+      const data = load(f.id); if (data) out.push({ name: `Receipts/${y}/${f.name}`, data });
+    }
+    return out;
+  }
+
+  // The two lists a tax preparer asks for, one year, the oldest first, as rows of cells.
+  function mileageRows(items, year, nameOf) {
+    const mine = items.filter(x => isDrive(x) && Number(x.d.slice(0, 4)) === year).sort((a, b) => -byDay(a, b)), y = yearOf(items, year);
+    return [['Date', 'Where to', 'Business purpose', 'Miles', 'IRS rate per mile', 'Deduction']]
+      .concat(mine.map(x => [x.d, placeOf(x.t, nameOf(x.c)), placeOf(x.p, nameOf(x.c)), x.m, rateFor(x.d).cents / 100, worth(x)]))
+      .concat([['Total', '', '', y.miles, '', y.miles_worth]]);
+  }
+  function costRows(items, year, nameOf) {
+    const mine = items.filter(x => !isDrive(x) && Number(x.d.slice(0, 4)) === year).sort((a, b) => -byDay(a, b)), y = yearOf(items, year);
+    return [['Date', 'What', 'Kind', 'Client', 'Amount', 'Deductible', 'Receipt', 'Note']]
+      .concat(mine.map(x => [x.d, placeOf(x.t, nameOf(x.c)), KIND.get(x.g).label, x.c ? nameOf(x.c) : '', x.a, cents(x.a * share(x)), x.f ? 'Photo' : x.r ? 'Yes' : 'No', x.g === 'gas' ? 'Part of the IRS rate per mile' : x.g === 'meals' ? 'Meals: 50% deductible' : '']))
+      .concat([['Total', '', '', '', cents(y.spent + y.gas), cents(y.deductible - y.miles_worth), '', '']]);
+  }
+
+  return { parse, buildCosts, applyAction, sanitizeState, isEmptyState, yearOf, together, rateFor, worth, isDrive, noReceipt, often, offer, driveNew, driveFix, driveMiles, parked, titleOf, placeOf, fmtMiles, mileageRows, costRows, photos, receiptFiles, receiptEntries,
+    KINDS: KINDS.map(k => ({ k: k[0], label: k[1], share: k[2] })), WHYS, RATES, RATES_TO, MAX_MILES, RECEIPT_FROM, TEXT_MAX };
+});

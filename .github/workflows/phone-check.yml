@@ -46,6 +46,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 32   # shutting a hung emulator down can wait for ever: the pictures below still come out
         env: { NODE_PATH: /tmp/pw/node_modules }
         with:
           api-level: 35
@@ -53,7 +54,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
           script: node qa/phone-check.js
       - if: always()
         uses: actions/upload-artifact@v4
@@ -62,8 +63,8 @@ jobs:
         name: Contact sheets
         run: |
           cd qa/out && ls *.png | wc -l
-          rm -f sheet-*.jpg; montage -label '%t' [0-9a-km-moprstuz]*.png -resize 360x -tile 7x -geometry +6+6 -quality 60 sheet-a.jpg || true
+          rm -f sheet-*.jpg; montage -label '%t' [0-9a-km-moprsuz]*.png -resize 360x -tile 7x -geometry +6+6 -quality 60 sheet-a.jpg || true
           montage -label '%t' v-*.png -resize 300x -tile 8x3 -geometry +5+5 -quality 55 sheet-v.jpg || true
           montage -label '%t' w-*.png -resize 260x -tile 9x -geometry +5+5 -quality 55 sheet-w.jpg || true
-          montage -label '%t' l-*.png n-*.png q-*.png y-*.png -resize 420x -tile 6x -geometry +6+6 -quality 62 sheet-new.jpg || true
+          montage -label '%t' l-*.png n-*.png q-*.png t-*.png y-*.png -resize 420x -tile 6x -geometry +6+6 -quality 62 sheet-new.jpg || true
           for f in sheet-*.jpg; do echo "-----BEGIN $f-----"; base64 -w 200 "$f"; echo "-----END $f-----"; done

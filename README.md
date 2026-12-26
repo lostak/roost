@@ -71,6 +71,8 @@ your machine.
 - **In-browser upload** — drag statement PDFs onto the page and they're dated,
   named, and filed into the right year folder automatically. Duplicates are
   detected and skipped.
+- **Statements from a mail on the phone** — share the PDF to Roost for Android: it's in the book on the phone at once, and
+  filed on the desktop as soon as it answers.
 - **File organizer** — the Review page can re-read every statement and rename /
   re-file any that were named wrong or dropped in by hand (e.g. a Nov-2024
   statement saved as `11-14-25.pdf`), filing each as `<year>/M-D-YY - Agent Name.pdf` from the
@@ -172,6 +174,37 @@ your machine.
   change. One with a time goes into the calendar file at that time. Each client can also have a **Good to know** note
   ("prefers mornings"), shown on their page and in Call mode as you call. Saved in the profile, with a coded id where
   the client's name was typed. `todos.js`, its page block and its test are the same in Roost and HiStak.
+  One with a time can remind you when it comes (*Remind me at 2:15 PM* in its box; off until turned on, per device),
+  with Call, Done and *In 10 min*: on the phone also with Roost closed or after a restart (`Reminders.kt`; a locked
+  phone doesn't show whom it is about), on a computer while Roost is open.
+- **Drives and costs in one line** — Expenses, `#/expenses` (also Home, Search, a client's page, and *Log a drive or cost* under a long press on
+  Roost's Android icon). Type it the way
+  you'd text it: "34 miles to Alice Sample and back", "41,200 to 41,234 to the bank", "lunch with Bo 38.50", "Facebook
+  ads $120 yesterday". Miles count at the IRS standard rate of their day (76¢ from July 1, 2026, 72.5¢ before it; a drive
+  you've made before fills in its miles), a business meal counts half on taxes, and gas and repairs are kept but not
+  added, because the rate per mile already holds them. The year's log adds to what you typed as totals, and Taxes,
+  Estimated tax and Year-End read both. It marks a cost of $75 or more (and any hotel) with no receipt, works out the
+  share of the car's miles that were for work, and saves a mileage log (day, where, why, miles) and a list of costs as
+  CSV for whoever does your taxes. Undo on every change. Saved in the profile, a client by a coded id. `costs.js`, its page
+  block and its test (`test/costs.test.js`) are the same in Roost and HiStak.
+- **Record a drive as you go** — in the same box on a phone. The miles are counted from where the phone is and wait in a
+  strip at the top of every page until they're logged: say where to, or tap one of today's clients. Standing still adds
+  nothing, a wrong reading is left out, and a stretch without a signal counts as the straight line (and it says so).
+  On Android the phone counts with the screen off too (`DriveService.kt`, `DriveMeter.kt`; a notification shows the
+  miles, with *Stop and log*), and a restart loses nothing. Only the miles are kept, never the way, and nothing
+  about the place leaves the phone. `costs.js` and `DriveMeter.kt` are held to the same made-up drives
+  (`test/fixtures/drive-cases.json`).
+- **Each tax year with its own figures** — Taxes, Estimated tax, Year-End and Cash Flow use the IRS's brackets and
+  standard deduction and Social Security's wage base of the year they are about (2025, 2026 and 2027 are in; a year without
+  its own takes the nearest and says so). Every November the next year's go into `TAX_YEARS` in both repos;
+  `test/taxes.test.js` checks each table against the tax the IRS prints beside it.
+- **A photo of the receipt with its cost** — take it or pick one in the same box; it is there again when the cost is
+  opened. The device makes it small first and leaves out the place and time a camera writes into its pictures. Expenses
+  counts the costs that still need one and shows them, and *Receipts (ZIP)* saves a year's photos named by day, cost and
+  amount for whoever does your taxes (they are in the export ZIP too). On Android the photo is kept in the app
+  (`ReceiptBox.kt`) and goes to the desktop when it answers; one added there comes over when you look at it. The desktop
+  keeps them in `receipts/` beside the settings. One no cost has any more goes after 30 days. `receipts.js`,
+  `test/receipts.test.js`, `test/phone-twoway.test.js`.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who

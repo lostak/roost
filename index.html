@@ -10,6 +10,7 @@
 <script src="vendor/chart.umd-4.4.1.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="plan.js"></script>
 <script src="todos.js"></script>
+<script src="costs.js"></script>
 <script src="lists.js"></script>
 <script src="hotkeys.js"></script>
 <script src="askbook.js"></script>
@@ -78,7 +79,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--surface);
 #navToggle{display:none}
 #navBackdrop{display:none}
 .appbar .meta{margin-left:auto;font-size:12px;color:var(--on-surface-var);text-align:right;line-height:1.4}
-.btn{font-family:inherit;border:none;cursor:pointer;border-radius:20px;padding:9px 18px;font-size:14px;
+.btn{font-family:inherit;border:none;cursor:pointer;justify-content:center;border-radius:20px;padding:9px 18px;font-size:14px;
   font-weight:500;background:var(--primary);color:var(--primary-c);display:inline-flex;align-items:center;gap:8px;
   text-decoration:none;transition:filter .15s,transform .05s}
 .btn.tonal{background:var(--primary-container);color:var(--on-primary-container)}
@@ -700,7 +701,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .t6-m b.zero{color:var(--on-surface-var);font-weight:500}
 .t6-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
 .t6-m small.yr{font-weight:700;color:var(--on-surface)}
-.t6-m.now .t6-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.t6-m.now .t6-m-bar{outline:2px solid var(--accent-2);outline-offset:1px}
 .t6-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:8px 0 0;font-size:12.5px;color:var(--on-surface-var)}
 .t6-legend span{display:inline-flex;align-items:center;gap:6px}
 .t6-sw{display:inline-block;width:18px;height:7px;border-radius:4px;background:var(--primary)}
@@ -767,7 +768,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .pl-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 14px}
 .pl-chip{font-family:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:16px;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-chip.on{background:var(--primary);border-color:var(--primary);color:var(--primary-c)}
-.pl-chip:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.pl-chip:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .pl-lines{list-style:none;margin:0;padding:0}
 .pl-line{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:9px 0;border-top:1px solid var(--outline-var)}
 .pl-line:first-child{border-top:none}
@@ -779,7 +780,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .pl-step .numbox{width:64px;text-align:center;padding:7px 4px;font-variant-numeric:tabular-nums}
 .pl-step button{font-family:inherit;width:32px;height:32px;border-radius:50%;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);font-size:17px;line-height:1;cursor:pointer;padding:0}
 .pl-step button:hover{background:var(--surface-3)}
-.pl-step button:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.pl-step button:focus-visible{outline:2px solid var(--accent-2);outline-offset:1px}
 .pl-opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 14px;margin:12px 0 4px}
 .pl-pay{margin:10px 0 4px;border:1px solid var(--outline-var);border-radius:14px;padding:0 14px}
 .pl-pay summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:600;color:var(--on-surface)}
@@ -946,7 +947,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .pq-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
 .pq-m small.yr{font-weight:700;color:var(--on-surface)}
 .pq-m em{font-style:normal;font-size:10.5px;color:var(--on-surface-var);white-space:nowrap}
-.pq-m.now .pq-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.pq-m.now .pq-m-bar{outline:2px solid var(--accent-2);outline-offset:1px}
 .pq-legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:12.5px;color:var(--on-surface-var)}
 .pq-legend span{display:inline-flex;align-items:center;gap:6px}
 .pq-sw{display:inline-block;width:12px;height:12px;border-radius:4px;background:color-mix(in srgb,var(--primary) 30%,var(--surface-3))}
@@ -1162,6 +1163,19 @@ body.cm-on{overflow:hidden}
 .td-open small.late{color:var(--neg)}
 .td-btns{display:flex;flex-wrap:wrap;gap:8px}
 .td-btns .btn{min-height:44px}
+.td-rem{display:flex;align-items:flex-start;gap:10px;min-height:44px;font-size:14.5px;cursor:pointer}
+.td-rem[hidden]{display:none}
+.td-rem input{flex:0 0 auto;width:22px;height:22px;margin:1px 0 0;accent-color:var(--primary)}
+.td-rem small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--on-surface-var)}
+.td-due{position:fixed;z-index:96;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));box-sizing:border-box;border-radius:18px;overflow:hidden;background:var(--surface,var(--bg));color:var(--on-surface);border:1px solid var(--outline-var);border-left:5px solid var(--primary);box-shadow:0 14px 44px rgba(0,0,0,.3)}
+.td-duerow{padding:10px 12px}
+.td-duerow+.td-duerow{border-top:1px solid var(--outline-var)}
+.td-duerow .td-open{display:block;width:100%;height:auto;min-height:44px}
+.td-duerow .td-open b{white-space:normal;overflow-wrap:anywhere}
+.td-dueacts{display:flex;gap:8px;margin-top:6px}
+.td-dueacts .btn{min-height:44px}
+.td-dueacts .btn:first-child{flex:1}
+@media print{.td-due{display:none}}
 #cliTodos{margin:0 0 18px}
 #cliTodos .td-note,#cliTodos .td-list{max-width:640px}
 .ag-k-todo{--ag-c:var(--primary)}
@@ -1389,6 +1403,64 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 @media(max-width:640px){.so-line{flex:1 1 100%}.so-tools .numbox{flex:1 1 100%}}
 @media print{#view-soa .so-log,#view-soa .so-tools{display:none!important}.so-row{height:auto;padding:6px 0}.so-main b,.so-main small{white-space:normal}}
 /* ==== scope of appointment: end ==== */
+/* ==== drives and costs: begin (costs.js; the same in Roost and HiStak) ==== */
+.co-card{padding:18px;margin-bottom:24px}
+.co-h{margin:0 0 4px;font-size:17px}
+.co-p{margin:0 0 14px}
+.co-new{width:100%;margin:12px 0;min-height:52px;justify-content:center;font-size:16px}
+.co-again{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.co-again .btn{min-height:44px;max-width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-rec{width:100%;min-height:48px;margin-top:10px;justify-content:center}
+#coAllow{width:100%;min-height:44px;justify-content:center}
+.co-rec[hidden],#coAllow[hidden],.co-strip[hidden]{display:none}
+.co-strip{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 12px 10px 16px;border-radius:16px;background:var(--surface,var(--bg));color:var(--on-surface);border:1px solid var(--outline-var);border-left:5px solid var(--primary)}
+.co-strip .btn{min-height:44px;flex:none}
+.co-going{flex:1;min-width:0;line-height:1.3}
+.co-going b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.co-going small{font-size:13px;opacity:.8}
+.co-dot{width:10px;height:10px;flex:none;border-radius:50%;background:var(--outline-var)}
+.co-dot.on{background:var(--primary);animation:co-on 2s ease-in-out infinite}
+@keyframes co-on{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.co-dot.on{animation:none}}
+@media print{.co-strip{display:none}}
+.co-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0 0;padding:0}
+.co-sum div{min-width:0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.co-sum dt{font-size:12.5px;color:var(--on-surface-var)}
+.co-sum dd{margin:2px 0 0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.co-sum small{display:block;font-size:12.5px;font-weight:400;color:var(--on-surface-var)}
+.co-mon{display:flex;justify-content:space-between;gap:12px;margin:18px 2px 6px;font-size:13.5px;font-weight:650;color:var(--on-surface-var)}
+.co-list{list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
+.co-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border:0;border-top:1px solid var(--outline-var);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.co-list li:first-child .co-row{border-top:0}
+.co-row>span{flex:1;min-width:0}
+.co-row b,.co-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-row b{font-size:14.5px;font-weight:650}
+.co-row small{white-space:normal;overflow-wrap:anywhere;margin-top:2px;font-size:12.5px;color:var(--on-surface-var)}
+.co-row strong{flex:0 0 auto;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.co-row strong small{font-weight:400}
+.co-foot{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:16px}
+.co-foot .btn{min-height:44px}
+.co-foot label{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-size:13px;color:var(--on-surface-var)}
+.co-foot input{min-height:44px;width:100%;box-sizing:border-box}
+.co-worth{margin:0;font-size:15px}
+.td-more[hidden],.td-more label[hidden],.co-check[hidden]{display:none}
+.co-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.co-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.co-check input{width:22px;height:22px;flex:0 0 auto}
+.co-shot{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}
+.co-shot[hidden]{display:none}
+.co-shot .btn{min-height:44px}
+.co-shot>span{flex:1;min-width:0}
+.co-thumb{flex:0 0 auto;width:52px;height:52px;padding:0;border:1px solid var(--outline-var);border-radius:10px;overflow:hidden;background:none;cursor:pointer}
+.co-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.co-pic{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,.88)}
+.co-pic img{flex:1;min-height:0;max-width:100%;object-fit:contain}
+.co-pic .btn{min-height:48px;min-width:140px}
+.co-need{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
+.co-need .btn{min-height:44px}
+.co-cli{font-size:14.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
+.co-cli .btn{min-height:44px}
+/* ==== drives and costs: end ==== */
 /* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
 #navPins{margin:4px 0 2px}
 .np-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 2px 16px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
@@ -1414,9 +1486,21 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 #tcPasteCard[hidden],#tcFormCard[hidden],#tcPreview[hidden],#tcTools [hidden]{display:none}
 #tcPasteCard h3,#tcFormCard h3{margin:0 0 8px}
 .tc-paste{width:100%;min-height:120px;resize:vertical;font-family:'Roboto Mono',ui-monospace,monospace;font-size:13px;line-height:1.5}
+.tc-src{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.tc-src [hidden]{display:none}
+.tc-src .hint{flex:1 1 100%;margin:0}
+#tcPasteForm .dp-form-acts{margin-top:12px}
+.tc-file{position:relative;cursor:pointer}
+.tc-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.tc-file:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+.ct-on{display:inline-flex;align-items:center;gap:8px;min-height:32px;cursor:pointer}
+.ct-on input{width:18px;height:18px;accent-color:var(--primary);margin:0}
+.ls-nums{margin:8px 0 0}
 .tc-pv-sum{margin:12px 0 8px;font-size:13.5px;line-height:1.5}
 .tc-pv{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto;border-top:1px solid var(--outline-var)}
-.tc-pv li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 88px minmax(0,.9fr);gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--outline-var);font-size:12.5px}
+.ct-found #tcPasteForm,.ct-found>.hint{display:none}   /* what was found in the contacts stands alone, not under the box for a pasted list */
+.ct-found .tc-pv{max-height:min(460px,52vh)}
+.tc-pv li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) 168px minmax(0,.9fr);gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid var(--outline-var);font-size:12.5px}
 .tc-pv li > *{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tc-pv li small{color:var(--on-surface-var)}
 .tc-pv li b{font-weight:600}
@@ -1481,7 +1565,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-m b.zero{color:var(--on-surface-var);font-weight:500}
 .tc-m small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
 .tc-m small.yr{font-weight:700;color:var(--on-surface)}
-.tc-m.now .tc-m-bar{outline:2px solid var(--primary);outline-offset:1px}
+.tc-m.now .tc-m-bar{outline:2px solid var(--accent-2);outline-offset:1px}
 .tc-sw{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--primary)}
 .tc-sw.a{background:var(--gold)}
 .tc-tpl{display:grid;gap:12px;margin-top:8px}
@@ -1542,7 +1626,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .wel-sectlab.fold-tog::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
 .wel-sectlab.fold-tog[aria-expanded="false"]::after{transform:rotate(-45deg)}
 .wel-sectlab.fold-tog[hidden]{display:none}
-.wel-sectlab.fold-tog:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.wel-sectlab.fold-tog:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
 .card.wel-fold > :not(.rh-head):not(.rh-top){display:none!important}
 .card.wel-fold .rh-top{margin-bottom:0}
 @media(prefers-reduced-motion:reduce){.wel-sectlab.fold-tog::after{transition:none}}
@@ -1929,7 +2013,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .ye-in span{display:none;font-size:12px;color:var(--on-surface-var)}
 .ye-in input{width:100%;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;text-align:right;padding:7px 10px;border-radius:10px;
   border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface)}
-.ye-in input:focus{outline:2px solid var(--primary);outline-offset:0;border-color:transparent}
+.ye-in input:focus{outline:2px solid var(--accent-2);outline-offset:0;border-color:transparent}
 .ye-res{font-size:13px;line-height:1.5;padding-top:6px}
 .ye-res small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:2px}
 .ye-tag{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -2145,9 +2229,13 @@ tr.sel td{background:var(--primary-container);color:var(--on-primary-container)}
 .dz-sub{font-size:12.5px;color:var(--on-surface-var);margin-top:6px}
 .dz-link{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline}
 .upload-results{list-style:none;margin:16px 0 0;padding:0}
+@media (hover:none) and (pointer:coarse){.dz-drop{display:none}.dz-link{display:inline-block;padding:10px 6px}}
 .ur{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:10px;margin-bottom:7px;font-size:13px;background:var(--surface-1)}
 .ur-name{font-weight:600;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
 .ur-msg{color:var(--on-surface-var);margin-left:auto;text-align:right}
+@media(max-width:560px){.ur{flex-direction:column;align-items:stretch;gap:2px} .ur-name{max-width:none;white-space:normal;overflow-wrap:anywhere} .ur-msg{margin-left:0;text-align:left}}
+/* a slow press on a button is a press: it must not select its words and bring up Copy */
+button,.btn{-webkit-user-select:none;user-select:none}
 .ur.ok{background:#e7f4e8} .ur.ok .ur-msg{color:var(--pos)}
 .ur.dup{background:var(--gold-container)} .ur.dup .ur-msg{color:var(--on-gold-container)}
 .ur.err{background:#fdecea} .ur.err .ur-msg{color:var(--neg)}
@@ -2957,7 +3045,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
   <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
     <div class="cmdk-top">
       <input id="cmdkInput" type="search" enterkeyhint="go" placeholder="Search, or ask a question&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false"
-        role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search clients, policy numbers, carriers, products and views">
+        role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search clients, phone and policy numbers, carriers, products and views">
       <button type="button" class="cmdk-x" onclick="closeCmdk()" aria-label="Close search">Cancel</button>
     </div>
     <div class="cmdk-list" id="cmdkList" role="listbox" aria-label="Results"></div>
@@ -3006,9 +3094,9 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
     </div>
     <div class="dropzone" id="dropzone">
       <div class="dz-icon">&#8613;</div>
-      <div class="dz-main">Drop statement PDFs here</div>
-      <div class="dz-sub">or <label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden></label><br>
-        each PDF is read and filed into the right year automatically</div>
+      <div class="dz-main">Add statement PDFs</div>
+      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden></label><br>
+        each PDF is read and filed into the right year automatically<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
     </div>
     <ul class="upload-results" id="uploadResults"></ul>
     <div class="modal-foot">
@@ -3154,6 +3242,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
   </nav>
   <main class="main">
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
+    <div class="co-strip" id="coDrive" role="status" hidden></div>
     <div class="rangebar" id="rangeBar" style="display:none" role="group" aria-label="Time range for the graphs">
       <span class="rb-lbl">Time range</span>
       <input type="date" id="rangeFrom" onchange="onRangeChange()" class="sel" aria-label="From">
@@ -4295,7 +4384,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
                 <option value="sole">Sole proprietor / single-member LLC (direct)</option>
                 <option value="scorp">Through an LLC/corp with S-corp election</option>
               </select></div>
-            <div class="sl"><label for="taxYear">Tax year</label><input id="taxYear" class="numbox" style="width:100%" value="2025" disabled></div>
+            <div class="sl"><label for="taxYear">Tax year</label><input id="taxYear" class="numbox" style="width:100%" value="" disabled></div>
             <div class="sl tax-wide"><label for="taxIncome">1099 net commission income $ <span class="hint">(pre-filled from your projected annual net &mdash; edit to your expected full-year figure)</span></label><input type="number" id="taxIncome" class="numbox" style="width:100%" step="1000"></div>
             <div class="sl"><label for="taxExpenses">Business expenses $</label><input type="number" id="taxExpenses" class="numbox" style="width:100%" step="500"></div>
             <div class="sl"><label for="taxOther">Other household income $ <span class="hint">(spouse W-2, etc.)</span></label><input type="number" id="taxOther" class="numbox" style="width:100%" step="1000"></div>
@@ -4340,7 +4429,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         </div>
         <h2 class="section" style="margin-top:8px">Tax playbook for 1099 agents</h2>
         <div class="grid2"><div class="ins-col" id="taxTips1"></div><div class="ins-col" id="taxTips2"></div></div>
-        <p class="hint" style="margin-top:18px">Figures use the latest finalized (2025) federal brackets, standard deduction, and Social Security wage base as an estimate; later tax years shift slightly with inflation. Insurance agents are <b>not</b> a specified service trade for QBI, so the 20% deduction applies regardless of income. This is an estimate to guide savings and quarterly payments &mdash; your CPA's return is authoritative.</p>
+        <p class="hint" style="margin-top:18px"><span id="taxFigures"></span> Insurance agents are <b>not</b> a specified service trade for QBI, so the 20% deduction applies regardless of income. This is an estimate to guide savings and quarterly payments &mdash; your CPA's return is authoritative.</p>
       </section>
 
       <!-- CASH FLOW -->
@@ -4570,11 +4659,16 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
       <!-- EXPENSES -->
       <section class="view" id="view-expenses">
         <h2 class="section">Expenses &amp; true profit</h2>
-        <div class="banner">Commissions aren't profit until you subtract what it costs to write them. Log your business expenses for the year &mdash; leads, marketing, E&amp;O, CRM/software, staff &mdash; and Roost shows your true net, your return on every dollar spent, and your cost per application.</div>
+        <div class="banner">Commissions aren't profit until you subtract what it costs to write them. Log each drive and each cost when it happens, or enter a year's total, and Roost shows your true net, your return on every dollar spent, and your cost per application.</div>
+        <div class="controls" style="gap:14px;margin-bottom:14px">
+          <label class="lbl-inline" for="expYear">Year</label>
+          <select id="expYear" class="sel"></select>
+        </div>
+        <div id="coBox"></div>
         <div class="card" style="margin-bottom:24px">
+          <h3 class="co-h">Totals for the whole year</h3>
+          <p class="td-hint co-p">For what you'd rather enter once a year. The log above counts on top of these, so don't put the same cost in both.</p>
           <div class="controls" style="gap:14px;flex-wrap:wrap;margin-bottom:14px">
-            <label class="lbl-inline" for="expYear">Year</label>
-            <select id="expYear" class="sel"></select>
             <button class="btn tonal" id="expSave" onclick="saveExpenses()"><span>&#128190;</span> Save expenses</button>
             <span class="hint" id="expSaveMsg" style="align-self:center"></span>
           </div>
@@ -5126,11 +5220,13 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
-        <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays are yours to add (paste a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
+        <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays and numbers are yours to add (from your contacts, or a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
         <div class="kpis" id="tcKpis"></div>
         <div class="card chart-card" id="tcPasteCard" hidden>
-          <h3>Add birthdays and phone numbers from a list</h3>
-          <p class="hint">One client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
+          <h3>Add birthdays and phone numbers</h3>
+          <div class="tc-src"><button class="btn tonal" type="button" id="tcCtBtn" data-act="contacts" hidden>Fill in from my contacts</button><label class="btn ghost tc-file"><input type="file" id="tcCtFile" accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/comma-separated-values,text/plain"> Contacts file</label>
+            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.<span id="tcCtPick" hidden> Your browser shows your contacts to pick from; a contacts file checks everyone at once, birthdays too.</span></p></div>
+          <p class="hint">Or paste a list, one client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
           <form id="tcPasteForm" novalidate>
             <label class="dp-field dp-wide"><span>Names, birthdays and phone numbers</span><textarea id="tcPasteIn" class="numbox tc-paste" rows="6" maxlength="200000" autocomplete="off" placeholder="Sample, Alice    03/14/1951    (303) 555-0123"></textarea></label>
             <div class="dp-form-acts"><button class="btn" type="submit">Check the list</button><button class="btn ghost" type="button" data-act="cancel-paste">Cancel</button><p class="dp-msg" id="tcPasteMsg" role="status"></p></div>
@@ -5206,6 +5302,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div id="cliLs"></div>
         <div id="cliNc"></div>
         <div id="cliSoa"></div>
+        <div id="cliCosts"></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
         <div id="cliDetailRef"></div>
@@ -5450,7 +5547,7 @@ document.querySelectorAll('#nav a').forEach(a=>{
   a.setAttribute('tabindex','0'); a.setAttribute('role','link');
   a.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); a.click(); } });
   a.onclick=()=>{
-  viewsReady();
+  viewReady(a.dataset.view);
   document.querySelectorAll('#nav a').forEach(x=>{x.classList.remove('active');x.removeAttribute('aria-current');});
   a.classList.add('active'); a.setAttribute('aria-current','page');
   const v=a.dataset.view;
@@ -5485,8 +5582,6 @@ function setRoute(h){
 function applyRoute(){
   const r=parseRoute(location.hash);
   if(!r||!DATA||!DATA.statement_count) return;
-  // Home is drawn by render(); the other views keep filling in behind it. Any other address draws them now.
-  if(r.view!=='welcome') viewsReady();
   _routing=true;
   try{
     if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
@@ -5798,6 +5893,7 @@ function render(){
   checkQuality();
   checkSettings();
   checkUnread();
+  coDriveDraw();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
     : 'No statements yet')+(d.statement_count?`<br>updated ${d.generated.replace('T',' ')}`:'');
@@ -5823,81 +5919,82 @@ function render(){
   queueViews();
   animateCounts();
 }
-// Every view but Home, in the order render() draws them. Opening a view, a route, a click or a key
-// finishes the rest at once first (viewsReady), so nothing is ever seen half-drawn.
+// Every view but Home, each step with the view it draws ('*': notes and buttons on whatever is there), in render()'s
+// order. The view on screen, or being opened, is drawn at once (viewReady); the others fill in behind it a few at a time.
+// Drawing all of them first held a page opened from a link, a refresh or the phone's widget back for seconds on a slow
+// phone. A view only reads the data and what its own steps set: test/viewsteps.test.js opens each alone and compares.
 const VIEW_STEPS=[
-  ()=>renderOverviewTrend(),
-  ()=>renderLifetime(),
-  ()=>renderYearTable(),
-  ()=>renderNewBusiness(),
-  ()=>renderResidual(),
-  ()=>renderBonuses(),
-  ()=>renderChargebacks(),
-  ()=>renderReview(),
-  ()=>renderFollowups(),
-  ()=>renderCarrierTeach(),
-  ()=>renderForecast(),
-  ()=>renderGrow(),
-  ()=>renderCumulative(),
-  ()=>renderCarriers(),
-  ()=>renderProducts(),
-  ()=>renderRetention(),
-  ()=>renderValue(),
-  ()=>renderDownline(),
-  ()=>buildMetricChips(),
-  ()=>renderComparison(),
-  ()=>renderProjections(),
-  ()=>renderGoals(),
-  ()=>renderSeason(),
-  ()=>renderExpenses(),
-  ()=>renderTaxes(),
-  ()=>renderMonthSummary(),
-  ()=>renderCheck(),
-  ()=>renderYearEnd(),
-  ()=>renderRates(),
-  ()=>renderCbWatch(),
-  ()=>renderPayCal(),
-  ()=>renderReferrals(),
-  ()=>renderSwitches(),
-  ()=>renderDisputes(),
-  ()=>renderScorecard(),
-  ()=>renderReady(),
-  ()=>renderT65(),
-  ()=>renderReviews(),
-  ()=>renderPlan(),
-  ()=>renderProspects(),
-  ()=>renderTouch(),
-  ()=>renderApps(),
-  ()=>renderLists(),
-  ()=>renderNewClients(),
-  ()=>renderSoa(),
-  ()=>renderAgenda(),
-  ()=>renderCashflow(),
-  ()=>renderConvention(),
-  ()=>renderClients(),
-  ()=>renderAudit(),
-  ()=>renderPolicies(DATA.all_years),
-  ()=>renderReclassNotes(),
-  ()=>ensureChartTools()
+  ['overview',()=>renderOverviewTrend()],
+  ['overview',()=>renderLifetime()],
+  ['overview',()=>renderYearTable()],
+  ['newbusiness',()=>renderNewBusiness()],
+  ['residuals',()=>renderResidual()],
+  ['bonuses',()=>renderBonuses()],
+  ['chargebacks',()=>renderChargebacks()],
+  ['review',()=>renderReview()],
+  ['followups',()=>renderFollowups()],
+  ['review',()=>renderCarrierTeach()],
+  ['forecast',()=>renderForecast()],
+  ['grow',()=>renderGrow()],
+  ['cumulative',()=>renderCumulative()],
+  ['carriers',()=>renderCarriers()],
+  ['products',()=>renderProducts()],
+  ['retention',()=>renderRetention()],
+  ['value',()=>renderValue()],
+  ['downline',()=>renderDownline()],
+  ['compare',()=>buildMetricChips()],
+  ['compare',()=>renderComparison()],
+  ['projections',()=>renderProjections()],
+  ['goals',()=>renderGoals()],
+  ['season',()=>renderSeason()],
+  ['expenses',()=>renderExpenses()],
+  ['taxes',()=>renderTaxes()],
+  ['month',()=>renderMonthSummary()],
+  ['check',()=>renderCheck()],
+  ['yearend',()=>renderYearEnd()],
+  ['rates',()=>renderRates()],
+  ['watch',()=>renderCbWatch()],
+  ['paycal',()=>renderPayCal()],
+  ['referrals',()=>renderReferrals()],
+  ['switches',()=>renderSwitches()],
+  ['disputes',()=>renderDisputes()],
+  ['scorecard',()=>renderScorecard()],
+  ['ready',()=>renderReady()],
+  ['t65',()=>renderT65()],
+  ['reviews',()=>renderReviews()],
+  ['plan',()=>renderPlan()],
+  ['prospects',()=>renderProspects()],
+  ['touch',()=>renderTouch()],
+  ['apps',()=>renderApps()],
+  ['lists',()=>renderLists()],
+  ['newclients',()=>renderNewClients()],
+  ['soa',()=>renderSoa()],
+  ['agenda',()=>renderAgenda()],
+  ['cashflow',()=>renderCashflow()],
+  ['convention',()=>renderConvention()],
+  ['clients',()=>renderClients()],
+  ['audit',()=>renderAudit()],
+  ['policies',()=>renderPolicies(DATA.all_years)],
+  ['*',()=>renderReclassNotes()],
+  ['*',()=>ensureChartTools()]
 ];
 var _viewQ=[], _viewT=null;
-function viewsReady(){
-  if(_viewT){clearTimeout(_viewT);_viewT=null;}
-  while(_viewQ.length){ const f=_viewQ.shift(); try{f();}catch(e){console.error(e);} }
+function viewStep(s){ try{ s[1](); }catch(e){ console.error(e); } }
+function viewReady(v){
+  const now=_viewQ.filter(s=>s[0]===v); if(!now.length) return;
+  _viewQ=_viewQ.filter(s=>s[0]!==v); now.forEach(viewStep); _viewQ.filter(s=>s[0]==='*').forEach(viewStep);
 }
 function drainViews(){
   _viewT=null; const t0=performance.now();
-  while(_viewQ.length&&performance.now()-t0<12){ const f=_viewQ.shift(); try{f();}catch(e){console.error(e);} }
+  while(_viewQ.length&&performance.now()-t0<12)viewStep(_viewQ.shift());
   if(_viewQ.length)_viewT=setTimeout(drainViews,0);
 }
 function queueViews(){
   if(_viewT){clearTimeout(_viewT);_viewT=null;}
   _viewQ=VIEW_STEPS.slice();
-  const home=document.getElementById('view-welcome');
-  if(home&&home.classList.contains('active'))_viewT=setTimeout(drainViews,0);
-  else viewsReady();
+  const on=document.querySelector('.view.active'); if(on) viewReady(on.id.slice(5));
+  _viewT=setTimeout(drainViews,0);
 }
-['pointerdown','keydown','touchstart'].forEach(t=>document.addEventListener(t,viewsReady,{capture:true,passive:true}));
 // Add a hover "download PNG" button to every chart so an agent can drop any graph
 // straight into an email or report. One button per chart-wrap, created once.
 function ensureChartTools(){
@@ -7213,7 +7310,7 @@ function chgHeadline(m){
 }
 // "What changed" has its own address: #/changes (the latest finished month) or #/changes/2026-10.
 function chgRoute(key){ const C=DATA&&DATA.changes; return '#/changes'+(key&&!(C&&key===C.default_key)?'/'+key:''); }
-function openChanges(key){viewsReady();
+function openChanges(key){viewReady('overview');
   const C=DATA&&DATA.changes, months=(C&&C.months)||[];
   const was=_routing; _routing=true;
   try{ if(!$('#view-overview').classList.contains('active')) gotoView('overview'); } finally{ _routing=was; }
@@ -7361,7 +7458,7 @@ function renderHubs(){
   if(!DATA) return;
   const Y=(DATA.years||[]).slice(-1)[0]||{};
   const V=DATA.value||{}, R=((DATA.retention||{}).totals)||{}, C=DATA.clients||{}, DT=((DATA.disputes||{}).totals)||{};
-  const XT=Y.year&&typeof yeExpenses==='function'?yeExpenses(Y.year):{total:0};
+  const XT=Y.year?coTogether(Y.year):{total:0};
   const m=v=>(v===undefined||v===null||isNaN(v))?'—':fmt0(v);
   const n=v=>(v===undefined||v===null)?'—':v;
   const pct=v=>(v===undefined||v===null||isNaN(v))?'—':Math.round(v*100)+'%';
@@ -7417,7 +7514,7 @@ function renderWelcome(){
     set('welMoney', [
       taxDueCard()||{t:'Estimate your taxes', d:'See what to set aside on your 1099 income before quarterly payments sneak up.', view:'taxes', ic:'$'},
       {t:'Set your first goal', d:'Pick a net-paid target and watch your pace toward it.', view:'goals', ic:'&#9678;'},
-      {t:'Track your expenses', d:'Leads, E&O, CRM — see your true net after the cost to write.', view:'expenses', ic:'&#9662;'},
+      {t:'Track your expenses', d:'Log a drive or a cost in one line, and see your true net after the cost to write.', view:'expenses', ic:'&#9662;'},
     ].map(card).join(''));
     welMore([]);
     set('welKpis', [
@@ -7539,7 +7636,7 @@ function applyMaturityNotes(){
     ? `<b>Preliminary.</b> Retention stabilizes once your policies have been through a full renewal cycle.`
     : "");
 }
-function gotoView(v){viewsReady();const a=document.querySelector(`#nav a[data-view="${v}"]`); if(a)a.click();}
+function gotoView(v){const a=document.querySelector(`#nav a[data-view="${v}"]`); if(a)a.click();}
 // Height of the sticky app bar, so in-page scrolls land below it instead of under it.
 function headerOffset(){const bar=document.querySelector('.appbar');return (bar?bar.offsetHeight:61)+14;}
 // Scroll a summary KPI's detail section into view with a brief highlight. scrollIntoView can't
@@ -7583,7 +7680,7 @@ const TOUR_STEPS=[
   {ic:'&#9873;',t:'Carrier disputes',b:'When you ask a carrier about pay that didn&rsquo;t come in or came in short, log it: the amount, the date, the case number. Each one comes up for a chase after two weeks of silence, the ones on a policy are checked against your later statements for the payment, and you see what you&rsquo;ve recovered and which carriers pay up. Under <b>Money &rsaquo; Pay</b>.',view:'disputes'},
   {ic:'&#8644;',t:'Plan changes',b:'When a client moves to a new policy (a new Medicare Advantage plan at AEP, a new carrier, Medicare Advantage to a Med Supp): the new initial commission or renewal, any chargeback on the old one, the residual a year before and after, and the like-plan changes paid as new that a carrier may adjust. Under <b>Clients</b> in the menu.',view:'switches'},
   {ic:'&#9741;',t:'Referrals &amp; households',b:'Note who referred a client and who lives together, and see what referrals earn you, who to thank, who to ask next, and the lines one person in a household has with you that another doesn&rsquo;t. Under <b>Clients</b> in the menu.',view:'referrals'},
-  {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
+  {ic:'&#9906;',t:'Find anything fast',b:'Tap <b>Search</b> (or press <b>Ctrl&nbsp;K</b>, &#8984;K on a Mac) to find a client by name, phone number, policy number, carrier or product &mdash; typos are fine &mdash; or jump to any view or action. The <b>book selector</b> up top switches between your personal, LLC, or combined books. <b>Export</b> hands you a ZIP: the whole workbook plus a workbook for each client.'},
   {ic:'&#9989;',t:'You’re set',b:'That’s the tour. Upload a statement to get started &mdash; then the <b>Getting started</b> checklist on Home walks you through the rest. Reopen this tour anytime with the <b>?</b> button. Happy selling!'},
 ];
 let _tourI=0;
@@ -7769,15 +7866,17 @@ function renderExpenses(){
   if(charts.exp){charts.exp.destroy();delete charts.exp;}
   const E=DATA.expenses||{config:{},current_year:(DATA.all_years||[]).slice(-1)[0]};
   const years=E.years||DATA.all_years||[];
-  if(EXP_YEAR==null||!years.includes(EXP_YEAR)) EXP_YEAR=E.current_year;
+  // January before its first statement: a year with a drive or a cost in it is the one to open on
+  if(EXP_YEAR==null||!years.includes(EXP_YEAR)){ const now=Number(isoToday().slice(0,4)); EXP_YEAR=years.includes(now)&&coData().items.some(x=>x.d.startsWith(now+'-'))?now:E.current_year; }
   const sel=$('#expYear');
   sel.innerHTML=years.map(y=>`<option value="${y}"${y===EXP_YEAR?' selected':''}>${y}</option>`).join('');
   sel.onchange=()=>{EXP_YEAR=Number(sel.value);renderExpenses();};
   const year=EXP_YEAR;
   const cfg=expensesSaved();
   const exp=cfg[year]||{};
+  coDraw();
   EXP_CATS.forEach(([k])=>{const el=$('#exp_'+k); if(document.activeElement!==el) el.value=exp[k]?exp[k]:'';});
-  const totalExp=EXP_CATS.reduce((s,[k])=>s+(Number(exp[k])||0),0);
+  const T=coTogether(year), totalExp=T.total;   // the year's totals below and the log of drives and costs
   const yr=(DATA.years||[]).find(y=>y.year===year)||{net:0};
   const grossNet=yr.net||0;
   const enroll=(DATA.series||[]).filter(s=>s.year===year).reduce((s,r)=>s+(r.enrollments||0),0);
@@ -7787,23 +7886,25 @@ function renderExpenses(){
   const margin=grossNet>0?trueNet/grossNet:null;
   const kp=[
     {l:'True net profit',v:fmt0(trueNet),s:`${fmt0(grossNet)} commissions − ${fmt0(totalExp)} costs`,gold:true},
-    {l:'Total expenses',v:fmt0(totalExp),s:margin!=null?`${Math.round((1-margin)*100)}% of commissions`:''},
+    {l:'Total expenses',v:fmt0(totalExp),s:[margin!=null?`${Math.round((1-margin)*100)}% of commissions`:'',T.deductible<T.total?`${fmt0(T.deductible)} counts on your taxes`:''].filter(Boolean).join(' · ')},
     {l:'Return per $1 spent',v:retPer!=null?('$'+retPer.toFixed(2)):'—',s:'commission earned per expense dollar'},
     {l:'Cost per application',v:cpa!=null?fmt0(cpa):'—',s:`${enroll} applications this year`}
   ];
   $('#expKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  const labels=['Net (kept)',...EXP_CATS.filter(([k])=>Number(exp[k])>0).map(([,l])=>l)];
-  const data=[Math.max(0,trueNet),...EXP_CATS.filter(([k])=>Number(exp[k])>0).map(([k])=>Number(exp[k]))];
-  const cols=['#2e7d5b',...EXP_CATS.filter(([k])=>Number(exp[k])>0).map((_,i)=>PALETTE[i%PALETTE.length])];
+  const labels=['Net (kept)',...T.rows.map(x=>x.label)];
+  const data=[Math.max(0,trueNet),...T.rows.map(x=>x.amount)];
+  const cols=['#2e7d5b',...T.rows.map((_,i)=>PALETTE[i%PALETTE.length])];
   charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,false)});
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
 const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',lists:'Call lists',newclients:'New clients',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+// "4 active · 0 lapsed · 4 no residual": a policy that never paid one is neither, and the three add up to the tile
+function cliPolLine(c){ const r=c.policies-c.active-c.lapsed; return `${c.active} active · ${c.lapsed} lapsed${r>0?` · ${r} no residual`:''}`; }
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
-function openClient(name,policy,from){viewsReady();
+function openClient(name,policy,from){viewReady('clients');
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
@@ -7815,9 +7916,10 @@ function openClient(name,policy,from){viewsReady();
   lsClientDraw(c.client);   // their labels, and the call lists they're on
   ncClientDraw(c.client);   // their first 90 days
   soClientDraw(c.client);   // their Scope of Appointment
+  coClientDraw(c.client);   // drives to them and costs for them
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
-    {l:'Policies',v:String(c.policies),s:`${c.active} active · ${c.lapsed} lapsed`},
+    {l:'Policies',v:String(c.policies),s:cliPolLine(c)},
     {l:'New business',v:fmt0(c.advances),s:'initial commissions'},
     {l:'Residual',v:fmt0(c.residual),s:c.chargebacks?`${fmt0(c.chargebacks)} charged back`:'recurring'}
   ];
@@ -8616,44 +8718,67 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&CM){ if(CM.ask) cmAsk(''); else cmClose(); } });
 // ================= CALL MODE end =================
 
-// ================= TAXES (1099 self-employed estimate, 2025) =================
-const TAX2025={ std:{single:15000,mfj:30000,hoh:22500}, ssBase:176100,
-  addlMedThresh:{single:200000,mfj:250000,hoh:200000},
-  brackets:{ single:[[0,.10],[11925,.12],[48475,.22],[103350,.24],[197300,.32],[250525,.35],[626350,.37]],
-    mfj:[[0,.10],[23850,.12],[96950,.22],[206700,.24],[394600,.32],[501050,.35],[751600,.37]],
-    hoh:[[0,.10],[17000,.12],[64850,.22],[103350,.24],[197300,.32],[250500,.35],[626350,.37]] } };
-function bracketTax(t,status){const b=TAX2025.brackets[status]||TAX2025.brackets.single;let tax=0;
-  for(let i=0;i<b.length;i++){const lo=b[i][0],hi=i+1<b.length?b[i+1][0]:Infinity;if(t>lo)tax+=(Math.min(t,hi)-lo)*b[i][1];else break;}return tax;}
+// ================= TAXES (1099 self-employed estimate) =================
+// ================= TAX FIGURES =================
+// The federal figures of each tax year, from the IRS and Social Security themselves (test/taxes.test.js checks them
+// against the tax each table prints at every step). TO DO EVERY NOVEMBER: the next year's, in Roost and HiStak.
+//   2025: Rev. Proc. 2024-40, the standard deduction as raised by the One Big Beautiful Bill (Rev. Proc. 2025-32)
+//   2026: Rev. Proc. 2025-32, Social Security's wage base $184,500, Notice 2025-67
+//   2027: Rev. Proc. 2026-35, Social Security's wage base $192,300, Notice 2026-66
+// from: the taxable income each rate starts at. sep: the most that can go into a SEP-IRA or Solo 401(k) (section 415(c)).
+// qbiMin/qbiFrom: the least the QBI deduction is, and the income from the business it takes.
+const TAX_RATES=[.10,.12,.22,.24,.32,.35,.37], TAX_YEARS={
+  2025:{std:{single:15750,mfj:31500,hoh:23625}, ssBase:176100, sep:70000, qbiMin:0, qbiFrom:0, from:{
+    single:[0,11925,48475,103350,197300,250525,626350], mfj:[0,23850,96950,206700,394600,501050,751600], hoh:[0,17000,64850,103350,197300,250500,626350]}},
+  2026:{std:{single:16100,mfj:32200,hoh:24150}, ssBase:184500, sep:72000, qbiMin:400, qbiFrom:1000, from:{
+    single:[0,12400,50400,105700,201775,256225,640600], mfj:[0,24800,100800,211400,403550,512450,768700], hoh:[0,17700,67450,105700,201750,256200,640600]}},
+  2027:{std:{single:16600,mfj:33200,hoh:24925}, ssBase:192300, sep:75000, qbiMin:415, qbiFrom:1030, from:{
+    single:[0,12800,52025,109125,208325,264550,661375], mfj:[0,25600,104050,218250,416650,529100,793650], hoh:[0,18250,69650,109100,208300,264550,661350]}}};
+const TAX_MED_FROM={single:200000,mfj:250000,hoh:200000};   // the 0.9% on top of Medicare; fixed by law, not indexed
+// The figures for a tax year; a year without its own yet has the nearest one's (.year says which).
+function taxFigures(year){
+  const ys=Object.keys(TAX_YEARS).map(Number), y=ys.filter(x=>x<=(Number(year)||new Date().getFullYear())).pop()||ys[0];
+  return Object.assign({year:y},TAX_YEARS[y]);
+}
+function taxFiguresNote(year){
+  const F=taxFigures(year);
+  return F.year===Number(year)||!Number(year)?`Figures are the IRS's own for ${F.year}: brackets, standard deduction (${fmt0(F.std.single)} single, ${fmt0(F.std.mfj)} married) and the Social Security wage base (${fmt0(F.ssBase)}).`
+    :`Figures are the IRS's for ${F.year}, the nearest to ${Number(year)} it has here; each year's are a little different.`;
+}
+function bracketTax(t,status,year){const b=taxFigures(year).from, from=b[status]||b.single; let tax=0;
+  for(let i=0;i<from.length&&t>from[i];i++) tax+=(Math.min(t,from[i+1]||Infinity)-from[i])*TAX_RATES[i]; return tax;}
+// inp.year: the tax year; without it, this year's.
 function calcTax(inp){
+  const F=taxFigures(inp.year), of=m=>m[inp.status]||m.single;
   const netProfit=Math.max(0,(inp.income||0)-(inp.expenses||0));
   let seOrPayroll=0,halfSE=0,qbiIncome=0,indIncome=0,seWages=0;
   if(inp.entity==='scorp'){
     const sal=Math.max(0,Math.min(inp.salary||0,netProfit));
-    const payroll=Math.min(sal,TAX2025.ssBase)*0.124+sal*0.029;
+    const payroll=Math.min(sal,F.ssBase)*0.124+sal*0.029;
     const dist=Math.max(0,netProfit-sal-payroll/2);
     seOrPayroll=payroll; qbiIncome=dist; indIncome=sal+dist; seWages=sal;
   }else{
     const seBase=netProfit*0.9235;
-    seOrPayroll=Math.min(seBase,TAX2025.ssBase)*0.124+seBase*0.029;
+    seOrPayroll=Math.min(seBase,F.ssBase)*0.124+seBase*0.029;
     halfSE=seOrPayroll/2; qbiIncome=Math.max(0,netProfit-halfSE); indIncome=netProfit; seWages=seBase;
   }
   const agi=Math.max(0,indIncome-halfSE+(inp.other||0)-(inp.retire||0));
-  const std=TAX2025.std[inp.status]||TAX2025.std.single;
+  const std=of(F.std);
   const tbq=Math.max(0,agi-std);
-  const qbi=Math.min(0.20*qbiIncome,0.20*tbq);
+  const least=F.qbiMin&&qbiIncome>=F.qbiFrom?F.qbiMin:0;
+  const qbi=Math.min(tbq,Math.max(least,Math.min(0.20*qbiIncome,0.20*tbq)));
   const taxable=Math.max(0,tbq-qbi);
-  const fed=bracketTax(taxable,inp.status);
-  const addlMed=Math.max(0,(seWages+(inp.other||0))-(TAX2025.addlMedThresh[inp.status]||TAX2025.addlMedThresh.single))*0.009;
+  const fed=bracketTax(taxable,inp.status,F.year);
+  const addlMed=Math.max(0,(seWages+(inp.other||0))-of(TAX_MED_FROM))*0.009;
   const state=Math.max(0,agi-std)*((inp.stateRate||0)/100);
   const total=seOrPayroll+fed+state+addlMed;
   return {netProfit,seOrPayroll,halfSE,qbi,agi,taxable,fed,state,addlMed,total};
 }
+// ================= TAX FIGURES end =================
 function taxDefaults(){
   const yrs=DATA.years||[],cur=yrs[yrs.length-1]||{},proj=DATA.projections||{};
   const income=Math.round(proj.net_annual||cur.net||0);
-  const E=expensesSaved();
-  const eobj=E[(DATA.expenses&&DATA.expenses.current_year)]||{};
-  const expenses=Object.values(eobj).reduce((s,v)=>s+(Number(v)||0),0);
+  const expenses=Math.round(coTogether(DATA.expenses&&DATA.expenses.current_year).deductible);   // half of the meals, the miles at the IRS rate
   return {income,expenses};
 }
 let _taxInit=false;
@@ -8671,7 +8796,7 @@ function renderTaxes(){
 }
 function taxCompute(e){
   if(charts.tax){charts.tax.destroy();delete charts.tax;}
-  const inp={status:$('#taxStatus').value, entity:$('#taxEntity').value,
+  const inp={year:Number($('#taxYear').value)||0, status:$('#taxStatus').value, entity:$('#taxEntity').value,
     income:Number($('#taxIncome').value)||0, expenses:Number($('#taxExpenses').value)||0,
     other:Number($('#taxOther').value)||0, retire:Number($('#taxRetire').value)||0,
     stateRate:Number($('#taxState').value)||0, salary:Number($('#taxSalary').value)||0,
@@ -8684,6 +8809,7 @@ function taxCompute(e){
     if(e.type==='input'||JSON.stringify(taxSaved()[f])!==JSON.stringify(inp[f])) taxTyped(tid,blank?0:inp[f]);
     if(blank&&e.type==='change'){ setTimeout(()=>{ taxFill(); taxCompute(); },0); }
     taxFollowNote(taxSaved(),taxDefaults()); }
+  $('#taxFigures').textContent=taxFiguresNote(inp.year);
   const r=calcTax(inp);
   const eff=r.netProfit?Math.round(r.total/r.netProfit*100):0;
   const setAside=Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1);
@@ -8774,7 +8900,7 @@ function taxCompute(e){
     +card('Self-employed health insurance',`Your health premiums are deductible above the line &mdash; don't leave that on the table.`);
   $('#taxTips2').innerHTML='<h3>&#128161; Optimize</h3>'
     +card('You get the 20% QBI deduction',`Insurance agents aren't a "specified service" business, so the 20% qualified-business-income deduction applies at any income level. It's built into the estimate above.`)
-    +card('Fund a retirement plan',`A SEP-IRA (up to ~25% of net self-employment, ~$70k for 2025) or Solo 401(k) cuts your taxable income dollar-for-dollar &mdash; one of the biggest levers you have.`)
+    +card('Fund a retirement plan',`A SEP-IRA (about 25% of what you net, at most ${fmt0(taxFigures(inp.year).sep)} for ${taxFigures(inp.year).year}) or Solo 401(k) cuts your taxable income dollar-for-dollar &mdash; one of the biggest levers you have.`)
     +card('Consider an S-corp',`Once net profit clears ~$80&ndash;100k, an S-corp election can save thousands by moving profit above a reasonable salary out of the 15.3% SE tax. Toggle "How you're paid" above to see your number.`)
     +card('Separate business banking',`A dedicated business account and clean books protect your deductions in an audit and make the S-corp path painless.`);
 }
@@ -9187,7 +9313,8 @@ document.addEventListener('click',e=>{
 // The rows the Clients table shows (search applied) — also what its CSV download contains.
 function filteredClients(){
   const q=(($('#cliSearch')||{}).value||'').trim().toLowerCase();
-  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
+  const tel=new Set(telMatches(q).map(m=>m.client));
+  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||tel.has(c.client)||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
     +' '+(c.detail||[]).map(p=>p.policy+' '+p.product).join(' ')).toLowerCase().includes(q));
 }
 function renderClients(){
@@ -9441,7 +9568,7 @@ function monNoPay(r){ return r.no_pay_reason==='below_minimum'?'No check: under 
 function monParts(m){ return MON_PARTS.filter(([k])=>k!=='other'&&k!=='bonus'||Math.abs(m.totals[k])>=0.005||Math.abs(m.ytd[k])>=0.005); }
 function monYtdLabel(m){ const a=Number(m.ytd.from_key.slice(5,7)), b=Number(m.key.slice(5,7));
   return a===b?MONTHS[b-1]+' '+m.year:`${MONTHS[a-1]}&ndash;${MONTHS[b-1]} ${m.year}`; }
-function openMonth(key){viewsReady();
+function openMonth(key){viewReady('month');
   const was=_routing; _routing=true;
   try{ if(!$('#view-month').classList.contains('active')) gotoView('month'); } finally{ _routing=was; }
   renderMonthSummary(key||monDefaultKey());
@@ -9551,7 +9678,7 @@ const YE_ALL='__all__';       // one 1099 for everything, from an agency or FMO
 function yeYears(){ return (DATA&&DATA.tax_years&&DATA.tax_years.years)||[]; }
 function yeDefaultYear(){ const T=DATA&&DATA.tax_years; return (T&&T.default_year)||null; }
 function yeRoute(y){ return '#/yearend'+(y&&y!==yeDefaultYear()?'/'+y:''); }
-function openYearEnd(y){viewsReady();
+function openYearEnd(y){viewReady('yearend');
   const was=_routing; _routing=true;
   try{ if(!$('#view-yearend').classList.contains('active')) gotoView('yearend'); } finally{ _routing=was; }
   renderYearEnd(y?Number(y):yeDefaultYear());
@@ -9617,9 +9744,9 @@ function yeParts(Y){
     .filter(([k])=>k==='advances'||k==='residual'||k==='chargebacks'||Math.abs(T[k])>=0.005);
 }
 function yeExpenses(year){
-  const E=expensesSaved();
-  const o=E[year]||{}, items=Object.entries(o).filter(([,v])=>Number(v)).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),Number(v)]);
-  return {items,total:Math.round(items.reduce((s,x)=>s+x[1],0)*100)/100};
+  // what's deductible: the miles at the IRS rate, half of the meals (Costs.together)
+  const T=coTogether(year), y=coYear(year), items=T.rows.map(x=>[x.k==='miles'?`Driving, ${Costs.fmtMiles(y.miles)} at the IRS rate`:x.k==='meals'?`Meals, half of ${fmt(x.amount)}`:x.label,x.deductible]);
+  return {items,total:T.deductible};
 }
 // ================= ESTIMATED TAX: the four 1040-ES payments, from what you actually earned =================
 // Y.est_periods (aggregate.js) has what was earned in each IRS period (Jan–Mar, Apr–May, Jun–Aug, Sep–Dec),
@@ -9674,7 +9801,7 @@ function estPlan(Y,inp,paid,expenses,today){
     const v=paid[p.n], got=v!=null&&v!==''&&isFinite(Number(v))?Math.round(Number(v)*100)/100:null;
     const o=Object.assign({},p,{covers:EST_COVERS[p.n-1],paid:got,target:null,suggested:null,fed:null,state:null,catchup:0});
     if(p.status!=='ahead'){
-      const m=p.months_so_far||p.months, t=estTaxOn(inp,m>0?p.income_to_date*12/m:0,expenses);
+      const m=p.months_so_far||p.months, t=estTaxOn(Object.assign({},inp,{year:Y.year}),m>0?p.income_to_date*12/m:0,expenses);
       const tf=t.fed*p.n/4, ts=t.state*p.n/4, target=tf+ts, sug=Math.max(0,Math.round(target-paidBefore));
       o.target=Math.round(target); o.suggested=sug;
       o.fed=target>0?Math.round(sug*tf/target):0; o.state=sug-o.fed;
@@ -10086,7 +10213,7 @@ function exportCheckCsv(){
   const csv=toCsv(['Carrier','Client','Policy','Product','Line of business','What','Should have paid','Paid','Short','Last paid','Due','Why'],checkCsvRows(rows));
   return saveTextFile(`roost-carrier-check-${C.as_of||isoToday()}.csv`,csv,'text/csv');
 }
-function openCheck(carrier){viewsReady();
+function openCheck(carrier){viewReady('check');
   const was=_routing; _routing=true;
   try{ if(!$('#view-check').classList.contains('active')) gotoView('check'); } finally{ _routing=was; }
   const C=chkData();
@@ -12655,7 +12782,7 @@ function saveSeaTarget(key,t){
     .then(r=>{ if(r.ok) try{ localStorage.removeItem('roostSeasonTargets'); }catch(e){} }).catch(()=>{}),400);
 }
 function seaRoute(key){ return '#/season'+(key?'/'+encodeURIComponent(key):''); }
-function openSeason(key){viewsReady();
+function openSeason(key){viewReady('season');
   const was=_routing; _routing=true;
   try{ if(!$('#view-season').classList.contains('active')) gotoView('season'); } finally{ _routing=was; }
   renderSeason(key?String(key).toLowerCase():null);
@@ -13343,6 +13470,22 @@ function tcReachAny(name){
   const nm=titleize(name);
   return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}, ${esc(r.phone_fmt)}">Call</a><span class="tc-num">${esc(r.phone_fmt)}</span></span>`;
 }
+// ---- Who's calling: a phone number typed or pasted into Search finds the client it belongs to ----
+// "303 555 0142", "+1 (303) 555-0142", or its last digits (four or more); '' when it isn't one
+function telDigits(q){ const s=String(q||'').trim(); if(!/^\+?[\d\s().\-\u2010-\u2013]{4,22}$/.test(s)) return ''; let d=s.replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1); return d.length>=4&&d.length<=10?d:''; }
+// The clients (names) whose number that is: the whole number, else one ending that way, else one starting that way
+function telMatches(q){
+  const d=telDigits(q); if(!d) return [];
+  const how=p=>p===d?3:p.endsWith(d)?2:p.startsWith(d)?1:0;
+  return Object.entries(tcData().reach||{}).map(([client,r])=>({client,s:how(r.phone||''),fmt:r.phone_fmt})).filter(x=>x.s).sort((a,b)=>b.s-a.s||(a.client<b.client?-1:1));
+}
+// What Search shows for one: who it is, or for a whole number nobody has, a to-do to call it back
+function telItems(q,list){
+  const hits=telMatches(q).map(m=>({m,c:list.find(c=>c.client===m.client)})).filter(x=>x.c).slice(0,8);
+  if(hits.length) return [{sec:'Phone number'}].concat(hits.map(({m,c})=>Object.assign(cmdkClientItem({c,pol:null,by:'phone'}),{tel:m.fmt})));
+  const d=telDigits(q), f=tcPhoneFmt(d);
+  return f&&!/^[01]/.test(d)?[{sec:'Phone number'},{type:'action',label:`No client has ${f}. New to-do: call back`,ic:'&#9742;&#65038;',sub:'to-do',run:()=>tdOpen({text:`Call ${f} back today`})}]:[];
+}
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
   const c=(tcData().clients||[]).find(x=>x.client===name);
@@ -13455,12 +13598,13 @@ function tcPreviewHtml(P){
 }
 function tcOpenPaste(){
   _tcPaste=null; const card=$('#tcPasteCard'); if(!card) return;
-  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay('');
+  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay(''); $('#tcCtBtn').hidden=!ctCan(); $('#tcCtPick').hidden=!ctCan()||typeof window.__contacts==='function'; $('#tcCtFile').value=''; card.classList.remove('ct-found');
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>{ const t=$('#tcPasteIn'); if(t) t.focus(); },30);
+  setTimeout(()=>{ const t=ctCan()?$('#tcCtBtn'):$('#tcPasteIn'); if(t) t.focus(); },30);
 }
 function tcClosePaste(){ _tcPaste=null; const c=$('#tcPasteCard'); if(c) c.hidden=true; const t=$('#tcPasteIn'); if(t) t.value=''; tcPasteSay(''); }
 function tcCheckPaste(){
+  $('#tcPasteCard').classList.remove('ct-found');
   const text=$('#tcPasteIn').value;
   if(!text.trim()){ tcPasteSay('Paste the names and birthdays first.',true); $('#tcPasteIn').focus(); return; }
   _tcPaste=tcParseList(text,tcData());
@@ -13471,12 +13615,137 @@ function tcCheckPaste(){
 }
 async function tcSavePaste(){
   const P=_tcPaste; if(!P) return;
-  const keep=P.rows.filter(r=>r.st==='add'||r.st==='change'); if(!keep.length) return;
+  const keep=P.rows.filter(r=>(r.st==='add'||r.st==='change')&&!r.off); if(!keep.length) return;
   // only what a line has is sent (a line with a number alone keeps the birthday on file); Undo puts each back
   const one=(r,b,p)=>{ const x={id:r.cid}; if(r.b) x.b=b; if(r.p) x.p=p; return x; };
   const list=keep.map(r=>one(r,r.b,r.p)), undo=keep.map(r=>one(r,r.prev||'',r.prevP||''));
   const j=await tcPost({action:'birthdays',list},`${tcPvWhat(P)} saved.`.replace(/^./,c=>c.toUpperCase()),()=>tcPost({action:'birthdays',list:undo},'Undone.'),m=>tcPasteSay(m,true));
   if(j) tcClosePaste();
+}
+
+// ---- the same from your own contacts, or a contacts file (Google, iPhone, Outlook): matched here on the page, and only
+// what's saved for a client leaves it. Fills in what's missing; a number or birthday already on file stays as it is. ----
+function ctBday(s){
+  const t=String(s||'').trim(), x=/^(?:\d{4}|--?)-?(\d{2})-?(\d{2})(?!\d)/.exec(t);
+  if(x) return tcMDok(+x[1],+x[2])?x[1]+'-'+x[2]:null;
+  return tcParseDate(t).b;
+}
+// A person as the sources give them -> {name, tels:[10 digits, a mobile first], b:'MM-DD' or null}.
+function ctPerson(name,tels,b){
+  const t=(tels||[]).map(x=>({d:tcPhoneDigits(x.t),m:!!x.m})).filter(x=>x.d).sort((a,c)=>c.m-a.m).map(x=>x.d);
+  return {name:tcTidyName(name||''),tels:[...new Set(t)],b:b?ctBday(b):null};
+}
+function ctQp(s){ // quoted-printable, as older Android phones write it, in UTF-8
+  const by=[]; const t=s.replace(/=\r?\n/g,'');
+  for(let i=0;i<t.length;i++){ if(t[i]==='='&&/^[0-9A-F]{2}$/i.test(t.substr(i+1,2))){ by.push(parseInt(t.substr(i+1,2),16)); i+=2; } else by.push(...new TextEncoder().encode(t[i])); }
+  return new TextDecoder().decode(new Uint8Array(by));
+}
+function ctVcf(text){
+  const out=[]; let c=null;
+  const lines=String(text).replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').replace(/(ENCODING=QUOTED-PRINTABLE[^\n]*)((?:=\n[^\n]*)+)/gi,m=>m.replace(/=\n/g,'')).split('\n');
+  for(const l of lines){
+    const i=l.indexOf(':'); if(i<0) continue;
+    const head=l.slice(0,i).toUpperCase().split(';'), k=head[0].replace(/^[^.]*\./,''); let v=l.slice(i+1);
+    if(k==='BEGIN'){ c={fn:'',n:'',tels:[],b:''}; continue; }
+    if(!c) continue;
+    if(k==='END'){ out.push(ctPerson(c.fn||c.n,c.tels,c.b)); c=null; continue; }
+    if(head.some(h=>h.includes('QUOTED-PRINTABLE'))) v=ctQp(v);
+    const un=x=>x.replace(/\\n/gi,' ').replace(/\\(.)/g,'$1').trim();
+    if(k==='FN') c.fn=un(v);
+    else if(k==='N'){ const p=v.split(/(?<!\\);/).map(un); c.n=[p[1],p[2],p[0]].filter(Boolean).join(' '); }
+    else if(k==='TEL') c.tels.push({t:un(v).replace(/^tel:/i,''),m:/CELL|MOBILE|IPHONE/.test(head.slice(1).join(';'))});
+    else if(k==='BDAY') c.b=un(v);
+  }
+  return out;
+}
+function ctCells(text){
+  const rows=[], first=text.slice(0,(text.indexOf('\n')+1)||text.length), sep=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  let r=[], v='', q=false;
+  for(let i=0;i<text.length;i++){ const ch=text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ v+='"'; i++; } else q=false; } else v+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===sep){ r.push(v); v=''; }
+    else if(ch==='\n'){ r.push(v); rows.push(r); r=[]; v=''; }
+    else if(ch!=='\r') v+=ch; }
+  if(v||r.length){ r.push(v); rows.push(r); }
+  return rows;
+}
+// A spreadsheet of contacts, by its column names; null when it isn't one (then it's read as a pasted list).
+function ctCsv(text){
+  const rows=ctCells(String(text)), H=(rows[0]||[]).map(h=>h.trim().toLowerCase()), at=re=>H.findIndex(h=>re.test(h));
+  const full=at(/^(full |display |client |file as)?name$|^(client|contact|file as|member)$/), gi=at(/^(first|given)[ _]?name$/), mi=at(/^(middle|additional)[ _]?name$/), fa=at(/^(last|family)[ _]?name$|^surname$/);
+  const tel=H.map((h,i)=>/phone|mobile|cell|^tel/.test(h)&&!/type|label|ext|fax|pager|telex|tty/.test(h)?i:-1).filter(i=>i>=0), bd=at(/birth|^dob$|^bday$/);
+  if(rows.length<2||(full<0&&(gi<0||fa<0))||(!tel.length&&bd<0)) return null;
+  const kind=i=>{ const x=/^(phone \d+)/.exec(H[i]), k=x?H.findIndex(h=>h.startsWith(x[1])&&/type|label/.test(h)):-1; return r=>/mobile|cell/.test(H[i])||(k>=0&&/mobile|cell/i.test(r[k]||'')); };
+  const mob=tel.map(kind);
+  return rows.slice(1).map(r=>ctPerson([gi,mi,fa].map(i=>i<0?'':r[i]||'').join(' ').trim()||(full<0?'':r[full]),
+    tel.flatMap((i,k)=>String(r[i]||'').split(':::').map(t=>({t:t.trim(),m:mob[k](r)}))),bd<0?'':r[bd])).filter(p=>p.name);
+}
+function ctRead(text){ return /BEGIN:VCARD/i.test(text)?ctVcf(text):ctCsv(text); }
+// The clients found among them, one row each: what would be added (add), what is there already (same), another number
+// than the one on file (kept), two contacts of that name with different numbers (many). Contacts who aren't clients are only counted.
+function ctRows(people,D){
+  const ix=tcIndex(D.clients), by=new Map(); let none=0, many=0;
+  for(const p of people){
+    if(!p.tels.length&&!p.b) continue;
+    const f=tcFind(ix,p.name); if(!f.length){ none++; continue; }
+    if(f.length>1){ many++; continue; }
+    if(!by.has(f[0].id)) by.set(f[0].id,{c:f[0],ps:[]}); by.get(f[0].id).ps.push(p);
+  }
+  const rows=[];
+  for(const {c,ps} of by.values()){
+    const W=ps.filter(p=>p.tels.length), tels=W.length?W[0].tels.filter(t=>W.every(p=>p.tels.includes(t))):[], bs=[...new Set(ps.map(p=>p.b).filter(Boolean))];
+    const r={line:ps[0].name,name:ps[0].name,client:c.client,cid:c.id,prev:c.b||null,prevP:c.phone||null,b:null,p:null,st:'same'};
+    if(!c.b&&bs.length===1) r.b=bs[0];
+    if(!c.phone&&tels.length) r.p=tels[0];
+    if(r.b||r.p) r.st='add';
+    else if(!c.phone&&W.length||!c.b&&bs.length>1) r.st='many';
+    else if(c.phone&&W.length&&!W.some(p=>p.tels.includes(c.phone))){ r.st='kept'; }
+    rows.push(r);
+  }
+  rows.sort((a,b)=>a.client<b.client?-1:1);
+  const n=st=>rows.filter(r=>r.st===st).length;
+  return ctCount({ct:true,rows,none,add:n('add'),change:0,same:n('same'),kept:n('kept'),many:n('many')+many});
+}
+function ctCount(P){ const on=P.rows.filter(r=>r.st==='add'&&!r.off); P.bdays=on.filter(r=>r.b).length; P.phones=on.filter(r=>r.p).length; return P; }
+function ctHtml(P){
+  const bits=[P.add?`<b>${P.add}</b> ${P.add===1?'client':'clients'} to fill in. Untick anyone who only has the same name.`:'Nothing new for your clients in there.'], more=[];
+  if(P.same) more.push(`${P.same} already on file`);
+  if(P.kept) more.push(`${P.kept} with another number on file, left as it is`);
+  if(P.many) more.push(`${P.many} that could be more than one person, left out`);
+  if(P.none) more.push(`${P.none} ${P.none===1?'contact':'contacts'} not a client`);
+  const o={add:0,kept:1,many:2,same:3};
+  return {sum:bits.join('')+(more.length?` ${more.join(', ')}.`.replace(/^ ./,x=>x.toUpperCase()):''),
+    list:P.rows.slice().sort((a,b)=>o[a.st]-o[b.st]).slice(0,600).map(r=>`<li><span title="${esc(r.name)}">${esc(r.name)}</span><span class="tc-pv-cli">${titleize(r.client)}</span><b>${[r.b?tcMD(r.b):'',r.p?esc(tcPhoneFmt(r.p)):''].filter(Boolean).join(' &middot; ')||'&ndash;'}</b><span class="tc-pv-st">`
+      +(r.st==='add'?`<label class="ct-on"><input type="checkbox" data-ct="${esc(r.cid)}"${r.off?'':' checked'} aria-label="Save for ${titleize(r.client)}"> Save</label>`:esc({same:'Already on file',kept:'Another number on file',many:'More than one person'}[r.st]))+`</span></li>`).join('')};
+}
+function ctShow(people){
+  _tcPaste=ctRows(people,tcData()); const H=ctHtml(_tcPaste); $('#tcPasteCard').classList.add('ct-found');
+  $('#tcPvSum').innerHTML=H.sum; $('#tcPvList').innerHTML=H.list; ctSaveBtn(); $('#tcPreview').hidden=false; tcPasteSay('');
+  if($('#tcPreview').scrollIntoView) $('#tcPreview').scrollIntoView({block:'nearest'});
+}
+function ctSaveBtn(){ const P=ctCount(_tcPaste), sv=$('#tcPvSave'), w=tcPvWhat(P); sv.disabled=!w; sv.textContent=w?`Save ${w}`:'Nothing to save'; }
+// Straight from the contacts: Roost for Android reads them itself (__contacts), Chrome on a phone has you pick them one by one.
+function ctCan(){ return typeof window.__contacts==='function'||!!(navigator.contacts&&navigator.contacts.select&&window.isSecureContext); }
+async function ctPick(){
+  if(typeof window.__contacts==='function') return (await window.__contacts()).map(x=>ctPerson(x.name,x.tels,x.b));
+  return (await navigator.contacts.select(['name','tel'],{multiple:true})).map(x=>ctPerson((x.name||[])[0],(x.tel||[]).map(t=>({t})),''));
+}
+async function ctFromContacts(){
+  tcPasteSay('Reading your contacts…');
+  let l; try{ l=await ctPick(); }catch(e){ tcPasteSay(e&&e.say||'Your contacts couldn’t be read. A contacts file works too.',true); return; }
+  if(!l.length){ tcPasteSay(''); return; }
+  ctShow(l);
+}
+async function ctFromFile(f){
+  if(!f) return; if(f.size>30e6){ tcPasteSay('That file is too big for a list of contacts.',true); return; }
+  const by=new Uint8Array(await f.arrayBuffer()); let t;
+  if((by[0]===0xFF&&by[1]===0xFE)||(by[0]===0xFE&&by[1]===0xFF)) t=new TextDecoder(by[0]===0xFF?'utf-16le':'utf-16be').decode(by);
+  else try{ t=new TextDecoder('utf-8',{fatal:true}).decode(by); }catch(e){ t=new TextDecoder('windows-1252').decode(by); }
+  if(/\u0000/.test(t)){ tcPasteSay('Pick a .vcf or .csv file. From Excel, save the list as CSV first.',true); return; }
+  const l=ctRead(t.replace(/^\ufeff/,''));
+  if(l) return ctShow(l);
+  $('#tcPasteIn').value=t.slice(0,200000); tcCheckPaste();   // a plain list of names, birthdays and numbers
 }
 
 // ---- one client's birthday and phone number ----
@@ -13735,6 +14004,7 @@ function tcClick(e){
   const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
   const act=b.dataset.act, D=tcData();
   if(act==='paste') return tcOpenPaste();
+  if(act==='contacts') return ctFromContacts();
   if(act==='cancel-paste') return tcClosePaste();
   if(act==='save-paste') return tcSavePaste();
   if(act==='print') return printPage();
@@ -13756,6 +14026,8 @@ function tcClick(e){
 function tcChange(e){
   if(e.target.id==='tcWin'){ _tcWin=Number(e.target.value)||30; _tcAll=false; renderTouch(); return; }
   if(e.target.id==='tcMonth'){ tcFillDays(); return; }
+  if(e.target.id==='tcCtFile'){ ctFromFile(e.target.files[0]); return; }
+  if(e.target.dataset.ct){ const r=_tcPaste&&_tcPaste.rows.find(x=>x.cid===e.target.dataset.ct); if(r){ r.off=!e.target.checked; ctSaveBtn(); } return; }
   const s=e.target.closest('select[data-act]'); if(!s||!s.value) return;
   const D=tcData(), via=s.value; s.value='';
   if(s.dataset.act==='mark'){ const o=(D.upcoming||[]).find(x=>x.id===s.dataset.id); if(o) tcMark(o,via); return; }
@@ -13877,6 +14149,7 @@ function renderAgenda(){
 function agTake(d){
   if(!d||!DATA) return;
   if(d.todos) DATA.todos=d.todos;
+  if(d.costs) DATA.costs=d.costs;
   if(d.soa){ DATA.soa=d.soa; renderSoa(); soClientDraw(); }
   if(d.newclients){ DATA.newclients=d.newclients; renderNewClients(); }
   if(d.lists){ DATA.lists=d.lists; renderLists(); }
@@ -13973,7 +14246,7 @@ function agHomeHtml(D){
     +`<div class="ag-strip" role="group" aria-label="The next seven days">${agStripHtml(D,rows,7,true)}</div>`
     +`<ul class="ag-list">${items.map(i=>agRowHtml(i,all.indexOf(i))).join('')}</ul>`
     +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.</p>`:'')
-    +'<div class="td-btns rh-foot"><button type="button" class="btn ghost agh-new" data-td="new">+ To-do</button></div>';
+    +'<div class="td-btns rh-foot"><button type="button" class="btn ghost agh-new" data-td="new">+ To-do</button><button type="button" class="btn ghost" data-co="new">+ Drive or cost</button></div>';
 }
 function renderAgHome(){
   const box=$('#welAg'); if(!box) return;
@@ -14280,7 +14553,9 @@ async function saveImageFile(name,dataUrl){
   const a=document.createElement('a'); a.href=dataUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
 async function saveTextFile(name,text,mime){
-  const bytes=new TextEncoder().encode((mime==='text/calendar'?'':'\ufeff')+text);   // BOM: Excel then reads accented names correctly (not for a calendar file)
+  return saveBytesFile(name,new TextEncoder().encode((mime==='text/calendar'?'':'\ufeff')+text),mime);   // BOM: Excel then reads accented names correctly (not for a calendar file)
+}
+async function saveBytesFile(name,bytes,mime){
   // Roost Mobile and the Android app save through the host's downloads capability.
   if(window.claude&&typeof window.claude.use==='function'){
     let dl=null; try{ dl=await window.claude.use('downloads'); }catch(e){}
@@ -14401,7 +14676,7 @@ document.addEventListener('click',e=>{
 
 // ---- statement upload ----
 let _uploadPrevFocus=null;
-function openUpload(){ $('#uploadResults').innerHTML=''; const m=$('#uploadModal'); _uploadPrevFocus=document.activeElement; m.classList.add('open');
+function openUpload(){ $('#uploadResults').innerHTML=''; $('#dzShare').hidden=!(window.RoostAndroidInfo&&RoostAndroidInfo.statements); const m=$('#uploadModal'); _uploadPrevFocus=document.activeElement; m.classList.add('open');
   const x=m.querySelector('.modal-x'); if(x)setTimeout(()=>x.focus(),20); }
 function closeUpload(){ $('#uploadModal').classList.remove('open');
   if(_uploadPrevFocus&&_uploadPrevFocus.focus){try{_uploadPrevFocus.focus();}catch(e){}} _uploadPrevFocus=null; }
@@ -14535,6 +14810,7 @@ function cmdkCommands(){
     {type:'action',label:'New clients: the check-in calls of their first 90 days',ic:'&#9737;',run:()=>gotoView('newclients')},
     {type:'action',label:'Scope of Appointment: who has signed one, and who needs one',ic:'&#10003;',run:()=>gotoView('soa')},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
+    {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#43;',run:()=>coOpen({})},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
@@ -14658,14 +14934,14 @@ function cmdkResults(q){
   const gs=go.length?go[0].s:0;
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
-  return askItems(q).concat(gs>cs?B.concat(A):A.concat(B));
+  return telItems(q,list).concat(askItems(q)).concat(gs>cs?B.concat(A):A.concat(B));
 }
 function cmdkRowHtml(x,i){
   const sel=i===0;
   if(x.type.indexOf('ask')===0) return askItemHtml(x,{cls:sel?' sel':'',attrs:`id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}"`});
   if(x.type==='client'){
     const c=x.c, st=cliState(c), lp=c.last_paid, ref=DATA&&DATA.retention&&DATA.retention.latest_date;
-    const p=x.pol, why=p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+titleize(p.product):'')
+    const p=x.pol, why=x.tel?'Phone '+esc(x.tel)+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):''):p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+titleize(p.product):'')
       :c.policies+' polic'+(c.policies===1?'y':'ies')+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):'');
     return `<div class="cmdk-item cmdk-cli${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
       <span class="ic">&#9787;&#65038;</span><span class="cl-main"><span class="cl-name">${titleize(c.client)}</span><span class="cl-why">${why}</span></span>
@@ -14843,6 +15119,7 @@ function tdSync(){
   const D=document.getElementById('tdDate'), H=document.getElementById('tdTime'), R=document.getElementById('tdRepeat');
   if(D&&document.activeElement!==D) D.value=r.date; if(H&&document.activeElement!==H) H.value=r.time||'';
   if(R){ const v=r.repeat||''; if(![...R.options].some(o=>o.value===v)){ const o=document.createElement('option'); o.value=v; o.textContent=Todos.repeatLabel(v); R.appendChild(o); } R.value=v; }
+  const M=document.getElementById('tdRemRow'); if(M){ M.hidden=!r.time; if(r.time){ document.getElementById('tdRemAt').textContent=Todos.fmtTime(r.time); document.getElementById('tdRemHint').textContent=tdRemHint(); document.getElementById('tdRem').checked=tdRemOn(); } }
   return r;
 }
 function tdErr(m){ const e=document.getElementById('tdErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
@@ -14860,6 +15137,7 @@ function tdOpen(o){
     <div id="tdRead" aria-live="polite"></div>
     <div class="td-days" role="group" aria-label="The day"><button type="button" class="btn ghost" data-td="day" data-day="today">Today</button><button type="button" class="btn ghost" data-td="day" data-day="tomorrow">Tomorrow</button><button type="button" class="btn ghost" data-td="day" data-day="nextweek">Next week</button></div>
     <div class="td-more"><label><span>Day</span><input id="tdDate" type="date"></label><label><span>Time</span><input id="tdTime" type="time"></label><label><span>Repeat</span><select id="tdRepeat">${TD_REPEATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label></div>
+    <label class="td-rem" id="tdRemRow" hidden><input type="checkbox" id="tdRem"><span>Remind me at <b id="tdRemAt"></b><small id="tdRemHint"></small></span></label>
     <p class="td-err" id="tdErr" role="alert" hidden></p>
     <div class="td-acts">${it?'<button type="button" class="btn ghost" data-td="delete">Delete</button><button type="button" class="btn tonal" data-td="done" data-id="'+esc(it.id)+'">&#10003; Done</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Add to-do'}</button></div>
   </form>`;
@@ -14903,7 +15181,7 @@ async function tdPost(body,msg,undo){
 async function tdReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
-  agTake(d); tdClientDraw();
+  agTake(d); tdClientDraw(); tdDueDraw(); tdRemTick();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
   if(CM&&!CM.busy){ CM.note=cmNote(); cmRender(); }
 }
@@ -14949,6 +15227,62 @@ function tdCallHtml(name){
   const note=tdNoteOf(name), items=(tdData().items||[]).filter(t=>t.client===name).slice(0,3);
   return (note?`<p class="td-note"><b>Good to know</b> ${esc(note)}</p>`:'')+(items.length?`<ul class="td-list">${items.map(tdRowHtml).join('')}</ul>`:'');
 }
+// ---- reminded at its time ----
+// Off until it's turned on in the box, on this device only. The page says it while it is open; behind other windows a
+// computer's own notification does, without the client's name. Roost on Android has the phone do it, also with Roost
+// closed (window.RoostReminders, Reminders.kt). What was said is kept by to-do and time, so one moved is said again.
+const TD_LATE=3*36e5;
+let _tdDue=[], _tdSeen=null;
+function tdApp(){ return APP_TAG==='histak'?'HiStak':'Roost'; }
+function tdStore(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
+function tdRemOn(){ return tdStore('todoRemind')==='1'; }
+function tdRemBehind(){ return 'Notification' in window&&!/Android|iPhone|iPad/.test(navigator.userAgent); }
+function tdRemHint(){ return window.RoostReminders?`On this phone, also with ${tdApp()} closed.`:`On this device, while ${tdApp()} is open${tdRemBehind()&&Notification.permission!=='denied'?', also behind other windows':''}.`; }
+function tdRemKey(t){ return `${t.id}|${t.date}T${t.time}`; }
+function tdRemAt(t){ const d=t.date.split('-').map(Number), h=t.time.split(':').map(Number); return new Date(d[0],d[1]-1,d[2],h[0],h[1]).getTime(); }   // the clock here, as it was typed
+function tdRemSaid(){ try{ const o=JSON.parse(tdStore('todoReminded')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+async function tdRemSet(on){
+  const n=window.RoostReminders;
+  if(on&&n&&await n.ask()!=='ok'){ tdErr(`Your phone doesn’t let ${tdApp()} show notifications.`); const e=document.getElementById('tdErr'), b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.dataset.td='remset'; b.textContent='Open its settings'; if(e){ e.append(' ',b); } return false; }
+  if(on&&!n&&tdRemBehind()&&Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(e){} }
+  tdStore('todoRemind',on?'1':'0'); _tdSeen=null; if(on) tdRemTick(true); else { _tdDue=[]; tdDueDraw(); }
+  if(n) n.sync();
+  return true;
+}
+// Every quarter minute: the ones whose time has come. quiet: what is past already is taken as said (just turned on).
+function tdRemTick(quiet){
+  if(window.RoostReminders||!DATA||!tdRemOn()) return;
+  const items=(tdData().items||[]).filter(t=>t.time), said=tdRemSaid(), keep={}, now=Date.now(), first=!_tdSeen, due=[];
+  for(const t of items){
+    const k=tdRemKey(t), v=said[k], at=v>1?v:tdRemAt(t); if(v) keep[k]=v;
+    if(v===1||at>now) continue;
+    keep[k]=1; if(quiet===true||now-at>TD_LATE||(!v&&!first&&!_tdSeen.has(k))) continue;   // typed with a time gone by: nothing to say
+    due.push(t);
+  }
+  _tdSeen=new Set(items.map(tdRemKey));
+  if(JSON.stringify(keep)!==JSON.stringify(said)) tdStore('todoReminded',JSON.stringify(keep));
+  due.forEach(tdDue);
+}
+function tdDue(t){
+  if(!t) return; if(!_tdDue.includes(t.id)) _tdDue.push(t.id); tdDueDraw();
+  if(document.hidden&&!window.RoostReminders&&tdRemBehind()&&Notification.permission==='granted'){ try{
+    const n=new Notification(Todos.titleOf(t.text,t.client?'your client':''),{body:`To-do, ${t.time_fmt}`,tag:tdRemKey(t)}); n.onclick=()=>{ window.focus(); n.close(); tdOpen({id:t.id}); };
+  }catch(e){} }
+}
+function tdTel(t){ const r=t&&t.client&&typeof tcReachOf==='function'?tcReachOf(t.client):null; return r&&r.tel||''; }   // the number saved on Keep in touch
+function tdDueDraw(){
+  _tdDue=_tdDue.filter(id=>tdItem(id)); let b=document.getElementById('tdDue');
+  if(!_tdDue.length){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('div'); b.id='tdDue'; b.className='td-due'; b.setAttribute('role','alert'); document.body.appendChild(b); }
+  b.innerHTML=_tdDue.slice(-3).map(id=>{ const t=tdItem(id); return `<div class="td-duerow"><button type="button" class="td-open" data-td="open" data-id="${esc(id)}"><b>${esc(t.title)}</b><small>${esc(tdWhen(t.date,t.time))}</small></button><div class="td-dueacts">${tdTel(t)?`<a class="btn" href="${esc(tdTel(t))}" aria-label="Call ${esc(Todos.plainName(t.client))}">Call</a>`:''}<button type="button" class="btn tonal" data-td="done" data-id="${esc(id)}">&#10003; Done</button><button type="button" class="btn ghost" data-td="nap" data-id="${esc(id)}">In 10 min</button><button type="button" class="btn ghost" data-td="seen" data-id="${esc(id)}" aria-label="Close the reminder">&#10005;</button></div></div>`; }).join('');
+}
+function tdNap(id){
+  const t=tdItem(id); if(!t) return; const n=window.RoostReminders;
+  if(n) n.later(id,10); else { const s=tdRemSaid(); s[tdRemKey(t)]=Date.now()+6e5; tdStore('todoReminded',JSON.stringify(s)); }
+  tdSeen(id); fuToast(`Again at ${Todos.fmtTime(new Date(Date.now()+6e5).toTimeString().slice(0,5))}.`,null);
+}
+function tdSeen(id){ _tdDue=_tdDue.filter(x=>x!==id); tdDueDraw(); }
+setInterval(tdRemTick,15000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tdRemTick(); });
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-td]');
   if(!b){ if(e.target.id==='tdBg') tdClose(); return; }
@@ -14958,13 +15292,17 @@ document.addEventListener('click',e=>{
   else if(a==='open') tdOpen({id:b.dataset.id});
   else if(a==='note'){ if(client) tdNoteOpen(client); }
   else if(a==='done') tdDone(b.dataset.id);
+  else if(a==='nap') tdNap(b.dataset.id);
+  else if(a==='seen') tdSeen(b.dataset.id);
   else if(!TD) return;
+  else if(a==='remset') window.RoostReminders.settings();
   else if(a==='close') tdClose();
   else if(a==='delete') tdDelete();
   else if(a==='pick'){ TD.pick=b.dataset.id; tdSync(); }
   else if(a==='noclient'){ TD.noClient=true; TD.pick=null; TD.cid=null; tdSync(); }
   else if(a==='day'){ TD.over.date=Todos.parseQuick(b.dataset.day==='today'?'x today':b.dataset.day==='tomorrow'?'x tomorrow':'x next week',{today:isoToday()}).date; tdSync(); }
 });
+document.addEventListener('change',async e=>{ if(e.target.id!=='tdRem') return; const c=e.target; c.disabled=true; tdErr(''); await tdRemSet(c.checked); c.disabled=false; c.checked=tdRemOn(); });
 document.addEventListener('submit',e=>{ if(e.target.id==='tdForm'){ e.preventDefault(); tdSave(); } });
 document.addEventListener('input',e=>{
   if(!TD) return; const id=e.target.id, v=e.target.value;
@@ -14983,6 +15321,356 @@ document.addEventListener('keydown',e=>{
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
 },true);
 // ================= TO-DOS end =================
+
+// ================= DRIVES AND COSTS =================
+// What the work costs, logged when it happens (DATA.costs, from costs.js: the same file reads what's typed here and keeps
+// the log on the server). One box takes a plain line ("34 miles to Alice Sample and back", "lunch with Bo 38.50") and shows
+// what it read as you type. The log is on Expenses; Home, Search and a client's page open the box too. The year's log and
+// the totals typed for a year are put together by Costs.together, and Expenses, Taxes, Estimated tax and Year-End all read
+// that. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or styles.
+const CO_SHOW=30;
+let CO=null, _coBusy=false, _coShow=CO_SHOW, _coNeed=false, _coClient=null;
+function coData(){ return (DATA&&DATA.costs)||{items:[],clients:{},years:{}}; }
+function coYear(year){ return (coData().years||{})[year]||null; }
+function coTogether(year){ return Costs.together(expensesSaved()[year]||{},coYear(year)); }
+function coItem(id){ return coData().items.find(x=>x.id===id)||null; }
+function coName(cid){ if(!cid) return ''; const n=(coData().clients||{})[cid]||(tdClients().find(c=>c.id===cid)||{}).name; return n?Todos.plainName(n):''; }
+function coRate(c){ return `${c}¢`; }
+function coDay(d){ return Todos.fmtDay(d,isoToday()); }
+// What the box says now: the line as read, with what was changed below it on top. { drive, ok, error, body, both, … }
+function coRead(){
+  const v=CO.over, today=isoToday(), it=CO.item;
+  let r;
+  if(it){   // changing one: its own values stay unless they're changed; the words are taken as typed
+    let text=CO.typed.trim(); const nm=it.c?coName(it.c):'';
+    if(nm){ const i=text.toLowerCase().indexOf(nm.toLowerCase()); if(i>=0) text=text.slice(0,i)+'{c}'+text.slice(i+nm.length); }
+    r=Costs.isDrive(it)?{drive:true,date:it.d,miles:it.m,where:text,why:it.p||'',cid:it.c||null,choices:[]}:{drive:false,date:it.d,amount:it.a,kind:it.g,sure:true,text,receipt:!!it.r,cid:it.c||null,choices:[]};
+  }else r=Costs.parse(CO.typed,{today,clients:CO.noClient?[]:tdClients(),cid:CO.cid||undefined,pick:CO.pick||undefined,log:coData().items});
+  if(v.date) r.date=v.date;
+  if(r.drive){ if(v.num!=null){ r.miles=Number(v.num)>0?Math.round(Number(v.num)*10)/10:null; r.back=false; r.known=false; } if(v.why!=null){ const nm=coName(r.cid), i=nm?v.why.toLowerCase().indexOf(nm.toLowerCase()):-1; r.why=i>=0?v.why.slice(0,i)+'{c}'+v.why.slice(i+nm.length):v.why; } }
+  else{ if(v.num!=null) r.amount=Number(v.num)>0?Math.round(Number(v.num)*100)/100:null; if(v.kind) { r.kind=v.kind; r.sure=true; } if(v.receipt!=null) r.receipt=v.receipt; }
+  return r;
+}
+function coReadHtml(r){
+  if(!CO.item&&!CO.typed.trim()) return '<p class="td-hint">Try &ldquo;34 miles to Alice Sample and back&rdquo;, &ldquo;lunch with Bo 38.50&rdquo; or &ldquo;Facebook ads $120 yesterday&rdquo;.</p>';
+  const who=coName(r.cid), day=esc(coDay(r.date));
+  const off=who&&!CO.item&&!CO.fixed?` <button type="button" class="td-x" data-co="noclient" aria-label="Not for ${esc(who)}">&#10005;</button>`:'';
+  let h='';
+  if(r.drive){
+    const q=Costs.rateFor(r.date), w=r.miles?Costs.worth({d:r.date,m:r.miles}):0;
+    h=`<p class="td-got"><b>${r.miles?esc(Costs.fmtMiles(r.miles)):'How many miles?'}</b>${r.back&&r.miles?' &middot; there and back':r.known?' &middot; as last time':''}${r.miles||r.where?` &middot; ${day}`:''}${r.where?` &middot; ${esc(Costs.placeOf(r.where,who))}`:''}${off}</p>`
+      +(w?`<p class="co-worth"><b>${fmt(w)}</b> off your taxable income, at ${coRate(q.cents)} a mile.${q.sure?'':` The IRS rate for ${r.date.slice(0,4)} isn&rsquo;t in ${tdApp()} yet; the log follows it when it is.`}</p>`:'')
+      +(r.both?`<p class="td-hint">And ${fmt(r.both.amount)} for ${esc(r.both.text||'a cost')}, saved beside it.</p>`:'');
+  }else{
+    const k=Costs.KINDS.find(x=>x.k===r.kind);
+    h=`<p class="td-got"><b>${r.amount?fmt(r.amount):'How much?'}</b> &middot; ${esc(k.label)} &middot; ${day}${who?` &middot; ${esc(who)}`:''}${off}</p>`
+      +(r.kind==='gas'?'<p class="td-hint">Gas and repairs are already in the IRS rate per mile, so this is kept but not added to your costs. Log the drive.</p>':r.kind==='meals'&&r.amount?`<p class="td-hint">Half of a business meal is deductible: ${fmt(r.amount/2)}. Note who you met.</p>`:'');
+  }
+  return h+((r.choices||[]).length?`<div class="td-pick" role="group" aria-label="Which client?"><span>Which one?</span>${r.choices.slice(0,6).map(x=>`<button type="button" class="btn ghost" data-co="pick" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button type="button" class="btn ghost" data-co="noclient">Neither</button></div>`:'');
+}
+function coSync(){
+  const r=coRead(), box=document.getElementById('coRead'); if(!box) return r;
+  box.innerHTML=coReadHtml(r);
+  const g=id=>document.getElementById(id), put=(e,v)=>{ if(e&&document.activeElement!==e) e.value=v; }, t=isoToday(), y=new Date(Date.parse(t+'T00:00:00Z')-864e5).toISOString().slice(0,10);
+  document.querySelectorAll('#coBg [data-day]').forEach(b=>{ const on=(b.dataset.day==='today'?t:y)===r.date; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  put(g('coDate'),r.date); put(g('coNum'),r.drive?r.miles||'':r.amount||''); g('coNumL').textContent=r.drive?'Miles':'Amount $';
+  g('coWhyL').hidden=!r.drive; g('coKindL').hidden=!!r.drive; put(g('coWhy'),Costs.placeOf(r.why,coName(r.cid))); put(g('coKind'),r.kind||'other');
+  g('coRecL').hidden=!!r.drive; g('coRec').checked=!!r.receipt; coShotDraw(r);
+  const blank=!CO.item&&!CO.typed.trim(), again=g('coAgainBox'); if(again) again.hidden=!(blank||CO.drive&&!r.where); if(g('coRecord')) g('coRecord').hidden=!blank;
+  g('coMore').hidden=blank; if(blank) g('coRecL').hidden=true;   // nothing to correct yet
+  return r;
+}
+// ---- a photo of the receipt ----
+// Made small here before it's sent (and without where and when it was taken), so it goes through on a phone's connection;
+// kept by receipts.js, the cost holds only its id. What this device can't keep (window.NoPhotos) isn't offered.
+function coShotHtml(){
+  const p=CO.photo;
+  if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1">';
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?'The receipt is with it':p.no||'Getting the photo…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
+}
+function coShotDraw(r){
+  const b=document.getElementById('coShot'); if(!b) return;
+  b.hidden=!!window.NoPhotos&&!CO.photo||r.drive&&!r.both; const h=coShotHtml(); if(CO.shotHtml!==h){ CO.shotHtml=h; b.innerHTML=h; }
+  if(CO.photo) document.getElementById('coRecL').hidden=true;
+}
+async function coShotGet(){   // the photo a cost already has
+  const mine=CO, p=CO.photo; if(!p||p.url||!p.id) return;
+  try{ const r=await fetch('/api/receipt?id='+p.id); if(!r.ok) throw new Error((await r.json()).message); p.url=URL.createObjectURL(await r.blob()); }
+  catch(e){ p.no=/^[A-Z].*\.$/.test(e.message)?e.message:'The photo can’t be shown right now.'; }
+  if(CO===mine&&CO.photo===p) coSync(); else if(p.url) URL.revokeObjectURL(p.url);
+}
+async function coShotMake(file){
+  let img; try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); }
+  const k=Math.min(1,Math.sqrt(2.2e6/(img.width*img.height)),3200/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
+  const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); if(img.close) img.close();
+  let b=null; for(const q of [.8,.65,.5]){ b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q)); if(b&&b.size<=5e5) break; }
+  if(!b) throw new Error('That picture can’t be read. Try another one.');
+  const jpeg=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).split(',')[1]); f.onerror=no; f.readAsDataURL(b); });
+  return {jpeg,url:URL.createObjectURL(b)};
+}
+function coShotTake(file){   // a big picture takes a slow phone some seconds: the box says so, and Log it waits for it
+  const mine=CO, p={}; if(!mine||!file) return; coErr(''); coShotOff(); mine.photo=p;
+  p.making=(async()=>{
+    try{ Object.assign(p,await coShotMake(file)); }catch(e){ p.bad=e.message; }
+    p.making=null; if(CO!==mine||mine.photo!==p){ if(p.url) URL.revokeObjectURL(p.url); return; }
+    if(p.bad){ mine.photo=null; coErr(p.bad); }
+    coSync(); const i=document.getElementById('coIn'); if(!mine.typed.trim()) i.focus({preventScroll:true});
+  })(); coSync();
+}
+function coShotOff(){ if(CO.photo&&CO.photo.url) URL.revokeObjectURL(CO.photo.url); CO.photo=null; }
+// Sent before its cost, once; the cost then holds its id. false: it didn't go, and the box says why.
+async function coShotSend(){
+  const p=CO.photo; if(p&&p.making){ await p.making; if(p.bad||!CO||CO.photo!==p) return false; } if(!p||p.id) return true;
+  const r=await fetch('/api/receipt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jpeg:p.jpeg})}).catch(()=>null), j=r?await r.json().catch(()=>({})):{};
+  if(!r||!r.ok||!j.id){ const m=String(j.message||''); coErr(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save the photo. Try again.'); return false; }
+  p.id=j.id; return true;
+}
+function coLook(){
+  const p=CO&&CO.photo; if(!p||!p.url) return; coLookOff();
+  const d=document.createElement('div'); d.id='coPic'; d.className='co-pic'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','The receipt');
+  d.innerHTML=`<img src="${p.url}" alt="The receipt"><button type="button" class="btn" data-co="lookoff">Close</button>`;
+  document.body.appendChild(d); d.querySelector('button').focus();
+}
+function coLookOff(){ const d=document.getElementById('coPic'); if(!d) return false; d.remove(); const b=document.querySelector('#coShot .co-thumb'); if(b) b.focus({preventScroll:true}); return true; }
+// The year's photos in one ZIP for a tax preparer, named by day, cost and amount. Photos are small already, so they're stored as they are.
+function coZip(files){
+  const T=coZip.t||(coZip.t=Uint32Array.from({length:256},(_,n)=>{ for(let k=0;k<8;k++) n=n&1?0xEDB88320^(n>>>1):n>>>1; return n>>>0; })), out=[], dir=[]; let at=0;
+  const pack=l=>{ const v=new DataView(new ArrayBuffer(l.reduce((s,x)=>s+x[0],0))); let i=0; for(const [n,x] of l){ if(n===2) v.setUint16(i,x,true); else v.setUint32(i,x,true); i+=n; } return new Uint8Array(v.buffer); };
+  for(const f of files){
+    const nm=new TextEncoder().encode(f.name); let c=0xFFFFFFFF; for(const b of f.data) c=T[(c^b)&255]^(c>>>8); c=(c^0xFFFFFFFF)>>>0;
+    const [y,m,d]=f.name.slice(0,10).split('-').map(Number), same=[[2,0x800],[2,0],[2,12<<11],[2,(y-1980)<<9|m<<5|d],[4,c],[4,f.data.length],[4,f.data.length],[2,nm.length],[2,0]];
+    const h=pack([[4,0x04034b50],[2,20],...same]); out.push(h,nm,f.data);
+    dir.push(pack([[4,0x02014b50],[2,20],[2,20],...same,[2,0],[2,0],[2,0],[4,0],[4,at]]),nm); at+=h.length+nm.length+f.data.length;
+  }
+  const n=dir.reduce((s,x)=>s+x.length,0), all=[...out,...dir,pack([[4,0x06054b50],[2,0],[2,0],[2,files.length],[2,files.length],[4,n],[4,at],[2,0]])], z=new Uint8Array(at+n+22); let i=0;
+  for(const x of all){ z.set(x,i); i+=x.length; } return z;
+}
+async function coReceipts(btn){
+  const want=Costs.receiptFiles(coData().items,EXP_YEAR,coName), got=[], year=EXP_YEAR; btn.disabled=true;
+  for(const f of want){ try{ const r=await fetch('/api/receipt?id='+f.id); if(r.ok) got.push({name:f.name,data:new Uint8Array(await r.arrayBuffer())}); }catch(e){} }
+  btn.disabled=false; const miss=want.length-got.length;
+  if(!got.length){ fuToast('The photos can’t be reached right now. Try again later.',null); return; }
+  await saveBytesFile(`${APP_TAG}-receipts-${year}.zip`,coZip(got),'application/zip');
+  if(miss) fuToast(`${miss} photo${miss===1?' isn’t':'s aren’t'} here yet, so ${miss===1?'it isn’t':'they aren’t'} in the ZIP.`,null);
+}
+function coErr(m){ const e=document.getElementById('coErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+function coOffers(){ return Costs.offer(coData().items,tdData(),isoToday(),3).filter(x=>!x.c||coName(x.c)); }
+function coPlace(x){ return Costs.placeOf(x.t,coName(x.c)).replace(/^(The|A|An|My)\b/,w=>w.toLowerCase()); }
+function coAgainHtml(d){
+  return coOffers().map((x,i)=>`<button type="button" class="btn ghost" data-co="again" data-i="${i}">${d||!x.m?'To ':`${esc(Costs.fmtMiles(x.m))} to `}${esc(coPlace(x))}</button>`).join('');
+}
+// The box: { id } changes one; { client } is for that client; { text } starts it off; { drive } is one that was recorded.
+function coOpen(o){
+  o=o||{};
+  const it=o.id?coItem(o.id):null; if(o.id&&!it) return;
+  const cid=o.client?Todos.clientId(o.client):null, drive=it&&Costs.isDrive(it), name=o.client?Todos.plainName(o.client):'';
+  coClose();
+  const rec=o.drive||null, metered=!!rec&&rec.miles>0;
+  CO={item:it,cid,name,drive:rec,fixed:!!cid,typed:it?Costs.placeOf(it.t,coName(it.c)):metered?`${rec.miles} miles to `:o.text||'',over:rec?{date:coDriveDay(rec)}:{},pick:null,noClient:false,photo:it&&it.f?{id:it.f}:null,back:document.activeElement};
+  const again=it||cid?'':coAgainHtml(metered);
+  const bg=document.createElement('div'); bg.id='coBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','coTitle');
+  bg.innerHTML=`<form class="td-card" id="coForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="coTitle">${it?(drive?'Change this drive':'Change this cost'):name?`Drive or cost for ${esc(name)}`:'Log a drive or a cost'}</h3><button type="button" class="btn ghost td-close" data-co="close" aria-label="Close">&#10005;</button></div>
+    <input id="coIn" class="td-in" type="text" maxlength="200" aria-label="${it?(drive?'Where you went':'What it was for'):'What it was: miles and where to, or what it cost'}" aria-describedby="coRead" enterkeyhint="done" placeholder="${it?'':name?'34 miles and back':'34 miles to Alice and back'}">
+    <div id="coRead" aria-live="polite"></div>
+    ${metered&&rec.gap?`<p class="td-hint">${tdApp()} lost sight of the way for a while and counted the straight line, so check the miles.</p>`:rec&&!metered?`<p class="td-hint">${tdApp()} didn&rsquo;t see the phone move. If you did drive, type the miles.</p>`:''}
+    ${again?`<div id="coAgainBox"><p class="td-hint">${metered?'Where to?':'With one tap:'}</p><div class="co-again">${again}</div></div>`:''}
+    ${!it&&!rec&&!coDrive()&&coWheel().can()?'<button type="button" class="btn tonal co-rec" id="coRecord" data-co="record">Record a drive as you go</button><button type="button" class="btn ghost" id="coAllow" data-co="allow" hidden>Open the phone&rsquo;s settings</button>':''}
+    <div class="td-days co-two" role="group" aria-label="The day"><button type="button" class="btn ghost" data-co="day" data-day="today">Today</button><button type="button" class="btn ghost" data-co="day" data-day="yesterday">Yesterday</button></div>
+    <div class="td-more" id="coMore"><label><span id="coNumL">Miles</span><input id="coNum" type="text" inputmode="decimal" autocomplete="off"></label><label><span>Day</span><input id="coDate" type="date" max="${isoToday()}"></label><label id="coWhyL"><span>What for</span><input id="coWhy" type="text" maxlength="120" list="coWhys"><datalist id="coWhys">${Costs.WHYS.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist></label><label id="coKindL" hidden><span>Kind</span><select id="coKind">${Costs.KINDS.map(k=>`<option value="${k.k}">${esc(k.label)}</option>`).join('')}</select></label></div>
+    <label class="co-check" id="coRecL" hidden><input type="checkbox" id="coRec"><span>I have the receipt <small class="td-hint">(the IRS wants one from &#36;${Costs.RECEIPT_FROM} on, and for every hotel)</small></span></label>
+    <div class="co-shot" id="coShot"></div>
+    <p class="td-err" id="coErr" role="alert" hidden></p>
+    <div class="td-acts">${it?'<button type="button" class="btn ghost" data-co="delete">Delete</button>':rec?'<button type="button" class="btn ghost" data-co="drop">Don&rsquo;t log it</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Log it'}</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  const i=document.getElementById('coIn'); i.value=CO.typed; coSync(); i.focus({preventScroll:true}); coShotGet();
+}
+function coClose(){
+  coLookOff(); if(CO) coShotOff();
+  const bg=document.getElementById('coBg'); if(bg) bg.remove();
+  const b=CO&&CO.back; CO=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true});
+}
+// One change saved, then what shows it drawn again. more: a second change that goes with it. Returns the ids, or null.
+async function coPost(body,msg,undo,more){
+  if(_coBusy) return null; _coBusy=true;
+  const say=m=>{ if(document.getElementById('coErr')) coErr(m); else fuToast(m,null); };
+  try{
+    const ids=[];
+    for(const b of [body].concat(more||[])){
+      const r=await fetch('/api/costs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Drives and costs: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.'); if(!ids.length) return null; break; }
+      ids.push(j.id);
+    }
+    await coReload();
+    if(msg) fuToast(msg,undo?()=>undo(ids):null);
+    return ids;
+  }catch(e){ say('Couldn’t save that. Try again.'); return null; }
+  finally{ _coBusy=false; }
+}
+async function coReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(!d||!d.costs||!DATA) return;
+  agTake(d); if(d.expenses) DATA.expenses=Object.assign({},d.expenses,{config:expensesSaved()});
+  // the pages that add the log up, as they are opened next or now
+  renderExpenses(); renderHubs(); renderTaxes(); renderYearEnd(); coClientDraw();
+}
+const coTake=ids=>coPost({action:'restore',id:ids[0],item:null},'Undone.',null,ids.slice(1).map(id=>({action:'restore',id,item:null})));
+async function coSave(){
+  if(!CO) return;
+  const r=coSync(), at=id=>{ const e=document.getElementById(id); if(e) e.focus(); };
+  if(r.drive&&!r.miles){ coErr('How many miles was it?'); at('coNum'); return; }
+  if(r.drive&&!r.where){ coErr('Say where you went.'); at('coIn'); return; }
+  if(!r.drive&&!r.amount){ coErr(CO.typed.trim()?'How much was it?':'Say what it was.'); at(CO.typed.trim()?'coNum':'coIn'); return; }
+  const mine=CO, save=document.querySelector('#coForm .td-save'), shot=CO.photo&&(!r.drive||r.both)?CO.photo:null;
+  if(shot&&!shot.id){ if(mine.sending) return; mine.sending=true; save.disabled=true; const went=await coShotSend(); mine.sending=false; save.disabled=false; if(!went||CO!==mine) return; }
+  const pic=shot?{photo:shot.id}:!r.drive&&CO.item&&CO.item.f?{photo:''}:{};
+  const f=r.drive?{date:r.date,miles:r.miles,where:r.where,why:r.why||'',cid:r.cid||''}:{date:r.date,amount:r.amount,kind:r.kind,text:r.text,receipt:!!shot||!!r.receipt,cid:r.cid||'',...pic};
+  if(CO.item){ const id=CO.item.id, was=Object.assign({},CO.item); delete was.id;
+    if(await coPost(Object.assign({action:'edit',id},f),'Saved.',()=>coPost({action:'restore',id,item:was},'Undone.'))) coClose();
+    return; }
+  const more=r.both?[{action:'cost',date:r.date,amount:r.both.amount,kind:r.both.kind,text:r.both.text,cid:r.cid||'',...pic,...(shot?{receipt:true}:{})}]:[];
+  const said=r.drive?`Logged: ${Costs.fmtMiles(r.miles)}, ${fmt(Costs.worth({d:r.date,m:r.miles}))}${r.both?` and ${fmt(r.both.amount)}`:''}.`:`Logged: ${fmt(r.amount)}, ${Costs.KINDS.find(k=>k.k===r.kind).label}.`;
+  const was=EXP_YEAR; EXP_YEAR=Number(r.date.slice(0,4));   // the year on screen is the one just added to
+  if(await coPost(Object.assign({action:r.drive?'drive':'cost'},f),said,coTake,more)){ if(CO&&CO.drive) coDriveDone(); coClose(); } else EXP_YEAR=was;
+}
+async function coDelete(){
+  if(!CO||!CO.item) return; const id=CO.item.id, was=Object.assign({},CO.item); delete was.id;
+  if(await coPost({action:'delete',id},'Deleted.',()=>coPost({action:'restore',id,item:was},'Back in the log.'))) coClose();
+}
+// A drive measured on the way. Roost on Android counts with the screen off too (window.RoostDrive, DriveService.kt); a
+// browser counts while the page is on screen, so it keeps the screen on. What's counted waits in the strip at the top of
+// every page until it's logged. Only the miles are kept, never the way.
+let _coMeter=null, _coBack=null, _coDrawn='';
+const CO_WEB={
+  can:()=>(matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/.test(navigator.userAgent))&&window.isSecureContext&&'geolocation' in navigator,
+  save(){ const m=_coMeter; try{ if(m) localStorage.setItem(keptName('drive'),JSON.stringify({from:m.s.from,m:m.s.m,moved:m.s.moved,gap:m.s.gap,on:m.on})); else localStorage.removeItem(keptName('drive')); }catch(e){} },
+  load(){ if(_coMeter) return; const k=kept('drive'); if(!(k.from>0)) return;   // the page was closed on the way: what was driven meanwhile isn't in it
+    _coMeter={s:Object.assign(Costs.driveNew(k.from),{m:Number(k.m)||0,moved:k.moved||k.from,gap:!!(k.gap||k.on)}),on:!!k.on}; if(k.on) CO_WEB.watch(); },
+  watch(){ const m=_coMeter; if(m.id!=null) return;
+    m.id=navigator.geolocation.watchPosition(p=>{ if(m.first){ m.first('ok'); m.first=null; } Costs.driveFix(m.s,{t:p.timestamp,lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}); CO_WEB.save(); coDriveDraw(); },
+      e=>{ if(m.first&&e.code===1){ m.first('no'); m.first=null; } },{enableHighAccuracy:true,maximumAge:0});
+    CO_WEB.awake(); },
+  awake(){ if(_coMeter&&_coMeter.on&&!document.hidden&&navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ if(_coMeter&&_coMeter.on) _coMeter.lock=l; else l.release(); }).catch(()=>{}); },
+  // allowed or not is known once the browser has asked; the first reading may take longer than anyone waits
+  start(){ const m=_coMeter={s:Costs.driveNew(Date.now()),on:true};
+    return new Promise(ok=>{ m.first=ok; CO_WEB.watch(); const look=()=>{ if(!m.first) return; const q=navigator.permissions&&navigator.permissions.query; (q?navigator.permissions.query({name:'geolocation'}):Promise.resolve({state:'granted'})).catch(()=>({state:'granted'})).then(s=>{ if(!m.first) return; if(s.state==='granted'){ m.first('ok'); m.first=null; } else setTimeout(look,700); }); }; setTimeout(look,700); })
+      .then(r=>{ if(r==='ok') CO_WEB.save(); else CO_WEB.done(); return r; }); },
+  stop(){ const m=_coMeter; if(!m) return; m.on=false; if(m.id!=null) navigator.geolocation.clearWatch(m.id); m.id=null; if(m.lock) m.lock.release().catch(()=>{}); m.lock=null; CO_WEB.save(); },
+  done(){ CO_WEB.stop(); _coMeter=null; CO_WEB.save(); },
+  state(){ CO_WEB.load(); const m=_coMeter; return m?{on:m.on,miles:Costs.driveMiles(m.s),from:m.s.from,parked:Costs.parked(m.s,Date.now()),gap:m.s.gap}:null; },
+};
+function coWheel(){ return window.RoostDrive||CO_WEB; }
+function coDrive(){ return _coBack||coWheel().state(); }
+function coDriveDay(d){ const x=new Date(d.from), p=n=>String(n).padStart(2,'0'); return `${x.getFullYear()}-${p(x.getMonth()+1)}-${p(x.getDate())}`; }
+function coDriveDraw(){
+  const b=document.getElementById('coDrive'); if(!b||!DATA) return;
+  const d=coDrive(); let h='';
+  if(d){ const day=coDriveDay(d), at=`${day===isoToday()?'':coDay(day)+', '}${Todos.fmtTime(new Date(d.from).toTimeString().slice(0,5))}`;
+    h=`<span class="co-dot${d.on?' on':''}" aria-hidden="true"></span><span class="co-going"><b>${esc(Costs.fmtMiles(d.miles))}</b><small>${d.on?(d.parked?'Still driving?':'Recording your drive'):'Not logged yet'} &middot; ${esc(at)}</small></span><button type="button" class="btn" data-co="stop">${d.on?'Stop and log':'Log it'}</button>`; }
+  if(h!==_coDrawn){ _coDrawn=h; b.innerHTML=h; b.hidden=!h; }
+}
+async function coDriveStart(){
+  const n=window.RoostDrive, r=await coWheel().start();
+  if(r==='ok'){ coClose(); fuToast(n?'Counting the miles, with the screen off too.':`Counting the miles. Leave ${tdApp()} open on the screen until you’re there.`,null); coDriveDraw(); return; }
+  coErr(r==='off'?'Your phone’s location is off. Turn it on, then try again.':r==='rough'?`${tdApp()} needs your precise location to count the miles.`:`${tdApp()} isn’t allowed to see where the phone is.${n?'':' Allow Location for this site in your browser’s settings.'}`);
+  const g=document.getElementById('coAllow'); if(g){ g.hidden=!n; g.dataset.off=r==='off'?'1':''; }
+}
+function coDriveStop(){ const d=coDrive(); if(!d) return; if(d.on) coWheel().stop(); coOpen({drive:Object.assign({},d,{on:false})}); coDriveDraw(); }
+function coDriveDone(){ _coBack=null; coWheel().done(); coDriveDraw(); }
+setInterval(()=>{ if(!document.hidden&&(window.RoostDrive||_coMeter)) coDriveDraw(); },4000);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) return; CO_WEB.awake(); coDriveDraw(); });
+// ---- the log on Expenses, for the year picked there ----
+function coRowHtml(x){
+  const drive=Costs.isDrive(x), who=coName(x.c), k=drive?null:Costs.KINDS.find(q=>q.k===x.g);
+  const sub=[Todos.fmtDay(x.d,isoToday()),drive?Costs.placeOf(x.p,who):k.label,Costs.noReceipt(x)?'no receipt yet':x.f?'receipt kept':''].filter(Boolean).join(' · ');
+  return `<li><button type="button" class="co-row" data-co="open" data-id="${x.id}"><span><b>${esc(Costs.titleOf(x,who))}</b><small>${esc(sub)}</small></span><strong>${drive?esc(Costs.fmtMiles(x.m)):fmt(x.a)}<small>${drive?fmt(Costs.worth(x)):x.g==='gas'?'in the mile rate':''}</small></strong></button></li>`;
+}
+function coDraw(){
+  const box=document.getElementById('coBox'); if(!box||!DATA) return;
+  const year=EXP_YEAR, y=coYear(year), mine=coData().items.filter(x=>Number(x.d.slice(0,4))===year), need=mine.filter(Costs.noReceipt), list=_coNeed&&need.length?need:mine, typing=box.contains(document.activeElement)&&document.activeElement.id==='coOdo'?document.activeElement.value:null;
+  let h=`<div class="card co-card"><h3 class="co-h">Drives and costs</h3><p class="td-hint">One line when it happens. Miles count at the IRS rate of the day, and it all lands on Taxes and Year-End.</p>
+    <button type="button" class="btn co-new" data-co="new">+ Log a drive or a cost</button>`;
+  if(!mine.length) h+=`<p class="td-hint">${coData().items.length?`Nothing logged in ${year}.`:'Say it the way you&rsquo;d text it: &ldquo;34 miles to Alice and back&rdquo;, &ldquo;lunch with Bo 38.50&rdquo;.'}</p>`;
+  else{
+    h+=`<dl class="co-sum"><div><dt>Driven for work</dt><dd>${esc(Costs.fmtMiles(y.miles))}<small>${y.drives} drive${y.drives===1?'':'s'}</small></dd></div><div><dt>Worth</dt><dd>${fmt(y.miles_worth)}<small>${y.rates.length?`at ${y.rates.map(x=>coRate(x.cents)).join(' and ')} a mile`:'no drives yet'}</small></dd></div><div><dt>Costs logged</dt><dd>${fmt(y.spent)}<small>${y.no_receipt?`${y.no_receipt} need${y.no_receipt===1?'s':''} a receipt`:`${y.costs} logged`}</small></dd></div></dl>`;
+    if(need.length) h+=`<div class="co-need"><span>${list===mine?`${need.length} cost${need.length===1?'':'s'} still need${need.length===1?'s':''} a receipt.`:'Only what still needs a receipt.'}</span><button type="button" class="btn ghost" data-co="need">${list===mine?'Show':'Show all'}</button></div>`;
+    let mon='';
+    const by={}; for(const x of mine){ const m=x.d.slice(0,7), b=by[m]||(by[m]={mi:0,usd:0}); if(Costs.isDrive(x)) b.mi+=x.m; else if(x.g!=='gas') b.usd+=x.a; }
+    for(const x of list.slice(0,_coShow)){ const m=x.d.slice(0,7); if(m!==mon){ if(mon) h+='</ul>'; mon=m; const b=by[m], n=new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1,1)).toLocaleString('en-US',{month:'long',timeZone:'UTC'});
+        h+=`<p class="co-mon"><span>${n}</span><span>${[b.mi?Costs.fmtMiles(b.mi):'',b.usd?fmt(b.usd):''].filter(Boolean).join(' · ')}</span></p><ul class="co-list">`; }
+      h+=coRowHtml(x); }
+    h+='</ul>';
+    if(list.length>_coShow) h+=`<div class="co-foot"><button type="button" class="btn ghost" data-co="more">Show ${Math.min(list.length-_coShow,200)} more</button></div>`;
+    h+=`<div class="co-foot"><label><span>All miles on your car in ${year}, work or not${y.share!=null?`: ${y.share}% was for work`:y.odometer?': less than you drove for work, so check it':' (your tax form asks)'}</span><input id="coOdo" class="numbox" type="text" inputmode="numeric" value="${y.odometer||''}" data-year="${year}"></label>
+      ${y.drives?'<button type="button" class="btn tonal" data-co="csvmiles">Mileage log (CSV)</button>':''}${y.costs?'<button type="button" class="btn tonal" data-co="csvcosts">Costs (CSV)</button>':''}${mine.some(x=>x.f)?'<button type="button" class="btn tonal" data-co="zip">Receipts (ZIP)</button>':''}</div>`;
+  }
+  box.innerHTML=h+'</div>';
+  if(typing!=null){ const i=document.getElementById('coOdo'); if(i){ i.value=typing; i.focus({preventScroll:true}); } }
+}
+function coCsv(kind){
+  const rows=(kind==='miles'?Costs.mileageRows:Costs.costRows)(coData().items,EXP_YEAR,coName);
+  return saveTextFile(`${APP_TAG}-${kind==='miles'?'mileage-log':'costs'}-${EXP_YEAR}.csv`,toCsv(rows[0],rows.slice(1)),'text/csv');
+}
+// ---- a client's page: what they've cost to look after, and one tap to add to it ----
+function coClientDraw(name){
+  if(name!==undefined) _coClient=name;
+  const b=document.getElementById('cliCosts'); if(!b) return; if(!_coClient){ b.innerHTML=''; return; }
+  const cid=Todos.clientId(_coClient), all=coData().items.filter(x=>x.c===cid&&x.g!=='gas'), mi=all.reduce((s,x)=>s+(x.m||0),0), spent=all.reduce((s,x)=>s+(x.a||0),0), n=all.filter(Costs.isDrive).length;
+  b.innerHTML=`<div class="co-cli"><span><b>Drives and costs</b> ${all.length?[n?`${n} drive${n===1?'':'s'}, ${esc(Costs.fmtMiles(mi))}`:'',spent?fmt(spent):''].filter(Boolean).join(' &middot; '):'none logged'}</span><button type="button" class="btn ghost" data-co="new" data-cid="${cid}">+ Drive or cost</button></div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-co]');
+  if(!b){ if(e.target.id==='coBg') coClose(); return; }
+  const a=b.dataset.co; e.preventDefault();
+  if(a==='new'){ const c=b.dataset.cid?tdClients().find(x=>x.id===b.dataset.cid):null; coOpen(c?{client:c.name}:{}); }
+  else if(a==='open') coOpen({id:b.dataset.id});
+  else if(a==='more'){ _coShow+=200; coDraw(); }
+  else if(a==='csvmiles') coCsv('miles');
+  else if(a==='csvcosts') coCsv('costs');
+  else if(a==='zip') coReceipts(b);
+  else if(a==='need'){ _coNeed=!_coNeed; _coShow=CO_SHOW; coDraw(); }
+  else if(a==='stop') coDriveStop();
+  else if(!CO) return;
+  else if(a==='close') coClose();
+  else if(a==='delete') coDelete();
+  else if(a==='shot') document.getElementById('coFile').click();
+  else if(a==='unshot'){ coShotOff(); coErr(''); coSync(); }
+  else if(a==='look') coLook();
+  else if(a==='lookoff') coLookOff();
+  else if(a==='record') coDriveStart();
+  else if(a==='allow') window.RoostDrive.settings(b.dataset.off==='1');
+  else if(a==='drop'){ const d=CO.drive; coDriveDone(); coClose(); fuToast('Not logged.',()=>{ _coBack=d; coDriveDraw(); }); }
+  else if(a==='pick'){ CO.pick=b.dataset.id; coSync(); }
+  else if(a==='noclient'){ CO.noClient=true; CO.pick=null; coSync(); }
+  else if(a==='day'){ const t=isoToday(); CO.over.date=b.dataset.day==='today'?t:new Date(Date.parse(t+'T00:00:00Z')-864e5).toISOString().slice(0,10); coSync(); }
+  else if(a==='again'){ const x=coOffers()[Number(b.dataset.i)]; if(!x) return; const m=CO.drive&&CO.drive.miles||x.m; document.getElementById('coIn').value=CO.typed=`${m?`${m} miles`:'Drove'} to ${coPlace(x)}`; CO.over=Object.assign({why:x.p||(x.c?'Client visit':'')},CO.drive?{date:coDriveDay(CO.drive)}:{}); CO.pick=x.c; coErr(''); coSync(); if(!m) document.getElementById('coNum').focus(); }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='coForm'){ e.preventDefault(); coSave(); } });
+document.addEventListener('input',e=>{
+  if(!CO) return; const id=e.target.id, v=e.target.value;
+  if(id==='coIn'){ CO.typed=v; if(!CO.item) delete CO.over.num; coErr(''); coSync(); }
+  else if(id==='coDate'){ if(v){ CO.over.date=v; coSync(); } }
+  else if(id==='coNum'){ CO.over.num=v.replace(/[^\d.]/g,''); coErr(''); coSync(); }
+  else if(id==='coWhy'){ CO.over.why=v; coSync(); }
+  else if(id==='coKind'){ CO.over.kind=v; coSync(); }
+  else if(id==='coRec'){ CO.over.receipt=e.target.checked; coSync(); }
+});
+document.addEventListener('change',e=>{ if(e.target.id==='coFile'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
+// Esc closes this box first; Tab stays inside it.
+document.addEventListener('keydown',e=>{
+  if(!CO) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); if(!coLookOff()) coClose(); return; }
+  if(e.key!=='Tab') return;
+  if(document.getElementById('coPic')){ e.preventDefault(); return; }
+  const f=[...document.querySelectorAll('#coBg button,#coBg input,#coBg select')].filter(x=>x.offsetParent!==null); if(!f.length) return;
+  const at=f.indexOf(document.activeElement);
+  if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
+},true);
+// ================= DRIVES AND COSTS end =================
 
 // ================= NEW CLIENTS =================
 // DATA.newclients comes from newclients.js (buildNewClients, the same file in Roost and HiStak): everyone in the first
@@ -15204,7 +15892,7 @@ function lsOneHtml(l,D){
   const w=lsWork(l), q=apToks(_lsQ), rows=w.rows.filter(r=>r.status===_lsShow&&(!q.length||q.every(x=>apToks(r.p.name).some(y=>y.startsWith(x))))), shown=_lsAll?rows:rows.slice(0,LS_MAX), n=w.rows.length;
   const none=_lsQ?'No one by that name here.':!n?'No one in your book fits these rules today. Someone who starts to fit joins the list.':{call:'No one left to call today.',wait:'No one waiting for a day.',done:'No one yet. Reached and not interested land here.'}[_lsShow];
   return `<div class="card chart-card ls-one"><div class="ls-top"><h3 id="lsName">${esc(l.n)}</h3><button type="button" class="btn ghost" data-ls="edit">Change</button></div>
-    <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>
+    <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>${w.no_phone?'<button type="button" class="btn ghost ls-nums" data-ls="numbers">Add phone numbers</button>':''}
     ${w.asked?`<p class="ls-warn"><b>${w.asked===1?'1 of them':`${w.asked} of them`} left a Medicare Advantage or Part D plan.</b> Medicare rules don&rsquo;t allow a call to someone who left unless they asked for it.</p>`:''}
     <div class="nc-tools"><div class="seg" id="lsShow" role="group" aria-label="Which part of the list to show">${[['call','To call'],['wait','Waiting'],['done','Done']].map(([k,t])=>`<button type="button" data-ls="show" data-k="${k}" class="${k===_lsShow?'on':''}" aria-pressed="${k===_lsShow}">${t} ${w[k]}</button>`).join('')}</div><input id="lsFind" class="numbox" type="search" autocomplete="off" placeholder="Find a person" aria-label="Find a person"${n<8?' hidden':''}></div>
     <p class="hint">${rows.length?LS_HINT[_lsShow]:''}</p>
@@ -15404,6 +16092,7 @@ document.addEventListener('click',e=>{
   else if(a==='labels') lsLabels(b.dataset.id);
   else if(a==='csv') lsCsv();
   else if(a==='print'){ _lsAll=true; renderLists(); window.print(); }
+  else if(a==='numbers'){ gotoView('touch'); tcOpenPaste(); }
   else if(a==='again') lsPost({action:'again',id:_lsId},'Everyone is back to call.',()=>lsPost({action:'undo'},'Undone.'));
   else if(a==='close') lsClose();
   else if(LSE){
