@@ -72,7 +72,7 @@ const tag = (html.match(/<script[^>]*src="vendor\/chart\.umd-4\.4\.1\.js"[^>]*><
 ok(tag, 'index.html loads the vendored Chart.js');
 ok(tag.includes(`integrity="${sri(CHART)}"`), `index.html pins Chart.js with its sha384 (${sri(CHART)})`);
 ok(/crossorigin="anonymous"/.test(tag), 'with crossorigin="anonymous"');
-eq((html.match(/<script[^>]*\ssrc="[^"]+"/g) || []).map(t => t.match(/src="([^"]+)"/)[1]), ['vendor/chart.umd-4.4.1.js', 'plan.js', 'todos.js', 'lists.js', 'hotkeys.js', 'askbook.js', 'lite.js'], 'the page’s script files: the vendored Chart.js and Roost’s own plan.js (the income planner), hotkeys.js (the standard keys) and lite.js (lite mode on slow computers)');
+eq((html.match(/<script[^>]*\ssrc="[^"]+"/g) || []).map(t => t.match(/src="([^"]+)"/)[1]), ['vendor/chart.umd-4.4.1.js', 'plan.js', 'todos.js', 'lists.js', 'hotkeys.js', 'askbook.js', 'lite.js', 'fresh.js'], 'the page’s script files: the vendored Chart.js and Roost’s own plan.js (the income planner), hotkeys.js (the standard keys) lite.js (lite mode on slow computers) and fresh.js (never an old page)');
 ok(!/<(script|link|img|iframe)[^>]*\s(src|href)="(https?:)?\/\//i.test(html.replace(/<a\s[^>]*>/gi, '')), 'nothing loaded from another site (scripts, stylesheets, images, frames)');
 ok(!/cdnjs|fonts\.googleapis|fonts\.gstatic|jsdelivr|unpkg/i.test(html), 'no CDN named anywhere in the page');
 ok(!/@import/.test(html), 'no CSS @import');

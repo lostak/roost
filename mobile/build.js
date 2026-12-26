@@ -107,6 +107,9 @@ rep('<script src="hotkeys.js"></script>', '<script>\n' + src('hotkeys.js').repla
 rep('<script src="askbook.js"></script>', '<script>\n' + src('askbook.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'askbook.js inline');
 // Lite mode on slow computers (lite.js, the same file as HiStak's): inlined the same way.
 rep('<script src="lite.js"></script>', '<script>\n' + src('lite.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'lite.js inline');
+// The page's update check (fresh.js): it asks the server which build it would send. The phone build has no server
+// behind it (its files come with the app), so it is left out.
+rep('<script src="fresh.js"></script>', '', 'fresh.js left out');
 // index.html declares one @font-face per weight (as HiStak), several per file, so each file is inlined ONCE: a small
 // script turns it into a blob: URL and adds the same @font-face rules pointing at it (Inter is not embedded four times).
 const faceRules = html.match(/@font-face\{[^}]*url\(vendor\/fonts\/[^)]+\.woff2\)[^}]*\}\n?/g) || [];

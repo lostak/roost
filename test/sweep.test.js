@@ -117,7 +117,7 @@ async function openPage(browser, book, width, errors, scheme) {
   await page.route(u => u.host !== 'roost.sweep', r => { page.offsite.push(r.request().url()); return r.abort('internetdisconnected'); });
   await page.route('http://roost.sweep/**', r => {
     const u = new URL(r.request().url());
-    if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html, headers: { 'Content-Security-Policy': CSP } });
+    if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html.replace('<head>', '<head><meta name="build" content="sweep">'), headers: { 'Content-Security-Policy': CSP } });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: page.touchState === undefined && page.appsState === undefined && !page.rvT6 ? BOOKS[book].data   // after a Keep in touch or an Applications change, built again as server.js does
       : JSON.stringify(buildSummary(demo.recs, { convention_level: 'Gold', profile: { referrals: demo.DEMO_REFERRALS, disputes: demo.DEMO_DISPUTES, ready: demo.DEMO_READY, t65: page.rvT6 ? page.rvT6.t65 : demo.DEMO_T65,
         reviews: page.rvT6 ? page.rvT6.reviews : demo.DEMO_REVIEWS, plan: page.planState || demo.DEMO_PLAN, prospects: demo.DEMO_PROSPECTS, lapses: demo.DEMO_LAPSES, touch: page.touchState === undefined ? demo.DEMO_TOUCH : page.touchState,
@@ -144,7 +144,7 @@ async function openPage(browser, book, width, errors, scheme) {
         return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: o.id, plans: o.state.s }) }); }
       catch (e) { return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: e.message }) }); }
     }
-    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/lists.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });   // as server.js serves it
+    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/lists.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js' || u.pathname === '/fresh.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, u.pathname.slice(1))) });   // as server.js serves it
     if (u.pathname.startsWith('/vendor/')) {   // as server.js serves them
       const f = path.join(ROOT, u.pathname.slice(1));
       if (!f.startsWith(path.join(ROOT, 'vendor') + path.sep) || !fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
@@ -1134,6 +1134,7 @@ async function openPage(browser, book, width, errors, scheme) {
       for (const v of await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view))) {
         await page.evaluate(v => { gotoView(v); window.scrollTo(0, 0); }, v);
         await page.waitForTimeout(40);
+        ok(await page.evaluate(() => Fresh.safe()), `${at}, ${v}: at rest, an updated page may take over (fresh.js finds nothing open)`);
         const m = await page.evaluate(contrastMisses);
         ok(!m.length, `${at}, ${v}: text reads at 4.5:1: ${m.slice(0, 4).map(x => `${x.el} "${x.text}" ${x.cr}:1`).join(' | ')}`);
       }
