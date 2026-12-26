@@ -38,11 +38,24 @@ const RELEASES = [
   { file: 'vendor/fonts/roboto-mono-5.3.1-latin-wght.woff2', from: '@fontsource-variable/roboto-mono@5.3.1 package/files/roboto-mono-latin-wght-normal.woff2', license: 'vendor/fonts/LICENSE-roboto-mono.txt',
     tgz: 'sha512-i+PJzeOpP5jZz02xSLYSW/plI1G7AVal17ar4w4JIjVb7QupvZx4sU4UWThE+7JhvmVYlYfb25SJgKLyHuR7HA==',
     sha256: 'b81cd55177300649be8f95b3b747d721ce607e8ed2856e25bd0c630cfd631faf' },
+  // the receipt reader (receiptread.js): the program, its worker, its engine and the English model
+  { file: 'vendor/ocr-7.0.0/tesseract.min.js', from: 'tesseract.js@7.0.0 package/dist/tesseract.min.js', license: 'vendor/ocr-7.0.0/LICENSE.txt',
+    tgz: 'sha512-exPBkd+z+wM1BuMkx/Bjv43OeLBxhL5kKWsz/9JY+DXcXdiBjiAch0V49QR3oAJqCaL5qURE0vx9Eo+G5YE7mA==',
+    sha256: '000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e' },
+  { file: 'vendor/ocr-7.0.0/worker.min.js', from: 'tesseract.js@7.0.0 package/dist/worker.min.js', license: 'vendor/ocr-7.0.0/LICENSE.txt',
+    tgz: 'sha512-exPBkd+z+wM1BuMkx/Bjv43OeLBxhL5kKWsz/9JY+DXcXdiBjiAch0V49QR3oAJqCaL5qURE0vx9Eo+G5YE7mA==',
+    sha256: '576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d' },
+  { file: 'vendor/ocr-7.0.0/tesseract-core-simd-lstm.wasm.js', from: 'tesseract.js-core@7.0.0 package/tesseract-core-simd-lstm.wasm.js', license: 'vendor/ocr-7.0.0/LICENSE.txt',
+    tgz: 'sha512-WnNH518NzmbSq9zgTPeoF8c+xmilS8rFIl1YKbk/ptuuc7p6cLNELNuPAzcmsYw450ca6bLa8j3t0VAtq435Vw==',
+    sha256: 'c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38' },
+  { file: 'vendor/ocr-7.0.0/eng.traineddata', from: '@tesseract.js-data/eng@1.0.0 package/4.0.0_best_int/eng.traineddata.gz', license: 'vendor/ocr-7.0.0/LICENSE.txt',
+    tgz: 'sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==',
+    sha256: '45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91' },
 ];
 // Ours, cut from two npm releases: only the 13 signs both apps use (test/signs.test.js), with a line as low as the text's so no row grows
 const SIGNS = { file: 'vendor/fonts/signs-1.woff2', from: '13 signs of @fontsource/noto-sans-symbols-2@6.0.0 and @fontsource/noto-sans-symbols@6.0.0', license: 'vendor/fonts/LICENSE-signs.txt',
   sha256: 'fd28b9147883e08adbd6ea829841e5356aed4e9fb9040537df4abe0426bfcf85' };
-const CHART = RELEASES[0].file;
+const CHART = RELEASES[0].file, FONTS = RELEASES.filter(r => r.file.endsWith('.woff2'));
 
 // ---------- the files are the releases ----------
 for (const r of [...RELEASES, SIGNS]) {
@@ -80,7 +93,7 @@ ok(!/<(script|link|img|iframe)[^>]*\s(src|href)="(https?:)?\/\//i.test(html.repl
 ok(!/cdnjs|fonts\.googleapis|fonts\.gstatic|jsdelivr|unpkg/i.test(html), 'no CDN named anywhere in the page');
 ok(!/@import/.test(html), 'no CSS @import');
 const fontUrls = [...new Set((html.match(/url\(([^)]+)\)/g) || []).map(u => u.slice(4, -1).replace(/['"]/g, '')).filter(u => !u.startsWith('data:')))];
-eq(fontUrls.sort(), [...RELEASES.slice(1), SIGNS].map(r => r.file).sort(), 'the page’s @font-face rules use the three vendored fonts and the signs, nothing else');
+eq(fontUrls.sort(), [...FONTS, SIGNS].map(r => r.file).sort(), 'the page’s @font-face rules use the three vendored fonts and the signs, nothing else');
 // The weights the old Google Fonts link asked for, one face each, exactly as HiStak's app.css declares them (the same
 // files), so text at 650/800/900 snaps to 700 in both apps alike.
 const WEIGHTS = { Inter: [400, 500, 600, 700], 'Space Grotesk': [500, 600, 700], 'Roboto Mono': [400] };
@@ -90,7 +103,7 @@ eq(faces.map(f => prop(f, 'font-family').replace(/'/g, '') + ' ' + prop(f, 'font
   Object.entries(WEIGHTS).flatMap(([fam, ws]) => ws.map(w => fam + ' ' + w)).sort().join(', '), 'index.html declares Inter 400-700, Space Grotesk 500-700 and Roboto Mono 400 (as HiStak)');
 for (const face of faces) {
   const fam = prop(face, 'font-family').replace(/'/g, ''), at = `${fam} ${prop(face, 'font-weight')}`;
-  const font = RELEASES.slice(1).find(r => r.from.includes('/' + fam.toLowerCase().replace(/ /g, '-') + '@'));
+  const font = FONTS.find(r => r.from.includes('/' + fam.toLowerCase().replace(/ /g, '-') + '@'));
   ok(font, `${at}: a vendored family`);
   eq(prop(face, 'src'), `url(${font.file}) format('woff2')`, `${at}: from vendor/fonts/`);
   eq(prop(face, 'font-display'), 'swap', `${at}: text shows at once in a fallback font while it loads`);
@@ -105,7 +118,7 @@ for (const face of faces) {
 
 // ---------- server.js ----------
 const server = read('server.js');
-const listed = [...server.matchAll(/^\s+'(\/vendor\/[^']+)': '([^']+)',$/gm)].map(m => [m[1].slice(1), m[2]]);
+const listed = [...server.matchAll(/^\s+'(\/vendor\/[^']+)': '([^']+)',(?:\s+\/\/.*)?$/gm)].map(m => [m[1].slice(1), m[2]]);
 eq(listed.map(x => x[0]).sort(), [...RELEASES, SIGNS].map(r => r.file).sort(), 'server.js serves exactly the vendored files (by exact name)');
 const { CSP } = require('../localguard.js');
 for (const d of ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "font-src 'self'", "connect-src 'self'", "object-src 'none'", "frame-ancestors 'none'"])
@@ -114,7 +127,7 @@ ok(!/https?:|\*/.test(CSP), 'the CSP trusts no other site');
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'roost-vendor-home-'));
 fs.mkdirSync(path.join(home, 'Statements'));
-const PORT = 6600 + Math.floor(Math.random() * 300);
+const PORT = require('./fixtures/port.js').freePort();
 const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], {
   env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_HOST: '127.0.0.1', ROOST_TAILNET_ONLY: '' }, stdio: ['ignore', 'pipe', 'pipe'] });
 const get = (p) => new Promise((resolve, reject) => {
@@ -133,9 +146,12 @@ const get = (p) => new Promise((resolve, reject) => {
       const res = await get('/' + r.file);
       eq(res.status, 200, `/${r.file} served`);
       ok(res.body.equals(bytes(r.file)), `/${r.file}: the exact bytes`);
-      eq(res.headers['content-type'], r.file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'font/woff2', `/${r.file}: content type`);
+      eq(res.headers['content-type'], r.file.endsWith('.js') ? 'text/javascript; charset=utf-8' : r.file.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream', `/${r.file}: content type`);
       ok(/immutable/.test(res.headers['cache-control'] || ''), `/${r.file}: cached (versioned name)`);
     }
+    // WebAssembly runs in the reader's worker only: the worker's own policy allows it, the page's doesn't
+    ok(/script-src 'self' 'wasm-unsafe-eval'/.test((await get('/vendor/ocr-7.0.0/worker.min.js')).headers['content-security-policy']) && !/wasm/.test(CSP), 'only the receipt reader\'s worker may run WebAssembly');
+    ok(html.includes(`'${sri('vendor/ocr-7.0.0/tesseract.min.js')}'`), 'the page pins the receipt reader with the right sha384');
     for (const p of ['/vendor/LICENSE-chartjs.md', '/vendor/', '/vendor/../server.js', '/vendor/%2e%2e/server.js', '/vendor/chart.umd.js', '/vendor/fonts/', '/vendor/constructor'])
       ok((await get(p)).status === 404, `${p} not served`);
   } finally { child.kill(); fs.rmSync(home, { recursive: true, force: true }); }
@@ -157,7 +173,7 @@ const get = (p) => new Promise((resolve, reject) => {
     execFileSync(process.execPath, [path.join(ROOT, 'mobile', 'build.js'), ROOT, out], { stdio: 'ignore' });
     const m = fs.readFileSync(out, 'utf8');
     ok(m.includes(bytes(CHART).toString('utf8').slice(0, 2000)) && !/src="vendor\//.test(m), 'Roost Mobile: Chart.js inlined');
-    for (const r of [...RELEASES.slice(1), SIGNS]) eq(m.split(bytes(r.file).toString('base64')).length - 1, 1, `Roost Mobile: ${path.basename(r.file)} inlined exactly once`);
+    for (const r of [...FONTS, SIGNS]) eq(m.split(bytes(r.file).toString('base64')).length - 1, 1, `Roost Mobile: ${path.basename(r.file)} inlined exactly once`);
     eq((m.match(/@font-face\{/g) || []).length, (html.match(/@font-face\{/g) || []).length, 'Roost Mobile: every @font-face rule of index.html, once');
     const outsideFontScript = m.replace(/<script>\(function\(\)\{var F=[^]*?<\/script>/, '');
     ok(!/url\(vendor\/|cdnjs|fonts\.googleapis/.test(outsideFontScript) && !/cdnjs|fonts\.googleapis/.test(m), 'Roost Mobile: nothing from vendor/ or a CDN left to fetch (the font script swaps vendor/ for blob: URLs)');

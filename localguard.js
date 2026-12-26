@@ -49,6 +49,9 @@ function crossSite(req) {
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
   "img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
+// The receipt reader runs in a worker of its own, which may run WebAssembly (it can't touch the page). The page can't.
+const WORKER_CSP = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'";
+
 // Headers on every answer: the CSP above (no framing: clickjacking a local app), no MIME sniffing, no Referer to other
 // sites, and /api/ answers (client names, figures) never cached.
 function applyHeaders(req, res) {
@@ -59,4 +62,4 @@ function applyHeaders(req, res) {
   if (String(req.url || '').startsWith('/api/')) res.setHeader('Cache-Control', 'no-store');
 }
 
-module.exports = { hostAllowed, crossSite, applyHeaders, hostName, CSP };
+module.exports = { hostAllowed, crossSite, applyHeaders, hostName, CSP, WORKER_CSP };

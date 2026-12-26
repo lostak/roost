@@ -2394,7 +2394,7 @@ function buildSummary(allRecords, config) {
   // Also the expected NUMBER of recent policies likely to lapse (count-based), not just dollars.
   const windowPolicies = windowPolSet.size;
   const predictedCbPolicies = (cbCountRateF != null) ? Math.round(windowPolicies * cbCountRateF) : null;
-  // Projection band: base annual pace ± how much the agent's per-period net actually varies.
+  // Projection band: the year at today's pace ± how much the agent's per-period net actually varies.
   const curYearNet = series.filter(s => inSpan(s.date, 0, 364)).map(s => s.net).filter(n => isFinite(n));   // the last year's statements
   const base = round2(projections.net_annual || 0);
   let low = base, high = base, spreadFrac = 0;
@@ -2402,7 +2402,9 @@ function buildSummary(allRecords, config) {
     const mean = curYearNet.reduce((a, b) => a + b, 0) / curYearNet.length;
     const sd = Math.sqrt(curYearNet.reduce((a, b) => a + (b - mean) ** 2, 0) / curYearNet.length);
     spreadFrac = mean ? Math.min(0.4, Math.max(0.05, sd / Math.abs(mean))) : 0.12;
-    low = round2(base * (1 - spreadFrac)); high = round2(base * (1 + spreadFrac));
+    // What's been paid is certain: only the rest of the year can still differ, so the range closes as the year goes by.
+    const rest = Math.abs(base - (projections.net_ytd || 0)) * spreadFrac;
+    low = round2(base - rest); high = round2(base + rest);
   }
   // A couple of grounded, actionable prompts tied to these forecasts.
   const fcSuggest = [];
@@ -2424,7 +2426,7 @@ function buildSummary(allRecords, config) {
     persistency: { overall: retention.totals.persistency, m13, curve: persistCurve, weak_carriers: weakCarriers },
     predicted_chargebacks: { next_window: predictedCb, window_advances: windowAdv, rate: round2(cbRate * 100), window_days: 180,
       next_window_policies: predictedCbPolicies, window_policies: windowPolicies, rate_count: chargebacks.count_rate },
-    projection_band: { base, low, high, spread_pct: round2(spreadFrac * 100), year: projections.current_year },
+    projection_band: { base, low, high, spread_pct: base ? Math.round((high - low) / 2 / Math.abs(base) * 100) : 0, year: projections.current_year },
     suggestions: fcSuggest,
   };
 
@@ -2467,7 +2469,7 @@ function buildSummary(allRecords, config) {
     if (pace < goalNet) grow.push({ area: 'Goal', title: `You're pacing ${money0(pace)} against a ${money0(goalNet)} goal`,
       body: `About ${money0((goalNet - ytd))} to go this year. Steady weekly writing closes most of the gap — the Goals page breaks down the pace you need.` });
   }
-  if (value && value.ma_renewal && value.ma_renewal.active_members > 0) grow.push({ area: 'Book value', title: `Protect ${value.ma_renewal.active_members} MA members through AEP for ~${money0(value.ma_renewal.next_year_income)} in renewals`,
+  if (value && value.ma_renewal && value.ma_renewal.active_members > 0) grow.push({ area: 'Book value', title: `Keep ${value.ma_renewal.active_members} MA members for ~${money0(value.ma_renewal.next_year_income)} in renewals`,
     body: `Re-enrollment income is the cheapest you earn all year — no new writing. Every member kept also lifts the multiple your whole book would sell at.` });
   const growth = { suggestions: grow, cross_sell: crossSell };
 

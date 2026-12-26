@@ -101,4 +101,45 @@ near(V(before).ma_renewal.per_member_annual, 300, 12, 'a member renews at $300 a
   eq(G('2025-11-05', '2025-11-06'), [2025, 2025, [2024, 2025, 2026], [2024, 2025]], 'from November next year\'s goal can be set');
   eq(G('2025-10-01', '2025-10-02'), [2025, 2025, [2024, 2025], [2024, 2025]], 'before that, only the years so far'); }
 
+// ---- a finished year reads as finished ----
+{ const band = (through, today) => { const s = at(through, today), b = s.forecast.projection_band; return [b.base, b.low, b.high, s.projections.net_ytd, b.spread_pct]; };
+  const mid = band('2025-06-30', '2025-07-01'), late = band('2025-11-30', '2025-12-01'), end = band('2025-12-31', '2026-01-05');
+  ok(mid[1] >= mid[3] - 0.01 && mid[2] > mid[0] && mid[0] > mid[1], 'mid-year: a range around the projection, never under what is already paid');
+  ok(late[2] - late[1] < mid[2] - mid[1], 'by December it is narrower: less of the year can still differ');
+  near(end[1], end[0], 0.01 * Math.abs(end[0]) + 1, 'all of 2025 in: the low end is what it paid');
+  near(end[2], end[0], 0.01 * Math.abs(end[0]) + 1, '... and so is the high end');
+  eq(end[4], 0, '... plus or minus nothing'); }
+
+const SRC = (fs => { const dir = require('path').join(__dirname, '..'); return ['app.js', 'index.html'].map(f => dir + '/' + f).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8')).join('\n'); })(require('fs'));
+const fnSrc = name => SRC.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
+// a finished year: a look back once its last statements are in, each period measured whole
+{ const line = n => { const m = SRC.match(new RegExp('^const ' + n + '=.*$', 'm')); return m[0]; };
+  const done = (stmt, today, year) => new Function('isoToday', 'Date', fnSrc('dayInfo') + ';' + line('goalYearDone') + '\n; return (s, y) => goalYearDone([1], dayInfo(s, y), y);')(() => today,
+    Object.assign(function () { return { getFullYear: () => Number(today.slice(0, 4)) }; }, { UTC: Date.UTC, parse: Date.parse }))(stmt, year);
+  eq([done('2026-12-30', '2026-12-31', 2026), done('2026-12-16', '2027-01-02', 2026), done('2026-12-30', '2027-01-02', 2026), done('2025-11-12', '2027-01-02', 2025)].join(), 'false,false,true,true',
+    'finished: over, with its last statements in; an older year is finished whatever its last statement');
+  const seen = {}, els = q => seen[q] = seen[q] || { innerHTML: '' };
+  const INS = new Function('$', 'fmt0', 'DATA', 'weeksText', fnSrc('goalInsights') + '; return goalInsights;')(els, v => '$' + Math.round(v).toLocaleString('en-US'), { new_by_carrier: [{ carrier: 'Acme Life' }] }, w => w + ' weeks');
+  const base = { year: 2026, ytdNew: 50000, ytdRes: 10000, ytdCB: -500, ytdEnr: 100, avgApp: 500, bestMon: 'Dec', bestNet: 9000, di: { weeksLeft: 0 }, needWk: 0, avgWk: 1000 };
+  INS({ ...base, goal: 52000, ytdNet: 59500, ended: true, finalDelta: 7500, avgWkYear: 59500 / 52, delta: 7500, gap: -7500, projected: 59500 });
+  ok(/Goal met/.test(seen['#goalWorking'].innerHTML) && /\$7,500<\/b> over your <b>\$52,000/.test(seen['#goalWorking'].innerHTML) && /Lessons for next year/.test(seen['#goalToDoTitle'].innerHTML), 'goal met: what it came to, and lessons for next year');
+  ok(!/on track to finish|current pace|more applications by/.test(seen['#goalWorking'].innerHTML + seen['#goalToDo'].innerHTML), 'nothing about a pace still to keep');
+  INS({ ...base, goal: 70000, ytdNet: 59500, ended: true, finalDelta: -10500, avgWkYear: 59500 / 52, delta: -10500, gap: 10500, projected: 59500 });
+  ok(/Short of the goal/.test(seen['#goalWorking'].innerHTML) && /85% of/.test(seen['#goalWorking'].innerHTML) && /roughly <b>21<\/b> more applications/.test(seen['#goalToDo'].innerHTML), 'goal missed: how far, and what it would have taken ($10,500 at $500 an application)');
+  INS({ ...base, goal: 52000, ytdNet: 45000, ended: false, delta: 2000, gap: 7000, projected: 54000, di: { weeksLeft: 6 } });
+  ok(/on track to finish about/.test(seen['#goalWorking'].innerHTML) && /To hit the goal/.test(seen['#goalToDoTitle'].innerHTML), 'a year still running keeps its pace, and the title goes back');
+  const low = new Function('fmt0', line('cfLowNote') + '; return cfLowNote;')(v => '$' + Math.round(v));
+  ok(low(0, '') === '' && /short by up to <b>\$17173<\/b> \(Jun '27\)/.test(low(-17173, "Jun '27")), 'cash flow says how far the monthly set-aside falls short, and only then'); }
+
+// Goals, Forecast and Taxes give one figure for where the year is heading
+{ const src = SRC.slice(SRC.indexOf('const goalProjected='), SRC.indexOf('const goalYearDone='));
+  const G = (DATA, name) => new Function('DATA', src + '; return ' + name + ';')(DATA);
+  const jan = at('2026-01-07'), P = jan.projections, ytd = P.net_ytd, di = { frac: 7 / 365, elapsed: 7 };
+  ok(P.current_year === 2026 && P.net_annual > 0, 'the first statement of 2026 is in');
+  eq(G(jan, 'goalProjected')(2026, ytd, di), P.net_annual, 'one week into January, Goals shows the Forecast page\'s figure');
+  eq(G(jan, 'goalProjected')(2025, 5200, { frac: 0.5 }), 10400, 'an earlier year: its own pace');
+  const weeks = []; for (let t = Date.UTC(2025, 0, 1); t <= Date.UTC(2026, 0, 7); t += 7 * 864e5) weeks.push({ date: new Date(t).toISOString().slice(0, 10), enrollments: 2 });
+  eq([G({ series: weeks }, 'goalAppsPace')(2, di, '2026-01-07'), G({ series: weeks }, 'goalAppsPace')(50, { frac: 0.5, elapsed: 182 }, '2026-07-01')], [104, 100],
+    'applications a year: the last twelve months\' while the year is young, then this year\'s pace'); }
+
 console.log(`year-turn: ${n} checks passed`);

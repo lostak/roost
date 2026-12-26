@@ -151,7 +151,7 @@ function makeHome() {
     // 1) Nothing configured.
     const homeA = makeHome();
     fs.writeFileSync(path.join(homeA, '.env'), 'DEV_UNLOCKED=1\n');   // left over from the old plain-text password
-    const pA = 6600 + Math.floor(Math.random() * 300);
+    const [pA, pB, pC] = require('./fixtures/port.js').freePort(3);
     const a = startServer(homeA, pA); kids.push(a); await waitUp(pA);
     let r = await call(pA, '/api/contact', { method: 'POST', body: { kind: 'bug', message: 'Chart is blank', email: 'demo@example.com' } });
     eq(r.status, 200, 'contact answered');
@@ -176,7 +176,6 @@ function makeHome() {
     const homeB = makeHome();
     fs.writeFileSync(path.join(homeB, '.env'), [`FEEDBACK_RELAY_BUG=${hookBase}/bug`, `FEEDBACK_RELAY_FEATURE=${hookBase}/feature`,
       `DEV_UNLOCK_HASH=${ls.hashPassword('synthetic-dev-pw')}`, 'CONTACT_EMAIL=feedback@example.com'].join('\n') + '\n');
-    const pB = pA + 301;
     const b = startServer(homeB, pB); kids.push(b); await waitUp(pB);
     r = await call(pB, '/api/contact', { method: 'POST', body: { kind: 'bug', message: 'Totals look off', email: 'demo@example.com' } });
     eq(r.json.forwarded, true, 'configured: forwarded');
@@ -215,7 +214,6 @@ function makeHome() {
     // 3) A direct webhook (own Slack/Discord) still works as before.
     const homeC = makeHome();
     fs.writeFileSync(path.join(homeC, '.env'), `CONTACT_WEBHOOK=${hookBase}/direct\n`);
-    const pC = pB + 1;
     const c = startServer(homeC, pC); kids.push(c); await waitUp(pC);
     got.length = 0;
     r = await call(pC, '/api/contact', { method: 'POST', body: { kind: 'feature', message: 'Export to PDF', email: 'demo@example.com' } });

@@ -308,7 +308,7 @@ eq([fmtPhone('123'), telHref(''), smsHref(null, 'x')], ['', '', ''], 'no links f
   for (let i = 0; i < 6000; i++) big.push(pol(`CLIENT${i}, PERSON${i}`, i % 3 ? 'Medicare Advantage' : 'Med Supp', { firstAdvance: `20${String(15 + (i % 10)).padStart(2, '0')}-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}` }));
   const list = []; for (let i = 0; i < 3000; i++) list.push({ client: `CLIENT${i}, PERSON${i}`, b: `${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + (i % 28)).padStart(2, '0')}` });
   const st = applyAction(null, { action: 'birthdays', list }, TODAY).state;
-  const t = Date.now(); const D = buildTouch(st, big, { today: TODAY }); const took = Date.now() - t;
+  const { out: D, ms: took } = require('./fixtures/took.js').took(1500, () => buildTouch(st, big, { today: TODAY }));
   ok(D.clients.length === 6000 && D.totals.with_birthday === 3000 && took < 1500, `6,000 clients, 3,000 birthdays: built in ${took}ms`);
 }
 // saved or cancelled, the form goes back to where it was opened from, once; someone gone from the book just closes it

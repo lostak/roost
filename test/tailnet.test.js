@@ -44,7 +44,7 @@ fs.writeFileSync(path.join(home, '.parse_cache.json'), JSON.stringify({ [pdf]: {
 fs.writeFileSync(path.join(home, 'config.json'), JSON.stringify({ tailnet_owner: 'owner@example.com' }));
 const cacheBefore = fs.readFileSync(path.join(home, '.parse_cache.json'), 'utf8');
 
-const PORT = 5600 + Math.floor(Math.random() * 300);
+const PORT = require('./fixtures/port.js').freePort();
 const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
   env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_TAILNET_ONLY: '1', ROOST_HOST: '' },
   stdio: ['ignore', 'pipe', 'pipe'],

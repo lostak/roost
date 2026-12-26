@@ -203,7 +203,7 @@ const AS_OF = '2026-12-10', TODAY = '2026-12-18';
   const st = sanitizeState({ n: 3001, a });
   eq(Object.keys(st.a).length, 3000, 'all 3,000 kept');
   throws(() => applyAction(st, { action: 'add', nm: 'One More', car: 'Humana', f: 'ma', w: '2026-03-01' }, TODAY), /at most 3000/, '3,000 applications at most');
-  const t = Date.now(); const D = buildApps(st, big, { today: TODAY, asOf: '2026-12-10' }); const took = Date.now() - t;
+  const { out: D, ms: took } = require('./fixtures/took.js').took(2000, () => buildApps(st, big, { today: TODAY, asOf: '2026-12-10' }));
   ok(D.items.length === 3000 && D.totals.paid > 2000 && D.items.filter(i => i.new_client && i.status === 'paid').length > 400 && took < 2000, `3,000 applications, 20,000 policies: built in ${took}ms (${D.totals.paid} paid)`);
 }
 console.log(`apps: ${n} checks passed`);

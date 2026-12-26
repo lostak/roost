@@ -52,7 +52,7 @@ fs.writeFileSync(path.join(home, '.parse_cache.json'), JSON.stringify({ [pdf]: {
 const CONFIG = path.join(home, 'config.json');
 fs.writeFileSync(CONFIG, JSON.stringify({ tailnet_owner: 'owner@example.com' }));
 
-const PORT = 6200 + Math.floor(Math.random() * 300);
+const PORT = require('./fixtures/port.js').freePort();
 const env = { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_TAILNET_ONLY: '' };
 delete env.ROOST_HOST;   // the default bind is what's under test
 const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env, stdio: ['ignore', 'pipe', 'pipe'] });

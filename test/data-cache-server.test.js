@@ -56,7 +56,7 @@ function start(home, port, tailnetOnly) {
   c.stderr.on('data', d => { childErr += d; }); c.stdout.on('data', () => {});
   return c;
 }
-const PORT = 6200 + Math.floor(Math.random() * 300), SPORT = PORT + 400, TPORT = PORT + 800;
+const [PORT, SPORT, TPORT] = require('./fixtures/port.js').freePort(3);
 const child = start(BIG.home, PORT, false), small = start(SMALL.home, SPORT, false);
 
 function request(port, method, p, body, headers = {}) {

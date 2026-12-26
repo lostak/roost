@@ -40,8 +40,9 @@ write({ ...PRIVATE, goals: { 2026: { net: 90000 } } });
 const DAY = '2026-12-26', alice = mods.touch.clientId('SAMPLE, ALICE'), bob = mods.touch.clientId('SAMPLE, BOB');
 const desk = (part, o) => { const c = conf(); c.profile = c.profile || {}; c.profile[part] = mods[part].applyAction(c.profile[part], o, DAY).state; write(c); };
 
-const PORT = 5950 + Math.floor(Math.random() * 40);
-const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' }, stdio: 'ignore' });
+const PORT = require('./fixtures/port.js').freePort();
+const child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe'] });
+let said = ''; for (const o of [child.stdout, child.stderr]) o.on('data', b => { said = (said + b).slice(-3000); });
 const call = (method, headers, body, query = '') => new Promise((res, rej) => {
   const q = http.request({ host: '127.0.0.1', port: PORT, path: '/api/tailnet-sync' + query, method, headers: { 'Tailscale-User-Login': 'owner@example.com', ...headers } }, r => { const c = []; r.on('data', x => c.push(x)); r.on('end', () => res({ status: r.statusCode, body: Buffer.concat(c) })); });
   q.on('error', rej); q.end(body);
@@ -105,7 +106,8 @@ const call1 = (id, note) => ({ action: 'log', id, kind: 'other', via: 'call', no
 
 (async () => {
   try {
-    for (let i = 0; ; i++) { try { if ((await call('GET')).status === 200) break; } catch (e) {} if (i > 300) throw new Error('the server did not start'); await sleep(100); }
+    for (let i = 0, last = ''; ; i++) { try { const r = await call('GET'); if (r.status === 200) break; last = r.status + ' ' + r.body; } catch (e) { last = e.message; }
+      if (i > 300) throw new Error('the server did not start: ' + last + '\n' + said); await sleep(100); }
     const net = {}, p = phone(net); await p.RM.readyP; await p.sync();
     eq([p.RM.recs.length, p.RM.cfg.goals], [1, { 2026: { net: 90000 } }], 'the phone has the desktop\'s statements and settings');
     eq(p.sent, [], 'nothing to send yet, nothing sent');

@@ -69,6 +69,13 @@ function measure(LISTS) {
     const hs = items.map(h), lo = Math.min(...hs), hi = Math.max(...hs);
     out.push({ what: 'list ' + sel + (list.id ? ' (#' + list.id + ')' : ''), n: items.length, lo, hi, tall: items[hs.indexOf(hi)].textContent.trim().replace(/\s+/g, ' ').slice(0, 70), long: items.some(r => LONG.test(r.textContent)) });
   }
+  // a heading or a note among the rows keeps its own height (a heading over a list once stood as tall as its tallest card)
+  for (const e of view.querySelectorAll('h2,h3,h4,p.hint')) {
+    if (!shown(e) || !e.textContent.trim()) continue;
+    const r = document.createRange(), s = getComputedStyle(e); r.selectNodeContents(e);
+    const words = r.getBoundingClientRect().height + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom);
+    if (h(e) - words > 40) out.push({ blank: Math.round(h(e) - words), what: desc(e.parentElement) + ' > ' + desc(e), tall: e.textContent.trim().slice(0, 50) });
+  }
   return out;
 }
 
@@ -117,7 +124,8 @@ async function openPage(browser, width) {
         const got = r.view ? await page.evaluate(([sel, L, f]) => { const v = document.querySelector('.view.active'); v.classList.remove('active'); const o = document.querySelector(sel); o.classList.add('view', 'active');
           try { return (0, eval)('(' + f + ')')(L); } finally { o.classList.remove('view', 'active'); v.classList.add('active'); closeCmdk(); } }, [r.view, LISTS, measure.toString()])
           : await page.evaluate(([L, f]) => (0, eval)('(' + f + ')')(L), [LISTS, measure.toString()]);
-        for (const g of got) {
+        eq(got.filter(g => g.blank), [], `${width}px, ${r.name}: no heading or note with empty space under it`);
+        for (const g of got.filter(g => !g.blank)) {
           groups++; rows += g.n;
           if (g.long) longSeen++;
           ok(g.hi - g.lo <= 1, `${width}px, ${r.name}: every row of ${g.what} is ${g.lo}px tall, but one is ${g.hi}px ("${g.tall}")`);

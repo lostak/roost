@@ -308,7 +308,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     type('the bank'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#coBg'); ok(await page.evaluate(() => { const x = coData().items[0]; return x.t === 'The bank' && x.m >= 1.4 && x.m <= 1.6 && document.getElementById('coDrive').hidden && RoostAndroid.driveState() === ''; }), 'it is in the log, and nothing of it stays'); await wait(1200); shot('y-J-logged');
     ok(await until(() => !/ServiceRecord.*DriveService/.test(sh(`dumpsys activity services ${PKG}`)), 15000), 'the phone\'s location is let go'); sh('cmd statusbar collapse'); }
   // A photo of a receipt: taken with the phone's own camera with the desktop out of reach, then one picked from the phone's pictures
-  { const file = path.join(OUT, 'y-I-log.png'), pic = '/sdcard/Pictures/receipt-demo.png'; sh('mkdir -p /sdcard/Pictures'); adb('push', file, pic); sh(`content call --uri content://media --method scan_file --arg ${pic}`);
+  { const paper = require('./receipt-photo.js'), day = await page.evaluate(() => new Date(Date.parse(isoToday() + 'T00:00:00Z') - 3 * 864e5).toISOString().slice(0, 10)), [y, mo, dd] = day.split('-');
+    const file = path.join(OUT, 'receipt-demo.jpg'), pic = '/sdcard/Pictures/receipt-demo.jpg'; fs.writeFileSync(file, Buffer.from((await page.evaluate(paper.draw, `${mo}/${dd}/${y}`)).split(',')[1], 'base64')); sh('mkdir -p /sdcard/Pictures'); adb('push', file, pic); sh(`content call --uri content://media --method scan_file --arg ${pic}`);
     const thumb = () => page.evaluate(() => { const i = document.querySelector('#coShot img'); return !!i && i.complete && i.naturalWidth > 0; }), newest = () => page.evaluate(() => coData().items.find(x => x.t === 'Lunch') || {});
     desk.line(false); await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); coOpen({}); }); await wait(900); if (!keyboard()) await tap('#coIn'); type('lunch 24.50'); await wait(900); shot('y-P1-box'); await tap('[data-co="shot"]');
     await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); shot('y-P2-choose'); ok(await tapText(/^camera$/i, 10000), 'Photo of the receipt offers the phone\'s camera');
@@ -325,9 +326,27 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     await tap('[data-co="unshot"]'); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); console.log('to pick from:', words().slice(0, 14).join(' | ')); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000); shot('y-P7-pictures');
     console.log('pictures:', words().slice(0, 24).join(' | ')); ok(await tapText(/receipt-demo|^photo taken on|^media item/i, 20000), 'a picture already on the phone can be picked'); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000);
     ok(await inRoost() && await until(thumb, 20000), 'and is with the cost'); await tap('#coForm .td-save'); await gone('#coBg'); const two = await newest(); ok(two.f && two.f !== one.f && two.a === 24.5, 'saved in place of the first'); await wait(900); shot('y-P8-changed');
-    ok(await until(() => desk.receipts().includes(two.f + '.jpg'), 60000), 'and the desktop gets it by itself'); sh(`rm -f ${pic}`); }
+    ok(await until(() => desk.receipts().includes(two.f + '.jpg'), 60000), 'and the desktop gets it by itself');
+    // nothing typed: the receipt itself says the place, the total, the day and the kind, read here on the phone
+    await page.evaluate(() => coOpen({})); await wait(900); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000);
+    await tapText(/receipt-demo|^photo taken on|^media item/i, 20000); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000); await inRoost(); await until(thumb, 20000);
+    const began = Date.now(); await until(() => page.evaluate(() => !!CO && !!CO.photo && !CO.photo.making && !CO.photo.reading), 120000);
+    const read = await page.evaluate(() => [...['coIn', 'coNum', 'coKind', 'coDate'].map(i => document.getElementById(i).value), document.querySelector('#coShot span').textContent]); await wait(500); shot('y-P9-read');
+    ok(read.join('|') === [...paper.says, day, 'Read from the photo. Is it right?'].join('|'), `the receipt fills in the cost by itself (${read.join(', ')}; ${Math.round((Date.now() - began) / 1000)} s)`);
+    await tap('#coForm .td-save'); await gone('#coBg'); ok(await page.evaluate(() => { return coData().items.some(x => x.a === 32.54 && x.f); }), 'and is logged with its photo'); sh(`rm -f ${pic}`); }
   await page.evaluate(() => { gotoView('taxes'); document.getElementById('taxFigures').scrollIntoView({ block: 'center' }); }); await wait(900); shot('y-T-taxes');
   { const t = await page.evaluate(() => [Number(document.getElementById('taxYear').value), document.getElementById('taxFigures').innerText]); ok(t[1].startsWith(`Figures are the IRS's own for ${t[0]}: `), `the taxes are worked out with their own year's figures (${t[1].slice(0, 60)})`); }
+  // every page as this phone draws it: nothing wider than the screen, no heading with empty space under it
+  { const bad = await page.evaluate(async () => { const out = [];
+      for (const v of [...document.querySelectorAll('section.view')].map(x => x.id.slice(5)).filter(v => v !== 'client')) {
+        gotoView(v); await new Promise(r => setTimeout(r, 150));
+        const el = document.getElementById('view-' + v); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(v + ': wider than the screen');
+        for (const e of el.querySelectorAll('h2,h3,h4,p.hint')) { const b = e.getBoundingClientRect(); if (!b.height || !e.textContent.trim()) continue;
+          const r = document.createRange(), c = getComputedStyle(e); r.selectNodeContents(e);
+          if (b.height - r.getBoundingClientRect().height - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) > 40) out.push(v + ': empty space under "' + e.textContent.trim().slice(0, 30) + '"'); }
+      } return out; });
+    ok(!bad.length, 'every page fits the phone, with no gap under a heading ' + bad.slice(0, 5).join('; '));
+    await page.evaluate(() => { gotoView('goals'); document.getElementById('goalBreakdown').scrollIntoView({ block: 'start' }); }); await wait(900); shot('y-U-goals'); }
   // A commission statement shared from another app: in the book here at once, on the desktop when it answers. The desktop is
   // out of reach at first, and Roost is closed: the way it is when a mail comes in on the road.
   { const { FIXTURES, fixturePdf } = require(path.join(ROOT, 'test', 'fixtures', 'statements.js')), f = path.join(__dirname, 'mail-statement.pdf'); fs.writeFileSync(f, fixturePdf(FIXTURES[0]));

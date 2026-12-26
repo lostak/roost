@@ -64,7 +64,7 @@ let log = {}; for (const [date, text, amount, f] of [['2026-03-04', 'Lunch', 24.
 fs.mkdirSync(path.join(home, 'receipts')); fs.writeFileSync(path.join(home, 'receipts', pid + '.jpg'), photo);
 fs.writeFileSync(path.join(home, 'config.json'), JSON.stringify({ profile: { costs: log } }));
 
-const PORT = 5900 + Math.floor(Math.random() * 300);
+const PORT = require('./fixtures/port.js').freePort();
 const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], {
   env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_HOST: '127.0.0.1', ROOST_TAILNET_ONLY: '' },
   stdio: ['ignore', 'pipe', 'pipe'],

@@ -205,6 +205,9 @@ your machine.
   (`ReceiptBox.kt`) and goes to the desktop when it answers; one added there comes over when you look at it. The desktop
   keeps them in `receipts/` beside the settings. One no cost has any more goes after 30 days. `receipts.js`,
   `test/receipts.test.js`, `test/phone-twoway.test.js`.
+  The photo is read on the device (`receiptread.js`, Tesseract in `vendor/ocr-7.0.0`): place, total, day and kind fill in,
+  marked "Read from the photo. Is it right?", what is typed wins, and a total in another money is asked for in dollars.
+  `test/receiptread.test.js` (made-up receipts, and the real reader on pictures of paper).
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who
