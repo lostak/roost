@@ -38,5 +38,6 @@ test('a drive is recorded by a service Android lets go on with the screen off, a
   for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_COARSE_LOCATION', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_LOCATION']) assert.ok(m.includes(`android.permission.${p}"`), p);
   assert.ok(!m.includes('ACCESS_BACKGROUND_LOCATION'), 'never the place with Roost closed and no notification');
   const s = k('DriveService.kt'); assert.ok(s.indexOf('startForeground(ID') < s.indexOf('requestLocationUpdates(')); assert.ok(!/URL|http|Log\./.test(s), 'the place goes nowhere');
+  assert.match(s, /IMPORTANCE_DEFAULT\)\s*\.apply \{[^\n]*setSound\(null, null\); enableVibration\(false\)/, 'silent, and still on a locked screen'); assert.ok(!/IMPORTANCE_(?:LOW|MIN)/.test(s), 'Android hides those while the phone is locked');
   const shim = fs.readFileSync(path.join(MAIN, '..', '..', '..', 'web', 'android-shim.js'), 'utf8'); for (const w of ['drive', 'drivestop']) assert.ok(s.includes(`open("${w}"`) && shim.includes(`what === '${w}'`), w);
 });

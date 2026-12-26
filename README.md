@@ -135,7 +135,7 @@ your machine.
   fetch your numbers again and redraw them where you are: the same page, the same client, the same scroll and what's
   typed in a search box, with no full reload (Ctrl+Shift+R still reloads everything). **Esc** closes the open dialog or
   menu, **Enter** submits a one-line form, **Ctrl+F** or **/** goes to the page's search box (or Search where a page has
-  none), and none of these fire while you type in a field. Every row of a table or list is the same height as its
+  none), and none of these fire while you type in a field. On a phone **Back** does the same: it closes the open sheet, box or menu, and turns the page only when nothing is open. Every row of a table or list is the same height as its
   neighbours: long names and notes are cut with an ellipsis (full text on hover) instead of making some rows taller,
   on a phone too. `hotkeys.js` and the row-height rules are the same as HiStak's.
 - **Little things** — download any chart as a PNG (hover the chart), click a
@@ -257,13 +257,18 @@ your machine.
   ones run out soon. Once you log them, the Agenda and Call mode say who still needs one. CSV and Print/PDF, Undo on
   every change. It follows the 2027 rules (no 48-hour wait; keep 10 years) and is a log, not the form. Saved in
   the profile, a client by a coded id. `soa.js`, its page and its test are the same in Roost and HiStak.
+- **Your year, one thing at a time** — on Home from mid-December to the end of January, and *The year's story* on Year-End & 1099
+  for any year. Full screen, a page each: policies written, what you earned, what your book pays a month without a sale, your
+  carriers, new clients, your calls. A year is held against the same stretch of the year before, only when your statements go
+  back that far. Tap, swipe or use the arrow keys. The last page saves a picture to keep or send: no client in it, and no
+  money unless you tick it.
 - **Call lists: make your own** — Clients › Call Lists, `#/lists`. Say who should be on it (what they have or don't, carrier, not
   in touch for so long, how long they've been with you, birthday or plan month, policies, phone, your own labels), see how
   many that is as you tap, write the text to send, and work through them: Call, Text, one tap for how it went, with Undo. A
   list is its rules, so it keeps itself up to date; someone already called stays on it. Call backs return on their day (and on
   the Agenda), a voicemail after 3 days, no answer the next day, a text with no reply after 5. Call mode works any list.
   Labels go on a client's card or page, and "Do not call" keeps someone out of every list and out of Call mode. Lists to
-  start from come with their counts. CSV with each person's text for a mail merge, and a printed call sheet. People who left a
+  start from come with their counts. In their weeks, a wish for Thanksgiving, the holidays or the New Year is first. CSV with each person's text for a mail merge, and a printed call sheet. People who left a
   Medicare Advantage or Part D plan are pointed out: they have to ask for the call (42 CFR 422.2264 and 423.2264). Saved in
   the profile, each client by a coded id. `lists.js`, its page and its test are the same in Roost and HiStak.
 - **New clients: the first 90 days** — Clients › New Clients, `#/newclients`. Everyone in the first three months of a plan or
@@ -624,6 +629,13 @@ your machine.
   exact due date with what's still to pay on it (or ✓ if marked paid), payments past your statements at a
   quarter of the year's tax at your pace so far, and starts the tax reserve from the months of set-aside
   already banked toward the next payment, not $0. The same as HiStak's tax calendar.
+- **What your calls come to** — on Goals, from the calls you save in Call mode: this week against a weekly goal you set, the last
+  8 weeks, how many people you reach, how many of those become appointments, how many calls it takes to write a policy and what a
+  call is worth in first pay (your own statements since the first call), the calls a week the year's goal takes at that rate, and
+  the two hours of the day people pick up most, once that is more than chance. Call mode's last card says where the week stands.
+  Ask it too: "how many calls did I make this week", "best time to call", "how many calls does it take to write a policy".
+  Only the day, the time and how it went are kept, never who; Back takes a call off again, and calls made on the phone and the
+  desktop add up. `callStats` in `todos.js`; `test/calls.test.js`.
 - **Goals, paced by timeframe** — set a net-paid goal for the year and Goals shows, for the year, this
   quarter, this month and this week, what you've earned against where the goal says you should be by now,
   the full target for each, and how many applications each needs at your average commission per app; then

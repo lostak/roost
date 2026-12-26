@@ -96,6 +96,7 @@
     ['doing', /\bhow (?:am i|are we) doing\b|\bhow (?:is|are) (?:my |the )?(?:business|things|book)(?: (?:going|doing|looking))?\b|\bhow is (?:it|everything) going\b|\bhow is (?=(?:my |the |this )?(?:year|month) )/],
     ['t65', /\b(?:turn(?:s|ing|ed)? 65|t65|(?:is|be|are) 65|new to medicare|age(?:s|ing)? in(?:to medicare)?)\b/],
     // the agent's own work: costs and drives, prospects, appointments (a client called Miles is still a name: ask())
+    ['dial', /\b(?:best|good|right) (?:time|hour)s?(?: of (?:the )?day)? (?:to|for) (?:call(?:s|ing)?|dial(?:ing)?)\b|\b(?:when|what time|what hour) (?:should i call|(?:do|will) (?:people|clients|they|most people) (?:pick up|answer)(?: the phone| most)*)\b|\bhow many (?:calls|dials) (?:does it take|do i need|per|for (?:a|each|every|one))\b|\bhow many (?:calls|dials) (?:did|have) (?:i|we) (?:make|made|do|done)\b|\b(?:calls|dials) (?:i |we )?(?:made|make)\b|\bhow many (?:people |clients )?(?:did|have) i reach(?:ed)?\b|\bhow many (?:calls|dials)(?= (?:this|last|today|yesterday)\b)/],
     ['deduct', /\b(?:write ?offs?|written off|deduct(?:ible|ions?|s)?)\b/],
     ['appt', /\b(?:appointments?|appts?|meetings?)\b/],
     ['miles', /\b(?:miles?|mileage|drives?|drove|driven|driving)\b/],
@@ -146,7 +147,7 @@
     ['need', /\b(?:should|need|needs|today)\b/],
     ['list', /\b(?:list|show|see|tell|give|find)\b/],
   ];
-  const OWN = new Set(['deduct', 'appt', 'miles', 'spend', 'lead', 'source', 'won']);
+  const OWN = new Set(['dial', 'deduct', 'appt', 'miles', 'spend', 'lead', 'source', 'won']);
   const STOP = new Set(('i me my mine we our ours us you your the a an is are was were be been being am do does did had will would can could to of for from in at by and or but so far any all it its '
     + 'that this those these there please how get got gets getting total totals amount amounts out off up now right currently yet already just only still about around roughly really actually hey hi ok okay roost histak '
     + 'book business if they them their he she his her as into over back down per during time times much many some one ones did went go going come came coming brought bring total sum entire whole ago let know want wondering looking').split(' '));
@@ -622,6 +623,7 @@
   }
 
   // ---- the agent's own work: what it cost, the miles, the prospects and the appointments ----
+  const todosOf = () => (typeof module === 'object' && module.exports ? require('./todos.js') : typeof window !== 'undefined' && window.Todos) || null;
   const costsOf = () => (typeof module === 'object' && module.exports ? require('./costs.js') : typeof window !== 'undefined' && window.Costs) || null;
   const dayOf = (iso, today) => (iso === today ? 'Today' : iso === addDays(today, 1) ? 'Tomorrow' : iso === addDays(today, -1) ? 'Yesterday' : (ms(iso) - ms(today)) / DAY > 0 && (ms(iso) - ms(today)) / DAY < 7 ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(ms(iso)).getUTCDay()] + ', ' + short(iso) : iso.slice(0, 4) === today.slice(0, 4) ? short(iso) : long(iso));
   function apptAnswer(Q, items, done, use, who) {
@@ -641,6 +643,7 @@
     if (f.carriers.length || f.families.length || Q.P.length > 1 || h('versus') || h('avg') || h('worst')) return null;
     const cy = +today.slice(0, 4), p = Q.P[0] || { from: mk(cy, 1, 1), to: mk(cy, 12, 31), label: 'this year so far', unit: 'year', year: cy }, X = costsOf(), items = (D.costs && D.costs.items) || [], inIt = items.filter(x => inP(x.d, p)), typed = (D.expenses && D.expenses.config) || {};
     const kinds = [...has].filter(k => k.startsWith('k:')).map(k => k.slice(2));
+    if (h('dial')) return dialAnswer(Q, done, use);
     if (h('appt')) return apptAnswer(Q, (D.todos && D.todos.items) || [], done, use);
     if (!Q.P.length && h('year')) use('year');
     if (p.from > today) return null;
@@ -696,6 +699,19 @@
     return null;
   }
 
+  // the calls made in Call mode: how many, how many answered, how many it takes to write a policy, and when people pick up
+  function dialAnswer(Q, done, use) {
+    const { D, text, today } = Q, T = todosOf(), k = (D.todos && D.todos.calls) || { list: [] }, ok = { period: true }; if (!T || !T.callStats) return null; use('dial', 'write', 'policy', 'much', 'many', 'client');
+    if (!k.list.length) return done({ kind: 'dial', value: null, head: 'Not known yet', line: 'Calls are counted from Call mode, and none is there so far', view: 'goals' }, ok);
+    const S = T.callStats(k, { today, series: D.series });
+    if (/ (?:time|hour)s? | when /.test(text)) return Q.P.length ? null : done(S.best ? { kind: 'dialtime', value: S.best.rate, head: `${S.best.from} to ${S.best.to}`, line: `You reach ${S.best.rate}% then, ${S.best.all}% over all`, note: `From ${count(S.span.made, 'call')} in the last 90 days.`, view: 'goals' }
+      : { kind: 'dialtime', value: null, head: 'No one time', line: S.span.made < 50 ? `It takes 50 calls to say, and there are ${S.span.made}` : 'People pick up about the same all day', view: 'goals' }, ok);
+    if (/ (?:take|need|per|for (?:a|each|every|one)) /.test(text)) return Q.P.length ? null : done(S.per ? { kind: 'dialper', value: S.per.calls, head: count(S.per.calls, 'call'), line: 'For each policy you wrote', rows: [{ l: 'Calls', v: N0.format(S.span.made) }, { l: 'Policies on your statements', v: N0.format(S.span.policies) }], note: `Since ${short(S.span.since)}.`, view: 'goals' }
+      : { kind: 'dialper', value: null, head: 'Not known yet', line: 'It takes 4 weeks, 30 calls and 2 policies to say', view: 'goals' }, ok);
+    const p = Q.P[0] || { from: S.weeks[7].week, to: today, label: 'this week so far' }, l = k.list.filter(x => inP(`20${x.slice(0, 2)}-${x.slice(2, 4)}-${x.slice(4, 6)}`, p)), of = c => l.filter(x => c.includes(x[10])).length, reach = / reach(?:ed)? /.test(text), v = reach ? of('ra') : l.length;
+    return done({ kind: 'dials', value: v, head: reach ? count(v, 'person', 'people') : count(v, 'call'), line: `${reach ? 'Reached' : 'Made in Call mode'} ${p.label}`, rows: reach ? [{ l: 'Calls made', v: N0.format(l.length) }] : [{ l: 'Reached', v: N0.format(of('ra')) }, { l: 'Appointments set', v: N0.format(of('a')) }, { l: 'Voicemails', v: N0.format(of('v')) }, { l: 'No answer', v: N0.format(of('n')) }], view: 'goals' }, ok);
+  }
+
   function aboutClient(Q, c, done, use) {
     if (Q.has.has('appt')) return apptAnswer(Q, ((Q.D.todos && Q.D.todos.items) || []).filter(t => t.client === c.client), done, use, nameOf(c.client));
     const { C, D, has, f, today } = Q, h = k => has.has(k), name = nameOf(c.client), ok = { client: true, carrier: true, family: true }, base = { client: c.client, view: 'clients' };
@@ -744,7 +760,7 @@
 
   function examples(D) {
     const paid = ((D && D.paycal && D.paycal.carriers) || []).slice().sort((a, b) => b.usual - a.usual).map(c => c.carrier), a = paid[0], b = paid[1] || a;
-    const own = [((D && D.todos && D.todos.items) || []).some(t => t.appt) ? 'When is my next appointment?' : null, ((D && D.costs && D.costs.items) || []).some(x => x.m == null) ? 'How much did I spend this year?' : null, ((D && D.prospects && D.prospects.people) || []).some(x => x.made > 0) ? 'Which source paid the most?' : null].filter(Boolean);
+    const own = [((D && D.todos && D.todos.calls && D.todos.calls.list) || []).length >= 50 ? 'What is the best time to call?' : null, ((D && D.todos && D.todos.items) || []).some(t => t.appt) ? 'When is my next appointment?' : null, ((D && D.costs && D.costs.items) || []).some(x => x.m == null) ? 'How much did I spend this year?' : null, ((D && D.prospects && D.prospects.people) || []).some(x => x.made > 0) ? 'Which source paid the most?' : null].filter(Boolean);
     return ['How much did I make this year?', ...own.slice(0, 2), a ? `How much did ${a} pay me last month?` : null, 'Am I up or down from last year?', b ? `When does ${b} pay next?` : null, 'What was my best month?', 'Who got charged back this year?', 'How many policies did I write in the last 90 days?', 'What is my book worth?'].filter(Boolean);
   }
 

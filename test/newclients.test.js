@@ -190,13 +190,13 @@ if (has('mobile/build.js')) ok(/'newclients\.js'/.test(rd('mobile/build.js')) &&
         <body>${VIEW}<div id="view-welcome"></div><div id="welNcLab"></div><div id="welNc"></div><div id="cliNc"></div><div id="toast"></div><button id="undo">Undo</button>
         <script>${rd('todos.js')}</script><script>
         const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-        const isoToday=()=>'${TODAY}', APP_TAG='test', titleize=s=>s, fmt0=v=>'$'+Math.round(v).toLocaleString('en-US'); let holderView='__all__', _undo=null, went=[], DATA=${JSON.stringify(data())}, saved=null;
+        const isoToday=()=>'${TODAY}', APP_TAG='test', keptName=k=>k, tdData=()=>DATA.todos||{}, titleize=s=>s, fmt0=v=>'$'+Math.round(v).toLocaleString('en-US'); let holderView='__all__', _undo=null, went=[], DATA=${JSON.stringify(data())}, saved=null;
         const fmtDate=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
         const rdPill=(s,l)=>'<span class="rd-pill p-'+s+'">'+esc(l)+'</span>', renderWelcome=()=>{}, gotoView=v=>went.push(v), openClient=(...a)=>went.push(a), apOpenForm=()=>went.push('form'), tcOpenForm=(...a)=>went.push(a), tcPick=()=>{};
         const agTake=d=>{ DATA.newclients=d.newclients; renderNewClients(); }, renderFollowups=()=>{}, renderTouch=()=>{}, fuItems=()=>[], tcReachOf=()=>null, tdCallHtml=()=>'', soCallHtml=()=>'', FU_KINDS={};
         const saveTextFile=(f,t)=>{ saved=[f,t]; }, toCsv=(h,r)=>[h,...r].map(x=>x.join('|')).join('\\n');
         const fuToast=(m,u)=>{ $('#toast').textContent=m; _undo=u; }; $('#undo').onclick=()=>_undo&&_undo();
-        window.fetch=async(u,o)=>{ const j=await srv(o?JSON.parse(o.body):null); return {ok:j.status!=='error',json:async()=>j}; };
+        window.fetch=async(u,o)=>{ if(u==='/api/todos') return {ok:true,status:200,json:async()=>({status:'ok'})}; const j=await srv(o?JSON.parse(o.body):null); return {ok:j.status!=='error',json:async()=>j}; };
         ${fn('chkPlural')}${fn('apToks')}
         ${CMB}
         ${JSB}

@@ -43,7 +43,7 @@
   function recSig(r) { return stable(cleanRec(r)); }   // storage may reorder keys; compare by content
   function niceWhen(iso) { if (!iso) return 'an unknown time'; var d = new Date(iso); if (isNaN(d)) return String(iso); return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
   function shortDate(iso) { if (!iso) return '—'; var p = iso.split('-'); return +p[1] + '/' + (+p[2]) + '/' + p[0].slice(2); }
-  function money2(n) { return '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function money2(n) { n = Number(n || 0); return (n < 0 ? '-$' : '$') + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function toast(msg, ms) {
     var t = $('rmToast'); if (!t) return; t.textContent = msg; t.classList.add('show');
     clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, ms || 3000);
