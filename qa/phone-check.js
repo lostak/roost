@@ -130,6 +130,47 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await page.evaluate(() => cmOpen('followups')); await wait(900); shot('c-callmode');
   await page.evaluate(() => cmClose()); await wait(400);
 
+  // Call lists: make one with taps and Android's keyboard, call the first person, say how it went
+  const at = sel => page.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), H: innerHeight }; }, sel);
+  const gone = sel => until(() => page.evaluate(q => !document.querySelector(q), sel), 10000);
+  await page.evaluate(() => { gotoView('lists'); window.scrollTo(0, 0); }); await wait(600);
+  await tap('#lsNewBtn'); await wait(600); await tap('#lsNameIn'); await until(keyboard, 8000); type('Dental calls'); await wait(900); shot('l-1-name-keyboard');
+  const ni = await at('#lsNameIn'); ok(keyboard() && ni.top >= 0 && ni.bottom <= ni.H, `the name box shows above the keyboard (${ni.top}-${ni.bottom} of ${ni.H})`);
+  await page.evaluate(() => document.activeElement.blur()); await wait(800);
+  await tap('#lsRules [data-f="q"][data-v="6"]'); await wait(500); shot('l-2-rules');
+  const fits = Number(await page.evaluate(() => document.querySelector('#lsCount b').textContent)), sv = await at('#lsForm .td-save');
+  ok(fits > 0 && sv.bottom <= sv.H + 1, `the count and Make the list stay above the navigation bar (${fits} fit, button ends ${sv.bottom} of ${sv.H})`);
+  await tap('#lsForm .td-save'); ok(await gone('#lsBg'), 'the list is made'); await wait(800); shot('l-3-list');
+  ok(await page.evaluate(n => document.getElementById('lsName').textContent === 'Dental calls' && lsWork(lsList(_lsId)).rows.length === n, fits), `it has the ${fits} people the count promised`);
+  const dial = await page.evaluate(() => { const a = document.querySelector('#lsRows a.nc-dial'); return a && a.getAttribute('href'); });
+  if (dial) { await tap('#lsRows a.nc-dial'); ok(await until(() => !front().includes(PKG), 15000), `Call opens Android's dialer (${front().slice(0, 110)})`); await wait(1500); shot('l-4-dialer');
+    for (let i = 0; i < 4 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); }
+    ok(front().includes(PKG), 'Back from the dialer is Roost again'); await wait(800); shot('l-5-after-call'); }
+  else console.log('no one on the list has a phone number in the demo book');
+  if (await page.evaluate(() => !document.querySelector('#lsOuts'))) await tap('#lsRows .nc-open');
+  await wait(700); const lsWho = await page.evaluate(() => document.getElementById('lsTitle').textContent); shot('l-6-person');
+  await tap('#lsOuts [data-o="ok"]'); await gone('#lsBg'); await wait(1200);
+  ok(await page.evaluate(w => { const r = lsWork(lsList(_lsId)).rows.find(x => x.p.name === w); return !!r && r.status === 'done'; }, lsWho), `Reached moves them to Done`); shot('l-7-reached');
+  await page.evaluate(() => { gotoView('lists'); window.scrollTo(0, 0); }); await tap('#view-lists [data-cm="start"]'); await wait(900); shot('l-8-callmode');
+  ok(await page.evaluate(() => !!CM && CM.src.title && document.querySelectorAll('.cm-out').length >= 4), 'Call mode opens on the list, with its buttons'); 
+  const out = await at('.cm-outs'); ok(out.bottom <= out.H + 1, `its buttons are above the navigation bar (${out.bottom} of ${out.H})`);
+  sh('input keyevent KEYCODE_BACK'); await wait(900); ok(front().includes(PKG), 'Back in Call mode stays in Roost'); await page.evaluate(() => { if (CM) cmClose(); }); await wait(400);
+
+  // New clients: open one, log a check-in
+  await page.evaluate(() => { gotoView('newclients'); window.scrollTo(0, 0); }); await wait(700);
+  const nc = await page.evaluate(() => { for (const k of ['call', 'all', 'wait', 'done']) { try { ncPick(k); } catch (e) {} if (document.querySelector('#ncList .nc-open')) return k + ' ' + document.querySelectorAll('#ncList .nc-open').length; } return ''; });
+  console.log('new clients:', nc || 'none in the demo book', await page.evaluate(() => JSON.stringify(ncData().totals)));
+  if (nc) { await tap('#ncList .nc-open'); await wait(800); shot('n-1-client'); const c = await at('#ncBg .td-card'); ok(c.top >= 0 && c.bottom <= c.H + 1, `the check-in card fits between the bars (${c.top}-${c.bottom} of ${c.H})`);
+    if (await page.evaluate(() => { const e = document.querySelector('#ncOuts [data-o="ok"]'); return !!e; })) { const nm = await page.evaluate(() => document.getElementById('ncTitle').textContent); await tap('#ncOuts [data-o="ok"]'); await gone('#ncBg'); await wait(900); shot('n-2-logged');
+      ok(await page.evaluate(n => ncData().people.some(p => p.name === n && p.steps.some(s => s.o === 'ok' || s.out === 'ok' || s.done || s.state === 'done')), nm), 'All good is kept on that client'); }
+    await page.evaluate(() => ncClose()); }
+
+  // Ask your book, typed
+  await page.evaluate(() => { gotoView('insights'); }); await wait(700); await tap('#aiAskInput'); await until(keyboard, 8000); type('how many clients do I have'); await wait(700); shot('q-1-typed');
+  const qi = await at('#aiAskInput'); ok(qi.top >= 0 && qi.bottom <= qi.H, `the question box shows above the keyboard (${qi.top}-${qi.bottom} of ${qi.H})`);
+  sh('input keyevent KEYCODE_ENTER'); await wait(1500); await page.evaluate(() => document.activeElement.blur()); await wait(700); shot('q-2-answer');
+  const ans = await page.evaluate(() => document.getElementById('aiChat').innerText); ok(/\d/.test(ans), `it answers (${ans.replace(/\s+/g, ' ').slice(0, 140)})`);
+
   // Back goes back a page, it doesn't close Roost
   await page.evaluate(() => { gotoView('welcome'); }); await wait(400); await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
   sh('input keyevent KEYCODE_BACK'); await wait(900);
