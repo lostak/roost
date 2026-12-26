@@ -328,6 +328,17 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     ok(await until(() => desk.receipts().includes(two.f + '.jpg'), 60000), 'and the desktop gets it by itself'); sh(`rm -f ${pic}`); }
   await page.evaluate(() => { gotoView('taxes'); document.getElementById('taxFigures').scrollIntoView({ block: 'center' }); }); await wait(900); shot('y-T-taxes');
   { const t = await page.evaluate(() => [Number(document.getElementById('taxYear').value), document.getElementById('taxFigures').innerText]); ok(t[1].startsWith(`Figures are the IRS's own for ${t[0]}: `), `the taxes are worked out with their own year's figures (${t[1].slice(0, 60)})`); }
+  // every page as this phone draws it: nothing wider than the screen, no heading with empty space under it
+  { const bad = await page.evaluate(async () => { const out = [];
+      for (const v of [...document.querySelectorAll('section.view')].map(x => x.id.slice(5)).filter(v => v !== 'client')) {
+        gotoView(v); await new Promise(r => setTimeout(r, 150));
+        const el = document.getElementById('view-' + v); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(v + ': wider than the screen');
+        for (const e of el.querySelectorAll('h2,h3,h4,p.hint')) { const b = e.getBoundingClientRect(); if (!b.height || !e.textContent.trim()) continue;
+          const r = document.createRange(), c = getComputedStyle(e); r.selectNodeContents(e);
+          if (b.height - r.getBoundingClientRect().height - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom) > 40) out.push(v + ': empty space under "' + e.textContent.trim().slice(0, 30) + '"'); }
+      } return out; });
+    ok(!bad.length, 'every page fits the phone, with no gap under a heading ' + bad.slice(0, 5).join('; '));
+    await page.evaluate(() => { gotoView('goals'); document.getElementById('goalBreakdown').scrollIntoView({ block: 'start' }); }); await wait(900); shot('y-U-goals'); }
   // A commission statement shared from another app: in the book here at once, on the desktop when it answers. The desktop is
   // out of reach at first, and Roost is closed: the way it is when a mail comes in on the road.
   { const { FIXTURES, fixturePdf } = require(path.join(ROOT, 'test', 'fixtures', 'statements.js')), f = path.join(__dirname, 'mail-statement.pdf'); fs.writeFileSync(f, fixturePdf(FIXTURES[0]));
