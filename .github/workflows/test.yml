@@ -16,6 +16,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm test
+  windows:   # Roost for Windows is built after the merge and won't ship when a test fails there: find that out before
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm test
   sweep:
     runs-on: ubuntu-latest
     timeout-minutes: 10
