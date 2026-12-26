@@ -182,7 +182,8 @@ your machine.
   home, your office, by phone, on video, elsewhere) and where. The place opens in maps and goes in the calendar file.
   It offers a text to confirm the time, in your own words if you like; **Confirm** and **They said yes** show who still
   has to answer, and moving it to another time asks again. The reminder comes an hour before. Once its time has come
-  it asks *How did it go?*: a no-show brings the text for a new time, and puts a prospect back on the call list. The
+  it asks *How did it go?*: a no-show brings the text for a new time, and puts a prospect back on the call list, and
+  one that was kept offers to log the drive there, with the miles it was the last time. The
   card on the Agenda says how many were kept in the last 90 days. A prospect's next step is their appointment, so
   nobody is told to call them before it. Nothing is sent by the app itself. `test/appts.test.js`; the same in Roost
   and HiStak.

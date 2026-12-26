@@ -15780,11 +15780,12 @@ function mtSend(t,kind,text){
   return `<p class="mt-msg" id="mtMsg">${esc(text)}</p>`+(r&&touch?`<a class="btn wide" data-mt="sent" data-kind="${kind}" href="${esc(mtSms(r,text))}">Text it to ${esc(r.phone_fmt)}</a>`:`<button type="button" class="btn wide" data-mt="copy" data-kind="${kind}">Copy the text</button>`);
 }
 function mtDraw(){
-  const bg=document.getElementById('mtBg'); if(!bg||!MT) return; const t=MT.offer||MT.missed||tdItem(MT.id); if(!t) return mtClose();
-  const A=t.appt||{}, W=tdData().words||{}, r=mtReach(t), call=r?`<a class="btn tonal" href="${esc(r.tel)}">Call</a>`:'', top=`<div class="td-top"><h3 id="mtTitle" tabindex="-1">${esc(MT.offer?MT.edit==='hours'?'My hours':`${MT.sent&&!MT.again?'Set a time with':'Offer times to'} ${t.name}`:MT.missed?`Missed: ${t.title}`:t.title)}</h3><button type="button" class="btn ghost td-close" data-mt="close" aria-label="Close">&#10005;</button></div>`;
+  const bg=document.getElementById('mtBg'); if(!bg||!MT) return; const t=MT.offer||MT.missed||MT.met||tdItem(MT.id); if(!t) return mtClose();
+  const A=t.appt||{}, W=tdData().words||{}, r=mtReach(t), call=r?`<a class="btn tonal" href="${esc(r.tel)}">Call</a>`:'', top=`<div class="td-top"><h3 id="mtTitle" tabindex="-1">${esc(MT.offer?MT.edit==='hours'?'My hours':`${MT.sent&&!MT.again?'Set a time with':'Offer times to'} ${t.name}`:MT.missed?`Missed: ${t.title}`:MT.met?`Kept: ${t.title}`:t.title)}</h3><button type="button" class="btn ghost td-close" data-mt="close" aria-label="Close">&#10005;</button></div>`;
   const words=k=>MT.edit===k?`<label class="td-hint" for="mtWords">Your words, for everyone. {first} is their first name, ${k==='offer'?'{times} the times':'{when} the day and time'}${k==='confirm'?', {place} where':''}.</label><textarea id="mtWords" class="td-in td-area" rows="4" maxlength="400">${esc(W[k]||'')}</textarea><div class="mt-acts"><button type="button" class="btn" data-mt="words" data-kind="${k}">Save the words</button><button type="button" class="btn ghost" data-mt="usual" data-kind="${k}">Use the usual ones</button></div>`:'';
   let body;
   if(MT.offer) body=mtOfferHtml(words);
+  else if(MT.met) body=mtDriveHtml(t);
   else if(MT.missed) body=words('missed')||`<div class="mt-acts">${mtSend(t,'missed',A.missed).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn tonal" data-mt="again">Set a new time</button><button type="button" class="btn tonal" data-mt="offer">Offer times</button><button type="button" class="btn ghost wide" data-mt="edit" data-kind="missed">Change the words</button></div>`;
   else if(MT.ask||mtPast(t)) body=mtFacts(t)+`<p class="mt-q">How did it go?</p><div class="mt-acts"><button type="button" class="btn" data-mt="out" data-out="kept">&#10003; We met</button><button type="button" class="btn tonal" data-mt="out" data-out="noshow">No-show</button><button type="button" class="btn ghost" data-mt="change">Move it</button>${call.replace('tonal','ghost')}</div>`;
   else body=mtFacts(t)+(words('confirm')||(A.sure?`<p class="mt-q">&#10003; They said yes</p><div class="mt-acts">${call}<button type="button" class="btn ghost" data-mt="sure" data-on="0">Not confirmed after all</button>`
@@ -15795,20 +15796,29 @@ function mtDraw(){
 const mtErr=m=>{ const e=document.getElementById('mtErr'); if(e){ e.textContent=m; e.hidden=!m; } };
 async function mtOut(out){
   const t=tdItem(MT.id); if(!t) return; const p=t.pid&&t.pid[0]==='q'?((DATA.prospects||{}).people||[]).find(x=>x.id===t.pid&&x.open):null, was=p?pqRaw(p):null;
-  const back=async j=>{ if(await tdPost(Object.assign({action:'restore',id:t.id,item:t.raw},j.copy?{drop:j.copy}:{}),'Back on the list.')&&was) await pqPost({action:'restore',id:p.id,item:was},'',null,()=>{}); };
+  const back=async j=>{ if(MT&&(MT.met||MT.missed)) mtClose(); if(await tdPost(Object.assign({action:'restore',id:t.id,item:t.raw},j.copy?{drop:j.copy}:{}),'Back on the list.')&&was) await pqPost({action:'restore',id:p.id,item:was},'',null,()=>{}); };
   const j=await tdPost({action:'done',id:t.id,out},out==='kept'?`Kept. ${t.name?`What’s next with ${t.name.split(' ')[0]}?`:''}`.trim():'Marked as a no-show.',back); if(!j) return;
   // a prospect: met is a contact made, a no-show is a call to make today
   if(p) await pqPost(out==='kept'?{action:'call',id:p.id,out:'ok'}:{action:'next',id:p.id,next:isoToday(),step:'Set a new time'},'',null,()=>{});
-  if(!MT) return; if(out==='kept') mtClose(); else { MT.missed=t; mtDraw(); }
+  if(!MT) return; if(out==='kept'){ if(t.appt.how!=='home'&&t.appt.how!=='place') return mtClose(); MT.met=t; } else MT.missed=t; mtDraw(); const m=document.getElementById('mtMiles'); if(m&&!boxOnTouch()) m.focus({preventScroll:true});
 }
+// They met somewhere: the drive there goes in the log (costs.js) with its miles, the last time's when it's the same place.
+function mtDrive(t){ const c=t.client?t.cid:'', place=t.appt.where||(c?'':t.name), was=(coData().items||[]).find(x=>Costs.isDrive(x)&&(c?x.c===c:Todos.plainName(x.t)===Todos.plainName(place))); return {place,cid:c,miles:was?was.m:''}; }
+function mtDriveHtml(t){ return `<p class="mt-q">Log the drive?</p><div class="mt-acts"><label class="wide" for="mtMiles">Miles, there and back<input id="mtMiles" class="td-in" type="number" inputmode="decimal" min="0" max="2000" step="0.1" value="${esc(String(mtDrive(t).miles))}"></label><button type="button" class="btn" data-mt="drive">Log it</button><button type="button" class="btn ghost" data-mt="close">No drive</button></div>`; }
+async function mtDriveLog(t){
+  const miles=Number(document.getElementById('mtMiles').value), D=mtDrive(t); if(!(miles>0&&miles<=2000)){ mtErr('How many miles was it?'); document.getElementById('mtMiles').focus(); return; }
+  if(await coPost({action:'drive',date:t.date<=isoToday()?t.date:isoToday(),miles,where:D.cid?'{c}':D.place,why:D.cid?'Client visit':t.pid&&D.place!==t.name?`Appointment with ${t.name}`:'Appointment',cid:D.cid},`Logged: ${Costs.fmtMiles(miles)}, ${fmt(Costs.worth({d:t.date,m:miles}))}.`,coBack)) mtClose();
+}
+
 function mtPersonOpts(t){ return t.pid?{pid:t.pid}:t.client?{client:t.client}:{}; }
 async function mtTake(b){
-  const a=b.dataset.mt, k=b.dataset.kind, t=MT&&(MT.missed||tdItem(MT.id));
+  const a=b.dataset.mt, k=b.dataset.kind, t=MT&&(MT.missed||MT.met||tdItem(MT.id));
   if(a==='open') return mtOpen(b.dataset.id,b.dataset.ask==='1');
   if(a==='close') return mtClose();
   if(MT&&MT.offer) return mtOfferTake(b);
   if(!MT||!t) return;
-  if(a==='offer'){ const o={how:t.appt.how,where:t.appt.where,...mtPersonOpts(t)}; mtClose(); mtOffer(o); }
+  if(a==='drive') await mtDriveLog(t);
+  else if(a==='offer'){ const o={how:t.appt.how,where:t.appt.where,...mtPersonOpts(t)}; mtClose(); mtOffer(o); }
   else if(a==='change'){ const id=MT.id; mtClose(); tdOpen({id}); }
   else if(a==='again'){ mtClose(); tdOpen(Object.assign({meet:true,how:t.appt.how,where:t.appt.where},mtPersonOpts(t))); }
   else if(a==='out') await mtOut(b.dataset.out);
@@ -15833,7 +15843,8 @@ function mtCard(){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-mt]'); if(!b){ if(e.target.id==='mtBg') mtClose(); return; } if(b.dataset.mt!=='sent') e.preventDefault(); mtTake(b); });   // the link to Messages goes on
 document.addEventListener('keydown',e=>{ if(!MT||TD) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); mtClose(); return; }
-  if(e.key!=='Tab') return; const f=[...document.querySelectorAll('#mtBg button,#mtBg a,#mtBg textarea,#mtBg select')].filter(x=>x.offsetParent!==null), at=f.indexOf(document.activeElement); if(!f.length) return;
+  if(e.key==='Enter'&&e.target.id==='mtMiles'){ e.preventDefault(); return mtTake(document.querySelector('[data-mt="drive"]')); }
+  if(e.key!=='Tab') return; const f=[...document.querySelectorAll('#mtBg button,#mtBg a,#mtBg textarea,#mtBg select,#mtBg input')].filter(x=>x.offsetParent!==null), at=f.indexOf(document.activeElement); if(!f.length) return;
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); } },true);
 setInterval(()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!document.hidden) mtCard(); },60000);   // one whose time comes asks how it went
 // ================= TO-DOS end =================
