@@ -48,7 +48,13 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); await calm(); shot('01-first-open');
 
   const [device] = await _android.devices(); device.setDefaultTimeout(30000);
-  let page = await (await device.webView({ pkg: PKG })).page();
+  // the test phone sometimes drops Playwright's line to the page while Roost itself runs on: take a new line to the same
+  // page and ask again. If Roost really went away there is no page to find, and that fails.
+  let line = await (await device.webView({ pkg: PKG })).page();
+  const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
+    line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
+  const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
+    : typeof line[k] === 'function' ? line[k].bind(line) : line[k] });
   const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
   // polled by the clock: a test phone draws few frames, and Playwright's default waits for one each time
   const ready = (f, ms = 180000) => page.waitForFunction(f, null, { timeout: ms, polling: 500 });
@@ -81,7 +87,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
   ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
   ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
-  const tap = async sel => { await calm(); const e = page.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await wait(250);
+  const tap = async sel => { await calm(); await page.evaluate(() => 1); const e = page.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await wait(250);
     const r = await e.evaluate(x => { const b = x.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
   const type = t => { sh(`input text '${t.replace(/ /g, '%s')}'`); };
   const keyboard = () => /mInputShown=true/.test(sh('dumpsys input_method'));
