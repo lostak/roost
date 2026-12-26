@@ -170,7 +170,7 @@ ok(/\{ic:'&#9638;',t:'Agenda',b:'[^']+',view:'agenda'\}/.test(JS), 'the tour has
 ok(CSS.includes('body:not(:has(.view.active canvas)) #rangeBar{display:none!important}'), 'the graph time range shows only on a page with a graph');
 ok(CSS.includes("'.ag-list > .ag-row'") || rd('test/fixtures/row-lists.js').includes("'.ag-list > .ag-row'"), 'its rows are held to one height (rows.test.js)');
 if (!HISTAK) {
-  ok(/'apps\.js', 'todos\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')) && /agenda: __req\('agenda\.js'\)/.test(rd('mobile/build.js')), 'the phone builds bundle agenda.js');
+  ok(/'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')) && /agenda: __req\('agenda\.js'\)/.test(rd('mobile/build.js')), 'the phone builds bundle agenda.js');
   ok(/"agenda\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the Windows app ships it');
 }
 

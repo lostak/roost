@@ -10,6 +10,7 @@
 <script src="vendor/chart.umd-4.4.1.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="plan.js"></script>
 <script src="todos.js"></script>
+<script src="costs.js"></script>
 <script src="lists.js"></script>
 <script src="hotkeys.js"></script>
 <script src="askbook.js"></script>
@@ -1402,6 +1403,40 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 @media(max-width:640px){.so-line{flex:1 1 100%}.so-tools .numbox{flex:1 1 100%}}
 @media print{#view-soa .so-log,#view-soa .so-tools{display:none!important}.so-row{height:auto;padding:6px 0}.so-main b,.so-main small{white-space:normal}}
 /* ==== scope of appointment: end ==== */
+/* ==== drives and costs: begin (costs.js; the same in Roost and HiStak) ==== */
+.co-card{padding:18px;margin-bottom:24px}
+.co-h{margin:0 0 4px;font-size:17px}
+.co-p{margin:0 0 14px}
+.co-new{width:100%;margin:12px 0;min-height:52px;justify-content:center;font-size:16px}
+.co-again{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.co-again .btn{min-height:44px;max-width:100%;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0 0;padding:0}
+.co-sum div{min-width:0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.co-sum dt{font-size:12.5px;color:var(--on-surface-var)}
+.co-sum dd{margin:2px 0 0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.co-sum small{display:block;font-size:12.5px;font-weight:400;color:var(--on-surface-var)}
+.co-mon{display:flex;justify-content:space-between;gap:12px;margin:18px 2px 6px;font-size:13.5px;font-weight:650;color:var(--on-surface-var)}
+.co-list{list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
+.co-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 14px;border:0;border-top:1px solid var(--outline-var);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.co-list li:first-child .co-row{border-top:0}
+.co-row>span{flex:1;min-width:0}
+.co-row b,.co-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.co-row b{font-size:14.5px;font-weight:650}
+.co-row small{margin-top:2px;font-size:12.5px;color:var(--on-surface-var)}
+.co-row strong{flex:0 0 auto;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}
+.co-row strong small{font-weight:400}
+.co-foot{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-top:16px}
+.co-foot .btn{min-height:44px}
+.co-foot label{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;font-size:13px;color:var(--on-surface-var)}
+.co-foot input{min-height:44px;width:100%;box-sizing:border-box}
+.co-worth{margin:0;font-size:15px}
+.td-more[hidden],.td-more label[hidden],.co-check[hidden]{display:none}
+.co-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.co-check{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px}
+.co-check input{width:22px;height:22px;flex:0 0 auto}
+.co-cli{font-size:14.5px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 14px}
+.co-cli .btn{min-height:44px}
+/* ==== drives and costs: end ==== */
 /* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
 #navPins{margin:4px 0 2px}
 .np-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 2px 16px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
@@ -4599,11 +4634,16 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
       <!-- EXPENSES -->
       <section class="view" id="view-expenses">
         <h2 class="section">Expenses &amp; true profit</h2>
-        <div class="banner">Commissions aren't profit until you subtract what it costs to write them. Log your business expenses for the year &mdash; leads, marketing, E&amp;O, CRM/software, staff &mdash; and Roost shows your true net, your return on every dollar spent, and your cost per application.</div>
+        <div class="banner">Commissions aren't profit until you subtract what it costs to write them. Log each drive and each cost when it happens, or enter a year's total, and Roost shows your true net, your return on every dollar spent, and your cost per application.</div>
+        <div class="controls" style="gap:14px;margin-bottom:14px">
+          <label class="lbl-inline" for="expYear">Year</label>
+          <select id="expYear" class="sel"></select>
+        </div>
+        <div id="coBox"></div>
         <div class="card" style="margin-bottom:24px">
+          <h3 class="co-h">Totals for the whole year</h3>
+          <p class="td-hint co-p">For what you'd rather enter once a year. The log above counts on top of these, so don't put the same cost in both.</p>
           <div class="controls" style="gap:14px;flex-wrap:wrap;margin-bottom:14px">
-            <label class="lbl-inline" for="expYear">Year</label>
-            <select id="expYear" class="sel"></select>
             <button class="btn tonal" id="expSave" onclick="saveExpenses()"><span>&#128190;</span> Save expenses</button>
             <span class="hint" id="expSaveMsg" style="align-self:center"></span>
           </div>
@@ -5237,6 +5277,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div id="cliLs"></div>
         <div id="cliNc"></div>
         <div id="cliSoa"></div>
+        <div id="cliCosts"></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div id="cliDetailCross"></div>
         <div id="cliDetailRef"></div>
@@ -7391,7 +7432,7 @@ function renderHubs(){
   if(!DATA) return;
   const Y=(DATA.years||[]).slice(-1)[0]||{};
   const V=DATA.value||{}, R=((DATA.retention||{}).totals)||{}, C=DATA.clients||{}, DT=((DATA.disputes||{}).totals)||{};
-  const XT=Y.year&&typeof yeExpenses==='function'?yeExpenses(Y.year):{total:0};
+  const XT=Y.year?coTogether(Y.year):{total:0};
   const m=v=>(v===undefined||v===null||isNaN(v))?'—':fmt0(v);
   const n=v=>(v===undefined||v===null)?'—':v;
   const pct=v=>(v===undefined||v===null||isNaN(v))?'—':Math.round(v*100)+'%';
@@ -7447,7 +7488,7 @@ function renderWelcome(){
     set('welMoney', [
       taxDueCard()||{t:'Estimate your taxes', d:'See what to set aside on your 1099 income before quarterly payments sneak up.', view:'taxes', ic:'$'},
       {t:'Set your first goal', d:'Pick a net-paid target and watch your pace toward it.', view:'goals', ic:'&#9678;'},
-      {t:'Track your expenses', d:'Leads, E&O, CRM — see your true net after the cost to write.', view:'expenses', ic:'&#9662;'},
+      {t:'Track your expenses', d:'Log a drive or a cost in one line, and see your true net after the cost to write.', view:'expenses', ic:'&#9662;'},
     ].map(card).join(''));
     welMore([]);
     set('welKpis', [
@@ -7806,8 +7847,9 @@ function renderExpenses(){
   const year=EXP_YEAR;
   const cfg=expensesSaved();
   const exp=cfg[year]||{};
+  coDraw();
   EXP_CATS.forEach(([k])=>{const el=$('#exp_'+k); if(document.activeElement!==el) el.value=exp[k]?exp[k]:'';});
-  const totalExp=EXP_CATS.reduce((s,[k])=>s+(Number(exp[k])||0),0);
+  const T=coTogether(year), totalExp=T.total;   // the year's totals below and the log of drives and costs
   const yr=(DATA.years||[]).find(y=>y.year===year)||{net:0};
   const grossNet=yr.net||0;
   const enroll=(DATA.series||[]).filter(s=>s.year===year).reduce((s,r)=>s+(r.enrollments||0),0);
@@ -7817,15 +7859,15 @@ function renderExpenses(){
   const margin=grossNet>0?trueNet/grossNet:null;
   const kp=[
     {l:'True net profit',v:fmt0(trueNet),s:`${fmt0(grossNet)} commissions − ${fmt0(totalExp)} costs`,gold:true},
-    {l:'Total expenses',v:fmt0(totalExp),s:margin!=null?`${Math.round((1-margin)*100)}% of commissions`:''},
+    {l:'Total expenses',v:fmt0(totalExp),s:[margin!=null?`${Math.round((1-margin)*100)}% of commissions`:'',T.deductible<T.total?`${fmt0(T.deductible)} counts on your taxes`:''].filter(Boolean).join(' · ')},
     {l:'Return per $1 spent',v:retPer!=null?('$'+retPer.toFixed(2)):'—',s:'commission earned per expense dollar'},
     {l:'Cost per application',v:cpa!=null?fmt0(cpa):'—',s:`${enroll} applications this year`}
   ];
   $('#expKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  const labels=['Net (kept)',...EXP_CATS.filter(([k])=>Number(exp[k])>0).map(([,l])=>l)];
-  const data=[Math.max(0,trueNet),...EXP_CATS.filter(([k])=>Number(exp[k])>0).map(([k])=>Number(exp[k]))];
-  const cols=['#2e7d5b',...EXP_CATS.filter(([k])=>Number(exp[k])>0).map((_,i)=>PALETTE[i%PALETTE.length])];
+  const labels=['Net (kept)',...T.rows.map(x=>x.label)];
+  const data=[Math.max(0,trueNet),...T.rows.map(x=>x.amount)];
+  const cols=['#2e7d5b',...T.rows.map((_,i)=>PALETTE[i%PALETTE.length])];
   charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,false)});
 }
 
@@ -7847,6 +7889,7 @@ function openClient(name,policy,from){viewReady('clients');
   lsClientDraw(c.client);   // their labels, and the call lists they're on
   ncClientDraw(c.client);   // their first 90 days
   soClientDraw(c.client);   // their Scope of Appointment
+  coClientDraw(c.client);   // drives to them and costs for them
   const kp=[
     {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
     {l:'Policies',v:String(c.policies),s:cliPolLine(c)},
@@ -8683,9 +8726,7 @@ function calcTax(inp){
 function taxDefaults(){
   const yrs=DATA.years||[],cur=yrs[yrs.length-1]||{},proj=DATA.projections||{};
   const income=Math.round(proj.net_annual||cur.net||0);
-  const E=expensesSaved();
-  const eobj=E[(DATA.expenses&&DATA.expenses.current_year)]||{};
-  const expenses=Object.values(eobj).reduce((s,v)=>s+(Number(v)||0),0);
+  const expenses=Math.round(coTogether(DATA.expenses&&DATA.expenses.current_year).deductible);   // half of the meals, the miles at the IRS rate
   return {income,expenses};
 }
 let _taxInit=false;
@@ -9650,9 +9691,9 @@ function yeParts(Y){
     .filter(([k])=>k==='advances'||k==='residual'||k==='chargebacks'||Math.abs(T[k])>=0.005);
 }
 function yeExpenses(year){
-  const E=expensesSaved();
-  const o=E[year]||{}, items=Object.entries(o).filter(([,v])=>Number(v)).map(([k,v])=>[k.charAt(0).toUpperCase()+k.slice(1),Number(v)]);
-  return {items,total:Math.round(items.reduce((s,x)=>s+x[1],0)*100)/100};
+  // what's deductible: the miles at the IRS rate, half of the meals (Costs.together)
+  const T=coTogether(year), y=coYear(year), items=T.rows.map(x=>[x.k==='miles'?`Driving, ${Costs.fmtMiles(y.miles)} at the IRS rate`:x.k==='meals'?`Meals, half of ${fmt(x.amount)}`:x.label,x.deductible]);
+  return {items,total:T.deductible};
 }
 // ================= ESTIMATED TAX: the four 1040-ES payments, from what you actually earned =================
 // Y.est_periods (aggregate.js) has what was earned in each IRS period (Jan–Mar, Apr–May, Jun–Aug, Sep–Dec),
@@ -14055,6 +14096,7 @@ function renderAgenda(){
 function agTake(d){
   if(!d||!DATA) return;
   if(d.todos) DATA.todos=d.todos;
+  if(d.costs) DATA.costs=d.costs;
   if(d.soa){ DATA.soa=d.soa; renderSoa(); soClientDraw(); }
   if(d.newclients){ DATA.newclients=d.newclients; renderNewClients(); }
   if(d.lists){ DATA.lists=d.lists; renderLists(); }
@@ -14151,7 +14193,7 @@ function agHomeHtml(D){
     +`<div class="ag-strip" role="group" aria-label="The next seven days">${agStripHtml(D,rows,7,true)}</div>`
     +`<ul class="ag-list">${items.map(i=>agRowHtml(i,all.indexOf(i))).join('')}</ul>`
     +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.</p>`:'')
-    +'<div class="td-btns rh-foot"><button type="button" class="btn ghost agh-new" data-td="new">+ To-do</button></div>';
+    +'<div class="td-btns rh-foot"><button type="button" class="btn ghost agh-new" data-td="new">+ To-do</button><button type="button" class="btn ghost" data-co="new">+ Drive or cost</button></div>';
 }
 function renderAgHome(){
   const box=$('#welAg'); if(!box) return;
@@ -14713,6 +14755,7 @@ function cmdkCommands(){
     {type:'action',label:'New clients: the check-in calls of their first 90 days',ic:'&#9737;',run:()=>gotoView('newclients')},
     {type:'action',label:'Scope of Appointment: who has signed one, and who needs one',ic:'&#10003;',run:()=>gotoView('soa')},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
+    {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#43;',run:()=>coOpen({})},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
@@ -15223,6 +15266,218 @@ document.addEventListener('keydown',e=>{
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
 },true);
 // ================= TO-DOS end =================
+
+// ================= DRIVES AND COSTS =================
+// What the work costs, logged when it happens (DATA.costs, from costs.js: the same file reads what's typed here and keeps
+// the log on the server). One box takes a plain line ("34 miles to Alice Sample and back", "lunch with Bo 38.50") and shows
+// what it read as you type. The log is on Expenses; Home, Search and a client's page open the box too. The year's log and
+// the totals typed for a year are put together by Costs.together, and Expenses, Taxes, Estimated tax and Year-End all read
+// that. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or styles.
+const CO_SHOW=30;
+let CO=null, _coBusy=false, _coShow=CO_SHOW, _coClient=null;
+function coData(){ return (DATA&&DATA.costs)||{items:[],clients:{},years:{}}; }
+function coYear(year){ return (coData().years||{})[year]||null; }
+function coTogether(year){ return Costs.together(expensesSaved()[year]||{},coYear(year)); }
+function coItem(id){ return coData().items.find(x=>x.id===id)||null; }
+function coName(cid){ if(!cid) return ''; const n=(coData().clients||{})[cid]||(tdClients().find(c=>c.id===cid)||{}).name; return n?Todos.plainName(n):''; }
+function coRate(c){ return `${c}¢`; }
+function coDay(d){ return Todos.fmtDay(d,isoToday()); }
+// What the box says now: the line as read, with what was changed below it on top. { drive, ok, error, body, both, … }
+function coRead(){
+  const v=CO.over, today=isoToday(), it=CO.item;
+  let r;
+  if(it){   // changing one: its own values stay unless they're changed; the words are taken as typed
+    let text=CO.typed.trim(); const nm=it.c?coName(it.c):'';
+    if(nm){ const i=text.toLowerCase().indexOf(nm.toLowerCase()); if(i>=0) text=text.slice(0,i)+'{c}'+text.slice(i+nm.length); }
+    r=Costs.isDrive(it)?{drive:true,date:it.d,miles:it.m,where:text,why:it.p||'',cid:it.c||null,choices:[]}:{drive:false,date:it.d,amount:it.a,kind:it.g,sure:true,text,receipt:!!it.r,cid:it.c||null,choices:[]};
+  }else r=Costs.parse(CO.typed,{today,clients:CO.noClient?[]:tdClients(),cid:CO.cid||undefined,pick:CO.pick||undefined,log:coData().items});
+  if(v.date) r.date=v.date;
+  if(r.drive){ if(v.num!=null){ r.miles=Number(v.num)>0?Math.round(Number(v.num)*10)/10:null; r.back=false; r.known=false; } if(v.why!=null){ const nm=coName(r.cid), i=nm?v.why.toLowerCase().indexOf(nm.toLowerCase()):-1; r.why=i>=0?v.why.slice(0,i)+'{c}'+v.why.slice(i+nm.length):v.why; } }
+  else{ if(v.num!=null) r.amount=Number(v.num)>0?Math.round(Number(v.num)*100)/100:null; if(v.kind) { r.kind=v.kind; r.sure=true; } if(v.receipt!=null) r.receipt=v.receipt; }
+  return r;
+}
+function coReadHtml(r){
+  if(!CO.item&&!CO.typed.trim()) return '<p class="td-hint">Try &ldquo;34 miles to Alice Sample and back&rdquo;, &ldquo;lunch with Bo 38.50&rdquo; or &ldquo;Facebook ads $120 yesterday&rdquo;.</p>';
+  const who=coName(r.cid), day=esc(coDay(r.date));
+  const off=who&&!CO.item&&!CO.fixed?` <button type="button" class="td-x" data-co="noclient" aria-label="Not for ${esc(who)}">&#10005;</button>`:'';
+  let h='';
+  if(r.drive){
+    const q=Costs.rateFor(r.date), w=r.miles?Costs.worth({d:r.date,m:r.miles}):0;
+    h=`<p class="td-got"><b>${r.miles?esc(Costs.fmtMiles(r.miles)):'How many miles?'}</b>${r.back&&r.miles?' &middot; there and back':r.known?' &middot; as last time':''}${r.miles||r.where?` &middot; ${day}`:''}${r.where?` &middot; ${esc(Costs.placeOf(r.where,who))}`:''}${off}</p>`
+      +(w?`<p class="co-worth"><b>${fmt(w)}</b> off your taxable income, at ${coRate(q.cents)} a mile.${q.sure?'':` The IRS rate for ${r.date.slice(0,4)} isn&rsquo;t in ${tdApp()} yet; the log follows it when it is.`}</p>`:'')
+      +(r.both?`<p class="td-hint">And ${fmt(r.both.amount)} for ${esc(r.both.text||'a cost')}, saved beside it.</p>`:'');
+  }else{
+    const k=Costs.KINDS.find(x=>x.k===r.kind);
+    h=`<p class="td-got"><b>${r.amount?fmt(r.amount):'How much?'}</b> &middot; ${esc(k.label)} &middot; ${day}${who?` &middot; ${esc(who)}`:''}${off}</p>`
+      +(r.kind==='gas'?'<p class="td-hint">Gas and repairs are already in the IRS rate per mile, so this is kept but not added to your costs. Log the drive.</p>':r.kind==='meals'&&r.amount?`<p class="td-hint">Half of a business meal is deductible: ${fmt(r.amount/2)}. Note who you met.</p>`:'');
+  }
+  return h+((r.choices||[]).length?`<div class="td-pick" role="group" aria-label="Which client?"><span>Which one?</span>${r.choices.slice(0,6).map(x=>`<button type="button" class="btn ghost" data-co="pick" data-id="${esc(x.id)}">${esc(x.name)}</button>`).join('')}<button type="button" class="btn ghost" data-co="noclient">Neither</button></div>`:'');
+}
+function coSync(){
+  const r=coRead(), box=document.getElementById('coRead'); if(!box) return r;
+  box.innerHTML=coReadHtml(r);
+  const g=id=>document.getElementById(id), put=(e,v)=>{ if(e&&document.activeElement!==e) e.value=v; }, t=isoToday(), y=new Date(Date.parse(t+'T00:00:00Z')-864e5).toISOString().slice(0,10);
+  document.querySelectorAll('#coBg [data-day]').forEach(b=>{ const on=(b.dataset.day==='today'?t:y)===r.date; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  put(g('coDate'),r.date); put(g('coNum'),r.drive?r.miles||'':r.amount||''); g('coNumL').textContent=r.drive?'Miles':'Amount $';
+  g('coWhyL').hidden=!r.drive; g('coKindL').hidden=!!r.drive; put(g('coWhy'),Costs.placeOf(r.why,coName(r.cid))); put(g('coKind'),r.kind||'other');
+  g('coRecL').hidden=!!r.drive; g('coRec').checked=!!r.receipt;
+  const blank=!CO.item&&!CO.typed.trim(), again=g('coAgainBox'); if(again) again.hidden=!blank;
+  g('coMore').hidden=blank; if(blank) g('coRecL').hidden=true;   // nothing to correct yet
+  return r;
+}
+function coErr(m){ const e=document.getElementById('coErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+function coAgainHtml(){
+  return Costs.often(coData().items,isoToday(),3).filter(x=>!x.c||coName(x.c)).map(x=>`<button type="button" class="btn ghost" data-co="again" data-m="${x.m}" data-c="${x.c||''}" data-k="${coData().items.find(i=>i.m===x.m&&i.t===x.t&&(i.c||null)===x.c).id}">${esc(Costs.fmtMiles(x.m))} to ${esc(Costs.placeOf(x.t,coName(x.c)).replace(/^(The|A|An|My)\b/,w=>w.toLowerCase()))}</button>`).join('');
+}
+// The box: { id } changes one; { client } is for that client; { text } starts it off.
+function coOpen(o){
+  o=o||{};
+  const it=o.id?coItem(o.id):null; if(o.id&&!it) return;
+  const cid=o.client?Todos.clientId(o.client):null, drive=it&&Costs.isDrive(it), name=o.client?Todos.plainName(o.client):'';
+  coClose();
+  CO={item:it,cid,name,fixed:!!cid,typed:it?Costs.placeOf(it.t,coName(it.c)):o.text||'',over:{},pick:null,noClient:false,back:document.activeElement};
+  const again=it||cid?'':coAgainHtml();
+  const bg=document.createElement('div'); bg.id='coBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','coTitle');
+  bg.innerHTML=`<form class="td-card" id="coForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="coTitle">${it?(drive?'Change this drive':'Change this cost'):name?`Drive or cost for ${esc(name)}`:'Log a drive or a cost'}</h3><button type="button" class="btn ghost td-close" data-co="close" aria-label="Close">&#10005;</button></div>
+    <input id="coIn" class="td-in" type="text" maxlength="200" aria-label="${it?(drive?'Where you went':'What it was for'):'What it was: miles and where to, or what it cost'}" aria-describedby="coRead" enterkeyhint="done" placeholder="${it?'':name?'34 miles and back':'34 miles to Alice and back'}">
+    <div id="coRead" aria-live="polite"></div>
+    ${again?`<div id="coAgainBox"><p class="td-hint">One you make often:</p><div class="co-again">${again}</div></div>`:''}
+    <div class="td-days co-two" role="group" aria-label="The day"><button type="button" class="btn ghost" data-co="day" data-day="today">Today</button><button type="button" class="btn ghost" data-co="day" data-day="yesterday">Yesterday</button></div>
+    <div class="td-more" id="coMore"><label><span id="coNumL">Miles</span><input id="coNum" type="text" inputmode="decimal" autocomplete="off"></label><label><span>Day</span><input id="coDate" type="date" max="${isoToday()}"></label><label id="coWhyL"><span>What for</span><input id="coWhy" type="text" maxlength="120" list="coWhys"><datalist id="coWhys">${Costs.WHYS.map(w=>`<option value="${esc(w)}"></option>`).join('')}</datalist></label><label id="coKindL" hidden><span>Kind</span><select id="coKind">${Costs.KINDS.map(k=>`<option value="${k.k}">${esc(k.label)}</option>`).join('')}</select></label></div>
+    <label class="co-check" id="coRecL" hidden><input type="checkbox" id="coRec"><span>I have the receipt <small class="td-hint">(the IRS wants one from &#36;${Costs.RECEIPT_FROM} on, and for every hotel)</small></span></label>
+    <p class="td-err" id="coErr" role="alert" hidden></p>
+    <div class="td-acts">${it?'<button type="button" class="btn ghost" data-co="delete">Delete</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Log it'}</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  const i=document.getElementById('coIn'); i.value=CO.typed; coSync(); i.focus({preventScroll:true});
+}
+function coClose(){
+  const bg=document.getElementById('coBg'); if(bg) bg.remove();
+  const b=CO&&CO.back; CO=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true});
+}
+// One change saved, then what shows it drawn again. more: a second change that goes with it. Returns the ids, or null.
+async function coPost(body,msg,undo,more){
+  if(_coBusy) return null; _coBusy=true;
+  const say=m=>{ if(document.getElementById('coErr')) coErr(m); else fuToast(m,null); };
+  try{
+    const ids=[];
+    for(const b of [body].concat(more||[])){
+      const r=await fetch('/api/costs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Drives and costs: /,''):''; say(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.'); if(!ids.length) return null; break; }
+      ids.push(j.id);
+    }
+    await coReload();
+    if(msg) fuToast(msg,undo?()=>undo(ids):null);
+    return ids;
+  }catch(e){ say('Couldn’t save that. Try again.'); return null; }
+  finally{ _coBusy=false; }
+}
+async function coReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(!d||!d.costs||!DATA) return;
+  agTake(d); if(d.expenses) DATA.expenses=Object.assign({},d.expenses,{config:expensesSaved()});
+  // the pages that add the log up, as they are opened next or now
+  renderExpenses(); renderHubs(); renderTaxes(); renderYearEnd(); coClientDraw();
+}
+const coTake=ids=>coPost({action:'restore',id:ids[0],item:null},'Undone.',null,ids.slice(1).map(id=>({action:'restore',id,item:null})));
+async function coSave(){
+  if(!CO) return;
+  const r=coSync(), at=id=>{ const e=document.getElementById(id); if(e) e.focus(); };
+  if(r.drive&&!r.miles){ coErr('How many miles was it?'); at('coNum'); return; }
+  if(r.drive&&!r.where){ coErr('Say where you went.'); at('coIn'); return; }
+  if(!r.drive&&!r.amount){ coErr(CO.typed.trim()?'How much was it?':'Say what it was.'); at(CO.typed.trim()?'coNum':'coIn'); return; }
+  const f=r.drive?{date:r.date,miles:r.miles,where:r.where,why:r.why||'',cid:r.cid||''}:{date:r.date,amount:r.amount,kind:r.kind,text:r.text,receipt:!!r.receipt,cid:r.cid||''};
+  if(CO.item){ const id=CO.item.id, was=Object.assign({},CO.item); delete was.id;
+    if(await coPost(Object.assign({action:'edit',id},f),'Saved.',()=>coPost({action:'restore',id,item:was},'Undone.'))) coClose();
+    return; }
+  const more=r.both?[{action:'cost',date:r.date,amount:r.both.amount,kind:r.both.kind,text:r.both.text,cid:r.cid||''}]:[];
+  const said=r.drive?`Logged: ${Costs.fmtMiles(r.miles)}, ${fmt(Costs.worth({d:r.date,m:r.miles}))}${r.both?` and ${fmt(r.both.amount)}`:''}.`:`Logged: ${fmt(r.amount)}, ${Costs.KINDS.find(k=>k.k===r.kind).label}.`;
+  const was=EXP_YEAR; EXP_YEAR=Number(r.date.slice(0,4));   // the year on screen is the one just added to
+  if(await coPost(Object.assign({action:r.drive?'drive':'cost'},f),said,coTake,more)) coClose(); else EXP_YEAR=was;
+}
+async function coDelete(){
+  if(!CO||!CO.item) return; const id=CO.item.id, was=Object.assign({},CO.item); delete was.id;
+  if(await coPost({action:'delete',id},'Deleted.',()=>coPost({action:'restore',id,item:was},'Back in the log.'))) coClose();
+}
+// ---- the log on Expenses, for the year picked there ----
+function coRowHtml(x){
+  const drive=Costs.isDrive(x), who=coName(x.c), k=drive?null:Costs.KINDS.find(q=>q.k===x.g);
+  const sub=[Todos.fmtDay(x.d,isoToday()),drive?Costs.placeOf(x.p,who):k.label,Costs.noReceipt(x)?'no receipt yet':''].filter(Boolean).join(' · ');
+  return `<li><button type="button" class="co-row" data-co="open" data-id="${x.id}"><span><b>${esc(Costs.titleOf(x,who))}</b><small>${esc(sub)}</small></span><strong>${drive?esc(Costs.fmtMiles(x.m)):fmt(x.a)}<small>${drive?fmt(Costs.worth(x)):x.g==='gas'?'in the mile rate':''}</small></strong></button></li>`;
+}
+function coDraw(){
+  const box=document.getElementById('coBox'); if(!box||!DATA) return;
+  const year=EXP_YEAR, y=coYear(year), mine=coData().items.filter(x=>Number(x.d.slice(0,4))===year), typing=box.contains(document.activeElement)&&document.activeElement.id==='coOdo'?document.activeElement.value:null;
+  let h=`<div class="card co-card"><h3 class="co-h">Drives and costs</h3><p class="td-hint">One line when it happens. Miles count at the IRS rate of the day, and it all lands on Taxes and Year-End.</p>
+    <button type="button" class="btn co-new" data-co="new">+ Log a drive or a cost</button>`;
+  if(!mine.length) h+=`<p class="td-hint">${coData().items.length?`Nothing logged in ${year}.`:'Say it the way you&rsquo;d text it: &ldquo;34 miles to Alice and back&rdquo;, &ldquo;lunch with Bo 38.50&rdquo;.'}</p>`;
+  else{
+    h+=`<dl class="co-sum"><div><dt>Driven for work</dt><dd>${esc(Costs.fmtMiles(y.miles))}<small>${y.drives} drive${y.drives===1?'':'s'}</small></dd></div><div><dt>Worth</dt><dd>${fmt(y.miles_worth)}<small>${y.rates.length?`at ${y.rates.map(x=>coRate(x.cents)).join(' and ')} a mile`:'no drives yet'}</small></dd></div><div><dt>Costs logged</dt><dd>${fmt(y.spent)}<small>${y.no_receipt?`${y.no_receipt} need${y.no_receipt===1?'s':''} a receipt`:`${y.costs} logged`}</small></dd></div></dl>`;
+    let mon='';
+    const by={}; for(const x of mine){ const m=x.d.slice(0,7), b=by[m]||(by[m]={mi:0,usd:0}); if(Costs.isDrive(x)) b.mi+=x.m; else if(x.g!=='gas') b.usd+=x.a; }
+    for(const x of mine.slice(0,_coShow)){ const m=x.d.slice(0,7); if(m!==mon){ if(mon) h+='</ul>'; mon=m; const b=by[m], n=new Date(Date.UTC(+m.slice(0,4),+m.slice(5)-1,1)).toLocaleString('en-US',{month:'long',timeZone:'UTC'});
+        h+=`<p class="co-mon"><span>${n}</span><span>${[b.mi?Costs.fmtMiles(b.mi):'',b.usd?fmt(b.usd):''].filter(Boolean).join(' · ')}</span></p><ul class="co-list">`; }
+      h+=coRowHtml(x); }
+    h+='</ul>';
+    if(mine.length>_coShow) h+=`<div class="co-foot"><button type="button" class="btn ghost" data-co="more">Show ${Math.min(mine.length-_coShow,200)} more</button></div>`;
+    h+=`<div class="co-foot"><label><span>All miles on your car in ${year}, work or not${y.share!=null?`: ${y.share}% was for work`:y.odometer?': less than you drove for work, so check it':' (your tax form asks)'}</span><input id="coOdo" class="numbox" type="text" inputmode="numeric" value="${y.odometer||''}" data-year="${year}"></label>
+      ${y.drives?'<button type="button" class="btn tonal" data-co="csvmiles">Mileage log (CSV)</button>':''}${y.costs?'<button type="button" class="btn tonal" data-co="csvcosts">Costs (CSV)</button>':''}</div>`;
+  }
+  box.innerHTML=h+'</div>';
+  if(typing!=null){ const i=document.getElementById('coOdo'); if(i){ i.value=typing; i.focus({preventScroll:true}); } }
+}
+function coCsv(kind){
+  const rows=(kind==='miles'?Costs.mileageRows:Costs.costRows)(coData().items,EXP_YEAR,coName);
+  return saveTextFile(`${APP_TAG}-${kind==='miles'?'mileage-log':'costs'}-${EXP_YEAR}.csv`,toCsv(rows[0],rows.slice(1)),'text/csv');
+}
+// ---- a client's page: what they've cost to look after, and one tap to add to it ----
+function coClientDraw(name){
+  if(name!==undefined) _coClient=name;
+  const b=document.getElementById('cliCosts'); if(!b) return; if(!_coClient){ b.innerHTML=''; return; }
+  const cid=Todos.clientId(_coClient), all=coData().items.filter(x=>x.c===cid&&x.g!=='gas'), mi=all.reduce((s,x)=>s+(x.m||0),0), spent=all.reduce((s,x)=>s+(x.a||0),0), n=all.filter(Costs.isDrive).length;
+  b.innerHTML=`<div class="co-cli"><span><b>Drives and costs</b> ${all.length?[n?`${n} drive${n===1?'':'s'}, ${esc(Costs.fmtMiles(mi))}`:'',spent?fmt(spent):''].filter(Boolean).join(' &middot; '):'none logged'}</span><button type="button" class="btn ghost" data-co="new" data-cid="${cid}">+ Drive or cost</button></div>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-co]');
+  if(!b){ if(e.target.id==='coBg') coClose(); return; }
+  const a=b.dataset.co; e.preventDefault();
+  if(a==='new'){ const c=b.dataset.cid?tdClients().find(x=>x.id===b.dataset.cid):null; coOpen(c?{client:c.name}:{}); }
+  else if(a==='open') coOpen({id:b.dataset.id});
+  else if(a==='more'){ _coShow+=200; coDraw(); }
+  else if(a==='csvmiles') coCsv('miles');
+  else if(a==='csvcosts') coCsv('costs');
+  else if(!CO) return;
+  else if(a==='close') coClose();
+  else if(a==='delete') coDelete();
+  else if(a==='pick'){ CO.pick=b.dataset.id; coSync(); }
+  else if(a==='noclient'){ CO.noClient=true; CO.pick=null; coSync(); }
+  else if(a==='day'){ const t=isoToday(); CO.over.date=b.dataset.day==='today'?t:new Date(Date.parse(t+'T00:00:00Z')-864e5).toISOString().slice(0,10); coSync(); }
+  else if(a==='again'){ const x=coItem(b.dataset.k); if(!x) return; const i=document.getElementById('coIn'); i.value=CO.typed=`${x.m} miles to ${Costs.placeOf(x.t,coName(x.c)).replace(/^(The|A|An|My)\b/,w=>w.toLowerCase())}`; CO.over={why:x.p||''}; coErr(''); coSync(); }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='coForm'){ e.preventDefault(); coSave(); } });
+document.addEventListener('input',e=>{
+  if(!CO) return; const id=e.target.id, v=e.target.value;
+  if(id==='coIn'){ CO.typed=v; if(!CO.item) delete CO.over.num; coErr(''); coSync(); }
+  else if(id==='coDate'){ if(v){ CO.over.date=v; coSync(); } }
+  else if(id==='coNum'){ CO.over.num=v.replace(/[^\d.]/g,''); coErr(''); coSync(); }
+  else if(id==='coWhy'){ CO.over.why=v; coSync(); }
+  else if(id==='coKind'){ CO.over.kind=v; coSync(); }
+  else if(id==='coRec'){ CO.over.receipt=e.target.checked; coSync(); }
+});
+document.addEventListener('change',e=>{ if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
+// Esc closes this box first; Tab stays inside it.
+document.addEventListener('keydown',e=>{
+  if(!CO) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); coClose(); return; }
+  if(e.key!=='Tab') return;
+  const f=[...document.querySelectorAll('#coBg button,#coBg input,#coBg select')].filter(x=>x.offsetParent!==null); if(!f.length) return;
+  const at=f.indexOf(document.activeElement);
+  if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
+},true);
+// ================= DRIVES AND COSTS end =================
 
 // ================= NEW CLIENTS =================
 // DATA.newclients comes from newclients.js (buildNewClients, the same file in Roost and HiStak): everyone in the first

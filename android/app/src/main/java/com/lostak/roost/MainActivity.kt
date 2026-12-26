@@ -156,7 +156,7 @@ class MainActivity : AppCompatActivity() {
         web.loadUrl("$origin/assets/www/index.html")
     }
 
-    /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "calls", "ask". The page takes it once its data is there. */
+    /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "cost", "calls", "ask". The page takes it once its data is there. */
     @Volatile private var wanted: String? = null
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

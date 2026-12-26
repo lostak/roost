@@ -3,6 +3,7 @@
     <string name="widget_day_name">Your day</string>
     <string name="widget_day_about">Today\'s calls and to-dos, what\'s late and what\'s coming</string>
     <string name="short_todo">New to-do</string>
+    <string name="short_cost">Log a drive or cost</string>
     <string name="short_calls">Call lists</string>
     <string name="short_ask">Ask your book</string>
     <color name="w_card">#F7FBFB</color>

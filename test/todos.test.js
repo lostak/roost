@@ -202,7 +202,7 @@ if (has('mobile/build.js')) ok(/'todos\.js'/.test(rd('mobile/build.js')) && /tod
   for (const [, name, body] of fns) ok(/agTake\(d\);/.test(body), `${name} refreshes the Agenda with it`);
   ok((PAGE.match(/agRefresh\(\);/g) || []).length >= 1, 'a follow-up marked done refreshes it too');
 }
-eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.clientId(c.client)', 'nm', 'nm', 'id'], 'a client is named in the page only by a coded id');
+eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.clientId(c.client)', 'nm', 'nm', 'cid', 'id'], 'a client is named in the page only by a coded id');
 
 // ---- the box itself, in a browser ----
 (async () => {

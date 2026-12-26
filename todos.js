@@ -199,6 +199,18 @@
   }
 
   /**
+   * The client a line is about, for other modules that read typed lines (costs.js). clients: [{ id, name }]; pick: the one
+   * picked when a name fits several; alone: also a first or last name by itself, after a word like "with" or "to".
+   * Returns { s: the line with {c} for the name when it's one client, ids: every client it could be }.
+   */
+  function findClient(s, clients, pick, alone) {
+    const people = clients.map(c => Object.assign({ id: c.id }, nameParts(c.name))), f = findFull(s, people) || (alone ? findSingle(s, people) : null);
+    if (!f) return { s, ids: [] };
+    const ids = f.ids.includes(pick) ? [pick] : f.ids;
+    return { s: ids.length === 1 ? s.slice(0, f.i) + '{c}' + s.slice(f.end) : s, ids };
+  }
+
+  /**
    * Read one typed line. opts: { today, now (minutes since midnight, for a time with no day), clients: [{ id, name }] (a
    * client's name as the statements have it), cid (the client it's for already: names aren't looked for), pick (the one picked when a
    * name fits several) }.
@@ -396,6 +408,6 @@
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
   }
 
-  return { parseQuick, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
+  return { parseQuick, findClient, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
     TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS };
 });

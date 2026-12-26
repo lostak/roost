@@ -128,6 +128,7 @@ const shiftClock = (proc, ms) => new Promise(resolve => { proc.once('message', r
       ['/api/lapses', { action: 'log', client: 'Demo Client', policy: 'D1', outcome: 'gone', reason: 'cost' }],
       ['/api/touch', { action: 'template', kind: 'birthday', text: 'Happy birthday, {first}!' }],
       ['/api/todos', { action: 'add', text: 'Order cards' }],
+      ['/api/costs', { action: 'drive', miles: 12, where: 'Demo office', date: '2026-11-02' }],
       ['/api/soa', { action: 'add', nm: 'Demo Signer', d: '2026-11-02', p: ['ma'], h: 'esign' }],
       ['/api/newclients', { action: 'phone', id: 'aaaaaaaaaaaa', p: '303-555-0143' }],
       ['/api/lists', { action: 'labels', c: 'aaaaaaaaaaaa', g: ['VIP'] }],

@@ -44,7 +44,7 @@ ok(all.includes('fresh.js') && all.includes('todos.js') && (!HISTAK || (all.incl
 // ---- 3. wiring ----
 const server = read('server.js');
 ok(/<script src="\/?fresh\.js"><\/script>/.test(read('index.html').split('</head>')[0]), 'the page loads fresh.js');
-ok(/fresh\.page\(res, (HERE|APP_DIR)\)/.test(server) && /fresh\.PATH\)\s*return fresh\.answer\(res, (HERE|APP_DIR)\)/.test(server), 'the server sends the page and its build through fresh.js');
+ok(/fresh\.page\((?:res|squeeze\.through\(res\)), (HERE|APP_DIR)\)/.test(server) && /fresh\.PATH\)\s*return fresh\.answer\(res, (HERE|APP_DIR)\)/.test(server), 'the server sends the page and its build through fresh.js');
 if (HISTAK) ok(/PAGE_SCRIPTS = new Set\(\[[^\]]*'\/fresh\.js'/.test(server), 'the server serves /fresh.js');
 else {
   ok(/url === '\/fresh\.js'/.test(server), 'the server serves /fresh.js');

@@ -141,6 +141,10 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     const rowTap = await open(mine.id); ok(rowTap.box === 'Order dental cards', 'a tap on a row opens that to-do');
     const fresh = await open('new'); ok(fresh.box === '' && fresh.focus === 'tdIn' && fresh.view === 'view-agenda', 'the + opens a new to-do, ready to type');
     await phone.fill('#tdIn', 'half a thought'); const stay = await open('calls'); ok(stay.box === 'half a thought', 'something half written is not taken away'); await phone.evaluate(() => tdClose());
+    // a drive logged on the phone is kept on the phone and counted
+    eq((await open('cost')).view, 'view-expenses', 'Log a drive or cost'); eq(await phone.evaluate(() => document.activeElement.id), 'coIn', 'ready to type');
+    await phone.fill('#coIn', '34 miles to the demo office and back'); await phone.click('#coForm .td-save'); await phone.waitForFunction(() => !document.getElementById('coBg'));
+    eq(await phone.evaluate(() => { const x = coData().items[0], y = coYear(Number(isoToday().slice(0, 4))); return [x.m, x.t, y.miles, y.miles_worth]; }), [68, 'The demo office', 68, Math.round(68 * await phone.evaluate(() => Costs.rateFor(isoToday()).cents)) / 100], 'a drive is in the phone\'s own log, at the rate of the day');
     eq((await open('calls')).view, 'view-lists', 'Call lists'); const askIt = await open('ask'); ok(askIt.view === 'view-insights' && askIt.focus === 'aiAskInput', 'Ask your book, ready to type');
     const touch = agenda.length && await phone.evaluate(() => { const i = DATA.agenda.items.find(x => x.kind === 'touch' || x.kind === 'newclient'); return i && [i.id, i.view]; });
     if (touch) eq((await open(touch[0])).view, 'view-' + touch[1], 'a client\'s row opens its own page'); eq((await open('gone')).view, 'view-agenda', 'a row whose thing is done opens the agenda');

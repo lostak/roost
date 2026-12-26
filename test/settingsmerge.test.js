@@ -39,7 +39,7 @@ eq(M.stable({ b: 1, a: [{ d: 1, c: undefined }] }), M.stable({ a: [{ d: 1 }], b:
 
 // ---- random days with the real modules ----
 let seed = 7; const rnd = k => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 65536) % k; };
-const mod = f => require(`../${f}.js`), T = mod('touch'), D = mod('todos'), Q = mod('prospects'), S = mod('soa'), R = mod('reviews'), G = mod('ready');
+const mod = f => require(`../${f}.js`), T = mod('touch'), D = mod('todos'), Q = mod('prospects'), S = mod('soa'), R = mod('reviews'), G = mod('ready'), K = mod('costs');
 const today = '2026-12-26', day = () => `2026-12-${String(1 + rnd(26)).padStart(2, '0')}`, id = () => crypto.createHash('sha256').update('c' + rnd(6)).digest('hex').slice(0, 12);
 let word = 0;
 function act(cfg, side) {
@@ -49,7 +49,8 @@ function act(cfg, side) {
     case 0: return run('touch', T, { action: 'log', id: id(), via: 'call', kind: 'other', note: w, date: day() }) && w;
     case 1: return run('todos', D, { action: 'add', text: 'call ' + w, date: day() }) && w;
     case 2: return run('prospects', Q, { action: 'add', name: 'Demo ' + w, src: 'other' }) && w;
-    case 3: return run('soa', S, { action: 'add', nm: 'Demo ' + w, d: day(), p: ['ma'], h: 'esign' }) && w;
+    case 3: if (rnd(3) === 0) { run('costs', K, rnd(2) ? { action: 'drive', miles: 1 + rnd(90), where: w, date: day() } : { action: 'cost', amount: 1 + rnd(90), kind: 'meals', text: w, date: day() }); return w; }
+      return run('soa', S, { action: 'add', nm: 'Demo ' + w, d: day(), p: ['ma'], h: 'esign' }) && w;
     case 4: return run('reviews', R, { action: 'log', id: id(), outcome: 'kept', note: w, date: day() }) && w;
     case 5: { const k = some(p.prospects && p.prospects.items); return k && run('prospects', Q, { action: 'edit', id: k, note: w }) ? { over: k, w } : null; }
     case 6: { const k = some(p.prospects && p.prospects.items); return k && run('prospects', Q, { action: 'delete', id: k }) ? { gone: k } : null; }
@@ -78,7 +79,7 @@ for (let i = 0; i < 1500; i++) {
   if (nm.some(k => nt.includes(k) && !nb.includes(k))) clash++;
   // the modules read the result as it is: nothing they would throw away or renumber
   const pr = out.profile || {};
-  for (const [k, m] of [['touch', T], ['prospects', Q], ['soa', S], ['reviews', R]]) if (pr[k]) assert.strictEqual(M.stable(m.sanitizeState(pr[k])), M.stable(pr[k]), `day ${i}: ${k} is in order`);
+  for (const [k, m] of [['touch', T], ['prospects', Q], ['soa', S], ['reviews', R], ['costs', K]]) if (pr[k]) assert.strictEqual(M.stable(m.sanitizeState(pr[k])), M.stable(pr[k]), `day ${i}: ${k} is in order`);
   // sent again, or both sides already the same: nothing moves
   assert.strictEqual(M.stable(merge(out, out, out)), M.stable(out)); assert.strictEqual(M.stable(merge(theirs, out, theirs)), M.stable(out), `day ${i}: the desktop takes it as it is`);
   assert.strictEqual(M.stable(merge(base, out, out)), M.stable(out)); n += 5;
@@ -89,11 +90,11 @@ ok(kept > 3000 && clash > 60, `the random days had something in them: ${kept} en
 // A phone older than the desktop would drop a field it doesn't know, and that would look like "removed on the phone".
 // So when what a section keeps changes, SETTINGS_V goes up (then put the new mark here).
 {
-  const files = ['followups', 'seasons', 'referrals', 'disputes', 'ready', 't65', 'reviews', 'prospects', 'todos', 'soa', 'newclients', 'lists', 'lapses', 'touch', 'apps', 'plan'];
+  const files = ['followups', 'seasons', 'referrals', 'disputes', 'ready', 't65', 'reviews', 'prospects', 'todos', 'soa', 'newclients', 'lists', 'lapses', 'touch', 'apps', 'plan', 'costs'];
   const mark = files.map(f => { const s = fs.readFileSync(path.join(__dirname, '..', f + '.js'), 'utf8').replace(/\r\n/g, '\n');
     return [...s.matchAll(/^( *)function sanitize\w+\([\s\S]*?\n\1\}/gm)].map(m => m[0].replace(/\s*\/\/.*$/gm, '')).join('\n'); });
   mark.forEach((m, i) => ok(m.length > 100 || files[i] === 'seasons', files[i] + ': found what it keeps'));
   const now = crypto.createHash('sha256').update(mark.join('\n')).digest('hex').slice(0, 16);
-  eq([M.SETTINGS_V, now], [1, 'fd54a6ce7d5abd51'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
+  eq([M.SETTINGS_V, now], [1, 'aa59fb2fb22409ff'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
 }
 console.log(`settingsmerge: ${n} checks passed (${days} random days, ${kept} entries, ${clash} clashes)`);

@@ -47,6 +47,7 @@ const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
 const todos = require('./todos.js');
 const soa = require('./soa.js');
+const costs = require('./costs.js');
 const newclients = require('./newclients.js');
 const lists = require('./lists.js');
 const lapses = require('./lapses.js');
@@ -1079,6 +1080,28 @@ function handleTodos(req, res) {
   });
 }
 
+// Drives and costs: one logged, changed, removed or put back (Undo), or the car's miles for a year, applied and tidied by
+// costs.js and kept in the profile (a client by a coded id).
+function handleCosts(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, id } = costs.applyAction(profile.costs, o);
+      if (costs.isEmptyState(state)) delete profile.costs; else profile.costs = state;
+      cfg.profile = profile;
+      saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', id });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // Scope of Appointment: one logged, changed, removed or put back (Undo), applied and tidied by soa.js and kept in the
 // profile (a client on the statements by a coded id; someone not on them yet by name).
 function handleSoa(req, res) {
@@ -1375,6 +1398,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'todos.js')));
     }
+    if (url === '/costs.js') {   // a drive or a cost is read as it's typed, with the same file the server keeps the log with
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'costs.js')));
+    }
     if (url === '/lists.js') {   // who fits a call list is counted as its rules are tapped, with the same file the server keeps the lists with
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'lists.js')));
@@ -1448,6 +1475,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/todos' && req.method === 'POST') {
       return handleTodos(req, res);
+    }
+    if (url === '/api/costs' && req.method === 'POST') {
+      return handleCosts(req, res);
     }
     if (url === '/api/soa' && req.method === 'POST') {
       return handleSoa(req, res);

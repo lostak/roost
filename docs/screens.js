@@ -32,7 +32,7 @@ async function openPage(b, phone, errs) {
     const u = new URL(r.request().url());
     if (u.pathname === '/') return r.fulfill({ contentType: 'text/html', body: html });
     if (u.pathname === '/api/data') return r.fulfill({ contentType: 'application/json', body: data });
-    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/lists.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, '..', u.pathname.slice(1))) });
+    if (u.pathname === '/plan.js' || u.pathname === '/todos.js' || u.pathname === '/costs.js' || u.pathname === '/lists.js' || u.pathname === '/hotkeys.js' || u.pathname === '/askbook.js' || u.pathname === '/lite.js') return r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(__dirname, '..', u.pathname.slice(1))) });
     if (/^\/vendor\/[\w./-]+\.(js|woff2)$/.test(u.pathname) && !u.pathname.includes('..'))
       return r.fulfill({ contentType: u.pathname.endsWith('.js') ? 'text/javascript' : 'font/woff2', body: fs.readFileSync(path.join(__dirname, '..', u.pathname)) });
     return r.fulfill({ contentType: 'application/json', body: '{}' });

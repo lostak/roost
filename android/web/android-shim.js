@@ -233,6 +233,7 @@
     if (open.some(function (m) { return [].slice.call(m.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=search]),textarea')).some(function (e) { return written.has(e) && e.getClientRects().length && e.value.trim(); }); })) return;
     for (var k = 0; k < 3 && open.some(function (e) { return e.isConnected && e.getClientRects().length; }); k++) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     if (what === 'new') { gotoView('agenda'); tdOpen({}); }
+    else if (what === 'cost') { gotoView('expenses'); coOpen({}); }
     else if (what === 'calls') gotoView('lists');
     else if (what === 'statements') addShared();
     else if (what === 'ask') { gotoView('insights'); var q = document.getElementById('aiAskInput'); if (q) q.focus(); }

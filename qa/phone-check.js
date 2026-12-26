@@ -138,6 +138,20 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   else { shot('s-soa-form'); await tap('#soForm .td-save'); await wait(1200);
     ok(await page.evaluate(() => !document.getElementById('soBg') && /Test Person/.test(document.getElementById('soList').textContent)), 'the signed form is on the list'); shot('s-soa-saved'); }
 
+  // a drive, from a long press on Roost's icon: typed on Android's keyboard, worth its miles at the IRS rate, then changed and undone
+  sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open cost`); ok(await until(() => page.evaluate(() => !!document.getElementById('coForm') && document.activeElement.id === 'coIn'), 15000), 'the icon\'s Log a drive or cost opens its box');
+  if (!(await until(keyboard, 6000))) await tap('#coIn'); type('34 miles to ' + who + ' and back'); await wait(1500); shot('k-drive-keyboard');
+  const read = await page.evaluate(() => { const b = document.querySelector('#coForm .td-save').getBoundingClientRect(), i = document.getElementById('coIn').getBoundingClientRect(), r = document.getElementById('coRead'); return { save: Math.round(b.bottom), input: i.bottom, seen: r.getBoundingClientRect().bottom, H: innerHeight, text: r.innerText.replace(/\s+/g, ' ').trim(), rate: Costs.rateFor(isoToday()).cents }; });
+  ok(/^68 miles . there and back . Today/.test(read.text) && read.text.includes('$' + (Math.round(68 * read.rate) / 100).toFixed(2)) && read.seen <= read.H, `the drive as it was read, above the keyboard ("${read.text.slice(0, 90)}")`);
+  ok(read.save <= read.H, `Log it is above the keyboard (${read.save} of ${read.H})`);
+  await tap('#coForm .td-save'); ok(await until(() => page.evaluate(() => !document.getElementById('coBg') && coData().items.length === 1 && coData().items[0].m === 68), 10000), 'the drive is in the log');
+  await wait(900); shot('k-drive-logged');
+  await tap('#coBox [data-co="new"]'); if (!(await until(keyboard, 6000))) await tap('#coIn'); type('lunch 88.50 yesterday'); await wait(900); await tap('#coForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('coBg')), 10000);
+  ok(await page.evaluate(() => coData().items.length === 2 && Object.values(coData().years).reduce((s, y) => s + y.miles, 0) === 68), 'a cost beside it, and the year adds up');
+  await page.evaluate(() => { const l = document.querySelector('.co-list'); l && l.scrollIntoView({ block: 'center' }); }); await wait(600); shot('k-log');
+  await tap('.co-list .co-row'); await wait(900); if (keyboard()) { sh('input keyevent 111'); await wait(700); } if (!(await page.evaluate(() => !!document.getElementById('coForm')))) await tap('.co-list .co-row'); shot('k-drive-change');
+  await tap('#coBg [data-co="delete"]'); ok(await until(() => page.evaluate(() => coData().items.length === 1), 10000), 'one deleted'); await wait(500); shot('k-undo');
+
   // Good to know and Call mode
   await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].client)); await wait(500); await tap('#tdNote'); type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
   await page.evaluate(() => document.activeElement.blur()); await wait(600); await tap('#tdForm .td-save'); await wait(900);
