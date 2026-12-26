@@ -93,8 +93,10 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
   ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
   ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
-  const tap = async sel => { await calm(); await page.evaluate(() => 1); const e = page.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await wait(250);
-    const r = await e.evaluate(x => { const b = x.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
+  // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
+  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
+    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); if (b.top < 70 || b.bottom > innerHeight - 10) e.scrollIntoView({ block: 'center' }); }, sel); await wait(300);
+    const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
   const type = t => { sh(`input text '${t.replace(/ /g, '%s')}'`); };
   const keyboard = () => /mInputShown=true/.test(sh('dumpsys input_method'));
   const strips = async what => {

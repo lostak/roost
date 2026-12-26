@@ -39,15 +39,18 @@ const RELEASES = [
     tgz: 'sha512-i+PJzeOpP5jZz02xSLYSW/plI1G7AVal17ar4w4JIjVb7QupvZx4sU4UWThE+7JhvmVYlYfb25SJgKLyHuR7HA==',
     sha256: 'b81cd55177300649be8f95b3b747d721ce607e8ed2856e25bd0c630cfd631faf' },
 ];
+// Ours, cut from two npm releases: only the 13 signs both apps use (test/signs.test.js), with a line as low as the text's so no row grows
+const SIGNS = { file: 'vendor/fonts/signs-1.woff2', from: '13 signs of @fontsource/noto-sans-symbols-2@6.0.0 and @fontsource/noto-sans-symbols@6.0.0', license: 'vendor/fonts/LICENSE-signs.txt',
+  sha256: 'fd28b9147883e08adbd6ea829841e5356aed4e9fb9040537df4abe0426bfcf85' };
 const CHART = RELEASES[0].file;
 
 // ---------- the files are the releases ----------
-for (const r of RELEASES) {
+for (const r of [...RELEASES, SIGNS]) {
   eq(sha256(r.file), r.sha256, `${r.file} is ${r.from}, unchanged`);
   ok(fs.existsSync(path.join(ROOT, r.license)), `${r.file}: its license ships with it (${r.license})`);
 }
 ok(/^The MIT License/.test(read('vendor/LICENSE-chartjs.md')), 'Chart.js: MIT license');
-for (const f of ['inter', 'space-grotesk', 'roboto-mono']) ok(/SIL Open Font License, Version 1\.1/.test(read(`vendor/fonts/LICENSE-${f}.txt`)), `${f}: SIL Open Font License`);
+for (const f of ['inter', 'space-grotesk', 'roboto-mono', 'signs']) ok(/SIL Open Font License, Version 1\.1/.test(read(`vendor/fonts/LICENSE-${f}.txt`)), `${f}: SIL Open Font License`);
 // Optional, with network: NPM_VERIFY=1 re-downloads each release and compares (the registry's sha512 first).
 if (process.env.NPM_VERIFY === '1') {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'roost-vendor-'));
@@ -62,7 +65,7 @@ if (process.env.NPM_VERIFY === '1') {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 const vendored = execFileSync('git', ['ls-files', '--others', '--cached', '--exclude-standard', 'vendor'], { cwd: ROOT }).toString().split('\n').filter(Boolean);
-for (const f of vendored) ok(RELEASES.some(r => r.file === f || r.license === f), `${f}: a known release or its license (nothing unpinned in vendor/)`);
+for (const f of vendored) ok([...RELEASES, SIGNS].some(r => r.file === f || r.license === f), `${f}: a known release or its license (nothing unpinned in vendor/)`);
 ok(/^vendor\/\*\* -text$/m.test(read('.gitattributes')), 'git never converts vendored files’ line endings');
 ok(!bytes(CHART).includes(13), 'Chart.js has no CR bytes (an LF checkout)');
 
@@ -77,11 +80,11 @@ ok(!/<(script|link|img|iframe)[^>]*\s(src|href)="(https?:)?\/\//i.test(html.repl
 ok(!/cdnjs|fonts\.googleapis|fonts\.gstatic|jsdelivr|unpkg/i.test(html), 'no CDN named anywhere in the page');
 ok(!/@import/.test(html), 'no CSS @import');
 const fontUrls = [...new Set((html.match(/url\(([^)]+)\)/g) || []).map(u => u.slice(4, -1).replace(/['"]/g, '')).filter(u => !u.startsWith('data:')))];
-eq(fontUrls.sort(), RELEASES.slice(1).map(r => r.file).sort(), 'the page’s @font-face rules use the three vendored fonts, nothing else');
+eq(fontUrls.sort(), [...RELEASES.slice(1), SIGNS].map(r => r.file).sort(), 'the page’s @font-face rules use the three vendored fonts and the signs, nothing else');
 // The weights the old Google Fonts link asked for, one face each, exactly as HiStak's app.css declares them (the same
 // files), so text at 650/800/900 snaps to 700 in both apps alike.
 const WEIGHTS = { Inter: [400, 500, 600, 700], 'Space Grotesk': [500, 600, 700], 'Roboto Mono': [400] };
-const faces = [...html.matchAll(/@font-face\{([^}]*)\}/g)].map(m => m[1]);
+const faces = [...html.matchAll(/@font-face\{([^}]*)\}/g)].map(m => m[1]).filter(f => !f.includes(SIGNS.file));
 const prop = (face, k) => ((face.match(new RegExp('(?:^|;)' + k + ':([^;]+)')) || [])[1] || '').trim();
 eq(faces.map(f => prop(f, 'font-family').replace(/'/g, '') + ' ' + prop(f, 'font-weight')).sort().join(', '),
   Object.entries(WEIGHTS).flatMap(([fam, ws]) => ws.map(w => fam + ' ' + w)).sort().join(', '), 'index.html declares Inter 400-700, Space Grotesk 500-700 and Roboto Mono 400 (as HiStak)');
@@ -103,7 +106,7 @@ for (const face of faces) {
 // ---------- server.js ----------
 const server = read('server.js');
 const listed = [...server.matchAll(/^\s+'(\/vendor\/[^']+)': '([^']+)',$/gm)].map(m => [m[1].slice(1), m[2]]);
-eq(listed.map(x => x[0]).sort(), RELEASES.map(r => r.file).sort(), 'server.js serves exactly the vendored files (by exact name)');
+eq(listed.map(x => x[0]).sort(), [...RELEASES, SIGNS].map(r => r.file).sort(), 'server.js serves exactly the vendored files (by exact name)');
 const { CSP } = require('../localguard.js');
 for (const d of ["default-src 'self'", "script-src 'self' 'unsafe-inline'", "font-src 'self'", "connect-src 'self'", "object-src 'none'", "frame-ancestors 'none'"])
   ok(CSP.includes(d), `the CSP has ${d}`);
@@ -154,8 +157,8 @@ const get = (p) => new Promise((resolve, reject) => {
     execFileSync(process.execPath, [path.join(ROOT, 'mobile', 'build.js'), ROOT, out], { stdio: 'ignore' });
     const m = fs.readFileSync(out, 'utf8');
     ok(m.includes(bytes(CHART).toString('utf8').slice(0, 2000)) && !/src="vendor\//.test(m), 'Roost Mobile: Chart.js inlined');
-    for (const r of RELEASES.slice(1)) eq(m.split(bytes(r.file).toString('base64')).length - 1, 1, `Roost Mobile: ${path.basename(r.file)} inlined exactly once`);
-    eq((m.match(/@font-face\{/g) || []).length, faces.length, 'Roost Mobile: every @font-face rule of index.html, once');
+    for (const r of [...RELEASES.slice(1), SIGNS]) eq(m.split(bytes(r.file).toString('base64')).length - 1, 1, `Roost Mobile: ${path.basename(r.file)} inlined exactly once`);
+    eq((m.match(/@font-face\{/g) || []).length, (html.match(/@font-face\{/g) || []).length, 'Roost Mobile: every @font-face rule of index.html, once');
     const outsideFontScript = m.replace(/<script>\(function\(\)\{var F=[^]*?<\/script>/, '');
     ok(!/url\(vendor\/|cdnjs|fonts\.googleapis/.test(outsideFontScript) && !/cdnjs|fonts\.googleapis/.test(m), 'Roost Mobile: nothing from vendor/ or a CDN left to fetch (the font script swaps vendor/ for blob: URLs)');
     fs.rmSync(path.dirname(out), { recursive: true, force: true });

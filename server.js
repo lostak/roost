@@ -439,6 +439,7 @@ const VENDOR_FILES = {
   '/vendor/fonts/inter-5.3.2-latin-wght.woff2': 'font/woff2',
   '/vendor/fonts/space-grotesk-5.3.1-latin-wght.woff2': 'font/woff2',
   '/vendor/fonts/roboto-mono-5.3.1-latin-wght.woff2': 'font/woff2',
+  '/vendor/fonts/signs-1.woff2': 'font/woff2',
 };
 function send(res, code, type, body) { res.writeHead(code, { 'Content-Type': type }); res.end(body); }
 function sendJson(res, code, obj) { send(res, code, 'application/json', JSON.stringify(obj)); }
