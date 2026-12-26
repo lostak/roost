@@ -15303,6 +15303,7 @@ async function tdReload(){
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
   if(CM&&!CM.busy){ CM.note=cmNote(); cmRender(); }
 }
+const tdShort=t=>t.length>48?t.slice(0,46).replace(/\s+\S*$/,'')+'…':t;   // what was saved, by name, in one line or two
 async function tdSave(){
   if(!TD) return;
   if(TD.note){ const was=tdNoteOf(TD.client), cid=TD.cid, text=document.getElementById('tdNote').value;
@@ -15314,7 +15315,7 @@ async function tdSave(){
     if(await tdPost({action:'edit',id,text:r.text,date:r.date,time:r.time||'',repeat:r.repeat||'',cid:r.cid||''},'Saved.',()=>tdPost({action:'restore',id,item:was},'Undone.'))) tdClose();
     return; }
   const body={action:'add',text:r.text,date:r.date}; if(r.time) body.time=r.time; if(r.repeat) body.repeat=r.repeat; if(r.cid) body.cid=r.cid;
-  if(await tdPost(body,`On your Agenda: ${tdWhen(r.date,r.time)}.`,j=>tdPost({action:'restore',id:j.id,item:null},'Undone.'))) tdClose();
+  if(await tdPost(body,`“${tdShort(r.title||r.text)}” is on your Agenda: ${tdWhen(r.date,r.time)}.`,j=>tdPost({action:'restore',id:j.id,item:null},'Undone.'))) tdClose();
 }
 async function tdDone(id){
   const it=tdItem(id); if(!it) return;
