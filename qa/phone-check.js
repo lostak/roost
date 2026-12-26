@@ -262,6 +262,20 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open ask`); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
   await home(); sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -a android.intent.action.VIEW -f 0x1000C000 -n ${PKG}/.MainActivity --es open calls`); await inRoost(); await again(new Error('Target closed'));
   ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-lists'), 30000), 'and with Roost closed its Call lists'); await wait(800);
+  // A to-do with a time reminds at that time: on the page while Roost is on screen, by the phone when it is closed
+  { const clock = m => sh(`date -d @$(($(date +%s) + ${m * 60})) +%H:%M`).trim(), shade = () => sh('dumpsys notification --noredact').split('NotificationRecord(').filter(r => r.includes(`pkg=${PKG}`));
+    const add = async (o, m) => { await page.evaluate(([x, t]) => tdOpen({ client: x.client, text: `${x.text} today ${t}` }), [o, clock(m)]); await wait(700); };
+    await page.evaluate(() => { gotoView('agenda'); window.scrollTo(0, 0); }); await add({ text: 'Water the plants' }, 2); await tap('#tdRem');
+    ok(await tapText(/^allow$/i, 20000), 'Android asks whether Roost may remind you'); ok(await until(() => page.evaluate(() => document.getElementById('tdRem').checked && tdRemOn()), 10000), 'and reminders are on'); shot('y-R1-box'); await tap('.td-save'); await gone('#tdBg');
+    await add({ client: noNum[0].name, text: 'call about the card' }, 4); await tap('.td-save'); await gone('#tdBg'); await add({ text: 'Post the forms' }, 4); await tap('.td-save'); await gone('#tdBg');
+    ok(await until(() => page.evaluate(() => (document.getElementById('tdDue') || { innerText: '' }).innerText.includes('Water the plants')), 150000) && !shade().length, 'on screen the page says it, and the phone doesn\'t say it too'); shot('y-R2-page');
+    const due = await at('#tdDue'); ok(due.top >= 0 && due.bottom <= due.H, 'clear of the status bar'); await tap('#tdDue [data-td="done"]'); await gone('#tdDue');
+    await home(); sh(`am kill ${PKG}`); ok(await until(() => shade().length >= 2, 240000), 'with Roost closed the phone says both others at their time'); await wait(1500);
+    sh('cmd statusbar expand-notifications'); await wait(2500); const seen = words(); shot('y-R3-shade'); console.log('in the shade:', seen.slice(0, 24).join(' | '));
+    ok(seen.includes('Post the forms') && seen.some(t => /^call/i.test(t) && /about the card/i.test(t)), 'what to do stands there');
+    const call = shade().find(r => /about the card/i.test(r)) || ''; ok(/"Call"/.test(call) && /"In 10 minutes"/.test(call) && !/"Call"/.test(shade().find(r => /Post the forms/.test(r)) || ''), 'a client\'s has Call; every one can wait ten minutes');
+    ok(await tapText(/^Post the forms$/, 10000) && await inRoost(), 'a tap opens Roost'); await again(new Error('Target closed')); ok(await tdHas('Post the forms'), 'at that to-do'); await page.evaluate(() => tdDone(TD.id)); await gone('#tdBg');
+    ok(await until(() => page.evaluate(() => RoostAndroid.remindAllowed()), 5000) && await until(() => !shade().some(r => /Post the forms/.test(r)), 15000), 'done: it leaves the shade'); }
   // A commission statement shared from another app: in the book here at once, on the desktop when it answers. The desktop is
   // out of reach at first, and Roost is closed: the way it is when a mail comes in on the road.
   { const { FIXTURES, fixturePdf } = require(path.join(ROOT, 'test', 'fixtures', 'statements.js')), f = path.join(__dirname, 'mail-statement.pdf'); fs.writeFileSync(f, fixturePdf(FIXTURES[0]));

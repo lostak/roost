@@ -174,6 +174,9 @@ your machine.
   change. One with a time goes into the calendar file at that time. Each client can also have a **Good to know** note
   ("prefers mornings"), shown on their page and in Call mode as you call. Saved in the profile, with a coded id where
   the client's name was typed. `todos.js`, its page block and its test are the same in Roost and HiStak.
+  One with a time can remind you when it comes (*Remind me at 2:15 PM* in its box; off until turned on, per device),
+  with Call, Done and *In 10 min*: on the phone also with Roost closed or after a restart (`Reminders.kt`; a locked
+  phone doesn't show whom it is about), on a computer while Roost is open.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who

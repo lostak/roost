@@ -195,8 +195,25 @@
     var t = JSON.stringify({ v: 1, items: dayItems(agenda) });
     if (t !== wSaid) { wSaid = t; B.widget(t); }
   }
-  AInfo.day = function (agenda) { clearTimeout(wTimer); wTimer = setTimeout(function () { toWidget(agenda); }, 400); };   // mobile-runtime.js: each time the numbers are worked out
+  AInfo.day = function (agenda) { clearTimeout(wTimer); wTimer = setTimeout(function () { toWidget(agenda); toReminders(agenda); }, 400); };   // mobile-runtime.js: each time the numbers are worked out
   document.addEventListener('visibilitychange', function () { if (document.hidden && typeof DATA !== 'undefined' && DATA) { clearTimeout(wTimer); toWidget(DATA.agenda); } else setTimeout(widgetUi, 600); });
+
+  // To-dos with a time, reminded of by the phone (Reminders.kt), also with Roost closed. Off sends an empty list.
+  var remSaid = '';
+  function toReminders(agenda) {
+    if (!B.reminders || typeof tdRemOn !== 'function') return;
+    var t = JSON.stringify(!tdRemOn() || !agenda ? [] : (agenda.items || []).filter(function (i) { return i.kind === 'todo' && i.time; }).slice(0, 200).map(function (i) { return { id: i.id, title: names() ? i.title : 'To-do', at: i.date + 'T' + i.time, tel: tdTel(tdItem(i.id.slice(1))) }; }));
+    if (t !== remSaid) { remSaid = t; B.reminders(t); }
+  }
+  if (B.reminders) {
+    window.RoostReminders = {
+      ask: function () { return nativeAsync('remindAsk'); },
+      sync: function () { remSaid = ''; toReminders(typeof DATA !== 'undefined' && DATA && DATA.agenda); },
+      later: function (id, min) { B.remindLater('d' + id, min); },
+      settings: function () { B.remindSettings(); }
+    };
+    window.__roostDue = function (id) { var t = tdItem(String(id).slice(1)); if (t) tdDue(t); return !!t; };
+  }
 
   function widgetUi() {
     if (!B.widgetState) return;
@@ -206,7 +223,7 @@
     if (box) {
       box.hidden = st === 'no'; var a = document.getElementById('rmWidAdd'), c = document.getElementById('rmWidNames');
       a.hidden = st !== 'can'; a.onclick = function () { B.addWidget(); };
-      c.checked = names(); c.onchange = function () { try { localStorage.setItem(KEY, c.checked ? 'on' : 'off'); } catch (e) {} toWidget(DATA.agenda); };
+      c.checked = names(); c.onchange = function () { try { localStorage.setItem(KEY, c.checked ? 'on' : 'off'); } catch (e) {} toWidget(DATA.agenda); toReminders(DATA.agenda); };
     }
   }
   var written = new WeakSet(); document.addEventListener('input', function (e) { if (e.target) written.add(e.target); }, true);

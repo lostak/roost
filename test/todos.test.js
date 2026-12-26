@@ -216,7 +216,7 @@ eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.client
       <body><div id="view-welcome"></div><button id="go" data-td="new">+ To-do</button><div id="cliTodos"></div><div id="toast"></div><button id="undo">Undo</button>
       <script>${rd('todos.js')}</script><script>
       const $=s=>document.querySelector(s), esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-      const isoToday=()=>'${TODAY}'; const NAMES=${JSON.stringify(NAMES)}; let holderView='__all__', CM=null, state=null, _undo=null, posts=[], fail=null;
+      const isoToday=()=>'${TODAY}'; const NAMES=${JSON.stringify(NAMES)}; const APP_TAG='roost', tcReachOf=n=>n===NAMES[1]?{tel:'tel:+13035550171'}:null; let holderView='__all__', CM=null, state=null, _undo=null, posts=[], fail=null;
       const data=()=>({todos:Todos.buildTodos(state,NAMES,{today:isoToday()}),clients:{list:NAMES.map(client=>({client}))}});
       let DATA=data(); const agTake=d=>{ DATA.todos=d.todos; }, renderWelcome=()=>{}, cmNote=()=>'', cmRender=()=>{};
       const fuToast=(m,u)=>{ $('#toast').textContent=m; _undo=u; }; $('#undo').onclick=()=>_undo&&_undo();
@@ -275,6 +275,47 @@ eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.client
       eq(await page.evaluate(() => { const p = posts.pop(); return [p.text, p.date, p.cid]; }), ['Ask Bo about the card', '2026-12-25', clients[5].id], `${at}: saved for them`);
       eq(errors, [], `${at}: no errors on the page`);
       await ctx.close();
+    }
+    // ---- reminded at its time: off until turned on, said once, put off, and nothing for what was over already ----
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true, permissions: ['notifications'] }), page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(String(e)));
+      await page.route('http://todo.test/', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html }));   // a real address: what was said is kept between visits
+      const at = async t => { await page.clock.install({ time: new Date(`${TODAY}T${t}:00`) }); await page.goto('http://todo.test/'); };
+      const due = () => page.evaluate(() => [...document.querySelectorAll('.td-duerow .td-open')].map(b => b.innerText.replace(/\s+/g, ' '))), pass = m => page.clock.runFor(m * 60000);
+      const add = async t => { await page.click('#go'); await page.keyboard.type(t); await page.click('.td-save'); await page.waitForFunction(() => !document.getElementById('tdBg')); };
+      await at('13:50'); await add('call Bo today 1:55pm'); await pass(6); eq(await due(), [], 'off: nothing is said');
+      await page.click('#go'); ok(await page.isHidden('#tdRemRow'), 'no time, no reminder to offer'); await page.keyboard.type('call Bo today 2:15pm about his card');
+      eq([await page.textContent('#tdRemAt'), await page.isChecked('#tdRem')], ['2:15 PM', false], 'offered for its time, and off');
+      ok(await page.evaluate(() => { const r = document.querySelector('#tdRemRow').getBoundingClientRect(), c = document.querySelector('.td-card').getBoundingClientRect(); return r.height >= 44 && r.right <= c.right && c.bottom <= innerHeight; }), 'a full-size target that fits a phone');
+      await page.check('#tdRem'); await page.click('.td-save'); await page.waitForFunction(() => !document.getElementById('tdBg'));
+      eq(await due(), [], 'turned on: the one from 1:55 is over, not said'); await pass(18); eq(await due(), [], 'not before its time');
+      await pass(1.5); eq(await due(), ['Call Bo Example about his card Today, 2:15 PM'], 'said at its time'); if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+      ok(await page.evaluate(() => { const r = document.getElementById('tdDue').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && [...document.querySelectorAll('.td-dueacts button,.td-dueacts a')].every(b => { const q = b.getBoundingClientRect(); return q.height >= 40 && q.right <= r.right; }); }), 'it fits, with buttons a thumb can hit');
+      eq(await page.evaluate(() => [...document.querySelectorAll('.td-dueacts a')].map(a => a.getAttribute('href'))), ['tel:+13035550171'], 'their number, one tap away');
+      await page.click('[data-td="nap"]'); eq(await due(), [], 'put off'); await pass(9); eq(await due(), [], 'for ten minutes'); await pass(1.5); eq((await due()).length, 1, 'then said again');
+      await page.click('[data-td="seen"]'); await pass(30); eq(await due(), [], 'closed: said once');
+      await add('text alice smith today 1pm'); await pass(1); eq(await due(), [], 'one typed with a time gone by is not said');
+      await add('call Bo today 3:30pm'); await pass(60);
+      eq(await due(), ['Call Bo Example Today, 3:30 PM'], 'the next one'); await page.click('.td-dueacts [data-td="done"]'); await page.waitForFunction(() => !document.getElementById('tdDue')); n++;
+      // opened again later: what came due while it was closed is said, what was said isn't, and hours later nothing is
+      const reopen = async (t, st) => { await page.clock.setFixedTime(new Date(`${TODAY}T${t}:00`)); await page.reload(); await page.evaluate(s => { state = JSON.parse(s); DATA = data(); tdRemTick(); }, st); };
+      const later = await page.evaluate(() => state); later.i.push({ id: 'abcabcabcabc', t: 'Send the form', d: TODAY, h: '17:00' });
+      await reopen('17:20', JSON.stringify(later)); eq(await due(), ['Send the form Today, 5:00 PM'], 'due while it was closed'); eq(await page.$('.td-dueacts a'), null, 'no client, no number');
+      later.i.push({ id: 'abcabcabcabd', t: 'Old one', d: TODAY, h: '17:30' }); await reopen('21:00', JSON.stringify(later)); eq(await due(), [], 'three hours on it is late on the Agenda, not a reminder');
+      // off again; and Roost on Android has the phone do it
+      await page.evaluate(() => { state = { i: [] }; DATA = data(); return tdRemSet(false); }); eq(await page.evaluate(() => tdRemOn()), false, 'off again');
+      eq(await page.evaluate(async () => { const log = []; window.RoostReminders = { ask: async () => 'no', sync: () => log.push('sync'), later: (id, m) => log.push(id + ' ' + m), settings: () => log.push('settings') };
+        tdOpen({ text: 'x 6pm' }); const first = await tdRemSet(true), said = document.getElementById('tdErr').textContent; document.querySelector('[data-td="remset"]').click();
+        window.RoostReminders.ask = async () => 'ok'; const second = await tdRemSet(true); tdClose(); state = { i: [{ id: 'abcabcabcabc', t: 'Send it', d: isoToday(), h: '20:59' }] }; DATA = data(); tdRemTick(); const page = !!document.getElementById('tdDue');
+        tdDue(tdItem('abcabcabcabc')); document.querySelector('[data-td="nap"]').click(); return { first, said, second, page, log, hint: tdRemHint() }; }),
+      { first: false, said: 'Your phone doesn’t let Roost show notifications. Open its settings', second: true, page: false, log: ['settings', 'sync', 'abcabcabcabc 10'], hint: 'On this phone, also with Roost closed.' }, 'the phone keeps the time there, and is asked first');
+      eq(errors, [], 'no errors'); await ctx.close();
+      // behind other windows on a computer: its own notification, without the client's name
+      const c2 = await browser.newContext(), p2 = await c2.newPage(); await p2.route('http://todo.test/', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html })); await p2.goto('http://todo.test/');
+      eq(await p2.evaluate(() => { const shown = []; window.Notification = class { constructor(t, o) { shown.push([t, o.body]); } static permission = 'granted'; }; Object.defineProperty(document, 'hidden', { get: () => true });
+        state = { i: [{ id: 'abcabcabcabc', t: 'Call {c} about the card', c: Todos.clientId(NAMES[1]), d: isoToday(), h: '14:00' }, { id: 'abcabcabcabd', t: 'Post the forms', d: isoToday(), h: '14:00' }] }; DATA = data(); tdDue(tdItem('abcabcabcabc')); tdDue(tdItem('abcabcabcabd')); return shown; }),
+      [['Call your client about the card', 'To-do, 2:00 PM'], ['Post the forms', 'To-do, 2:00 PM']], 'no name in the notification');
+      await c2.close();
     }
   } finally { await browser.close(); }
   console.log(`todos.test.js: ${n} checks passed`);

@@ -1162,6 +1162,19 @@ body.cm-on{overflow:hidden}
 .td-open small.late{color:var(--neg)}
 .td-btns{display:flex;flex-wrap:wrap;gap:8px}
 .td-btns .btn{min-height:44px}
+.td-rem{display:flex;align-items:flex-start;gap:10px;min-height:44px;font-size:14.5px;cursor:pointer}
+.td-rem[hidden]{display:none}
+.td-rem input{flex:0 0 auto;width:22px;height:22px;margin:1px 0 0;accent-color:var(--primary)}
+.td-rem small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--on-surface-var)}
+.td-due{position:fixed;z-index:96;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(460px,calc(100vw - 24px));box-sizing:border-box;border-radius:18px;overflow:hidden;background:var(--surface,var(--bg));color:var(--on-surface);border:1px solid var(--outline-var);border-left:5px solid var(--primary);box-shadow:0 14px 44px rgba(0,0,0,.3)}
+.td-duerow{padding:10px 12px}
+.td-duerow+.td-duerow{border-top:1px solid var(--outline-var)}
+.td-duerow .td-open{display:block;width:100%;height:auto;min-height:44px}
+.td-duerow .td-open b{white-space:normal;overflow-wrap:anywhere}
+.td-dueacts{display:flex;gap:8px;margin-top:6px}
+.td-dueacts .btn{min-height:44px}
+.td-dueacts .btn:first-child{flex:1}
+@media print{.td-due{display:none}}
 #cliTodos{margin:0 0 18px}
 #cliTodos .td-note,#cliTodos .td-list{max-width:640px}
 .ag-k-todo{--ag-c:var(--primary)}
@@ -15009,6 +15022,7 @@ function tdSync(){
   const D=document.getElementById('tdDate'), H=document.getElementById('tdTime'), R=document.getElementById('tdRepeat');
   if(D&&document.activeElement!==D) D.value=r.date; if(H&&document.activeElement!==H) H.value=r.time||'';
   if(R){ const v=r.repeat||''; if(![...R.options].some(o=>o.value===v)){ const o=document.createElement('option'); o.value=v; o.textContent=Todos.repeatLabel(v); R.appendChild(o); } R.value=v; }
+  const M=document.getElementById('tdRemRow'); if(M){ M.hidden=!r.time; if(r.time){ document.getElementById('tdRemAt').textContent=Todos.fmtTime(r.time); document.getElementById('tdRemHint').textContent=tdRemHint(); document.getElementById('tdRem').checked=tdRemOn(); } }
   return r;
 }
 function tdErr(m){ const e=document.getElementById('tdErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
@@ -15026,6 +15040,7 @@ function tdOpen(o){
     <div id="tdRead" aria-live="polite"></div>
     <div class="td-days" role="group" aria-label="The day"><button type="button" class="btn ghost" data-td="day" data-day="today">Today</button><button type="button" class="btn ghost" data-td="day" data-day="tomorrow">Tomorrow</button><button type="button" class="btn ghost" data-td="day" data-day="nextweek">Next week</button></div>
     <div class="td-more"><label><span>Day</span><input id="tdDate" type="date"></label><label><span>Time</span><input id="tdTime" type="time"></label><label><span>Repeat</span><select id="tdRepeat">${TD_REPEATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label></div>
+    <label class="td-rem" id="tdRemRow" hidden><input type="checkbox" id="tdRem"><span>Remind me at <b id="tdRemAt"></b><small id="tdRemHint"></small></span></label>
     <p class="td-err" id="tdErr" role="alert" hidden></p>
     <div class="td-acts">${it?'<button type="button" class="btn ghost" data-td="delete">Delete</button><button type="button" class="btn tonal" data-td="done" data-id="'+esc(it.id)+'">&#10003; Done</button>':''}<button type="submit" class="btn td-save">${it?'Save':'Add to-do'}</button></div>
   </form>`;
@@ -15069,7 +15084,7 @@ async function tdPost(body,msg,undo){
 async function tdReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
-  agTake(d); tdClientDraw();
+  agTake(d); tdClientDraw(); tdDueDraw(); tdRemTick();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
   if(CM&&!CM.busy){ CM.note=cmNote(); cmRender(); }
 }
@@ -15115,6 +15130,62 @@ function tdCallHtml(name){
   const note=tdNoteOf(name), items=(tdData().items||[]).filter(t=>t.client===name).slice(0,3);
   return (note?`<p class="td-note"><b>Good to know</b> ${esc(note)}</p>`:'')+(items.length?`<ul class="td-list">${items.map(tdRowHtml).join('')}</ul>`:'');
 }
+// ---- reminded at its time ----
+// Off until it's turned on in the box, on this device only. The page says it while it is open; behind other windows a
+// computer's own notification does, without the client's name. Roost on Android has the phone do it, also with Roost
+// closed (window.RoostReminders, Reminders.kt). What was said is kept by to-do and time, so one moved is said again.
+const TD_LATE=3*36e5;
+let _tdDue=[], _tdSeen=null;
+function tdApp(){ return APP_TAG==='histak'?'HiStak':'Roost'; }
+function tdStore(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
+function tdRemOn(){ return tdStore('todoRemind')==='1'; }
+function tdRemBehind(){ return 'Notification' in window&&!/Android|iPhone|iPad/.test(navigator.userAgent); }
+function tdRemHint(){ return window.RoostReminders?`On this phone, also with ${tdApp()} closed.`:`On this device, while ${tdApp()} is open${tdRemBehind()&&Notification.permission!=='denied'?', also behind other windows':''}.`; }
+function tdRemKey(t){ return `${t.id}|${t.date}T${t.time}`; }
+function tdRemAt(t){ const d=t.date.split('-').map(Number), h=t.time.split(':').map(Number); return new Date(d[0],d[1]-1,d[2],h[0],h[1]).getTime(); }   // the clock here, as it was typed
+function tdRemSaid(){ try{ const o=JSON.parse(tdStore('todoReminded')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
+async function tdRemSet(on){
+  const n=window.RoostReminders;
+  if(on&&n&&await n.ask()!=='ok'){ tdErr(`Your phone doesn’t let ${tdApp()} show notifications.`); const e=document.getElementById('tdErr'), b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.dataset.td='remset'; b.textContent='Open its settings'; if(e){ e.append(' ',b); } return false; }
+  if(on&&!n&&tdRemBehind()&&Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(e){} }
+  tdStore('todoRemind',on?'1':'0'); _tdSeen=null; if(on) tdRemTick(true); else { _tdDue=[]; tdDueDraw(); }
+  if(n) n.sync();
+  return true;
+}
+// Every quarter minute: the ones whose time has come. quiet: what is past already is taken as said (just turned on).
+function tdRemTick(quiet){
+  if(window.RoostReminders||!DATA||!tdRemOn()) return;
+  const items=(tdData().items||[]).filter(t=>t.time), said=tdRemSaid(), keep={}, now=Date.now(), first=!_tdSeen, due=[];
+  for(const t of items){
+    const k=tdRemKey(t), v=said[k], at=v>1?v:tdRemAt(t); if(v) keep[k]=v;
+    if(v===1||at>now) continue;
+    keep[k]=1; if(quiet===true||now-at>TD_LATE||(!v&&!first&&!_tdSeen.has(k))) continue;   // typed with a time gone by: nothing to say
+    due.push(t);
+  }
+  _tdSeen=new Set(items.map(tdRemKey));
+  if(JSON.stringify(keep)!==JSON.stringify(said)) tdStore('todoReminded',JSON.stringify(keep));
+  due.forEach(tdDue);
+}
+function tdDue(t){
+  if(!t) return; if(!_tdDue.includes(t.id)) _tdDue.push(t.id); tdDueDraw();
+  if(document.hidden&&!window.RoostReminders&&tdRemBehind()&&Notification.permission==='granted'){ try{
+    const n=new Notification(Todos.titleOf(t.text,t.client?'your client':''),{body:`To-do, ${t.time_fmt}`,tag:tdRemKey(t)}); n.onclick=()=>{ window.focus(); n.close(); tdOpen({id:t.id}); };
+  }catch(e){} }
+}
+function tdTel(t){ const r=t&&t.client&&typeof tcReachOf==='function'?tcReachOf(t.client):null; return r&&r.tel||''; }   // the number saved on Keep in touch
+function tdDueDraw(){
+  _tdDue=_tdDue.filter(id=>tdItem(id)); let b=document.getElementById('tdDue');
+  if(!_tdDue.length){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('div'); b.id='tdDue'; b.className='td-due'; b.setAttribute('role','alert'); document.body.appendChild(b); }
+  b.innerHTML=_tdDue.slice(-3).map(id=>{ const t=tdItem(id); return `<div class="td-duerow"><button type="button" class="td-open" data-td="open" data-id="${esc(id)}"><b>${esc(t.title)}</b><small>${esc(tdWhen(t.date,t.time))}</small></button><div class="td-dueacts">${tdTel(t)?`<a class="btn" href="${esc(tdTel(t))}" aria-label="Call ${esc(Todos.plainName(t.client))}">Call</a>`:''}<button type="button" class="btn tonal" data-td="done" data-id="${esc(id)}">&#10003; Done</button><button type="button" class="btn ghost" data-td="nap" data-id="${esc(id)}">In 10 min</button><button type="button" class="btn ghost" data-td="seen" data-id="${esc(id)}" aria-label="Close the reminder">&#10005;</button></div></div>`; }).join('');
+}
+function tdNap(id){
+  const t=tdItem(id); if(!t) return; const n=window.RoostReminders;
+  if(n) n.later(id,10); else { const s=tdRemSaid(); s[tdRemKey(t)]=Date.now()+6e5; tdStore('todoReminded',JSON.stringify(s)); }
+  tdSeen(id); fuToast(`Again at ${Todos.fmtTime(new Date(Date.now()+6e5).toTimeString().slice(0,5))}.`,null);
+}
+function tdSeen(id){ _tdDue=_tdDue.filter(x=>x!==id); tdDueDraw(); }
+setInterval(tdRemTick,15000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) tdRemTick(); });
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-td]');
   if(!b){ if(e.target.id==='tdBg') tdClose(); return; }
@@ -15124,13 +15195,17 @@ document.addEventListener('click',e=>{
   else if(a==='open') tdOpen({id:b.dataset.id});
   else if(a==='note'){ if(client) tdNoteOpen(client); }
   else if(a==='done') tdDone(b.dataset.id);
+  else if(a==='nap') tdNap(b.dataset.id);
+  else if(a==='seen') tdSeen(b.dataset.id);
   else if(!TD) return;
+  else if(a==='remset') window.RoostReminders.settings();
   else if(a==='close') tdClose();
   else if(a==='delete') tdDelete();
   else if(a==='pick'){ TD.pick=b.dataset.id; tdSync(); }
   else if(a==='noclient'){ TD.noClient=true; TD.pick=null; TD.cid=null; tdSync(); }
   else if(a==='day'){ TD.over.date=Todos.parseQuick(b.dataset.day==='today'?'x today':b.dataset.day==='tomorrow'?'x tomorrow':'x next week',{today:isoToday()}).date; tdSync(); }
 });
+document.addEventListener('change',async e=>{ if(e.target.id!=='tdRem') return; const c=e.target; c.disabled=true; tdErr(''); await tdRemSet(c.checked); c.disabled=false; c.checked=tdRemOn(); });
 document.addEventListener('submit',e=>{ if(e.target.id==='tdForm'){ e.preventDefault(); tdSave(); } });
 document.addEventListener('input',e=>{
   if(!TD) return; const id=e.target.id, v=e.target.value;

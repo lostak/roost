@@ -73,6 +73,8 @@ class MainActivity : AppCompatActivity() {
         contactsCb = null
         if (yes) readContacts(cb) else done(cb, "no")
     }
+    private var remindCb: String? = null
+    private val askRemind = registerForActivityResult(ActivityResultContracts.RequestPermission()) { remindCb?.let { cb -> remindCb = null; done(cb, if (Reminders.allowed(this)) "ok" else "no") } }
     private fun done(cb: String, result: String) = js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(result)})")
     private fun readContacts(cb: String) { Thread {
         val r = try { contacts = PhoneContacts.read(contentResolver); "ok" } catch (e: Exception) { e.message ?: "error" }
@@ -162,7 +164,11 @@ class MainActivity : AppCompatActivity() {
         wanted = intent.getStringExtra(DayWidget.OPEN) ?: return
         js("window.__roostOpen && window.__roostOpen()")
     }
-    override fun onStart() { super.onStart(); Updater.shown(this) }
+    override fun onStart() { super.onStart(); Updater.shown(this); Reminders.shown(this) }
+    /** A to-do's time has come while Roost is on screen: the page says so. [otherwise] when there's no page to say it yet. */
+    fun due(id: String, otherwise: () -> Unit) = runOnUiThread {
+        if (isDestroyed) otherwise() else web.evaluateJavascript("window.__roostDue&&__roostDue(${JSONObject.quote(id)})?1:0") { if (it != "1") otherwise() }
+    }
 
     /** Commission statements shared from another app (a mail's PDF): copied in while Android still lets us read them,
      *  then the page is told, which reads them, adds them to the book and shows what happened. */
@@ -204,7 +210,7 @@ class MainActivity : AppCompatActivity() {
     }
     /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
     override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
-    override fun onStop() { Updater.hidden(this); super.onStop() }
+    override fun onStop() { Reminders.hidden(this); Updater.hidden(this); super.onStop() }
 
     private var firstLoad = true
     private var lastAutoSync = 0L
@@ -331,6 +337,16 @@ class MainActivity : AppCompatActivity() {
         }
         /** Android asks "Add to home screen?" and puts it there. */
         @JavascriptInterface fun addWidget(): Boolean = AppWidgetManager.getInstance(this@MainActivity).requestPinAppWidget(ComponentName(this@MainActivity, DayWidget::class.java), null, null)
+        /** The to-dos with a time to remind of, "[]" when reminders are off (Reminders.kt). */
+        @JavascriptInterface fun reminders(list: String) = Reminders.take(this@MainActivity, list)
+        @JavascriptInterface fun remindLater(id: String, minutes: Int) = Reminders.nap(this@MainActivity, id, minutes)
+        @JavascriptInterface fun remindAllowed(): Boolean = Reminders.allowed(this@MainActivity)
+        /** Android asks once whether Roost may show notifications: "ok" or "no". */
+        @JavascriptInterface fun remindAsk(cb: String) = runOnUiThread {
+            if (Reminders.allowed(this@MainActivity) || android.os.Build.VERSION.SDK_INT < 33) done(cb, if (Reminders.allowed(this@MainActivity)) "ok" else "no")
+            else { remindCb = cb; askRemind.launch(android.Manifest.permission.POST_NOTIFICATIONS) }
+        }
+        @JavascriptInterface fun remindSettings() = runOnUiThread { try { startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)) } catch (_: Exception) { /* a phone without that page */ } }
         @JavascriptInterface fun print(title: String): String {
             runOnUiThread { try { printPage(title) } catch (_: Exception) { js("window.__roostPrinted && window.__roostPrinted()") } }
             return "ok"
