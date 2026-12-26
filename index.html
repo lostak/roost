@@ -15,6 +15,7 @@
 <script src="askbook.js"></script>
 <script src="lite.js"></script>
 <script src="fresh.js"></script>
+<script src="steady.js"></script>
 <style>
 /* The fonts' weights are the ones the old Google Fonts link asked for (Inter 400-700, Space Grotesk 500-700, Roboto Mono
    400), one face each, exactly as HiStak's app.css: text drawn at 650/800/900 snaps to 700, the same in both apps. Each
@@ -2197,8 +2198,8 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
   .layout{display:block;min-height:0}
   .nav{position:fixed;top:0;left:0;height:100dvh;width:264px;max-width:84vw;flex-basis:auto;z-index:60;
     background:var(--surface-1);box-shadow:2px 0 18px rgba(0,0,0,.28);padding:18px 12px;
-    transform:translateX(-100%);transition:transform .22s ease}
-  body.nav-open .nav{transform:none}
+    transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s}   /* closed: no shadow along the edge, nothing to tab into */
+  body.nav-open .nav{transform:none;visibility:visible;transition:transform .22s ease}
   .nav .lbl{display:inline}
   .navgroup-header{display:flex}
   .navgroup-items{margin:2px 0 8px 8px;padding-left:6px;border-left:1px solid var(--outline-var)}
@@ -2285,8 +2286,8 @@ body.dark[data-accent="amber"]{--accent:#e0912f;--accent-2:#e86a9a;--accent-3:#d
 /* back-to-top (mobile) */
 #toTop{position:fixed;right:16px;bottom:16px;z-index:55;width:46px;height:46px;border-radius:50%;border:none;
   background:var(--grad-brand);color:#fff;font-size:22px;line-height:1;box-shadow:var(--glow);cursor:pointer;
-  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s}
-#toTop.show{opacity:1;pointer-events:auto;transform:none}
+  opacity:0;pointer-events:none;transform:translateY(8px);visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .3s}
+#toTop.show{opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto;transform:none}
 @media(min-width:641px){#toTop{display:none!important}}
 /* Base surface lives on BODY (which carries the .dark class), so it's theme-aware. The aurora
    sits just above it (z-index:0) and below the app content (.appbar/.layout are positioned above). */
@@ -2594,8 +2595,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fu-empty p{margin:6px 0 0}
 .fu-toast{position:fixed;left:50%;bottom:22px;z-index:80;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;
   border-radius:14px;background:#1f2a2b;color:#fff;font-size:14px;box-shadow:var(--shadow-2);
-  opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:opacity .18s,transform .18s}
-.fu-toast.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  opacity:0;pointer-events:none;transform:translate(-50%,12px);visibility:hidden;transition:opacity .18s,transform .18s,visibility 0s .3s}
+.fu-toast.show{opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto;transform:translate(-50%,0)}
 .fu-toast .btn.ghost{color:#8fe3dc;padding:6px 12px}
 .fu-toast.no-undo .btn.ghost{display:none}
 @media(max-width:640px){
@@ -2821,7 +2822,7 @@ body.dark .fu-k-lapse{--fu-c:#b0a4ff}body.dark .fu-k-cross_sell{--fu-c:#45d6a2}
 .tax-head h2.section{margin:0;flex:1 1 auto}
 /* Home: the steps already done fold into one line; what else is flagged sits under Money on the table */
 .onb-step.onb-donesum .onb-t{text-decoration:none}
-.onb-step.onb-donesum .onb-d{display:block}
+.onb-step.onb-donesum .onb-d{display:block}.onb-list:has(>.onb-donesum:first-child){grid-template-rows:auto}
 .wel-more{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0}
 .wel-more-l{font-size:12.5px;color:var(--on-surface-var);margin-right:2px}
 .wel-more .welchip{padding:6px 12px;font-size:12.5px}
@@ -2938,6 +2939,13 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   box-shadow:var(--shadow-2);overflow-wrap:anywhere;max-height:50vh;overflow:auto}
 @media print{.fulltext{display:none}}
 /* ==== consistent row heights: end ==== */
+/* ==== steady: begin (a save waiting for a connection, steady.js; the same in Roost and HiStak) ==== */
+#steadyBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--kb,0px) + env(safe-area-inset-bottom,0px));z-index:9990;width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:#1f2a2b;color:#fff;font-size:14px;line-height:1.4;box-shadow:var(--shadow-2)}
+#steadyBar .btn{flex:0 0 auto;color:#fff;border-color:rgba(255,255,255,.45);background:transparent}
+body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+[data-waits]{opacity:.72}
+@media print{#steadyBar{display:none}}
+/* ==== steady: end ==== */
 /* ==== kept until saved: begin ==== */
 #taxFollow:empty{display:none}#taxFollow{margin-top:12px;display:grid;gap:8px}.tax-follow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.tax-follow .btn{white-space:nowrap}
 /* ==== kept until saved: end ==== */
@@ -5653,10 +5661,11 @@ if(window.Fresh) Fresh.data({
 function keptName(k){ return APP_TAG+'.kept.'+k+(typeof ME!=='undefined'&&ME&&ME.id!=null?'.'+ME.id:''); }
 function keptText(k){ try{ return localStorage.getItem(keptName(k))||''; }catch(e){ return ''; } }
 function kept(k){ try{ const o=JSON.parse(keptText(k)||'{}'); return o&&typeof o==='object'&&!Array.isArray(o)?o:{}; }catch(e){ return {}; } }
-function keep(k,o){ try{ if(Object.keys(o).length) localStorage.setItem(keptName(k),JSON.stringify(o)); else localStorage.removeItem(keptName(k)); }catch(e){} }
+function keep(k,o){ try{ if(Object.keys(o).length){ localStorage.setItem(keptName(k),JSON.stringify(o)); _keptAway=true; } else localStorage.removeItem(keptName(k)); }catch(e){} }
 // The server has these fields now: they leave this device, unless they were changed again while it was answering.
 function keptDone(k,sent){ const o=kept(k); for(const f of Object.keys(sent)) if(JSON.stringify(o[f])===JSON.stringify(sent[f])) delete o[f]; keep(k,o); }
-async function keptPost(url,body){ try{ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json(); return r.ok&&j&&j.status==='ok'; }catch(e){ return false; } }
+let _keptAway=false;   // something waits here because the last try found nobody
+async function keptPost(url,body){ try{ const r=await fetch(url,{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json(); return r.ok&&j&&j.status==='ok'; }catch(e){ _keptAway=true; return false; } }
 // What couldn't be saved the last time (no connection, the page closed too soon) goes out when the page opens again.
 async function keptSend(){
   for(const [y,g] of Object.entries(kept('Goals'))) if(await keptPost('/api/goals',{year:+y,net:g&&g.net?g.net:''})) keptDone('Goals',{[y]:g});
@@ -5664,6 +5673,14 @@ async function keptSend(){
   const p=kept('Profile'); if(Object.keys(p).length&&await keptPost('/api/profile',p)) keptDone('Profile',p);
   const t=kept('Tax'); if(Object.keys(t).length&&await keptPost('/api/profile',{tax:t})) keptDone('Tax',t);
 }
+// Or as soon as there's a connection again, on a page that stayed open; the numbers that follow from it come with it.
+async function keptAgain(){
+  const waiting=()=>['Goals','Expenses','Profile','Tax','F1099','EstPaid'].filter(k=>keptText(k)).length;
+  if(!_keptAway||document.hidden||!waiting()) return; _keptAway=false;
+  await keptSend(); if(typeof taxYearsSend==='function') await taxYearsSend();
+  if(!waiting()&&typeof refreshData==='function') refreshData(true);
+}
+addEventListener('online',keptAgain); setInterval(keptAgain,45e3);
 // Goals and expenses by year, what's still on its way included. A goal taken away is kept as null until it's saved.
 function goalsSaved(){ const o=Object.assign({},(DATA&&DATA.goals&&DATA.goals.config)||{},kept('Goals')); for(const y of Object.keys(o)) if(!o[y]) delete o[y]; return o; }
 function expensesSaved(){ return Object.assign({},(DATA&&DATA.expenses&&DATA.expenses.config)||{},kept('Expenses')); }
@@ -6863,8 +6880,8 @@ async function saveGoal(){
       body:JSON.stringify({year,net:isFinite(net)?net:''})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
     if(r.ok&&j&&j.status==='ok'){keptDone('Goals',{[year]:goal});$('#goalSaveMsg').textContent='Saved.';setTimeout(()=>{$('#goalSaveMsg').textContent='';},1800);}
-    else{$('#goalSaveMsg').textContent='Saved on this device. Reopen Roost and save again to keep it.';}
-  }catch(e){$('#goalSaveMsg').textContent='Saved on this device. Roost can\'t be reached right now, so save again when it can.';}
+    else{$('#goalSaveMsg').textContent='Saved on this device. Roost gets it as soon as it can be reached.';}
+  }catch(e){$('#goalSaveMsg').textContent='Saved on this device. Roost gets it as soon as it can be reached.';}
 }
 function goalFor(year){ GOAL_YEAR=year; renderGoals(); gotoView('goals'); }   // Goals, on one year
 function renderGoals(){
@@ -7745,8 +7762,8 @@ async function saveExpenses(){
     const r=await fetch('/api/expenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({year,expenses:exp})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
     if(r.ok&&j&&j.status==='ok'){keptDone('Expenses',{[year]:exp});$('#expSaveMsg').textContent='Saved.';setTimeout(()=>{$('#expSaveMsg').textContent='';},1800);}
-    else{$('#expSaveMsg').textContent='Saved on this device. Reopen Roost and save again to keep it.';}
-  }catch(e){$('#expSaveMsg').textContent='Saved on this device. Roost can\'t be reached right now, so save again when it can.';}
+    else{$('#expSaveMsg').textContent='Saved on this device. Roost gets it as soon as it can be reached.';}
+  }catch(e){$('#expSaveMsg').textContent='Saved on this device. Roost gets it as soon as it can be reached.';}
 }
 function renderExpenses(){
   if(charts.exp){charts.exp.destroy();delete charts.exp;}
@@ -8772,11 +8789,11 @@ async function saveConventionLevel(){
   renderConvention(); renderOnboarding();
   $('#convLevelMsg').textContent='Saving…';
   try{
-    const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_level:isFinite(lv)?lv:''})});
+    const r=await fetch('/api/profile',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_level:isFinite(lv)?lv:''})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
     if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_level:local.convention_level});$('#convLevelMsg').textContent='Saved to your profile.';setTimeout(()=>{$('#convLevelMsg').textContent='';},1800);}
-    else $('#convLevelMsg').textContent='Saved on this device. Reopen Roost and save again to keep it.';
-  }catch(e){$('#convLevelMsg').textContent='Saved on this device. Roost can\'t be reached right now, so save again when it can.';}
+    else $('#convLevelMsg').textContent='Saved on this device. Roost gets it as soon as it can be reached.';
+  }catch(e){$('#convLevelMsg').textContent='Saved on this device. Roost gets it as soon as it can be reached.';}
 }
 async function toggleConventionExclude(policy,wantExcluded,auto){
   const inc=new Set((DATA.convention&&DATA.convention.force_include)||[]);
@@ -8788,7 +8805,7 @@ async function toggleConventionExclude(policy,wantExcluded,auto){
   const local=kept('Profile'); local.convention_include=incL; local.convention_exclude=excL;
   keep('Profile',local);
   try{
-    const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_include:incL,convention_exclude:excL})});
+    const r=await fetch('/api/profile',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_include:incL,convention_exclude:excL})});
     const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
     if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_include:incL,convention_exclude:excL});await loadData(true);}
   }catch(e){}
@@ -8801,11 +8818,11 @@ async function saveConventionLag(){
   keep('Profile',local);
   $('#convLevelMsg').textContent='Recalculating…';
   try{
-    const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_pay_lag_days:days})});
+    const r=await fetch('/api/profile',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_pay_lag_days:days})});
     const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
     if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_pay_lag_days:days});$('#convLevelMsg').textContent='';await loadData(true);}
-    else $('#convLevelMsg').textContent='Saved on this device. Reopen Roost to recalculate.';
-  }catch(e){$('#convLevelMsg').textContent='Saved on this device. Reopen Roost to recalculate.';}
+    else $('#convLevelMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';
+  }catch(e){$('#convLevelMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';}
 }
 async function saveConventionSelf(){
   const box=$('#convSelfBox');
@@ -8816,11 +8833,11 @@ async function saveConventionSelf(){
   keep('Profile',local);
   $('#convSelfMsg').textContent='Saving & recalculating…';
   try{
-    const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({self_names:names})});
+    const r=await fetch('/api/profile',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify({self_names:names})});
     const txt=await r.text(); let j=null; try{j=JSON.parse(txt);}catch(e){}
     if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{self_names:names});$('#convSelfMsg').textContent='Saved. Recalculating…'; await loadData(true); $('#convSelfExtra').value='';}
-    else $('#convSelfMsg').textContent='Saved on this device. Reopen Roost so points recalculate with your names.';
-  }catch(e){$('#convSelfMsg').textContent='Saved on this device. Reopen Roost to recalculate.';}
+    else $('#convSelfMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';
+  }catch(e){$('#convSelfMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';}
 }
 function renderConvention(){
   ['convPersonal','convDownline','convFam'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});

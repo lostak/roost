@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_card">#152123</color>
+    <color name="w_ink">#E8F1F1</color>
+    <color name="w_soft">#A9BEBF</color>
+    <color name="w_chip">#26383A</color>
+    <color name="w_today">#0B4A4C</color>
+    <color name="w_today_ink">#BFEDEB</color>
+    <color name="w_late">#5A2718</color>
+    <color name="w_late_ink">#FFD9CC</color>
+</resources>

@@ -11,58 +11,13 @@
 // Playwright is not a dependency: without it part 2 prints "skipped". Run: node test/otherdevice.test.js
 const assert = require('assert');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
-const { spawn } = require('child_process');
-const http = require('./fixtures/localhttp.js');
-const { bigBook } = require('./fixtures/big-book.js');
 const ROOT = path.join(__dirname, '..');
 const HISTAK = fs.existsSync(path.join(ROOT, 'app.css'));
 let n = 0;
 const ok = (v, m) => { assert.ok(v, m); n++; };
 const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
-const PARSE_VERSION = +(/const PARSE_VERSION = (\d+)/.exec(fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8'))[1]);
-const PORT = 7600 + Math.floor(Math.random() * 300), AT = `http://127.0.0.1:${PORT}`;
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'otherdevice-'));
-const BOOK = bigBook({ clients: 60, weeks: 40 });
-let child = null, cookie = '';
-process.on('exit', () => { if (child) child.kill(); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (e) { /* the temp folder's own cleaning */ } });
-
-function request(method, p, body) {
-  return new Promise((done, bad) => {
-    const r = http.request({ host: '127.0.0.1', port: PORT, path: p, method, headers: Object.assign({ 'Content-Type': 'application/json' }, cookie ? { Cookie: cookie } : {}) }, x => {
-      const c = []; x.on('data', d => c.push(d)); x.on('end', () => done({ status: x.statusCode, headers: x.headers, body: Buffer.concat(c).toString() }));
-    });
-    r.on('error', bad); if (body) r.write(JSON.stringify(body)); r.end();
-  });
-}
-const wait = ms => new Promise(r => setTimeout(r, ms));
-async function start() {
-  if (HISTAK) {
-    process.env.HISTAK_DATA = tmp; process.env.PORT = String(PORT); process.env.HISTAK_LOG = 'json';
-    delete process.env.HISTAK_SECURE; delete process.env.NODE_ENV;
-    const auth = require('../auth.js'), { db } = require('../db.js');
-    require('../log.js').setSink(() => {});
-    auth.createUser('agent', 'other-device-1', { status: 'active', email: 'agent@example.com' });
-    const id = auth.getUserByName('agent').id;
-    const ins = db.prepare('INSERT INTO statements(user_id, sha256, orig_name, canonical, date, year, bytes, uploaded, rec_json, parse_version) VALUES(?,?,?,?,?,?,?,?,?,?)');
-    BOOK.forEach((r, i) => ins.run(id, 'h' + i, `s-${i}.pdf`, null, r.date, +String(r.date).slice(0, 4), 1000, '2026-11-20T12:00:00Z', JSON.stringify(r), PARSE_VERSION));
-    require('../server.js');
-  } else {
-    const home = path.join(tmp, 'roost'), cache = {};
-    fs.mkdirSync(home); fs.mkdirSync(path.join(tmp, 'Clients'));
-    BOOK.forEach((rec, i) => {
-      const dir = path.join(tmp, 'Statements', String(rec.year)), pdf = path.join(dir, `book-${i}.pdf`);
-      fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(pdf, '%PDF-1.4 synthetic');
-      cache[pdf] = { mtime: fs.statSync(pdf).mtimeMs, v: PARSE_VERSION, rec };
-    });
-    fs.writeFileSync(path.join(home, '.parse_cache.json'), JSON.stringify(cache));
-    fs.writeFileSync(path.join(home, 'config.json'), JSON.stringify({ convention_level: 'Gold' }));
-    child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_HOST: '127.0.0.1', ROOST_TAILNET_ONLY: '' }, stdio: 'ignore' });
-  }
-  for (let i = 0; i < 200; i++) { try { await request('GET', '/build.json'); break; } catch (e) { await wait(100); } }
-  if (HISTAK) cookie = (await request('POST', '/api/login', { username: 'agent', password: 'other-device-1' })).headers['set-cookie'][0].split(';')[0];
-}
+const { AT, start, request, cookieFor, wait } = require('./fixtures/realapp.js');
 const elsewhere = async text => eq((await request('POST', '/api/todos', { action: 'add', text })).status, 200, `the other device adds "${text}"`);
 
 (async () => {
@@ -75,7 +30,7 @@ const elsewhere = async text => eq((await request('POST', '/api/todos', { action
   const before = await key(); await elsewhere('Order cards');
   const after = await key(); ok(after !== before, 'a change is a new key');
   eq([await key(), (await request('GET', '/api/data')).headers['x-data-key']], [after, after], 'and stays that one until the next');
-  if (HISTAK) { const had = cookie; cookie = ''; eq((await request('GET', '/api/data-key')).status, 401, 'only signed in'); cookie = had; }
+  if (HISTAK) eq((await request('GET', '/api/data-key', null, { signedOut: true })).status, 401, 'only signed in');
 
   let chromium = null;
   try { ({ chromium } = require('playwright')); } catch (e) { console.log('otherdevice: browser part skipped (Playwright not installed)'); }
@@ -83,7 +38,7 @@ const elsewhere = async text => eq((await request('POST', '/api/todos', { action
     const browser = await chromium.launch();
     try {
       const ctx = await browser.newContext({ viewport: { width: 412, height: 800 } });
-      if (cookie) await ctx.addCookies([{ name: cookie.split('=')[0], value: cookie.split('=').slice(1).join('='), url: AT }]);
+      await ctx.addCookies(cookieFor());
       const p = await ctx.newPage(), errors = [], calls = { key: 0, data: 0 };
       p.on('pageerror', e => errors.push(e.message));
       p.on('request', r => { const u = new URL(r.url()).pathname; if (u === '/api/data-key') calls.key++; if (u === '/api/data') calls.data++; });
@@ -154,9 +109,13 @@ const elsewhere = async text => eq((await request('POST', '/api/todos', { action
       await away(90e3); await p.waitForTimeout(300);
       eq(await p.evaluate(y => [goalsSaved()[y].net, +document.getElementById('taxOther').value], yr), [120000, 61000], 'a goal and a tax figure changed on the other device are the ones shown here');
       await p.route('**/api/goals', r => r.abort()); await p.evaluate(() => { document.getElementById('goalInput').value = '130000'; return saveGoal(); });
-      eq(await p.evaluate(y => goalsSaved()[y].net, yr), 130000, 'no connection: it is kept here'); await p.unroute('**/api/goals');
+      eq(await p.evaluate(y => goalsSaved()[y].net, yr), 130000, 'no connection: it is kept here');
+      ok(/^Saved on this device\. .+ gets it as soon as it can be reached\.$/.test(await p.evaluate(() => document.getElementById('goalSaveMsg').textContent)), 'and the page says so'); await p.unroute('**/api/goals');
+      await p.evaluate(() => { dispatchEvent(new Event('online')); }); await p.waitForTimeout(1200);
+      eq([(await saved()).goals.config[yr].net, await p.evaluate(() => Object.keys(localStorage).filter(k => /\.kept\./.test(k)))], [130000, []], 'with a connection again it is saved, the page still open');
+      await p.route('**/api/goals', r => r.abort()); await p.evaluate(() => { document.getElementById('goalInput').value = '140000'; return saveGoal(); }); await p.unroute('**/api/goals');
       await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA); await p.waitForTimeout(500);
-      eq([(await saved()).goals.config[yr].net, await p.evaluate(() => Object.keys(localStorage).filter(k => /\.kept\./.test(k)))], [130000, []], 'and saved when the page opens again');
+      eq([(await saved()).goals.config[yr].net, await p.evaluate(() => Object.keys(localStorage).filter(k => /\.kept\./.test(k)))], [140000, []], 'one that was left behind is saved when the page opens again');
       eq(errors, [], 'no page errors');
     } finally { await browser.close(); }
   }

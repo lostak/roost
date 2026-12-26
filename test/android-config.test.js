@@ -10,3 +10,19 @@ test('the page is kept through network, keyboard and screen changes, and goes wi
   for (const k of ['mcc', 'mnc', 'touchscreen', 'keyboard', 'keyboardHidden', 'navigation', 'orientation', 'screenLayout', 'uiMode', 'screenSize', 'smallestScreenSize', 'colorMode']) assert.ok(list.includes(k), k);
   assert.match(fs.readFileSync(path.join(MAIN, 'java', 'com', 'lostak', 'roost', 'MainActivity.kt'), 'utf8'), /override fun onDestroy\(\) \{[^}]*web\.destroy\(\)/);
 });
+test('the home screen widget: only what a home screen can draw, readable in light and dark', () => {
+  const read = (...f) => fs.readFileSync(path.join(MAIN, 'res', ...f), 'utf8');
+  for (const f of ['widget_day.xml', 'widget_row.xml', 'widget_preview.xml']) {
+    const tags = [...new Set([...read('layout', f).matchAll(/<([A-Z]\w+)/g)].map(m => m[1]))];
+    for (const t of tags) assert.ok(['LinearLayout', 'FrameLayout', 'TextView', 'ImageView', 'ImageButton', 'ListView'].includes(t), `${f}: ${t} can't be in a widget`);
+  }
+  const colors = t => Object.fromEntries([...t.matchAll(/<color name="(\w+)">#(\w{6})<\/color>/g)].map(m => [m[1], m[2]]));
+  const lum = h => { const [r, g, b] = [0, 2, 4].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+  const day = colors(read('values', 'widget.xml')), night = colors(read('values-night', 'widget.xml'));
+  assert.deepStrictEqual(Object.keys(night), Object.keys(day), 'every colour has its dark one');
+  for (const c of [day, night]) for (const [ink, on] of [['w_ink', 'w_card'], ['w_soft', 'w_card'], ['w_soft', 'w_chip'], ['w_today_ink', 'w_today'], ['w_late_ink', 'w_late']]) assert.ok(ratio(c[ink], c[on]) >= 4.5, `${ink} on ${on}: ${ratio(c[ink], c[on]).toFixed(1)}`);
+  // a shortcut opens a place the page knows
+  const shim = fs.readFileSync(path.join(MAIN, '..', '..', '..', 'web', 'android-shim.js'), 'utf8');
+  for (const [, v] of read('xml', 'shortcuts.xml').matchAll(/android:name="open" android:value="(\w+)"/g)) assert.ok(shim.includes(`what === '${v}'`), v);
+});

@@ -31,6 +31,14 @@ object UpdateCheck {
         else UpdateInfo(code, j.optString("versionName", code.toString()), apk, sha)
     } catch (_: Exception) { null }
     fun shouldOffer(info: UpdateInfo?, installed: Long, skipped: Long) = info != null && info.versionCode > installed && info.versionCode != skipped
+    private const val EVERY = 6 * 3600_000L
+    private val AGAIN = longArrayOf(0, 30_000, 120_000, 600_000)
+    /** How long until the next look for an update: at once when the last good one is hours old, sooner and then later again after tries that failed. */
+    fun waitFor(now: Long, lastGood: Long, lastTry: Long, failed: Int): Long {
+        val good = if (lastGood in 1..now) lastGood + EVERY - now else 0
+        val again = if (lastTry in 1..now) lastTry + AGAIN[failed.coerceIn(0, AGAIN.size - 1)] - now else 0
+        return maxOf(good, again, 0)
+    }
     fun checksumOk(info: UpdateInfo, actual: String) = info.sha256 == null || info.sha256.equals(actual, ignoreCase = true)
     enum class Plan { SILENT, WAIT, ASK }
     fun plan(canSilent: Boolean, onScreen: Boolean, askedLastTime: Boolean) = when {
@@ -41,7 +49,8 @@ object UpdateCheck {
 }
 
 /**
- * Keeps Roost current by itself. It reads version.json next to the public APK, downloads a
+ * Keeps Roost current by itself. Whenever it comes on screen, and every six hours while it stays there (again
+ * within seconds to minutes when there was no connection), it reads version.json next to the public APK, downloads a
  * newer build into the app's own cache, checks its SHA-256, and hands it to Android's package installer:
  *  - the first time (and on Android 11 or older) it asks once: Install, then Android's Install button;
  *  - after that (Android 12+, once the app has installed itself) updates go in silently whenever Roost
@@ -53,15 +62,36 @@ object Updater {
     private const val PREFS = "updates"
     @Volatile var onScreen = false
 
-    /** On launch: check now; an update that's ready goes in when the app leaves the screen, or asks. */
-    fun check(activity: Activity) {
+    private val clock = Handler(Looper.getMainLooper())
+    @Volatile private var lastGood = 0L
+    @Volatile private var lastTry = 0L
+    @Volatile private var failed = 0
+    private var offered = 0L
+
+    /** From onStart: an update that's ready goes in when the app leaves the screen, or asks. Roost can stay open for days, so opening it isn't the only time it looks. */
+    fun shown(activity: Activity) {
+        onScreen = true
+        clock.removeCallbacksAndMessages(null)
+        clock.postDelayed({ look(activity) }, UpdateCheck.waitFor(System.currentTimeMillis(), lastGood, lastTry, failed))
+    }
+    fun hidden(activity: Activity) {
+        onScreen = false
+        clock.removeCallbacksAndMessages(null)
+        installIfReady(activity)
+    }
+
+    private fun look(activity: Activity) {
         val app = activity.applicationContext
+        lastTry = System.currentTimeMillis()
         Thread {
-            val ready = fetchAndDownload(app) ?: return@Thread
-            val prefs = prefs(app)
-            when (UpdateCheck.plan(canUpdateSilently(app), true, prefs.getBoolean("asked", false))) {
-                UpdateCheck.Plan.SILENT, UpdateCheck.Plan.WAIT -> { } // installIfReady() runs from onStop
-                UpdateCheck.Plan.ASK -> activity.runOnUiThread { ask(activity, ready.first, ready.second) }
+            var good = true
+            val ready = try { fetchAndDownload(app) } catch (_: Exception) { good = false; null }   // no connection: again in a while
+            if (good) { lastGood = System.currentTimeMillis(); failed = 0 } else failed++
+            activity.runOnUiThread {
+                if (!onScreen || activity.isDestroyed) return@runOnUiThread
+                val ask = ready != null && UpdateCheck.plan(canUpdateSilently(app), true, prefs(app).getBoolean("asked", false)) == UpdateCheck.Plan.ASK
+                if (ask && offered != ready!!.first.versionCode) { offered = ready.first.versionCode; ask(activity, ready.first, ready.second) }   // else installIfReady() runs from onStop
+                shown(activity)
             }
         }.start()
     }
@@ -90,19 +120,18 @@ object Updater {
             .show()
     }
 
-    /** Reads version.json and downloads a newer, unskipped build; null when there's nothing to do. */
-    private fun fetchAndDownload(app: Context): Pair<UpdateInfo, File>? = try {
+    /** Reads version.json and downloads a newer, unskipped build; null when there's nothing to do. Throws when it couldn't be read. */
+    private fun fetchAndDownload(app: Context): Pair<UpdateInfo, File>? {
         val c = URL(BuildConfig.UPDATE_URL).openConnection() as HttpURLConnection
         c.connectTimeout = 8000; c.readTimeout = 8000; c.instanceFollowRedirects = true
         val info = UpdateCheck.parse(c.inputStream.bufferedReader().use { it.readText() })
         val prefs = prefs(app)
-        if (info == null || !UpdateCheck.shouldOffer(info, installedCode(app), prefs.getLong("skipped", 0))) null
-        else download(app, info)?.let { f ->
-            prefs.edit().putLong("pendingCode", info.versionCode).putString("pendingName", info.versionName)
-                .putString("pendingApk", info.apk).putString("pendingSha", info.sha256).apply()
-            info to f
-        }
-    } catch (_: Exception) { null } // offline: try again later
+        if (info == null || !UpdateCheck.shouldOffer(info, installedCode(app), prefs.getLong("skipped", 0))) return null
+        val f = download(app, info) ?: throw java.io.IOException("the new build didn't arrive whole")
+        prefs.edit().putLong("pendingCode", info.versionCode).putString("pendingName", info.versionName)
+            .putString("pendingApk", info.apk).putString("pendingSha", info.sha256).apply()
+        return info to f
+    }
 
     private fun pendingInfo(app: Context): UpdateInfo? {
         val p = prefs(app)

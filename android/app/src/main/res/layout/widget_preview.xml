@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_card" android:clipToOutline="true">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp"
+        android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="4dp">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/widget_mark" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="10dp">
+            <TextView android:text="Mon, Jan 4" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_ink" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+            <TextView android:text="2 today · 1 late" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_soft" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <ImageView android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/widget_add" android:src="@drawable/widget_plus" android:scaleType="center" android:contentDescription="New to-do" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Send the renewal forms" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="To-do" android:textColor="@color/w_soft" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+        <TextView style="@style/WidgetChip" android:text="1 day late" android:textColor="@color/w_late_ink" android:background="@drawable/widget_chip_late" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Call Alice Sample" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Call list · Dental" android:textColor="@color/w_soft" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+        <TextView style="@style/WidgetChip" android:text="2:00 PM" android:textColor="@color/w_today_ink" android:background="@drawable/widget_chip_today" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Bob Demo: birthday" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Keep in touch" android:textColor="@color/w_soft" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+        <TextView style="@style/WidgetChip" android:text="Today" android:textColor="@color/w_today_ink" android:background="@drawable/widget_chip_today" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Humana residual expected" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Pay" android:textColor="@color/w_soft" android:textSize="12sp" android:maxLines="1" />
+        </LinearLayout>
+        <TextView style="@style/WidgetChip" android:text="Tomorrow" android:textColor="@color/w_soft" android:background="@drawable/widget_chip" />
+    </LinearLayout>
+</LinearLayout>

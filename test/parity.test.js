@@ -38,7 +38,7 @@ const UPDATE = process.argv.includes('--update');
 // The files that are the very same in Roost and HiStak.
 const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'lapses.js', 'paycal.js', 'pdftext.js', 'plan.js',
   'prospects.js', 'cmsmax.js', 'rates.js', 'ready.js', 'referrals.js', 'reviews.js', 'safestore.js', 'scorecard.js', 'seasons.js', 'switches.js', 't65.js', 'touch.js', 'apps.js', 'agenda.js', 'todos.js', 'soa.js', 'newclients.js', 'lists.js',
-  'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'askbook.js', 'lite.js', 'fresh.js', 'test/fresh.test.js', 'test/otherdevice.test.js', 'test/signs.test.js', 'test/lite-mode.test.js', 'test/askbook.test.js',
+  'xlsxlite.js', 'ziplite.js', 'hotkeys.js', 'askbook.js', 'lite.js', 'fresh.js', 'steady.js', 'test/fresh.test.js', 'test/otherdevice.test.js', 'test/steady.test.js', 'test/fixtures/realapp.js', 'test/signs.test.js', 'test/lite-mode.test.js', 'test/askbook.test.js',
   'test/touch.test.js', 'test/callmode.test.js', 'test/navpins.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/todos.test.js', 'test/soa.test.js', 'test/newclients.test.js', 'test/lists.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/devicewords.mjs', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
   // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
   'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
@@ -74,6 +74,7 @@ const HISTAK_ONLY = {
   'csp-styles': "the hosted CSP (no inline styles)", 'ui-actions': "the hosted CSP's run-time styles",
   'logging': 'hosted server logs', 'settings-input': 'account settings over HTTP',
   'storage-datarights': 'tenant storage and data rights', 'tenant-isolation': 'tenant storage and data rights',
+  'homeapp': 'the dashboard on a phone\'s home screen from the browser (Roost has its own Android and Windows apps)',
   'backup': 'hosted backups (backup.js: database snapshot, encrypted PDFs, storage key; Roost keeps its data on the agent\'s own computer)',
   'dailycopy': 'the daily copy of the hosted database, and starting from it when the database is damaged (Roost: test/settingsfile.test.js)',
   'onboarding': 'getting started, built per account (Roost: aggregate.js onboardingState)',
@@ -193,6 +194,9 @@ for (const f of SHARED) actual.sources[f] = sha(fs.readFileSync(path.join(ROOT, 
   if (!js || !css) throw new Error('parity: the kept until saved block or its CSS is missing');
   actual.sources['kept until saved script'] = sha(js).slice(0, 32);
   actual.sources['kept until saved CSS'] = sha(css).slice(0, 32);
+  const bar = files.map(t => (t.match(/\/\* ==== steady: begin[\s\S]*?steady: end ==== \*\//) || [])[0]).find(Boolean);   // a save waiting for a connection (steady.js)
+  if (!bar) throw new Error('parity: the CSS of the waiting line is missing');
+  actual.sources['steady CSS'] = sha(bar).slice(0, 32);
 }
 
 // Ask your book (test/askbook.test.js): the page block and its styles, the same in both.

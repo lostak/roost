@@ -60,6 +60,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
   let browser;
   try { browser = await chromium.launch(); } catch (e) { skip('no browser for Playwright: ' + String(e.message).split('\n')[0]); }
   let n = 0;
+  const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ': ' + JSON.stringify(a));
   const ok = (c, m) => { assert.ok(c, m); n++; };
   try {
     // ---- the desktop page (1360px) on the same demo book, as the sweep opens it ----
@@ -89,6 +90,8 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
         fetchDesktopSync: id => cb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: '2026-12-01T15:00:00Z', host: 'desktop' })),
         readDesktopSync: () => b64, syncFileInfo: () => 'null', readSyncFile: () => '', clearSyncFile: () => {}, pickSyncFile: id => cb(id, 'null'),
         bars: (c, d) => { (window.__bars = window.__bars || []).push([c, d]); }, print: t => { (window.__prints = window.__prints || []).push(t); return 'ok'; },
+        widget: t => { (window.__widget = window.__widget || []).push(JSON.parse(t)); }, widgetState: () => window.__widSt || 'can', addWidget: () => { window.__added = (window.__added || 0) + 1; return true; },
+        takeOpen: () => { const w = window.__want || ''; window.__want = ''; return w; },
         saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length }); return 'ok'; },
       };
       try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
@@ -127,6 +130,26 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     ok(/(Up|Down) \d+%Take-home pay: .*same weeks/.test(ai[2]), 'a question answered on the phone: ' + ai[2]);
     const lost = await phone.evaluate(async () => { document.querySelector('#aiChat').textContent = ''; document.querySelector('#aiAskInput').value = 'why is the sky blue'; await aiAsk(); return document.querySelector('#aiChat').textContent; });
     ok(/I don't know what "why sky blue" means here/.test(lost) && /How much did I make this year\?/.test(lost) && !/key|config/i.test(lost), 'a question it can\'t answer: ' + lost);
+
+    // the home screen widget: the next two weeks of the agenda, and the places its rows and the icon's shortcuts open
+    const day = async () => { await phone.waitForTimeout(700); return phone.evaluate(() => window.__widget[window.__widget.length - 1].items); };
+    const agenda = await phone.evaluate(() => { const last = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10); return DATA.agenda.items.filter(i => i.date <= last).map(i => [i.id, i.title, i.date, i.task]); });
+    ok(agenda.length > 3 && JSON.stringify((await day()).map(i => [i.id, i.title, i.date, i.task])) === JSON.stringify(agenda.slice(0, 200)), `the widget has the agenda's next two weeks (${agenda.length} lines)`);
+    await phone.evaluate(async () => { await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'add', text: 'Order dental cards', date: isoToday(), time: '14:30' }) }); agRefresh(); }); await phone.waitForTimeout(900);
+    const mine = (await day()).find(i => i.title === 'Order dental cards'); ok(mine && mine.time === '2:30 PM' && mine.kind === 'todo' && mine.task, 'a new to-do is on it, with its time');
+    const open = async w => { await phone.evaluate(x => { window.__want = x; window.__roostOpen(); }, w); await phone.waitForTimeout(700); return phone.evaluate(() => ({ view: document.querySelector('.view.active').id, box: (document.getElementById('tdIn') || {}).value, focus: document.activeElement.id })); };
+    const rowTap = await open(mine.id); ok(rowTap.box === 'Order dental cards', 'a tap on a row opens that to-do');
+    const fresh = await open('new'); ok(fresh.box === '' && fresh.focus === 'tdIn' && fresh.view === 'view-agenda', 'the + opens a new to-do, ready to type');
+    await phone.fill('#tdIn', 'half a thought'); const stay = await open('calls'); ok(stay.box === 'half a thought', 'something half written is not taken away'); await phone.evaluate(() => tdClose());
+    eq((await open('calls')).view, 'view-lists', 'Call lists'); const askIt = await open('ask'); ok(askIt.view === 'view-insights' && askIt.focus === 'aiAskInput', 'Ask your book, ready to type');
+    const touch = agenda.length && await phone.evaluate(() => { const i = DATA.agenda.items.find(x => x.kind === 'touch' || x.kind === 'newclient'); return i && [i.id, i.view]; });
+    if (touch) eq((await open(touch[0])).view, 'view-' + touch[1], 'a client\'s row opens its own page'); eq((await open('gone')).view, 'view-agenda', 'a row whose thing is done opens the agenda');
+    await phone.evaluate(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); gotoView('agenda'); });
+    ok(await phone.evaluate(() => { const b = document.getElementById('agWidBtn'); return b && b.getClientRects().length && (b.click(), window.__added === 1); }), 'Agenda offers it once the launcher can take it');
+    await phone.evaluate(() => { RM.openSync(); const c = document.getElementById('rmWidNames'); c.checked = false; c.onchange(); });
+    const people = await phone.evaluate(() => DATA.clients.list.map(c => c.client)), blind = JSON.stringify(await day()).toUpperCase();
+    ok(!/DENTAL CARDS/.test(blind) && people.every(p => !p.split(/[ ,]+/).filter(w => w.length > 3).some(w => blind.includes(w))), 'with names off nothing of a client is on it');
+    await phone.evaluate(() => { const c = document.getElementById('rmWidNames'); c.checked = true; c.onchange(); RM.closeSync(); });
 
     // 4. nothing unanswered on the phone
     const missing = (await phone.evaluate(() => window.__missing)).filter(u => !LAPTOP_ONLY.some(x => u.indexOf(x) >= 0));

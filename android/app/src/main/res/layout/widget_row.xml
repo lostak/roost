@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_row"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp"
+    android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="12dp" android:paddingTop="5dp" android:paddingBottom="5dp"
+    android:background="?android:attr/selectableItemBackground">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_ink" android:textSize="14sp" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/w_sub" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/w_soft" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+    <TextView android:id="@+id/w_chip" style="@style/WidgetChip" android:textColor="@color/w_soft" android:background="@drawable/widget_chip" />
+    <TextView android:id="@+id/w_chip_today" style="@style/WidgetChip" android:textColor="@color/w_today_ink" android:background="@drawable/widget_chip_today" android:visibility="gone" />
+    <TextView android:id="@+id/w_chip_late" style="@style/WidgetChip" android:textColor="@color/w_late_ink" android:background="@drawable/widget_chip_late" android:visibility="gone" />
+</LinearLayout>

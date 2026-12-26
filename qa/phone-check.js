@@ -233,6 +233,23 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const dl = sh("content query --uri content://media/external/downloads --projection _display_name:mime_type");
   ok(/agenda[^\n]*\.ics, mime_type=text\/calendar/.test(dl), `the calendar file is in Downloads as a calendar file (${dl.trim().slice(0, 200)})`);
   for (let i = 0; i < 3 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1200); }
+  // "Your day" on the home screen: put there from Agenda, the day's lines on it, each a tap from its place, + for a new to-do
+  const home = async () => { sh('input keyevent KEYCODE_HOME'); await wait(2500); await calm(); }, words = () => nodes().map(k => k.text).filter(Boolean);
+  const inRoost = () => until(() => front().includes(PKG), 15000), tdHas = v => until(() => page.evaluate(x => { const i = document.getElementById('tdIn'); return !!i && (x == null ? !i.value : i.value.includes(x)); }, v), 15000);
+  await page.evaluate(() => { gotoView('agenda'); window.scrollTo(0, 0); }); await wait(700); await tap('#agWidBtn');
+  ok(await tapText(/^(add to home screen|add automatically|add)$/i, 20000), 'Agenda offers the widget and Android asks to add it'); await wait(3000); await home(); shot('y-5-widget');
+  const lines = words(), first = await page.evaluate(() => DATA.agenda.items.filter(i => i.task && i.days === 0).map(i => i.title)); console.log('on the home screen:', lines.slice(0, 30).join(' | '));
+  ok(lines.some(t => /^\w{3}, \w{3} \d+$/.test(t)) && lines.some(t => /\d+ (today|late)|Nothing due today/.test(t)), 'the day and what is due stand on it'); ok(first.some(t => lines.includes(t)), `so do today's lines (${first.slice(0, 3).join(', ')})`);
+  ok(await tapText(/^New to-do$/, 10000) && await inRoost() && await tdHas(null), 'its + opens a new to-do'); ok(await until(keyboard, 10000), 'with the keyboard up'); shot('y-6-new');
+  type('From the home screen'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#tdBg'); await wait(1500); await home(); await wait(1500); shot('y-7-widget-new');
+  ok(words().includes('From the home screen'), 'the new to-do is on the widget');
+  ok(await tapText(/^From the home screen$/, 10000) && await inRoost() && await tdHas('From the home screen'), 'a tap on it opens that to-do'); await page.evaluate(() => tdClose());
+  await home(); sh(`am kill ${PKG}`); await wait(1500); ok(await tapText(/^From the home screen$/, 10000) && await inRoost(), 'with Roost closed the row opens it'); await again(new Error('Target closed')); ok(await until(() => page.evaluate(() => (document.getElementById('tdIn') || {}).value === 'From the home screen'), 40000), 'at that to-do'); shot('y-8-cold');
+  await page.evaluate(() => tdClose()); sh('cmd uimode night yes'); await home(); shot('y-9-widget-dark'); sh('cmd uimode night no'); await wait(1500);
+  // the icon's shortcuts: with Roost open the same page goes there; closed, the way the launcher does it (a new task)
+  sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open ask`); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
+  await home(); sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -a android.intent.action.VIEW -f 0x1000C000 -n ${PKG}/.MainActivity --es open calls`); await inRoost(); await again(new Error('Target closed'));
+  ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-lists'), 30000), 'and with Roost closed its Call lists'); await wait(800);
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
 
@@ -246,6 +263,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const old = path.join(__dirname, 'apks', 'old.apk');
   adb('uninstall', PKG); adb('install', old); sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`);
   ok(version() === 1, 'an old Roost (version 1) is on the phone');
+  // the test phone sometimes has Wi-Fi without the internet behind it: that isn't Roost's to pass or fail
+  for (let i = 0; i < 4 && !await until(() => /VALIDATED/.test(sh('dumpsys connectivity | grep "NetworkAgentInfo{" || true')), 20000); i++) { console.log('the test phone has no internet; Wi-Fi off and on'); sh('svc wifi disable; svc data disable'); await wait(3000); sh('svc wifi enable; svc data enable'); }
   sh(`am start -W -n ${PKG}/.MainActivity`);
   ok(await tapText(/^install$/i, 90000), 'Roost offers the new version'); await wait(2500); shot('u-android-asks');
   await tapText(/^(update|install)$/i, 30000);
