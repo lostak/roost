@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
     private val prefs by lazy { getSharedPreferences("roost", MODE_PRIVATE) }
     private val dataFile by lazy { DataFile(filesDir) }
     private val origin = "https://appassets.androidplatform.net"
+    private val PAGE = "page"   // the page's own address (#/clients), kept by Android with the closed screen
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -176,7 +177,14 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else if (!moveTaskToBack(true)) finish() }
         })
         if (savedInstanceState == null) { wanted = intent?.getStringExtra(DayWidget.OPEN); takeStatements(intent) }
-        web.loadUrl("$origin/assets/www/index.html")
+        web.loadUrl("$origin/assets/www/index.html" + (savedInstanceState?.getString(PAGE) ?: ""))
+    }
+    /** Android closes an app it needs the room of (the camera does it often) and builds the screen again for a new text size:
+     *  Roost then opens on the page you were on, which the page itself keeps in its address (applyRoute). */
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        val at = web.url ?: return
+        if (at.startsWith("$origin/assets/www/index.html#/")) out.putString(PAGE, at.substring(at.indexOf('#')))
     }
 
     /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "cost", "drive", "drivestop", "receipt", "calls", "ask". The page takes it once its data is there. */

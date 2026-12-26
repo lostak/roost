@@ -10,6 +10,13 @@ test('the page is kept through network, keyboard and screen changes, and goes wi
   for (const k of ['mcc', 'mnc', 'touchscreen', 'keyboard', 'keyboardHidden', 'navigation', 'orientation', 'screenLayout', 'uiMode', 'screenSize', 'smallestScreenSize', 'colorMode']) assert.ok(list.includes(k), k);
   assert.match(fs.readFileSync(path.join(MAIN, 'java', 'com', 'lostak', 'roost', 'MainActivity.kt'), 'utf8'), /override fun onDestroy\(\) \{[^}]*web\.destroy\(\)/);
 });
+test('a screen Android closed and builds again opens on the page it showed, and only ever on Roost\'s own', () => {
+  const k = fs.readFileSync(path.join(MAIN, 'java', 'com', 'lostak', 'roost', 'MainActivity.kt'), 'utf8');
+  assert.match(k, /web\.loadUrl\("\$origin\/assets\/www\/index\.html" \+ \(savedInstanceState\?\.getString\(PAGE\) \?: ""\)\)/);
+  const save = k.match(/override fun onSaveInstanceState\([\s\S]*?\n    \}/)[0];
+  assert.match(save, /at\.startsWith\("\$origin\/assets\/www\/index\.html#\/"\)/); assert.match(save, /at\.substring\(at\.indexOf\('#'\)\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), /loadData\(\)\.then\(\(\)=>\{applyRoute\(\);/, 'and the page goes there once its data is in');
+});
 test('the home screen widget: only what a home screen can draw, readable in light and dark', () => {
   const read = (...f) => fs.readFileSync(path.join(MAIN, 'res', ...f), 'utf8');
   for (const f of ['widget_day.xml', 'widget_row.xml', 'widget_preview.xml']) {

@@ -259,6 +259,17 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   sh('input keyevent KEYCODE_BACK'); await wait(900);
   ok(front().includes(PKG) && await page.evaluate(() => document.querySelector('.view.active').id === 'view-welcome'), 'Back goes to the page before');
 
+  // Android closes an app in the background when it needs the room, and builds the screen again for a new text size: Roost
+  // opens on the page it showed, not at the start
+  const came = async what => { await again(new Error('Target closed')); await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
+    ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-expenses'), 20000), `${what} Roost opens on the page you were on (${await page.evaluate(() => document.querySelector('.view.active').id + ' ' + location.hash)})`); };
+  await page.evaluate(() => { gotoView('expenses'); window.__same = 1; }); await wait(800);
+  sh('input keyevent KEYCODE_HOME'); await wait(3000); const pid = sh(`pidof ${PKG} || true`).trim(); sh(`am kill ${PKG}`); await wait(2000);
+  ok(!!pid && sh(`pidof ${PKG} || true`).trim() !== pid, 'Android closed Roost in the background'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); await calm(); await came('closed by Android,');
+  sh('settings put system font_scale 1.15'); await wait(6000); await calm(); await came('after a new text size,'); shot('z-larger-text');
+  sh('settings put system font_scale 1.0'); await wait(6000); await calm(); await came('and back again,');
+  await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
+
   // Print / PDF
   await page.evaluate(() => gotoView('agenda')); await wait(500); await tap('#agPrintBtn');
   ok(await until(() => /printspooler/.test(front()), 20000), `Print opens Android's print screen (${front().slice(0, 120)})`);
