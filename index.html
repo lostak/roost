@@ -15411,6 +15411,7 @@ function coRead(){
     if(nm){ const i=text.toLowerCase().indexOf(nm.toLowerCase()); if(i>=0) text=text.slice(0,i)+'{c}'+text.slice(i+nm.length); }
     r=Costs.isDrive(it)?{drive:true,date:it.d,miles:it.m,where:text,why:it.p||'',cid:it.c||null,choices:[]}:{drive:false,date:it.d,amount:it.a,kind:it.g,sure:true,text,receipt:!!it.r,cid:it.c||null,choices:[]};
   }else r=Costs.parse(CO.typed,{today,clients:CO.noClient?[]:tdClients(),cid:CO.cid||undefined,pick:CO.pick||undefined,log:coData().items});
+  r=coShotSays(r);
   if(v.date) r.date=v.date;
   if(r.drive){ if(v.num!=null){ r.miles=Number(v.num)>0?Math.round(Number(v.num)*10)/10:null; r.back=false; r.known=false; } if(v.why!=null){ const nm=coName(r.cid), i=nm?v.why.toLowerCase().indexOf(nm.toLowerCase()):-1; r.why=i>=0?v.why.slice(0,i)+'{c}'+v.why.slice(i+nm.length):v.why; } }
   else{ if(v.num!=null) r.amount=Number(v.num)>0?Math.round(Number(v.num)*100)/100:null; if(v.kind) { r.kind=v.kind; r.sure=true; } if(v.receipt!=null) r.receipt=v.receipt; }
@@ -15448,14 +15449,14 @@ function coSync(){
 // ---- a photo of the receipt ----
 // Made small here before it's sent (and without where and when it was taken), so it goes through on a phone's connection;
 // kept by receipts.js, the cost holds only its id. What this device can't keep (window.NoPhotos) isn't offered.
-function coShotHtml(){
+function coShotHtml(r){
   const p=CO.photo;
   if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1">';
-  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?'The receipt is with it':p.no||'Getting the photo…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the photo…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
 }
 function coShotDraw(r){
   const b=document.getElementById('coShot'); if(!b) return;
-  b.hidden=!!window.NoPhotos&&!CO.photo||r.drive&&!r.both; const h=coShotHtml(); if(CO.shotHtml!==h){ CO.shotHtml=h; b.innerHTML=h; }
+  b.hidden=!!window.NoPhotos&&!CO.photo||r.drive&&!r.both; const h=coShotHtml(r); if(CO.shotHtml!==h){ CO.shotHtml=h; b.innerHTML=h; }
   if(CO.photo) document.getElementById('coRecL').hidden=true;
 }
 async function coShotGet(){   // the photo a cost already has
@@ -15472,7 +15473,55 @@ async function coShotMake(file){
   let b=null; for(const q of [.8,.65,.5]){ b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q)); if(b&&b.size<=5e5) break; }
   if(!b) throw new Error('That picture can’t be read. Try another one.');
   const jpeg=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).split(',')[1]); f.onerror=no; f.readAsDataURL(b); });
-  return {jpeg,url:URL.createObjectURL(b)};
+  return {jpeg,url:URL.createObjectURL(b),c};
+}
+// ---- the receipt, read ----
+// A photo of a receipt fills in the place, the total, the day and the kind, so a cost is logged by taking its picture. The
+// words are read on this device (vendor/ocr-7.0.0: Tesseract, in a worker of its own, loaded with the first photo) and
+// understood by receiptread.js; the photo goes nowhere to be read. What is typed wins; the photo fills in the rest.
+const OCR_DIR='vendor/ocr-7.0.0/', OCR_WAIT=9e4;
+let _ocr=null, _ocrIdle=0;
+const ocrUrl=f=>new URL(f,document.baseURI).href;
+const ocrNeed=(name,f,hash)=>window[name]?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=ocrUrl(f); if(hash) s.integrity=hash; s.onload=()=>window[name]?ok():no(new Error(f)); s.onerror=()=>no(new Error(f)); document.head.appendChild(s); });
+function ocrStart(){
+  if(!_ocr){ _ocr=Promise.all([ocrNeed('Tesseract',OCR_DIR+'tesseract.min.js','sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM'),ocrNeed('ReceiptRead','receiptread.js')]).then(()=>Tesseract.createWorker('eng',1,{workerPath:ocrUrl(OCR_DIR+'worker.min.js'),
+    corePath:ocrUrl(OCR_DIR+'tesseract-core-simd-lstm.wasm.js'),langPath:ocrUrl(OCR_DIR).replace(/\/$/,''),gzip:false,workerBlobURL:false,cacheMethod:'none',errorHandler(){}})); _ocr.catch(()=>{ _ocr=null; }); }
+  return _ocr;
+}
+function ocrStop(){ const w=_ocr; _ocr=null; if(w) w.then(x=>x.terminate()).catch(()=>{}); }   // it holds some 100 MB: gone a minute after the last receipt
+async function ocrRead(c){
+  const W=await ocrStart(), today=isoToday();
+  const turn=(from,deg)=>{ const t=document.createElement('canvas'); t.width=from.height; t.height=from.width; const x=t.getContext('2d'); x.translate(t.width/2,t.height/2); x.rotate(deg*Math.PI/180); x.drawImage(from,-from.width/2,-from.height/2); return t; };
+  const x=c.getContext('2d'), d=x.getImageData(0,0,c.width,c.height), g=new Uint8Array(c.width*c.height);
+  for(let i=0;i<g.length;i++) g[i]=(d.data[i*4]*77+d.data[i*4+1]*150+d.data[i*4+2]*29)>>8;
+  const e=ReceiptRead.even(g,c.width,c.height); for(let i=0;i<g.length;i++) d.data[i*4]=d.data[i*4+1]=d.data[i*4+2]=e[i]; x.putImageData(d,0,0);
+  const look=async(pic,mode)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); return ReceiptRead.read(ReceiptRead.fromBlocks((await W.recognize(pic,{},{text:false,blocks:true})).data.blocks),today); };
+  let R=await look(c,'4'), pic=c;
+  if(R.amount==null&&!R.date) for(const deg of [90,270]){ const t=turn(c,deg), r=await look(t,'4'); if(r.amount!=null||r.date){ R=r; pic=t; break; } }   // held sideways
+  for(const mode of ['6','11']) if(R.amount==null||!R.date) R=ReceiptRead.fill(R,await look(pic,mode));   // read as one block, then as loose words
+  return R;
+}
+function coShotRead(mine,p,c){
+  clearTimeout(_ocrIdle);
+  p.reading=Promise.race([ocrRead(c).catch(()=>null),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
+    p.reading=null; clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); if(CO!==mine||mine.photo!==p) return;
+    p.got=R&&(R.amount!=null||R.text)?R:null; const i=document.getElementById('coIn');
+    if(p.got&&!mine.item&&!mine.typed.trim()) i.value=mine.typed=p.words=R.text||'Receipt';
+    coSync(); if(!mine.typed.trim()) i.focus({preventScroll:true});
+  });
+}
+// What the line doesn't say, the photo does. The name of a shop is taken as it stands: no miles, amounts or clients in it.
+function coShotSays(r){
+  const p=CO.photo, G=p&&p.got; if(!G||CO.item) return r; const own=CO.typed===p.words;
+  if(own) r=Object.assign(r,{drive:false,both:null,amount:null,dated:false,text:CO.typed,cid:CO.cid||null,choices:[]});
+  if(r.drive) return r;
+  if(r.amount==null&&G.cur==='USD') r.amount=G.amount; if(!r.dated&&G.date) r.date=G.date; if(!r.sure&&G.kind){ r.kind=G.kind; r.sure=true; }
+  return r;
+}
+function coShotNote(p,r){
+  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(!G||G.amount==null||!r) return 'The receipt is with it';
+  if(G.cur!=='USD') return `The receipt says ${G.amount.toFixed(2)} ${G.cur}. ${r.amount?'Logged in dollars.':'What was it in dollars?'}`;
+  return r.amount===G.amount?'Read from the photo. Is it right?':`The receipt says ${fmt(G.amount)}`;
 }
 function coShotTake(file){   // a big picture takes a slow phone some seconds: the box says so, and Log it waits for it
   const mine=CO, p={}; if(!mine||!file) return; coErr(''); coShotOff(); mine.photo=p;
@@ -15480,7 +15529,8 @@ function coShotTake(file){   // a big picture takes a slow phone some seconds: t
     try{ Object.assign(p,await coShotMake(file)); }catch(e){ p.bad=e.message; }
     p.making=null; if(CO!==mine||mine.photo!==p){ if(p.url) URL.revokeObjectURL(p.url); return; }
     if(p.bad){ mine.photo=null; coErr(p.bad); }
-    coSync(); const i=document.getElementById('coIn'); if(!mine.typed.trim()) i.focus({preventScroll:true});
+    const c=p.c; delete p.c; if(c) coShotRead(mine,p,c);
+    coSync(); if(p.bad&&!mine.typed.trim()) document.getElementById('coIn').focus({preventScroll:true});
   })(); coSync();
 }
 function coShotOff(){ if(CO.photo&&CO.photo.url) URL.revokeObjectURL(CO.photo.url); CO.photo=null; }
@@ -15586,6 +15636,8 @@ async function coReload(){
 const coTake=ids=>coPost({action:'restore',id:ids[0],item:null},'Undone.',null,ids.slice(1).map(id=>({action:'restore',id,item:null})));
 async function coSave(){
   if(!CO) return;
+  const wait=CO.photo; if(wait&&(wait.making||wait.reading)&&!coRead().amount){   // the photo is about to say what it was
+    const me=CO; if(me.waiting) return; me.waiting=true; if(wait.making) await wait.making; if(wait.reading) await wait.reading; me.waiting=false; if(CO!==me) return; coSync(); if(wait.got) return; }
   const r=coSync(), at=id=>{ const e=document.getElementById(id); if(e) e.focus(); };
   if(r.drive&&!r.miles){ coErr('How many miles was it?'); at('coNum'); return; }
   if(r.drive&&!r.where){ coErr('Say where you went.'); at('coIn'); return; }

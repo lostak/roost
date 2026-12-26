@@ -26,7 +26,7 @@ jobs:
       - run: npm test
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +36,8 @@ jobs:
           mkdir -p /tmp/sweep && cd /tmp/sweep && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
       - run: node test/sweep.test.js
+        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
+      - run: node test/receiptread.test.js   # a photo of a receipt read on the page, phone and desktop size
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/viewsteps.test.js
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }

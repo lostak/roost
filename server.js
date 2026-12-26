@@ -449,6 +449,10 @@ const VENDOR_FILES = {
   '/vendor/fonts/space-grotesk-5.3.1-latin-wght.woff2': 'font/woff2',
   '/vendor/fonts/roboto-mono-5.3.1-latin-wght.woff2': 'font/woff2',
   '/vendor/fonts/signs-1.woff2': 'font/woff2',
+  '/vendor/ocr-7.0.0/tesseract.min.js': 'text/javascript; charset=utf-8',   // reads the words on a photo of a receipt, on this computer
+  '/vendor/ocr-7.0.0/worker.min.js': 'text/javascript; charset=utf-8',
+  '/vendor/ocr-7.0.0/tesseract-core-simd-lstm.wasm.js': 'text/javascript; charset=utf-8',
+  '/vendor/ocr-7.0.0/eng.traineddata': 'application/octet-stream',
 };
 function send(res, code, type, body) { res.writeHead(code, { 'Content-Type': type }); res.end(body); }
 function sendJson(res, code, obj) { send(res, code, 'application/json', JSON.stringify(obj)); }
@@ -1440,6 +1444,10 @@ const server = http.createServer((req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'costs.js')));
     }
+    if (url === '/receiptread.js') {   // what a receipt says, from the words on its photo
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'receiptread.js')));
+    }
     if (url === '/lists.js') {   // who fits a call list is counted as its rules are tapped, with the same file the server keeps the lists with
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'lists.js')));
@@ -1457,6 +1465,7 @@ const server = http.createServer((req, res) => {
       return res.end(fs.readFileSync(path.join(APP_DIR, 'lite.js')));
     }
     if (Object.hasOwn(VENDOR_FILES, url)) {   // Chart.js and the fonts, shipped with Roost (vendor/): versioned names, cached for good
+      if (url === '/vendor/ocr-7.0.0/worker.min.js') res.setHeader('Content-Security-Policy', localguard.WORKER_CSP);
       res.writeHead(200, { 'Content-Type': VENDOR_FILES[url], 'Cache-Control': 'public, max-age=31536000, immutable' });
       return res.end(fs.readFileSync(path.join(APP_DIR, url.slice(1))));
     }
