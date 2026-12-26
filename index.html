@@ -1459,6 +1459,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-shot{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px}
 .co-shot[hidden]{display:none}
 .co-shot .btn{min-height:44px}
+.co-thumb img.is-page{object-position:0 0}
 .co-shot>span{flex:1;min-width:0}
 .ur>.btn{flex:none;align-self:flex-start;min-height:44px;margin-top:6px}
 .co-thumb{flex:0 0 auto;width:52px;height:52px;padding:0;border:1px solid var(--outline-var);border-radius:10px;overflow:hidden;background:none;cursor:pointer}
@@ -15530,8 +15531,8 @@ function coSync(){
 // kept by receipts.js, the cost holds only its id. What this device can't keep (window.NoPhotos) isn't offered.
 function coShotHtml(r){
   const p=CO.photo;
-  if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><button type="button" class="btn ghost" data-co="pdf">Its PDF</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1"><input type="file" id="coPdf" accept="application/pdf" hidden aria-hidden="true" tabindex="-1">';
-  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
+  if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><button type="button" class="btn ghost" data-co="pdf">Its PDF</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1"><input type="file" id="coPdf" accept="application/pdf,.pdf" hidden aria-hidden="true" tabindex="-1">';
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img${p.pdf?' class="is-page"':''} src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
 }
 function coShotDraw(r){
   const b=document.getElementById('coShot'); if(!b) return;

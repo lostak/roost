@@ -38,7 +38,7 @@ for (const f of ['index.html', 'app.js']) { const at = path.join(__dirname, '..'
       const bill = ['Receipt', 'Invoice number  7F3A11C2-0007', `Date paid  ${long}`, 'Payment method  Visa - 4242', 'Dialer Demo Inc.  Bill to', '100 Test Street  Pat Sample', 'Denver, Colorado 80202  pat@example.com', `$89.00 paid on ${long}`, 'Description  Qty  Unit price  Amount', 'Power Dialer  1  $89.00  $89.00', 'Subtotal  $89.00', 'Total  $89.00', 'Amount paid  $89.00'];
 
       // the phone's file picker, asked for PDFs only (Android offers its camera otherwise)
-      await open(); eq(await p.getAttribute('#coPdf', 'accept'), 'application/pdf', `${at}: the second button asks for a PDF`);
+      await open(); eq(await p.getAttribute('#coPdf', 'accept'), 'application/pdf,.pdf', `${at}: the second button asks for a PDF, in both ways: with one of them Chrome on a phone offers the camera first`);
       const [ask] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-co="pdf"]')]); await ask.setFiles(pdf(await print([bill]))); await done();
       const got = await says(); eq(got.slice(0, 3).concat(got[4]), ['Dialer Demo', '89', d, 'Read from the PDF. Is it right?'].map((x, i) => i === 1 ? got[1] : x), `${at}: place, day`); eq(Number(got[1]), 89, `${at}: and the total`);
       ok(!asked.some(u => /ocr-7/.test(u)), `${at}: its words are in the file, so nothing had to be made out from a picture`); eq(out, [], `${at}: nothing went anywhere to read it`);
