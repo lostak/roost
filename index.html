@@ -15345,21 +15345,24 @@ function tdCallHtml(name){
 // ---- reminded at its time ----
 // Off until it's turned on in the box, on this device only. The page says it while it is open; behind other windows a
 // computer's own notification does, without the client's name. Roost on Android has the phone do it, also with Roost
-// closed (window.RoostReminders, Reminders.kt). What was said is kept by to-do and time, so one moved is said again.
+// closed (window.RoostReminders, Reminders.kt); HiStak's server does it for a browser that lets it (window.TodoPush,
+// push.js). What was said is kept by to-do and time, so one moved is said again.
 const TD_LATE=3*36e5;
 let _tdDue=[], _tdSeen=null;
 function tdApp(){ return APP_TAG==='histak'?'HiStak':'Roost'; }
 function tdStore(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){} return null; }
 function tdRemOn(){ return tdStore('todoRemind')==='1'; }
 function tdRemBehind(){ return 'Notification' in window&&!/Android|iPhone|iPad/.test(navigator.userAgent); }
-function tdRemHint(){ return window.RoostReminders?`On this phone, also with ${tdApp()} closed.`:`On this device, while ${tdApp()} is open${tdRemBehind()&&Notification.permission!=='denied'?', also behind other windows':''}.`; }
+function tdRemPush(){ return !!(window.TodoPush&&TodoPush.on()); }
+function tdRemHint(miss){ return window.RoostReminders||(window.TodoPush&&!miss&&TodoPush.can())?`On this ${window.RoostReminders?'phone':'device'}, also with ${tdApp()} closed.`:`On this device, while ${tdApp()} is open${tdRemBehind()&&Notification.permission!=='denied'?', also behind other windows':''}.${window.TodoPush?TodoPush.why():''}`; }
 function tdRemKey(t){ return `${t.id}|${t.date}T${t.time}`; }
 function tdRemAt(t){ const d=t.date.split('-').map(Number), h=t.time.split(':').map(Number); return new Date(d[0],d[1]-1,d[2],h[0],h[1]).getTime(); }   // the clock here, as it was typed
 function tdRemSaid(){ try{ const o=JSON.parse(tdStore('todoReminded')||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
 async function tdRemSet(on){
   const n=window.RoostReminders;
   if(on&&n&&await n.ask()!=='ok'){ tdErr(`Your phone doesn’t let ${tdApp()} show notifications.`); const e=document.getElementById('tdErr'), b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.dataset.td='remset'; b.textContent='Open its settings'; if(e){ e.append(' ',b); } return false; }
-  if(on&&!n&&tdRemBehind()&&Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(e){} }
+  if(!n&&window.TodoPush&&(on?TodoPush.can():tdRemPush())){ const r=await TodoPush.set(on); if(on&&r!=='ok') tdErr(r==='no'?`Notifications are blocked for ${tdApp()} in this browser, so it reminds you only while it’s open. Allow them in the site’s settings and tick this again.`:`Couldn’t set it up with ${tdApp()} closed. It reminds you while it’s open; tick this again to retry.`); const h=document.getElementById('tdRemHint'); if(h) h.textContent=tdRemHint(r!=='ok'); }
+  else if(on&&!n&&tdRemBehind()&&Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(e){} }
   tdStore('todoRemind',on?'1':'0'); _tdSeen=null; if(on) tdRemTick(true); else { _tdDue=[]; tdDueDraw(); }
   if(n) n.sync();
   return true;
@@ -15380,7 +15383,7 @@ function tdRemTick(quiet){
 }
 function tdDue(t){
   if(!t) return; if(!_tdDue.includes(t.id)) _tdDue.push(t.id); tdDueDraw();
-  if(document.hidden&&!window.RoostReminders&&tdRemBehind()&&Notification.permission==='granted'){ try{
+  if(document.hidden&&!window.RoostReminders&&!tdRemPush()&&tdRemBehind()&&Notification.permission==='granted'){ try{
     const n=new Notification(Todos.titleOf(t.text,t.client?'your client':''),{body:`To-do, ${t.time_fmt}`,tag:tdRemKey(t)}); n.onclick=()=>{ window.focus(); n.close(); tdOpen({id:t.id}); };
   }catch(e){} }
 }
@@ -15393,7 +15396,7 @@ function tdDueDraw(){
 }
 function tdNap(id){
   const t=tdItem(id); if(!t) return; const n=window.RoostReminders;
-  if(n) n.later(id,10); else { const s=tdRemSaid(); s[tdRemKey(t)]=Date.now()+6e5; tdStore('todoReminded',JSON.stringify(s)); }
+  if(n) n.later(id,10); else { const s=tdRemSaid(); s[tdRemKey(t)]=Date.now()+6e5; tdStore('todoReminded',JSON.stringify(s)); if(tdRemPush()) TodoPush.later(id); }
   tdSeen(id); fuToast(`Again at ${Todos.fmtTime(new Date(Date.now()+6e5).toTimeString().slice(0,5))}.`,null);
 }
 function tdSeen(id){ _tdDue=_tdDue.filter(x=>x!==id); tdDueDraw(); }

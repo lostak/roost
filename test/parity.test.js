@@ -69,6 +69,7 @@ const ROOST_ONLY = {
   'vendor': 'Chart.js and the fonts vendored for the local page and the phone builds (HiStak: SRI in test/hardening.test.js)',
 };
 const HISTAK_ONLY = {
+  push: 'a to-do said with the app closed: HiStak\'s server sends it to the browser; in Roost the phone does it (Reminders.kt, the phone check)',
   'accounts-2fa': 'accounts', 'agency-accounts': 'accounts', 'session-idle': 'accounts', 'session-revoke': 'accounts',
   'hardening': 'hosted server security', 'security-headers': 'hosted server security', 'upload-limits': 'hosted server security',
   'csp-styles': "the hosted CSP (no inline styles)", 'ui-actions': "the hosted CSP's run-time styles",
