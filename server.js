@@ -17,6 +17,7 @@ const { execSync } = require('child_process');
 
 const { extractText, extractPages } = require('./pdftext.js');
 const { buildXlsx } = require('./xlsxlite.js');
+const fresh = require('./fresh.js');
 const { parseStatement, parseStatementNew, isNewFormat, assessQuality } = require('./parser.js');
 const { buildSummary, prepareRecords, onboardingState } = require('./aggregate.js');
 
@@ -1300,7 +1301,12 @@ const server = http.createServer((req, res) => {
       res.on('close', () => dataCache.invalidate(LOCAL));
     }
     if (url === '/' || url === '/index.html') {
-      return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(path.join(APP_DIR, 'index.html')));
+      return fresh.page(res, APP_DIR);   // stamped with its build and never kept, so an open page can tell it is old (fresh.js)
+    }
+    if (url === fresh.PATH) return fresh.answer(res, APP_DIR);
+    if (url === '/fresh.js') {   // an open page notices an update by itself: the same file as HiStak's
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'fresh.js')));
     }
     if (url === '/plan.js') {   // the income planner's projection runs in the page too (the same file as the server's)
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
