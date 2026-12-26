@@ -56,4 +56,10 @@ class RemindBookTest {
     @Test fun badInput() {
         val b = RemindBook("not json"); b.take("nor this", 0, den); b.take("""[{"id":"","at":"2026-12-28T14:00"},{"id":"x","at":"soon"},5]""", 0, den); assertEquals(0, b.items.size)
     }
+
+    @Test fun `an appointment stays one, also after a restart`() {
+        val zone = java.time.ZoneId.of("America/Denver"); val b = RemindBook("")
+        b.take("""[{"id":"m","title":"2:00 PM: Meet Alice Sample","at":"2026-12-27T13:00","kind":"appt"},{"id":"t","title":"Call","at":"2026-12-27T13:00","kind":"other"}]""", 0L, zone)
+        assertEquals(listOf("appt", ""), b.items.map { it.kind }); assertEquals(listOf("appt", ""), RemindBook(b.toString()).items.map { it.kind })
+    }
 }

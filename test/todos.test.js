@@ -162,15 +162,16 @@ eq(L.notes, { 'SAMPLE, ALICE M': 'Prefers mornings' }, 'notes by client');
   const JS = HISTAK ? rd('app.js') : rd('index.html'), blk = JS.slice(JS.indexOf('// ================= AGENDA ================='), JS.indexOf('(function wireAgenda(){'));
   ok(blk.length > 1000 && /i\.time\?/.test(blk.slice(blk.indexOf('function agIcs'))), 'the page writes timed events too');
   const src = blk.slice(blk.indexOf('function agIcs'));
-  ok(src.includes("'DURATION:PT30M'") && src.includes("i.time?'TRANSP:OPAQUE':'TRANSP:TRANSPARENT'") && src.includes("i.time?'TRIGGER:-PT30M':'TRIGGER:-PT15H'"), 'with the same length, busy mark and reminder');
+  ok(src.includes("i.kind==='appt'?'DURATION:PT1H':'DURATION:PT30M'") && src.includes("i.time?'TRANSP:OPAQUE':'TRANSP:TRANSPARENT'") && src.includes("i.time?i.kind==='appt'?'TRIGGER:-PT1H':'TRIGGER:-PT30M':'TRIGGER:-PT15H'"), 'with the same length, busy mark and reminder');
 }
 {   // through the app's own summary
   const { buildSummary } = require('../aggregate.js');
   const demo = require(path.join(ROOT, has('docs/demo-data.js') ? 'docs/demo-data.js' : 'test/fixtures/demo-book.js'));
-  const S = buildSummary(demo.recs, { convention_level: 'Gold', todos: demo.DEMO_TODOS, profile: { todos: demo.DEMO_TODOS, soa: demo.DEMO_SOA } });
-  eq(S.todos.totals, { open: 6, late: 1, today: 2, week: 4, done: 1, notes: 2 }, 'DATA.todos in the summary');
-  eq(S.agenda.items.filter(i => i.kind === 'todo').map(i => i.src), S.todos.items.map(i => i.id), 'and on its Agenda');
-  ok(S.todos.items.every(i => !/your client|\{c\}/.test(i.title)), 'every demo to-do found its client');
+  const S = buildSummary(demo.recs, { convention_level: 'Gold', todos: demo.DEMO_TODOS, prospects: demo.DEMO_PROSPECTS, profile: { todos: demo.DEMO_TODOS, soa: demo.DEMO_SOA, prospects: demo.DEMO_PROSPECTS } });
+  eq(S.todos.totals, { open: 8, late: 1, today: 2, week: 6, done: 1, notes: 2 }, 'DATA.todos in the summary');
+  eq(S.agenda.items.filter(i => i.kind === 'todo' || i.kind === 'appt').map(i => i.src).sort(), S.todos.items.map(i => i.id).sort(), 'and on its Agenda');
+  eq(S.agenda.items.filter(i => i.kind === 'appt').map(i => i.src), S.todos.items.filter(i => i.appt).map(i => i.id), 'the appointments among them as appointments');
+  ok(S.todos.items.every(i => !/your client|\{c\}/.test(i.title)), 'every demo to-do found its person');
 }
 
 // ---- "today" is the day here: at 6 PM on Dec 22 in Denver it is already Dec 23 in UTC ----
@@ -205,7 +206,7 @@ if (has('mobile/build.js')) ok(/'todos\.js'/.test(rd('mobile/build.js')) && /tod
   for (const [, name, body] of fns) ok(/agTake\(d\);/.test(body), `${name} refreshes the Agenda with it`);
   ok((PAGE.match(/agRefresh\(\);/g) || []).length >= 1, 'a follow-up marked done refreshes it too');
 }
-eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.clientId(c.client)', 'nm', 'nm', 'cid', 'id'], 'a client is named in the page only by a coded id');
+eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.clientId(c.client)', 'nm', 'nm', 'nm', 'cid', 'id'], 'a client is named in the page only by a coded id');
 
 // ---- the box itself, in a browser ----
 (async () => {
@@ -238,7 +239,7 @@ eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.client
       eq(await page.evaluate(() => document.activeElement.id), 'tdIn', `${at}: the box opens ready to type`);
       await page.keyboard.type('call Bo thursday 2pm about his dental card');
       eq(await got(), { read: 'Thu, Dec 24, 2:00 PM · Bo Example ✕', date: '2026-12-24', time: '14:00', repeat: '', on: [] }, `${at}: read as it's typed`);
-      ok(await page.evaluate(() => { const c = document.querySelector('.td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.right <= r.right && q.left >= r.left; }); }), `${at}: the box fits the screen, every control at least 44 px tall`);
+      ok(await page.evaluate(() => { const c = document.querySelector('.td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.right <= r.right && q.left >= r.left; }); }), `${at}: the box fits the screen, every control at least 44 px tall`);
       await page.click('[data-day="tomorrow"]'); eq((await got()).date, '2026-12-23', `${at}: Tomorrow wins over the day typed`);
       eq((await got()).on, ['Tomorrow'], `${at}: and is marked`);
       await page.focus('#tdIn'); await page.keyboard.press('Enter'); await closed();

@@ -103,7 +103,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       const log = () => p.evaluate(() => coData().items.map(x => [x.d, x.a]));
       const press = q => p.click(q), save = async () => { await press('#coForm .td-save'); await closed(); };
       const open = d => p.evaluate(x => coOpen({ id: coData().items.find(i => i.d === x).id }), d);
-      const fits = async m => ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.left >= r.left && q.right <= r.right && b.scrollWidth <= b.clientWidth + 1; }); }), `${at}: ${m} fits`);
+      const fits = async m => ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.left >= r.left && q.right <= r.right && b.scrollWidth <= b.clientWidth + 1; }); }), `${at}: ${m} fits`);
       const wk = [0, -7, -14, -21].map(plus);
 
       // typed: what it will log is said before it does
@@ -142,7 +142,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       await save(); eq([(await log()).length, await p.evaluate(() => coAuto().map(x => x.t))], [4, ['Dialer', 'Rent']], `${at}: not logged yet`); await undo();
       await press('#coBox [data-co="new"]'); await p.fill('#coIn', 'Zed CRM $49'); await save(); await p.evaluate(() => coOpen({ id: coData().items.find(x => x.a === 49).id })); await p.selectOption('#coRep', '1y'); await save();
       eq(await p.evaluate(() => coAuto().map(x => [x.a, x.e]).pop()), [49, '1y'], `${at}: made to repeat afterwards`);
-      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${at}: nothing sticks out`);
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${at}: nothing sticks out`);
       await p.evaluate(async () => { for (const id of new Set([...coData().items, ...coAuto()].map(x => x.id.split('@')[0]))) await fetch('/api/costs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id }) }); });
       eq(errors, [], `${at}: no errors on the page`);
       await ctx.close();

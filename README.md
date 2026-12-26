@@ -177,6 +177,21 @@ your machine.
   One with a time can remind you when it comes (*Remind me at 2:15 PM* in its box; off until turned on, per device),
   with Call, Done and *In 10 min*: on the phone also with Roost closed or after a restart (`Reminders.kt`; a locked
   phone doesn't show whom it is about), on a computer while Roost is open.
+- **Appointments, confirmed before you drive there** — **+ Appointment** on the Agenda, on a prospect's row, in Search and
+  in Call mode. One line, "meet Alice Sample Thursday 2pm at 12 Oak St", is read as you type: who, when, how (their
+  home, your office, by phone, on video, elsewhere) and where. The place opens in maps and goes in the calendar file.
+  It offers a text to confirm the time, in your own words if you like; **Confirm** and **They said yes** show who still
+  has to answer, and moving it to another time asks again. The reminder comes an hour before. Once its time has come
+  it asks *How did it go?*: a no-show brings the text for a new time, and puts a prospect back on the call list, and
+  one that was kept offers to log the drive there, with the miles it was the last time. The
+  card on the Agenda says how many were kept in the last 90 days. A prospect's next step is their appointment, so
+  nobody is told to call them before it. Nothing is sent by the app itself. `test/appts.test.js`; the same in Roost
+  and HiStak.
+- **Offer times in one text** — in an appointment's box when there is no time yet, and after a no-show: three free hours of
+  your week (*My hours*, Monday to Friday 9 to 5 until changed), an hour and a half clear of your appointments, never on
+  a holiday, never one you offered someone else. **Another** swaps one for the next free hour. Sent, it waits on
+  tomorrow's Agenda; a tap on the one they picked makes the appointment, already confirmed. `todos.js` (`freeTimes`),
+  `test/appts.test.js`; the same in Roost and HiStak.
 - **Drives and costs in one line** — Expenses, `#/expenses` (also Home, Search, a client's page, and *Log a drive or cost* under a long press on
   Roost's Android icon). Type it the way
   you'd text it: "34 miles to Alice Sample and back", "41,200 to 41,234 to the bank", "lunch with Bo 38.50", "Facebook
@@ -488,9 +503,17 @@ your machine.
   offers the likely clients and you pick, and a win with no policy a month on comes up on Follow-ups to check the
   application went through. **Where your clients come from**: the open pipeline by stage, then by source (prospects, won,
   lost, win rate, days to close, what you lose on) and the last 12 months (came in, won, the win rate and days to close).
+  Each has a **phone number**, with Call and Text on the row; Find and Search know them by it, so a call from a prospect
+  is recognized. **Call mode** calls the ones due (and new ones not called yet) one after the other: Reached, Appointment
+  set, Call back later (both ask for the day), Left a voicemail (again in 3 days), No answer (tomorrow, and it counts the
+  tries), Not interested, and Don't call again, which closes them and remembers the number. **From a message or list**:
+  paste a lead company's mail, a text message or rows of a spreadsheet, pick a CSV, take a photo of a card, or share it
+  from another app; everyone in it is shown first, ticked unless they're already a prospect or a client, or asked not to
+  be called, and one tap adds them, with one Undo. It's read on the device (`leadread.js`); a date of birth, a Medicare
+  number and health details are left out.
   **Turning 65** adds a person to Prospects in one tap and shows who's there already; on **Referrals** a client you asked
   can start a prospect, and a won referral can be credited to whoever sent it. Open / Won / Lost / All, a source filter,
-  Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, the source and your notes; no date of
+  Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, a phone number, the source and your notes; no date of
   birth, no Medicare number, no health details; the client a prospect became by a coded id), on the desktop and the
   phones. `prospects.js` is the same file in HiStak.
 - **Lapses: who left, why, what it cost, and how each month's business holds** — on Retention (`#/retention`, under

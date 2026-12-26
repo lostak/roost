@@ -4,6 +4,8 @@
 //   even(gray, w, h)        evens out the light of a photo (a shadow over half the paper hides the amounts from the reader)
 //   rows(words)             the words as the lines a person sees: name on the left, amount on the right, also on a tilted photo
 //   read(lines, today)      { amount, cur, date, time, place, kind, text, sure }
+//   nec(lines)              a tax form: { form: 'NEC' | 'MISC' | null, amount (box 1, 1a on the 2026 form), year, payer, near }
+//   payerIn(text, names)    which of these carriers a payer's legal name belongs to, or null
 // Nothing is made up: what isn't clear on the paper is null and is left to be typed. sure: the total is confirmed by the
 // rest of the receipt (subtotal + tax + tip, cash - change, or the same amount said twice).
 (function (root, factory) {
@@ -194,5 +196,48 @@
     if (!o.kind) o.kind = b.kind; if (!o.place && b.place || !o.text) { o.place = o.place || b.place; o.text = b.text || o.text; }
     return o;
   }
-  return { even, rows, fromBlocks, read, fill, amounts };
+
+  // ---- a 1099-NEC ----
+  // The amount is the one under "Nonemployee compensation" (box 1; 1a since the form of December 2026). When that label can't
+  // be made out it is the largest on the form: nothing else on it can be more than box 1 (box 7, state income, is the same).
+  const LABEL = /^\W*(?:payer|recipient).{0,3}s?\b|^(?:street address|city or town|state or province|country\b|zip or|or foreign|foreign postal|and telephone|telephone n|room or|apt\b|void\b|corrected|omb\b|form\b|\(rev|copy [abc12]\b|account number|2nd tin|fatca)/i;
+  const cells = l => String(l).split(/\s{2,}/).map(s => s.trim()).filter(Boolean);
+  function nec(lines) {
+    lines = (lines || []).map(l => String(l).trim()).filter(Boolean);
+    const all = lines.join('\n'), comp = /n[o0]n\s?emp[l1i]oyee\s+comp/i, misc = /1099\s?-?\s?MISC|miscellaneous\s+(?:information|income)/i, is = comp.test(all) || /1099\s?-?\s?NEC/i.test(all) || /1545-?\s?0116/.test(all);
+    const out = { form: is ? 'NEC' : misc.test(all) ? 'MISC' : null, amount: null, year: null, payer: '', near: '' }; if (!out.form) return out;
+    // the year: beside or under "For calendar year", else a year standing alone; the form's own revision date isn't it
+    const y4 = s => { const m = /(?<![\d,.$-])2\s?0\s?(\d)\s?(\d)(?![\d,.-])/.exec(s.replace(/\(?\s*rev\b[^)]*\)?/ig, ' ').replace(/(?:january|april|november|december)\s+20\d\d/ig, ' ')); return m ? Number('20' + m[1] + m[2]) : null; };
+    const at = lines.findIndex(l => /ca[l1i]endar\s+year|tax\s+year/i.test(l));
+    if (at >= 0) out.year = y4(lines[at].replace(/^.*?(?:ca[l1i]endar|tax)\s+year/i, '')) || lines.slice(at + 1, at + 4).flatMap(cells).filter(c => c.length < 9).map(y4).find(Boolean) || null;
+    if (!out.year) out.year = lines.flatMap(cells).filter(c => /^2\s?0\s?\d\s?\d$/.test(c)).map(y4)[0] || y4((/1099\s?-?\s?(?:NEC|MISC)[^\n]*/i.exec(all) || [''])[0]) || null;
+    if (out.year && (out.year < 2015 || out.year > 2099)) out.year = null;
+    if (out.form === 'NEC') {
+      const money = l => amounts(l).map(a => a.v).filter(v => v > 0), whole = l => { const m = /\$\s?(\d{1,3}(?:,\d{3})+|\d{3,7})(?![\d.,])/.exec(l); return m ? Number(m[1].replace(/,/g, '')) : null; };
+      // the title says "Nonemployee Compensation" too, without a box number, and stands above the box
+      const spots = lines.map((l, i) => [i, l]).filter(([, l]) => comp.test(l)), box = spots.filter(([, l]) => /(?:^|\s)[1lI|]\s?a?\W{0,3}\s*n[o0]n\s?emp/i.test(l));
+      for (const [i, l] of [...box, ...spots]) { const from = l.slice(l.search(comp));
+        for (let k = i; k < Math.min(lines.length, i + 5) && out.amount == null; k++) { const s = k === i ? from : lines[k]; if (k > i && /direct sales|go[l1]den|income tax withheld|state (?:tax|income)|cash tips/i.test(s) && !money(s).length) break; const v = money(s); out.amount = v.length ? v[0] : whole(s); }
+        if (out.amount != null) break; }
+      const top = Math.max(0, ...lines.flatMap(money)); if (out.amount == null && top) out.amount = top;
+    }
+    // the payer: between its label and the recipient's
+    const p = lines.findIndex(l => /payer.{0,3}s?\s+name/i.test(l)), r = lines.findIndex((l, i) => i > p && /recipient.{0,3}s?\s+(?:name|tin|identif)|payer.{0,3}s?\s+(?:tin|identif)/i.test(l));
+    const mine = lines.slice(p < 0 ? 0 : p, r < 0 ? undefined : r);
+    out.payer = (p < 0 ? '' : mine.map(l => (cells(l)[0] || '').replace(/^.*(?:telephone n[o0]\.?|payer.{0,3}s?\s+name)(?!,)\s*/i, '')).find(c => /[a-z]{3}/i.test(c) && !LABEL.test(c) && !comp.test(c) && !/^\W*\d|\b[A-Z]{2}\s+\d{5}\b/.test(c))) || '';
+    out.payer = out.payer.replace(/[\s.,;|]+$/, '').slice(0, 60); out.near = mine.join('\n');
+    return out;
+  }
+  // The names on a 1099 are the companies', not the ones on the statements: what else each carrier's paper can say.
+  const PAYERS = { Aetna: ['Aetna', 'Accendo'], UnitedHealthcare: ['United HealthCare', 'UnitedHealth', 'UHC'], Anthem: ['Anthem', 'Elevance', 'Rocky Mountain Hospital'], WellCare: ['WellCare', 'Centene'], Cigna: ['Cigna', 'HealthSpring'],
+    'Mutual of Omaha': ['Mutual of Omaha', 'United of Omaha', 'Omaha Insurance Company', 'Omaha Supplemental'], GTL: ['Guarantee Trust Life'], 'F&G Life': ['Fidelity & Guaranty Life', 'F&G'], 'Great Western': ['Great Western Insurance'], Kaiser: ['Kaiser'] };
+  function payerIn(text, names) {
+    const flat = s => String(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]/g, ''), T = flat(text); let best = null;
+    for (const n of names || []) for (const [k, own] of [[n.replace(/\s*\(.*\)/, ''), 1], ...(PAYERS[Object.keys(PAYERS).find(k => k.toLowerCase() === n.toLowerCase())] || []).map(x => [x, 0])]) { const f = flat(k); if (f.length < 3 || !T.includes(f)) continue;
+      if (f.length < 5 && !new RegExp('\\b' + k.replace(/[^\w]/g, '\\$&') + '\\b', 'i').test(text)) continue;   // GTL, AIG: a word of its own
+      const w = f.length * 2 + own; if (!best || w > best.w) best = { n, w }; else if (w === best.w && n !== best.n) best = { n: null, w }; }
+    return best && best.n;
+  }
+
+  return { even, rows, fromBlocks, read, fill, amounts, nec, payerIn };
 });

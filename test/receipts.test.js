@@ -123,7 +123,7 @@ function png(w, h, rgb) {
       await p.click('#coBox [data-co="new"]'); await p.fill('#coIn', 'Facebook ads $120'); await save(); await p.click('.co-need [data-co="need"]'); eq((await rows()).map(t => t.split(' Today')[0]), ['Facebook ads'], `${at}: only what still needs one`); await p.click('.co-need [data-co="need"]'); eq((await rows()).length, 4, `${at}: all again`);
       const [file] = await Promise.all([p.waitForEvent('download'), p.click('[data-co="zip"]')]), z = unzip(fs.readFileSync(await file.path())), d = await p.evaluate(() => isoToday());
       ok(file.suggestedFilename().endsWith(`-receipts-${Y}.zip`), `${at}: the ZIP's name`); eq(z.map(f => f.name), [`${d} Hotel in Pueblo $189.00.jpg`, `${d} Parking $6.00.jpg`], `${at}: what's in it`); eq(R.idOf(z[0].data), it.f, `${at}: the same photo, byte for byte`);
-      ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${at}: nothing sticks out`);
+      ok(await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), `${at}: nothing sticks out`);
       if (process.env.SHOT) { await p.click('.co-row >> nth=3'); await shown().catch(() => {}); await p.screenshot({ path: path.join(process.env.SHOT, `receipt-${w}.png`) }); await p.keyboard.press('Escape'); await p.evaluate(() => document.getElementById('coBox').scrollIntoView()); await p.screenshot({ path: path.join(process.env.SHOT, `receipts-${w}.png`) }); }
       await p.evaluate(async () => { for (const x of [...coData().items]) await fetch('/api/costs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id: x.id }) }); });
       eq(errors, [], `${at}: no errors on the page`);

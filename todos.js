@@ -16,6 +16,16 @@
 //   n?: { <client id>: 'note' } }. A client is a short opaque id (the same hash of the name as touch.js) and stands in
 // the text as {c}, so no client's name is written by the app; r is every N days/weeks/months/years; a is the day of
 // the month a monthly or yearly one belongs to (the 31st stays the 31st after a short month).
+//
+// An appointment is a to-do with a place: "meet Alice Sample Thursday 2pm at 12 Oak St". It has more to it than being
+// done: a text to confirm it, a reminder an hour before instead of at its time, and afterwards whether they were there.
+//   m: how you meet (HOWS), w?: where (an address, a place, a video link), p?: a prospect's or a Turning 65 person's id
+//   (q12, p3) when it isn't a client, s?: the day a text to confirm went out, k?: 1 once they said yes,
+//   o?: kept or noshow, on a done one. And t?: { confirm, missed, offer }, the agent's own words for the texts.
+//
+// Before there is a time: a to-do for someone can hold the times offered to them, f?: ['YYYY-MM-DDTHH:MM', up to three].
+// freeTimes() finds them in the agent's working hours, h?: { a: from, b: to, d: '12345' the days }, around everything that
+// has a time already, the times others were offered among it, and not on a holiday.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Todos = factory();
@@ -29,6 +39,15 @@
   const ID_RE = /^[a-f0-9]{12}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/, REP_RE = /^([1-9]\d?)([dwmy])$/;
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const HOWS = { home: 'At their home', office: 'At your office', phone: 'By phone', video: 'On video', place: 'Somewhere else', open: 'Place not set' };
+  const OUTS = { kept: 'Kept', noshow: 'No-show' }, PID_RE = /^[qp][0-9]{1,6}$/, WHERE_MAX = 160, WORDS_MAX = 400;
+  const OFFER_MAX = 3, OFFER_RE = /^(\d{4}-\d{2}-\d{2})T(([01]\d|2[0-3]):[0-5]\d)$/, HOURS = { a: '09:00', b: '17:00', d: '12345' };
+  const APPT_AHEAD = 60;            // reminded this many minutes before
+  const WORDING = {
+    confirm: 'Hi {first}, this is to confirm our appointment {when}{place}. Does that still work for you?',
+    missed: 'Hi {first}, sorry we missed each other {when}. When would be a better time for you?',
+    offer: 'Hi {first}, would one of these times work for you: {times}? If not, tell me what does.',
+  };
   const UNIT = { d: 'day', w: 'week', m: 'month', y: 'year' };
 
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
@@ -210,11 +229,87 @@
     return { s: ids.length === 1 ? s.slice(0, f.i) + '{c}' + s.slice(f.end) : s, ids };
   }
 
+  // ---- appointments ----
+  // "meet with Alice", "home visit", "Alice Sample appointment": the line itself is one. "Schedule a meeting", "prepare for the
+  // appointment" are things to do about one.
+  const MEET = '(?:appointment|appt|meeting|meet(?:\\s+up)?|visit|zoom(?:\\s+(?:call|meeting))?|facetime|video\\s+(?:call|chat|meeting)|lunch|coffee|breakfast|dinner|sit-?down)';
+  const MEET_RE = new RegExp(`^\\s*(?:(?:i|we)\\s+)?(?:(?:an?|the|my|our)\\s+)?(?:(?:phone|video|home|house|office|in-person|first|review|sales|follow-?up|medicare|new)\\s+){0,2}${MEET}\\b|\\{c\\}(?:['’]s)?\\s+(?:(?:phone|video|home|office|review)\\s+)?(?:appointment|appt|meeting|visit|zoom)\\b`, 'i');
+  const STREET = "(\\d{1,6}\\s+(?:[NSEW]\\.?\\s+)?(?:[\\p{L}\\d.'’-]+\\s+){1,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|way|ct|court|pl|place|cir|circle|pkwy|parkway|hwy|highway|ter|terrace|trl|trail|loop|sq|square)\\b\\.?(?:,?\\s*(?:#|apt\\.?|unit|suite|ste\\.?)\\s*[\\w-]+)?)";
+  const isMeeting = s => MEET_RE.test(String(s || ''));
+  // Where a line says it is, taken out of it before the time is read ("at 12 Oak St" is no 12 o'clock): { s, how, where }.
+  function takePlace(s) {
+    let how = '', where = '';
+    const out = (re, fn) => { const m = re.exec(s); if (!m) return false; fn(m); s = s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length); return true; };
+    const has = re => re.test(s);
+    out(/\s(?:(?:at|on|via)\s+)?(https?:\/\/\S+|(?:[\w-]+\.)?(?:zoom\.us|meet\.google\.com|teams\.\w+\.com)\/\S+)/i, m => { where = m[1]; how = 'video'; });
+    if (!where) out(new RegExp(`\\s(?:(?:at|@)\\s+)?${STREET}`, 'iu'), m => { where = m[1].trim(); });
+    if (out(/\s(?:at|in)\s+(?:her|his|their|the\s+client['’]?s|\{c\}(?:['’]s)?)\s+(?:home|house|place|apartment)(?=$|[\s,.])/i, () => { how = how || 'home'; })) { /* said */ }
+    else if (out(/\s(?:at|in)\s+(?:my|our|the)\s+office(?=$|[\s,.])/i, () => { how = how || 'office'; })) { /* said */ }
+    else if (out(/\s(?:on|by|over|via)\s+(?:the\s+)?phone(?=$|[\s,.])/i, () => { how = how || 'phone'; })) { /* said */ }
+    else if (out(/\s(?:on|by|over|via)\s+(?:a\s+)?(?:zoom|video(?:\s+call)?|facetime|google\s+meet|teams)(?=$|[\s,.])/i, () => { how = how || 'video'; })) { /* said */ }
+    if (!how) how = has(/\b(?:zoom|facetime|video)\b/i) ? 'video' : has(/\bphone\s+(?:appointment|appt|meeting)\b/i) ? 'phone' : has(/\b(?:home|house)\s+(?:visit|appointment|appt|meeting)\b|^\s*visit\b/i) ? 'home' : has(/\boffice\s+(?:visit|appointment|appt|meeting)\b/i) ? 'office' : where ? 'place' : '';
+    return { s, how, where };
+  }
+  const whenSaid = (d, h, today) => {
+    const n = daysBetween(today, d), wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(ms(d)).getUTCDay()], md = `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
+    return (n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n < 0 ? `on ${wd}` : `on ${wd}, ${md}`) + (h ? ` at ${fmtTime(h)}` : '');
+  };
+  /** The text to send about an appointment. kind: confirm or missed; a: { first, date, time, how, where }; words: the agent's own, if any. */
+  // "Tuesday at 10:00 AM, Tuesday at 2:00 PM or Jan 5": the times to choose from; past a week, with the date.
+  function timesSaid(times, today) {
+    const one = at => { const [d, h] = at.split('T'), n = daysBetween(today, d); return (n === 0 ? 'today' : n === 1 ? 'tomorrow' : whenSaid(d, null, today).slice(3).replace(n < 7 ? /,.*$/ : /$^/, '')) + ` at ${fmtTime(h)}`; };
+    const l = times.map(one); return l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} or ${l[l.length - 1]}`;
+  }
+  function apptText(kind, a, words, today) {
+    if (kind === 'offer') { const f = { first: a.first || 'there', times: timesSaid(a.times || [], validDate(today) ? today : todayISO()) }; return (words || WORDING.offer).replace(/\{(first|times)\}/g, (m, k) => f[k]).trim(); }
+    const w = a.where || '', isLink = /^https?:|\.(?:us|com)\//i.test(w);
+    const place = { home: ' at your home', office: ` at my office${w ? ', ' + w : ''}`, phone: ' by phone (I’ll call you)', video: ' on video', place: w ? ` at ${w}` : '', open: '' }[a.how] || '';
+    const fill = { first: a.first || 'there', when: whenSaid(a.date, a.time, validDate(today) ? today : todayISO()), place };
+    const s = (words || WORDING[kind]).replace(/\{(first|when|place)\}/g, (m, k) => fill[k]).replace(/\s+([.,?!])/g, '$1').trim();
+    return kind === 'confirm' && a.how === 'video' && isLink ? `${s} The link: ${w}` : s;
+  }
+
+  // ---- times to offer ----
+  // The days nobody makes an appointment on: New Year's Day, Memorial Day, July 4, Labor Day, Thanksgiving and the day after, Christmas.
+  function isHoliday(d) {
+    const md = d.slice(5), m = Number(d.slice(5, 7)), n = Number(d.slice(8)), wd = new Date(ms(d)).getUTCDay();
+    return md === '01-01' || md === '07-04' || md === '12-25' || wd === 1 && (m === 5 && n > 24 || m === 9 && n < 8) || m === 11 && (wd === 4 && n > 21 && n < 29 || wd === 5 && n > 22 && n < 30);
+  }
+  function sanitizeHours(v) {
+    if (!isObj(v) || !TIME_RE.test(String(v.a)) || !TIME_RE.test(String(v.b)) || typeof v.d !== 'string') return null;
+    const d = [...'0123456'].filter(x => v.d.includes(x)).join(''); if (!d || minutes(v.b) - minutes(v.a) < 60) return null;
+    return v.a === HOURS.a && v.b === HOURS.b && d === HOURS.d ? null : { a: v.a, b: v.b, d };
+  }
+  const minutes = h => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
+  /**
+   * The free hours of the next weeks, soonest first, as 'YYYY-MM-DDTHH:MM': from tomorrow on, in the working hours, an hour
+   * and a half away from every appointment, an hour from a time offered to someone else, half an hour from a to-do with a time.
+   * opts: { today, not: the to-do whose own offer doesn't count, days (ahead, 21) }.
+   */
+  function freeTimes(state, opts) {
+    const o = opts || {}, today = validDate(o.today) ? o.today : todayISO(), st = sanitizeState(state, today), H = st.h || HOURS, busy = {}, out = [];
+    const take = (d, h, gap) => { (busy[d] = busy[d] || []).push([minutes(h), gap]); };
+    for (const it of st.i) { if (it.x || it.id === o.not) continue; if (it.h) take(it.d, it.h, it.m ? 90 : 30); for (const f of it.f || []) take(f.slice(0, 10), f.slice(11), 60); }
+    for (let k = 1; k <= (o.days || 21); k++) {
+      const d = addDays(today, k); if (!H.d.includes(String(new Date(ms(d)).getUTCDay())) || isHoliday(d)) continue;
+      for (let m = Math.ceil(minutes(H.a) / 60) * 60; m + 60 <= minutes(H.b); m += 60) if (!(busy[d] || []).some(([x, gap]) => Math.abs(x - m) < gap)) out.push(`${d}T${pad(m / 60)}:00`);
+    }
+    return out;
+  }
+  // Three to start with: a morning and an afternoon on the first free day, then a morning on the next one.
+  function pickTimes(free) {
+    const days = [...new Set(free.map(f => f.slice(0, 10)))], near = (d, h, not) => free.filter(f => f.slice(0, 10) === d && !not.includes(f)).sort((a, b) => Math.abs(minutes(a.slice(11)) - h) - Math.abs(minutes(b.slice(11)) - h))[0];
+    const out = []; for (const [i, h] of [[0, 600], [0, 840], [1, 660], [2, 840], [1, 840]]) { const f = days[i] && out.length < OFFER_MAX && near(days[i], h, out); if (f) out.push(f); }
+    return out.sort();
+  }
+
   /**
    * Read one typed line. opts: { today, now (minutes since midnight, for a time with no day), clients: [{ id, name }] (a
    * client's name as the statements have it), cid (the client it's for already: names aren't looked for), pick (the one picked when a
-   * name fits several) }.
-   * Returns { text, date, time, repeat, cid, choices: [{ id, name }], dated (a day was typed), title }.
+   * name fits several), meet (it's an appointment, whatever the words) }.
+   * clients may hold prospects and Turning 65 people too, by their own ids (q12, p3): those come back as pid.
+   * Returns { text, date, time, repeat, cid, pid, choices: [{ id, name }], dated (a day was typed), title, how, where } (how: an
+   * appointment with someone; '' for a to-do).
    */
   function parseQuick(input, opts) {
     const o = opts || {}, today = validDate(o.today) ? o.today : todayISO();
@@ -226,6 +321,9 @@
     // one client: {c} stands for the name; several it could be: the name stays as typed until one is picked
     const put = f => { if (!f) return; ids = f.ids.includes(o.pick) ? [o.pick] : f.ids; if (ids.length === 1) swap(f.i, f.end, '{c}'); };
     put(findFull(s, people));
+    // an appointment says where before its time is looked for
+    let how = '', where = '';
+    if (o.meet || isMeeting(s)) { const pl = takePlace(s); s = pl.s; how = pl.how || 'open'; where = pl.where.slice(0, WHERE_MAX); }
 
     // how often: "every 2 weeks", "every thursday", "every month"; "monthly" only as the last word ("monthly premium" is text)
     const take = (re, fn) => { const m = re.exec(s); if (!m) return false; const r = fn(m); if (r === false) return false; swap(m.index, m.index + m[0].length, ' '); return true; };
@@ -279,13 +377,17 @@
     // what's left, tidied: "remind me to" and the joining words the day left behind are dropped
     let text = s.replace(/\s+/g, ' ').trim().replace(/^(?:please\s+)?(?:remind me (?:to|about)|remember to|don['’]?t forget (?:to|about)|need to|i need to|i have to|to-?do:?|to)\s+/i, '');
     text = text.replace(/\s+([,.;:!?])/g, '$1').replace(/[\s,;:]+$/, '').replace(/^[\s,;:.-]+/, '').replace(/\s+(?:on|at|by|due|and|around|@)$/i, '').trim();
-    if (text.replace('{c}', '').trim() === '' && (ids.length === 1 || o.cid)) text = 'Follow up with {c}';
+    // "at Blue Spruce Cafe", once the day and the time are gone
+    if (how === 'open' || how === 'home' && !where) { const m = /(?:^|\s)(?:at|@)\s+((?:the\s+)?\p{Lu}[^{}]{1,79})$/u.exec(text); if (m) { if (how === 'open') how = 'place'; where = m[1].trim(); text = text.slice(0, m.index).trim(); } }
+    if (how && o.cid && !text.includes('{c}')) text = text.replace(/^(meet|zoom|facetime|visit)(\s+with)?$/i, '$1$2 {c}').replace(/^(lunch|coffee|breakfast|dinner|appointment|appt|meeting)$/i, '$1 with {c}');
+    if (text.replace('{c}', '').trim() === '' && (ids.length === 1 || o.cid)) text = how ? 'Appointment with {c}' : 'Follow up with {c}';
     if (text && !text.startsWith('{c}')) text = text[0].toUpperCase() + text.slice(1);
     text = text.slice(0, TEXT_MAX).trim();
     const nameOf = id => { const c = clients.find(x => x.id === id); return c ? plainName(c.name) : ''; };
-    const cid = o.cid || (ids.length === 1 ? ids[0] : null);
+    const one = o.cid || (ids.length === 1 ? ids[0] : null), pid = one && PID_RE.test(one) ? one : null, cid = pid ? null : one;
+    if (!one && ids.length < 2 && !o.meet) { if (where) text = cleanText(`${text} ${how === 'place' || how === 'home' ? 'at' : ''} ${where}`, TEXT_MAX); how = where = ''; }   // with nobody it's a to-do
     const choices = !o.cid && ids.length > 1 ? ids.map(id => ({ id, name: nameOf(id) })) : [];
-    return { text, date, time, repeat, cid, choices, dated, title: text ? titleOf(text, cid ? nameOf(cid) : '') : '' };
+    return { text, date, time, repeat, cid, pid, choices, dated, title: text ? titleOf(text, one ? nameOf(one) : '') : '', how, where };
   }
 
   // ---- saved state ----
@@ -296,7 +398,13 @@
     if (typeof v.h === 'string' && TIME_RE.test(v.h)) o.h = v.h;
     if (typeof v.r === 'string' && REP_RE.test(v.r)) { o.r = v.r; if (/[my]$/.test(v.r) && Number.isInteger(v.a) && v.a >= 29 && v.a <= 31) o.a = v.a; }
     if (ID_RE.test(String(v.c || ''))) o.c = v.c;
+    if (!o.c && PID_RE.test(String(v.p || ''))) o.p = v.p;
     if (validDate(v.x)) o.x = v.x;
+    if (own(HOWS, String(v.m))) {
+      o.m = v.m; const w = cleanText(v.w, WHERE_MAX); if (w) o.w = w;
+      if (validDate(v.s)) o.s = v.s; if (v.k === 1) o.k = 1;
+      if (o.x && own(OUTS, String(v.o))) o.o = v.o;
+    } else if ((o.c || o.p) && Array.isArray(v.f)) { const f = [...new Set(v.f.filter(x => { const m = typeof x === 'string' && OFFER_RE.exec(x); return m && validDate(m[1]); }))].sort().slice(0, OFFER_MAX); if (f.length) o.f = f; }
     return o;
   }
   function sanitizeState(state, today) {
@@ -318,16 +426,27 @@
       }
       if (k) out.n = n;
     }
+    if (isObj(state.t)) {
+      const t = {}; for (const k of Object.keys(WORDING)) if (own(state.t, k) && typeof state.t[k] === 'string') { const s = cleanText(state.t[k], WORDS_MAX); if (s && s !== WORDING[k]) t[k] = s; }
+      if (Object.keys(t).length) out.t = t;
+    }
+    const h = sanitizeHours(state.h); if (h) out.h = h;
     return out;
   }
-  const isEmptyState = st => !isObj(st) || (!(Array.isArray(st.i) && st.i.length) && !(isObj(st.n) && Object.keys(st.n).length));
+  const isEmptyState = st => !isObj(st) || (!(Array.isArray(st.i) && st.i.length) && !(isObj(st.n) && Object.keys(st.n).length) && !(isObj(st.t) && Object.keys(st.t).length) && !isObj(st.h));
 
   /**
    * Apply one change from the agent (returns { state, id?, copy?, next? } with a new, tidied state; throws on bad input).
-   *   add      {text, date?, time?, repeat?, cid?}   a new one (no date: today)
-   *   edit     {id, text?, date?, time?, repeat?, cid?}   only the fields sent change ('' clears time, repeat, cid)
-   *   done     {id}                    done today; a repeating one moves to its next date and leaves a done copy (copy)
+   *   add      {text, date?, time?, repeat?, cid?, pid?, how?, where?}   a new one (no date: today; how: an appointment)
+   *   edit     {id, ...the same}       only the fields sent change ('' clears time, repeat, cid, pid, where; how '': no appointment)
+   *   asked    {id, on}                a text to confirm the appointment went out (on: false takes it back)
+   *   sure     {id, on}                they said yes
+   *   (offer: up to three times on a to-do for someone; made an appointment at one of them, they've said yes to it already)
+   *   hours    {from, to, days}        the working hours times are offered in; days: '12345' is Monday to Friday
+   *   words    {kind, text}            the agent's own words for a text ('' the usual ones)
+   *   done     {id, out?}                    done today; a repeating one moves to its next date and leaves a done copy (copy)
    *   move     {id, date}              another day
+   *            out: kept or noshow, for an appointment
    *   delete   {id}
    *   restore  {id, item, drop?}       Undo: put it back as it was (no item: remove it); drop: the done copy to take away
    *   note     {cid, text}             what to know before calling a client ('' clears it)
@@ -345,14 +464,33 @@
       if (Object.keys(n).length) st.n = n; else delete st.n;
       return { state: sanitizeState(st, today), id };
     }
+    if (action === 'words') {
+      need(own(WORDING, String(o.kind)), 'unknown message'); need(o.text == null || typeof o.text === 'string', 'a message is text');
+      const k = String(o.kind), s = cleanText(o.text, WORDS_MAX), t = Object.assign({}, st.t || {}); if (s) t[k] = s; else delete t[k];
+      st.t = t; return { state: sanitizeState(st, today), id: k };
+    }
+    if (action === 'hours') {
+      need(TIME_RE.test(String(o.from)) && TIME_RE.test(String(o.to)) && minutes(String(o.to)) - minutes(String(o.from)) >= 60, 'the hours must end at least an hour after they start'); need(/^[0-6]{1,7}$/.test(String(o.days)), 'pick a day you work');
+      st.h = { a: String(o.from), b: String(o.to), d: String(o.days) }; return { state: sanitizeState(st, today), id: 'hours' };
+    }
     const last = `${Number(today.slice(0, 4)) + MAX_AHEAD_YEARS}-12-31`;
     const setDate = (it, d) => { need(validDate(d) && d >= '2000-01-01' && d <= last, 'pick a day'); it.d = d; };
     const setFields = (it, creating) => {
       if (creating || o.text != null) { need(typeof o.text === 'string', 'say what to do'); const t = cleanText(o.text, TEXT_MAX); need(t, 'say what to do'); it.t = t; }
+      const at = [it.d, it.h].join('|');
       if (creating || o.date != null) setDate(it, o.date == null || o.date === '' ? today : o.date);
       if (o.time != null) { if (o.time === '') delete it.h; else { need(TIME_RE.test(String(o.time)), 'the time must be a time of day'); it.h = String(o.time); } }
+      const moved = at !== [it.d, it.h].join('|');
       if (o.repeat != null) { if (o.repeat === '') delete it.r; else { need(REP_RE.test(String(o.repeat)), 'how often must be every few days, weeks, months or years'); it.r = String(o.repeat); } }
-      if (o.cid != null) { if (o.cid === '') delete it.c; else { need(ID_RE.test(String(o.cid)), 'pick the client'); it.c = String(o.cid); } }
+      if (o.cid != null) { if (o.cid === '') delete it.c; else { need(ID_RE.test(String(o.cid)), 'pick the client'); it.c = String(o.cid); delete it.p; } }
+      if (o.pid != null) { if (o.pid === '') delete it.p; else { need(PID_RE.test(String(o.pid)), 'pick the person'); it.p = String(o.pid); delete it.c; } }
+      const was = [it.m, it.w].join('|'), offered = it.f;
+      if (o.offer != null) { need(Array.isArray(o.offer) && o.offer.length <= OFFER_MAX && o.offer.every(x => OFFER_RE.test(String(x))), 'pick up to three times'); need(!o.offer.length || it.c || it.p, 'pick the person'); if (o.offer.length) it.f = o.offer.slice(); else delete it.f; }
+      if (o.how != null) { if (o.how === '') { for (const k of ['m', 'w', 's', 'k']) delete it[k]; } else { need(own(HOWS, String(o.how)), 'pick how you meet'); it.m = String(o.how); } }
+      if (it.m && o.where != null) { const w = cleanText(o.where, WHERE_MAX); if (w) it.w = w; else delete it.w; }
+      // another day, time or place: what they said yes to is no longer it
+      if (!creating && it.m && (moved || was !== [it.m, it.w].join('|'))) { delete it.s; delete it.k; }
+      if (it.m) { if (offered && offered.includes(`${it.d}T${it.h}`)) it.k = 1; delete it.f; }   // a time they picked from the ones offered
       // the day of the month it belongs to, when a short month would lose it
       if (creating || o.date != null || o.repeat != null) { delete it.a; const dom = Number(it.d.slice(8)); if (it.r && /[my]$/.test(it.r) && dom >= 29) it.a = dom; }
     };
@@ -360,7 +498,7 @@
     if (action === 'add') {
       need(st.i.filter(x => !x.x).length < MAX_OPEN, `at most ${MAX_OPEN} to-dos at a time`);
       const it = {}; setFields(it, true);
-      it.id = freshId(`${it.t}|${it.d}|${it.h || ''}|${it.c || ''}|${st.i.length}`);
+      it.id = freshId(`${it.t}|${it.d}|${it.h || ''}|${it.c || it.p || ''}|${st.i.length}`);
       st.i.unshift(it);
       return { state: sanitizeState(st, today), id: it.id };
     }
@@ -377,37 +515,60 @@
     need(at >= 0, 'that to-do is gone');
     const it = st.i[at];
     if (action === 'edit') { setFields(it, false); return { state: sanitizeState(st, today), id }; }
-    if (action === 'move') { need(!it.x, 'it’s done already'); setDate(it, o.date); return { state: sanitizeState(st, today), id }; }   // the day of the month a monthly one belongs to stays
+    if (action === 'move') { need(!it.x, 'it’s done already'); if (it.d !== o.date) { delete it.s; delete it.k; } setDate(it, o.date); return { state: sanitizeState(st, today), id }; }   // the day of the month a monthly one belongs to stays
     if (action === 'delete') { st.i.splice(at, 1); return { state: sanitizeState(st, today), id }; }
+    if (action === 'asked' || action === 'sure') {
+      need(it.m && !it.x, 'that’s no open appointment'); const k = action === 'asked' ? 's' : 'k';
+      if (o.on === false) delete it[k]; else it[k] = k === 's' ? today : 1; return { state: sanitizeState(st, today), id };
+    }
     need(action === 'done', 'unknown action');
     need(!it.x, 'it’s done already');
-    if (!it.r) { it.x = today; return { state: sanitizeState(st, today), id }; }
-    const copy = Object.assign({}, it, { id: freshId(`done|${id}|${it.d}|${today}`), x: today }); delete copy.r; delete copy.a;
-    it.d = nextDate(it.d, it.r, today, it.a); st.i.push(copy);
+    if (o.out != null) { need(it.m, 'that’s no appointment'); need(own(OUTS, String(o.out)), 'say how it went'); }
+    if (!it.r) { it.x = today; if (o.out) it.o = String(o.out); return { state: sanitizeState(st, today), id }; }
+    const copy = Object.assign({}, it, { id: freshId(`done|${id}|${it.d}|${today}`), x: today }); delete copy.r; delete copy.a; if (o.out) copy.o = String(o.out);
+    delete it.s; delete it.k; it.d = nextDate(it.d, it.r, today, it.a); st.i.push(copy);
     return { state: sanitizeState(st, today), id, copy: copy.id, next: it.d };
   }
 
   /**
-   * The list for the page and the Agenda. names: every client's name on the statements. opts: { today }.
+   * The list for the page and the Agenda. names: every client's name on the statements. opts: { today, people: { q12: { name, phone } } }
+   * (prospects and Turning 65 people, by id). An appointment has appt: { how, how_label, where, asked, sure, said, text, missed }.
    * items: open, soonest first (one with a time before one without on the same day); done: the latest first.
    */
   function buildTodos(state, names, opts) {
     const today = opts && validDate(opts.today) ? opts.today : todayISO();
-    const st = sanitizeState(state, today), by = new Map();
+    const st = sanitizeState(state, today), by = new Map(), ppl = isObj(opts && opts.people) ? opts.people : {}, words = st.t || {};
     for (const n of names || []) if (n) by.set(clientId(n), n);
     const view = it => {
-      const client = it.c ? by.get(it.c) || null : null, name = client ? plainName(client) : '', days = daysBetween(today, it.d);
+      const client = it.c ? by.get(it.c) || null : null, who = !client && it.p && own(ppl, it.p) ? ppl[it.p] : null, name = client ? plainName(client) : who ? who.name : '', days = daysBetween(today, it.d);
+      const x = { first: cap(client ? nameParts(client).first || name.split(' ')[0] : name.split(' ')[0] || ''), date: it.d, time: it.h, how: it.m, where: it.w };
+      const appt = it.m ? { how: it.m, how_label: HOWS[it.m], where: it.w || '', asked: it.s || null, sure: it.k === 1, out: it.o || null, said: it.k === 1 ? 'Confirmed' : it.s ? 'Text sent' : 'Not confirmed',
+        text: apptText('confirm', x, words.confirm, today), missed: apptText('missed', x, words.missed, today) } : null;
       return { id: it.id, title: titleOf(it.t, name), text: it.t, date: it.d, time: it.h || null, time_fmt: it.h ? fmtTime(it.h) : '', repeat: it.r || null, repeat_label: repeatLabel(it.r),
-        cid: it.c || null, client, name, days, late: !it.x && days < 0, done: it.x || null, raw: it };
+        cid: it.c || null, pid: it.p || null, client, name, phone: who && who.phone || '', appt, days, offer: it.f && !it.x ? { times: it.f.map(f => ({ at: f, date: f.slice(0, 10), time: f.slice(11), label: `${fmtDay(f.slice(0, 10), today)}, ${fmtTime(f.slice(11))}` })) } : null, late: !it.x && days < 0, done: it.x || null, raw: it };
     };
     const open = st.i.filter(x => !x.x).map(view), done = st.i.filter(x => x.x).map(view);
     const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
     open.sort((a, b) => cmp(a.date, b.date) || cmp(a.time || '99', b.time || '99') || cmp(a.title, b.title));
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
-    return { today, items: open, done: done.slice(0, HOME_DONE), notes,
+    const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
+    return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign({}, WORDING, words), hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
   }
 
-  return { parseQuick, findClient, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
+  /** The day and time of each person's next open appointment, by a client's, a prospect's or a Turning 65 person's id. */
+  function apptDays(state, today) {
+    const out = {};
+    for (const it of sanitizeState(state, today).i) { const k = it.c || it.p; if (it.x || !it.m || !k) continue; const at = it.d + (it.h || '99'); if (!own(out, k) || at < out[k].date + (out[k].time || '99')) out[k] = { date: it.d, time: it.h || null, id: it.id }; }
+    return out;
+  }
+  /** When to remind of one with a time: at its time, an appointment an hour before. { d, h } or null. */
+  function remindAt(it) {
+    if (!it || !it.h) return null; if (!it.m) return { d: it.d, h: it.h };
+    const n = Number(it.h.slice(0, 2)) * 60 + Number(it.h.slice(3)) - APPT_AHEAD, d = n < 0 ? addDays(it.d, -1) : it.d, q = (n + 1440) % 1440;
+    return { d, h: `${pad(Math.floor(q / 60))}:${pad(q % 60)}` };
+  }
+
+  return { parseQuick, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
     TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS };
 });

@@ -16,14 +16,14 @@ const { buildReady } = require('./ready.js');
 const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
 const { buildProspects } = require('./prospects.js');
-const { buildTodos } = require('./todos.js');
+const { buildTodos, apptDays } = require('./todos.js');
 const { buildSoa } = require('./soa.js');
-const { buildCosts } = require('./costs.js');
+const { buildCosts, together } = require('./costs.js');
 const { buildNewClients } = require('./newclients.js');
 const { buildLists } = require('./lists.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
 const { buildTouch, clientId: touchId, plainName, firstName } = require('./touch.js');
-const { buildAgenda, estTaxRows } = require('./agenda.js');
+const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
 const { buildPlan } = require('./plan.js');
 // The day here, not in UTC (which is already tomorrow on a US evening).
@@ -2683,7 +2683,7 @@ function buildSummary(allRecords, config) {
   // Prospects (prospects.js, the same file as HiStak's): the people who aren't clients yet, from the list the agent
   // keeps; a won prospect is matched to the client once their policy is on a statement. The next steps due (and a win
   // with no policy a month on) join the call list after the 90-day window and the review calls.
-  summary.prospects = buildProspects((config.profile || {}).prospects, pols, { today: config.today, asOf: latestDate, t65: summary.t65,
+  summary.prospects = buildProspects((config.profile || {}).prospects, pols, { today: config.today, asOf: latestDate, t65: summary.t65, appts: apptDays((config.profile || {}).todos, config.today),
     referred: ((config.profile || {}).referrals || {}).by, fu: (config.profile || {}).followups });
   if (summary.prospects.followups.length) {
     const cut = followups.items.findIndex(it => it.kind !== 'ma_window' && it.kind !== 'review');
@@ -2720,7 +2720,9 @@ function buildSummary(allRecords, config) {
   // To-dos (todos.js, the same file as HiStak's): the agent's own list, each for a client by a coded id or for no one, and
   // the note to know before calling a client.
   const today = config.today || localToday();
-  summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today });
+  // An appointment can be with a prospect or someone turning 65 too: their names and numbers, by their own ids.
+  const people = {}; for (const p of [...summary.prospects.people, ...summary.t65.people]) people[p.id] = { name: p.name, phone: p.phone || '' };
+  summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today, people });
   // Drives and costs (costs.js, the same file as HiStak's): the log of what the work costs, with each year's miles, their
   // worth at the IRS rate of their day, and what of it is deductible. A year with a log can be picked on Expenses.
   summary.costs = buildCosts((config.profile || {}).costs, new Set(pols.map(p => p.client)), { today });
@@ -2740,7 +2742,8 @@ function buildSummary(allRecords, config) {
   // calendar) on one list by day, the late ones first. Built last: it reads the sections above.
   const estPaid = (((config.profile || {}).tax || {}).est_paid) || {};
   const isPaid = (y, q) => { const v = (estPaid[y] || {})[q]; return v != null && v !== '' && isFinite(Number(v)); };   // a payment typed in, $0 too (nothing owed), as Taxes reads it
-  summary.agenda = buildAgenda(summary, { today, tax: estTaxRows(today, isPaid, irsDueDate) });
+  const lastYear = Number(today.slice(0, 4)) - 1, helpers = (together((summary.expenses.config || {})[lastYear] || {}, summary.costs.years[lastYear]).rows.find(x => x.k === 'staff') || {}).amount;
+  summary.agenda = buildAgenda(summary, { today, tax: estTaxRows(today, isPaid, irsDueDate), forms: taxForms(today, summary.tax_years, (((config.profile || {}).tax || {}).form1099), helpers, irsDueDate) });
   return summary;
 }
 // profile.onboarding, tidied: { hidden, skipped: [the optional steps skipped] }. What /api/profile saves too.

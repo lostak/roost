@@ -42,7 +42,7 @@ for (const f of ['index.html', 'app.js']) { const at = path.join(__dirname, '..'
       const [ask] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-co="pdf"]')]); await ask.setFiles(pdf(await print([bill]))); await done();
       const got = await says(); eq(got.slice(0, 3).concat(got[4]), ['Dialer Demo', '89', d, 'Read from the PDF. Is it right?'].map((x, i) => i === 1 ? got[1] : x), `${at}: place, day`); eq(Number(got[1]), 89, `${at}: and the total`);
       ok(!asked.some(u => /ocr-7/.test(u)), `${at}: its words are in the file, so nothing had to be made out from a picture`); eq(out, [], `${at}: nothing went anywhere to read it`);
-      ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), `${at}: it fits`);
+      ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }), `${at}: it fits`);
       if (process.env.SHOT) await p.screenshot({ path: path.join(process.env.SHOT, `receiptpdf-${w}.png`) });
       // the picture kept is the page itself: letter paper, print on white
       const pic = await p.evaluate(async () => { const e = new Image(); e.src = CO.photo.url; await e.decode(); const i = await createImageBitmap(e), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const a = x.getImageData(0, 0, i.width, i.height).data; let dark = 0; for (let k = 0; k < a.length; k += 4) if (a[k] < 100) dark++; return [i.width / i.height, dark, a[0]]; });

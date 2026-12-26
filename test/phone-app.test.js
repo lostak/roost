@@ -57,6 +57,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'roost-phone-'));
   const phoneFile = path.join(tmp, 'android.html');
   fs.writeFileSync(phoneFile, buildAndroidPage(path.join(tmp, 'base.html'), true));
+  fs.copyFileSync(path.join(ROOT, 'leadread.js'), path.join(tmp, 'leadread.js'));   // it stands beside the page in the app
   let browser;
   try { browser = await chromium.launch(); } catch (e) { skip('no browser for Playwright: ' + String(e.message).split('\n')[0]); }
   let n = 0;
@@ -86,6 +87,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
       window.__saved = []; window.__missing = [];
       const cb = (id, v) => setTimeout(() => window.__roostCb(id, v), 20);
       window.RoostAndroid = {
+        sharedStatements: () => '[]', waitingStatements: () => 0, hasPicture: () => false, hasWords: () => false,
         version: () => '2.9.9', load: () => '{}', save: () => {},
         fetchDesktopSync: id => cb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: '2026-12-01T15:00:00Z', host: 'desktop' })),
         readDesktopSync: () => b64, syncFileInfo: () => 'null', readSyncFile: () => '', clearSyncFile: () => {}, pickSyncFile: id => cb(id, 'null'),
@@ -141,6 +143,11 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     await phone.evaluate(async () => { await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'add', text: 'Order dental cards', date: isoToday(), time: '14:30' }) }); agRefresh(); }); await phone.waitForTimeout(900);
     const mine = (await day()).find(i => i.title === 'Order dental cards'); ok(mine && mine.time === '2:30 PM' && mine.kind === 'todo' && mine.task, 'a new to-do is on it, with its time');
     const open = async w => { await phone.evaluate(x => { window.__want = x; window.__roostOpen(); }, w); await phone.waitForTimeout(700); return phone.evaluate(() => ({ view: document.querySelector('.view.active').id, box: (document.getElementById('tdIn') || {}).value, focus: document.activeElement.id })); };
+    // a message shared to Roost: on Prospects to check, handed over once
+    const lead = await phone.evaluate(async () => { let w = 'Name: Zo\u00eb Sample\nPhone: 303-555-0142'; 
+      RoostAndroid.hasWords = () => !!w; RoostAndroid.takeWords = () => { const b = btoa(String.fromCharCode(...new TextEncoder().encode(w))); w = ''; return b; }; window.__want = 'lead'; window.__roostOpen();
+      for (let i = 0; i < 60 && !document.querySelector('.ld-row'); i++) await new Promise(r => setTimeout(r, 100)); const r = document.querySelector('.ld-row'), out = [document.querySelector('.view.active').id, r && r.querySelector('.ld-name').value, r && r.querySelector('.ld-tel').value, w, pqData().people.length]; ldClose(); return out; });
+    ok(JSON.stringify(lead) === JSON.stringify(['view-prospects', 'Zo\u00eb Sample', '(303) 555-0142', '', 0]), `a message shared to Roost is on Prospects to check (${lead})`);
     const rowTap = await open(mine.id); ok(rowTap.box === 'Order dental cards', 'a tap on a row opens that to-do');
     const fresh = await open('new'); ok(fresh.box === '' && fresh.focus === 'tdIn' && fresh.view === 'view-agenda', 'the + opens a new to-do, ready to type');
     await phone.fill('#tdIn', 'half a thought'); const stay = await open('calls'); ok(stay.box === 'half a thought', 'something half written is not taken away'); await phone.evaluate(() => tdClose());

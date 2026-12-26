@@ -65,7 +65,7 @@ const PAPER = {
       eq(await says(), [name, sum, d, kind, 'Read from the photo. Is it right?'], `${at}: tilted, half in the shade: place, total, day and kind`);
       eq(out, [], `${at}: nothing went anywhere to read it`);
       if (process.env.SHOT) await p.screenshot({ path: path.join(process.env.SHOT, `receiptread-${w}.png`) });
-      ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), `${at}: it fits`);
+      ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }), `${at}: it fits`);
       await p.click('#coForm .td-save'); await p.waitForFunction(() => !document.getElementById('coBg'));
       eq(await p.evaluate(() => { const x = coData().items[0]; return [x.t, x.a, x.d, x.g, x.r, !!x.f]; }), [name, 32.54, d, kind, 1, true], `${at}: logged as read, with its photo`);
 
