@@ -11,7 +11,8 @@
 // with code 75: run.ps1 starts it again on the new code, seconds later. A version that fails is left alone for six
 // hours or until main moves on, and the phone keeps getting its data from the one that works.
 //
-// It reads and writes nothing but the clone, the trial folder and status.json (no client data in any of them).
+// It reads and writes nothing but the clone, the trial folder, status.json and a pointer to its data folder (no client
+// data in any of them). What the phone sends goes into data\config.json, by server.js (takePhoneSettings).
 const fs = require('fs');
 const path = require('path');
 const http = require('http');
@@ -100,10 +101,31 @@ async function check({ code, home, trialDir, port, refused, wait }) {
 const stillRefused = (st, now) => st && st.refused && now - Date.parse(st.refused_at) < 360 * MIN ? st.refused : null;
 const nextLook = (state) => state === 'offline' || state === 'stuck' ? 2 * MIN : 30 * MIN;
 
-function main() {
+// Roost's window on this computer looks here for its folder when it has none of its own yet (desktop/main.js): then it
+// opens with the statements, and with everything logged on the phone.
+const pointerFile = () => process.env.ROOST_POINTER || path.join(require('os').homedir(), '.roost', 'home.json');
+function leaveWord(home, file = pointerFile()) {
+  const text = JSON.stringify({ home }) + '\n';
+  try { if (fs.readFileSync(file, 'utf8') === text) return; } catch { /* the first time */ }
+  try { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); } catch { /* the window asks instead */ }
+}
+// The scheduled task can end up running twice (Dec 25 2026: two copies, one failing over the other's git). One serves the
+// phone and looks for updates; the other waits here in case that one stops.
+const taken = (port) => new Promise((resolve) => {
+  const s = net.connect({ host: '127.0.0.1', port }); s.setTimeout(3000, () => { s.destroy(); resolve(true); });
+  s.on('connect', () => { s.destroy(); resolve(true); }); s.on('error', () => resolve(false));
+});
+async function myTurn(port, { every = MIN, log = console.log } = {}) {
+  let said = false;
+  while (await taken(port)) { if (!said) { said = true; log(`Another copy already answers the phone on port ${port}; waiting in case it stops`); } await sleep(every); }
+}
+
+async function main() {
   const code = path.join(__dirname, '..'), root = path.join(code, '..');
   const home = process.env.ROOST_HOME ? path.resolve(process.env.ROOST_HOME) : path.join(root, 'data');
   Object.assign(process.env, { ROOST_HOME: home, PORT: process.env.PORT || '5031', ROOST_TAILNET_ONLY: '1', ROOST_HOST: '127.0.0.1' });
+  await myTurn(Number(process.env.PORT));
+  leaveWord(home);
   require('../server.js');
   const file = path.join(root, 'status.json');
   let st = null, last = '';
@@ -125,5 +147,5 @@ function main() {
   setTimeout(look, 15e3);   // first the phone, then the updates
 }
 
-module.exports = { check, trial, statements, nextLook, stillRefused, RESTART };
+module.exports = { myTurn, taken, leaveWord, check, trial, statements, nextLook, stillRefused, RESTART };
 if (require.main === module) main();

@@ -85,9 +85,14 @@
   // ---------- "Google Drive" sync via the Android file picker ----------
   var cbs = {}, cbN = 0;
   window.__roostCb = function (id, result) { var f = cbs[id]; delete cbs[id]; if (f) f(result); };
-  function nativeAsync(method) {
-    return new Promise(function (resolve) { var id = 'c' + (++cbN); cbs[id] = resolve; B[method](id); });
+  function nativeAsync(method, arg) {
+    return new Promise(function (resolve) { var id = 'c' + (++cbN); cbs[id] = resolve; if (arg === undefined) B[method](id); else B[method](id, arg); });
   }
+  // This phone's changes, to Roost on the desktop: { status, answer } or { error } (mobile-runtime.js sends them).
+  if (B.sendDesktop) AInfo.send = async function (o) {
+    try { var r = JSON.parse(await nativeAsync('sendDesktop', JSON.stringify(o))); if (r.answer) { try { r.answer = JSON.parse(r.answer); } catch (e) { r.answer = {}; } } return r; }
+    catch (e) { return { error: 'couldn’t reach the desktop' }; }
+  };
   var mcp = {
     callTool: async function (server, tool, args) {
       if (server !== 'Google Drive') throw { code: 'server_not_connected', message: server + ' isn’t available in the Android app' };

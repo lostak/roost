@@ -21,6 +21,7 @@ const trialDir = path.join(root, 'trial');
 const git = (dir, ...a) => execFileSync('git', ['-C', dir, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 const release = (file, text, m) => { fs.writeFileSync(path.join(origin, file), text); git(origin, 'add', '-A'); git(origin, 'commit', '-qm', m); return git(origin, 'rev-parse', 'HEAD'); };
 const PORT = 5920 + Math.floor(Math.random() * 60);
+const POINTER = path.join(tmp, 'pointer', 'home.json');
 
 (async () => {
   let live;
@@ -44,7 +45,7 @@ const PORT = 5920 + Math.floor(Math.random() * 60);
     execFileSync('git', ['clone', '-q', origin, code], { stdio: 'ignore' });
 
     const run = () => new Promise((resolve) => {
-      live = spawn(process.execPath, [path.join(code, 'phonesync', 'host.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT) }, stdio: 'ignore' });
+      live = spawn(process.execPath, [path.join(code, 'phonesync', 'host.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_POINTER: POINTER }, stdio: 'ignore' });
       (async () => { for (let i = 0; i < 100; i++) { const n = await host.statements(PORT, 'owner@example.com', 5000); if (n !== null) return resolve(n); await new Promise(r => setTimeout(r, 100)); } resolve(null); })();
     });
     const stop = () => new Promise((r) => { live.on('exit', r); live.kill(); });
@@ -101,6 +102,15 @@ const PORT = 5920 + Math.floor(Math.random() * 60);
     const st = JSON.parse(fs.readFileSync(path.join(root, 'status.json'), 'utf8'));
     eq([st.state, st.commit, st.statements], ['updated', v6, 2], 'status.json says so');
     eq(await run(), 2, 'started again: the phone gets both statements');
+
+    // Roost's window on this computer finds the folder it syncs with
+    eq(JSON.parse(fs.readFileSync(POINTER, 'utf8')), { home }, 'a pointer to the data folder, for the window');
+    ok(/JSON\.parse\(fs\.readFileSync\(process\.env\.ROOST_POINTER \|\| path\.join\(h, "\.roost", "home\.json"\)/.test(fs.readFileSync(path.join(REPO, 'desktop', 'main.js'), 'utf8')), 'desktop/main.js looks there');
+
+    // started twice: the second waits and looks for no updates, and takes over when the first stops
+    { const said = []; let mine = false; const turn = host.myTurn(PORT, { every: 40, log: t => said.push(t) }).then(() => { mine = true; });
+      await new Promise(r => setTimeout(r, 200)); eq([mine, said.length], [false, 1], 'the second copy waits, and says so once');
+      await stop(); await turn; ok(mine, 'and takes over when the first one is gone'); }
 
     // run.ps1 starts this file, and starts it again at once after an update
     const ps = fs.readFileSync(path.join(REPO, 'phonesync', 'run.ps1'), 'utf8');

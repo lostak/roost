@@ -48,7 +48,9 @@ function guessRoostFolder() {
     path.join(h, "Documents", "Commissions", "roost"),
     path.join(h, "Documents", "Roost", "roost"),
   ].filter(Boolean);
-  return c.find(isRoostFolder) || null;
+  // the folder the phone syncs with on this computer (phonesync/host.js): the same statements, and what's logged on the phone
+  try { c.push(JSON.parse(fs.readFileSync(process.env.ROOST_POINTER || path.join(h, ".roost", "home.json"), "utf8")).home); } catch { /* no phone sync here */ }
+  return c.filter(d => typeof d === "string").find(isRoostFolder) || null;
 }
 // Roost keeps its own files (config, cache) in the "roost" folder and statements beside it in ../Statements.
 async function chooseRoostFolder(parent, firstRun) {

@@ -64,6 +64,8 @@ const ROOST_ONLY = {
   'secrets': 'private settings in .env on this computer',
   'settingsfile': 'config.json on this computer: daily copies, and what to do when it is damaged (HiStak keeps settings in its database: test/dailycopy.test.js)',
   'tailnet': 'desktop <-> phone sync over the tailnet',
+  'settingsmerge': 'desktop <-> phone sync: two copies of the settings put together (HiStak has one, on its server)',
+  'phone-twoway': 'desktop <-> phone sync over the tailnet, both ways',
   'vendor': 'Chart.js and the fonts vendored for the local page and the phone builds (HiStak: SRI in test/hardening.test.js)',
 };
 const HISTAK_ONLY = {

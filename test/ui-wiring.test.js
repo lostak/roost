@@ -146,6 +146,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.strictEqual(t({ state: 'syncing', from: 'desktop' }), 'Syncing from desktop…'); n++;
   assert.strictEqual(t({ state: 'local', count: 12 }), '12 statements on this device', 'PDFs added on the phone only'); n++;
   assert.ok(/^Synced from desktop · 3 statements · [A-Z][a-z]{2} \d+$/.test(t({ state: 'ok', from: 'desktop', count: 3, at: ago(60 * 24 * 30) })), 'old syncs show a date'); n++;
+  assert.strictEqual(t({ state: 'ok', from: 'desktop', count: 3, at: new Date(NOW - 5 * 60000).toISOString(), waiting: true }), 'Your changes go to the desktop when it answers \u00b7 synced 5 min ago', 'something logged on the phone is waiting'); n++;
+  assert.ok(/^Desktop not reachable \u00b7 your changes are kept here/.test(t({ state: 'unreachable', count: 3, waiting: true })), 'and with the desktop away'); n++;
   for (const s of [undefined, null, {}, { state: 'nonsense' }, { state: 'local', count: 0 }]) { assert.strictEqual(sourceText(s, NOW), null, 'no chip for ' + JSON.stringify(s)); n++; }
   assert.deepStrictEqual(Object.fromEntries(['ok', 'fallback', 'unreachable', 'error', 'syncing'].map(st => [st, sourceText({ state: st, count: 1 }, NOW).tone])),
     { ok: 'ok', fallback: 'warn', unreachable: 'warn', error: 'bad', syncing: 'busy' }, 'each state has a tone'); n++;

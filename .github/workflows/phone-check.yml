@@ -32,10 +32,14 @@ jobs:
         working-directory: android
         run: |
           mkdir -p ../qa/apks
+          export ROOST_CHECK_SYNC_URL=http://127.0.0.1:47813/roost
           for v in new:900000 old:1; do
             ROOST_VERSION_CODE=${v##*:} ROOST_VERSION_NAME="check-${v%%:*}" gradle --no-daemon -q :app:assembleDebug
             cp app/build/outputs/apk/debug/app-debug.apk ../qa/apks/${v%%:*}.apk
           done
+          # what phones get: the same code as android.yml builds it, over the check build
+          ROOST_VERSION_CODE=900001 ROOST_VERSION_NAME=check-ship gradle --no-daemon -q :app:assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../qa/apks/ship.apk
       - run: |
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-audit --no-fund playwright@1.63.0
           sudo apt-get install -yq imagemagick >/dev/null
@@ -61,5 +65,5 @@ jobs:
           rm -f sheet-*.jpg; montage -label '%t' [0-9a-km-moprstuz]*.png -resize 360x -tile 7x -geometry +6+6 -quality 60 sheet-a.jpg || true
           montage -label '%t' v-*.png -resize 300x -tile 8x3 -geometry +5+5 -quality 55 sheet-v.jpg || true
           montage -label '%t' w-*.png -resize 260x -tile 9x -geometry +5+5 -quality 55 sheet-w.jpg || true
-          montage -label '%t' l-*.png n-*.png q-*.png -resize 420x -tile 6x -geometry +6+6 -quality 62 sheet-new.jpg || true
+          montage -label '%t' l-*.png n-*.png q-*.png y-*.png -resize 420x -tile 6x -geometry +6+6 -quality 62 sheet-new.jpg || true
           for f in sheet-*.jpg; do echo "-----BEGIN $f-----"; base64 -w 200 "$f"; echo "-----END $f-----"; done

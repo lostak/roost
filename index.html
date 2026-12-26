@@ -5655,9 +5655,10 @@ function sourceText(s,now){
   const j=a=>a.filter(Boolean).join(' \u00b7 ');
   switch(s.state){
     case 'syncing': return {tone:'busy',text:'Syncing from '+name+'\u2026'};
-    case 'ok': return {tone:'ok',text:j(['Synced from '+name,cnt,ago])};
+    // waiting: something logged on this phone hasn't reached the desktop yet
+    case 'ok': return s.waiting?{tone:'warn',text:j(['Your changes go to the desktop when it answers',ago&&'synced '+ago])}:{tone:'ok',text:j(['Synced from '+name,cnt,ago])};
     case 'fallback': return {tone:'warn',text:j(['Desktop not reachable, using last file',cnt,made&&'file from '+made])};
-    case 'unreachable': return {tone:'warn',text:j(['Desktop not reachable',last||(n?'showing saved data':'nothing synced yet'),cnt])};
+    case 'unreachable': return {tone:'warn',text:j(['Desktop not reachable',s.waiting&&'your changes are kept here',last||(n?'showing saved data':'nothing synced yet'),cnt])};
     case 'error': return {tone:'bad',text:j(['Sync didn\u2019t finish',last,cnt])};
     case 'local': return n?{tone:'idle',text:cnt+' on this device'}:null;
   }

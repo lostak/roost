@@ -29,7 +29,13 @@ android {
         }
     }
     buildTypes {
-        debug { signingConfig = signingConfigs.getByName("roost") }
+        // Phones get the release build: a debuggable app lets a computer it's plugged into read its files (client names),
+        // and runs slower. Same key, so it installs over the debug builds from before Dec 26 2026. The debug build is for
+        // .github/workflows/phone-check.yml, where "the desktop" is the computer the test phone hangs on.
+        debug {
+            signingConfig = signingConfigs.getByName("roost")
+            System.getenv("ROOST_CHECK_SYNC_URL")?.let { buildConfigField("String", "DESKTOP_SYNC_URLS", "\"$it\"") }
+        }
         release { isMinifyEnabled = false; signingConfig = signingConfigs.getByName("roost") }
     }
     compileOptions {
@@ -38,6 +44,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { buildConfig = true }
+    lint { checkReleaseBuilds = false }   // the repo's own tests check it; lint would only slow each build
 }
 
 dependencies {
