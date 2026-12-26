@@ -22,7 +22,8 @@ const adbOnce = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT })
 const adb = (...a) => { try { return adbOnce(...a); } catch (e) {
   if (!/device offline|device '[^']*' not found|no devices/.test(String(e.stderr))) throw e;
   console.log('the line to the test phone dropped; waiting for it'); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); return adbOnce(...a); } };
-const sh = c => adb('shell', c);
+// 'am start -W' waits until the page is drawn, now and then for ever: a minute is enough, and what follows looks for itself
+const sh = c => adb('shell', c.startsWith('am start -W ') ? `timeout 60 ${c} || true` : c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit(1); }, 28 * 60000).unref();
 let n = 0, bad = 0;
@@ -474,6 +475,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     // what a source pays back: a cost typed on Prospects lands on its source by its own words
     await tap('#spCard [data-co="new"]'); await until(() => page.evaluate(() => !!document.getElementById('coIn')), 10000); await tap('#coIn'); type('Facebook ads 200'); await wait(1200); shot('y-S1-box'); ok(await page.evaluate(() => document.getElementById('coSrc').value === 'online' && !document.getElementById('coSrcL').hidden), 'a cost\'s words say which source it was for'); if (keyboard()) { sh('input keyevent 111'); await wait(900); }
     await tap('#coForm .td-save'); ok(await until(() => page.evaluate(() => /Website or online[\s\S]*1 came in[\s\S]*\$200 spent/.test((document.querySelector('.sp-row') || { innerText: '' }).innerText)), 20000), 'and its source shows what was spent and who came'); await page.evaluate(() => document.getElementById('spCard').scrollIntoView({ block: 'center' })); await wait(900); shot('y-S2-card');
+    // Search answers about his own work, typed on the phone's keyboard
+    await page.evaluate(() => openCmdk()); await tap('#cmdkInput'); type('how much did i spend on marketing this year'); ok(await until(() => page.evaluate(() => { const c = document.querySelector('.ask-card'); return !!c && Number(c.querySelector('.ask-head').textContent.replace(/[$,]/g, '')) >= 200 && /Marketing/.test(c.innerText); }), 20000), 'Search says what was spent on marketing'); await wait(900); shot('y-S3-ask'); if (keyboard()) { sh('input keyevent 111'); await wait(600); } await page.evaluate(() => closeCmdk()); await wait(400);
     await page.evaluate(async () => { const c = coData().items.find(x => x.a === 200 && x.g === 'marketing'); if (c) await coPost({ action: 'delete', id: c.id }, ''); await tdPost({ action: 'me' }, ''); });
     await page.evaluate(async () => { mtClose(); await pqPost({ action: 'delete', ids: pqData().people.map(p => p.id) }, ''); for (const x of [...tdData().items.filter(t => t.pid), ...tdData().done]) await tdPost({ action: 'delete', id: x.id }, ''); }); }
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
