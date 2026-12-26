@@ -22,6 +22,7 @@ import android.provider.OpenableColumns
 import android.util.Base64
 import android.view.ViewGroup
 import android.webkit.JavascriptInterface
+import android.webkit.MimeTypeMap
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -65,7 +66,9 @@ class MainActivity : AppCompatActivity() {
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         // the camera writes into the file it was given and says nothing more; a picked file comes back by name
         val shot = shotFile().takeIf { r.resultCode == RESULT_OK && r.data?.data == null && r.data?.clipData == null && it.length() > 0 }?.let { arrayOf(shotUri()) }
-        fileCallback?.onReceiveValue(shot ?: WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        // where several can be picked they come back as a list, even a single one; WebView's own parseResult reads only the one by name
+        val many = r.data?.clipData?.takeIf { r.resultCode == RESULT_OK }?.let { c -> (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } }?.takeIf { it.isNotEmpty() }?.toTypedArray()
+        fileCallback?.onReceiveValue(shot ?: many ?: WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
         fileCallback = null
     }
     private fun typeInPage(tries: Int) {
@@ -79,7 +82,7 @@ class MainActivity : AppCompatActivity() {
     private fun withCamera(pick: Intent): Intent = try {
         shotFile().delete(); val to = shotUri()
         val cam = Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, to).addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION).apply { clipData = android.content.ClipData.newRawUri("", to) }
-        if (cam.resolveActivity(packageManager) == null) pick else Intent.createChooser(pick, "The receipt").putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam))
+        if (cam.resolveActivity(packageManager) == null) pick else Intent.createChooser(pick, "Take or pick a picture").putExtra(Intent.EXTRA_INITIAL_INTENTS, arrayOf(cam))
     } catch (_: Exception) { pick }
     private var contactsCb: String? = null
     @Volatile private var contacts = "[]"
@@ -147,7 +150,8 @@ class MainActivity : AppCompatActivity() {
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 fileCallback?.onReceiveValue(null)
                 fileCallback = cb
-                return try { pickFiles.launch(params.createIntent().apply { putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) }.let { if (params.acceptTypes.any { t -> t.startsWith("image/") }) withCamera(it) else it }); true }
+                return try { pickFiles.launch(params.createIntent().apply { putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
+                    val kinds = FileKinds.of(params.acceptTypes) { MimeTypeMap.getSingleton().getMimeTypeFromExtension(it) }; type = kinds.singleOrNull() ?: "*/*"; if (kinds.size > 1) putExtra(Intent.EXTRA_MIME_TYPES, kinds.toTypedArray()) }.let { if (params.acceptTypes.any { t -> t.startsWith("image/") }) withCamera(it) else it }); true }
                 catch (e: Exception) { fileCallback = null; false }
             }
             // window.open: the year-end report writes into a blank window; real links go to the browser.
