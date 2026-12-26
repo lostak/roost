@@ -15112,7 +15112,7 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday()}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5)}):null; }
 function askWhere(a){
   if(a.client) return 'Client';
   const l=a.view&&document.querySelector('#nav a[data-view="'+a.view+'"]'); if(!l) return '';

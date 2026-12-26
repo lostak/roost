@@ -61,6 +61,43 @@ const T = '2026-03-20', Q = q => A.ask(q, BOOK, { today: T });
 const is = (q, head, value, more) => { const r = Q(q); ok(r && r.kind !== 'unsure', `answered: ${q} (${r && r.words})`); eq(r.head, head, q); if (value !== undefined) eq(r.value, value, q + ' (value)'); for (const k in more || {}) eq(r[k], more[k], `${q} (${k})`); return r; };
 const row = (r, l) => (r.rows.find(x => x.l === l) || {}).v;
 
+// ---- the agent's own work: costs, miles, prospects, appointments (added up by hand; today is Friday, March 20, 2026) ----
+{
+  const Costs = require('../costs.js'), Todos = require('../todos.js'), it = (d, a, g, t, o) => Object.assign({ d, a, g, t }, o), dr = (d, m, t) => ({ d, m, t });
+  const items = [it('2026-01-10', 340.5, 'marketing', 'Postcards'), it('2026-03-02', 200, 'leads', 'Facebook leads'), it('2026-03-05', 38.5, 'meals', 'Lunch'), it('2026-03-06', 45, 'gas', 'Gas'), it('2025-12-10', 100, 'leads', 'Facebook leads'), it('2026-02-01', 60, 'phone', 'Phone bill'),
+    dr('2026-03-03', 10.5, 'the bank'), dr('2026-02-03', 20, 'Alice'), dr('2025-11-03', 7, 'Bo')];
+  const costs = Costs.buildCosts({ items: Object.fromEntries(items.map((x, i) => ['k' + (i + 1), x])) }, [], { today: T });
+  const pr = (name, src, stage, added, o) => Object.assign({ id: 'q' + name, name, src, stage, stage_label: { new: 'New', contacted: 'Contacted', won: 'Won', lost: 'Lost' }[stage], open: stage === 'new' || stage === 'contacted', added }, o);
+  const people = [pr('Ann New', 'online', 'new', '2026-03-10', { to_call: true }), pr('Bo Talk', 'mail', 'contacted', '2026-02-10'), pr('Cy Won', 'online', 'won', '2026-01-05', { closed: '2026-03-04', client: 'LEE, ANN', made: 900 }), pr('Di Won', 'mail', 'won', '2025-12-20', { closed: '2026-01-20', client: 'LEE, BO', made: 1200.25 }), pr('Ed Lost', 'mail', 'lost', '2026-01-08', { closed: '2026-02-02' })];
+  let st = null; const add = (text, cid, date, time, how, o) => { st = Todos.applyAction(st, Object.assign({ action: 'add', text, date, time, how }, cid ? { cid } : {}, o), T).state; };
+  add('Appointment with {c}', Todos.clientId('LEE, ANN'), '2026-03-20', '09:00', 'home'); add('Appointment with {c}', Todos.clientId("O'NEIL, PAT"), '2026-03-24', '14:00', 'place', { where: 'Blue Spruce Cafe' }); add('Appointment with {c}', Todos.clientId('LEE, ANN'), '2026-04-15', '10:30', 'phone'); add('Buy stamps', null, '2026-03-21');
+  const D = Object.assign({}, BOOK, { costs, expenses: { config: { 2026: { crm: 120 }, 2025: { leads: 50 } } }, prospects: { people }, todos: Todos.buildTodos(st, BOOK.clients.list.map(c => c.client), { today: T }) });
+  const W = (q, now) => A.ask(q, D, { today: T, now: now || '08:00' }), own = (q, head, value, more, now) => { const r = W(q, now); ok(r && r.kind !== 'unsure', `answered: ${q} (${r && r.words})`); eq([r.head, r.value], [head, value], q); for (const k in more || {}) eq(r[k], more[k], `${q} (${k})`); return r; };
+  // 340.50 + 200 + 38.50 + 60, and the 120 typed for the year; gas is in the mileage rate
+  let r = own('How much did I spend this year?', '$759.00', 759, { view: 'expenses', line: 'Costs this year so far', note: '$120.00 of it typed as a total for the year.', asks: true }); eq([row(r, 'Marketing'), row(r, 'Leads'), row(r, 'CRM / software')], ['$340.50', '$200.00', '$120.00'], 'by kind');
+  own('what did I spend this month', '$238.50', 238.5, { line: 'Costs in March 2026', note: 'Without the totals typed for all of 2026.' }); own('expenses in february', '$60.00', 60); own('how much did i spend on leads', '$200.00', 200); own('how much did i spend on leads last year', '$150.00', 150, { note: '$50.00 of it typed as a total for the year.' });
+  own('how much on gas this year', '$45.00', 45, { note: 'Already in the IRS rate per mile, so it isn’t added to your costs.' }); own('marketing costs this year', '$340.50', 340.5); own('spent on meals and marketing this year', '$379.00', 379); own('how much did i spend on my phone', '$60.00', 60);
+  own('how many miles did I drive this year', '30.5 miles', 30.5, { line: 'Driven for work this year so far' }); own('mileage in 2025', '7 miles', 7); r = own('how many miles this month', '10.5 miles', 10.5); eq([row(r, 'Drives'), row(r, 'Off your taxable income')], ['1', '$7.61'], '10.5 miles at 72.5 cents');
+  // half of the lunch, the drives (30.5 at 72.5 cents: 7.61 + 14.50), everything else whole
+  r = own('how much can I deduct this year', '$761.86', 761.86); eq(row(r, 'Meals'), '$19.25', 'half of a meal'); own('what can i write off', '$761.86', 761.86);
+  // two sales; 340.50 + 200 + 100 were for a source (postcards, Facebook)
+  own('what does a sale cost me', '$320.25', 320.25, { view: 'prospects' }); own('How much did a sale cost in 2026?', '$540.50', 540.5);
+  r = own('Which source paid the most?', 'Mailer', 1200.25); eq([row(r, 'Mailer'), row(r, 'Website or online')], ['$1,200.25 for $340.50', '$900.00 for $300.00'], 'each source'); own('what is my best lead source this year', 'Website or online', 900); own('where do my best clients come from', 'Mailer', 1200.25);
+  r = own('how many prospects do i have', '2 open prospects', 2, { line: '5 prospects in all' }); eq([row(r, 'New'), row(r, 'Contacted')], ['1', '1'], 'by stage'); own('how many leads came in this month', '1 prospect', 1); own('leads in january', '2 prospects', 2); own('which prospects should i call', '1 prospect', 1, { line: 'To call now' });
+  own('how many prospects did i win this year', '2 prospects', 2); own('prospects lost in february', '1 prospect', 1); own('what is my prospect win rate', '67%', 67); own('lead close rate last year', 'Not known yet', null);
+  // appointments: today's is over once its time has come
+  r = own('When is my next appointment?', 'Today, 9:00 AM', '2026-03-20', { line: 'Appointment with Ann Lee' }); eq([row(r, 'Where'), row(r, 'Confirmed')], ['At their home', 'Not asked yet'], 'where, and if they said yes');
+  r = own('when is my next appointment', 'Tue, Mar 24, 2:00 PM', '2026-03-24', {}, '09:30'); eq(row(r, 'Where'), 'At Blue Spruce Cafe', 'the place'); own('how many appointments do i have next week', '1 appointment', 1, { line: 'Next week' }); own('appointments today', '1 appointment', 1); own('who are my appointments with', '3 appointments', 3); own('do i have any meetings in april', '1 appointment', 1);
+  own('when is my appointment with pat oneil', 'Tue, Mar 24, 2:00 PM', '2026-03-24'); own('when is my appointment with june march', 'None', null); own('how many apointments this month', '2 appointments', 2);
+  // what it can't answer it doesn't
+  for (const q of ['how much did acme cost me', 'miles to alice', 'how much did i spend on zebras', 'how much did i spend next month', 'last appointment', 'compare my costs to last year', 'how many miles and how much did i spend', 'which prospects have dental', 'how much do my prospects pay', 'my average cost', 'deductible in march']) { const x = W(q); ok(x === null || x.kind === 'unsure', `not guessed: ${q} (${x && x.head})`); }
+  // a client called Miles, or Lead, is still a client
+  const M = Object.assign({}, D, { clients: { list: D.clients.list.concat({ client: 'STONE, MILES', policies: 1, advances: 50, residual: 5, chargebacks: 0, net: 55, detail: [pol('Bluebird', MS, 'Yes', '2026-01-03', 50, 5, 0)], history: [] }) } }), m = A.ask('how much did miles pay', M, { today: T }); eq([m.client, m.value], ['STONE, MILES', 55], 'a client called Miles');
+  eq(A.examples(D).slice(0, 3), ['How much did I make this year?', 'When is my next appointment?', 'How much did I spend this year?'], 'and offered to try'); for (const q of A.examples(D)) { const x = W(q); ok(x && x.kind !== 'unsure', 'a question to try has an answer: ' + q); }
+  for (const q of ['how much did i spend this year', 'how many miles did i drive', 'what can i write off']) { const x = A.ask(q, Object.assign({}, D, { costs: { items: [], years: {} }, expenses: {} }), { today: T }); eq([x.head, x.value], ['Nothing kept yet', null], 'no costs kept: ' + q); }
+  eq(A.examples(BOOK).length, 8, 'a book with none of that is asked what it was before');
+}
+
 // money: 1,000 + 400 new, 25.50*3 + 20*3 residual, -400 back, 50 bonus = 1,186.50 this year
 let r = is('How much did I make this year?', '$1,186.50', 1186.5, { view: 'overview', asks: true });
 eq([row(r, 'New business'), row(r, 'Residuals'), row(r, 'Chargebacks'), row(r, 'Bonuses and other'), r.note], ['$1,400.00', '$136.50', '-$400.00', '$50.00', '6 statements, Jan 7 to Mar 11, 2026.'], 'what it is made of, and what it was read from');

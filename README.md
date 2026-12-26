@@ -377,7 +377,9 @@ your machine.
   did Aetna pay me in June?", "Am I up or down from last year?", "Who got charged back this year?", "Which clients have no
   dental?", "When does Humana pay next?". Money by date, carrier and product; counts and names; best and worst; this year
   against the same weeks of last year; one client's pay, policies, phone and birthday; who is late; what the year is on track
-  for. It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
+  for. Your own work too: what you spent and on what, miles, what you can deduct, the next appointment,
+  prospects to call, your win rate, which source paid the most and what a sale costs you.
+  It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
 - **Medicare pay against the most CMS allows** — on Pay rates, what each carrier pays you on Medicare Advantage and Part D
