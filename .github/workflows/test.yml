@@ -50,6 +50,7 @@ jobs:
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer
       - run: node test/sources.test.js   # what each source of clients cost and paid back
+      - run: node test/card.test.js   # the agent's card as a code, and the name in the texts
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/viewsteps.test.js
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }

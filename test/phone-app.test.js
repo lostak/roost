@@ -58,6 +58,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
   const phoneFile = path.join(tmp, 'android.html');
   fs.writeFileSync(phoneFile, buildAndroidPage(path.join(tmp, 'base.html'), true));
   fs.copyFileSync(path.join(ROOT, 'leadread.js'), path.join(tmp, 'leadread.js'));   // it stands beside the page in the app
+  fs.copyFileSync(path.join(ROOT, 'card.js'), path.join(tmp, 'card.js'));
   let browser;
   try { browser = await chromium.launch(); } catch (e) { skip('no browser for Playwright: ' + String(e.message).split('\n')[0]); }
   let n = 0;

@@ -1229,6 +1229,13 @@ body.cm-on{overflow:hidden}
 }
 @media print{.view.active .ag-done{display:none}}
 #tdTitle:focus,#coTitle:focus{outline:none}
+/* my card */
+.me-card{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.me-card b{font-size:19px;margin-top:8px}.me-card span{color:var(--on-surface-var)}
+.me-code{width:min(280px,100%);aspect-ratio:1;background:#fff;color:#1a1c1c;border-radius:16px;overflow:hidden;display:grid;place-items:center}
+.me-code svg{display:block;width:100%;height:100%}.me-code p{padding:16px;margin:0}.me-how{text-align:center}
+.me-form{display:grid;gap:10px}.me-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var)}
+.me-form input{height:48px;width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2);color:var(--on-surface);font:inherit;font-size:16px}
 /* ==== to-dos: end ==== */
 /* ==== ask your book: begin (askbook.js; the same in Roost and HiStak) ==== */
 .cmdk-item.ask-card{flex-direction:column;align-items:stretch;gap:0;padding:14px;margin-bottom:4px;border:1px solid var(--glass-brd);background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -5198,7 +5205,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="mon-head">
           <h2 class="section">Prospects</h2>
           <div class="seg" id="pqShow" role="group" aria-label="Which prospects to show"><button type="button" data-k="open" class="on" aria-pressed="true">Open</button><button type="button" data-k="won" aria-pressed="false">Won</button><button type="button" data-k="lost" aria-pressed="false">Lost</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
-          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="prospects" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn tonal" id="pqNewBtn" type="button" data-act="new"><span aria-hidden="true">+</span> Prospect</button><button class="btn ghost" id="pqPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="pqCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="prospects" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn tonal" id="pqNewBtn" type="button" data-act="new"><span aria-hidden="true">+</span> Prospect</button><button class="btn ghost" type="button" data-mc="open">My card</button><button class="btn ghost" id="pqPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="pqCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Prospects</b><span id="pqPrintSub"></span></div>
         <p class="hint mon-lede">The people who aren&rsquo;t clients yet: a referral, someone turning 65, a name from a seminar, an inbound call. Keep where each came from, where they stand and the day of your next step; the steps that are due show on Home and in Follow-ups. When one is won, their policy is matched to them as soon as it&rsquo;s on a statement.</p>
@@ -15178,6 +15185,7 @@ function cmdkCommands(){
     {type:'action',label:'New appointment',ic:'&#9638;',run:()=>tdOpen({meet:true})},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
     {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#43;',run:()=>coOpen({})},
+    {type:'action',label:'My card: a code that saves your number on their phone',ic:'&#9638;',run:()=>mcOpen()},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
@@ -15551,7 +15559,7 @@ function tdClose(){
 // One change saved, then the lists that show it drawn again. Returns the answer, or null (said why in the box or a toast).
 async function tdPost(body,msg,undo){
   if(_tdBusy) return null; _tdBusy=true;
-  const say=m=>{ if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); };
+  const say=m=>{ if(MC) mcErr(m); else if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); };
   try{
     const r=await fetch('/api/todos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -15764,7 +15772,7 @@ function mtOffer(o){
   document.body.appendChild(bg); mtDraw(); document.getElementById('mtTitle').focus({preventScroll:true});
 }
 const mtSlot=at=>tdWhen(at.slice(0,10),at.slice(11));
-function mtOfferText(){ return Todos.apptText('offer',{first:(MT.offer.name||'').split(' ')[0],times:MT.times},(tdData().words||{}).offer,isoToday()); }
+function mtOfferText(){ return Todos.apptText('offer',{first:(MT.offer.name||'').split(' ')[0],times:MT.times,me:mcName()},(tdData().words||{}).offer,isoToday()); }
 function mtHoursHtml(){
   const H=tdData().hours||{}, on=MT.days||(MT.days=H.days||'12345'), hs=(v,id)=>`<select id="${id}">${Array.from({length:24},(x,i)=>`${String(i).padStart(2,'0')}:00`).concat(/:00$/.test(v)?[]:[v]).sort().map(h=>`<option value="${h}"${h===v?' selected':''}>${esc(Todos.fmtTime(h))}</option>`).join('')}</select>`;
   return `<p class="td-hint">Times are offered in these hours, around your appointments and holidays.</p><div class="mt-acts"><label>From${hs(H.from||'09:00','mtFrom')}</label><label>To${hs(H.to||'17:00','mtTo')}</label><div class="mt-days" role="group" aria-label="The days you work">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<button type="button" class="btn ghost${on.includes(i)?' on':''}" data-mt="day" data-n="${i}" aria-pressed="${on.includes(i)}" aria-label="${d}">${d[0]}</button>`).join('')}</div><button type="button" class="btn wide" data-mt="hours">Save my hours</button></div>`;
@@ -15774,7 +15782,7 @@ function mtOfferHtml(words){
   if(MT.edit==='offer') return words('offer'); if(MT.edit==='hours') return mtHoursHtml();
   if(sent) return `<p class="mt-q">Which one did they pick?</p><div class="mt-acts">${MT.times.filter(x=>x.slice(0,10)>=now).map(x=>`<button type="button" class="btn tonal wide" data-mt="picked" data-at="${esc(x)}">${esc(mtSlot(x))}</button>`).join('')}<button type="button" class="btn ghost" data-mt="picked" data-at="">Another time</button><button type="button" class="btn ghost" data-mt="ask">Offer again</button><button type="button" class="btn ghost" data-mt="drop">Take it off</button>${r?`<a class="btn ghost" href="${esc(r.tel)}">Call</a>`:''}</div>`;
   if(!MT.times.length) return '<p class="td-hint">No free hour in the next three weeks.</p><div class="mt-acts"><button type="button" class="btn wide" data-mt="edit" data-kind="hours">Change my hours</button></div>';
-  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x))}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button></div>`;
+  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x))}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button>${mcNudge()}</div>`;
 }
 // The text is on its way: the times are kept on a to-do for tomorrow, and a prospect waits for the answer.
 async function mtOffered(){
@@ -15803,15 +15811,15 @@ function mtSend(t,kind,text){
 function mtDraw(){
   const bg=document.getElementById('mtBg'); if(!bg||!MT) return; const t=MT.offer||MT.missed||MT.met||tdItem(MT.id); if(!t) return mtClose();
   const A=t.appt||{}, W=tdData().words||{}, r=mtReach(t), call=r?`<a class="btn tonal" href="${esc(r.tel)}">Call</a>`:'', top=`<div class="td-top"><h3 id="mtTitle" tabindex="-1">${esc(MT.offer?MT.edit==='hours'?'My hours':`${MT.sent&&!MT.again?'Set a time with':'Offer times to'} ${t.name}`:MT.missed?`Missed: ${t.title}`:MT.met?`Kept: ${t.title}`:t.title)}</h3><button type="button" class="btn ghost td-close" data-mt="close" aria-label="Close">&#10005;</button></div>`;
-  const words=k=>MT.edit===k?`<label class="td-hint" for="mtWords">Your words, for everyone. {first} is their first name, ${k==='offer'?'{times} the times':'{when} the day and time'}${k==='confirm'?', {place} where':''}.</label><textarea id="mtWords" class="td-in td-area" rows="4" maxlength="400">${esc(W[k]||'')}</textarea><div class="mt-acts"><button type="button" class="btn" data-mt="words" data-kind="${k}">Save the words</button><button type="button" class="btn ghost" data-mt="usual" data-kind="${k}">Use the usual ones</button></div>`:'';
+  const words=k=>MT.edit===k?`<label class="td-hint" for="mtWords">Your words, for everyone. {first} is their first name, ${k==='offer'?'{times} the times':'{when} the day and time'}${k==='confirm'?', {place} where':''}, {me} your name.</label><textarea id="mtWords" class="td-in td-area" rows="4" maxlength="400">${esc(W[k]||'')}</textarea><div class="mt-acts"><button type="button" class="btn" data-mt="words" data-kind="${k}">Save the words</button><button type="button" class="btn ghost" data-mt="usual" data-kind="${k}">Use the usual ones</button></div>`:'';
   let body;
   if(MT.offer) body=mtOfferHtml(words);
   else if(MT.met) body=mtDriveHtml(t);
-  else if(MT.missed) body=words('missed')||`<div class="mt-acts">${mtSend(t,'missed',A.missed).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn tonal" data-mt="again">Set a new time</button><button type="button" class="btn tonal" data-mt="offer">Offer times</button><button type="button" class="btn ghost wide" data-mt="edit" data-kind="missed">Change the words</button></div>`;
+  else if(MT.missed) body=words('missed')||`<div class="mt-acts">${mtSend(t,'missed',A.missed).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn tonal" data-mt="again">Set a new time</button><button type="button" class="btn tonal" data-mt="offer">Offer times</button><button type="button" class="btn ghost wide" data-mt="edit" data-kind="missed">Change the words</button>${mcNudge()}</div>`;
   else if(MT.ask||mtPast(t)) body=mtFacts(t)+`<p class="mt-q">How did it go?</p><div class="mt-acts"><button type="button" class="btn" data-mt="out" data-out="kept">&#10003; We met</button><button type="button" class="btn tonal" data-mt="out" data-out="noshow">No-show</button><button type="button" class="btn ghost" data-mt="change">Move it</button>${call.replace('tonal','ghost')}</div>`;
   else body=mtFacts(t)+(words('confirm')||(A.sure?`<p class="mt-q">&#10003; They said yes</p><div class="mt-acts">${call}<button type="button" class="btn ghost" data-mt="sure" data-on="0">Not confirmed after all</button>`
     :`<div class="mt-acts">${mtSend(t,'confirm',A.text).replace('<p class="mt-msg"','<p class="mt-msg wide"')}${A.asked?`<small class="td-hint wide">Texted ${A.asked===isoToday()?'today':fmtDate(A.asked)}.</small>`:''}<button type="button" class="btn tonal" data-mt="sure" data-on="1">&#10003; They said yes</button><button type="button" class="btn ghost" data-mt="edit" data-kind="confirm">Change the words</button>${call}`)
-      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button></div>`);
+      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button>${mcNudge()}</div>`);
   bg.innerHTML=`<div class="td-card">${top}${body}<p class="td-err" id="mtErr" role="alert" hidden></p></div>`;
 }
 const mtErr=m=>{ const e=document.getElementById('mtErr'); if(e){ e.textContent=m; e.hidden=!m; } };
@@ -15852,7 +15860,7 @@ async function mtTake(b){
     if(k==='confirm'&&!t.appt.asked) { if(await tdPost({action:'asked',id:t.id},'',null)) mtDraw(); }
   }
 }
-function mtFill(kind,t,words){ return Todos.apptText(kind,{first:(t.name||'').split(' ')[0],date:t.date,time:t.time,how:t.appt.how,where:t.appt.where},words,isoToday()); }
+function mtFill(kind,t,words){ return Todos.apptText(kind,{first:(t.name||'').split(' ')[0],date:t.date,time:t.time,how:t.appt.how,where:t.appt.where,me:mcName()},words,isoToday()); }
 // The card at the top of Agenda: the ones to say how it went, then the next week's.
 function mtList(){ const all=(tdData().items||[]).filter(t=>t.appt), past=all.filter(mtPast); return {past,next:all.filter(t=>!mtPast(t)&&t.days<=MT_DAYS)}; }
 function mtCard(){
@@ -15868,6 +15876,55 @@ document.addEventListener('keydown',e=>{ if(!MT||TD) return; if(e.key==='Escape'
   if(e.key!=='Tab') return; const f=[...document.querySelectorAll('#mtBg button,#mtBg a,#mtBg textarea,#mtBg select,#mtBg input')].filter(x=>x.offsetParent!==null), at=f.indexOf(document.activeElement); if(!f.length) return;
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); } },true);
 setInterval(()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!document.hidden) mtCard(); },60000);   // one whose time comes asks how it went
+// ---- my card ----
+// The agent's own name and number as a code (card.js) that someone's phone camera saves as a contact, made on this device.
+// It's kept with the to-dos' texts, which say who they're from once it's filled in.
+let MC=null;
+const mcName=()=>(tdData().me||{}).name||'';
+const mcPhone=p=>p&&p.length===10?`(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}`:p||'';
+function mcNudge(){ return mcName()?'':'<button type="button" class="btn ghost wide me-ask" data-mc="open">Say who it&rsquo;s from: add my name</button>'; }
+function mcOpen(edit,then){
+  mcClose(); MC={edit:!!edit||!mcName(),then:then||null,back:document.activeElement};
+  const bg=document.createElement('div'); bg.id='mcBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mcTitle');
+  document.body.appendChild(bg); mcDraw();
+}
+function mcClose(){ const bg=document.getElementById('mcBg'); if(bg) bg.remove(); const b=MC&&MC.back; MC=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function mcErr(m){ const e=document.getElementById('mcErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+function mcText(m){ return `Hi, it’s ${m.name}${m.org?`, ${m.org}`:''}.${m.phone?` My number is ${mcPhone(m.phone)}.`:''}${m.email?` ${m.email}`:''}${m.web?` ${m.web}`:''}`; }
+function mcDraw(){
+  const bg=document.getElementById('mcBg'), m=tdData().me||{}; if(!bg||!MC) return;
+  const top=t=>`<div class="td-top"><h3 id="mcTitle" tabindex="-1">${t}</h3><button type="button" class="btn ghost td-close" data-mc="close" aria-label="Close">&#10005;</button></div>`;
+  const field=(k,label,type,more)=>`<label><span>${label}</span><input id="mc-${k}" type="${type}" value="${esc(k==='phone'?mcPhone(m.phone):m[k]||'')}" ${more||''}></label>`;
+  bg.innerHTML=MC.edit?`<form class="td-card" id="mcForm" novalidate>${top('My card')}
+    <p class="td-hint">Shown as a code: someone points their phone&rsquo;s camera at it and has you in their contacts. The texts you send about an appointment say your name too.</p>
+    <div class="me-form">${field('name','Your name','text','maxlength="60" autocomplete="name"')}${field('org','Agency (optional)','text','maxlength="60" autocomplete="organization"')}${field('phone','Phone','tel','maxlength="24" autocomplete="tel-national"')}${field('email','Email (optional)','email','maxlength="80" autocomplete="email"')}${field('web','Website (optional)','text','maxlength="120" inputmode="url" autocapitalize="none" autocomplete="url"')}</div>
+    <p class="td-err" id="mcErr" role="alert" hidden></p>
+    <div class="td-acts">${m.name?'<button type="button" class="btn ghost" data-mc="clear">Take it off</button>':''}<button type="submit" class="btn td-save">Save</button></div></form>`
+    :`<div class="td-card">${top('My card')}<div class="me-card"><div class="me-code" id="mcCode"></div><b>${esc(m.name)}</b>${m.org?`<span>${esc(m.org)}</span>`:''}<span>${[mcPhone(m.phone),m.email,m.web].filter(Boolean).map(esc).join('<br>')}</span></div>
+    <p class="td-hint me-how">They point their phone&rsquo;s camera at it and tap to save you. Their phone needs no app for it.</p>
+    <div class="mt-acts"><button type="button" class="btn wide" data-mc="add">Got their number? Add them</button>${boxOnTouch()?`<a class="btn tonal" href="sms:?&amp;body=${encodeURIComponent(mcText(m))}">Text it</a>`:'<button type="button" class="btn tonal" data-mc="copy">Copy as a text</button>'}<button type="button" class="btn ghost" data-mc="edit">Change</button></div><p class="td-err" id="mcErr" role="alert" hidden></p></div>`;
+  if(!MC.edit) mcCode(m);
+  const f=document.getElementById(MC.edit&&!boxOnTouch()?'mc-name':'mcTitle'); if(f) f.focus({preventScroll:true});
+}
+async function mcCode(m){
+  const box=document.getElementById('mcCode');
+  try{ await ocrNeed('MyCard','card.js'); box.innerHTML=MyCard.svg(MyCard.vcard(m),`A code with the contact of ${m.name}`); }
+  catch(e){ box.innerHTML='<p>The code can&rsquo;t be drawn right now. Check the connection and open this again.</p>'; }
+}
+async function mcSave(clear){
+  const v=k=>clear?'':document.getElementById('mc-'+k).value.trim(), body={action:'me',name:v('name'),org:v('org'),phone:v('phone'),email:v('email'),web:v('web')};
+  if(!clear&&!body.name){ mcErr('Put in your name.'); return; }
+  const r=await tdPost(body,clear?'Your card is off.':'Saved.',null); if(!r||!MC) return;
+  if(clear||MC.then==='text'){ mcClose(); if(MT) mtDraw(); return; } MC.edit=false; mcDraw();
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='mcBg'){ mcClose(); return; }
+  const b=e.target.closest('[data-mc]'); if(!b) return; const a=b.dataset.mc;
+  if(a==='open') mcOpen(false,b.classList.contains('me-ask')?'text':null); else if(a==='close') mcClose(); else if(a==='edit'){ MC.edit=true; mcDraw(); } else if(a==='clear') mcSave(true); else if(a==='copy') navigator.clipboard.writeText(mcText(tdData().me)).then(()=>fuToast('Copied.',null),()=>mcErr('Couldn’t copy that.'));
+  else if(a==='add'){ mcClose(); gotoView('prospects'); pqOpenForm(null,{src:'event',title:'Someone you just met'}); }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='mcForm'){ e.preventDefault(); mcSave(); } });
+window.addEventListener('keydown',e=>{ if(!MC) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); mcClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('mcBg'),e); } },true);
 // ================= TO-DOS end =================
 
 // ================= DRIVES AND COSTS =================

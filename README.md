@@ -516,6 +516,10 @@ your machine.
   Find, Undo on every change, CSV and Print / PDF. Saved in your profile (a name, a phone number, the source and your notes; no date of
   birth, no Medicare number, no health details; the client a prospect became by a coded id), on the desktop and the
   phones. `prospects.js` is the same file in HiStak.
+- **My card, as a code on your phone** — *My card* on Prospects and in Search: your name, agency, number, email and website as
+  a QR code. Someone points their phone's camera at it and saves you as a contact; it works with no signal, since the code
+  holds the contact itself. Then *Got their number? Add them* starts a prospect. Once it's filled in, the texts you send about
+  an appointment say who they're from. `card.js` (the same file in Roost and HiStak); `test/card.test.js`.
 - **What each source pays back** — on Prospects, the money logged for leads, mailers, ads and seminars against what the
   people it brought in have paid so far: what a sale cost, and how many times the money came back, for one year or all of
   them. A cost's own words say its source ("Facebook ads 200", "postcards 340", "seminar dinner 180"); one that doesn't is
