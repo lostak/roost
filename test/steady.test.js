@@ -81,6 +81,9 @@ async function serverHalf() {
       await ctx.setOffline(true); await p.evaluate(() => save('Never mind')); await until(async () => !!(await bar()), 'waiting again');
       await p.click('#steadyBar button'); await until(async () => await r('Never mind') === 'not saved', '"Don\'t save" lets go of it'); await ctx.setOffline(false); await p.waitForTimeout(800);
       eq([(await todos()).includes('Never mind'), await bar()], [false, ''], 'and it isn\'t saved after all');
+      await ctx.setOffline(true); await p.evaluate(() => { tdOpen(); const i = document.getElementById('tdIn'); i.value = 'From the sheet'; i.dispatchEvent(new Event('input', { bubbles: true })); tdSave(); }); await until(async () => !!(await bar()), 'the same from the to-do sheet');
+      ok(await p.evaluate(() => { const b = document.querySelector('#steadyBar button').getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === document.querySelector('#steadyBar button'); }), 'with the line in front of the sheet'); await p.evaluate(() => tdSave());
+      await ctx.setOffline(false); await until(() => p.evaluate(() => !document.getElementById('tdIn')), 'the sheet closes once it is saved'); eq((await todos()).filter(x => x === 'From the sheet').length, 1, 'once, though Save was tapped twice');
       eq(errors, [], 'no page errors');
     } finally { await browser.close(); }
   }

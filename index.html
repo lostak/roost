@@ -2940,8 +2940,9 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 @media print{.fulltext{display:none}}
 /* ==== consistent row heights: end ==== */
 /* ==== steady: begin (a save waiting for a connection, steady.js; the same in Roost and HiStak) ==== */
-#steadyBar{position:fixed;left:50%;transform:translateX(-50%);top:76px;z-index:120;width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:#1f2a2b;color:#fff;font-size:14px;line-height:1.4;box-shadow:var(--shadow-2)}
+#steadyBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9990;width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:#1f2a2b;color:#fff;font-size:14px;line-height:1.4;box-shadow:var(--shadow-2)}
 #steadyBar .btn{flex:0 0 auto;color:#fff;border-color:rgba(255,255,255,.45);background:transparent}
+body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 @media print{#steadyBar{display:none}}
 /* ==== steady: end ==== */
 /* ==== kept until saved: begin ==== */
