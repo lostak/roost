@@ -32,12 +32,12 @@ const HOME_MAX = 4;
 const MAX_ITEMS = 1500;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = {
-  todo: 'To-do', review: 'Annual review', newclient: 'New client', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
+  todo: 'To-do', review: 'Annual review', newclient: 'New client', list: 'Call list', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
   app: 'Application', dispute: 'Dispute', pay: 'Pay', tax: 'Estimated tax', ready: 'Ready to sell', watch: 'Chargeback watch',
   season: 'Medicare calendar',
 };
-const KIND_ORDER = ['todo', 'tax', 'ready', 't65', 'review', 'newclient', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
-const VIEW = { todo: 'agenda', review: 'reviews', newclient: 'newclients', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
+const KIND_ORDER = ['todo', 'tax', 'ready', 't65', 'review', 'newclient', 'list', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
+const VIEW = { todo: 'agenda', review: 'reviews', newclient: 'newclients', list: 'lists', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
   pay: 'paycal', tax: 'taxes', ready: 'ready', watch: 'watch', season: 'season' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -145,6 +145,8 @@ function buildAgenda(summary, opts) {
   }
   // New clients (newclients.js): the check-in calls of their first 90 days, and the days new plans start.
   for (const r of arr((S.newclients || {}).agenda)) add('newclient', r.ref, r.date, r.task, r.title, r.detail, r.src ? { src: r.src } : null);
+  // Call lists (lists.js): someone who asked to be called back, on their day.
+  for (const r of arr((S.lists || {}).agenda)) add('list', r.ref, r.date, true, r.title, r.detail, { src: r.src });
   // Prospects: the next step on its day.
   for (const p of arr((S.prospects || {}).people)) {
     if (!p.open || !p.next) continue;

@@ -10,6 +10,7 @@
 <script src="vendor/chart.umd-4.4.1.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 <script src="plan.js"></script>
 <script src="todos.js"></script>
+<script src="lists.js"></script>
 <script src="hotkeys.js"></script>
 <script src="askbook.js"></script>
 <script src="lite.js"></script>
@@ -1280,6 +1281,70 @@ p.hint.cms-foot{margin-top:12px}
 @media(max-width:640px){.nc-line{flex:1 1 100%}.nc-tools .numbox{flex:1 1 100%}.nc-tools .seg{width:100%}.nc-tools .seg button{flex:1;padding:8px 6px}}
 @media print{#view-newclients .nc-tools,.nc-dial{display:none!important}.nc-row{height:auto;padding:6px 0}.nc-main b,.nc-main small{white-space:normal}}
 /* ==== new clients: end ==== */
+/* ==== call lists: begin (lists.js; the same in Roost and HiStak) ==== */
+.ls-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px;margin:0 0 16px;padding:0;list-style:none}
+.ls-cards:empty{display:none}
+.ls-card{display:flex;flex-direction:column;gap:8px;width:100%;height:100%;min-height:132px;padding:16px 18px;border:1px solid var(--outline-var);border-radius:20px;background:var(--surface,transparent);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ls-card:hover{border-color:var(--primary)}
+.ls-card small,.ls-start small{font-size:12.5px;line-height:1.4;color:var(--on-surface-var)}
+.ls-top{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.ls-top b,.ls-top h3{flex:1;min-width:0;margin:0;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.ls-n{flex:0 0 auto;font-size:24px;font-weight:750;line-height:1;text-align:right;font-variant-numeric:tabular-nums;color:var(--primary)}
+.ls-n small{display:block;margin-top:4px;font-weight:500}
+.ls-rule{margin:0;font-size:13.5px;line-height:1.45;color:var(--on-surface-var)}
+.ls-card .ls-rule{flex:1}
+.ls-bar{display:block;width:100%;height:6px;border-radius:3px;overflow:hidden}
+.ls-bar .t{fill:color-mix(in srgb,var(--on-surface) 12%,transparent)}
+.ls-bar .d{fill:var(--pos)}
+.ls-bar .w{fill:var(--gold)}
+.ls-one{display:flex;flex-direction:column;gap:12px}
+.ls-one .btn{min-height:44px}
+.ls-one .hint{margin:0}
+.ls-one .nc-tools{margin:0}
+.ls-sum{margin:0;font-size:13.5px;color:var(--on-surface-var)}
+.ls-sum b{color:var(--on-surface)}
+.ls-row .rd-pill{flex:0 0 auto}
+.ls-starts{list-style:none;margin:0;padding:0}
+.ls-start{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;border-top:1px solid var(--outline-var);background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ls-starts li:first-child .ls-start{border-top:0}
+.ls-start>span:first-child{flex:1;min-width:0}
+.ls-start b{display:block;font-size:14.5px;font-weight:650}
+.ls-start .ls-n{font-size:19px}
+.ls-none{margin:0;font-size:14px;line-height:1.5;color:var(--on-surface-var)}
+.ls-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ls-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border:1px solid var(--outline-var);border-radius:18px;background:transparent;color:inherit;font:inherit;font-size:13.5px;line-height:1.2}
+button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
+.ls-chip i{font-style:normal;font-weight:700;color:var(--on-surface-var)}
+.ls-chip.on{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 16%,transparent);box-shadow:0 0 0 1px var(--primary) inset;font-weight:650}
+.ls-chip.no{border-color:var(--neg);color:var(--neg)}
+.ls-chips .btn,.ls-msg .btn{min-height:44px}
+.ls-warn{margin:0;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.45;background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.ls-warn[hidden]{display:none}
+.ls-form{padding-bottom:0}
+#lsRules{display:flex;flex-direction:column;gap:14px}
+.ls-g>span{display:block;margin-bottom:6px;font-size:13px;font-weight:650}
+.ls-g>span small{font-weight:400;color:var(--on-surface-var)}
+.ls-more{border-top:1px solid var(--outline-var)}
+.ls-more summary{display:flex;align-items:center;gap:8px;min-height:48px;font-size:14px;font-weight:650;cursor:pointer}
+.ls-more summary i{min-width:20px;padding:1px 6px;border-radius:10px;font-size:12px;font-style:normal;text-align:center;background:var(--primary);color:var(--primary-c,#fff)}
+.ls-more .ls-g{margin-bottom:14px}
+.ls-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ls-two select{width:100%;min-height:46px;padding:8px 10px;border:1px solid var(--outline-var);border-radius:12px;background:var(--surface,transparent);color:var(--on-surface);font:inherit;font-size:15px}
+.ls-form textarea{resize:vertical;line-height:1.45}
+.ls-foot{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;margin:0 -18px;padding:12px 18px;border-top:1px solid var(--outline-var);background:var(--surface,var(--bg))}
+.ls-foot p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.3}
+.ls-foot b{font-size:20px;font-variant-numeric:tabular-nums;color:var(--primary)}
+.ls-foot small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;color:var(--on-surface-var)}
+.ls-foot .btn{flex:0 0 auto;min-height:46px}
+@media(max-width:640px){.ls-foot{margin:0 -14px;padding:12px 14px}}
+.ls-msg p{margin:6px 0 8px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+#lsTitle:focus{outline:none}
+#cliLs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+#cliLs:empty{display:none}
+#cliLs .btn{min-height:44px}
+@media print{#view-lists .nc-tools,#view-lists .td-acts,#view-lists .ls-top .btn{display:none!important}}
+/* ==== call lists: end ==== */
+
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
 .so-list{list-style:none;margin:0;padding:0}
 .so-row{display:flex;align-items:center;gap:10px;height:64px;box-sizing:border-box;border-top:1px solid var(--outline-var)}
@@ -1457,7 +1522,7 @@ p.hint.cms-foot{margin-top:12px}
 .ag-empty{padding:18px 6px;color:var(--on-surface-var)}
 .ag-more{margin:6px 0 16px}
 .ag-k-review{--ag-c:#3f7bd9}.ag-k-prospect{--ag-c:#8b5cf6}.ag-k-touch{--ag-c:#e0567a}.ag-k-followup{--ag-c:#0f9d8a}
-.ag-k-t65{--ag-c:#d9822b}.ag-k-newclient{--ag-c:#1f9d55}.ag-k-app{--ag-c:#2e8bc0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
+.ag-k-t65{--ag-c:#d9822b}.ag-k-newclient{--ag-c:#1f9d55}.ag-k-list{--ag-c:#0e7c86}.ag-k-app{--ag-c:#2e8bc0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
 .ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}
 #view-agenda .mon-foot a{color:var(--primary);font-weight:600}
 /* Home: a section label folds its card to the heading and first line (folded by default on a phone) */
@@ -3054,6 +3119,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
     </div>
     <div class="navsec">Clients</div>
     <a data-view="clients"><span class="ic">&#9787;&#65038;</span><span class="lbl">Clients</span></a>
+    <a data-view="lists" title="Call lists: make your own from rules, and work through them"><span class="ic">&#9776;</span><span class="lbl">Call Lists</span></a>
     <a data-view="newclients" title="New clients: the check-in calls of their first 90 days"><span class="ic">&#9737;</span><span class="lbl">New Clients</span></a>
     <a data-view="reviews" title="Annual reviews: every Medicare client, once a year before AEP"><span class="ic">&#8635;</span><span class="lbl">Annual Reviews</span></a>
     <a data-view="touch" title="Keep in touch: birthdays, years with you, clients to check in with"><span class="ic">&#9825;</span><span class="lbl">Keep in Touch</span></a>
@@ -3173,6 +3239,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
             <button class="welchip" onclick="gotoView('clients')">Clients</button>
             <button class="welchip" onclick="gotoView('reviews')">Annual reviews</button>
             <button class="welchip" onclick="gotoView('touch')">Keep in touch</button>
+            <button class="welchip" onclick="gotoView('lists')">Call lists</button>
             <button class="welchip" onclick="gotoView('newclients')">New clients</button>
             <button class="welchip" onclick="gotoView('soa')">Scope of Appointment</button>
             <button class="welchip" onclick="gotoView('prospects')">Prospects</button>
@@ -4976,6 +5043,18 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <p class="hint mon-foot">How it works: people come from your applications and from new policies on your statements. Medicare Advantage gets four calls: before it starts, in the first weeks, a month in, and in the third month, because a client who leaves in that time takes the whole first-year commission back. Part D and Medicare Supplement get three, everything else two. A call or visit you log on Keep in touch counts. From January 1 to March 31, ask how the plan is working, but don&rsquo;t bring up switching plans or that they can switch unless they ask (42 CFR 422.2263(b)(7)); someone who already moved to another plan is off this list, and that rule says not to call them about it. Not legal advice: check with your carrier or FMO if you&rsquo;re unsure.</p>
       </section>
 
+      <!-- CALL LISTS (lists.js; the same view in Roost and HiStak) -->
+      <section class="view" id="view-lists">
+        <div class="mon-head">
+          <h2 class="section">Call lists</h2>
+          <div class="mon-acts"><button class="btn cm-start" type="button" data-cm="start" data-src="lists" hidden title="Call mode: one at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button><button class="btn ghost" id="lsBack" type="button" data-ls="home" hidden>All lists</button><button class="btn" id="lsNewBtn" type="button" data-ls="new"><span aria-hidden="true">+</span> New list</button><button class="btn ghost" id="lsPrintBtn" type="button" data-ls="print" hidden title="Print the call sheet, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="lsCsvBtn" type="button" data-ls="csv" hidden title="Download the list with each person&rsquo;s text, ready for a mail merge (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+        </div>
+        <div class="mon-print-head" aria-hidden="true"><b>Call list</b><span id="lsPrintSub"></span></div>
+        <p class="hint mon-lede" id="lsLede">Make your own: say who should be on it, see how many that is, and work through them one tap at a time.</p>
+        <div id="lsBox"></div>
+        <p class="hint mon-foot">How it works: a list is its rules, so a client who starts to fit joins it and one who no longer fits leaves it; anyone you already called stays. A call back returns on the day you pick, a voicemail after 3 days, no answer the next day, a text with no reply after 5. Someone reached or texted here counts on Keep in touch. A label, &ldquo;Do not call&rdquo; above all, is set on a client&rsquo;s card or page. Medicare rules: you may call your current clients; someone who left a Medicare Advantage or Part D plan has to ask for the call first (42 CFR 422.2264 and 423.2264). Not legal advice.</p>
+      </section>
+
       <!-- SCOPE OF APPOINTMENT (soa.js; the same view in Roost and HiStak) -->
       <section class="view" id="view-soa">
         <div class="mon-head">
@@ -5101,6 +5180,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
         <div id="cliReach"></div>
         <div id="cliTodos"></div>
+        <div id="cliLs"></div>
         <div id="cliNc"></div>
         <div id="cliSoa"></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
@@ -5684,6 +5764,7 @@ const VIEW_STEPS=[
   ()=>renderProspects(),
   ()=>renderTouch(),
   ()=>renderApps(),
+  ()=>renderLists(),
   ()=>renderNewClients(),
   ()=>renderSoa(),
   ()=>renderAgenda(),
@@ -7390,6 +7471,7 @@ const TOUR_STEPS=[
   {ic:'&#8635;',t:'Annual reviews',b:'Every client with a Medicare plan in force, reviewed once a year before AEP: what to bring up (the ANOC, a Supplement&rsquo;s rate, a line they don&rsquo;t have with you), a call script to tick off, and what happened: booked, call back, no answer, staying, changing plan. The season&rsquo;s pace and the calls that come due show on Home and in Follow-ups. <b>Call mode</b> goes through the ones to call one at a time. Under <b>Clients</b> in the menu.',view:'reviews'},
   {ic:'&#9825;',t:'Keep in touch',b:'Birthdays and the day each client became yours, with a message ready to copy for each: a card, a call or a text, marked as you go. Paste birthdays from your CRM or a carrier&rsquo;s book of business (only the month and day are kept), and see the clients you haven&rsquo;t been in touch with for a year, the most residual first. The week&rsquo;s ones show on Home. Under <b>Clients</b> in the menu.',view:'touch'},
   {ic:'&#10022;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
+  {ic:'&#9776;',t:'Call lists',b:'Make your own: Medicare clients with no dental, everyone not heard from in a year, anyone you labelled. See how many fit, write the text to send, and work through them in Call mode. Under <b>Clients</b> in the menu.',view:'lists'},
   {ic:'&#9737;',t:'New clients',b:'Everyone you just wrote, with the check-in calls of their first 90 days: who to call, by when, what to ask, and one tap for how it went. Under <b>Clients</b> in the menu.',view:'newclients'},
   {ic:'&#10003;',t:'Scope of Appointment',b:'Log each scope when it&rsquo;s signed: until when it&rsquo;s good (12 months), what it covers, and who is coming up for a review or a first talk without one. Under <b>Clients</b> in the menu.',view:'soa'},
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
@@ -7618,7 +7700,7 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',newclients:'New clients',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',lists:'Call lists',newclients:'New clients',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 function openClient(name,policy,from){viewsReady();
@@ -7630,6 +7712,7 @@ function openClient(name,policy,from){viewsReady();
   $('#cliDetailName').textContent=c.client;
   const cr=$('#cliReach'); if(cr) cr.innerHTML=tcClientReach(c.client);   // Call / Text, or add a number
   tdClientDraw(c.client);   // the note to know before calling, their to-dos
+  lsClientDraw(c.client);   // their labels, and the call lists they're on
   ncClientDraw(c.client);   // their first 90 days
   soClientDraw(c.client);   // their Scope of Appointment
   const kp=[
@@ -8119,8 +8202,9 @@ document.addEventListener('click',e=>{
 });
 
 // ================= CALL MODE =================
-// Call mode (phone first): work a call list one person at a time. Four lists use it: the open follow-ups, the annual
-// reviews to do now, the people turning 65 who are due a call, and new clients due a check-in (CM_SRC). Each card says who, why and what's at
+// Call mode (phone first): work a call list one person at a time. Five lists use it: the open follow-ups, the annual
+// reviews to do now, the people turning 65 who are due a call, new clients due a check-in, and the agent's own call
+// lists (CM_SRC). A client labelled "Do not call" is on none of them. Each card says who, why and what's at
 // stake, with one big Call button (and Text); after the call one tap says how it went and the next one comes up.
 //   Follow-ups: Reached marks theirs done, Left a voicemail snoozes them 3 days, No answer 1 day (back tomorrow).
 //   Annual reviews: Reviewed logs the review, Booked and Call back later ask for the day, Left a voicemail and No answer
@@ -8128,6 +8212,7 @@ document.addEventListener('click',e=>{
 //   Turning 65: Reached logs the call, Appointment set moves them on, a voicemail brings them back in 3 days, no
 //   answer tomorrow.
 //   New clients: All good, Needs help (asks for the day to look at it again), a voicemail or no answer (newclients.js).
+//   Call lists: Reached, Call back later (asks for the day), Not interested, Texted, a voicemail or no answer (lists.js).
 // Skip leaves them as they are. Back undoes the last one. At the end: what you got through, and how many on the list
 // have no phone number yet. Follow-ups and reviews call clients with a phone number (Keep in touch); prospects stay on
 // Prospects. A client with several follow-ups is one call. A client reached counts as keeping in touch (Keep in touch
@@ -8145,12 +8230,15 @@ const CM_OUT={
   noanswer:{label:'No answer',ic:'&#8635;',mark:{action:'snooze',days:1}},
   good:{label:'All good',ic:'&#10003;',mark:null},
   help:{label:'Needs help',ic:'&#9873;',mark:null,on:'The day to look at it again'},
+  declined:{label:'Not interested',ic:'&#8855;',mark:null},
+  texted:{label:'Texted',ic:'&#9998;',mark:null},
   skip:{label:'Skip',ic:'&#8594;',mark:null}
 };
 const CM_ORDER=['reached','voicemail','noanswer','skip'];
 const CM_ORDER_RV=['kept','booked','callback','voicemail','noanswer','skip'];
 const CM_ORDER_T6=['reached','appt','voicemail','noanswer','skip'];
 const CM_ORDER_NC=['good','help','voicemail','noanswer','skip'];
+const CM_ORDER_LS=['reached','callback','voicemail','noanswer','texted','declined','skip'];
 // The calls to make, in the list's own order (most urgent first): open follow-ups, not prospects, whose client has a
 // phone number; one call per client (its follow-ups' ids and kinds together, the amounts added up). no_phone: how many
 // clients on the list have no number yet.
@@ -8196,15 +8284,20 @@ function cmNcQueue(people){
   const due=(people||[]).filter(r=>r&&r.call), calls=due.filter(r=>r.tel);
   return {calls:calls.map(r=>({client:r.client||r.name,nc:r,amount:r.risk>0?r.risk:0,phone_fmt:r.phone_fmt||'',tel:r.tel,sms:r.sms||''})),no_phone:due.length-calls.length};
 }
+// One of the agent's own call lists (lists.js), in its order: the ones to call today.
+function cmLsQueue(l,rows){
+  const due=(rows||[]).filter(r=>r.status==='call'), calls=due.filter(r=>Lists.telOf(r.p));
+  return {calls:calls.map(r=>({client:r.p.client,ls:{id:l.id,r},amount:r.p.y>0?r.p.y:0,phone_fmt:Lists.fmtPhone(r.p.p),tel:Lists.telOf(r.p),sms:Lists.smsOf(l.m,r.p)})),no_phone:due.length-calls.length};
+}
 // How it went, added up: "4 calls: 2 reached, 1 voicemail, 1 no answer · 1 skipped"
 const CM_SAY=[['reached','reached','reached'],['good','all good','all good'],['help','needs help','need help'],['kept','reviewed','reviewed'],['booked','booked','booked'],['appt','appointment','appointments'],
-  ['callback','to call back','to call back'],['voicemail','voicemail','voicemails'],['noanswer','no answer','no answer'],['skip','skipped','skipped']];
+  ['callback','to call back','to call back'],['declined','not interested','not interested'],['texted','texted','texted'],['voicemail','voicemail','voicemails'],['noanswer','no answer','no answer'],['skip','skipped','skipped']];
 function cmTally(log){
   const n={}; for(const [k] of CM_SAY) n[k]=0;
   for(const l of log||[]) if(Object.prototype.hasOwnProperty.call(n,l.out)) n[l.out]++;
-  const reached=n.reached+n.good+n.help+n.kept+n.booked+n.appt+n.callback, made=reached+n.voicemail+n.noanswer;
-  const parts=CM_SAY.filter(([k])=>k!=='skip'&&n[k]).map(([k,one,many])=>`${n[k]} ${n[k]===1?one:many}`);
-  const text=(made?`${made} call${made===1?'':'s'}: ${parts.join(', ')}`:'No calls yet')+(n.skip?` · ${n.skip} skipped`:'');
+  const reached=n.reached+n.good+n.help+n.kept+n.booked+n.appt+n.callback+n.declined, made=reached+n.voicemail+n.noanswer;
+  const parts=CM_SAY.filter(([k])=>k!=='skip'&&k!=='texted'&&n[k]).map(([k,one,many])=>`${n[k]} ${n[k]===1?one:many}`);
+  const text=[made?`${made} call${made===1?'':'s'}: ${parts.join(', ')}`:n.texted?'':'No calls yet',n.texted?`${n.texted} texted`:'',n.skip?`${n.skip} skipped`:''].filter(Boolean).join(' · ');
   return {made,reached,voicemail:n.voicemail,noanswer:n.noanswer,skipped:n.skip,text};
 }
 // Why this call, in plain words (no links: the card is for calling)
@@ -8229,6 +8322,12 @@ function cmT6Body(c,out){
 }
 const CM_NC={good:'ok',help:'help',voicemail:'vm',noanswer:'na'};
 function cmNcBody(c,out,note,on){ const b={action:'log',id:c.nc.id,s:c.nc.step,o:CM_NC[out]}; if(note) b.n=note; if(CM_OUT[out].on) b.on=on; return b; }
+const CM_LS={reached:'ok',callback:'cb',voicemail:'vm',noanswer:'na',texted:'tx',declined:'no'};
+function cmLsWhy(l,r){
+  const p=r.p, t=lsData().today, last=Lists.say(r,t);
+  return {why:last?last+'.':`${Lists.describe(l.r)}.`,more:[...(Lists.askedOnly(p)?['Left a Medicare Advantage or Part D plan: call only if they asked you to.']:[]),
+    [p.l.map(k=>Lists.LINES[k][0]).join(', '),p.c.join(', ')].filter(Boolean).join(' with ')||'No policy in force',p.u?`Last in touch ${fmtDate(p.u)}.`:'No contact on record.',...p.g]};
+}
 // a client reached: Keep in touch logs the call (a check-in for a client not in touch for a year); what the record was
 // is kept so Back can put it back. null when they aren't in Keep in touch or it couldn't be saved.
 async function cmTouch(name,note){
@@ -8293,21 +8392,34 @@ const CM_SRC={
       return {was};
     },
     async undo(c,s){ if(!await ncPost({action:'restore',id:c.nc.id,rec:s.was},'',null,()=>{})) throw new Error('not saved'); },
-    phones(){ gotoView('newclients'); ncPick('call'); }}
+    phones(){ gotoView('newclients'); ncPick('call'); }},
+  lists:{title:'Call list',outs:CM_ORDER_LS,who:['client','clients'],none:'No one to call on this list has a phone number yet.',
+    note:'Note, kept on the list (no health details)',
+    queue(){ const l=lsList(_lsId); return l?cmLsQueue(l,lsWork(l).rows):{calls:[],no_phone:0}; },
+    card(c){ const l=lsList(c.ls.id)||{n:'Call list',r:{}}, w=cmLsWhy(l,c.ls.r); return {tags:[esc(l.n)],why:w.why,more:w.more,amt:'residual a year'}; },
+    async save(c,out,note,on){
+      const x={}; if(note) x.n=note; if(CM_OUT[out].on) x.on=on;
+      if(!await lsLog(c.ls.id,c.ls.r,CM_LS[out],x)) throw new Error('not saved');
+      return {was:c.ls.r.log.length?c.ls.r.log:null};
+    },
+    async undo(c,s){ if(!await lsPost({action:'person',id:c.ls.id,c:c.ls.r.p.id,t:s.was},'',null,()=>{})) throw new Error('not saved'); },
+    phones(){ gotoView('lists'); _lsShow='call'; renderLists(); }}
 };
+// Who a list calls, without the clients labelled "Do not call" (lists.js).
+function cmList(S){ const q=S.queue(); return typeof lsNoCall==='function'?Object.assign({},q,{calls:q.calls.filter(c=>!lsNoCall(c.client))}):q; }
 let CM=null;
-function cmCount(){ return CM_SRC.followups.queue().calls.length; }
+function cmCount(){ return cmList(CM_SRC.followups).calls.length; }
 // Home's call card opens Call mode on a phone (a touch screen) when there's someone to call
 function cmHomeOn(){ return cmCount()>0&&!!(window.matchMedia&&window.matchMedia('(hover:none),(pointer:coarse)').matches); }
-// the "Call mode" button on Follow-ups, Annual reviews, Turning 65 and New clients: shown with the number of calls when there are any
+// the "Call mode" button on Follow-ups, Annual reviews, Turning 65, New clients and a call list: shown with the number of calls when there are any
 function cmSyncStart(){
   document.querySelectorAll('.cm-start').forEach(b=>{
-    const n=(CM_SRC[b.dataset.src]||CM_SRC.followups).queue().calls.length; b.hidden=!n;
+    const n=cmList(CM_SRC[b.dataset.src]||CM_SRC.followups).calls.length; b.hidden=!n;
     const l=b.querySelector('.cm-n'); if(l) l.textContent=String(n);
   });
 }
 function cmOpen(src){
-  const S=CM_SRC[src]||CM_SRC.followups, q=S.queue();
+  const S=CM_SRC[src]||CM_SRC.followups, q=cmList(S);
   CM={src:S,q,calls:q.calls,no_phone:q.no_phone,i:0,log:[],busy:false,err:'',ask:'',note:''};
   let bg=document.getElementById('cmBg');
   if(!bg){ bg=document.createElement('div'); bg.id='cmBg'; bg.className='cm-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); document.body.appendChild(bg); }
@@ -13604,7 +13716,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // DATA.agenda comes from agenda.js (buildAgenda, the same file in Roost and HiStak): every dated thing the other pages
 // know and the agent's own to-dos (the TO-DOS block), by day, the late ones first. Nothing is saved here but which kinds
 // are shown (this browser) and the list/To do switch. A row opens its page (at the row, where the page can); "Add to calendar" saves the list as an .ics file.
-const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',newclient:'&#9737;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
+const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',newclient:'&#9737;',list:'&#9776;',prospect:'&#10022;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',dispute:'&#9873;',
   pay:'&#36;',tax:'&#167;',ready:'&#10003;',watch:'&#9684;',season:'&#10047;'};
 const AG_STRIP_DAYS=14, AG_PAGE=80;
 let _agShow='all', _agAll=false, _agOff=null;
@@ -13672,6 +13784,7 @@ function agTake(d){
   if(d.todos) DATA.todos=d.todos;
   if(d.soa){ DATA.soa=d.soa; renderSoa(); soClientDraw(); }
   if(d.newclients){ DATA.newclients=d.newclients; renderNewClients(); }
+  if(d.lists){ DATA.lists=d.lists; renderLists(); }
   const on=v=>{ const e=document.getElementById('view-'+v); return !!e&&e.classList.contains('active'); };
   if(!on('welcome')) _viewLate.add('welcome');
   if(d.agenda){ DATA.agenda=d.agenda; if(on('agenda')) renderAgenda(); else { _viewLate.add('agenda'); agBadge(); } }
@@ -13705,6 +13818,7 @@ function agOpen(i){
   else if(i.kind==='prospect'&&src&&typeof pqFocus==='function') pqFocus(src);
   else if(i.kind==='app'&&src&&typeof apFocus==='function') apFocus(src);
   else if(i.kind==='newclient'&&src&&typeof ncOpen==='function') ncOpen(src);
+  else if(i.kind==='list'&&src&&typeof lsShowList==='function'){ const k=src.split(':'); lsShowList(k[0]); lsOpen(k[1]); }
 }
 function agJump(day){
   const d=document.querySelector(`#agBody .ag-day[data-day="${day}"]`)||(day===isoToday()?document.querySelector('#agBody .ag-day.late'):null);
@@ -14321,6 +14435,8 @@ function cmdkCommands(){
     {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
     {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
     {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
+    {type:'action',label:'Call lists: make your own and work through it',ic:'&#9776;',run:()=>gotoView('lists')},
+    {type:'action',label:'New call list',ic:'+',run:()=>lsNew()},
     {type:'action',label:'New clients: the check-in calls of their first 90 days',ic:'&#9737;',run:()=>gotoView('newclients')},
     {type:'action',label:'Scope of Appointment: who has signed one, and who needs one',ic:'&#10003;',run:()=>gotoView('soa')},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
@@ -14953,6 +15069,276 @@ document.addEventListener('keydown',e=>{
 // Printed, the list is the call sheet: every row on screen, not the first 40.
 window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-newclients'); if(v&&v.classList.contains('active')&&!_ncAll){ _ncAll=true; renderNewClients(); } });
 // ================= NEW CLIENTS end =================
+
+// ================= CALL LISTS =================
+// DATA.lists comes from lists.js (buildLists, the same file in Roost and HiStak, which also runs here): every client with
+// what a rule can ask about, and the agent's own lists. The page has two faces: all the lists, and one of them being worked.
+// A list is made in the box: tap who, watch the count, write the text to send. A tap on a person opens their card: Call,
+// Text, one tap for how it went, their labels. Call mode works the same list. This block is the same in Roost and HiStak
+// (the parity golden holds it): no inline handlers or styles, no names in links.
+let LS=null, LSE=null, LSG=null, _lsId=null, _lsShow='call', _lsQ='', _lsAll=false, _lsBusy=false, _lsClient=null, _lsNo=null;
+const LS_MAX=40;
+function lsData(){ return (DATA&&DATA.lists)||{today:isoToday(),people:[],lists:[],labels:[],agenda:[],starters:[],carriers:[],no_call:[]}; }
+function lsList(id){ return lsData().lists.find(l=>l.id===id)||null; }
+function lsPerson(id){ return lsData().people.find(p=>p.id===id)||null; }
+function lsWork(l){ const D=lsData(); return Lists.work(l,D.people,D.today); }
+// "Do not call": left out of Call mode, whichever list it works (cmList asks)
+function lsNoCall(name){ const l=lsData().no_call; if(!_lsNo||_lsNo.of!==l) _lsNo={of:l,set:new Set(l)}; return _lsNo.set.has(name); }
+function lsBar(w){ const n=w.rows.length, pct=n?Math.round(w.done/n*100):0; return `<svg class="ls-bar" viewBox="0 0 100 6" preserveAspectRatio="none" role="img" aria-label="${pct}% done"><rect class="t" width="100" height="6"/><rect class="d" width="${n?w.done/n*100:0}" height="6"/><rect class="w" x="${n?w.done/n*100:0}" width="${n?w.wait/n*100:0}" height="6"/></svg>`; }
+// ---- all the lists ----
+function lsCardHtml(l){
+  const w=lsWork(l), n=w.rows.length;
+  return `<li><button type="button" class="ls-card" data-ls="open" data-id="${esc(l.id)}"><span class="ls-top"><b>${esc(l.n)}</b><span class="ls-n">${n?w.call:'&ndash;'}<small>${n?'to call':'no one fits'}</small></span></span><small class="ls-rule">${esc(Lists.describe(l.r))}</small>${lsBar(w)}<small>${n?`${w.done} of ${n} done${w.wait?` &middot; ${w.wait} waiting for their day`:''}`:'Someone who starts to fit joins it.'}</small></button></li>`;
+}
+function lsHomeHtml(D){
+  const names=new Set(D.lists.map(l=>l.n.toLowerCase())), st=D.starters.map((s,k)=>({s,k})).filter(x=>!names.has(x.s.n.toLowerCase()));
+  return `<ul class="ls-cards">${D.lists.map(lsCardHtml).join('')}</ul>`
+    +(st.length?`<div class="card chart-card"><h3>${D.lists.length?'More to start from':'Start from one of these'}</h3><p class="hint">Counted from your book today. Open one to change who is on it.</p><ul class="ls-starts">${st.map(({s,k})=>`<li><button type="button" class="ls-start" data-ls="starter" data-k="${k}"><span><b>${esc(s.n)}</b><small>${esc(Lists.describe(s.r))}</small></span><span class="ls-n">${s.count}</span></button></li>`).join('')}</ul></div>`:'')
+    +`<div class="card chart-card"><h3>Labels</h3><p class="hint">Your own words on a client, set on their card or their page. A list can use them.${D.no_call.length?` ${chkPlural(D.no_call.length,'client is','clients are')} on Do not call, left out of every list here and of Call mode.`:''}</p>`
+    +(D.labels.length?`<div class="ls-chips">${D.labels.map((g,k)=>g.g===Lists.NO_CALL?`<span class="ls-chip no">${esc(g.g)} <i>${g.n}</i></span>`:`<button type="button" class="ls-chip" data-ls="bylabel" data-k="${k}">${esc(g.g)} <i>${g.n}</i></button>`).join('')}</div>`:'<p class="ls-none">None yet. Try &ldquo;VIP&rdquo;, &ldquo;Spanish speaker&rdquo; or &ldquo;Do not call&rdquo;.</p>')+`</div>`;
+}
+// ---- one list ----
+function lsRowHtml(r,l,t){
+  const p=r.p, sub=Lists.say(r,t)||[p.l.map(k=>Lists.LINES[k][0]).join(', '),p.c.join(', ')].filter(Boolean).join(' · ')||'No policy in force';
+  const st=r.status==='call'?(r.back?rdPill('late','Call back'):r.last?rdPill('due','Again'):''):r.status==='done'?rdPill(r.last.o==='ok'?'done':'skipped',Lists.OUTS[r.last.o]):'';
+  return `<li class="nc-row ls-row"><button type="button" class="nc-open" data-ls="person" data-id="${esc(p.id)}"><span class="nc-main"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span>${st}</button>`
+    +(r.status!=='done'&&Lists.telOf(p)?`<a class="nc-dial" data-ls="dial" data-id="${esc(p.id)}" href="${esc(Lists.telOf(p))}" aria-label="Call ${esc(p.name)}"><span aria-hidden="true">&#9742;&#65038;</span></a>`:'')+`</li>`;
+}
+const LS_HINT={call:'Call backs first, then who to try again, then what they pay you a year.',wait:'Each comes back to the list on the day shown.',done:'Reached, or not interested. The latest first.'};
+function lsOneHtml(l,D){
+  const w=lsWork(l), q=apToks(_lsQ), rows=w.rows.filter(r=>r.status===_lsShow&&(!q.length||q.every(x=>apToks(r.p.name).some(y=>y.startsWith(x))))), shown=_lsAll?rows:rows.slice(0,LS_MAX), n=w.rows.length;
+  const none=_lsQ?'No one by that name here.':!n?'No one in your book fits these rules today. Someone who starts to fit joins the list.':{call:'No one left to call today.',wait:'No one waiting for a day.',done:'No one yet. Reached and not interested land here.'}[_lsShow];
+  return `<div class="card chart-card ls-one"><div class="ls-top"><h3 id="lsName">${esc(l.n)}</h3><button type="button" class="btn ghost" data-ls="edit">Change</button></div>
+    <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>
+    ${w.asked?`<p class="ls-warn"><b>${w.asked===1?'1 of them':`${w.asked} of them`} left a Medicare Advantage or Part D plan.</b> Medicare rules don&rsquo;t allow a call to someone who left unless they asked for it.</p>`:''}
+    <div class="nc-tools"><div class="seg" id="lsShow" role="group" aria-label="Which part of the list to show">${[['call','To call'],['wait','Waiting'],['done','Done']].map(([k,t])=>`<button type="button" data-ls="show" data-k="${k}" class="${k===_lsShow?'on':''}" aria-pressed="${k===_lsShow}">${t} ${w[k]}</button>`).join('')}</div><input id="lsFind" class="numbox" type="search" autocomplete="off" placeholder="Find a person" aria-label="Find a person"${n<8?' hidden':''}></div>
+    <p class="hint">${rows.length?LS_HINT[_lsShow]:''}</p>
+    <ul class="nc-list" id="lsRows">${shown.length?shown.map(r=>lsRowHtml(r,l,D.today)).join(''):`<li class="nc-none">${none}</li>`}</ul>
+    ${shown.length<rows.length?`<div class="pq-more"><button class="btn ghost" type="button" data-ls="more">Show all ${rows.length}</button></div>`:''}
+    ${l.t?'<div class="td-acts"><button type="button" class="btn ghost" data-ls="again">Start again from the top</button></div>':''}</div>`;
+}
+function renderLists(){
+  lsClientDraw();
+  const box=document.getElementById('lsBox'); if(!box) return;
+  const D=lsData(), l=_lsId?lsList(_lsId):null; if(!l) _lsId=null;
+  const f=document.activeElement&&document.activeElement.id==='lsFind'?document.activeElement.selectionStart:null;
+  box.innerHTML=l?lsOneHtml(l,D):lsHomeHtml(D);
+  $('#lsBack').hidden=!l; $('#lsNewBtn').hidden=!!l; $('#lsPrintBtn').hidden=$('#lsCsvBtn').hidden=!l;
+  $('#lsLede').hidden=!!l;
+  const i=document.getElementById('lsFind'); if(i){ i.value=_lsQ; if(f!=null){ i.focus({preventScroll:true}); i.setSelectionRange(f,f); } }
+  $('#lsPrintSub').textContent=l?` · ${l.n} · printed ${fmtDate(isoToday())}`:'';
+  cmSyncStart();
+}
+function lsShowList(id){ _lsId=id; _lsShow='call'; _lsQ=''; _lsAll=false; renderLists(); const v=$('#view-lists'); if(v&&v.scrollIntoView) window.scrollTo(0,0); }
+// ---- the box a list is made in ----
+const LS_ORDER={yr:['new','1','3','5','10']};
+function lsChip(f,v,label,on){ return `<button type="button" class="ls-chip${on?' on':''}" data-ls="rule" data-f="${f}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(label)}</button>`; }
+function lsGroup(id,title,html,sub){ return `<div class="ls-g"><span id="lsG${id}">${title}${sub?` <small>${sub}</small>`:''}</span><div class="ls-chips" role="group" aria-labelledby="lsG${id}">${html}</div></div>`; }
+function lsRulesHtml(){
+  const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS};
+  const D=lsData(), r=LSE.r, has=(f,v)=>(r[f]||[]).includes(v), lines=f=>Lists.LINE_KEYS.map(k=>lsChip(f,k,Lists.LINES[k][0],has(f,k))).join('');
+  const one=f=>(LS_ORDER[f]||Object.keys(CH[f])).map(k=>lsChip(f,k,CH[f][k],f==='st'?(r.st||'on')===k:r[f]===k)).join(''), off=r.st==='off';
+  const month=(f,t)=>`<label class="nc-f"><span>${t}</span><select id="ls_${f}" data-lsm="${f}"><option value="">Any month</option>${Lists.MONTHS.map((m,i)=>`<option value="${i+1}"${r[f]===i+1?' selected':''}>${m}</option>`).join('')}</select></label>`;
+  const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
+  return lsGroup('st','Clients',one('st'))+lsGroup('has',off?'They had':'They have',lines('has'),'any of these')+lsGroup('not',off?'They never had':'They don&rsquo;t have',lines('not'))
+    +lsGroup('q','Not in touch for',Lists.QUIET.map(q=>lsChip('q',q,q===12?'A year':q===24?'2 years':`${q} months`,r.q===q)).join(''))
+    +`<details class="ls-more"${LSE.more||more?' open':''}><summary>More ways to choose${more?` <i>${more}</i>`:''}</summary>`
+    +(D.carriers.length?lsGroup('car','Carrier',D.carriers.map(c=>lsChip('car',c,c,has('car',c))).join(''),'any of these'):'')
+    +lsGroup('yr','With you',one('yr'))+lsGroup('n','Policies',one('n'))+lsGroup('ph','Phone',one('ph'))
+    +(tags.length?lsGroup('lab','Labelled',tags.map(g=>lsChip('lab',g.g,g.g,has('lab',g.g))).join(''),'any of these')+lsGroup('nolab','Leave out',tags.map(g=>lsChip('nolab',g.g,g.g,has('nolab',g.g))).join('')):'')
+    +`<div class="ls-two">${month('bm','Birthday in')}${month('pm','A plan started in')}</div></details>`;
+}
+function lsFit(){ const D=lsData(), r=Lists.sanitizeRules(LSE.r); return D.people.filter(p=>Lists.fits(p,r,D.today)); }
+function lsSync(rules){
+  if(rules){ const card=document.querySelector('#lsBg .td-card'), y=card.scrollTop, a=document.activeElement, k=a&&a.dataset&&a.dataset.f?[a.dataset.f,a.dataset.v]:null;
+    $('#lsRules').innerHTML=lsRulesHtml(); card.scrollTop=y;
+    if(k){ const b=[...document.querySelectorAll('#lsRules [data-ls="rule"]')].find(x=>x.dataset.f===k[0]&&x.dataset.v===k[1]); if(b) b.focus({preventScroll:true}); } }
+  const l=lsFit(), n=l.length, ph=l.filter(p=>p.p).length, asked=l.filter(Lists.askedOnly).length;
+  $('#lsCount').innerHTML=`<b>${n}</b> ${n===1?'client fits':'clients fit'}<small>${n?`${ph===n?'all with a phone number':`${ph} with a phone number`} &middot; ${esc(l.slice(0,3).map(p=>p.name).join(', '))}${n>3?` and ${n-3} more`:''}`:'Loosen a rule to see someone.'}</small>`;
+  const w=$('#lsAsked'); w.hidden=!asked; w.innerHTML=asked?`<b>${asked===1?'1 of them':`${asked} of them`} left a Medicare Advantage or Part D plan.</b> Medicare rules don&rsquo;t allow a call to someone who left unless they asked for it.`:'';
+  const pv=$('#lsPrev'); pv.textContent=`${(l[0]?l[0].name:'A client')} gets: ${Lists.fillMsg($('#lsMsg').value,l[0]||{f:'Alice',name:'Alice Sample'})}`;
+}
+// { id } changes one; { n, r, m } starts one off
+function lsEdit(o){
+  o=o||{}; lsClose(true); const l=o.id?lsList(o.id):null; if(o.id&&!l) return;
+  const src=l||o, back=document.activeElement;
+  LSE={id:l?l.id:null,r:JSON.parse(JSON.stringify(src.r||{})),more:false,back};
+  const bg=document.createElement('div'); bg.id='lsBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','lsTitle');
+  bg.innerHTML=`<form class="td-card ls-form" id="lsForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="lsTitle" tabindex="-1">${l?'Change this list':'New call list'}</h3><button type="button" class="btn ghost td-close" data-ls="close" aria-label="Close">&#10005;</button></div>
+    <label class="nc-f"><span>Name</span><input id="lsNameIn" class="td-in" type="text" maxlength="${Lists.NAME_MAX}" placeholder="Dental calls, January"></label>
+    <div id="lsRules"></div>
+    <label class="nc-f"><span>Text to send, with {first} for their first name</span><textarea id="lsMsg" class="td-in" rows="4" maxlength="${Lists.MSG_MAX}"></textarea></label>
+    <p class="td-hint" id="lsPrev"></p>
+    <p class="ls-warn" id="lsAsked" hidden></p>
+    <p class="td-err" id="lsErr" role="alert" hidden></p>
+    ${l?'<div class="td-acts"><button type="button" class="btn ghost" data-ls="delete">Delete this list</button></div>':''}
+    <div class="ls-foot"><p id="lsCount" aria-live="polite"></p><button type="submit" class="btn td-save">${l?'Save':'Make the list'}</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  $('#lsNameIn').value=src.n||''; $('#lsMsg').value=src.m||Lists.DEFAULT_MSG; lsSync(true); $('#lsTitle').focus({preventScroll:true});
+}
+// One rule tapped: a line, carrier or label goes on or off; the rest pick one, or none when tapped again.
+function lsRule(f,v){
+  const r=LSE.r; if(f==='q') v=Number(v);
+  if(['has','not','car','lab','nolab'].includes(f)){
+    const l=r[f]||[], other={has:'not',not:'has',lab:'nolab',nolab:'lab'}[f]; r[f]=l.includes(v)?l.filter(x=>x!==v):l.concat(v);
+    if(other&&r[f].includes(v)) r[other]=(r[other]||[]).filter(x=>x!==v);
+  }else if(f==='st') r.st=v; else r[f]=r[f]===v?undefined:v;
+  LSE.more=!!(document.querySelector('.ls-more')||{}).open; lsSync(true);
+}
+async function lsSave(){
+  if(!LSE) return; const n=$('#lsNameIn').value.trim(), r=Lists.sanitizeRules(LSE.r), id=LSE.id;
+  if(!n){ lsErr('Give the list a name.'); $('#lsNameIn').focus(); return; }
+  const body={action:'save',n,r,m:$('#lsMsg').value}; if(id) body.id=id;
+  const j=await lsPost(body,id?'List saved.':`${n}: ready to call.`); if(!j) return;
+  lsClose(true); if(!id) lsShowList(j.id);
+}
+// ---- one person on a list ----
+function lsOpen(cid){
+  const back=LS&&LS.cid===cid?LS.back:document.activeElement; lsClose(true);
+  const l=lsList(_lsId), D=lsData(), r=l?lsWork(l).rows.find(x=>x.p.id===cid):null; if(!r) return;
+  const p=r.p, tel=Lists.telOf(p), log=r.log; LS={cid,id:l.id,r,back};
+  const fact=[p.c.length?`${p.on?'':'Was with '}${p.c.join(', ')}`:'',p.s?`with you since ${fmtDate(p.s)}`:'',p.u?`last in touch ${fmtDate(p.u)}`:'no contact on record',p.b?`birthday ${Lists.MONTHS[Number(p.b.slice(0,2))-1]} ${Number(p.b.slice(3))}`:''].filter(Boolean);
+  const bg=document.createElement('div'); bg.id='lsBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','lsTitle');
+  bg.innerHTML=`<div class="td-card nc-card">
+    <div class="td-top"><h3 id="lsTitle" tabindex="-1">${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-ls="close" aria-label="Close">&#10005;</button></div>
+    <p class="nc-sub">${esc(p.l.map(k=>Lists.LINES[k][0]).join(', ')||'No policy in force')}${p.on?'':' (left)'}<br>${esc(fact.join(' · '))}</p>
+    ${Lists.askedOnly(p)?'<p class="ls-warn"><b>They left a Medicare Advantage or Part D plan.</b> Call only if they asked you to.</p>':''}
+    ${r.last?`<p class="td-hint"><b>${esc(Lists.say(r,D.today))}</b></p>`:''}
+    ${tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(Lists.fmtPhone(p.p))}</a><a class="btn tonal cm-txt" data-ls="text" href="${esc(Lists.smsOf(l.m,p))}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(Lists.fmtPhone(p.p))}</b></div></div>`
+      :p.on?'<button type="button" class="btn tonal" data-ls="phone">Add a phone number</button>':'<p class="td-hint">No phone number kept.</p>'}
+    <div class="nc-ask ls-msg"><b>The text</b><p id="lsText">${esc(Lists.fillMsg(l.m,p))}</p><button type="button" class="btn ghost" data-ls="copy">Copy</button></div>
+    <label class="nc-f"><span>Note (optional, no health details)</span><input id="lsNote" class="td-in" type="text" maxlength="${Lists.NOTE_MAX}" autocomplete="off" placeholder="What was said"></label>
+    <div class="nc-outs" id="lsOuts" role="group" aria-label="How did it go?"><button type="button" class="btn" data-ls="out" data-o="ok">Reached</button><button type="button" class="btn tonal" data-ls="callback">Call back</button><button type="button" class="btn ghost" data-ls="out" data-o="vm">Left a voicemail</button><button type="button" class="btn ghost" data-ls="out" data-o="na">No answer</button><button type="button" class="btn ghost" data-ls="out" data-o="tx">Texted</button><button type="button" class="btn ghost" data-ls="out" data-o="no">Not interested</button></div>
+    <div class="nc-pair" id="lsCb" hidden><label class="nc-f"><span>Call back on</span><input id="lsOn" class="td-in" type="date" min="${D.today}" value="${cmDay(D.today,7)}"></label><button type="button" class="btn" data-ls="out" data-o="cb">Save</button></div>
+    <p class="td-err" id="lsErr" role="alert" hidden></p>
+    ${log.length?`<ul class="nc-log" aria-label="Logged on this list">${log.map((e,k)=>`<li><span>${fmtDate(e.d)} &middot; ${esc(Lists.OUTS[e.o])}${e.on?` ${esc(fmtDate(e.on))}`:''}${e.n?` &middot; &ldquo;${esc(e.n)}&rdquo;`:''}</span><button type="button" data-ls="unlog" data-k="${k}" aria-label="Remove this entry">&#10005;</button></li>`).reverse().join('')}</ul>`:''}
+    <div class="ls-chips">${p.g.map(g=>`<span class="ls-chip${g===Lists.NO_CALL?' no':''}">${esc(g)}</span>`).join('')}<button type="button" class="btn ghost" data-ls="labels" data-id="${esc(p.id)}">Labels</button><button type="button" class="btn ghost" data-ls="client">Client page</button></div>
+  </div>`;
+  document.body.appendChild(bg); $('#lsTitle').focus({preventScroll:true});
+}
+function lsClose(keep){ const bg=document.getElementById('lsBg'); if(bg) bg.remove(); const b=(LS||LSE||LSG||{}).back; LS=LSE=LSG=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function lsErr(m){ const e=document.getElementById('lsErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+async function lsPost(body,msg,undo,say){
+  if(_lsBusy) return null; _lsBusy=true;
+  const tell=say||(m=>{ if(document.getElementById('lsErr')) lsErr(m); else fuToast(m,null); });
+  try{
+    const r=await fetch('/api/lists',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ const m=j.message?String(j.message).replace(/^Call lists: /,''):''; tell(m?m.charAt(0).toUpperCase()+m.slice(1)+'.':'Couldn’t save that. Try again.'); return null; }
+    await lsReload();
+    if(msg) fuToast(msg,undo||null);
+    return j;
+  }catch(e){ tell('Couldn’t save that. Try again.'); return null; }
+  finally{ _lsBusy=false; }
+}
+// Someone reached here counts on Keep in touch too, so that is fetched again with it.
+async function lsReload(){
+  const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+  const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(d.touch){ DATA.touch=d.touch; renderTouch(); }
+  agTake(d);
+  const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
+}
+// One outcome saved for one person; Undo puts their log back as it was.
+async function lsLog(id,r,o,extra,say){
+  const was=r.log.length?r.log:null, c=r.p.id;
+  return lsPost(Object.assign({action:'log',id,c,o},extra),say?`${r.p.name}: ${Lists.OUTS[o].toLowerCase()}.`:'',say?()=>lsPost({action:'person',id,c,t:was},'Undone.'):null,say?null:()=>{});
+}
+async function lsOut(o){
+  if(!LS) return; const n=$('#lsNote').value.trim(), extra={}; if(n) extra.n=n;
+  if(o==='cb'){ const d=$('#lsOn'); if(!d.value||!d.checkValidity()){ lsErr('Pick a day from today on.'); return; } extra.on=d.value; }
+  if(await lsLog(LS.id,LS.r,o,extra,true)) lsClose();
+}
+// ---- labels ----
+function lsLabels(cid){
+  const p=lsPerson(cid); if(!p) return; const back=(LS&&LS.back)||document.activeElement, from=LS?LS.cid:null; lsClose(true);
+  LSG={p,g:p.g.slice(),from,back};
+  const bg=document.createElement('div'); bg.id='lsBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','lsTitle');
+  bg.innerHTML=`<form class="td-card" id="lsLabForm" novalidate autocomplete="off">
+    <div class="td-top"><h3 id="lsTitle" tabindex="-1">Labels for ${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-ls="close" aria-label="Close">&#10005;</button></div>
+    <div class="ls-chips" id="lsLabs" role="group" aria-label="Labels"></div>
+    <label class="nc-f"><span>A new label (no health details)</span><input id="lsLabIn" class="td-in" type="text" maxlength="${Lists.LABEL_MAX}" placeholder="VIP, Spanish speaker" enterkeyhint="done"></label>
+    <p class="td-hint">Do not call leaves them out of every call list you make and of Call mode.</p>
+    <p class="td-err" id="lsErr" role="alert" hidden></p>
+    <div class="td-acts"><button type="submit" class="btn td-save">Save</button></div></form>`;
+  document.body.appendChild(bg); lsLabSync(); $('#lsTitle').focus({preventScroll:true});
+}
+function lsLabSync(){
+  const all=[...new Set([Lists.NO_CALL,...LSG.g,...lsData().labels.map(x=>x.g)])]; LSG.all=all;
+  $('#lsLabs').innerHTML=all.map((g,k)=>{ const on=LSG.g.includes(g); return `<button type="button" class="ls-chip${on?' on':''}" data-ls="lab" data-k="${k}" aria-pressed="${on}">${esc(g)}</button>`; }).join('');
+}
+function lsLabAdd(){ const i=$('#lsLabIn'), v=i.value.trim(); if(!v) return; const k=LSG.all.find(x=>x.toLowerCase()===v.toLowerCase())||v; if(!LSG.g.includes(k)) LSG.g.push(k); i.value=''; lsLabSync(); }
+async function lsLabSave(){
+  if(!LSG) return; lsLabAdd(); const {p,g,from}=LSG;
+  if(await lsPost({action:'labels',c:p.id,g},g.length?`${p.name}: ${g.join(', ')}.`:`${p.name}: no labels.`,()=>lsPost({action:'labels',c:p.id,g:p.g},'Undone.'))){ lsClose(!!from); if(from) lsOpen(from); }
+}
+// A client's page: their labels, and the lists they're still on.
+function lsClientDraw(name){
+  if(name!==undefined) _lsClient=name;
+  const b=$('#cliLs'); if(!b) return; const D=lsData(), p=_lsClient?D.people.find(x=>x.client===_lsClient):null; if(!p){ b.innerHTML=''; return; }
+  const on=D.lists.filter(l=>{ const r=Lists.work(l,[p],D.today).rows[0]; return r&&r.status!=='done'; });
+  b.innerHTML=p.g.map(g=>`<span class="ls-chip${g===Lists.NO_CALL?' no':''}">${esc(g)}</span>`).join('')+`<button type="button" class="btn ghost" data-ls="labels" data-id="${esc(p.id)}">${p.g.length?'Labels':'+ Label'}</button>`
+    +on.slice(0,3).map(l=>`<button type="button" class="btn ghost" data-ls="onlist" data-id="${esc(l.id)}">On &ldquo;${esc(l.n)}&rdquo;</button>`).join('');
+}
+// ---- take it with you ----
+function lsCsvRows(l,D){
+  return {head:['First name','Name','Phone','Birthday','Lines','Carriers','In force','With you since','Last in touch','Labels','Status','How it went','Last called','Call again','Note','Text'],
+    rows:lsWork(l).rows.map(r=>{ const p=r.p, e=r.last; return [p.f,p.name,Lists.fmtPhone(p.p),p.b||'',p.l.map(k=>Lists.LINES[k][0]).join(', '),p.c.join(', '),p.on?'Yes':'No',p.s||'',p.u||'',p.g.join(', '),{call:'To call',wait:'Waiting',done:'Done'}[r.status],e?Lists.OUTS[e.o]:'',e?e.d:'',r.due||'',e&&e.n||'',Lists.fillMsg(l.m,p)]; })};
+}
+function lsCsv(){ const D=lsData(), l=lsList(_lsId); if(!l) return; const t=lsCsvRows(l,D); return saveTextFile(`${APP_TAG}-call-list-${isoToday()}.csv`,toCsv(t.head,t.rows),'text/csv'); }
+function lsNew(o){ gotoView('lists'); lsEdit(o||{}); }
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-ls]');
+  if(!b){ if(e.target.id==='lsBg') lsClose(); return; }
+  const a=b.dataset.ls, D=lsData();
+  // Call and Text keep their link: the phone opens, and the card (or the log) is ready when they come back.
+  if(a==='dial'){ const id=b.dataset.id; setTimeout(()=>lsOpen(id),0); return; }
+  if(a==='text'){ const s=LS; if(s) setTimeout(async()=>{ if(await lsLog(s.id,s.r,'tx',{},true)) lsClose(); },0); return; }
+  e.preventDefault();
+  if(a==='open'||a==='onlist'){ if(a==='onlist') gotoView('lists'); lsShowList(b.dataset.id); }
+  else if(a==='home') lsShowList(null);
+  else if(a==='new') lsNew();
+  else if(a==='starter'){ const s=D.starters[Number(b.dataset.k)]; if(s) lsEdit({n:s.n,r:s.r,m:s.m}); }
+  else if(a==='bylabel'){ const g=D.labels[Number(b.dataset.k)]; if(g) lsEdit({n:g.g,r:{lab:[g.g]}}); }
+  else if(a==='show'){ _lsShow=b.dataset.k; _lsAll=false; renderLists(); }
+  else if(a==='more'){ _lsAll=true; renderLists(); }
+  else if(a==='edit') lsEdit({id:_lsId});
+  else if(a==='person') lsOpen(b.dataset.id);
+  else if(a==='labels') lsLabels(b.dataset.id);
+  else if(a==='csv') lsCsv();
+  else if(a==='print'){ _lsAll=true; renderLists(); window.print(); }
+  else if(a==='again') lsPost({action:'again',id:_lsId},'Everyone is back to call.',()=>lsPost({action:'undo'},'Undone.'));
+  else if(a==='close') lsClose();
+  else if(LSE){
+    if(a==='rule') lsRule(b.dataset.f,b.dataset.v);
+    else if(a==='delete'){ const id=LSE.id; lsPost({action:'delete',id},'List deleted.',()=>lsPost({action:'undo'},'List is back.')).then(j=>{ if(j) lsClose(true); }); }
+  }else if(LSG){ if(a==='lab'){ const g=LSG.all[Number(b.dataset.k)]; LSG.g=LSG.g.includes(g)?LSG.g.filter(x=>x!==g):LSG.g.concat(g); lsLabSync(); } }
+  else if(LS){
+    const s=LS, p=s.r.p;
+    if(a==='out') lsOut(b.dataset.o);
+    else if(a==='callback'){ const h=$('#lsCb'); h.hidden=!h.hidden; if(!h.hidden) h.querySelector('button').focus(); }
+    else if(a==='copy') tcCopy($('#lsText').textContent,'the text');
+    else if(a==='client'){ lsClose(true); openClient(p.client,null,'lists'); }
+    else if(a==='phone'){ lsClose(true); gotoView('touch'); tcPick('all'); tcOpenForm(p.id,true); }
+    else if(a==='unlog'){ const t=s.r.log.filter((x,i)=>i!==Number(b.dataset.k)); lsPost({action:'person',id:s.id,c:p.id,t:t.length?t:null},'Entry removed.',()=>lsPost({action:'person',id:s.id,c:p.id,t:s.r.log},'Undone.')).then(j=>{ if(j){ lsClose(true); lsOpen(p.id); } }); }
+  }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='lsForm'){ e.preventDefault(); lsSave(); } else if(e.target.id==='lsLabForm'){ e.preventDefault(); if($('#lsLabIn').value.trim()&&document.activeElement===$('#lsLabIn')) lsLabAdd(); else lsLabSave(); } });
+document.addEventListener('input',e=>{ if(e.target.id==='lsFind'){ _lsQ=e.target.value; _lsAll=false; renderLists(); } else if(LSE&&e.target.id==='lsMsg') lsSync(); });
+document.addEventListener('change',e=>{ const f=LSE&&e.target.dataset&&e.target.dataset.lsm; if(f){ LSE.r[f]=e.target.value?Number(e.target.value):undefined; lsSync(); } });
+document.addEventListener('keydown',e=>{
+  if(!(LS||LSE||LSG)||!document.getElementById('lsBg')) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); lsClose(); return; }
+  if(e.key!=='Tab') return;
+  const f=[...document.querySelectorAll('#lsBg button,#lsBg a[href],#lsBg input,#lsBg select,#lsBg textarea,#lsBg summary')].filter(x=>x.offsetParent!==null); if(!f.length) return;
+  const at=f.indexOf(document.activeElement);
+  if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); }
+},true);
+// Printed, the list is the call sheet: every row on screen, not the first 40.
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-lists'); if(v&&v.classList.contains('active')&&!_lsAll){ _lsAll=true; renderLists(); } });
+// ================= CALL LISTS end =================
 
 // ================= SCOPE OF APPOINTMENT =================
 // DATA.soa comes from soa.js (buildSoa, the same file in Roost and HiStak): the scopes clients and prospects have signed,

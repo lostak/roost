@@ -19,8 +19,9 @@ const { buildProspects } = require('./prospects.js');
 const { buildTodos } = require('./todos.js');
 const { buildSoa } = require('./soa.js');
 const { buildNewClients } = require('./newclients.js');
+const { buildLists } = require('./lists.js');
 const { buildLapses, policyId: lapseId } = require('./lapses.js');
-const { buildTouch } = require('./touch.js');
+const { buildTouch, clientId: touchId, plainName, firstName } = require('./touch.js');
 const { buildAgenda, estTaxRows } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
 const { buildPlan } = require('./plan.js');
@@ -2702,7 +2703,7 @@ function buildSummary(allRecords, config) {
   }
   // Keep in touch (touch.js, the same file as HiStak's): the birthdays the agent keeps, each client's years with you from
   // the statements, and the clients not in touch for a year (an annual review that reached them counts as a touch).
-  summary.touch = buildTouch((config.profile || {}).touch, pols, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews, checkins: (config.profile || {}).newclients });
+  summary.touch = buildTouch((config.profile || {}).touch, pols, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews, checkins: (config.profile || {}).newclients, lists: (config.profile || {}).lists });
   // Applications (apps.js, the same file as HiStak's): the applications the agent logs, each matched to its first
   // commission on the statements (by the client's coded id, or a new client's name), what's waiting, what wasn't paid
   // when due or was paid short, and expected against paid by month and carrier.
@@ -2724,7 +2725,10 @@ function buildSummary(allRecords, config) {
   // one (the applications logged, and new policies on the statements), the check-in calls due and how each one went.
   summary.newclients = buildNewClients((config.profile || {}).newclients, pols, { today, asOf: latestDate, apps: summary.apps, cbwatch: summary.cbwatch,
     touch: summary.touch, touchState: (config.profile || {}).touch });
-  // Agenda (agenda.js, the same file as HiStak's): every dated thing the pages above know (reviews, new clients, prospects, birthdays,
+  // Call lists (lists.js, the same file as HiStak's): every client with what a rule can ask about, the agent's own lists and
+  // labels, and the call backs they've promised.
+  summary.lists = buildLists((config.profile || {}).lists, pols, { today, touch: summary.touch, touchState: (config.profile || {}).touch, clientId: touchId, plainName, firstName });
+  // Agenda (agenda.js, the same file as HiStak's): every dated thing the pages above know (reviews, new clients, call lists, prospects, birthdays,
   // windows, commissions due, disputes, carrier pay, estimated tax, licenses, advances turning safe, the Medicare
   // calendar) on one list by day, the late ones first. Built last: it reads the sections above.
   const estPaid = (((config.profile || {}).tax || {}).est_paid) || {};

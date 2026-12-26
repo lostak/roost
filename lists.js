@@ -1,0 +1,346 @@
+// ---- Call lists: the agent's own, made from rules ("Medicare clients with no dental, not in touch for a year") ----------
+// The same file in Roost and HiStak; only where the lists are saved differs (Roost: the profile in config.json / the
+// phone's own store; HiStak: the account's settings). It runs on the server (the people, the saved lists, the call backs on
+// the Agenda) and in the page (counting who fits while the rules are tapped), so it has no Node modules and no I/O.
+//
+// Every other call list in the app is one the app decides on (a follow-up, a review, a new client). This one is the
+// agent's: say who, see how many that is, write the text to send, and work through them one tap at a time.
+//
+//   - A list is its rules, not a copy of names: a client who starts to fit joins it, one who no longer fits leaves it. A
+//     client already worked stays, so a list of people not heard from in a year doesn't empty itself as they're reached.
+//   - After a call or a text the client is done (reached, not interested), or back on the list later: the day picked for a
+//     call back, 3 days after a voicemail, the next day after no answer, 5 days after a text nobody answered.
+//   - Labels are the agent's own words on a client ("VIP", "Spanish speaker"), and a rule can use them. One is the app's:
+//     a client labelled "Do not call" is left out of every list here and of Call mode.
+//
+// Medicare: a call to someone who left a Medicare Advantage or Part D plan counts as unsolicited contact unless they asked
+// for it (42 CFR 422.2264 and 423.2264, (a)(2)(iv)). A list can hold them; the page says so, and no starter picks them.
+//
+// Saved state: { l: [ { id, n: name, r: rules, m?: text to send, t?: { <client id>: [ { d, o, n?, on? } ] } } ],
+//   g?: { <client id>: ['VIP'] }, u?: the last list deleted or started again, so Undo can put it back }. A client is a short
+// opaque id (the same hash of the name as touch.js), never a name.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Lists = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const DAY = 864e5;
+  const NAME_MAX = 60, MSG_MAX = 300, NOTE_MAX = 140, LABEL_MAX = 24;
+  const MAX_LISTS = 30, MAX_LOG = 8, MAX_WORKED = 3000, MAX_LABELS = 6, MAX_LABELLED = 5000;
+  const ID_RE = /^[a-f0-9]{12}$/, LIST_RE = /^l[a-z0-9]{6,12}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const NO_CALL = 'Do not call';
+  // The lines a rule can name, and how they read in a sentence.
+  const LINES = { ma: ['Medicare Advantage', 'Medicare Advantage'], pdp: ['Part D (PDP)', 'Part D'], ms: ['Med Supp', 'Medicare Supplement'], dv: ['Dental / Vision', 'dental or vision'],
+    hosp: ['Hospital / Supplemental', 'hospital or supplemental'], life: ['Life / Final Expense', 'life or final expense'], ann: ['Annuity', 'an annuity'] };
+  const LINE_KEYS = Object.keys(LINES), KEY_OF = Object.fromEntries(LINE_KEYS.map(k => [LINES[k][0], k]));
+  const STATUS = { on: 'In force', off: 'Left you', all: 'Everyone' };
+  const QUIET = [3, 6, 12, 24], YEARS = { new: 'Under a year', 1: 'A year or more', 3: '3 years or more', 5: '5 years or more', 10: '10 years or more' };
+  const POLICIES = { one: 'Only one policy', more: 'Two or more policies' }, PHONE = { yes: 'Has a phone number', no: 'No phone number' };
+  // How it went: what the page and the CSV call it, whether they're done with, and how many days until they're back.
+  const OUTS = { ok: 'Reached', no: 'Not interested', cb: 'Call back', vm: 'Voicemail left', na: 'No answer', tx: 'Texted' };
+  const DONE = ['ok', 'no'], WAIT = { vm: 3, na: 1, tx: 5 };
+  const DEFAULT_MSG = 'Hi {first}, I’d like to catch up and make sure your coverage still fits. When is a good time for a quick call?';
+
+  const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const arr = a => (Array.isArray(a) ? a : []);
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const ms = d => Date.parse(d + 'T00:00:00Z');
+  const iso = t => new Date(t).toISOString().slice(0, 10);
+  const addDays = (d, n) => iso(ms(d) + n * DAY);
+  const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
+  const todayISO = () => { const d = new Date(); return iso(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };   // the day here, not in UTC
+  const validDate = s => typeof s === 'string' && DATE_RE.test(s) && !isNaN(ms(s)) && iso(ms(s)) === s;
+  const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+  const uniq = l => [...new Set(l)];
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+  function need(cond, msg) { if (!cond) throw new Error(msg); }
+  const joinOr = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1]);
+  const short = d => MONTHS[Number(d.slice(5, 7)) - 1].slice(0, 3) + ' ' + Number(d.slice(8));
+  const digits = p => (/^[2-9]\d{2}[2-9]\d{6}$/.test(p || '') ? p : '');
+  // The day this many months before (the last day of a shorter month).
+  function monthsBefore(d, n) {
+    const m0 = Number(d.slice(0, 4)) * 12 + Number(d.slice(5, 7)) - 1 - n, y = Math.floor(m0 / 12), m = m0 % 12, last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return iso(Date.UTC(y, m, Math.min(Number(d.slice(8)), last)));
+  }
+
+  // ---- the saved state, tidied ----
+  // A label in the agent's words; the app's own is one spelling however it's typed.
+  function cleanLabel(s) { const t = cleanText(s, LABEL_MAX).replace(/,/g, ''); return t.toLowerCase() === NO_CALL.toLowerCase() ? NO_CALL : t; }
+  function labelList(l, max) {
+    const out = [];
+    for (const x of arr(l)) { const t = typeof x === 'string' ? cleanLabel(x) : ''; if (t && !out.some(y => y.toLowerCase() === t.toLowerCase())) out.push(t); }
+    return out.slice(0, max);
+  }
+  // Rules: only what's set is kept. st: on | off | all; has / not: lines; car: carriers; q: months not in touch; yr: years
+  // with you; bm / pm: the month of the birthday / a plan's start; n: one | more policies; ph: yes | no; lab / nolab: labels.
+  function sanitizeRules(r) {
+    const o = {}; if (!isObj(r)) return o;
+    const lines = l => LINE_KEYS.filter(k => arr(l).includes(k)), month = v => Number.isInteger(v) && v >= 1 && v <= 12;
+    if (r.st === 'off' || r.st === 'all') o.st = r.st;
+    const has = lines(r.has), not = lines(r.not).filter(k => !has.includes(k));
+    if (has.length) o.has = has; if (not.length) o.not = not;
+    const car = uniq(arr(r.car).filter(c => typeof c === 'string').map(c => cleanText(c, 60)).filter(Boolean)).slice(0, 12).sort(); if (car.length) o.car = car;
+    if (QUIET.includes(r.q)) o.q = r.q;
+    if (own(YEARS, String(r.yr))) o.yr = String(r.yr);
+    if (month(r.bm)) o.bm = r.bm; if (month(r.pm)) o.pm = r.pm;
+    if (own(POLICIES, String(r.n))) o.n = r.n;
+    if (own(PHONE, String(r.ph))) o.ph = r.ph;
+    const lab = labelList(r.lab, 8).filter(x => x !== NO_CALL), nolab = labelList(r.nolab, 8).filter(x => x !== NO_CALL && !lab.includes(x));
+    if (lab.length) o.lab = lab; if (nolab.length) o.nolab = nolab;
+    return o;
+  }
+  function sanitizeEntry(e) {
+    if (!isObj(e) || !own(OUTS, String(e.o)) || !validDate(e.d)) return null;
+    const x = { d: e.d, o: e.o }, n = cleanText(e.n, NOTE_MAX); if (n) x.n = n;
+    if (e.o === 'cb') x.on = validDate(e.on) && e.on >= e.d ? e.on : addDays(e.d, 7);
+    return x;
+  }
+  function sanitizeWork(t) {
+    const keep = []; if (!isObj(t)) return null;
+    for (const k of Object.keys(t)) {
+      if (!ID_RE.test(k)) continue;
+      const l = arr(t[k]).map(sanitizeEntry).filter(Boolean); l.sort((a, b) => cmp(a.d, b.d));   // stable: same-day entries keep their order
+      if (l.length) keep.push([k, l.slice(-MAX_LOG)]);
+    }
+    if (keep.length > MAX_WORKED) keep.sort((a, b) => cmp(b[1][b[1].length - 1].d, a[1][a[1].length - 1].d)).splice(MAX_WORKED);
+    return keep.length ? Object.fromEntries(keep) : null;
+  }
+  function sanitizeList(l) {
+    if (!isObj(l) || !LIST_RE.test(String(l.id))) return null;
+    const o = { id: l.id, n: cleanText(l.n, NAME_MAX) || 'My list', r: sanitizeRules(l.r) }, m = cleanText(l.m, MSG_MAX), t = sanitizeWork(l.t);
+    if (m && m !== DEFAULT_MSG) o.m = m; if (t) o.t = t;
+    return o;
+  }
+  function sanitizeState(state) {
+    const out = { l: [] }, seen = new Set(); if (!isObj(state)) return out;
+    for (const x of arr(state.l)) { const l = sanitizeList(x); if (l && !seen.has(l.id) && out.l.length < MAX_LISTS) { seen.add(l.id); out.l.push(l); } }
+    if (isObj(state.g)) {
+      const g = {}; let n = 0;
+      for (const k of Object.keys(state.g)) { if (!ID_RE.test(k) || n >= MAX_LABELLED) continue; const l = labelList(state.g[k], MAX_LABELS); if (l.length) { g[k] = l; n++; } }
+      if (n) out.g = g;
+    }
+    if (isObj(state.u)) {
+      if (state.u.k === 'list') { const l = sanitizeList(state.u.l), i = Number(state.u.i); if (l && !seen.has(l.id)) out.u = { k: 'list', i: Number.isInteger(i) && i >= 0 ? i : 0, l }; }
+      else if (state.u.k === 'work' && LIST_RE.test(String(state.u.id))) { const t = sanitizeWork(state.u.t); if (t) out.u = { k: 'work', id: state.u.id, t }; }
+    }
+    return out;
+  }
+  const isEmptyState = st => !isObj(st) || (!arr(st.l).length && !(isObj(st.g) && Object.keys(st.g).length) && !st.u);
+  const freshId = taken => { let id; do { id = 'l' + Math.random().toString(36).slice(2, 10).padEnd(8, '0'); } while (taken.has(id)); return id; };
+
+  /**
+   * Apply one change from the agent (returns { state, id } with a new, tidied state; throws on bad input).
+   *   save     {id?, n, r, m}        a new list, or one changed (its log stays)
+   *   delete   {id}                  a list gone, with its log (kept until the next delete, for Undo)
+   *   again    {id}                  the same list from the start: everyone to call again (the log is kept for Undo)
+   *   undo     {}                    the last delete or start-again put back
+   *   log      {id, c, o, n?, on?}   how it went with one client: o ok | no | cb (on: the day) | vm | na | tx; n: one short line
+   *   person   {id, c, t}            Undo: one client's log on a list as it was (null: none)
+   *   labels   {c, g}                a client's labels, all of them ([] for none)
+   */
+  function applyAction(state, o, today) {
+    today = validDate(today) ? today : todayISO();
+    const st = sanitizeState(state);
+    o = isObj(o) ? o : {};
+    const action = String(o.action || ''), id = String(o.id || ''), at = st.l.findIndex(l => l.id === id), list = st.l[at], c = String(o.c || '');
+    const person = () => need(ID_RE.test(c), 'pick a client on the list');
+    if (action === 'save') {
+      const n = cleanText(o.n, NAME_MAX); need(n, 'give the list a name');
+      need(!st.l.some(l => l.id !== id && l.n.toLowerCase() === n.toLowerCase()), 'another list has that name');
+      if (id) { need(list, 'that list is gone'); st.l[at] = sanitizeList({ id, n, r: o.r, m: o.m, t: list.t }); return { state: st, id }; }
+      need(st.l.length < MAX_LISTS, `at most ${MAX_LISTS} lists`);
+      const l = sanitizeList({ id: freshId(new Set(st.l.map(x => x.id))), n, r: o.r, m: o.m }); st.l.push(l);
+      return { state: st, id: l.id };
+    }
+    if (action === 'labels') {
+      person(); need(Array.isArray(o.g), 'labels are a list');
+      const g = labelList(o.g, 99); need(g.length <= MAX_LABELS, `at most ${MAX_LABELS} labels on a client`);
+      const all = st.g || {};
+      // the same label in the same spelling, whichever client it was typed for first
+      const known = uniq(Object.values(all).flat()), as = x => known.find(k => k.toLowerCase() === x.toLowerCase()) || x;
+      if (g.length) { need(own(all, c) || Object.keys(all).length < MAX_LABELLED, 'too many clients with labels'); all[c] = g.map(as); } else delete all[c];
+      if (Object.keys(all).length) st.g = all; else delete st.g;
+      return { state: st, id: c };
+    }
+    if (action === 'undo') {
+      need(st.u, 'nothing to undo');
+      const u = st.u; delete st.u;
+      if (u.k === 'list') { need(st.l.length < MAX_LISTS, `at most ${MAX_LISTS} lists`); st.l.splice(Math.min(u.i, st.l.length), 0, u.l); return { state: st, id: u.l.id }; }
+      const l = st.l.find(x => x.id === u.id); need(l, 'that list is gone');
+      l.t = Object.assign({}, u.t, l.t || {}); return { state: sanitizeState(st), id: l.id };
+    }
+    need(['delete', 'again', 'log', 'person'].includes(action), 'unknown action');
+    need(list, 'that list is gone');
+    if (action === 'delete') { st.l.splice(at, 1); st.u = { k: 'list', i: at, l: list }; return { state: st, id }; }
+    if (action === 'again') { need(list.t, 'no one on it has been called yet'); st.u = { k: 'work', id, t: list.t }; delete list.t; return { state: st, id }; }
+    person();
+    const t = list.t || {};
+    if (action === 'person') { const l = arr(o.t).map(sanitizeEntry).filter(Boolean); if (l.length) t[c] = l; else delete t[c]; }
+    else {
+      const how = String(o.o || ''); need(own(OUTS, how), 'pick how it went');
+      const e = { d: today, o: how }, n = cleanText(o.n, NOTE_MAX); if (n) e.n = n;
+      if (how === 'cb') { need(validDate(o.on) && o.on >= today && o.on <= addDays(today, 366), 'pick a day from today on'); e.on = o.on; }
+      need(own(t, c) || Object.keys(t).length < MAX_WORKED, `at most ${MAX_WORKED} clients on a list`);
+      t[c] = (own(t, c) ? t[c] : []).concat(e);
+    }
+    list.t = t;
+    return { state: sanitizeState(st), id };
+  }
+
+  /** The last time each client was spoken to or texted from any list: { <client id>: { d, v } } (touch.js counts it). */
+  function contacts(state) {
+    const out = {};
+    for (const l of sanitizeState(state).l) for (const [c, t] of Object.entries(l.t || {})) for (const e of t) {
+      const v = e.o === 'tx' ? 'text' : DONE.includes(e.o) || e.o === 'cb' ? 'call' : ''; if (v && (!own(out, c) || e.d >= out[c].d)) out[c] = { d: e.d, v };
+    }
+    return out;
+  }
+
+  // ---- who fits ----
+  /**
+   * Does this person fit these rules? p: { on (a policy in force), l: [line keys], c: [carriers], n: policies, s: since, u: last
+   * in touch, pm: [months], b: 'MM-DD', p: phone, g: [labels] }. For someone who left, the lines and carriers are the ones
+   * they had. What isn't known never fits: no birthday kept is not "a birthday in May".
+   */
+  function fits(p, r, today) {
+    const st = r.st || 'on', any = (want, got) => want.some(x => got.includes(x));
+    if (p.g.includes(NO_CALL) || (st === 'on' && !p.on) || (st === 'off' && p.on)) return false;
+    if (r.has && !any(r.has, p.l)) return false;
+    if (r.not && any(r.not, p.l)) return false;
+    if (r.car && !any(r.car, p.c)) return false;
+    if (r.q && p.u && p.u > monthsBefore(today, r.q)) return false;
+    if (r.yr) { if (!p.s) return false; if (r.yr === 'new' ? p.s <= monthsBefore(today, 12) : p.s > monthsBefore(today, 12 * Number(r.yr))) return false; }
+    if (r.bm && (!p.b || Number(p.b.slice(0, 2)) !== r.bm)) return false;
+    if (r.pm && !p.pm.includes(r.pm)) return false;
+    if (r.n && (r.n === 'one' ? p.n !== 1 : p.n < 2)) return false;
+    if (r.ph && (r.ph === 'yes') !== !!p.p) return false;
+    const low = p.g.map(x => x.toLowerCase());
+    if (r.lab && !any(r.lab.map(x => x.toLowerCase()), low)) return false;
+    if (r.nolab && any(r.nolab.map(x => x.toLowerCase()), low)) return false;
+    return true;
+  }
+  /** Left a Medicare Advantage or Part D plan: only a call they asked for. */
+  const askedOnly = p => !p.on && (p.l.includes('ma') || p.l.includes('pdp'));
+
+  /** The rules in words: "Have Medicare Advantage or Part D, no dental or vision, not in touch for 12 months". */
+  function describe(r) {
+    r = sanitizeRules(r);
+    const off = r.st === 'off', w = k => LINES[k][1], out = [];
+    if (r.has) out.push(`${off ? 'had' : 'have'} ${joinOr(r.has.map(w))}`);
+    if (r.not) out.push(`${off ? 'never had' : 'no'} ${joinOr(r.not.map(w))}`);
+    if (r.car) out.push(`with ${joinOr(r.car)}`);
+    if (r.n) out.push(r.n === 'one' ? 'only one policy' : 'two or more policies');
+    if (r.q) out.push(`not in touch for ${r.q} months`);
+    if (r.yr) out.push(r.yr === 'new' ? 'with you less than a year' : `with you ${r.yr === '1' ? 'a year' : r.yr + ' years'} or more`);
+    if (r.bm) out.push(`birthday in ${MONTHS[r.bm - 1]}`);
+    if (r.pm) out.push(`a plan that started in ${MONTHS[r.pm - 1]}`);
+    if (r.lab) out.push(`labelled ${joinOr(r.lab)}`);
+    if (r.nolab) out.push(`not labelled ${joinOr(r.nolab)}`);
+    if (r.ph) out.push(r.ph === 'yes' ? 'with a phone number' : 'no phone number yet');
+    const who = off ? 'Clients who left' : r.st === 'all' ? 'Clients, and those who left' : '';
+    if (!out.length) return who || 'Every client with a policy in force';
+    const s = (who ? who + ': ' : '') + out.join(', ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  /**
+   * Where everyone on a list stands. people: the page's people; returns { rows, call, wait, done, no_phone, asked } with rows in
+   * the order to call: call backs due, then the ones to try again, then the rest by what they pay a year; then the ones
+   * waiting for their day, then the ones done with, the latest first.
+   */
+  function work(list, people, today) {
+    const t = list.t || {}, rows = [];
+    for (const p of people) {
+      const log = own(t, p.id) ? t[p.id] : [], e = log[log.length - 1] || null;
+      if (!e && !fits(p, list.r, today)) continue;
+      let status = 'call', due = null;
+      if (e) {
+        if (DONE.includes(e.o)) status = 'done';
+        else if (p.g.includes(NO_CALL)) continue;
+        else { due = e.o === 'cb' ? e.on : addDays(e.d, WAIT[e.o]); status = due <= today ? 'call' : 'wait'; }
+      }
+      rows.push({ p, status, due, last: e, log, tries: log.filter(x => own(WAIT, x.o)).length, back: !!e && e.o === 'cb' });
+    }
+    const R = { call: 0, wait: 1, done: 2 }, k = r => (r.back ? 0 : r.last ? 1 : 2);
+    rows.sort((a, b) => R[a.status] - R[b.status]
+      || (a.status === 'done' ? cmp(b.last.d, a.last.d) : a.status === 'wait' ? cmp(a.due, b.due) : k(a) - k(b) || cmp(a.due || '', b.due || ''))
+      || b.p.y - a.p.y || cmp(a.p.name, b.p.name));
+    const n = s => rows.filter(r => r.status === s).length;
+    return { rows, call: n('call'), wait: n('wait'), done: n('done'), no_phone: rows.filter(r => r.status === 'call' && !r.p.p).length, asked: rows.filter(r => r.status !== 'done' && askedOnly(r.p)).length };
+  }
+  /** One line on where a client stands on a list. */
+  function say(r, today) {
+    const e = r.last, note = e && e.n ? `: ${e.n}` : ''; if (!e) return '';
+    if (e.o === 'cb') return `Call back ${r.due < today ? `was due ${short(r.due)}` : r.due === today ? 'today' : short(r.due)}${note}`;
+    if (r.status === 'done') return `${OUTS[e.o]} ${short(e.d)}${note}`;
+    return `${OUTS[e.o]} ${short(e.d)}, ${r.status === 'wait' ? `try again ${days(today, r.due) === 1 ? 'tomorrow' : short(r.due)}` : 'try again now'}${note}`;
+  }
+
+  // ---- the text to send ----
+  const fillMsg = (msg, p) => String(msg || DEFAULT_MSG).replace(/\{first\}/gi, p.f || 'there').replace(/\{name\}/gi, p.name || '').replace(/\s+/g, ' ').trim();
+  const telOf = p => (digits(p.p) ? 'tel:+1' + p.p : '');
+  const smsOf = (msg, p) => (digits(p.p) ? `sms:+1${p.p}?&body=${encodeURIComponent(fillMsg(msg, p))}` : '');
+  const fmtPhone = p => (digits(p) ? `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}` : '');
+
+  // ---- lists to start from: only the ones someone in this book fits are offered ----
+  const STARTERS = [
+    { n: 'Medicare, no dental or vision', r: { has: ['ma', 'pdp', 'ms'], not: ['dv'] }, m: 'Hi {first}, I was looking over your coverage and wanted to ask you about dental and vision. When is a good time for a quick call?' },
+    { n: 'Not heard from in a year', r: { q: 12 }, m: 'Hi {first}, it’s been a while, so I wanted to check in. How are you doing? If anything has changed, I’m here to help.' },
+    { n: 'Medicare, no life cover', r: { has: ['ma', 'pdp', 'ms'], not: ['life'] }, m: 'Hi {first}, I was looking over your coverage and had a question about final expenses. When is a good time for a quick call?' },
+    { n: 'Medicare Supplement, no Part D', r: { has: ['ms'], not: ['pdp', 'ma'] }, m: 'Hi {first}, I’d like to make sure your prescriptions are taken care of. When is a good time for a quick call?' },
+    { n: 'With you 5 years or more', r: { yr: '5' }, m: 'Hi {first}, thank you for trusting me with your coverage all these years. If I can ever help you or someone you know, just call.' },
+    { n: 'One policy, room for more', r: { n: 'one' }, m: '' },
+    { n: 'Phone number missing', r: { ph: 'no' }, m: '' },
+  ];
+
+  /**
+   * The page's data. state: the saved lists. pols: the book's policies (aggregate's lifecycle rows). opts: { today, touch (the
+   * built Keep in touch section: every client in force, their number, birthday and last touch), touchState (its saved log, for
+   * the ones who left), clientId, plainName, firstName (touch.js) }.
+   *   people    everyone on the statements: in force or not, coded id and what the rules need
+   *   lists     the saved ones; agenda: rows for agenda.js (call backs); labels: each one and how many clients have it
+   */
+  function buildLists(state, pols, opts) {
+    opts = opts || {};
+    const today = validDate(opts.today) ? opts.today : todayISO(), st = sanitizeState(state), T = opts.touch || {}, G = st.g || {};
+    const saved = isObj(opts.touchState) && isObj(opts.touchState.c) ? opts.touchState.c : {}, called = contacts(st), reach = T.reach || {};
+    const by = new Map();
+    for (const p of arr(pols)) {
+      if (!p || !p.client) continue;
+      const c = by.get(p.client) || { lines: new Set(), car: new Set(), n: 0, first: null, last: null, starts: [] }, start = p.firstAdvance || p.firstResidual || null;
+      if (KEY_OF[p.family]) c.lines.add(KEY_OF[p.family]); if (p.carrier) c.car.add(p.carrier); c.n++;
+      if (p.firstAdvance) { c.starts.push(p); if (!c.first || p.firstAdvance < c.first) c.first = p.firstAdvance; if (!c.last || p.firstAdvance > c.last) c.last = p.firstAdvance; }
+      if (start && (!c.any || start < c.any)) c.any = start;
+      by.set(p.client, c);
+    }
+    const live = new Map(arr(T.clients).map(c => [c.client, c])), people = [];
+    // the months this client's plans started in (an anniversary to talk before): the ones in force, or for someone who left, all
+    const months = (c, on) => uniq(c.starts.filter(p => !on || !(p.hasChargeback || p.loss_type || p.status === 'No')).map(p => Number(p.firstAdvance.slice(5, 7)))).sort((a, b) => a - b);
+    for (const [client, c] of by) {
+      const k = live.get(client), id = k ? k.id : opts.clientId(client), rec = isObj(saved[id]) ? saved[id] : {}, r = own(reach, client) ? reach[client] : null;
+      let u = k ? k.last_touch : c.last;
+      if (!k) {
+        for (const e of arr(rec.t)) if (isObj(e) && e.v !== 'skip' && validDate(e.d) && e.d <= today && (!u || e.d > u)) u = e.d;
+        if (own(called, id) && (!u || called[id].d > u)) u = called[id].d;
+      }
+      people.push({ id, client, name: k ? k.name : opts.plainName(client), f: k ? k.first : opts.firstName(client), on: !!k,
+        l: k ? LINE_KEYS.filter(x => k.lines.includes(LINES[x][0])) : LINE_KEYS.filter(x => c.lines.has(x)), c: k ? k.carriers : [...c.car].sort(), n: k ? k.policies : c.n,
+        y: k ? k.residual_year : 0, s: k ? k.since : c.first && c.first <= c.any ? c.first : null, u: u || null, pm: months(c, !!k),
+        b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, g: own(G, id) ? G[id] : [] });
+    }
+    people.sort((a, b) => cmp(a.name, b.name));
+    const count = {}; for (const p of people) for (const g of p.g) count[g] = (count[g] || 0) + 1;
+    const labels = Object.keys(count).sort((a, b) => cmp(a.toLowerCase(), b.toLowerCase())).map(g => ({ g, n: count[g] }));
+    const agenda = [];
+    for (const l of st.l) for (const r of work(l, people, today).rows)
+      if (r.back && r.status !== 'done') agenda.push({ ref: `${l.id}${r.p.id}`, date: r.due, title: `Call ${r.p.name} back`, detail: r.last.n ? `${l.n}: ${r.last.n}` : l.n, src: `${l.id}:${r.p.id}` });
+    return { today, people, lists: st.l, labels, agenda, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
+      starters: STARTERS.map(s => Object.assign({ count: people.filter(p => fits(p, s.r, today)).length }, s)).filter(s => s.count > 0),
+      carriers: uniq(people.flatMap(p => p.c)).sort() };
+  }
+
+  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, work, say, describe, askedOnly, fillMsg, telOf, smsOf, fmtPhone, monthsBefore,
+    LINES, LINE_KEYS, STATUS, QUIET, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, NO_CALL, MONTHS, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
+});

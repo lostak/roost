@@ -25,12 +25,13 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
-  "touch.js": "7e2467176267d657f716028ccb999960",
+  "touch.js": "daa693d2ad13e44f542cb1c6f02d6ea5",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "e58cc45cd1db08da60fcaabe3661d053",
+  "agenda.js": "3d264cccf306d77dd675ee8b29f514b8",
   "todos.js": "99036653784aa9db98d44d5634aa0622",
   "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
   "newclients.js": "e25f2a3d7cf4ed7d62ddabe68de1e27b",
+  "lists.js": "bc6c0e3d7254117fe3a929c30e11aef1",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "fe669b8bbcff0e41702826e46d4d988c",
@@ -39,16 +40,17 @@
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
   "test/askbook.test.js": "93741c96f647176ecdde051ba41b44b7",
   "test/touch.test.js": "fc6c0ff3410574e0f28b40e93b3d7ac0",
-  "test/callmode.test.js": "086bbeb18c7fd1f5588195fe4d4abd7a",
+  "test/callmode.test.js": "b98a1b86a6d8e6b51d75df26201353af",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "cf3fb9d5b1581e2506feba18b687dbf0",
   "test/agenda.test.js": "a092f068beeaee0e752dfb89a1a224e4",
   "test/todos.test.js": "d7365586ec769e97f7dc1ec58ef21f69",
   "test/soa.test.js": "703a44a9761e9b04023e32378a0da70b",
   "test/newclients.test.js": "dbc176ae4ede92cd1a4c29f3f8caf141",
-  "test/agenda-page.test.js": "8857e7ffc74749b328c3189878258f1e",
+  "test/lists.test.js": "611e04b3a3a5b94cca18aefb7eba895f",
+  "test/agenda-page.test.js": "f717bae87b19f629cde87f0d5cde8d53",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
-  "test/money-edges.test.js": "0f25229c8ad6774c7f1159e64c608638",
+  "test/money-edges.test.js": "de61cd87b49241aca9461b6e2eb5aa90",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
   "test/fixtures/row-lists.js": "e5c74672ba5dd13f972a87000732ce14",
   "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
@@ -75,13 +77,13 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "1e0ebc811aa5a462e2cd03db6b4e993f",
-  "test/parity.test.js": "731783a1962d8a524786ebc22456fcd5",
+  "test/parity.test.js": "34f60e5493adbd6bafdc3ca06d924637",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "d40c60c24c8fcfc31c1ed990f63f2786",
   "full text on a tap": "1db55b1870db84a70a16bc668ec1b87a",
   "lite mode CSS": "e950f35e7844f4b5dedec9c371afe894",
-  "call mode script": "ed209719ff501585fd84ef7dea0e96a0",
+  "call mode script": "2b5d72de2a860529aad70cbd33ef3f00",
   "call mode CSS": "a7d4fa52a628d76df127e2b8d7676158",
   "to-dos script": "39902bce042d9a31b2a667cf626c8e7c",
   "to-dos CSS": "f717dd488be477eb5cd937f3327546d5",
@@ -91,6 +93,9 @@
   "new clients script": "8d7697ac44fb0c65180d3aa09683addf",
   "new clients CSS": "c98249f72fa4da0a4a2ccd7393a47497",
   "new clients view": "edb5ff375cd0acefa344670fa9273a82",
+  "call lists script": "eeda39ea6f1755dbade6f6ed7e12207b",
+  "call lists CSS": "c2163063e4d2210f41b9f291e4e5dda2",
+  "call lists view": "ccdb2f1028dfd8b13fd351a1cac8b275",
   "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
   "most CMS allows CSS": "9f892c02c3276857d98495d86f38262e",
   "ask your book script": "24255a8b3d3877d54981660c96b3369e",
@@ -100,14 +105,14 @@
  },
  "sections": {
   "agenda": {
-   "digest": "9a3b1260f4d75f67b0f4ebbd2381239a",
+   "digest": "6eafee24683d12af2aace05a5bbbef8f",
    "figures": {
-    "count": 144,
+    "count": 145,
     "late": 28,
-    "today": 13,
-    "week": 27,
-    "tasks": 117,
-    "week_tasks": 24
+    "today": 14,
+    "week": 28,
+    "tasks": 118,
+    "week_tasks": 25
    }
   },
   "all_years": {
@@ -319,6 +324,9 @@
   },
   "ledger": {
    "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
+  },
+  "lists": {
+   "digest": "42885ffabf4f1152635ebfe096dbbeb8"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
@@ -841,7 +849,7 @@
    }
   },
   "touch": {
-   "digest": "568aadf4b8b2eb41d6ec039eaaf436a1",
+   "digest": "c0be5128c776a8a3d64d75e7f267805c",
    "figures": {
     "clients": 115,
     "with_birthday": 93,
