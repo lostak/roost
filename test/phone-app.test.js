@@ -190,6 +190,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     ok(!missing.length, `every page's calls are answered on the phone: ${missing.slice(0, 4).join(', ')}`);
     const fetched = [...new Set([...read('index.html').matchAll(/fetch\('(\/api\/[a-z0-9/_-]+)/gi)].map(m => m[1]))];
     const runtime = read('mobile/mobile-runtime.js');
+    eq([-400, 0, 1234.5].map(new Function(`${runtime.match(/function money2\(n\) \{.*\}/)[0]} return money2;`)()), ['-$400.00', '$0.00', '$1,234.50'], 'a statement below zero reads as one');
     const unhandled = fetched.filter(u => !LAPTOP_ONLY.includes(u) && !/mobile-sync/.test(u) && runtime.indexOf("'" + u + "'") < 0 && runtime.indexOf('"' + u + '"') < 0);
     ok(!unhandled.length, `Roost Mobile's runtime answers every /api call the page makes: ${unhandled.join(', ')}`);
 

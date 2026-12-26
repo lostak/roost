@@ -8182,7 +8182,7 @@ function renderExpenses(){
   const kp=[
     {l:'True net profit',v:fmt0(trueNet),s:`${fmt0(grossNet)} commissions − ${fmt0(totalExp)} costs`,gold:true},
     {l:'Total expenses',v:fmt0(totalExp),s:[margin!=null?`${Math.round((1-margin)*100)}% of commissions`:'',T.deductible<T.total?`${fmt0(T.deductible)} counts on your taxes`:''].filter(Boolean).join(' · ')},
-    {l:'Return per $1 spent',v:retPer!=null?('$'+retPer.toFixed(2)):'—',s:'commission earned per expense dollar'},
+    {l:'Return per $1 spent',v:retPer!=null?fmt(retPer):'—',s:'commission earned per expense dollar'},
     {l:'Cost per application',v:cpa!=null?fmt0(cpa):'—',s:`${enroll} applications this year`}
   ];
   $('#expKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>

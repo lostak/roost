@@ -34,12 +34,19 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       await p.evaluate(js); await wait(120); await p.keyboard.press('Escape'); await wait(200); eq([await open(), await at(), await p.evaluate(() => (history.state || {}).layer || 0)], [0, here, 0], `${what} closed by itself leaves nothing behind`);
     }
     ok(await p.evaluate(() => history.length) <= len + 1, 'and the history has not grown');
+    // the page behind is where it was left, also when it moved while the sheet was open
+    for (const close of ['back', 'esc']) { await p.evaluate(() => { document.querySelector('.view.active').style.minHeight = '3000px'; window.scrollTo(0, 100); tdOpen({}); }); await wait(120); await p.evaluate(() => window.scrollTo(0, 260));
+      if (close === 'back') await back(); else { await p.keyboard.press('Escape'); await wait(250); } eq(await p.evaluate(() => [Math.round(scrollY), history.scrollRestoration, !!TD]), [260, 'auto', false], close); }
+    await p.evaluate(() => { document.querySelector('.view.active').style.minHeight = ''; window.scrollTo(0, 0); });
     await back(); eq((await at())[1], 'goals', 'then Back turns the page'); await p.evaluate(() => gotoView('clients')); await wait(60);
 
     // the page is turned while the menu is open: Back goes to the page before, in one press
     await p.evaluate(() => toggleNav()); await wait(100); await p.evaluate(() => document.querySelector('#nav a[data-view="residuals"]').click()); await wait(150); eq([await open(), (await at())[1]], [0, 'residuals']);
     await back(); await wait(150); eq((await at())[1], 'clients', 'one press, not two');
 
+    // a page turned at any moment around a sheet's closing: that page stays, and one Back leads to the one before
+    for (let ms = 0; ms <= 90; ms += 6) { const got = await p.evaluate(async t => { gotoView('clients'); await new Promise(r => setTimeout(r, 30)); tdOpen({}); await new Promise(r => setTimeout(r, 30)); tdClose(); const t0 = performance.now(); while (performance.now() - t0 < t) await new Promise(r => setTimeout(r, 1)); gotoView('residuals'); await new Promise(r => setTimeout(r, 160)); return [location.hash, document.querySelector('.view.active').id]; }, ms);
+      assert.deepStrictEqual(got, ['#/residuals', 'view-residuals'], `${ms} ms`); await back(); await wait(60); assert.deepStrictEqual(await at(), ['#/clients', 'clients'], `Back, ${ms} ms`); } n++;
     // a step inside a sheet: Back undoes the step, then closes the sheet
     await p.evaluate(() => { cmOpen('followups'); }); await wait(100); await p.evaluate(() => cmAsk('later')); await wait(60); ok(await p.evaluate(() => !!CM.ask), 'a question in Call mode');
     await back(); eq(await p.evaluate(() => [!!CM, CM && CM.ask]), [true, ''], 'the question goes, Call mode stays'); await p.touchscreen.tap(200, 5); await back(); eq([await open(), (await at())[1]], [0, 'clients'], 'then Call mode');

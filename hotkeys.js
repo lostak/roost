@@ -167,7 +167,8 @@
   // Everything open holds one history entry, { layer: how many are open }. Back then lands on the entry below: more is
   // open than that entry says, so the top one closes, the way Esc closes it. Closed any other way (its own button, Save),
   // the entry is taken off again; one left under a page turned in the meantime is passed when Back reaches it.
-  var held = 0, heldAt = '', quietTill = 0;
+  // Taking it off is not immediate: a page turned before it has happened waits for it, or it would be the one taken off.
+  var held = 0, heldAt = '', leaving = null, waiting = [];
   function sheets() {
     var all = document.querySelectorAll('[role="dialog"][aria-modal="true"]'), out = [];
     for (var i = 0; i < all.length; i++) if (all[i].getClientRects().length && !all[i].classList.contains('cmdk')) out.push(all[i]);
@@ -179,27 +180,39 @@
     for (var i = 0; i < l.length; i++) { try { if (l[i] && l[i].menu && l[i].open()) n++; } catch (e) { /* closed */ } }
     return n;
   }
+  // The page under a sheet may have scrolled since it opened: the browser must not put it back where it was then.
+  function scroll(mode) { try { history.scrollRestoration = mode; } catch (e) { /* an old browser scrolls back */ } }
   function depth(state) { return state && state.layer > 0 ? state.layer : 0; }
   function closeTop() {
     var s = sheets(), to = s[s.length - 1] || document.body;
     to.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   }
   function sync() {
+    if (leaving) return;   // left() asks again
     var n = openCount();
     if (n > held) {
-      try { while (held < n) { if (depth(history.state) <= held) history.pushState({ layer: held + 1 }, '', location.href); held++; } heldAt = location.hash; } catch (e) { held = n; }   // a sandboxed frame may refuse
+      try { while (held < n) { if (depth(history.state) <= held) { scroll('manual'); history.pushState({ layer: held + 1 }, '', location.href); } held++; } heldAt = location.hash; } catch (e) { held = n; }   // a sandboxed frame may refuse
     } else if (n < held) {
       held = n;
       setTimeout(function () {
         var over = depth(history.state) - openCount();
-        if (over > 0) { quietTill = Date.now() + 1000; try { history.go(-over); } catch (e) { quietTill = 0; } }
+        if (over > 0 && !leaving) { leaving = setTimeout(left, 1000); try { history.go(-over); } catch (e) { left(); } }
       }, 60);
     }
   }
+  function left() { clearTimeout(leaving); leaving = null; var w = waiting; waiting = []; w.forEach(function (f) { f(); }); sync(); }
+  function patient(name) {
+    var was = history[name];
+    history[name] = function () {
+      var a = arguments, go = function () { return was.apply(history, a); };
+      if (leaving) waiting.push(go); else return go();
+    };
+  }
   function onPop(e) {
-    if (quietTill) { var mine = Date.now() < quietTill; quietTill = 0; if (mine) { e.stopImmediatePropagation(); return; } }
+    if (leaving) { e.stopImmediatePropagation(); if (!depth(e.state)) scroll('auto'); left(); return; }
     var to = depth(e.state), n = openCount();
     held = Math.min(to, n);
+    if (!to) scroll('auto');
     if (n > to) { if (location.hash === heldAt) e.stopImmediatePropagation(); closeTop(); Promise.resolve().then(sync); }
     else if (n < to) { e.stopImmediatePropagation(); history.back(); }
   }
@@ -208,6 +221,7 @@
     var o = new MutationObserver(sync), named = opts.watch ? document.querySelectorAll(opts.watch) : [];
     o.observe(document.body, { childList: true, attributes: true, attributeFilter: ['class'] });
     for (var i = 0; i < named.length; i++) o.observe(named[i], { attributes: true, attributeFilter: ['class'] });
+    patient('pushState'); patient('replaceState');
     window.addEventListener('popstate', onPop, true);
   }
 
