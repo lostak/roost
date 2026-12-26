@@ -2671,6 +2671,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .onb-acts{flex-basis:100%;justify-content:flex-start;padding-left:40px}
   .onb-step.is-done{padding:9px 2px}
   .onb-step.is-done .onb-d{display:none}
+  .onb-list:has(>.is-done:first-child){grid-template-rows:auto}
 }
 /* goals: pace by timeframe */
 .pace-ahead{color:var(--pos);font-weight:600;white-space:nowrap}
@@ -15680,7 +15681,7 @@ async function coPack(btn){
   if(mine.some(x=>!Costs.isDrive(x))) files.push(sheet(`3 Costs ${y}.csv`,Costs.costRows(coData().items,y,coName))); if(mine.some(Costs.isDrive)) files.push(sheet(`4 Mileage log ${y}.csv`,Costs.mileageRows(coData().items,y,coName)));
   const want=Costs.receiptFiles(coData().items,y,coName); let got=0;
   for(const f of want){ try{ const r=await fetch('/api/receipt?id='+f.id); if(r.ok){ files.push({name:`Receipts/${f.name}`,day:f.name.slice(0,10),data:new Uint8Array(await r.arrayBuffer())}); got++; } }catch(e){} }
-  await saveBytesFile(`tax-${y}.zip`,coZip(files),'application/zip'); btn.disabled=false;
+  try{ await saveBytesFile(`tax-${y}.zip`,coZip(files),'application/zip'); }finally{ btn.disabled=false; }
   const miss=want.length-got; if(miss) fuToast(`${miss} receipt photo${miss===1?' isn’t':'s aren’t'} here yet, so ${miss===1?'it isn’t':'they aren’t'} in the ZIP.`,null);
 }
 async function coReceipts(btn){
