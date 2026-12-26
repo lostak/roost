@@ -1013,7 +1013,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .pq-key{grid-column:2;grid-row:2}
   .pq-acts{grid-column:1/-1}
   .pq-acts .pq-stage{flex:1 1 100%;order:3}
-  .pq-acts .btn{flex:1 1 0;min-width:0}
+  .pq-acts .btn{flex:1 1 auto;min-width:0}
   .pq-tools .numbox,.pq-tools .sel{flex:1 1 100%}
   .pq-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
@@ -1190,6 +1190,18 @@ body.cm-on{overflow:hidden}
 .mt-acts .btn{min-height:48px;justify-content:center;text-align:center;padding:6px 10px}
 .mt-acts .wide{grid-column:1/-1}
 .mt-q{margin:0;font-weight:650}
+.mt-times{list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
+.mt-times li{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-top:1px solid var(--outline-var)}
+.mt-times li:first-child{border-top:0}
+.mt-times b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.mt-times .btn{flex:0 0 auto;min-height:44px}
+.mt-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;grid-column:1/-1}
+.mt-days .btn{min-height:44px;padding:0;justify-content:center}
+.mt-days .btn.on{background:var(--primary);color:var(--primary-c);border-color:var(--primary)}
+.mt-acts label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var)}
+.mt-acts select{min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2,transparent);color:inherit;font:inherit;font-size:16px}
+.td-offer{align-self:flex-start;min-height:44px}
+.td-offer[hidden]{display:none}
 #agAppts[hidden]{display:none}
 .mt-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:10px}
 .mt-top h3{margin:0;flex:1 1 auto}
@@ -14510,7 +14522,7 @@ function agPick(k){ _agShow=k==='todo'?'todo':'all'; _agAll=false; renderAgenda(
 // A row opens its page, at the row where the page can show one.
 function agOpen(i){
   if(!i) return;
-  if(i.kind==='todo') return tdOpen({id:i.src});   // the agent's own to-do opens right here, an appointment on its own sheet
+  if(i.kind==='todo') return tdShow(i.src);   // the agent's own to-do opens right here, an appointment on its own sheet
   if(i.kind==='appt') return mtOpen(i.src);
   if(i.kind==='form'){ openYearEnd(); const c=document.getElementById(i.task?'ye1099Card':'coSch'); if(c) c.scrollIntoView({block:'start'}); return; }
   gotoView(i.view);
@@ -15464,6 +15476,7 @@ function tdSync(){
   if(D&&document.activeElement!==D) D.value=r.date; if(H&&document.activeElement!==H) H.value=r.time||'';
   if(R){ const v=r.repeat||''; if(![...R.options].some(o=>o.value===v)){ const o=document.createElement('option'); o.value=v; o.textContent=Todos.repeatLabel(v); R.appendChild(o); } R.value=v; }
   const W=document.getElementById('tdMeet'); if(W){ W.hidden=!(r.how||r.cid||r.pid||r.choices.length); const h=document.getElementById('tdHow'), w=document.getElementById('tdWhere'), q=MT_WHERE[r.how]; h.value=r.how||''; document.getElementById('tdWhereL').hidden=!q; if(q){ document.getElementById('tdWhereQ').textContent=q[0]; w.placeholder=q[1]; } if(document.activeElement!==w) w.value=r.where||''; }
+  const F=document.getElementById('tdOffer'); if(F) F.hidden=!!TD.id||!(r.cid||r.pid)||!r.how||!!r.time;
   const M=document.getElementById('tdRemRow'); if(M){ M.hidden=!r.time; if(r.time){ document.getElementById('tdRemAt').textContent=Todos.fmtTime(Todos.remindAt({d:r.date,h:r.time,m:r.how}).h)+(r.how?', an hour before':''); document.getElementById('tdRemHint').textContent=tdRemHint(); document.getElementById('tdRem').checked=tdRemOn(); } }
   return r;
 }
@@ -15477,15 +15490,16 @@ function tdOpen(o){
   const it=o.id?tdItem(o.id):null; if(o.id&&!it) return;
   const pp=o.pid?tdPeople().find(x=>x.id===o.pid):null, cid=it?it.cid||it.pid:o.client?Todos.clientId(o.client):pp?pp.id:null, name=it?it.name:o.client?Todos.plainName(o.client):pp?pp.name:'', meet=!!(o.meet||it&&it.appt);
   tdClose();
-  TD={id:it?it.id:null,item:it,cid,name,fixed:!!(o.client||pp),typed:it?it.title:o.text||'',over:o.how?{how:o.how,where:o.where||''}:{},meet,pick:null,noClient:false,back:document.activeElement};
+  TD={id:it?it.id:null,item:it,cid,name,fixed:!!(o.client||pp),typed:o.at!=null&&it?`Appointment with ${name}`:it?it.title:o.text||'',over:Object.assign({},o.how?{how:o.how,where:o.where||''}:{},o.at?{date:o.at.slice(0,10),time:o.at.slice(11)}:{}),meet,pick:null,noClient:false,back:document.activeElement};
   const bg=document.createElement('div'); bg.id='tdBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','tdTitle');
   bg.innerHTML=`<form class="td-card" id="tdForm" novalidate autocomplete="off">
-    <div class="td-top"><h3 id="tdTitle" tabindex="-1">${it?`Change this ${meet?'appointment':'to-do'}`:name?`${meet?'Appointment with':'To-do for'} ${esc(name)}`:`New ${meet?'appointment':'to-do'}`}</h3><button type="button" class="btn ghost td-close" data-td="close" aria-label="Close">&#10005;</button></div>
+    <div class="td-top"><h3 id="tdTitle" tabindex="-1">${it?`${o.at!=null?'Set this':'Change this'} ${meet?'appointment':'to-do'}`:name?`${meet?'Appointment with':'To-do for'} ${esc(name)}`:`New ${meet?'appointment':'to-do'}`}</h3><button type="button" class="btn ghost td-close" data-td="close" aria-label="Close">&#10005;</button></div>
     <input id="tdIn" class="td-in" type="text" maxlength="300" aria-label="What to do, and when" aria-describedby="tdRead" enterkeyhint="done" placeholder="${meet?name?'Thursday 2pm at 12 Oak St':'Alice Thursday 2pm at 12 Oak St':name?'Call Thursday 2pm about the dental card':'Call Alice Thursday 2pm about her dental card'}">
     <div id="tdRead" aria-live="polite"></div>
     <div class="td-days" role="group" aria-label="The day"><button type="button" class="btn ghost" data-td="day" data-day="today">Today</button><button type="button" class="btn ghost" data-td="day" data-day="tomorrow">Tomorrow</button><button type="button" class="btn ghost" data-td="day" data-day="nextweek">Next week</button></div>
     <div class="td-more"><label><span>Day</span><input id="tdDate" type="date"></label><label><span>Time</span><input id="tdTime" type="time"></label><label><span>Repeat</span><select id="tdRepeat">${TD_REPEATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label></div>
     <div class="td-meet" id="tdMeet" hidden><label><span>Appointment</span><select id="tdHow"><option value="">No</option>${mtHows('')}</select></label><label id="tdWhereL" hidden><span id="tdWhereQ">Where</span><input id="tdWhere" type="text" maxlength="160" autocomplete="off"></label></div>
+    <button type="button" class="btn ghost td-offer" id="tdOffer" data-td="offer" hidden>No time yet? Offer three</button>
     <label class="td-rem" id="tdRemRow" hidden><input type="checkbox" id="tdRem"><span>Remind me at <b id="tdRemAt"></b><small id="tdRemHint"></small></span></label>
     <p class="td-err" id="tdErr" role="alert" hidden></p>
     <div class="td-acts">${it?'<button type="button" class="btn ghost" data-td="delete">Delete</button><button type="button" class="btn tonal" data-td="done" data-id="'+esc(it.id)+'">&#10003; Done</button>':''}<button type="submit" class="btn td-save">${it?'Save':meet?'Add appointment':'Add to-do'}</button></div>
@@ -15542,8 +15556,8 @@ async function tdSave(){
     return; }
   const r=tdSync();
   if(!r.text){ tdErr('Say what to do.'); const i=document.getElementById('tdIn'); if(i) i.focus(); return; }
-  if(TD.id){ const was=TD.item.raw, id=TD.id;
-    if(await tdPost({action:'edit',id,text:r.text,date:r.date,time:r.time||'',repeat:r.repeat||'',...(r.pid?{pid:r.pid}:{cid:r.cid||''}),how:r.how||'',...(r.how?{where:r.where||''}:{})},'Saved.',()=>tdPost({action:'restore',id,item:was},'Undone.'))) tdClose();
+  if(TD.id){ const was=TD.item.raw, id=TD.id, pq=TD.item.offer&&r.how&&r.pid?mtStage(r.pid):null;
+    if(await tdPost({action:'edit',id,text:r.text,date:r.date,time:r.time||'',repeat:r.repeat||'',...(r.pid?{pid:r.pid}:{cid:r.cid||''}),how:r.how||'',...(r.how?{where:r.where||''}:{})},'Saved.',async ()=>{ if(await tdPost({action:'restore',id,item:was},'Undone.')&&pq) await pq.undo(); })){ const set=TD.item.offer&&r.how; tdClose(); if(pq) await pq.go(); if(set&&r.time) mtOpen(id); }
     return; }
   const body={action:'add',text:r.text,date:r.date}; if(r.time) body.time=r.time; if(r.repeat) body.repeat=r.repeat; if(r.cid) body.cid=r.cid; if(r.pid) body.pid=r.pid; if(r.how){ body.how=r.how; if(r.where) body.where=r.where; }
   const pq=r.how&&r.pid?mtStage(r.pid):null;
@@ -15626,7 +15640,7 @@ function tdDue(t){
   }catch(e){} }
 }
 function tdTel(t){ const r=mtReach(t); return r&&r.tel||''; }   // a client's number on Keep in touch, a prospect's own
-function tdShow(id){ const t=tdItem(id); tdSeen(id); if(t&&t.appt) mtOpen(id); else tdOpen({id}); }
+function tdShow(id){ const t=tdItem(id); tdSeen(id); if(t&&t.appt) mtOpen(id); else if(t&&t.offer) mtOffer({id}); else tdOpen({id}); }
 function tdDueDraw(){
   _tdDue=_tdDue.filter(id=>tdItem(id)); let b=document.getElementById('tdDue');
   if(!_tdDue.length){ if(b) b.remove(); return; }
@@ -15655,6 +15669,7 @@ document.addEventListener('click',e=>{
   else if(!TD) return;
   else if(a==='remset') window.RoostReminders.settings();
   else if(a==='close') tdClose();
+  else if(a==='offer'){ const r=tdRead(), id=r.cid||r.pid, c=tdPeople().find(x=>x.id===id); if(c){ tdClose(); mtOffer({...(r.pid?{pid:id}:{client:c.name}),how:r.how,where:r.where}); } }
   else if(a==='delete') tdDelete();
   else if(a==='pick'){ TD.pick=b.dataset.id; tdSync(); }
   else if(a==='noclient'){ TD.noClient=true; TD.pick=null; TD.cid=null; tdSync(); }
@@ -15717,17 +15732,60 @@ function mtOpen(id,ask){
   const bg=document.createElement('div'); bg.id='mtBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mtTitle');
   document.body.appendChild(bg); mtDraw(); document.getElementById('mtTitle').focus({preventScroll:true});
 }
+// Offer times: three free hours out of the working week (todos.js freeTimes), each one changed for the next with a tap, in a
+// text. Sent, it's a to-do for the next day with the times on it: a tap on the one they picked makes the appointment.
+function mtFree(){ const D=tdData(), H=D.hours||{}; return Todos.freeTimes({i:(D.items||[]).map(x=>x.raw),h:{a:H.from,b:H.to,d:H.days}},{today:isoToday(),not:MT&&MT.id||''}); }
+function mtOffer(o){
+  const t=o.id?tdItem(o.id):null, p=o.pid?tdPeople().find(x=>x.id===o.pid):null; if(o.id&&!(t&&t.offer)) return; mtClose();
+  const who=t||{pid:o.pid||null,client:o.client||null,cid:o.client?Todos.clientId(o.client):null,name:p?p.name:Todos.plainName(o.client)};
+  MT={id:t?t.id:null,offer:who,how:o.how||'',where:o.where||'',times:t?t.offer.times.map(x=>x.at):null,sent:!!t,edit:'',back:document.activeElement}; if(!t) MT.times=Todos.pickTimes(mtFree());
+  const bg=document.createElement('div'); bg.id='mtBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mtTitle');
+  document.body.appendChild(bg); mtDraw(); document.getElementById('mtTitle').focus({preventScroll:true});
+}
+const mtSlot=at=>tdWhen(at.slice(0,10),at.slice(11));
+function mtOfferText(){ return Todos.apptText('offer',{first:(MT.offer.name||'').split(' ')[0],times:MT.times},(tdData().words||{}).offer,isoToday()); }
+function mtHoursHtml(){
+  const H=tdData().hours||{}, on=MT.days||(MT.days=H.days||'12345'), hs=(v,id)=>`<select id="${id}">${Array.from({length:24},(x,i)=>`${String(i).padStart(2,'0')}:00`).concat(/:00$/.test(v)?[]:[v]).sort().map(h=>`<option value="${h}"${h===v?' selected':''}>${esc(Todos.fmtTime(h))}</option>`).join('')}</select>`;
+  return `<p class="td-hint">Times are offered in these hours, around your appointments and holidays.</p><div class="mt-acts"><label>From${hs(H.from||'09:00','mtFrom')}</label><label>To${hs(H.to||'17:00','mtTo')}</label><div class="mt-days" role="group" aria-label="The days you work">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<button type="button" class="btn ghost${on.includes(i)?' on':''}" data-mt="day" data-n="${i}" aria-pressed="${on.includes(i)}" aria-label="${d}">${d[0]}</button>`).join('')}</div><button type="button" class="btn wide" data-mt="hours">Save my hours</button></div>`;
+}
+function mtOfferHtml(words){
+  const t=MT.offer, r=mtReach(t), sent=MT.sent&&!MT.again, now=isoToday();
+  if(MT.edit==='offer') return words('offer'); if(MT.edit==='hours') return mtHoursHtml();
+  if(sent) return `<p class="mt-q">Which one did they pick?</p><div class="mt-acts">${MT.times.filter(x=>x.slice(0,10)>=now).map(x=>`<button type="button" class="btn tonal wide" data-mt="picked" data-at="${esc(x)}">${esc(mtSlot(x))}</button>`).join('')}<button type="button" class="btn ghost" data-mt="picked" data-at="">Another time</button><button type="button" class="btn ghost" data-mt="ask">Offer again</button><button type="button" class="btn ghost" data-mt="drop">Take it off</button>${r?`<a class="btn ghost" href="${esc(r.tel)}">Call</a>`:''}</div>`;
+  if(!MT.times.length) return '<p class="td-hint">No free hour in the next three weeks.</p><div class="mt-acts"><button type="button" class="btn wide" data-mt="edit" data-kind="hours">Change my hours</button></div>';
+  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x))}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button></div>`;
+}
+// The text is on its way: the times are kept on a to-do for tomorrow, and a prospect waits for the answer.
+async function mtOffered(){
+  const t=MT.offer, tomorrow=Todos.parseQuick('x tomorrow',{today:isoToday()}).date, body={text:'Set a time with {c}',date:tomorrow,offer:MT.times}, p=t.pid&&t.pid[0]==='q'?((DATA.prospects||{}).people||[]).find(x=>x.id===t.pid&&x.open):null, pw=p?pqRaw(p):null;
+  const was=MT.id&&tdItem(MT.id)?tdItem(MT.id).raw:null, j=await tdPost(was?{action:'edit',id:MT.id,...body}:{action:'add',...body,...(t.pid?{pid:t.pid}:{cid:t.cid})},'On your Agenda for tomorrow, until they answer.',async j=>{ if(await tdPost({action:'restore',id:j.id,item:was},'Undone.')&&pw) await pqPost({action:'restore',id:p.id,item:pw},'',null,()=>{}); });
+  if(j&&p) await pqPost({action:'next',id:p.id,next:tomorrow,step:'Waiting for an answer'},'',null,()=>{});
+  if(j&&MT&&MT.offer){ MT.id=j.id; MT.sent=true; MT.again=false; mtDraw(); }
+}
+async function mtOfferTake(b){
+  const a=b.dataset.mt, t=MT.offer;
+  if(a==='next'){ const f=mtFree(), i=+b.dataset.n, rest=MT.times.filter((x,k)=>k!==i), after=f.filter(x=>x>MT.times[i]&&!rest.includes(x)), n=after[0]||f.find(x=>!rest.includes(x)); if(n){ MT.times=rest.concat(n).sort(); mtDraw(); const e=document.querySelectorAll('#mtBg [data-mt="next"]')[MT.times.indexOf(n)]; if(e) e.focus({preventScroll:true}); } }
+  else if(a==='edit'){ MT.edit=b.dataset.kind; MT.days=null; mtDraw(); const w=document.getElementById('mtWords'); if(w) w.focus({preventScroll:true}); }
+  else if(a==='day'){ const n=b.dataset.n, f=document.getElementById('mtFrom').value, u=document.getElementById('mtTo').value; MT.days=MT.days.includes(n)?MT.days.replace(n,''):MT.days+n; b.classList.toggle('on'); b.setAttribute('aria-pressed',String(MT.days.includes(n))); }
+  else if(a==='hours'){ if(!MT.days) return mtErr('Pick a day you work.'); const from=document.getElementById('mtFrom').value, to=document.getElementById('mtTo').value; if(to<=from) return mtErr('The hours must end after they start.'); if(await tdPost({action:'hours',from,to,days:MT.days},'Saved.',null)){ MT.edit=''; if(!MT.sent||MT.again) MT.times=Todos.pickTimes(mtFree()); mtDraw(); } }
+  else if(a==='words'||a==='usual'){ if(await tdPost({action:'words',kind:'offer',text:a==='usual'?'':document.getElementById('mtWords').value},'Saved.',null)){ MT.edit=''; mtDraw(); } }
+  else if(a==='ask'){ MT.again=true; const f=mtFree(); MT.times=MT.times.filter(x=>f.includes(x)); for(const x of Todos.pickTimes(f)) if(MT.times.length<Todos.OFFER_MAX&&!MT.times.includes(x)) MT.times.push(x); MT.times.sort(); mtDraw(); }
+  else if(a==='picked'){ const id=MT.id, o={id,meet:true,how:MT.how||'open',where:MT.where}; mtClose(); tdOpen(b.dataset.at?{...o,at:b.dataset.at}:{...o,at:''}); }
+  else if(a==='drop'){ const id=MT.id, was=tdItem(id).raw; if(await tdPost({action:'delete',id},'Taken off.',()=>tdPost({action:'restore',id,item:was},'Back on the list.'))) mtClose(); }
+  else if(a==='sent'||a==='copy'){ if(a==='copy'){ try{ await navigator.clipboard.writeText(document.getElementById('mtMsg').textContent); }catch(e){ return mtErr('Couldn’t copy it. Select the text and copy it.'); } } await mtOffered(); }
+}
 function mtClose(){ const bg=document.getElementById('mtBg'); if(bg) bg.remove(); const b=MT&&MT.back; MT=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
 function mtSend(t,kind,text){
   const r=mtReach(t), touch=boxOnTouch();
   return `<p class="mt-msg" id="mtMsg">${esc(text)}</p>`+(r&&touch?`<a class="btn wide" data-mt="sent" data-kind="${kind}" href="${esc(mtSms(r,text))}">Text it to ${esc(r.phone_fmt)}</a>`:`<button type="button" class="btn wide" data-mt="copy" data-kind="${kind}">Copy the text</button>`);
 }
 function mtDraw(){
-  const bg=document.getElementById('mtBg'); if(!bg||!MT) return; const t=MT.missed||tdItem(MT.id); if(!t) return mtClose();
-  const A=t.appt, W=tdData().words||{}, r=mtReach(t), call=r?`<a class="btn tonal" href="${esc(r.tel)}">Call</a>`:'', top=`<div class="td-top"><h3 id="mtTitle" tabindex="-1">${esc(MT.missed?`Missed: ${t.title}`:t.title)}</h3><button type="button" class="btn ghost td-close" data-mt="close" aria-label="Close">&#10005;</button></div>`;
-  const words=k=>MT.edit===k?`<label class="td-hint" for="mtWords">Your words, for everyone. {first} is their first name, {when} the day and time${k==='confirm'?', {place} where':''}.</label><textarea id="mtWords" class="td-in td-area" rows="4" maxlength="400">${esc(W[k]||'')}</textarea><div class="mt-acts"><button type="button" class="btn" data-mt="words" data-kind="${k}">Save the words</button><button type="button" class="btn ghost" data-mt="usual" data-kind="${k}">Use the usual ones</button></div>`:'';
+  const bg=document.getElementById('mtBg'); if(!bg||!MT) return; const t=MT.offer||MT.missed||tdItem(MT.id); if(!t) return mtClose();
+  const A=t.appt||{}, W=tdData().words||{}, r=mtReach(t), call=r?`<a class="btn tonal" href="${esc(r.tel)}">Call</a>`:'', top=`<div class="td-top"><h3 id="mtTitle" tabindex="-1">${esc(MT.offer?MT.edit==='hours'?'My hours':`${MT.sent&&!MT.again?'Set a time with':'Offer times to'} ${t.name}`:MT.missed?`Missed: ${t.title}`:t.title)}</h3><button type="button" class="btn ghost td-close" data-mt="close" aria-label="Close">&#10005;</button></div>`;
+  const words=k=>MT.edit===k?`<label class="td-hint" for="mtWords">Your words, for everyone. {first} is their first name, ${k==='offer'?'{times} the times':'{when} the day and time'}${k==='confirm'?', {place} where':''}.</label><textarea id="mtWords" class="td-in td-area" rows="4" maxlength="400">${esc(W[k]||'')}</textarea><div class="mt-acts"><button type="button" class="btn" data-mt="words" data-kind="${k}">Save the words</button><button type="button" class="btn ghost" data-mt="usual" data-kind="${k}">Use the usual ones</button></div>`:'';
   let body;
-  if(MT.missed) body=words('missed')||`<div class="mt-acts">${mtSend(t,'missed',A.missed).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn tonal" data-mt="again">Set a new time</button><button type="button" class="btn ghost" data-mt="edit" data-kind="missed">Change the words</button></div>`;
+  if(MT.offer) body=mtOfferHtml(words);
+  else if(MT.missed) body=words('missed')||`<div class="mt-acts">${mtSend(t,'missed',A.missed).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn tonal" data-mt="again">Set a new time</button><button type="button" class="btn tonal" data-mt="offer">Offer times</button><button type="button" class="btn ghost wide" data-mt="edit" data-kind="missed">Change the words</button></div>`;
   else if(MT.ask||mtPast(t)) body=mtFacts(t)+`<p class="mt-q">How did it go?</p><div class="mt-acts"><button type="button" class="btn" data-mt="out" data-out="kept">&#10003; We met</button><button type="button" class="btn tonal" data-mt="out" data-out="noshow">No-show</button><button type="button" class="btn ghost" data-mt="change">Move it</button>${call.replace('tonal','ghost')}</div>`;
   else body=mtFacts(t)+(words('confirm')||(A.sure?`<p class="mt-q">&#10003; They said yes</p><div class="mt-acts">${call}<button type="button" class="btn ghost" data-mt="sure" data-on="0">Not confirmed after all</button>`
     :`<div class="mt-acts">${mtSend(t,'confirm',A.text).replace('<p class="mt-msg"','<p class="mt-msg wide"')}${A.asked?`<small class="td-hint wide">Texted ${A.asked===isoToday()?'today':fmtDate(A.asked)}.</small>`:''}<button type="button" class="btn tonal" data-mt="sure" data-on="1">&#10003; They said yes</button><button type="button" class="btn ghost" data-mt="edit" data-kind="confirm">Change the words</button>${call}`)
@@ -15747,8 +15805,10 @@ function mtPersonOpts(t){ return t.pid?{pid:t.pid}:t.client?{client:t.client}:{}
 async function mtTake(b){
   const a=b.dataset.mt, k=b.dataset.kind, t=MT&&(MT.missed||tdItem(MT.id));
   if(a==='open') return mtOpen(b.dataset.id,b.dataset.ask==='1');
+  if(a==='close') return mtClose();
+  if(MT&&MT.offer) return mtOfferTake(b);
   if(!MT||!t) return;
-  if(a==='close') mtClose();
+  if(a==='offer'){ const o={how:t.appt.how,where:t.appt.where,...mtPersonOpts(t)}; mtClose(); mtOffer(o); }
   else if(a==='change'){ const id=MT.id; mtClose(); tdOpen({id}); }
   else if(a==='again'){ mtClose(); tdOpen(Object.assign({meet:true,how:t.appt.how,where:t.appt.where},mtPersonOpts(t))); }
   else if(a==='out') await mtOut(b.dataset.out);
@@ -15773,7 +15833,7 @@ function mtCard(){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-mt]'); if(!b){ if(e.target.id==='mtBg') mtClose(); return; } if(b.dataset.mt!=='sent') e.preventDefault(); mtTake(b); });   // the link to Messages goes on
 document.addEventListener('keydown',e=>{ if(!MT||TD) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); mtClose(); return; }
-  if(e.key!=='Tab') return; const f=[...document.querySelectorAll('#mtBg button,#mtBg a,#mtBg textarea')].filter(x=>x.offsetParent!==null), at=f.indexOf(document.activeElement); if(!f.length) return;
+  if(e.key!=='Tab') return; const f=[...document.querySelectorAll('#mtBg button,#mtBg a,#mtBg textarea,#mtBg select')].filter(x=>x.offsetParent!==null), at=f.indexOf(document.activeElement); if(!f.length) return;
   if(e.shiftKey&&at<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&at===f.length-1){ e.preventDefault(); f[0].focus(); } },true);
 setInterval(()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!document.hidden) mtCard(); },60000);   // one whose time comes asks how it went
 // ================= TO-DOS end =================

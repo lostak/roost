@@ -186,6 +186,11 @@ your machine.
   card on the Agenda says how many were kept in the last 90 days. A prospect's next step is their appointment, so
   nobody is told to call them before it. Nothing is sent by the app itself. `test/appts.test.js`; the same in Roost
   and HiStak.
+- **Offer times in one text** — in an appointment's box when there is no time yet, and after a no-show: three free hours of
+  your week (*My hours*, Monday to Friday 9 to 5 until changed), an hour and a half clear of your appointments, never on
+  a holiday, never one you offered someone else. **Another** swaps one for the next free hour. Sent, it waits on
+  tomorrow's Agenda; a tap on the one they picked makes the appointment, already confirmed. `todos.js` (`freeTimes`),
+  `test/appts.test.js`; the same in Roost and HiStak.
 - **Drives and costs in one line** — Expenses, `#/expenses` (also Home, Search, a client's page, and *Log a drive or cost* under a long press on
   Roost's Android icon). Type it the way
   you'd text it: "34 miles to Alice Sample and back", "41,200 to 41,234 to the bank", "lunch with Bo 38.50", "Facebook

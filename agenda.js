@@ -154,6 +154,8 @@ function buildAgenda(summary, opts) {
     if (t.pid) met.add(t.pid); if (rv) met.add(rv.id);
     add('appt', 'd' + t.id, t.date, true, t.title, scope(t.pid ? 'prospect' : 'review', rv ? rv.id : id, [t.time_fmt, A.where || (A.how === 'open' ? '' : A.how_label), t.days >= 0 ? A.said : '', t.repeat_label].filter(Boolean).join(' · ')),
       Object.assign({ src: t.id }, t.time ? { time: t.time } : null, A.where && A.how !== 'video' ? { where: A.where } : null));
+  } else if (t.offer) {   // times offered, no answer yet: it stands for the prospect's next step until there is one
+    if (t.pid) met.add(t.pid); add('todo', 'd' + t.id, t.date, true, t.title, `Waiting for an answer · You offered ${t.offer.times.map(x => x.label).join('; ')}`, { src: t.id });
   } else add('todo', 'd' + t.id, t.date, true, t.title, [t.time_fmt, t.repeat_label].filter(Boolean).join(' · '), Object.assign({ src: t.id }, t.time ? { time: t.time } : null));
   // Annual reviews: a booked review or a call back on its day; a client who didn't answer, again on the retry day.
   for (const c of arr((S.reviews || {}).clients)) {
