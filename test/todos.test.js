@@ -243,7 +243,7 @@ eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.client
       eq((await got()).on, ['Tomorrow'], `${at}: and is marked`);
       await page.focus('#tdIn'); await page.keyboard.press('Enter'); await closed();
       eq(await page.evaluate(() => posts.pop()), { action: 'add', text: 'Call {c} about his dental card', date: '2026-12-23', time: '14:00', cid: clients[1].id }, `${at}: Enter saves it, the client by a coded id`);
-      eq(await toast(), 'On your Agenda: Tomorrow, 2:00 PM.', `${at}: says where it went`);
+      eq(await toast(), '“Call Bo Example about his dental card” is on your Agenda: Tomorrow, 2:00 PM.', `${at}: says what it saved and where it went`);
       eq(await page.evaluate(() => document.activeElement.id), 'go', `${at}: back where you were`);
       await page.click('#undo'); await page.waitForFunction(() => $('#toast').textContent === 'Undone.'); eq(await page.evaluate(() => state.i.length), 0, `${at}: Undo takes it away`);
       // two clients with the name: pick one

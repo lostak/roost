@@ -45,7 +45,8 @@
   }
 
   // words: [{ t: text, x0, y0, x1, y1 }]. slope: how far the print falls per point to the right (a tilted photo).
-  function rows(words, slope) {
+  // cut: the words may come in pieces (a PDF's "T" "otal"), which touch.
+  function rows(words, slope, cut) {
     const W = words.filter(w => w.t && w.t.trim()).map(w => ({ t: w.t.trim(), x0: w.x0, x1: w.x1, y: (w.y0 + w.y1) / 2 - (slope || 0) * (w.x0 + w.x1) / 2, h: w.y1 - w.y0 })).sort((a, b) => a.y - b.y);
     if (!W.length) return [];
     const hs = W.map(w => w.h).sort((a, b) => a - b), H = hs[hs.length >> 1], out = [];
@@ -53,7 +54,7 @@
       const at = out.filter(r => Math.abs(r.y - w.y) < H * 0.55).sort((a, b) => Math.abs(a.y - w.y) - Math.abs(b.y - w.y))[0];
       if (at) { at.w.push(w); at.y = at.w.reduce((s, x) => s + x.y, 0) / at.w.length; } else out.push({ y: w.y, w: [w] });
     }
-    return out.sort((a, b) => a.y - b.y).map(r => r.w.sort((a, b) => a.x0 - b.x0).map((w, i, l) => (i && w.x0 - l[i - 1].x1 > H * 1.6 ? '  ' : i ? ' ' : '') + w.t).join(''));
+    return out.sort((a, b) => a.y - b.y).map(r => r.w.sort((a, b) => a.x0 - b.x0).map((w, i, l) => (i && w.x0 - l[i - 1].x1 > H * 1.6 ? '  ' : i && !(cut && w.x0 - l[i - 1].x1 < H * 0.12) ? ' ' : '') + w.t).join(''));
   }
 
   // What the reader hands back (Tesseract's blocks) as rows. The tilt is the one most of its lines agree on.
@@ -125,7 +126,7 @@
       all.push({ t: Math.min(t, T), w }); return true;
     };
     for (const raw of lines) {
-      const l = raw.replace(/(?<=\d)[oO](?=\d|\b)/g, '0').replace(/(?<=[\d/.-])[lI|](?=[\d/.-])/g, '1'), w = /\bdate\b|\bdatum\b|\d:\d\d/i.test(l) ? 1 : 0; let m;
+      const l = raw.replace(/(?<=\d)[oO](?=\d|\b)/g, '0').replace(/(?<=[\d/.-])[lI|](?=[\d/.-])/g, '1'), w = /\bdate\b|\bdatum\b|\bplaced\b|\bpaid on\b|\d:\d\d/i.test(l) ? 1 : 0; let m;
       if (/\b(?:exp(?:ir\w*)?|valid|due by|return by|through|until|offer|ends?)\b/i.test(l)) continue;
       for (m of l.matchAll(/(?<!\d)(20\d\d)[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/g)) add(m[1], m[2], m[3], w);
       for (m of l.matchAll(/(?<![\d.,])(\d{1,2})\s?([-/.])\s?(\d{1,2})\s?\2\s?(20\d\d|\d\d)(?![\d]|[.,]\d)/g)) {
@@ -145,13 +146,16 @@
   }
 
   // ---- the place ----
-  const SKIP = /\b(?:receipt|invoice|welcome|thank|order|check\b|server|cashier|table|guest|customer|copy|merchant|terminal|register|reg|date|time|tel|phone|fax|www|http|\.com|store\s*#?\s*\d|suite|sale\b|transaction|member|visa|rechnung|beleg|uid|kassa)/i;
+  const SKIP = /\b(?:receipt|invoice|welcome|thank|order|check\b|server|cashier|table|guest|customer|copy|merchant|terminal|register|reg|date|time|tel|phone|fax|www|http|\.com|store\s*#?\s*\d|suite\s*#?\s*\d|sale\b|transaction|member|visa|rechnung|beleg|uid|kassa|(?:bill(?:ed)?|sold|ship(?:ped)?) (?:to|on)\b|payment|account|billing|page \d|folio|arrival|departure|details\b|description\b|\w+@\w)/i;
   const STREET = /^\W*\d+[a-z]?\s+\w+|\b(?:st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|hwy|highway|pkwy|parkway|ct|plaza|strasse|straße|gasse|platz)\b\.?(?:\W|$)|gasse\b|stra[sß]+e\b|\b[A-Z]{2}\s+\d{5}\b|\b\d{4,5}\s+[A-Z][a-z]+/;
   const SMALL = /^(?:and|of|the|at|in|on|by|for|de|la|le|und|der|die|das|am)$/i;
-  function place(lines) {
+  function place(lines, again) {
     const paid = lines.findIndex(l => amounts(l).length);   // the name stands above what was bought
     for (const raw of lines.slice(0, paid < 0 ? 8 : Math.min(8, paid))) {
-      let l = raw.replace(/\s+/g, ' ').replace(/^\W*(?:receipt|invoice|your order) from /i, '').replace(/^[^\p{L}\d]+|[^\p{L}\d.)!]+$/gu, '').replace(/\s*(?:#|no\.?|nr\.?)\s*\d+.*$/i, '').replace(/\s+\d{3,}$/, '').trim();
+      // "Sample Leads LLC      Invoice Date": what stands beside the name is no part of it
+      const cells = raw.split(/\s{2,}/), own = cells.length > 1 ? cells.filter(c => !SKIP.test(c) && !/^[\W\d]*$/.test(c)) : cells;
+      if (!own.length || STREET.test(own.join(' '))) continue;
+      let l = own.join(' ').replace(/\s+/g, ' ').replace(/^\W*(?:receipt|invoice|your order) from /i, '').replace(/^[^\p{L}\d]+|[^\p{L}\d.)!]+$/gu, '').replace(/\s*(?:#|no\.?|nr\.?)\s*\d+.*$/i, '').replace(/\s+\d{3,}$/, '').trim();
       if (amounts(l).length || SKIP.test(l) || STREET.test(l)) continue;
       // words the reader made of a logo or a line of stars are short and odd: keep the ones that look like words
       l = l.replace(/,?\s+(?:inc|llc|ltd|corp|gmbh)\.?$/i, ''); const parts = l.split(' ').map(p => p.replace(/[,;:]$/, '')), good = parts.filter(p => /^[\p{L}\d&'’.-]+$/u.test(p) && (/\p{L}{2}/u.test(p) || /^[&\d]+$/.test(p) || /^[A-Z]$/.test(p)));
@@ -160,6 +164,8 @@
       l = good.join(' '); const caps = l === l.toUpperCase();
       return l.split(' ').map((w, i) => (caps ? (i && SMALL.test(w) ? w.toLowerCase() : w.length <= 3 && !/[AEIOUY]/.test(w) ? w : w.toLowerCase().replace(/(^|[-.])\p{L}/gu, c => c.toUpperCase())) : w)).join(' ').slice(0, 60);
     }
+    // an online shop's own mail starts with the order: the seller is named further down
+    for (const raw of again ? [] : lines) { const m = /\bsold by:?\s+(.+)/i.exec(raw); if (m) { const n = place([m[1]], true); if (n) return n; } }
     return null;
   }
 

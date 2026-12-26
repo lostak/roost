@@ -187,6 +187,29 @@ your machine.
   share of the car's miles that were for work, and saves a mileage log (day, where, why, miles) and a list of costs as
   CSV for whoever does your taxes. Undo on every change. Saved in the profile, a client by a coded id. `costs.js`, its page
   block and its test (`test/costs.test.js`) are the same in Roost and HiStak.
+- **Costs that log themselves** — in the same box: "dialer $89 every month since August", "E&O $540 every year on Mar 3",
+  "leads $250 every 2 weeks", or pick Repeats. It's saved once and counted on each of its days, so nothing has to run (or
+  be on) that day; a cost for the 31st falls on the last day of a shorter month. Expenses says how many there are and what
+  they come to in a month, with the next of each. Change one from that day on (a new price) or only that one (its receipt),
+  skip one, or stop; what's logged stays, and every change has Undo. Typing one by hand that already logs itself says so.
+- **Costs from a bank or card statement** — Expenses, *From a bank or card statement*: pick the file your bank's site gives
+  you (CSV, QFX, OFX or QBO) and tick what was for work. It's read on the device and sent nowhere; only what's ticked is
+  logged. Charges stand by place ("Zoom, 3 times, $89.97"), the ones logged before are ticked already with their kind, and
+  what's in the log, payments, transfers and refunds are left out, so the same file twice adds nothing twice. Open a place
+  to take only some of its charges or change the kind. One Undo takes them all out again. `bankread.js` knows the columns
+  and signs of Chase, American Express, Citi, Capital One, Discover, Apple Card, Bank of America, Wells Fargo and US Bank,
+  works out the rest from what the lines say, and is held to all of them by `test/bankread.test.js`.
+- **Tax time** — Year-end, *On your Schedule C*: the year's income and costs on the lines of the form (advertising, car, contract
+  labor, insurance, licenses, half of the meals…), to the same cent as Expenses and Taxes. It says what's still missing: a
+  receipt, the car's miles, a 1099-NEC you owe someone you paid. A room at home used only for work goes on by its square
+  feet (Expenses; the IRS's $5 each, up to 300, for the months it was used) and lowers the tax estimates too. *Everything for your tax preparer* makes one ZIP on the
+  device: a summary to open or print, income, costs and the mileage log as spreadsheets, and every receipt photo. The lines
+  and the 1099-NEC limit ($600 through 2025, $2,000 for 2026) are in `costs.js` and `coOwe1099`; `test/schedulec.test.js`
+  holds 400 made-up years to the cent.
+- **Did the pay arrive?** — Monthly summary, *Did it arrive?*: pick your bank's list of deposits (CSV, QFX or OFX) and every
+  paycheck on your statements is looked up in it, a few days either side. It names the ones that never came, came as another
+  amount, or came with no statement here, and leaves the newest ones time to land. Who pays you is learned from the exact
+  amounts; two paychecks sent as one count as both. The file stays on the device.
 - **Record a drive as you go** — in the same box on a phone. The miles are counted from where the phone is and wait in a
   strip at the top of every page until they're logged: say where to, or tap one of today's clients. Standing still adds
   nothing, a wrong reading is left out, and a stretch without a signal counts as the straight line (and it says so).
@@ -208,6 +231,10 @@ your machine.
   The photo is read on the device (`receiptread.js`, Tesseract in `vendor/ocr-7.0.0`): place, total, day and kind fill in,
   marked "Read from the photo. Is it right?", what is typed wins, and a total in another money is asked for in dollars.
   `test/receiptread.test.js` (made-up receipts, and the real reader on pictures of paper).
+  A receipt that came as a PDF works the same way (*Its PDF*; pdf.js in `vendor/pdf-5.7.284`, on the device): its words are
+  taken as they stand in the file, a scan inside it is read like a photo, and its first two pages are the picture that is
+  kept. Shared from a mail or the phone's pictures (Share, then Roost) it opens a new cost by itself, and one dropped
+  where statements go is offered as a cost. `test/receiptpdf.test.js`.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who

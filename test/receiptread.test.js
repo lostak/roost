@@ -24,6 +24,7 @@ eq([am('Total $1,234.56'), am('1.234,56'), am('8.0%'), am('11.482 GAL @ 2.899'),
 { const at = (t, x, y, w) => ({ t, x0: x, y0: y + x * 0.06, x1: x + w, y1: y + x * 0.06 + 20 });
   const paper = [at('Subtotal', 20, 100, 90), at('29.90', 520, 100, 60), at('Total', 20, 130, 60), at('$32.54', 510, 130, 70)];
   eq(R.rows(paper, 0.06), ['Subtotal  29.90', 'Total  $32.54'], 'the tilt is taken out'); ok(R.rows(paper, 0).join('|') !== 'Subtotal  29.90|Total  $32.54', '... without it the rows come apart');
+  eq(R.rows([{ t: 'T', x0: 0, y0: 0, x1: 10, y1: 20 }, { t: 'otal', x0: 10.5, y0: 0, x1: 40, y1: 20 }, { t: 'due', x0: 46, y0: 0, x1: 70, y1: 20 }], 0, true), ['Total due'], 'a word a PDF holds in pieces is one word');
   eq(R.rows([], 0), [], 'no words, no rows'); eq(R.fromBlocks(null), [], 'nothing read'); }
 // the light evened out: print in the shadow is as dark as print in the light
 { const w = 200, h = 120, g = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g[y * w + x] = (x % 20 < 3 && y % 12 < 6 ? 0.3 : 1) * (240 - x * 0.8);

@@ -39,16 +39,22 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- a commission statement from a mail or the phone's files: Share, or Open with (StatementBox.kt) -->
-            <intent-filter android:label="Add statement to Roost">
+            <intent-filter android:label="Statement or receipt to Roost">
                 <action android:name="android.intent.action.SEND" />
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
             </intent-filter>
-            <intent-filter android:label="Add statement to Roost">
+            <intent-filter android:label="Statement or receipt to Roost">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:scheme="content" android:mimeType="application/pdf" />
+            </intent-filter>
+            <!-- a picture of a receipt: the page opens a new cost with it -->
+            <intent-filter android:label="Log a receipt in Roost">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
             </intent-filter>
             <!-- long press on the icon: New to-do, Call lists, Ask your book -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />

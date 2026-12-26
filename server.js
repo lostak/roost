@@ -453,6 +453,8 @@ const VENDOR_FILES = {
   '/vendor/ocr-7.0.0/worker.min.js': 'text/javascript; charset=utf-8',
   '/vendor/ocr-7.0.0/tesseract-core-simd-lstm.wasm.js': 'text/javascript; charset=utf-8',
   '/vendor/ocr-7.0.0/eng.traineddata': 'application/octet-stream',
+  '/vendor/pdf-5.7.284/pdf.min.js': 'text/javascript; charset=utf-8',   // opens a receipt that came as a PDF, on this computer
+  '/vendor/pdf-5.7.284/pdf.worker.min.js': 'text/javascript; charset=utf-8',
 };
 function send(res, code, type, body) { res.writeHead(code, { 'Content-Type': type }); res.end(body); }
 function sendJson(res, code, obj) { send(res, code, 'application/json', JSON.stringify(obj)); }
@@ -1126,11 +1128,11 @@ function handleCosts(req, res) {
       const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
       const cfg = loadConfig();
       const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
-      const { state, id } = costs.applyAction(profile.costs, o);
+      const { state, id, was } = costs.applyAction(profile.costs, o);
       if (costs.isEmptyState(state)) delete profile.costs; else profile.costs = state;
       cfg.profile = profile;
       saveConfig(cfg);
-      return sendJson(res, 200, { status: 'ok', id });
+      return sendJson(res, 200, { status: 'ok', id, was });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
     }
@@ -1447,6 +1449,10 @@ const server = http.createServer((req, res) => {
     if (url === '/receiptread.js') {   // what a receipt says, from the words on its photo
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'receiptread.js')));
+    }
+    if (url === '/bankread.js') {   // a bank's list of charges is read on the page, so the file itself is never sent
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'bankread.js')));
     }
     if (url === '/lists.js') {   // who fits a call list is counted as its rules are tapped, with the same file the server keeps the lists with
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });

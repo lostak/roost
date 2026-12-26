@@ -16,6 +16,8 @@ Open the PDF, tap Share (or Open with), then Roost. It's read on the phone and c
 app's private storage until Roost on the desktop has filed it with the others, also after a restart or days without a
 connection (`StatementBox.kt`; the desktop takes it at the sync address, from the app and its owner only: `takePhoneStatement`
 in `server.js`). The upload box on the phone does the same. `StatementBoxTest.kt`, `test/phone-twoway.test.js`.
+A receipt is shared the same way. A picture opens a new cost with it at once (or goes to the one that's open); a PDF that
+turns out to be no statement has a button that does.
 
 ## Phone numbers from the contacts
 

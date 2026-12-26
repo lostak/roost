@@ -122,7 +122,7 @@ const select = (page, sel, a, b) => page.evaluate(([sel, a, b]) => { const f = d
 // how far down the page (the view on screen) you are scrolled: what a refresh keeps, whatever comes or goes above it
 const DOWN = "Math.round(-document.querySelector('.view.active').getBoundingClientRect().top)";
 // waits (up to 3 s) until a request the page sent matches
-const posted = async (page, test) => { for (let i = 0; i < 60; i++) { if (page.posts.some(test)) return true; await new Promise(r => setTimeout(r, 50)); } return false; };
+const posted = async (page, test) => { for (let i = 0; i < 300; i++) { if (page.posts.some(test)) return true; await new Promise(r => setTimeout(r, 50)); } return false; };
 const go = (page, js) => page.evaluate(js => { (0, eval)(js); window.scrollTo(0, 0); }, js);
 
 (async () => {

@@ -22,6 +22,14 @@ class StatementBoxTest {
         val endless = object : java.io.InputStream() { override fun read() = 0; override fun read(b: ByteArray, off: Int, len: Int) = len }
         assertEquals("too big", box.take("big.pdf", endless)); assertTrue(box.shared().isEmpty())
     }
+    @Test fun aPictureOfAReceiptIsHandedOverOnce() {
+        val jpg = byteArrayOf(-1, -40, -1, -32) + ByteArray(20) { it.toByte() }; val png = byteArrayOf(-119, 80, 78, 71) + ByteArray(20)
+        assertEquals("picture", box.take("IMG_1.jpg", jpg.inputStream())); assertEquals("picture", box.take("statement.pdf", png.inputStream()))   // by how it starts; the last one counts
+        assertTrue(box.shared().isEmpty()); assertTrue(StatementBox(dir).hasPicture()); assertArrayEquals(png, box.takePicture()); assertEquals(null, box.takePicture()); assertTrue(!box.hasPicture())
+        box.take("a", jpg.inputStream()); assertTrue(box.hasPicture(System.currentTimeMillis() + 80_000_000)); assertTrue(!box.hasPicture(System.currentTimeMillis() + 90_000_000)); assertEquals(null, box.takePicture())   // forgotten after a day
+        for (h in listOf("RIFF1234WEBP", "\u0000\u0000\u0000\u0018ftypheic", "GIF89a      ")) assertTrue(h, StatementBox.isPicture(h.toByteArray(Charsets.ISO_8859_1)))
+        for (h in listOf("RIFF1234WAVE", "\u0000\u0000\u0000\u0018ftypmp42", "%PDF-1.4 abcdef", "")) assertTrue(h, !StatementBox.isPicture(h.toByteArray(Charsets.ISO_8859_1)))
+    }
     @Test fun aNameIsOnlyAName() {
         assertEquals(".._.._etc_passwd.pdf".trimStart('.'), StatementBox.clean("../../etc/passwd").trimStart('.')); assertEquals("statement.pdf", StatementBox.clean("...pdf")); assertEquals("statement.pdf", StatementBox.clean(""))
         assertEquals("José Sample (2).pdf", StatementBox.clean("José Sample (2).PDF"))

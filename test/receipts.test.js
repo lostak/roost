@@ -112,7 +112,7 @@ function png(w, h, rgb) {
 
       // a big picture on a slow phone: the box says it's coming, and Log it waits for it
       await p.evaluate(() => { const real = window.__cib = window.createImageBitmap; window.createImageBitmap = (...a) => new Promise(r => { window.__go = r; }).then(() => real(...a)); });
-      await p.click('#coBox [data-co="new"]'); await p.fill('#coIn', 'Stamps $9'); await pick(wide); eq(await text('#coShot span'), ['Getting the photo…'], `${at}: it says the photo is coming`);
+      await p.click('#coBox [data-co="new"]'); await p.fill('#coIn', 'Stamps $9'); await pick(wide); eq(await text('#coShot span'), ['Getting the receipt…'], `${at}: it says the photo is coming`);
       await p.click('#coForm .td-save'); await p.waitForTimeout(150); eq([!!(await p.$('#coBg')), await item('Stamps')], [true, undefined], `${at}: Log it waits`); await p.evaluate(() => { window.__go(); window.createImageBitmap = window.__cib; }); await closed();
       ok((await item('Stamps')).f, `${at}: then it goes with its photo`); await undo(); await p.waitForFunction(() => !coData().items.some(x => x.t === 'Stamps'));
 
