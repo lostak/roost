@@ -38,9 +38,9 @@ if (require.main === module) {
   const out = path.join(__dirname, "..", "app", "src", "main", "assets", "www");
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, "index.html"), html);
-  // the receipt reader, loaded by the page with the first photo
-  const ocr = "vendor/ocr-7.0.0"; fs.rmSync(path.join(out, "vendor"), { recursive: true, force: true });
-  fs.cpSync(path.join(root, ocr), path.join(out, ocr), { recursive: true });
+  // the receipt reader and what opens a receipt's PDF, loaded by the page with the first one
+  fs.rmSync(path.join(out, "vendor"), { recursive: true, force: true });
+  for (const v of ["vendor/ocr-7.0.0", "vendor/pdf-5.7.284"]) fs.cpSync(path.join(root, v), path.join(out, v), { recursive: true });
   for (const f of ["receiptread.js", "bankread.js"]) fs.copyFileSync(path.join(root, f), path.join(out, f));
   fs.rmSync(path.join(out, "chart.umd.js"), { force: true });   // older builds shipped it as a separate file
   console.log(`android web assets: ${(html.length / 1024).toFixed(0)} KB -> ${path.relative(root, out)}`);

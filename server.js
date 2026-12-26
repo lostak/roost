@@ -453,6 +453,8 @@ const VENDOR_FILES = {
   '/vendor/ocr-7.0.0/worker.min.js': 'text/javascript; charset=utf-8',
   '/vendor/ocr-7.0.0/tesseract-core-simd-lstm.wasm.js': 'text/javascript; charset=utf-8',
   '/vendor/ocr-7.0.0/eng.traineddata': 'application/octet-stream',
+  '/vendor/pdf-5.7.284/pdf.min.js': 'text/javascript; charset=utf-8',   // opens a receipt that came as a PDF, on this computer
+  '/vendor/pdf-5.7.284/pdf.worker.min.js': 'text/javascript; charset=utf-8',
 };
 function send(res, code, type, body) { res.writeHead(code, { 'Content-Type': type }); res.end(body); }
 function sendJson(res, code, obj) { send(res, code, 'application/json', JSON.stringify(obj)); }

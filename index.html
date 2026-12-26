@@ -1460,6 +1460,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .co-shot[hidden]{display:none}
 .co-shot .btn{min-height:44px}
 .co-shot>span{flex:1;min-width:0}
+.ur>.btn{flex:none;align-self:flex-start;min-height:44px;margin-top:6px}
 .co-thumb{flex:0 0 auto;width:52px;height:52px;padding:0;border:1px solid var(--outline-var);border-radius:10px;overflow:hidden;background:none;cursor:pointer}
 .co-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .co-pic{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;gap:12px;box-sizing:border-box;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));background:rgba(0,0,0,.88)}
@@ -14811,7 +14812,7 @@ function uploadRow(name,cls,msg){
 async function uploadFiles(files){
   let filed=0;
   for(const f of files){
-    if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ uploadRow(f.name,'err','Skipped — not a PDF'); continue; }
+    if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ const pic=/^image\//.test(f.type), row=uploadRow(f.name,'err',pic?'A picture, not a statement':'Skipped — not a PDF'); if(pic) coOffer(row,f); continue; }
     const li=uploadRow(f.name,'pending','Uploading…');
     const msg=li.querySelector('.ur-msg');
     try{
@@ -14821,7 +14822,7 @@ async function uploadFiles(files){
       const lowConf=j.status==='filed'&&j.quality&&j.quality.confidence!=='high';
       li.className='ur '+(lowConf?'dup':j.status==='filed'?'ok':j.status==='duplicate'?'dup':'err');
       msg.textContent=(j.message||j.status)+(lowConf?'  ⚠ parsed with '+j.quality.confidence+' confidence — review it':'');
-      if(j.status==='filed')filed++;
+      if(j.status==='filed')filed++; else if(j.status==='error') coOffer(li,f);
     }catch(e){ li.className='ur err'; msg.textContent='Upload failed'; }
   }
   if(filed) loadData(true); // refresh dashboard when something new was added
@@ -15362,7 +15363,7 @@ function tdRemSaid(){ try{ const o=JSON.parse(tdStore('todoReminded')||'{}'); re
 async function tdRemSet(on){
   const n=window.RoostReminders;
   if(on&&n&&await n.ask()!=='ok'){ tdErr(`Your phone doesn’t let ${tdApp()} show notifications.`); const e=document.getElementById('tdErr'), b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.dataset.td='remset'; b.textContent='Open its settings'; if(e){ e.append(' ',b); } return false; }
-  if(!n&&window.TodoPush&&(on?TodoPush.can():tdRemPush())){ const r=await TodoPush.set(on); if(on&&r!=='ok') tdErr(r==='no'?`Notifications are blocked for ${tdApp()} in this browser, so it reminds you only while it’s open. Allow them in the site’s settings and tick this again.`:`Couldn’t set it up with ${tdApp()} closed. It reminds you while it’s open; tick this again to retry.`); const h=document.getElementById('tdRemHint'); if(h) h.textContent=tdRemHint(r!=='ok'); }
+  if(!n&&window.TodoPush&&(on?TodoPush.can():tdRemPush())){ const r=await TodoPush.set(on); if(on&&r!=='ok'&&r!=='late') tdErr(r==='no'?`Notifications are blocked for ${tdApp()} in this browser, so it reminds you only while it’s open. Allow them in the site’s settings and tick this again.`:`Couldn’t set it up with ${tdApp()} closed. It reminds you while it’s open; tick this again to retry.`); const h=document.getElementById('tdRemHint'); if(h) h.textContent=r==='late'?`On this device. The part for when ${tdApp()} is closed is still being set up.`:tdRemHint(r!=='ok'); }
   else if(on&&!n&&tdRemBehind()&&Notification.permission==='default'){ try{ await Notification.requestPermission(); }catch(e){} }
   tdStore('todoRemind',on?'1':'0'); _tdSeen=null; if(on) tdRemTick(true); else { _tdDue=[]; tdDueDraw(); }
   if(n) n.sync();
@@ -15529,8 +15530,8 @@ function coSync(){
 // kept by receipts.js, the cost holds only its id. What this device can't keep (window.NoPhotos) isn't offered.
 function coShotHtml(r){
   const p=CO.photo;
-  if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1">';
-  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the photo…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
+  if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><button type="button" class="btn ghost" data-co="pdf">Its PDF</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1"><input type="file" id="coPdf" accept="application/pdf" hidden aria-hidden="true" tabindex="-1">';
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="unshot">Take off</button>`;
 }
 function coShotDraw(r){
   const b=document.getElementById('coShot'); if(!b) return;
@@ -15544,14 +15545,39 @@ async function coShotGet(){   // the photo a cost already has
   if(CO===mine&&CO.photo===p) coSync(); else if(p.url) URL.revokeObjectURL(p.url);
 }
 async function coShotMake(file){
-  let img; try{ img=await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); }
+  const pdf=/^%PDF-/m.test(await file.slice(0,1024).text())?await coPdf(file):null;
+  let img=pdf&&pdf.sheet; try{ img=img||await createImageBitmap(file,{imageOrientation:'from-image'}); }catch(e){ throw new Error('That picture can’t be read. Try another one.'); }
   const k=Math.min(1,Math.sqrt(2.2e6/(img.width*img.height)),3200/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable
   const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*k)); c.height=Math.max(1,Math.round(img.height*k));
   const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height); if(img.close) img.close();
   let b=null; for(const q of [.8,.65,.5]){ b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q)); if(b&&b.size<=5e5) break; }
   if(!b) throw new Error('That picture can’t be read. Try another one.');
   const jpeg=await new Promise((ok,no)=>{ const f=new FileReader(); f.onload=()=>ok(String(f.result).split(',')[1]); f.onerror=no; f.readAsDataURL(b); });
-  return {jpeg,url:URL.createObjectURL(b),c};
+  return {jpeg,url:URL.createObjectURL(b),c,pdf:pdf?{rows:pdf.rows,pages:pdf.pages}:null};
+}
+// A receipt that came by mail is a PDF: its first two pages are drawn as one picture, the one the cost keeps, and its words
+// are taken as they stand in the file, with no guessing. By pdf.js (vendor/pdf-5.7.284), loaded with the first one, on this device.
+const PDF_DIR='vendor/pdf-5.7.284/';
+async function coPdf(file){
+  let P,job,doc; const pages=[], rows=[];
+  try{ [P]=await Promise.all([import(ocrUrl(PDF_DIR+'pdf.min.js')),ocrNeed('ReceiptRead','receiptread.js')]); }catch(e){ throw new Error('PDFs can’t be opened right now. Try again, or take a photo of it.'); }
+  P.GlobalWorkerOptions.workerSrc=ocrUrl(PDF_DIR+'pdf.worker.min.js');
+  try{
+    job=P.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWasm:false,enableXfa:false,maxImageSize:6e7,verbosity:0}); doc=await job.promise;
+    for(let i=1;i<=Math.min(2,doc.numPages);i++){
+      const g=await doc.getPage(i), v0=g.getViewport({scale:1}), v=g.getViewport({scale:Math.min(4,Math.sqrt(2.2e6/Math.min(2,doc.numPages)/(v0.width*v0.height)))}), c=document.createElement('canvas');
+      c.width=Math.max(1,Math.ceil(v.width)); c.height=Math.max(1,Math.ceil(v.height)); const x=c.getContext('2d',{willReadFrequently:true}); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height);
+      await g.render({canvasContext:x,viewport:v,canvas:c}).promise;
+      const a=x.getImageData(0,0,c.width,c.height).data; let k=a.length-1; while(k>0&&(k%4===3||a[k]>235)) k--;   // the empty rest of the page goes, so the print is shown larger
+      pages.push([c,Math.max(1,Math.min(c.height,Math.max(Math.ceil(k/4/c.width)+Math.round(c.width*.06),Math.round(c.width/3))))]);
+      const words=[], from=g.streamTextContent().getReader(); for(;;){ const {done,value}=await from.read(); if(done) break; words.push(...value.items); }   // not getTextContent: it needs a newer browser (Chrome 124)
+      rows.push(...ReceiptRead.rows(words.map(t=>({...t,str:/\0/.test(t.str)?t.str.replace(/\0/g,'').replace(/\s+/g,' '):t.str||''})).filter(t=>t.str.trim()).map(t=>{ const [x0,y1]=v.convertToViewportPoint(t.transform[4],t.transform[5]), h=Math.hypot(t.transform[2],t.transform[3])*v.scale; return {t:t.str,x0,x1:x0+t.width*v.scale,y0:y1-h,y1}; }),0,true));
+    }
+  }catch(e){ throw new Error(e&&e.name==='PasswordException'?'That PDF is locked with a password. Take a photo of it instead.':'That PDF can’t be opened. Take a photo of it instead.'); }
+  finally{ if(job) job.destroy().catch(()=>{}); }
+  const sheet=document.createElement('canvas'); sheet.width=Math.max(...pages.map(([c])=>c.width)); sheet.height=pages.reduce((a,[,h])=>a+h,0);
+  const x=sheet.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,sheet.width,sheet.height); let y=0; for(const [c,h] of pages){ x.drawImage(c,0,0,c.width,h,0,y,c.width,h); y+=h; }
+  return {sheet,rows,pages:doc.numPages};
 }
 // ---- the receipt, read ----
 // A photo of a receipt fills in the place, the total, the day and the kind, so a cost is logged by taking its picture. The
@@ -15582,8 +15608,8 @@ async function ocrRead(c){
   return R;
 }
 function coShotRead(mine,p,c){
-  clearTimeout(_ocrIdle);
-  p.reading=Promise.race([ocrRead(c).catch(()=>null),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
+  clearTimeout(_ocrIdle); const said=p.pdf&&p.pdf.rows.length?ReceiptRead.read(p.pdf.rows,isoToday()):null;   // a scan in a PDF has no words of its own: read like a photo
+  p.reading=Promise.race([said&&said.amount!=null?Promise.resolve(said):ocrRead(c).then(R=>said?ReceiptRead.fill(said,R):R).catch(()=>said),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
     p.reading=null; clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); if(CO!==mine||mine.photo!==p) return;
     p.got=R&&(R.amount!=null||R.text)?R:null; const i=document.getElementById('coIn');
     if(p.got&&!mine.item&&!mine.typed.trim()) i.value=mine.typed=p.words=R.text||'Receipt';
@@ -15599,9 +15625,9 @@ function coShotSays(r){
   return r;
 }
 function coShotNote(p,r){
-  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(!G||G.amount==null||!r) return 'The receipt is with it';
+  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(!G||G.amount==null||!r) return p.pdf&&p.pdf.pages>2?`The first 2 of its ${p.pdf.pages} pages are with it`:'The receipt is with it';
   if(G.cur!=='USD') return `The receipt says ${G.amount.toFixed(2)} ${G.cur}. ${r.amount?'Logged in dollars.':'What was it in dollars?'}`;
-  return r.amount===G.amount?'Read from the photo. Is it right?':`The receipt says ${fmt(G.amount)}`;
+  return r.amount===G.amount?`Read from the ${p.pdf?'PDF':'photo'}. Is it right?`:`The receipt says ${fmt(G.amount)}`;
 }
 function coShotTake(file){   // a big picture takes a slow phone some seconds: the box says so, and Log it waits for it
   const mine=CO, p={}; if(!mine||!file) return; coErr(''); coShotOff(); mine.photo=p;
@@ -15612,6 +15638,12 @@ function coShotTake(file){   // a big picture takes a slow phone some seconds: t
     const c=p.c; delete p.c; if(c) coShotRead(mine,p,c);
     coSync(); if(p.bad&&!mine.typed.trim()) document.getElementById('coIn').focus({preventScroll:true});
   })(); coSync();
+}
+// A receipt that didn't come through this box (shared from a mail, dropped where statements go): a new cost with it.
+function coTakeFile(file){ if(!CO||CO.item||CO.photo){ gotoView('expenses'); coOpen({}); } coShotTake(file); }   // a new one already open takes it
+function coOffer(li,file){
+  if(window.NoPhotos) return; const b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.textContent='It’s a receipt: log its cost';
+  b.addEventListener('click',()=>{ closeUpload(); coTakeFile(file); }); li.appendChild(b);
 }
 function coShotOff(){ if(CO.photo&&CO.photo.url) URL.revokeObjectURL(CO.photo.url); CO.photo=null; }
 // Sent before its cost, once; the cost then holds its id. false: it didn't go, and the box says why.
@@ -15996,7 +16028,7 @@ document.addEventListener('click',e=>{
   else if(a==='delete') coDelete();
   else if(a==='end') coEnd();
   else if(a==='scope'){ CO.scope=b.dataset.scope; coSync(); }
-  else if(a==='shot') document.getElementById('coFile').click();
+  else if(a==='shot'||a==='pdf') document.getElementById(a==='pdf'?'coPdf':'coFile').click();
   else if(a==='unshot'){ coShotOff(); coErr(''); coSync(); }
   else if(a==='look') coLook();
   else if(a==='lookoff') coLookOff();
@@ -16019,7 +16051,7 @@ document.addEventListener('input',e=>{
   else if(id==='coRep'){ CO.over.every=v; coSync(); }
   else if(id==='coRec'){ CO.over.receipt=e.target.checked; coSync(); }
 });
-document.addEventListener('change',e=>{ if(e.target.id==='coFile'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id==='coHome'||e.target.id==='coHomeM'){ const n=q=>(document.getElementById(q)||{value:''}).value.replace(/[^\d]/g,''), f=n('coHome'); coPost({action:'home',year:Number(e.target.dataset.year),feet:f,months:f?n('coHomeM'):''},f?'Saved.':'Cleared.'); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
+document.addEventListener('change',e=>{ if(e.target.id==='coFile'||e.target.id==='coPdf'){ const f=e.target.files[0]; e.target.value=''; coShotTake(f); return; } if(e.target.id==='coHome'||e.target.id==='coHomeM'){ const n=q=>(document.getElementById(q)||{value:''}).value.replace(/[^\d]/g,''), f=n('coHome'); coPost({action:'home',year:Number(e.target.dataset.year),feet:f,months:f?n('coHomeM'):''},f?'Saved.':'Cleared.'); return; } if(e.target.id!=='coOdo') return; const v=e.target.value.replace(/[^\d]/g,''); coPost({action:'odometer',year:Number(e.target.dataset.year),miles:v},v?'Saved.':'Cleared.'); });
 // Esc closes this box first; Tab stays inside it.
 document.addEventListener('keydown',e=>{
   if(!CO) return;

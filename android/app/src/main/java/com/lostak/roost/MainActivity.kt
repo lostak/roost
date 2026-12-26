@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
         web.loadUrl("$origin/assets/www/index.html")
     }
 
-    /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "cost", "drive", "drivestop", "calls", "ask". The page takes it once its data is there. */
+    /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "cost", "drive", "drivestop", "receipt", "calls", "ask". The page takes it once its data is there. */
     @Volatile private var wanted: String? = null
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
         if (isDestroyed) otherwise() else web.evaluateJavascript("window.__roostDue&&__roostDue(${JSONObject.quote(id)})?1:0") { if (it != "1") otherwise() }
     }
 
-    /** Commission statements shared from another app (a mail's PDF): copied in while Android still lets us read them,
+    /** Commission statements, and receipts as a PDF or a picture, shared from another app: copied in while Android still lets us read them,
      *  then the page is told, which reads them, adds them to the book and shows what happened. */
     private val box by lazy { StatementBox(File(filesDir, "statements")) }
     private fun takeStatements(i: Intent?): Boolean {
@@ -198,12 +198,13 @@ class MainActivity : AppCompatActivity() {
             else -> return false
         }.filter { it.scheme == "content" }.take(60)
         Thread {
-            var bad = if (uris.isEmpty()) "nothing" else ""
+            var bad = if (uris.isEmpty()) "nothing" else ""; var picture = false
             for (u in uris) try {
                 val name = contentResolver.query(u, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue); if (r != "ok") bad = r
+                val r = box.take(name ?: "statement.pdf", contentResolver.openInputStream(u) ?: continue); if (r == "picture") picture = true else if (r != "ok") bad = r
             } catch (_: Exception) { bad = "unreadable" }
-            if (box.shared().isEmpty()) { if (bad.isNotEmpty()) runOnUiThread { Toast.makeText(this, "Roost couldn’t open that PDF" + (if (bad == "too big") ": it’s over 25 MB" else "."), Toast.LENGTH_LONG).show() }; return@Thread }
+            if (picture) { wanted = "receipt"; js("window.__roostOpen && window.__roostOpen()"); return@Thread }
+            if (box.shared().isEmpty()) { if (bad.isNotEmpty()) runOnUiThread { Toast.makeText(this, "Roost couldn’t open that file" + (if (bad == "too big") ": it’s over 25 MB" else "."), Toast.LENGTH_LONG).show() }; return@Thread }
             wanted = "statements"; js("window.__roostOpen && window.__roostOpen()")
         }.start()
         return true
@@ -429,6 +430,8 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface fun readStatement(id: String): String? = box.read(id)?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun dropStatement(id: String) = box.drop(id)
         @JavascriptInterface fun keepStatement(name: String, b64: String): String = try { box.keep(name, Base64.decode(b64, Base64.DEFAULT)); "ok" } catch (e: Exception) { e.message ?: "error" }
+        @JavascriptInterface fun hasPicture(): Boolean = box.hasPicture()
+        @JavascriptInterface fun takePicture(): String? = box.takePicture()?.let { Base64.encodeToString(it, Base64.NO_WRAP) }
         @JavascriptInterface fun waitingStatements(): Int = box.waiting().size
         @JavascriptInterface fun sendStatements(cb: String) {
             Thread { val r = this@MainActivity.sendStatements(); js("window.__roostCb && window.__roostCb(${JSONObject.quote(cb)}, ${JSONObject.quote(r)})") }.start()

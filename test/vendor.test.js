@@ -51,6 +51,13 @@ const RELEASES = [
   { file: 'vendor/ocr-7.0.0/eng.traineddata', from: '@tesseract.js-data/eng@1.0.0 package/4.0.0_best_int/eng.traineddata.gz', license: 'vendor/ocr-7.0.0/LICENSE.txt',
     tgz: 'sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==',
     sha256: '45b4cb346724ac1774f1c36f42f182b887bcdb28ebe63e6fff90ac41f3fcff91' },
+  // receipts that come as a PDF: pdf.js and its worker (named .js, so every server and phone calls them scripts)
+  { file: 'vendor/pdf-5.7.284/pdf.min.js', from: 'pdfjs-dist@5.7.284 package/legacy/build/pdf.min.mjs', license: 'vendor/pdf-5.7.284/LICENSE.txt',
+    tgz: 'sha512-h4EdYQczmGhbOlqc3PPZwxevn7ApdWPbovAuWXOB/DjIyigSnwfy2oze7c6mRcSr9XgLp3eN3EeL4DyySTPMFw==',
+    sha256: '93a1c3b8106822070313c9a001623d086be33bc1f7743081eef27353f7266959' },
+  { file: 'vendor/pdf-5.7.284/pdf.worker.min.js', from: 'pdfjs-dist@5.7.284 package/legacy/build/pdf.worker.min.mjs', license: 'vendor/pdf-5.7.284/LICENSE.txt',
+    tgz: 'sha512-h4EdYQczmGhbOlqc3PPZwxevn7ApdWPbovAuWXOB/DjIyigSnwfy2oze7c6mRcSr9XgLp3eN3EeL4DyySTPMFw==',
+    sha256: 'cd10f3bdfa9bb5eb7632776675385f5948f4b09afe6b8b563b6199aa99d5da52' },
 ];
 // Ours, cut from two npm releases: only the 13 signs both apps use (test/signs.test.js), with a line as low as the text's so no row grows
 const SIGNS = { file: 'vendor/fonts/signs-1.woff2', from: '13 signs of @fontsource/noto-sans-symbols-2@6.0.0 and @fontsource/noto-sans-symbols@6.0.0', license: 'vendor/fonts/LICENSE-signs.txt',

@@ -106,6 +106,8 @@
     shared: function () { return JSON.parse(B.sharedStatements()); },
     file: function (x) { var b = atob(B.readStatement(x.id) || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], x.name, { type: 'application/pdf' }); },
     drop: function (id) { B.dropStatement(id); },
+    picture: function () { return !!B.hasPicture && B.hasPicture(); },
+    takePicture: function () { var b = atob(B.takePicture() || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], 'receipt'); },
     keep: function (name, u8) { return B.keepStatement(name, bytesToB64(u8)); },
     waiting: function () { return B.waitingStatements(); },
     send: async function () { try { return JSON.parse(await nativeAsync('sendStatements')); } catch (e) { return { filed: 0, refused: [], waiting: B.waitingStatements(), error: 'couldn’t reach the desktop' }; } }
@@ -249,6 +251,7 @@
     };
   }
   function go(what) {
+    if (what === 'receipt') { if (!AInfo.statements.picture()) return; if (CO && !CO.item && !CO.photo) return coTakeFile(AInfo.statements.takePicture()); }   // a new cost already open takes it
     if (what === 'statements' && (adding || !AInfo.statements.shared().length)) return;   // told twice: what the first one shows stays
     // a box left open: something typed in it stays, otherwise it makes way
     var open = [].slice.call(document.querySelectorAll('[aria-modal="true"]')).filter(function (e) { return e.getClientRects().length; });
@@ -260,6 +263,7 @@
     else if (what === 'drive') coDriveDraw();
     else if (what === 'calls') gotoView('lists');
     else if (what === 'statements') addShared();
+    else if (what === 'receipt') coTakeFile(AInfo.statements.takePicture());
     else if (what === 'ask') { gotoView('insights'); var q = document.getElementById('aiAskInput'); if (q) q.focus(); }
     else { var it = (agData().items || []).filter(function (i) { return i.id === what; })[0]; if (it) agOpen(it); else gotoView('agenda'); }
   }
@@ -272,7 +276,7 @@
     if (e && /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(checkbox|radio|button|date|time)$/.test(e.type)) { typing = e; B.keyboard(); } else if (n < 20) setTimeout(typeNow, 200, n + 1);
   }
   window.__roostOpen = function () {
-    if (!B.takeOpen) return; var what = B.takeOpen() || (AInfo.statements && AInfo.statements.shared().length ? 'statements' : ''); if (!what) return;
+    if (!B.takeOpen) return; var what = B.takeOpen() || (AInfo.statements && AInfo.statements.shared().length ? 'statements' : AInfo.statements && AInfo.statements.picture() ? 'receipt' : ''); if (!what) return;
     var n = 0; (function wait() { if (typeof DATA !== 'undefined' && DATA && DATA.agenda && document.querySelector('.view.active')) { go(what); if (B.keyboard && /^(new|cost|drivestop|ask)$/.test(what)) setTimeout(typeNow, 400, 0); } else if (++n < 200) setTimeout(wait, 150); })();
   };
   window.addEventListener('load', function () { setTimeout(function () { widgetUi(); window.__roostOpen(); }, 300); });

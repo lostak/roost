@@ -39,6 +39,8 @@ jobs:
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/receiptread.test.js   # a photo of a receipt read on the page, phone and desktop size
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
+      - run: node test/receiptpdf.test.js   # a receipt that came as a PDF, the same way
+        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/bankread.test.js   # a bank's own list of charges read into the log of costs, phone and desktop size
         env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer

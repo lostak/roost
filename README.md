@@ -231,6 +231,10 @@ your machine.
   The photo is read on the device (`receiptread.js`, Tesseract in `vendor/ocr-7.0.0`): place, total, day and kind fill in,
   marked "Read from the photo. Is it right?", what is typed wins, and a total in another money is asked for in dollars.
   `test/receiptread.test.js` (made-up receipts, and the real reader on pictures of paper).
+  A receipt that came as a PDF works the same way (*Its PDF*; pdf.js in `vendor/pdf-5.7.284`, on the device): its words are
+  taken as they stand in the file, a scan inside it is read like a photo, and its first two pages are the picture that is
+  kept. Shared from a mail or the phone's pictures (Share, then Roost) it opens a new cost by itself, and one dropped
+  where statements go is offered as a cost. `test/receiptpdf.test.js`.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who
