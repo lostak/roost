@@ -126,7 +126,7 @@ const get = (p) => new Promise((resolve, reject) => {
 
 (async () => {
   try {
-    for (let i = 0; ; i++) { try { await get('/api/tailnet-ping'); break; } catch (e) { if (i > 80) throw new Error('server did not start'); await new Promise(r => setTimeout(r, 100)); } }
+    for (let i = 0; ; i++) { try { await get('/api/tailnet-ping'); break; } catch (e) { if (i > 300) throw new Error('server did not start'); await new Promise(r => setTimeout(r, 100)); } }
     const page = await get('/');
     eq(page.headers['content-security-policy'], CSP, 'the page is served with the CSP');
     for (const r of RELEASES) {

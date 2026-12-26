@@ -69,6 +69,15 @@ eq(ctRows([ctPerson('Dana Diaz', [{ t: '303-555-0114' }, { t: '303-555-0115' }],
       eq((await told())[2], [2, '3035550132', '06-07'], 'straight from the phone\'s contacts: the mobile number and the birthday');
       await p.evaluate(() => { window.__contacts = async () => { const e = new Error('no'); e.say = 'Not allowed.'; throw e; }; }); await p.click('#tcPasteBtn'); await p.click('#tcCtBtn'); await p.waitForFunction(() => document.getElementById('tcPasteMsg').textContent === 'Not allowed.'); n++;
       await p.setInputFiles('#tcCtFile', { name: 'list.txt', mimeType: 'text/plain', buffer: Buffer.from(`${who[1].name} 5/6/1948 303-555-0141`) }); await p.waitForFunction(() => /Save 1 birthday and 1 phone number/.test(document.getElementById('tcPvSave').textContent)); n++;
+      // Chrome on a phone: its own list to pick from (names and numbers, no birthdays), and the page says a file does everyone
+      await p.click('#tcPreview [data-act="cancel-paste"]');
+      await p.evaluate(w => { delete window.__contacts; window.asked = null; Object.defineProperty(navigator, 'contacts', { configurable: true, value: { select: async (f, o) => { window.asked = [f, o]; return [{ name: [w[1].name], tel: ['(303) 555-0151'] }]; } } }); }, who);
+      await p.click('#tcPasteBtn');
+      eq(await p.evaluate(() => { const a = document.getElementById('tcPasteIn').getBoundingClientRect(), b = document.querySelector('#tcPasteForm .dp-form-acts').getBoundingClientRect(); return [document.getElementById('tcCtBtn').hidden, document.getElementById('tcCtPick').hidden, b.top - a.bottom >= 8]; }), [false, false, true], 'the browser\'s own list is offered, with what it can\'t do');
+      await p.click('#tcCtBtn'); await p.waitForSelector('#tcPvList input'); eq(await p.evaluate(() => window.asked), [['name', 'tel'], { multiple: true }], 'it asks for names and numbers only');
+      await p.click('#tcPvSave'); await p.waitForSelector('#tcPasteCard[hidden]', { state: 'attached' }); eq((await told())[1], [1, '3035550151', ''], 'the one picked is saved');
+      // A button stretched over a phone's width keeps its words in the middle
+      eq(await p.evaluate(() => [...document.querySelectorAll('.tc-acts .btn')].filter(b => b.offsetWidth > 60).slice(0, 12).filter(b => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), o = b.getBoundingClientRect(); return Math.abs((t.left + t.right) / 2 - (o.left + o.right) / 2) > 3; }).map(b => b.textContent)), [], 'button words are centred');
       eq(errors, [], 'no page errors');
     } finally { await browser.close(); }
   }

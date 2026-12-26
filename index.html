@@ -78,7 +78,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--surface);
 #navToggle{display:none}
 #navBackdrop{display:none}
 .appbar .meta{margin-left:auto;font-size:12px;color:var(--on-surface-var);text-align:right;line-height:1.4}
-.btn{font-family:inherit;border:none;cursor:pointer;border-radius:20px;padding:9px 18px;font-size:14px;
+.btn{font-family:inherit;border:none;cursor:pointer;justify-content:center;border-radius:20px;padding:9px 18px;font-size:14px;
   font-weight:500;background:var(--primary);color:var(--primary-c);display:inline-flex;align-items:center;gap:8px;
   text-decoration:none;transition:filter .15s,transform .05s}
 .btn.tonal{background:var(--primary-container);color:var(--on-primary-container)}
@@ -1417,6 +1417,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-src{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
 .tc-src [hidden]{display:none}
 .tc-src .hint{flex:1 1 100%;margin:0}
+#tcPasteForm .dp-form-acts{margin-top:12px}
 .tc-file{position:relative;cursor:pointer}
 .tc-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .tc-file:focus-within{outline:2px solid var(--primary);outline-offset:2px}
@@ -5137,12 +5138,12 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
-        <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays are yours to add (paste a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
+        <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays and numbers are yours to add (from your contacts, or a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
         <div class="kpis" id="tcKpis"></div>
         <div class="card chart-card" id="tcPasteCard" hidden>
           <h3>Add birthdays and phone numbers</h3>
           <div class="tc-src"><button class="btn tonal" type="button" id="tcCtBtn" data-act="contacts" hidden>Fill in from my contacts</button><label class="btn ghost tc-file"><input type="file" id="tcCtFile" accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/comma-separated-values,text/plain"> Contacts file</label>
-            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.</p></div>
+            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.<span id="tcCtPick" hidden> Your browser shows your contacts to pick from; a contacts file checks everyone at once, birthdays too.</span></p></div>
           <p class="hint">Or paste a list, one client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
           <form id="tcPasteForm" novalidate>
             <label class="dp-field dp-wide"><span>Names, birthdays and phone numbers</span><textarea id="tcPasteIn" class="numbox tc-paste" rows="6" maxlength="200000" autocomplete="off" placeholder="Sample, Alice    03/14/1951    (303) 555-0123"></textarea></label>
@@ -13468,7 +13469,7 @@ function tcPreviewHtml(P){
 }
 function tcOpenPaste(){
   _tcPaste=null; const card=$('#tcPasteCard'); if(!card) return;
-  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay(''); $('#tcCtBtn').hidden=!ctCan(); $('#tcCtFile').value=''; card.classList.remove('ct-found');
+  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay(''); $('#tcCtBtn').hidden=!ctCan(); $('#tcCtPick').hidden=!ctCan()||typeof window.__contacts==='function'; $('#tcCtFile').value=''; card.classList.remove('ct-found');
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
   setTimeout(()=>{ const t=ctCan()?$('#tcCtBtn'):$('#tcPasteIn'); if(t) t.focus(); },30);
 }
@@ -13595,7 +13596,7 @@ function ctShow(people){
   if($('#tcPreview').scrollIntoView) $('#tcPreview').scrollIntoView({block:'nearest'});
 }
 function ctSaveBtn(){ const P=ctCount(_tcPaste), sv=$('#tcPvSave'), w=tcPvWhat(P); sv.disabled=!w; sv.textContent=w?`Save ${w}`:'Nothing to save'; }
-// Straight from the contacts: Roost for Android reads them itself (__contacts), Chrome on a phone has you pick (Select all).
+// Straight from the contacts: Roost for Android reads them itself (__contacts), Chrome on a phone has you pick them one by one.
 function ctCan(){ return typeof window.__contacts==='function'||!!(navigator.contacts&&navigator.contacts.select&&window.isSecureContext); }
 async function ctPick(){
   if(typeof window.__contacts==='function') return (await window.__contacts()).map(x=>ctPerson(x.name,x.tels,x.b));

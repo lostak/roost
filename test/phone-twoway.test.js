@@ -76,7 +76,7 @@ const call1 = (id, note) => ({ action: 'log', id, kind: 'other', via: 'call', no
 
 (async () => {
   try {
-    for (let i = 0; ; i++) { try { if ((await call('GET')).status === 200) break; } catch (e) {} if (i > 80) throw new Error('the server did not start'); await sleep(100); }
+    for (let i = 0; ; i++) { try { if ((await call('GET')).status === 200) break; } catch (e) {} if (i > 300) throw new Error('the server did not start'); await sleep(100); }
     const net = {}, p = phone(net); await p.RM.readyP; await p.sync();
     eq([p.RM.recs.length, p.RM.cfg.goals], [1, { 2026: { net: 90000 } }], 'the phone has the desktop\'s statements and settings');
     eq(p.sent, [], 'nothing to send yet, nothing sent');

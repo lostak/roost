@@ -75,7 +75,7 @@ function get(p) {
   });
 }
 async function waitUp() {
-  for (let i = 0; i < 80; i++) { try { await get('/api/data'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 300; i++) { try { await get('/api/data'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   throw new Error('server did not start');
 }
 

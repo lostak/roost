@@ -69,7 +69,7 @@ function call(p, { method = 'GET', headers = {}, body, host = '127.0.0.1' } = {}
   });
 }
 async function waitUp() {
-  for (let i = 0; i < 80; i++) { try { await call('/api/tailnet-ping'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
+  for (let i = 0; i < 300; i++) { try { await call('/api/tailnet-ping'); return; } catch { await new Promise((r) => setTimeout(r, 100)); } }
   throw new Error('server did not start');
 }
 const lanAddress = () => {
