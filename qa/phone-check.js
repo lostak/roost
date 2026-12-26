@@ -31,6 +31,12 @@ const nodes = () => { let x = ''; try { x = adb('exec-out', 'uiautomator', 'dump
     return { text: g('text') || g('content-desc'), x: (b[0] + b[2]) >> 1, y: (b[1] + b[3]) >> 1 }; }); };
 const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return e; }, ms);
 
+// "Pixel Launcher isn't responding" is the test phone being slow, and it lies over Roost and takes its taps: tap Wait.
+// The same box about Roost itself is a failure.
+const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys window windows').match(/Application Not Responding: [\w.]+/) || [''])[0]; if (!w) return;
+  if (w.includes(PKG)) { ok(false, 'Roost answers'); } else console.log('closing:', w);
+  await tapText(/^Wait$/, 5000); await wait(1500); } };
+
 (async () => {
   sh('wm size 1080x2400; wm density 420; settings put secure show_ime_with_hard_keyboard 1');
   sh('settings put global hide_error_dialogs 1');   // the test phone's own launcher can be slow to start; its warning isn't Roost's
@@ -39,7 +45,7 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await wait(3000);
   try { adb('uninstall', PKG); } catch (e) {}
   adb('install', path.join(__dirname, 'apks', 'new.apk'));
-  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); shot('01-first-open');
+  sh(`am start -W -n ${PKG}/.MainActivity`); await wait(15000); await calm(); shot('01-first-open');
 
   const [device] = await _android.devices(); device.setDefaultTimeout(30000);
   let page = await (await device.webView({ pkg: PKG })).page();
@@ -66,6 +72,7 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   await page.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('welcome'); });
   await wait(1500);
 
+  await calm();
   // where the page sits on the glass: below the status bar, above the navigation bar
   const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
   const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
@@ -74,7 +81,7 @@ const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.
   console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
   ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
   ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
-  const tap = async sel => { const e = page.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await wait(250);
+  const tap = async sel => { await calm(); const e = page.locator(sel).first(); await e.scrollIntoViewIfNeeded(); await wait(250);
     const r = await e.evaluate(x => { const b = x.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
   const type = t => { sh(`input text '${t.replace(/ /g, '%s')}'`); };
   const keyboard = () => /mInputShown=true/.test(sh('dumpsys input_method'));
