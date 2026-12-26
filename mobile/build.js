@@ -110,6 +110,7 @@ rep('<script src="lite.js"></script>', '<script>\n' + src('lite.js').replace(/<\
 // The page's update check (fresh.js): it asks the server which build it would send. The phone build has no server
 // behind it (its files come with the app), so it is left out.
 rep('<script src="fresh.js"></script>', '', 'fresh.js left out');
+rep('<script src="steady.js"></script>', '', 'steady.js left out');   // no server: a save on the phone has no connection to wait for
 // index.html declares one @font-face per weight (as HiStak), several per file, so each file is inlined ONCE: a small
 // script turns it into a blob: URL and adds the same @font-face rules pointing at it (Inter is not embedded four times).
 const faceRules = html.match(/@font-face\{[^}]*url\(vendor\/fonts\/[^)]+\.woff2\)[^}]*\}\n?/g) || [];

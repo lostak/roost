@@ -246,7 +246,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(await tapText(/^From the home screen$/, 10000) && await inRoost() && await tdHas('From the home screen'), 'a tap on it opens that to-do'); await page.evaluate(() => tdClose());
   await home(); sh(`am kill ${PKG}`); await wait(1500); ok(await tapText(/^From the home screen$/, 10000) && await inRoost(), 'with Roost closed the row opens it'); await again(new Error('Target closed')); ok(await until(() => page.evaluate(() => (document.getElementById('tdIn') || {}).value === 'From the home screen'), 40000), 'at that to-do'); shot('y-8-cold');
   await page.evaluate(() => tdClose()); sh('cmd uimode night yes'); await home(); shot('y-9-widget-dark'); sh('cmd uimode night no'); await wait(1500);
-  sh(`am start -n ${PKG}/.MainActivity --es open ask`); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
+  // the way the launcher opens an icon's shortcut (a new task, the old one cleared): the page starts afresh
+  sh(`am start -a android.intent.action.VIEW -f 0x1000C000 -n ${PKG}/.MainActivity --es open ask`); await wait(1500); await again(new Error('Target closed')); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-insights'), 15000), 'the icon\'s Ask your book opens it'); await wait(800);
   ok(!errors.length, `no page errors (${errors.slice(0, 3).join(' | ')})`);
   await device.close();
 
