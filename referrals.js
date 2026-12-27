@@ -236,9 +236,10 @@ function buildReferrals(pols, asOf, opts) {
   const years = c => (c.first ? Math.max(0, (t0 - ms(c.first)) / (365.25 * DAY)) : 0);
   const candidates = clients.filter(c => c.active > 0 && c.first && c.first <= askBefore && !(c.last_cb && c.last_cb >= cbAfter));
   const score = c => (sent[c.id] || 0) * 3 + Math.min(c.active, 4) * 2 + Math.min(years(c), 6) + (c.net > 0 ? Math.log10(1 + c.net) : 0);
+  const longDate = iso => `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][iso.slice(5, 7) - 1]} ${Number(iso.slice(8, 10))}, ${iso.slice(0, 4)}`;
   const why = c => [
     sent[c.id] ? `has referred ${sent[c.id]} before` : null,
-    years(c) >= 1 ? `with you ${Math.floor(years(c))} year${Math.floor(years(c)) === 1 ? '' : 's'}` : 'with you since ' + c.first,
+    years(c) >= 1 ? `with you ${Math.floor(years(c))} year${Math.floor(years(c)) === 1 ? '' : 's'}` : 'with you since ' + longDate(c.first),
     `${c.active} polic${c.active === 1 ? 'y' : 'ies'} in force`,
   ].filter(Boolean).join(', ');
   const ranked = candidates.map(c => ({ ...brief(c), years: round2(years(c)), referred_before: sent[c.id] || 0,

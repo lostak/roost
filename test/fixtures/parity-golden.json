@@ -13,12 +13,12 @@
   "lapses.js": "12884d8cd2703827359df618d6c44027",
   "paycal.js": "e87d4ed25c08a02f54bd604d5ae3ae99",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
-  "plan.js": "d6d6f3f3354ec6f2050ead1005904c3b",
+  "plan.js": "4238123fbc70267907a8416c44ac5cfb",
   "prospects.js": "6c4bf854b97c73ae6eb3f1f850a52c35",
   "cmsmax.js": "65e0b39cdd9e47c1b07138000739241f",
   "rates.js": "11740397537c5d8a12870979a7ba4f82",
   "ready.js": "41bb84c4250f8bd25fdfe35aa01a6ff2",
-  "referrals.js": "46d2c31b4f85cf11b4d2e1033508181a",
+  "referrals.js": "fb7dc08203a089c137f5d5652fcf603e",
   "reviews.js": "815dc4bb0efa2c1d7dbca68ecd659ee6",
   "safestore.js": "7edc46b8a2624621428df07d75963fe4",
   "scorecard.js": "b5ce6a50ac9e4be0ae888c7b8e0d2109",
@@ -51,6 +51,7 @@
   "test/contacts.test.js": "733b6c75ea259e64d03ac304e86ea67f",
   "test/viewsteps.test.js": "d97cd1d6a75123066ab2311ad70ba25b",
   "test/fixtures/realapp.js": "03814aab050da7e73025afffd09906b2",
+  "test/datesshown.test.js": "149811ea39984f273b00c3a7009d7a1a",
   "test/signs.test.js": "3f1399c985e27264a0e44a85de5d56af",
   "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
   "test/askbook.test.js": "290ca2debcf19a8cb92242125cfb9357",
@@ -100,7 +101,7 @@
   "test/lapses.test.js": "d005ada4092006b3d7ab9c9278b02c01",
   "test/paycal.test.js": "3ded50100b1a4ac4198552113b5ed3e6",
   "test/perf.test.js": "49f07c738ecb23c2484221914747ab52",
-  "test/plan.test.js": "89750e57ace945c12da3b7603f064671",
+  "test/plan.test.js": "ef6949a3588ecd712c267fcbd2b0132f",
   "test/prospects.test.js": "392e63e4d3a5ad9a54854bed8ce23493",
   "test/rates.test.js": "b01f71aa7e556eb68e7dfa15421ad89d",
   "test/cmsmax.test.js": "992f2de241e8377e1d931de8c713d0b8",
@@ -112,7 +113,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "0828a9f36c0757a46296895259c06756",
+  "test/parity.test.js": "35d2cce5353099b529a520784322c580",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "f353a507c1f2e64186e8822c4b56473b",
@@ -478,7 +479,7 @@
    "digest": "4531ba8bc2c691c473d71c0b50413672"
   },
   "plan": {
-   "digest": "a74e4debbc4c13753320bd5a333b0689",
+   "digest": "d2ba38662c16a61b2137b7f75dd774dc",
    "figures": {
     "book": {
      "monthly": 4317.2,
@@ -590,7 +591,7 @@
    "digest": "fbb4d32783487a30e1d7694afecc6e0e"
   },
   "referrals": {
-   "digest": "351b07eb5c4544e9bdf10ab7339b818f",
+   "digest": "d6906e9f4793f495092910e0dd8a5701",
    "figures": {
     "clients": 120,
     "referred": 10,

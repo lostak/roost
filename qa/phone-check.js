@@ -100,7 +100,13 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
     await wait(300);
     const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
-  const type = t => { sh(`input text '${t.replace(/ /g, '%s')}'`); };
+  // as a person types: look at what arrived. A slow test phone's own keyboard sometimes swallows letters ("Noahd back"): then it's
+  // typed once more, and said so. Swallowed twice, it's left as it is, and the checks after it fail.
+  const inBox = () => page.evaluate(() => { const e = document.activeElement; return e && /^(INPUT|TEXTAREA)$/.test(e.tagName) ? e.value : null; }), plain = v => String(v).replace(/[^a-z0-9]/gi, '').toLowerCase();
+  const type = async t => { const was = await inBox(), put = () => sh(`input text '${t.replace(/ /g, '%s')}'`); put(); if (was === null) return;
+    const all = async () => { const v = await inBox(); return v === null || plain(v) === plain(was + t); };
+    if (await until(all, 6000)) return; console.log(`letters lost on the way: "${await inBox()}" for "${was + t}"; typed again`);
+    await page.evaluate(v => { const e = document.activeElement; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }, was); put(); await until(all, 6000); };
   const keyboard = () => /mInputShown=true/.test(sh('dumpsys input_method'));
   const strips = async what => {
     const want = await page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).map(Number)), s = screen();
@@ -130,7 +136,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const who = await page.evaluate(() => Todos.plainName(DATA.clients.list[0].client));
   await tap('#agNewBtn'); await until(keyboard, 8000); await wait(800);
   ok(keyboard(), 'the keyboard opens with the to-do box');
-  type('Call ' + who + ' tomorrow 2pm'); await wait(900); shot('t-todo-keyboard');
+  await type('Call ' + who + ' tomorrow 2pm'); await wait(900); shot('t-todo-keyboard');
   const box = await page.evaluate(() => { const r = document.querySelector('#tdForm .td-save').getBoundingClientRect(), i = document.getElementById('tdIn').getBoundingClientRect(); return { save: r.bottom, input: i.bottom, H: innerHeight, read: document.getElementById('tdRead').textContent }; });
   ok(box.input < box.H && /tomorrow|2:00|2 PM/i.test(box.read), `the box and how it was read show above the keyboard ("${box.read.trim().slice(0, 80)}")`);
   console.log('Add button', Math.round(box.save), 'of', box.H, 'above the keyboard');
@@ -141,7 +147,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // Scope of Appointment
   const soa = await page.evaluate(() => (document.querySelector('#soAddBtn').closest('.view') || {}).id.replace('view-', ''));
   await page.evaluate(x => { gotoView(x); window.scrollTo(0, 0); }, soa); await wait(600);
-  await tap('#soAddBtn'); type('Test Person'); await wait(700); shot('s-soa-keyboard');
+  await tap('#soAddBtn'); await type('Test Person'); await wait(700); shot('s-soa-keyboard');
   if (keyboard()) { sh('input keyevent 111'); await wait(700); }
   if (await page.evaluate(() => !document.getElementById('soForm'))) ok(false, 'closing the keyboard keeps the Scope of Appointment form open');
   else { shot('s-soa-form'); await tap('#soForm .td-save'); await wait(1200);
@@ -149,13 +155,13 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
 
   // a drive, from a long press on Roost's icon: typed on Android's keyboard, worth its miles at the IRS rate, then changed and undone
   sh(`am start -a android.intent.action.VIEW -n ${PKG}/.MainActivity --es open cost`); ok(await until(() => page.evaluate(() => !!document.getElementById('coForm') && document.activeElement.id === 'coIn'), 15000), 'the icon\'s Log a drive or cost opens its box');
-  ok(await until(keyboard, 8000), 'with the keyboard up'); type('34 miles to ' + who + ' and back'); await wait(1500); shot('k-drive-keyboard');
+  ok(await until(keyboard, 8000), 'with the keyboard up'); await type('34 miles to ' + who + ' and back'); await wait(1500); shot('k-drive-keyboard');
   const read = await page.evaluate(() => { const b = document.querySelector('#coForm .td-save').getBoundingClientRect(), i = document.getElementById('coIn').getBoundingClientRect(), r = document.getElementById('coRead'); return { save: Math.round(b.bottom), input: i.bottom, seen: r.getBoundingClientRect().bottom, H: innerHeight, text: r.innerText.replace(/\s+/g, ' ').trim(), rate: Costs.rateFor(isoToday()).cents }; });
   ok(/^68 miles . there and back . Today/.test(read.text) && read.text.includes('$' + (Math.round(68 * read.rate) / 100).toFixed(2)) && read.seen <= read.H, `the drive as it was read, above the keyboard ("${read.text.slice(0, 90)}")`);
   ok(read.save <= read.H, `Log it is above the keyboard (${read.save} of ${read.H})`);
   await tap('#coForm .td-save'); ok(await until(() => page.evaluate(() => !document.getElementById('coBg') && coData().items.length === 1 && coData().items[0].m === 68), 10000), 'the drive is in the log');
   await wait(900); shot('k-drive-logged');
-  await tap('#coBox [data-co="new"]'); if (!(await until(keyboard, 6000))) await tap('#coIn'); type('lunch 88.50 yesterday'); await wait(900); await tap('#coForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('coBg')), 10000);
+  await tap('#coBox [data-co="new"]'); if (!(await until(keyboard, 6000))) await tap('#coIn'); await type('lunch 88.50 yesterday'); await wait(900); await tap('#coForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('coBg')), 10000);
   ok(await page.evaluate(() => coData().items.length === 2 && Object.values(coData().years).reduce((s, y) => s + y.miles, 0) === 68), 'a cost beside it, and the year adds up');
   await page.evaluate(() => { const l = document.querySelector('.co-list'); l && l.scrollIntoView({ block: 'center' }); }); await wait(600); shot('k-log');
   await tap('.co-list .co-row'); await wait(900); if (keyboard()) { sh('input keyevent 111'); await wait(700); } if (!(await page.evaluate(() => !!document.getElementById('coForm')))) await tap('.co-list .co-row'); shot('k-drive-change');
@@ -164,7 +170,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // a cost that repeats: typed once, in the log on each of its days; a new price from the next one on; still there after a restart
   { const auto = () => page.evaluate(() => coAuto().map(x => [x.t, x.a, x.d])), logged = () => page.evaluate(() => coData().items.filter(x => x.t === 'Dialer').map(x => [x.d, x.a]));
     const want = await page.evaluate(() => { const t = new Date(isoToday() + 'T00:00:00Z'), from = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() - 3, 1)); const d = []; for (let k = 0; k < 5; k++) d.push(new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + k, 1)).toISOString().slice(0, 10)); return { month: from.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' }), past: d.slice(0, 4).reverse(), next: d[4] }; });
-    await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); }); await wait(600); await tap('#coBox [data-co="new"]'); if (!(await until(keyboard, 6000))) await tap('#coIn'); type(`dialer 89 every month since ${want.month}`); await wait(1200); shot('k-repeat-typed');
+    await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); }); await wait(600); await tap('#coBox [data-co="new"]'); if (!(await until(keyboard, 6000))) await tap('#coIn'); await type(`dialer 89 every month since ${want.month}`); await wait(1200); shot('k-repeat-typed');
     ok(/^\$89\.00 . CRM \/ software . every month from .* 4 so far, \$356\.00 in all\./.test(await page.evaluate(() => document.getElementById('coRead').innerText.replace(/\s+/g, ' ').trim())), 'a cost that repeats is read, with what it comes to so far');
     await tap('#coForm .td-save'); await until(() => page.evaluate(() => !document.getElementById('coBg')), 10000); ok(JSON.stringify(await logged()) === JSON.stringify(want.past.map(d => [d, 89])), 'it is in the log on each of its days');
     await tap('#coBox [data-co="auto"]'); await wait(500); shot('k-repeat-list'); await tap('.co-autos .co-row'); await wait(1500); shot('k-repeat-next'); ok(!keyboard(), 'the whole box is seen, without the keyboard over it');
@@ -175,7 +181,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     await page.evaluate(async () => { for (const id of new Set([...coData().items, ...coAuto()].filter(x => x.t === 'Dialer').map(x => x.id.split('@')[0]))) await coPost({ action: 'delete', id }); }); ok(!(await auto()).length && !(await logged()).length, 'and gone when deleted'); }
 
   // Good to know and Call mode
-  await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].client)); await wait(500); await tap('#tdNote'); type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
+  await page.evaluate(() => tdNoteOpen(DATA.clients.list[0].client)); await wait(500); await tap('#tdNote'); await type('Prefers mornings'); await wait(500); shot('g-note-keyboard');
   await page.evaluate(() => document.activeElement.blur()); await wait(600); await tap('#tdForm .td-save'); await wait(900);
   ok(await page.evaluate(() => tdNoteOf(DATA.clients.list[0].client) === 'Prefers mornings'), 'a Good to know note is kept');
   await page.evaluate(() => cmOpen('followups')); await wait(900); shot('c-callmode');
@@ -185,7 +191,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const at = sel => page.evaluate(q => { const e = [...document.querySelectorAll(q)].find(x => x.getClientRects().length); if (!e) return null; const b = e.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom), H: innerHeight }; }, sel);
   const gone = sel => until(() => page.evaluate(q => !document.querySelector(q), sel), 10000);
   await page.evaluate(() => { gotoView('lists'); window.scrollTo(0, 0); }); await wait(600);
-  await tap('#lsNewBtn'); await wait(600); await tap('#lsNameIn'); await until(keyboard, 8000); type('Dental calls'); await wait(900); shot('l-1-name-keyboard');
+  await tap('#lsNewBtn'); await wait(600); await tap('#lsNameIn'); await until(keyboard, 8000); await type('Dental calls'); await wait(900); shot('l-1-name-keyboard');
   const ni = await at('#lsNameIn'); ok(keyboard() && ni.top >= 0 && ni.bottom <= ni.H, `the name box shows above the keyboard (${ni.top}-${ni.bottom} of ${ni.H})`);
   await page.evaluate(() => document.activeElement.blur()); await wait(800);
   await tap('#lsRules [data-f="q"][data-v="6"]'); await wait(500); shot('l-2-rules');
@@ -206,7 +212,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   if (!dial) { await page.evaluate(() => lsShowList(_lsId)); await tap('#lsRows .nc-open'); await wait(700); const who = await page.evaluate(() => document.getElementById('lsTitle').textContent);
     await tap('#lsOuts ~ [data-ls="phone"], #lsBg [data-ls="phone"]'); await until(keyboard, 8000); await wait(600); const pi = await at('#tcPhone'); shot('l-7b-phone');
     ok(keyboard() && pi.top >= 0 && pi.bottom <= pi.H, `the phone box shows above the keyboard (${pi.top}-${pi.bottom} of ${pi.H})`);
-    type('3035550142'); await wait(500); sh('input keyevent KEYCODE_ENTER');
+    await type('3035550142'); await wait(500); sh('input keyevent KEYCODE_ENTER');
     ok(await until(() => page.evaluate(w => { const t = document.getElementById('lsTitle'), c = document.querySelector('#lsBg .cm-call'); return !!t && t.textContent === w && !!c && c.getAttribute('href') === 'tel:+13035550142'; }, who), 10000), 'saved, and back on that person with a Call button'); shot('l-7c-back');
     await tap('#lsBg .cm-call'); ok(await until(() => !front().includes(PKG), 15000), `Call opens Android's dialer (${front().slice(0, 110)})`); await wait(1500); shot('l-4-dialer');
     for (let i = 0; i < 4 && !front().includes(PKG); i++) { sh('input keyevent KEYCODE_BACK'); await wait(1300); }
@@ -237,7 +243,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await page.evaluate(() => { gotoView('agenda'); window.scrollTo(0, 0); }); await tap('#rmSyncBtn'); await wait(700); await tap('#rmSyncGo');
   ok(await until(() => page.evaluate(() => JSON.stringify(DATA.todos || DATA.agenda).includes('added at the desk')), 30000), 'a to-do added on the desktop is on the phone after Sync'); shot('y-1-sync');
   await page.evaluate(() => RM.closeSync()); desk.line(false);
-  const add = async t => { await tap('#agNewBtn'); await until(keyboard, 8000); await wait(500); type(t); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#tdBg'); await wait(600); };
+  const add = async t => { await tap('#agNewBtn'); await until(keyboard, 8000); await wait(500); await type(t); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#tdBg'); await wait(600); };
   await add('No signal here'); await wait(3500); await page.evaluate(() => window.scrollTo(0, 0)); await wait(500); shot('y-2-waiting');
   const chip = await page.evaluate(() => document.getElementById('srcChipTxt').textContent);
   ok(/Your changes go to the desktop when it answers/.test(chip) && !J(dc().todos).includes('No signal here'), `with no connection the page says the change is waiting (${chip})`);
@@ -250,7 +256,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await page.evaluate(() => gotoView('agenda')); ok(await until(() => page.evaluate(() => JSON.stringify(DATA.agenda).includes('meanwhile at the desk') && JSON.stringify(DATA.agenda).includes('No signal here')), 30000), 'the phone shows both'); await wait(800); shot('y-3-both');
 
   // Ask your book, typed
-  await page.evaluate(() => { gotoView('insights'); }); await wait(700); await tap('#aiAskInput'); await until(keyboard, 8000); type('how many clients do I have'); await wait(700); shot('q-1-typed');
+  await page.evaluate(() => { gotoView('insights'); }); await wait(700); await tap('#aiAskInput'); await until(keyboard, 8000); await type('how many clients do I have'); await wait(700); shot('q-1-typed');
   const qi = await at('#aiAskInput'); ok(qi.top >= 0 && qi.bottom <= qi.H, `the question box shows above the keyboard (${qi.top}-${qi.bottom} of ${qi.H})`);
   sh('input keyevent KEYCODE_ENTER'); await wait(1500); await page.evaluate(() => document.activeElement.blur()); await wait(700); shot('q-2-answer');
   const ans = await page.evaluate(() => document.getElementById('aiChat').innerText); ok(/\d/.test(ans), `it answers (${ans.replace(/\s+/g, ' ').slice(0, 140)})`);
@@ -305,7 +311,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const lines = words(), first = await page.evaluate(() => DATA.agenda.items.filter(i => i.task && i.days === 0).map(i => i.title)); console.log('on the home screen:', lines.slice(0, 30).join(' | '));
   ok(lines.some(t => /^\w{3}, \w{3} \d+$/.test(t)) && lines.some(t => /\d+ (today|late)|Nothing due today/.test(t)), 'the day and what is due stand on it'); ok(first.some(t => lines.includes(t)), `so do today's lines (${first.slice(0, 3).join(', ')})`);
   ok(await tapText(/^New to-do$/, 10000) && await inRoost() && await tdHas(null), 'its + opens a new to-do'); ok(await until(keyboard, 10000), 'with the keyboard up'); shot('y-6-new');
-  type('From the home screen'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#tdBg'); await wait(1500); await home(); await wait(1500); shot('y-7-widget-new');
+  await type('From the home screen'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#tdBg'); await wait(1500); await home(); await wait(1500); shot('y-7-widget-new');
   ok(words().includes('From the home screen'), 'the new to-do is on the widget');
   ok(await tapText(/^From the home screen$/, 10000) && await inRoost() && await tdHas('From the home screen'), 'a tap on it opens that to-do'); await page.evaluate(() => tdClose());
   await home(); sh(`am kill ${PKG}`); await wait(1500); ok(await tapText(/^From the home screen$/, 10000) && await inRoost(), 'with Roost closed the row opens it'); await again(new Error('Target closed')); ok(await until(() => page.evaluate(() => (document.getElementById('tdIn') || {}).value === 'From the home screen'), 40000), 'at that to-do'); shot('y-8-cold');
@@ -341,13 +347,13 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     await wait(4000); await home(); sh('locksettings set-disabled false'); sh('input keyevent KEYCODE_SLEEP'); await drive(10); sh('input keyevent KEYCODE_WAKEUP'); await wait(2500); shot('y-H0-locked'); ok(/(isStatusBarKeyguard|mShowingLockscreen|mDreamingLockscreen|KeyguardShowing|showing)=true/.test(sh('dumpsys window policy; dumpsys window | grep -i keyguard')), 'the phone is locked'); ok(await until(() => words().includes('Recording your drive'), 15000), 'it stands on the locked screen too'); sh('wm dismiss-keyguard'); sh('locksettings set-disabled true'); await wait(2500); sh('cmd statusbar expand-notifications'); await wait(2500); shot('y-H-shade');
     const seen = words(); ok(seen.includes('Recording your drive') && seen.some(t => /^1\.[4-6] miles$/.test(t)), `with the screen off it counts on: 1.5 miles (${seen.filter(t => /mile/.test(t)).join(', ')})`);
     ok(await tapText(/^stop and log$/i, 15000) && await inRoost() && await until(() => page.evaluate(() => /^1\.[4-6] miles to $/.test((document.getElementById('coIn') || {}).value || '')), 20000), 'Stop and log opens the box with the miles in it'); ok(await until(keyboard, 8000), 'ready to type where to'); await wait(800); shot('y-I-log');
-    type('the bank'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#coBg'); ok(await page.evaluate(() => { const x = coData().items[0]; return x.t === 'The bank' && x.m >= 1.4 && x.m <= 1.6 && document.getElementById('coDrive').hidden && RoostAndroid.driveState() === ''; }), 'it is in the log, and nothing of it stays'); await wait(1200); shot('y-J-logged');
+    await type('the bank'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#coBg'); ok(await page.evaluate(() => { const x = coData().items[0]; return x.t === 'The bank' && x.m >= 1.4 && x.m <= 1.6 && document.getElementById('coDrive').hidden && RoostAndroid.driveState() === ''; }), 'it is in the log, and nothing of it stays'); await wait(1200); shot('y-J-logged');
     ok(await until(() => !/ServiceRecord.*DriveService/.test(sh(`dumpsys activity services ${PKG}`)), 15000), 'the phone\'s location is let go'); sh('cmd statusbar collapse'); }
   // A photo of a receipt: taken with the phone's own camera with the desktop out of reach, then one picked from the phone's pictures
   { const paper = require('./receipt-photo.js'), day = await page.evaluate(() => new Date(Date.parse(isoToday() + 'T00:00:00Z') - 3 * 864e5).toISOString().slice(0, 10)), [y, mo, dd] = day.split('-');
     const file = path.join(OUT, 'receipt-demo.jpg'), pic = '/sdcard/Pictures/receipt-demo.jpg'; fs.writeFileSync(file, Buffer.from((await page.evaluate(paper.draw, `${mo}/${dd}/${y}`)).split(',')[1], 'base64')); sh('mkdir -p /sdcard/Pictures'); adb('push', file, pic); sh(`content call --uri content://media --method scan_file --arg ${pic}`);
     const thumb = () => page.evaluate(() => { const i = document.querySelector('#coShot img'); return !!i && i.complete && i.naturalWidth > 0; }), newest = () => page.evaluate(() => coData().items.find(x => x.t === 'Lunch') || {});
-    desk.line(false); await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); coOpen({}); }); await wait(900); if (!keyboard()) await tap('#coIn'); type('lunch 24.50'); await wait(900); shot('y-P1-box'); await tap('[data-co="shot"]');
+    desk.line(false); await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); coOpen({}); }); await wait(900); if (!keyboard()) await tap('#coIn'); await type('lunch 24.50'); await wait(900); shot('y-P1-box'); await tap('[data-co="shot"]');
     await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); shot('y-P2-choose'); ok(await tapText(/^camera$/i, 10000), 'Photo of the receipt offers the phone\'s camera');
     let taken = false; for (let i = 0; i < 25 && !front().includes(PKG + '/.MainActivity'); i++) { await calm(); const k = nodes(), press = rx => { const e = k.find(q => rx.test(q.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return !!e; };
       if (press(/^(next|allow|got it|ok|while using the app|only this time|turn on|no thanks)$/i)) { await wait(1500); continue; } if (press(/^(done|save|accept)$/i)) { await wait(2500); continue; }
@@ -396,7 +402,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     ok(await tapText(/pay-demo/i, 20000) && await inRoost() && await until(() => page.evaluate(() => !!document.getElementById('bkTitle')), 20000), 'the list of deposits is picked'); await wait(900); shot('y-B5-pay');
     const t = await page.evaluate(() => document.getElementById('bkForm').innerText.replace(/\s+/g, ' ')); ok(t.includes('$' + last[1].a.toLocaleString('en-US', { minimumFractionDigits: 2 }) + ' isn’t there'), `the paycheck that never came is named (${t.slice(0, 160)})`); await tap('#bkBg .td-save'); await gone('#bkBg'); sh(`rm -f ${at}`); }
   // the room at home, typed with the phone's keyboard
-  await page.evaluate(() => { gotoView('yearend'); EXP_YEAR = _coYe.year; gotoView('expenses'); coDraw(); document.getElementById('coHome').scrollIntoView({ block: 'center' }); }); await wait(900); await tap('#coHome'); ok(await until(keyboard, 8000), 'the keyboard opens for the room at home'); type('150'); await wait(500); shot('y-H1-home');
+  await page.evaluate(() => { gotoView('yearend'); EXP_YEAR = _coYe.year; gotoView('expenses'); coDraw(); document.getElementById('coHome').scrollIntoView({ block: 'center' }); }); await wait(900); await tap('#coHome'); ok(await until(keyboard, 8000), 'the keyboard opens for the room at home'); await type('150'); await wait(500); shot('y-H1-home');
   ok(await page.evaluate(() => { const r = document.getElementById('coHome').getBoundingClientRect(), v = window.visualViewport; return r.top >= 0 && r.bottom <= (v ? v.height : innerHeight); }), 'its field stays above the keyboard'); sh('input keyevent 4'); await wait(700); await page.evaluate(() => document.activeElement.blur());
   ok(await until(() => page.evaluate(() => /\$750\.00 off your/.test(document.querySelector('.co-home').textContent)), 9000), '150 square feet take $750 off the profit'); shot('y-H2-home');
   // tax time: the year on the lines of Schedule C, and the ZIP saved to the phone's Downloads
@@ -433,11 +439,14 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 1 && RoostSource.waiting === true), 30000) && desk.pdfs() === at, 'with the desktop out of reach it waits, and the page says so');
     desk.line(true); await page.evaluate(() => { closeUpload(); RM.sendStatements(); });
     ok(await until(() => page.evaluate(() => RoostAndroid.waitingStatements() === 0), 60000) && desk.pdfs() === at + 1, 'then the desktop has filed it, once'); await wait(800); shot('y-B-desktop-has-it');
+    // Android puts the apps used most in the sheet's first row, Print among them after the print check: Roost may be further down
+    const toRoost = async () => { const pick = ms => tapText(/^Roost$/, ms); if (await pick(6000)) return true; const z = screen();
+      for (let i = 0; i < 4; i++) { sh(`input swipe ${z.w >> 1} ${Math.round(z.h * 0.8)} ${z.w >> 1} ${Math.round(z.h * 0.35)} 500`); if (await pick(4000)) return true; } return false; };
     // the Share button of another app: Android's own Files, with Roost open behind it
     fs.writeFileSync(f, fixturePdf(FIXTURES[1])); adb('push', f, '/sdcard/Download/second-statement.pdf'); fs.rmSync(f); sh('content call --uri content://media --method scan_file --arg /sdcard/Download/second-statement.pdf');
     sh('am start -W -a android.intent.action.VIEW_DOWNLOADS'); const row = await until(() => nodes().find(k => /^second-statement/.test(k.text)), 30000); shot('y-C-files');
     if (row) sh(`input swipe ${row.x} ${row.y} ${row.x} ${row.y} 1200`); await wait(1500); await tapText(/^share$/i, 15000); await wait(3000); shot('y-D-share');
-    ok(row && await tapText(/^Roost$/, 20000) && await inRoost(), 'Roost stands in Android\'s Share menu');
+    ok(row && await toRoost() && await inRoost(), 'Roost stands in Android\'s Share menu');
     ok(await until(() => page.evaluate(() => /second-statement\.pdf Saved/.test(document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))), 60000) && await page.evaluate(() => RM.recs.length) === had + 2, `a PDF shared from there is in the book (${await page.evaluate(() => document.getElementById('uploadResults').innerText.replace(/\s+/g, ' '))})`);
     ok((sh('dumpsys activity activities').match(new RegExp(`Hist +#\\d+: ActivityRecord\\{[^}]*${PKG}/\\.MainActivity`, 'g')) || []).length === 1, 'and there is still one Roost, not a second one inside Files'); await wait(800); shot('y-E-shared');
     await page.evaluate(() => { closeUpload(); });
@@ -447,7 +456,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const share = async (name, bytes, pic) => { const l = path.join(__dirname, name), at = '/sdcard/Download/' + name; fs.writeFileSync(l, bytes); adb('push', l, at); fs.rmSync(l); sh(`content call --uri content://media --method scan_file --arg ${at}`); await wait(1500);
       for (const f of ['com.google.android.documentsui', 'com.android.documentsui']) sh(`am force-stop ${f}`);   // Files keeps what was picked before, and would share it again with this one
       sh('am start -W -a android.intent.action.VIEW_DOWNLOADS'); const e = await until(() => nodes().find(k => k.text.startsWith(name.split('.')[0])), 30000); if (e) sh(`input swipe ${e.x} ${e.y} ${e.x} ${e.y} 1200`); await wait(1500); await tapText(/^share$/i, 15000); await wait(3000); shot('y-F-share-' + (pic ? 'picture' : name.split('.')[1]));
-      return !!e && await tapText(/^Roost$/, 20000) && await inRoost(); };
+      return !!e && await toRoost() && await inRoost(); };
     const filled = async () => { await until(() => page.evaluate(() => !!CO && !!CO.photo && !CO.photo.making && !CO.photo.reading), 120000); return page.evaluate(() => [...['coIn', 'coNum', 'coDate'].map(i => document.getElementById(i).value), document.querySelector('#coShot span').textContent].join('|')); };
     ok(await share('mailed-invoice.pdf', makePdf([bill], { width: 612, height: 792 })), 'a receipt\'s PDF is shared to Roost'); ok(await until(() => page.evaluate(() => !!document.querySelector('#uploadResults .ur.err .btn')), 60000), 'it is no statement, and offered as a cost'); await wait(700); shot('y-F1-offered');
     await tap('#uploadResults .ur.err .btn'); let said2 = await filled(); await wait(700); shot('y-F2-pdf-read'); ok(said2 === `Dialer Demo|89|${day}|Read from the PDF. Is it right?`, `one tap, and its cost is filled in (${said2})`);
@@ -471,7 +480,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // Appointments: made from a prospect's row by typing one line, a text to confirm, a reminder an hour before with Roost off the screen, and how it went
   { const clock = m => sh(`date -d @$(($(date +%s) + ${m * 60})) '+%Y-%m-%d %H:%M'`).trim().split(' '), shade = () => sh('dumpsys notification --noredact').split('NotificationRecord(').filter(r => r.includes(`pkg=${PKG}`));
     await page.evaluate(async () => { await pqPost({ action: 'add', name: 'Zoe Sample', src: 'online', phone: '3035550185' }, ''); gotoView('prospects'); document.querySelector('[data-td="meeting"][data-pid]').scrollIntoView({ block: 'center' }); }); await wait(700);
-    await tap('[data-td="meeting"][data-pid]'); await until(() => page.evaluate(() => !!document.getElementById('tdIn')), 10000); await tap('#tdIn'); type('tomorrow 9:30am at Blue Spruce Cafe'); await wait(1500); shot('y-A1-box');
+    await tap('[data-td="meeting"][data-pid]'); await until(() => page.evaluate(() => !!document.getElementById('tdIn')), 10000); await tap('#tdIn'); await type('tomorrow 9:30am at Blue Spruce Cafe'); await wait(1500); shot('y-A1-box');
     ok(await until(() => page.evaluate(() => [document.getElementById('tdTime').value, document.getElementById('tdHow').value, document.getElementById('tdWhere').value].join('|') === '09:30|place|Blue Spruce Cafe'), 10000), 'an appointment is read as it is typed on the phone\'s keyboard'); if (keyboard()) { sh('input keyevent 111'); await wait(900); } await tap('.td-save');
     ok(await until(() => page.evaluate(() => (document.getElementById('mtMsg') || { textContent: '' }).textContent === 'Hi Zoe, this is to confirm our appointment tomorrow at 9:30 AM at Blue Spruce Cafe. Does that still work for you?'), 20000), 'the text to confirm it is ready'); await wait(700); shot('y-A2-sheet');
     let bar = await at('#mtBg .td-card'); ok(bar && bar.top >= 0 && bar.bottom <= bar.H, 'its sheet is clear of the bars'); await tap('[data-mt="sent"]'); ok(await until(() => !front().includes(PKG), 15000), 'a tap opens the phone\'s messages'); await wait(1500); shot('y-A3-messages'); await back();
@@ -484,19 +493,19 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     await tap('[data-mt="offer"]'); await wait(700); shot('y-A7-offer'); ok(await page.evaluate(() => document.querySelectorAll('.mt-times li').length === 3 && /^Hi Zoe, would one of these times work/.test(document.getElementById('mtMsg').textContent)), 'three free times to offer instead'); await tap('[data-mt="sent"]'); ok(await until(() => !front().includes(PKG), 15000), 'in the phone\'s messages'); await back();
     await tap('[data-mt="picked"]'); await wait(700); if (keyboard()) { sh('input keyevent 111'); await wait(900); } await tap('.td-save'); ok(await until(() => page.evaluate(() => { const t = tdData().items.find(x => x.pid); return !!t && !!t.appt && t.appt.sure && /They said yes/.test((document.getElementById('mtBg') || { textContent: '' }).textContent); }), 20000), 'a tap on the one they picked makes the appointment'); await wait(700); shot('y-A8-picked');
     // My card: filled in on the phone's keyboard, shown as a code, sent as a text, and the appointment's text says the name
-    await page.evaluate(() => { mtClose(); gotoView('prospects'); }); await wait(700); await tap('#view-prospects [data-mc="open"]'); await tap('#mc-name'); type('Pat Example'); await wait(900); await tap('#mc-phone'); type('3035550142'); await wait(900); shot('y-K1-form');
+    await page.evaluate(() => { mtClose(); gotoView('prospects'); }); await wait(700); await tap('#view-prospects [data-mc="open"]'); await tap('#mc-name'); await type('Pat Example'); await wait(900); await tap('#mc-phone'); await type('3035550142'); await wait(900); shot('y-K1-form');
     ok(await page.evaluate(() => document.getElementById('mc-name').value === 'Pat Example' && document.getElementById('mc-phone').value === '3035550142' && document.getElementById('mc-phone').getBoundingClientRect().bottom <= innerHeight), 'my card is filled in on the phone\'s keyboard, its box in sight');   // Save is tapped with the keyboard up: on the number keys Escape goes to the page, and closes the card
     await tap('#mcForm .td-save'); ok(await until(() => page.evaluate(() => !!document.querySelector('#mcCode svg path')), 20000), 'the code is drawn on the phone'); await wait(900); shot('y-K2-code'); bar = await at('#mcBg .td-card'); ok(bar && bar.top >= 0 && bar.bottom <= bar.H, 'my card is clear of the bars');
     await tap('#mcBg a.btn'); ok(await until(() => !front().includes(PKG), 15000), 'as a text it opens the phone\'s messages'); await back(); await page.evaluate(() => mcClose());
     ok(await page.evaluate(() => /^Hi Zoe, it’s Pat Example\. This is to confirm/.test(tdData().items.find(x => x.pid).appt.text)), 'and the text about an appointment says who it is from');
     // what a source pays back: a cost typed on Prospects lands on its source by its own words
-    await tap('#spCard [data-co="new"]'); await until(() => page.evaluate(() => !!document.getElementById('coIn')), 10000); await tap('#coIn'); type('Facebook ads 200'); await wait(1200); shot('y-S1-box'); ok(await page.evaluate(() => document.getElementById('coSrc').value === 'online' && !document.getElementById('coSrcL').hidden), 'a cost\'s words say which source it was for'); if (keyboard()) { sh('input keyevent 111'); await wait(900); }
+    await tap('#spCard [data-co="new"]'); await until(() => page.evaluate(() => !!document.getElementById('coIn')), 10000); await tap('#coIn'); await type('Facebook ads 200'); await wait(1200); shot('y-S1-box'); ok(await page.evaluate(() => document.getElementById('coSrc').value === 'online' && !document.getElementById('coSrcL').hidden), 'a cost\'s words say which source it was for'); if (keyboard()) { sh('input keyevent 111'); await wait(900); }
     await tap('#coForm .td-save'); ok(await until(() => page.evaluate(() => /Website or online[\s\S]*1 came in[\s\S]*\$200 spent/.test((document.querySelector('.sp-row') || { innerText: '' }).innerText)), 20000), 'and its source shows what was spent and who came'); await page.evaluate(() => document.getElementById('spCard').scrollIntoView({ block: 'center' })); await wait(900); shot('y-S2-card');
     // Search answers about his own work, typed on the phone's keyboard
-    await page.evaluate(() => openCmdk()); await tap('#cmdkInput'); type('how much did i spend on marketing this year'); ok(await until(() => page.evaluate(() => { const c = document.querySelector('.ask-card'); return !!c && Number(c.querySelector('.ask-head').textContent.replace(/[$,]/g, '')) >= 200 && /Marketing/.test(c.innerText); }), 20000), 'Search says what was spent on marketing'); await wait(900); shot('y-S3-ask'); if (keyboard()) { sh('input keyevent 111'); await wait(600); } await page.evaluate(() => closeCmdk()); await wait(400);
+    await page.evaluate(() => openCmdk()); await tap('#cmdkInput'); await type('how much did i spend on marketing this year'); ok(await until(() => page.evaluate(() => { const c = document.querySelector('.ask-card'); return !!c && Number(c.querySelector('.ask-head').textContent.replace(/[$,]/g, '')) >= 200 && /Marketing/.test(c.innerText); }), 20000), 'Search says what was spent on marketing'); await wait(900); shot('y-S3-ask'); if (keyboard()) { sh('input keyevent 111'); await wait(600); } await page.evaluate(() => closeCmdk()); await wait(400);
     // What your calls come to: the calls made in Call mode above are counted, and a weekly goal typed on the phone's keyboard stands on the card
     await page.evaluate(() => { closeCmdk(); gotoView('goals'); cgDraw(); }); await wait(900); const calls = await page.evaluate(() => cgStats().week.made); ok(calls > 0, `Call mode's calls are counted (${calls})`);
-    await tap('#callsCard [data-cm="goal"]'); await until(() => page.evaluate(() => !!document.getElementById('cgGoal')), 10000); await tap('#cgGoal'); type('20'); await wait(1200); shot('y-C1-goal'); ok(await page.evaluate(() => document.getElementById('cgGoal').value === '20'), 'a goal is typed');
+    await tap('#callsCard [data-cm="goal"]'); await until(() => page.evaluate(() => !!document.getElementById('cgGoal')), 10000); await tap('#cgGoal'); await type('20'); await wait(1200); shot('y-C1-goal'); ok(await page.evaluate(() => document.getElementById('cgGoal').value === '20'), 'a goal is typed');
     await tap('[data-cm="goalsave"]'); ok(await until(() => page.evaluate(n => (document.querySelector('.cg-line b') || {}).textContent === `${n} of 20 calls this week, ${20 - n} to go`, calls), 20000), 'and the week stands against it'); await wait(900); shot('y-C2-calls');
     // Your year's story: page by page, the picture lands in Downloads, the phone on its side, and Back closes it
     { const year = await page.evaluate(() => { gotoView('welcome'); const y = DATA.series[0].year; ysOpen(y); return y; }); await wait(1200); shot('y-Y1-story'); const pages = await page.evaluate(() => YS.P.length), seen = [];

@@ -6888,7 +6888,7 @@ function renderDownlineTree(h){
   const node=(n,you)=>{
     const cnt=n.descendants>0?`<span class="cnt">${n.descendants} downline</span>`:'';
     const amt=you?'':`<span class="amt">${fmt0(n.total)}</span>`;
-    const since=you?'':`<span class="since">since ${n.since||''}</span>`;
+    const since=you?'':n.since?`<span class="since">since ${fmtDate(n.since)}</span>`:'';
     const kids=(n.children&&n.children.length)?`<ul>${n.children.map(c=>`<li>${node(c,false)}</li>`).join('')}</ul>`:'';
     const attrs=you?'class="dlnode you" data-you="1"':`class="dlnode" draggable="true" data-agent="${encodeURIComponent(n.name)}"`;
     return `<div ${attrs}><span class="nm">${n.name}</span>${cnt}${amt}${since}</div>${kids}`;
@@ -6939,7 +6939,7 @@ function renderDownline(){
 
   $('#dlAgentTable').innerHTML=thead(['Writing agent','Since',...yl.map(String),'Advances','Residual','Chargebacks','Total','Lines'])
     +'<tbody>'+(dl.agents||[]).map(a=>`<tr>
-      <td class="mc-title mc-1">${a.name}</td><td class="mc-last" data-label="Since">${a.since||''}</td>
+      <td class="mc-title mc-1">${esc(a.name)}</td><td class="mc-last" data-label="Since">${a.since?fmtDate(a.since):''}</td>
       ${yl.map(y=>`<td data-label="${y}">${fmt(a[String(y)]||0)}</td>`).join('')}
       <td class="mc-3" data-label="Advances">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
       <td class="mc-r mc-2" data-label="Total"><b>${fmt(a.total)}</b></td><td class="mc-last" data-label="Lines">${a.count}</td></tr>`).join('')+'</tbody>';
@@ -9373,7 +9373,7 @@ function renderConvention(){
   sel.onchange=saveConventionLevel;
   const lagEl=$('#convLag');
   if(lagEl&&document.activeElement!==lagEl) lagEl.value=(local.convention_pay_lag_days!=null?local.convention_pay_lag_days:(V.pay_lag_days!=null?V.pay_lag_days:0));
-  if(V.pay_window)$('#convLagNote').innerHTML=`Counting policies first paid <b>${V.pay_window.start}</b> to <b>${V.pay_window.end}</b> &mdash; ASB credits a policy once it's issued <b>and paid</b>, so the window runs on each policy's first payment. Leave this at 0 to match the ASB dashboard.`;
+  if(V.pay_window)$('#convLagNote').innerHTML=`Counting policies first paid <b>${fmtDate(V.pay_window.start)}</b> to <b>${fmtDate(V.pay_window.end)}</b> &mdash; ASB credits a policy once it's issued <b>and paid</b>, so the window runs on each policy's first payment. Leave this at 0 to match the ASB dashboard.`;
   // self-identity checkboxes
   const norm=x=>(x||'').toUpperCase().replace(/[^A-Z]/g,'');
   const selfNames=(local.self_names!=null?local.self_names:(V.self_names||[]));
@@ -9428,7 +9428,7 @@ function renderConvention(){
   kp.push(
     {l:'Applications',v:`${V.apps} / ${V.apps_needed}`,s:V.apps>=V.apps_needed?'minimum met':`${V.apps_needed-V.apps} more needed`},
     {l:'Non-MA credit',v:(V.nonma_share!=null?Math.round(V.nonma_share*100):0)+'%',s:V.nonma_rule_met?'meets the 50% rule':'must reach 50%'},
-    {l:'Window remaining',v:V.days_left+' days',s:`${Math.round(V.elapsed_frac*100)}% elapsed · ends ${V.window.end}`}
+    {l:'Window remaining',v:V.days_left+' days',s:`${Math.round(V.elapsed_frac*100)}% elapsed · ends ${fmtDate(V.window.end)}`}
   );
   $('#convKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
@@ -11854,7 +11854,7 @@ function plUpdate(){
   const k=[
     {l:R.months.length===24?'Next 24 months':'Next 12 months',v:fmt0(R.total),s:R.months.length===24?R.years.map(y=>`${y.year}: ${fmt0(y.total)}`).join(' &middot; '):esc(span),gold:true},
     G.target?{l:`Toward ${G.year}'s goal`,v:`${G.pct}%`,s:G.gap?`${fmt0(G.gap)} short of ${fmt0(G.target)}`:`${fmt0(G.ahead)} past ${fmt0(G.target)}`}
-      :{l:`${yr.year} in the plan`,v:fmt0((G.ytd||0)+yr.total),s:`No goal for ${g.year} yet: <a href="#/goals" data-go="goals">set one</a> or put it in the plan`},
+      :{l:`${yr.year} in the plan`,v:fmt0(G.projected),s:`${plSoFar(G)?plSoFar(G)+'. ':''}No goal for ${g.year} yet: <a href="#/goals" data-go="goals">set one</a> or put it in the plan`},
     {l:'From your book',v:fmt0(R.parts.book),s:B.has_book?`${fmt0(B.book.monthly)} a month residual in force now`:'no statements yet'},
     {l:'From new business',v:fmt0(newPart),s:`${Math.round(R.written).toLocaleString('en-US')} new ${R.written===1?'policy':'policies'}, after ${fmt0(-R.parts.cb)} in chargebacks`}
   ];
@@ -11881,9 +11881,10 @@ function plGoalCard(R,g){
   const G=R.goal||{}, card=$('#plGoalCard');
   card.hidden=!G.target; if(!G.target) return;
   $('#plGoalTitle').textContent=`Your goal for ${G.year}: ${fmt0(G.target)}`;
-  $('#plGoalWhen').textContent=G.ytd?`${fmt0(G.ytd)} on your statements so far, then the plan`:`${G.months===12?'the whole year':plPerMonthsTxt(G.months)} in the plan`;
+  $('#plGoalWhen').textContent=plSoFar(G)?`${plSoFar(G)}, then the plan`:`${G.months===12?'the whole year':plPerMonthsTxt(G.months)} in the plan`;
   const pc=v=>Math.max(0,Math.min(100,v/G.target*100));
   $('#plTrackYtd').style.width=pc(G.ytd)+'%';
+  $('#plTrackPlan').title=G.now?`${fmt0(G.now)} of it still to come this month`:'';
   $('#plTrackPlan').style.left=pc(G.ytd)+'%'; $('#plTrackPlan').style.width=Math.max(0,pc(G.projected)-pc(G.ytd))+'%';
   $('#plGoalLine').innerHTML=G.gap?`This plan gets you to <b>${fmt0(G.projected)}</b>, <b>${G.pct}%</b> of the goal: <b>${fmt0(G.gap)}</b> short.`
     :`This plan gets you to <b>${fmt0(G.projected)}</b>, <b>${G.pct}%</b> of the goal: <b>${fmt0(G.ahead)}</b> past it.`;
@@ -11892,6 +11893,8 @@ function plGoalCard(R,g){
   const all=G.close||[], C=(all.some(c=>mine(c.k))?all.filter(c=>mine(c.k)):all).slice(0,3);
   $('#plClose').innerHTML=G.gap&&C.length?C.map((c,i)=>`<li>${i?'or':'To close it:'} about <b>${esc(String(c.more))}</b> more ${esc(c.label)} a month <small>(each one more a month adds ${fmt0(c.per)} by December)</small></li>`).join(''):'';
 }
+// what the year already has, and what the rest of this month should bring
+function plSoFar(G){ return [G.ytd?`${fmt0(G.ytd)} on your statements so far`:'',G.now?`about ${fmt0(G.now)} still to come this month`:''].filter(Boolean).join(', '); }
 function plPerMonthsTxt(n){ return n===1?'1 month':`${n} months`; }
 function plTable(R){
   const head=`<thead><tr><th>Month</th><th class="mc-r">Written</th><th class="mc-r">Book residual</th><th class="mc-r">First-year pay</th><th class="mc-r">New residual</th><th class="mc-r">Chargebacks</th><th class="mc-r">Total</th><th class="mc-r">Running total</th></tr></thead>`;
@@ -13240,7 +13243,7 @@ function renderSeason(key){
   $('#seaKpis').innerHTML=[
     ['Applications',String(s.apps),t.apps?`of ${t.apps} target &middot; ${Math.round(s.apps/t.apps*100)}%`:`${s.medicare} Medicare &middot; ${plural(s.new_clients,'new client')}`,' gold'],
     ['Initial commission',fmt0(s.commission),t.commission?`of ${fmt0(t.commission)} target`:'up-front, all lines',''],
-    [prev?`vs ${esc(prev.label)}`:'Last year',vs==null?'&mdash;':(vs>0?'+':'')+vs,prev&&P.last_at!=null?(st==='closed'||st==='counting'?`${prev.label}: ${P.last_at} apps in all`:`${P.last_at} by this week of ${prev.label}`):'no season a year earlier on your statements',''],
+    [prev?`vs ${esc(prev.label)}`:'Last year',vs==null?'&mdash;':(vs>0?'+':'')+vs,prev&&P.last_at!=null?(st==='closed'||st==='counting'?`${prev.label}: ${P.last_at} apps in all`:`${P.last_at} by this week of ${prev.label}`):prev&&prev.coverage!=='none'?`${prev.label}: ${plural(prev.apps,'app')} in all`:'no season a year earlier on your statements',''],
     [s.kind==='AEP'?'Members kept through AEP':'New members kept through OEP',st!=='upcoming'&&K&&K.known?Math.round(K.pct*100)+'%':'&mdash;',
       st==='upcoming'?'known after the season':!K?(s.kind==='AEP'?'no Medicare members going in':'no Medicare Advantage written the AEP before')
       :K.known?`${K.kept} of ${K.base}${K.lost?` &middot; ${K.lost} left`:''}`:`${plural(K.base,'member')}; known after ${fmtDate(K.known_after)}`,''],

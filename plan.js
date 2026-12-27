@@ -151,7 +151,7 @@
     const ty = TYPICAL[f.k];
     const F = { k: f.k, family: f.family, label: f.label, short: f.short, flat: !!f.flat, policies: pols.length,
       recent: 0, pace: 0, adv: ty.adv, first: ty.first, monthly: ty.monthly, lag: ty.lag, keep: ty.keep,
-      cb: ty.cb, cb_frac: ty.cbFrac, cb_lag: ty.cbLag, n: {}, src: {}, book_monthly: 0, in_force: 0, pipeline: [] };
+      cb: ty.cb, cb_frac: ty.cbFrac, cb_lag: ty.cbLag, n: {}, src: {}, aep_paid: 0, book_monthly: 0, in_force: 0, pipeline: [] };
     for (const k of ['first', 'monthly', 'lag', 'keep', 'cb']) F.src[k] = 'typical';
     if (!ctx) return F;
     const T = ms(asOf);
@@ -161,6 +161,9 @@
     // pace: new policies first seen in the last 12 months, a month
     F.recent = fresh.filter(p => ms(p.start) > ctx.paceFrom).length;
     F.pace = round1(F.recent / ctx.paceMonths);
+    // new ones paid since the last October 1: in January, what AEP still has to pay is the rest
+    const tm = startIdx - 1, oct = `${Math.floor(tm / 12) - (tm % 12 >= 9 ? 0 : 1)}-10-01`;
+    F.aep_paid = F.flat ? fresh.filter(p => (p.firstAdv || p.start) >= oct).length : 0;
 
     // first-year pay: the share of new policies with an advance, and the median advance (the last two years first)
     const withAdv = pols.filter(p => p.adv > 0);
@@ -319,6 +322,23 @@
     return out;
   }
 
+  // What this month still pays: the plan starts next month, and without it a year's total would miss the rest of this
+  // month (in January that is all of January, when AEP pays). From the book and your own pace, not from the plan's
+  // numbers: what is paid now was written before today. The part of the month after the newest statement counts.
+  function restOfMonth(base) {
+    const start = base && base.start ? ymIdx(base.start) : null;
+    if (!start || !base.as_of) return { ym: start ? idxYm(start - 1) : null, left: 0, total: 0 };
+    const at = start - 1, ym = idxYm(at), asOfIdx = ymIdx(base.as_of.slice(0, 7)), cm = at % 12;
+    const days = new Date(Date.UTC(Math.floor(at / 12), cm + 1, 0)).getUTCDate();
+    const left = asOfIdx > at ? 0 : asOfIdx < at ? 1 : (days - Number(base.as_of.slice(8, 10))) / days;
+    let t = 0;
+    for (const F of base.fams || []) {
+      const pace = F.pace || 0, pays = !F.flat ? pace : cm === 0 ? Math.max(0, 3 * pace - (F.aep_paid || 0)) : cm >= 10 ? 0 : pace;
+      t += F.book_monthly * Math.pow(clamp(F.keep, 0.01, 1), Math.max(0, at - asOfIdx) / 12) + pays * F.adv * F.first - pace * F.adv * F.first * F.cb * F.cb_frac;
+    }
+    return { ym, left: Math.round(left * 1000) / 1000, total: round2(Math.max(0, t * left)) };
+  }
+
   // A line's figures with the scenario's own pay put in.
   function figuresFor(F, S) {
     const p = (S.pay || {})[F.k] || {};
@@ -333,12 +353,13 @@
   function goalFor(base, S, P, g) {
     const year = Number(P.start.slice(0, 4));
     const target = S.goal != null ? S.goal : (g && Number(g.year) === year && num(g.net) > 0 ? num(g.net) : 0);
-    if (!(target > 0)) return { year, target: 0 };
     const y = P.years.find(x => x.year === year) || { total: 0, months: 0 };
     const ytd = g && Number(g.year) === year ? num(g.ytd) : 0;
-    const projected = round2(ytd + y.total);
+    const m = restOfMonth(base), now = m.ym && Number(m.ym.slice(0, 4)) === year ? m.total : 0;   // in December the plan's year is the next one
+    const projected = round2(ytd + now + y.total);
+    if (!(target > 0)) return { year, target: 0, ytd: round2(ytd), now, projected };
     const gap = round2(target - projected);
-    const out = { year, target, ytd: round2(ytd), planned: y.total, months: y.months, projected,
+    const out = { year, target, ytd: round2(ytd), now, planned: y.total, months: y.months, projected,
       pct: round0(projected / target * 100), gap: gap > 0 ? gap : 0, ahead: gap < 0 ? -gap : 0, close: [] };
     if (gap > 0) {
       for (const F of base.fams || []) {
