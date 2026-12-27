@@ -126,7 +126,9 @@ ok(!L.STARTERS.some(s => /switch|enroll|open enrollment|another plan/i.test(s.m 
 {
   const { buildSummary } = require('../aggregate.js'), demo = require(path.join(ROOT, has('docs/demo-data.js') ? 'docs/demo-data.js' : 'test/fixtures/demo-book.js'));
   const all = {}; for (const k of Object.keys(demo)) if (/^DEMO_/.test(k)) all[k.slice(5).toLowerCase()] = demo[k];
-  const S = buildSummary(demo.recs, Object.assign({ convention_level: 'Gold', today: '2026-12-26' }, all, { profile: all })), D = S.lists, T = S.touch, live = new Map(T.clients.map(c => [c.client, c]));
+  // the demo book is written around the day it's opened, so that day is the test's today: any other date only fits for a day
+  const now = new Date(), today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10), lastYear = (today.slice(0, 4) - 1) + today.slice(4);
+  const S = buildSummary(demo.recs, Object.assign({ convention_level: 'Gold', today }, all, { profile: all })), D = S.lists, T = S.touch, live = new Map(T.clients.map(c => [c.client, c]));
   eq([D.people.length, new Set(D.people.map(p => p.id)).size], [S.clients.list.length, S.clients.list.length], 'everyone on the Clients page, once');
   eq(D.people.filter(p => p.on).map(p => p.client).sort(), T.clients.map(c => c.client).sort(), 'in force: the same people as Keep in touch');
   const G = all.lists.g, F = { ma: MA, pdp: PDP, ms: MS, dv: DV, hosp: 'Hospital / Supplemental', life: LIFE, ann: 'Annuity' }, inForce = [...live.values()], dnc = c => (G[c.id] || []).includes('Do not call');
@@ -134,7 +136,7 @@ ok(!L.STARTERS.some(s => /switch|enroll|open enrollment|another plan/i.test(s.m 
   for (const k of Object.keys(F)) { same({ has: [k] }, c => c.lines.includes(F[k]), 'has ' + k); same({ not: [k] }, c => !c.lines.includes(F[k]), 'not ' + k); }
   for (const c0 of D.carriers) same({ car: [c0] }, c => c.carriers.includes(c0), c0);
   for (let m = 1; m <= 12; m++) same({ bm: m }, c => !!c.b && c.b.startsWith(String(m).padStart(2, '0')), 'birthday month ' + m);
-  same({ q: 12 }, c => !c.last_touch || c.last_touch <= '2025-12-26', 'a year'); same({ yr: '1' }, c => c.years >= 1, 'a year with you, as Keep in touch counts it'); same({ n: 'more' }, c => c.policies > 1, 'policies'); same({ ph: 'yes' }, c => !!c.phone, 'phone');
+  same({ q: 12 }, c => !c.last_touch || c.last_touch <= lastYear, 'a year'); same({ yr: '1' }, c => c.years >= 1, 'a year with you, as Keep in touch counts it'); same({ n: 'more' }, c => c.policies > 1, 'policies'); same({ ph: 'yes' }, c => !!c.phone, 'phone');
   for (const s of D.starters) eq(s.count, D.people.filter(p => L.fits(p, s.r, D.today)).length, s.n + ': the count shown');
   const w = L.work(D.lists[0], D.people, D.today); eq([w.call + w.wait + w.done, w.done, w.wait], [w.rows.length, 2, 2], 'the demo list adds up');
   ok(S.agenda.items.some(i => i.kind === 'list' && i.date === D.agenda[0].date) && !/NaN|undefined/.test(JSON.stringify(D)), 'on the Agenda; nothing missing');
