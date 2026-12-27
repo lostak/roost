@@ -60,7 +60,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // page and ask again. If Roost really went away there is no page to find, and that fails.
   let line = await (await device.webView({ pkg: PKG })).page();
   const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
-    [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
+    // closed first: Playwright otherwise hands out the same dead line for as long as Roost's process is the same one
+    await device.close().catch(() => {}); [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
   const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
     : typeof line[k] === 'function' ? line[k].bind(line) : line[k] });
   const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
