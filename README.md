@@ -1127,6 +1127,8 @@ keyword there and restart to pull it out of the "Other" bucket.
 npm test
 ```
 
+`node qa/dates.js` runs the same suites as if it were tomorrow, New Year and months from now, so no test runs out of date by itself.
+
 Zero-dependency suites: `parser` and `corpus` (statement parsing against fixtures),
 `aggregate` (roll-up math, including the convention rules: first-payment window, as-earned
 credit, split shares, downline-only-in-combined, and existing business on short histories),
