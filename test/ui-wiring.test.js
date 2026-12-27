@@ -1475,6 +1475,12 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // the demo book (made up) has a season to show
   const DM = require('../docs/demo-data.js').summary();
   ok(DM.reviews.totals.clients > 50 && DM.reviews.totals.reviewed > 20 && DM.reviews.totals.due_now >= 2 && DM.reviews.totals.booked >= 1, 'the demo book has reviews done, booked and due');
+  // ... in the first weeks of a season too, morning and afternoon (its oldest reviews fell on the day before it began, and were lost)
+  for (const t of ['2027-07-02T09:00:00Z', '2027-07-22T09:00:00Z', '2027-07-22T18:00:00Z']) {
+    const n = require('child_process').execFileSync(process.execPath, ['-e', `const R = Date, at = R.parse('${t}'); globalThis.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(at); } static now() { return at; } };
+      process.stdout.write(String(require('./docs/demo-data.js').summary().reviews.totals.reviewed))`], { cwd: require('path').join(__dirname, '..'), encoding: 'utf8' });
+    ok(+n > 60, `the demo book on ${t} has its reviews: ${n}`);
+  }
   ok(DM.followups.items.some(i => i.kind === 'review' && i.rid) && DM.followups.counts.by_kind.review >= 2, 'and review calls on Follow-ups');
   for (const f of ['reviews.js', 'test/reviews.test.js']) {
     const hsf = path.join(__dirname, '..', '..', 'HiStak', f);

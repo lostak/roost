@@ -229,7 +229,7 @@ const DEMO_T65 = (() => {
 const DEMO_REVIEWS = (() => {
   const { applyAction, seasonOf } = require('../reviews.js');
   const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
-  const since = Math.max(0, Math.round((d - Date.parse(seasonOf(today).start + 'T00:00:00Z')) / 864e5));
+  const since = Math.max(0, Math.floor((d - Date.parse(seasonOf(today).start + 'T00:00:00Z')) / 864e5));   // rounded up, an afternoon's oldest reviews fell on the day before the season and were lost
   const ago = k => new Date(+d - Math.min(k, since) * 864e5).toISOString().slice(0, 10);
   const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
   const people = buildSummary(recs, { convention_level: 'Gold' }).reviews.clients.map(c => c.client);
