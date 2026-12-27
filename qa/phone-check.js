@@ -29,8 +29,14 @@ setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit
 let n = 0, bad = 0;
 const ok = (v, m) => { n++; if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + m); };
 const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) {} if (Date.now() > end) return null; await wait(700); } };
-const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), execFileSync('adb', ['exec-out', 'screencap', '-p'], LIMIT)); };
-const screen = () => { const b = execFileSync('adb', ['exec-out', 'screencap'], LIMIT), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
+// a picture of the screen, whole: a dropped line gives an empty or a cut one without an error (Dec 27 2026: "outside buffer bounds"),
+// so it is looked at, and asked for again up to four times once the phone is back
+const whole = b => b.length > 16 && (b.readUInt32BE(0) === 0x89504e47 ? b.includes('IEND', b.length - 12) : b.length >= b.readUInt32LE(0) * b.readUInt32LE(4) * 4 + 12);
+const grab = (...how) => { for (let k = 1; ; k++) { let b = Buffer.alloc(0), why = 'a cut picture'; try { b = execFileSync('adb', ['exec-out', 'screencap', ...how], LIMIT); } catch (e) { why = String(e.stderr || e.message).trim(); }
+  if (whole(b)) return b; if (k === 4) throw new Error(`no picture of the screen: ${why} (${b.length} bytes)`);
+  console.log(`no picture (${why}); asking again`); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); execFileSync('sleep', [String(2 * k)]); } };
+const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), grab('-p')); };
+const screen = () => { const b = grab(), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
   return { w, h, at: (x, y) => [...b.subarray(o + (y * w + x) * 4, o + (y * w + x) * 4 + 3)] }; };
 const version = () => Number((sh(`dumpsys package ${PKG}`).match(/versionCode=(\d+)/) || [])[1]);
 const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActivity|mResumedActivity)[^\n]*/) || [''])[0];
