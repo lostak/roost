@@ -199,6 +199,8 @@ function buildPayCalendar(records, asOf, opts) {
       dueBy = status === 'paid' ? null : `${cur}-${pad(byDay(wins[nNow] || lastWin))}`;
       const nk = status === 'paid' ? addMonths(cur, 1) : cur, w0 = status === 'paid' ? (wins[0] || lastWin) : (wins[nNow] || lastWin);
       next = { from: `${nk}-${pad(Math.min(daysIn(nk), w0.from))}`, to: `${nk}-${pad(Math.min(daysIn(nk), w0.to))}` };
+      // the month's last statement is in without it: the next one is the soonest it can show up
+      if (status === 'due' && curDone && nextStatements[0]) { dueBy = nextStatements[0]; next = { from: dueBy, to: dueBy }; }
     } else if (kind === 'quarterly' || kind === 'yearly') {
       const nt = ms(last) + rh.gap * DAY, by = nt + Math.max(21, rh.gap * 0.25) * DAY;
       next = { from: iso(nt - 10 * DAY), to: iso(nt + 10 * DAY) };

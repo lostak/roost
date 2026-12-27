@@ -24,7 +24,7 @@ const SRC = [grab(/const YE_TOL=\d+;/, 'YE_TOL'), one('yeAmt'), grab(/const EST_
   "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'),
   fnSrc('loadEstPaid'), fnSrc('estPlan'), one('estPlanFor'), fnSrc('estNextDue'),
   grab(/const EST_PAY_MONTH=\{[^}]*\};/, 'EST_PAY_MONTH'), grab(/const EST_FROM=\[[^\]]*\];/, 'EST_FROM'), fnSrc('estMonthsBanked'),
-  grab(/const EST_DUE_MD=\[[^\]]*\];/, 'EST_DUE_MD'), fnSrc('estDueDate'), one('estYearTax'), fnSrc('estSchedule'),
+  grab(/const EST_DUE_MD=\[[^\]]*\];/, 'EST_DUE_MD'), fnSrc('estDueDate'), fnSrc('estYearTax'), fnSrc('estSchedule'),
   grab(/const EST_SOON_DAYS=\d+;/, 'EST_SOON_DAYS'), grab(/const estDays=.*;/, 'estDays'), grab(/const estDaysText=.*;/, 'estDaysText'),
   fnSrc('taxDueCard'), fnSrc('estIcs'), fnSrc('estUpcoming'),
   // stubs: the tax engine (flat 20% federal + 5% state of the year's income), settings, expenses, the years on file

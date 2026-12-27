@@ -371,6 +371,18 @@ function buildMonthChanges(records, opts) {
       stopped.push(pol(p, { amount: round2(-rp[p]), status, resumed_key: later, resumed_label: later ? label(later) : null }));
       stoppedTotal += rp[p];
     }
+    // In the newest month, most of a carrier's policies going quiet at once is that carrier's payment running late, not so
+    // many clients leaving (the same measure as Carrier Check): named as the carrier, not as policies that stopped.
+    const lateCarriers = [];
+    if (i === keys.length - 1 && !partial) {
+      const of = {}; for (const p of Object.keys(rp)) if (rp[p] > 0) { const c = (info[p] && info[p].carrier) || ''; of[c] = (of[c] || 0) + 1; }
+      for (const c of Object.keys(of)) {
+        const gone = c ? stopped.filter(s => s.carrier === c && s.status === 'missing') : [];
+        if (gone.length < 3 || gone.length / of[c] < 0.5) continue;
+        gone.forEach(s => { s.status = 'carrier_late'; }); lateCarriers.push({ carrier: c, count: gone.length, paid_before: of[c], total: round2(-gone.reduce((t, s) => t + s.amount, 0)) });
+      }
+      lateCarriers.sort((a, b) => b.total - a.total);
+    }
     started.sort((a, b) => b.amount - a.amount);
     stopped.sort((a, b) => a.amount - b.amount);
     moved.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
@@ -398,7 +410,7 @@ function buildMonthChanges(records, opts) {
       residual: {
         started: started.slice(0, LIST), started_count: started.length, started_total: round2(startedTotal),
         stopped: stopped.slice(0, LIST), stopped_count: stopped.length, stopped_total: round2(-stoppedTotal),
-        missing_count: stopped.filter(s => s.status === 'missing').length,
+        missing_count: stopped.filter(s => s.status === 'missing').length, late_carriers: lateCarriers,
         changed: moved.slice(0, 5), changed_count: moved.length, changed_total: round2(changedTotal),
         unattributed: round2(resDelta - (startedTotal - stoppedTotal + changedTotal)),
       },
@@ -1583,7 +1595,7 @@ function buildSummary(allRecords, config) {
   if (bestYield) working.push({ title: `Best residual yield: ${bestYield.carrier}`,
     body: `${money0(bestYield.yield)} of residual per policy across ${bestYield.count} policies — your highest recurring value per enrollment.` });
   if (momentum != null && momentum >= 0) working.push({ title: `Residual momentum ${pct(momentum)} last quarter`,
-    body: `Most recent 3 months of residual vs the prior 3 — the book is accelerating.` });
+    body: `Most recent 3 months of residual vs the prior 3 — ${momentum >= 0.03 ? 'the book is accelerating' : 'the book is holding steady'}.` });
   if (persistPct > 0) working.push({ title: `${Math.round(persistPct * 100)}% of policies are multi-year`,
     body: `${multiYear} of ${policies.length} policies have 12+ residual payments, averaging ${avgPmts} payments each — a sticky base.` });
 

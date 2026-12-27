@@ -11,7 +11,7 @@
   "disputes.js": "63b56028673e4d9190972a8034184db7",
   "fucheck.js": "a61696ea31dde80b325b74d5cad5cdce",
   "lapses.js": "12884d8cd2703827359df618d6c44027",
-  "paycal.js": "e87d4ed25c08a02f54bd604d5ae3ae99",
+  "paycal.js": "8545b8908007dc3c3357e4fb8be45f9d",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
   "plan.js": "4238123fbc70267907a8416c44ac5cfb",
   "prospects.js": "6c4bf854b97c73ae6eb3f1f850a52c35",
@@ -28,7 +28,7 @@
   "touch.js": "daa693d2ad13e44f542cb1c6f02d6ea5",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
   "agenda.js": "923cf091793f4ec1fa68a8ac58846967",
-  "todos.js": "5371afb3226c9599382c6ab37c32b34d",
+  "todos.js": "e56b8796ce89a16b2832d0888c7b9329",
   "card.js": "54e88d8b02e77b18963d4a484e3a1494",
   "costs.js": "506470fc7c6af73cda7c2f3450a4f69e",
   "receipts.js": "52a61051f5807eeb2b66ef97a6745973",
@@ -42,7 +42,7 @@
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "7fb25cbd3ad1b108856e3fa7b601d9cb",
   "askbook.js": "79dd7d61ac35e8142e411d69da58cb0f",
-  "lite.js": "48609472433547712b6c067e5cd68dca",
+  "lite.js": "4f72b0b53dc780b852860dce04b09257",
   "fresh.js": "471a3f6f61b7a11f96dbf45b6dbe0ca6",
   "steady.js": "22b61b471659c0c0da7f2224aee872b0",
   "test/fresh.test.js": "c05fe5c695ae1a7fdf040011ad7560a4",
@@ -51,9 +51,9 @@
   "test/contacts.test.js": "733b6c75ea259e64d03ac304e86ea67f",
   "test/viewsteps.test.js": "d97cd1d6a75123066ab2311ad70ba25b",
   "test/fixtures/realapp.js": "03814aab050da7e73025afffd09906b2",
-  "test/datesshown.test.js": "149811ea39984f273b00c3a7009d7a1a",
+  "test/datesshown.test.js": "958c588bf7b882ee2dae8b5169461541",
   "test/signs.test.js": "3f1399c985e27264a0e44a85de5d56af",
-  "test/lite-mode.test.js": "4c9e57ae297d99e90b138ec264160d82",
+  "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
   "test/askbook.test.js": "290ca2debcf19a8cb92242125cfb9357",
   "test/touch.test.js": "8d06769f41dbae57073d98dbcf681501",
   "test/callmode.test.js": "c0f62730aafc5ca276b08472ba47db82",
@@ -64,6 +64,7 @@
   "test/calls.test.js": "971736f6fb808ffd7621f5328cad11f9",
   "test/back.test.js": "02b23b61c16d4865e1b7bd4c70156e31",
   "test/yearstory.test.js": "882d43e8a5102a5d8f98db30228ba20b",
+  "test/january.test.js": "b72fd04153f873b292bfd04bd519994f",
   "test/soa.test.js": "c172a7f9266c5ae5b3feb682efd4a844",
   "test/costs.test.js": "5a73e987a2a96ce2a4e1e83c8cd5df4f",
   "test/sources.test.js": "bc30a134293d452eff97ff13223fc4cd",
@@ -84,7 +85,7 @@
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
   "test/newclients.test.js": "327116890e43257972f0f804ab67209e",
   "test/lists.test.js": "8b1eacd11859c4c3cf90087e20adae94",
-  "test/agenda-page.test.js": "9171c2c69dd9b9410e5dbc29566f8185",
+  "test/agenda-page.test.js": "415002b286b4dbe2c8f0bee539ef4886",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "de61cd87b49241aca9461b6e2eb5aa90",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
@@ -113,7 +114,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "35d2cce5353099b529a520784322c580",
+  "test/parity.test.js": "477fbf0311f72c27c9a6a6fdf6f16c66",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "f353a507c1f2e64186e8822c4b56473b",
@@ -147,6 +148,8 @@
   "ask your book CSS": "1e640ce40fc5cd0ef7bbc38618c8844f",
   "your year script": "30757164984f7784ef45d8ef0818ccbd",
   "your year CSS": "65441c51e2d4e62fbbb23a917a2b4104",
+  "close out the year script": "28b1539fa8e69c9acfe727d1ddbbc2d1",
+  "close out the year CSS": "e59ce9da58671110cd97bf2f10799e56",
   "nav pins script": "d07dbbd55fbbaa828241a173fa711c93",
   "nav pins CSS": "52ce880204993df97f78ec4c67d76d7c"
  },
@@ -267,7 +270,7 @@
    }
   },
   "changes": {
-   "digest": "eff5441e05e8367461a74bd08a95ef9a"
+   "digest": "1aeefc051eb17e4970ac83a09fac7da6"
   },
   "chargebacks": {
    "digest": "72f31aa2b535436b9d466d74be6fe66b",
@@ -889,7 +892,7 @@
    ]
   },
   "todos": {
-   "digest": "ce31f11e7f805976cb05ab64ebb488dd",
+   "digest": "4bd4ff8ec808841c0001ca3175dbf824",
    "figures": {
     "open": 8,
     "late": 1,

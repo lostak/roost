@@ -262,6 +262,8 @@ your machine.
   carriers, new clients, your calls. A year is held against the same stretch of the year before, only when your statements go
   back that far. Tap, swipe or use the arrow keys. The last page saves a picture to keep or send: no client in it, and no
   money unless you tick it.
+- **Close out the year**: Home in January and February lists what's left of the year that just ended (last statements, the 4th
+  estimated payment, 1099s to check and send, miles and costs) and the new year's goal. Each step ticks itself off.
 - **Call lists: make your own** — Clients › Call Lists, `#/lists`. Say who should be on it (what they have or don't, carrier, not
   in touch for so long, how long they've been with you, birthday or plan month, policies, phone, your own labels), see how
   many that is as you tap, write the text to send, and work through them: Call, Text, one tap for how it went, with Undo. A

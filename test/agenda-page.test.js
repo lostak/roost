@@ -143,7 +143,7 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
 {
   const code = cut(JS, 'function agTake(d){', '// The same after a change that doesn'), drawn = [];
   const page = (open) => new Function('open', 'drawn', `const DATA={}, view=v=>({classList:{contains:()=>v==='view-'+open.v}}), document={getElementById:view};
-    const renderAgenda=()=>drawn.push('agenda '+(DATA.agenda||{}).n), renderWelcome=()=>drawn.push('home'), agBadge=()=>drawn.push('badge'), renderSoa=()=>{}, soClientDraw=()=>{};
+    const renderAgenda=()=>drawn.push('agenda '+(DATA.agenda||{}).n), renderWelcome=()=>drawn.push('home'), clHome=()=>{}, agBadge=()=>drawn.push('badge'), renderSoa=()=>{}, soClientDraw=()=>{};
     ${code}\nreturn { agTake, viewLate };`)(open, drawn);
   const open = { v: 'welcome' }, p = page(open), went = (v) => { open.v = v; p.viewLate(v); return drawn.splice(0); };
   p.agTake({ agenda: { n: 7 } }); eq(drawn.splice(0), ['badge'], 'a to-do added on Home: the menu badge at once');

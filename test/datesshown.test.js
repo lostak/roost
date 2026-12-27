@@ -1,10 +1,10 @@
 'use strict';
 // Every page as a person reads it on January 2: no date written the computer's way (2027-01-31) but for a file's own name, no "NaN" or
-// "undefined", and the pages that split at New Year count both sides of it. The real app, phone size, a made-up book.
+// "undefined", no "1 years", and the pages that split at New Year count both sides of it. The real app, phone size, a made-up book.
 // The same file in Roost and HiStak. Run: node test/datesshown.test.js
 const assert = require('assert'), path = require('path');
 const { buildSummary } = require('../aggregate.js'), TODAY = '2027-01-02';
-let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b) => { assert.deepStrictEqual(a, b); n++; };
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; console.log('datesshown: skipped, no browser'); return; }
   const A = require(path.join(__dirname, 'fixtures', 'realapp.js')); await A.start();
@@ -22,10 +22,13 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; };
     const views = await p.evaluate(() => [...document.querySelectorAll('.view')].map(v => v.id.replace('view-', ''))); ok(views.length > 40, 'every page: ' + views.length);
     const found = [];
     for (const v of views) {
-      const bad = await p.evaluate(v => { gotoView(v); return (document.querySelector('.view.active').innerText.match(/.{0,40}(\b20\d\d-\d\d-\d\d\b(?!\.pdf)|\bNaN\b|\bundefined\b|\bInfinity\b|\[object).{0,20}/) || [''])[0]; }, v);
+      const bad = await p.evaluate(v => { gotoView(v); return (document.querySelector('.view.active').innerText.match(/.{0,40}(\b20\d\d-\d\d-\d\d\b(?!\.pdf)|\bNaN\b|\bundefined\b|\bInfinity\b|\[object|(?<![\d.,:$–-])1 (?:new |more |other )?(?:years|quarters|months|weeks|days|hours|minutes|times|carriers|clients|people|statements|policies|payments|chargebacks|residuals|applications|apps|calls|lines|forms|costs|miles|items|products|switches|disputes|prospects|leads|referrals|reviews|rows|files|agents|records)\b).{0,20}/) || [''])[0]; }, v);
       n++; if (bad) found.push(`${v}: "${bad}"`);
     }
     assert.deepStrictEqual(found, [], 'dates and numbers as a person writes them');
+    // Comparison with one year in the chart
+    const across = years => p.evaluate(years => { const was = DATA.series, last = was[was.length - 1], from = RANGE_START; RANGE_START = null; DATA.series = Array.from({ length: years }, (_, i) => ({ ...last, date: Number(last.date.slice(0, 4)) - i + last.date.slice(4) })); cmp.dim = 'year'; gotoView('compare'); renderComparison(); const t = document.getElementById('cmpStats').innerText; DATA.series = was; RANGE_START = from; renderComparison(); return t.match(/across \d+ \w+/)[0]; }, years);
+    eq([await across(1), await across(2)], ['across 1 year', 'across 2 years']);
     // Income planner: the year's total is January (no statement yet, so all of it) and February to December of the plan
     const plan = await p.evaluate(() => { gotoView('plan'); const P = window.IncomePlan, B = plBase(), R = P.project(B, _plDraft, { goal: plGoal(B) }), card = [...document.querySelectorAll('#plKpis .card')][1];
       return { start: B.start, year: R.years[0].total, now: R.goal.now, shown: Number(card.querySelector('.val').textContent.replace(/[^\d]/g, '')), label: card.querySelector('.label').textContent, says: card.querySelector('.sub').textContent }; });

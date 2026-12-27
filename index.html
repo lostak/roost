@@ -1179,6 +1179,30 @@ body.ys-on{overflow:hidden}
 /* on its side: the words beside the picture, and the buttons always in reach */
 @media(max-height:560px) and (min-width:640px){.ys{width:min(860px,100%)}.ys-page{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:6px 28px}.ys-page>*{grid-column:1}.ys-page>.ys-bars,.ys-page>.ys-cars,.ys-page>.ys-do{grid-column:2;grid-row:1/span 6;align-self:center;margin:0}}
 /* ==== your year: end ==== */
+/* ==== close out the year: begin (the same in Roost and HiStak; the parity golden holds it) ==== */
+.wel-cl{padding:14px 18px 6px}
+.wel-cl[hidden],#welClLab[hidden]{display:none}
+.cl-top{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--on-surface-var)}
+.cl-top b{font-weight:650;color:var(--on-surface);white-space:nowrap}
+.cl-bar{flex:1;display:flex;gap:4px;max-width:260px}
+.cl-bar i{flex:1;height:6px;border-radius:3px;background:var(--outline-var)}.cl-bar i.on{background:var(--pos)}
+.cl-list{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-auto-rows:1fr}
+.cl-row{display:flex;align-items:stretch;border-top:1px solid var(--outline-var)}
+.cl-row:first-child{border-top:0}
+.cl-go{flex:1;min-width:0;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 0;border:0;background:none;color:var(--on-surface);font-family:inherit;text-align:left;cursor:pointer}
+.cl-tx{flex:1;min-width:0}.cl-tx b,.cl-tx small{display:block}
+.cl-tx b{font-size:14.5px;font-weight:650}.cl-tx small{margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--on-surface-var)}
+.cl-when{font-style:normal;font-weight:650;white-space:nowrap}
+.cl-when.soon{color:var(--primary)}.cl-when.late{color:var(--neg)}
+.cl-do{flex:none;min-width:64px;padding:7px 12px;box-sizing:border-box;border-radius:16px;text-align:center;font-size:13px;font-weight:650;color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.cl-go:hover .cl-do{background:color-mix(in srgb,var(--primary) 20%,transparent)}
+.cl-skip{flex:none;width:44px;margin-right:-12px;border:0;background:none;color:var(--on-surface-var);font-size:13px;cursor:pointer}
+.cl-go:focus-visible,.cl-skip:focus-visible,.cl-foot button:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:8px}
+.cl-foot{margin:0;padding:10px 0;border-top:1px solid var(--outline-var);font-size:12.5px;line-height:1.5;color:var(--on-surface-var)}
+.cl-aside{display:block}
+.cl-foot button{padding:8px 4px;border:0;background:none;color:var(--primary);font:inherit;font-weight:650;cursor:pointer}
+@media print{.wel-cl,#welClLab{display:none}}
+/* ==== close out the year: end ==== */
 /* ==== to-dos: begin (todos.js; the same in Roost and HiStak) ==== */
 .td-bg{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .td-card{width:min(480px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;background:var(--surface,var(--bg));color:var(--on-surface);box-shadow:0 18px 60px rgba(0,0,0,.35)}
@@ -3515,6 +3539,8 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         </div>
         <a class="wel-change" id="welChange" href="#/changes" hidden><span class="wc-badge" id="welChangeBadge"></span><span class="wc-text" id="welChangeText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
         <a class="wel-change" id="welYear" href="#" data-ys="open" hidden><span class="wc-badge" aria-hidden="true">&#10038;</span><span class="wc-text" id="welYearText"></span><span class="hc-arrow" aria-hidden="true">&rarr;</span></a>
+        <div class="wel-sectlab" id="welClLab" hidden></div>
+        <div class="card wel-cl" id="welCl" hidden></div>
         <div class="wel-sectlab" id="welAgLab" hidden>The week ahead</div>
         <div class="card wel-ag" id="welAg" hidden></div>
         <div class="wel-sectlab" id="welNcLab" hidden>New clients</div>
@@ -4159,8 +4185,8 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <div id="fcCurve"></div>
           </div>
           <div class="card chart-card">
-            <h3>This year's income range</h3>
-            <p class="hint">Your projected net for the year. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.</p>
+            <h3 id="fcBandHead">This year's income range</h3>
+            <p class="hint" id="fcBandHint">Your projected net for the year. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.</p>
             <div id="fcBand" style="padding:10px 4px 4px"></div>
           </div>
         </div>
@@ -4607,7 +4633,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <div class="sl"><label for="taxOther">Other household income $ <span class="hint">(spouse W-2, etc.)</span></label><input type="number" id="taxOther" class="numbox" style="width:100%" step="1000"></div>
             <div class="sl"><label for="taxRetire">Retirement contribution $ <span class="hint">(SEP / Solo 401k)</span></label><input type="number" id="taxRetire" class="numbox" style="width:100%" step="500"></div>
             <div class="sl"><label for="taxState">State income tax rate %</label><input type="number" id="taxState" class="numbox" style="width:100%" step="0.1"></div>
-            <div class="sl"><label for="taxSaved">Already saved for taxes $ <span class="hint">(this year)</span></label><input type="number" id="taxSaved" class="numbox" style="width:100%" step="500"></div>
+            <div class="sl"><label for="taxSaved">Already saved for taxes $ <span class="hint">(for that tax year)</span></label><input type="number" id="taxSaved" class="numbox" style="width:100%" step="500"></div>
             <div class="sl" id="taxSalaryWrap" style="display:none"><label for="taxSalary">Reasonable W-2 salary $ <span class="hint">(S-corp)</span></label><input type="number" id="taxSalary" class="numbox" style="width:100%" step="1000"></div>
           </div>
           <div id="taxFollow" class="hint" role="status" aria-live="polite"></div>
@@ -4656,7 +4682,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="kpis kpis-2up" id="cfKpis2"></div>
         <div class="card chart-card tablecard">
           <h3>The next 12 months</h3>
-          <p class="hint">Residual income is what your in-force book pays if it holds. "Bank for taxes" is a steady monthly set-aside, a twelfth of the year's tax at your pace so far; the reserve builds up and draws down as payments come due. Payments past your statements are a quarter of that year's tax.</p>
+          <p class="hint">Residual income is what your in-force book pays if it holds. "Bank for taxes" is a steady monthly set-aside, a twelfth of the year's tax as Taxes figures it; the reserve builds up and draws down as payments come due. Payments past your statements are a quarter of that year's tax.</p>
           <div id="cfTable2"></div>
         </div>
       </section>
@@ -4788,7 +4814,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
               <button data-g="year">Year</button>
             </div>
           </div>
-          <p class="hint">Bars = actual net each period. The line = the cumulative pace you need to hit the goal by year-end (evenly across the calendar). Dashed marker = where you should be today.</p>
+          <p class="hint">What each period paid, next to an even share of the goal.</p>
           <div class="chart-wrap"><canvas id="goalPaceChart"></canvas></div>
         </div>
         <div class="card chart-card">
@@ -4798,12 +4824,12 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         </div>
         <div class="grid2">
           <div class="card chart-card">
-            <h3>What's driving your net this year</h3>
-            <p class="hint">New business, residual and chargebacks that make up your net so far &mdash; plus applications written.</p>
+            <h3 id="goalDriverHead">What made up your net</h3>
+            <p class="hint">New business and residual, less chargebacks, and the net they come to.</p>
             <div class="chart-wrap"><canvas id="goalDriverChart"></canvas></div>
           </div>
           <div class="card chart-card tablecard">
-            <h3>Drivers, year to date</h3>
+            <h3 id="goalDriverTabHead">Drivers, year to date</h3>
             <table class="mcards" id="goalDriverTable"></table>
           </div>
         </div>
@@ -6263,12 +6289,16 @@ function renderKpis(){
   const cur=years[years.length-1]||{year:new Date().getFullYear(),net:0,advances:0,residual:0}, prev=years[years.length-2];
   const totalResid=years.reduce((s,y)=>s+y.residual,0);
   const deltaHtml=(c,p)=>{if(p==null||!p)return'';const g=(c-p)/Math.abs(p)*100;const up=g>=0;
-    return `<div class="delta ${up?'pos':'neg'}">${up?'&#9650;':'&#9660;'} ${Math.abs(g).toFixed(0)}% vs ${prev.year}</div>`;};
+    return `<div class="delta ${up?'pos':'neg'}">${up?'&#9650;':'&#9660;'} ${Math.abs(g).toFixed(0)}% vs ${prev.year}${yearIsIn(cur.year)?'':' by then'}</div>`;};
+  // against last year up to the same point (three days' grace: the same week's statement), not all of it
+  const doy=ds=>{ const [y,m,dd]=ds.split('-').map(Number); return (Date.UTC(y,m-1,dd)-Date.UTC(y,0,1))/864e5; };
+  const S=d.series||[], latest=S.filter(s=>s.year===cur.year).map(s=>s.date).sort().pop();
+  const before=prev&&latest?S.filter(s=>s.year===prev.year&&doy(s.date)<=doy(latest)+3).reduce((t,s)=>t+(s.advances||0),0):0;
   const kpis=[
-    {l:'YTD net paid',v:fmt0(cur.net),s:`actual paid through ${fmtDate(cur.last_statement)}`,d:''},
+    {l:String(cur.year)<isoToday().slice(0,4)?`${cur.year} net paid`:'YTD net paid',v:fmt0(cur.net),s:`actual paid through ${fmtDate(cur.last_statement)}`,d:''},
     {l:'Residual income (all yrs)',v:fmt0(totalResid),s:'recurring policy renewals',d:'',gold:true},
     {l:'Bonuses & overrides',v:fmt0(d.bonuses?d.bonuses.total:0),s:'trips, bonuses, overrides — not residual',d:''},
-    {l:`${cur.year} new business`,v:fmt0(cur.advances),s:'advances & initial',d:prev?deltaHtml(cur.advances,prev.advances):''}
+    {l:`${cur.year} new business`,v:fmt0(cur.advances),s:'advances & initial',d:prev?deltaHtml(cur.advances,before):''}
   ];
   $('#kpis').innerHTML=kpis.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div>${k.d}<div class="sub">${k.s}</div></div>`).join('');
@@ -6541,12 +6571,12 @@ function renderHealth(){
 function renderVisitBanner(){
   const el=$('#visitBanner'); if(!el||!DATA)return;
   let prev=null; try{prev=JSON.parse(localStorage.getItem('roost.lastVisit')||'null');}catch(e){}
-  const cur={count:DATA.statement_count||0, net:((DATA.years||[]).slice(-1)[0]||{}).net||0, cb:(DATA.chargebacks||{}).total||0};
+  const cur={count:DATA.statement_count||0, net:(DATA.years||[]).reduce((t,y)=>t+(y.net||0),0), all:1, cb:(DATA.chargebacks||{}).total||0};
   _visitCur=cur;
   if(prev&&cur.count>prev.count){
-    const nStmt=cur.count-prev.count, dNet=cur.net-prev.net, dCb=cur.cb-prev.cb;
+    const nStmt=cur.count-prev.count, dNet=prev.all?cur.net-prev.net:0, dCb=cur.cb-prev.cb;
     const parts=[`<b>${nStmt}</b> new statement${nStmt===1?'':'s'} since your last visit`];
-    if(dNet)parts.push(`net ${dNet>=0?'+':''}${fmt0(dNet)} this year`);
+    if(Math.abs(dNet)>=.5)parts.push(`net ${dNet>=0?'+':''}${fmt0(dNet)}`);   // over every year: the first statement of January starts a new one
     if(dCb<-0.5)parts.push(`<span class="neg">${fmt0(dCb)}</span> in new chargebacks`);
     el.innerHTML=`<span>&#128075; ${parts.join(' &middot; ')}.</span><button onclick="dismissVisit()">Got it</button>`;
     el.style.display='';
@@ -6662,11 +6692,15 @@ function renderForecast(){
   const f=DATA.forecast; if(!f)return;
   const pct=x=>x==null?'—':Math.round(x*100)+'%';
   const pb=f.projection_band||{}, pc=f.predicted_chargebacks||{}, ps=f.persistency||{};
+  const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1;   // every statement of that year is in: nothing left to differ
+  $('#fcBandHead').textContent=fcDone?`What ${pb.year} paid`:pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
+  $('#fcBandHint').textContent=fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
+    :`Your projected net for ${pb.year||'the year'}. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.`;
   const kp=[
     {l:'13-month persistency',v:pct(ps.m13),s:'policies still paying after a year',gold:true},
     {l:'Overall persistency',v:pct(ps.overall),s:'of all policies with a verdict'},
     {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_policies!=null?`~${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'} · recent sales`:`expected on recent sales · ~6 mo`),neg:true},
-    {l:'Projected net (year)',v:fmt0(pb.base||0),s:(pb.high||0)-(pb.low||0)<1?`${pb.year} is complete`:`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
+    {l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?`${pb.year} is complete`:`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
   ];
   $('#fcKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val${k.neg?' neg':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
@@ -6909,7 +6943,7 @@ function renderDownline(){
     {l:'Downline override (all-time)',v:fmt0(t.net||0),s:`${t.count||0} pure-override lines`,gold:true},
     {l:'New business',v:fmt0(t.advances||0),s:'downline-written initials'},
     {l:'Residual',v:fmt0(t.residual||0),s:'recurring override'},
-    {l:`${cur.year||''} override`,v:fmt0(curDl),s:'earned this year'},
+    {l:`${cur.year||''} override`,v:fmt0(curDl),s:`earned ${yearSaid(cur.year)}`},
     {l:'Downline agents',v:String(dl.agent_count||0),s:`${share.toFixed(1)}% of your net`}
   ];
   $('#dlKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
@@ -7035,7 +7069,7 @@ function renderCmpStats(labels,datasets){
   const f=v=>money?fmt0(v):Math.round(v).toLocaleString();
   const unit=cmp.dim==='carrier'?'carrier':cmp.dim;
   const cards=[
-    {l:`Total ${ds.label.toLowerCase()}`,v:f(total),s:`across ${nn.length} ${unit}s`,accent:true},
+    {l:`Total ${ds.label.toLowerCase()}`,v:f(total),s:`across ${nn.length} ${unit}${nn.length===1?'':'s'}`,accent:true},
     {l:'Average',v:f(avg),s:`per ${unit}`},
     {l:'Peak',v:f(nn[peakI]||0),s:peakLabel},
   ];
@@ -7210,6 +7244,7 @@ const goalProjected=(year,ytd,di)=>{ const P=DATA&&DATA.projections; return P&&P
 const goalAppsPace=(apps,di,asOf)=>di.elapsed>=91||!(DATA&&DATA.series)?(di.frac>0?apps/di.frac:apps)
   :DATA.series.filter(r=>r.date<=asOf&&(Date.parse(asOf)-Date.parse(r.date))/864e5<364).reduce((t,r)=>t+(r.enrollments||0),0);
 const goalYearDone=(rows,di,year)=>rows.length>0&&di.over&&(di.frac>=.98||year<new Date().getFullYear()-1);   // over, and its last statements are in
+const yearSaid=y=>!y||String(y)===isoToday().slice(0,4)?'this year':`in ${y}`;   // in January the newest year on file is still last year's
 const weeksText=w=>{const n=Math.max(1,Math.round(w));return `${n} week${n===1?'':'s'}`;};
 async function saveGoal(){
   const year=Number($('#goalYear').value), net=Number($('#goalInput').value);
@@ -7248,7 +7283,7 @@ function renderGoals(){
   const asOf=rows.length?rows[rows.length-1].date:(year+'-01-01');
   const di=dayInfo(asOf,year);
   const needed=goal*di.frac, delta=ytdNet-needed;
-  const projected=goalProjected(year,ytdNet,di), gap=goal-ytdNet;
+  const projected=goalProjected(year,ytdNet,di), gap=goal-ytdNet, endGap=goal-projected;   // gap: from what's paid; endGap: from where the year is heading
   const avgWk=di.elapsed>0?ytdNet/(di.elapsed/7):0;
   const needWk=di.weeksLeft>0?Math.max(0,gap)/Math.max(1,di.weeksLeft):0;
   const pct=goal>0?Math.round(ytdNet/goal*100):0;
@@ -7285,10 +7320,10 @@ function renderGoals(){
     kp=[
       {l:`${year} goal (net)`,v:fmt0(goal),s:'annual net-paid target',gold:true},
       {l:'Net so far',v:fmt0(ytdNet),s:`${pct}% of goal · as of ${fmtDate(asOf)}`},
-      {l:ahead?'Ahead of pace':'Behind pace',v:(ahead?'+':'−')+fmt0(Math.abs(delta)).replace('$','$'),
-        s:`need ${fmt0(needed)} by now (${Math.round(di.frac*100)}% of year)`},
-      {l:'Projected year-end',v:fmt0(projected),s:`${gap>0?'short by '+fmt0(gap):'over by '+fmt0(-gap)} at current pace`},
-      di.over?{l:gap>0?'Short of the goal':'Past the goal',v:fmt0(Math.abs(gap)),s:`${year} is over; its last statements aren&rsquo;t in yet`}
+      ...(di.over?[]:[{l:ahead?'Ahead of pace':'Behind pace',v:(ahead?'+':'−')+fmt0(Math.abs(delta)).replace('$','$'),
+        s:`need ${fmt0(needed)} by now (${Math.round(di.frac*100)}% of year)`}]),
+      {l:'Projected year-end',v:fmt0(projected),s:`${endGap>0?'short by '+fmt0(endGap):'over by '+fmt0(-endGap)} ${di.over?`once ${year} is all in`:'at current pace'}`},
+      di.over?{l:gap>0?'Still to go':'Past the goal',v:fmt0(Math.abs(gap)),s:`${year} is over; its last statements aren&rsquo;t in yet`}
         :{l:'To finish on goal',v:fmt0(needWk)+'/wk',s:`over ${weeksText(di.weeksLeft)} left · lately ${fmt0(avgWk)}/wk`}
     ];
   }
@@ -7314,6 +7349,7 @@ function renderGoals(){
       plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
 
   // ---- driver breakdown ----
+  $('#goalDriverHead').textContent=`What made up your ${year} net`; $('#goalDriverTabHead').textContent=ended?`Drivers, all of ${year}`:di.over?`Drivers, ${year} so far`:'Drivers, year to date';
   charts.goalDriver=new Chart($('#goalDriverChart'),{type:'bar',data:{labels:['New business','Residual','Chargebacks','Net'],
     datasets:[{label:year+(ended?'':' YTD'),data:[ytdNew,ytdRes,ytdCB,ytdNet],
       backgroundColor:[COLORS.nb,COLORS.resid,'#b3261e','#4a6364']}]},options:baropts(false,false)});
@@ -7331,12 +7367,12 @@ function renderGoals(){
     +goalDriverRow('Applications',ytdEnr,'—',rr(ytdEnr).toFixed(1))
     +'</tbody>';
 
-  _goalCtx={year,goal,rows,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,di,asOf,gap,ended};
+  _goalCtx={year,goal,rows,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,di,asOf,gap,projected,ended};
   renderGoalBreakdown(_goalCtx);
   renderGoalTraj();
 
   cgDraw();
-  goalInsights({year,goal,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,needed,delta,projected,gap,avgWk,needWk,di,asOf,ended,finalDelta,avgApp,avgWkYear,bestMon,bestNet});
+  goalInsights({year,goal,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,needed,delta,projected,gap,endGap,avgWk,needWk,di,asOf,ended,finalDelta,avgApp,avgWkYear,bestMon,bestNet});
 }
 // Trajectory to Dec 31 of the selected year (never past year-end), monthly, with scenarios.
 // Pace by timeframe (HiStak's goal breakdown): for this year, quarter, month and week, what you've earned against
@@ -7361,6 +7397,11 @@ function goalBreakdownRows(c){
     return {t,label:b.label,earned,onPace,target,delta:earned-onPace,frac,apps:avgApp>0?Math.ceil(target/avgApp):null};
   });
 }
+// A year that's over while its last statements are still to come: nothing more to write, only those to add.
+function goalLastIn(c){
+  const left=c.goal-c.projected;
+  return `${c.year} is over with <b>${fmt0(c.goal-c.ytdNet)}</b> to go to the goal, and its last statements still to come. By your own seasons they bring it to about <b>${fmt0(c.projected)}</b>, ${left>0?`<b>${fmt0(left)}</b> short of`:`<b>${fmt0(-left)}</b> past`} the goal.`;
+}
 function renderGoalBreakdown(c){
   const box=$('#goalBreakdown'), an=$('#goalAppsAnalysis'); if(!box) return;
   const {goal,ytdNew,ytdEnr,di,gap}=c;
@@ -7378,7 +7419,7 @@ function renderGoalBreakdown(c){
   if(!(avgApp>0)){ an.innerHTML='<p class="hint">No applications with new-business commission yet this year, so per-app figures aren&rsquo;t available.</p>'; return; }
   const appsAnnual=goalAppsPace(ytdEnr,di,c.asOf), gapApps=Math.max(0,gap)/avgApp, perWk=di.weeksLeft>0?gapApps/Math.max(1,di.weeksLeft):0;
   an.innerHTML=`<div class="banner" style="margin:0"><b>Applications analysis.</b> You've written <b>${ytdEnr}</b> application${ytdEnr===1?'':'s'} for <b>${fmt0(ytdNew)}</b> of new business &mdash; an average of <b>${fmt0(avgApp)}</b> per app. `
-    +(gap>0?(di.over?`${c.year} ${di.frac<.98?'is':'came in'} <b>${fmt0(gap)}</b> short of the goal: about <b>${Math.ceil(gapApps)}</b> more applications at that average.`:`To close the remaining <b>${fmt0(gap)}</b> you need about <b>${Math.ceil(gapApps)}</b> more by year-end &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${weeksText(di.weeksLeft)} left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`)
+    +(gap>0?(di.over&&!c.ended?goalLastIn(c):di.over?`${c.year} came in <b>${fmt0(gap)}</b> short of the goal: about <b>${Math.ceil(gapApps)}</b> more applications at that average.`:`To close the remaining <b>${fmt0(gap)}</b> you need about <b>${Math.ceil(gapApps)}</b> more by year-end &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${weeksText(di.weeksLeft)} left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`)
       :c.ended?`${c.year} finished <b>${fmt0(-gap)}</b> past the goal.`:`You're at or past goal &mdash; each additional app (~${fmt0(avgApp)}) is upside.`)+`</div>`;
 }
 function renderGoalTraj(){
@@ -7486,31 +7527,33 @@ function goalInsights(x){
     todo.push(card('The pace you sustained',`You averaged <b>${fmt0(x.avgWkYear)}/week</b> (~<b>${fmt0(x.avgWkYear*52)}/yr</b>). That's the realistic baseline to set next year's goal against: aim a stretch above it, not a wish.`,'focus'));
     if(!hit) todo.push(card('What it would have taken',`Hitting <b>${fmt0(x.goal)}</b> needed about <b>${fmt0(x.goal/52)}/week</b>; the shortfall was <b>${fmt0(-x.finalDelta)}</b>. At ~${fmt0(x.avgApp)}/app that's roughly <b>${x.avgApp>0?Math.ceil(-x.finalDelta/x.avgApp):0}</b> more applications across the year.`,'focus'));
     else todo.push(card('Room to raise the bar',`You cleared the goal by <b>${fmt0(x.finalDelta)}</b>. A ${fmt0(x.ytdNet*1.1)} target next year keeps you reaching without being unrealistic.`,'focus'));
-    if(x.ytdCB<0) todo.push(card('Retention was a drag',`Chargebacks ran <b>${fmt0(x.ytdCB)}</b> this year. Tightening persistency protects both net and the residual that carries forward.`,'focus'));
+    if(x.ytdCB<0) todo.push(card('Retention was a drag',`Chargebacks ran <b>${fmt0(x.ytdCB)}</b> in ${x.year}. Tightening persistency protects both net and the residual that carries forward.`,'focus'));
     if(nbTop) todo.push(card('Lean on what converts',`<b>${nbTop.carrier}</b> was your top new-business source. Doubling down on your proven lines is the surest lift next year.`,'focus'));
     $('#goalWorking').innerHTML=work.join('');
     $('#goalToDo').innerHTML=todo.join('');
     return;
   }
-  if(toDoTitle) toDoTitle.innerHTML='&#127919; To hit the goal';
+  if(toDoTitle) toDoTitle.innerHTML=x.di.over?'&#127919; To finish the year':'&#127919; To hit the goal';
 
   // Working
-  if(x.delta>=0) work.push(card('Ahead of pace',`You're <b>${fmt0(x.delta)}</b> ahead of where you need to be, on track to finish about <b>${fmt0(x.projected)}</b> vs a <b>${fmt0(x.goal)}</b> goal.`,'good'));
+  if(x.delta>=0&&!x.di.over) work.push(card('Ahead of pace',`You're <b>${fmt0(x.delta)}</b> ahead of where you need to be, on track to finish about <b>${fmt0(x.projected)}</b> vs a <b>${fmt0(x.goal)}</b> goal.`,'good'));
   if(x.ytdRes>0) work.push(card('Residual is doing the heavy lifting',`Recurring residual is <b>${fmt0(x.ytdRes)}</b> (${x.ytdNet?Math.round(x.ytdRes/x.ytdNet*100):0}% of net) — income you keep earning without writing anything new.`,'good'));
-  if(x.ytdEnr>0) work.push(card('New applications are landing',`<b>${x.ytdEnr}</b> new policies written this year at ~<b>${fmt0(avgInit)}</b> of new-business commission each.`,'good'));
+  if(x.ytdEnr>0) work.push(card('New applications are landing',`<b>${x.ytdEnr}</b> new policies written in ${x.year} at ~<b>${fmt0(avgInit)}</b> of new-business commission each.`,'good'));
   if(nbTop) work.push(card('Top new-business carrier',`<b>${nbTop.carrier}</b> is your biggest new-business source. Leaning into what already converts is the fastest lift.`,'good'));
   if(!work.length) work.push(card('Getting started',`Track builds as more ${x.year} statements come in.`,'good'));
   // To hit the goal
-  if(x.gap>0){
+  if(x.gap>0&&x.di.over){
+    todo.push(card(`Add ${x.year}&rsquo;s last statements`,goalLastIn(x),'focus'));
+  }else if(x.gap>0){
     todo.push(card('Close the gap',`You need <b>${fmt0(x.gap)}</b> more to reach the goal. Over the <b>${weeksText(x.di.weeksLeft)}</b> left that's <b>${fmt0(x.needWk)}/week</b> — versus <b>${fmt0(x.avgWk)}/week</b> lately.`,'focus'));
     if(x.needWk>x.avgWk*1.05) todo.push(card('Pace needs to step up',`The required <b>${fmt0(x.needWk)}/week</b> is above your recent run-rate. New business is the main lever — residual compounds slowly, so extra applications move the number fastest.`,'focus'));
     else todo.push(card('Stay the course',`Your recent <b>${fmt0(x.avgWk)}/week</b> is enough to reach the goal if you hold it. Protect renewals (watch chargebacks) so residual doesn't leak.`,'focus'));
     if(avgInit>0) todo.push(card('In applications',`At ~<b>${fmt0(avgInit)}</b> per new policy, roughly <b>${Math.ceil(x.gap/avgInit)}</b> more applications would cover the remaining gap.`,'focus'));
     todo.push(card('Use the season',`Medicare skews to AEP (Oct–Dec) and the Jan effective-date wave, so new business — and the gap — can close quickly in Q4/Q1.`,'focus'));
   }else{
-    todo.push(card('Goal in reach',`At the current pace you finish about <b>${fmt0(x.projected)}</b>, <b>${fmt0(-x.gap)}</b> over goal. Consider setting a stretch target, or bank the cushion against Q4 chargebacks.`,'focus'));
+    todo.push(card('Goal in reach',`At the current pace you finish about <b>${fmt0(x.projected)}</b>, ${x.endGap<0?`<b>${fmt0(-x.endGap)}</b> over`:'right on'} goal. Consider setting a stretch target, or bank the cushion against Q4 chargebacks.`,'focus'));
   }
-  if(x.ytdCB<0) todo.push(card('Watch chargebacks',`Chargebacks are running <b>${fmt0(x.ytdCB)}</b> this year. Each lapse claws back paid commission and drops the residual — retention protects the goal.`,'focus'));
+  if(x.ytdCB<0) todo.push(card('Watch chargebacks',`Chargebacks are ${x.di.over?'at':'running'} <b>${fmt0(x.ytdCB)}</b> ${x.di.over?`for ${x.year}`:'this year'}. Each lapse claws back paid commission and drops the residual — retention protects the goal.`,'focus'));
   $('#goalWorking').innerHTML=work.join('');
   $('#goalToDo').innerHTML=todo.join('');
 }
@@ -7528,9 +7571,10 @@ function renderDigest(){
     +`${last.merged&&last.holders?` <span class="sub">(combines ${last.holders.length} statements: ${last.holders.map(titleize).join(' + ')})</span>`:''}`);
   const CH=DATA.changes, cm=CH&&(CH.months||[]).find(m=>m.key===CH.default_key);
   if(cm&&Math.abs(cm.delta)>=1){
-    const miss=cm.residual&&cm.residual.missing_count;
+    const miss=cm.residual&&cm.residual.missing_count, lateC=(cm.residual&&cm.residual.late_carriers)||[];
     parts.push(`${esc(cm.label)} paid <b>${fmt0(cm.net)}</b>, <b class="${cm.delta>=0?'pos':'neg'}">${cm.delta>=0?'up':'down'} ${fmt0(Math.abs(cm.delta))}</b> on ${esc(cm.prev_label)}`
       +(miss?`, and <b>${miss}</b> residual polic${miss===1?'y':'ies'} stopped paying`:'')
+      +(lateC.length?`. Residual from <b>${esc(lateC.map(c=>c.carrier).join(', '))}</b> hasn&rsquo;t come in`:'')
       +`. <a href="${chgRoute(cm.key)}" onclick="openChanges('${esc(cm.key)}');return false;">See what changed &rarr;</a>`);
   }
   const pcd=pcDigest(DATA.paycal); if(pcd) parts.push(pcd);
@@ -7597,6 +7641,7 @@ function chgHeadline(m){
   if(dir==='up'&&dl('chargebacks')>=1) drivers.push([dl('chargebacks'),m.chargeback_count?`${fmt0(dl('chargebacks'))} less clawed back`:'no chargebacks']);
   else if(m.chargeback_count) alerts.push([dl('chargebacks'),pl(m.chargeback_count,'chargeback')]);
   if(R.missing_count) alerts.push([Math.min(dl('residual'),0),`${pl(R.missing_count,'residual')} stopped paying`]);
+  if((R.late_carriers||[]).length) alerts.push([Math.min(dl('residual'),0),`no residual yet from ${R.late_carriers[0].carrier}${R.late_carriers.length>1?` and ${R.late_carriers.length-1} more`:''}`]);
   const by=(a,b)=>Math.abs(b[0])-Math.abs(a[0]);
   // a clawback that drove a drop ranks with the drivers; otherwise alerts follow them
   const lead=alerts.filter(x=>x[0]*sign>0), rest=alerts.filter(x=>!(x[0]*sign>0));
@@ -7662,6 +7707,7 @@ function chgLedeHtml(m){
   if(!C.partial&&C.statements!==C.prev_statements)
     why.push(`<span class="hint">${esc(C.label)} had ${C.statements} statements and ${esc(C.prev_label)} had ${C.prev_statements}, so a policy that pays every four weeks can land twice in one month and once in the next.</span>`);
   if(why.length) out.push(why.join(' '));
+  for(const c of R.late_carriers||[]) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${esc(c.carrier)}</b> paid on ${c.paid_before} policies in ${esc(C.prev_label)}, and ${c.count===c.paid_before?'none of them has':`${c.count} of them haven&rsquo;t`} paid since (${fmt0(c.total)}). That many at once is usually the carrier&rsquo;s payment running late: ask the carrier before you call clients.</span>`);
   if(R.missing_count) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${R.missing_count} polic${R.missing_count===1?'y':'ies'}</b> that paid residual in ${esc(C.prev_label)} ${R.missing_count===1?'has':'have'} not paid since. Worth a call to the client or the carrier.</span>`);
   return out.map(p=>`<p>${p}</p>`).join('');
 }
@@ -7700,6 +7746,7 @@ function chgListsHtml(m){
     return `<div class="chg-row"><div class="who">${w.who}${r.first_ever?'<span class="chg-tag new">first</span>':'<span class="chg-tag">back</span>'}<small>${w.meta}</small></div><div class="amt pos">${chgSigned(r.amount)}</div></div>`;});
   const tagFor=r=>r.status==='resumed'?`<span class="chg-tag">paid again ${esc((r.resumed_label||'').replace(/ \d{4}$/,''))}</span>`
     :r.status==='charged_back'?'<span class="chg-tag bad">charged back</span>'
+    :r.status==='carrier_late'?'<span class="chg-tag warn">carrier late</span>'
     :r.status==='not_yet'?'<span class="chg-tag">not in yet</span>':'<span class="chg-tag warn">no payment since</span>';
   const stopped=(R.stopped||[]).map(r=>{const w=chgWho(r);
     return `<div class="chg-row"><div class="who">${w.who}${tagFor(r)}<small>${w.meta}</small></div><div class="amt neg">${chgSigned(r.amount)}</div></div>`;});
@@ -7759,11 +7806,11 @@ function renderHubs(){
   const pct=v=>(v===undefined||v===null||isNaN(v))?'—':Math.round(v*100)+'%';
   const kpi=(l,val,s)=>`<div class="card kpi"><div class="label">${l}</div><div class="val">${val}</div><div class="sub">${s||''}</div></div>`;
   const strips={
-    production:[['New business',m(Y.advances),'this year'],['Residual',m(Y.residual),'this year'],['Bonuses',m(Y.bonus),'this year'],['Chargebacks',m(Y.chargebacks),'this year']],
+    production:[['New business',m(Y.advances),yearSaid(Y.year)],['Residual',m(Y.residual),yearSaid(Y.year)],['Bonuses',m(Y.bonus),yearSaid(Y.year)],['Chargebacks',m(Y.chargebacks),yearSaid(Y.year)]],
     outlook:[['Annual residual',m(V.residual_annual),'run-rate'],['Monthly residual',m(V.monthly_residual),'in-force'],['In-force policies',n(V.inforce_policies),'paying residual']],
     book:[['Active policies',n(R.active),(R.policies!=null?'of '+R.policies+' all-time':'')],['Persistency',pct(R.persistency),'in-force rate'],['Lapsed',n(R.lapsed),'no longer paying'],['Clients',n(C.count),(C.cross_sell_count?C.cross_sell_count+' with cross-sell room':'in your book')]],
-    money:[['Net paid',m(Y.net),'this year'],['In dispute',DT.open?m(DT.open_amount):'—',DT.open?`${DT.open} open with carriers`:'nothing open'],['Recovered',DT.recovered_year?m(DT.recovered_year):'—','from disputes this year']],
-    taxes:[['Net income',m(Y.net),'this year'],['Gross',m(Y.gross),'before chargebacks'],['Expenses',XT.total?m(XT.total):'—',Y.year?`${XT.total?'':'none '}entered for ${Y.year}`:'']]
+    money:[['Net paid',m(Y.net),yearSaid(Y.year)],['In dispute',DT.open?m(DT.open_amount):'—',DT.open?`${DT.open} open with carriers`:'nothing open'],['Recovered',DT.recovered_year?m(DT.recovered_year):'—','from disputes this year']],
+    taxes:[['Net income',m(Y.net),yearSaid(Y.year)],['Gross',m(Y.gross),'before chargebacks'],['Expenses',XT.total?m(XT.total):'—',Y.year?`${XT.total?'':'none '}entered for ${Y.year}`:'']]
   };
   ['production','outlook','book','money','taxes','analysis'].forEach(g=>{
     const el=document.getElementById('hubKpis-'+g); if(!el) return;
@@ -7778,6 +7825,7 @@ function renderHubs(){
 // set-aside + convention pace and "start here" actions — not a $0 book value or empty retention.
 function renderWelcome(){
   if(!DATA) return;
+  clHome();
   const V=DATA.value||{}, bv=V.book_value||{}, R=((DATA.retention||{}).totals)||{};
   const Y=(DATA.years||[]).slice(-1)[0]||{};
   const conv=DATA.convention||{}, growth=DATA.growth||{}, audit=DATA.audit||{};
@@ -7862,7 +7910,7 @@ function renderWelcome(){
     const fu=fuHomeCard();
     if(fu) cards.unshift(fu);
     // the next estimated-tax payment, a month out (after the calls)
-    const taxCard=taxDueCard(); if(taxCard) cards.splice(fu?1:0,0,taxCard);
+    const taxCard=clHas('tax')?null:taxDueCard(); if(taxCard) cards.splice(fu?1:0,0,taxCard);
     // AEP / OEP under way, just closed, or about to start (after the calls and the tax payment)
     const sea=seaHome(DATA.seasons,seaTargets(),isoToday());
     if(sea) cards.splice((fu?1:0)+(taxCard?1:0),0,{t:sea.t, d:sea.d, view:'season', ic:'&#10047;'});
@@ -7875,7 +7923,7 @@ function renderWelcome(){
     set('welMoney', shown.length ? shown.map(card).join('') : '<p class="hint">Nothing flagged right now — your book looks clean.</p>');
     welMore(cards.filter(c=>!keep.includes(c)));
     set('welKpis', [
-      ['Net paid · '+(Y.year||''), money(Y.net), 'actual, this year', 'overview'],
+      ['Net paid · '+(Y.year||''), money(Y.net), yearIsIn(Y.year)?'actual, the whole year':yearSaid(Y.year)==='this year'?'actual, this year':'actual, so far', 'overview'],
       ['New business', money(Y.advances), 'up-front', 'newbusiness'],
       ['Residual run-rate', (V.residual_annual!=null?money(V.residual_annual)+'/yr':'—'), isBuilding?'early, recurring':'recurring', 'residuals'],
       ['Persistency', (persPct!=null?persPct+'%':'—'), persLow?'needs attention':(isBuilding?'preliminary':'in-force rate'), 'retention']
@@ -8183,7 +8231,7 @@ function renderExpenses(){
     {l:'True net profit',v:fmt0(trueNet),s:`${fmt0(grossNet)} commissions − ${fmt0(totalExp)} costs`,gold:true},
     {l:'Total expenses',v:fmt0(totalExp),s:[margin!=null?`${Math.round((1-margin)*100)}% of commissions`:'',T.deductible<T.total?`${fmt0(T.deductible)} counts on your taxes`:''].filter(Boolean).join(' · ')},
     {l:'Return per $1 spent',v:retPer!=null?fmt(retPer):'—',s:'commission earned per expense dollar'},
-    {l:'Cost per application',v:cpa!=null?fmt0(cpa):'—',s:`${enroll} applications this year`}
+    {l:'Cost per application',v:cpa!=null?fmt0(cpa):'—',s:`${enroll} applications ${yearSaid(year)}`}
   ];
   $('#expKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
@@ -8310,7 +8358,7 @@ function onbChecklist(D,st,level,goals){
   steps.push({id:'prefs',title:'Set your convention level',
     detail:'The convention tracker measures your trip progress against your ASB level. You can also list the names or LLCs you&rsquo;re paid under.',
     done:level!=null&&level!=='',skip:'Not with ASB'});
-  steps.push({id:'goal',title:`Set a goal for ${year}`,
+  steps.push({id:'goal',title:`Set a goal for ${g&&!has(year)?G.current_year:year}`,
     detail:(g&&g.net>0)?'Goals shows your pace and the applications it takes to get there.':'Pick a net-paid target; Goals shows your pace and the applications it takes to hit it.',
     done:!!(g&&g.net>0),skip:'Skip'});
   for(const s of steps){ s.skipped=!s.done&&st.skipped.includes(s.id); if(!ONB_SKIPPABLE.includes(s.id)) delete s.skip; }
@@ -9739,7 +9787,7 @@ function renderClients(){
 // ================= BOOK VALUE & CASH FLOW =================
 // Cash Flow: the next 12 months of residual against the estimated-tax payments: each at its exact 1040-ES date,
 // for what's still to pay on the plan (the Taxes view's annualized amounts), or what you marked paid; payments
-// beyond the statements are a quarter of the year's tax at your pace so far. "Bank for taxes" is a steady twelfth
+// beyond the statements are a quarter of the year's tax as Taxes figures it. "Bank for taxes" is a steady twelfth
 // of that year's tax. The reserve starts from what that set-aside has already banked toward the next payment
 // (the months of income it covers so far), not $0, so the first payment month doesn't show a false shortfall.
 const EST_PAY_MONTH={1:4,4:1,6:2,9:3};            // the payment due in a month: January's is last year's 4th
@@ -9749,6 +9797,8 @@ function estMonthsBanked(month){
   const byDue=[[1,4],[4,1],[6,2],[9,3]], next=byDue.find(x=>x[0]>=m)||byDue[0];   // [due month, payment]
   return (m-EST_FROM[next[1]-1]+12)%12;
 }
+// The table starts the month after your newest statement: a payment due before that, and not marked paid, isn't in it.
+const cfEarlyNote=(N,year,m)=>N.left>=1&&N.due.slice(0,7)<`${m.year}-${String(m.month).padStart(2,'0')}`?`<p class="hint cf-early"><b>${fmt0(N.left)}</b> for ${year}, due ${fmtDate(N.due)}, isn&rsquo;t marked paid. It comes before this table starts, so it isn&rsquo;t in the reserve below.</p>`:'';
 const cfLowNote=(low,when)=>low<-.5?`<p class="hint cf-low">Banking that much a month leaves you short by up to <b>${fmt0(-low)}</b> (${when}). With that much more set aside today, the reserve covers every payment.</p>`:'';
 function renderCashflow(){
   const V=DATA.value; if(!V)return;
@@ -9760,7 +9810,7 @@ function renderCashflow(){
   const NP=estNextDue(today), nx=NP&&NP.next, short=iso=>{ const p=String(iso).split('-').map(Number); return `${MONTHS[p[1]-1]} ${p[2]}`; };
   const kp=[
     {l:'Residual, next 12 mo',v:fmt0(V.cashflow_total||0),s:'if the book holds',gold:true},
-    {l:'Est. annual tax',v:configured?fmt0(annualTax):'—',s:configured?yearIsIn(pace.year)?`${pace.year}, the whole year`:`${pace.year} at your pace so far`:'nothing earned yet this year'},
+    {l:'Est. annual tax',v:configured?fmt0(annualTax):'—',s:configured?yearIsIn(pace.year)?`${pace.year}, the whole year`:`${pace.year}, as on Taxes`:'nothing earned yet this year'},
     {l:'Next payment',v:nx?fmt0(nx.left):'—',s:nx?`${nx.label} for ${NP.year} · ${fmtDate(nx.due)}`:'nothing due yet'},
     {l:'Bank per month',v:configured?fmt0(monthly):'—',s:'to stay covered'}
   ];
@@ -9770,6 +9820,7 @@ function renderCashflow(){
   let reserve=configured?monthly*banked:0;
   const from=cf.length?MONTHS[((cf[0].month-1-banked)%12+12)%12]:'', to=cf.length?MONTHS[(cf[0].month+10)%12]:'';
   const start=configured&&banked&&first?`<p class="hint cf-start">The reserve starts at <b>${fmt0(reserve)}</b>: ${banked} month${banked===1?'':'s'} of set-aside (${from}${banked>1?'&ndash;'+to:''}) already banked toward the Q${first.n} payment due ${short(first.due)}.</p>`:'';
+  const early=nx&&cf.length?cfEarlyNote(nx,NP.year,cf[0]):'';
   let low=0, lowAt='';
   const rows=cf.map(m=>{
     reserve+=monthly;
@@ -9786,7 +9837,7 @@ function renderCashflow(){
       +`<td class="mc-c" data-label="Bank for taxes">${configured?fmt0(monthly):'—'}</td><td class="mc-note${p?'':' mc-empty'}" data-label="Tax payment due">${cell}</td>`
       +`<td class="mc-r${reserve<-0.5?' neg':''}" data-label="Reserve">${configured?fmt0(reserve):'—'}</td></tr>`;
   }).join('');
-  $('#cfTable2').innerHTML=cf.length?start+(configured?cfLowNote(low,lowAt):'')+'<table class="mcards">'+thead(['Month','Residual income','Bank for taxes','Tax payment due','Reserve'])+'<tbody>'+rows+'</tbody></table>'
+  $('#cfTable2').innerHTML=cf.length?early+start+(configured?cfLowNote(low,lowAt):'')+'<table class="mcards">'+thead(['Month','Residual income','Bank for taxes','Tax payment due','Reserve'])+'<tbody>'+rows+'</tbody></table>'
     :'<p class="hint">Add statements to see your residual run-rate and tax calendar.</p>';
 }
 function renderValue(){
@@ -9808,10 +9859,10 @@ function renderValue(){
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false,axis:'xy'},
     scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>axMoney(v)},grid:{color:GRID}}},
     plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
-  const mr=V.ma_renewal;
+  const mr=V.ma_renewal, mrY=((DATA.years||[]).slice(-1)[0]||{}).year;
   if(mr){
     $('#aepNote').innerHTML=`You have <b>${mr.active_members}</b> active Medicare Advantage members`
-      +(mr.new_this_year||mr.new_due?` (${[mr.new_due?`${mr.new_due} written last year, whose first payment is due now`:'',mr.new_this_year?`${mr.new_this_year} written this year, who start paying in January`:''].filter(Boolean).join('; ')})`:'')
+      +(mr.new_this_year||mr.new_due?` (${[mr.new_due?`${mr.new_due} written last year, whose first payment is due now`:'',mr.new_this_year?`${mr.new_this_year} written ${yearSaid(mrY)}, who start paying in January`:''].filter(Boolean).join('; ')})`:'')
       +`. At about <b>${fmt0(mr.per_member_annual)}</b> renewal per member and your observed <b>${Math.round(mr.retention*100)}%</b> retention, `
       +`next year's MA renewal income projects to roughly <b>${fmt0(mr.next_year_income)}</b> `
       +`(up to <b>${fmt0(mr.next_year_income_full)}</b> if everyone re-enrolls). Keeping these members is the cheapest income you'll earn all year: no new writing required.`;
@@ -10272,7 +10323,7 @@ function estShow(list,P,Y){
       :`<span class="ye-tag">${days<=0?'Due today':days===1?'Due tomorrow':`Due in ${days} days`}</span><button type="button" class="est-mark" data-amt="${r.suggested}">Mark ${fmt0(r.suggested)} paid</button>`;
   }
   const card=list.closest('.card'), head=card&&card.querySelector('.ye-chk-sum');
-  if(head) head.innerHTML=P.marked?`${fmt0(P.paid)} of ${fmt0(P.owed)} paid`:P.owed>=1?`${fmt0(P.owed)} for ${P.year} so far`:'';
+  if(head) head.innerHTML=P.marked?`${fmt0(P.paid)} of ${fmt0(P.owed)} paid`:P.owed>=1?`${fmt0(P.owed)} for ${P.year}${yearIsIn(P.year)?'':' so far'}`:'';
   const nx=document.getElementById(list.dataset.next); if(nx) nx.innerHTML=estNextHtml(P,Y,today);
 }
 function estRender(listId,nextId,Y){
@@ -10301,8 +10352,13 @@ function estDueDate(year,n){
   let t=day(m,d);
   for(;;){ const w=t.getUTCDay(), s=t.toISOString().slice(0,10); if(w!==0&&w!==6&&!hol.has(s)) return s; t=new Date(t.getTime()+864e5); }
 }
-// A year's tax at the pace so far: the newest payment's target is that share of the annualized year.
-function estYearTax(P){ const r=P&&P.rows.filter(x=>x.target!=null).pop(); return r?Math.round(r.target*4/r.n):0; }
+// A year's tax: on the income Taxes figures it from (typed there, or where the year is heading), not on this year's few
+// weeks stretched over all of it. Without a projection, the newest payment's target is that share of the annualized year.
+function estYearTax(P){
+  const J=DATA&&DATA.projections;
+  if(P&&J&&J.current_year===P.year&&J.net_annual>0){ const inp=taxInputs(), typed=Number(taxSaved().income)||0, t=estTaxOn(Object.assign({},inp,{year:P.year}),typed>0?typed:J.net_annual,inp.expenses!=null?inp.expenses:estExpenses(P.year,inp)); return Math.round(t.fed+t.state); }
+  const r=P&&P.rows.filter(x=>x.target!=null).pop(); return r?Math.round(r.target*4/r.n):0;
+}
 // Every payment for the tax years from..to: from the plan where Roost has the year's statements (what's still to
 // pay, or what you paid), else a quarter of the year's tax at the latest pace. Each: {year, n, label, covers, due,
 // amount, paid, st, plan} where st is the plan's (ahead / due / short / missed / paid / zero) or 'later'.
@@ -10400,7 +10456,7 @@ function renderYearEnd(year){
     ['Net commissions',fmt(T.net),`${Y.statements} statement${Y.statements===1?'':'s'}, after chargebacks`,' gold'],
     ['New business',fmt(T.advances),'up-front commissions',''],
     ['Residual',fmt(T.residual+T.bonus),T.bonus?`renewals, with ${fmt0(T.bonus)} of bonuses`:'renewals',''],
-    ['Chargebacks',fmt(T.chargebacks),'taken back this year',''],
+    ['Chargebacks',fmt(T.chargebacks),`taken back in ${Y.year}`,''],
   ].map(k=>`<div class="card kpi${k[3]}"><div class="label">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
   const cols=yeParts(Y), c=v=>`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`;
   const head=first=>`<thead><tr><th>${first}</th>${cols.map(([,l])=>`<th class="num">${l}</th>`).join('')}<th class="num">Net</th></tr></thead>`;
@@ -11133,7 +11189,7 @@ function renderReady(){
   const R=rdData(), T=R.totals||{};
   $('#rdKpis').innerHTML=rdKpis(R);
   $('#rdYearTitle').textContent=`Plan year ${R.plan_year}`;
-  $('#rdYearWhen').textContent=R.ready_by?`AEP opens ${fmtDate(R.aep_start)} · ready by ${fmtDate(R.ready_by)}`:'';
+  $('#rdYearWhen').textContent=R.ready_by?`AEP ${R.aep_start<isoToday()?'opened':'opens'} ${fmtDate(R.aep_start)} · ready by ${fmtDate(R.ready_by)}`:'';
   $('#rdYearHint').innerHTML=T.ready?`&#10003; AHIP and every carrier you sell are done for ${R.plan_year}.`
     :R.days_left<0?`Marketing for ${R.plan_year} opened ${fmtDate(R.ready_by)}. Mark what you&rsquo;ve done; a carrier you won&rsquo;t sell this year can come off the list.`
     :`Certification for ${R.plan_year} opens in the summer. Each carrier below writes Medicare Advantage or Part D with you; mark it done when you finish its course.`;
@@ -12654,7 +12710,7 @@ function pcHome(P){
 function pcDigest(P){
   const T=(P&&P.totals)||{}; if(!P||!P.current||!(P.carriers||[]).length) return '';
   const due=(P.carriers||[]).filter(c=>c.status==='due'), late=(P.carriers||[]).filter(c=>c.status==='late');
-  return `Residual in ${pcMon(P.current)}: <b>${fmt0(T.paid)}</b> so far`
+  return `Residual in ${pcMon(P.current)}: <b>${fmt0(T.paid)}</b>${P.current_done?'':' so far'}`
     +(T.to_come>=1?`, about <b>${fmt0(T.to_come)}</b> still to come`:'')
     +(due.length?` (${esc(due[0].carrier)} ${due[0].due_by?'by '+pcDay(due[0].due_by):'later this month'}${due.length>1?` and ${due.length-1} more`:''})`:'')
     +(late.length?`; <b class="neg">${esc(late.map(c=>c.carrier).join(', '))} late</b>`:'')
@@ -12682,7 +12738,7 @@ function renderPayCal(){
   if(over.length) note.innerHTML=`<b>As of your newest statement, ${fmtDate(P.as_of)}.</b> ${over.length===1?`The ${pcDay(over[0])} statement should be out by now`:`${over.length} statements should be out by now (${over.slice(0,4).map(pcDay).join(', ')}${over.length>4?'…':''})`}: <a href="#" class="pc-up">add ${over.length===1?'it':'them'}</a> and this month fills in.`;
   $('#pcCsvBtn').disabled=!L.length;
   $('#pcKpis').innerHTML=[
-    [`Residual in · ${curName}`,fmt0(T.paid||0),L.length?`from ${pcPlural(T.paid_count||0,'carrier','carriers')} so far`:'no residual on your statements yet',''],
+    [`Residual in · ${curName}`,fmt0(T.paid||0),L.length?`from ${pcPlural(T.paid_count||0,'carrier','carriers')}${P.current_done?'':' so far'}`:'no residual on your statements yet',''],
     ['Still to come',fmt0(T.to_come||0),due.length?`${pcPlural(due.length,'carrier','carriers')} due${due[0].due_by?`, first by ${pcDay(due[0].due_by)}`:''}`:T.to_come>=1?'on the rest of the month’s statements':'nothing more expected this month',''],
     ['Late',late.length?pcPlural(late.length,'carrier','carriers'):'None',late.length?`about ${fmt0(T.late.usual)} a month: ${late.map(c=>esc(c.carrier)).join(', ')}`:'every carrier on its usual days',late.length?' gold':''],
     [`Expected in ${nm.key?pcMon(nm.key):'next month'}`,fmt0(nm.expected||0),nm.count?`from ${pcPlural(nm.count,'carrier','carriers')}, at their usual month`:'no regular carrier yet',''],
@@ -14393,7 +14449,7 @@ function tcKpis(D){
   const k=[
     {l:'This week',v:String(T.week||0),s:T.today?`${T.today} today${wk?' &middot; '+wk:''}`:wk||'nothing in the next 7 days',gold:T.today>0},
     {l:'Next 30 days',v:String(T.month||0),s:T.missed?`${T.missed} missed lately`:'birthdays and anniversaries'},
-    {l:'In touch this year',v:`${T.reached_pct||0}%`,s:`${T.reached||0} of ${chkPlural(T.clients||0,'client','clients')}`},
+    {l:'In touch',v:`${T.reached_pct||0}%`,s:`${T.reached||0} of ${chkPlural(T.clients||0,'client','clients')} in 12 months`},
     {l:'Birthdays on file',v:String(T.with_birthday||0),s:T.clients?`of ${chkPlural(T.clients,'client','clients')} &middot; ${chkPlural(T.with_phone||0,'number','numbers')}`:'add them from a list'},
   ];
   $('#tcKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
@@ -14673,7 +14729,7 @@ function agTake(d){
 // The Agenda and Home were drawn before that change, so the one that isn't open is drawn again when it is opened: a to-do
 // added on Home is on the Agenda, and one marked done on the Agenda is gone from Home.
 var _viewLate=new Set();
-function viewLate(v){ if(!_viewLate.delete(v)) return; if(v==='agenda') renderAgenda(); else if(v==='welcome') renderWelcome(); }
+function viewLate(v){ if(v==='welcome') clHome(); if(!_viewLate.delete(v)) return; if(v==='agenda') renderAgenda(); else if(v==='welcome') renderWelcome(); }
 // The same after a change that doesn't fetch the data itself (a follow-up marked done): once, shortly after the last one.
 let _agRefT=null;
 function agRefresh(){
@@ -15696,6 +15752,65 @@ window.addEventListener('keydown',e=>{ if(!YS) return; const k=e.key;
 { let x0=null,y0=0; document.addEventListener('touchstart',e=>{ x0=YS&&e.touches.length===1?e.touches[0].clientX:null; y0=x0===null?0:e.touches[0].clientY; },{passive:true});
   document.addEventListener('touchend',e=>{ if(!YS||x0===null) return; const t=e.changedTouches[0], dx=t.clientX-x0; x0=null; if(Math.abs(dx)>50&&Math.abs(dx)>2*Math.abs(t.clientY-y0)) ysGo(dx<0?1:-1); },{passive:true}); }
 // ================= YOUR YEAR end =================
+// ================= CLOSE OUT THE YEAR =================
+// Home, January and February: what's left to finish the year that just ended and start the new one, in the order it's due.
+// clBuild() works each step out from what's already here (statements in, the payment marked paid, 1099s typed in, a goal
+// set), so a step ticks itself off. One that isn't wanted is set aside, on every device (todos.js: closeout).
+// The same block in Roost and HiStak (the parity golden holds it); test/january.test.js.
+const CL_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], clDay=d=>`${CL_MON[Number(d.slice(5,7))-1]} ${Number(d.slice(8,10))}`;
+function clDue(year){ const d=new Date(Date.UTC(year+1,0,31)); while([0,6].includes(d.getUTCDay())) d.setUTCDate(d.getUTCDate()+1); return d.toISOString().slice(0,10); }   // 1099s: January 31, or the Monday after
+const clOn=today=>today.slice(5,7)==='01'||today.slice(5,7)==='02';
+/* Y: the year's figures (tax_years). F: what the page knows: in (its last statements are in), next and over (statements to
+   come, and those that should be out by now), typed (the 1099 amounts), off (how many of them don't match), pay (its 4th
+   estimated payment), costs (deductible), staff (paid to people), goal and aim (the year's goal and the next one's), aside. */
+function clBuild(Y,today,F){
+  if(!Y||!clOn(today)||Number(today.slice(0,4))!==Y.year+1) return null;
+  const y=Y.year, next=y+1, from=y<2026?600:2000, due=clDue(y), steps=[], add=(k,t,done,d,go,when)=>steps.push({k,t,done:!!done,d,go,when:done?'':when||''});
+  const mine=(F.over||[]).filter(d=>d.startsWith(y+'-')), soon=(F.next||[]).filter(d=>d.startsWith(y+'-'));
+  add('stmts',`Last ${y} statements`,F.in,F.in?`All in, through ${clDay(Y.last)}.`:`The newest is ${clDay(Y.last)}. ${mine.length?`${mine.length===1?clDay(mine[0])+'\u2019s':`${mine.length} more`} should be out by now.`:soon.length?`The next is due ${clDay(soon[0])}.`:'Add the ones after it, if there are any.'}`,'Add');
+  const P=F.pay;
+  if(P){ const done=P.st==='paid'||P.st==='zero', late=P.due<today;
+    add('tax',`Last ${y} tax payment`,done,done?P.st==='paid'?`${fmt0(P.paid)} marked paid.`:'Nothing to pay.':late?`${fmt0(P.left)} isn\u2019t marked paid.`:`${fmt0(P.left)} to pay.`,late?'Check':'Pay',P.due); }
+  add('goal',`Goal for ${next}`,F.aim>0,F.aim>0?`${fmt0(F.aim)}.`:`${y} ${F.in?'paid':'has paid'} ${fmt0(Y.totals.net)}${F.in?'':' so far'}${F.goal>0?`; its goal was ${fmt0(F.goal)}`:''}.`,'Set it');
+  const got=F.typed||{}, has=k=>got[k]!=null&&got[k]!=='', owed=(Y.by_carrier||[]).filter(c=>c.carrier&&c.carrier!=='Other'&&(Number(c.net)||0)-Math.min(0,Number(c.chargebacks)||0)>=from).map(c=>c.carrier);
+  if(owed.length){ const inn=has('__all__')?owed.length:owed.filter(has).length, done=inn===owed.length;
+    add('forms',`${y} 1099s from carriers`,done,done?F.off?`All in; ${F.off===1?'one doesn\u2019t':`${F.off} don\u2019t`} match your statements.`:'They match your statements.':inn?`${inn} of ${owed.length} checked.`:`${owed.length===1?'One carrier owes':`${owed.length} carriers owe`} you one.`,'Check',due); }
+  if(F.staff>=from) add('nec',`${y} 1099s to people you paid`,false,`For anyone you paid ${fmt0(from)} or more.`,'Sent',due);
+  add('costs',`${y} miles and costs`,F.costs>0,F.costs>0?`${fmt0(F.costs)} to take off your profit.`:'None logged. They lower your tax.','Log');
+  for(const s of steps) s.aside=!s.done&&(F.aside||[]).includes(s.k);
+  const open=steps.filter(s=>!s.done&&!s.aside);
+  return {year:y,steps,open,done:steps.length-open.length,total:steps.length};
+}
+function clNow(today){
+  today=today||isoToday(); if(typeof DATA==='undefined'||!DATA||!clOn(today)) return null;
+  const y=Number(today.slice(0,4))-1, Y=yeYears().find(v=>v.year===y); if(!Y) return null;
+  const C=pcData(), typed=load1099()[y]||{}, net=v=>{ const g=goalsSaved()[v]; return (g&&Number(g.net))||0; };
+  return clBuild(Y,today,{in:yearIsIn(y),next:C.next_statements||[],over:pcOverdue(C,today),typed,off:yeCheck(Y,typed).flagged,pay:estPlanFor(Y,today).rows.find(r=>r.n===4),
+    costs:coTogether(y).deductible,staff:coSchData(Y).staff,goal:net(y),aim:net(y+1),aside:(tdData().closeout||{})[y]||[]});
+}
+const clHas=(k,today)=>{ const L=clNow(today); return !!L&&L.open.some(s=>s.k===k); };   // on the list now, so Home needn't say it twice
+function clHome(){
+  const box=document.getElementById('welCl'), lab=document.getElementById('welClLab'); if(!box) return;
+  const today=isoToday(), L=clNow(today), on=!!L&&L.open.length>0; box.hidden=lab.hidden=!on; if(!on){ box.innerHTML=''; return; }
+  lab.textContent=`Close out ${L.year}`;
+  const when=d=>{ if(!d) return ''; const n=Math.round((Date.parse(d)-Date.parse(today))/864e5); return `<i class="cl-when${n<0?' late':n<=7?' soon':''}">${n<0?'Was due':n===0?'Today, ':'By'} ${clDay(d)}</i> &middot; `; };
+  const done=L.steps.filter(s=>s.done), aside=L.steps.filter(s=>s.aside), said=s=>esc(s.t);
+  box.innerHTML=`<div class="cl-top"><b>${L.done} of ${L.total} done</b><span class="cl-bar" aria-hidden="true">${L.steps.map((s,i)=>`<i${i<L.done?' class="on"':''}></i>`).join('')}</span></div>`
+    +`<ul class="cl-list">${L.open.map(s=>`<li class="cl-row"><button type="button" class="cl-go" data-cl="go" data-k="${s.k}"><span class="cl-tx"><b>${said(s)}</b><small>${when(s.when)}${esc(s.d)}</small></span><span class="cl-do">${s.go}</span></button>${s.k==='nec'?'':`<button type="button" class="cl-skip" data-cl="skip" data-k="${s.k}" aria-label="Not needed: ${said(s)}" title="Not needed">&#10005;</button>`}</li>`).join('')}</ul>`
+    +(done.length||aside.length?`<p class="cl-foot">${done.length?`&#10003; ${done.map(said).join(', ')}`:''}${aside.map(s=>`<span class="cl-aside">${s.k==='nec'?'Sent':'Not needed'}: ${said(s)} <button type="button" data-cl="back" data-k="${s.k}">Put back</button></span>`).join('')}</p>`:'');
+}
+async function clAside(k,on,said){
+  const L=clNow(); if(!L) return; const s=L.steps.find(x=>x.k===k); if(!s) return;
+  await tdPost({action:'closeout',n:L.year,kind:k,on},on?`${said||`Off the list: ${s.t}`}.`:`${s.t} is back on the list.`,on?()=>clAside(k,false):null);
+}
+function clTake(a,k){
+  if(a==='skip'||a==='back') return clAside(k,a==='skip');
+  const y=Number(isoToday().slice(0,4))-1, at=id=>{ openYearEnd(y); requestAnimationFrame(()=>{ const c=document.getElementById(id); if(c) c.scrollIntoView({block:'start'}); }); };
+  if(k==='stmts') openUpload(); else if(k==='tax') at('yeEstCard'); else if(k==='forms') at('ye1099Card'); else if(k==='goal') goalFor(y+1);
+  else if(k==='nec') clAside('nec',true,'Marked as sent'); else if(k==='costs'){ EXP_YEAR=y; gotoView('expenses'); renderExpenses(); }
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-cl]'); if(b){ e.preventDefault(); clTake(b.dataset.cl,b.dataset.k); } });
+// ================= CLOSE OUT THE YEAR end =================
 
 // ================= TO-DOS =================
 // The agent's own to-dos (DATA.todos, from todos.js: the same file reads what's typed here and keeps the list on the
