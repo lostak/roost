@@ -764,15 +764,15 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const tx = html.slice(html.indexOf('id="view-taxes"'), html.indexOf('<!-- CASH FLOW -->'));
   ok(/id="taxIcs" onclick="downloadTaxCalendar\(\)"[^>]*>[^<]*<span[^>]*>&#43;<\/span> Add due dates to my calendar/.test(tx), 'Taxes: "Add due dates to my calendar"');
   ok(/new TextEncoder\(\)\.encode\(\(mime==='text\/calendar'\?'':'\\ufeff'\)\+text\)/.test(html), 'the calendar file has no byte-order mark');
-  ok(/const taxCard=taxDueCard\(\); if\(taxCard\) cards\.splice\(fu\?1:0,0,taxCard\);/.test(html) && /taxDueCard\(\)\|\|\{t:'Estimate your taxes'/.test(html), 'Home shows the payment due within a month (a new book too)');
+  ok(/const taxCard=clHas\('tax'\)\?null:taxDueCard\(\); if\(taxCard\) cards\.splice\(fu\?1:0,0,taxCard\);/.test(html) && /taxDueCard\(\)\|\|\{t:'Estimate your taxes'/.test(html), 'Home shows the payment due within a month (a new book too)');
   ok(/const keep=flags\.slice\(0,4\)\.concat\(grow\.slice\(0,Math\.max\(0,4-flags\.length\)\)\);/.test(html), 'Home keeps every flag (calls, tax due, pay to chase, anniversaries) before growth ideas');
   ok(/renderCashflow\(\); renderWelcome\(\);   \/\/ the tax column and Home's reminder follow what's marked paid/.test(html), 'marking a payment paid updates Cash Flow and Home');
   ok(!/dueLabel=\{1:'Q4 prior yr'/.test(html) && !/calcTax\(inp\); annualTax=r\.total/.test(html), 'Cash Flow no longer uses fixed labels and a quarter of a flat estimate');
 
-  const M = new Function('fmt0', 'fmtDate', 'MONTHS', 'YS', 'PLANS', [html.match(/const EST_COVERS=\[[^\]]*\];/)[0], html.match(/const EST_DUE_MD=\[[^\]]*\];/)[0], fnSrc('estDueDate'), one('estYearTax'),
+  const M = new Function('fmt0', 'fmtDate', 'MONTHS', 'YS', 'PLANS', [html.match(/const EST_COVERS=\[[^\]]*\];/)[0], html.match(/const EST_DUE_MD=\[[^\]]*\];/)[0], fnSrc('estDueDate'), fnSrc('estYearTax'),
     fnSrc('estSchedule'), html.match(/const EST_SOON_DAYS=\d+;/)[0], html.match(/const estDays=.*;/)[0], html.match(/const estDaysText=.*;/)[0], fnSrc('taxDueCard'), fnSrc('estIcs'), fnSrc('estUpcoming'),
     html.match(/const EST_FROM=\[[^\]]*\];/)[0], fnSrc('estMonthsBanked'),
-    'function yeYears(){ return YS; } function estPlanFor(Y){ return PLANS[Y.year]; } function isoToday(){ return "2026-12-12"; }',
+    'const DATA=null; function yeYears(){ return YS; } function estPlanFor(Y){ return PLANS[Y.year]; } function isoToday(){ return "2026-12-12"; }',
     'function estNextDue(t){ for(const Y of YS){ const P=PLANS[Y.year]; const nx=P.rows.find(r=>r.due>=t&&(r.st==="due"||r.st==="short")); if(nx) return Object.assign({},P,{next:nx}); } return null; }'].join('\n')
     + '; return { estDueDate, estYearTax, estSchedule, taxDueCard, estIcs, estUpcoming, estMonthsBanked };');
   // due dates: the same as aggregate.js for every payment, 2020-2035

@@ -59,6 +59,17 @@ const mk = (date, items, opts = {}) => {
   const may = ch.months.find(m => m.key === '2026-05');
   ok(may.partial && may.prev_statements === 2 && may.prev_statements_all === 5 && may.prev_net === 187, 'changes: a month still filling in is compared like-for-like');
   ok(may.residual.stopped.every(s => s.status !== 'missing'), 'changes: nothing is called missing in a month that is not over');
+  // A whole carrier quiet in the newest month: its payment is late. Not in an older month, not for a few of many, not in a month still running.
+  {
+    const names = [1, 2, 3, 4, 5, 6].map(k => [`Z${k}`, `CLIENT${k}, ZED`]), pay = (l, carrier, amt) => l.map(k => item('commission', ...names[k], 'AETNA MEDICARE SUPP PLAN G', carrier, amt));
+    const three = nov => buildMonthChanges([mk('2026-10-15', [...pay([0, 1, 2, 3], 'Slow Co', 10), ...pay([4, 5], 'Good Co', 7)]), mk('2026-11-15', nov), mk('2026-12-15', [item('commission', 'Q9', 'NINE, NED', 'AETNA MEDICARE SUPP PLAN G', 'Good Co', 1)])]).months;
+    const last = nov => { const m = buildMonthChanges([mk('2026-10-15', [...pay([0, 1, 2, 3], 'Slow Co', 10), ...pay([4, 5], 'Good Co', 7)]), mk('2026-11-15', nov)]).months; return m[m.length - 1].residual; };
+    const L = last(pay([4], 'Good Co', 7)); deq(L.late_carriers, [{ carrier: 'Slow Co', count: 4, paid_before: 4, total: 40 }], 'changes: all four of its policies, $10 each'); eq([L.missing_count, L.stopped_count].join(), '1,5', 'changes: the one at the other carrier did stop');
+    deq([...new Set(L.stopped.map(x => x.carrier + ' ' + x.status))].sort(), ['Good Co missing', 'Slow Co carrier_late'], 'changes: and each says which');
+    deq(last([...pay([3], 'Slow Co', 10), ...pay([4, 5], 'Good Co', 7)]).late_carriers, [{ carrier: 'Slow Co', count: 3, paid_before: 4, total: 30 }], 'changes: three of four');
+    const two = last([...pay([2, 3], 'Slow Co', 10), ...pay([4, 5], 'Good Co', 7)]); eq(two.late_carriers.length + ' ' + two.missing_count, '0 2', 'changes: two are two clients');
+    const old = three(pay([4, 5], 'Good Co', 7))[0].residual; eq(old.late_carriers.length + ' ' + old.missing_count, '0 4', 'changes: a month later and still nothing: they stopped');
+  }
   const S = buildSummary(recs, {});
   ok(S.changes.months.length === 2 && S.changes.default_key === '2026-04', 'changes: part of the summary');
   eq(buildMonthChanges([]).months.length, 0, 'changes: empty book');
@@ -115,6 +126,8 @@ const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{
     'October pay up $412 vs September: 3 new MA apps, 1 chargeback', 'headline: up on new MA apps, with a clawback worth knowing');
   eq(H(M({ delta: -1200, parts: parts(-1000, -50, -150, 0), apps: 2, prev_apps: 6, chargeback_count: 1, residual: { missing_count: 2 } })).text,
     'October pay down $1,200 vs September: 2 new apps, down from 6, 1 chargeback, 2 residuals stopped paying', 'headline: down');
+  eq(H(M({ delta: -300, parts: parts(0, -300, 0, 0), residual: { late_carriers: [{ carrier: 'Slow Co' }] } })).text, 'October pay down $300 vs September: no residual yet from Slow Co', 'headline: a carrier running late');
+  eq(H(M({ delta: -300, parts: parts(0, -300, 0, 0), residual: { missing_count: 1, late_carriers: [{ carrier: 'Slow Co' }, { carrier: 'B' }] } })).facts.join(' / '), '1 residual stopped paying / no residual yet from Slow Co and 1 more', 'headline: two late, and one policy that stopped');
   eq(H(M({ delta: -2000, parts: parts(0, 0, 0, -2000), residual: { started_count: 3 } })).text,
     'October pay down $2,000 vs September: no bonus ($2,000 in September)', 'headline: a bonus that did not repeat');
   eq(H(M({ delta: 0.4, parts: parts(0, 0, 0, 0) })).text, 'October pay about the same as September', 'headline: flat');

@@ -31,6 +31,8 @@
 // And the calls made in Call mode, k?: { g?: how many a week is the goal, l: ['2612261012r', ...] } : the day and time on the
 // agent's own clock and how it went (CALLS), nothing about who. callStats() adds them up: this week, what calls turn into,
 // and the time of day people pick up.
+//
+// And what's set aside on Home's list to close out a year, y?: { '2026': ['costs'] } (CLOSE_STEPS; the page works out the rest).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Todos = factory();
@@ -61,6 +63,7 @@
   };
   const ME_MAX = 60, MAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i, WEB_RE = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"]*)?$/i;
   const CALLS = { a: 'an appointment', r: 'reached', v: 'a voicemail', n: 'no answer' }, CALL_RE = /^\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[arvn]$/, CALL_AT = /^20(\d{2})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+  const CLOSE_STEPS = ['costs', 'forms', 'goal', 'nec', 'stmts', 'tax'], CLOSE_YEARS = 2;
   const CALL_DAYS = 200, MAX_CALLS = 6000, CALL_GOAL_MAX = 999;
   const UNIT = { d: 'day', w: 'week', m: 'month', y: 'year' };
 
@@ -448,7 +451,14 @@
     const h = sanitizeHours(state.h); if (h) out.h = h;
     const me = sanitizeMe(state.me); if (me) out.me = me;
     const k = sanitizeCalls(state.k, today); if (k) out.k = k;
+    const y = sanitizeClose(state.y); if (y) out.y = y;
     return out;
+  }
+  function sanitizeClose(v) {
+    if (!isObj(v)) return null;
+    const out = {}, years = Object.keys(v).filter(y => /^20\d{2}$/.test(y) && Array.isArray(v[y])).sort().slice(-CLOSE_YEARS);
+    for (const y of years) { const l = CLOSE_STEPS.filter(k => v[y].includes(k)); if (l.length) out[y] = l; }
+    return Object.keys(out).length ? out : null;
   }
   function sanitizeCalls(v, today) {
     if (!isObj(v)) return null;
@@ -464,7 +474,7 @@
     if (o) out.o = o; if (/^\d{10}$/.test(String(v.p || ''))) out.p = String(v.p); if (MAIL_RE.test(e)) out.e = e; if (WEB_RE.test(w)) out.w = w;
     return out;
   }
-  const isEmptyState = st => !isObj(st) || (!(Array.isArray(st.i) && st.i.length) && !(isObj(st.n) && Object.keys(st.n).length) && !(isObj(st.t) && Object.keys(st.t).length) && !isObj(st.h) && !isObj(st.me) && !isObj(st.k));
+  const isEmptyState = st => !isObj(st) || (!(Array.isArray(st.i) && st.i.length) && !(isObj(st.n) && Object.keys(st.n).length) && !(isObj(st.t) && Object.keys(st.t).length) && !isObj(st.h) && !isObj(st.me) && !isObj(st.k) && !isObj(st.y));
 
   /**
    * Apply one change from the agent (returns { state, id?, copy?, next? } with a new, tidied state; throws on bad input).
@@ -477,6 +487,7 @@
    *   me       {name, org, phone, email, web}   the agent's card (all of them empty: none)
    *   called   {at, out, on}           a call made: when (the agent's own clock) and how it went (CALLS); on: false takes one back
    *   callgoal {n}                     how many calls a week is the goal (0: none)
+   *   closeout {n, kind, on}           a step of closing out year n set aside (CLOSE_STEPS); on: false brings it back
    *   words    {kind, text}            the agent's own words for a text ('' the usual ones)
    *   done     {id, out?}                    done today; a repeating one moves to its next date and leaves a done copy (copy)
    *   move     {id, date}              another day
@@ -519,6 +530,11 @@
     if (action === 'callgoal') {
       need(Number.isInteger(o.n) && o.n >= 0 && o.n <= CALL_GOAL_MAX, `a goal is a whole number up to ${CALL_GOAL_MAX}`);
       st.k = Object.assign({}, st.k || {}, { g: o.n }); return { state: sanitizeState(st, today), id: 'callgoal' };
+    }
+    if (action === 'closeout') {
+      need(Number.isInteger(o.n) && o.n >= 2020 && o.n < Number(today.slice(0, 4)) + 1, 'which year is that'); need(CLOSE_STEPS.includes(o.kind), 'unknown step');
+      const y = Object.assign({}, st.y || {}), l = (y[o.n] || []).filter(k => k !== o.kind); if (o.on !== false) l.push(o.kind);
+      y[o.n] = l; st.y = y; return { state: sanitizeState(st, today), id: 'closeout' };
     }
     if (action === 'hours') {
       need(TIME_RE.test(String(o.from)) && TIME_RE.test(String(o.to)) && minutes(String(o.to)) - minutes(String(o.from)) >= 60, 'the hours must end at least an hour after they start'); need(/^[0-6]{1,7}$/.test(String(o.days)), 'pick a day you work');
@@ -604,7 +620,7 @@
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
     const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
     return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign({}, me ? WORDING_ME : WORDING, words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '' } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
-      calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] },
+      calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] }, closeout: st.y || {},
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
   }
 

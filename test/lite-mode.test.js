@@ -31,6 +31,9 @@ eq(L.decide('auto', 16, false), { lite: false, why: 'Auto: full, this computer h
 eq(L.decide('auto', 16, true), { lite: true, why: 'Auto: lite, the system asks for reduced motion' }, 'reduced motion means lite on Auto');
 eq(L.decide('auto', undefined, false), { lite: false, why: 'Auto: full' }, 'unknown thread count: full');
 eq(L.decide('auto', 0, false).lite, false, '0 (unknown) threads is not "slow"');
+eq(L.decide('auto', 4, false, true).why, 'Auto: lite, this phone has 4 processor threads', 'on a phone it says phone');
+eq(['lite', 'full'].map(c => L.decide(c, 8, false, true).why), ['Lite: chosen on this phone', 'Full: chosen on this phone'], 'also when it was chosen');
+eq(L.decide('auto', 8, false, true).why, 'Auto: full, this phone has 8 processor threads', 'and on Full');
 eq(L.decide('lite', 32, false), { lite: true, why: 'Lite: chosen on this computer' }, 'Lite chosen wins on a fast computer');
 eq(L.decide('full', 2, true), { lite: false, why: 'Full: chosen on this computer' }, 'Full chosen wins on a slow computer, even with reduced motion');
 eq(['auto', 'lite', 'full', 'LITE', '', null, 'x'].map(L.norm), ['auto', 'lite', 'full', 'auto', 'auto', 'auto', 'auto'], 'unknown saved values read as Auto');
@@ -110,6 +113,8 @@ const DOC = `<!DOCTYPE html><html><head><style>${css}</style><script src="http:/
     eq([s.barBlur, s.cardBlur], ['none', 'none'], 'laptop: no blur');
     eq(s.popAlpha, 1, 'laptop: pop-ups are solid');
     eq(s.why, 'Auto: lite, this computer has 4 processor threads', 'laptop: the Performance note says why');
+    p = await open(4, { ctx: { isMobile: true, hasTouch: true } });
+    eq((await look(p)).why, 'Auto: lite, this phone has 4 processor threads', 'on a phone the note says phone');
     // dark theme glass is solid too
     p = await open(4, { dark: true });
     eq((await look(p)).popAlpha, 1, 'laptop, dark theme: pop-ups are solid');

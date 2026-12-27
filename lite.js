@@ -2,7 +2,7 @@
 // cleanly on the laptop"). The same file in Roost and HiStak (test/parity.test.js), and the same idea as Gertrude's,
 // My Life's and Video Studio's lite modes: one build everywhere, the mode is picked per computer.
 //   Auto (the default): lite on a slow computer (4 or fewer processor threads, like the 2-core laptop) or when the
-//   system asks for reduced motion; full everywhere else.  Lite / Full: the user's own pick, kept on this computer.
+//   system asks for reduced motion; full everywhere else.  Lite / Full: the user's own pick, kept on this device.
 // Lite turns off what costs a slow computer the most at idle: the drifting aurora behind the page (three huge blurred
 // shapes redrawn every frame), the frosted-glass blur under the bar, cards and pop-ups, hover lifts and entrance
 // animations. Every page, number and control stays the same; loading spinners still spin. The look is the
@@ -14,14 +14,16 @@
   const MODES = ['auto', 'lite', 'full'];
   const SLOW_THREADS = 4;
 
-  // choice: 'auto' | 'lite' | 'full'; threads: navigator.hardwareConcurrency; reduced: prefers-reduced-motion.
-  function decide(choice, threads, reduced) {
-    if (choice === 'lite') return { lite: true, why: 'Lite: chosen on this computer' };
-    if (choice === 'full') return { lite: false, why: 'Full: chosen on this computer' };
+  // choice: 'auto' | 'lite' | 'full'; threads: navigator.hardwareConcurrency; reduced: prefers-reduced-motion;
+  // phone: a touch screen with no mouse, which the reason then calls a phone.
+  function decide(choice, threads, reduced, phone) {
+    const here = phone ? 'this phone' : 'this computer';
+    if (choice === 'lite') return { lite: true, why: 'Lite: chosen on ' + here };
+    if (choice === 'full') return { lite: false, why: 'Full: chosen on ' + here };
     const n = Number(threads) || 0;
-    if (n > 0 && n <= SLOW_THREADS) return { lite: true, why: 'Auto: lite, this computer has ' + n + ' processor thread' + (n === 1 ? '' : 's') };
+    if (n > 0 && n <= SLOW_THREADS) return { lite: true, why: 'Auto: lite, ' + here + ' has ' + n + ' processor thread' + (n === 1 ? '' : 's') };
     if (reduced) return { lite: true, why: 'Auto: lite, the system asks for reduced motion' };
-    return { lite: false, why: 'Auto: full' + (n ? ', this computer has ' + n + ' processor threads' : '') };
+    return { lite: false, why: 'Auto: full' + (n ? ', ' + here + ' has ' + n + ' processor threads' : '') };
   }
   const norm = c => (MODES.indexOf(c) >= 0 ? c : 'auto');
 
@@ -30,8 +32,9 @@
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const read = () => { try { return norm(localStorage.getItem(KEY)); } catch (e) { return 'auto'; } };
     const reducedNow = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches);
+    const phoneNow = () => !!(window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches);
     api.choice = read;
-    api.state = () => decide(read(), navigator.hardwareConcurrency, reducedNow());
+    api.state = () => decide(read(), navigator.hardwareConcurrency, reducedNow(), phoneNow());
     api.apply = () => { const s = api.state(); document.documentElement.classList.toggle('lite', s.lite); return s; };
     api.set = c => { try { localStorage.setItem(KEY, norm(c)); } catch (e) { /* private mode: this visit only */ } return api.apply(); };
     api.on = () => document.documentElement.classList.contains('lite');
