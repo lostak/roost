@@ -35,7 +35,7 @@ const addM = (y, m, k) => { const i = y * 12 + m - 1 + k; return [Math.floor(i /
   eq(R.months[1].first, 2 * TYPICAL.ma.first, '... February: two Medicare Advantage advances (a Supplement has no first-year pay)');
   near(R.months[1].renew, 1 * (1 - TYPICAL.ms.cb) * TYPICAL.ms.monthly, 0.01, '... and the first Supplement residual');
   ok(R.notes.length === 2 && R.notes.every(x => /typical/.test(x.text)), 'the assumptions say the figures are typical ones');
-  eq(R.goal, { year: 2027, target: 0 }, 'no goal: none shown');
+  eq(R.goal, { year: 2027, target: 0, ytd: 0, now: 0, projected: R.years[0].total }, 'no goal: none shown, only what the year adds up to');
 }
 
 // ---- a synthetic book: monthly statements from Jan 2024 to Nov 2026 ----
@@ -175,7 +175,32 @@ const F = k => B.fams.find(f => f.k === k);
   const B6 = buildPlan(recs, ASOF, { family: FAM, today: '2026-06-10' });
   const mid = project(B6, S, { goal: { year: 2026, net: 300000, ytd: 120000 } });
   eq([mid.start, mid.goal.ytd, mid.goal.months], ['2026-07', 120000, 6], 'mid-year: July to December, plus the year so far');
-  near(mid.goal.projected, 120000 + mid.years[0].total, 0.01, '... added up');
+  near(mid.goal.projected, 120000 + mid.goal.now + mid.years[0].total, 0.01, '... added up, with what June still pays');
+}
+
+// ---- the rest of this month: the plan starts next month, and the year's total must not skip what is left of this one ----
+{
+  const fam = o => Object.assign({ k: 'ms', label: 'Medicare Supplement', short: 'Med Supp', flat: false, pace: 2, aep_paid: 0, adv: 1, first: 500, monthly: 10, lag: 1, keep: 1,
+    cb: 0.1, cb_frac: 1, cb_lag: 2, book_monthly: 100, pipeline: [], src: {} }, o);
+  const now = (as_of, start, f, year) => project({ as_of, start, fams: [fam(f)] }, { n: {}, months: 12 }, { goal: { year: year || Number(start.slice(0, 4)), net: 0, ytd: 40 } }).goal;
+  // January 2, newest statement December 30: all of January is still to come: 100 book + 2 x 500 - 2 x 500 x 0.1 = 1,000
+  const j = now('2026-12-30', '2027-02');
+  eq([j.year, j.ytd, j.now], [2027, 40, 1000], 'January with no statement yet: the whole month');
+  near(j.projected, 40 + 1000 + 11 * 100, 0.01, '... the year: so far, January, and February to December of the plan');
+  // a statement on January 6: 25 of 31 days are left: 1,000 x 25/31 = 806.45
+  eq(now('2027-01-06', '2027-02').now, 806.45, 'after the first statement: the 25 days of 31 after it');
+  eq(now('2027-01-31', '2027-02').now, 0, 'the month\'s last day: nothing left');
+  // Medicare Advantage at 2 a month: AEP's three months pay in January, 6 less the 4 already paid, at 500: 100 + 1,000 - 100
+  eq(now('2026-12-30', '2027-02', { k: 'ma', flat: true, aep_paid: 4 }).now, 1000, 'January: what AEP still has to pay');
+  eq(now('2026-12-30', '2027-02', { k: 'ma', flat: true, aep_paid: 9, cb: 0 }).now, 100, '... none of it when all of it came in already');
+  eq(now('2026-10-31', '2026-12', { k: 'ma', flat: true, cb: 0 }).now, 100, 'November: Medicare Advantage sold now pays in January, so only the book');
+  eq(now('2026-12-09', '2027-01').now, 0, 'in December the plan is for next year: this month is not in it');
+  eq(project({ start: '2027-02', fams: [] }, { n: {} }, { goal: { year: 2027 } }).goal.now, 0, 'no statements: nothing to go by');
+  // counted from the book itself: Medicare Advantage first paid from October 1 on (two of the three), and never another line
+  const sale = (date, policy, product, section) => ({ date, year: +date.slice(0, 4), items: [{ section: section || 'advances', policy, client: 'SAMPLE, ' + policy, product, carrier: 'Demo', payable: 600 }] });
+  const book = [sale('2026-01-07', 'OLD', 'DEMO MEDADVANTAGE'), sale('2026-09-30', 'SEP', 'DEMO MEDADVANTAGE'), sale('2026-10-14', 'OCT', 'DEMO MEDADVANTAGE'), sale('2026-12-30', 'DEC', 'DEMO MEDADVANTAGE'), sale('2026-12-30', 'SUPP', 'DEMO MED SUPP')];
+  const inJan = buildPlan(book, '2026-12-30', { family: p => (/SUPP/.test(p) ? 'Med Supp' : 'Medicare Advantage'), today: '2027-01-02' }).fams;
+  eq(inJan.filter(f => f.aep_paid).map(f => [f.k, f.aep_paid]), [['ma', 2]], 'what AEP already paid is counted from October 1, for the lines that pay in January');
 }
 
 // ---- scenarios: what's kept ----

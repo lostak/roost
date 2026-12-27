@@ -54,5 +54,6 @@ jobs:
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer
       - run: node test/sources.test.js   # what each source of clients cost and paid back
       - run: node test/card.test.js   # the agent's card as a code, and the name in the texts
+      - run: node test/datesshown.test.js   # every page read as on January 2
       - run: node test/viewsteps.test.js
       - run: node test/perf-ui.test.js   # speed with a big book (synthetic): Home and five heavy pages, generous budgets
