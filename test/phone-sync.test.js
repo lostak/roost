@@ -179,11 +179,12 @@ async function phone(o) {
     vm.runInContext(RUNTIME, p.win, { filename: 'mobile-runtime.js' });
     b.win = p.win; await p.win.RM.readyP;
     const ma = (date, policy) => Object.assign(rec(date, 300), { items: [{ section: 'advances', policy, client: 'SAMPLE, BOB', product: 'HUMANA MEDADVANTAGE PPO', carrier: 'Humana', premium: 0, comm_pct: 0, payable: 300, agents: [] }] });
-    p.win.RM.recs = [ma('2026-11-04', 'M1'), rec('2026-11-11', 100)];
+    const back = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);   // a new Medicare Advantage client is on the list for 90 days, so the statement is always a recent one
+    p.win.RM.recs = [ma(back(52), 'M1'), rec(back(45), 100)];
     const id = fu.fuId('ma_window', 'SAMPLE, BOB', 'M1');
     const post = o => p.win.fetch('/api/profile', { method: 'POST', body: JSON.stringify(o) }).then(r => r.json());
-    const r = await post({ followups: { [id]: { s: 'done', at: '2026-11-20' }, nothex: { s: 'done' }, abcdefabcdef: { s: 'snooze' } } });
-    eq(r.profile.followups, { [id]: { s: 'done', at: '2026-11-20' } }, 'phone: follow-up marks saved, malformed ones dropped');
+    const r = await post({ followups: { [id]: { s: 'done', at: back(36) }, nothex: { s: 'done' }, abcdefabcdef: { s: 'snooze' } } });
+    eq(r.profile.followups, { [id]: { s: 'done', at: back(36) } }, 'phone: follow-up marks saved, malformed ones dropped');
     const d = await p.win.fetch('/api/data').then(x => x.json());
     const it = d.followups.items.find(x => x.id === id);
     ok(it && it.kind === 'ma_window' && it.status === 'done' && d.followups.state[id].s === 'done', 'phone: the call list comes back with the mark applied');

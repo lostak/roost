@@ -24,9 +24,18 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm test
+  dates:   # the same tests as if it were tomorrow, New Year, months from now: none may run out of date by itself
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node qa/dates.js
   sweep:
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }   # for every step: one without it skipped its page part unnoticed
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,23 +45,14 @@ jobs:
           mkdir -p /tmp/sweep && cd /tmp/sweep && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@1.63.0
           npx playwright install --with-deps chromium
       - run: node test/sweep.test.js
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/receiptread.test.js   # a photo of a receipt read on the page, phone and desktop size
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/receiptpdf.test.js   # a receipt that came as a PDF, the same way
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/nec1099.test.js   # a 1099, from a photo or a PDF, on its carrier's line
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/leads.test.js   # a lead's mail, a list or a photo of a card on Prospects, and Call mode on them
       - run: node test/appts.test.js   # appointments: the typed line, the text to confirm, how it went, and where else they show
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/bankread.test.js   # a bank's own list of charges read into the log of costs, phone and desktop size
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer
       - run: node test/sources.test.js   # what each source of clients cost and paid back
       - run: node test/card.test.js   # the agent's card as a code, and the name in the texts
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/viewsteps.test.js
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }
       - run: node test/perf-ui.test.js   # speed with a big book (synthetic): Home and five heavy pages, generous budgets
-        env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }

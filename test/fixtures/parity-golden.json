@@ -82,7 +82,7 @@
   "test/fixtures/took.js": "2bbc38d26f804cb64ca1c4359018b766",
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
   "test/newclients.test.js": "327116890e43257972f0f804ab67209e",
-  "test/lists.test.js": "2e8810bb81daa7f6a9357385c0585246",
+  "test/lists.test.js": "8b1eacd11859c4c3cf90087e20adae94",
   "test/agenda-page.test.js": "9171c2c69dd9b9410e5dbc29566f8185",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "de61cd87b49241aca9461b6e2eb5aa90",

@@ -60,7 +60,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // page and ask again. If Roost really went away there is no page to find, and that fails.
   let line = await (await device.webView({ pkg: PKG })).page();
   const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
-    [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
+    // closed first: Playwright otherwise hands out the same dead line for as long as Roost's process is the same one
+    await device.close().catch(() => {}); [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
   const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
     : typeof line[k] === 'function' ? line[k].bind(line) : line[k] });
   const errors = []; page.on('pageerror', e => { errors.push(e.message); console.log('page error:', e.message); });
@@ -258,6 +259,17 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await page.evaluate(() => { gotoView('welcome'); }); await wait(400); await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
   sh('input keyevent KEYCODE_BACK'); await wait(900);
   ok(front().includes(PKG) && await page.evaluate(() => document.querySelector('.view.active').id === 'view-welcome'), 'Back goes to the page before');
+
+  // Android closes an app in the background when it needs the room, and builds the screen again for a new text size: Roost
+  // opens on the page it showed, not at the start
+  const came = async what => { await again(new Error('Target closed')); await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && DATA.clients.list && DATA.clients.list.length > 0);
+    ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-expenses'), 20000), `${what} Roost opens on the page you were on (${await page.evaluate(() => document.querySelector('.view.active').id + ' ' + location.hash)})`); };
+  await page.evaluate(() => { gotoView('expenses'); window.__same = 1; }); await wait(800);
+  sh('input keyevent KEYCODE_HOME'); await wait(3000); const pid = sh(`pidof ${PKG} || true`).trim(); sh(`am kill ${PKG}`); await wait(2000);
+  ok(!!pid && sh(`pidof ${PKG} || true`).trim() !== pid, 'Android closed Roost in the background'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); await calm(); await came('closed by Android,');
+  sh('settings put system font_scale 1.15'); await wait(6000); await calm(); await came('after a new text size,'); shot('z-larger-text');
+  sh('settings put system font_scale 1.0'); await wait(6000); await calm(); await came('and back again,');
+  await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
 
   // Print / PDF
   await page.evaluate(() => gotoView('agenda')); await wait(500); await tap('#agPrintBtn');
