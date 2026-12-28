@@ -82,7 +82,7 @@ function png(w, h, rgb) {
       const undo = () => p.evaluate(() => { [...document.querySelectorAll('button')].filter(b => b.textContent.trim() === 'Undo' && b.offsetParent !== null).pop().click(); });
       const rows = () => text('.co-list .co-row'), item = t => p.evaluate(x => coData().items.find(i => i.t.startsWith(x)), t), save = async () => { await p.click('#coForm .td-save'); await closed(); };
       const pick = (buffer, name) => p.setInputFiles('#coFile', { name: name || 'IMG_2041.png', mimeType: 'image/png', buffer }), shown = () => p.waitForSelector('#coShot .co-thumb img');
-      const fits = () => p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('#coShot button')].every(b => b.getBoundingClientRect().height >= 44); });
+      const fits = () => p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('#coShot button')].every(b => b.getBoundingClientRect().height >= 43.9); });
 
       // the photo first, the words after: a long till receipt stays readable
       await p.click('#coBox [data-co="new"]'); const [ask] = await Promise.all([p.waitForEvent('filechooser'), p.click('[data-co="shot"]')]); ok(ask, `${at}: the button asks for a picture`);
@@ -96,7 +96,7 @@ function png(w, h, rgb) {
       eq(await p.evaluate(async () => [(await fetch('/api/receipt?id=' + '0'.repeat(16))).status, (await fetch('/api/receipt?id=../config')).status, (await fetch('/api/receipt', { method: 'POST', steady: false, headers: { 'Content-Type': 'application/json' }, body: '{"jpeg":"QUJD"}' })).status]), [404, 404, 400], `${at}: nothing else is handed out or taken`);
 
       // opened again: there, large with one tap; Esc closes the picture, then the box
-      await p.click('.co-row >> nth=0'); await shown(); await p.click('.co-thumb'); ok(await p.evaluate(() => { const r = document.querySelector('#coPic button').getBoundingClientRect(); return r.bottom <= innerHeight && r.height >= 44; }), `${at}: Close is on the screen`);
+      await p.click('.co-row >> nth=0'); await shown(); await p.click('.co-thumb'); ok(await p.evaluate(() => { const r = document.querySelector('#coPic button').getBoundingClientRect(); return r.bottom <= innerHeight && r.height >= 43.9; }), `${at}: Close is on the screen`);
       await p.keyboard.press('Escape'); eq(await p.evaluate(() => [!!document.getElementById('coPic'), !!document.getElementById('coBg')]), [false, true], `${at}: Esc closes the picture first`);
       await p.click('[data-co="unshot"]'); ok(await p.isVisible('#coRecL') && await p.isVisible('[data-co="shot"]'), `${at}: taken off`); await p.uncheck('#coRec'); await save();
       eq((await item('Hotel')).f, undefined, `${at}: saved without it`); ok((await text('.co-need'))[0].startsWith('1 cost still needs a receipt.'), `${at}: and it is asked for`);

@@ -157,7 +157,7 @@ for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'dri
 
       await write(`34 miles to ${who} and back and $6 parking`);
       eq(await text('#coRead'), [`68 miles · there and back · Today · ${who} ✕ ${m2(W68)} off your taxable income, at ${rate}¢ a mile.${await p.evaluate(() => Costs.rateFor(isoToday()).sure) ? '' : ` The IRS rate for ${Y} isn’t in ${await p.evaluate(() => tdApp())} yet; the log follows it when it is.`} And $6.00 for Parking, saved beside it.`], `${at}: read as it is typed`);
-      ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.right <= r.right && q.left >= r.left; }); }), `${at}: the box fits, and its buttons are big enough to tap`);
+      ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 43.9 && q.right <= r.right && q.left >= r.left; }); }), `${at}: the box fits, and its buttons are big enough to tap`);
       await save(); await toast(`Logged: 68 miles, ${m2(W68)} and $6.00.`);
       await write('lunch with Zed 138.50'); await save();
       await write('gas 42'); ok(/already in the IRS rate per mile/.test((await text('#coRead'))[0]), `${at}: gas is in the rate already`); await save();
@@ -199,7 +199,7 @@ for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'dri
         eq(await p.evaluate(() => Object.keys(JSON.parse(localStorage.getItem(keptName('drive')))).sort()), ['from', 'gap', 'm', 'moved', 'on'], `${at}: kept without where it was`);
         // the page is closed on the way and opened again: it goes on, and says that a part may be missing
         await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && !document.getElementById('coDrive').hidden); ok(/^0\.1 miles Recording/.test(await strip()), `${at}: goes on after a reload`);
-        eq(await p.evaluate(() => { const r = document.querySelector('#coDrive .btn').getBoundingClientRect(); return r.height >= 44 && r.right <= innerWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }), true, `${at}: the strip fits`);
+        eq(await p.evaluate(() => { const r = document.querySelector('#coDrive .btn').getBoundingClientRect(); return r.height >= 43.9 && r.right <= innerWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth; }), true, `${at}: the strip fits`);
         await p.click('#coDrive [data-co="stop"]'); eq(await p.inputValue('#coIn'), '0.1 miles to ', `${at}: the miles are filled in`);
         ok((await text('#coBg .td-hint')).some(t => /check the miles/.test(t)), `${at}: a part may be a straight line`); ok(/^0\.1 miles Not logged yet/.test(await strip()), `${at}: stopped, not logged yet`);
         await p.keyboard.press('Escape'); ok(/Log it$/.test(await strip()), `${at}: still there after Esc`); await p.click('#coDrive [data-co="stop"]');

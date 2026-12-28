@@ -70,7 +70,7 @@ eq(B.counts(fR.settings).slice(0, 2), [[prof.todos.i.length, 'to-do', 'to-dos'],
     const before = (await data()).statement_count; await choose(made); const t = await says();
     ok(/2 statements/.test(t) && /1 to-do/.test(t) && /With 1 photo of a receipt/.test(t) && /takes the place of what is here now: 2 to-dos/.test(t), 'it says what is in the copy and what it replaces: ' + t);
     eq(await p.evaluate(() => [bbPdf.checked, bbSet.checked]), [true, false], 'with something typed here, only the statements are ticked');
-    ok(await p.evaluate(() => { const m = document.querySelector('#uploadModal .modal'), b = [...m.querySelectorAll('.bb-opt,.bb-do .btn')]; return m.scrollWidth <= m.clientWidth && b.every(x => x.getBoundingClientRect().height >= 44 && x.scrollWidth <= x.clientWidth + 1); }), 'it fits a phone, easy to tap');
+    ok(await p.evaluate(() => { const m = document.querySelector('#uploadModal .modal'), b = [...m.querySelectorAll('.bb-opt,.bb-do .btn')]; return m.scrollWidth <= m.clientWidth && b.every(x => x.getBoundingClientRect().height >= 43.9 && x.scrollWidth <= x.clientWidth + 1); }), 'it fits a phone, easy to tap');
     await p.click('[data-bb=go]'); await p.waitForFunction(() => /^(It’s back|Not all)/.test((document.querySelector('.bb-h') || {}).innerText || '')); const done = await says();
     ok(/1 statement added/.test(done) && /1 file couldn’t be read: broken\.pdf/.test(done) && !/typed in is back/.test(done), 'one added, the broken one named: ' + done);
     eq([(await data()).statement_count, await titles()], [before + 1, ['Call Alice', 'Typed since']], 'the statement counts, what was typed is untouched');

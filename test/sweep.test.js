@@ -180,7 +180,8 @@ async function openPage(browser, book, width, errors, scheme) {
       ok(await page.evaluate(() => typeof Chart === 'function'), `${at}: the vendored Chart.js loaded offline, under the CSP, with its integrity hash`);
       if (book === 'demo') {
         const off = await page.evaluate(async () => {
-          gotoView('overview'); await new Promise(r => setTimeout(r, 100));
+          gotoView('overview'); const drawn = () => Object.keys(Chart.instances).length > 0 && [...document.querySelectorAll('#view-overview canvas')].some(c => c.width > 0 && c.height > 0);
+          for (let k = 0; k < 100 && !drawn(); k++) await new Promise(r => setTimeout(r, 100));   // a busy computer takes longer than one tenth of a second
           const want = { Inter: [400, 500, 600, 700], 'Space Grotesk': [500, 600, 700], 'Roboto Mono': [400] }, loaded = [], missing = [];
           for (const [fam, ws] of Object.entries(want)) for (const w of ws) {
             const got = await document.fonts.load(`${w} 16px "${fam}"`);

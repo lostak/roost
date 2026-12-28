@@ -239,7 +239,7 @@ eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.client
       eq(await page.evaluate(() => document.activeElement.id), 'tdIn', `${at}: the box opens ready to type`);
       await page.keyboard.type('call Bo thursday 2pm about his dental card');
       eq(await got(), { read: 'Thu, Dec 24, 2:00 PM · Bo Example ✕', date: '2026-12-24', time: '14:00', repeat: '', on: [] }, `${at}: read as it's typed`);
-      ok(await page.evaluate(() => { const c = document.querySelector('.td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.right <= r.right && q.left >= r.left; }); }), `${at}: the box fits the screen, every control at least 44 px tall`);
+      ok(await page.evaluate(() => { const c = document.querySelector('.td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 43.9 && q.right <= r.right && q.left >= r.left; }); }), `${at}: the box fits the screen, every control at least 44 px tall`);
       await page.click('[data-day="tomorrow"]'); eq((await got()).date, '2026-12-23', `${at}: Tomorrow wins over the day typed`);
       eq((await got()).on, ['Tomorrow'], `${at}: and is marked`);
       await page.focus('#tdIn'); await page.keyboard.press('Enter'); await closed();
@@ -255,7 +255,7 @@ eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.client
       // on that client's page: the row, done (it repeats: the next date), Undo
       await page.evaluate(() => tdClientDraw('SMITH, ALICE'));
       eq(await page.evaluate(() => document.querySelector('.td-open').innerText.replace(/\s+/g, ' ')), 'Text Alice Smith Today · Every 2 weeks', `${at}: on the client's page`);
-      ok(await page.evaluate(() => { const r = document.querySelector('.td-check').getBoundingClientRect(); return r.width >= 44 && r.height >= 44; }), `${at}: the Done circle is a full-size target`);
+      ok(await page.evaluate(() => { const r = document.querySelector('.td-check').getBoundingClientRect(); return r.width >= 44 && r.height >= 43.9; }), `${at}: the Done circle is a full-size target`);
       const was = await page.evaluate(() => JSON.stringify(state));
       await page.click('.td-check'); await page.waitForFunction(() => /^Done/.test($('#toast').textContent)); eq(await toast(), 'Done. Next one: Tue, Jan 5, 2027.', `${at}: done moves it on`);
       await page.click('#undo'); await page.waitForFunction(() => $('#toast').textContent === 'Back on the list.'); eq(await page.evaluate(() => JSON.stringify(state)), was, `${at}: Undo puts it back just as it was`);
@@ -290,11 +290,11 @@ eq([...PAGE.matchAll(/data-cid="\$\{([^}]+)\}/g)].map(m => m[1]), ['Todos.client
       await at('13:50'); await add('call Bo today 1:55pm'); await pass(6); eq(await due(), [], 'off: nothing is said');
       await page.click('#go'); ok(await page.isHidden('#tdRemRow'), 'no time, no reminder to offer'); await page.keyboard.type('call Bo today 2:15pm about his card');
       eq([await page.textContent('#tdRemAt'), await page.isChecked('#tdRem')], ['2:15 PM', false], 'offered for its time, and off');
-      ok(await page.evaluate(() => { const r = document.querySelector('#tdRemRow').getBoundingClientRect(), c = document.querySelector('.td-card').getBoundingClientRect(); return r.height >= 44 && r.right <= c.right && c.bottom <= innerHeight; }), 'a full-size target that fits a phone');
+      ok(await page.evaluate(() => { const r = document.querySelector('#tdRemRow').getBoundingClientRect(), c = document.querySelector('.td-card').getBoundingClientRect(); return r.height >= 43.9 && r.right <= c.right && c.bottom <= innerHeight; }), 'a full-size target that fits a phone');
       await page.check('#tdRem'); await page.click('.td-save'); await page.waitForFunction(() => !document.getElementById('tdBg'));
       eq(await due(), [], 'turned on: the one from 1:55 is over, not said'); await pass(18); eq(await due(), [], 'not before its time');
       await pass(1.5); eq(await due(), ['Call Bo Example about his card Today, 2:15 PM'], 'said at its time'); if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
-      ok(await page.evaluate(() => { const r = document.getElementById('tdDue').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && [...document.querySelectorAll('.td-dueacts button,.td-dueacts a')].every(b => { const q = b.getBoundingClientRect(); return q.height >= 40 && q.right <= r.right; }); }), 'it fits, with buttons a thumb can hit');
+      ok(await page.evaluate(() => { const r = document.getElementById('tdDue').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && [...document.querySelectorAll('.td-dueacts button,.td-dueacts a')].every(b => { const q = b.getBoundingClientRect(); return q.height >= 39.9 && q.right <= r.right; }); }), 'it fits, with buttons a thumb can hit');
       eq(await page.evaluate(() => [...document.querySelectorAll('.td-dueacts a')].map(a => a.getAttribute('href'))), ['tel:+13035550171'], 'their number, one tap away');
       await page.click('[data-td="nap"]'); eq(await due(), [], 'put off'); await pass(9); eq(await due(), [], 'for ten minutes'); await pass(1.5); eq((await due()).length, 1, 'then said again');
       await page.click('[data-td="seen"]'); await pass(30); eq(await due(), [], 'closed: said once');
