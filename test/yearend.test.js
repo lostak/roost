@@ -228,7 +228,7 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
   ok(/\['\w+',\(\)=>renderYearEnd\(\)\],\n/.test(app), 'the report renders with the rest of the dashboard');
   ok(/<table id="yeQtrTable" class="mon-t mcards">/.test(ye) && /<table id="yeCarTable" class="mon-t mcards">/.test(ye), 'phone cards for the report tables');
   ok(/data-label="Net"/.test(fnSrc('renderYearEnd')) && /data-label="Net"/.test(fnSrc('renderYeCarriers')) && !/monSplit/.test(app), 'every figure on a card says what it is');
-  ok(/@media print\{#rangeBar\{display:none!important\}\}/.test(css) && /@media print\{#qualityBanner\{display:none!important\}\}/.test(css), 'printing leaves out the range bar and the quality banner');
+  ok(/@media print\{[^@]*@page[\s\S]{0,400}#rangeBar,[\s\S]{0,1200}?\{display:none!important\}/.test(css) && /@media print\{#qualityBanner\{display:none!important\}\}/.test(css), 'printing leaves out the range bar and the quality banner');
   ok(/body\.print-yearend \.ye-dp-go,/.test(css) && /body\.print-yearend \.est-mark,body\.print-yearend #yeCarMode,/.test(css), 'printing leaves out the link to Disputes and the buttons');
 }
 

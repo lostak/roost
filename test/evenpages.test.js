@@ -20,7 +20,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     return p;
   };
   const read = p => p.evaluate(async () => {
-    const out = { pages: 0, cards: 0, selects: 0, near: [], far: [], past: [], choice: [], notes: [], tiles: [], chips: [], holes: [], segs: [] }, pen = document.createElement('canvas').getContext('2d');
+    const out = { pages: 0, cards: 0, selects: 0, near: [], far: [], past: [], choice: [], notes: [], tiles: [], chips: [], holes: [], segs: [], tight: [] }, pen = document.createElement('canvas').getContext('2d');
     const settle = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 40)))), name = e => e.id ? '#' + e.id : (e.querySelector('h3') || e).textContent.trim().slice(0, 30);
     for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) {
       gotoView(v); await settle(); out.pages++;
@@ -42,6 +42,8 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
         for (const t of tiles) rows.set(Math.round(t.r.top), [...(rows.get(Math.round(t.r.top)) || []), t]);
         for (const row of rows.values()) { const mid = row.filter(t => t.v).map(t => { const q = t.v.getBoundingClientRect(); return q.top + q.height / 2; }); if (mid.length > 1 && Math.max(...mid) - Math.min(...mid) > 3) out.tiles.push(`${v}: ${row.map(t => t.r && t.v.textContent.trim()).join(' | ')}`); }
         const last = [...rows.values()].pop(), end = Math.max(...last.map(t => t.r.right)); if ((innerWidth < 641 || last.length === 1 && rows.size > 1) && K.getBoundingClientRect().right - end > 20) out.holes.push(`${v}: ${last[0].v && last[0].v.textContent}`); }
+      // and a figure has a little room to spare: another phone draws it a hair wider, and it went to a second line
+      for (const e of V.querySelectorAll('.kpis .val')) { if (!e.offsetWidth || !/^[-\u2212+$]*[\d,.]+[%\w]?$/.test(e.textContent.trim())) continue; const g = document.createRange(); g.selectNodeContents(e); if (g.getBoundingClientRect().width > e.clientWidth - 2) out.tight.push(`${v}: ${e.textContent.trim()}`); }
       // a tag is shown whole or left out, never a piece of it
       for (const T of V.querySelectorAll('.sw-tags')) { if (!T.offsetWidth) continue; const q = T.getBoundingClientRect(); for (const c of T.children) { const r = c.getBoundingClientRect(); if (r.top < q.bottom - 1 && (r.right > q.right + 1 || r.bottom > q.bottom + 1)) out.chips.push(`${v}: ${c.textContent}`); } }
       // a row of buttons that takes two lines on a phone fills both
@@ -57,7 +59,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       ok(r.pages > 40 && r.cards > 150 && r.selects > 10, `${at}: every page was read (${r.pages} pages, ${r.cards} cards, ${r.selects} choice boxes)`);
       eq(r.near, [], `${at}: no two cards touch`); eq(r.far, [], `${at}: no two cards stand twice as far apart as the rest`); if (at === '1280 px' || at === '390 px') eq(r.past, [], `${at}: every table stays inside its card's padding`);
       eq(r.choice, [], `${at}: every choice box shows its whole choice`); eq(r.notes, [], `${at}: notes are smaller than what they explain`);
-      eq(r.tiles, [], `${at}: the figures of one row of tiles line up`); eq(r.holes, [], `${at}: no empty place beside the last tile`);
+      eq(r.tiles, [], `${at}: the figures of one row of tiles line up`); eq(r.holes, [], `${at}: no empty place beside the last tile`); eq(r.tight, [], `${at}: every figure has room in its tile`);
       eq(r.chips, [], `${at}: every tag is whole`); eq(r.segs, [], `${at}: a row of buttons that wraps fills its lines`);
     }
 

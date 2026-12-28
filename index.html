@@ -146,7 +146,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .kpi .label{font-size:13px;color:var(--on-surface-var);font-weight:500}
 .kpi .val{font-size:30px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
 .kpi .val.val-long{font-size:20px;line-height:37px} /* words: smaller, on the line the figures beside them stand on */
-@media(max-width:640px){.kpis .kpi .val.val-long{font-size:15px;line-height:27px}}
+@media(max-width:640px){.kpis .kpi .val.val-long{font-size:15px;line-height:27px} .kpis .kpi .val.val-big{font-size:19px;line-height:27px}} /* a six-figure sum with its cents */
 .kpi .sub{font-size:12px;color:var(--on-surface-var);margin-top:6px}
 .kpi .delta{font-size:12px;font-weight:600;margin-top:4px;display:inline-flex;align-items:center;gap:4px}
 .kpi.accent{background:var(--primary-container);color:var(--on-primary-container)}
@@ -2337,20 +2337,24 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
   .rangebar .sel{flex:1 1 0;min-width:0}
   .rangebar .rb-note{display:none}
 }
-@media print{#rangeBar{display:none!important}}
-/* Print / Save as PDF, from any page (the browser's Print, or a page's Print / PDF button): only the page you're on,
-   on white paper whatever the theme, without the app bar, the menu or the buttons; cards and table rows aren't cut
-   across two pages and a table's header repeats on each page. The same rules as HiStak's (app.css). */
+/* ==== paper: begin (the same in Roost and HiStak; the parity golden and test/paper.test.js hold it) ====
+   Print / Save as PDF, from any page (the browser's Print, or a page's Print / PDF button): only the page you're on,
+   in the light colors whatever the theme, without the app bar, the menu or the buttons. Rows and charts aren't cut
+   across two pages, a long card may be, and a table's header repeats on each page. Nothing ends in "…": papWrap()
+   marks the lines a screen cuts. */
 @media print{
   @page{margin:12mm 11mm}
   html,body{background:#fff!important;color:#111!important;color-scheme:light;transition:none!important}
   .appbar,#nav,#navBackdrop,#aurora,#rangeBar,#settingsBanner,#unreadBanner,#qualityBanner,#visitBanner,#srcChip,#toTop,#loading,#cmdkOv,.modal-overlay,.fu-toast,
-  .chart-dl,.mon-acts,.mon-lede,.view.active .seg,.view.active button,.view.active .btn,.view.active form,.view.active .tabletools,
-  .view.active .searchbox,.view.active [id$="MoreBar"],.view.active .rd-date,.view.active:has(.mon-print-head) .mon-head{display:none!important}
+  .chart-dl,.mon-acts,.mon-lede,.view.active .seg,.view.active button:not(.nc-open,.ls-card,.ls-start),.view.active .btn,.view.active form:not(#plForm),.view.active .tabletools,
+  .view.active .searchbox,.view.active .lbl-inline:has(+.seg),.view.active .rd-date,.view.active:has(.mon-print-head) .mon-head{display:none!important}
   .layout{display:block!important}
   .main{margin:0!important;padding:0!important;max-width:none!important;overflow:visible!important}
   .view.active{display:block!important;animation:none!important}
-  .view.active *{color:#111!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;
+  /* an element with nothing in it is a bar, a dot or a legend's swatch: its color is the information */
+  .view.active{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .view.active :not(:empty){background:transparent!important}
+  .view.active *{color:#111!important;box-shadow:none!important;text-shadow:none!important;
     backdrop-filter:none!important;-webkit-text-fill-color:currentColor!important;animation:none!important;transition:none!important}
   .view.active .neg{color:#a4161a!important}
   .view.active .pos{color:#1b5e20!important}
@@ -2359,25 +2363,46 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
   .view.active .mon-print-head b{display:block;font-size:20px}
   .view.active .mon-print-head span{font-size:12.5px}
   .view.active h2,.view.active h3{break-after:avoid}
-  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .rd-row,.view.active .t6-row,.view.active .rv-row,.view.active .pq-row,.view.active .mon-note,.view.active .banner{break-inside:avoid;border:1px solid #bbb!important}
+  .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .mon-note,.view.active .banner{border:1px solid #bbb!important}
+  .view.active :is(.kpi,.sc-card,.mon-note,.banner,.chart-wrap,li,.chg-row,.card:has(canvas):not(:has(table,li))){break-inside:avoid}
+  .view.active :is(.rd-row,.t6-row,.rv-row,.pq-row){border:0!important;border-top:1px solid #ccc!important;border-radius:0!important}
+  .view.active *{grid-auto-rows:auto!important}
   .view.active .card{margin-bottom:12px!important}
   .view.active .kpis{gap:8px!important}
   .view.active .grid2{gap:12px!important}
   .view.active .mon-note{border-left:3px solid #888!important}
   .view.active .chip,.view.active .sc-grade,.view.active [class*="badge"],.view.active [class*="pill"]{border:1px solid #888!important}
-  .view.active input,.view.active select{border:none!important;padding:0!important;appearance:none;-webkit-appearance:none;font-weight:600}
+  .view.active :is(input,select,textarea){background:transparent!important;border:none!important;padding:0!important;appearance:none;-webkit-appearance:none;font-weight:600}
   .view.active .tablecard{overflow:visible!important}
   .view.active table{min-width:0!important;width:100%!important}
   .view.active thead{display:table-header-group}
   .view.active tr{break-inside:avoid}
   .view.active table{font-size:11.5px}
   .view.active th,.view.active td{border-color:#ccc!important;white-space:normal!important;padding:6px 5px!important}
-  .view.active canvas{max-width:100%!important}
+  .view.active canvas{display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%!important;max-height:90mm!important}
+  .view.active .chart-wrap{height:auto!important;min-height:0!important}
+  .view.active svg text{fill:#111!important}
+  .view.active ::placeholder{color:transparent!important}
+  .view.active .pl-pay:not([open]){display:none}
+  .view.active .pc-grid{min-width:0;grid-template-columns:minmax(92px,1.7fr) repeat(14,minmax(0,1fr)) minmax(50px,1fr);font-size:9.5px}
+  .view.active .pc-grid :is(.pc-c,.pc-usual,.pc-head>div,.pc-head small,.pc-name small){font-size:9.5px}
+  .view.active .pc-row>div{padding:4px 1px}
+  .view.active .pc-row>.pc-name{font-size:11px;padding-right:6px}
+  .view.active .pc-scroll,.view.active :is(.rt-chips,.sw-tags){overflow:visible!important}
+  .view.active table :is(.rt-chips,.sw-tags){flex-wrap:wrap!important}
+  .view.active table:has(th:nth-child(9)),.view.active table:has(th:nth-child(9)) *{font-size:9.5px!important}
+  .view.active table:has(th:nth-child(9)) :is(th,td){padding:5px 3px!important}
+  .view.active td *{white-space:normal!important}
+  .view.active td .chip:has(+.chip)::after{content:"\20\b7"}
+  .view.active td .chip{border:0!important;padding:0!important;white-space:normal!important}
+  .view.active .pap-wrap{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:none!important;line-clamp:none!important;height:auto!important;max-height:none!important}
+  .view.active .pap-grow{height:auto!important;max-height:none!important}
+  .view.active .chg-row.extra{display:flex!important}
+  .view.active[data-paper]:not(:has(.mon-print-head))::before{content:attr(data-paper);display:block;margin:0 0 6px;font-size:12.5px;color:#111}
   .view.active .sc-track{border:1px solid #999!important}
-  .view.active .sc-fill{background:#555!important}
-  .view.active .sc-fill,.view.active .sc-notes li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .view.active .sc-links,.view.active .ye-dp-go,.view.active .rv-tools,.view.active #rvScriptCard,.view.active #pqQuickCard,.view.active .pq-tools,.view.active #pqFormCard{display:none!important}
 }
+/* ==== paper: end ==== */
 .spinner{width:36px;height:36px;border:4px solid var(--outline-var);border-top-color:var(--primary);
   border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -3336,7 +3361,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 @media print{.fulltext{display:none}}
 /* ==== consistent row heights: end ==== */
 /* ==== tables fit their card: begin (the same block in Roost's index.html and HiStak's app.css; test/fittables.test.js) ==== */
-@media screen and (min-width:641px){
+@media print,(min-width:641px){
   .view table.l2 > * > tr:not(.tot) > :is(th,td):nth-child(2){text-align:left}
   .view table.l3 > * > tr:not(.tot) > :is(th,td):nth-child(3){text-align:left}
   .view table.l4 > * > tr:not(.tot) > :is(th,td):nth-child(4){text-align:left}
@@ -3350,6 +3375,8 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.l12 > * > tr:not(.tot) > :is(th,td):nth-child(12){text-align:left}
   .view table.l13 > * > tr:not(.tot) > :is(th,td):nth-child(13){text-align:left}
   .view table.l14 > * > tr:not(.tot) > :is(th,td):nth-child(14){text-align:left}
+}
+@media screen and (min-width:641px){
   .view table.rt-t tbody td.rt-y{max-width:none!important}
   .view table.rt-t .rt-yrs{grid-template-columns:50px max-content}
   .view table.rt-t .rt-chips>*{padding-left:6px;padding-right:6px}   /* every year's rate shows, the newest most of all */
@@ -3615,7 +3642,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <h2 style="margin:6px 0 6px;font-size:28px">Welcome to Roost</h2>
             <p class="hint" style="max-width:52ch;margin:0 auto 22px;font-size:15px">Add your commission-statement PDFs and Roost turns them into a live picture of your book &mdash; income over time, residuals, retention, goals, and taxes. Your files never need a special name.</p>
             <button class="btn" onclick="openUpload()"><span>&#8613;</span> Add your first statement</button>
-            <p class="hint" style="margin:12px 0 0">or drop PDFs into your Statements folder and click Refresh</p>
+            <p class="hint" style="margin:12px 0 0" data-touch="one PDF, or a whole year of them at once">or drop PDFs into your Statements folder and click Refresh</p>
           </div>
           <div class="feats">
             <div class="card" style="padding:18px"><div style="font-size:24px">&#128200;</div><div class="feat-t">Income over time</div><div class="feat-d">New business vs. recurring residual &mdash; by week, month, quarter, or year.</div></div>
@@ -6295,9 +6322,11 @@ function render(){
   const empty=!d.statement_count;
   if($('#firstRun'))$('#firstRun').style.display=empty?'block':'none';
   if($('#nav'))$('#nav').style.display=empty?'none':'';
+  if($('#navToggle'))$('#navToggle').style.display=empty?'none':'';   // the menu is hidden too: a button for it did nothing
   if($('#rangeBar'))$('#rangeBar').style.display=(empty||!DATA_MIN)?'none':'flex';
   document.querySelectorAll('#content .view, .layout .main > .view').forEach(v=>{v.style.display=empty?'none':'';});
-  if(empty)return;
+  if(empty){ _wasEmpty=true; return; }
+  firstBook();
   syncGrainSegs();
   renderDigest();
   renderChanges();
@@ -6631,8 +6660,8 @@ window.addEventListener('scroll',fullTextClose,{passive:true});
 const FIT_MIN=96;   // a column of words keeps at least this many px, or its heading's width if that is wider
 const FIT_FIGURE=/^[\s$\d.,%+\-−–—→#/x()]*$/i;
 // words start at the left edge of their column, under a heading that does too; figures line up on the right
-function wordsLeft(t){
-  if(!t.tHead||!t.tBodies[0]||matchMedia('(max-width:640px)').matches) return;
+function wordsLeft(t,paper){
+  if(!t.tHead||!t.tBodies[0]||!paper&&matchMedia('(max-width:640px)').matches) return;
   const H=[...t.tHead.rows[0].cells], rows=[...t.tBodies[0].rows].filter(r=>r.cells.length===H.length).slice(0,40);
   H.slice(0,14).forEach((h,i)=>{ if(!i) return;
     const cells=rows.map(r=>r.cells[i]), said=cells.map(c=>c.innerText.trim()).filter(Boolean);
@@ -8238,7 +8267,11 @@ function renderTour(){
 function shortBlurb(html,max=120){ const t=String(html||'').replace(/<[^>]*>/g,'').replace(/\s+/g,' ').trim();
   if(t.length<=max) return t; const m=t.match(/^.{30,}?[.!?](?=\s|$)/); if(m&&m[0].length<=max) return m[0];
   const cut=t.slice(0,max); return cut.slice(0,cut.lastIndexOf(' ')>40?cut.lastIndexOf(' '):max).replace(/[\s,;:—–-]+$/,'')+'…'; }
-function maybeFirstRunTour(){ let seen=false; try{seen=!!localStorage.getItem('roost.tourSeen');}catch(e){} if(!seen) setTimeout(startTour,600); }
+// The tour opens by itself once, when there is something to show: with no statements yet the menu and the pages it walks
+// through are hidden, so it waits for the first ones (firstBook, from render() and from closing the Upload box).
+let _wasEmpty=false;
+function maybeFirstRunTour(){ let seen=false; try{seen=!!localStorage.getItem('roost.tourSeen');}catch(e){} if(!seen&&DATA&&DATA.statement_count) setTimeout(startTour,600); }
+function firstBook(){ if(!_wasEmpty||!DATA||!DATA.statement_count||$('#uploadModal').classList.contains('open')) return; _wasEmpty=false; maybeFirstRunTour(); }
 
 // ================= CONTACT / FEEDBACK =================
 // Developer messaging (Roost, local). Entering the password turns on "dev mode": every Contact
@@ -10255,7 +10288,7 @@ function renderMonthSummary(key){
     ['New business',fmt(T.advances),'up-front commissions',''],
     ['Residual',fmt(T.residual+T.bonus),T.bonus?`renewals, with ${fmt0(T.bonus)} of bonuses`:'renewals',''],
     ['Year to date',fmt(Y.net),`net paid, ${monYtdLabel(m)}`,''],
-  ].map(k=>`<div class="card kpi${k[3]}"><div class="label">${k[0]}</div><div class="val">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
+  ].map(k=>`<div class="card kpi${k[3]}"><div class="label">${k[0]}</div><div class="val${k[1].length>10?' val-big':''}">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
   const parts=monParts(m), c=v=>`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`;
   $('#monSumTable').innerHTML=`<thead><tr><th></th><th class="num">${esc(m.label)}</th><th class="num">Year to date</th></tr></thead><tbody>`
     +parts.map(([k,l])=>`<tr><td>${esc(l)}</td>${c(T[k])}${c(Y[k])}</tr>`).join('')
@@ -14085,7 +14118,7 @@ function renderApps(){
   $('#apMonWhen').textContent=D.as_of?`as of your statement of ${fmtDate(D.as_of)}`:'';
   $('#apCsvBtn').disabled=!rows.length;
   const ph=document.querySelector('#view-apps .mon-print-head b'); if(ph) ph.textContent=`Applications: ${AP_TITLE[_apShow]}`;
-  $('#apPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+  $('#apPrintSub').textContent=`printed ${fmtDate(isoToday())}`;
   if(_apEdit&&!$('#apFormCard').hidden&&!apItem(D,_apEdit)) apCloseForm();
 }
 function apPick(k){ _apShow=AP_SEG[k]?k:'chase'; _apAll=false; renderApps(); }
@@ -14744,7 +14777,7 @@ function renderTouch(){
   tcFillTpl(D);
   $('#tcCsvBtn').disabled=!rows.length;
   const ph=document.querySelector('#view-touch .mon-print-head b'); if(ph) ph.textContent=`Keep in touch: ${TC_TITLE[_tcShow]}${_tcShow==='soon'?` (next ${_tcWin} days)`:''}`;
-  $('#tcPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+  $('#tcPrintSub').textContent=`printed ${fmtDate(isoToday())}`;
   if(_tcEdit&&!$('#tcFormCard').hidden&&!tcClient(D,_tcEdit)){ _tcBack=null; tcCloseForm(); }
 }
 function tcPick(k){ _tcShow=TC_SEG[k]?k:'soon'; _tcAll=false; renderTouch(); }
@@ -14906,7 +14939,7 @@ function renderAgenda(){
   $('#agStrip').innerHTML=agStripHtml(D,rows,AG_STRIP_DAYS,false);
   const order=(D.order||[]).filter(k=>(D.by_kind||{})[k]);
   $('#agKinds').innerHTML=order.map(k=>`<button type="button" class="ag-kchip ag-k-${esc(k)}" data-kind="${esc(k)}" aria-pressed="${off.has(k)?'false':'true'}"><span class="ag-dot" aria-hidden="true"></span>${esc((D.kinds||{})[k]||k)} <small>${D.by_kind[k]}</small></button>`).join('');
-  const sub=$('#agPrintSub'); if(sub) sub.textContent=` · ${fmtDate(D.today)} to ${fmtDate(D.to)}`;
+  const sub=$('#agPrintSub'); if(sub) sub.textContent=`${fmtDate(D.today)} to ${fmtDate(D.to)}`;
   const body=$('#agBody');
   if(!all.length){ body.innerHTML='<p class="ag-empty">Nothing dated in the next '+(D.ahead||60)+' days yet. Add a to-do, book a review, set a prospect&rsquo;s next step or add birthdays, and they show up here by day.</p>'; $('#agMoreBar').hidden=true; return; }
   if(!rows.length){ body.innerHTML='<p class="ag-empty">Nothing to show with these filters. Turn a kind back on above, or show everything.</p>'; $('#agMoreBar').hidden=true; return; }
@@ -15456,7 +15489,7 @@ let _uploadPrevFocus=null;
 function openUpload(){ $('#uploadResults').innerHTML=''; $('#dzShare').hidden=!(window.RoostAndroidInfo&&RoostAndroidInfo.statements); const m=$('#uploadModal'); _uploadPrevFocus=document.activeElement; m.classList.add('open');
   const x=m.querySelector('.modal-x'); if(x)setTimeout(()=>x.focus(),20); }
 function closeUpload(){ $('#uploadModal').classList.remove('open');
-  if(_uploadPrevFocus&&_uploadPrevFocus.focus){try{_uploadPrevFocus.focus();}catch(e){}} _uploadPrevFocus=null; }
+  if(_uploadPrevFocus&&_uploadPrevFocus.focus){try{_uploadPrevFocus.focus();}catch(e){}} _uploadPrevFocus=null; firstBook(); }
 // Keep Tab focus inside an open dialog.
 function trapFocus(container,e){ if(e.key!=='Tab'||!container)return;
   const f=[...container.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
@@ -17298,7 +17331,7 @@ function renderNewClients(){
   box.innerHTML=shown.length?shown.map(_ncShow==='past'?ncPastHtml:ncRowHtml).join(''):`<li class="nc-none">${none}</li>`;
   $('#ncMoreBar').hidden=shown.length===rows.length; $('#ncMoreBtn').textContent=`Show all ${rows.length}`;
   $('#ncCsvBtn').disabled=!D.people.length;
-  $('#ncPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+  $('#ncPrintSub').textContent=`printed ${fmtDate(isoToday())}`;
   cmSyncStart();
 }
 // ---- a client's page: one line while they're new ----
@@ -17490,7 +17523,7 @@ function renderLists(){
   $('#lsBack').hidden=!l; $('#lsNewBtn').hidden=!!l; $('#lsPrintBtn').hidden=$('#lsCsvBtn').hidden=!l;
   $('#lsLede').hidden=!!l;
   const i=document.getElementById('lsFind'); if(i){ i.value=_lsQ; if(f!=null){ i.focus({preventScroll:true}); i.setSelectionRange(f,f); } }
-  $('#lsPrintSub').textContent=l?` · ${l.n} · printed ${fmtDate(isoToday())}`:'';
+  $('#lsPrintSub').textContent=l?`${l.n} · printed ${fmtDate(isoToday())}`:'';
   cmSyncStart();
 }
 function lsShowList(id){ _lsId=id; _lsShow='call'; _lsQ=''; _lsAll=false; renderLists(); const v=$('#view-lists'); if(v&&v.scrollIntoView) window.scrollTo(0,0); }
@@ -17739,7 +17772,7 @@ function renderSoa(){
   box.innerHTML=shown.length?shown.map(soRowHtml).join(''):`<li class="so-none">${D.items.length?'No one by that name.':'None on file yet. Log one when a client signs, and you&rsquo;ll see here when it runs out.'}</li>`;
   $('#soMoreBar').hidden=shown.length===rows.length; $('#soMoreBtn').textContent=`Show all ${rows.length}`;
   $('#soCsvBtn').disabled=!D.items.length;
-  $('#soPrintSub').textContent=` · printed ${fmtDate(isoToday())}`;
+  $('#soPrintSub').textContent=`printed ${fmtDate(isoToday())}`;
 }
 // ---- a client's page: one line under their to-dos ----
 let _soClient=null;
@@ -17956,6 +17989,47 @@ function npTap(v){
   _npShown=npFresh(); npRender();
 })();
 // ================= NAV PINS end =================
+
+// ================= PAPER =================
+// A page printed or saved as a PDF, by its own button or the browser's Print: the whole list rather than its first rows,
+// charts and swatches in the light theme's colors (paper is white), and no line cut short. The styles are the "paper"
+// block. Runs after the pages' own beforeprint steps. The same in Roost and HiStak (test/paper.test.js, the parity golden).
+const PAP_MORE='.chk-more,.ref-more,[data-act="more"],[data-nc="more"],[data-ls="more"],[data-so="more"]', PAP_ROWS=300;
+let _papDark=false;
+function papCharts(v){ v.querySelectorAll('canvas').forEach(c=>{ const ch=window.Chart&&Chart.getChart&&Chart.getChart(c); if(ch){ ch.stop(); ch.update('none'); } }); }
+function papTheme(v,dark){
+  document.body.classList.toggle('dark',dark); themeColors();
+  if(v&&v.querySelector('canvas')&&DATA.statement_count) VIEW_STEPS.filter(s=>s[0]===v.id.slice(5)).forEach(viewStep);
+}
+function papTable(id){
+  if(id==='policies'&&polLimit<PAP_ROWS){ polLimit=PAP_ROWS; renderPolicies(DATA.all_years); }
+  if(id==='clients'&&cliLimit<PAP_ROWS){ cliLimit=PAP_ROWS; renderClients(); }
+  if(id==='downline'&&dlLimit<PAP_ROWS){ dlLimit=PAP_ROWS; renderDownline(); }
+  if(id==='convention'&&convLimit<PAP_ROWS){ convLimit=PAP_ROWS; renderConvention(); }
+}
+function papWrap(v){
+  const cut=[...v.querySelectorAll('*')].filter(e=>{ const s=getComputedStyle(e); return s.textOverflow==='ellipsis'||(s.webkitLineClamp||'none')!=='none'; });
+  cut.forEach(e=>{
+    e.classList.add('pap-wrap');
+    for(let r=e.parentElement;r&&r!==v&&!r.matches('.card,ul,ol,table');r=r.parentElement){ r.classList.add('pap-grow'); if(r.matches('li,tr')) break; }
+  });
+}
+window.addEventListener('beforeprint',()=>{
+  const v=document.querySelector('.view.active'); if(!v||!DATA) return;
+  papTable(v.id.slice(5));
+  for(let i=0;i<20;i++){ const b=[...v.querySelectorAll(PAP_MORE)].find(x=>x.offsetParent&&!x.dataset.pap); if(!b) break; b.dataset.pap='1'; b.click(); }
+  const last=DATA.maturity&&DATA.maturity.last_date;
+  v.dataset.paper=(last?`From your statements through ${fmtDate(last)} \u00b7 `:'')+`printed ${fmtDate(isoToday())}`;
+  if(document.body.classList.contains('dark')){ _papDark=true; papTheme(v,false); }
+  v.querySelectorAll('table').forEach(t=>wordsLeft(t,true));
+  papCharts(v); papWrap(v);
+});
+window.addEventListener('afterprint',()=>{
+  document.querySelectorAll('.pap-wrap,.pap-grow').forEach(e=>e.classList.remove('pap-wrap','pap-grow'));
+  document.querySelectorAll('[data-pap]').forEach(e=>{ delete e.dataset.pap; });
+  if(_papDark){ _papDark=false; papTheme(document.querySelector('.view.active'),true); }
+});
+// ================= PAPER end =================
 
 loadData().then(()=>{applyRoute();maybeFirstRunTour();}).catch(()=>maybeFirstRunTour());
 </script>
