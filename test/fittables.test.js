@@ -43,6 +43,12 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     const [L, D, P] = await Promise.all([laptop, desk, phone].map(read));
     ok(L.tables > 40 && L.fitted > 5, `the laptop's tables were read, and some needed fitting (${L.tables}, ${L.fitted})`);
     for (const [name, r] of [['1280 px', L], ['1440 px', D]]) { eq(r.wide, [], `${name}: every table fits its card`); eq(r.cut, [], `${name}: no figure is cut`); eq(r.head, [], `${name}: a heading stands over its words`); }
+    // a tablet, and half of a big screen: amounts in Largest clawbacks and the newest rates ran off the card here
+    await Promise.all([768, 820, 960, 1024].map(async w => { const p = await open(w), r = await read(p); eq(r.wide, [], `${w} px: every table fits its card`); eq(r.cut, [], `${w} px: no figure is cut`); eq(r.head, [], `${w} px: a heading stands over its words`);
+      const y = await p.evaluate(async () => { gotoView('rates'); await new Promise(r => setTimeout(r, 400)); const g = [...document.querySelectorAll('#rtTable .rt-yrs .rt-chips')];
+        const bad = g.filter(c => { const k = [...c.children], e = k[k.length - 1]; return !e.offsetWidth || e.getBoundingClientRect().right > c.closest('.tablecard').getBoundingClientRect().right || k.some(x => !x.offsetWidth) && !k.every(x => c.title.includes(x.textContent.trim())); });
+        const days = [...document.querySelectorAll('#convPolTable td:first-child')].filter(c => c.scrollWidth > c.clientWidth + 1).length; return { n: g.length, bad: bad.length, days }; });
+      ok(y.n > 5 && !y.bad && !y.days, `${w} px: the newest year of every rate shows, and an older one left out is still said (${JSON.stringify(y)})`); await p.context().close(); }));
     eq(P.fitted, 0, 'a phone has cards, nothing to fit'); eq(P.cut, [], 'a phone: no figure is cut');
 
     // the phone's own text size turned up (Android's Largest was 130% and is now 200%): cards go two across, small tables get closer, and every figure still shows whole

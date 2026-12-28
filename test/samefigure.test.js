@@ -70,6 +70,12 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     { const a = await said('how much am i owed'); ok(new RegExp('\\$' + whole(a.value).toLocaleString('en-US') + '\\b|' + a.value.toLocaleString('en-US')).test(await text('check')), 'what is missing or short'); }
     { const a = await said('how many reviews are left'); ok((await text('reviews')).includes(a.head + ' to go'), 'reviews left'); }
     { const a = await said('how many active policies do i have'); ok((await text('value')).includes(a.value.toLocaleString('en-US')), 'policies in force: ' + a.value); }
+    { const a = await said('am i too dependent on one carrier'); ok((await text('scorecard')).includes(a.head), `the biggest carrier's share: ${a.head}`); }
+    { const a = await said('am i being underpaid'); ok(a.value > 0 && (await text('rates')).includes('$' + whole(a.value).toLocaleString('en-US')), `under the usual rate: ${a.head}`); }
+    { const a = await said("what's my commission rate at mutual of omaha"); ok((await text('rates')).includes(a.head), `a carrier's rate: ${a.head}`); }
+    { const a = await said("who hasn't heard from me"); ok(a.value === data.touch.totals.quiet && (await text('touch')).includes(String(a.value)), `nothing in a year: ${a.value}`); }
+    { const a = await said('what were my 1099 totals'); eq(whole(a.value), whole(data.tax_years.years.find(z => z.year === data.tax_years.default_year).by_carrier.reduce((t, c) => t + c.net, 0)), 'the 1099s add up to the carriers on Year-End'); ok((await text('yearend')).includes(a.rows[0].v), `a carrier's line there: ${a.rows[0].v}`); }
+    { const a = await said('how did aep go'); ok((await text('season')).includes(a.value.toLocaleString('en-US')), `AEP: ${a.head}`); }
 
     // Book value's what-if
     const drag = (id, v) => p.evaluate(([id, v]) => { gotoView('value'); const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); return +e.value; }, [id, v]);

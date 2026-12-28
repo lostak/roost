@@ -3431,13 +3431,24 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.l13 > * > tr:not(.tot) > :is(th,td):nth-child(13){text-align:left}
   .view table.l14 > * > tr:not(.tot) > :is(th,td):nth-child(14){text-align:left}
 }
+/* two cards side by side need the room for a table of six columns; before that they stand one under the other */
+@media (max-width:1200px){.grid2:has(.tablecard thead th:nth-child(6)){grid-template-columns:minmax(0,1fr)}}
+/* A small tablet standing up: the page's own edges are narrower, so a ten-column table has the room. */
+@media screen and (min-width:641px) and (max-width:820px){.main{padding-left:12px;padding-right:12px} .view .tablecard{padding-left:14px;padding-right:14px}}
 @media screen and (min-width:641px){
   .view table.rt-t tbody td.rt-y{max-width:none!important}
   .view table.rt-t .rt-yrs{grid-template-columns:50px max-content}
   .view table.rt-t .rt-chips>*{padding-left:6px;padding-right:6px}   /* every year's rate shows, the newest most of all */
+  .view table.rt-t .rt-chips>.rt-old{display:none}
   .view table.fit{min-width:0;width:100%}
+  .view table.fit tbody td>.chip{max-width:100%}
   .view table.fit :is(th,td){padding-left:6px;padding-right:6px}
   .view table.fit.fit2.fit2.fit2 :is(th,td){padding-left:4px;padding-right:4px;font-size:12px}
+  .view table.fit.fit3.fit3.fit3.fit3 :is(th,td){padding-left:3px;padding-right:3px;font-size:11.5px;letter-spacing:-.25px}
+  .view table.rt-t.fit2 tbody td.rt-c{min-width:116px}
+  .view table.rt-t.fit2 tbody td.rt-y{min-width:0}
+  .view table.rt-t.fit3 .rt-v{font-size:14px}
+  .view #dlAgentTable.fit3.fit3.fit3 :is(th,td){padding-left:2px;padding-right:2px}
   .view table.fit.fit2.fit2.fit2 thead th{white-space:normal;vertical-align:bottom}
   .view table.fit tbody td:nth-child(1){max-width:var(--c1,30em)}
   .view table.fit tbody td:nth-child(2){max-width:var(--c2,30em)}
@@ -6804,8 +6815,8 @@ window.addEventListener('scroll',fullTextClose,{passive:true});
 // On a laptop a wide table ran past the edge of its card, and its last columns (an Exclude box, what to offer next) could
 // only be reached by scrolling the table sideways. A table that doesn't fit gets closer cells first, then headings on two
 // lines; if it still doesn't, its longest columns of words are cut with an ellipsis (hover or tap shows the rest) until it does. Figures are never cut.
-const FIT_MIN=96;   // a column of words keeps at least this many px, or its heading's width if that is wider
-const FIT_FIGURE=/^[\s$\d.,%+\-−–—→#/x()]*$/i;
+const FIT_MIN=96, FIT_LEAST=64;   // a column of words keeps at least this many px, or its heading's width if that is wider; the second is for half a window
+const FIT_FIGURE=/^[\s$\d.,%+\-−–—→#/x()]*$/i, FIT_DAY=/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/;
 // words start at the left edge of their column, under a heading that does too; figures line up on the right
 function wordsLeft(t,paper){
   if(!t.tHead||!t.tBodies[0]||!paper&&matchMedia('(max-width:640px)').matches) return;
@@ -6819,7 +6830,8 @@ function fitTable(t){
   if(!box||box.classList.contains('view')||!box.clientWidth||!t.offsetWidth) return;
   const pad=parseFloat(getComputedStyle(box).paddingRight)||0, phone=matchMedia('(max-width:640px)').matches;
   const over=()=>Math.max(box.scrollWidth-box.clientWidth,t.getBoundingClientRect().right+box.scrollLeft-(box.getBoundingClientRect().left+box.clientLeft+box.clientWidth-pad));   // the card's padding stays free too
-  if(t.classList.contains('fit')){ t.classList.remove('fit','fit2'); for(let i=1;i<=14;i++) t.style.removeProperty('--c'+i); }
+  t.querySelectorAll('.rt-old').forEach(e=>e.classList.remove('rt-old'));
+  if(t.classList.contains('fit')){ t.classList.remove('fit','fit2','fit3'); for(let i=1;i<=14;i++) t.style.removeProperty('--c'+i); }
   if(phone||over()<=1||!t.tHead||!t.tBodies[0]) return;
   t.classList.add('fit'); if(over()<=1) return;
   t.classList.add('fit2'); if(over()<=1) return;
@@ -6827,16 +6839,18 @@ function fitTable(t){
   [...t.tHead.rows[0].cells].slice(0,14).forEach((h,i)=>{
     const cells=rows.map(r=>r.cells[i]), said=cells.map(c=>c.innerText.trim()).filter(Boolean);
     if(!said.length||cells.some(c=>c.querySelector('button,input,select,svg,canvas,.sw-tags,.rt-chips'))) return;
-    if(said.filter(s=>FIT_FIGURE.test(s)).length>said.length/2) return;   // figures
+    if(said.filter(s=>FIT_FIGURE.test(s)||FIT_DAY.test(s)).length>said.length/2) return;   // figures, and days: "Aug 5, 2…" says nothing
     const w=h.offsetWidth, head=document.createRange(); head.selectNodeContents(h);
-    const min=Math.max(FIT_MIN,Math.ceil(head.getBoundingClientRect().width)+14); if(w>min) cols.push({i:i+1,w,min});
+    const head_w=Math.ceil(head.getBoundingClientRect().width)+14; if(w>Math.max(FIT_LEAST,head_w)) cols.push({i:i+1,w,head_w});
   });
   // the widest columns come down first, all to one width: the largest at which the table fits
-  if(!cols.length) return;
-  const to=cap=>{ for(const c of cols){ if(c.w>cap) t.style.setProperty('--c'+c.i,Math.max(c.min,cap)+'px'); else t.style.removeProperty('--c'+c.i); } return over()<=1; };
-  let lo=FIT_MIN, hi=Math.max(...cols.map(c=>c.w));
-  while(hi-lo>4){ const mid=(lo+hi)>>1; if(to(mid)) lo=mid; else hi=mid; }
-  to(lo);
+  const to=cap=>{ for(const c of cols){ if(c.w>cap) t.style.setProperty('--c'+c.i,Math.max(c.head_w,cap)+'px'); else t.style.removeProperty('--c'+c.i); } return over()<=1; };
+  for(let hi=Math.max(0,...cols.map(c=>c.w)), lo=FIT_MIN;;lo=FIT_LEAST){
+    const least=lo; if(!cols.length) break; let top=hi; while(top-lo>4){ const mid=(lo+top)>>1; if(to(mid)) lo=mid; else top=mid; }
+    if(to(lo)||least===FIT_LEAST) break; hi=FIT_MIN; }
+  if(over()>1) t.classList.add('fit3');
+  // rates year by year: the oldest years go first, whole, and the line still says them when it is held or tapped
+  for(let keep=2;keep&&over()>1;keep--) t.querySelectorAll('.rt-chips').forEach(g=>{ const y=[...g.children]; if(y.length>keep){ g.title=y.map(e=>e.textContent.trim()).join(', '); y.slice(0,-keep).forEach(e=>e.classList.add('rt-old')); } });
 }
 // On a phone each row is a card with three values across. With the phone's text size turned up a figure can be wider than
 // its third: that table's cards go two across, and their headline value gets a line of its own if it still doesn't fit.
@@ -15867,7 +15881,7 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,headline:chgHeadline}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,forms:ask1099,headline:chgHeadline}):null; }
 // The year's tax as Taxes shows it (its first two tiles), the next quarterly payment and what was marked as paid. null: not that year.
 function askTax(year){
   const y=(DATA.projections||{}).current_year; if(!y||(year&&year!==y)) return null;
@@ -15876,6 +15890,8 @@ function askTax(year){
   const Y=yeYears().find(x=>x.year===y), N=estNextDue();
   return {year:y,total:r.total,aside:Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1),paid:Y?estPlanFor(Y).paid:0,next:N&&N.next?{due:N.next.due,amount:N.next.left,catchup:N.next.catchup||0,covers:N.next.covers+' '+N.year}:null};
 }
+// The carriers' 1099s of a year (Year-End's own default when none is named), with what was typed there. null: no statements that year.
+function ask1099(year){ const y=year||yeDefaultYear(), Y=yeYears().find(x=>x.year===y); return Y?{year:y,rows:yeCheck(Y,load1099()[y]||{}).rows}:null; }
 function askWhere(a){
   if(a.client) return 'Client';
   const l=a.view&&document.querySelector('#nav a[data-view="'+a.view+'"]'); if(!l) return '';
