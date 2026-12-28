@@ -68,7 +68,7 @@
   "test/readable.test.js": "e30b92eb86606dcad6d5457c2048ed10",
   "test/cutlines.test.js": "b71048915e1682635fc66ec19ca788ba",
   "test/samefigure.test.js": "6180ca1d4b29b4153b979c03b2bc0564",
-  "test/fittables.test.js": "82063ddf44cbfc4b1ad426cd3120c3ab",
+  "test/fittables.test.js": "b29b73e569e97732cf74281bb31e219a",
   "test/soa.test.js": "c172a7f9266c5ae5b3feb682efd4a844",
   "test/costs.test.js": "5a73e987a2a96ce2a4e1e83c8cd5df4f",
   "test/sources.test.js": "bc30a134293d452eff97ff13223fc4cd",
