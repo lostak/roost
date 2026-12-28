@@ -132,6 +132,8 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--surface);
 .navgroup.collapsed .navgroup-header .arrow{transform:rotate(-90deg)}
 .navgroup.hasactive .navgroup-header{color:var(--primary);opacity:1}
 .main{flex:1;min-width:0;padding:24px 28px;max-width:1240px}
+/* a big screen: the page is wider and stands in the middle, instead of leaving a quarter of the screen empty on the right */
+@media screen and (min-width:1500px){.main{max-width:1440px;margin:0 auto}}
 .view{display:none;animation:fade .25s ease} .view.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px 0 16px;
@@ -15941,7 +15943,7 @@ function askTax(year){
   const s=taxSaved(), def=taxDefaults(), inp=taxInputs(), income=s.income!=null?Number(s.income):def.income, expenses=s.expenses!=null?Number(s.expenses):def.expenses;
   const r=calcTax(Object.assign({},inp,{year:y,income,expenses,salary:inp.salary!=null?inp.salary:Math.round(Math.max(0,income-expenses)*0.4)}));
   const Y=yeYears().find(x=>x.year===y), N=estNextDue();
-  return {year:y,total:r.total,aside:Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1),paid:Y?estPlanFor(Y).paid:0,next:N&&N.next?{due:N.next.due,amount:N.next.left,catchup:N.next.catchup||0,covers:N.next.covers+' '+N.year}:null};
+  return {year:y,total:r.total,aside:Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1),paid:Y?estPlanFor(Y).paid:0,saved:Number(s.saved)||0,next:N&&N.next?{due:N.next.due,amount:N.next.left,catchup:N.next.catchup||0,covers:N.next.covers+' '+N.year}:null};
 }
 // The carriers' 1099s of a year (Year-End's own default when none is named), with what was typed there. null: no statements that year.
 function ask1099(year){ const y=year||yeDefaultYear(), Y=yeYears().find(x=>x.year===y); return Y?{year:y,rows:yeCheck(Y,load1099()[y]||{}).rows}:null; }

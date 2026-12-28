@@ -235,6 +235,7 @@ eq([A.ask('how much did i make', null), A.ask('how much did i make', {}), A.ask(
   an('what is my goal', 'goal', '$6,000.00', 6000); an('am i on track for my goal', 'goal', 'Not at this pace', -1000); an('did i hit my goal in 2025', 'goal', 'Goal met');
   an('what is my goal for 2024', 'goal', 'No goal set'); eq(row(an('what is my goal this year', 'goal', '$6,000.00'), 'Heading for'), 'About $5,000', 'the same figure Goals heads for');
   an('how much tax do i owe', 'tax', 'About $1,200'); an('how much should i set aside for taxes', 'tax', '24%', 24); an('when is my next tax payment due', 'tax', 'Apr 15, 2026', '2026-04-15'); an('how much did i pay in taxes this year', 'tax', '$150.00', 150);
+  an('how much have i saved for taxes', 'tax', 'Nothing noted yet', 0); { const r = A.ask('how much have i set aside for taxes', D, { today: T, tax: y => { const z = tax(y); return z && { ...z, saved: 900 }; } }); eq([r.head, r.value], ['$900.00', 900], 'what was noted on Taxes, not the percent to set aside'); } an('what is my tax bill', 'tax', 'About $1,200');
   ok(/\$80\.00 in it from earlier ones/.test(ask('when is my next tax payment').note), 'and what is left over from earlier payments');
   eq((ask('how much tax did i owe in 2024') || {}).kind, 'unsure', 'only the year Taxes shows');
   an('how many points do i have', 'trip', '90,000 points', 90000); an('do i qualify for the convention trip', 'trip', '185,000 points to go', 185000); an('how close am i to the trip', 'trip', '185,000 points to go');
@@ -361,7 +362,7 @@ eq(D('who left this year').kind, 'lapsed', 'who left');
   eq(D('how many reviews did i do').kind === 'unsure', false, 'reviews still answer'); eq(D('how many clients were referred to me').value, S.referrals.totals.referred, 'referred clients');
   const firsts = S.clients.list.flatMap(c => act(c).map(d => d.first_written)).filter(Boolean).sort(); eq(D('who has been with me the longest').value, firsts[0], 'the longest with you');
   const ly = S.lapses.by_year.find(z => z.year === +Y); if (ly) eq(D('how much residual did i lose this year').value, ly.residual_year, 'residuals lost');
-  eq([D('how much is safe from chargebacks').value, D('who might charge back').value], [S.cbwatch.totals.safe_30, S.cbwatch.totals.at_risk], 'safe is not at risk'); eq(D('how much would i make if i sold my book').kind, 'worth', 'the book, sold');
+  eq([D('how much is safe from chargebacks').value, D('how much might charge back').value, D('who might charge back').value], [S.cbwatch.totals.safe_30, S.cbwatch.totals.at_risk, new Set(S.cbwatch.items.filter(x => x.at_risk > 0).map(x => x.client)).size], 'safe is not at risk'); eq(D('how much would i make if i sold my book').kind, 'worth', 'the book, sold');
   const res = add(raw.filter(z => yr(z) && z.k === 'residual'), z => z.v); x = D('do i make more from residual or new business'); eq([x.head, x.value], [adv > res ? 'New business' : 'Residuals', r2(Math.abs(adv - res))], 'which is more');
   // applications, by hand: two not paid (one late, one in its time), one paid short, one paid, one withdrawn, one from before AEP
   const app = (name, carrier, line, written, status, paid, due, days_late) => ({ name, client: null, carrier, line, written, status, paid, due, days_late: days_late || 0 });
@@ -383,6 +384,53 @@ for (const q of GOOD) { ok(D(q) && D(q).kind !== 'unsure', 'a good question: ' +
 for (const q of A.examples(S)) ok(D(q).kind !== 'unsure' && D(q).asks, 'an example it offers works: ' + q);
 { const at = t => A.examples({ ...S, touch: { ...S.touch, today: t, totals: { quiet: 3 } } }); for (const [t, q] of [['2026-12-14', "Who hasn't heard from me in 6 months?"], ['2026-12-15', 'Who can change plans right now?'], ['2027-03-31', 'Who can change plans right now?'], ['2027-04-01', "Who hasn't heard from me in 6 months?"]]) ok(at(t).includes(q), `${t}: ${q}`); }
 ok(A.examples({}).length >= 4, 'examples without a book too');
+
+// ---- 3b. the way people text: short words mean what the whole question means ------------------------------------------
+const means = [];
+{
+  const pairs = [['humana $ this yr', 'how much did humana pay me this year'], ['how much did i make last mo', 'how much did i make last month'], ['whats my residual rn', 'what is my residual right now'], ['who r my top clients', 'who are my top clients'],
+    ['total cb this yr', 'total chargebacks this year'], ['any chargebacks lately', 'chargebacks in the last 3 months'], ['worst mo this yr', 'worst month this year'], ['avg comm per app', 'average commission per application'], ['yoy growth', 'growth versus last year'],
+    ['clients w/o dental', 'clients without dental'], ['bdays this wk', 'birthdays this week'], ['wats due today', 'what is due today'], ['next payday', 'when is my next payday'], ['next check', 'when is my next check'],
+    ['how much from annuities', 'how much did i make from annuities'], ['aetna this yr', 'how much did aetna pay me this year'], ['who should i call first', 'who should i call'], ['if i sold today', 'what is my book worth'], ['unearned advances', 'how much could be charged back'],
+    ['what could i lose', 'how much could be charged back'], ['who hasnt been called', 'who have i not called'], ['biggest commission ever', 'biggest check ever'], ['how is my yr looking', 'how is my year going']];
+  const bare = r => r && { kind: r.kind, head: r.head, value: r.value, line: r.line, rows: r.rows, view: r.view };
+  for (const [a, b] of pairs) { ok(D(b) && D(b).kind !== 'unsure', 'answered: ' + b); eq(bare(D(a)), bare(D(b)), `"${a}" is "${b}"`); }
+  // a client whose name is a short word stays a client
+  const B2 = JSON.parse(JSON.stringify(BOOK)); B2.clients.list[2].client = 'LEE, MO'; eq(A.ask('when did i write mo lee', B2, { today: T }).client, 'LEE, MO', 'Mo is a name here');
+  // the first sale, by hand; the lapse rate is what the retention rate leaves
+  is('when was my first sale', 'Nov 5, 2025', '2025-11-05', { view: 'policies' }); is('who was my first client', 'Nov 5, 2025'); is('first bluebird sale', 'Dec 3, 2025', '2025-12-03'); eq(row(Q('first sale ever'), 'Client'), 'June March', 'and whose it was');
+  is('what is my lapse rate', '33%', 0.33); is('what is my retention rate', '67%', 0.67);
+  // quarters and weeks: added up here from the statements, not read back
+  const net = (from, to) => add(BOOK.series.filter(x => x.date >= from && x.date <= to), x => x.net), q4 = net('2025-10-01', '2025-12-31'), q1 = net('2026-01-01', '2026-03-31');
+  const bq = Q('best quarter'); eq([bq.head, bq.value], q1 > q4 ? ['Q1 2026', q1] : ['Q4 2025', q4], 'the best quarter'); eq(bq.rows.map(x => x.l).sort(), ['Q1 2026', 'Q4 2025'], 'of the two there are');
+  const vq = Q('how was this quarter'); eq([vq.a, vq.kind], [q1, 'versus'], 'this quarter'); ok(/Q1 2026 against Q4 2025/.test(vq.line), vq.line);
+  const vw = Q('how was last week'); eq([vw.a, vw.b], [net('2026-03-09', '2026-03-15'), net('2026-03-02', '2026-03-08')], 'last week against the one before');
+  eq(Q('last month').value, Q('how much did i make last month').value, 'only a date, said like that, is the pay');
+  // what a word means, and his own figure when he asks for his
+  for (const [q, head] of [['what is a chargeback', 'Chargeback'], ['whats a cb', 'Chargeback'], ['what are residuals', 'Residual'], ['what does persistency mean', 'Persistency'], ['what does aep stand for', 'AEP'], ['what is aep', 'AEP'], ["what's E&O", 'E&O'], ['what is an soa', 'Scope of Appointment'], ['what is a med supp', 'Med Supp'], ['define override', 'Downline and override'], ['what is the birthday rule', 'Guaranteed issue'], ['what is a 1099', '1099-NEC']]) { const r = D(q); eq([r.kind, r.head], ['word', head], q); ok(r.line.length > 30 && r.line.length < 190 && r.asks, 'in a sentence or two: ' + q); means.push(r.view); }
+  for (const q of ['what are my residuals', 'what is my persistency', 'when is aep', 'what is my book worth', 'what is due today']) ok(D(q).kind !== 'word', 'his own figure: ' + q);
+  // said other ways, on the made-up book: each against the figure it comes from
+  eq(D('which carrier has the highest chargeback rate').value, Math.max(...S.chargebacks.by_carrier.filter(x => x.written >= 5).map(x => x.count_rate)), 'the highest rate'); eq(D('which carrier has the lowest chargeback rate').value, Math.min(...S.chargebacks.by_carrier.filter(x => x.written >= 5).map(x => x.count_rate)), 'and the lowest');
+  { const act = S.clients.list.filter(c => c.detail.some(d => d.status === 'Yes')), ms = act.filter(c => c.detail.some(d => d.status === 'Yes' && d.family === 'Med Supp')), r = D('what percent of my clients have med supp'); if (!(S.value.earlier || []).length) eq([r.value, row(r, 'With Med Supp')], [Math.round(100 * ms.length / act.length), String(ms.length)], 'the share of clients with Med Supp'); ok(r.kind === 'share', 'a share'); }
+  ok(/^Highest month/.test(D('what month had the most chargebacks').line) && /^Highest month/.test(D('worst month for chargebacks').line), 'a month with many chargebacks is not a best one');
+  eq(D('how much have i made in my life').line, 'Take-home pay of all time', 'my life is not Life insurance'); eq(D('which month did i write the most policies').view, D('best month for policies written').view, 'the month with the most policies');
+  eq([Q('how much did i make in the first half of the year').kind, Q('how much did i make in the first half of the year').value], ['money', net('2026-01-01', '2026-06-30')], 'one half, not compared with the year');
+  // what it takes a week to reach the goal: what is left over the weeks left
+  { const B3 = { ...BOOK, goals: { current_year: 2026, config: { 2026: { net: 10000 } } } }, g = A.ask('how much do i need to make a week to hit my goal', B3, { today: T }), left = 10000 - net('2026-01-01', '2026-12-31'), weeks = (Date.UTC(2027, 0, 1) - Date.UTC(2026, 2, 21)) / 6048e5; eq(g.value, Math.round(left / weeks * 100) / 100, 'left over the weeks left'); ok(/ a week$/.test(g.head), g.head); }
+  for (const [a, b] of [['who needs dental', 'clients without dental'], ['who can i sell dental to', 'clients without dental'], ['who should i cross sell', 'clients with only one policy'], ['how fast does humana pay', 'when does humana pay'], ['pending applications', 'which applications have not been paid'], ['did i miss a statement', 'are any statements missing'], ['what expires soon', 'when does my license expire']]) eq(bare(D(a)), bare(D(b)), `"${a}" is "${b}"`);
+  { const c = D('how many carriers do i work with'), names = [...new Set(S.book_split.rows.filter(z => S.book_split.dates[z[0]].startsWith(String(S.projections.current_year))).map(z => S.book_split.carriers[z[1]]))]; eq([c.value, c.view], [names.length, 'carriers'], 'the companies on the year\'s statements'); }
+  { const least = D('what do i sell the least'), k = {}; for (const c of S.clients.list) for (const d of c.detail) if (d.first_written) k[d.family] = (k[d.family] || 0) + 1; eq(least.value, Math.min(...Object.values(k)), 'the line sold least, not the slowest month'); }
+  eq(D('what day do i sell the most').kind, 'unsure', 'statements do not say the day a policy was sold'); ok(/first policy you wrote for/.test(D('when did ' + S.clients.list[0].client.split(', ').reverse().join(' ').toLowerCase() + ' start').line), 'when a client started');
+  // the first days of January, before the year's first statement: nothing yet is said as that, what is coming as an estimate, and a finished quarter is whole
+  const J = require('../samplebook.js').sample('2027-01-04'), AJ = q => A.ask(q, J, { today: '2027-01-04' }); eq(J.series[J.series.length - 1].date, '2026-12-30', 'the made-up book stops in December');
+  for (const q of ['how much did i make this year', 'who left this year', 'how many policies did i write this year', 'chargebacks this year']) eq([q, AJ(q).head], [q, 'Nothing yet'], 'no statement of 2027 yet');
+  { const y = AJ('how much will i make this year'); eq([y.value, y.view], [J.projections.residual_annual, 'plan'], 'what 2027 looks like'); ok(/^Residuals in 2027 at today's pace/.test(y.line), y.line); }
+  { const v = AJ('how was last quarter'), sum3 = (a, b) => add(J.series.filter(x => x.date >= a && x.date <= b), x => x.net); ok(/in Q4 2026 against Q3 2026$/.test(v.line), v.line); eq([v.a, v.b], [sum3('2026-10-01', '2026-12-31'), sum3('2026-07-01', '2026-09-30')], 'two whole quarters'); }
+  // Scope of Appointment
+  const so = { items: [{ name: 'Pat O\'Neil', client: "O'NEIL, PAT", status: 'soon', through: '2026-03-30', old: false }, { name: 'June March', client: 'MARCH, JUNE', status: 'ok', through: '2026-12-30', old: false }], needs: [{ name: 'Ann New', client: null, date: '2026-03-25' }], totals: { on_file: 2, people: 2, good: 2, soon: 1, out: 0, need: 1 } };
+  const sc = q => { const r = A.ask(q, { ...BOOK, soa: so }, { today: T }); return r && [r.head, r.rows.length ? r.rows[0].l : '', r.view]; };
+  eq(sc('who needs a scope'), ['1 person', 'Ann New', 'soa'], 'who needs one'); eq(sc('soa due'), ['1 person', 'Ann New', 'soa'], 'in short'); eq(sc('how many scopes do i have'), ['2 people', 'On file', 'soa'], 'how many are good'); eq(sc('which scopes expire soon'), ['1 person', 'Pat O\'Neil', 'soa'], 'and which run out');
+}
 
 // ---- 4. the page ----------------------------------------------------------------------------------------------------
 const read = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : ''; };
@@ -407,6 +455,7 @@ for (const x of cmds) { const a = U.cmdkResults(x.label), i = a.findIndex(y => !
 for (const q of carriers.concat(S.clients.list.map(c => c.client), S.clients.list.map(c => c.client.split(', ').reverse().join(' ')), S.clients.list.slice(0, 20).map(c => c.detail[0].policy), ['residuals', 'chargebacks', 'policies', 'best', 'aetna med supp'])) { assert.ok(!U.cmdkResults(q).some(x => x.type === 'ask'), `"${q}" is a search, not a question`); n++; }
 // every page an answer opens is in the menu
 for (const v of uniq([...read('askbook.js').matchAll(/view: (?:[^,}]*\? )?'([a-z0-9]+)'(?: : '([a-z0-9]+)')?/g)].flatMap(m => [m[1], m[2]]).filter(Boolean))) ok(views.has(v), 'a page in the menu: ' + v);
+for (const v of uniq(means)) ok(views.has(v), 'a word opens a page in the menu: ' + v);
 // names from a statement are text, never markup
 { const bad = JSON.parse(JSON.stringify(BOOK)); bad.chargebacks.items[0].client = '<IMG SRC=X>, "EVE"'; bad.clients.list[2].client = '<IMG SRC=X>, "EVE"';
   const V = page(bad, T), out = V.cmdkResults('who got charged back this year').filter(x => !x.sec).map((x, i) => V.cmdkRowHtml(x, i)).join(''); ok(/&lt;img/i.test(out) && !/<img/i.test(out), 'escaped'); ok(!/<img/i.test(V.cmdkRowHtml(V.cmdkResults('who got charged back')[1], 0)), 'in the answer too'); }
