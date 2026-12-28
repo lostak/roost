@@ -3056,6 +3056,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fu-toast.show{opacity:1;visibility:visible;transition-delay:0s;pointer-events:auto;transform:translate(-50%,0)}
 .fu-toast .btn.ghost{color:#8fe3dc;padding:6px 12px}
 .fu-toast.no-undo .btn.ghost{display:none}
+/* a small tablet standing up: the buttons go under the words, which were left a column of 176 px beside them */
+@media(min-width:641px) and (max-width:780px){
+  .fu-item{flex-wrap:wrap;gap:8px 14px;align-content:space-between} .fu-main{flex-basis:calc(100% - 60px)}
+  .fu-side{flex-basis:100%;flex-direction:row;align-items:center;justify-content:flex-end;gap:12px;padding-left:48px} .fu-side .fu-amt-l{margin-right:auto} .fu-acts{margin-top:0}
+}
 @media(max-width:640px){
   .fu-item{flex-wrap:wrap;gap:10px 12px;padding:12px 13px}
   .fu-ic{flex-basis:30px;height:30px}
@@ -3526,7 +3531,11 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .bt .mt-row{height:auto;flex-wrap:wrap;padding:10px 12px} .bt .mt-row>:first-child{flex:1 1 100%;min-width:0}
   .bt .kpis .kpi .val.val-long{line-height:1.25}
   .chg-nav{max-width:100%} .chg-nav select{min-width:0;flex:0 1 auto} .chg-nav button{flex:0 0 34px}
-  .bt .seg{flex-wrap:wrap;max-width:100%}
+  .bt .seg{flex-wrap:wrap;max-width:100%} .bt .fu-chk{flex-wrap:wrap} .bt .fu-chk .fu-chk-t{white-space:normal} .bt .fu-chk a{flex:0 1 auto!important;min-width:0} .bt .hint a{overflow-wrap:anywhere}
+  .bt :is(.dp-watch,.fu-chk,.fu-moved>.hint,.pc-item) a{white-space:normal} .bt :is(.dp-acts,.dp-sug-r) .btn{white-space:normal}
+  .bt .view.view :is(#yeCpaTable,#taxTable).snug2{display:block;width:100%;min-width:0} .bt :is(#yeCpaTable,#taxTable).snug2>*{display:block}
+  .bt :is(#yeCpaTable,#taxTable).snug2 tr{display:flex;flex-wrap:wrap;height:auto!important} .bt :is(#yeCpaTable,#taxTable).snug2 td{border-bottom:0;height:auto!important} .bt :is(#yeCpaTable,#taxTable).snug2 tr{border-bottom:1px solid var(--outline-var)}
+  .bt :is(#yeCpaTable,#taxTable).snug2 tbody td:first-child{flex:1 1 100%;max-width:none} .bt :is(#yeCpaTable,#taxTable).snug2 td:first-child,.bt :is(#yeCpaTable,#taxTable).snug2 td:first-child :is(small,span,a){white-space:normal;overflow:visible} .bt :is(#yeCpaTable,#taxTable).snug2 td:not(:first-child){margin-left:auto;flex:0 0 auto;width:auto;max-width:none;overflow:visible} .bt :is(#yeCpaTable,#taxTable).snug2 td:empty{display:none} .bt :is(#yeCpaTable,#taxTable).snug2 tr.tot td{border-top:0}   /* words on their own line, the figure under them */
   .ye-np a{white-space:normal} .bt .dp-title{overflow-wrap:break-word}
   .bt .sw-flow{display:flex;flex-wrap:wrap;justify-content:space-between} .bt .sw-flow>:first-child{flex:1 1 min-content;min-width:0} .bt .sw-flow .sw-amt{margin-left:auto}
 }
@@ -6902,7 +6911,7 @@ function fitCards(t){
   for(const g of t.querySelectorAll('.sw-tags')){ const h=g.firstElementChild?g.firstElementChild.offsetHeight:0; if(h>16&&g.offsetHeight<h) g.style.maxHeight=h+'px'; }   // one line of tags, however tall their text is
   if(!t.classList.contains('mcards')){ const b=t.parentElement, over=()=>Math.max(b.scrollWidth-b.clientWidth,...[...t.querySelectorAll('td.num')].slice(0,60).map(c=>c.scrollWidth-c.clientWidth));
     if(b&&!t.classList.contains('snug')&&over()>1) t.classList.add('snug');
-    const w=b&&t.tBodies[0]&&t.tBodies[0].rows[0]&&t.classList.contains('snug')&&over(); if(w>1){ t.style.setProperty('--s1',Math.max(96,t.tBodies[0].rows[0].cells[0].offsetWidth-w)+'px'); t.classList.add('snug2'); if(over()>1) t.classList.add('snug3'); const cs=getComputedStyle(b), room=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); for(let s=12.5;s>=6&&(over()>1||bt&&t.offsetWidth>room+1);s-=.5){ t.style.setProperty('--s4',s+'px'); t.classList.add('snug4'); } } return; }
+    const w=b&&t.tBodies[0]&&t.tBodies[0].rows[0]&&t.classList.contains('snug')&&over(); if(w>1){ t.style.setProperty('--s1',Math.max(96,t.tBodies[0].rows[0].cells[0].offsetWidth-w)+'px'); t.classList.add('snug2'); if(bt&&getComputedStyle(t).display==='block') return; if(over()>1) t.classList.add('snug3'); const cs=getComputedStyle(b), room=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); for(let s=12.5;s>=6&&(over()>1||bt&&t.offsetWidth>room+1);s-=.5){ t.style.setProperty('--s4',s+'px'); t.classList.add('snug4'); } } return; }
   if(t._fitAt!==innerWidth){ t._fitAt=innerWidth; t.classList.remove('c2','c1','c0'); }
   if(bt) t.classList.add('c2','c1');
   const cut=()=>[...t.rows].slice(0,60).some(r=>[...r.cells].some(c=>c.scrollWidth>c.clientWidth+1&&c.clientWidth>0&&/\d/.test(c.textContent)&&c.textContent.trim().length<18&&!c.classList.contains('mc-title')));
