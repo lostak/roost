@@ -612,7 +612,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [html.match(/\/\/ =+ TAX FIGURES =+\n[\s\S]*?\/\/ =+ TAX FIGURES end =+/)[0], html.match(/const YE_TOL=\d+;/)[0],
     html.match(/const EST_COVERS=\[[^\]]*\];/)[0], "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
-    fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estNextHtml'), 'function isoToday(){ return "2026-12-12"; }'].join('\n')
+    fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estPayHow'), fnSrc('estNextHtml'), 'function isoToday(){ return "2026-12-12"; }'].join('\n')
     + '; return { calcTax, taxInputs, estTaxOn, loadEstPaid, estPlan, estNextHtml };')(fmt0, d => d,
     { tax: { config: { status: 'single', stateRate: 5, est_paid: { 2026: { 1: 100 } } } } }, localStorage);
   store['roost.kept.EstPaid'] = JSON.stringify({ 2026: { 2: 200 } });

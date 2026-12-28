@@ -10,8 +10,8 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
   const A = require(path.join(__dirname, 'fixtures', 'realapp.js')); await A.start();
   const now = JSON.parse((await A.request('GET', '/api/data')).body), demo = require(['../docs/demo-data.js', './fixtures/demo-book.js'].find(f => fs.existsSync(path.join(__dirname, f))));
   const data = Object.assign({}, now, require('../aggregate.js').buildSummary(demo.recs, {})), browser = await chromium.launch();
-  const open = async width => {
-    const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(A.cookieFor());
+  const open = async (width, phone) => {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, ...(phone ? { isMobile: true, hasTouch: true } : {}), reducedMotion: 'reduce', timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(A.cookieFor());
     const p = await ctx.newPage(); p.on('pageerror', e => { throw e; });
     await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
     await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
@@ -69,14 +69,16 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     for (const [w, r] of await Promise.all([390, 360].map(async w => [w, await large(w)]))) { eq(r.cut, [], `${w} px: no figure is cut, at the usual text size or a large one`); eq(r.split, [], `${w} px: no sum is broken over two lines`); eq([r.boxes, r.box], [4, []], `${w} px: nothing is cut in the boxes over a page`); ok(r.two > 5, `${w} px: with large text cards go two across (${r.two})`); eq(r.tall, 0, `${w} px: no tag is cut through`); if (w === 390) eq(r.plain, [], 'and stay three across at the usual size'); }
 
     // a small phone, one with its display size set large, or half a window: no page (nor a client's, with a follow-up on it) is wider than the screen
-    const sideways = async w => { const p = await open(w); return p.evaluate(async w => { const out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    const sideways = async (w, z = '100%') => { const p = await open(w, z !== '100%'); return p.evaluate(async ([w, z]) => { document.documentElement.style.webkitTextSizeAdjust = z; const out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
       const look = at => { const past = [...document.querySelectorAll('.view.active *')].find(e => { const b = e.getBoundingClientRect(); if (!b.width || b.right <= w + 1) return false;
-        for (let q = e.parentElement; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible' && q.getBoundingClientRect().right <= w + 1) return false; return true; });
+        for (let q = e.parentElement; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible' && q.getBoundingClientRect().right <= w + 1) return false; return true; })
+          || [...document.querySelectorAll('.view.active .kpi :is(.label,.val)')].find(e => e.checkVisibility() && e.scrollWidth > e.clientWidth + 1 && e.getBoundingClientRect().left + e.scrollWidth > e.closest('.kpi').getBoundingClientRect().right);   // or a word wider than its tile
         if (past) out.push(`${at}: ${past.tagName.toLowerCase()}.${past.getAttribute('class')} ends at ${Math.round(past.getBoundingClientRect().right)}`); };
-      for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) { gotoView(v); await frame(); look(v); }
+      for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) { gotoView(v); await frame(); window.dispatchEvent(new Event('resize')); await frame(); look(v); }
+      const big = document.documentElement.classList.contains('bt'), row = document.querySelector('#view-reviews .rv-row'); gotoView('reviews'); await frame(); const side = getComputedStyle(row).gridTemplateColumns.split(' ').length;
       const due = DATA.clients.list.slice(0, 40); let acts = 0; for (const c of due) { openClient(c.client); await frame(); look('client ' + c.client); if (document.querySelector('.view.active .fu-acts')) acts++; }
-      return { out, acts }; }, w); };
-    for (const [w, r] of (await Promise.all([660, 360, 320].map(async w => [w, await sideways(w)])))) { eq(r.out, [], `${w} px: nothing past the screen`); ok(r.acts > 0, `${w} px: a client with a follow-up was among them`); }
+      return { out, acts, big, side }; }, [w, z]); };
+    for (const [w, r] of (await Promise.all([[660], [360], [320], [390, '130%'], [390, '200%'], [360, '200%']].map(async ([w, z]) => [`${w} px${z ? ' at ' + z : ''}`, await sideways(w, z)])))) { eq(r.out, [], `${w}: nothing past the screen`); ok(r.acts > 0, `${w}: a client with a follow-up was among them`); if (!w.startsWith('660')) eq([r.big, r.side], w.endsWith('200%') ? [true, 1] : [false, 2], `${w}: what stands side by side goes under each other only when the words are half again as big`); }
 
     // Convention's last column holds a control: all of it is inside the card
     await laptop.evaluate(() => gotoView('convention')); await settle(laptop);
