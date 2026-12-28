@@ -6174,6 +6174,8 @@ document.querySelectorAll('#nav a').forEach(a=>{
   openGroup(a.closest('.navgroup'));   // null for the standalone Overview -> collapses all
   markActiveGroup();
   document.body.classList.remove('nav-open');   // close the mobile drawer after choosing a view
+  const n=a.closest('#nav'), r=a.getBoundingClientRect(), q=n.getBoundingClientRect();   // the menu shows where you are, also after Search or a link brought you here (a phone's drawer opens at Home)
+  if(r.height&&innerWidth>640&&(r.top<q.top||r.bottom>q.bottom)) n.scrollTop+=r.top<q.top?r.top-q.top-12:r.bottom-q.bottom+12;
   window.scrollTo(0,0);   // land at the top of the newly shown view (the app bar sits above it)
   setRoute('#/'+v);
 };});

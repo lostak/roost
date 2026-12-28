@@ -36,6 +36,8 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       eq(await p.evaluate(() => [document.querySelector('.view.active').id, document.body.classList.contains('nav-open')]), ['view-followups', false], `${at}: a tap goes there and closes it`);
       await p.tap('#navToggle'); await p.waitForTimeout(350); await p.touchscreen.tap(w - 40, h - 40); await p.waitForTimeout(250);
       eq(await p.evaluate(() => document.body.classList.contains('nav-open')), false, `${at}: so does a tap beside it`); eq((await strip(p)).off, [], `${at}: and the strip is as it was`);
+      const seen = await p.evaluate(async () => { const out = [], wait = () => new Promise(r => setTimeout(r, 40)); for (const v of ['clients', 'scorecard', 'overview', 'rates', 'touch']) { gotoView(v); await wait(); const r = document.querySelector('#nav a.active').getBoundingClientRect(), q = document.querySelector('#nav').getBoundingClientRect(); if (!r.height || r.top < q.top - 1 || r.bottom > q.bottom + 1) out.push(v); } return out; });
+      eq(seen, [], `${at}: the page you are on is marked where the strip shows it`);
       await p.context().close();
     }
     // Call mode on phones held sideways: everything to tap at once, each part in its own half
