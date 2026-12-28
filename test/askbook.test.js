@@ -363,6 +363,11 @@ eq(D('who left this year').kind, 'lapsed', 'who left');
   const ly = S.lapses.by_year.find(z => z.year === +Y); if (ly) eq(D('how much residual did i lose this year').value, ly.residual_year, 'residuals lost');
   eq([D('how much is safe from chargebacks').value, D('who might charge back').value], [S.cbwatch.totals.safe_30, S.cbwatch.totals.at_risk], 'safe is not at risk'); eq(D('how much would i make if i sold my book').kind, 'worth', 'the book, sold');
   const res = add(raw.filter(z => yr(z) && z.k === 'residual'), z => z.v); x = D('do i make more from residual or new business'); eq([x.head, x.value], [adv > res ? 'New business' : 'Residuals', r2(Math.abs(adv - res))], 'which is more');
+  // applications, by hand: two not paid (one late, one in its time), one paid short, one paid, one withdrawn, one from before AEP
+  const app = (name, carrier, line, written, status, paid, due, days_late) => ({ name, client: null, carrier, line, written, status, paid, due, days_late: days_late || 0 });
+  const W = { ...S, apps: { items: [app('Ann A', 'Aetna', MS, '2026-10-20', 'late', 0, '2026-12-05', 23), app('Bo B', 'Humana', MA, '2026-11-30', 'waiting', 0, '2027-02-15'), app('Cy C', 'Humana', MA, '2026-11-02', 'short', 100, '2027-02-15'), app('Di D', 'Aetna', MS, '2026-12-07', 'paid', 200, '2027-01-20'), app('Ed E', 'Aetna', MS, '2026-11-01', 'out', 0, '2027-01-01'), app('Fy F', 'Humana', MA, '2026-08-03', 'late', 0, '2026-10-01', 88)] } };
+  const wq = q => A.ask(q, W, { today: '2026-12-28' }); x = wq('what sales am i still waiting on'); eq([x.value, x.line, x.rows.map(z => z.v)], [3, 'Not paid yet: 2 late, 1 still in their usual time', ['88 days late', '23 days late', 'due by Feb 15']], 'every application not paid, the latest first');
+  eq([wq('which aep sales have not been paid yet').value, wq('how many aep apps have been paid').head, wq("which humana apps haven't been paid").value, wq('which august sales have not been paid').value], [2, '2 of 4 paid', 2, 1], 'by season, carrier and month'); eq(A.ask('what sales am i still waiting on', { ...S, apps: { items: [] } }, { today: '2026-12-28' }).head, 'None kept', 'none kept yet: said so');
   eq(D('did my residuals drop').value, D('are my residuals up or down').value, 'did it drop: the same as up or down');
 }
 
