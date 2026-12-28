@@ -685,6 +685,12 @@ your machine.
   residual, chargebacks, net and whether residual is still paying), ready to hand to a bookkeeper or keep.
   The phone apps save the same ZIP. Built from scratch with no spreadsheet or zip library. The plain
   workbook is still in Ctrl K ("Export to Excel"). Same as HiStak's "Export to device".
+- **Take a statement out** — **Review** lists every statement on file by year. One added by mistake, or twice, is taken out
+  of every figure and put back the same way; its PDF stays (`aside.js`).
+- **Keep a copy, or bring one back** — the export ZIP also holds your statement PDFs, photos of receipts and everything typed in
+  (`Backup/settings.json`). On **Review**, on the welcome page of a new computer, or dropped on Upload, Roost opens a ZIP from
+  Roost or HiStak: it adds the statements that aren't there yet and, if ticked, puts what was typed back in place, with
+  Undo. No key, folder or password is ever in it (`bringback.js`).
 - **Fast** — parsed statements are cached by modification time, so only new or
   changed files are re-read.
 
@@ -958,6 +964,8 @@ PDF  ──▶  pdftext.js  ──▶  parser.js  ──▶  aggregate.js  ─�
 | `parser.js` | Turns a statement's text into a structured record: pay-period and YTD totals, and line items with policy, client, product, carrier, premium, commission %, payable, and writing agents — split into advances / residual / chargebacks / pending sections. |
 | `aggregate.js` | Rolls parsed records into the dashboard payload: yearly and monthly rollups, per-statement series, carrier and per-policy tables, downline overrides, cumulative-by-year curves, residual run-rate, projections, and plain-language insights. Also reclassifies Medicare Advantage initial payments out of residual. |
 | `xlsxlite.js` | A minimal OOXML `.xlsx` writer — builds the workbook, styles, and a ZIP container by hand for the Excel export. |
+| `aside.js` | Statements taken out by hand: which records count. |
+| `bringback.js` | What was typed in, packed into the export ZIP and read back, the same file in Roost and HiStak. |
 | `ziplite.js` | A minimal ZIP writer (DEFLATE via zlib) for the Export ZIP: the workbook plus a folder per client. |
 | `server.js` | The HTTP server. Scans the statement folders, caches parses by file mtime, and serves the dashboard, the JSON API, the Excel export, and the upload endpoint. |
 | `index.html` | The entire front end — a Material-Design single-page dashboard rendered with Chart.js (from `vendor/`, pinned by its integrity hash). |
@@ -975,7 +983,8 @@ PDF  ──▶  pdftext.js  ──▶  parser.js  ──▶  aggregate.js  ─�
 | `GET /` | The dashboard UI. |
 | `GET /api/data` | The full aggregated summary as JSON. |
 | `GET /api/export` | Download the multi-sheet Excel workbook. |
-| `GET /api/export/zip` | Download a ZIP: the workbook plus `Clients/<name>/<name>.xlsx` for every client, and a README. |
+| `GET /api/export/zip` | Download a ZIP: the workbook plus `Clients/<name>/<name>.xlsx` for every client, the statement PDFs, photos of receipts, what was typed in, and a README. |
+| `POST /api/bring-back` | What was typed in, from an export ZIP: `{file, look: true}` says what is in it, `{file}` puts it in place and answers with what was there (`was`) for Undo. |
 | `POST /api/upload?name=<filename>` | Upload one statement PDF (raw body). It's validated, dated, and filed automatically. |
 | `GET /api/organize` | Dry-run plan of files to rename / re-file by parsed date. Add `?apply=1` to perform it. |
 | `POST /api/plan` | Save, replace, delete or restore an income plan (`{ action, scenario }` / `{ action: 'delete', id }`), kept in the profile. |
