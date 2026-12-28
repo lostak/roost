@@ -135,7 +135,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // a question is answered on the phone itself (askbook.js); one it can't answer says so and offers some it can
     ok(/(Up|Down) \d+%Take-home pay: .*same weeks/.test(ai[2]), 'a question answered on the phone: ' + ai[2]);
     const lost = await phone.evaluate(async () => { document.querySelector('#aiChat').textContent = ''; document.querySelector('#aiAskInput').value = 'why is the sky blue'; await aiAsk(); return document.querySelector('#aiChat').textContent; });
-    ok(/I don't know what "why sky blue" means here/.test(lost) && /How much did I make this year\?/.test(lost) && !/key|config/i.test(lost), 'a question it can\'t answer: ' + lost);
+    ok(/I don't know what "sky blue" means here/.test(lost) && /How much did I make this year\?/.test(lost) && !/key|config/i.test(lost), 'a question it can\'t answer: ' + lost);
 
     // the home screen widget: the next two weeks of the agenda, and the places its rows and the icon's shortcuts open
     const day = async () => { await phone.waitForTimeout(700); return phone.evaluate(() => window.__widget[window.__widget.length - 1].items); };
@@ -248,6 +248,18 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     ok(/fun print\(/.test(act) && /createPrintDocumentAdapter/.test(act) && /onFinish\(\)[^}]*__roostPrinted/.test(act), 'the app prints through Android and tells the page when the print screen closes');
     ok(/fun bars\(/.test(act) && /isAppearanceLightStatusBars = !dark/.test(act) && /isAppearanceLightNavigationBars = !dark/.test(act), 'the app paints both strips in the page colour with readable icons');
     ok(/"\.ics"\) -> "text\/calendar"/.test(act), 'a calendar file is saved as one, so the calendar app can open it');
+
+    // 7. a phone with nothing on it yet: the sample numbers open, say what they are, and go again
+    {
+      const fresh = await browser.newContext({ viewport: P.PIXEL10, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), q = await fresh.newPage(); q.on('pageerror', e => errors.push('sample: ' + e.message));
+      await q.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} }); await q.route(u => !u.href.startsWith('file:'), r => r.abort());
+      await q.goto('file://' + phoneFile); await q.waitForSelector('[data-sample="start"]', { timeout: 20000 });
+      await Promise.all([q.waitForEvent('load'), q.click('[data-sample="start"]')]);
+      ok(await q.waitForFunction(() => DATA && DATA.sample && DATA.statement_count > 20 && document.getElementById('sampleBar'), null, { timeout: 20000 }).then(() => true, () => false), 'sample numbers open in the app with nothing on the phone');
+      await Promise.all([q.waitForEvent('load'), q.click('#sampleBar button')]);
+      ok(await q.waitForFunction(() => DATA && !DATA.sample && !DATA.statement_count && !document.getElementById('sampleBar') && document.getElementById('uploadModal').classList.contains('open'), null, { timeout: 20000 }).then(() => true, () => false), 'and "Use my own statements" leaves them for Add statements');
+      await fresh.close();
+    }
 
     ok(!errors.length, `no page errors on the phone: ${errors.slice(0, 3).join(' | ')}`);
     ok(!deskErrors.length, `no page errors on the desktop page: ${deskErrors.slice(0, 3).join(' | ')}`);

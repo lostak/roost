@@ -78,7 +78,7 @@ ${mods.join('\n')}
 __Buffer = __req('buffer').Buffer;
 global.RoostBuffer = __Buffer;
 var A = __req('aggregate.js'), S = __req('server-bits.js');
-global.RoostCore = { sample: () => require('./samplebook.js').sample(), buildSummary: A.buildSummary, prepareRecords: A.prepareRecords, onboardingState: A.onboardingState,
+global.RoostCore = { sample: () => __req('samplebook.js').sample(), buildSummary: A.buildSummary, prepareRecords: A.prepareRecords, onboardingState: A.onboardingState,
   parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'), seasons: __req('seasons.js'), referrals: __req('referrals.js'), disputes: __req('disputes.js'), ready: __req('ready.js'), t65: __req('t65.js'), reviews: __req('reviews.js'), plan: __req('plan.js'), prospects: __req('prospects.js'), lapses: __req('lapses.js'), touch: __req('touch.js'), apps: __req('apps.js'), todos: __req('todos.js'), costs: __req('costs.js'), soa: __req('soa.js'), newclients: __req('newclients.js'), lists: __req('lists.js'), agenda: __req('agenda.js'),
   settingsmerge: __req('settingsmerge.js'), assessQuality: __req('parser.js').assessQuality };
 })(window);`;
