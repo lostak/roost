@@ -93,16 +93,21 @@
     ['meals', /\b(?:meals?|lunch(?:es)?|dinners?|food)\b/], ['parking', /\b(?:parking|tolls?)\b/], ['travel', /\b(?:travel|hotels?|flights?)\b/], ['office', /\b(?:office|postage|stamps?|printing)\b/], ['gas', /\b(?:gas|fuel|repairs?)\b/]];
   // what the words ask about; a word is taken once, so the longer, clearer phrases come first
   const CONCEPTS = [
-    ['doing', /\bhow (?:am i|are we) doing\b|\bhow (?:is|are) (?:my |the )?(?:business|things|book)(?: (?:going|doing|looking))?\b|\bhow is (?:it|everything) going\b|\bhow is (?=(?:my |the |this )?(?:year|month) )/],
+    ['doing', /\bhow (?:am i|are we) doing\b|\bhow (?:is|are) (?:my |the )?(?:business|things|book)(?: (?:going|doing|looking))?\b|\bhow is (?:it|everything) going\b|\bhow (?:was|were)\b|\bhow did (?:i|we) do\b|\bhow did (?=.* go\b)|\b(?:summary|overview|recap)\b|\bhow is (?=(?:my |the |this )?(?:year|month) )/],
     ['t65', /\b(?:turn(?:s|ing|ed)? 65|t65|(?:is|be|are) 65|new to medicare|age(?:s|ing)? in(?:to medicare)?)\b/],
     // questions about one page: the goal, taxes, the trip, the seasons, what changed, what is due (answered by onePage)
     ['reach', /\bhow (?:close|far|near)\b|\b(?:reach|hit|meet|make|short of)(?= (?:my |the |our )?goals?\b)|\bto go\b|\b(?:qualif(?:y|ied|ying))\b/],
     ['goal', /\b(?:goals?|targets?)\b/],
-    ['aside', /\b(?:set|put|setting|putting) (?:aside|away)\b/], ['tax', /\b(?:tax(?:es)?|irs)\b/],
+    ['aside', /\b(?:set|put|setting|putting) (?:aside|away)\b|\bsave(?= (?:up )?for (?:my )?tax)/], ['tax', /\b(?:tax(?:es)?|irs)\b/],
     ['trip', /\b(?:convention(?: trip)?|incentive trip|trip|points?|pts)\b/],
     ['season', /\b(?:aep|oep|(?:annual|open)(?: open)? enrollment(?: (?:period|season))?|enrollment (?:period|season)|enrollment(?= (?:opens?|starts?|begins?|ends?|closes?)\b))\b/],
     ['days', /\bdays (?:until|till|before|left|to)\b/],
-    ['why', /\bwhy\b|\bwhat (?:has |have |is |was )?(?:changed|different)\b/],
+    ['why', /\bwhy(?: (?:did|has|have|does|is) not)?\b|\bwhat (?:has |have |is |was )?(?:changed|different|happened)\b/],
+    ['focus', /\bfocus(?: on)?\b|\bhow (?:can|do|could|should) (?:i|we) (?:make|earn) more(?: money)?\b|\bwhat (?:should|can|could) i do to (?:grow|(?:make|earn) more(?: money)?)\b|\bhow (?:can|do|could|should) i grow\b/],
+    ['single', /\b(?:only|just)(?: have| has| got)? (?:one|1|a single)\b/],
+    ['multi', /\bmore than (?:one|1)\b|\b(?:two|2) or more\b|\bmultiple\b|\bseveral\b/], ['only', /\bonly\b/],
+    ['topsell', /\b(?:sell|sold|write|wrote) (?:the )?(?:most|best)(?: of)?\b|\bsells (?:the )?(?:most|best)\b|\bbest ?sell(?:er|ers|ing)\b/],
+    ['began', /\b(?:did i start|(?:have )?i been (?:doing this|at this|in (?:this )?business))\b/], ['first', /\b(?:very )?first(?! (?:year|half|quarter|\d|two|three))\b/],
     ['todo', /\b(?:to ?dos?|agenda|tasks?|due|(?:have|need|got) to (?:do|get done)|should i (?:do|be doing)|on my (?:list|plate|calendar))\b/],
     ['dispute', /\bdisput(?:e|es|ed|ing)\b/], ['owed', /\b(?:am i|are we|i am|we are|money) (?:still )?owed\b|\bowed(?: to)? me\b/],
     ['review', /\b(?:reviews?|reviewed)\b/],
@@ -110,7 +115,6 @@
     ['team', /\b(?:downline|overrides?|agents?)\b/],
     ['ready', /\b(?:ahip|certif(?:y|ied|ications?)|licen[sc](?:es?|ed|ing)|e and o)\b/], ['expire', /\bexpir(?:e|es|ed|ing)\b/],
     ['gone', /\bmissing (?:any |some )?statements?\b|\bstatements? (?:is |are |am i )?missing\b/],
-    ['single', /\b(?:only|just)(?: have| has| got)? (?:one|1|a single)\b/],
     ['part', /\bhow much of my\b/],
     ['lapse', /\b(?:stopped|quit) paying\b/],
     // the agent's own work: costs and drives, prospects, appointments (a client called Miles is still a name: ask())
@@ -126,10 +130,10 @@
     ['many', /\b(?:how many|number of|count of|count)\b/],
     ['tenure', /\bhow long\b|\bsince when\b/],
     ['much', /\b(?:how much|how big|what amount)\b/],
-    ['without', /\b(?:do|does|did) not (?:currently )?have(?: any| a| an)?\b|\bwithout(?: any| a| an)?\b|\bwith no\b|\bhave no\b|\bhas no\b|\b(?:is|are) missing\b/],
+    ['without', /\b(?:do|does|did) not (?:currently )?have(?: any| a| an)?\b|\bwithout(?: any| a| an)?\b|\bwith no\b|\bhave no\b|\bhas no\b|\b(?:but|and) (?:no|not)(?: a| an| any)?\b|\b(?:is|are) missing\b/],
     ['newcli', /\bnew (?:clients?|customers?|people)\b/],
     ['late', /\b(?:has|have|did|does|is) not (?:paid|pay|paying|sent|been paid)\b|\bnot paid\b|\b(?:is |are )?(?:late|overdue)\b|\bowes?(?: me)?\b|\bmissing (?:pay|payments?|money)\b|\bstill waiting on\b/],
-    ['risk', /\bat risk\b|\b(?:could|can|might|may) (?:still )?(?:be charged back|get charged back|take back|be clawed back|lose|claw back)\b/],
+    ['risk', /\bat risk\b|\bgoing to (?:be|get) charged back\b|\b(?:could|can|might|may) (?:still )?(?:be charged back|get charged back|take back|be clawed back|lose|claw back)\b/],
     ['cb', /\b(?:charge ?backs?|charged ?back|charging back|charges? back|claw ?backs?|clawed back|claw back|(?:took|take|taken|taking) back)\b/],
     ['adv', /\b(?:new business|advances?|first year(?: commissions?)?|up ?front|new sales|production)\b/],
     ['residual', /\b(?:residuals?|renewals?|recurring(?: income)?|passive(?: income)?)\b/],
@@ -146,7 +150,7 @@
     ['active', /\b(?:active|in ?force|on the books|current)\b/],
     ['by', /\b(?:by|per|each|every|for each) (?=(?:carrier|company|month|week|statement|check|product|line|client|policy|year)\b)/],
     ['statement', /\b(?:statements?|pay ?checks?|checks?|paydays?|deposits?)\b/],
-    ['pay', /\b(?:make|makes|made|making|earn|earns|earned|earning|earnings|income|revenue|commissions?|paid|pays?|paying|payments?|money|net|brought in|bring in|brings in|take ?home|took home|collected|gross(?:ed)?)\b/],
+    ['pay', /\b(?:make|makes|made|making|earn|earns|earned|earning|earnings|income|revenue|commissions?|paid|pays?|paying|payments?|money|net|brought in|bring in|brings in|take ?home|(?:took|taking|bring|brought|bringing) home|collected|gross(?:ed)?)\b/],
     ['policy', /\b(?:policy|policies|plans?|coverages?)\b/],
     ['client', /\b(?:clients?|customers?|members?|people|person)\b/],
     ['carrier', /\b(?:carriers?|company|companies|insurers?)\b/],
@@ -154,7 +158,7 @@
     ['best', /\b(?:best|biggest|highest|top|largest|most|strongest|record)(?: (?:\d{1,2}|three|four|five|six|seven|eight|nine|ten))?\b/],
     ['worst', /\b(?:worst|lowest|smallest|least|slowest|weakest|fewest)\b/],
     ['avg', /\b(?:on average|average|avg|typical(?:ly)?|usual(?:ly)?|normal(?:ly)?)\b/],
-    ['versus', /\b(?:compared?(?: (?:to|with))?|comparison|vs|versus|than|against|up or down|(?:am i|are we|is it|am i doing) (?:up|down)|ahead(?: of)?|behind|lower|higher|grow|grew|growing|grown|growth|better|worse|more or less|doing more|more)\b/],
+    ['versus', /\b(?:compared?(?: (?:to|with))?|comparison|vs|versus|than|against|up or down|(?:am i|are we|is it|am i doing) (?:up|down)|(?:going|gone|trending) (?:up|down)|ahead(?: of)?|behind|lower|higher|grow|grew|growing|grown|growth|better|worse|more or less|doing more|more)\b/],
     ['month', /\bmonth(?:s|ly)?\b/], ['week', /\bweek(?:s|ly)?\b/], ['year', /\byear(?:s|ly)?\b/],
     ['when', /\b(?:when|what (?:day|date)|which (?:day|date)|how soon)\b/],
     ['next', /\b(?:next|upcoming|coming up|coming)\b/],
@@ -164,13 +168,13 @@
     ['have', /\b(?:have|has|with|on)\b/],
     ['need', /\b(?:should|need|needs|today)\b/],
     ['list', /\b(?:list|show|see|tell|give|find)\b/],
-    ['starts', /\b(?:starts?|begins?|opens?|ends?|closes?)\b/],
+    ['starts', /\b(?:starts?|started|begins?|opens?|ends?|closes?|finish(?:es)?)\b/],
   ];
-  const PAGE = new Set(['goal', 'aside', 'tax', 'trip', 'season', 'why', 'todo', 'dispute', 'owed', 'review', 'profit', 'team', 'ready', 'gone', 'single', 'part']);
+  const PAGE = new Set(['goal', 'aside', 'tax', 'trip', 'season', 'why', 'todo', 'dispute', 'owed', 'review', 'profit', 'team', 'ready', 'gone', 'single', 'part', 'focus', 'multi', 'first', 'began']);
   const OWN = new Set(['dial', 'deduct', 'appt', 'miles', 'spend', 'lead', 'source', 'won']);
   const STOP = new Set(('i me my mine we our ours us you your the a an is are was were be been being am do does did had will would can could to of for from in at by and or but so far any all it its '
     + 'that this those these there please how get got gets getting total totals amount amounts out off up now right currently yet already just only still about around roughly really actually hey hi ok okay roost histak '
-    + 'book business if they them their he she his her as into over back down per during time times much many some one ones anyone anybody someone did went go going come came coming brought bring total sum entire whole ago let know until till done finished want wondering looking').split(' '));
+    + 'book business if they them their he she his her as into over back down per during time times much many some one ones anyone anybody someone soon where did went go going come came coming brought bring total sum entire whole ago let know until till done finished want wondering looking').split(' '));
 
   // ---- dates in words ----
   const M_RE = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
@@ -347,6 +351,7 @@
     // "turning 65" and "how am i doing" before the dates, so "is 65" isn't read as anything else
     for (const [k, re] of CONCEPTS.slice(0, 2)) { let m; while ((m = re.exec(s))) { has.add(k); takeOut(m); } }
     const P = periods(s.replace(/\s+/g, ' '), C); s = P.rest;
+    if (P.list.length === 2 && P.list[0].unit === 'month' && P.list[0].from === P.list[1].from && / (?:last|this) /.test(full)) P.list[1] = withYear(P.list[1], +P.list[1].from.slice(0, 4) - 1);   // the same month twice: the year before
     if (!P.list.length && !families.length) { const m = /\bmedicare\b/.exec(s); if (m && !/new to medicare/.test(full)) { families.push(...MEDICARE); famNames.push('Medicare'); takeOut(m); } }
     else { const m = /\bmedicare\b/.exec(s); if (m) { if (!families.length) { families.push(...MEDICARE); famNames.push('Medicare'); } takeOut(m); } }
     // the words of the agent's own work only when nobody on the statements is called that
@@ -375,6 +380,7 @@
 
   function answer(Q) {
     const { C, D, has, f, today, who, several } = Q, h = k => has.has(k);
+    if (has.delete('topsell')) for (const k of ['best', 'write', 'policy', h('carrier') ? 'carrier' : 'product']) has.add(k);
     const used = new Set(['what', 'which', 'list', 'need', 'have']), use = (...k) => k.forEach(x => used.add(x));
     // everything that was said has to be in the answer: words not used, a second date, a product it can't split by
     const done = (r, left) => {
@@ -420,7 +426,18 @@
       const a = amount(C, 'adv', q, f), r = amount(C, 'residual', q, f); if (!(a + r > 0)) return null;
       return done({ kind: 'part', value: round0(100 * r / (a + r)), head: round0(100 * r / (a + r)) + '%', line: `Of what you earned ${q.label} was residuals`, rows: [{ l: 'Residuals', v: money(r) }, { l: 'New business', v: money(a) }], note: noteOf(q) + ' Before chargebacks.', view: 'residuals' }, { period: true });
     }
+    if (h('part') && !h('pay') && !h('residual') && f.families.length + f.carriers.length === 1 && !Q.P.length) {   // how much of my book is Medicare Advantage
+      use('part', 'much', 'rate', 'policy', 'client', 'active'); const l = policiesOf(C).concat(soldBefore(C)).filter(x => x.status === 'Yes'), n = l.filter(x => polMatch(x, f)).length; if (!l.length || h('client')) return null;
+      return done({ kind: 'share', value: round0(100 * n / l.length), head: round0(100 * n / l.length) + '%', line: `Of your active policies are ${of}`, rows: [{ l: of, v: N0.format(n) }, { l: 'All active policies', v: N0.format(l.length) }], note: 'Active means it still pays a residual.', view: 'policies' }, { carrier: true, family: true });
+    }
     if (h('part')) return null;
+    if (h('residual') && h('month') && !Q.P.length && !filtered && !h('many') && !['best', 'worst', 'versus', 'by', 'avg', 'who', 'which', 'project', 'when', 'cb', 'adv'].some(h) && D.value && D.value.monthly_residual > 0) {
+      use('residual', 'month', 'much', 'pay', 'have'); const v = D.value.monthly_residual; return done({ kind: 'monthly', value: v, head: money(v), line: 'Residuals a month, going by the last 3 months', rows: [{ l: 'Residuals a year', v: money(D.value.residual_annual) }, { l: 'Policies paying you', v: D.value.inforce_policies ? N0.format(D.value.inforce_policies) : '' }].filter(x => x.v), note: newest, view: 'residuals' });
+    }
+    if ((h('avg') || h('by') || / each client /.test(Q.text)) && h('client') && (h('residual') || h('worth')) && !Q.P.length && !filtered && !['best', 'worst', 'versus', 'many', 'who', 'which', 'cb', 'adv'].some(h)) {
+      use('avg', 'by', 'client', 'residual', 'worth', 'much', 'pay', 'year'); const n = new Set(policiesOf(C).concat(soldBefore(C)).filter(x => x.status === 'Yes').map(x => x.client)).size, v = D.value && D.value.residual_annual; if (!n || !(v > 0)) return null;
+      return done({ kind: 'avgclient', value: round2(v / n), head: money(v / n), line: 'Residuals a year from an average client', rows: [{ l: 'Clients with an active policy', v: N0.format(n) }, { l: 'Residuals a year', v: money(v) }], note: newest, view: 'value' });
+    }
     if ([...has].some(k => PAGE.has(k)) && !(h('ready') && (h('spend') || h('deduct') || h('much')))) return onePage(Q, done, use, none, noteOf);
     if (h('ready')) use('ready');
     if ([...has].some(k => OWN.has(k) || k.startsWith('k:'))) return ownWork(Q, done, use);
@@ -446,6 +463,7 @@
     if (h('call')) {
       use('call', 'who', 'many', 'client', 'much'); const items = ((D.followups && D.followups.items) || []).filter(x => x.status === 'open' && x.client);
       items.sort((a, b) => ((a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : 0));
+      if (Q.P.length === 1 && Q.P[0].unit !== 'day' && ahead(Q.P[0], today).to >= today) { const q = ahead(Q.P[0], today), l = items.filter(x => x.due && x.due <= q.to); return done({ kind: 'call', value: l.length, head: count(l.length, 'follow-up'), line: `Due by ${dayOf(q.to, today)}, the soonest first`, rows: l.slice(0, 6).map(x => ({ l: nameOf(x.client), v: 'by ' + short(x.due), client: x.client })), view: 'followups' }, { period: true }); }
       const n = (D.followups && D.followups.counts && D.followups.counts.open) || items.length;
       return done({ kind: 'call', value: n, head: count(n, 'follow-up'), line: 'Open, the soonest first', rows: items.slice(0, 6).map(x => ({ l: nameOf(x.client), v: x.due ? 'by ' + short(x.due) : 'any time', client: x.client })), note: '', view: 'followups' });
     }
@@ -460,13 +478,15 @@
       if (f.families.length || f.carriers.length) return null;
       return done({ kind: 'risk', value: t.at_risk, head: money(t.at_risk), line: 'Could still be charged back if every one of those clients left today', rows: [{ l: 'Expected, going by your book', v: money(t.expected) }, { l: 'Policies still in the window', v: N0.format(t.policies) }, { l: 'Safe within 30 days', v: money(t.safe_30) }], note: '', view: 'watch' });
     }
+    // "in January", said in December about what will come, is the next one
+    if (h('project')) Q.P = Q.P.map(x => (x.unit === 'month' && x.to < C.last ? ahead(x, today) : x));
     const future = Q.P.find(p => p.from > today || (h('project') && p.unit === 'month' && p.from > C.last)), pc = D.paycal || {};
     // the month under way, with statements in: what came and what is still to come (Pay Calendar's own figures)
     if (h('project') && !h('adv') && !filtered && Q.P.length === 1 && Q.P[0].unit === 'month' && Q.P[0].from.slice(0, 7) === pc.current && pc.current === today.slice(0, 7) && pc.totals && pc.totals.expected > 0) {
       use('project', 'much', 'pay', 'residual', 'month'); return done({ kind: 'expect', value: pc.totals.expected, head: about(pc.totals.expected), line: `Residuals expected ${Q.P[0].label}, before anything new you write`, rows: [{ l: 'Paid so far', v: money(pc.totals.paid) }, { l: 'Still to come', v: money(pc.totals.to_come) }], note: newest, view: 'paycal' }, { period: true });
     }
     if (h('project') || future) {
-      use('project', 'much', 'pay', 'residual', 'next', 'month', 'year', 'adv'); if (h('adv') || f.families.length) return null;
+      use('project', 'much', 'pay', 'residual', 'next', 'month', 'year', 'adv'); if (h('project')) use('starts'); if (h('adv') || f.families.length) return null;
       if (future && future.unit === 'month') {
         if (f.carriers.length) { const c = ((D.paycal && D.paycal.carriers) || []).filter(x => f.carriers.includes(x.carrier)), v = sum(c, x => x.next_month); if (!c.length) return null; return done({ kind: 'expect', value: v, head: about(v), line: `Residuals ${f.carrierName} usually pays in a month`, note: newest, view: 'paycal' }, { period: true, carrier: true }); }
         const v = D.value && D.value.monthly_residual; if (!v) return null;
@@ -488,10 +508,10 @@
     }
 
     // ---- when ----
-    if (h('when') && !h('best') && !h('worst')) {
+    if (h('when') && !h('best') && !h('worst') && !(h('last') && (h('write') || h('newcli') || h('cb')))) {
       const cs = ((D.paycal && D.paycal.carriers) || []).filter(c => f.carriers.includes(c.carrier));
       if (f.carriers.length) {
-        if (cs.length !== 1) return null; const c = cs[0]; use('when', 'pay', 'next', 'last', 'residual');
+        if (cs.length !== 1) return null; const c = cs[0]; use('when', 'pay', 'next', 'last', 'residual', 'avg');
         const past = h('last') || / did /.test(Q.text);
         if (past) return done({ kind: 'when', value: c.last_paid.date, head: long(c.last_paid.date), line: `${c.carrier} last paid you residuals`, rows: [{ l: 'Amount', v: money(c.last_paid.amount) }], note: newest, view: 'paycal' }, { carrier: true });
         const nx = c.next; return done({ kind: 'when', value: nx ? nx.from : null, head: c.status === 'late' ? 'Late' : nx ? (nx.from === nx.to ? short(nx.from) : `${short(nx.from)} to ${short(nx.to)}`) : c.when, line: `${c.carrier} pays ${c.when.charAt(0).toLowerCase() + c.when.slice(1)}`, rows: [{ l: 'Usually', v: money(c.usual) }, { l: 'Last paid', v: `${money(c.last_paid.amount)} on ${short(c.last_paid.date)}` }], note: (nx && nx.to < today ? 'Those days have passed, and no newer statement is in yet. ' : '') + newest, view: 'paycal' }, { carrier: true });
@@ -524,12 +544,26 @@
     const p = Q.P[0] || curYear, M = METRIC[metric];
     const tag = `${M.name}${of ? ', ' + of : ''}`;
 
+    // ---- the newest one: a sale, a client, a chargeback ----
+    if (h('last') && !Q.P.length && !h('many') && !h('much') && !h('statement') && !h('pay') && (h('write') || h('newcli') || h('cb') && (h('who') || h('when')) || h('client') && h('who') && !h('lapse'))) {
+      use('last', 'write', 'newcli', 'cb', 'who', 'when', 'client', 'policy'); const own = policiesOf(C).filter(x => polMatch(x, f) && x.first_written);
+      const l = h('cb') ? ((D.chargebacks && D.chargebacks.items) || []).filter(x => polMatch(x, f)).map(x => ({ c: x.client, d: x.date, v: money(x.amount), t: x.carrier })) : h('write') ? own.map(x => ({ c: x.client, d: x.first_written, v: short(x.first_written), t: `${x.carrier}, ${SHORT[x.family] || x.family}` }))
+        : C.list.map(c => ({ c, d: own.filter(x => x.client === c.client).map(x => x.first_written).sort()[0] })).filter(x => x.d).map(x => ({ c: x.c.client, d: x.d, v: short(x.d), t: 'new client' }));
+      l.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)); if (!l.length) return null; const n = l.filter(x => x.d === l[0].d).length;
+      return done({ kind: 'newest', value: l[0].d, head: h('when') ? long(l[0].d) : n > 1 && !h('cb') ? `${n} on ${short(l[0].d)}` : nameOf(l[0].c), line: h('cb') ? `Your newest chargeback: ${l[0].v}, ${l[0].t}, ${long(l[0].d)}` : h('write') ? `Your newest ${of ? of + ' ' : ''}${n > 1 ? 'policies' : 'policy'}, first paid ${long(l[0].d)}` : `Your newest ${n > 1 ? 'clients' : 'client'}, first paid ${long(l[0].d)}`, rows: l.slice(0, 8).map(x => ({ l: nameOf(x.c), v: h('write') ? `${x.t}, ${x.v}` : x.v, client: x.c })), note: newest, view: h('cb') ? 'chargebacks' : h('write') ? 'newbusiness' : 'clients' }, { carrier: true, family: true });
+    }
+
     // ---- counts and lists of policies and clients ----
     const perMonth = (h('month') || h('week')) && !Q.P.length && (h('much') || metric === 'count');
     const paysMe = h('many') && (h('client') || h('policy')) && (h('pay') || h('residual')) && !h('write') && !h('adv') && !Q.P.length;   // "how many people pay me residual"
     const wantsList = h('who') || h('client') || h('policy') || (h('which') && h('client'));
     if (h('without')) {
       use('without', 'who', 'many', 'client', 'policy', 'have'); if (!filtered || h('pay') || h('residual')) return null;
+      // "med supp but no part d": the lines before the words are what they have, the ones after are what is missing
+      const cutAt = Q.text.search(/ (?:but|and) (?:no|not) | without | with no | (?:do|does) not have | have no | has no /), before = cutAt > 0 ? Q.text.slice(0, cutAt) + ' ' : '', owned = FAMILIES.filter(x => f.families.includes(x[0]) && x[2].test(before)).map(x => x[0]), off = { carriers: f.carriers, families: f.families.filter(x => !owned.includes(x)) };
+      if (owned.length && f.familyName !== 'Medicare') { if (!off.families.length || f.carriers.length) return null;
+        const nm = l => l.map(k => FAMILIES.find(x => x[0] === k)[1]).join(' or '), l = C.list.filter(c => { const a = (c.detail || []).filter(d => d.status === 'Yes'); return a.some(d => owned.includes(d.family)) && !(c.detail || []).some(d => d.status !== 'No' && off.families.includes(d.family)); }).sort((a, b) => b.residual - a.residual);
+        return done({ kind: 'without', value: l.length, head: count(l.length, 'client'), line: `Active ${nm(owned)}, with no ${nm(off.families)} policy from you`, rows: l.slice(0, 8).map(c => ({ l: nameOf(c.client), v: count((c.detail || []).filter(d => d.status === 'Yes').length, 'policy', 'policies'), client: c.client })), view: 'clients' }, { family: true }); }
       const on = x => x.status !== 'No', open = C.list.filter(c => (c.detail || []).some(d => d.status === 'Yes')), hit = open.filter(c => !(c.detail || []).some(d => on(d) && polMatch(d, f))).sort((a, b) => b.residual - a.residual);
       return done({ kind: 'without', value: hit.length, head: count(hit.length, 'client'), line: `Active, with no ${of} policy from you`, rows: hit.slice(0, 8).map(c => ({ l: nameOf(c.client), v: [...new Set((c.detail || []).filter(on).map(d => SHORT[d.family] || d.family))].join(', '), client: c.client })), note: `Of ${count(open.length, 'client')} with an active policy.`, view: 'clients' }, { carrier: true, family: true });
     }
@@ -571,6 +605,8 @@
       // Call lists and Keep in touch count everyone with a policy in force, the ones that pay once too: say that number here
       const all = ((D.touch && D.touch.clients) || []).length, inForceRows = k => (all && all !== k ? [{ l: 'In force on your call lists, with the ones that pay once', v: N0.format(all) }] : []);
       const people = h('client') || h('who'); const r = { period: false, carrier: true, family: true };
+      if (h('only')) { use('only'); if (!filtered || once) return null; const all1 = groupBy(policiesOf(C).concat(soldBefore(C)).filter(x => x.status === 'Yes'), x => x.client), own = new Map(cl.map(x => [x.k, x.n])), l = all1.filter(x => own.get(x.k) === x.n).sort((a, b) => (a.k < b.k ? -1 : 1));
+        return done({ kind: 'onlythis', value: l.length, head: count(l.length, 'client'), line: `Whose active policies are all ${of}`, rows: l.slice(0, 8).map(x => ({ l: nameOf(x.k), v: count(x.n, 'policy', 'policies'), client: x.k })), note: `Of ${count(cl.length, 'client')} with an active ${of} policy.`, view: 'clients' }, r); }
       if (people) return done({ kind: 'clients', value: cl.length, head: count(cl.length, 'client'), line: `With ${once ? /^[aeiou]/i.test(of) ? 'an ' : 'a ' : 'an active '}${of ? of + ' ' : ''}policy`, rows: f.carriers.length || f.families.length ? cl.sort((a, b) => (a.k < b.k ? -1 : 1)).slice(0, 8).map(x => ({ l: nameOf(x.k), v: count(x.n, 'policy', 'policies'), client: x.k })) : inForceRows(cl.length).concat({ l: 'Every client on your statements', v: N0.format(C.list.length) }), note: why, view: 'clients' }, r);
       return done({ kind: 'active', value: act.length, head: count(act.length, 'policy', 'policies'), line: `${once ? 'Written and kept' : 'Active'}${of ? ', ' + of : ''}`, rows: groupBy(act, x => (f.families.length ? x.carrier : x.family)).slice(0, 8).map(x => ({ l: x.k, v: N0.format(x.n) })), note: why, view: 'policies' }, r);
     }
@@ -597,7 +633,7 @@
       if (a && b && a.from < b.from) { const t = a; a = b; b = t; }
       if (!b) {
         const u = a ? a.unit : 'year', cur = !a || a.to >= C.last;
-        if (u === 'year') { const y = a ? (cur || a.year !== ly - 1 ? a.year : ly) : ly; a = { ...curYear, from: mk(y, 1, 1), to: mk(y, 12, 31), label: y === ly ? curYear.label : `in ${y}`, year: y }; b = { from: mk(y - 1, 1, 1), to: mk(y - 1, 12, 31), label: `in ${y - 1}`, unit: 'year', year: y - 1 }; }
+        if (u === 'year') { const y = a ? (cur || h('doing') || a.year !== ly - 1 ? a.year : ly) : ly; a = { ...curYear, from: mk(y, 1, 1), to: mk(y, 12, 31), label: y === ly ? curYear.label : `in ${y}`, year: y }; b = { from: mk(y - 1, 1, 1), to: mk(y - 1, 12, 31), label: `in ${y - 1}`, unit: 'year', year: y - 1 }; }
         else if (u === 'month') { const q = addMonths(a.from, -1), y = +q.slice(0, 4), m = +q.slice(5, 7); b = { from: q, to: mk(y, m, daysIn(y, m)), label: `in ${MONTH[m - 1]} ${y}`, unit: 'month' }; }
         else return null;
       }
@@ -605,7 +641,7 @@
       let same = '';
       if (a.to > C.last) {   // the newer one isn't over: only the same part of the older one
         if (a.unit === 'year' && b.unit === 'year' && a.year - b.year === 1) { b = { ...b, from: addDays(a.from, -364), to: addDays(C.last, -364) }; b.label = `in the same weeks of ${b.to.slice(0, 4)}`; same = `The same weeks a year apart: ${span(b.from, b.to)}.`; }
-        else if (a.unit === 'month' && b.unit === 'month') { const d = Math.round((ms(C.last) - ms(a.from)) / DAY), t = addDays(b.from, d); if (t < b.to) { b = { ...b, to: t, label: `${b.label} up to ${short(t)}` }; } }
+        else if (a.unit === 'month' && b.unit === 'month') { const n = nStatements(C, a), ds = [...new Set(C.S.filter(s => inP(s.date, b)).map(s => s.date))]; if (n && ds.length > n) b = { ...b, to: ds[n - 1], label: `${b.label} up to ${short(ds[n - 1])}` }; }
       }
       if (b.to < C.first) return done({ kind: 'none', value: null, head: 'Nothing to compare', line: `Your statements start ${long(C.first)}`, view: 'compare' }, { period: true, two: true, carrier: true, family: true });
       const va = amount(C, metric, a, f), vb = amount(C, metric, b, f), d = round2(va - vb), pct = vb ? round0(d / Math.abs(vb) * 100) : null;
@@ -718,6 +754,22 @@
       return done({ ...base, value: X.total, head: about(X.total), line: `Estimated tax for ${X.year}`, rows: R.slice(1) }, ok);
     }
     if (h('season')) return seasonAnswer(Q, done, use, rows);
+    if (h('why') && f.carriers.length === 1 && / not /.test(text) && !h('cb')) {
+      use('why', 'pay', 'late', 'residual', 'month'); const c = ((D.paycal && D.paycal.carriers) || []).find(x => x.carrier === f.carriers[0]); if (!c || f.families.length || Q.P.length && !(Q.P.length === 1 && p.unit === 'month' && p.to >= C.last)) return null;
+      return done({ kind: 'whynot', value: c.status, head: c.status === 'late' ? 'It is late' : 'It is not late', line: `${c.carrier} pays ${c.when.charAt(0).toLowerCase() + c.when.slice(1)}`, rows: rows(['Last paid', `${money(c.last_paid.amount)} on ${short(c.last_paid.date)}`], ['Usually', money(c.usual)]), note: `Your newest statement is ${long(C.last)}.`, view: 'paycal' }, { period: true, carrier: true });
+    }
+    if (h('focus')) {
+      use('focus', 'need', 'versus'); const l = (D.insights && D.insights.focus) || []; if (!l.length || Q.P.length || filtered) return null;
+      return done({ kind: 'focus', value: l[0].title, head: l[0].title, line: l[0].body, rows: l.slice(1, 5).map(x => ({ l: x.title, v: '' })), note: 'Insights says more about each.', view: 'insights' });
+    }
+    if (h('first') || h('began')) {
+      use('first', 'began', 'statement', 'when', 'pay', 'tenure'); if (Q.P.length || filtered || !(h('statement') || h('pay') || h('began'))) return null;
+      return done({ kind: 'first', value: C.first, head: long(C.first), line: 'Your first statement on file', rows: rows(['Take-home pay on it', money(amount(C, 'net', { from: C.first, to: C.first }, all))], ['Statements since', N0.format(nStatements(C, { from: '0000-01-01', to: '9999-12-31' }) - 1)]), view: 'month' });
+    }
+    if (h('multi')) {
+      use('multi', 'who', 'many', 'client', 'policy', 'have', 'active'); if (Q.P.length || filtered || !h('policy')) return null; const l = C.list.map(c => ({ c, n: (c.detail || []).filter(d => d.status === 'Yes').length })).filter(x => x.n > 1).sort((a, b) => b.n - a.n);
+      return done({ kind: 'multi', value: l.length, head: count(l.length, 'client'), line: 'With more than one active policy from you', rows: l.slice(0, 8).map(x => ({ l: nameOf(x.c.client), v: count(x.n, 'policy', 'policies'), client: x.c.client })), note: 'Active means it still pays a residual.', view: 'clients' });
+    }
     if (h('why')) {
       use('why', 'versus', 'worst', 'best', 'pay', 'lapse', 'last', 'month', 'cb', 'much', 'client'); if (filtered || h('cb') || h('client') || Q.P.length > 2 || Q.P.some(x => x.unit !== 'month')) return null;
       const X = D.changes || {}, key = Q.P.length ? Q.P.map(x => x.from.slice(0, 7)).sort().pop() : X.default_key, m = (X.months || []).find(x => x.key === key); if (!m) return p && p.from > C.last ? done(none(p), { period: true, two: true }) : null;
@@ -860,6 +912,7 @@
       return done({ kind: 'miles', value: v, head: X.fmtMiles(v), line: `Driven for work ${p.label}`, rows: [{ l: 'Off your taxable income', v: money(sum(d, x => X.worth(x))) }, { l: 'Drives', v: N0.format(d.length) }], view: 'expenses' }, ok);
     }
     if (h('lead') || h('won')) {
+      if (h('lead')) use('starts');
       const P = D.prospects || {}, all = P.people || [], who = l => l.slice(0, 8).map(x => ({ l: x.name, v: x.stage_label || '' })); if (h('pay') || h('much') || h('phone')) return null;
       if (h('won') && !h('lead') && !h('rate')) return null;
       if (h('won') || h('lapse')) {
@@ -918,6 +971,7 @@
     }
     if (h('policy') || h('have') || h('active') || h('what') || h('which') || h('list')) {
       use('policy', 'have', 'active', 'many', 'carrier', 'product'); const act = pols.filter(d => d.status === 'Yes'), once = pols.filter(d => d.status === 'No Residual' && !(d.chargebacks < 0));
+      if (filtered && / (?:does|do) /.test(Q.text) && !h('many') && !h('what') && !h('which')) return done({ ...base, kind: 'has', value: act.length || once.length, head: act.length || once.length ? 'Yes' : 'No', line: `${name} ${act.length || once.length ? 'has' : 'has no'} ${of}${act.length || once.length ? '' : ' policy from you'}`, rows: act.concat(once).slice(0, 8).map(d => ({ l: `${d.carrier}, ${d.family}`, v: d.first_written ? 'since ' + long(d.first_written) : '' })) }, ok);
       return done({ ...base, kind: 'policies', value: act.length || once.length, head: act.length || !once.length ? count(act.length, 'active policy', 'active policies') : count(once.length, 'policy', 'policies'), line: name + (of ? ', ' + of : ''), rows: act.concat(once).slice(0, 8).map(d => ({ l: `${d.carrier}, ${d.family}`, v: (d.status === 'Yes' ? 'since ' : 'paid once, ') + (d.first_written ? MON[+d.first_written.slice(5, 7) - 1] + ' ' + d.first_written.slice(0, 4) : 'date not known') })), note: 'Active means it still pays a residual.' }, ok);
     }
     return null;

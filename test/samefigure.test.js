@@ -62,6 +62,7 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     const tax = await agrees('how much tax do i owe', 'taxes', 'Estimated total tax'), aside = await said('how much should i set aside for taxes');
     ok((await text('taxes')).toLowerCase().includes(`set aside ${aside.value}% of every commission check`), 'and what to set aside'); ok(tax.value > 0, 'there is tax to pay');
     await agrees('what is my goal', 'goals', `${year} goal (net)`); await agrees('how much profit did i make', 'expenses', 'True net profit'); await agrees('how much did my downline make me', 'downline', `${year} override`);
+    await agrees('what is my monthly residual', 'residuals', 'Residual a month');
     ok((await text('convention')).includes((await said('how many points do i have')).value.toLocaleString('en-US')), 'convention points');
     ok((await text('residuals')).includes((await said('what percent of my income is residual')).head + ' of earnings'), 'the residual share');
     { const a = await said('how much am i owed'); ok(new RegExp('\\$' + whole(a.value).toLocaleString('en-US') + '\\b|' + a.value.toLocaleString('en-US')).test(await text('check')), 'what is missing or short'); }

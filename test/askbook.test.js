@@ -249,6 +249,18 @@ eq([A.ask('how much did i make', null), A.ask('how much did i make', {}), A.ask(
   { const s26 = D.series.filter(s => s.date >= '2026'), a = s26.reduce((s, x) => s + x.advances, 0), r = s26.reduce((s, x) => s + x.residual, 0), k = s26.reduce((s, x) => s + x.enrollments, 0);
     an('what percent of my income is residual', 'part', Math.round(100 * r / (a + r)) + '%'); an('how much of my income is residual', 'part', Math.round(100 * r / (a + r)) + '%'); an('average commission per app', 'perapp', money(round2(a / k)), round2(a / k)); }
   eq(A.examples(D).slice(2, 5), ['Am I on track for my goal?', 'What changed last month?', 'What is due today?'], 'offered to try, once there is something to say'); for (const q of A.examples(D)) ok(ask(q).kind !== 'unsure', 'an example works: ' + q);
+  // the same things asked in other words
+  { const r = an('compare this march and last month', 'versus', ask('march vs february').head); ok(r.rows.length === 3, 'month against month'); }
+  an('did i make more this march than last march', 'none', 'Nothing to compare');   // a year apart, and the statements start in November
+  { const w = q => ask(q); eq([w('what sells best').kind, w('what do i sell the most of').view], ['top', 'products'], 'what sells best is a product'); }
+  an('who are my newest clients', 'newest', 'Ann Lee'); an('when was my last sale', 'newest', 'Feb 11, 2026', '2026-02-11'); an('who was my last chargeback', 'newest', 'Ann Lee', '2026-03-04');
+  an('who has medicare advantage but no annuity', 'without', '0 clients', 0); an('who has med supp but no dental', 'without', '1 client', 1); eq(ask('who has med supp but no dental').rows[0].client, "O'NEIL, PAT", 'who that is');
+  an('which clients have only medicare advantage', 'onlythis', '1 client', 1); an('who has more than one policy', 'multi', '0 clients', 0); an('how much of my book is med supp', 'share', '50%', 50);
+  an('what is my monthly residual', 'monthly', '$45.50', 45.5); an('what is my average residual per client', 'avgclient', '$273.00', 273); an('what was my first statement', 'first', 'Nov 5, 2025', '2025-11-05'); an('when did i start', 'first', 'Nov 5, 2025');
+  an('why did not bluebird pay me', 'whynot', 'It is late'); an("why didn't acme pay me", 'whynot', 'It is not late'); an('who needs a call this week', 'call', '1 follow-up', 1);
+  an('how much will i make in may', 'expect', 'About $46'); an('what will i end the year at', 'project', 'About $5,000', 5000); an('how much did i bring home in february', 'money', money(BOOK.series.filter(s => s.date.startsWith('2026-02')).reduce((s, x) => s + x.net, 0)));
+  an('does june march have dental', 'has', 'No', 0); an('does june march have medicare advantage', 'has', 'Yes', 1);
+  { const F = A.ask('what should i focus on', { ...D, insights: { focus: [{ title: 'Keep clients', body: 'Because.' }, { title: 'Write more', body: 'Also.' }] } }, { today: T }); eq([F.kind, F.head, F.line, F.rows.length], ['focus', 'Keep clients', 'Because.', 1], 'what Insights puts first'); }
   // sold before the first statement, still paying: with the rest where policies are counted, by carrier and line too
   { const before = { ...D, policies: D.policies.concat({ client: 'OLD, OLA', carrier: 'Bluebird', type: MS, total: 40, before: true }) }, B = q => A.ask(q, before, { today: T }).value; eq([ask('how many active policies do i have').value, B('how many active policies do i have'), B('how many active policies with bluebird'), B('how many active policies with acme'), B('how many policies did i write this year')], [2, 3, 2, 1, ask('how many policies did i write this year').value], 'in force, but not written here'); }
   // a client called that is still found, and a cost is still a cost
