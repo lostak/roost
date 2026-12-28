@@ -75,6 +75,7 @@ const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'a
       await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
       if (accounts) for (const [q, want, pane] of [['password', 'Your name, email', 'account'], ['two factor', 'Sign-in codes', 'security'], ['notifications', 'Preferences', 'prefs']]) {
         await pick(q, want); ok(await seen(`section[data-pane="${pane}"]`), `${width}: ${pane} opens`); await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count); }
+      if (width < 600) { await p.evaluate(() => openCmdk()); await p.locator('.cmdk-x').tap(); ok(await p.waitForFunction(() => !document.querySelector('#cmdkOv.open'), null, { timeout: 5000 }).then(() => true, () => false), 'Cancel closes Search on a phone'); }
       await pick('tutorial', 'Take the tour'); ok(await seen('#tourModal.open'), `${width}: the tour starts`);
       assert.deepStrictEqual(errors, [], `${width}: no errors`); n++;
       await ctx.close();

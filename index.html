@@ -2178,7 +2178,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 #ye1099Card,#yeCpaCard,#yeDpCard{margin-bottom:24px}
 /* Year-end: what carrier disputes brought in during the year, and what was still open at its end */
 #yeDpTable{margin-top:2px}
-@media (max-width:480px){#yeDpTable :is(th,td){white-space:normal;padding-left:6px;padding-right:6px}}
+@media (max-width:480px){#yeDpTable :is(th,td){padding-left:6px;padding-right:6px} #yeDpTable th{white-space:normal}}
 #yeDpTable td small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px}
 .ye-dp-note{margin:14px 0 0}
 .ye-dp-go{margin:12px 0 0;font-size:13.5px}
@@ -14410,7 +14410,7 @@ function telItems(q,list){
   if(hits.length) return [{sec:'Phone number'}].concat(hits.map(({m,c})=>Object.assign(cmdkClientItem({c,pol:null,by:'phone'}),{tel:m.fmt})));
   const d=telDigits(q), f=tcPhoneFmt(d), people=d?(pqData().people||[]).filter(p=>p.phone&&(p.phone===d||p.phone.endsWith(d)||p.phone.startsWith(d))).slice(0,8):[];
   if(people.length) return [{sec:'Phone number'}].concat(people.map(p=>({type:'action',label:p.name,ic:'&#9742;&#65038;',sub:`prospect, ${p.phone_fmt}`,run:()=>{ gotoView('prospects'); pqFocus(p.id); }})));
-  return f&&!/^[01]/.test(d)?[{sec:'Phone number'},{type:'action',label:`No client has ${f}. New to-do: call back`,ic:'&#9742;&#65038;',sub:'to-do',run:()=>tdOpen({text:`Call ${f} back today`})}]:[];
+  return f&&!/^[01]/.test(d)?[{sec:'Phone number'},{type:'action',label:`New to-do to call ${f} back: no client has this number`,ic:'&#9742;&#65038;',sub:'to-do',run:()=>tdOpen({text:`Call ${f} back today`})}]:[];
 }
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
@@ -15771,7 +15771,7 @@ const SRCH_ALSO_DO=[['Upload','add pdf import statement file drop scan'],['Refre
   ['Phone sync','phone app backup get it on my phone android install'],['Getting started','settings setup help'],['Add an application','new sale enrollment']];
 function srchActions(){
   return [{type:'action',label:'Take the tour',also:'help tutorial how to guide learn show me around',ic:'&#9734;',run:startTour},
-    {type:'action',label:'Send feedback or report a problem',also:'help contact support bug broken question idea feature request email us',ic:'&#9993;',run:openContact},
+    {type:'action',label:'Send feedback or report a problem',also:'help contact support bug broken question idea feature request email us',ic:'&#9993;&#65038;',run:openContact},
     {type:'action',label:'Print this page, or save it as a PDF',also:'printer paper report',ic:'&#9113;',run:()=>setTimeout(printPage,350)},
     {type:'action',label:'Choose your pages: the ones at the top of the menu',also:'pin a page hide star favorite favourites order rearrange menu',ic:'&#9733;',run:()=>setTimeout(()=>{ const b=document.querySelector('[data-npa="edit"]'); if(!b) return;
       if(!b.getClientRects().length||b.getBoundingClientRect().right<0) toggleNav(); if(b.getAttribute('aria-pressed')!=='true') b.click(); const nb=document.querySelector('[data-npa="edit"]'); if(nb) nb.scrollIntoView({block:'center'}); },0)},
