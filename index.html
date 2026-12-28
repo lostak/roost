@@ -157,11 +157,11 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
   background:color-mix(in srgb,var(--surface) 70%,transparent);color:var(--on-surface-var);cursor:pointer;font-size:14px;line-height:1;
   opacity:0;transition:opacity .15s;backdrop-filter:blur(4px)}
 .chart-wrap:hover .chart-dl{opacity:1}
-.chart-dl:hover{color:var(--accent);border-color:var(--accent)}
+.chart-dl:hover{color:var(--accent-ink);border-color:var(--accent)}
 @media(hover:none){.chart-dl{opacity:.9}}
 .clickchip{cursor:pointer}
-.chip.clickchip:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
-.clickchip:hover{color:var(--accent)}
+.chip.clickchip:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent-ink)}
+.clickchip:hover{color:var(--accent-ink)}
 /* collapsible "issued but paid nothing" list — compact by default, scrolls when open */
 .nopay{margin-top:18px}
 .nopay>summary{cursor:pointer;padding:10px 2px;font-weight:600;list-style:none;font-size:14px}
@@ -181,7 +181,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .hubcard .hc-ic{font-size:17px;width:22px;text-align:center}
 .hubcard .hc-t{font-weight:600;font-size:15px;flex:1}
 .hubcard .hc-arrow{color:var(--on-surface-var);transition:transform .12s}
-.hubcard:hover .hc-arrow{transform:translateX(3px);color:var(--accent)}
+.hubcard:hover .hc-arrow{transform:translateX(3px);color:var(--accent-ink)}
 .hubcard .hc-d{color:var(--on-surface-var);font-size:12.5px;margin-top:7px;line-height:1.45}
 .hub-also{margin:18px 2px 0}
 .hub-also a{color:var(--primary);font-weight:600}
@@ -189,14 +189,14 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .wel-hero{background:var(--grad-brand);color:#fff;border-radius:22px;padding:28px 26px 26px;box-shadow:var(--shadow-2);position:relative;overflow:hidden}
 .wel-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(360px 200px at 90% -30%,rgba(255,255,255,.2),transparent 70%);pointer-events:none}
 .wel-hero>*{position:relative}
-.wel-verdict{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.24);padding:6px 14px;border-radius:999px;margin-bottom:16px}
+.wel-verdict{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:rgba(0,24,34,.2);border:1px solid rgba(255,255,255,.24);padding:6px 14px;border-radius:999px;margin-bottom:16px}
 .wel-verdict .dot{width:8px;height:8px;border-radius:50%;background:#8bf0bd;box-shadow:0 0 0 3px rgba(139,240,189,.3)}
-.wel-hlabel{font-size:14px;opacity:.85;margin:0 0 3px}
+.wel-hlabel{font-size:14px;margin:0 0 3px}
 .wel-num{font-size:clamp(38px,8vw,54px);font-weight:800;letter-spacing:-1.6px;line-height:1}
-.wel-num .rng{font-size:13.5px;font-weight:600;opacity:.82;margin-left:10px;letter-spacing:0}
-.wel-sub{font-size:15px;opacity:.93;margin:14px 0 0;max-width:42ch;line-height:1.5}
+.wel-num .rng{font-size:13.5px;font-weight:600;margin-left:10px;letter-spacing:0}
+.wel-sub{font-size:15px;margin:14px 0 0;max-width:42ch;line-height:1.5}
 .wel-sub b,.wel-story b{color:#fff;font-weight:800}
-.wel-story{font-size:14.5px;line-height:1.6;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);opacity:.95}
+.wel-story{font-size:14.5px;line-height:1.6;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
 .wel-cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:#fff;color:var(--primary);border:none;border-radius:12px;padding:12px 20px;cursor:pointer;font:inherit;font-weight:700;box-shadow:0 12px 26px -12px rgba(0,0,0,.4);transition:transform .12s}
 .wel-cta:hover{transform:translateY(-2px)}
 .wel-sectlab{font-size:12px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--on-surface-var);margin:28px 2px 12px}
@@ -208,7 +208,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .wel-trip .chk .chip.ok{background:color-mix(in srgb,var(--pos) 18%,transparent);color:var(--pos)}
 .wel-change{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 16px;border-radius:16px;background:var(--surface-1);border:1px solid var(--glass-brd);box-shadow:var(--shadow);color:var(--on-surface);text-decoration:none;cursor:pointer;transition:border-color .15s,transform .12s}
 .wel-change:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd));transform:translateY(-1px)}
-.wel-change:hover .hc-arrow{transform:translateX(3px);color:var(--accent)}
+.wel-change:hover .hc-arrow{transform:translateX(3px);color:var(--accent-ink)}
 .wel-change[hidden]{display:none}
 .wel-change .wc-badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums;background:var(--surface-2);color:var(--on-surface-var)}
 .wel-change .wc-badge.up{background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}
@@ -540,7 +540,7 @@ body.dark .dp-item.dp-s-paidq,body.dark .dp-item.dp-s-paid,body.dark .dp-item.dp
 .dp-s-chase .dp-when{background:#9a4f00;color:#fff}
 .dp-title{font-size:15.5px;font-weight:700;margin:1px 0 2px;overflow-wrap:anywhere}
 .dp-title a{color:inherit;text-decoration:none}
-.dp-title a:hover,.dp-title a:focus-visible{color:var(--accent);text-decoration:underline}
+.dp-title a:hover,.dp-title a:focus-visible{color:var(--accent-ink);text-decoration:underline}
 .dp-title .dp-sep{color:var(--on-surface-var);font-weight:500;margin:0 4px}
 .dp-meta{font-size:12.5px;color:var(--on-surface-var);line-height:1.5}
 .dp-note{font-size:13px;line-height:1.45;margin-top:5px}
@@ -587,7 +587,7 @@ body:not(.dark) #scShow button.on .chk-n{background:color-mix(in srgb,#000 24%,t
 .sc-card{--sc-c:var(--primary);display:flex;flex-direction:column;gap:12px;min-width:0;background:var(--surface-1);border:1px solid var(--glass-brd);
   border-top:4px solid var(--sc-c);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
 .sc-card.sc-v-strong{--sc-c:#0b7d55}.sc-card.sc-v-watch{--sc-c:#9a4f00}.sc-card.sc-v-new{--sc-c:var(--outline)}
-body.dark .sc-card.sc-v-strong{--sc-c:#45d6a2}body.dark .sc-card.sc-v-watch{--sc-c:#f0a85a}
+body.dark .sc-card.sc-v-strong{--sc-c:#45d6a2}body.dark .sc-card.sc-v-watch{--sc-c:#f0a85a}body.dark .sc-card.sc-v-new{--sc-c:var(--on-surface-var)}
 .sc-top{display:flex;align-items:center;gap:12px;min-width:0}
 .sc-grade{flex:0 0 auto;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;
   font:700 24px/1 'Space Grotesk',Roboto,system-ui,sans-serif;color:#fff;background:var(--outline)}
@@ -621,7 +621,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .sc-why dt{font-weight:600;color:var(--on-surface)}
 .sc-why dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .sc-links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px}
-.sc-links a{color:var(--primary);font-weight:600;text-decoration:none}
+.sc-links a{display:inline-flex;align-items:center;min-height:24px;color:var(--primary);font-weight:600;text-decoration:none}
 .sc-links a:hover,.sc-links a:focus-visible{text-decoration:underline}
 .sc-links:empty{display:none}
 /* Home: carriers to watch (scorecard.js scorecardHome) */
@@ -1077,7 +1077,7 @@ table.ap-mt th.num,table.ap-mt td.num{text-align:right;white-space:nowrap}
   .ap-mt tr.ap-mt-mon{background:color-mix(in srgb,var(--primary) 7%,transparent);border-radius:10px}
 }
 /* ==== call mode: begin (the same in Roost and HiStak; the parity golden holds it) ==== */
-.cm-start .cm-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:9px;background:rgba(255,255,255,.22);font-size:12px;font-weight:700;text-align:center}
+.cm-start .cm-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:9px;background:rgba(0,24,34,.28);font-size:12px;font-weight:700;text-align:center}
 body.cm-on{overflow:hidden}
 .cm-bg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);
   padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
@@ -1089,7 +1089,7 @@ body.cm-on{overflow:hidden}
 .cm-x{min-width:44px;min-height:44px;padding:0;justify-content:center;font-size:18px}
 .cm-card{display:flex;flex-direction:column;gap:8px}
 .cm-tags{display:flex;flex-wrap:wrap;gap:8px}
-.cm-tags .fu-tag{color:var(--accent)}
+.cm-tags .fu-tag{color:var(--accent-ink)}
 .cm-who{margin:0;font-size:24px;line-height:1.2;overflow-wrap:anywhere}
 .cm-why{margin:0;font-size:14.5px;line-height:1.5}
 .cm-more{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5;color:var(--on-surface-var)}
@@ -1111,7 +1111,7 @@ body.cm-on{overflow:hidden}
 .cm-outs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cm-outs .btn{min-height:48px;justify-content:center;font-size:14px}
 .cm-outs .btn:last-child:nth-child(odd){grid-column:1/-1}
-.cm-err{margin:0;font-size:13.5px;font-weight:600;color:#b3261e}
+.cm-err{margin:0;font-size:13.5px;font-weight:600;color:var(--neg)}
 .cm-via{margin:0;font-size:13.5px;color:var(--on-surface-var)}
 .cm-full{min-height:44px;justify-content:center;font-size:13.5px;white-space:normal}
 .cm-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
@@ -1126,8 +1126,8 @@ body.cm-on{overflow:hidden}
 .cg-prog::-webkit-progress-bar{background:var(--surface-2)}
 .cg-prog::-webkit-progress-value{background:var(--accent);border-radius:5px}
 .cg-prog::-moz-progress-bar{background:var(--accent)}
-.cg-prog.met::-webkit-progress-value{background:var(--good,#2e7d4f)}
-.cg-prog.met::-moz-progress-bar{background:var(--good,#2e7d4f)}
+.cg-prog.met::-webkit-progress-value{background:var(--pos)}
+.cg-prog.met::-moz-progress-bar{background:var(--pos)}
 .cg-bars{display:block;width:100%;max-width:460px;height:auto;margin:14px 0 4px}
 .cg-bars rect{fill:var(--accent);opacity:.45}
 .cg-bars rect.met,.cg-bars rect.now{opacity:1}
@@ -1809,7 +1809,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .ag-dchip b{font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
 .ag-dchip i{display:block;min-width:20px;height:18px;padding:0 6px;border-radius:9px;font-style:normal;font-size:11.5px;font-weight:700;line-height:18px;text-align:center;background:var(--surface-3);color:var(--on-surface-var)}
 .ag-dchip.has i{background:var(--primary);color:var(--primary-c)}
-.ag-dchip.late i{background:var(--neg);color:#fff}
+.ag-dchip.late i{background:var(--neg);color:var(--surface)}
 .ag-dchip.today{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
 .ag-dchip:disabled{cursor:default;opacity:.55}
 .ag-dchip:not(:disabled):hover,.ag-dchip:focus-visible{border-color:var(--primary)}
@@ -2011,7 +2011,7 @@ table.sc-t td.sc-tn{white-space:nowrap}
 .ref-main small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px;line-height:1.45}
 .ref-acts{display:flex;gap:6px;flex:0 0 auto}
 .ref-acts .btn{padding:6px 12px;font-size:13px;white-space:nowrap}
-.ref-cli{color:var(--primary);font-weight:600;text-decoration:none}
+.ref-cli{display:inline-block;padding:4px 0;margin:-4px 0;color:var(--primary);font-weight:600;text-decoration:none}
 .ref-cli:hover{text-decoration:underline}
 .ref-src,.ref-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--on-surface-var);vertical-align:1px}
 .ref-tag{background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--on-surface)}
@@ -2287,7 +2287,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
   body.print-yearend .layout{display:block!important}
 }
 .welchip{font-size:13px;font-weight:600;color:var(--on-surface);background:var(--surface-1);border:1px solid var(--glass-brd);border-radius:999px;padding:8px 14px;cursor:pointer;transition:border-color .15s,color .15s}
-.welchip:hover{border-color:var(--accent);color:var(--accent)}
+.welchip:hover{border-color:var(--accent);color:var(--accent-ink)}
 /* Home's Dig deeper: the menu's Money / Book / Clients, a few of the most-used pages in each */
 .wel-browse{display:grid;gap:10px}
 .wb-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -2536,10 +2536,15 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
 :root{
   --accent:#00a6b4; --accent-2:#6d5cff; --accent-3:#00d6b8;
   --grad-brand:linear-gradient(115deg,#00b3a4 0%,#2d7bf4 52%,#6d5cff 100%);
-  --grad-gold:linear-gradient(115deg,#e0a94a,#c0872f);
+  --grad-gold:linear-gradient(115deg,#966512,#7d5210);
   --glass:rgba(255,255,255,.74); --glass-brd:rgba(255,255,255,.85);
   --glow:0 10px 30px -14px rgba(0,80,100,.30); --ring:rgba(0,166,180,.55);
 }
+/* the grey words in an empty box: a browser's own grey is too pale on a tinted box (test/readable.test.js) */
+::placeholder{color:var(--on-surface-var);opacity:.86}
+/* The theme's color for words: the light themes' own is too pale to read on white (test/readable.test.js). */
+body{--accent-ink:color-mix(in srgb,var(--accent) 62%,#000)}
+body.dark{--accent-ink:color-mix(in srgb,var(--accent) 75%,#fff)}
 body.dark{
   --accent:#4dd8de; --accent-2:#9b8cff; --accent-3:#45f3d0;
   --grad-brand:linear-gradient(115deg,#45f3d0 0%,#4dd8de 45%,#9b8cff 100%);
@@ -2637,7 +2642,7 @@ body.dark .brand{color:transparent}
 .kpi.gold .label,.kpi.gold .sub{color:var(--on-surface-var)}
 .kpi.gold .val{background:var(--grad-gold);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
 .kpi.accent{background:var(--grad-brand);color:#fff;border:none}
-.kpi.accent .label,.kpi.accent .sub{color:rgba(255,255,255,.9)}
+.kpi.accent .label,.kpi.accent .sub{color:#fff}
 .kpi .label{color:var(--on-surface-var);font-weight:500}
 .kpi .sub{color:var(--on-surface-var)}
 /* headings */
@@ -2660,7 +2665,7 @@ h2.section{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600}
 .revrow{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;
   background:color-mix(in srgb,var(--on-surface) 4%,transparent);border:1px solid var(--glass-brd)}
 .revrow-ic{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;
-  background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);font-size:15px}
+  background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink);font-size:15px}
 .revrow-ic.bad{background:color-mix(in srgb,#e5484d 22%,transparent);color:#ff7a7a}
 .revrow-t{font-weight:600;font-size:14.5px;color:var(--on-surface);line-height:1.4}
 .revrow-s{font-size:13px;color:var(--on-surface-var);margin-top:3px;line-height:1.55}
@@ -2681,7 +2686,7 @@ h2.section{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600}
   border:3px solid var(--accent);transform:translate(-50%,-50%);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 .fcband-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--on-surface-var)}
 /* what-if sliders + readouts */
-.wival{float:right;font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--accent)}
+.wival{float:right;font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--accent-ink)}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;
   background:color-mix(in srgb,var(--on-surface) 14%,transparent);outline:none;margin:10px 0 2px}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
@@ -2691,7 +2696,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .vbreak-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--glass-brd)}
 .vbreak-row:last-child{border-bottom:none}
 .vbreak-k{font-weight:600;color:var(--on-surface);min-width:170px}
-.vbreak-v{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--accent)}
+.vbreak-v{font-family:'Space Grotesk',sans-serif;font-weight:600;color:var(--accent-ink)}
 .vbreak-d{color:var(--on-surface-var);font-size:13px;flex:1;min-width:200px}
 .wiresult{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:16px 18px;border-radius:14px;
   background:color-mix(in srgb,var(--accent) 10%,transparent);border:1px solid var(--glass-brd)}
@@ -2818,7 +2823,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .card.onb{margin:0 0 18px;padding:18px 20px 8px}
 .onb-head{display:flex;align-items:center;gap:14px}
 .onb-count{flex:0 0 46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}
+  background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent-ink);font-size:13px;font-variant-numeric:tabular-nums}
 .onb-count b{font-size:19px}
 .onb-titles{flex:1;min-width:0}
 .onb-titles h3{margin:0;font-size:17px}
@@ -2831,8 +2836,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .onb-step:first-child{border-top:0}
 .onb-mark{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;
   border:1.5px solid var(--outline-var);color:var(--on-surface-var)}
-.onb-step.is-next .onb-mark{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.onb-step.is-done .onb-mark{border-color:var(--pos);background:var(--pos);color:#fff;font-weight:700}
+.onb-step.is-next .onb-mark{border-color:var(--accent);color:var(--accent-ink);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.onb-step.is-done .onb-mark{border-color:var(--pos);background:var(--pos);color:var(--surface);font-weight:700}
 .onb-main{flex:1;min-width:0}
 .onb-t{font-weight:650;font-size:14.5px;margin-top:4px}
 .onb-step.is-done .onb-t,.onb-step.is-skipped .onb-t{font-weight:500;color:var(--on-surface-var)}
@@ -2883,7 +2888,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fu-urgent .fu-when{background:#b3261e;color:#fff}
 .fu-client{font-size:15.5px;font-weight:700;margin:1px 0 2px}
 .fu-client a{color:inherit;text-decoration:none;cursor:pointer}
-.fu-client a:hover,.fu-client a:focus-visible{color:var(--accent);text-decoration:underline}
+.fu-client a:hover,.fu-client a:focus-visible{color:var(--accent-ink);text-decoration:underline}
 .fu-meta{font-size:12.5px;color:var(--on-surface-var);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fu-why{font-size:13px;line-height:1.45;margin-top:5px}
 .fu-moved{margin-top:16px;padding:16px 18px}
@@ -2904,7 +2909,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fu-acts .btn{padding:6px 12px;font-size:13px;white-space:nowrap}
 .fu-empty{text-align:center;padding:28px 20px}
 .fu-empty-ic{width:44px;height:44px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-size:22px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+  font-size:22px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent-ink)}
 .fu-empty p{margin:6px 0 0}
 .fu-toast{position:fixed;left:50%;bottom:22px;z-index:80;display:flex;align-items:center;gap:14px;padding:10px 12px 10px 18px;
   border-radius:14px;background:#1f2a2b;color:#fff;font-size:14px;box-shadow:var(--shadow-2);
@@ -3199,7 +3204,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .palettepop .pptitle.pperf{margin-top:14px}
 .palettepop .ppseg{display:flex;gap:6px;margin:0 0 6px}
 .palettepop .ppseg .btn{flex:1;justify-content:center;padding:6px 0;min-height:0}
-.palettepop .ppseg .btn.sel{background:var(--grad-brand);color:#fff;border-color:transparent}
+.palettepop .ppseg .btn.sel{background:var(--grad-ink);color:#fff;border-color:transparent}
 .palettepop .ppwhy{font-size:11px;color:var(--on-surface-var);margin:0 2px;line-height:1.35}
 /* ==== lite mode: end ==== */
 /* ==== consistent row heights: begin (the same block in Roost's index.html and HiStak's app.css; test/rows.test.js) ====
@@ -3243,6 +3248,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 /* phone cards: each table's cards as tall as the tallest, after the cuts */
 @media(max-width:640px){
   .view table.mcards > tbody,.view table.chk-t > tbody{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
+  .view table.mcards > tbody > tr{align-content:start}   /* a card with less in it: the space is under it, not between its lines */
   .view table.mcards td,.view table.chk-t td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   #taxTable td,#monSumTable td{white-space:nowrap}
   .view table:is(.pq-src,#yeCpaTable){table-layout:fixed}
@@ -4129,7 +4135,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="banner">Your book, read back to you in plain English. Anomalies are flagged automatically (no AI needed); your questions are answered from your own statements, on this device. The written summary, and a question the page can't work out, use AI if you turn it on. Optional and local by default &mdash; nothing leaves this machine unless you set an API key and ask.</div>
         <div class="card" id="aiSetup" style="margin-bottom:24px;border-left:4px solid var(--primary);display:none">
           <h3 style="margin-top:0">&#128273; Turn on AI summaries &amp; chat</h3>
-          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's stored only on this computer (in your config) and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent);font-weight:600">console.anthropic.com</a>.</p>
+          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's stored only on this computer (in your config) and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600">console.anthropic.com</a>.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
             <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
@@ -4150,7 +4156,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <p class="hint">Answered from your own statements, on this device. Tap one to try it.</p>
           <div class="ask-chips" id="askTry" style="margin:0 0 14px"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask a question about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
+            <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
             <button class="btn" onclick="aiAsk()">Ask</button>
           </div>
           <div id="aiChat" style="margin-top:16px"></div>
@@ -5543,7 +5549,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="banner">Your book by person, not by policy. See who's worth the most, who has room for another product (a Medicare client with no dental or hospital plan is an easy conversation), and which clients are likely the same household.</div>
         <div class="kpis kpis-2up" id="cliKpis"></div>
         <div class="tabletools">
-          <input class="searchbox" id="cliSearch" type="search" placeholder="Search client, policy #, carrier, product&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
+          <input class="searchbox" id="cliSearch" type="search" placeholder="Name, policy #, carrier&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
           <button class="btn ghost" id="cliCsvBtn" onclick="exportTableCsv('cli')" title="Download the clients shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
         </div>
         <div class="card tablecard">
@@ -5593,7 +5599,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
       <section class="view" id="view-policies">
         <h2 class="section">Recurring residual policies</h2>
         <div class="tabletools">
-          <input class="searchbox" id="polSearch" type="search" placeholder="Search client, carrier, policy, type&hellip;" aria-label="Search policies" aria-keyshortcuts="/">
+          <input class="searchbox" id="polSearch" type="search" placeholder="Name, policy #, carrier&hellip;" aria-label="Search policies" aria-keyshortcuts="/">
           <button class="btn ghost" id="polCsvBtn" onclick="exportTableCsv('pol')" title="Download the policies shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
         </div>
         <p class="hint" style="margin:6px 2px 10px">Tip: open a <b>type</b> or <b>product</b> below to see every policy of that kind.</p>
@@ -5838,14 +5844,16 @@ function parseRoute(h){
   let arg=null; if(m[2]){ try{arg=decodeURIComponent(m[2]);}catch(e){arg=m[2];} }
   return {view:m[1].toLowerCase(),arg};
 }
+// Where you are (hotkeys.js knows of a page turned while a box was still closing, before the address says so).
+function routeNow(){ return window.Hotkeys&&Hotkeys.here?Hotkeys.here():location.hash; }
 function setRoute(h){
-  if(_routing||location.hash===h) return;
+  if(_routing||routeNow()===h) return;
   // the guided tour flips through views; don't leave a Back-button trail of them
   const tour=document.querySelector('#tourModal.open');
   try{ history[tour?'replaceState':'pushState'](null,'',h); }catch(e){}   // sandboxed frames may refuse
 }
 function applyRoute(){
-  const r=parseRoute(location.hash);
+  const r=parseRoute(routeNow());
   if(!r||!DATA||!DATA.statement_count) return;
   _routing=true;
   try{
@@ -6466,7 +6474,16 @@ function renderRewrites(){
     </tr>`).join('')+'</tbody></table>':'';
 }
 // ==== full text on a tap: begin (the same block in Roost's index.html and HiStak's app.js; test/rows.test.js) ====
-// Rows are one height, so a long text is cut with an ellipsis. A mouse shows the rest on hover; on a phone a tap does.
+// Rows are one height, so a long text is cut with an ellipsis, in a table's cell or in a line of a list. A mouse shows
+// the rest on hover (hotkeys.js); on a phone a tap does (test/cutlines.test.js).
+function cutLine(t){   // outside a table: the line this word stands in, if some of it doesn't show
+  for(let e=t,i=0;e&&i<6&&!e.classList.contains('view');i++,e=e.parentElement) if(getComputedStyle(e).display!=='inline'&&cutShort(e)) return e;
+  return null;
+}
+function cutShort(e){
+  if(!e.clientWidth) return false; const s=getComputedStyle(e); if(s.overflowX==='visible') return false;
+  return (s.textOverflow==='ellipsis'&&e.scrollWidth>e.clientWidth+1)||(s.webkitLineClamp!=='none'&&e.scrollHeight>e.clientHeight+2);
+}
 function cutTextIn(td){
   const cut=e=>{ if(!e.clientWidth) return false; const s=getComputedStyle(e); if(s.overflowX==='visible') return false;
     return e.scrollWidth>e.clientWidth+1||(s.webkitLineClamp!=='none'&&e.scrollHeight>e.clientHeight+2); };
@@ -6476,7 +6493,7 @@ function fullTextClose(){ const o=document.getElementById('fullText'); if(o) o.r
 function fullTextTap(e){
   const had=fullTextClose(), t=e.target;
   if(!t.closest||!matchMedia('(hover:none)').matches||t.closest('a,button,input,select,textarea,label,summary,[role="button"]')||getComputedStyle(t).cursor==='pointer') return; // what a tap already does something with
-  const td=t.closest('.view table tbody td'), text=td&&cutTextIn(td); if(!text||(had&&fullTextTap.last===td)){ fullTextTap.last=null; return; }
+  const td=t.closest('.view table tbody td')||(t.closest('.view')?cutLine(t):null), text=td&&cutTextIn(td); if(!text||(had&&fullTextTap.last===td)){ fullTextTap.last=null; return; }
   fullTextTap.last=td;
   const o=document.createElement('div'), r=td.getBoundingClientRect(); o.id='fullText'; o.className='fulltext'; o.setAttribute('role','status'); o.style.whiteSpace='pre-line'; o.textContent=text;
   document.body.appendChild(o); const h=o.offsetHeight, below=r.bottom+8; o.style.top=(below+h<innerHeight-12?below:Math.max(12,r.top-h-8))+'px';
@@ -8271,7 +8288,7 @@ function openClient(name,policy,from){viewReady('clients');
   $('#cliDetailCross').innerHTML=c.cross_sell
     ? `<div class="banner" style="margin-bottom:20px">&#128161; Cross-sell opening: this client has ${c.families.join(', ')} but no <b>${c.cross_sell}</b>. An easy review conversation.</div>`
     : '';
-  const st=s=>s==='Yes'?'<span style="color:#2e7d5b">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
+  const st=s=>s==='Yes'?'<span style="color:var(--pos)">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
   // On a desktop, a column that says the same thing on every row (no chargebacks at all; one writing agent on
   // every policy) is left out of the table and said once above it, so the rest fits without a sideways scroll.
   // Phone cards keep every field (.d-hide only applies to desktop widths).
@@ -9298,7 +9315,7 @@ function taxCompute(e){
   $('#taxAccrualKpis').innerHTML=ak.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   $('#taxAccrual').innerHTML=`You've earned <b>${fmt0(ytdIncome)}</b> net ${taxDi.over?'':'so far '}in ${taxYr} &mdash; about <b>${fmt0(accrued)}</b> in tax has accrued at a <b>${accEff}%</b> effective rate. `
-    +(taxDi.over?`You've set aside <b>${fmt0(savedSoFar)}</b> for it. `:`You've set aside <b>${fmt0(savedSoFar)}</b>, so you're <b class="${behind?'neg':''}" style="${behind?'':'color:#2e7d5b'}">${fmt0(Math.abs(gap))} ${behind?'behind':'ahead'}</b> right now. `)
+    +(taxDi.over?`You've set aside <b>${fmt0(savedSoFar)}</b> for it. `:`You've set aside <b>${fmt0(savedSoFar)}</b>, so you're <b class="${behind?'neg':''}" style="${behind?'':'color:var(--pos)'}">${fmt0(Math.abs(gap))} ${behind?'behind':'ahead'}</b> right now. `)
     +(taxDi.over?`${taxDi.frac>=.98?'':`Its last statements aren&rsquo;t in yet: at your pace it comes to <b>${fmt0(projTax)}</b>. `}`:`At your current pace you're projected to owe <b>${fmt0(projTax)}</b> for all of ${taxYr}`
       +(goalTax!=null&&goalTax>projTax?`, rising to <b>${fmt0(goalTax)}</b> if you hit your ${fmt0(goalNet)} goal`:``))
     +(taxDi.over?`${taxYr} is over: ${remaining>0?`<b>${fmt0(remaining)}</b> still to set aside for it, less ${taxPaid>0?`the <b>${fmt0(taxPaid)}</b> of quarterly payments you&rsquo;ve marked paid`:'any quarterly payments you&rsquo;ve made'}`:'you&rsquo;ve set aside enough for it'}.`
@@ -9443,7 +9460,7 @@ function renderConvention(){
     if(lt.personal){
       const done=pPts>=lt.personal, pct=pPts/lt.personal;
       h+=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap"><b>Personal production &mdash; Level ${lv}</b>`
-        +`<span>${num0(pPts)} / ${num0(lt.personal)} pts ${done?'<span style="color:'+GREEN+';font-weight:700">✓ qualified</span>':''}</span></div>`
+        +`<span>${num0(pPts)} / ${num0(lt.personal)} pts ${done?'<span style="color:var(--pos);font-weight:700">✓ qualified</span>':''}</span></div>`
         +bar(pct,done?GREEN:COLORS.resid)
         +`<div class="hint">${done?'You\'ve reached the personal-production target for level '+lv+'.':num0(lt.personal-pPts)+' points to go on the personal path.'}</div>`;
     }else{
@@ -9452,15 +9469,15 @@ function renderConvention(){
     if(lt.downline){
       const done=combinedPts>=lt.downline, pct=combinedPts/lt.downline;
       h+=`<div style="margin-top:14px;display:flex;justify-content:space-between;flex-wrap:wrap"><b>Combined (personal + downline) &mdash; Level ${lv}</b>`
-        +`<span>${num0(combinedPts)} / ${num0(lt.downline)} pts ${done?'<span style="color:'+GREEN+';font-weight:700">✓</span>':''}</span></div>`
+        +`<span>${num0(combinedPts)} / ${num0(lt.downline)} pts ${done?'<span style="color:var(--pos);font-weight:700">✓</span>':''}</span></div>`
         +bar(pct,done?GREEN:COLORS.nb)
         +`<div class="hint">Your share plus downline production. Your true downline block is larger than what shows on your statements &mdash; confirm the official figure with ASB.</div>`;
     }
     h+=`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--outline-var)"><b>Other ways to qualify</b>`;
     if(lv<=7){const done=V.fyc>=V.alt.fyc_levels_1_7;
-      h+=`<div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap"><span>$150,000+ first-year commission (levels 1&ndash;7)</span><span>${fmt0(V.fyc)} / ${fmt0(V.alt.fyc_levels_1_7)} ${done?'<span style="color:'+GREEN+'">✓</span>':''}</span></div>`+bar(V.fyc/V.alt.fyc_levels_1_7,done?GREEN:GOLD);}
+      h+=`<div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap"><span>$150,000+ first-year commission (levels 1&ndash;7)</span><span>${fmt0(V.fyc)} / ${fmt0(V.alt.fyc_levels_1_7)} ${done?'<span style="color:var(--pos)">✓</span>':''}</span></div>`+bar(V.fyc/V.alt.fyc_levels_1_7,done?GREEN:GOLD);}
     {const done=pPts>=V.alt.new_contract_personal;
-      h+=`<div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap"><span>260,000+ personal (if contracted on/after Oct 1, 2025)</span><span>${num0(pPts)} / ${num0(V.alt.new_contract_personal)} pts ${done?'<span style="color:'+GREEN+'">✓</span>':''}</span></div>`+bar(pPts/V.alt.new_contract_personal,done?GREEN:COLORS.resid);}
+      h+=`<div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap"><span>260,000+ personal (if contracted on/after Oct 1, 2025)</span><span>${num0(pPts)} / ${num0(V.alt.new_contract_personal)} pts ${done?'<span style="color:var(--pos)">✓</span>':''}</span></div>`+bar(pPts/V.alt.new_contract_personal,done?GREEN:COLORS.resid);}
     h+='</div>';
     $('#convTarget').innerHTML=h;
   }
@@ -9481,7 +9498,7 @@ function renderConvention(){
   $('#convKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   // checklist
-  const ok='<span style="color:#2e7d5b;font-weight:700">&#10003;</span>', no='<span class="neg" style="font-weight:700">&#10007;</span>', warn='<span style="color:var(--amber);font-weight:700">&#9888;&#65038;</span>', dot='<span class="hint">&#9675;</span>';
+  const ok='<span style="color:var(--pos);font-weight:700">&#10003;</span>', no='<span class="neg" style="font-weight:700">&#10007;</span>', warn='<span style="color:var(--amber);font-weight:700">&#9888;&#65038;</span>', dot='<span class="hint">&#9675;</span>';
   const rows=[];
   rows.push(`${V.apps>=V.apps_needed?ok:no} <b>${V.apps} of ${V.apps_needed}</b> issued applications`);
   rows.push(`${V.nonma_rule_met?ok:no} At least 50% of credit from non-MA lines &mdash; you're at <b>${V.nonma_share!=null?Math.round(V.nonma_share*100):0}%</b> (${num0(V.points_nonma)} non-MA of ${num0(V.points)})`);
@@ -9626,7 +9643,7 @@ function convSimUpdate(){
     el.textContent=f.premMode
       ?(f.prem?`${fmt0(f.prem)} · ~${f.apps} app${f.apps===1?'':'s'} · +${n0(f.pts)} pts`:'$0')
       :(f.apps?`+${f.apps} app${f.apps===1?'':'s'} · +${n0(f.pts)} pts${f.prem?' · ~'+fmt0(f.prem):''}`:'0');});
-  const GREEN='#2e7d5b', ok='<span style="color:'+GREEN+';font-weight:700">&#10003;</span>', no='<span class="neg" style="font-weight:700">&#10007;</span>';
+  const ok='<span style="color:var(--pos);font-weight:700">&#10003;</span>', no='<span class="neg" style="font-weight:700">&#10007;</span>';
   const appsOk=T.projApps>=(V.apps_needed||25), nonmaOk=T.nonma>=0.5||T.projP===0, ptsOk=T.target?T.projT>=T.target:null;
   const weeks=Math.max(1,(V.days_left||0)/7);
   const curT=T.usePersonal?T.pPts:(T.projC-T.addPts);
@@ -11637,7 +11654,7 @@ function rvRow(D,c){
   const note=c.last&&c.last.note?`<p class="rv-note">${esc(c.last.note)}</p>`:'';
   const acts=done
     ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Details: ${esc(c.client)}">Details</button>`
-    : tcReachAny(c.client)+`<button class="btn tonal" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Log the review: ${esc(c.client)}">Log review</button>`
+    : tcReachAny(c.client)+`<button class="btn tonal" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Log review: ${esc(c.client)}">Log review</button>`
       +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(c.id)}" aria-label="No answer: ${esc(c.client)}">No answer</button>`;
   return `<li class="rv-row rv-s-${esc(c.status)}">${pill}`
     +`<div class="rv-main"><a class="rv-name" href="#/client/${esc(encodeURIComponent(c.client))}" data-client="${esc(encodeURIComponent(c.client))}">${titleize(c.client)}</a>`
@@ -13002,7 +13019,7 @@ function renderReferrals(){
     ? '<div class="ref-list">'+ask.slice(0,nAsk).map(a=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(a.client)}${a.referred_before?` <span class="ref-tag">referred ${a.referred_before}</span>`:''}</div>`
         +`<small>${esc(a.why.charAt(0).toUpperCase()+a.why.slice(1))} &middot; ${fmt0(a.net)} earned</small></div>`
         +`<div class="ref-acts"><button class="btn ghost" type="button" onclick="pqFromReferral('${a.id}')" title="They gave you a name: add it to Prospects">+ Prospect</button><button class="btn ghost" type="button" onclick="refAct('asked','${a.id}')">Asked</button></div></div>`).join('')+'</div>'
-      +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" onclick="refAct('unask','${a.id}')" aria-label="Put ${titleize(a.client)} back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
+      +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" onclick="refAct('unask','${a.id}')" aria-label="undo: ${titleize(a.client)} goes back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
     : `<p class="hint ref-none">No one to ask yet: clients show here after six months with you, with a policy in force and no recent chargeback.</p>`;
   const am=$('#refAskMore'); am.hidden=ask.length<=REF_SHOW.ask; am.textContent=_refShow.ask>=ask.length?'Show fewer':`Show all ${ask.length}`;
   $('#refAskCsvBtn').disabled=!ask.length;
@@ -14024,7 +14041,7 @@ function tcPhoneFmt(d){ return /^\d{10}$/.test(String(d||''))?`(${d.slice(0,3)})
 // A row's way to reach the client: on a phone, Text (the message written in) and Call; on a computer, the number. With
 // no number on file, Add phone (the birthday form, at the number).
 function tcReach(x,cid,nm,what){
-  if(!x.tel) return `<span class="tc-reach"><button class="btn ghost" type="button" data-act="phone" data-id="${esc(cid)}" aria-label="Add a phone number: ${nm}">Add phone</button></span>`;
+  if(!x.tel) return `<span class="tc-reach"><button class="btn ghost" type="button" data-act="phone" data-id="${esc(cid)}" aria-label="Add phone number: ${nm}">Add phone</button></span>`;
   return `<span class="tc-reach"><a class="btn tc-txt" href="${esc(x.sms)}" aria-label="Text ${nm} the ${esc(what)} message">Text</a>`
     +`<a class="btn tonal tc-call" href="${esc(x.tel)}" aria-label="Call ${nm}, ${esc(x.phone_fmt)}">Call</a><span class="tc-num">${esc(x.phone_fmt)}</span></span>`;
 }
@@ -14471,7 +14488,7 @@ function tcOccRow(D,o){
   const line=o.status==='done'?`<p class="tc-line">${esc(o.done.label)} ${esc(fmtDate(o.done.d))}.</p>`:o.status==='skipped'?'<p class="tc-line">Skipped this year.</p>'
     :`<p class="tc-line msg" title="${esc(o.msg)}">&ldquo;${esc(o.msg)}&rdquo;</p>`;
   const key=`<div class="tc-key"><small>${o.kind==='birthday'?'Birthday':'With you'}</small><b>${esc(tcShortD(o.date))}</b><small>${o.kind==='anniv'?esc(tcYears(o.years)):esc(tcIn(o.in).toLowerCase())}</small></div>`;
-  const nm=titleize(o.client), acts=[tcReach(o,o.cid,nm,o.kind==='birthday'?'birthday':'anniversary'),`<button class="btn tonal" type="button" data-act="copy" data-id="${esc(o.id)}" aria-label="Copy the message for ${nm}">Copy message</button>`];
+  const nm=titleize(o.client), acts=[tcReach(o,o.cid,nm,o.kind==='birthday'?'birthday':'anniversary'),`<button class="btn tonal" type="button" data-act="copy" data-id="${esc(o.id)}" aria-label="Copy message for ${nm}">Copy message</button>`];
   if(o.status==='open'){
     acts.push(tcViaSelect('mark',o.id,`Mark done: ${o.client}`,'Mark done&hellip;'));
     acts.push(`<button class="btn ghost" type="button" data-act="skip" data-id="${esc(o.id)}" aria-label="Skip this year: ${nm}">Skip</button>`);
@@ -14903,7 +14920,7 @@ function lpRow(D,x){
     ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Details: ${esc(x.client)}">Details</button>`
     : tcReachAny(x.client)+`<button class="btn tonal" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="Book a save call: ${esc(x.client)}">Save call</button>`
       +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(x.id)}" aria-label="No answer: ${esc(x.client)}">No answer</button>`
-      +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved or gone: ${esc(x.client)}">Saved / gone</button>`;
+      +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved / gone: ${esc(x.client)}">Saved / gone</button>`;
   return `<li class="rv-row lp-row lp-s-${esc(x.status)}">${pill}`
     +`<div class="rv-main">${lpCli(x.client)}<span class="rv-sub">${sub.join(' &middot; ')}</span>`
     +`<p class="rv-next${x.due_now?' due':''}">${when}. ${esc(x.next)}</p>${why}${note}</div>`
@@ -15171,7 +15188,7 @@ function renderPolicies(yl){
   const rows=filteredPolicies();
   const fb=$('#polFilterBar');
   if(fb) fb.innerHTML = polFilter
-    ? `<div style="margin-bottom:10px">Showing <b>${esc(polFilter.field)}</b>: <span class="chip" style="cursor:pointer;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)" onclick="clearPolFilter()" title="Clear filter">${esc(polFilter.value)} &times;</span> <span class="hint">${rows.length} ${rows.length===1?'policy':'policies'}</span></div>`
+    ? `<div style="margin-bottom:10px">Showing <b>${esc(polFilter.field)}</b>: <span class="chip" style="cursor:pointer;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent-ink)" onclick="clearPolFilter()" title="Clear filter">${esc(polFilter.value)} &times;</span> <span class="hint">${rows.length} ${rows.length===1?'policy':'policies'}</span></div>`
     : '';
   $('#polTable').innerHTML=thead(['Client','Carrier','Policy','Type','Product',...yl.map(String),'Total','Pmts'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7+yl.length,'policies',q,(DATA.policies||[]).length,"clearTableSearch('pol')"))+rows.slice(0,polLimit).map(p=>`<tr>
@@ -15885,7 +15902,7 @@ function tdOpen(o){
   const bg=document.createElement('div'); bg.id='tdBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','tdTitle');
   bg.innerHTML=`<form class="td-card" id="tdForm" novalidate autocomplete="off">
     <div class="td-top"><h3 id="tdTitle" tabindex="-1">${it?`${o.at!=null?'Set this':'Change this'} ${meet?'appointment':'to-do'}`:name?`${meet?'Appointment with':'To-do for'} ${esc(name)}`:`New ${meet?'appointment':'to-do'}`}</h3><button type="button" class="btn ghost td-close" data-td="close" aria-label="Close">&#10005;</button></div>
-    <input id="tdIn" class="td-in" type="text" maxlength="300" aria-label="What to do, and when" aria-describedby="tdRead" enterkeyhint="done" placeholder="${meet?name?'Thursday 2pm at 12 Oak St':'Alice Thursday 2pm at 12 Oak St':name?'Call Thursday 2pm about the dental card':'Call Alice Thursday 2pm about her dental card'}">
+    <input id="tdIn" class="td-in" type="text" maxlength="300" aria-label="What to do, and when" aria-describedby="tdRead" enterkeyhint="done" placeholder="${meet?name?'Thursday 2pm at 12 Oak St':'Alice Thursday 2pm at 12 Oak St':name?'Call Thursday 2pm about the dental card':'Call Alice Thursday 2pm'}">
     <div id="tdRead" aria-live="polite"></div>
     <div class="td-days" role="group" aria-label="The day"><button type="button" class="btn ghost" data-td="day" data-day="today">Today</button><button type="button" class="btn ghost" data-td="day" data-day="tomorrow">Tomorrow</button><button type="button" class="btn ghost" data-td="day" data-day="nextweek">Next week</button></div>
     <div class="td-more"><label><span>Day</span><input id="tdDate" type="date"></label><label><span>Time</span><input id="tdTime" type="time"></label><label><span>Repeat</span><select id="tdRepeat">${TD_REPEATS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label></div>
@@ -17515,7 +17532,7 @@ function soRowHtml(i){
 }
 function soNeedHtml(n,k){
   const when=n.date?(n.late?`Was ${fmtDate(n.date)}`:Todos.fmtDay(n.date,soData().today)):'Day not set';
-  return `<li class="so-row"><span class="so-main"><b>${esc(n.name)}</b><small>${esc(when)} &middot; ${esc(n.why_text)} &middot; ${esc(n.what)}</small></span><button type="button" class="btn tonal so-log" data-so="need" data-n="${k}" aria-label="Log a scope for ${esc(n.name)}">Log it</button></li>`;
+  return `<li class="so-row"><span class="so-main"><b>${esc(n.name)}</b><small>${esc(when)} &middot; ${esc(n.why_text)} &middot; ${esc(n.what)}</small></span><button type="button" class="btn tonal so-log" data-so="need" data-n="${k}" aria-label="Log it: a scope for ${esc(n.name)}">Log it</button></li>`;
 }
 function soRows(){ const q=apToks(_soQ); return soData().items.filter(i=>!q.length||q.every(w=>apToks(i.name).some(x=>x.startsWith(w)))); }
 function renderSoa(){
