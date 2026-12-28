@@ -49,8 +49,8 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     const net = data.years.find(y => y.year === year).net, annual = data.runrate.annual;
     ok(net > 1000 && annual > 1000, 'the made-up book has pay in it');
     await same('net pay this year', net, [['welcome', 'Net paid'], ['overview', 'YTD net paid'], ['cat-money', 'Net paid'], ['cat-taxes', 'Net income'], ['goals', `${year} net so far`]]);
-    await same('residual a year', annual, [['welcome', 'Residual run-rate'], ['cat-outlook', 'Annual residual'], ['residuals', 'Projected annual residual'], ['value', 'Annualized residual'], ['projections', 'Residual now']]);
-    await same('residual a month', annual / 12, [['cat-outlook', 'Monthly residual'], ['residuals', 'Projected monthly residual']]);
+    await same('residual a year', annual, [['welcome', 'Residual run-rate'], ['cat-outlook', 'Annual residual'], ['residuals', 'Residual a year'], ['value', 'Annualized residual'], ['projections', 'Residual now']]);
+    await same('residual a month', annual / 12, [['cat-outlook', 'Monthly residual'], ['residuals', 'Residual a month']]);
     await same('the book’s value', data.value.book_value.mid, [['value', 'Book value (est.)'], ['value', 'Projected book value'], ['welcome', 'Your book of business']]);
     await same('where the year is heading', data.projections.net_annual, [['forecast', `Projected net for ${year}`]]);
     ok((await p.evaluate(() => { gotoView('taxes'); return document.querySelector('.view.active').innerText; })).includes('$' + whole(data.projections.net_annual).toLocaleString('en-US')), 'Taxes figures the year from the same net');

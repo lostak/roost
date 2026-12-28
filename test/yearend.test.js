@@ -226,11 +226,8 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
   ok(/\['F1099','form1099'\][\s\S]{0,160}?keptPost\('\/api\/profile',\{tax:\{\[f\]:all\}\}\)/.test(app), '1099 amounts save to the tax profile');
   ok(/keep\('EstPaid',all\)/.test(app) && /DATA\.tax\.config=Object\.assign\(\{\},DATA\.tax\.config\|\|\{\},\{est_paid:all\}\)/.test(app), 'payments marked paid are kept (the calendar file and Cash Flow read the same marks)');
   ok(/\['\w+',\(\)=>renderYearEnd\(\)\],\n/.test(app), 'the report renders with the rest of the dashboard');
-  // On a phone Roost keeps each row on one line (quarter or carrier, then Net) with the split underneath (HiStak: phone cards)
-  ok(/<table id="yeQtrTable" class="mon-t"><\/table>/.test(ye) && /<table id="yeCarTable" class="mon-t"><\/table>/.test(ye), 'the report tables');
-  ok(/@media\(max-width:640px\)\{\n  #view-yearend \.tablecard table\.mon-t\{min-width:0\}\n  #yeQtrTable th:not\(:first-child\):not\(:last-child\),#yeQtrTable td:not\(:first-child\):not\(:last-child\),\n  #yeCarTable th:not\(:first-child\):not\(:last-child\),#yeCarTable td:not\(:first-child\):not\(:last-child\)\{display:none\}\n  #yeQtrTable td\.net small,#yeCarTable td\.net small\{display:block\}/.test(css),
-    'phones: the middle columns fold into the split under Net');
-  ok(/<small>\$\{monSplit\(q\)\}<\/small>/.test(fnSrc('renderYearEnd')) && /<small>\$\{split\(o\)\}<\/small>/.test(fnSrc('renderYeCarriers')), 'each Net carries its split');
+  ok(/<table id="yeQtrTable" class="mon-t mcards">/.test(ye) && /<table id="yeCarTable" class="mon-t mcards">/.test(ye), 'phone cards for the report tables');
+  ok(/data-label="Net"/.test(fnSrc('renderYearEnd')) && /data-label="Net"/.test(fnSrc('renderYeCarriers')) && !/monSplit/.test(app), 'every figure on a card says what it is');
   ok(/@media print\{#rangeBar\{display:none!important\}\}/.test(css) && /@media print\{#qualityBanner\{display:none!important\}\}/.test(css), 'printing leaves out the range bar and the quality banner');
   ok(/body\.print-yearend \.ye-dp-go,/.test(css) && /body\.print-yearend \.est-mark,body\.print-yearend #yeCarMode,/.test(css), 'printing leaves out the link to Disputes and the buttons');
 }

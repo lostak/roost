@@ -9,10 +9,15 @@ const https = require('https');
 let _cfgKey = '';
 function setKey(k) { _cfgKey = k ? String(k) : ''; }
 function apiKey() { return process.env.ANTHROPIC_API_KEY || process.env.HISTAK_AI_KEY || _cfgKey || ''; }
-const MODEL = process.env.ROOST_AI_MODEL || 'claude-3-5-haiku-latest';
+// Claude Haiku 3.5 was switched off in February 2026, so every question answered with an error.
+const MODEL = process.env.ROOST_AI_MODEL || 'claude-haiku-5-5';
 
-const money = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+const money = n => { const v = Math.round(Number(n) || 0); return (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US'); };
 const pct = x => x == null ? 'n/a' : Math.round(x * 100) + '%';
+
+// Money taken back because a client left, as a share of what was advanced. A policy that was only
+// rewritten is not in it: its new policy pays again. The Chargebacks page makes the same split.
+const lostShare = cb => cb.total_advances ? Math.round(Math.abs((cb.true_chargebacks || {}).amount || 0) / cb.total_advances * 1000) / 10 : null;
 
 // Compact, model-friendly digest of the agent's book — the grounding context for summaries & chat.
 function bookFacts(s) {
@@ -25,7 +30,7 @@ function bookFacts(s) {
     `Book health score: ${h.score != null ? h.score + '/100 (grade ' + h.grade + ')' : 'n/a'}.`,
     `Annualized residual: ${money(v.residual_annual)}. In-force policies: ${v.inforce_policies || 0}. Estimated book value: ${money(bv.mid)} (range ${money(bv.low)}–${money(bv.high)}).`,
     `Overall persistency: ${pct(r.persistency)}. 13-month persistency: ${pct((f.persistency || {}).m13)}. Policies active/lapsed: ${r.active || 0}/${r.lapsed || 0}.`,
-    `Chargebacks all-time: ${money(cb.total)} at a ${cb.rate_vs_advances != null ? cb.rate_vs_advances + '%' : 'n/a'} rate. Predicted upcoming: ${money((f.predicted_chargebacks || {}).next_window)}.`,
+    `Chargebacks all-time: ${money(cb.total)}. Of that ${money((cb.true_chargebacks || {}).amount)} is from clients who left (${lostShare(cb) != null ? lostShare(cb) + '%' : 'n/a'} of all advances) and ${money((cb.rewrites || {}).amount)} is from policies that were rewritten, which pay again. Predicted upcoming: ${money((f.predicted_chargebacks || {}).next_window)}.`,
     `This year projected net: ${money((f.projection_band || {}).base)} (range ${money((f.projection_band || {}).low)}–${money((f.projection_band || {}).high)}). YTD net: ${money(pr.net_ytd)}.`,
     `At-risk Medicare Advantage (90-day window): ${r.at_risk_count || 0} policies, ${money(r.at_risk_dollars)}.`,
     `Per year:\n${years || '  (none)'}`,
@@ -49,7 +54,8 @@ function anomalies(s) {
     }
   }
   const cb = s.chargebacks || {};
-  if (cb.rate_vs_advances != null && cb.rate_vs_advances > 5) out.push({ severity: 'high', text: `Chargebacks are running at ${cb.rate_vs_advances}% of what's been advanced — above a comfortable range. Early-lapse outreach would help.` });
+  const lost = lostShare(cb);
+  if (lost != null && lost > 5) out.push({ severity: 'high', text: `Clients who left early cost you ${lost}% of everything you were advanced. That is above a comfortable range, so an early check-in call would help.` });
   const m13 = (s.forecast && s.forecast.persistency || {}).m13;
   if (m13 != null && m13 < 0.8) out.push({ severity: 'high', text: `13-month persistency is ${pct(m13)} — below the ~85% a healthy Medicare book holds. Retention is your highest-leverage fix.` });
   const gaps = (s.review && s.review.counts || {}).gaps || 0;
@@ -61,7 +67,9 @@ function anomalies(s) {
 
 function callClaude(system, userText, key) {
   return new Promise((resolve, reject) => {
-    const body = JSON.stringify({ model: MODEL, max_tokens: 700, system, messages: [{ role: 'user', content: userText }] });
+    // The model may think first, and thinking counts toward max_tokens: low effort keeps it short,
+    // and the room above the answer keeps a reply from stopping before its first word.
+    const body = JSON.stringify({ model: MODEL, max_tokens: 4000, output_config: { effort: 'low' }, system, messages: [{ role: 'user', content: userText }] });
     const req = https.request({ hostname: 'api.anthropic.com', path: '/v1/messages', method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-length': Buffer.byteLength(body) },
       timeout: 30000 }, r => {
@@ -70,7 +78,9 @@ function callClaude(system, userText, key) {
         try { const j = JSON.parse(Buffer.concat(chunks).toString('utf8'));
           if (j.error) return reject(new Error(j.error.message || 'AI error'));
           const text = (j.content || []).filter(p => p.type === 'text').map(p => p.text).join('\n').trim();
-          resolve(text || '(no response)');
+          if (j.stop_reason === 'refusal') return reject(new Error('The AI would not answer that one. Try asking it another way.'));
+          if (!text) return reject(new Error('The AI sent back an empty answer. Try again in a moment.'));
+          resolve(text);
         } catch (e) { reject(e); }
       });
     });

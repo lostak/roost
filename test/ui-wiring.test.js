@@ -1147,9 +1147,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(M.swWhy(W.items[2]), 'Paid at the renewal rate, as CMS has it for a like-plan change: no new initial commission.', 'a like-plan change paid at renewal');
   eq(M.fuChkHtml({ kind: 'lapse' }), '', 'a follow-up Carrier Check doesn\'t flag: no note');
   const note = M.fuChkHtml({ check: { kind: 'missed', label: 'Missed', carrier: 'Aetna', gap: 63.99, ask: 'carrier', batch: false, why: 'w' } });
-  ok(note.includes('Carrier Check: Missed</span> $64 that should have come in. It may be Aetna&rsquo;s late payment, not the client leaving. Check with Aetna first.') && /Open Carrier Check/.test(note), 'missed residual: may be the carrier\'s late payment, with a link');
-  ok(/Humana missed most of its policies at once: likely a late carrier payment/.test(M.fuChkHtml({ check: { kind: 'missed', label: 'Missed', carrier: 'Humana', gap: 0, ask: 'carrier', batch: true } })), 'a batch reads as a late carrier payment');
-  ok(M.fuChkHtml({ check: { kind: 'short', label: 'Paid less', carrier: 'Aetna', ask: 'review', why: 'Paid <less>' } }).includes('Carrier Check: Paid less</span> Paid &lt;less&gt;'), 'a short payment shows Carrier Check\'s reason, escaped');
+  ok(note.includes('Carrier Check: Missed</span> <span class="fu-chk-t">Check with Aetna first: $64 that should have come in may be a late payment, not the client leaving.</span>') && /Open Carrier Check/.test(note), 'missed residual: may be the carrier\'s late payment, with a link');
+  ok(/Check with Humana first: it may be a late carrier payment\. It missed most of its policies at once\./.test(M.fuChkHtml({ check: { kind: 'missed', label: 'Missed', carrier: 'Humana', gap: 0, ask: 'carrier', batch: true } })), 'a batch reads as a late carrier payment');
+  ok(M.fuChkHtml({ check: { kind: 'short', label: 'Paid less', carrier: 'Aetna', ask: 'review', why: 'Paid <less>' } }).includes('Carrier Check: Paid less</span> <span class="fu-chk-t">Paid &lt;less&gt;'), 'a short payment shows Carrier Check\'s reason, escaped');
   // the demo book (made up)
   const DEMO = require('../docs/demo-data.js').summary();
   const D = DEMO.switches;
@@ -1733,7 +1733,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
   ok(/const acts=\(open&&it\.kind!=='prospect'&&!compact\?tcReachAny\(it\.client\):''\)\+\(open/.test(JS), 'Follow-ups: Call / Text on each open one (not a prospect)');
   ok(/: tcReachAny\(c\.client\)\+`<button class="btn tonal" type="button" data-act="log"/.test(JS) && /: tcReachAny\(x\.client\)\+`<button class="btn tonal" type="button" data-act="call"/.test(JS), 'Annual reviews and Retention: Call / Text before Log review / Save call');
-  ok(/const cr=\$\('#cliReach'\); if\(cr\) cr\.innerHTML=tcClientReach\(c\.client\);/.test(JS) && /id="cliDetailName"[^\n]*<\/h2>\n\s*<div id="cliReach"><\/div>/.test(PAGE), 'the client page shows it under the name');
+  ok(/const cr=\$\('#cliReach'\); if\(cr\) cr\.innerHTML=tcClientReach\(c\.client\);/.test(JS) && /id="cliDetailName"[^\n]*<\/h2>\n\s*<div class="cli-bar"><div id="cliReach"><\/div>/.test(PAGE), 'the client page shows it under the name');
   eq(R.tcRaw(c), { b: '03-14', t: [{ d: '2024-03-14', k: 'birthday', v: 'card', y: 2024 }, { d: '2025-06-01', k: 'checkin', v: 'call' }] }, 'Undo puts back the record as saved (oldest touch first)');
   ok(/if \(url === '\/api\/touch' && req\.method === 'POST'\) \{\n\s*return handleTouch\(req, res\);/.test(rd('server.js')) && /const r = touch\.applyAction\(profile\.touch, o\);/.test(rd('server.js')), 'the server applies one change through touch.js, in the profile');
   ok(/'\/api\/touch': function \(init\)/.test(rd('mobile/mobile-runtime.js')) && /touch: __req\('touch\.js'\)/.test(rd('mobile/build.js')) && /"touch\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone builds and the Windows app ship it');

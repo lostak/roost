@@ -9,7 +9,7 @@
 //   stay      Clients stay: of its policies that kept paying or ended, the share still paying residual. A client
 //             who moved to a new plan (Plan changes, a rewrite or a re-enrollment) moved; they're not counted lost.
 //   keep      Advances kept: the share of the advances paid at least 90 days ago (or charged back) that the
-//             carrier took back. A chargeback on a policy the client moved from isn't counted.
+//             carrier left alone. A chargeback on a policy the client moved from isn't counted.
 //   right     Pays right: Carrier Check's residual to chase on this carrier (missed, short, cut, not started),
 //             against the policies paying it now.
 //   time      Pays on time: the Pay calendar's months over the last year it missed, paid a month late or paid
@@ -68,7 +68,8 @@ function markKeep(c) {
   if (c.matured < MIN_MATURED) return { score: null, value: '—', text: `Too few advances past ${MATURE_DAYS} days to tell yet (${c.matured}).` };
   const r = c.advanced > 0 ? c.clawed / c.advanced : 0;
   const back = c.moved_back > 0 ? ` ${usd(c.moved_back)} ${c.clawed > 0 ? 'more ' : ''}came back when clients moved to a new plan (not counted).` : '';
-  return { score: clamp(100 - r * 400), value: round1(r * 100) + '%',
+  // The label says "kept", so the figure is what was kept: 0% there read as the worst mark beside a full bar.
+  return { score: clamp(100 - r * 400), value: Math.max(0, round1(100 - round1(r * 100))) + '%',
     text: c.charged_back
       ? `${plural(c.charged_back, 'advance', 'advances')} charged back: ${usd(c.clawed)} of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')}.${back}`
       : `None of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')} was lost to a chargeback.${back}` };

@@ -67,7 +67,7 @@ eq(S.carriers.map(c => c.carrier), ['Alpha Life', 'BETA HEALTH', 'Gamma'], 'grad
 const A = by['Alpha Life'];
 eq([A.policies, A.active, A.lost, A.moved], [10, 9, 1, 0], 'Alpha: nine paying, one lost');
 eq([A.marks.stay.score, A.marks.stay.value], [100, '90%'], 'Alpha: 90% stay is full marks');
-eq([A.marks.keep.score, A.marks.keep.value], [100, '0%'], 'Alpha: no advances charged back');
+eq([A.marks.keep.score, A.marks.keep.value], [100, '100%'], 'Alpha: no advances charged back');
 eq([A.marks.right.score, A.marks.right.value], [100, 'All in'], 'Alpha: nothing on Carrier Check');
 eq([A.marks.time.score, A.marks.time.value], [100, 'On time'], 'Alpha: paid on its usual days');
 ok(/once a month, usually the 8th–14th\./.test(A.marks.time.text), 'the rhythm is in the sentence, in lower case');
@@ -82,8 +82,8 @@ ok(A.notes.some(x => x.tone === 'good') && !A.notes.some(x => x.tone === 'bad'),
 // on Chargebacks counts it, and "none" alone would read as a mistake beside it.
 const moves = (n, over) => Array.from({ length: 6 }, (_, i) => ({ carrier: 'Delta', family: 'Med Supp', policy: 'MV' + i, status: 'Yes', advances: 300, firstAdvance: '2025-01-10', residual: 20, residualPayments: 1, hasChargeback: i < n, chargebacks: i < n ? -100 : 0, moved: i < n, ...(over || {})[i] }));
 const keepOf = list => buildScorecard(list, AS_OF, {}).carriers[0].marks.keep;
-eq([keepOf(moves(0)).value, keepOf(moves(0)).text], ['0%', 'None of the $1,800 advanced on 6 policies was lost to a chargeback.'], 'nothing came back');
-eq([keepOf(moves(2)).value, keepOf(moves(2)).text], ['0%', 'None of the $1,800 advanced on 6 policies was lost to a chargeback. $200 came back when clients moved to a new plan (not counted).'], 'two moves: said, not counted');
+eq([keepOf(moves(0)).value, keepOf(moves(0)).text], ['100%', 'None of the $1,800 advanced on 6 policies was lost to a chargeback.'], 'nothing came back');
+eq([keepOf(moves(2)).value, keepOf(moves(2)).text], ['100%', 'None of the $1,800 advanced on 6 policies was lost to a chargeback. $200 came back when clients moved to a new plan (not counted).'], 'two moves: said, not counted');
 eq(keepOf(moves(2, { 5: { hasChargeback: true, chargebacks: -90, status: 'No' } })).text, '1 advance charged back: $90 of the $1,800 advanced on 6 policies. $200 more came back when clients moved to a new plan (not counted).', 'and beside a real one');
 
 const B = by['BETA HEALTH'];
@@ -91,7 +91,7 @@ eq([B.policies, B.active, B.lost, B.moved], [8, 4, 3, 1], 'Beta: two chargebacks
 ok(/1 client moved to a new plan \(not counted as lost\)/.test(B.marks.stay.text), 'the move is named');
 eq(B.marks.stay.value, '57%', 'Beta: 4 of 7 stay');
 eq(B.marks.stay.score, 18, 'Beta: (57% - 50) / 40 of the scale');
-eq([B.marks.keep.value, B.marks.keep.score], ['25%', 0], 'Beta: $600 of $2,400 advanced charged back');
+eq([B.marks.keep.value, B.marks.keep.score], ['75%', 0], 'Beta: $600 of $2,400 advanced charged back');
 ok(/2 advances charged back: \$600 of the \$2,400 advanced on 8 policies/.test(B.marks.keep.text), 'the chargebacks in words');
 eq([B.marks.right.score, B.marks.right.value], [clampN(100 - 2 / 4 * 250), '2 to chase'], 'Beta: two to chase on four paying');
 ok(/1 missed, 1 short\), \$80 short/.test(B.marks.right.text), 'what Carrier Check flagged');
@@ -123,7 +123,7 @@ eq(T.at_risk, 750, 'what could come back, in all');
 
 // ---- Home: the carriers marked Watch, each with its main reason ----
 eq([A.reason, G.reason], [null, null], 'a Strong carrier and an ungraded one have no reason to watch');
-eq([B.reason.key, B.reason.label, B.reason.value, B.reason.score], ['keep', 'Advances kept', '25%', 0], "Beta's main reason is its weakest mark");
+eq([B.reason.key, B.reason.label, B.reason.value, B.reason.score], ['keep', 'Advances kept', '75%', 0], "Beta's main reason is its weakest mark");
 ok(/2 advances charged back/.test(B.reason.text), '... in words');
 let H = S.home;
 eq([H.count, H.more, H.carriers.map(c => c.carrier), H.graded], [1, 0, ['BETA HEALTH'], 2], 'Home lists the one carrier to watch');
