@@ -686,7 +686,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js', 'samplebook\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -896,7 +896,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/label:'Pay rates: each carrier\\'s schedule and rate changes'[^\n]*gotoView\('rates'\)/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -1018,7 +1018,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
   ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
-  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
@@ -1056,7 +1056,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
   ok(/paycal: buildPayCalendar\(records, latestDate, \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
-  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
+  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1125,7 +1125,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\$\{fuChkHtml\(it\)\}/.test(js.match(/function fuItemHtml\([\s\S]*?\n\}/)[0]), 'a follow-up shows its Carrier Check note');
   ok(!/onclick/.test(js.slice(js.indexOf('function fuChkHtml('), js.indexOf('function fuItemHtml('))) && /a\.fu-chk-a/.test(js), 'its link carries the carrier as data (a delegated listener opens Carrier Check)');
   ok(rd('desktop/scripts/sync-core.js').includes('"switches.js", "fucheck.js"'), 'the Windows app ships switches.js and fucheck.js');
-  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
+  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
   // the helpers, rendered on synthetic changes
   const one = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1147,9 +1147,9 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(M.swWhy(W.items[2]), 'Paid at the renewal rate, as CMS has it for a like-plan change: no new initial commission.', 'a like-plan change paid at renewal');
   eq(M.fuChkHtml({ kind: 'lapse' }), '', 'a follow-up Carrier Check doesn\'t flag: no note');
   const note = M.fuChkHtml({ check: { kind: 'missed', label: 'Missed', carrier: 'Aetna', gap: 63.99, ask: 'carrier', batch: false, why: 'w' } });
-  ok(note.includes('Carrier Check: Missed</span> $64 that should have come in. It may be Aetna&rsquo;s late payment, not the client leaving. Check with Aetna first.') && /Open Carrier Check/.test(note), 'missed residual: may be the carrier\'s late payment, with a link');
-  ok(/Humana missed most of its policies at once: likely a late carrier payment/.test(M.fuChkHtml({ check: { kind: 'missed', label: 'Missed', carrier: 'Humana', gap: 0, ask: 'carrier', batch: true } })), 'a batch reads as a late carrier payment');
-  ok(M.fuChkHtml({ check: { kind: 'short', label: 'Paid less', carrier: 'Aetna', ask: 'review', why: 'Paid <less>' } }).includes('Carrier Check: Paid less</span> Paid &lt;less&gt;'), 'a short payment shows Carrier Check\'s reason, escaped');
+  ok(note.includes('Carrier Check: Missed</span> <span class="fu-chk-t">Check with Aetna first: $64 that should have come in may be a late payment, not the client leaving.</span>') && /Open Carrier Check/.test(note), 'missed residual: may be the carrier\'s late payment, with a link');
+  ok(/Check with Humana first: it may be a late carrier payment\. It missed most of its policies at once\./.test(M.fuChkHtml({ check: { kind: 'missed', label: 'Missed', carrier: 'Humana', gap: 0, ask: 'carrier', batch: true } })), 'a batch reads as a late carrier payment');
+  ok(M.fuChkHtml({ check: { kind: 'short', label: 'Paid less', carrier: 'Aetna', ask: 'review', why: 'Paid <less>' } }).includes('Carrier Check: Paid less</span> <span class="fu-chk-t">Paid &lt;less&gt;'), 'a short payment shows Carrier Check\'s reason, escaped');
   // the demo book (made up)
   const DEMO = require('../docs/demo-data.js').summary();
   const D = DEMO.switches;
@@ -1271,7 +1271,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/view:'scorecard'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'the tour shows it');
   ok(/summary\.scorecard = buildScorecard\(pols, latestDate, \{ check: carrierCheck, paycal: summary\.paycal, cbwatch: summary\.cbwatch, disputes \}\);\n/.test(read('aggregate.js')), 'the summary carries it');
   ok(read('desktop/scripts/sync-core.js').includes('"scorecard.js"'), 'the Windows app ships scorecard.js');
-  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
+  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
   ok(/"test": "[^"]*node test\/scorecard\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   // the page's helpers, run against a made-up scorecard
   const start = html.indexOf('var _scShow='), end = html.indexOf('function scorecardCsvRows(');
@@ -1733,7 +1733,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
   ok(/const acts=\(open&&it\.kind!=='prospect'&&!compact\?tcReachAny\(it\.client\):''\)\+\(open/.test(JS), 'Follow-ups: Call / Text on each open one (not a prospect)');
   ok(/: tcReachAny\(c\.client\)\+`<button class="btn tonal" type="button" data-act="log"/.test(JS) && /: tcReachAny\(x\.client\)\+`<button class="btn tonal" type="button" data-act="call"/.test(JS), 'Annual reviews and Retention: Call / Text before Log review / Save call');
-  ok(/const cr=\$\('#cliReach'\); if\(cr\) cr\.innerHTML=tcClientReach\(c\.client\);/.test(JS) && /id="cliDetailName"[^\n]*<\/h2>\n\s*<div id="cliReach"><\/div>/.test(PAGE), 'the client page shows it under the name');
+  ok(/const cr=\$\('#cliReach'\); if\(cr\) cr\.innerHTML=tcClientReach\(c\.client\);/.test(JS) && /id="cliDetailName"[^\n]*<\/h2>\n\s*<div class="cli-bar"><div id="cliReach"><\/div>/.test(PAGE), 'the client page shows it under the name');
   eq(R.tcRaw(c), { b: '03-14', t: [{ d: '2024-03-14', k: 'birthday', v: 'card', y: 2024 }, { d: '2025-06-01', k: 'checkin', v: 'call' }] }, 'Undo puts back the record as saved (oldest touch first)');
   ok(/if \(url === '\/api\/touch' && req\.method === 'POST'\) \{\n\s*return handleTouch\(req, res\);/.test(rd('server.js')) && /const r = touch\.applyAction\(profile\.touch, o\);/.test(rd('server.js')), 'the server applies one change through touch.js, in the profile');
   ok(/'\/api\/touch': function \(init\)/.test(rd('mobile/mobile-runtime.js')) && /touch: __req\('touch\.js'\)/.test(rd('mobile/build.js')) && /"touch\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone builds and the Windows app ship it');

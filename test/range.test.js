@@ -78,6 +78,6 @@ assert.ok(/carrier_series\|\|\[\]\)\.filter\(r=>keep\(r\.carrier\)&&inRange\(r\.
 assert.ok(/products\.series\)\|\|\[\]\)\.filter\(r=>keep\(r\.family\)&&inRange\(r\.date\)\)/.test(html), 'product graphs follow the range'); n++;
 assert.ok(/DATA=await r\.json\(\);\n    initRange\(\);\n    render\(\);/.test(html), 'loading data sets the range before drawing'); n++;
 assert.ok(/if\(\$\('#rangeBar'\)\)\$\('#rangeBar'\)\.style\.display=\(empty\|\|!DATA_MIN\)\?'none':'flex';/.test(html), 'no bar on the first-run screen'); n++;
-assert.ok(/@media print\{#rangeBar\{display:none!important\}\}/.test(html), 'printed reports leave the bar out'); n++;
+assert.ok(/@media print\{[\s\S]{0,200}\.appbar,#nav,#navBackdrop,#aurora,#rangeBar,/.test(html), 'printed reports leave the bar out'); n++;
 
 console.log(`range: ${n} checks passed`);
