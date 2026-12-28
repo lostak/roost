@@ -1973,6 +1973,7 @@ function buildSummary(allRecords, config) {
   const soldHere = new Set(pols.map(p => p.policy)), overrideOnly = new Set(dlPolicies.map(p => p.policy));
   const paidLately = usualPay(0, 63);   // in force = paid in the last two months, as for a policy sold here (clients.js)
   const earlier = policies.filter(p => paidLately[p.policy] && !soldHere.has(p.policy) && !overrideOnly.has(p.policy) && p.client && isRealPolicy(p));
+  for (const p of earlier) p.before = true;   // Ask your book counts these with the rest
   const earlierPaid = earlier.map(p => ({ carrier: p.carrier, residual: p.total, residualPayments: p.payments, firstResidual: polMap[p.policy].first, lastResidual: polMap[p.policy].last }));
   const inforce = active + earlier.length, earlierMA = earlier.filter(p => p.type === 'Medicare Advantage');
   const maPay = pols.filter(p => p.family === 'Medicare Advantage' && payingNow[p.policy]).concat(earlierMA).map(p => payingNow[p.policy]);

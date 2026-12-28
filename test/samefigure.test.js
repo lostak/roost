@@ -55,6 +55,19 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     await same('where the year is heading', data.projections.net_annual, [['forecast', `Projected net for ${year}`]]);
     ok((await p.evaluate(() => { gotoView('taxes'); return document.querySelector('.view.active').innerText; })).includes('$' + whole(data.projections.net_annual).toLocaleString('en-US')), 'Taxes figures the year from the same net');
 
+    // Ask your book says what the page it opens says
+    const said = q => p.evaluate(q => { const a = askNow(q); return a && a.kind !== 'unsure' ? { kind: a.kind, value: a.value, head: a.head, line: a.line, rows: a.rows, view: a.view } : null; }, q), text = view => p.evaluate(v => { gotoView(v); return document.querySelector('.view.active').innerText.replace(/\s+/g, ' '); }, view);
+    const agrees = async (q, view, label) => { const a = await said(q); ok(a && a.view === view, `answered: ${q}`); eq(whole(Math.abs(a.value)), await card(view, label), `"${q}" and ${view} ("${label}")`); return a; };
+    await p.evaluate(y => { DATA.goals.config = { [y]: { net: 400000 } }; renderGoals(); }, year);
+    const tax = await agrees('how much tax do i owe', 'taxes', 'Estimated total tax'), aside = await said('how much should i set aside for taxes');
+    ok((await text('taxes')).toLowerCase().includes(`set aside ${aside.value}% of every commission check`), 'and what to set aside'); ok(tax.value > 0, 'there is tax to pay');
+    await agrees('what is my goal', 'goals', `${year} goal (net)`); await agrees('how much profit did i make', 'expenses', 'True net profit'); await agrees('how much did my downline make me', 'downline', `${year} override`);
+    ok((await text('convention')).includes((await said('how many points do i have')).value.toLocaleString('en-US')), 'convention points');
+    ok((await text('residuals')).includes((await said('what percent of my income is residual')).head + ' of earnings'), 'the residual share');
+    { const a = await said('how much am i owed'); ok(new RegExp('\\$' + whole(a.value).toLocaleString('en-US') + '\\b|' + a.value.toLocaleString('en-US')).test(await text('check')), 'what is missing or short'); }
+    { const a = await said('how many reviews are left'); ok((await text('reviews')).includes(a.head + ' to go'), 'reviews left'); }
+    { const a = await said('how many active policies do i have'); ok((await text('value')).includes(a.value.toLocaleString('en-US')), 'policies in force: ' + a.value); }
+
     // Book value's what-if
     const drag = (id, v) => p.evaluate(([id, v]) => { gotoView('value'); const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); return +e.value; }, [id, v]);
     const box = () => p.evaluate(() => document.getElementById('wiOut').innerText.replace(/\s+/g, ' ')), money = async () => Number((await box()).match(/\$([\d,]+)/)[1].replace(/,/g, ''));

@@ -15609,7 +15609,15 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5)}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,headline:chgHeadline}):null; }
+// The year's tax as Taxes shows it (its first two tiles), the next quarterly payment and what was marked as paid. null: not that year.
+function askTax(year){
+  const y=(DATA.projections||{}).current_year; if(!y||(year&&year!==y)) return null;
+  const s=taxSaved(), def=taxDefaults(), inp=taxInputs(), income=s.income!=null?Number(s.income):def.income, expenses=s.expenses!=null?Number(s.expenses):def.expenses;
+  const r=calcTax(Object.assign({},inp,{year:y,income,expenses,salary:inp.salary!=null?inp.salary:Math.round(Math.max(0,income-expenses)*0.4)}));
+  const Y=yeYears().find(x=>x.year===y), N=estNextDue();
+  return {year:y,total:r.total,aside:Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1),paid:Y?estPlanFor(Y).paid:0,next:N&&N.next?{due:N.next.due,amount:N.next.left,catchup:N.next.catchup||0,covers:N.next.covers+' '+N.year}:null};
+}
 function askWhere(a){
   if(a.client) return 'Client';
   const l=a.view&&document.querySelector('#nav a[data-view="'+a.view+'"]'); if(!l) return '';
