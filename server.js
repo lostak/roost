@@ -1307,6 +1307,17 @@ function cachedMobileSync() {
   dataCache.set(token, key, out, out.gz ? out.gz.length : 0);
   return { ...out, cache: 'miss' };
 }
+// "Look around with sample numbers" (samplebook.js): the same body for a made-up agent's book, no matter whose it is. Read
+// and built when first asked for, once a day: its reminders and calls are set around today.
+let sampleKept = null;
+function sampleBody() {
+  const day = dayStamp().slice(0, 10);
+  if (!sampleKept || sampleKept.day !== day) {
+    delete require.cache[require.resolve('./samplebook.js')];
+    sampleKept = { day, body: Buffer.from(JSON.stringify(require('./samplebook.js').sample(day))) };
+  }
+  return sampleKept.body;
+}
 // The data every page shows (the body of /api/data), from the data cache when nothing it depends on has changed.
 function cachedData(holder, keyOnly) {
   const records = loadStatements();
@@ -1566,6 +1577,7 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/data') {
       const params = new URLSearchParams(req.url.split('?')[1] || '');
+      if (params.has('sample')) return send(res, 200, 'application/json', sampleBody());
       const d = cachedData(params.get('holder') || '__all__');
       res.setHeader('X-Data-Cache', d.cache);   // hit or miss (no data in it)
       res.setHeader('X-Data-Key', d.key);

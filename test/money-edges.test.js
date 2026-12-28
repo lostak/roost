@@ -519,7 +519,7 @@ function finiteEverywhere(v, path) {
     firstResidual: '2025-11-18', lastResidual: '2026-11-11' }, cb ? { status: 'No Residual', loss_type: 'chargeback', hasChargeback: true, chargebacks: -cb,
     residual: 0, residualPayments: 0, firstResidual: null, lastResidual: null } : {});
   const SC = buildScorecard([sp(1, '2026-01-05', 999), sp(2, '2026-02-05', 999), sp(3, '2026-03-05', 1001, 1001), sp(4, '2026-04-06', 1001, 1001)], '2026-11-18', {});
-  eq(SC.carriers[0].marks.keep.value, '50.1%', 'scorecard: 2,002 of 4,000 charged back is 50.1%');
+  eq(SC.carriers[0].marks.keep.value, '49.9%', 'scorecard: 2,002 of 4,000 charged back is 50.1%, so 49.9% was kept');
 
   // Prospects: 23 won and 17 lost is a 57.5% win rate -> 58% (it read 57%); each closed in 10 days
   const PR = require('../prospects.js');

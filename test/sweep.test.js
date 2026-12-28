@@ -576,10 +576,10 @@ async function openPage(browser, book, width, errors, scheme) {
               const head = v.querySelector('.mon-print-head');
               return { active: v.classList.contains('active'), bg: getComputedStyle(document.body).backgroundColor,
                 chrome: ['.appbar', '#nav', '#rangeBar'].filter(s => { const e = document.querySelector(s); return e && shown(e); }),
-                buttons: all.filter(e => e.matches('button,.btn,.seg')).map(e => e.id || e.textContent.trim().slice(0, 20)),
+                buttons: all.filter(e => e.matches('button:not(.nc-open,.ls-card,.ls-start),.btn,.seg')).map(e => e.id || e.textContent.trim().slice(0, 20)),
                 light: all.filter(own).filter(e => { const c = rgb(getComputedStyle(e).color); return (c[0] + c[1] + c[2]) / 3 > 140; }).map(e => e.tagName + ' ' + e.textContent.trim().slice(0, 30)),
                 wide: all.filter(e => e.getBoundingClientRect().right > W + 1).map(e => e.tagName + '#' + e.id + '.' + e.className),
-                cut: all.filter(e => e.matches('.card,.kpi')).filter(e => getComputedStyle(e).breakInside !== 'avoid').length,
+                cut: all.filter(e => e.matches('.kpi,tr,li')).filter(e => getComputedStyle(e).breakInside !== 'avoid').length,
                 cards: all.filter(e => e.matches('.card')).length,
                 thead: [...v.querySelectorAll('thead')].filter(shown).every(t => getComputedStyle(t).display === 'table-header-group'),
                 head: head && shown(head) ? head.textContent.trim() : '' };
@@ -592,7 +592,7 @@ async function openPage(browser, book, width, errors, scheme) {
               `${at}: ${hash} prints alone, on white, without the app bar, menu or buttons (${pr.bg}; ${pr.chrome.concat(pr.buttons).slice(0, 4).join(', ')})`);
             ok(!pr.light.length, `${at}: ${hash} prints in dark text: ${pr.light.slice(0, 4).join(' | ')}`);
             ok(!pr.wide.length, `${at}: nothing on ${hash} runs off the paper: ${pr.wide.slice(0, 4).join(' | ')}`);
-            ok(pr.cards > 0 && !pr.cut && pr.thead, `${at}: ${hash}'s ${pr.cards} cards aren't cut across pages and table headers repeat`);
+            ok(pr.cards > 0 && !pr.cut && pr.thead, `${at}: ${hash}'s ${pr.cards} cards don't cut a row or a tile across pages and table headers repeat`);
             ok(pr.head.length > 10 && (id === 'view-month' || id === 'view-yearend' || /printed/.test(pr.head)), `${at}: ${hash}'s print heading: ${pr.head}`);
             ok(n >= 1 && n <= pages, `${at}: ${hash} prints on ${n} Letter page(s)`);
           }

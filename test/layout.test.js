@@ -45,8 +45,8 @@ labelled(fnSrc('renderChargebacks'), ['Charged back', 'By dollars', 'By applicat
 const tbl = oc.slice(oc.indexOf("$('#cliDetailTable').innerHTML"), oc.indexOf("</tr>`).join('')", oc.indexOf("$('#cliDetailTable').innerHTML")));
 const cells = (tbl.match(/<td[^>]*>/g) || []).length, lab = (tbl.match(/<td[^>]*data-label=/g) || []).length;
 assert.strictEqual(cells - lab, 2, 'every client-policy cell but the policy number and carrier chip has a label'); n++;
-assert.ok(/mc-note\$\{p\?'':' mc-empty'\}/.test(cf), 'months with no tax payment drop the empty tax line on phones'); n++;
-assert.ok(/mc-note\$\{c\.cross_sell\?'':' mc-empty'\}/.test(rc), 'clients with no cross-sell opening drop the empty line on phones'); n++;
+assert.ok(/<td class="mc-note" data-label="Tax payment due">/.test(cf), 'a month with no tax payment still says so on phones, so the cards are the same height with nothing blank'); n++;
+assert.ok(/<td class="mc-note" data-label="Cross-sell opening">/.test(rc), 'a client with no cross-sell opening still says so on phones'); n++;
 
 // 3. The card layout is phone-only; nothing about it leaks to desktop widths.
 const ph = mediaBlock('.tablecard table.mcards{display:block');
@@ -69,7 +69,7 @@ assert.ok(/\(th,td\)\.d-hide\{display:none\}/.test(dk.block), 'd-hide columns ar
 assert.ok(/@media \(max-width:640px\)\{\.d-only\{display:none!important\}\}/.test(css), 'the desktop-only note is hidden on phones'); n++;
 assert.strictEqual((html.match(/<span class="chip">\$\{esc\((p|x|u)\.carrier\)\}<\/span>/g) || []).length, 0, 'carrier chips in tables have a hover title with the full name'); n++;
 assert.ok(/noCb=det\.every\(p=>!p\.chargebacks\)/.test(oc) && /oneAgent=det\.length>0&&agentSet\.size===1/.test(oc), 'client page knows when a column is the same on every row'); n++;
-assert.ok(/neg\$\{cbC\}" data-label="Chargebacks"/.test(oc) && /mc-full\$\{agC\}" data-label="Writing agents"/.test(oc), '... and hides only those cells, on desktops'); n++;
+assert.ok(/\$\{cbC\}" data-label="Chargebacks"/.test(oc) && /\$\{agC\}" data-label="Writing agents"/.test(oc), '... and hides only those cells, on desktops'); n++;
 assert.ok(/'All written by '\+esc\(det\[0\]\.agents\)/.test(oc) && html.includes('id="cliDetailNote"'), 'the client page says "All written by ..." once above the table'); n++;
 assert.ok(/class="grid2 grid2-wide2"/.test(html) && /@media\(min-width:901px\)\{\.grid2\.grid2-wide2\{/.test(css), 'Largest clawbacks gets the wider column'); n++;
 
