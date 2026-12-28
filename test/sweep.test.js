@@ -603,6 +603,7 @@ async function openPage(browser, book, width, errors, scheme) {
           gotoView('disputes'); if (phone) toggleNav();
           await new Promise(r => setTimeout(r, 350));
           const N = document.getElementById('nav'), shown = el => !!el.getClientRects().length && getComputedStyle(el).display !== 'none';
+          if (!phone) N.scrollTop = 0;   // it follows the page you are on (test/sideways.test.js); at its top, Home is clear of the app bar
           const home = N.querySelector('a[data-view="welcome"]').getBoundingClientRect();
           const hit = document.elementFromPoint(home.left + 30, home.top + home.height / 2);
           const r = { secs: [...N.querySelectorAll('.navsec')].filter(shown).map(e => e.textContent.trim()),
