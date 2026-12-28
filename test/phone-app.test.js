@@ -127,6 +127,15 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // 3b. every line of it fits a phone
     await P.checkWords(phone, ok, 'Roost for Android');
 
+    // a statement taken out on the phone is in no figure, stays out after a sync, and comes back (aside.js through mobile-runtime.js)
+    const st = () => phone.evaluate(() => ({ n: DATA.statement_count, net: Math.round(DATA.years.reduce((t, y) => t + y.net, 0) * 100), out: DATA.review.set_aside.length, first: DATA.review.all[0] })), st0 = await st();
+    await phone.evaluate(() => { gotoView('review'); const d = document.querySelector('#saList .sa-year'); if (!d.open) d.querySelector('summary').click(); }); await phone.locator('#saList [data-sa=out]').first().tap();
+    await phone.waitForFunction(n => DATA.statement_count === n - 1, st0.n, { timeout: 8000 }); const st1 = await st();
+    ok(st1.out === 1 && st1.net === st0.net - Math.round(st0.first.net * 100), `one statement taken out on the phone: ${JSON.stringify([st0, st1])}`);
+    await phone.evaluate(() => RM.sync()); ok((await st()).out === 1, 'a sync leaves it out');
+    await phone.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('review'); }); await phone.locator('#saList [data-sa=back]').first().tap(); await phone.waitForFunction(n => DATA.statement_count === n, st0.n, { timeout: 8000 });
+    assert.deepStrictEqual(await st(), st0, 'and put back'); n++;
+
     // the AI page says where the summary is, and never asks a phone for a key, a config file or a restart
     const ai = await phone.evaluate(async () => { gotoView('insights'); await aiSummarize(); document.querySelector('#aiAskInput').value = 'How am I doing?'; await aiAsk();
       return ['#aiSetup', '#aiSummary', '#aiChat'].map(q => document.querySelector(q).textContent.replace(/\s+/g, ' ').trim()); });
