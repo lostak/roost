@@ -125,7 +125,7 @@ async function checkNothingLost(page, views, ok) {
     const r = await page.evaluate(async v => {
       gotoView(v); window.scrollTo(0, 0); await new Promise(r => setTimeout(r, 60)); window.scrollTo(0, 1e7); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
       const a = document.querySelector('.view.active'), b = document.getElementById('toTop').getBoundingClientRect(), over = [], bad = [];
-      if (window.scrollY > 0) for (const e of a.querySelectorAll('p,td,li,button,a,small,.hint')) { const q = e.getBoundingClientRect(); if (q.width && q.right > b.left && q.bottom > b.top + 1 && q.top < b.bottom) over.push(e.textContent.trim().slice(0, 40)); }
+      if (window.scrollY > 0) for (const e of a.querySelectorAll('p,td,li,button,a,small,.hint')) { const q = e.getBoundingClientRect(); if (q.width && e.checkVisibility() && q.right > b.left && q.bottom > b.top + 1 && q.top < b.bottom) over.push(e.textContent.trim().slice(0, 40)); }
       for (const td of a.querySelectorAll('table tbody td')) { if (!td.clientWidth || !cutTextIn(td)) continue;
         const t = td.innerText.replace(/\s+/g, ' ').trim(); if (td.matches(':only-child') || /^(\S+ )?[-−+]?\$[\d,.]+( → [-−+]?\$[\d,.]+)?$/.test(t)) bad.push(t); }
       return { over, bad };

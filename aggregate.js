@@ -1,5 +1,6 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
+const aside = require('./aside.js');
 const { buildClientSummaries } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
@@ -945,7 +946,8 @@ function buildClientHistory(records, pols) {
 function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
-  const cloned = allRecords.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
+  const { kept: countedRecords, out: takenOut } = aside.split(allRecords, config);   // taken out by hand on the Review page: in no figure
+  const cloned = countedRecords.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
 
   // "Teach the carrier": the user can map a keyword to a carrier name for lines that fell to
   // "Other". Applied here, before anything downstream, so every view uses the corrected carrier.
@@ -2538,6 +2540,8 @@ function buildSummary(allRecords, config) {
     dismissed_gaps: [...dismissed],
     statements: reviewItems.sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1)),
     no_pay: noPay,
+    all: cloned.map(aside.say).sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1)),
+    set_aside: takenOut.map(aside.say),
     counts: {
       flagged: reviewItems.length,
       high: reviewItems.filter(s => s.issues.some(i => i.sev === 'high')).length,
@@ -2791,7 +2795,7 @@ function onboardingState(s) {
 // that need "new business" to include Medicare Advantage initials.
 function prepareRecords(allRecords, config) {
   config = config || {};
-  const cloned = allRecords.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
+  const cloned = aside.split(allRecords, config).kept.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
   const records = mergeByPeriod(cloned.filter(r => !r.pending));
   reclassifyMA(records, config.ma_reclass);
   classifyBonuses(records);

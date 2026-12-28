@@ -10,7 +10,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 // what is typed : what comes first, a page by its address or an action by how its name starts
 const FINDS = {
   taxes: 'taxes', quarterly: 'taxes', deductions: 'taxes', irs: 'taxes', '1099': 'yearend', 'schedule c': 'yearend', accountant: 'yearend', mileage: 'expenses', budget: 'expenses',
-  paycheck: 'month', payday: 'paycal', 'missing pay': 'check', underpaid: 'check', 'wrong amount': 'review', duplicate: 'review', appeal: 'disputes', cancelled: 'chargebacks', clawback: 'watch', lapse: 'retention',
+  paycheck: 'month', payday: 'paycal', 'missing pay': 'check', underpaid: 'check', 'wrong amount': 'review', duplicate: 'review', 'delete statement': 'review', 'remove a statement': 'review', undo: 'review', appeal: 'disputes', cancelled: 'chargebacks', clawback: 'watch', lapse: 'retention',
   renewals: 'residuals', override: 'downline', team: 'downline', rate: 'rates', 'cms max': 'rates', license: 'ready', 'not contracted': 'ready', 'trip points': 'convention', 'sell my book': 'value', quota: 'goals',
   birthday: 'touch', texts: 'lists', leads: 'prospects', household: 'referrals', spouse: 'referrals', soa: 'soa', onboarding: 'newclients', graph: 'overview', dashboard: 'welcome', reconcile: 'audit', 'what if': 'plan',
   print: 'Print this page', backup: 'Export ZIP', spreadsheet: 'Export to Excel', 'add pdf': 'Upload', import: 'Upload', 'dark mode': 'Toggle dark', color: 'Color theme', tutorial: 'Take the tour', 'contact support': 'Send feedback', 'report a bug': 'Send feedback',
@@ -39,7 +39,7 @@ const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'a
         const oneApp = ['Download', 'Phone sync', 'Refresh', 'Toggle dark'];   // named in one of the two apps only
         assert.deepStrictEqual(fit.none, [], 'every page has everyday words'); assert.deepStrictEqual(fit.gone, [], 'no words for a page that is gone'); assert.deepStrictEqual(fit.goneDo.filter(d => !oneApp.includes(d)), [], 'no words for an action that is gone'); assert.deepStrictEqual(fit.twice, [], 'no action twice'); n += 4;
         for (const [q, want] of Object.entries(Object.assign({}, FINDS, accounts ? FINDS_ACCOUNT : {}))) { const r = await first(q); ok(r && (r.view === want || r.label.indexOf(want) === 0), `"${q}" finds ${want}, got ${r && (r.view || r.label)}`); }
-        for (const q of ['undo', 'zebra', 'qqq']) ok((await first(q)) === null, `"${q}" finds nothing rather than something wrong`);
+        for (const q of ['zebra', 'qqq']) ok((await first(q)) === null, `"${q}" finds nothing rather than something wrong`);
       }
 
       // every page and action, one row each: the same height, no words cut off, down to a small phone

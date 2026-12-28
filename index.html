@@ -2053,6 +2053,7 @@ table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
 .ref-cl h3{margin:0 0 8px}
 .ref-cl-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;font-size:14px;border-bottom:1px solid var(--outline-var)}
 .ref-cl-row:last-child{border-bottom:none}
+.ref-cl-row>span:has(>.ref-cli){line-height:28px} .ref-cl-row>span>.ref-cli{padding:0;margin:0}   /* two lines of names: each has its own 28 px to tap */
 .ref-cl-k{flex:0 0 96px;color:var(--on-surface-var);font-size:12.5px;font-weight:600}
 .ref-cl-acts{margin-left:auto;display:flex;gap:10px}
 /* Home: referrals & households worth a call */
@@ -2177,6 +2178,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 #ye1099Card,#yeCpaCard,#yeDpCard{margin-bottom:24px}
 /* Year-end: what carrier disputes brought in during the year, and what was still open at its end */
 #yeDpTable{margin-top:2px}
+@media (max-width:480px){#yeDpTable :is(th,td){white-space:normal;padding-left:6px;padding-right:6px}}
 #yeDpTable td small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px}
 .ye-dp-note{margin:14px 0 0}
 .ye-dp-go{margin:12px 0 0;font-size:13.5px}
@@ -2721,6 +2723,23 @@ h2.section{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600}
 .btn.tonal{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--on-surface);box-shadow:none;border:1px solid var(--glass-brd)}
 .btn.ghost{background:transparent;color:var(--on-surface-var);box-shadow:none}
 .banner{border-radius:16px}
+/* ==== your statements: begin (Review; the same in Roost and HiStak) ==== */
+.sa-year{border-top:1px solid var(--outline-var)}
+.sa-year>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-size:14px}
+.sa-year>summary::-webkit-details-marker{display:none}
+.sa-year>summary::before{content:"\25B8";width:12px;color:var(--on-surface-var)}
+.sa-year[open]>summary::before{content:"\25BE"}
+.sa-year>summary>span:not(.sa-net){color:var(--on-surface-var);font-size:13px}
+.sa-row{display:flex;align-items:center;gap:12px;height:56px;border-top:1px solid var(--outline-var)}
+.sa-main{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}
+.sa-file{font-size:12px;color:var(--on-surface-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.sa-net{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sa-row .btn{flex:none;padding:7px 12px;border:1px solid var(--outline-var)}
+.sa-flag{margin-top:10px} .sa-flag .btn{padding:7px 12px;border:1px solid var(--outline-var)}
+.sa-out{margin-bottom:14px;padding:4px 14px;border-radius:14px;background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.sa-h{margin:10px 0;font-size:13px;font-weight:600}
+@media print{.sa-row .btn{display:none}}
+/* ==== your statements: end ==== */
 /* readable, scannable list rows (review + flagged statements) */
 .revlist{display:flex;flex-direction:column;gap:10px}
 .revrow{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;
@@ -4265,6 +4284,11 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="card chart-card tablecard" id="reviewListCard" style="margin-bottom:24px">
           <h3>Statements to look at</h3>
           <div id="reviewList"></div>
+        </div>
+        <div class="card chart-card tablecard" id="saCard" style="margin-bottom:24px">
+          <h3>Your statements</h3>
+          <p class="hint">Every statement on file. Added one by mistake, or the same one twice? Take it out and no figure counts it. The PDF stays where it is, and you can put it back any time.</p>
+          <div id="saList"></div>
         </div>
         <div class="card chart-card tablecard">
           <h3>Teach Roost your carriers</h3>
@@ -6794,13 +6818,14 @@ function renderReview(){
   { const npc=$('#reviewNoPayCard'); if(npc)npc.style.display=np.length?'':'none'; }
   const sev=s=>s==='high'?'<span class="chip" style="background:#f3d1cd;color:#8c1d18">High priority</span>':'<span class="chip">Worth a look</span>';
   const list=rv.statements||[];
-  $('#reviewList').innerHTML=list.length?'<div class="revlist">'+list.map(s=>{const hi=s.issues.some(i=>i.sev==='high');
+  $('#reviewList').innerHTML=list.length?'<div class="revlist">'+list.map((s,n)=>{const hi=s.issues.some(i=>i.sev==='high');
     return `<div class="revrow"><div class="revrow-ic ${hi?'bad':''}">${hi?'&#9888;&#65038;':'&#8505;'}</div><div style="flex:1">
       <div class="revrow-t">${fmtDate(s.date)||'Undated statement'} &mdash; paid ${fmt0(s.net)}</div>
-      <div class="revrow-s">File: ${s.file}${s.holder?` &middot; ${titleize(s.holder)}`:''}</div>
-      <ul class="revissues">${s.issues.map(i=>`<li>${sev(i.sev)} <span>${i.msg}</span></li>`).join('')}</ul>
+      <div class="revrow-s">File: ${esc(s.file)}${s.holder?` &middot; ${titleize(s.holder)}`:''}</div>
+      <ul class="revissues">${s.issues.map(i=>`<li>${sev(i.sev)} <span>${i.msg}</span></li>`).join('')}</ul><div class="sa-flag"><button class="btn ghost" type="button" data-sa="flag" data-i="${n}">Take this statement out</button></div>
     </div></div>`;}).join('')+'</div>'
     :'<p class="hint">Every statement parsed cleanly. Nothing to review.</p>';
+  renderStatements();
 }
 function renderGrow(){
   const G=DATA.growth; if(!G)return;
@@ -6905,7 +6930,7 @@ function renderCarrierTeach(){
   const unk=DATA.carriers_unknown||[], map=DATA.carrier_map||[];
   let html='';
   if(map.length){ html+='<p style="margin:0 0 8px;font-weight:600">Your mappings</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">'
-    +map.map((m,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${titleize(m.kw)} → ${m.name} <b style="cursor:pointer;color:var(--neg)" onclick="removeCarrierMap(${i})">×</b></span>`).join('')+'</div>'; }
+    +map.map((m,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${titleize(m.kw)} → ${esc(m.name)} <b style="cursor:pointer;color:var(--neg)" onclick="removeCarrierMap(${i})">×</b></span>`).join('')+'</div>'; }
   if(unk.length){
     html+=thead(['Unrecognized keyword','Seen on','Lines','$ volume','Map to carrier'])+'<tbody>'
       +unk.map(u=>`<tr><td class="mc-title mc-1" style="text-align:left"><b>${u.key}</b></td><td style="text-align:left" class="hint mc-wide" data-label="Seen on">${titleize(u.sample)}</td><td class="mc-r" data-label="Lines">${u.count}</td><td class="mc-r mc-2" data-label="$ volume">${fmt0(u.dollars)}</td>
@@ -6927,6 +6952,35 @@ async function saveCarrierMap(map){
     loadData(true);
   }catch(e){}
 }
+// ================= YOUR STATEMENTS =================
+// Every statement on file, by year, on the Review page. One added by mistake (or the same one twice) is taken out of
+// every figure and put back the same way; its PDF stays where it is. aside.js does the sorting out on the server's side.
+// The same block in Roost and HiStak (test/aside.test.js).
+let _saBusy=false, _saOpen=null;
+function saRow(s,i,out){ const who=s.holder&&new Set((DATA.review.all||[]).map(x=>x.holder)).size>1?titleize(s.holder)+' · ':'';   // two books: whose it is
+  return `<div class="sa-row"><span class="sa-main"><b>${fmtDate(s.date)||'No date'}</b><span class="sa-file" title="${esc(s.file)}">${who}${esc(s.file)}</span></span><span class="sa-net${s.net<0?' neg':''}">${fmt(s.net)}</span>`
+    +`<button class="btn ghost" type="button" data-sa="${out?'back':'out'}" data-i="${i}" aria-label="${out?'Put back':'Take out'} the statement of ${fmtDate(s.date)||'no date'}">${out?'Put back':'Take out'}</button></div>`; }
+function renderStatements(){
+  const box=$('#saList'), rv=DATA&&DATA.review; if(!box||!rv) return;
+  const all=rv.all||[], out=rv.set_aside||[], years=[...new Set(all.map(s=>(s.date||'').slice(0,4)))];
+  if(_saOpen===null) _saOpen=new Set(years.length===1?years:[]);
+  box.innerHTML=(out.length?`<div class="sa-out"><p class="sa-h">Taken out: in no figure</p>${out.map((s,i)=>saRow(s,i,true)).join('')}</div>`:'')
+    +years.map(y=>{ const of=all.map((s,i)=>[s,i]).filter(([s])=>(s.date||'').slice(0,4)===y);
+      return `<details class="sa-year" data-y="${y}"${_saOpen.has(y)?' open':''}><summary><b>${y||'No date'}</b><span>${of.length} statement${of.length===1?'':'s'}</span><span class="sa-net">${fmt0(of.reduce((a,[s])=>a+s.net,0))}</span></summary>${of.map(([s,i])=>saRow(s,i,false)).join('')}</details>`; }).join('')
+    ||'<p class="hint">No statements yet.</p>';
+}
+async function saSend(s,back,undone){
+  if(_saBusy) return; _saBusy=true;
+  try{ const r=await fetch('/api/set-aside',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:s.file,date:s.date,net:s.net,holder:s.holder,back})}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
+    await loadData(true);
+    fuToast(undone?'Undone.':back?'Put back. It counts again.':'Taken out. No figure counts it now.',undone?null:()=>saSend(s,!back,true));
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
+  finally{ _saBusy=false; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-sa]'); if(!b) return;
+  const rv=DATA&&DATA.review||{}, back=b.dataset.sa==='back', s=(b.dataset.sa==='flag'?rv.statements:back?rv.set_aside:rv.all||[])[+b.dataset.i]; if(s) saSend(s,back); });
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('sa-year')&&_saOpen) d.open?_saOpen.add(d.dataset.y):_saOpen.delete(d.dataset.y); },true);
+// ================= YOUR STATEMENTS end =================
 async function dismissGap(after,before){
   try{ await fetch('/api/dismiss-gap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({after,before})}); loadData(true); }catch(e){}
 }
@@ -7062,7 +7116,7 @@ function renderCarriers(){
   const keep=c=>!active||carrierFilter.has(c);
   const cs=(d.carrier_series||[]).filter(r=>keep(r.carrier)&&inRange(r.date));
   const detailTable=(el,data)=>{ $(el).innerHTML=thead(['Carrier',...yl.map(String),'Total'])
-    +'<tbody>'+data.filter(c=>keep(c.carrier)).map(c=>`<tr><td class="mc-title mc-1">${c.carrier}</td>
+    +'<tbody>'+data.filter(c=>keep(c.carrier)).map(c=>`<tr><td class="mc-title mc-1">${esc(c.carrier)}</td>
       ${yl.map(y=>`<td data-label="${y}">${fmt(c[String(y)]||0)}</td>`).join('')}<td class="mc-r mc-2" data-label="Total"><b>${fmt(c.total)}</b></td></tr>`).join('')+'</tbody>'; };
   detailTable('#carrierTable', d.residual_by_carrier);
   detailTable('#nbCarrierTable', d.new_by_carrier);
@@ -7127,7 +7181,7 @@ function renderDownlineEditor(dl){
   dlInc=(dl.manual_include||[]).slice(); dlExc=(dl.manual_exclude||[]).slice();
   const agents=dl.agents||[];
   $('#dlEditChips').innerHTML=agents.length?agents.map(a=>
-    `<span class="dlchip${a.manual?' manual':''}" title="${a.manual?'manually added':'auto (level 100)'}">${a.name}<button data-rm="${encodeURIComponent(a.name)}" title="Remove from downline">&times;</button></span>`
+    `<span class="dlchip${a.manual?' manual':''}" title="${a.manual?'manually added':'auto (level 100)'}">${esc(a.name)}<button data-rm="${encodeURIComponent(a.name)}" title="Remove from downline">&times;</button></span>`
   ).join(''):'<span class="hint">none flagged</span>';
   const cands=dl.candidates||[];
   $('#dlEditAdd').innerHTML=cands.length
@@ -7196,7 +7250,7 @@ function renderDownlineTree(h){
     const since=you?'':n.since?`<span class="since">since ${fmtDate(n.since)}</span>`:'';
     const kids=(n.children&&n.children.length)?`<ul>${n.children.map(c=>`<li>${node(c,false)}</li>`).join('')}</ul>`:'';
     const attrs=you?'class="dlnode you" data-you="1"':`class="dlnode" draggable="true" data-agent="${encodeURIComponent(n.name)}"`;
-    return `<div ${attrs}><span class="nm">${n.name}</span>${cnt}${amt}${since}</div>${kids}`;
+    return `<div ${attrs}><span class="nm">${esc(n.name)}</span>${cnt}${amt}${since}</div>${kids}`;
   };
   el.innerHTML=`<ul><li>${node(h,true)}</li></ul>`;
 }
@@ -7253,7 +7307,7 @@ function renderDownline(){
   $('#dlCoTable').innerHTML=coAgents.length
     ? thead(['Writing agent','New business','Residual','Chargebacks','Co-written net','Lines'])
       +'<tbody>'+coAgents.map(a=>`<tr>
-        <td class="mc-title mc-1">${a.name}</td><td data-label="New business">${fmt(a.cw_advances)}</td><td class="mc-c" data-label="Residual">${fmt(a.cw_residual)}</td>
+        <td class="mc-title mc-1">${esc(a.name)}</td><td data-label="New business">${fmt(a.cw_advances)}</td><td class="mc-c" data-label="Residual">${fmt(a.cw_residual)}</td>
         <td class="neg mc-r" data-label="Chargebacks">${fmt(a.cw_chargebacks)}</td><td class="mc-r mc-2" data-label="Co-written net"><b>${fmt(a.cw_total)}</b></td><td data-label="Lines">${a.cw_count}</td></tr>`).join('')
       +'</tbody>'
     : '<tbody><tr><td class="hint">No co-written production — every downline policy was pure override.</td></tr></tbody>';
@@ -15665,7 +15719,7 @@ let _cmdkSel=0,_cmdkItems=[];
 const SRCH_ALSO={
   month:['One month: what paid, what changed','monthly recap summary paycheck report how much paid'],
   overview:['Your pay over time, in charts','trends charts graph income earnings'],
-  review:['Statements to look at, and gaps','wrong amount mistakes errors missing statements gaps duplicate flagged unread'],
+  review:['Your statements: ones to look at, and gaps','take out remove delete a statement added by mistake undo upload wrong file twice wrong amount mistakes errors missing statements gaps duplicate flagged unread'],
   followups:['Clients to call back, and why','reminders notes call back callbacks tasks things to do'],
   agenda:['Everything dated, day by day','calendar schedule reminders due dates planner appointments today tomorrow week'],
   paycal:['When each carrier pays, and who’s late','payday paycheck deposits when do i get paid late missing next statement'],
