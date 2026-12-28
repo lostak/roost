@@ -3470,7 +3470,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 /* bigger phone text: what stood side by side goes under each other once it no longer fits, and nothing pushes the page wider */
 @media screen and (max-width:640px){
   /* .bt: the phone's words are half again as big, or bigger (fitText) */
-  .bt .view .fu-side.fu-side{display:flex;flex-wrap:wrap} .bt .view .fu-acts.fu-acts:not(#_){flex-wrap:wrap} .bt .fu-side .fu-acts{flex:1 1 100%;justify-content:flex-start} .bt .fu-acts .tc-reach{flex-wrap:wrap}
+  .bt .view .fu-side:not(#_){display:flex;flex-wrap:wrap} .bt .view .fu-acts.fu-acts:not(#_){flex-wrap:wrap} .bt .fu-side .fu-acts{flex:1 1 100%;justify-content:flex-start} .bt .fu-acts .tc-reach{flex-wrap:wrap}
   .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row){grid-template-columns:minmax(0,1fr)} .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row)>*{grid-column:1/-1;grid-row:auto}
   .bt :is(.rv-key,.pq-key,.ap-key,.tc-key,.t6-key){text-align:left;white-space:normal} .bt .kpis .kpi .val{overflow-wrap:normal}
   .bt .view .rt-yrs.rt-yrs{grid-template-columns:minmax(0,1fr)} .bt .rt-chg{display:block} .bt .rt-chg .rt-arrow{display:inline-block;margin-bottom:4px} .bt .pc-item{grid-template-columns:minmax(0,1fr)} .bt .pc-item>*{text-align:left} .bt .sc-top{flex-wrap:wrap}
