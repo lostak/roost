@@ -77,6 +77,10 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) { gotoView(v); await frame(); window.dispatchEvent(new Event('resize')); await frame(); look(v); }
       const big = document.documentElement.classList.contains('bt'), row = document.querySelector('#view-reviews .rv-row'); gotoView('reviews'); await frame(); const side = getComputedStyle(row).gridTemplateColumns.split(' ').length;
       const due = DATA.clients.list.slice(0, 40); let acts = 0; for (const c of due) { openClient(c.client); await frame(); look('client ' + c.client); if (document.querySelector('.view.active .fu-acts')) acts++; }
+      // and the boxes over a page: every heading and button whole, none past its box
+      if (z !== '100%') for (const [box, go] of [['a to-do', () => tdOpen({})], ['a scope', () => soOpen({})], ['times to offer', () => mtOffer({ client: DATA.clients.list[0].client })], ['Call mode', () => cmOpen('followups')]]) { go(); await frame(); const card = document.querySelector('.td-card,.cm').getBoundingClientRect();
+        for (const e of document.querySelectorAll('.td-card :is(h3,b,button,a),.cm :is(h2,h3,b,button,a)')) { if (!e.checkVisibility() || !e.clientWidth) continue; const over = e.scrollWidth - e.clientWidth, b = e.getBoundingClientRect(); if (over > 1 || b.right > card.right + 1) out.push(`${box}: ${e.textContent.trim().slice(0, 40)}`); }
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await frame(); }
       return { out, acts, big, side }; }, [w, z]); };
     for (const [w, r] of (await Promise.all([[660], [360], [320], [390, '130%'], [390, '200%'], [360, '200%']].map(async ([w, z]) => [`${w} px${z ? ' at ' + z : ''}`, await sideways(w, z)])))) { eq(r.out, [], `${w}: nothing past the screen`); ok(r.acts > 0, `${w}: a client with a follow-up was among them`); if (!w.startsWith('660')) eq([r.big, r.side], w.endsWith('200%') ? [true, 1] : [false, 2], `${w}: what stands side by side goes under each other only when the words are half again as big`); }
 
