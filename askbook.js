@@ -69,6 +69,10 @@
   // the same question said another way: read as the way below understands
   const LINE = '((?:dental|vision|med supps?|medigap|medicare advantage|ma|mapd|pdp|part d|drug plans?|annuit(?:y|ies)|life insurance|hospital(?: indemnity)?|cancer|final expense)(?: (?:plan|policy))?)';
   const SAID = [
+    [/ (?:both|together|combined) /, ' '], [/ (?:not counting|not including|excluding|except(?: for)?|other than|apart from|leaving out|minus) /, ' without '], [/^ (?:everything|all|total|income) without /, ' how much did i make without '],
+    [/ did (my (?:\w+ ){1,3})(?:go|went) (?:up|down) /, ' $1up or down '], [/ why was ((?:\w+ ){1,2})(good|bad|low|high|slow) /, (m, a, b) => (/so $/.test(a) ? m : ` why was ${a}so ${b} `)], [/ why did i make (?:less|more|so little|so much) /, ' why was my pay so low '],
+    [/ (best|worst) day (?!of|to|for)/, ' $1 check '], [/ how (?:long|many years) have i been (?:an? (?:insurance )?agent|selling(?: insurance)?|in (?:the )?(?:insurance )?business|in insurance|doing this) | how old is my (?:book|business) /, ' when was my first statement '],
+    [/ what do i have (?=(?:on )?(?:today|tomorrow|this week|next week) )(?:on )?/, ' what do i have to do '], [/ follow ?ups (?:that are |are )?due (?=today|tomorrow|this|next|by)/, ' follow ups '], [/ (?:late|past due) follow ?ups /, ' overdue follow ups '],
     [/ (?:saved|put away|put back) (?=(?:up )?for (?:my )?(?:taxes|tax) )/, ' set aside '], [/ tax bill /, ' tax '],
     [new RegExp(` who (?:needs|could use|might need|might want|would want|still needs) (?:an? )?${LINE} $`), ' clients without $1 '], [new RegExp(` who (?:can|could|should) i (?:sell|offer|pitch|cross sell) (?:an? )?${LINE}(?: to)? $`), ' clients without $1 '],
     [/^ (?:who (?:can|could|should) i cross ?sell(?: to)?|cross ?sell(?:ing)?(?: opportunit(?:y|ies)| list| ideas)?) $/, ' clients with only one policy '],
@@ -552,6 +556,8 @@
       return done({ kind: 'birthday', value: hit.length, head: count(hit.length, 'birthday'), line: p ? p.label[0].toUpperCase() + p.label.slice(1) : 'In the next 30 days', rows: hit.slice(0, 8).map(x => ({ l: x.t.name, v: short(x.d), client: x.t.client })), note: 'From the birthdays you have saved.', view: 'touch' }, { period: true });
     }
     if (h('call')) {
+      if (/ (?:did|have) i (?:just )?(?:call|talk|contact|reach)/.test(Q.text)) return null;   // calls made, not the ones to make
+      if (h('late')) { use('late', 'call', 'who', 'many', 'client'); const l = ((D.followups && D.followups.items) || []).filter(x => x.status === 'open' && x.client && x.due && x.due < today).sort((a, b) => (a.due < b.due ? -1 : 1)); return done({ kind: 'call', value: l.length, head: count(l.length, 'follow-up'), line: 'Past the day they were due', rows: l.slice(0, 6).map(x => ({ l: nameOf(x.client), v: 'by ' + short(x.due), client: x.client })), view: 'followups' }); }
       use('call', 'who', 'many', 'client', 'much'); const items = ((D.followups && D.followups.items) || []).filter(x => x.status === 'open' && x.client);
       items.sort((a, b) => ((a.due || '9') < (b.due || '9') ? -1 : (a.due || '9') > (b.due || '9') ? 1 : 0));
       if (Q.P.length === 1 && Q.P[0].unit !== 'day' && ahead(Q.P[0], today).to >= today) { const q = ahead(Q.P[0], today), l = items.filter(x => x.due && x.due <= q.to); return done({ kind: 'call', value: l.length, head: count(l.length, 'follow-up'), line: `Due by ${dayOf(q.to, today)}, the soonest first`, rows: l.slice(0, 6).map(x => ({ l: nameOf(x.client), v: 'by ' + short(x.due), client: x.client })), view: 'followups' }, { period: true }); }
@@ -655,6 +661,10 @@
     const perMonth = (h('month') || h('week')) && !Q.P.length && (h('much') || metric === 'count');
     const paysMe = h('many') && (h('client') || h('policy')) && (h('pay') || h('residual')) && !h('write') && !h('adv') && !Q.P.length;   // "how many people pay me residual"
     const wantsList = h('who') || h('client') || h('policy') || (h('which') && h('client'));
+    if (h('without') && filtered && !h('client') && !h('who') && !h('policy') && (h('pay') || h('residual') || h('adv') || h('cb')) && Q.P.length < 2 && !['best', 'worst', 'versus', 'avg', 'by', 'many'].some(h)) {   // my pay without the annuities
+      use('without', 'pay', 'residual', 'adv', 'cb', 'much'); if (!nStatements(C, p)) return done(none(p), { period: true, carrier: true, family: true }); const none1 = { carriers: [], families: [] }, t = amount(C, metric, p, none1), x = amount(C, metric, p, f);
+      return done({ kind: 'money', value: round2(t - x), head: money(t - x), line: `${M.name} ${p.label}, without ${of}`, rows: [{ l: 'All of it', v: money(t) }, { l: of, v: money(x) }], note: noteOf(p), view: M.view }, { period: true, carrier: true, family: true });
+    }
     if (h('without')) {
       use('without', 'who', 'many', 'client', 'policy', 'have'); if (!filtered || h('pay') || h('residual')) return null;
       // "med supp but no part d": the lines before the words are what they have, the ones after are what is missing

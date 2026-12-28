@@ -201,7 +201,7 @@ is('what’s my income ytd?', '$1,186.50', 1186.5);
 
 // not answered: never a number for a question that wasn't asked
 for (const q of ['how much did zebra pay me', 'how much tax do i owe', 'how many clients do i have in florida', 'what changed this month', 'how much did june march pay me in february', 'why is the sky blue', 'acme', 'march',
-  'how many active policies did i have last year', 'how much did i make except acme', 'who called me', 'how much will i make in annuities next month', 'who left in december 2024', 'how much bonus from acme', 'residuals and chargebacks this year'])
+  'how many active policies did i have last year', 'who called me', 'how much will i make in annuities next month', 'who left in december 2024', 'how much bonus from acme', 'residuals and chargebacks this year'])
   eq((Q(q) || { kind: 'unsure' }).kind, 'unsure', 'not answered: ' + q);
 eq(Q('how much did zebra pay me').words, ['zebra'], 'and it says which word it was');
 for (const q of ['', ' ', '?', '...', null, undefined, '<b>', '((((', 'a'.repeat(5000)]) { const x = A.ask(q, BOOK, { today: T }); ok(x === null || x.kind === 'unsure', 'nothing to answer'); }
@@ -421,6 +421,10 @@ const means = [];
   { const c = D('how many carriers do i work with'), names = [...new Set(S.book_split.rows.filter(z => S.book_split.dates[z[0]].startsWith(String(S.projections.current_year))).map(z => S.book_split.carriers[z[1]]))]; eq([c.value, c.view], [names.length, 'carriers'], 'the companies on the year\'s statements'); }
   { const least = D('what do i sell the least'), k = {}; for (const c of S.clients.list) for (const d of c.detail) if (d.first_written) k[d.family] = (k[d.family] || 0) + 1; eq(least.value, Math.min(...Object.values(k)), 'the line sold least, not the slowest month'); }
   eq(D('what day do i sell the most').kind, 'unsure', 'statements do not say the day a policy was sold'); ok(/first policy you wrote for/.test(D('when did ' + S.clients.list[0].client.split(', ').reverse().join(' ').toLowerCase() + ' start').line), 'when a client started');
+  // without one carrier or line: all of it less that one, by hand
+  { const part = (car, fam) => add(LINES.filter(l => l[0].startsWith('2026') && (!car || l[1] === car) && (!fam || l[2] === fam)), l => l[3] + l[4] + l[5]), all26 = net('2026-01-01', '2026-12-31'); for (const [q, x] of [['how much did i make except acme', part('Acme Health')], ['everything except annuities', part(null, AN)], ['income not counting annuities this year', part(null, AN)]]) { const r = Q(q); eq([r.kind, r.value], ['money', Math.round((all26 - x) * 100) / 100], q); ok(/, without /.test(r.line), r.line); } }
+  for (const [a, b] of [['aetna and humana combined this year', 'aetna and humana this year'], ['how many clients have both med supp and part d', 'how many clients have med supp and part d'], ['did my income go up in november', 'was my income up or down in november'], ['best day ever', 'best check ever'], ['how old is my book', 'when was my first statement'], ['why did i make less in june', 'why was june so bad']]) eq(bare(D(a)), bare(D(b)), `"${a}" is "${b}"`);
+  { const od = A.ask('overdue follow ups', BOOK, { today: '2026-03-23' }); eq([od.value, od.rows[0].l], [1, "Pat O'Neil"], 'only the ones past their day'); eq(D('who did i call today').kind, 'unsure', 'calls made are not the calls to make'); }
   // the first days of January, before the year's first statement: nothing yet is said as that, what is coming as an estimate, and a finished quarter is whole
   const J = require('../samplebook.js').sample('2027-01-04'), AJ = q => A.ask(q, J, { today: '2027-01-04' }); eq(J.series[J.series.length - 1].date, '2026-12-30', 'the made-up book stops in December');
   for (const q of ['how much did i make this year', 'who left this year', 'how many policies did i write this year', 'chargebacks this year']) eq([q, AJ(q).head], [q, 'Nothing yet'], 'no statement of 2027 yet');
