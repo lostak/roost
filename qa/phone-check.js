@@ -292,7 +292,10 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await page.evaluate(() => { gotoView('expenses'); window.__same = 1; }); await wait(800);
   sh('input keyevent KEYCODE_HOME'); await wait(3000); const pid = sh(`pidof ${PKG} || true`).trim(); sh(`am kill ${PKG}`); await wait(2000);
   ok(!!pid && sh(`pidof ${PKG} || true`).trim() !== pid, 'Android closed Roost in the background'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); await calm(); await came('closed by Android,');
-  sh('settings put system font_scale 1.15'); await wait(6000); await calm(); await came('after a new text size,'); shot('z-larger-text');
+  sh('settings put system font_scale 1.3'); await wait(6000); await calm(); await came('after a new text size,'); shot('z-larger-text');
+  { const at = await page.evaluate(() => location.hash.slice(1)), cut = await page.evaluate(async () => { const out = []; let two = 0; for (const v of ['overview', 'products', 'forecast', 'value', 'chargebacks', 'referrals']) { gotoView(v); await new Promise(r => setTimeout(r, 900));
+      for (const x of document.querySelectorAll('.view.active table')) { if (x.classList.contains('c2')) two++; for (const c of x.querySelectorAll('td')) if (/\d/.test(c.textContent) && c.textContent.trim().length < 18 && c.clientWidth && c.scrollWidth > c.clientWidth + 1 && !c.classList.contains('mc-title')) out.push(v + ': ' + c.textContent.trim()); } } return { out, two }; });
+    ok(!cut.out.length && cut.two > 0, `at the largest text size every figure in a table shows whole (${cut.two} tables two across; cut: ${cut.out.slice(0, 4).join(', ') || 'none'})`); await page.evaluate(() => { gotoView('overview'); document.querySelector('#yearTable, .view.active table').scrollIntoView(); }); await wait(900); shot('z-largest-text'); await page.evaluate(v => gotoView(v || 'welcome'), at); await wait(900); }
   sh('settings put system font_scale 1.0'); await wait(6000); await calm(); await came('and back again,');
   await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
 

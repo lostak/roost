@@ -58,7 +58,8 @@ const dk = mediaBlock('@media (min-width:641px){\n  .tablecard table.mcards{min-
 assert.ok(/^@media \(min-width:641px\)/.test(dk.block), 'there is one desktop-only block for the wide tables'); n++;
 assert.ok(!/display:grid|thead\{display:none|data-label|\.mc-/.test(dk.block), 'the desktop block leaves the phone card layout alone'); n++;
 const outside = (css.slice(0, Math.min(ph.open, dk.open)) + css.slice(Math.min(ph.end, dk.end) + 1, Math.max(ph.open, dk.open)) + css.slice(Math.max(ph.end, dk.end) + 1))
-  .replace(/\/\*[\s\S]*?\*\//g, '');
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/@media screen and \(max-width:640px\)\{[\s\S]*?\n\}/g, '');   // phone-only too: cards two across when the phone's text is large (tables fit their card)
 assert.ok(!/\.mc-|kpis-2up/.test(outside), 'no card rule leaks to desktop widths'); n++;
 
 // 4. Desktop fit at 1280px.

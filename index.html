@@ -393,7 +393,7 @@ table.chk-t td.gap small .cw-by{display:block}
 @media(min-width:641px){table.cw-lines th,table.cw-lines td,table.cw-car th,table.cw-car td{text-align:left;vertical-align:top}
   table.cw-lines th.num,table.cw-lines td.num,table.cw-car th.num,table.cw-car td.num{text-align:right}}
 @media(max-width:640px){
-  #cwTable td.gap small{max-width:132px;margin-left:auto;text-align:right}
+  #cwTable td.gap small{width:max-content;max-width:46vw;margin-left:auto;text-align:right}
   #cwKpis{grid-template-columns:1fr 1fr;gap:10px}
   #cwKpis .card{padding:14px}
   #cwKpis .kpi .val{font-size:22px}
@@ -401,6 +401,7 @@ table.chk-t td.gap small .cw-by{display:block}
   #cwKind button{flex:1 1 auto;padding:8px 6px}
   .cw-row{grid-template-columns:62px minmax(0,1fr) 100px;gap:8px}
   .cw-row .cw-v small{white-space:nowrap}
+  @supports (grid-template-columns:subgrid){#cwSched#cwSched{display:grid;grid-template-columns:minmax(62px,max-content) minmax(0,1fr) minmax(100px,max-content);column-gap:8px} .cw-row{grid-column:1/-1;grid-template-columns:subgrid}}
   table.cw-lines td.cw-rule,table.cw-lines td.cw-rec{min-width:0;max-width:none}
 }
 /* Pay calendar: when each carrier pays residual, what's in this month, what's still to come */
@@ -502,7 +503,7 @@ table.sw-car td small{display:block;color:var(--on-surface-var);font-size:11.5px
   #swYear button{flex:1 1 auto;padding:8px 6px}
   #swKind{flex-basis:100%;display:flex}
   #swKind button{flex:1 1 auto;padding:8px 6px}
-  #swTable td.gap small{max-width:140px;margin-left:auto;text-align:right}
+  #swTable td.gap small{width:max-content;max-width:46vw;margin-left:auto;text-align:right}
 }
 /* Carrier disputes: what you've raised with a carrier, chased, and recovered (disputes.js) */
 #dpShow .chk-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--on-surface-var)}
@@ -1384,7 +1385,7 @@ p.hint.cms-foot{margin-top:12px}
 .cms-note ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .cms-note li b{font-weight:650;font-size:13.5px}
 .cms-note li small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
-@media(max-width:640px){.cms-list{grid-template-columns:minmax(0,1fr)}.cms-part{grid-template-columns:86px minmax(0,1fr) 44px 38px}}
+@media(max-width:640px){.cms-list{grid-template-columns:minmax(0,1fr)}.cms-part{grid-template-columns:minmax(86px,max-content) minmax(max-content,1fr) minmax(0,44px) minmax(38px,max-content)}}
 /* ==== most cms allows: end ==== */
 /* ==== new clients: begin (newclients.js; the same in Roost and HiStak) ==== */
 .nc-list{list-style:none;margin:0;padding:0}
@@ -3443,6 +3444,16 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.fit tbody td:nth-child(12){max-width:var(--c12,30em)}
   .view table.fit tbody td:nth-child(13){max-width:var(--c13,30em)}
   .view table.fit tbody td:nth-child(14){max-width:var(--c14,30em)}
+}
+/* bigger text (the phone's own text size): three figures side by side no longer fit, so each card goes two across; figures are never cut */
+@media screen and (max-width:640px){
+  .view table.mcards.c2 tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view table.mcards.c2 td.mc-title:not(:only-child){grid-column:1/2;white-space:normal}
+  .view table.mcards.c2 td.mc-wide{grid-column:1/-1}
+  .view table.mcards.c2 td:is(.mc-c,.mc-r):not(.mc-2){text-align:left!important}
+  /* a small table that isn't cards: closer cells, headings on two lines, then its words cut (a tap shows them), before a figure is */
+  .view.view table.snug{min-width:0;width:100%} .view.view table.snug :is(th,td){padding-left:4px;padding-right:4px;font-size:13px} .view.view table.snug th{white-space:normal;vertical-align:bottom} .view.view table.snug2 tbody td:first-child{max-width:var(--s1)} #taxTable.snug td:last-child{white-space:normal}
+  .view table.mcards.c2.c1 td.mc-title:not(:only-child),.view table.mcards.c2.c1 td.mc-2{grid-column:1/-1;text-align:left!important}
 }
 /* ==== tables fit their card: end ==== */
 /* ==== steady: begin (a save waiting for a connection, steady.js; the same in Roost and HiStak) ==== */
@@ -6792,9 +6803,22 @@ function fitTable(t){
   while(hi-lo>4){ const mid=(lo+hi)>>1; if(to(mid)) lo=mid; else hi=mid; }
   to(lo);
 }
+// On a phone each row is a card with three values across. With the phone's text size turned up a figure can be wider than
+// its third: that table's cards go two across, and their headline value gets a line of its own if it still doesn't fit.
+function fitCards(t){
+  if(!matchMedia('(max-width:640px)').matches||!t.offsetWidth){ t.classList.remove('snug','snug2'); return; }
+  for(const g of t.querySelectorAll('.sw-tags')){ const h=g.firstElementChild?g.firstElementChild.offsetHeight:0; if(h>16&&g.offsetHeight<h) g.style.maxHeight=h+'px'; }   // one line of tags, however tall their text is
+  if(!t.classList.contains('mcards')){ const b=t.parentElement, over=()=>Math.max(b.scrollWidth-b.clientWidth,...[...t.querySelectorAll('td.num')].slice(0,60).map(c=>c.scrollWidth-c.clientWidth));
+    if(b&&!t.classList.contains('snug')&&over()>1) t.classList.add('snug');
+    const w=b&&t.tBodies[0]&&t.tBodies[0].rows[0]&&t.classList.contains('snug')&&over(); if(w>1){ t.style.setProperty('--s1',Math.max(96,t.tBodies[0].rows[0].cells[0].offsetWidth-w)+'px'); t.classList.add('snug2'); } return; }
+  if(t._fitAt!==innerWidth){ t._fitAt=innerWidth; t.classList.remove('c2','c1'); }
+  const cut=()=>[...t.rows].slice(0,60).some(r=>[...r.cells].some(c=>c.scrollWidth>c.clientWidth+1&&c.clientWidth>0&&/\d/.test(c.textContent)&&c.textContent.trim().length<18&&!c.classList.contains('mc-title')));
+  if(!t.classList.contains('c2')&&cut()) t.classList.add('c2');
+  if(t.classList.contains('c2')&&!t.classList.contains('c1')&&cut()) t.classList.add('c1');
+}
 if(window.ResizeObserver){
   const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return;
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); } });
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); } });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }

@@ -45,6 +45,19 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     for (const [name, r] of [['1280 px', L], ['1440 px', D]]) { eq(r.wide, [], `${name}: every table fits its card`); eq(r.cut, [], `${name}: no figure is cut`); eq(r.head, [], `${name}: a heading stands over its words`); }
     eq(P.fitted, 0, 'a phone has cards, nothing to fit'); eq(P.cut, [], 'a phone: no figure is cut');
 
+    // the phone's own text size turned up (Android's Largest is 130%): cards go two across, small tables get closer, and every figure still shows whole
+    const large = async w => { const c = await browser.newContext({ viewport: { width: w, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' }); await c.addCookies(A.cookieFor()); const p = await c.newPage();
+      await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } }); await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+      await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
+      return p.evaluate(async () => { const out = { plain: [], cut: [], two: 0, tall: 0 }, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 30))));
+        const views = [...document.querySelectorAll('section.view')].map(s => s.id.slice(5)), tables = () => [...document.querySelectorAll('.view.active table')].filter(t => t.offsetWidth);
+        const cut = v => { for (const t of tables()) for (const c of t.querySelectorAll('td')) if (/\d/.test(c.textContent) && c.textContent.trim().length < 18 && c.clientWidth && c.scrollWidth > c.clientWidth + 1 && !c.classList.contains('mc-title')) out.cut.push(`${v} ${t.id || t.className}: ${c.textContent.trim()}`); };
+        for (const v of views) { gotoView(v); await frame(); if (tables().some(t => t.classList.contains('c2'))) out.plain.push(v); cut('usual size, ' + v); }
+        document.documentElement.style.webkitTextSizeAdjust = '130%';
+        for (const v of views) { gotoView(v); await frame(); window.dispatchEvent(new Event('resize')); await frame(); out.two += tables().filter(t => t.classList.contains('c2')).length; cut(v); for (const g of document.querySelectorAll('.view.active .sw-tags')) if (g.firstElementChild && g.offsetHeight && g.offsetHeight < g.firstElementChild.offsetHeight) out.tall++; }
+        return out; }); };
+    for (const [w, r] of await Promise.all([390, 360].map(async w => [w, await large(w)]))) { eq(r.cut, [], `${w} px: no figure is cut, at the usual text size or a large one`); ok(r.two > 5, `${w} px: with large text cards go two across (${r.two})`); eq(r.tall, 0, `${w} px: no tag is cut through`); if (w === 390) eq(r.plain, [], 'and stay three across at the usual size'); }
+
     // a small phone, or one with its display size set large: no page (nor a client's, with a follow-up on it) is wider than the screen
     const sideways = async w => { const p = await open(w); return p.evaluate(async w => { const out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
       const look = at => { const past = [...document.querySelectorAll('.view.active *')].find(e => { const b = e.getBoundingClientRect(); if (!b.width || b.right <= w + 1) return false;
