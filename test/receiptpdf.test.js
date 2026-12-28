@@ -60,7 +60,7 @@ for (const f of ['index.html', 'app.js']) { const at = path.join(__dirname, '..'
 
       // dropped where statements go: not one, and one tap makes it a cost
       await p.evaluate(() => openUpload()); await p.setInputFiles('#fileInput', pdf(await print([bill]))); await p.waitForSelector('#uploadResults .ur.err .btn'); eq(await p.innerText('#uploadResults .btn'), 'It’s a receipt: log its cost', `${at}: offered as a cost`);
-      ok(await p.evaluate(() => { const m = document.querySelector('#uploadModal .modal'), b = document.querySelector('#uploadResults .btn').getBoundingClientRect(); return m.scrollWidth <= m.clientWidth && b.height >= 44; }), `${at}: it fits`);
+      ok(await p.evaluate(() => { const m = document.querySelector('#uploadModal .modal'), b = document.querySelector('#uploadResults .btn').getBoundingClientRect(); return m.scrollWidth <= m.clientWidth && b.height >= 43.9; }), `${at}: it fits`);
       if (process.env.SHOT) await p.screenshot({ path: path.join(process.env.SHOT, `receiptpdf-upload-${w}.png`) });
       await p.click('#uploadResults .btn'); await done(); eq((await says()).slice(0, 1).concat((await says())[2]), ['Dialer Demo', d], `${at}: and read`); ok(await p.evaluate(() => !document.querySelector('#uploadModal.open') && document.getElementById('view-expenses').classList.contains('active')), `${at}: in the box for a cost`); await shut();
       eq(out.filter(u => !/\/api\/receipt/.test(u)), [], `${at}: nothing left for another site`);

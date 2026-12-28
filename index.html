@@ -121,7 +121,7 @@ body{margin:0;font-family:Roboto,system-ui,sans-serif;background:var(--surface);
 .navgroup{margin:1px 0}
 .navgroup-header{display:flex;align-items:center;gap:14px;padding:9px 16px;cursor:pointer;
   border-radius:14px;user-select:none;color:var(--on-surface-var);font-size:14px;font-weight:500}
-.navgroup-header .ic{width:22px;text-align:center;font-size:15px}
+.navgroup-header .ic{width:22px;text-align:center;font-size:15px;height:20px;line-height:20px}   /* as .nav a .ic: Windows draws ✦ ✶ △ in other fonts, 1px taller */
 .navgroup-header .lbl{flex:1}
 .navgroup-header:hover{background:var(--surface-3)}
 .navgroup-header .arrow{font-size:10px;transition:transform .18s}
@@ -17341,18 +17341,13 @@ function necFrom(files){ openYearEnd(); const c=document.getElementById('ye1099C
 const necRows=()=>[...document.querySelectorAll('#ye1099List .ye-row[data-key]')], necLabel=k=>{ const r=necRows().find(x=>x.dataset.key===k); return r?r.querySelector('.ye-who b').textContent:k; };
 function necShown(){ return Number((document.getElementById('ye1099List')||{dataset:{}}).dataset.year); }
 function necYear(y){ if(necShown()===y) return true; const s=document.getElementById('yeYear'); if(!yeYears().some(x=>x.year===y)) return false; s.value=String(y); s.dispatchEvent(new Event('change',{bubbles:true})); return necShown()===y; }
-// The same company, read from a photo once and from a PDF the next time: up to two letters apart.
-function necSame(a,b){
-  if(Math.abs(a.length-b.length)>2) return false; let row=Array.from({length:b.length+1},(_,i)=>i);
-  for(let i=1;i<=a.length;i++){ const next=[i]; for(let j=1;j<=b.length;j++) next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+(a[i-1]===b[j-1]?0:1)); row=next; } return row[b.length]<=2;
-}
 // Into the line as if typed, so it's saved and checked the same way. Two companies of one carrier each send a form: added
 // together. The same company's form again (a copy, or a corrected one) takes the place of the first.
 function necPut(run,year,key,F){
   const row=necRows().find(x=>x.dataset.key===key); if(!row) return; const i=row.querySelector('input'), at=`${year}|${key}`, seen=_necSeen[at]=_necSeen[at]||{};
   if(!run.was.has(at)) run.was.set(at,[year,key,i.value,{...seen}]);
-  const k=(F.payer||'').toLowerCase().replace(/[^a-z0-9]/g,''), same=Object.keys(seen).find(s=>seen[s]===F.amount||necSame(s,k)); if(same!=null) delete seen[same]; seen[k]=F.amount; const all=Object.values(seen), sum=Math.round(all.reduce((s,v)=>s+v,0)*100)/100;
-  i.value=sum.toFixed(2); i.dispatchEvent(new Event('change',{bubbles:true})); run.in.set(at,[year,key,sum,all.length]);
+  const k=F.payer||'', names=Object.keys(seen), copy=names.find(s=>seen[s]===F.amount), same=copy!=null?copy:ReceiptRead.samePayer(names,k), first=same!=null&&seen[same]!==F.amount?seen[same]:null; if(same!=null) delete seen[same]; seen[same!=null&&same.length>k.length?same:k]=F.amount; const all=Object.values(seen), sum=Math.round(all.reduce((s,v)=>s+v,0)*100)/100;
+  i.value=sum.toFixed(2); i.dispatchEvent(new Event('change',{bubbles:true})); run.in.set(at,[year,key,sum,all.length,first]);
 }
 async function necTake(files){
   files=[...files||[]]; if(!files.length) return; const run=_nec={id:++_necRun,in:new Map(),was:new Map(),ask:[],bad:[],busy:'',start:necShown()}, on=()=>_nec===run; clearTimeout(_ocrIdle);
@@ -17377,7 +17372,7 @@ function necBox(){
   const s=document.getElementById('necSays'), R=_nec; b.querySelectorAll('.nec-do button').forEach(x=>x.disabled=!!(R&&R.busy)); if(!R){ s.innerHTML='<p class="hint">Fills in its amount. It&rsquo;s read on this device and the picture isn&rsquo;t kept.</p>'; return; }
   if(R.busy){ s.innerHTML=`<p>${esc(R.busy)}</p>`; return; }
   const got=[...R.in.values()], years=new Set(got.map(x=>x[0])), names=necRows().map((r,i)=>[i,r.querySelector('.ye-who b').textContent]);
-  s.innerHTML=(got.length?`<p><b>${got.map(([y,k,v,n])=>`${esc(necLabel(k))} ${fmt(v)}${n>1?` (${n} forms together)`:''}${years.size>1?`, ${y}`:''}`).join('<br>')}</b></p><p class="nec-ok"><span>${got.length===1?'Is that what the form says?':'Is that what the forms say?'}</span><button type="button" class="btn ghost" data-co="necundo">Undo</button></p>`:'')
+  s.innerHTML=(got.length?`<p><b>${got.map(([y,k,v,n,first])=>`${esc(necLabel(k))} ${fmt(v)}${n>1?` (${n} forms together)`:''}${first!=null?` (in place of ${fmt(first)})`:''}${years.size>1?`, ${y}`:''}`).join('<br>')}</b></p><p class="nec-ok"><span>${got.length===1?'Is that what the form says?':'Is that what the forms say?'}</span><button type="button" class="btn ghost" data-co="necundo">Undo</button></p>`:'')
     +R.ask.map((a,i)=>`<label class="nec-ask"><span><b>${fmt(a.F.amount)}</b> from ${a.F.payer?esc(a.F.payer):'a payer that can&rsquo;t be made out'}. Whose is it?</span><select data-nec="${i}"><option value="">Pick a line</option>${a.year===necShown()?names.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join(''):''}<option value="none">None of these</option></select></label>`).join('')
     +R.bad.map(x=>`<p>${esc(x)}</p>`).join('');
 }

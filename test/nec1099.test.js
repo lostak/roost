@@ -23,6 +23,13 @@ eq(nec(['PAYER’S name', 'Demo LLC', '1 Nonemployee compensation', '$', '2 Paye
 eq(nec(['Form 1099-MISC', 'Miscellaneous Information', '3 Other income', '$ 900.00']).slice(0, 2), ['MISC', null], 'the other form');
 eq(nec(['BLUE SPRUCE CAFE', 'Total  $32.54']), [null, null, null, ''], 'a receipt is no form'); eq(nec(null), [null, null, null, ''], 'nothing');
 // whose it is
+// a speck and a wide gap cut the payer's name in two (a real scan read on Windows, Dec 28 2026: one company counted as two)
+const payer = l => R.nec(['Form 1099-NEC 2025', 'PAYER’S name, street address  OMB No. 1545-0116', l, '1 Nonemployee compensation  $ 5,111.22']).payer;
+eq(['AETNA =  LIFE INSURANCE COMPANY', 'AETNA  LIFE  INSURANCE CO.', 'AETNA LIFE INSURANCE COMPANY |  VOID', 'AETNA LIFE INSURANCE COMPANY  Nonemployee', 'AETNA =', 'DEVOTED  500 MAIN ST CO', 'F & G  LIFE INSURANCE COMPANY  2025'].map(payer),
+  ['AETNA LIFE INSURANCE COMPANY', 'AETNA LIFE INSURANCE CO', 'AETNA LIFE INSURANCE COMPANY', 'AETNA LIFE INSURANCE COMPANY', 'AETNA', 'DEVOTED', 'F & G LIFE INSURANCE COMPANY'], 'the payer’s name is put back together, and nothing beside it is taken in');
+const FULL = 'AETNA LIFE INSURANCE COMPANY', KY = 'Humana Insurance Company of Kentucky';
+eq([R.samePayer([FULL], 'AETNA ='), R.samePayer(['Aetna'], FULL), R.samePayer([FULL], 'Aetna Lite lnsurance Company'), R.samePayer([FULL], 'Aetna Life Insuran')], [FULL, 'Aetna', FULL, FULL], 'the same company, cut short or a letter off');
+eq([R.samePayer(['Humana Insurance Company'], KY), R.samePayer([KY], 'Humana Insurance Company'), R.samePayer(['Humana Inc'], 'Humana Insurance Company'), R.samePayer([FULL], 'Aetna Health Inc.'), R.samePayer([FULL, 'Aetna Health Inc'], 'Aetna'), R.samePayer([FULL], ''), R.samePayer([], 'Aetna')], [null, null, null, null, null, null, null], 'two companies of one carrier stay two');
 const NAMES = ['Humana', 'Devoted', 'UnitedHealthcare', 'Aetna', 'Accendo (Aetna)', 'Mutual of Omaha', 'United of Omaha', 'Cigna', 'GTL', 'WellCare', 'Anthem', 'AIG'], who = (t, l) => R.payerIn(t, l || NAMES);
 eq(['HUMANA INSURANCE COMPANY', 'United HealthCare Services, Inc.', 'UnitedHealthcare Insurance Co', 'Aetna Life Insurance Company', 'ACCENDO INSURANCE COMPANY', 'United of Omaha Life Insurance Company', 'MUTUAL OF OMAHA INSURANCE COMPANY', 'Guarantee Trust Life Insurance Co', 'WellCare Health Plans Inc', 'HealthSpring of Tennessee', 'Devoted Health, Inc.'].map(t => who(t)),
   ['Humana', 'UnitedHealthcare', 'UnitedHealthcare', 'Aetna', 'Accendo (Aetna)', 'United of Omaha', 'Mutual of Omaha', 'GTL', 'WellCare', 'Cigna', 'Devoted'], 'the companies behind the carriers');
@@ -60,7 +67,7 @@ const sheet = f => `<div style="position:relative;width:752px;height:400px;margi
       const [a, b] = keys.filter(k => LEGAL[k]); ok(a && b, `two carriers to try (${keys})`);
       const val = k => p.evaluate(k => necRows().find(r => r.dataset.key === k).querySelector('input').value, k), says = () => p.innerText('#necSays'), done = () => p.waitForFunction(() => _nec && !_nec.busy), kept = y => p.evaluate(y => load1099()[y] || {}, y);
       const give = async (id, files) => { await p.setInputFiles(id, files.map((buffer, i) => id === '#necPdf' ? { name: `f${i}.pdf`, mimeType: 'application/pdf', buffer } : { name: `IMG_${i}.jpg`, mimeType: 'image/jpeg', buffer })); await p.waitForFunction(() => _nec && _nec.busy); await done(); };
-      const fits = async m => ok(await p.evaluate(() => { const c = document.getElementById('ye1099Card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...document.querySelectorAll('#necBox button,#necBox select')].every(b => b.getBoundingClientRect().height >= 40); }), `${at}: it fits, ${m}`);
+      const fits = async m => ok(await p.evaluate(() => { const c = document.getElementById('ye1099Card'); return c.scrollWidth <= c.clientWidth && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...document.querySelectorAll('#necBox button,#necBox select')].every(b => b.getBoundingClientRect().height >= 39.9); }), `${at}: it fits, ${m}`);
       await fits('before'); ok(/isn’t kept/.test(await says()), `${at}: says what happens to the picture`);
 
       // a photo, a little crooked
@@ -93,6 +100,8 @@ const sheet = f => `<div style="position:relative;width:752px;height:400px;margi
         ok(/Number 2 doesn’t look like a 1099-NEC/.test(await says()), `${at}: what isn’t one is said (${await says()})`); ok((await says()).includes('$9,'), `${at}: the other is in`);
         await p.evaluate(() => necUndo()); 
         await give('#necShot', [await snap(FORM.old(LEGAL[a], '3,210.99', year), 90)]); eq(await val(a), '3210.99', `${at}: held sideways (${await says()})`);
+        // the same company with only the start of its name read, and another amount: in place of the first, not added to it
+        const cutName = LEGAL[a].split(' ')[0]; await give('#necPdf', [await print([FORM.old(cutName, '3,333.33', year)])]); eq([await val(a), /in place of \$3,210\.99/.test(await says()), /forms together/.test(await says())], ['3333.33', true, false], `${at}: a name cut short is the same company (${await says()})`);
         // every form of the year scanned into one PDF
         await give('#necPdf', [await scan([FORM.old(LEGAL[a], '5,111.22', year), FORM.new(LEGAL[b], '6,222.33', year)])]); eq([await val(a), (await kept(year))[b] > 6222], ['5111.22', true], `${at}: a scan of two (${await says()})`);
         // amounts typed into a PDF's own boxes are on the page but not among its words

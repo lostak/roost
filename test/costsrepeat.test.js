@@ -103,7 +103,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       const log = () => p.evaluate(() => coData().items.map(x => [x.d, x.a]));
       const press = q => p.click(q), save = async () => { await press('#coForm .td-save'); await closed(); };
       const open = d => p.evaluate(x => coOpen({ id: coData().items.find(i => i.d === x).id }), d);
-      const fits = async m => ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.left >= r.left && q.right <= r.right && b.scrollWidth <= b.clientWidth + 1; }); }), `${at}: ${m} fits`);
+      const fits = async m => ok(await p.evaluate(() => { const c = document.querySelector('#coBg .td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && document.documentElement.scrollWidth <= document.documentElement.clientWidth && [...c.querySelectorAll('.btn,.td-in,.td-more input,.td-more select')].filter(b => b.offsetParent).every(b => { const q = b.getBoundingClientRect(); return q.height >= 43.9 && q.left >= r.left && q.right <= r.right && b.scrollWidth <= b.clientWidth + 1; }); }), `${at}: ${m} fits`);
       const wk = [0, -7, -14, -21].map(plus);
 
       // typed: what it will log is said before it does

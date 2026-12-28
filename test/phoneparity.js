@@ -63,6 +63,10 @@ async function tapEveryPage(page, views) {
         headingOnScreen: !!hr && hr.top >= (br ? br.bottom - 1 : 0) - 2 && hr.top < H && hr.left >= 0 && hr.right <= W + 1,
         overflow: document.documentElement.scrollWidth - W,
         // same-kind rows, one height: the top-level links, the group names, and the links inside a group
+        // ... and stays that height when the computer draws a sign in another, taller font (Windows: ✦ in Segoe UI Symbol)
+        tall: ['#nav > a[data-view]', '#nav .navgroup-header', '#nav .navgroup-items a'].map(sel => [...document.querySelectorAll(sel)].find(a => a.getClientRects().length && a.querySelector('.ic'))).filter(Boolean).filter(a => {
+          const ic = a.querySelector('.ic'), h = a.getBoundingClientRect().height;
+          ic.style.fontSize = '19px'; const now = a.getBoundingClientRect().height; ic.style.fontSize = ''; return Math.abs(now - h) > 0.1; }).map(a => a.textContent.trim().slice(0, 20)),
         rows: ['#nav > a[data-view]', '#nav .navgroup-header', '#nav .navgroup-items a'].map(sel => [...document.querySelectorAll(sel)]
           .filter(a => a.getClientRects().length).map(a => ({ v: a.dataset.view || a.textContent.trim(), h: Math.round(a.getBoundingClientRect().height) }))) };
     }, { v, tapped }));
@@ -78,6 +82,7 @@ function checkTaps(sweep, ok, what) {
     ok(!r.navOpen, `${at}: the drawer closes after the tap`);
     if (r.v !== 'welcome') ok(r.headingOnScreen, `${at}: its heading "${r.heading}" shows on screen, below the app bar`);
     ok(r.overflow <= 0, `${at}: the page does not scroll sideways (${r.overflow}px too wide)`);
+    ok(!r.tall.length, `${at}: a sign from another font doesn't make its menu row taller (${r.tall.join(', ')})`);
     for (const kind of r.rows) { const hs = [...new Set(kind.map(x => x.h))];
       ok(hs.length <= 1, `${at}: same-kind rows in the menu are one height: ${kind.map(x => x.v + ' ' + x.h).join(', ')}`); }
   }

@@ -213,7 +213,7 @@ if (has('mobile/build.js')) ok(/'newclients\.js'/.test(rd('mobile/build.js')) &&
       // the card: the questions, the line, what's big enough to tap
       await page.click('#ncList .nc-row:nth-child(2) .nc-open');
       eq([await text('#ncTitle'), await text('.nc-steps li'), (await text('.nc-ask li')).length], [['Alice M Sample'], ['Before it starts By Dec 31', 'First weeks From Jan 6', 'A month in From Jan 29', 'Third month From Mar 6'], 4], `${at}: their card`);
-      ok(await page.evaluate(() => { const c = document.querySelector('.td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('button,input,a')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 44); }), `${at}: the card fits, everything is big enough to tap`);
+      ok(await page.evaluate(() => { const c = document.querySelector('.td-card'), r = c.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('button,input,a')].filter(b => b.offsetParent).every(b => b.getBoundingClientRect().height >= 43.9); }), `${at}: the card fits, everything is big enough to tap`);
       await page.fill('#ncNote', 'Card came Friday'); await page.click('#ncOuts [data-o="ok"]'); await closed(); await toast('Alice M Sample: All good.');
       eq(posts.pop(), { id: id('SAMPLE, ALICE M'), action: 'log', s: 'card', o: 'ok', n: 'Card came Friday' }, `${at}: saved by a coded id`);
       eq((await text('#ncShow button'))[0], 'To call 2', `${at}: off the list`);

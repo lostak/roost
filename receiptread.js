@@ -202,6 +202,25 @@
   // be made out it is the largest on the form: nothing else on it can be more than box 1 (box 7, state income, is the same).
   const LABEL = /^\W*(?:payer|recipient).{0,3}s?\b|^(?:street address|city or town|state or province|country\b|zip or|or foreign|foreign postal|and telephone|telephone n|room or|apt\b|void\b|corrected|omb\b|form\b|\(rev|copy [abc12]\b|account number|2nd tin|fatca)/i;
   const cells = l => String(l).split(/\s{2,}/).map(s => s.trim()).filter(Boolean);
+  // A payer's name can come apart: a speck read as "=" and a wide gap make "AETNA =  LIFE INSURANCE COMPANY" two cells. The
+  // cells beside it are put back when they end like a company does and the first one doesn't.
+  const ENDS = /\b(?:company|companies|co|inc|incorporated|corp|corporation|llc|lp|ltd|plans?)\W*$/i, bare = s => String(s).replace(/(^|\s)[^\w\s&]+(?=\s|$)/g, '$1').replace(/\s+/g, ' ').trim();
+  function payerCell(l) {
+    const c = cells(l), first = bare(c[0] || ''); if (!/[a-z]/i.test(first) || ENDS.test(first) || LABEL.test(first)) return c[0] || '';
+    for (let k = 1, name = first; k < c.length; k++) { const s = bare(c[k]); if (/\d|\$/.test(s) || LABEL.test(s)) break; if (s) name += ' ' + s; if (s && ENDS.test(s)) return name; }
+    return c[0] || '';
+  }
+  // The same company, read from a photo once and from a PDF the next time: up to two letters apart, or one of them cut short
+  // ("Aetna" and "Aetna Life Insurance Company"). A name that ends like a company's is whole: "Humana Insurance Company" and
+  // "Humana Insurance Company of Kentucky" are two. Which of the names in "seen" it is, or null for a new one.
+  function samePayer(seen, name) {
+    const flat = s => bare(s).toLowerCase().replace(/[^a-z0-9]/g, ''), b = flat(name);
+    const near = a => { if (Math.abs(a.length - b.length) > 2) return false; let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return row[b.length] <= 2; };
+    const cut = (short, long) => flat(short).length >= 4 && !ENDS.test(short) && flat(long).startsWith(flat(short));
+    const is = seen.find(s => near(flat(s))); if (is != null) return is;
+    const part = seen.filter(s => cut(s, name) || cut(name, s)); return part.length === 1 ? part[0] : null;
+  }
   function nec(lines) {
     lines = (lines || []).map(l => String(l).trim()).filter(Boolean);
     const all = lines.join('\n'), comp = /n[o0]n\s?emp[l1i]oyee\s+comp/i, misc = /1099\s?-?\s?MISC|miscellaneous\s+(?:information|income)/i, is = comp.test(all) || /1099\s?-?\s?NEC/i.test(all) || /1545-?\s?0116/.test(all);
@@ -224,8 +243,8 @@
     // the payer: between its label and the recipient's
     const p = lines.findIndex(l => /payer.{0,3}s?\s+name/i.test(l)), r = lines.findIndex((l, i) => i > p && /recipient.{0,3}s?\s+(?:name|tin|identif)|payer.{0,3}s?\s+(?:tin|identif)/i.test(l));
     const mine = lines.slice(p < 0 ? 0 : p, r < 0 ? undefined : r);
-    out.payer = (p < 0 ? '' : mine.map(l => (cells(l)[0] || '').replace(/^.*(?:telephone n[o0]\.?|payer.{0,3}s?\s+name)(?!,)\s*/i, '')).find(c => /[a-z]{3}/i.test(c) && !LABEL.test(c) && !comp.test(c) && !/^\W*\d|\b[A-Z]{2}\s+\d{5}\b/.test(c))) || '';
-    out.payer = out.payer.replace(/[\s.,;|]+$/, '').slice(0, 60); out.near = mine.join('\n');
+    out.payer = (p < 0 ? '' : mine.map(l => payerCell(l).replace(/^.*(?:telephone n[o0]\.?|payer.{0,3}s?\s+name)(?!,)\s*/i, '')).find(c => /[a-z]{3}/i.test(c) && !LABEL.test(c) && !comp.test(c) && !/^\W*\d|\b[A-Z]{2}\s+\d{5}\b/.test(c))) || '';
+    out.payer = out.payer.replace(/[\s.,;|=_~-]+$/, '').slice(0, 60); out.near = mine.join('\n');
     return out;
   }
   // The names on a 1099 are the companies', not the ones on the statements: what else each carrier's paper can say.
@@ -239,5 +258,5 @@
     return best && best.n;
   }
 
-  return { even, rows, fromBlocks, read, fill, amounts, nec, payerIn };
+  return { even, rows, fromBlocks, read, fill, amounts, nec, payerIn, samePayer };
 });
