@@ -95,7 +95,10 @@ const tb = mediaBlock('.appbar>.ab-main{order:1}');
 assert.ok(/^@media \(max-width:640px\)/.test(tb.block) && tb.open > css.indexOf('.cmdk-trigger{display:inline-flex'), 'top bar rules are phone-only and come after the search button style'); n++;
 assert.ok(/\.appbar::after\{content:"";order:2;flex:0 0 100%/.test(tb.block) && /\.appbar \.btlabel\{display:none\}/.test(tb.block), 'a row break, and icon-only secondary buttons'); n++;
 assert.ok(html.includes('<button class="btn ab-main" onclick="openUpload()">'), 'Upload is the first-row action'); n++;
-const bar = html.slice(html.indexOf('<div class="appbar">'), html.indexOf('<div class="meta" id="meta">'));
+// what a screen reader says: the bar is a landmark, each Exclude box says whose policy it is, no column without a name
+{ const all = html + (fs.existsSync(path.join(__dirname, '..', 'app.js')) ? fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8') : '');
+  assert.ok(/<div class="appbar" role="banner">/.test(html), 'the top bar is a landmark'); assert.ok(/class="convExcl"[^\n]*?aria-label="Exclude \$\{esc\(\[p\.client,p\.policy\]/.test(all), 'each Exclude box names its policy'); assert.ok(!/<th><\/th>/.test(all), 'every column has a name'); }
+const bar = html.slice(html.indexOf('<div class="appbar"'), html.indexOf('<div class="meta" id="meta">'));
 for (const m of bar.matchAll(/<(?:button|a) [^>]*>(?:(?!<\/(?:button|a)>)[\s\S])*?<span class="btlabel">/g))
   { assert.ok(/aria-label="[^"]+"/.test(m[0]), 'a button whose word is dropped on phones keeps an aria-label'); n++; }
 assert.ok(/<span class="btlabel"> Light<\/span>/.test(html) && /<span class="btlabel"> Dark<\/span>/.test(html), 'the theme button word is dropped on phones too'); n++;
