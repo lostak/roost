@@ -2304,6 +2304,8 @@ th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--outline-v
    at the cell's left edge and stay readable instead of being anchored off to the right. */
 th:last-child,td:last-child{text-align:left}
 th:first-child,td:first-child{text-align:left}
+/* A last column of figures lines up on the right like the ones before it; one of words starts at its left edge (above) */
+@media (min-width:641px){th.nlast,th.num:last-child,td.num:last-child:not(:first-child),table:has(thead th.nlast) td:last-child:not(:first-child){text-align:right}}
 thead th{color:var(--on-surface-var);font-weight:500;cursor:pointer;user-select:none;white-space:nowrap}
 thead th:hover{color:var(--primary)}
 tbody tr:hover{background:var(--surface-2)}
@@ -3118,6 +3120,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .appbar .btlabel,.appbar .cmdk-trigger kbd,.appbar #meta{display:none}
   .appbar .btn{padding:8px 12px;white-space:nowrap}
 }
+/* A small laptop: the lesser buttons are their pictures until there is room, or their words stack in two lines (each has
+   its name as a tooltip). With more than one book the bar has a book picker too, and needs more. */
+@media (min-width:1181px) and (max-width:1439px){
+  .appbar .btn,.appbar .meta{white-space:nowrap}
+  .appbar .btn:not(.ab-main):not(#refreshBtn) .btlabel,.appbar .cmdk-trigger kbd{display:none}
+}
+@media (min-width:1440px) and (max-width:1599px){
+  .appbar .btn,.appbar .meta{white-space:nowrap}
+  .appbar.has-books .btn:not(.ab-main):not(#refreshBtn) .btlabel,.appbar.has-books .cmdk-trigger kbd{display:none}
+}
+@media (max-width:1279px){.appbar.has-books #meta{display:none}}
 @media (max-width:360px){
   .appbar{column-gap:4px}
   .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px;min-width:34px}
@@ -4376,8 +4389,8 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <div class="sliders" style="grid-template-columns:1fr 1fr">
             <div class="sl"><label for="wiResidual">Annualized residual <span class="wival" id="wiResidualV"></span></label><input type="range" id="wiResidual"></div>
             <div class="sl"><label for="wiPace">New policies / month <span class="wival" id="wiPaceV"></span></label><input type="range" id="wiPace" min="0" max="20" step="1" value="0"></div>
-            <div class="sl"><label for="wiRet">Retention <span class="wival" id="wiRetV"></span></label><input type="range" id="wiRet" min="50" max="98" step="1"></div>
-            <div class="sl"><label for="wiMult">Sale multiple <span class="wival" id="wiMultV"></span></label><input type="range" id="wiMult" min="18" max="35" step="1" value="25"></div>
+            <div class="sl"><label for="wiRet">Retention <span class="wival" id="wiRetV"></span></label><input type="range" id="wiRet" min="50" max="100" step="1"></div>
+            <div class="sl"><label for="wiMult">Sale multiple <span class="wival" id="wiMultV"></span></label><input type="range" id="wiMult" min="100" max="400" step="5" value="250"></div>
           </div>
           <div id="wiOut" style="margin-top:16px"></div>
         </div>
@@ -5896,7 +5909,15 @@ document.querySelectorAll('#nav .navgroup-header').forEach(h=>{ h.setAttribute('
 })();
 
 function destroyCharts(){Object.values(charts).forEach(c=>c&&c.destroy());charts={};}
-function thead(cols){return '<thead><tr>'+cols.map(c=>`<th>${c}</th>`).join('')+'</tr></thead>';}
+// A table's last column holds words more often than not, so it starts at its left edge; these ones hold figures.
+const NUM_LAST=/^(Avg \/ stmt|Statements|Avg \/ statement|New business|Residual|Net paid|Chargebacks|Gross earnings|Total|Lines|Persistency|By applications|Events|Offset|Residual at stake|Days ago|Net|Net \(after CB\)|Could come back|Share|Amount|Reserve|A week|Shortfall|Pmts)$/;
+// "5:23 PM", or "Dec 27, 5:23 PM" for another day: the data is stamped in UTC, the reader isn't there.
+function whenSaid(stamp,now=new Date()){
+  const d=new Date(/(Z|[+-]\d\d:\d\d)$/.test(stamp)?stamp:stamp+'Z'); if(isNaN(d)) return '';
+  const at=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}), y=d.getFullYear()!==now.getFullYear();
+  return d.toDateString()===now.toDateString()?at:d.toLocaleDateString('en-US',{month:'short',day:'numeric',...(y?{year:'numeric'}:{})})+', '+at;
+}
+function thead(cols){return '<thead><tr>'+cols.map((c,i)=>`<th${i&&i===cols.length-1&&NUM_LAST.test(c)?' class="nlast"':''}>${c}</th>`).join('')+'</tr></thead>';}
 
 // ================= TIME BUCKETING =================
 function isoWeek(y,m,d){
@@ -6148,6 +6169,7 @@ function renderHolderSel(d){
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const hs=(d&&d.holders_available)||[];
   // Only an agent with more than one book (e.g. a personal statement + an LLC) sees the selector.
+  wrap.parentElement.classList.toggle('has-books',hs.length>1);
   if(hs.length<2){wrap.style.display='none';holderView='__all__';return;}
   if(holderView!=='__all__'&&!hs.includes(holderView))holderView='__all__';
   const cur=d.holder_view||holderView;
@@ -6169,7 +6191,7 @@ function render(){
   coDriveDraw();
   $('#meta').innerHTML=(d.statement_count
     ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
-    : 'No statements yet')+(d.statement_count?`<br>updated ${d.generated.replace('T',' ')}`:'');
+    : 'No statements yet')+(d.statement_count?`<br>updated ${whenSaid(d.generated)}`:'');
   const empty=!d.statement_count;
   if($('#firstRun'))$('#firstRun').style.display=empty?'block':'none';
   if($('#nav'))$('#nav').style.display=empty?'none':'';
@@ -6408,9 +6430,9 @@ function renderBonuses(){
   const top=b.top.slice(0,15).map(t=>`<tr><td>${fmtDate(t.date)}</td><td style="text-align:left">${esc(t.kind)}</td>
     <td style="text-align:left">${((t.client||t.product||'').replace(/</g,'&lt;')).slice(0,30)}</td><td>${fmt(t.amount)}</td></tr>`).join('');
   box.innerHTML=
-    `<table><thead><tr><th style="text-align:left">Category</th><th>Lines</th><th>Total</th></tr></thead><tbody>${kinds}</tbody></table>`+
+    `<table><thead><tr><th style="text-align:left">Category</th><th>Lines</th><th class="nlast">Total</th></tr></thead><tbody>${kinds}</tbody></table>`+
     `<h4 style="margin:18px 0 6px;font-size:13px;color:var(--on-surface-var)">Largest bonus / override lines</h4>`+
-    `<table><thead><tr><th>Date</th><th style="text-align:left">Category</th><th style="text-align:left">Detail</th><th>Amount</th></tr></thead><tbody>${top}</tbody></table>`;
+    `<table><thead><tr><th>Date</th><th style="text-align:left">Category</th><th style="text-align:left">Detail</th><th class="nlast">Amount</th></tr></thead><tbody>${top}</tbody></table>`;
 }
 function renderChargebacks(){
   if(charts.cbTime){charts.cbTime.destroy();delete charts.cbTime;}
@@ -6757,7 +6779,7 @@ function renderResidual(){
   const d=DATA, yl=d.all_years, years=d.years, rr=d.runrate||{};
   const rk=[
     {label:'Projected annual residual',val:fmt0(rr.annual||0),sub:`run-rate, last ${rr.window_days||0} days`,gold:true},
-    {label:'Projected monthly residual',val:fmt0(rr.monthly||0),sub:'recent recurring pace'},
+    {label:'Projected monthly residual',val:fmt0((rr.annual||0)/12),sub:'a twelfth of the year'},
     ...years.map(y=>({label:`${y.year} residual`,val:fmt0(y.residual),
       sub:`${(100*y.residual/((y.advances+y.residual)||1)).toFixed(0)}% of earnings`}))
   ];
@@ -7073,26 +7095,38 @@ function renderComparison(){
   const typeName={bar:'grouped bars',stacked:'stacked bars',line:'lines',area:'area',hbar:'horizontal bars',doughnut:'doughnut'}[t];
   $('#cmpTitle').textContent=datasets.map(d=>d.label).join(' vs ')+' by '+dimName;
   $('#cmpHint').textContent='Shown as '+typeName+(t==='doughnut'&&datasets.length>1?' (doughnut uses the first metric only).':'.');
-  renderCmpStats(labels,datasets);
+  renderCmpStats(labels,datasets,buckets);
   renderCmpTable(labels,datasets);
   try{localStorage.setItem('cmpState',JSON.stringify(cmp));}catch(e){}
 }
-function renderCmpStats(labels,datasets){
+// Which periods in the chart are whole: not the one still filling in, nor the one the statements start partway through.
+function wholePeriods(buckets,grain){
+  const dates=DATA.series.filter(p=>inRange(p.date)).map(p=>p.date).sort(), near=(d,by)=>bucketInfo(new Date(Date.parse(d+'T00:00:00Z')+by*864e5).toISOString().slice(0,10),grain).key;
+  if(!dates.length) return buckets.map(()=>true);
+  const first=dates[0], last=dates[dates.length-1], open=new Set();
+  if(near(first,-7)===near(first,0)) open.add(near(first,0));
+  if(near(last,7)===near(last,0)) open.add(near(last,0));
+  return buckets.map(b=>!open.has(b.key));
+}
+function renderCmpStats(labels,datasets,buckets){
   const ds=datasets[0], vals=ds.values, money=ds.money;
   const nn=vals.filter(v=>v!=null);
-  const total=nn.reduce((a,b)=>a+b,0), avg=nn.length?total/nn.length:0;
+  const whole=buckets?wholePeriods(buckets,cmp.dim):[], full=buckets?vals.filter((v,i)=>v!=null&&whole[i]):nn, base=full.length?full:nn;
+  const total=nn.reduce((a,b)=>a+b,0), avg=base.length?base.reduce((a,b)=>a+b,0)/base.length:0;
   let peakI=0;nn.forEach((v,i)=>{if(Math.abs(v)>Math.abs(nn[peakI]))peakI=i;});
   const peakLabel=labels[vals.indexOf(nn[peakI])]||'';
   const f=v=>money?fmt0(v):Math.round(v).toLocaleString();
   const unit=cmp.dim==='carrier'?'carrier':cmp.dim;
   const cards=[
     {l:`Total ${ds.label.toLowerCase()}`,v:f(total),s:`across ${nn.length} ${unit}${nn.length===1?'':'s'}`,accent:true},
-    {l:'Average',v:f(avg),s:`per ${unit}`},
+    {l:'Average',v:f(avg),s:full.length&&full.length<nn.length?`per full ${unit}`:`per ${unit}`},
     {l:'Peak',v:f(nn[peakI]||0),s:peakLabel},
   ];
   if(cmp.dim!=='carrier'&&nn.length>1){
-    const first=nn[0],last=nn[nn.length-1],g=first?((last-first)/Math.abs(first)*100):0;
-    cards.push({l:'Change (first&rarr;last)',v:(g>=0?'+':'')+g.toFixed(0)+'%',s:`${f(first)} &rarr; ${f(last)}`});
+    const at=labels.map((_,i)=>i).filter(i=>whole[i]&&vals[i]!=null), i0=at[0], i1=at[at.length-1];
+    if(at.length>1){ const first=vals[i0],last=vals[i1],g=first?((last-first)/Math.abs(first)*100):0;
+      cards.push({l:'Change',v:(g>=0?'+':'')+g.toFixed(0)+'%',s:`${labels[i0]} ${f(first)} &rarr; ${labels[i1]} ${f(last)}`}); }
+    else cards.push({l:'Change',v:'&mdash;',s:`needs two full ${unit}s to compare`});
   }
   $('#cmpStats').innerHTML=cards.map(c=>`<div class="card kpi${c.accent?' accent':''}">
     <div class="label">${c.l}</div><div class="val" style="font-size:26px">${c.v}</div><div class="sub">${c.s}</div></div>`).join('');
@@ -9701,11 +9735,12 @@ function convSimAutofill(){
 }
 
 // ================= AUDIT & RECONCILIATION =================
+const ytdOn=r=>!!(r&&(r.printed_ytd||r.printed_latest));   // this year's statements print a year-to-date total
 function renderAudit(){
   const A=DATA.audit||{reconciliation:[],ytd_drops:[],cadence_gaps:[],underpaid:[],counts:{}};
   const cur=A.reconciliation[A.reconciliation.length-1]||{};
   const kp=[
-    {l:'Reconciliation gap',v:fmt0(cur.diff||0),s:`${cur.year||''}: summed net vs printed YTD`,gold:true},
+    {l:'Reconciliation gap',v:ytdOn(cur)?fmt0(cur.diff||0):'&mdash;',s:ytdOn(cur)?`${cur.year}: summed net vs printed YTD`:`${cur.year?cur.year+': n':'N'}o year-to-date printed on the statements`,gold:true},
     {l:'Off-sequence statements',v:String((A.ytd_drops||[]).length),s:'YTD reversals to reconcile'},
     {l:'Missing weeks',v:String((A.cadence_gaps||[]).length),s:'gaps over 2 weeks'},
     {l:'Underpayment watch',v:String((A.underpaid||[]).length),s:'residuals below their norm'}
@@ -9714,7 +9749,7 @@ function renderAudit(){
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   $('#audReconTable').innerHTML=thead(['Year','Summed net','Printed YTD','Difference',''])
     +'<tbody>'+(A.reconciliation||[]).map(r=>`<tr class="rowlink" data-year="${r.year}"><td class="mc-title mc-1"><b>${r.year}</b></td><td data-label="Summed net">${fmt(r.summed_net)}</td>
-      <td class="mc-c" data-label="Printed YTD">${fmt(r.printed_ytd)}</td><td class="${cls(r.diff)} mc-r mc-2" data-label="Difference">${fmt(r.diff)}</td><td class="hint mc-r">explain &rsaquo;</td></tr>`).join('')+'</tbody>';
+      <td class="mc-c" data-label="Printed YTD">${ytdOn(r)?fmt(r.printed_ytd):'not printed'}</td><td class="${ytdOn(r)?cls(r.diff):''} mc-r mc-2" data-label="Difference">${ytdOn(r)?fmt(r.diff):'&mdash;'}</td><td class="hint mc-r">explain &rsaquo;</td></tr>`).join('')+'</tbody>';
   $('#audDropTable').innerHTML=(A.ytd_drops&&A.ytd_drops.length)
     ? thead(['Statement','Printed YTD','Prior statement','Prior YTD','Drop'])
       +'<tbody>'+A.ytd_drops.map(d=>`<tr><td class="mc-title mc-1">${fmtDate(d.date)}</td><td data-label="Printed YTD">${fmt(d.ytd)}</td><td class="mc-c" data-label="Prior statement">${fmtDate(d.prev_date)}</td>
@@ -9733,6 +9768,7 @@ function renderAudit(){
 }
 
 function explainRecon(r,all){
+  if(!ytdOn(r)) return `<b>${r.year}:</b> your ${r.year} statements don&rsquo;t print a year-to-date total, so there is nothing to check the summed net of <b>${fmt0(r.summed_net)}</b> against. The Year-end report checks it against each carrier&rsquo;s 1099.`;
   const c=r.components||{}, diff=r.diff;
   const head=`<b>${r.year}:</b> summed pay-period net <b>${fmt0(r.summed_net)}</b> vs. highest printed year-to-date <b>${fmt0(r.printed_ytd)}</b> &mdash; a difference of <b class="${cls(diff)}">${fmt0(diff)}</b>`
     +(r.printed_ytd?` (${Math.abs(Math.round((r.pct||0)*100))}%)`:'')+`.`;
@@ -9879,13 +9915,13 @@ function renderValue(){
   const mr=V.ma_renewal, mrY=((DATA.years||[]).slice(-1)[0]||{}).year;
   if(mr){
     $('#aepNote').innerHTML=`You have <b>${mr.active_members}</b> active Medicare Advantage members`
-      +(mr.new_this_year||mr.new_due?` (${[mr.new_due?`${mr.new_due} written last year, whose first payment is due now`:'',mr.new_this_year?`${mr.new_this_year} written ${yearSaid(mrY)}, who start paying in January`:''].filter(Boolean).join('; ')})`:'')
+      +(mr.new_this_year||mr.new_due?` (${[mr.new_due?`${mr.new_due} written last year, whose first payment is due now`:'',mr.new_this_year?`${mr.new_this_year} written ${yearSaid(mrY)}, who ${mr.new_this_year===1?'starts':'start'} paying in January`:''].filter(Boolean).join('; ')})`:'')
       +`. At about <b>${fmt0(mr.per_member_annual)}</b> renewal per member and your observed <b>${Math.round(mr.retention*100)}%</b> retention, `
       +`next year's MA renewal income projects to roughly <b>${fmt0(mr.next_year_income)}</b> `
       +`(up to <b>${fmt0(mr.next_year_income_full)}</b> if everyone re-enrolls). Keeping these members is the cheapest income you'll earn all year: no new writing required.`;
   } else { const ac=$('#aepCard'); if(ac)ac.style.display='none'; }
   $('#valNote').innerHTML=`Valued at <b>${fmt0(bv.mid||0)}</b> (midpoint of ${bv.mult_low}–${bv.mult_high}× your ${fmt0(V.residual_annual||0)} annualized residual). `
-    +(V.ma_step_up_monthly>0?`Your <b>${(V.new_ma_this_year||0)+(V.new_ma_due||0)}</b> new Medicare Advantage member${(V.new_ma_this_year||0)+(V.new_ma_due||0)===1?'':'s'} not paying residual yet ${V.new_ma_due?'are due to start now':'begin in January'}, adding about <b>${fmt0(V.ma_step_up_monthly)}/month</b> (~${fmt0(V.ma_step_up_monthly*12)}/yr) to the recurring book. `:'')
+    +(V.ma_step_up_monthly>0?`Your <b>${(V.new_ma_this_year||0)+(V.new_ma_due||0)}</b> new Medicare Advantage member${(V.new_ma_this_year||0)+(V.new_ma_due||0)===1?'':'s'} not paying residual yet ${V.new_ma_due?(V.new_ma_this_year||0)+(V.new_ma_due||0)===1?'is due to start now':'are due to start now':(V.new_ma_this_year||0)+(V.new_ma_due||0)===1?'begins in January':'begin in January'}, adding about <b>${fmt0(V.ma_step_up_monthly)}/month</b> (~${fmt0(V.ma_step_up_monthly*12)}/yr) to the recurring book. `:'')
     +`This is an estimate of the recurring stream only — it excludes new business you'll write and assumes current policies persist.`;
   renderValueBreakdown(V);
   const bt=(bv.by_type||[]);
@@ -9912,39 +9948,44 @@ function renderValueBreakdown(V){
     +`<p class="hint" style="margin:14px 2px 0">In short: <b>annualized residual × multiple = book value</b>. Grow the residual (write more, keep more) or earn a higher multiple (better retention, cleaner book) and the value rises with it. Use the sliders below to see by how much.</p>`;
 }
 let _valInit=false;
+const _valMoved=new Set();   // the sliders dragged by hand; the others follow the newest figures
+// What the slider stands for. One nobody moved is the book's exact figure, so the sandbox opens on the value at the top of the page.
+const wiX=n=>`${+n.toFixed(2)}×`;
+const wiAt=id=>{ const c=_valCtx, v=+$('#'+id).value; if(_valMoved.has(id)) return id==='wiRet'||id==='wiMult'?v/100:v; return id==='wiResidual'?c.resid:id==='wiRet'?c.baseRet:id==='wiMult'?c.mult:v; };
 function initValueTools(V){
   const resid=Math.round(V.residual_annual||0);
   const avgPP=V.avg_residual_per_policy||0;
   const baseRet=(V.base_retention!=null?V.base_retention:0.85);
+  const bv=V.book_value||{}, mult=resid>0&&bv.mid>0?bv.mid/resid:(bv.mult_mid||2.5);
+  _valCtx={resid,avgPP,baseRet,mult};
+  // Steps that land on today's own figure, small enough to try a few hundred dollars more or less.
+  const set=(id,v,step,min,max)=>{ if(_valMoved.has(id)) return; const e=$('#'+id); e.step=step; e.min=min+((v-min)%step+step)%step; e.max=Math.max(max,v); e.value=v; };
+  set('wiResidual',resid,resid>=100000?1000:resid>=20000?500:100,0,Math.max(resid*2,50000));
+  set('wiRet',Math.round(baseRet*100),1,50,100);
+  set('wiMult',Math.round(mult*100),5,100,400);
   if(!_valInit){
-    const R=$('#wiResidual'); R.min=0; R.max=Math.max(resid*2,50000); R.step=Math.max(500,Math.round(resid/100)*100||500); R.value=resid;
-    $('#wiRet').value=Math.round(baseRet*100);
-    ['wiResidual','wiPace','wiRet','wiMult'].forEach(id=>$('#'+id).addEventListener('input',computeWhatif));
+    ['wiResidual','wiPace','wiRet','wiMult'].forEach(id=>$('#'+id).addEventListener('input',()=>{ _valMoved.add(id); computeWhatif(); computeGoal(); }));
     ['goalVal','goalDate'].forEach(id=>$('#'+id).addEventListener('input',computeGoal));
     _valInit=true;
   }
-  // keep residual slider anchored to latest data if the user hasn't dragged it
-  _valCtx={resid,avgPP,baseRet,mult_mid:(V.book_value&&V.book_value.mult_mid)||2.5};
   computeWhatif(); computeGoal();
 }
-let _valCtx={resid:0,avgPP:0,baseRet:.85,mult_mid:2.5};
+let _valCtx={resid:0,avgPP:0,baseRet:.85,mult:2.5};
 function computeWhatif(){
-  const c=_valCtx;
-  const resid=+$('#wiResidual').value, pace=+$('#wiPace').value, retPct=(+$('#wiRet').value)/100, mult=(+$('#wiMult').value)/10;
+  const c=_valCtx, resid=wiAt('wiResidual'), pace=wiAt('wiPace'), retPct=wiAt('wiRet'), mult=wiAt('wiMult');
   $('#wiResidualV').textContent=fmt0(resid);
   $('#wiPaceV').textContent=pace+'/mo';
   $('#wiRetV').textContent=Math.round(retPct*100)+'%';
-  $('#wiMultV').textContent=mult.toFixed(1)+'×';
+  $('#wiMultV').textContent=wiX(mult);
   const added=pace*12*c.avgPP;                                   // a year of writing at this pace
   const retFactor=c.baseRet?Math.max(.4,Math.min(1.35,retPct/c.baseRet)):1;  // relative to your observed baseline
   const projResid=Math.max(0,(resid+added)*retFactor);
   const value=projResid*mult;
-  const today=c.resid*mult;                                       // same multiple, today's residual
-  const delta=value-today; const up=delta>=0;
+  const delta=value-c.resid*c.mult, up=delta>=0;                 // against the value at the top of the page
   $('#wiOut').innerHTML=`<div class="wiresult">
     <div><div class="label">Projected book value</div><div class="big">${fmt0(value)}</div></div>
-    <div class="delta ${up?'pos':'neg'}">${up?'▲':'▼'} ${fmt0(Math.abs(delta))} vs today</div>
-    <div class="vbreak-d">Implied annualized residual <b>${fmt0(projResid)}</b>${added>0?` (incl. ~${fmt0(added)} from writing ${pace}/mo for a year)`:''}, valued at ${mult.toFixed(1)}×.</div>
+    <div class="delta ${Math.abs(delta)<1?'':up?'pos':'neg'}">${Math.abs(delta)<1?'the same as today':`${up?'▲':'▼'} ${fmt0(Math.abs(delta))} vs today`}</div>
+    <div class="vbreak-d">Implied annualized residual <b>${fmt0(projResid)}</b>${added>0?` (incl. ~${fmt0(added)} from writing ${pace}/mo for a year)`:''}, valued at ${wiX(mult)}.</div>
   </div>`;
 }
 function computeGoal(){
@@ -9955,10 +9996,10 @@ function computeGoal(){
   const [gy,gm]=dateStr.split('-').map(Number); const now=new Date();
   const months=(gy-now.getFullYear())*12+(gm-(now.getMonth()+1));
   if(months<=0){ out.innerHTML='<p class="hint">Pick a date in the future.</p>'; return; }
-  const mult=(+$('#wiMult').value)/10||c.mult_mid;
+  const mult=wiAt('wiMult')||c.mult;
   const requiredResid=target/mult;
   const gap=requiredResid-c.resid;
-  if(gap<=0){ out.innerHTML=`<div class="wiresult"><div class="vbreak-d">You're already there — at ${mult.toFixed(1)}× your current ${fmt0(c.resid)} residual, your book is worth about <b>${fmt0(c.resid*mult)}</b>, which already meets <b>${fmt0(target)}</b>. Focus on protecting it: retention is pure value at this point.</div></div>`; return; }
+  if(gap<=0){ out.innerHTML=`<div class="wiresult"><div class="vbreak-d">You're already there — at ${wiX(mult)} your current ${fmt0(c.resid)} residual, your book is worth about <b>${fmt0(c.resid*mult)}</b>, which already meets <b>${fmt0(target)}</b>. Focus on protecting it: retention is pure value at this point.</div></div>`; return; }
   const polTotal=c.avgPP?gap/c.avgPP:0;
   const polPerMonth=polTotal/months;
   const altMult=target/c.resid;   // multiple needed if residual doesn't grow
@@ -9966,9 +10007,9 @@ function computeGoal(){
     <div><div class="label">To reach ${fmt0(target)} in ${months} month${months===1?'':'s'}</div>
       <div class="big">${polPerMonth>=0.5?Math.round(polPerMonth):polPerMonth.toFixed(1)}<span style="font-size:16px;font-weight:500"> policies / month</span></div></div>
   </div>
-  <p class="hint" style="margin:12px 2px 0">Grow annualized residual from <b>${fmt0(c.resid)}</b> to <b>${fmt0(requiredResid)}</b> (at a ${mult.toFixed(1)}× multiple). `
+  <p class="hint" style="margin:12px 2px 0">Grow annualized residual from <b>${fmt0(c.resid)}</b> to <b>${fmt0(requiredResid)}</b> (at a ${wiX(mult)} multiple). `
    +`At about ${fmt0(c.avgPP)}/yr of residual per policy, that's roughly <b>${polTotal>=1?Math.round(polTotal):polTotal.toFixed(1)} new policies</b> over the period — about <b>${polPerMonth>=0.5?Math.round(polPerMonth):polPerMonth.toFixed(1)}/month</b>. `
-   +(altMult<=3.5&&altMult>mult?`Alternatively, improving retention enough to earn a <b>${altMult.toFixed(1)}×</b> multiple would get you there with the book you already have. `:'')
+   +(altMult<=3.5&&altMult>mult?`Alternatively, improving retention enough to earn a <b>${wiX(altMult)}</b> multiple would get you there with the book you already have. `:'')
    +`Every lapse you prevent counts double here — it protects residual and lifts the multiple.</p>`;
 }
 
@@ -11928,7 +11969,7 @@ function plUpdate(){
     {l:R.months.length===24?'Next 24 months':'Next 12 months',v:fmt0(R.total),s:R.months.length===24?R.years.map(y=>`${y.year}: ${fmt0(y.total)}`).join(' &middot; '):esc(span),gold:true},
     G.target?{l:`Toward ${G.year}'s goal`,v:`${G.pct}%`,s:G.gap?`${fmt0(G.gap)} short of ${fmt0(G.target)}`:`${fmt0(G.ahead)} past ${fmt0(G.target)}`}
       :{l:`${yr.year} in the plan`,v:fmt0(G.projected),s:`${plSoFar(G)?plSoFar(G)+'. ':''}No goal for ${g.year} yet: <a href="#/goals" data-go="goals">set one</a> or put it in the plan`},
-    {l:'From your book',v:fmt0(R.parts.book),s:B.has_book?`${fmt0(B.book.monthly)} a month residual in force now`:'no statements yet'},
+    {l:'From your book',v:fmt0(R.parts.book),s:B.has_book?`${fmt0(B.book.monthly)} a month if every policy in force pays`:'no statements yet'},
     {l:'From new business',v:fmt0(newPart),s:`${Math.round(R.written).toLocaleString('en-US')} new ${R.written===1?'policy':'policies'}, after ${fmt0(-R.parts.cb)} in chargebacks`}
   ];
   $('#plKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
@@ -11991,6 +12032,9 @@ function plNotes(B,R){
   L.push(`<li>Policies written in a month pay the month after${S.aep>1?`; in October to December you write ${S.aep}&times; as many Medicare Advantage and Part D`:''}. Medicare Advantage and Part D written from October to December take effect in January and pay then. The plan starts in ${esc(window.IncomePlan.ymLabel(R.start))}: what you write before then isn&rsquo;t in it.</li>`);
   if(B.has_book) L.push(`<li>Your book: ${fmt0(B.book.monthly)} a month residual from ${B.book.in_force.toLocaleString('en-US')} ${B.book.in_force===1?'policy':'policies'} in force${B.book.pipeline?`, plus ${B.book.pipeline.toLocaleString('en-US')} sold but not paying residual yet`:''}, falling each month as clients leave at each line&rsquo;s own rate.</li>`);
   if(pace.length) L.push(`<li>Your last ${B.pace.months===12?'12 months':plPerMonthsTxt(B.pace.months)}: ${esc(pace.map(F=>`${plPerMonth(F.pace)} ${F.label}`).join(', '))} (AEP months included).</li>`);
+  const J=(DATA&&DATA.projections)||{}, G=R.goal||{};   // the same year on Forecast, when the two are far apart
+  if(B.has_book&&G.projected>0&&J.net_annual>0&&J.current_year===G.year&&Math.abs(J.net_annual-G.projected)>=0.1*J.net_annual)
+    L.push(`<li><b>Not the same as Forecast:</b> this plan brings ${G.year} to ${fmt0(G.projected)}, writing the numbers above every month. Forecast expects about ${fmt0(J.net_annual)}: it takes what ${G.year} has paid so far and fills in the rest the way your last year went.</li>`);
   L.push('<li>Left out: bonuses, overrides, convention and carrier incentives, and next year&rsquo;s schedule changes. Pay is before taxes and expenses.</li>');
   $('#plNotes').innerHTML=L.join('');
 }
@@ -15157,7 +15201,7 @@ function csvFileName(w){
   const slug=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
   const q=(($(w==='pol'?'#polSearch':'#cliSearch')||{}).value||'').trim();
   const tag=[w==='pol'&&polFilter?slug(polFilter.value):'',slug(q)].filter(Boolean).join('-');
-  return `roost-${w==='pol'?'policies':'clients'}${tag?'-'+tag:''}-${new Date().toISOString().slice(0,10)}.csv`;
+  return `roost-${w==='pol'?'policies':'clients'}${tag?'-'+tag:''}-${isoToday()}.csv`;
 }
 function exportTableCsv(w){ return saveTextFile(csvFileName(w),tableCsv(w),'text/csv'); }
 

@@ -67,10 +67,11 @@ function markStay(c) {
 function markKeep(c) {
   if (c.matured < MIN_MATURED) return { score: null, value: '—', text: `Too few advances past ${MATURE_DAYS} days to tell yet (${c.matured}).` };
   const r = c.advanced > 0 ? c.clawed / c.advanced : 0;
+  const back = c.moved_back > 0 ? ` ${usd(c.moved_back)} ${c.clawed > 0 ? 'more ' : ''}came back when clients moved to a new plan (not counted).` : '';
   return { score: clamp(100 - r * 400), value: round1(r * 100) + '%',
     text: c.charged_back
-      ? `${plural(c.charged_back, 'advance', 'advances')} charged back: ${usd(c.clawed)} of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')}.`
-      : `None of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')} charged back.` };
+      ? `${plural(c.charged_back, 'advance', 'advances')} charged back: ${usd(c.clawed)} of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')}.${back}`
+      : `None of the ${usd(c.advanced)} advanced on ${plural(c.matured, 'policy', 'policies')} was lost to a chargeback.${back}` };
 }
 function markRight(c, chk) {
   const paying = Math.max(c.active, num(chk && chk.paying));
@@ -130,7 +131,7 @@ function buildScorecard(pols, asOf, opts) {
     if (!p) continue;
     const name = String(p.carrier || '').trim() || 'Other', k = norm(name) || 'OTHER';
     const c = C.get(k) || { carrier: name, key: k, policies: 0, active: 0, lost: 0, moved: 0, fam: {}, residual_year: 0,
-      matured: 0, advanced: 0, clawed: 0, charged_back: 0, written_12: 0, written_prev: 0, adv_12: 0 };
+      matured: 0, advanced: 0, clawed: 0, charged_back: 0, moved_back: 0, written_12: 0, written_prev: 0, adv_12: 0 };
     C.set(k, c);
     c.policies++;
     const f = p.family || 'Other'; c.fam[f] = (c.fam[f] || 0) + 1;
@@ -144,6 +145,7 @@ function buildScorecard(pols, asOf, opts) {
       if (age <= 365) { c.written_12++; c.adv_12 += adv; } else if (age <= 730) c.written_prev++;
       if (age >= MATURE_DAYS || p.hasChargeback) {
         c.matured++; c.advanced += adv;
+        if (p.hasChargeback && moved && num(p.chargebacks) < 0) c.moved_back += Math.min(adv, -num(p.chargebacks));   // said beside the mark, never counted in it
         if (p.hasChargeback && !moved && num(p.chargebacks) < 0) { c.charged_back++; c.clawed += Math.min(adv, -num(p.chargebacks)); }
       }
     }

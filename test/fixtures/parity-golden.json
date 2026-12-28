@@ -21,7 +21,7 @@
   "referrals.js": "fb7dc08203a089c137f5d5652fcf603e",
   "reviews.js": "815dc4bb0efa2c1d7dbca68ecd659ee6",
   "safestore.js": "7edc46b8a2624621428df07d75963fe4",
-  "scorecard.js": "b5ce6a50ac9e4be0ae888c7b8e0d2109",
+  "scorecard.js": "753c8a2e343aeba19f86d6d60e2f8727",
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
@@ -51,7 +51,7 @@
   "test/contacts.test.js": "733b6c75ea259e64d03ac304e86ea67f",
   "test/viewsteps.test.js": "d97cd1d6a75123066ab2311ad70ba25b",
   "test/fixtures/realapp.js": "03814aab050da7e73025afffd09906b2",
-  "test/datesshown.test.js": "958c588bf7b882ee2dae8b5169461541",
+  "test/datesshown.test.js": "c7c99d1a0169556db4cc79e62c3aa73b",
   "test/signs.test.js": "3f1399c985e27264a0e44a85de5d56af",
   "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
   "test/askbook.test.js": "290ca2debcf19a8cb92242125cfb9357",
@@ -65,8 +65,9 @@
   "test/back.test.js": "8820ad2664b00daa1f8acb6f12b06a82",
   "test/yearstory.test.js": "882d43e8a5102a5d8f98db30228ba20b",
   "test/january.test.js": "b72fd04153f873b292bfd04bd519994f",
-  "test/readable.test.js": "2cb34099e8dac5c8df05c3bd70c424a2",
+  "test/readable.test.js": "e30b92eb86606dcad6d5457c2048ed10",
   "test/cutlines.test.js": "b71048915e1682635fc66ec19ca788ba",
+  "test/samefigure.test.js": "f92e2fe476e15395a2de83d4e48c3c74",
   "test/soa.test.js": "c172a7f9266c5ae5b3feb682efd4a844",
   "test/costs.test.js": "5a73e987a2a96ce2a4e1e83c8cd5df4f",
   "test/sources.test.js": "bc30a134293d452eff97ff13223fc4cd",
@@ -112,11 +113,11 @@
   "test/referrals.test.js": "4dcebac29e832e2ad98fe5f0553eaf83",
   "test/reviews.test.js": "e25d89d6d59e35551764bf9143d2f4a7",
   "test/safestore.test.js": "05c5ce5621b479026729647f94737491",
-  "test/scorecard.test.js": "4f4c150ae0607d21b37eaa748ec86f2a",
+  "test/scorecard.test.js": "bffbd0bb708bb50969e2418a393c75ea",
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "7e7e968856f8ae1e4ef33953ccdd48f6",
+  "test/parity.test.js": "121b43b6bee762c25d3368cddc69ed39",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "f9bdf028dd4217091b903630c21e1efc",
@@ -356,7 +357,7 @@
    "digest": "27061526d6050b98efb9b9831d968442"
   },
   "insights": {
-   "digest": "a8781614a40ee94b21592baa3ab743f7"
+   "digest": "6d9b758c77ffb251a5812be578aa2749"
   },
   "lapses": {
    "digest": "42e71bab961f796319677e372358845e",
@@ -706,7 +707,7 @@
    }
   },
   "scorecard": {
-   "digest": "64dd7dba9fb00183d520296ebabd3347",
+   "digest": "eebaf46414daa40456a4c33f1ff90cc1",
    "figures": {
     "totals": {
      "carriers": 6,

@@ -82,9 +82,22 @@ function look(what) {
     const t = await browser.newPage(); await t.setContent('<div class="view active" style="background:#fff"><p id="a" style="color:#999">pale</p><p id="b" style="color:#555">fine</p><p id="g" style="color:#fff;background:linear-gradient(90deg,#000,#0cc)">over a gradient</p><button class="btn" id="c" aria-label="Write it down" style="min-height:30px;color:#000;background:#fff">Log it</button><button class="btn" id="d" aria-label="Log it: Ann" style="min-height:30px;color:#000;background:#fff">Log it</button><div style="font-size:12px;line-height:14px"><a href="#x" id="e" style="display:block;color:#000">one</a><a href="#y" id="f" style="display:block;color:#000">two</a></div></div>');
     assert.deepStrictEqual((await t.evaluate(look, '')).map(x => (x.match(/#[a-g]\b(?! "$)/g) || []).pop() + (/^\d+\.\d/.test(x) ? ' pale' : /^name/.test(x) ? ' name' : ' small')), ['#a pale', '#g pale', '#c name', '#e small', '#f small']); n++; await t.close();
 
+    // the top bar on every laptop: its buttons on one line each, nothing past the edge, with one book and with two
+    { const p = await open(1280, 800);
+      for (const books of [[], ['Demo Agent', 'Demo Agency Llc']]) for (const w of [1181, 1280, 1366, 1439, 1440, 1535, 1536, 1600, 1760, 1920]) { await p.setViewportSize({ width: w, height: 800 }); n++;
+        const r = await p.evaluate(books => { renderHolderSel({ holders_available: books }); const bar = document.querySelector('.appbar'), chip = document.getElementById('userChip'); if (chip) chip.textContent = 'demo.agent@example.com';
+          const lines = e => { const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), y = []; for (let x; (x = t.nextNode());) { if (!x.data.trim() || !x.parentElement.offsetParent) continue; const g = document.createRange(); g.selectNodeContents(x); y.push(...[...g.getClientRects()].map(q => (q.top + q.bottom) / 2)); } return y.length ? Math.max(...y) - Math.min(...y) : 0; };
+          return { wrapped: [...bar.querySelectorAll('.btn,.cmdk-trigger,.holderbtn')].filter(e => e.offsetParent && lines(e) > 9).map(e => e.innerText.trim().replace(/\s+/g, ' ')), slide: document.documentElement.scrollWidth - innerWidth, high: bar.offsetHeight, picker: !!document.getElementById('holderWrap').offsetParent }; }, books);
+        if (r.wrapped.length || r.slide > 0 || r.high > 66 || r.picker !== books.length > 1) bad.push(`the top bar at ${w} px, ${books.length || 1} book(s): ${JSON.stringify(r)}`); }
+      await p.context().close(); }
+
     for (const [w, h] of [[390, 844], [1280, 900]]) {
       const p = await open(w, h), views = await p.evaluate(() => [...document.querySelectorAll('.view')].map(v => v.id.replace('view-', ''))); assert.ok(views.length > 40);
       for (const v of views) for (const theme of ['light', 'dark']) { await p.evaluate(([v, theme]) => { applyTheme(theme); gotoView(v); }, [v, theme]); await check(p, `${v}, ${w} px, ${theme}`, theme === 'light' ? '' : 'words'); }
+      // a table's last column of figures lines up on the right, like the figures before it
+      if (w === 1280) for (const v of views) { n++; bad.push(...await p.evaluate(v => { gotoView(v); return [...document.querySelectorAll('.view.active table')].flatMap(t => {
+        const cells = t.offsetParent ? [...t.querySelectorAll('tbody tr')].filter(r => r.cells.length > 2 && r.offsetParent).map(r => r.cells[r.cells.length - 1]) : [], words = cells.map(c => c.innerText.trim());
+        return words.some(x => /\d/.test(x)) && words.every(x => /^([-−+]?\$?[\d,.]+[%×]?|[—–]?)$/.test(x)) && cells.some(c => getComputedStyle(c).textAlign !== 'right') ? [`${v}: the last column of ${t.id || 'a table'} holds figures (${words[0]}) and starts at the left`] : []; }); }, v)); }
       // the pages where the color theme's own color is used for words
       const themes = await p.evaluate(() => ACCENTS.map(a => a.id)); assert.strictEqual(themes.length, 6);
       for (const a of themes) for (const theme of ['light', 'dark']) for (const v of ['welcome', 'value', 'forecast', 'insights', 'followups']) { await p.evaluate(([v, a, theme]) => { applyAccent(a); applyTheme(theme); gotoView(v); }, [v, a, theme]); await check(p, `${v}, ${w} px, ${a} ${theme}`, 'words'); }

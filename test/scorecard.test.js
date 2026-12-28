@@ -78,6 +78,14 @@ eq(A.families, [{ family: 'Med Supp', n: 10 }], 'its lines');
 eq([A.written_12, A.written_prev, A.avg_advance], [0, 10, null], 'written 20 months ago: none in the last twelve');
 ok(A.notes.some(x => x.tone === 'good') && !A.notes.some(x => x.tone === 'bad'), 'Alpha: good notes only');
 
+// An advance taken back because the client moved to a new plan isn't held against the carrier, but it is said: By carrier
+// on Chargebacks counts it, and "none" alone would read as a mistake beside it.
+const moves = (n, over) => Array.from({ length: 6 }, (_, i) => ({ carrier: 'Delta', family: 'Med Supp', policy: 'MV' + i, status: 'Yes', advances: 300, firstAdvance: '2025-01-10', residual: 20, residualPayments: 1, hasChargeback: i < n, chargebacks: i < n ? -100 : 0, moved: i < n, ...(over || {})[i] }));
+const keepOf = list => buildScorecard(list, AS_OF, {}).carriers[0].marks.keep;
+eq([keepOf(moves(0)).value, keepOf(moves(0)).text], ['0%', 'None of the $1,800 advanced on 6 policies was lost to a chargeback.'], 'nothing came back');
+eq([keepOf(moves(2)).value, keepOf(moves(2)).text], ['0%', 'None of the $1,800 advanced on 6 policies was lost to a chargeback. $200 came back when clients moved to a new plan (not counted).'], 'two moves: said, not counted');
+eq(keepOf(moves(2, { 5: { hasChargeback: true, chargebacks: -90, status: 'No' } })).text, '1 advance charged back: $90 of the $1,800 advanced on 6 policies. $200 more came back when clients moved to a new plan (not counted).', 'and beside a real one');
+
 const B = by['BETA HEALTH'];
 eq([B.policies, B.active, B.lost, B.moved], [8, 4, 3, 1], 'Beta: two chargebacks and a lapse are lost; the move is not');
 ok(/1 client moved to a new plan \(not counted as lost\)/.test(B.marks.stay.text), 'the move is named');

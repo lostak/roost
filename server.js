@@ -57,7 +57,7 @@ const apps = require('./apps.js');
 const plan = require('./plan.js');
 const localsecrets = require('./localsecrets.js');
 const { createDataCache, dataKey, dayStamp } = require('./datacache.js');
-const { writeFileAtomic, retry } = require('./safestore.js');   // never a half-written file
+const { writeFileAtomic, retry, dayStamp: fileDay } = require('./safestore.js');   // never a half-written file
 const { settingsFile } = require('./settingsfile.js');   // config.json, its daily copies, and what to do when it's damaged
 
 // ---- /api/data cache (datacache.js; the same file as HiStak's) ----
@@ -287,7 +287,7 @@ function loadStatements() {
 // file system), so Roost Mobile / Android build the same ZIP in the browser. Roost keeps your statement PDFs in
 // your own Statements folder, so they aren't copied in (HiStak adds them because it stores them for you).
 function buildExportZip(records, cfg, stamp, photosOf) {   // photosOf(costs): the photos of receipts this device has
-  stamp = stamp || new Date().toISOString().slice(0, 10);
+  if (!stamp) { const d = new Date(); stamp = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }   // the day here, not in UTC
   const summary = buildSummary(records, cfg), entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(summary) }];
   const clients = buildClientSummaries(prepareRecords(records, cfg));
   const used = new Set(); let clientCount = 0, policyCount = 0;
@@ -1661,7 +1661,7 @@ const server = http.createServer((req, res) => {
       return res.end(sync.gz);
     }
     if (url === '/api/export/zip') {
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = fileDay();
       const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp, C => costs.receiptEntries(C, todos.plainName, receiptBox().load));
       res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="roost-export-${stamp}.zip"` });
       return res.end(zip);
@@ -1669,7 +1669,7 @@ const server = http.createServer((req, res) => {
     if (url === '/api/export') {
       const records = loadStatements();
       const buf = buildWorkbook(buildSummary(records, loadConfig()));
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = fileDay();
       res.writeHead(200, {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': `attachment; filename="commissions-${stamp}.xlsx"`,

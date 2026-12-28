@@ -26,6 +26,9 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b) => { asse
       n++; if (bad) found.push(`${v}: "${bad}"`);
     }
     assert.deepStrictEqual(found, [], 'dates and numbers as a person writes them');
+    // When the data was read, beside your name at the top: stamped in UTC, said in the reader's own time (Denver here, 7 hours behind)
+    eq(await p.evaluate(() => [['2026-12-28T00:23:57', '2026-12-27T18:00:00-07:00'], ['2026-12-28T00:23:57Z', '2026-12-28T09:00:00-07:00'], ['2026-12-28T00:23:57', '2027-01-02T09:00:00-07:00'], ['', '2027-01-02T09:00:00-07:00']].map(([s, now]) => whenSaid(s, new Date(now)))), ['5:23 PM', 'Dec 27, 5:23 PM', 'Dec 27, 2026, 5:23 PM', '']);
+    ok(/updated (\w{3} \d+, )?(\d{4}, )?\d+:\d\d [AP]M$/.test(await p.evaluate(() => document.getElementById('meta').textContent)), 'and the bar says it that way');
     // Comparison with one year in the chart
     const across = years => p.evaluate(years => { const was = DATA.series, last = was[was.length - 1], from = RANGE_START; RANGE_START = null; DATA.series = Array.from({ length: years }, (_, i) => ({ ...last, date: Number(last.date.slice(0, 4)) - i + last.date.slice(4) })); cmp.dim = 'year'; gotoView('compare'); renderComparison(); const t = document.getElementById('cmpStats').innerText; DATA.series = was; RANGE_START = from; renderComparison(); return t.match(/across \d+ \w+/)[0]; }, years);
     eq([await across(1), await across(2)], ['across 1 year', 'across 2 years']);
