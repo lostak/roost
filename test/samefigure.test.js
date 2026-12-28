@@ -48,7 +48,9 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     const same = async (what, want, places) => { for (const [view, label] of places) eq(await card(view, label), whole(want), `${what} on ${view} ("${label}")`); };
     const net = data.years.find(y => y.year === year).net, annual = data.runrate.annual;
     ok(net > 1000 && annual > 1000, 'the made-up book has pay in it');
-    await same('net pay this year', net, [['welcome', 'Net paid'], ['overview', 'YTD net paid'], ['cat-money', 'Net paid'], ['cat-taxes', 'Net income'], ['goals', `${year} net so far`]]);
+    // in January the newest statement is still last year's, and the card says the year instead of "YTD"
+    const over = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric' }).format() > String(year);
+    await same('net pay this year', net, [['welcome', 'Net paid'], ['overview', over ? `${year} net paid` : 'YTD net paid'], ['cat-money', 'Net paid'], ['cat-taxes', 'Net income'], ['goals', `${year} net so far`]]);
     await same('residual a year', annual, [['welcome', 'Residual run-rate'], ['cat-outlook', 'Annual residual'], ['residuals', 'Projected annual residual'], ['value', 'Annualized residual'], ['projections', 'Residual now']]);
     await same('residual a month', annual / 12, [['cat-outlook', 'Monthly residual'], ['residuals', 'Projected monthly residual']]);
     await same('the book’s value', data.value.book_value.mid, [['value', 'Book value (est.)'], ['value', 'Projected book value'], ['welcome', 'Your book of business']]);

@@ -67,7 +67,7 @@
   "test/january.test.js": "b72fd04153f873b292bfd04bd519994f",
   "test/readable.test.js": "e30b92eb86606dcad6d5457c2048ed10",
   "test/cutlines.test.js": "b71048915e1682635fc66ec19ca788ba",
-  "test/samefigure.test.js": "6180ca1d4b29b4153b979c03b2bc0564",
+  "test/samefigure.test.js": "fa601a8a4554cfb10087a9252d3c5c26",
   "test/fittables.test.js": "b29b73e569e97732cf74281bb31e219a",
   "test/soa.test.js": "c172a7f9266c5ae5b3feb682efd4a844",
   "test/costs.test.js": "5a73e987a2a96ce2a4e1e83c8cd5df4f",
