@@ -3467,16 +3467,19 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.mcards.c2.c1 td.mc-title:not(:only-child),.view table.mcards.c2.c1 td.mc-2{grid-column:1/-1;text-align:left!important}
 }
 #fitProbe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font:20px monospace}
+@media screen and (max-width:350px){ .view .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .view .est-row .est-in{grid-column:1/-1} }
 /* bigger phone text: what stood side by side goes under each other once it no longer fits, and nothing pushes the page wider */
 @media screen and (max-width:640px){
-  /* .bt: the phone's words are half again as big, or bigger (fitText) */
-  .bt .view .fu-side:not(#_){display:flex;flex-wrap:wrap} .bt .view .fu-acts.fu-acts:not(#_){flex-wrap:wrap} .bt .fu-side .fu-acts{flex:1 1 100%;justify-content:flex-start} .bt .fu-acts .tc-reach{flex-wrap:wrap}
+  /* .bl: the phone's words are bigger than usual; .bt: half again as big, or more (fitText) */
+  .bl .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .bl .est-row .est-in{grid-column:1/-1} .bl :is(.t6-months,.pq-months,.tc-months){grid-template-columns:repeat(4,minmax(0,1fr))} .bl .rv-progress{grid-template-columns:minmax(0,1fr)}
+  .bt .hubcard .hc-ic{width:auto} .bt .chg-row{flex-wrap:wrap} .bt .chg-row .who{flex:1 1 min-content} .bt .chg-row .amt{margin-left:auto} .bt .pc-row>.pc-name{grid-column:1/-1} .bt .pc-row>.pc-usual{grid-row:2;grid-column:1/-1;justify-content:flex-start}
+  .bl .view .fu-side:not(#_){display:flex;flex-wrap:wrap} .bl .view .fu-acts.fu-acts:not(#_){flex-wrap:wrap} .bl .fu-side .fu-acts{flex:1 1 100%;justify-content:flex-start} .bt .fu-acts .tc-reach{flex-wrap:wrap}
   .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row){grid-template-columns:minmax(0,1fr)} .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row)>*{grid-column:1/-1;grid-row:auto}
   .bt :is(.rv-key,.pq-key,.ap-key,.tc-key,.t6-key){text-align:left;white-space:normal} .bt .kpis .kpi .val{overflow-wrap:normal}
   .bt .view .rt-yrs.rt-yrs{grid-template-columns:minmax(0,1fr)} .bt .rt-chg{display:block} .bt .rt-chg .rt-arrow{display:inline-block;margin-bottom:4px} .bt .pc-item{grid-template-columns:minmax(0,1fr)} .bt .pc-item>*{text-align:left} .bt .sc-top{flex-wrap:wrap}
   .bt #agKpis{grid-template-columns:1fr 1fr} .bt .ag-dchip{width:auto;min-width:76px} .bt .ag-dchip i{height:auto;line-height:1.3} .bt .ag-row{height:auto} .bt .ag-go{grid-template-columns:36px minmax(0,1fr);padding-top:8px;padding-bottom:8px} .bt .ag-end{grid-column:2;justify-content:flex-start;margin-top:4px}
   .bt .ag-txt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
-  .bt .cms-row.cms-row{height:auto;gap:8px} .bt .cms-top{flex-wrap:wrap;white-space:normal} .bt .cms-part.cms-part{grid-template-columns:minmax(0,1fr) max-content} .bt .cms-k,.bt .cms-v{grid-column:1/-1} .bt .cms-t{flex-wrap:wrap;white-space:normal}
+  .bl .cms-row.cms-row{height:auto;gap:8px} .bl .cms-top{flex-wrap:wrap;white-space:normal} .bl .cms-part.cms-part{grid-template-columns:minmax(0,1fr) max-content} .bl .cms-k,.bl .cms-v{grid-column:1/-1} .bl .cms-t{flex-wrap:wrap;white-space:normal}
   /* and in the boxes that open over a page */
   .bt .cm-dial{flex-wrap:wrap} .bt .cm-dial .btn.btn{flex:1 1 100%} .bt .mt-times{flex:none} .bt .mt-times li{flex-wrap:wrap;padding:8px 8px 8px 12px} .bt .mt-times b{flex:1 1 100%}
   .bt .td-days:not([hidden]){display:flex;flex-wrap:wrap} .bt .td-days .btn.btn{flex:1 1 auto} .bt .cmdk-item span:not(#_){white-space:normal}
@@ -6856,7 +6859,7 @@ function fitCards(t){
 function fitText(){
   let e=document.getElementById('fitProbe'); if(!e){ e=document.createElement('span'); e.id='fitProbe'; e.setAttribute('aria-hidden','true'); e.textContent='MMMMMMMMMM'; document.body.appendChild(e); }
   const c=document.createElement('canvas').getContext('2d'); c.font='20px monospace';
-  document.documentElement.classList.toggle('bt',e.offsetWidth/c.measureText(e.textContent).width>=1.45);
+  const by=e.offsetWidth/c.measureText(e.textContent).width, L=document.documentElement.classList; L.toggle('bl',by>=1.15); L.toggle('bt',by>=1.45);
 }
 function fitTiles(v){
   if(v._tileW!==innerWidth){ v._tileW=innerWidth; v.querySelectorAll('[data-fz]').forEach(e=>{ e.style.fontSize=e.style.whiteSpace=''; delete e.dataset.fz; }); }
@@ -17022,7 +17025,7 @@ async function coShotGet(){   // the photo a cost already has
 // The whole file is taken in first: a photo that is only in a phone's cloud, or was saved a moment ago, can fail to open the
 // first time it's asked for.
 async function coShotBytes(file){
-  for(let i=0;;i++){ try{ return new Blob([await file.arrayBuffer()],{type:file.type}); }catch(e){ if(i===2) throw new Error('That one couldn’t be opened. Pick it again.'); await new Promise(ok=>setTimeout(ok,400*(i+1))); } }
+  for(let i=0;;i++){ try{ return new Blob([await file.arrayBuffer()],{type:file.type}); }catch(e){ if(i===4) throw new Error('That one couldn’t be opened. Pick it again.'); await new Promise(ok=>setTimeout(ok,400*(i+1))); } }
 }
 function coCanvas(img,area,side){
   const k=Math.min(1,Math.sqrt(area/(img.width*img.height)),side/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable

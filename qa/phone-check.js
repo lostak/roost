@@ -18,16 +18,21 @@ const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
 // a hung test phone never answers adb: no call waits for ever, so what was seen until then is still reported
 const LIMIT = { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 1 << 26 };
 const adbOnce = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
+// the phone reaches the desktop through this same line (adb reverse), and a dropped line forgets it: made again each time, or
+// nothing more arrives on the desktop for the rest of the run (Dec 28 2026)
+let tied = false;
+const tie = () => { tied = true; adbOnce('reverse', 'tcp:47813', 'tcp:47813'); };
+const back = () => { try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); if (tied) tie(); };
 // the line to the test phone can drop for a moment ("device offline") while the phone runs on: wait for it, ask once more
 const adb = (...a) => { try { return adbOnce(...a); } catch (e) {
   // cut off in the middle of an answer (code 255, nothing said, Dec 27 2026): only a question is asked again, never a tap
   const cut = e.status === 255 && !String(e.stderr || '').trim() && a[0] === 'shell' && /^(dumpsys|getprop|pidof|cat|ls|logcat -d)\b/.test(a[1]);
   if (!cut && !/device offline|device '[^']*' not found|no devices/.test(String(e.stderr))) throw e;
-  console.log('the line to the test phone dropped; waiting for it'); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); return adbOnce(...a); } };
+  console.log('the line to the test phone dropped; waiting for it'); back(); return adbOnce(...a); } };
 // 'am start -W' waits until the page is drawn, now and then for ever: a minute is enough, and what follows looks for itself
 const sh = c => adb('shell', c.startsWith('am start -W ') ? `timeout 60 ${c} || true` : c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit(1); }, 28 * 60000).unref();
+setTimeout(() => { console.error('phone-check: stuck, 36 minutes'); process.exit(1); }, 36 * 60000).unref();
 let n = 0, bad = 0;
 const ok = (v, m) => { n++; if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + m); };
 const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) {} if (Date.now() > end) return null; await wait(700); } };
@@ -36,7 +41,7 @@ const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) {
 const whole = b => b.length > 16 && (b.readUInt32BE(0) === 0x89504e47 ? b.includes('IEND', b.length - 12) : b.length >= b.readUInt32LE(0) * b.readUInt32LE(4) * 4 + 12);
 const grab = (...how) => { for (let k = 1; ; k++) { let b = Buffer.alloc(0), why = 'a cut picture'; try { b = execFileSync('adb', ['exec-out', 'screencap', ...how], LIMIT); } catch (e) { why = String(e.stderr || e.message).trim(); }
   if (whole(b)) return b; if (k === 4) throw new Error(`no picture of the screen: ${why} (${b.length} bytes)`);
-  console.log(`no picture (${why}); asking again`); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); execFileSync('sleep', [String(2 * k)]); } };
+  console.log(`no picture (${why}); asking again`); back(); execFileSync('sleep', [String(2 * k)]); } };
 const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), grab('-p')); };
 const screen = () => { const b = grab(), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
   return { w, h, at: (x, y) => [...b.subarray(o + (y * w + x) * 4, o + (y * w + x) * 4 + 3)] }; };
@@ -67,7 +72,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // the test phone sometimes drops Playwright's line to the page while Roost itself runs on: take a new line to the same
   // page and ask again. If Roost really went away there is no page to find, and that fails.
   let line = await (await device.webView({ pkg: PKG })).page();
-  const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
+  const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone'); if (tied) tie();
     // closed first: Playwright otherwise hands out the same dead line for as long as Roost's process is the same one
     await device.close().catch(() => {}); [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
   const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
@@ -103,7 +108,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(await until(() => page.evaluate(() => !!DATA && !DATA.sample && !DATA.statement_count && !document.getElementById('sampleBar') && document.getElementById('uploadModal').classList.contains('open')), 60000), 'Use my own statements leaves them and opens Add statements'); await wait(700); shot('05-own-statements');
   // "the desktop" is Roost's own server on this computer (qa/desktop.js), with the demo book, reached as over Tailscale
   const desk = await desktop({ recs: demo.recs }); ok(desk.count === demo.recs.length, `Roost on the desktop has the demo book (${desk.count} statements)`);
-  adb('reverse', 'tcp:47813', 'tcp:47813');
+  tie();
   await page.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} });
   await page.reload({ timeout: 120000 }); await state('reloaded:'); console.log('version:', await page.evaluate(() => RoostAndroid.version())); await ready(() => window.RM && RM.readyP);
   await page.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
@@ -412,8 +417,12 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     sh(`run-as ${PKG} rm files/receipts/kept/${one.f}.jpg`); await page.evaluate(id => coOpen({ id }), one.id); ok(await until(thumb, 30000), 'one that is only on the desktop comes over'); await wait(500); if (keyboard()) { sh('input keyevent 111'); await wait(700); }
     if (await page.evaluate(() => !document.getElementById('coForm'))) ok(false, 'closing the keyboard keeps the cost open'); await tap('#coShot .co-thumb'); await wait(900); shot('y-P6-look'); await tap('[data-co="lookoff"]');
     await tap('[data-co="unshot"]'); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); console.log('to pick from:', words().slice(0, 14).join(' | ')); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000); shot('y-P7-pictures');
-    console.log('pictures:', words().slice(0, 24).join(' | ')); ok(await tapText(/receipt-demo|^photo taken on|^media item/i, 20000), 'a picture already on the phone can be picked'); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000);
-    const with2 = await inRoost() && await until(thumb, 20000); if (!with2) { shot('y-P7-none'); console.log('no photo:', JSON.stringify(await page.evaluate(() => ({ err: (document.getElementById('coErr') || {}).textContent, shot: (document.getElementById('coShot') || {}).textContent, photo: !!(typeof CO !== "undefined" && CO && CO.photo) })))); } ok(with2, 'and is with the cost'); await tap('#coForm .td-save'); await gone('#coBg'); const two = await newest(); ok(two.f && two.f !== one.f && two.a === 24.5, 'saved in place of the first'); await wait(900); shot('y-P8-changed');
+    console.log('pictures:', words().slice(0, 24).join(' | ')); const choose = async () => { const hit = await tapText(/receipt-demo|^photo taken on|^media item/i, 20000); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000); return !!hit; };
+    ok(await choose(), 'a picture already on the phone can be picked');
+    let with2 = await inRoost() && await until(thumb, 20000);
+    // Android sometimes doesn't hand the picture over; Roost says so and what to do, and that has to work
+    if (!with2 && await page.evaluate(() => /Pick it again/.test((document.getElementById('coErr') || {}).textContent || ''))) { console.log('Android did not hand the picture over; picked again, as Roost says'); shot('y-P7-again');
+      await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000); await choose(); with2 = await inRoost() && await until(thumb, 20000); } if (!with2) { shot('y-P7-none'); console.log('no photo:', JSON.stringify(await page.evaluate(() => ({ err: (document.getElementById('coErr') || {}).textContent, shot: (document.getElementById('coShot') || {}).textContent, photo: !!(typeof CO !== "undefined" && CO && CO.photo) })))); } ok(with2, 'and is with the cost'); await tap('#coForm .td-save'); await gone('#coBg'); const two = await newest(); ok(two.f && two.f !== one.f && two.a === 24.5, 'saved in place of the first'); await wait(900); shot('y-P8-changed');
     ok(await until(() => desk.receipts().includes(two.f + '.jpg'), 60000), 'and the desktop gets it by itself');
     // nothing typed: the receipt itself says the place, the total, the day and the kind, read here on the phone
     await page.evaluate(() => coOpen({})); await wait(900); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000);
