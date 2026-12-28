@@ -98,7 +98,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
         keepReceipt: (b, used) => { window.__pic = b; window.__used = used; return '0123456789abcdef'; }, readReceipt: id => (window.__pic && id === '0123456789abcdef' ? window.__pic : null), waitingReceipts: () => (window.__pic ? 1 : 0),
         fetchReceipt: (id, p) => cb(id, 'away'), sendReceipts: id => cb(id, JSON.stringify({ sent: 0, waiting: 1, error: 'off' })),
         keyboard: () => { window.__kb = document.activeElement.id; }, takeOpen: () => { const w = window.__want || ''; window.__want = ''; return w; },
-        saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length }); return 'ok'; },
+        saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length, data: /\.zip$/.test(name) ? data : '' }); return 'ok'; },
       };
       try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
     }, syncB64);
@@ -127,6 +127,15 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // 3b. every line of it fits a phone
     await P.checkWords(phone, ok, 'Roost for Android');
 
+    // a statement taken out on the phone is in no figure, stays out after a sync, and comes back (aside.js through mobile-runtime.js)
+    const st = () => phone.evaluate(() => ({ n: DATA.statement_count, net: Math.round(DATA.years.reduce((t, y) => t + y.net, 0) * 100), out: DATA.review.set_aside.length, first: DATA.review.all[0] })), st0 = await st();
+    await phone.evaluate(() => { gotoView('review'); const d = document.querySelector('#saList .sa-year'); if (!d.open) d.querySelector('summary').click(); }); await phone.locator('#saList [data-sa=out]').first().tap();
+    await phone.waitForFunction(n => DATA.statement_count === n - 1, st0.n, { timeout: 8000 }); const st1 = await st();
+    ok(st1.out === 1 && st1.net === st0.net - Math.round(st0.first.net * 100), `one statement taken out on the phone: ${JSON.stringify([st0, st1])}`);
+    await phone.evaluate(() => RM.sync()); ok((await st()).out === 1, 'a sync leaves it out');
+    await phone.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('review'); }); await phone.locator('#saList [data-sa=back]').first().tap(); await phone.waitForFunction(n => DATA.statement_count === n, st0.n, { timeout: 8000 });
+    assert.deepStrictEqual(await st(), st0, 'and put back'); n++;
+
     // the AI page says where the summary is, and never asks a phone for a key, a config file or a restart
     const ai = await phone.evaluate(async () => { gotoView('insights'); await aiSummarize(); document.querySelector('#aiAskInput').value = 'How am I doing?'; await aiAsk();
       return ['#aiSetup', '#aiSummary', '#aiChat'].map(q => document.querySelector(q).textContent.replace(/\s+/g, ' ').trim()); });
@@ -135,7 +144,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // a question is answered on the phone itself (askbook.js); one it can't answer says so and offers some it can
     ok(/(Up|Down) \d+%Take-home pay: .*same weeks/.test(ai[2]), 'a question answered on the phone: ' + ai[2]);
     const lost = await phone.evaluate(async () => { document.querySelector('#aiChat').textContent = ''; document.querySelector('#aiAskInput').value = 'why is the sky blue'; await aiAsk(); return document.querySelector('#aiChat').textContent; });
-    ok(/I don't know what "why sky blue" means here/.test(lost) && /How much did I make this year\?/.test(lost) && !/key|config/i.test(lost), 'a question it can\'t answer: ' + lost);
+    ok(/I don't know what "sky blue" means here/.test(lost) && /How much did I make this year\?/.test(lost) && !/key|config/i.test(lost), 'a question it can\'t answer: ' + lost);
 
     // the home screen widget: the next two weeks of the agenda, and the places its rows and the icon's shortcuts open
     const day = async () => { await phone.waitForTimeout(700); return phone.evaluate(() => window.__widget[window.__widget.length - 1].items); };
@@ -216,6 +225,15 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     await phone.evaluate(() => RM.exportZip());
     await phone.waitForFunction(() => window.__saved.some(s => /\.zip$/.test(s.name)), null, { timeout: 15000 }).catch(() => {});
     ok(await phone.evaluate(() => window.__saved.some(s => /\.zip$/.test(s.name) && s.bytes > 1000)), 'Export ZIP saves the workbook ZIP to the phone');
+    { // that ZIP opened on the phone again: a statement gone from it since comes back, and so does what was typed (bringback.js)
+      const had = await phone.evaluate(async () => { window.__zip = window.__saved.find(s => /\.zip$/.test(s.name)); const n = RM.recs.length, r = RM.recs[0], id = Object.keys(RM.byId).find(k => RM.byId[k] === r) || Object.keys(RM.byId)[0];
+        await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'add', text: 'Typed after the copy', date: '2030-01-02' }) });
+        await RM.col.doc(id).delete(); openUpload(); await bbOpen(new File([Uint8Array.from(atob(window.__zip.data), c => c.charCodeAt(0))], window.__zip.name)); return n; });
+      ok(await phone.waitForFunction(n => RM.recs.length === n - 1, had, { timeout: 5000 }).then(() => true, () => false), 'one statement is gone from the phone');
+      await phone.evaluate(() => { document.getElementById('bbSet').checked = true; }); await phone.locator('[data-bb=go]').tap(); await phone.waitForSelector('[data-bb=undo]');
+      const said = await phone.evaluate(() => document.querySelector('#uploadResults .ur').innerText); ok(/1 statement added/.test(said) && /What you typed in is back/.test(said), 'the copy brought back on the phone: ' + said);
+      ok(await phone.waitForFunction(n => RM.recs.length === n && !JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), had, { timeout: 5000 }).then(() => true, () => false), 'it has every statement again, and what was typed is as in the copy');
+      await phone.locator('[data-bb=undo]').tap(); ok(await phone.waitForFunction(() => JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), null, { timeout: 5000 }).then(() => true, () => false), 'and Undo works there'); await phone.evaluate(() => closeUpload()); }
 
     await P.checkBrowserBar(phone, ok);
     await P.checkNothingLost(phone, D.views, ok);
@@ -248,6 +266,18 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     ok(/fun print\(/.test(act) && /createPrintDocumentAdapter/.test(act) && /onFinish\(\)[^}]*__roostPrinted/.test(act), 'the app prints through Android and tells the page when the print screen closes');
     ok(/fun bars\(/.test(act) && /isAppearanceLightStatusBars = !dark/.test(act) && /isAppearanceLightNavigationBars = !dark/.test(act), 'the app paints both strips in the page colour with readable icons');
     ok(/"\.ics"\) -> "text\/calendar"/.test(act), 'a calendar file is saved as one, so the calendar app can open it');
+
+    // 7. a phone with nothing on it yet: the sample numbers open, say what they are, and go again
+    {
+      const fresh = await browser.newContext({ viewport: P.PIXEL10, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), q = await fresh.newPage(); q.on('pageerror', e => errors.push('sample: ' + e.message));
+      await q.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} }); await q.route(u => !u.href.startsWith('file:'), r => r.abort());
+      await q.goto('file://' + phoneFile); await q.waitForSelector('[data-sample="start"]', { timeout: 20000 });
+      await Promise.all([q.waitForEvent('load'), q.click('[data-sample="start"]')]);
+      ok(await q.waitForFunction(() => DATA && DATA.sample && DATA.statement_count > 20 && document.getElementById('sampleBar'), null, { timeout: 20000 }).then(() => true, () => false), 'sample numbers open in the app with nothing on the phone');
+      await Promise.all([q.waitForEvent('load'), q.click('#sampleBar button')]);
+      ok(await q.waitForFunction(() => DATA && !DATA.sample && !DATA.statement_count && !document.getElementById('sampleBar') && document.getElementById('uploadModal').classList.contains('open'), null, { timeout: 20000 }).then(() => true, () => false), 'and "Use my own statements" leaves them for Add statements');
+      await fresh.close();
+    }
 
     ok(!errors.length, `no page errors on the phone: ${errors.slice(0, 3).join(' | ')}`);
     ok(!deskErrors.length, `no page errors on the desktop page: ${deskErrors.slice(0, 3).join(' | ')}`);

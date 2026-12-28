@@ -80,7 +80,7 @@ eq(ctRows([ctPerson('Dana Diaz', [{ t: '303-555-0114' }, { t: '303-555-0115' }],
       const find = async q => { await p.evaluate(() => openCmdk()); await p.fill('#cmdkInput', q); return p.evaluate(() => [...document.querySelectorAll('#cmdkList .cmdk-item')].map(e => e.innerText.replace(/\s+/g, ' '))); };
       const nm = who[1].client.split(',')[0].toLowerCase();
       for (const q of ['+1 (303) 555-0151', '3035550151', '303.555.0151', '555-0151', '0151']) ok((r => r[0].toLowerCase().includes(nm) && r[0].includes('Phone (303) 555-0151'))(await find(q)), `${q} finds who it is`);
-      ok((r => /^\S* ?No client has \(303\) 555-0199\. New to-do: call back/.test(r[0]))(await find('303 555 0199')), 'a number nobody has: a to-do to call back');
+      ok((r => /^\S* ?New to-do to call \(303\) 555-0199 back No client has this number/.test(r[0]))(await find('303 555 0199')), 'a number nobody has: a to-do to call back');
       eq(await p.evaluate(() => ['2026', '12/25', 'D1042', '555', '303-555-01511', 'Alice 0151'].map(telDigits)), ['2026', '', '', '', '', ''], 'dates, policy numbers and words are not phone numbers');
       eq(await p.evaluate(() => telItems('2026', DATA.clients.list)), [], 'nothing is offered for a few digits nobody\'s number has');
       await p.click('#cmdkList .cmdk-item'); await p.waitForSelector('#tdIn'); eq(await p.inputValue('#tdIn'), 'Call (303) 555-0199 back today', 'the to-do, written'); await p.click('[data-td="close"]');

@@ -124,7 +124,7 @@ const VIEW = grab(/<section class="view" id="view-soa">[\s\S]*?<\/section>/);
 ok(JSB.length > 5000 && CSSB.length > 1000 && VIEW.length > 1000, 'the page has its block and view');
 ok(!/ on(click|input|change|submit)=/.test(JSB + VIEW) && !/ style="/.test(JSB + VIEW) && !/(?:confirm|alert|prompt)\(/.test(JSB), 'no inline handlers or styles, no pop-up boxes');
 ok(/good for 12 months/.test(VIEW) && /Keep each one for 10 years/.test(VIEW) && /48-hour wait ended/.test(VIEW) && /not legal advice/.test(VIEW), 'the rules it follows are on the page');
-ok(/\/api\/soa/.test(rd('server.js')) && /<a data-view="soa"/.test(rd('index.html')) && /<div id="cliSoa">/.test(rd('index.html')) && /gotoView\('soa'\)\}/.test(PAGE), 'the server takes changes; the menu, a client page and Search have it');
+ok(/\/api\/soa/.test(rd('server.js')) && /<a data-view="soa"/.test(rd('index.html')) && /<div id="cliSoa">/.test(rd('index.html')) && /\n  soa:\['/.test(PAGE), 'the server takes changes; the menu, a client page and Search have it');
 if (has('mobile/build.js')) ok(/'soa\.js'/.test(rd('mobile/build.js')) && /soa: __req\('soa\.js'\)/.test(rd('mobile/build.js')) && /'\/api\/soa'/.test(rd('mobile/mobile-runtime.js')) && /"soa\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone builds and the Windows app carry it');
 
 (async () => {

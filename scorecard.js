@@ -112,7 +112,9 @@ function markDisputes(dc) {
  * pols: the book's policies (carrier, family, status, loss_type, moved / reenrolled, firstAdvance, advances,
  * chargebacks, hasChargeback, residual, residualPayments, firstResidual, lastResidual).
  * asOf: the newest statement's date.
- * opts: { check: Carrier Check, paycal: Pay calendar, cbwatch: Chargeback watch, disputes: Carrier disputes }.
+ * opts: { check: Carrier Check, paycal: Pay calendar, cbwatch: Chargeback watch, disputes: Carrier disputes,
+ *   earlier: policies paying residual that were sold before the first statement (carrier, residual, residualPayments,
+ *   firstResidual, lastResidual): they count in what a carrier pays you, never in a mark (the ones that left can't be seen) }.
  */
 function buildScorecard(pols, asOf, opts) {
   opts = opts || {};
@@ -152,7 +154,9 @@ function buildScorecard(pols, asOf, opts) {
     }
   }
 
-  const resTotal = [...C.values()].reduce((s, c) => s + c.residual_year, 0);
+  let resElsewhere = 0;   // paid by a carrier with nothing sold on these statements: it has no card, but it's part of the whole
+  for (const p of (opts.earlier || [])) { const c = C.get(norm(String(p.carrier || '').trim() || 'Other') || 'OTHER'), a = annualResidual(p); if (c) c.residual_year += a; else resElsewhere += a; }
+  const resTotal = [...C.values()].reduce((s, c) => s + c.residual_year, resElsewhere);
   for (const c of C.values()) {
     const K = chk.get(c.key), P = pc.get(c.key), W = cw.get(c.key), D = dp.get(c.key);
     const marks = { stay: markStay(c), keep: markKeep(c), right: markRight(c, K), time: markTime(P), disputes: markDisputes(D) };
@@ -166,7 +170,7 @@ function buildScorecard(pols, asOf, opts) {
     const share = resTotal > 0 ? c.residual_year / resTotal : 0;
     // The two best and two worst marks, in words; concentration and trouble on top.
     const notes = [];
-    if (share >= 0.5 && C.size > 1) notes.push({ tone: 'warn', text: `${Math.round(share * 100)}% of your residual comes from ${c.carrier}: a rate cut or a bad year there moves your whole income.` });
+    if (share >= 0.5 && (C.size > 1 || resElsewhere > 0)) notes.push({ tone: 'warn', text: `${Math.round(share * 100)}% of your residual comes from ${c.carrier}: a rate cut or a bad year there moves your whole income.` });
     if (W && W.likely) notes.push({ tone: 'bad', text: `${plural(W.likely, 'advance', 'advances')} likely to be charged back (Chargeback watch).` });
     if (P && P.status === 'late') notes.push({ tone: 'bad', text: `Residual late this month${P.late_for ? `: ${P.late_for}` : ''}.` });
     const byScore = scored.slice().sort((a, b) => marks[b].score - marks[a].score);

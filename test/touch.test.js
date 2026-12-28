@@ -12,6 +12,30 @@ const ok = (c, m) => { assert.ok(c, m); n++; };
 const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
 const throws = (f, re, m) => { assert.throws(f, re, m); n++; };
 
+// ---- Med Supp windows: a client's own birthday and the state of their area code ----
+{ const W = K.switchWindow, at = (md, area, today) => { const w = W(md, area + '5550101', today); return w && [w.st, w.opens, w.closes, w.open, w.in, w.left]; };
+  eq(at('01-13', '208', '2026-12-28'), ['ID', '2027-01-13', '2027-03-16', false, 16, 78], 'Idaho: 63 days, the birthday the first of them');
+  eq(at('12-10', '916', '2026-12-28'), ['CA', '2026-12-10', '2027-02-07', true, 0, 41], 'one that is open runs over New Year');
+  eq(at('01-20', '503', '2026-12-28'), ['OR', '2026-12-21', '2027-02-19', true, 0, 53], 'Oregon: from 30 days before to 30 days after');
+  eq(at('01-20', '702', '2026-12-28'), ['NV', '2027-01-01', '2027-03-01', false, 4, 63], 'Nevada: from the 1st of the birth month');
+  eq(at('12-20', '505', '2026-12-28'), ['NM', '2027-01-01', '2027-01-29', false, 4, 32], 'New Mexico: nothing before its rule begins, January 1, 2027');
+  eq(at('12-20', '505', '2027-12-28'), ['NM', '2027-12-01', '2028-01-29', true, 0, 32], 'and the whole window the year after');
+  eq(at('06-15', '410', '2027-07-15'), ['MD', '2027-06-15', '2027-07-15', true, 0, 0], 'Maryland: 30 days after the birthday, the last one still in'); eq(at('06-15', '410', '2027-07-16')[1], '2028-06-15', 'the day after it, next year\u2019s');
+  eq(at('02-29', '804', '2027-01-15'), ['VA', '2027-02-28', '2027-04-28', false, 44, 103], 'a birthday on Feb 29');
+  eq([at('01-13', '303', '2026-12-28'), at('01-13', '212', '2026-12-28'), W('01-13', '', '2026-12-28'), W('', '2085550101', '2026-12-28')], [null, null, null, null], 'Colorado has no such rule, New York is open all year; without a number or a birthday there is nothing to say');
+  eq(Object.keys(K.WINDOWS).sort().join(' '), 'CA DE ID IL IN KY LA MD NM NV OK OR UT VA WV WY', 'the 16 states of the KFF list of October 2026');
+  eq(Object.entries(K.WINDOWS).filter(([, r]) => r.own).map(x => x[0]).sort().join(' '), 'IL LA UT WV', 'where only their own insurer has to'); eq(Object.entries(K.WINDOWS).filter(([, r]) => r.letter).map(x => x[0]).sort().join(' '), 'IN KY VA', 'where only the same plan letter');
+  // in the list: only a Med Supp in force, the open ones first (the soonest to close), then by the day they open
+  const today = '2026-12-28', pol = (client, family) => ({ client, family, carrier: 'Aetna', status: 'Yes', firstAdvance: '2025-03-01', firstResidual: '2025-04-01', lastResidual: '2026-12-01', residual: 240, residualPayments: 20 });
+  const book = [pol('SAMPLE, ANN', 'Med Supp'), pol('SAMPLE, BEA', 'Med Supp'), pol('SAMPLE, CAL', 'Medicare Advantage'), pol('SAMPLE, DEE', 'Med Supp'), pol('SAMPLE, EVE', 'Med Supp'), pol('SAMPLE, FAY', 'Med Supp')];
+  const st = applyAction(null, { action: 'birthdays', list: [['ANN', '01-13', '208'], ['BEA', '12-10', '916'], ['CAL', '12-10', '916'], ['DEE', '01-13', '303'], ['EVE', '11-20', '405'], ['FAY', '06-01', '804']].map(([f, b, a]) => ({ client: 'SAMPLE, ' + f, b, p: a + '5550101' })) }, today).state;
+  const D = buildTouch(st, book, { today, asOf: today }), L = D.windows;
+  eq(D.upcoming.filter(o => o.win).map(o => [o.kind, o.date, o.win]), [['birthday', '2027-01-13', { state: 'Idaho', closes: L.find(w => w.first === 'Ann').closes }]], 'a birthday coming up says when the client may switch (the one in Colorado, and a policy that isn’t Med Supp, do not)');
+  eq(L.map(w => [w.first, w.state, w.open]), [['Eve', 'Oklahoma', true], ['Bea', 'California', true], ['Ann', 'Idaho', false]], 'who is on it, in order');
+  eq(L.map(w => w.msg.replace(' Would you like me to check what that could save you?', '')), ['Hi Eve, until January 18 you can change your Medicare Supplement plan with no health questions.', 'Hi Bea, until February 7 you can change your Medicare Supplement plan with no health questions.', 'Hi Ann, from January 13 you can change your Medicare Supplement plan with no health questions.'], 'and what to send them');
+  ok(L.every(w => w.sms.startsWith('sms:+1') && decodeURIComponent(w.sms).endsWith(w.msg) && w.residual_year > 0), 'one tap to text it');
+}
+
 // ---- names, days and messages ----
 eq([firstName('SAMPLE, ALICE M'), firstName('SAMPLE, J ALICE'), firstName("O'NEIL, JOSÉ"), firstName('Alice Sample'), firstName('SAMPLE, J'), firstName('')],
   ['Alice', 'Alice', 'José', 'Alice', 'J', ''], 'the first name: the first word after the comma that isn’t an initial');

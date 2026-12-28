@@ -18,16 +18,21 @@ const P = require(path.join(ROOT, 'test', 'phoneparity.js'));
 // a hung test phone never answers adb: no call waits for ever, so what was seen until then is still reported
 const LIMIT = { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 1 << 26 };
 const adbOnce = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
+// the phone reaches the desktop through this same line (adb reverse), and a dropped line forgets it: made again each time, or
+// nothing more arrives on the desktop for the rest of the run (Dec 28 2026)
+let tied = false;
+const tie = () => { tied = true; adbOnce('reverse', 'tcp:47813', 'tcp:47813'); };
+const back = () => { try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); if (tied) tie(); };
 // the line to the test phone can drop for a moment ("device offline") while the phone runs on: wait for it, ask once more
 const adb = (...a) => { try { return adbOnce(...a); } catch (e) {
   // cut off in the middle of an answer (code 255, nothing said, Dec 27 2026): only a question is asked again, never a tap
   const cut = e.status === 255 && !String(e.stderr || '').trim() && a[0] === 'shell' && /^(dumpsys|getprop|pidof|cat|ls|logcat -d)\b/.test(a[1]);
   if (!cut && !/device offline|device '[^']*' not found|no devices/.test(String(e.stderr))) throw e;
-  console.log('the line to the test phone dropped; waiting for it'); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); return adbOnce(...a); } };
+  console.log('the line to the test phone dropped; waiting for it'); back(); return adbOnce(...a); } };
 // 'am start -W' waits until the page is drawn, now and then for ever: a minute is enough, and what follows looks for itself
 const sh = c => adb('shell', c.startsWith('am start -W ') ? `timeout 60 ${c} || true` : c);
 const wait = ms => new Promise(r => setTimeout(r, ms));
-setTimeout(() => { console.error('phone-check: stuck, 28 minutes'); process.exit(1); }, 28 * 60000).unref();
+setTimeout(() => { console.error('phone-check: stuck, 36 minutes'); process.exit(1); }, 36 * 60000).unref();
 let n = 0, bad = 0;
 const ok = (v, m) => { n++; if (!v) bad++; console.log((v ? 'PASS ' : 'FAIL ') + m); };
 const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { const v = await f(); if (v) return v; } catch (e) {} if (Date.now() > end) return null; await wait(700); } };
@@ -36,7 +41,7 @@ const until = async (f, ms = 20000) => { const end = Date.now() + ms; for (;;) {
 const whole = b => b.length > 16 && (b.readUInt32BE(0) === 0x89504e47 ? b.includes('IEND', b.length - 12) : b.length >= b.readUInt32LE(0) * b.readUInt32LE(4) * 4 + 12);
 const grab = (...how) => { for (let k = 1; ; k++) { let b = Buffer.alloc(0), why = 'a cut picture'; try { b = execFileSync('adb', ['exec-out', 'screencap', ...how], LIMIT); } catch (e) { why = String(e.stderr || e.message).trim(); }
   if (whole(b)) return b; if (k === 4) throw new Error(`no picture of the screen: ${why} (${b.length} bytes)`);
-  console.log(`no picture (${why}); asking again`); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); execFileSync('sleep', [String(2 * k)]); } };
+  console.log(`no picture (${why}); asking again`); back(); execFileSync('sleep', [String(2 * k)]); } };
 const shot = name => { fs.writeFileSync(path.join(OUT, name + '.png'), grab('-p')); };
 const screen = () => { const b = grab(), w = b.readUInt32LE(0), h = b.readUInt32LE(4), o = b.length - w * h * 4;
   return { w, h, at: (x, y) => [...b.subarray(o + (y * w + x) * 4, o + (y * w + x) * 4 + 3)] }; };
@@ -67,7 +72,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // the test phone sometimes drops Playwright's line to the page while Roost itself runs on: take a new line to the same
   // page and ask again. If Roost really went away there is no page to find, and that fails.
   let line = await (await device.webView({ pkg: PKG })).page();
-  const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone');
+  const again = async e => { if (!/has been closed|Target closed/.test(e.message)) throw e; console.log('line to the page dropped; Roost is', sh(`pidof ${PKG}`).trim() || 'gone'); if (tied) tie();
     // closed first: Playwright otherwise hands out the same dead line for as long as Roost's process is the same one
     await device.close().catch(() => {}); [device] = await _android.devices(); device.setDefaultTimeout(30000); line = await (await device.webView({ pkg: PKG })).page(); line.on('pageerror', x => { errors.push(x.message); console.log('page error:', x.message); }); };
   const page = new Proxy({}, { get: (_, k) => k === 'evaluate' || k === 'waitForFunction' ? (...a) => line[k](...a).catch(async e => { await again(e); return line[k](...a); })
@@ -77,9 +82,33 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const ready = (f, ms = 180000) => page.waitForFunction(f, null, { timeout: ms, polling: 500 });
   const state = async why => console.log(why, JSON.stringify(await page.evaluate(() => ({ url: location.href, ready: document.readyState, RM: typeof RM, shown: document.visibilityState, app: typeof RoostAndroid, text: document.body ? document.body.innerText.slice(0, 200) : '' })).catch(e => String(e))));
   await state('opened:'); await ready(() => window.RM && RM.readyP);
+  // where the page sits on the glass: below the status bar, above the navigation bar
+  const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
+  const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
+  const st = frame('statusBars'), nv = frame('navigationBars'), top = st ? st[3] : 0, bottom = nv ? nv[1] : S.h;
+  const v = await page.evaluate(() => ({ h: window.innerHeight, w: window.innerWidth, d: devicePixelRatio }));
+  console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
+  ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
+  ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
+  // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
+  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
+    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
+    await wait(300);
+    const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
+
+  // a new agent's first look, before there is any book on the phone: sample numbers, and out of them again
+  await page.evaluate(() => { localStorage.setItem('roost.tourSeen', '1'); RM.closeSync && RM.closeSync(); }); await wait(800); shot('02-first-visit');
+  await tap('[data-sample="start"]');
+  ok(await until(() => page.evaluate(() => !!(DATA && DATA.sample && DATA.statement_count > 20 && document.getElementById('sampleBar') && document.getElementById('content').offsetHeight)), 60000), 'sample numbers open in the app, with no statements on the phone');
+  await page.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('welcome'); }); await wait(1500); shot('03-sample');
+  const sb = await page.evaluate(() => { const b = document.querySelector('#sampleBar button').getBoundingClientRect(), s = document.getElementById('sampleBar').getBoundingClientRect(); return { left: s.left, right: s.right, W: innerWidth, h: b.height, recs: RM.recs.length, over: document.documentElement.scrollWidth - innerWidth }; });
+  ok(sb.left >= 0 && sb.right <= sb.W && sb.h >= 24 && sb.over <= 1 && sb.recs === 0, `the bar that says so fits, and nothing went into the phone's own book (${JSON.stringify(sb)})`);
+  await page.evaluate(() => gotoView('overview')); await wait(2000); shot('04-sample-overview');
+  await tap('#sampleBar button');
+  ok(await until(() => page.evaluate(() => !!DATA && !DATA.sample && !DATA.statement_count && !document.getElementById('sampleBar') && document.getElementById('uploadModal').classList.contains('open')), 60000), 'Use my own statements leaves them and opens Add statements'); await wait(700); shot('05-own-statements');
   // "the desktop" is Roost's own server on this computer (qa/desktop.js), with the demo book, reached as over Tailscale
   const desk = await desktop({ recs: demo.recs }); ok(desk.count === demo.recs.length, `Roost on the desktop has the demo book (${desk.count} statements)`);
-  adb('reverse', 'tcp:47813', 'tcp:47813');
+  tie();
   await page.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} });
   await page.reload({ timeout: 120000 }); await state('reloaded:'); console.log('version:', await page.evaluate(() => RoostAndroid.version())); await ready(() => window.RM && RM.readyP);
   await page.evaluate(() => RM.readyP.then(() => { window.__roostAuto = 1; return RM.sync(); }));
@@ -95,19 +124,6 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(await page.evaluate(() => window.__same === 1 && innerHeight > 0), 'the page stays open when the phone\'s screen changes');
   sh('wm size 1080x2400'); await wait(4000);
 
-  // where the page sits on the glass: below the status bar, above the navigation bar
-  const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
-  const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
-  const st = frame('statusBars'), nv = frame('navigationBars'), top = st ? st[3] : 0, bottom = nv ? nv[1] : S.h;
-  const v = await page.evaluate(() => ({ h: window.innerHeight, w: window.innerWidth, d: devicePixelRatio }));
-  console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
-  ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
-  ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
-  // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
-  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
-    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
-    await wait(300);
-    const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
   // as a person types: look at what arrived. A slow test phone's own keyboard sometimes swallows letters ("Noahd back"): then it's
   // typed once more, and said so. Swallowed twice, it's left as it is, and the checks after it fail.
   const inBox = () => page.evaluate(() => { const e = document.activeElement; return e && /^(INPUT|TEXTAREA)$/.test(e.tagName) ? e.value : null; }), plain = v => String(v).replace(/[^a-z0-9]/gi, '').toLowerCase();
@@ -132,7 +148,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
       if (!dark) shot(`v-${w}-1top`); else shot(`w-${w}-dark`);
       if (dark) continue;
       const m = await page.evaluate(() => { window.scrollTo(0, 1e7); const a = document.querySelector('.view.active'), H = innerHeight;
-        const last = [...a.querySelectorAll('button,a,td,li,p,h3')].filter(e => e.getClientRects().length).reduce((z, e) => Math.max(z, e.getBoundingClientRect().bottom), 0);
+        const last = [...a.querySelectorAll('button,a,td,li,p,h3')].filter(e => e.getClientRects().length && e.checkVisibility())   /* not what a closed list holds */
+          .reduce((z, e) => Math.max(z, e.getBoundingClientRect().bottom), 0);
         return { last, H, over: document.documentElement.scrollWidth - innerWidth }; }); await wait(300);
       shot(`v-${w}-2end`);
       ok(m.last <= m.H + 1 && m.over <= 1, `${w}: the last line is above the navigation bar and nothing runs off the side (${Math.round(m.last)} of ${m.H}, ${m.over})`);
@@ -281,7 +298,19 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await page.evaluate(() => { gotoView('expenses'); window.__same = 1; }); await wait(800);
   sh('input keyevent KEYCODE_HOME'); await wait(3000); const pid = sh(`pidof ${PKG} || true`).trim(); sh(`am kill ${PKG}`); await wait(2000);
   ok(!!pid && sh(`pidof ${PKG} || true`).trim() !== pid, 'Android closed Roost in the background'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); await calm(); await came('closed by Android,');
-  sh('settings put system font_scale 1.15'); await wait(6000); await calm(); await came('after a new text size,'); shot('z-larger-text');
+  sh('settings put system font_scale 1.3'); await wait(6000); await calm(); await came('after a new text size,'); shot('z-larger-text');
+  // both ends of Android's slider: Large (130%), and 200%, the most it goes to. Every figure whole, no sum over two lines.
+  for (const scale of ['1.3', '2.0']) {
+    if (scale !== '1.3') { sh(`settings put system font_scale ${scale}`); await wait(6000); await calm(); await came(`with the text at ${scale},`); }
+    const at = await page.evaluate(() => location.hash), cut = await page.evaluate(async () => { const out = []; let two = 0; for (const v of ['overview', 'products', 'forecast', 'value', 'chargebacks', 'referrals', 'yearend']) { gotoView(v); await new Promise(r => setTimeout(r, 900));
+      for (const x of document.querySelectorAll('.view.active table')) { if (x.classList.contains('c2')) two++; for (const c of x.querySelectorAll('td')) if (/\d/.test(c.textContent) && c.textContent.trim().length < 18 && c.clientWidth && c.scrollWidth > c.clientWidth + 1 && !c.classList.contains('mc-title')) out.push(v + ': ' + c.textContent.trim()); }
+      for (const e of document.querySelectorAll('.view.active .kpi .val')) { if (!e.offsetWidth || /\s/.test(e.textContent.trim())) continue; const r = document.createRange(); r.selectNodeContents(e); const q = [...r.getClientRects()]; if ((q.length > 1 && q[q.length - 1].top - q[0].top > q[0].height * 0.6) || e.scrollWidth > e.clientWidth + 1) out.push(v + ' tile: ' + e.textContent.trim()); } } return { out, two }; });
+    ok(!cut.out.length && cut.two > 0, `with the text at ${scale} every figure shows whole, on one line (${cut.two} tables two across; not whole: ${cut.out.slice(0, 4).join(', ') || 'none'})`);
+    // no page pushed wider than the screen, and cards that stack only at the biggest letters
+    const wide = await page.evaluate(async () => { const out = []; for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) { gotoView(v); await new Promise(r => setTimeout(r, 250)); const w = document.documentElement.scrollWidth - innerWidth; if (w > 1) out.push(`${v} by ${w}`); } return { out, big: document.documentElement.classList.contains('bt') }; });
+    ok(!wide.out.length && wide.big === (scale === '2.0'), `with the text at ${scale} every page is as wide as the screen${wide.big ? ', its cards stacked' : ''} (${wide.out.slice(0, 5).join(', ') || 'none wider'})`);
+    if (scale === '2.0') for (const v of ['reviews', 'followups', 'switches']) { await page.evaluate(v => { gotoView(v); const e = document.querySelector('.view.active :is(.rv-row,.fu-item,.sw-flow)'); if (e) e.scrollIntoView(); }, v); await wait(900); shot('z-stack-' + v); }
+    await page.evaluate(() => { gotoView('overview'); document.querySelector('#yearTable, .view.active table').scrollIntoView(); }); await wait(900); shot('z-text-' + scale); await page.evaluate(() => { gotoView('yearend'); scrollTo(0, 0); }); await wait(900); shot('z-tiles-' + scale); await page.evaluate(h => { location.hash = h || '#/welcome'; }, at); await wait(900); }
   sh('settings put system font_scale 1.0'); await wait(6000); await calm(); await came('and back again,');
   await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
 
@@ -342,6 +371,19 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const call = shade().find(r => /about the card/i.test(r)) || ''; ok(/"Call"/.test(call) && /"In 10 minutes"/.test(call) && !/"Call"/.test(shade().find(r => /Post the forms/.test(r)) || ''), 'a client\'s has Call; every one can wait ten minutes');
     ok(await tapText(/^Post the forms$/, 10000) && await inRoost(), 'a tap opens Roost'); await again(new Error('Target closed')); ok(await tdHas('Post the forms'), 'at that to-do'); await page.evaluate(() => tdDone(TD.id)); await gone('#tdBg');
     ok(await until(() => page.evaluate(() => RoostAndroid.remindAllowed()), 5000) && await until(() => !shade().some(r => /Post the forms/.test(r)), 15000), 'done: it leaves the shade'); }
+  // A statement added by mistake: taken out on the phone and put back; and a page found in Search by another name for it
+  { const count = () => page.evaluate(() => [DATA.statement_count, DATA.review.set_aside.length]), [all] = await count();
+    await page.evaluate(() => { gotoView('review'); const d = document.querySelector('#saList .sa-year'); if (!d.open) d.querySelector('summary').click(); document.querySelector('#saCard').scrollIntoView(); }); await wait(900); shot('y-S1-statements');
+    await tap('#saList [data-sa=out]'); ok(await until(async () => String(await count()) === `${all - 1},1`, 15000), 'a statement taken out: one fewer in the figures'); await wait(700); shot('y-S2-taken-out');
+    await tap('#saList [data-sa=back]'); ok(await until(async () => String(await count()) === `${all},0`, 15000), 'and put back');
+    await page.evaluate(() => { openCmdk(); const i = document.getElementById('cmdkInput'); i.value = 'where do i put my mileage'; i.dispatchEvent(new Event('input', { bubbles: true })); }); await wait(900); shot('y-S3-search');
+    ok(await page.evaluate(() => /^\S*\s*Expenses/.test(document.querySelector('#cmdkList .cmdk-item').innerText)), 'Search finds Expenses for "where do I put my mileage"'); await tap('#cmdkList .cmdk-item'); ok(await until(() => page.evaluate(() => document.querySelector('.view.active').id === 'view-expenses'), 10000), 'and a tap opens it'); }
+  // A copy of everything, opened again by the phone's own browser engine: what was typed since makes way for what the copy holds, and Undo
+  { await page.evaluate(async () => { const u = RoostCore.buildExportZip(RM.recs.slice(), Object.assign({}, RM.cfg), isoToday(), null).zip; window.__copy = new File([u.buffer.slice(u.byteOffset, u.byteOffset + u.length)], 'roost-export.zip');
+      await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'add', text: 'Typed after the copy', date: '2030-01-02' }) }); openUpload(); await bbOpen(window.__copy); });
+    const typed = () => page.evaluate(() => JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy')); ok(await until(typed, 10000), 'something typed after the copy was made'); await wait(700); shot('y-S4-copy'); await tap('#bbSet'); await tap('[data-bb=go]');
+    ok(await until(() => page.evaluate(() => /^It.s back/.test((document.querySelector('.bb-h') || {}).innerText || '') && /here already/.test(document.querySelector('.bb-at').innerText)), 30000) && !(await typed()), 'a copy brought back: every statement was here, what was typed is as in the copy'); shot('y-S5-back');
+    await tap('[data-bb=undo]'); ok(await until(typed, 15000), 'and Undo gives back what was typed since'); await page.evaluate(async () => { closeUpload(); const x = RM.cfg.profile.todos.i.find(i => i.t === 'Typed after the copy'); await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'delete', id: x.id }) }); }); await wait(900); }
   // A drive recorded on the way: the test phone is driven up a road, first with Roost open, then stopped and opened again, then with the screen off
   { let y = 0, mock = false; const lat = () => (40 + y / 111195).toFixed(6), geo = () => mock ? sh(`cmd location providers set-test-provider-location gps --location ${lat()},-105.25 --accuracy 5`) : adb('emu', 'geo', 'fix', '-105.25', lat()), drive = async n => { for (let i = 0; i < n; i++) { y += 150; geo(); await wait(3500); } };
     const strip = () => page.evaluate(() => { const e = document.getElementById('coDrive'); return e.hidden ? '' : e.innerText.replace(/\s+/g, ' '); }), miles = async () => parseFloat(await strip()) || 0;
@@ -354,6 +396,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     // a test phone has no lock screen until it is told to; without one it wakes on its home screen, where nothing stands
     await wait(4000); await home(); sh('locksettings set-disabled false'); sh('input keyevent KEYCODE_SLEEP'); await drive(10); sh('input keyevent KEYCODE_WAKEUP'); await wait(2500); shot('y-H0-locked'); ok(/(isStatusBarKeyguard|mShowingLockscreen|mDreamingLockscreen|KeyguardShowing|showing)=true/.test(sh('dumpsys window policy; dumpsys window | grep -i keyguard')), 'the phone is locked'); ok(await until(() => words().includes('Recording your drive'), 15000), 'it stands on the locked screen too'); sh('wm dismiss-keyguard'); sh('locksettings set-disabled true'); await wait(2500); sh('cmd statusbar expand-notifications'); await wait(2500); shot('y-H-shade');
     const seen = words(); ok(seen.includes('Recording your drive') && seen.some(t => /^1\.[4-6] miles$/.test(t)), `with the screen off it counts on: 1.5 miles (${seen.filter(t => /mile/.test(t)).join(', ')})`);
+    ok(words().some(t => /^stop and log$/i.test(t)), 'with Stop and log right there, not folded away');
     ok(await tapText(/^stop and log$/i, 15000) && await inRoost() && await until(() => page.evaluate(() => /^1\.[4-6] miles to $/.test((document.getElementById('coIn') || {}).value || '')), 20000), 'Stop and log opens the box with the miles in it'); ok(await until(keyboard, 8000), 'ready to type where to'); await wait(800); shot('y-I-log');
     await type('the bank'); await wait(900); sh('input keyevent KEYCODE_ENTER'); await gone('#coBg'); ok(await page.evaluate(() => { const x = coData().items[0]; return x.t === 'The bank' && x.m >= 1.4 && x.m <= 1.6 && document.getElementById('coDrive').hidden && RoostAndroid.driveState() === ''; }), 'it is in the log, and nothing of it stays'); await wait(1200); shot('y-J-logged');
     ok(await until(() => !/ServiceRecord.*DriveService/.test(sh(`dumpsys activity services ${PKG}`)), 15000), 'the phone\'s location is let go'); sh('cmd statusbar collapse'); }
@@ -374,8 +417,12 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     sh(`run-as ${PKG} rm files/receipts/kept/${one.f}.jpg`); await page.evaluate(id => coOpen({ id }), one.id); ok(await until(thumb, 30000), 'one that is only on the desktop comes over'); await wait(500); if (keyboard()) { sh('input keyevent 111'); await wait(700); }
     if (await page.evaluate(() => !document.getElementById('coForm'))) ok(false, 'closing the keyboard keeps the cost open'); await tap('#coShot .co-thumb'); await wait(900); shot('y-P6-look'); await tap('[data-co="lookoff"]');
     await tap('[data-co="unshot"]'); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); console.log('to pick from:', words().slice(0, 14).join(' | ')); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000); shot('y-P7-pictures');
-    console.log('pictures:', words().slice(0, 24).join(' | ')); ok(await tapText(/receipt-demo|^photo taken on|^media item/i, 20000), 'a picture already on the phone can be picked'); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000);
-    const with2 = await inRoost() && await until(thumb, 20000); if (!with2) { shot('y-P7-none'); console.log('no photo:', JSON.stringify(await page.evaluate(() => ({ err: (document.getElementById('coErr') || {}).textContent, shot: (document.getElementById('coShot') || {}).textContent, photo: !!(typeof CO !== "undefined" && CO && CO.photo) })))); } ok(with2, 'and is with the cost'); await tap('#coForm .td-save'); await gone('#coBg'); const two = await newest(); ok(two.f && two.f !== one.f && two.a === 24.5, 'saved in place of the first'); await wait(900); shot('y-P8-changed');
+    console.log('pictures:', words().slice(0, 24).join(' | ')); const choose = async () => { const hit = await tapText(/receipt-demo|^photo taken on|^media item/i, 20000); await wait(1500); if (!front().includes(PKG + '/.MainActivity')) await tapText(/^(add|done|select|open)/i, 8000); return !!hit; };
+    ok(await choose(), 'a picture already on the phone can be picked');
+    let with2 = await inRoost() && await until(thumb, 20000);
+    // Android sometimes doesn't hand the picture over; Roost says so and what to do, and that has to work
+    if (!with2 && await page.evaluate(() => /Pick it again/.test((document.getElementById('coErr') || {}).textContent || ''))) { console.log('Android did not hand the picture over; picked again, as Roost says'); shot('y-P7-again');
+      await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000); await choose(); with2 = await inRoost() && await until(thumb, 20000); } if (!with2) { shot('y-P7-none'); console.log('no photo:', JSON.stringify(await page.evaluate(() => ({ err: (document.getElementById('coErr') || {}).textContent, shot: (document.getElementById('coShot') || {}).textContent, photo: !!(typeof CO !== "undefined" && CO && CO.photo) })))); } ok(with2, 'and is with the cost'); await tap('#coForm .td-save'); await gone('#coBg'); const two = await newest(); ok(two.f && two.f !== one.f && two.a === 24.5, 'saved in place of the first'); await wait(900); shot('y-P8-changed');
     ok(await until(() => desk.receipts().includes(two.f + '.jpg'), 60000), 'and the desktop gets it by itself');
     // nothing typed: the receipt itself says the place, the total, the day and the kind, read here on the phone
     await page.evaluate(() => coOpen({})); await wait(900); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await wait(800); await tapText(/^(files|media picker|photo picker|photos|gallery)$/i, 10000); await wait(3000);

@@ -166,6 +166,8 @@ eq([G.home.late, G.home.week, G.home.more], [6, 5, G.home.count - 4], 'Home: 6 l
   eq([long.ahead, long.items.some(i => i.kind === 'prospect'), buildAgenda({}, { today: TODAY, days: 5000 }).ahead, buildAgenda({}, { today: TODAY, days: -3 }).ahead], [400, true, 400, 1],
     'how far ahead: up to 400 days, at least 1');
   eq(buildAgenda(null, { today: '2026-03-25' }).items.map(i => i.title), ['OEP closes today'], 'an empty book still has the Medicare calendar');
+  { const b = win => buildAgenda({ touch: { upcoming: [{ id: 'b', kind: 'birthday', name: 'Vera Virginia', date: '2027-01-05', status: 'open', win }] } }, { today: TODAY }).items.find(i => i.kind === 'touch');
+    eq([b().detail, b({ state: 'Virginia', closes: '2027-03-06' }).detail], ['Send a card or call.', 'Send a card or call. Virginia lets them change their Med Supp until Mar 6, 2027.'], 'a birthday that opens a Med Supp window says so'); }
   ok(buildAgenda({}, { today: 'nope' }).today.match(/^\d{4}-\d{2}-\d{2}$/), 'a bad today falls back to the real one');
 }
 

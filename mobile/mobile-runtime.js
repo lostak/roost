@@ -9,7 +9,7 @@
   var Buffer = window.RoostBuffer;
   var COL = 'stmts', CFG_DOC = 'settings/roost-config', SYNC_DOC = 'settings/laptop-sync', FEEDBACK = 'feedback';
   var DRIVE = 'Google Drive', SYNC_NAME = 'roost-sync.json.gz';
-  var CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps'];
+  var CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside'];
   var REC_KEYS = ['file', 'holder', 'date', 'year', 'pending', 'paid', 'no_pay_reason', 'pay_period_net', 'advances_total', 'residual_total',
     'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text'];
 
@@ -372,6 +372,20 @@
         cfg.dismissed_gaps = list.slice(0, 1000); return { status: 'ok', dismissed_gaps: cfg.dismissed_gaps };
       });
     },
+    '/api/set-aside': function (init) {   // a statement out of every figure, or back (aside.js)
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var list = core.aside.change(sortedRecs(), cfg, o);
+        if (!list) return { _status: 404, status: 'error', message: 'That statement isn’t on file any more. Refresh and try again.' };
+        cfg.set_aside = list; return { status: 'ok', set_aside: list.length };
+      });
+    },
+    // What was typed in, brought back from an export ZIP (bringback.js); a phone's own ZIP also holds what it read from the statements.
+    '/api/bring-back': async function (init) {
+      var o = body(init); await RM.readyP;
+      if (o.records) { var r = await putRecords(recordsFromJson(o), 'mobile', { keepExisting: true }); if (r.failed) throw new Error('Couldn’t save: ' + r.error); return { status: 'ok', added: r.added, same: r.same }; }
+      return saveCfg(function (cfg) { return core.bringback.answer(cfg, o, 'Roost', isoToday(), function (c) { core.buildSummary(sortedRecs(), c); }); });
+    },
     '/api/downline-overrides': function (init) {
       var o = body(init);
       var clean = function (a) { if (!Array.isArray(a)) return []; var seen = {}, out = []; a.forEach(function (x) { if (typeof x === 'string' && x.trim() && !seen[x]) { seen[x] = 1; out.push(x); } }); return out; };
@@ -411,7 +425,7 @@
       if (!rec || !rec.date) return { _status: 422, status: 'error', name: name, message: 'Could not read a statement date from this PDF. Make sure it’s a commission statement.' };
       var id = recId(rec);
       var box = stmtBox();
-      if (RM.byId[id]) return { status: 'duplicate', name: name, message: 'Already in Roost (' + shortDate(rec.date) + (rec.holder ? ', ' + rec.holder : '') + ')' };
+      if (RM.byId[id]) return { status: 'duplicate', name: name, message: core.aside.holds(RM.cfg, rec) ? 'You took this statement out. Put it back on the Review page.' : 'Already in Roost (' + shortDate(rec.date) + (rec.holder ? ', ' + rec.holder : '') + ')' };
       RM.busy++;
       try {
         var r = await putRecords([rec], 'mobile');

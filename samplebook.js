@@ -337,7 +337,9 @@ const DEMO_TOUCH = (() => {
   const act = o => { st = applyAction(st, o, today).state; };
   const list = [];
   // made-up numbers only: 555-0100 to 555-0199 is set aside for fiction; most clients have one, every fourth doesn't
-  const tel = i => (i % 4 === 1 ? {} : { p: `${i % 2 ? '720' : '303'}555${String(100 + (i % 100)).padStart(4, '0')}` });
+  // a few moved away, to states where a Med Supp can be changed around a birthday
+  const area = i => (i > 4 && i % 7 === 0 ? ['804', '208', '503', '505'][i / 7 % 4] : i % 2 ? '720' : '303');
+  const tel = i => (i % 4 === 1 ? {} : { p: `${area(i)}555${String(100 + (i % 100)).padStart(4, '0')}` });
   const add = (c, i, b) => list.push(Object.assign({ id: c.id }, b ? { b } : {}, tel(i)));
   people.forEach((c, i) => {
     if (i === 0) return add(c, i, md(today));

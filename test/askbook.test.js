@@ -187,6 +187,13 @@ is('who turns 65 next month', '1 person', 1);
 is('who is turning 65 in december', '1 person', 1);
 is('whose birthday is next week', '1 birthday', 1);
 is('birthdays in january', '1 birthday', 1); eq(Q('birthdays in january').line, 'In January 2027', 'a birthday month is the next one');
+// Med Supp windows (touch.js): who may change plans around a birthday with no health questions
+{ const win = [{ client: "O'NEIL, PAT", name: "Pat O'Neil", open: true, opens: '2026-03-01', closes: '2026-04-29' }, { client: 'MARCH, JUNE', name: 'June March', open: false, opens: '2026-04-10', closes: '2026-06-08' }];
+  const W = (q, windows) => A.ask(q, { ...BOOK, touch: { ...BOOK.touch, windows } }, { today: T });
+  for (const q of ['who can switch their med supp', 'whose birthday window is open', 'birthday rule', 'med supp windows', 'which clients could switch their medicare supplement', 'guaranteed issue clients']) { const r = W(q, win); eq([r.kind, r.value, r.head, r.view], ['window', 2, '2 clients', 'touch'], q); }
+  const r = W('birthday rule', win); eq([r.line, r.rows.map(x => `${x.l}: ${x.v}`)], ['1 can change their Med Supp now, 1 within 60 days', ["Pat O'Neil: until Apr 29", 'June March: from Apr 10']], 'who, and until or from when');
+  eq([W('birthday rule', win.slice(0, 1)).line, W('birthday rule', win.slice(1)).line, W('birthday rule', []).head], ['Can change their Med Supp now', 'Can change their Med Supp within 60 days', '0 clients'], 'one of a kind, and nobody');
+  for (const q of ['who can change their medicare advantage', 'which clients are in the chargeback window', 'can i change my goal']) ok((W(q, win) || {}).kind !== 'window', `not about that: ${q}`); }
 // typed as people type
 is('How mcuh did I maek this yaer', '$1,186.50', 1186.5);
 is('RESIDAULS FROM ACME, FEBURARY', '$25.50', 25.5);
@@ -199,6 +206,74 @@ for (const q of ['how much did zebra pay me', 'how much tax do i owe', 'how many
 eq(Q('how much did zebra pay me').words, ['zebra'], 'and it says which word it was');
 for (const q of ['', ' ', '?', '...', null, undefined, '<b>', '((((', 'a'.repeat(5000)]) { const x = A.ask(q, BOOK, { today: T }); ok(x === null || x.kind === 'unsure', 'nothing to answer'); }
 eq([A.ask('how much did i make', null), A.ask('how much did i make', {}), A.ask('how much did i make', { series: [] })], [null, null, null], 'no book yet');
+
+// ---- 1b. questions about one page (figures by hand; today is Friday, March 20, 2026) ----
+{
+  const tax = y => (y && y !== 2026 ? null : { year: 2026, total: 1200.4, aside: 24, paid: 150, next: { due: '2026-04-15', amount: 300, catchup: 80, covers: 'Jan–Mar 2026' } });
+  const round2 = v => Math.round(v * 100) / 100, net26 = round2(BOOK.series.filter(s => s.date >= '2026').reduce((s, x) => s + x.net, 0)), money = v => (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const D = Object.assign({}, BOOK, {
+    series: BOOK.series.map(s => ({ ...s, enrollments: s.advances > 0 ? 1 : 0 })),
+    goals: { config: { 2026: { net: 6000 }, 2025: { net: 100 } }, current_year: 2026 },
+    expenses: { config: { 2026: { crm: 120 } } }, costs: { items: [], years: {} },
+    convention: { window: { start: '2026-02-01', end: '2027-01-31' }, personal_points: 90000, combined_points: 200000, points: 90000, level: 1, levels: [{ level: 1, personal: 275000, downline: null }, { level: 2, personal: null, downline: 1000000 }], apps: 10, apps_needed: 25, days_left: 300 },
+    seasons: { list: [{ kind: 'OEP', year: 2026, label: 'OEP 2026', start: '2026-01-01', end: '2026-03-31', apps: 2, commission: 1400, clients: 2, through: '2026-03-11', by_family: [{ family: MA, apps: 1, commission: 400 }, { family: AN, apps: 1, commission: 1000 }] }, { kind: 'AEP', year: 2025, label: 'AEP 2025', start: '2025-10-15', end: '2025-12-07', apps: 9, commission: 500, clients: 7, by_family: [] }] },
+    changes: { default_key: '2026-02', months: [{ key: '2026-02', label: 'Feb 2026', prev_key: '2026-01', prev_label: 'Jan 2026', partial: false, net: 420, prev_net: 1000, delta: -580, parts: [{ key: 'advances', label: 'New business', delta: -600 }, { key: 'residual', label: 'Residual', delta: 20 }, { key: 'bonus', label: 'Bonuses', delta: 0 }] }] },
+    agenda: { items: [{ date: '2026-03-18', task: true, title: 'Late thing' }, { date: '2026-03-20', task: true, title: 'Now thing' }, { date: '2026-03-22', task: true, title: 'Sunday thing' }, { date: '2026-03-20', task: false, title: 'Just a date' }, { date: '2026-04-02', task: true, title: 'April thing' }] },
+    carrier_check: { total: { gap: 70, count: 3 }, carriers: [{ carrier: 'Acme Health', gap: 50, count: 2 }, { carrier: 'Bluebird', gap: 20, count: 1 }] },
+    disputes: { totals: { count: 3, open: 2, open_amount: 45.5, waiting: 1, chase: 1, recovered: 12 } },
+    reviews: { totals: { clients: 10, reviewed: 4, open: 6, per_week: 3, target: { label: 'before OEP closes' } }, clients: [{ client: 'LEE, ANN', status: 'todo', residual_year: 90 }, { client: 'LEE, BO', status: 'reviewed', residual_year: 5 }] },
+    downline: { totals: { net: 900 }, agents: [{ name: 'Ty Test', total: 600, 2026: 100, 2025: 500 }, { name: 'Uma Test', total: 300, 2026: 250, 2025: 50 }] },
+    ready: { plan_year: 2027, ready_by: '2026-10-01', status_label: { late: 'Past due', done: 'Done' }, ahip: { status: 'done', done: '2026-06-24' }, carriers: [{ carrier: 'Acme Health', status: 'done', done: '2026-07-01' }, { carrier: 'Bluebird', status: 'late' }], dated: [{ kind: 'license', name: 'Colorado license', expires: '2026-09-30' }, { kind: 'eo', name: 'E&O insurance', expires: '2026-05-01' }], totals: { carriers: 2, certified: 1, skipped: 0 } },
+    review: { gaps: [{ after: '2025-12-10', before: '2026-01-14', days: 35 }] },
+    scorecard: { carriers: [{ carrier: 'Acme Health', avg_advance: 350, residual_year: 300, active: 1, lost: 1, marks: { stay: { value: '50%', text: '1 of 2 policies still paying.' } } }] },
+    lapses: { ...BOOK.lapses, totals: { persist_12: 88, persist_12_n: 25, persist_3: 97 } }, value: { ...BOOK.value, avg_residual_per_policy: 273, inforce_policies: 2 },
+  });
+  const ask = q => A.ask(q, D, { today: T, now: '12:00', tax, headline: m => ({ facts: ['no new apps'] }) });
+  const an = (q, kind, head, value) => { const r = ask(q) || {}; eq([r.kind, r.head], [kind, head], q); if (value !== undefined) eq(r.value, value, q + ' (value)'); return r; };
+  const togo = round2(6000 - net26);
+  for (const q of ['how far am i from my goal', 'how close am i to my goal', 'how much more do i need to reach my goal', 'how much do i need to hit my goal']) an(q, 'goal', money(togo) + ' to go', togo);
+  an('what is my goal', 'goal', '$6,000.00', 6000); an('am i on track for my goal', 'goal', 'Not at this pace', -1000); an('did i hit my goal in 2025', 'goal', 'Goal met');
+  an('what is my goal for 2024', 'goal', 'No goal set'); eq(row(an('what is my goal this year', 'goal', '$6,000.00'), 'Heading for'), 'About $5,000', 'the same figure Goals heads for');
+  an('how much tax do i owe', 'tax', 'About $1,200'); an('how much should i set aside for taxes', 'tax', '24%', 24); an('when is my next tax payment due', 'tax', 'Apr 15, 2026', '2026-04-15'); an('how much did i pay in taxes this year', 'tax', '$150.00', 150);
+  ok(/\$80\.00 in it from earlier ones/.test(ask('when is my next tax payment').note), 'and what is left over from earlier payments');
+  eq((ask('how much tax did i owe in 2024') || {}).kind, 'unsure', 'only the year Taxes shows');
+  an('how many points do i have', 'trip', '90,000 points', 90000); an('do i qualify for the convention trip', 'trip', '185,000 points to go', 185000); an('how close am i to the trip', 'trip', '185,000 points to go');
+  { const V = { ...D, convention: { ...D.convention, level: 2 } }; eq(A.ask('do i qualify for the trip', V, { today: T }).value, 800000, 'a level that goes by the downline counts both'); }
+  an('when does aep start', 'seasondates', 'Oct 15, 2026', '2026-10-15'); an('how many days until aep', 'seasondates', '209 days', 209); an('when does medicare enrollment open', 'seasondates', 'Oct 15, 2026'); an('when does oep end', 'seasondates', 'Open now', '2026-03-31'); an('when is aep 2025', 'seasondates', 'Oct 15 to Dec 7, 2025');
+  eq(A.ask('when is aep', D, { today: '2026-12-28' }).head, 'Oct 15, 2027', 'the next one once this one is over'); eq(A.ask('when does oep start', D, { today: '2026-12-28' }).line, 'Medicare Advantage open enrollment (OEP) opens in 4 days', 'and OEP');
+  an('how many policies did i write last aep', 'season', '9 policies', 9); an('how much did i make this oep', 'season', '$1,400.00', 1400); an('how many clients did i sign up in oep', 'season', '2 clients'); an('how much did i make in aep 2024', 'season', 'Nothing yet');
+  for (const q of ['what changed last month', 'why am i down', 'why was february lower than january', 'why did my pay drop']) { const r = an(q, 'why', 'Down $580.00', -580); eq(r.rows.map(x => x.v), ['-$600.00', '+$20.00'], 'what moved it'); ok(/no new apps/.test(r.line), 'in the words Home uses'); }
+  eq((ask('why was february lower than december') || {}).kind, 'unsure', 'only a month against the one before it');
+  eq(an('what is due today', 'todo', '2 things', 2).rows.map(x => x.l), ['Now thing', 'Late thing'], 'today first, then what is left'); an('what do i have to do this week', 'todo', '3 things', 3); an('what do i need to do tomorrow', 'todo', 'Nothing', 0); an('what is due next month', 'todo', '1 thing', 1);
+  an('how much am i owed', 'owed', '$70.00', 70); an('how much am i owed by bluebird', 'owed', '$20.00', 20); an('do i have any open disputes', 'disputes', '2 open disputes', 2);
+  an('how many reviews are left', 'reviews', '6 clients', 6); an('how many reviews have i done', 'reviews', '4 reviews', 4); eq(an('who needs a review', 'reviews', '6 clients').rows.map(x => x.client), ['LEE, ANN'], 'only who is left');
+  an('how much profit did i make', 'profit', money(round2(net26 - 120)), round2(net26 - 120)); an('what is my net after expenses', 'profit', money(round2(net26 - 120)));
+  an('how much did my downline make me', 'downline', '$350.00', 350); an('how much override did i earn last year', 'downline', '$550.00', 550); an('who is the best agent in my downline', 'downline', 'Uma Test', 250); an('how many people are in my downline', 'downline', '2 agents', 2);
+  an('do i need to do ahip', 'ready', 'Done, Jun 24, 2026'); an('am i certified with bluebird', 'ready', 'Not marked done'); an('am i certified with acme', 'ready', 'Yes'); an('when does my license expire', 'ready', 'Sep 30, 2026', '2026-09-30'); an('when does my e&o expire', 'ready', 'May 1, 2026');
+  an('am i missing any statements', 'gaps', '1 gap', 1); an('who has only one policy', 'single', '2 clients', 2); an('who has just one policy', 'single', '2 clients');
+  an('how long do clients stay', 'retain', '88%', 88); an('what is my retention with acme', 'retain', '50%'); an('how much is my average policy worth', 'avgpolicy', '$273.00', 273); an('how much does acme pay per policy', 'perpolicy', '$350.00', 350);
+  an('how many people pay me residual', 'clients', '2 clients', 2); an('how many carriers do i have', 'carriers', '2 carriers', 2);
+  { const s26 = D.series.filter(s => s.date >= '2026'), a = s26.reduce((s, x) => s + x.advances, 0), r = s26.reduce((s, x) => s + x.residual, 0), k = s26.reduce((s, x) => s + x.enrollments, 0);
+    an('what percent of my income is residual', 'part', Math.round(100 * r / (a + r)) + '%'); an('how much of my income is residual', 'part', Math.round(100 * r / (a + r)) + '%'); an('average commission per app', 'perapp', money(round2(a / k)), round2(a / k)); }
+  eq(A.examples(D).slice(2, 5), ['Am I on track for my goal?', 'What changed last month?', 'What is due today?'], 'offered to try, once there is something to say'); for (const q of A.examples(D)) ok(ask(q).kind !== 'unsure', 'an example works: ' + q);
+  // the same things asked in other words
+  { const r = an('compare this march and last month', 'versus', ask('march vs february').head); ok(r.rows.length === 3, 'month against month'); }
+  an('did i make more this march than last march', 'none', 'Nothing to compare');   // a year apart, and the statements start in November
+  { const w = q => ask(q); eq([w('what sells best').kind, w('what do i sell the most of').view], ['top', 'products'], 'what sells best is a product'); }
+  an('who are my newest clients', 'newest', 'Ann Lee'); an('when was my last sale', 'newest', 'Feb 11, 2026', '2026-02-11'); an('who was my last chargeback', 'newest', 'Ann Lee', '2026-03-04');
+  an('who has medicare advantage but no annuity', 'without', '0 clients', 0); an('who has med supp but no dental', 'without', '1 client', 1); eq(ask('who has med supp but no dental').rows[0].client, "O'NEIL, PAT", 'who that is');
+  an('which clients have only medicare advantage', 'onlythis', '1 client', 1); an('who has more than one policy', 'multi', '0 clients', 0); an('how much of my book is med supp', 'share', '50%', 50);
+  an('what is my monthly residual', 'monthly', '$45.50', 45.5); an('what is my average residual per client', 'avgclient', '$273.00', 273); an('what was my first statement', 'first', 'Nov 5, 2025', '2025-11-05'); an('when did i start', 'first', 'Nov 5, 2025');
+  an('why did not bluebird pay me', 'whynot', 'It is late'); an("why didn't acme pay me", 'whynot', 'It is not late'); an('who needs a call this week', 'call', '1 follow-up', 1);
+  an('how much will i make in may', 'expect', 'About $46'); an('what will i end the year at', 'project', 'About $5,000', 5000); an('how much did i bring home in february', 'money', money(BOOK.series.filter(s => s.date.startsWith('2026-02')).reduce((s, x) => s + x.net, 0)));
+  an('does june march have dental', 'has', 'No', 0); an('does june march have medicare advantage', 'has', 'Yes', 1);
+  { const F = A.ask('what should i focus on', { ...D, insights: { focus: [{ title: 'Keep clients', body: 'Because.' }, { title: 'Write more', body: 'Also.' }] } }, { today: T }); eq([F.kind, F.head, F.line, F.rows.length], ['focus', 'Keep clients', 'Because.', 1], 'what Insights puts first'); }
+  // sold before the first statement, still paying: with the rest where policies are counted, by carrier and line too
+  { const before = { ...D, policies: D.policies.concat({ client: 'OLD, OLA', carrier: 'Bluebird', type: MS, total: 40, before: true }) }, B = q => A.ask(q, before, { today: T }).value; eq([ask('how many active policies do i have').value, B('how many active policies do i have'), B('how many active policies with bluebird'), B('how many active policies with acme'), B('how many policies did i write this year')], [2, 3, 2, 1, ask('how many policies did i write this year').value], 'in force, but not written here'); }
+  // a client called that is still found, and a cost is still a cost
+  { const named = { ...D, clients: { list: BOOK.clients.list.concat({ client: 'GOAL, TAX', policies: 1, advances: 5, residual: 0, chargebacks: 0, net: 5, detail: [], history: [] }) } }; eq(A.ask('how much has tax goal paid me', named, { today: T }).client, 'GOAL, TAX', 'a name first'); }
+  eq(ask('tell me about june march').client, 'MARCH, JUNE', 'about one client');
+}
 
 // periods, on their own
 const P = (q, last) => A.periods(q, T, last).map(p => [p.from, p.to]);
@@ -264,7 +339,7 @@ const views = new Set([...html.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]))
 const link = v => ({ getAttribute: () => v, querySelector: () => ({ textContent: v }) });
 const cmds = [...html.matchAll(/<a data-view="([^"]+)"[^>]*>[\s\S]*?class="lbl">([^<]*)</g)].map(m => ({ type: 'view', view: m[1], label: m[2], ic: '' })).concat([...js.matchAll(/type:'action',label:'([^']+)'/g)].map(m => ({ type: 'action', label: m[1], ic: '' })));
 ok(cmds.length > 50, 'the pages and actions Search lists');
-const page = (data, today) => new Function('DATA', 'window', 'AskBook', 'document', 'isoToday', 'esc', 'cmdkCommands', 'recentClients', `${block}\nconst titleize=esc,fmt=String,srchDate=x=>x,cliState=()=>({k:'',t:''}),cmdkOpenClient=()=>{},gotoView=()=>{},$=()=>null,tcData=()=>DATA.touch||{};let _srchIdx=null,_srchFor=null;
+const page = (data, today) => new Function('DATA', 'window', 'AskBook', 'document', 'isoToday', 'esc', 'cmdkCommands', 'recentClients', `${block}\nconst estNextDue=()=>null,chgHeadline=()=>null,taxSaved=()=>({}),taxDefaults=()=>({income:0,expenses:0}),taxInputs=()=>({}),calcTax=()=>({total:0,netProfit:0}),yeYears=()=>[],titleize=esc,fmt=String,srchDate=x=>x,cliState=()=>({k:'',t:''}),cmdkOpenClient=()=>{},gotoView=()=>{},$=()=>null,tcData=()=>DATA.touch||{};let _srchIdx=null,_srchFor=null;
 ${(js.match(/^function polKey\([^\n]*\n/m) || [''])[0]}${/^function cliKey\(/m.test(js) ? fn('cliKey') + '\n' : ''}${['srchWords', 'srchBest', 'srchLabel', 'telDigits', 'tcPhoneFmt'].map(f => js.match(new RegExp(`function ${f}\\([^\\n]*\\n`))[0]).join('')}${['srchDist', 'srchWord', 'srchIndex', 'clientSearch', 'telMatches', 'telItems', 'cmdkResults', 'cmdkRowHtml'].map(fn).join('\n')}\n${js.match(/function cmdkClientItem\([^\n]*\n/)[0]}
 return { cmdkResults, cmdkRowHtml, askWhere, askMiss };`)(data, { AskBook: A }, A, { querySelector: s => { const v = (/data-view="([^"]+)"/.exec(s) || [])[1]; return views.has(v) ? link(v) : null; } }, () => today, x => String(x == null ? '' : x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), () => cmds, () => []);
 const U = page(S, day);

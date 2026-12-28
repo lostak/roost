@@ -114,8 +114,9 @@ async function waitUp() {
     ok(sheet.includes('P-1') && !sheet.includes('P-2'), "a client's workbook has their policies only");
     const readme = z['README.txt'] && z['README.txt'].toString('utf8');
     ok(readme && /3 client folder\(s\), 3 policies, from 2 statement\(s\)/.test(readme), 'the README counts what is inside');
-    ok(/Statements folder on the computer running Roost/.test(readme), 'and says where the PDFs are');
-    ok(!names.some(x => /\.pdf$/i.test(x)), 'no statement PDFs are copied in (they stay in your Statements folder)');
+    eq(names.filter(x => /\.pdf$/i.test(x)), ['Statements/2026/Statement 2026-03-06.pdf', 'Statements/2026/Statement 2026-03-13.pdf'], 'the statement PDFs, by year'); eq(z['Statements/2026/Statement 2026-03-06.pdf'].toString(), '%PDF-1.4 synthetic', 'as they are');
+    ok(/Statements\/<year>/.test(readme) && /Review page, "Keep a copy, or bring one back"/.test(readme), 'and the README says what is in it and how to bring it back');
+    { const b = JSON.parse(z['Backup/settings.json']); eq([b.app, Object.keys(b.settings.costs.items).length], ['Roost', 2], 'what was typed in is there too'); }
     const pics = names.filter(x => x.startsWith('Receipts/')); eq(pics.map(x => /^Receipts\/2026\/2026-03-04 Lunch \$24\.50\.jpg$/.test(x)), [true], 'the receipt that is here, named by day, cost and amount: ' + pics); ok(z[pics[0]].equals(photo), 'the very same photo');
     ok(/Receipts\/<year>/.test(readme), 'and the README says so');
     const xl = await get('/api/export');

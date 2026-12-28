@@ -158,7 +158,7 @@ const VIEW = grab(/<section class="view" id="view-lists">[\s\S]*?<\/section>/);
 ok(JSB.length > 8000 && css('call lists').length > 2000 && VIEW.length > 1000, 'the page has its block, styles and view');
 ok(!/ on(click|input|change|submit)=/.test(JSB + VIEW) && !/ style="/.test(JSB + VIEW) && !/(?:confirm|alert|prompt)\(/.test(JSB), 'no inline handlers or styles, no pop-up boxes');
 ok(/422\.2264 and 423\.2264/.test(VIEW) && /has to ask for the call first/.test(VIEW) && /Not legal advice/.test(VIEW), 'the Medicare calling rule is on the page');
-ok(/\/api\/lists/.test(rd('server.js')) && /\/lists\.js/.test(rd('server.js')) && /<script src="\/?lists\.js"><\/script>/.test(rd('index.html')) && /<a data-view="lists"/.test(rd('index.html')) && /<div id="cliLs">/.test(rd('index.html')) && /gotoView\('lists'\)\}/.test(PAGE), 'the server, the menu, the client page and Search have it');
+ok(/\/api\/lists/.test(rd('server.js')) && /\/lists\.js/.test(rd('server.js')) && /<script src="\/?lists\.js"><\/script>/.test(rd('index.html')) && /<a data-view="lists"/.test(rd('index.html')) && /<div id="cliLs">/.test(rd('index.html')) && /\n  lists:\['/.test(PAGE), 'the server, the menu, the client page and Search have it');
 if (has('mobile/build.js')) ok(/'lists\.js'/.test(rd('mobile/build.js')) && /lists: __req\('lists\.js'\)/.test(rd('mobile/build.js')) && /lists\.js inline/.test(rd('mobile/build.js')) && /'\/api\/lists'/.test(rd('mobile/mobile-runtime.js')) && /"lists\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone and Windows apps have it');
 
 (async () => {

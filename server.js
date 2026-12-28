@@ -48,6 +48,8 @@ const prospects = require('./prospects.js');
 const todos = require('./todos.js');
 const soa = require('./soa.js');
 const costs = require('./costs.js');
+const aside = require('./aside.js');
+const bringback = require('./bringback.js');
 const receipts = require('./receipts.js');
 const newclients = require('./newclients.js');
 const lists = require('./lists.js');
@@ -227,6 +229,15 @@ function yearFolders() {
 }
 
 const WHOLE_FOLDER = '(the whole folder)';   // a year folder that couldn't be opened, in the unread list
+// Every statement PDF as it lies in the year folders, for the export ZIP. One that can't be opened is left out.
+function statementPdfs() {
+  const out = [];
+  for (const folder of yearFolders()) {
+    let files = []; try { files = fs.readdirSync(folder).filter(f => f.toLowerCase().endsWith('.pdf')).sort(); } catch { continue; }
+    for (const f of files) try { out.push({ name: `Statements/${path.basename(folder)}/${f}`, data: fs.readFileSync(path.join(folder, f)) }); } catch {}
+  }
+  return out;
+}
 function loadStatements() {
   const records = [];
   const skipped = [];
@@ -283,10 +294,10 @@ function loadStatements() {
 
 // ---- Export ZIP (same layout as HiStak's /api/export/zip) ----
 // One file to keep or hand to a bookkeeper: the full workbook, then Clients/<name>/<name>.xlsx for every client
-// (their policies, new business, residual, chargebacks, net, residual-active status) and a README. Pure (no
-// file system), so Roost Mobile / Android build the same ZIP in the browser. Roost keeps your statement PDFs in
-// your own Statements folder, so they aren't copied in (HiStak adds them because it stores them for you).
-function buildExportZip(records, cfg, stamp, photosOf) {   // photosOf(costs): the photos of receipts this device has
+// (their policies, new business, residual, chargebacks, net, residual-active status), the statement PDFs, the photos of
+// receipts, what was typed in (bringback.js: the Review page brings all of it back) and a README. Pure (no file system),
+// so Roost Mobile / Android build the same ZIP in the browser; a phone has no PDFs and puts in what it read from them.
+function buildExportZip(records, cfg, stamp, photosOf, pdfs) {   // photosOf(costs): the photos of receipts this device has; pdfs: [{ name, data }]
   if (!stamp) { const d = new Date(); stamp = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }   // the day here, not in UTC
   const summary = buildSummary(records, cfg), entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(summary) }];
   const clients = buildClientSummaries(prepareRecords(records, cfg));
@@ -299,14 +310,19 @@ function buildExportZip(records, cfg, stamp, photosOf) {   // photosOf(costs): t
     clientCount++; policyCount += Object.keys(policies).length;
   }
   const photos = photosOf ? photosOf(summary.costs) : []; entries.push(...photos);
+  if (pdfs) entries.push(...pdfs); else entries.push({ name: bringback.RECORDS, data: JSON.stringify({ records }) });
+  entries.push({ name: bringback.NAME, data: JSON.stringify(bringback.pack(cfg, 'Roost', stamp)) });
   entries.push({ name: 'README.txt', data:
     `Roost export - ${stamp}\r\n\r\n` +
     `commissions-${stamp}.xlsx    Full workbook (yearly, statements, carriers, policies)\r\n` +
     `Clients/<name>/<name>.xlsx   One workbook per client: their policies, new business,\r\n` +
     `                             residual, chargebacks, net, and residual-active status.\r\n` +
-    (photos.length ? `Receipts/<year>/*.jpg        Your photos of receipts, named by day, cost and amount.\r\n` : '') + '\r\n' +
+    (pdfs ? `Statements/<year>/*.pdf      Your statement PDFs.\r\n` : '') +
+    (photos.length ? `Receipts/<year>/*.jpg        Your photos of receipts, named by day, cost and amount.\r\n` : '') +
+    `Backup/                      What you typed in: to-dos, prospects, goals, costs and the rest.\r\n\r\n` +
     `${clientCount} client folder(s), ${policyCount} policies, from ${records.length} statement(s).\r\n` +
-    `Your statement PDFs stay in the Statements folder on the computer running Roost. Contains client names - store it securely.\r\n` });
+    `To bring it all back: Roost, Review page, "Keep a copy, or bring one back". ` +
+    (pdfs ? '' : `Your statement PDFs stay in the Statements folder on the computer running Roost. `) + `Contains client names - store it securely.\r\n` });
   return { zip: buildZip(entries), clients: clientCount, policies: policyCount };
 }
 
@@ -491,7 +507,7 @@ function fileStatement(buf, origName) {
     const existing = fs.readdirSync(dir).filter(n => n.startsWith(base) && n.toLowerCase().endsWith('.pdf'));
     for (const n of existing) if (sameBytes(path.join(dir, n)))
       return say(200, { status: 'duplicate', name: origName, filed: n, year: Y,
-        message: `Already filed as ${Y}/${n}` });
+        message: aside.holds(loadConfig(), rec) ? 'You took this statement out. Put it back on the Review page.' : `Already filed as ${Y}/${n}` });
 
     // File as "M-D-YY - Agent Name.pdf" so every statement shows whose book it is (and the
     // personal vs. LLC statement of a pair stay distinct). Falls back to "M-D-YY.pdf" only
@@ -772,6 +788,42 @@ function handleContact(req, res) {
         message: 'Saved on this computer. Roost isn’t set up to send it from here, so email it or copy it below.' });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
+// Takes a statement out of every figure, or puts it back (aside.js). The PDF is not touched.
+function handleSetAside(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), list = aside.change(loadStatements(), cfg, o);
+      if (!list) return sendJson(res, 404, { status: 'error', message: 'That statement isn’t on file any more. Refresh and try again.' });
+      cfg.set_aside = list;
+      saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', set_aside: list.length });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
+// What was typed in, brought back from an export ZIP (bringback.js). The page opens the ZIP and uploads its statements
+// itself; only the settings come here. Answers with what was there before, which is what Undo sends back.
+function handleBringBack(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 8e6) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig();
+      const a = bringback.answer(cfg, o, 'Roost', fileDay(), c => buildSummary(loadStatements(), c));
+      if (!o.look) saveConfig(cfg);
+      return sendJson(res, 200, a);
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: e && e.plain ? e.message : 'That copy can\u2019t be read.' });
     }
   });
 }
@@ -1518,6 +1570,12 @@ const server = http.createServer((req, res) => {
     if (url === '/api/dismiss-gap' && req.method === 'POST') {
       return handleDismissGap(req, res);
     }
+    if (url === '/api/set-aside' && req.method === 'POST') {
+      return handleSetAside(req, res);
+    }
+    if (url === '/api/bring-back' && req.method === 'POST') {
+      return handleBringBack(req, res);
+    }
     if (url === '/api/ai-key' && req.method === 'POST') {
       return handleAiKey(req, res);
     }
@@ -1674,7 +1732,7 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/export/zip') {
       const stamp = fileDay();
-      const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp, C => costs.receiptEntries(C, todos.plainName, receiptBox().load));
+      const { zip } = buildExportZip(loadStatements(), loadConfig(), stamp, C => costs.receiptEntries(C, todos.plainName, receiptBox().load), statementPdfs());
       res.writeHead(200, { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="roost-export-${stamp}.zip"` });
       return res.end(zip);
     }

@@ -177,7 +177,7 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
   // The plan: the Taxes engine, annualized income, what's paid (the account keeps {q1: {amount, at}}).
   const M = new Function('fmt0', 'fmtDate', 'DATA', 'localStorage', [app.match(/\/\/ =+ TAX FIGURES =+\n[\s\S]*?\/\/ =+ TAX FIGURES end =+/)[0], app.match(/const YE_TOL=\d+;/)[0],
     app.match(/const EST_COVERS=\[[^\]]*\];/)[0], "const APP_TAG='roost';", one('keptName'), one('keptText'), one('kept'), fnSrc('taxSaved'), fnSrc('taxInputs'), fnSrc('estTaxOn'),
-    fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estNextHtml')].join('\n')
+    fnSrc('loadEstPaid'), fnSrc('estPlan'), fnSrc('estPayHow'), fnSrc('estNextHtml')].join('\n')
     + '; return { calcTax, taxInputs, estTaxOn, loadEstPaid, estPlan, estNextHtml };')(fmt0, d => d,
     { tax: { config: { status: 'single', stateRate: 5, est_paid: { 2026: { 1: 100 }, 2025: { 4: 900 } } } } },
     { getItem: k => (k === 'roost.kept.EstPaid' ? JSON.stringify({ 2026: { 3: 250.5 } }) : null) });
@@ -207,6 +207,12 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
   ok(P6.rows.slice(1).every(r => r.st === 'ahead' && r.suggested === null), 'ahead: nothing to pay yet');
   const line = M.estNextHtml(P6, { last: '2026-02-11' }, '2026-02-15');
   ok(/Pay <b>\$[\d,]+<\/b> by <b>2026-04-15<\/b>/.test(line) && /in 59 days/.test(line) && /statements through 2026-02-11/.test(line), 'the next-due line: pay $X by <date>, how soon, how firm');
+  // how to pay it: the two amounts add up to the one above, with the IRS's own words and the year the money is for
+  const cash = s => Number(s.replace(/[$,]/g, '')), big = cash(/Pay <b>(\$[\d,]+)</.exec(line)[1]), parts = [/<b>(\$[\d,]+) to the IRS\./, /<b>(\$[\d,]+) to your state</].map(x => cash(x.exec(line)[1]));
+  ok(parts[0] > parts[1] && parts[1] > 0 && Math.abs(parts[0] + parts[1] - big) <= 1, 'federal and state add up to the payment');
+  ok(/Pick <b>Estimated tax<\/b>, then <b>1040-ES<\/b>, then the year <b>2026<\/b>\.</.test(line) && line.includes('href="https://directpay.irs.gov/directpay/payment" target="_blank" rel="noopener"') && !/ open>/.test(line), 'what to pick on Direct Pay, closed until asked for');
+  const last = { next: { left: 900, fed: 900, suggested: 900, due: '2027-01-15', label: '4th payment', covers: 'Sep to Dec', st: 'due' }, year: 2026, rows: [] }, jan = M.estNextHtml(last, null, '2026-12-28', true);
+  ok(/the year <b>2026<\/b> \(not 2027: in January the IRS takes both\)/.test(jan) && !/to your state/.test(jan) && / open>/.test(jan), 'the January payment is for the year before; no state line without state tax; it stays open');
 }
 
 // ---- wiring: the view, the Taxes card, the profile, phones, printing ----

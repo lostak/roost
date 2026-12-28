@@ -393,7 +393,7 @@ table.chk-t td.gap small .cw-by{display:block}
 @media(min-width:641px){table.cw-lines th,table.cw-lines td,table.cw-car th,table.cw-car td{text-align:left;vertical-align:top}
   table.cw-lines th.num,table.cw-lines td.num,table.cw-car th.num,table.cw-car td.num{text-align:right}}
 @media(max-width:640px){
-  #cwTable td.gap small{max-width:132px;margin-left:auto;text-align:right}
+  #cwTable td.gap small{width:max-content;max-width:46vw;margin-left:auto;text-align:right}
   #cwKpis{grid-template-columns:1fr 1fr;gap:10px}
   #cwKpis .card{padding:14px}
   #cwKpis .kpi .val{font-size:22px}
@@ -401,6 +401,7 @@ table.chk-t td.gap small .cw-by{display:block}
   #cwKind button{flex:1 1 auto;padding:8px 6px}
   .cw-row{grid-template-columns:62px minmax(0,1fr) 100px;gap:8px}
   .cw-row .cw-v small{white-space:nowrap}
+  @supports (grid-template-columns:subgrid){#cwSched#cwSched{display:grid;grid-template-columns:minmax(62px,max-content) minmax(0,1fr) minmax(100px,max-content);column-gap:8px} .cw-row{grid-column:1/-1;grid-template-columns:subgrid}}
   table.cw-lines td.cw-rule,table.cw-lines td.cw-rec{min-width:0;max-width:none}
 }
 /* Pay calendar: when each carrier pays residual, what's in this month, what's still to come */
@@ -502,7 +503,7 @@ table.sw-car td small{display:block;color:var(--on-surface-var);font-size:11.5px
   #swYear button{flex:1 1 auto;padding:8px 6px}
   #swKind{flex-basis:100%;display:flex}
   #swKind button{flex:1 1 auto;padding:8px 6px}
-  #swTable td.gap small{max-width:140px;margin-left:auto;text-align:right}
+  #swTable td.gap small{width:max-content;max-width:46vw;margin-left:auto;text-align:right}
 }
 /* Carrier disputes: what you've raised with a carrier, chased, and recovered (disputes.js) */
 #dpShow .chk-n{display:inline-block;min-width:18px;margin-left:4px;padding:0 6px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-2);color:var(--on-surface-var)}
@@ -1100,6 +1101,7 @@ body.cm-on{overflow:hidden}
 .cm-dial{display:flex;gap:8px;margin-top:4px}
 .cm-dial .btn{flex:1;min-height:52px;justify-content:center;font-size:16px;font-weight:700;text-decoration:none}
 .cm-dial .cm-txt{flex:0 0 32%}
+.cm-dial .cm-call span span{white-space:nowrap}
 .cm-dial .cm-call,.cm-dial .cm-txt{display:none}
 .cm-num{flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;background:var(--surface-2)}
 .cm-num span{font-size:12.5px;color:var(--on-surface-var)}
@@ -1213,7 +1215,7 @@ body.ys-on{overflow:hidden}
 .td-bg{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .td-card{width:min(480px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;background:var(--surface,var(--bg));color:var(--on-surface);box-shadow:0 18px 60px rgba(0,0,0,.35)}
 .td-top{display:flex;align-items:center;gap:10px}
-.td-top h3{flex:1;min-width:0;margin:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-top h3{flex:1;min-width:0;margin:0;font-size:17px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .td-close{min-width:44px;min-height:44px;justify-content:center;padding:0}
 .td-in{width:100%;box-sizing:border-box;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--outline-var);background:var(--surface-2,transparent);color:inherit;font:inherit;font-size:16.5px}
 .td-in:focus{outline:none;border-color:var(--primary)}
@@ -1227,8 +1229,9 @@ body.ys-on{overflow:hidden}
 .td-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .td-days .btn{justify-content:center;white-space:nowrap}
 .td-days .btn.on{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
-.td-more{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,.95fr);gap:8px}
-.td-more label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px;color:var(--on-surface-var)}
+.td-more{display:flex;flex-wrap:wrap;gap:8px}   /* three side by side; with the phone's text large, as many as show whole */
+.td-more label{display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-width:max-content;font-size:12.5px;color:var(--on-surface-var)}
+.td-more select{field-sizing:content}
 .td-more input,.td-more select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 7px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2,transparent);color:var(--on-surface);font:inherit;font-size:13.5px;letter-spacing:-.01em}
 .td-err{margin:0;font-size:13.5px;color:var(--neg)}
 .td-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
@@ -1277,10 +1280,10 @@ body.ys-on{overflow:hidden}
 .mt-acts .btn{min-height:48px;justify-content:center;text-align:center;padding:6px 10px}
 .mt-acts .wide{grid-column:1/-1}
 .mt-q{margin:0;font-weight:650}
-.mt-times{list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
-.mt-times li{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-top:1px solid var(--outline-var)}
+.mt-times{display:grid;grid-auto-rows:1fr;list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
+.mt-times li{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 14px;border-top:1px solid var(--outline-var)}
 .mt-times li:first-child{border-top:0}
-.mt-times b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.mt-times b{flex:1;min-width:0;font-size:15px}
 .mt-times .btn{flex:0 0 auto;min-height:44px}
 .mt-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;grid-column:1/-1}
 .mt-days .btn{min-height:44px;padding:0;justify-content:center}
@@ -1384,7 +1387,7 @@ p.hint.cms-foot{margin-top:12px}
 .cms-note ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
 .cms-note li b{font-weight:650;font-size:13.5px}
 .cms-note li small{display:block;margin-top:2px;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
-@media(max-width:640px){.cms-list{grid-template-columns:minmax(0,1fr)}.cms-part{grid-template-columns:86px minmax(0,1fr) 44px 38px}}
+@media(max-width:640px){.cms-list{grid-template-columns:minmax(0,1fr)}.cms-part{grid-template-columns:minmax(86px,max-content) minmax(max-content,1fr) minmax(0,44px) minmax(38px,max-content)}}
 /* ==== most cms allows: end ==== */
 /* ==== new clients: begin (newclients.js; the same in Roost and HiStak) ==== */
 .nc-list{list-style:none;margin:0;padding:0}
@@ -2053,6 +2056,7 @@ table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
 .ref-cl h3{margin:0 0 8px}
 .ref-cl-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;font-size:14px;border-bottom:1px solid var(--outline-var)}
 .ref-cl-row:last-child{border-bottom:none}
+.ref-cl-row>span:has(>.ref-cli){line-height:28px} .ref-cl-row>span>.ref-cli{padding:0;margin:0}   /* two lines of names: each has its own 28 px to tap */
 .ref-cl-k{flex:0 0 96px;color:var(--on-surface-var);font-size:12.5px;font-weight:600}
 .ref-cl-acts{margin-left:auto;display:flex;gap:10px}
 /* Home: referrals & households worth a call */
@@ -2177,6 +2181,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 #ye1099Card,#yeCpaCard,#yeDpCard{margin-bottom:24px}
 /* Year-end: what carrier disputes brought in during the year, and what was still open at its end */
 #yeDpTable{margin-top:2px}
+@media (max-width:480px){#yeDpTable :is(th,td){padding-left:6px;padding-right:6px} #yeDpTable th{white-space:normal}}
 #yeDpTable td small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px}
 .ye-dp-note{margin:14px 0 0}
 .ye-dp-go{margin:12px 0 0;font-size:13.5px}
@@ -2195,6 +2200,12 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .est-big b{font-variant-numeric:tabular-nums}
 .est-when{font-size:12.5px;font-weight:600;color:var(--primary)}
 .est-next small{display:block;color:var(--on-surface-var);font-size:12.5px;margin-top:4px}
+.est-how{margin-top:8px;font-size:13px}
+.est-how summary{cursor:pointer;font-weight:600;color:var(--accent-ink);padding:5px 0;width:max-content}
+.est-how ol{margin:4px 0 0;padding-left:20px}
+.est-how li{margin:0 0 6px}
+.est-how a{color:var(--accent-ink);font-weight:600}
+.est-how p{margin:2px 0 0;color:var(--on-surface-var);font-size:12.5px}
 .est-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr) minmax(0,.9fr) 140px minmax(0,1.3fr);gap:6px 16px;align-items:start;padding:11px 2px;border-bottom:1px solid var(--outline-var)}
 .est-row:last-child{border-bottom:none}
 .est-who b{display:block;font-weight:600}
@@ -2232,6 +2243,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .ye-row.ye-hdr{padding:4px 2px 8px;font-size:12.5px;color:var(--on-surface-var);font-weight:500}
 .ye-row.ye-all{border-bottom:none;border-top:2px solid var(--outline-var);margin-top:6px}
 .ye-who b{display:block;font-weight:600}
+.ye-st{white-space:nowrap}
 .ye-who small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
 .ye-in{display:flex;align-items:center;gap:8px}
 .ye-in span{display:none;font-size:12px;color:var(--on-surface-var)}
@@ -2721,6 +2733,36 @@ h2.section{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600}
 .btn.tonal{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--on-surface);box-shadow:none;border:1px solid var(--glass-brd)}
 .btn.ghost{background:transparent;color:var(--on-surface-var);box-shadow:none}
 .banner{border-radius:16px}
+/* ==== your statements: begin (Review; the same in Roost and HiStak) ==== */
+.sa-year{border-top:1px solid var(--outline-var)}
+.sa-year>summary{display:flex;align-items:center;gap:10px;min-height:48px;cursor:pointer;list-style:none;font-size:14px}
+.sa-year>summary::-webkit-details-marker{display:none}
+.sa-year>summary::before{content:"\25B8";width:12px;color:var(--on-surface-var)}
+.sa-year[open]>summary::before{content:"\25BE"}
+.sa-year>summary>span:not(.sa-net){color:var(--on-surface-var);font-size:13px}
+.sa-row{display:flex;align-items:center;gap:12px;height:56px;border-top:1px solid var(--outline-var)}
+.sa-main{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px}
+.sa-file{font-size:12px;color:var(--on-surface-var);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.sa-net{margin-left:auto;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sa-row .btn{flex:none;padding:7px 12px;border:1px solid var(--outline-var)}
+.sa-flag{margin-top:10px} .sa-flag .btn{padding:7px 12px;border:1px solid var(--outline-var)}
+.sa-out{margin-bottom:14px;padding:4px 14px;border-radius:14px;background:color-mix(in srgb,var(--on-surface) 5%,transparent)}
+.sa-h{margin:10px 0;font-size:13px;font-weight:600}
+@media print{.sa-row .btn{display:none}}
+/* ==== your statements: end ==== */
+/* ==== bring back: begin (a copy of everything, and back; the same in Roost and HiStak) ==== */
+.bb-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bb-row .btn{min-height:44px} .bb-row .btn.ghost{border:1px solid var(--outline-var)}
+.ur.bb{display:block;padding:14px;color:var(--on-surface)} .ur.bb.ok,.ur.bb.dup{background:var(--surface-1);border:1px solid var(--outline-var)}
+.bb-h{display:block;font-size:15px;margin-bottom:4px} .ur.bb .hint{margin:6px 0 0}
+.bb-opt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer} .bb-opt+.bb-opt{border-top:1px solid var(--outline-var)}
+.bb-opt input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.bb-opt b,.bb-opt small{display:block;font-size:14px} .bb-opt small{margin-top:3px;font-size:13px;line-height:1.5;color:var(--on-surface-var)}
+.bb-do{margin-top:10px} .bb-do .btn{min-height:44px} .bb-do .btn.ghost{border:1px solid var(--outline-var)}
+.bb-at{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--on-surface-var)}
+.bb-new{margin:14px 0 0;font-size:14px} .bb-new button{background:none;border:0;padding:10px 6px;font:inherit;color:var(--accent-ink);text-decoration:underline;cursor:pointer}
+@media print{#bbCard{display:none}}
+/* ==== bring back: end ==== */
 /* readable, scannable list rows (review + flagged statements) */
 .revlist{display:flex;flex-direction:column;gap:10px}
 .revrow{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;
@@ -3341,6 +3383,10 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .ins-col > div > .ins{margin-bottom:0}
 @media(min-width:641px){.ye-chk:has(> .ye-hdr){grid-template-rows:auto}}
 /* the Search palette: a result with a second line or without, the same height */
+/* A page or an action found by Search: its name, and under it what it does (test/searchwords.test.js). */
+.cmdk-item .cl-main{flex:1}
+.cmdk-item .cl-why{font-size:12px;color:var(--on-surface-var);margin-top:2px}
+@media (max-width:640px){#cmdkList .cl-main:has(.cl-why)+.tag{display:none}}
 #cmdkList .cmdk-item{white-space:nowrap;min-height:58px;box-sizing:border-box}
 #cmdkList .cmdk-item .cl-main{min-width:0;overflow:hidden}
 #cmdkList .cmdk-item :is(.cl-name,.cl-why){display:block;overflow:hidden;text-overflow:ellipsis}
@@ -3350,9 +3396,9 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.mcards > tbody > tr{align-content:start}   /* a card with less in it: the space is under it, not between its lines */
   .view table.mcards td,.view table.chk-t td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   #taxTable td,#monSumTable td{white-space:nowrap}
-  .view table:is(.pq-src,#yeCpaTable){table-layout:fixed}
+  .view table:is(.pq-src,#yeCpaTable){table-layout:fixed;min-width:0}
   .view table#yeCpaTable td:last-child{width:9.5em}
-  .view table.pq-src th{white-space:normal}
+  .view table.pq-src th{white-space:normal} .view table.pq-src th:first-child{width:39%}
   /* a pill is cut with an ellipsis like the text around it, not sliced by the edge of its cell */
   .view table.mcards td > .chip{display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
   /* what a card is for is never cut: each year's rate, what a carrier can take back, both amounts of a rewrite */
@@ -3407,6 +3453,42 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.fit tbody td:nth-child(12){max-width:var(--c12,30em)}
   .view table.fit tbody td:nth-child(13){max-width:var(--c13,30em)}
   .view table.fit tbody td:nth-child(14){max-width:var(--c14,30em)}
+}
+/* bigger text (the phone's own text size): three figures side by side no longer fit, so each card goes two across; figures are never cut */
+@media screen and (max-width:640px){
+  .view table.mcards.c2 tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .view table.mcards.c2 td.mc-title:not(:only-child){grid-column:1/2;white-space:normal}
+  .view table.mcards.c2 td.mc-wide{grid-column:1/-1}
+  .view table.mcards.c2 td:is(.mc-c,.mc-r):not(.mc-2){text-align:left!important}
+  /* a small table that isn't cards: closer cells, headings on two lines, then its words cut (a tap shows them), before a figure is */
+  .view.view table.snug{min-width:0;width:100%} .view.view table.snug :is(th,td){padding-left:4px;padding-right:4px;font-size:13px} .view.view table.snug th{white-space:normal;vertical-align:bottom} .view.view table.snug2 tbody td:first-child{max-width:var(--s1)} #taxTable.snug td:last-child,.view .lp-co.snug2 td.lp-k{white-space:normal} .view.view table.snug3{width:max-content;min-width:100%;table-layout:auto} .view.view table.snug4 :is(th,td,td small){font-size:var(--s4)!important}
+  .rangebar{flex-wrap:wrap} .rangebar .sel.sel{min-width:max-content} .wel-num .rng{white-space:normal} #welNum{display:block}
+  .view table.mcards.c2.c0 td:not(#_){grid-column:1/-1;text-align:left!important;white-space:normal}
+  .view table.mcards.c2.c1 td.mc-title:not(:only-child),.view table.mcards.c2.c1 td.mc-2{grid-column:1/-1;text-align:left!important}
+}
+#fitProbe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font:20px monospace}
+@media screen and (max-width:350px){ .view .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .view .est-row .est-in{grid-column:1/-1} }
+/* bigger phone text: what stood side by side goes under each other once it no longer fits, and nothing pushes the page wider */
+@media screen and (max-width:640px){
+  /* .bl: the phone's words are bigger than usual; .bt: half again as big, or more (fitText) */
+  .bl .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .bl .est-row .est-in{grid-column:1/-1} .bl :is(.t6-months,.pq-months,.tc-months){grid-template-columns:repeat(4,minmax(0,1fr))} .bl .rv-progress{grid-template-columns:minmax(0,1fr)}
+  .bt .hubcard .hc-ic{width:auto} .bt .chg-row{flex-wrap:wrap} .bt .chg-row .who{flex:1 1 min-content} .bt .chg-row .amt{margin-left:auto} .bt .pc-row>.pc-name{grid-column:1/-1} .bt .pc-row>.pc-usual{grid-row:2;grid-column:1/-1;justify-content:flex-start}
+  .bl .view .fu-side:not(#_){display:flex;flex-wrap:wrap} .bl .view .fu-acts.fu-acts:not(#_){flex-wrap:wrap} .bl .fu-side .fu-acts{flex:1 1 100%;justify-content:flex-start} .bt .fu-acts .tc-reach{flex-wrap:wrap}
+  .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row){grid-template-columns:minmax(0,1fr)} .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row)>*{grid-column:1/-1;grid-row:auto}
+  .bt :is(.rv-key,.pq-key,.ap-key,.tc-key,.t6-key){text-align:left;white-space:normal} .bt .kpis .kpi .val{overflow-wrap:normal}
+  .bt .view .rt-yrs.rt-yrs{grid-template-columns:minmax(0,1fr)} .bt .rt-chg{display:block} .bt .rt-chg .rt-arrow{display:inline-block;margin-bottom:4px} .bt .pc-item{grid-template-columns:minmax(0,1fr)} .bt .pc-item>*{text-align:left} .bt .sc-top{flex-wrap:wrap}
+  .bt #agKpis{grid-template-columns:1fr 1fr} .bt .ag-dchip{width:auto;min-width:76px} .bt .ag-dchip i{height:auto;line-height:1.3} .bt .ag-row{height:auto} .bt .ag-go{grid-template-columns:36px minmax(0,1fr);padding-top:8px;padding-bottom:8px} .bt .ag-end{grid-column:2;justify-content:flex-start;margin-top:4px}
+  .bt .ag-txt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal}
+  .bl .cms-row.cms-row{height:auto;gap:8px} .bl .cms-top{flex-wrap:wrap;white-space:normal} .bl .cms-part.cms-part{grid-template-columns:minmax(0,1fr) max-content} .bl .cms-k,.bl .cms-v{grid-column:1/-1} .bl .cms-t{flex-wrap:wrap;white-space:normal}
+  /* and in the boxes that open over a page */
+  .bt .cm-dial{flex-wrap:wrap} .bt .cm-dial .btn.btn{flex:1 1 100%} .bt .mt-times{flex:none} .bt .mt-times li{flex-wrap:wrap;padding:8px 8px 8px 12px} .bt .mt-times b{flex:1 1 100%}
+  .bt .td-days:not([hidden]){display:flex;flex-wrap:wrap} .bt .td-days .btn.btn{flex:1 1 auto} .bt .cmdk-item span:not(#_){white-space:normal}
+  .bt .mt-row{height:auto;flex-wrap:wrap;padding:10px 12px} .bt .mt-row>:first-child{flex:1 1 100%;min-width:0}
+  .bt .view table.mcards td:not(#_){text-align:left!important} .bt .view table.mcards td:not(.mc-title) small{white-space:normal;max-width:none;text-align:left}
+  .bt .kpis .kpi .val.val-long{line-height:1.25}
+  .sw-flow{display:flex;flex-wrap:wrap;justify-content:space-between} .sw-flow>:first-child{flex:1 1 min-content;min-width:0} .sw-flow .sw-amt{margin-left:auto}
+  .rt-chg{flex-wrap:wrap} .rt-chg>div{flex:1 1 min-content;min-width:0}
+  .t6-pq{white-space:normal} .tq-cal .btn{flex:0 1 auto;white-space:normal}
 }
 /* ==== tables fit their card: end ==== */
 /* ==== steady: begin (a save waiting for a connection, steady.js; the same in Roost and HiStak) ==== */
@@ -3477,7 +3559,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
     <div class="dropzone" id="dropzone">
       <div class="dz-icon">&#8613;</div>
       <div class="dz-main">Add statement PDFs</div>
-      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden></label><br>
+      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf,.zip" multiple hidden></label><br>
         each PDF is read and filed into the right year automatically<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
     </div>
     <ul class="upload-results" id="uploadResults"></ul>
@@ -3652,6 +3734,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <p class="hint" style="max-width:52ch;margin:0 auto 22px;font-size:15px">Add your commission-statement PDFs and Roost turns them into a live picture of your book &mdash; income over time, residuals, retention, goals, and taxes. Your files never need a special name.</p>
             <button class="btn" onclick="openUpload()"><span>&#8613;</span> Add your first statement</button>
             <p class="sample-go"><button class="btn ghost" type="button" data-sample="start">Look around with sample numbers</button></p>
+            <p class="bb-new">Used it before? <button type="button" data-bb="pick">Bring back a copy</button></p>
             <p class="hint" style="margin:12px 0 0" data-touch="one PDF, or a whole year of them at once">or drop PDFs into your Statements folder and click Refresh</p>
           </div>
           <div class="feats">
@@ -4261,6 +4344,16 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="card chart-card tablecard" id="reviewListCard" style="margin-bottom:24px">
           <h3>Statements to look at</h3>
           <div id="reviewList"></div>
+        </div>
+        <div class="card chart-card tablecard" id="saCard" style="margin-bottom:24px">
+          <h3>Your statements</h3>
+          <p class="hint">Every statement on file. Added one by mistake, or the same one twice? Take it out and no figure counts it. The PDF stays where it is, and you can put it back any time.</p>
+          <div id="saList"></div>
+        </div>
+        <div class="card chart-card tablecard" id="bbCard" style="margin-bottom:24px">
+          <h3>Keep a copy, or bring one back</h3>
+          <p class="hint">One ZIP holds your statements, your photos of receipts, everything you typed in, and a workbook for each client. Keep it somewhere safe: it has client names in it. On a new computer, or if something goes wrong, bring it back here.</p>
+          <div class="bb-row"><a class="btn tonal" href="/api/export/zip" data-bb="save">Save a copy</a><button class="btn ghost" type="button" data-bb="pick">Bring one back</button></div>
         </div>
         <div class="card chart-card tablecard">
           <h3>Teach Roost your carriers</h3>
@@ -5496,7 +5589,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <div class="rd-head"><h3>Where your clients come from</h3><span class="rd-when" id="pqConvWhen"></span></div>
           <div class="pq-funnel" id="pqFunnel"></div>
           <p class="pq-sub-h">By source</p>
-          <table class="pq-src" id="pqSrcTable"></table>
+          <div class="tablecard"><table class="pq-src" id="pqSrcTable"></table></div>
           <p class="pq-sub-h">By month</p>
           <div class="pq-months" id="pqMonths"></div>
           <p class="pq-legend"><span><i class="pq-sw" aria-hidden="true"></i>came in</span><span><i class="pq-sw w" aria-hidden="true"></i>won</span></p>
@@ -5627,7 +5720,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
       <section class="view" id="view-touch">
         <div class="mon-head">
           <h2 class="section">Keep in touch</h2>
-          <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
+          <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="win" aria-pressed="false" hidden>Med Supp windows</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
           <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
@@ -5689,6 +5782,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <h2 class="section">Clients &amp; households</h2>
         <div class="banner">Your book by person, not by policy. See who's worth the most, who has room for another product (a Medicare client with no dental or hospital plan is an easy conversation), and which clients are likely the same household.</div>
         <div class="kpis kpis-2up" id="cliKpis"></div>
+        <p class="hint" id="cliEarlier" hidden></p>
         <div class="tabletools">
           <input class="searchbox" id="cliSearch" type="search" placeholder="Name, policy #, carrier&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
           <button class="btn ghost" id="cliCsvBtn" onclick="exportTableCsv('cli')" title="Download the clients shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
@@ -5982,7 +6076,8 @@ function perfRow(){
   return '<div class="pptitle pperf">Performance</div><div class="ppseg" role="group" aria-label="Performance">'+[['auto','Auto'],['lite','Lite'],['full','Full']].map(([id,n])=>`<button class="btn ghost${id===c?' sel':''}" aria-pressed="${id===c}" onclick="setPerf('${id}')">${n}</button>`).join('')+'</div><div class="ppwhy">'+s.why+'</div>';
 }
 function setPerf(c){ if(!window.Lite)return; Lite.set(c); const p=$('#palettePop'); if(p&&p.classList.contains('open'))renderPalette(); }
-function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); p.classList.toggle('open'); }
+function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); p.classList.toggle('open');
+  p.style.translate=''; const x=p.getBoundingClientRect().left; if(p.classList.contains('open')&&x<8) p.style.translate=(8-x)+'px 0'; }   // on a phone it starts at the edge, never past it
 document.addEventListener('click',e=>{ const p=$('#palettePop'); if(p&&p.classList.contains('open')&&!e.target.closest('#palettePop')&&!(e.target.closest('button')&&/127912/.test(e.target.closest('button').innerHTML||''))) p.classList.remove('open'); });
 (function(){let a;try{a=localStorage.getItem('roost.accent');}catch(e){} if(a&&a!=='teal')document.body.dataset.accent=a;})();
 (function(){let t;try{t=localStorage.getItem('theme');}catch(e){}
@@ -6369,7 +6464,7 @@ function render(){
   checkUnread();
   coDriveDraw();
   $('#meta').innerHTML=(d.statement_count
-    ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
+    ? `${d.statement_count} statement${d.statement_count===1?'':'s'}${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
     : 'No statements yet')+(d.statement_count?`<br>updated ${whenSaid(d.generated)}`:'');
   const empty=!d.statement_count;
   if($('#firstRun'))$('#firstRun').style.display=empty?'block':'none';
@@ -6743,9 +6838,44 @@ function fitTable(t){
   while(hi-lo>4){ const mid=(lo+hi)>>1; if(to(mid)) lo=mid; else hi=mid; }
   to(lo);
 }
+// On a phone each row is a card with three values across. With the phone's text size turned up a figure can be wider than
+// its third: that table's cards go two across, and their headline value gets a line of its own if it still doesn't fit.
+function fitCards(t){
+  const bt=document.documentElement.classList.contains('bt');
+  if(!matchMedia('(max-width:640px)').matches||!t.offsetWidth){ t.classList.remove('snug','snug2','snug3','snug4'); return; }
+  for(const g of t.querySelectorAll('.sw-tags')){ const h=g.firstElementChild?g.firstElementChild.offsetHeight:0; if(h>16&&g.offsetHeight<h) g.style.maxHeight=h+'px'; }   // one line of tags, however tall their text is
+  if(!t.classList.contains('mcards')){ const b=t.parentElement, over=()=>Math.max(b.scrollWidth-b.clientWidth,...[...t.querySelectorAll('td.num')].slice(0,60).map(c=>c.scrollWidth-c.clientWidth));
+    if(b&&!t.classList.contains('snug')&&over()>1) t.classList.add('snug');
+    const w=b&&t.tBodies[0]&&t.tBodies[0].rows[0]&&t.classList.contains('snug')&&over(); if(w>1){ t.style.setProperty('--s1',Math.max(96,t.tBodies[0].rows[0].cells[0].offsetWidth-w)+'px'); t.classList.add('snug2'); if(over()>1) t.classList.add('snug3'); const cs=getComputedStyle(b), room=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight); for(let s=12.5;s>=6&&(over()>1||bt&&t.offsetWidth>room+1);s-=.5){ t.style.setProperty('--s4',s+'px'); t.classList.add('snug4'); } } return; }
+  if(t._fitAt!==innerWidth){ t._fitAt=innerWidth; t.classList.remove('c2','c1','c0'); }
+  if(bt) t.classList.add('c2','c1');
+  const cut=()=>[...t.rows].slice(0,60).some(r=>[...r.cells].some(c=>c.scrollWidth>c.clientWidth+1&&c.clientWidth>0&&/\d/.test(c.textContent)&&c.textContent.trim().length<18&&!c.classList.contains('mc-title')));
+  if(!t.classList.contains('c2')&&cut()) t.classList.add('c2');
+  if(t.classList.contains('c2')&&!t.classList.contains('c1')&&cut()) t.classList.add('c1');
+  if(t.classList.contains('c1')&&!t.classList.contains('c0')&&cut()) t.classList.add('c0');
+}
+// The same for a tile's figure ("$46,99" over "8" reads as another sum): it gets smaller, and the tiles beside it with it.
+// How big the phone makes the words: ten letters as the page draws them against the same ten drawn plainly.
+function fitText(){
+  let e=document.getElementById('fitProbe'); if(!e){ e=document.createElement('span'); e.id='fitProbe'; e.setAttribute('aria-hidden','true'); e.textContent='MMMMMMMMMM'; document.body.appendChild(e); }
+  const c=document.createElement('canvas').getContext('2d'); c.font='20px monospace';
+  const by=e.offsetWidth/c.measureText(e.textContent).width, L=document.documentElement.classList; L.toggle('bl',by>=1.15); L.toggle('bt',by>=1.45);
+}
+function fitTiles(v){
+  if(v._tileW!==innerWidth){ v._tileW=innerWidth; v.querySelectorAll('[data-fz]').forEach(e=>{ e.style.fontSize=e.style.whiteSpace=''; delete e.dataset.fz; }); }
+  const wide=e=>e.offsetWidth>0&&e.scrollWidth>e.clientWidth+1;
+  const split=e=>{ if(wide(e)) return true; if(/\s/.test(e.textContent.trim())||!e.offsetWidth) return false; const r=document.createRange(); r.selectNodeContents(e); const q=[...r.getClientRects()]; return q.length>1&&q[q.length-1].top-q[0].top>q[0].height*.6; };
+  const fit=(l,all)=>{ const size=new Map(all.map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]));   // more than once: what's read may already have the phone's text size in it
+    for(let n=0,k=1;n<5;n++){ const w=Math.min(1,...l.map(e=>e.clientWidth/e.scrollWidth)); if(n&&w===1) break; k*=w<1?w-.01:1; all.forEach(e=>{ e.style.setProperty('font-size',(size.get(e)*k).toFixed(1)+'px','important'); e.dataset.fz=''; }); } };
+  const by=new Map(); for(const e of [...v.querySelectorAll('.kpi .val,.sc-name h3,.sc-stats b,#welNum')].filter(split)){ const g=e.closest('.kpis')||e; if(!by.has(g)) by.set(g,[]); by.get(g).push(e); }
+  for(const [g,l] of by){ l.forEach(e=>{ if(!/\s/.test(e.textContent.trim())) e.style.whiteSpace='nowrap'; }); const long=l.filter(e=>e.matches('.val-long')), fig=l.filter(e=>!long.includes(e));
+    if(long.length) fit(long,long); if(fig.length) fit(fig,g===l[0]?l:[...g.querySelectorAll('.kpi .val:not(.val-long)')]); }
+  // a tile's name with a word wider than the tile ("Reconciliation"): the names in that row of tiles get smaller together
+  for(const g of v.querySelectorAll('.kpis')){ const all=[...g.querySelectorAll('.kpi .label')], l=all.filter(wide); if(l.length) fit(l,all); }
+}
 if(window.ResizeObserver){
-  const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return;
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); } });
+  const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return; fitText();
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); } fitTiles(v); });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }
@@ -6788,13 +6918,14 @@ function renderReview(){
   { const npc=$('#reviewNoPayCard'); if(npc)npc.style.display=np.length?'':'none'; }
   const sev=s=>s==='high'?'<span class="chip" style="background:#f3d1cd;color:#8c1d18">High priority</span>':'<span class="chip">Worth a look</span>';
   const list=rv.statements||[];
-  $('#reviewList').innerHTML=list.length?'<div class="revlist">'+list.map(s=>{const hi=s.issues.some(i=>i.sev==='high');
+  $('#reviewList').innerHTML=list.length?'<div class="revlist">'+list.map((s,n)=>{const hi=s.issues.some(i=>i.sev==='high');
     return `<div class="revrow"><div class="revrow-ic ${hi?'bad':''}">${hi?'&#9888;&#65038;':'&#8505;'}</div><div style="flex:1">
       <div class="revrow-t">${fmtDate(s.date)||'Undated statement'} &mdash; paid ${fmt0(s.net)}</div>
-      <div class="revrow-s">File: ${s.file}${s.holder?` &middot; ${titleize(s.holder)}`:''}</div>
-      <ul class="revissues">${s.issues.map(i=>`<li>${sev(i.sev)} <span>${i.msg}</span></li>`).join('')}</ul>
+      <div class="revrow-s">File: ${esc(s.file)}${s.holder?` &middot; ${titleize(s.holder)}`:''}</div>
+      <ul class="revissues">${s.issues.map(i=>`<li>${sev(i.sev)} <span>${i.msg}</span></li>`).join('')}</ul><div class="sa-flag"><button class="btn ghost" type="button" data-sa="flag" data-i="${n}">Take this statement out</button></div>
     </div></div>`;}).join('')+'</div>'
     :'<p class="hint">Every statement parsed cleanly. Nothing to review.</p>';
+  renderStatements();
 }
 function renderGrow(){
   const G=DATA.growth; if(!G)return;
@@ -6899,7 +7030,7 @@ function renderCarrierTeach(){
   const unk=DATA.carriers_unknown||[], map=DATA.carrier_map||[];
   let html='';
   if(map.length){ html+='<p style="margin:0 0 8px;font-weight:600">Your mappings</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">'
-    +map.map((m,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${titleize(m.kw)} → ${m.name} <b style="cursor:pointer;color:var(--neg)" onclick="removeCarrierMap(${i})">×</b></span>`).join('')+'</div>'; }
+    +map.map((m,i)=>`<span class="chip" style="display:inline-flex;align-items:center;gap:6px">${titleize(m.kw)} → ${esc(m.name)} <b style="cursor:pointer;color:var(--neg)" onclick="removeCarrierMap(${i})">×</b></span>`).join('')+'</div>'; }
   if(unk.length){
     html+=thead(['Unrecognized keyword','Seen on','Lines','$ volume','Map to carrier'])+'<tbody>'
       +unk.map(u=>`<tr><td class="mc-title mc-1" style="text-align:left"><b>${u.key}</b></td><td style="text-align:left" class="hint mc-wide" data-label="Seen on">${titleize(u.sample)}</td><td class="mc-r" data-label="Lines">${u.count}</td><td class="mc-r mc-2" data-label="$ volume">${fmt0(u.dollars)}</td>
@@ -6921,6 +7052,108 @@ async function saveCarrierMap(map){
     loadData(true);
   }catch(e){}
 }
+// ================= YOUR STATEMENTS =================
+// Every statement on file, by year, on the Review page. One added by mistake (or the same one twice) is taken out of
+// every figure and put back the same way; its PDF stays where it is. aside.js does the sorting out on the server's side.
+// The same block in Roost and HiStak (test/aside.test.js).
+let _saBusy=false, _saOpen=null;
+function saRow(s,i,out){ const who=s.holder&&new Set((DATA.review.all||[]).map(x=>x.holder)).size>1?titleize(s.holder)+' · ':'';   // two books: whose it is
+  return `<div class="sa-row"><span class="sa-main"><b>${fmtDate(s.date)||'No date'}</b><span class="sa-file" title="${esc(s.file)}">${who}${esc(s.file)}</span></span><span class="sa-net${s.net<0?' neg':''}">${fmt(s.net)}</span>`
+    +`<button class="btn ghost" type="button" data-sa="${out?'back':'out'}" data-i="${i}" aria-label="${out?'Put back':'Take out'} the statement of ${fmtDate(s.date)||'no date'}">${out?'Put back':'Take out'}</button></div>`; }
+function renderStatements(){
+  const box=$('#saList'), rv=DATA&&DATA.review; if(!box||!rv) return;
+  const all=rv.all||[], out=rv.set_aside||[], years=[...new Set(all.map(s=>(s.date||'').slice(0,4)))];
+  if(_saOpen===null) _saOpen=new Set(years.length===1?years:[]);
+  box.innerHTML=(out.length?`<div class="sa-out"><p class="sa-h">Taken out: in no figure</p>${out.map((s,i)=>saRow(s,i,true)).join('')}</div>`:'')
+    +years.map(y=>{ const of=all.map((s,i)=>[s,i]).filter(([s])=>(s.date||'').slice(0,4)===y);
+      return `<details class="sa-year" data-y="${y}"${_saOpen.has(y)?' open':''}><summary><b>${y||'No date'}</b><span>${of.length} statement${of.length===1?'':'s'}</span><span class="sa-net">${fmt0(of.reduce((a,[s])=>a+s.net,0))}</span></summary>${of.map(([s,i])=>saRow(s,i,false)).join('')}</details>`; }).join('')
+    ||'<p class="hint">No statements yet.</p>';
+}
+async function saSend(s,back,undone){
+  if(_saBusy) return; _saBusy=true;
+  try{ const r=await fetch('/api/set-aside',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:s.file,date:s.date,net:s.net,holder:s.holder,back})}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
+    await loadData(true);
+    fuToast(undone?'Undone.':back?'Put back. It counts again.':'Taken out. No figure counts it now.',undone?null:()=>saSend(s,!back,true));
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
+  finally{ _saBusy=false; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-sa]'); if(!b) return;
+  const rv=DATA&&DATA.review||{}, back=b.dataset.sa==='back', s=(b.dataset.sa==='flag'?rv.statements:back?rv.set_aside:rv.all||[])[+b.dataset.i]; if(s) saSend(s,back); });
+document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('sa-year')&&_saOpen) d.open?_saOpen.add(d.dataset.y):_saOpen.delete(d.dataset.y); },true);
+// ================= YOUR STATEMENTS end =================
+// ================= BRING BACK =================
+// Keep a copy of everything, and bring one back: on a new computer, or after something went wrong. The copy is the export
+// ZIP, from either app. It is opened here in the page: its statements go in the way any upload does (one that is here
+// already is skipped), then what was typed in, which can be undone, then the photos of receipts. bringback.js reads what
+// was typed. The same block in Roost and HiStak (test/bringback.test.js).
+let _bb=null;
+// The files of a ZIP: name -> a function that gives its bytes. Also one that was unpacked and zipped again.
+function bbZip(u8){
+  const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength), out=new Map(); let e=u8.length-22;
+  while(e>=0&&e>u8.length-65600&&v.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0||v.getUint32(e,true)!==0x06054b50) throw new Error('not a zip');
+  for(let i=v.getUint16(e+10,true),p=v.getUint32(e+16,true);i>0;i--){
+    if(v.getUint32(p,true)!==0x02014b50) throw new Error('not a zip');
+    const how=v.getUint16(p+10,true), size=v.getUint32(p+20,true), full=v.getUint32(p+24,true), n=v.getUint16(p+28,true), at=v.getUint32(p+42,true);
+    out.set(new TextDecoder().decode(u8.subarray(p+46,p+46+n)).replace(/\\/g,'/'),async()=>{
+      if(full>4e7) throw new Error('too big'); const from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true), raw=u8.subarray(from,from+size);
+      if(how===0) return raw; if(how!==8) throw new Error('not a zip');
+      return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); });
+    p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true); }
+  return out;
+}
+const bbMany=(n,one,more)=>`${n.toLocaleString('en-US')} ${n===1?one:more}`, bbList=c=>c.map(([n,one,more])=>bbMany(n,one,more)).join(', ');
+const bbSay=(li,cls,html)=>{ li.className='ur bb '+cls; li.innerHTML=html; };
+async function bbPost(o){ const r=await fetch('/api/bring-back',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
+  if(!r.ok||j.status!=='ok') throw Object.assign(new Error(j.message||'That didn’t work. Try again.'),{plain:true}); return j; }
+function bbPick(){ if(SAMPLE.on){ SAMPLE.leave('upload'); return; }
+  const f=document.createElement('input'); f.type='file'; f.accept='.zip,application/zip,application/x-zip-compressed'; f.id='bbFile'; f.hidden=true; const was=$('#bbFile'); if(was) was.remove(); document.body.appendChild(f);
+  f.addEventListener('change',()=>{ const z=f.files[0]; f.remove(); if(z){ openUpload(); bbOpen(z); } }); f.click(); }
+async function bbOpen(file){
+  const li=uploadRow(file.name,'pending','Opening…');
+  try{
+    if(typeof DecompressionStream==='undefined') throw Object.assign(new Error('This browser is too old to open the copy. Update it, then try again.'),{plain:true});
+    const z=bbZip(new Uint8Array(await file.arrayBuffer())), names=[...z.keys()], has=re=>names.filter(n=>re.test(n)).sort(), json=async re=>{ const n=has(re)[0]; return n?JSON.parse(new TextDecoder().decode(await z.get(n)())):null; };
+    const bb={li,z,pdfs:has(/(^|\/)Statements\/(?!\._)[^/]*\/?[^/]+\.pdf$/i),pics:has(/(^|\/)Receipts\/(.*\/)?[^/]+\.jpg$/i),file:await json(/(^|\/)Backup\/settings\.json$/),recs:await json(/(^|\/)Backup\/statements\.json$/)};
+    if(!bb.pdfs.length&&!bb.file) throw Object.assign(new Error('Not a copy made by Roost or HiStak'),{plain:true});
+    const L=bb.look=bb.file?await bbPost({file:bb.file,look:true}):null, phone=!!window.RM, kept=(bb.recs&&bb.recs.records||[]).length;
+    bb.phoneRecs=!bb.pdfs.length&&kept&&phone; const n=bb.pdfs.length||(bb.phoneRecs?kept:0);
+    const opt=(id,on,b,s)=>`<label class="bb-opt"><input type="checkbox" id="${id}"${on?' checked':''}><span><b>${b}</b><small>${s}</small></span></label>`;
+    bbSay(li,'',`<b class="bb-h">${L&&L.made?`A copy from ${fmtDate(L.made)}`:'A copy of your statements'}</b>`
+      +(n?opt('bbPdf',true,bbMany(n,'statement','statements'),'Any that are here already are skipped.'):kept?`<p class="hint">Made on a phone, so it holds no statement PDFs. Add those here yourself, or bring this copy back on the phone.</p>`:'')
+      +(L&&L.any?opt('bbSet',!L.here.length,'What you typed in',`${esc(bbList(L.has)||'Your settings')}.${bb.pics.length?` With ${bbMany(bb.pics.length,'photo of a receipt','photos of receipts')}.`:''} ${L.here.length?`It takes the place of what is here now: ${esc(bbList(L.here))}. You can undo that.`:'Nothing typed in is here yet.'}`):'')
+      +`<div class="bb-do"><button class="btn" type="button" data-bb="go">Bring it back</button></div>`);
+    _bb=bb; const go=li.querySelector('[data-bb=go]'); if(go) go.focus({preventScroll:true});
+  }catch(e){ li.className='ur err'; li.innerHTML=''; const a=document.createElement('span'), b=document.createElement('span'); a.className='ur-name'; a.textContent=file.name; b.className='ur-msg'; b.textContent=e.plain?e.message:'This ZIP can’t be opened. It may be damaged.'; li.append(a,b); }
+}
+async function bbGo(){
+  const bb=_bb; if(!bb||bb.busy) return; const on=id=>{ const e=$('#'+id); return !!(e&&e.checked); }, pdf=on('bbPdf'), set=on('bbSet'), li=bb.li;
+  if(!pdf&&!set){ fuToast('Tick what to bring back first.',null); return; }
+  bb.busy=true; const done=[], bad=[]; let was=null, added=0, had=0, stop='';
+  const at=t=>{ const s=li.querySelector('.bb-at'); if(s) s.textContent=t; };
+  bbSay(li,'','<b class="bb-h">Bringing it back</b><p class="bb-at" role="status">One moment…</p>');
+  try{
+    if(set){ was=(await bbPost({file:bb.file})).was; }
+    if(pdf&&bb.phoneRecs){ const j=await bbPost({records:bb.recs.records}); added=j.added; had=j.same; }
+    else if(pdf) for(let i=0;i<bb.pdfs.length&&!stop;i++){ const n=bb.pdfs[i], name=n.split('/').pop(); at(`Statement ${i+1} of ${bb.pdfs.length}`);
+      try{ const r=await fetch('/api/upload?name='+encodeURIComponent(name),{method:'POST',body:new Blob([await bb.z.get(n)()],{type:'application/pdf'})}), j=await r.json();
+        if(j.status==='filed') added++; else if(j.status==='duplicate') had++; else if(r.status===429||r.status===413||r.status===503) stop=j.message; else bad.push(name); }catch(e){ bad.push(name); } }
+    if(set) for(let i=0;i<bb.pics.length;i++){ at(`Receipt ${i+1} of ${bb.pics.length}`);
+      try{ const b=await bb.z.get(bb.pics[i])(); let s=''; for(let k=0;k<b.length;k+=8192) s+=String.fromCharCode.apply(null,b.subarray(k,k+8192));
+        const r=await fetch('/api/receipt',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify({jpeg:btoa(s)})}); if(!r.ok) bad.push(bb.pics[i].split('/').pop()); }catch(e){ bad.push(bb.pics[i].split('/').pop()); } }
+  }catch(e){ stop=e.plain?e.message:'Something went wrong. What was brought back so far is kept; try again for the rest.'; }
+  if(pdf) done.push(added?`${bbMany(added,'statement','statements')} added${had?`, ${had.toLocaleString('en-US')} ${had===1?'was':'were'} here already`:''}.`:had?'Every statement was here already.':'');
+  if(was) done.push('What you typed in is back.');
+  if(bad.length) done.push(`${bbMany(bad.length,'file','files')} couldn’t be read: ${bad.slice(0,5).join(', ')}${bad.length>5?' and more':''}.`);
+  bbSay(li,stop||bad.length?'dup':'ok',`<b class="bb-h">${stop?'Not all of it is back':'It’s back'}</b><p class="bb-at" role="status">${esc([stop,...done].filter(Boolean).join(' '))}</p>${was?'<div class="bb-do"><button class="btn ghost" type="button" data-bb="undo">Undo what was typed in</button></div>':''}`);
+  _bb={li,was}; await loadData(true);
+}
+async function bbUndo(){ const bb=_bb; if(!bb||!bb.was||bb.busy) return; bb.busy=true;
+  try{ await bbPost({file:bb.was}); bbSay(bb.li,'','<b class="bb-h">Undone</b><p class="bb-at" role="status">What you typed in is as it was before. Statements that were added are still here.</p>'); _bb=null; await loadData(true); }
+  catch(e){ bb.busy=false; fuToast(e.plain?e.message:'Couldn’t undo that. Try again.',null); } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bb]'); if(!b) return; const a=b.dataset.bb;
+  if(a==='pick') bbPick(); else if(a==='go') bbGo(); else if(a==='undo') bbUndo(); else if(a==='save'&&window.RM){ e.preventDefault(); RM.exportZip(); } });
+// ================= BRING BACK end =================
 async function dismissGap(after,before){
   try{ await fetch('/api/dismiss-gap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({after,before})}); loadData(true); }catch(e){}
 }
@@ -6957,7 +7190,7 @@ function renderForecast(){
   const f=DATA.forecast; if(!f)return;
   const pct=x=>x==null?'—':Math.round(x*100)+'%';
   const pb=f.projection_band||{}, pc=f.predicted_chargebacks||{}, ps=f.persistency||{};
-  const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1;   // every statement of that year is in: nothing left to differ
+  const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1&&Math.abs(pb.base-((DATA.projections||{}).net_ytd||0))<1;   // every statement of that year is in: nothing left to differ
   $('#fcBandHead').textContent=fcDone?`What ${pb.year} paid`:pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
   $('#fcBandHint').textContent=fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
     :`Your projected net for ${pb.year||'the year'}. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.`;
@@ -7056,7 +7289,7 @@ function renderCarriers(){
   const keep=c=>!active||carrierFilter.has(c);
   const cs=(d.carrier_series||[]).filter(r=>keep(r.carrier)&&inRange(r.date));
   const detailTable=(el,data)=>{ $(el).innerHTML=thead(['Carrier',...yl.map(String),'Total'])
-    +'<tbody>'+data.filter(c=>keep(c.carrier)).map(c=>`<tr><td class="mc-title mc-1">${c.carrier}</td>
+    +'<tbody>'+data.filter(c=>keep(c.carrier)).map(c=>`<tr><td class="mc-title mc-1">${esc(c.carrier)}</td>
       ${yl.map(y=>`<td data-label="${y}">${fmt(c[String(y)]||0)}</td>`).join('')}<td class="mc-r mc-2" data-label="Total"><b>${fmt(c.total)}</b></td></tr>`).join('')+'</tbody>'; };
   detailTable('#carrierTable', d.residual_by_carrier);
   detailTable('#nbCarrierTable', d.new_by_carrier);
@@ -7121,7 +7354,7 @@ function renderDownlineEditor(dl){
   dlInc=(dl.manual_include||[]).slice(); dlExc=(dl.manual_exclude||[]).slice();
   const agents=dl.agents||[];
   $('#dlEditChips').innerHTML=agents.length?agents.map(a=>
-    `<span class="dlchip${a.manual?' manual':''}" title="${a.manual?'manually added':'auto (level 100)'}">${a.name}<button data-rm="${encodeURIComponent(a.name)}" title="Remove from downline">&times;</button></span>`
+    `<span class="dlchip${a.manual?' manual':''}" title="${a.manual?'manually added':'auto (level 100)'}">${esc(a.name)}<button data-rm="${encodeURIComponent(a.name)}" title="Remove from downline">&times;</button></span>`
   ).join(''):'<span class="hint">none flagged</span>';
   const cands=dl.candidates||[];
   $('#dlEditAdd').innerHTML=cands.length
@@ -7190,7 +7423,7 @@ function renderDownlineTree(h){
     const since=you?'':n.since?`<span class="since">since ${fmtDate(n.since)}</span>`:'';
     const kids=(n.children&&n.children.length)?`<ul>${n.children.map(c=>`<li>${node(c,false)}</li>`).join('')}</ul>`:'';
     const attrs=you?'class="dlnode you" data-you="1"':`class="dlnode" draggable="true" data-agent="${encodeURIComponent(n.name)}"`;
-    return `<div ${attrs}><span class="nm">${n.name}</span>${cnt}${amt}${since}</div>${kids}`;
+    return `<div ${attrs}><span class="nm">${esc(n.name)}</span>${cnt}${amt}${since}</div>${kids}`;
   };
   el.innerHTML=`<ul><li>${node(h,true)}</li></ul>`;
 }
@@ -7205,7 +7438,7 @@ function renderDownline(){
   const curDl=(dl.series||[]).filter(p=>p.year===cur.year).reduce((s,p)=>s+p.net,0);
   const t=dl.totals||{}, cw=dl.co_written||{net:0,count:0};
   const kp=[
-    {l:'Downline override',v:fmt0(t.net||0),s:`${t.count||0} override lines, all years`,gold:true},
+    {l:'Downline override',v:fmt0(t.net||0),s:`${t.count||0} override line${t.count===1?'':'s'}, all years`,gold:true},
     {l:'New business',v:fmt0(t.advances||0),s:'downline-written initials'},
     {l:'Residual',v:fmt0(t.residual||0),s:'recurring override'},
     {l:`${cur.year||''} override`,v:fmt0(curDl),s:`earned ${yearSaid(cur.year)}`},
@@ -7247,7 +7480,7 @@ function renderDownline(){
   $('#dlCoTable').innerHTML=coAgents.length
     ? thead(['Writing agent','New business','Residual','Chargebacks','Co-written net','Lines'])
       +'<tbody>'+coAgents.map(a=>`<tr>
-        <td class="mc-title mc-1">${a.name}</td><td data-label="New business">${fmt(a.cw_advances)}</td><td class="mc-c" data-label="Residual">${fmt(a.cw_residual)}</td>
+        <td class="mc-title mc-1">${esc(a.name)}</td><td data-label="New business">${fmt(a.cw_advances)}</td><td class="mc-c" data-label="Residual">${fmt(a.cw_residual)}</td>
         <td class="neg mc-r" data-label="Chargebacks">${fmt(a.cw_chargebacks)}</td><td class="mc-r mc-2" data-label="Co-written net"><b>${fmt(a.cw_total)}</b></td><td data-label="Lines">${a.cw_count}</td></tr>`).join('')
       +'</tbody>'
     : '<tbody><tr><td class="hint">No co-written production — every downline policy was pure override.</td></tr></tbody>';
@@ -7981,8 +8214,10 @@ function chgLedeHtml(m){
     if(R.changed_count) bits.push(`${R.changed_count} paid a different amount (${chgSigned(R.changed_total)})`);
     if(bits.length) why.push(`Residual ${rp.delta>=0?'up':'down'} ${fmt0(Math.abs(rp.delta))}: ${bits.join(', ')}.`);
   }
-  if(!C.partial&&C.statements!==C.prev_statements)
-    why.push(`<span class="hint">${esc(C.label)} had ${C.statements} statements and ${esc(C.prev_label)} had ${C.prev_statements}, so a policy that pays every four weeks can land twice in one month and once in the next.</span>`);
+  if(C.prev_first_date&&C.prev_first_date===((DATA.series||[])[0]||{}).date&&+C.prev_first_date.slice(8)>8)
+    why.push(`<span class="hint">Your statements here start on ${fmtDate(C.prev_first_date)}, so ${esc(C.prev_label)} isn&rsquo;t whole and part of the change is only that.</span>`);
+  else if(!C.partial&&C.statements!==C.prev_statements)
+    why.push(`<span class="hint">${esc(C.label)} had ${C.statements} statement${C.statements===1?'':'s'} and ${esc(C.prev_label)} had ${C.prev_statements}, so a policy that pays every four weeks can land twice in one month and once in the next.</span>`);
   if(why.length) out.push(why.join(' '));
   for(const c of R.late_carriers||[]) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${esc(c.carrier)}</b> paid on ${c.paid_before} policies in ${esc(C.prev_label)}, and ${c.count===c.paid_before?'none of them has':`${c.count} of them haven&rsquo;t`} paid since (${fmt0(c.total)}). That many at once is usually the carrier&rsquo;s payment running late: ask the carrier before you call clients.</span>`);
   if(R.missing_count) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${R.missing_count} polic${R.missing_count===1?'y':'ies'}</b> that paid residual in ${esc(C.prev_label)} ${R.missing_count===1?'has':'have'} not paid since. Worth a call to the client or the carrier.</span>`);
@@ -8085,7 +8320,7 @@ function renderHubs(){
   const strips={
     production:[['New business',m(Y.advances),yearSaid(Y.year)],['Residual',m(Y.residual),yearSaid(Y.year)],['Bonuses',m(Y.bonus),yearSaid(Y.year)],['Chargebacks',m(Y.chargebacks),yearSaid(Y.year)]],
     outlook:[['Annual residual',m(V.residual_annual),'run-rate'],['Monthly residual',m(V.monthly_residual),'in-force'],['In-force policies',n(V.inforce_policies),'paying residual']],
-    book:[['Active policies',n(R.active),(R.policies!=null?'of '+R.policies+' all-time':'')],['Persistency',pct(R.persistency),'in-force rate'],['Lapsed',n(R.lapsed),'no longer paying'],['Clients',n(C.count),(C.cross_sell_count?C.cross_sell_count+' with cross-sell room':'in your book')]],
+    book:[['Active policies',n(V.inforce_policies),(R.policies!=null?'of '+(R.policies+((V.earlier||{}).policies||0))+' all-time':'')],['Persistency',pct(R.persistency),'in-force rate'],['Lapsed',n(R.lapsed),'no longer paying'],['Clients',n(C.count),(C.cross_sell_count?C.cross_sell_count+' with cross-sell room':'in your book')]],
     money:[['Net paid',m(Y.net),yearSaid(Y.year)],['In dispute',DT.open?m(DT.open_amount):'—',DT.open?`${DT.open} open with carriers`:'nothing open'],['Recovered',DT.recovered_year?m(DT.recovered_year):'—','from disputes this year']],
     taxes:[['Net income',m(Y.net),yearSaid(Y.year)],['Gross',m(Y.gross),'before chargebacks'],['Expenses',XT.total?m(XT.total):'—',Y.year?`${XT.total?'':'none '}entered for ${Y.year}`:'']]
   };
@@ -8123,7 +8358,9 @@ function renderWelcome(){
     set('welNum', money(lifeNet));
     set('welRange','');
     set('welSub', lifeNet>0
-      ? `Set aside around <b>${money(taxSet)}</b> for taxes on that. Your <b>book value</b> and <b>residual run-rate</b> appear here once your renewals start to stack up — usually a few months in.`
+      ? `Set aside around <b>${money(taxSet)}</b> for taxes on that. `+(V.residual_annual>0&&V.inforce_policies>=5
+        ? `Your <b>${V.inforce_policies}</b> policies in force pay about <b>${money(V.residual_annual)}</b> a year in residual. Add older statements to see how well clients stay and what the book is worth.`
+        : `Your <b>book value</b> and <b>residual run-rate</b> appear here once your renewals start to stack up — usually a few months in.`)
       : `Add a few statements and your earnings, tax set-aside, and book value will take shape here.`);
     const story=[];
     if(Y.advances>0) story.push(`That's <b>${money(Y.advances)}</b> of new business written so far.`);
@@ -9292,7 +9529,7 @@ function cmCardHtml(c){
     <h2 class="cm-who">${esc(c.client)}</h2>
     ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
-    <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
+    <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(c.phone_fmt)}</span></span></a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
     ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${esc(c.client)}</p>`:''}
   </div>
   ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
@@ -10055,6 +10292,9 @@ function renderClients(){
   ];
   $('#cliKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
+  // people whose policies were sold before the first statement: they pay residual, but there is no sale to show them by
+  const E=((DATA.value||{}).earlier)||{}, first=((DATA.series||[])[0]||{}).date, en=$('#cliEarlier'); en.hidden=!E.clients;
+  if(E.clients) en.innerHTML=`<b>${E.clients} more ${E.clients===1?'person pays':'people pay'} you residual</b> on ${E.policies===1?'a policy':'policies'} sold before your first statement here${first?` (${fmtDate(first)})`:''}. They join this list once the statement with the sale is in. <a href="#" data-earlier>Add older statements</a>`, en.querySelector('a').onclick=e=>{ e.preventDefault(); openUpload(); };
   const rows=filteredClients(), q=($('#cliSearch').value||'').trim();
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
@@ -10260,8 +10500,8 @@ function renderProducts(){
   const kp=[
     {l:'Lines of business',v:String(P.length),s:'product families written',gold:true},
     {l:'Top net line',v:byNet[0]?byNet[0].key:'—',s:byNet[0]?fmt0(byNet[0].net)+' net':''},
-    {l:'Top residual line',v:topRes?topRes.key:'—',s:topRes?fmt0(topRes.residual)+' recurring':''},
-    {l:'Most charged back',v:worstCb?worstCb.key:'—',s:worstCb?fmt0(worstCb.chargebacks)+' reversed':''}
+    {l:'Top residual line',v:topRes&&topRes.residual>0?topRes.key:'—',s:topRes&&topRes.residual>0?fmt0(topRes.residual)+' recurring':'no residual yet'},
+    {l:'Most charged back',v:worstCb&&worstCb.chargebacks<0?worstCb.key:'—',s:worstCb&&worstCb.chargebacks<0?fmt0(worstCb.chargebacks)+' reversed':'no chargebacks yet'}
   ];
   $('#prodKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val${k.v.length>10?' val-long':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
@@ -10378,8 +10618,8 @@ function monthCsvRows(m){
     ...m.statements.map(r=>row('Statement',r.date,r.counted?r:{advances:'',residual:'',bonus:'',chargebacks:'',other:'',net:r.net},
       (r.paid?'Paid':monNoPay(r))+(r.counted?'':' (not counted)')+(r.holder?' · '+r.holder:''))),
     ...m.by_carrier.map(x=>row('Carrier',x.carrier,x)),
-    row('Month total',m.label,m.totals,`${m.statement_count} statements`+(m.partial?' · month not complete':'')),
-    row('Year to date',m.ytd.from_key+' to '+m.key,m.ytd,`${m.ytd.statements} statements`),
+    row('Month total',m.label,m.totals,`${m.statement_count} statement${m.statement_count===1?'':'s'}`+(m.partial?' · month not complete':'')),
+    row('Year to date',m.ytd.from_key+' to '+m.key,m.ytd,`${m.ytd.statements} statement${m.ytd.statements===1?'':'s'}`),
   ];
 }
 function exportMonthCsv(){
@@ -10564,8 +10804,19 @@ function estNextDue(today){
   for(const Y of yeYears().slice(-2)){ const P=estPlanFor(Y,today); if(P.next&&(!best||P.next.due<best.next.due)) best=P; }
   return best;
 }
+// How to pay it: the IRS's own words to pick (irs.gov, types of payments available to individuals through Direct Pay).
+// In January the IRS takes this year's and last year's, so the year to pick is said. EFTPS closed to individuals Nov 12 2026.
+function estPayHow(P,N,fed,open){
+  const state=N.left-fed, link=(u,t)=>`<a href="https://${u}" target="_blank" rel="noopener">${t}</a>`, jan=N.due.slice(5,7)==='01';
+  return `<details class="est-how"${open?' open':''}><summary>How to pay it</summary><ol>`
+    +(fed>=1?`<li><b>${fmt0(fed)} to the IRS.</b> ${link('directpay.irs.gov/directpay/payment','Open IRS Direct Pay')}. It&rsquo;s free, from your bank account, and needs no sign-in.</li>`
+      +`<li>Pick <b>Estimated tax</b>, then <b>1040-ES</b>, then the year <b>${P.year}</b>${jan?` (not ${P.year+1}: in January the IRS takes both)`:''}.</li>`:'')
+    +(state>=1?`<li><b>${fmt0(state)} to your state</b>, on its own tax site, for ${P.year} too.</li>`:'')
+    +`<li>Keep the confirmation number, then mark it paid here.</li></ol>`
+    +(fed>=1?`<p>EFTPS stopped taking payments from individuals on November 12, 2026.</p>`:'')+`</details>`;
+}
 // "Pay $X by <date>": the line at the top of the list.
-function estNextHtml(P,Y,today){
+function estNextHtml(P,Y,today,open){
   today=today||isoToday();
   const N=P.next;
   if(!N){
@@ -10581,7 +10832,7 @@ function estNextHtml(P,Y,today){
     +(N.st==='short'?` You marked ${fmt0(N.paid)} paid of ${fmt0(N.suggested)}.`:'')
     +(N.catchup>=1&&N.st!=='short'?` Includes ${fmt0(N.catchup)} still owed from earlier payments.`:'')
     +(N.status==='open'&&Y&&Y.last?` From your statements through ${fmtDate(Y.last)}; it firms up as the rest come in.`:'')
-    +`</small>`;
+    +`</small>`+estPayHow(P,N,fed,open);
 }
 function estRowHtml(r){
   return `<div class="est-row" data-n="${r.n}">
@@ -10612,7 +10863,7 @@ function estShow(list,P,Y){
   }
   const card=list.closest('.card'), head=card&&card.querySelector('.ye-chk-sum');
   if(head) head.innerHTML=P.marked?`${fmt0(P.paid)} of ${fmt0(P.owed)} paid`:P.owed>=1?`${fmt0(P.owed)} for ${P.year}${yearIsIn(P.year)?'':' so far'}`:'';
-  const nx=document.getElementById(list.dataset.next); if(nx) nx.innerHTML=estNextHtml(P,Y,today);
+  const nx=document.getElementById(list.dataset.next); if(nx) nx.innerHTML=estNextHtml(P,Y,today,!!nx.querySelector('.est-how[open]'));
 }
 function estRender(listId,nextId,Y){
   const list=document.getElementById(listId); if(!list) return;
@@ -10762,7 +11013,7 @@ function renderYearEnd(year){
   // For your CPA: the year's income next to your expenses, the trip value, and the statements' own year-to-date.
   const X=yeExpenses(Y.year), R=((DATA.audit&&DATA.audit.reconciliation)||[]).find(r=>String(r.year)===String(Y.year));
   const line=(k,v,cl,sub)=>`<tr${cl?` class="${cl}"`:''}><td>${k}${sub?`<small>${sub}</small>`:''}</td>${v==null?'<td></td>':`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`}</tr>`;
-  let cpa=line('Net commissions paid',T.net,'',`${Y.statements} statements, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}`);
+  let cpa=line('Net commissions paid',T.net,'',`${Y.statements} statement${Y.statements===1?'':'s'}, ${Y.first===Y.last?fmtDate(Y.last):`${fmtDate(Y.first)} to ${fmtDate(Y.last)}`}`);
   if(Y.trip_imputed>=0.005) cpa+=line('Trip &amp; incentive awards',Y.trip_imputed,'','imputed value: taxable, not paid in cash; usually on your 1099');
   cpa+=X.items.length?X.items.map(([k,v])=>line(esc(k),-v)).join('')
     :line('Business expenses',null,'',`none entered for ${Y.year}<span class="ye-np">: <a href="#" onclick="gotoView('expenses');return false">add them on Expenses</a></span>`);
@@ -10877,8 +11128,8 @@ function yeCsvRows(Y,K,X,P){
   const blank={advances:'',residual:'',bonus:'',chargebacks:'',other:'',net:''};
   const qs=c=>c.quarters?c.quarters.map((v,i)=>`Q${i+1} ${v.toFixed(2)}`).join(' · '):'';
   return [
-    ...Y.quarters.map(q=>row('Quarter',`${q.label} (${q.months.replace('–','-')})`,q,null,`${q.statements} statements`)),
-    row('Year total',String(Y.year),Y.totals,null,`${Y.statements} statements, ${Y.first} to ${Y.last}`+(Y.complete?'':' · year not complete')),
+    ...Y.quarters.map(q=>row('Quarter',`${q.label} (${q.months.replace('–','-')})`,q,null,`${q.statements} statement${q.statements===1?'':'s'}`)),
+    row('Year total',String(Y.year),Y.totals,null,`${Y.statements} statement${Y.statements===1?'':'s'}, ${Y.first} to ${Y.last}`+(Y.complete?'':' · year not complete')),
     ...Y.by_carrier.map(c=>row('Carrier',c.carrier,c,null,qs(c))),
     ...(Y.unassigned?[row('Carrier','Fees & other (not on a carrier line)',Y.unassigned,null,qs(Y.unassigned))]:[]),
     ...(P?P.rows.filter(r=>r.st!=='ahead').map(r=>row('Estimated tax',`${r.label} (${r.covers.replace('–','-')}, due ${r.due})`,Object.assign({},blank,{net:r.income}),null,
@@ -12398,7 +12649,7 @@ function pqFunnel(D){
 function pqSrcTable(D){
   const B=D.by_source||[];
   if(!B.length) return '';
-  return `<thead><tr><th>Source</th><th class="num">Prospects</th><th class="num pq-hide">Open</th><th class="num">Won</th><th class="num pq-hide">Lost</th><th class="num">Win rate</th><th class="num">Days to close</th><th class="pq-hide">Lost mostly to</th></tr></thead><tbody>`
+  return `<thead><tr><th>Source</th><th class="num">Came in</th><th class="num pq-hide">Open</th><th class="num">Won</th><th class="num pq-hide">Lost</th><th class="num">Win rate</th><th class="num">Days to close</th><th class="pq-hide">Lost mostly to</th></tr></thead><tbody>`
     +B.map(s=>`<tr><td>${esc(s.label)}</td><td class="num">${s.total}</td><td class="num pq-hide">${s.open}</td><td class="num">${s.won}</td><td class="num pq-hide">${s.lost}</td>`
       +`<td class="num">${s.rate!=null?`<span class="pq-rate">${pqBar(s.rate,100)}<b>${s.rate}%</b></span>`:'&ndash;'}</td><td class="num">${s.avg_days!=null?s.avg_days:'&ndash;'}</td>`
       +`<td class="pq-hide">${s.lost_why&&s.lost_why.length?esc(s.lost_why[0].label)+(s.lost_why[0].n>1?` (${s.lost_why[0].n})`:''):'&ndash;'}</td></tr>`).join('')+'</tbody>';
@@ -13044,7 +13295,7 @@ function renderPayCal(){
       `${esc(c.when)}; ${esc(c.late_for||'not in yet')}. Last paid ${pcDay(c.last_paid.date)} (${fmt(c.last_paid.amount)}).${pcBatch(c.carrier)?' Most of its policies missed at once: likely a late carrier payment.':''}${ck(c)}`))),
     grp('Still to come',due.map(c=>pcItem(c,'due',`about ${fmt0(c.to_come||c.usual)}`,
       `${esc(c.when)}${c.due_by?`; due by ${pcDay(c.due_by)}`:''}.${c.this_month.count?` ${fmt0(c.this_month.amount)} in so far.`:''}`))),
-    grp('In',paid.map(c=>pcItem(c,'paid',`${fmt0(c.this_month.amount)}${c.to_come>=1?`<small>about ${fmt0(c.to_come)} more to come</small>`:`<small>usual ${fmt0(c.usual)}</small>`}`,
+    grp('In',paid.map(c=>pcItem(c,'paid',`${fmt0(c.this_month.amount)}${c.to_come>=1?`<small>about ${fmt0(c.to_come)} more to come</small>`:`${c.usual?`<small>usual ${fmt0(c.usual)}</small>`:''}`}`,
       `${esc(c.when)}; ${pcPlural(c.this_month.count,'payment','payments')}, last ${pcDay(c.last_paid.date)}.${c.next&&c.kind!=='every'?` Next around ${pcRange(c.next)}.`:''}`))),
     grp('Not expected this month',quiet.map(c=>pcItem(c,'quiet',c.usual?`${fmt0(c.usual)}<small>usual payment</small>`:'',
       `${esc(c.when)}; last paid ${pcDay(c.last_paid.date)}${c.next&&c.kind!=='new'?`, next around ${pcRange(c.next)}`:''}.`))),
@@ -13148,7 +13399,7 @@ function renderSwitches(){
     ? `<thead><tr><th>Client</th><th>What changed</th><th class="num">Residual a year</th><th class="num">Up front</th></tr></thead><tbody>`
       +shown.map(i=>{ const tags=(i.carrier_changed?['<span class="chk-tag">New carrier</span>']:[]).concat(i.flags.map(f=>`<span class="chk-tag${SW_FLAG[f][1]?' k-'+SW_FLAG[f][1]:''}">${SW_FLAG[f][0]}</span>`)), why=swWhy(i);
         return `<tr><td class="who mc-title mc-1">${swWho(i,known)}<small>${fmtDate(i.date)} &middot; ${esc(i.line)}</small></td>`
-          +`<td class="what mc-full">${tags.length?`<div class="sw-tags">${tags.join('')}</div>`:''}<small>${esc(i.from.carrier)} ${esc(i.from.product)}<span class="sw-arrow">&rarr;</span>${esc(i.to.carrier)} ${esc(i.to.product)}.${why?' '+esc(why):''}</small></td>`
+          +`<td class="what mc-full">${tags.length?`<div class="sw-tags">${tags.join('')}</div>`:''}<small>${esc(i.from.carrier)} ${esc(i.from.product)}<span class="sw-arrow">&rarr;</span><wbr>${esc(i.to.carrier)} ${esc(i.to.product)}.${why?' '+esc(why):''}</small></td>`
           +`<td class="num sw-res mc-wide" data-label="Residual a year">${fmt0(i.before)} &rarr; <b>${i.after==null?'not started':fmt0(i.after)}</b></td>`
           +`<td class="num gap sw-v mc-r mc-2${i.upfront<0?' sw-down':''}" data-label="Up front">${swSigned(i.upfront)}<small>${i.yearly==null?'residual not started':swSigned(i.yearly)+' a year'}</small></td></tr>`; }).join('')+`</tbody>`
     : `<tbody><tr class="emptyrow"><td>${!(W.items||[]).length?`No plan changes on your statements${W.as_of?` through ${fmtDate(W.as_of)}`:''}: no client has moved from one policy to a newer one in the same line.`
@@ -13157,7 +13408,7 @@ function renderSwitches(){
   const more=$('#swMore'); more.hidden=shown.length===rows.length; more.textContent=`Show all ${rows.length}`;
   const FL=y==='all'?(W.flows||[]):((W.by_year[y]||{}).flows||[]), CR=y==='all'?(W.carriers||[]):((W.by_year[y]||{}).carriers||[]);
   $('#swFlows').innerHTML=FL.length
-    ? FL.slice(0,8).map(f=>`<div class="sw-flow"><div><b>${esc(f.from)}</b><span class="sw-arrow">&rarr;</span><b>${esc(f.to)}</b><small>${chkPlural(f.count,'client','clients')}${f.from===f.to?', a new plan with the same carrier':''}</small></div>`
+    ? FL.slice(0,8).map(f=>`<div class="sw-flow"><div><b>${esc(f.from)}</b><span class="sw-arrow">&rarr;</span><wbr><b>${esc(f.to)}</b><small>${chkPlural(f.count,'client','clients')}${f.from===f.to?', a new plan with the same carrier':''}</small></div>`
         +`<div class="sw-amt">${swSigned(f.upfront)} up front<small>${f.known?swSigned(f.yearly)+' residual a year':'residual not started'}</small></div></div>`).join('')
       +(FL.length>8?`<p class="hint">And ${FL.length-8} more in the CSV.</p>`:'')
     : '<p class="hint">No client moved in this period.</p>';
@@ -14266,9 +14517,10 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // With a number on file, a phone gets Text (the message already written in) and Call on every row and on Home; a
 // computer shows the number.
 let _tcBusy=false, _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcBack=null, _tcPaste=null, _tcTplDirty=false;
-const TC_SEG={soon:'Coming up',quiet:'Not in touch',all:'Everyone'};
-const TC_TITLE={soon:'Coming up',quiet:'Not in touch for a year',all:'Everyone'};
+const TC_SEG={soon:'Coming up',win:'Med Supp windows',quiet:'Not in touch',all:'Everyone'};
+const TC_TITLE={soon:'Coming up',win:'Med Supp windows',quiet:'Not in touch for a year',all:'Everyone'};
 const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, then any missed in the last two weeks (a belated card still counts), then the days ahead. Copy the message, send it your way, then mark how.',
+  win:'Some states let a client change their Med Supp around their birthday each year with no health questions. Another agent can call them then too, so check their price first. &ldquo;Same letter&rdquo; is the same plan with another insurer; &ldquo;same or less&rdquo; is any plan with the same or fewer benefits. The state comes from the area code of their phone number; rules as of December 2026, so check with the state before you quote.',
   quiet:'Clients you haven&rsquo;t been in touch with for more than a year, the most residual first: no touch logged, no annual review that reached them, no new policy. A short check-in call keeps them yours.',
   all:'Every client with a policy in force: their birthday, how long they&rsquo;ve been with you and when you were last in touch.'};
 const TC_MAX=40;
@@ -14343,7 +14595,7 @@ function telItems(q,list){
   if(hits.length) return [{sec:'Phone number'}].concat(hits.map(({m,c})=>Object.assign(cmdkClientItem({c,pol:null,by:'phone'}),{tel:m.fmt})));
   const d=telDigits(q), f=tcPhoneFmt(d), people=d?(pqData().people||[]).filter(p=>p.phone&&(p.phone===d||p.phone.endsWith(d)||p.phone.startsWith(d))).slice(0,8):[];
   if(people.length) return [{sec:'Phone number'}].concat(people.map(p=>({type:'action',label:p.name,ic:'&#9742;&#65038;',sub:`prospect, ${p.phone_fmt}`,run:()=>{ gotoView('prospects'); pqFocus(p.id); }})));
-  return f&&!/^[01]/.test(d)?[{sec:'Phone number'},{type:'action',label:`No client has ${f}. New to-do: call back`,ic:'&#9742;&#65038;',sub:'to-do',run:()=>tdOpen({text:`Call ${f} back today`})}]:[];
+  return f&&!/^[01]/.test(d)?[{sec:'Phone number'},{type:'action',label:`New to-do to call ${f} back: no client has this number`,ic:'&#9742;&#65038;',sub:'to-do',run:()=>tdOpen({text:`Call ${f} back today`})}]:[];
 }
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
@@ -14730,6 +14982,7 @@ function tcRows(D){
   const rk=o=>o.in===0?0:o.in<0?1:2;
   if(_tcShow==='soon') return (D.upcoming||[]).filter(o=>o.in<=_tcWin&&(o.in>=0||o.status==='open')&&m(o))
     .sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?b.in-a.in:a.in-b.in)||(a.date<b.date?-1:a.date>b.date?1:0));
+  if(_tcShow==='win') return (D.windows||[]).filter(m);
   if(_tcShow==='quiet') return (D.clients||[]).filter(c=>c.quiet&&m(c)).sort((a,b)=>b.residual_year-a.residual_year
     ||(b.quiet_days==null?1e9:b.quiet_days)-(a.quiet_days==null?1e9:a.quiet_days)||(a.client<b.client?-1:a.client>b.client?1:0));
   return (D.clients||[]).filter(m);
@@ -14770,6 +15023,14 @@ function tcOccRow(D,o){
   return `<li class="tc-row tc-${o.status==='open'?'open':'done'}" data-id="${esc(o.id)}">${tcPill(o)}<div class="tc-main"><b class="tc-name">${tcCli(o.client)}</b>`
     +`<span class="tc-sub">${sub.join(' &middot; ')}</span>${line}</div>${key}<div class="tc-acts">${acts.join('')}</div></li>`;
 }
+// A client whose Med Supp can be changed with no health questions, now or soon (touch.js: switchWindow).
+function tcWinRow(D,w){
+  const nm=titleize(w.client), what=`same ${w.letter?'letter':'or less'}, ${w.own?'own insurer':'any insurer'}${w.note?`, ${esc(w.note)}`:''}`;
+  const sub=[esc(w.state),w.open?`since ${esc(tcShortD(w.opens))}`:`until ${esc(tcShortD(w.closes))}`,what];
+  const acts=[tcReach(w,w.cid,nm,'Med Supp'),`<button class="btn tonal" type="button" data-act="copy-win" data-id="${esc(w.cid)}" aria-label="Copy the Med Supp message for ${nm}">Copy message</button>`,tcViaSelect('log',w.cid,`Log a touch: ${w.client}`,'Log a touch&hellip;')];
+  return `<li class="tc-row tc-${w.open?'open':'done'}" data-id="${esc(w.cid)}">${w.open?rdPill(w.left<=14?'due':'soon','Open now'):rdPill('todo',tcIn(w.in))}<div class="tc-main"><b class="tc-name">${tcCli(w.client)}</b>`
+    +`<span class="tc-sub">${sub.join(' &middot; ')}</span><p class="tc-line msg" title="${esc(w.msg)}">&ldquo;${esc(w.msg)}&rdquo;</p></div><div class="tc-key"><small>${w.open?'Closes':'Opens'}</small><b>${esc(tcShortD(w.open?w.closes:w.opens))}</b><small>${esc(tcIn(w.open?w.left:w.in).toLowerCase())}</small></div><div class="tc-acts">${acts.join('')}</div></li>`;
+}
 function tcCliRow(D,c){
   const sub=[];
   if(c.lines&&c.lines.length) sub.push(esc(c.lines.join(', ')));
@@ -14806,9 +15067,10 @@ function renderTouch(){
   const box=$('#tcList'); if(!box) return;
   const D=tcData(), T=D.totals||{}, C=D.clients||[];
   tcKpis(D);
+  if(_tcShow==='win'&&!(D.windows||[]).length) _tcShow='soon';
   const rows=tcRows(D), shown=_tcAll?rows:rows.slice(0,TC_MAX);
-  const counts={soon:(D.upcoming||[]).filter(o=>o.status==='open'&&o.in<=_tcWin).length,quiet:T.quiet||0,all:T.clients||0};
-  document.querySelectorAll('#tcShow button').forEach(b=>{ const on=b.dataset.k===_tcShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+  const counts={soon:(D.upcoming||[]).filter(o=>o.status==='open'&&o.in<=_tcWin).length,win:(D.windows||[]).length,quiet:T.quiet||0,all:T.clients||0};
+  document.querySelectorAll('#tcShow button').forEach(b=>{ const on=b.dataset.k===_tcShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); if(b.dataset.k==='win') b.hidden=!counts.win;
     b.innerHTML=`${TC_SEG[b.dataset.k]}<span class="pq-n">${counts[b.dataset.k]}</span>`; });
   const f=$('#tcFind'); if(f&&f.value!==_tcQ) f.value=_tcQ;
   const w=$('#tcWin'); w.hidden=_tcShow!=='soon'; w.value=String(_tcWin);
@@ -14822,7 +15084,7 @@ function renderTouch(){
   else if(!rows.length&&_tcShow==='soon') empty=T.with_birthday?`<b>Nothing in the ${_tcWin===7?'next week':`next ${_tcWin} days`}.</b>No birthday or client anniversary to mark. Look further ahead, or check in with someone on <i>Not in touch</i>.`
     :'<b>No birthdays on file yet.</b>Add them from a list (your CRM or a carrier&rsquo;s book of business) and each one shows here with a message ready to send. <span class="pq-empty-acts"><button class="btn tonal" type="button" data-act="paste">Add birthdays</button></span>';
   else if(!rows.length&&_tcShow==='quiet') empty='<b>You&rsquo;ve been in touch with everyone this year.</b>Every client in force has had a touch, an annual review that reached them or a new policy in the last 12 months.';
-  box.innerHTML=empty?`<li class="tc-empty">${empty}</li>`:shown.map(x=>_tcShow==='soon'?tcOccRow(D,x):tcCliRow(D,x)).join('');
+  box.innerHTML=empty?`<li class="tc-empty">${empty}</li>`:shown.map(x=>_tcShow==='soon'?tcOccRow(D,x):_tcShow==='win'?tcWinRow(D,x):tcCliRow(D,x)).join('');
   const mb=$('#tcMoreBar'); mb.hidden=_tcAll||rows.length<=TC_MAX; $('#tcMoreBtn').textContent=`Show all ${rows.length}`;
   $('#tcMonths').innerHTML=tcMonthsHtml(D); $('#tcYearSum').innerHTML=tcYearSum(D);
   $('#tcYearWhen').textContent=T.clients?`${T.with_birthday} of ${chkPlural(T.clients,'birthday','birthdays')} on file`:'';
@@ -14845,6 +15107,8 @@ function touchCsvRows(D){
   if(_tcShow==='soon') return {head:['Client','Phone','For','Date','Years with you','Status','Marked on','How','Lines','Message'],
     rows:rows.map(o=>[o.client,o.phone_fmt||'',o.kind==='birthday'?'Birthday':'Years with you',o.date,o.years||'',o.status==='open'?(o.in<0?'Missed':'To do'):o.status==='done'?'Done':'Skipped',
       o.done?o.done.d:'',o.done&&o.status==='done'?o.done.label:'',(o.lines||[]).join(', '),o.msg])};
+  if(_tcShow==='win') return {head:['Client','Phone','State','Opens','Closes','Insurer','Plan','Note','Residual a year','Message'],
+    rows:rows.map(w=>[w.client,w.phone_fmt||'',w.state,w.opens,w.closes,w.own?'Their own':'Any',w.letter?'Same letter':'Same or fewer benefits',w.note,w.residual_year,w.msg])};
   return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message'],
     rows:rows.map(c=>[c.client,c.phone_fmt||'',c.b?tcMD(c.b):'',c.since||'',c.years!=null?c.years:'',c.last_touch||'',TC_HOW[c.last_how]||'',c.quiet_days!=null?c.quiet_days:'',c.quiet?'Yes':'',
       c.residual_year,(c.lines||[]).join(', '),c.msg_checkin])};
@@ -14876,6 +15140,7 @@ function tcClick(e){
   const o=(D.upcoming||[]).find(x=>x.id===b.dataset.id), c=o?tcClient(D,o.cid):tcClient(D,b.dataset.id);
   if(!c) return;
   if(act==='copy'&&o) return tcCopy(o.msg,`the ${o.kind==='birthday'?'birthday':'anniversary'} message for ${c.name}`);
+  if(act==='copy-win'){ const w=(D.windows||[]).find(x=>x.cid===c.id); return w&&tcCopy(w.msg,`the Med Supp message for ${c.name}`); }
   if(act==='copy-checkin') return tcCopy(c.msg_checkin,`a check-in message for ${c.name}`);
   if(act==='skip'&&o) return tcMark(o,'skip');
   if(act==='unmark'&&o) return tcUnmark(o,c);
@@ -15559,6 +15824,7 @@ function uploadRow(name,cls,msg){
 async function uploadFiles(files){
   let filed=0;
   for(const f of files){
+    if(/\.zip$/i.test(f.name)){ await bbOpen(f); continue; }   // a copy of everything
     if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ const pic=/^image\//.test(f.type), row=uploadRow(f.name,'err',pic?'A picture, not a statement':'Skipped — not a PDF'); if(pic) coOffer(row,f); continue; }
     const li=uploadRow(f.name,'pending','Uploading…');
     const msg=li.querySelector('.ur-msg');
@@ -15601,7 +15867,15 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5)}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,headline:chgHeadline}):null; }
+// The year's tax as Taxes shows it (its first two tiles), the next quarterly payment and what was marked as paid. null: not that year.
+function askTax(year){
+  const y=(DATA.projections||{}).current_year; if(!y||(year&&year!==y)) return null;
+  const s=taxSaved(), def=taxDefaults(), inp=taxInputs(), income=s.income!=null?Number(s.income):def.income, expenses=s.expenses!=null?Number(s.expenses):def.expenses;
+  const r=calcTax(Object.assign({},inp,{year:y,income,expenses,salary:inp.salary!=null?inp.salary:Math.round(Math.max(0,income-expenses)*0.4)}));
+  const Y=yeYears().find(x=>x.year===y), N=estNextDue();
+  return {year:y,total:r.total,aside:Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1),paid:Y?estPlanFor(Y).paid:0,next:N&&N.next?{due:N.next.due,amount:N.next.left,catchup:N.next.catchup||0,covers:N.next.covers+' '+N.year}:null};
+}
 function askWhere(a){
   if(a.client) return 'Client';
   const l=a.view&&document.querySelector('#nav a[data-view="'+a.view+'"]'); if(!l) return '';
@@ -15638,6 +15912,82 @@ function renderAskTry(){ const el=$('#askTry'); if(!el) return; el.textContent='
 /* ---- command palette (Cmd/Ctrl-K) ---- */
 // Also the phone's client search: one tap on Search in the app bar, from any view.
 let _cmdkSel=0,_cmdkItems=[];
+// ================= SEARCH WORDS =================
+// What each page is for, said under its name in Search, and what people type for it when they call it something else
+// ("mileage", "cancelled"); then the things Search can do anywhere. Pages by their address, actions by how their name starts. The same block in Roost and HiStak (test/searchwords.test.js).
+const SRCH_ALSO={
+  month:['One month: what paid, what changed','monthly recap summary paycheck report how much paid'],
+  overview:['Your pay over time, in charts','trends charts graph income earnings'],
+  review:['Your statements: ones to look at, and gaps','take out remove delete a statement added by mistake undo upload wrong file twice wrong amount mistakes errors missing statements gaps duplicate flagged unread wrong carrier rename carrier fix carrier other unknown misread'],
+  followups:['Clients to call back, and why','reminders notes call back callbacks tasks things to do undo call log outcome mark done snooze'],
+  agenda:['Everything dated, day by day','calendar schedule reminders due dates planner appointments today tomorrow week'],
+  paycal:['When each carrier pays, and who’s late','payday paycheck deposits when do i get paid late missing next statement'],
+  check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount'],
+  disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier payment dispute raise complain'],
+  apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
+  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv'],
+  watch:['Advances a carrier could still take back','clawback charged back at risk take back'],
+  newbusiness:['Advances on what you wrote','advances sales first year enrollments written'],
+  residuals:['What pays every month','renewals recurring passive monthly income'],
+  cumulative:['All you have been paid, added up','running total growth over time'],
+  carriers:['What each carrier pays you','companies company insurers insurer'],
+  products:['What each line of business pays you','lines of business plan types'],
+  bonuses:['Pay on top of commission','extra pay incentive trip'],
+  chargebacks:['What carriers took back, and why','clawbacks takebacks taken back cancelled canceled returned money'],
+  taxes:['What to set aside, and what is due when','irs quarterly estimated payment set aside self employment deductions federal state llc s corp tax rate bracket withholding'],
+  yearend:['The year’s report, and your 1099s checked','tax return schedule c 1099 nec accountant cpa report'],
+  expenses:['Miles, meals and other costs you can deduct','costs mileage miles drives receipts photo budget deductions write offs gas meals spending cost per lead'],
+  cashflow:['What comes in and goes out, month by month','bills savings money in out month ahead budget'],
+  value:['What your book would sell for','sell my book worth sale price buyer valuation'],
+  retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept'],
+  scorecard:['Which carriers keep clients and pay right','best carrier rating grade compare carriers'],
+  policies:['Every policy, and what it has paid','find a policy look up policy number plans coverage'],
+  audit:['Do the statements add up?','reconcile reconciliation ytd duplicate missing weeks wrong total mistakes'],
+  grow:['Where the next dollars are','ideas opportunities cross sell more money advice'],
+  projections:['The next years at this pace','next year future estimate scenario'],
+  forecast:['What the coming months should pay','future next months prediction expected'],
+  goals:['Your target, and the pace to reach it','targets budget quota pace activity calls needed dials target set change'],
+  season:['Season target, pace and who to call','annual open enrollment october medicare season'],
+  ready:['AHIP, certifications, licenses, E&O renewals','licenses license expires not contracted renewal insurance ahip certification certified contracted contracting appointed training ce credits add my license'],
+  convention:['How close you are to the trip','trip points incentive qualify award level level lvl'],
+  plan:['What the policies you plan to write will pay','income planner what if scenario'],
+  insights:['Your book in plain words','ai ask questions summary advice chat'],
+  compare:['One period next to another','versus vs last year difference side by side'],
+  downline:['Your agents, and what they bring you','override overrides team agents recruits agency split splits shared co written'],
+  clients:['Everyone you have been paid for','people customers members address book contacts names policies phone number address email note notes details edit change move history find look up'],
+  lists:['Make your own and work through it','campaign filter group texts text messages scripts dialer'],
+  newclients:['Check-in calls of their first 90 days','onboarding welcome calls first 90 days check in'],
+  reviews:['Who to review before AEP, call script','annual plan checkup mark reviewed reviewed'],
+  touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email add birthday rule medigap switch med supp window guaranteed issue'],
+  referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you referred who live together lives with two clients one household'],
+  t65:['Medicare windows, who to call, Medigap','aging in new to medicare part b 65'],
+  prospects:['Not clients yet, next steps, win rate','leads pipeline potential lead sources cost per lead closing'],
+  soa:['Who has signed one, and who needs one','soa signature form compliance permission to contact cms'],
+  switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
+  welcome:['What to do next, and your book at a glance','dashboard start main']};
+const SRCH_ALSO_DO=[['Upload','add pdf import statement file drop scan'],['Refresh','reload update sync'],['Toggle dark','night mode light appearance display'],['Export to Excel','backup spreadsheet download data print copy xlsx'],['Export ZIP','backup save download everything data copy'],
+  ['Download','file export list'],['New to-do','reminder task note add set a reminder'],['New appointment','add book make meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],
+  ['Phone sync','phone app backup get it on my phone android install'],['Getting started','settings setup help'],['Add an application','new sale enrollment']];
+function srchActions(){
+  return [{type:'action',label:'Take the tour',also:'help tutorial how to guide learn show me around',ic:'&#9734;',run:startTour},
+    {type:'action',label:'Send feedback or report a problem',also:'help contact support bug broken question idea feature request email us',ic:'&#9993;&#65038;',run:openContact},
+    {type:'action',label:'Keep a copy, or bring one back',also:'backup back up restore recover get my data back lost new computer laptop move transfer import data zip safe',ic:'&#8635;',run:()=>{ gotoView('review'); setTimeout(()=>{ const c=$('#bbCard'); if(c) c.scrollIntoView({block:'center'}); },300); }},
+    {type:'action',label:'Print this page, or save it as a PDF',also:'printer paper report',ic:'&#9113;',run:()=>setTimeout(printPage,350)},
+    {type:'action',label:'Choose your pages: the ones at the top of the menu',also:'pin a page hide star favorite favourites order rearrange menu',ic:'&#9733;',run:()=>setTimeout(()=>{ const b=document.querySelector('[data-npa="edit"]'); if(!b) return;
+      if(!b.getClientRects().length||b.getBoundingClientRect().right<0) toggleNav(); if(b.getAttribute('aria-pressed')!=='true') b.click(); const nb=document.querySelector('[data-npa="edit"]'); if(nb) nb.scrollIntoView({block:'center'}); },0)},
+    {type:'action',label:'Color theme',also:'settings colors colour accent appearance display lite performance speed slow',ic:'&#9680;',run:()=>setTimeout(()=>togglePalette(),0)}]; }
+// Nothing fits every word typed ("how do i change my goal"): the pages and actions that fit the words that say most. A word
+// few of them know counts for more than one that many do, and "add", "change" or "see" alone never decide.
+const SRCH_DOING=/^(add|put|set|get|see|find|make|change|mark|note|turn|move|show|look|use|open|go|one|this|that|new|on|up|out|off|as|by|from|about|need|want|would|should|there|page|last)$/;
+function srchNear(q){
+  const l=cmdkCommands().filter(x=>x.type==='view'||x.type==='action'), kw=[...new Set(srchWords(q))].filter(w=>w.length>1&&!/^(an|the|my|to|how|do|does|can|in|of|for|is|are|where|what|and|me|it|with|if|when)$/.test(w));
+  const words=l.map(x=>srchWords(x.label+' '+(x.also||''))), hits=kw.map(w=>words.map(ws=>srchBest(w,ws)>=(w.length>5?.45:.85)));
+  const many=hits.map(h=>h.filter(Boolean).length), s=l.map((x,i)=>kw.reduce((t,w,k)=>t+(hits[k][i]?(SRCH_DOING.test(w)?.2:1)/many[k]:0),0)), sure=l.map((x,i)=>kw.some((w,k)=>hits[k][i]&&!SRCH_DOING.test(w)));
+  const r=l.map((x,i)=>({x,s:s[i],ok:sure[i]})).filter(m=>m.ok).sort((a,b)=>b.s-a.s), top=r.length?r[0].s:0;
+  return r.length?[{sec:'Closest'}].concat(r.filter(m=>m.s>=top*.4).slice(0,4).map(m=>m.x)):[]; }
+function srchAlso(l){ for(const x of l){ if(x.type==='view'){ const d=SRCH_ALSO[x.view]; if(d){ x.what=d[0]; x.also=d[1]+' '+srchWords(d[0]).join(' '); } else x.what=x.label.replace(/ overview$/i,'')+': every page in short'; }
+  else if(!x.also&&x.type==='action'){ const d=SRCH_ALSO_DO.find(d=>x.label.indexOf(d[0])===0); if(d) x.also=d[1]; } } return l; }
+// ================= SEARCH WORDS end =================
 function cmdkCommands(){
   // where each page sits in the menu ("Money › Pay"), shown beside it and searched too ("taxes" finds Year-End)
   const where=a=>{ const g=a.closest('.navgroup'); let sec='';
@@ -15653,40 +16003,21 @@ function cmdkCommands(){
   const extra=[{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload},
     {type:'action',label:'Refresh data',ic:'&#8635;',run:refreshNow},
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
-    {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
-    {type:'action',label:'Carrier disputes: log one, chase it, see what you recovered',ic:'&#9873;',run:()=>gotoView('disputes')},
     {type:'action',label:'New carrier dispute',ic:'&#9873;',run:()=>{gotoView('disputes');dpOpenForm();}},
-    {type:'action',label:'Agenda: everything dated, by day',ic:'&#9638;',run:()=>gotoView('agenda')},
     {type:'action',label:'Add the agenda to your calendar (.ics)',ic:'&#9638;',run:()=>{ gotoView('agenda'); agSaveIcs(); }},
-    {type:'action',label:'Applications: every one you wrote, and whether it was paid',ic:'&#9998;',run:()=>gotoView('apps')},
     {type:'action',label:'Add an application',ic:'&#43;',run:()=>{ gotoView('apps'); apOpenForm(); }},
-    {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
-    {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
-    {type:'action',label:'Carrier scorecard: which carriers keep clients, keep advances and pay right',ic:'&#10026;',run:()=>gotoView('scorecard')},
-    {type:'action',label:'Ready to sell: AHIP, carrier certifications, licenses and E&O renewals',ic:'&#9745;',run:()=>gotoView('ready')},
-    {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
-    {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
-    {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
-    {type:'action',label:'Call lists: make your own and work through it',ic:'&#9776;',run:()=>gotoView('lists')},
     {type:'action',label:'New call list',ic:'+',run:()=>lsNew()},
-    {type:'action',label:'New clients: the check-in calls of their first 90 days',ic:'&#9737;',run:()=>gotoView('newclients')},
-    {type:'action',label:'Scope of Appointment: who has signed one, and who needs one',ic:'&#10003;',run:()=>gotoView('soa')},
     {type:'action',label:'New appointment',ic:'&#9638;',run:()=>tdOpen({meet:true})},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
     {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#43;',run:()=>coOpen({})},
     {type:'action',label:'My card: a code that saves your number on their phone',ic:'&#9638;',run:()=>mcOpen()},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
-    {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
     {type:'action',label:'Add birthdays from a list',ic:'&#43;',run:()=>{ gotoView('touch'); tcOpenPaste(); }},
-    {type:'action',label:'Income planner: what the next 12 or 24 months pay for the policies you plan to write',ic:'&#10138;',run:()=>gotoView('plan')},
-    {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
-    {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
-    {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
-    {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
+    {type:'action',label:'Policy anniversaries: who to call',ic:'&#8635;',run:()=>{gotoView('retention');scrollToSection('annCard');}},
     {type:'action',label:'Export ZIP: workbook + one per client',ic:'&#8681;',run:()=>location.href='/api/export/zip'},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
     {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},
@@ -15700,7 +16031,7 @@ function cmdkCommands(){
     type:'carrier',label:c.key,ic:'&#9707;',sub:'carrier',run:()=>gotoView('carriers')}));
   const prods=((DATA&&DATA.products&&DATA.products.by_family)||[]).map(p=>({
     type:'product',label:p.key,ic:'&#9638;',sub:'product line',run:()=>gotoView('products')}));
-  return views.concat(extra).concat(carriers).concat(prods);
+  return srchAlso(views.concat(extra,srchActions())).concat(carriers).concat(prods);
 }
 
 // ---- search: words, typos ----
@@ -15794,7 +16125,11 @@ function cmdkResults(q){
     return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(tries.length?[{sec:'Ask'}].concat(tries):[]).concat(rec.length||tries.length?[{sec:'Go to'}]:[]).concat(go);
   }
   const cli=clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
-  const go=cmds.map(x=>({x,s:Math.max(srchLabel(qw,x.label),x.path?.9*srchLabel(qw,x.label+' '+x.path):0)})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+  const kw=qw.filter(w=>!/^(a|an|the|my|to|how|do|does|can|i|in|of|for|is|are|on|where|what|and|me|it|with)$/.test(w));   // "how do i change my password"
+  const ks=' '+kw.join(' ')+' ';   // a name counts most, then other words for it said whole ("log out"), then what is said after the colon
+  const go=cmds.map(x=>{ const full=Math.max(srchLabel(qw,x.label),kw.length?.98*srchLabel(kw,x.label):0), i=x.type==='action'?x.label.indexOf(':'):-1, also=x.also&&kw.length?srchLabel(kw,x.label+' '+x.also):0;
+    return {x,s:[qw,kw].some(w=>w.join(' ')===srchWords(x.label).join(' '))?1.01:Math.max(i>0?Math.max(srchLabel(qw,x.label.slice(0,i)),.85*full):full,x.path?.9*srchLabel(qw,x.label+' '+x.path):0,
+      also<(ks.length<7?.6:.4)?0:(' '+x.also+' ').includes(ks)?.93:.75*also)}; }).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
   const gs=go.length?go[0].s:0;
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
@@ -15811,8 +16146,9 @@ function cmdkRowHtml(x,i){
       <span class="ic">&#9787;&#65038;</span><span class="cl-main"><span class="cl-name">${titleize(c.client)}</span><span class="cl-why">${why}</span></span>
       <span class="cl-side"><span class="chg-tag ${st.k}">${st.t}</span>${lp?`<span class="cl-paid${lp.amount<0?' neg':''}" title="Latest payment">${fmt(lp.amount)} · ${srchDate(lp.date,ref)}</span>`:''}</span></div>`;
   }
+  const cut=x.type==='action'?Math.max(0,x.label.indexOf(':')):0, what=x.what||(cut?x.label.slice(cut+1).trim():'');   // "Pay calendar: when each carrier pays" on two lines
   return `<div class="cmdk-item${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
-    <span class="ic">${x.ic}</span><span>${esc(x.label)}</span><span class="tag">${x.sub||x.type}</span></div>`;
+    <span class="ic">${x.ic}</span><span class="cl-main"><span class="cl-name">${esc(cut?x.label.slice(0,cut):x.label)}</span>${what?`<span class="cl-why">${esc(what[0].toUpperCase()+what.slice(1))}</span>`:''}</span>${x.type==='action'?'':`<span class="tag">${x.sub||x.type}</span>`}</div>`;
 }
 let _cmdkPrevFocus=null,_cmdkPushed=false,_cmdkSwallow=0,_cmdkThen=null;
 function openCmdk(){ const ov=$('#cmdkOv'); if(!ov)return; _cmdkPrevFocus=document.activeElement; ov.classList.add('open');
@@ -15834,7 +16170,9 @@ window.addEventListener('popstate',e=>{
 function cmdkRender(q){
   let rows=cmdkResults(q), miss=null;
   // nothing fits a question: say which word it was, and offer some that work
-  if(!rows.length&&q.trim()){ const a=askNow(q); if(a&&a.kind==='unsure'&&a.asks){ miss=a; rows=askTries(5); } }
+  // (a way to do something, "how do i change my goal", or a few words: the closest pages instead)
+  if(!rows.length&&q.trim()){ const a=askNow(q), asks=a&&a.kind==='unsure'&&a.asks, near=!asks||/^\s*(how (do|can|to|would)|where (do|can|is|are)|can i|i (want|need))\b/i.test(q)?srchNear(q):[];
+    if(near.length) rows=near; else if(asks){ miss=a; rows=askTries(5); } }
   _cmdkItems=rows.filter(x=>!x.sec).slice(0,60); _cmdkSel=0;
   let i=0, html=miss?`<div class="cmdk-empty">${esc(askMiss(miss))}</div>`:'';
   for(const x of rows){ if(x.sec){ html+=`<div class="cmdk-sec" role="presentation">${x.sec}</div>`; continue; }
@@ -16435,7 +16773,7 @@ function mtOfferHtml(words){
   if(MT.edit==='offer') return words('offer'); if(MT.edit==='hours') return mtHoursHtml();
   if(sent) return `<p class="mt-q">Which one did they pick?</p><div class="mt-acts">${MT.times.filter(x=>x.slice(0,10)>=now).map(x=>`<button type="button" class="btn tonal wide" data-mt="picked" data-at="${esc(x)}">${esc(mtSlot(x))}</button>`).join('')}<button type="button" class="btn ghost" data-mt="picked" data-at="">Another time</button><button type="button" class="btn ghost" data-mt="ask">Offer again</button><button type="button" class="btn ghost" data-mt="drop">Take it off</button>${r?`<a class="btn ghost" href="${esc(r.tel)}">Call</a>`:''}</div>`;
   if(!MT.times.length) return '<p class="td-hint">No free hour in the next three weeks.</p><div class="mt-acts"><button type="button" class="btn wide" data-mt="edit" data-kind="hours">Change my hours</button></div>';
-  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x))}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button>${mcNudge()}</div>`;
+  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x)).replace(/ (?=[AP]M)/,"&nbsp;")}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button>${mcNudge()}</div>`;
 }
 // The text is on its way: the times are kept on a to-do for tomorrow, and a prospect waits for the answer.
 async function mtOffered(){
@@ -16687,7 +17025,7 @@ async function coShotGet(){   // the photo a cost already has
 // The whole file is taken in first: a photo that is only in a phone's cloud, or was saved a moment ago, can fail to open the
 // first time it's asked for.
 async function coShotBytes(file){
-  for(let i=0;;i++){ try{ return new Blob([await file.arrayBuffer()],{type:file.type}); }catch(e){ if(i===2) throw new Error('That one couldn’t be opened. Pick it again.'); await new Promise(ok=>setTimeout(ok,400*(i+1))); } }
+  for(let i=0;;i++){ try{ return new Blob([await file.arrayBuffer()],{type:file.type}); }catch(e){ if(i===4) throw new Error('That one couldn’t be opened. Pick it again.'); await new Promise(ok=>setTimeout(ok,400*(i+1))); } }
 }
 function coCanvas(img,area,side){
   const k=Math.min(1,Math.sqrt(area/(img.width*img.height)),side/Math.max(img.width,img.height));   // by its area: a long till receipt stays readable
@@ -17430,7 +17768,7 @@ function ncOpen(id){
     <ul class="nc-steps">${r.steps.map(s=>`<li><b>${esc(s.label)}</b>${esc(ncStepText(r,s))}</li>`).join('')}</ul>
     ${r.status==='help'?`<p class="nc-help"><b>Needs help</b> ${esc(r.note||'Look at this again')} &middot; ${r.call?'now':fmtDate(r.due)}</p>`:''}
     ${can?`<div class="nc-ask"><b>${r.status==='next'?`Next call, from ${fmtDate(r.due).replace(/, \d{4}$/,'')}`:'Ask about'}</b><ul>${r.ask.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:`<p class="td-hint">${esc(r.text)}.</p>`}
-    ${r.tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(r.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(r.phone_fmt)}</a><a class="btn tonal cm-txt" href="${esc(r.sms)}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(r.phone_fmt)}</b></div></div>`
+    ${r.tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(r.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(r.phone_fmt)}</span></span></a><a class="btn tonal cm-txt" href="${esc(r.sms)}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(r.phone_fmt)}</b></div></div>`
       :r.client?`<button type="button" class="btn tonal" data-nc="tcphone">Add a phone number</button>`
       :`<div class="nc-pair"><label class="nc-f"><span>Phone</span><input id="ncPhone" class="td-in" type="tel" autocomplete="off" maxlength="24" placeholder="(303) 555-0123"></label><button type="button" class="btn tonal" data-nc="phone">Save</button></div>`}
     ${can?`<label class="nc-f"><span>Note (optional, no health details)</span><input id="ncNote" class="td-in" type="text" maxlength="140" autocomplete="off" placeholder="What was said"></label>

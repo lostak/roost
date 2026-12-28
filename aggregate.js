@@ -1,5 +1,6 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
+const aside = require('./aside.js');
 const { buildClientSummaries } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
@@ -945,7 +946,8 @@ function buildClientHistory(records, pols) {
 function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
-  const cloned = allRecords.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
+  const { kept: countedRecords, out: takenOut } = aside.split(allRecords, config);   // taken out by hand on the Review page: in no figure
+  const cloned = countedRecords.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
 
   // "Teach the carrier": the user can map a keyword to a carrier name for lines that fell to
   // "Other". Applied here, before anything downstream, so every view uses the corrected carrier.
@@ -1142,7 +1144,8 @@ function buildSummary(allRecords, config) {
   for (const r of records) {
     for (const it of r.items) {
       if (it.section === 'commission' && it.policy) {
-        const p = (polMap[it.policy] ||= { client: '', carrier: '', product: '', years: {}, count: 0 });
+        const p = (polMap[it.policy] ||= { client: '', carrier: '', product: '', years: {}, count: 0, first: r.date, last: r.date });
+        if (r.date < p.first) p.first = r.date; if (r.date > p.last) p.last = r.date;
         p.client = it.client || p.client;
         p.carrier = it.carrier;
         p.product = it.product || p.product;
@@ -1966,7 +1969,16 @@ function buildSummary(allRecords, config) {
   const monthlyResidual = round2(residualAnnual / 12);
   const famMA = byFamily.find(f => f.key === 'Medicare Advantage');
   // What one Medicare Advantage member pays a month: the usual payment of the ones paying in the last three months.
-  const maPay = pols.filter(p => p.family === 'Medicare Advantage' && payingNow[p.policy]).map(p => payingNow[p.policy]);
+  // Policies sold before the earliest statement here: their residual comes in, but no statement shows the sale, so they
+  // are on no client's page and in no persistency figure. The book's own figures count them (in force, value, renewals):
+  // with only this year's statements in, they can be most of the book. A downline agent's policy isn't yours to count.
+  const soldHere = new Set(pols.map(p => p.policy)), overrideOnly = new Set(dlPolicies.map(p => p.policy));
+  const paidLately = usualPay(0, 63);   // in force = paid in the last two months, as for a policy sold here (clients.js)
+  const earlier = policies.filter(p => paidLately[p.policy] && !soldHere.has(p.policy) && !overrideOnly.has(p.policy) && p.client && isRealPolicy(p));
+  for (const p of earlier) p.before = true;   // Ask your book counts these with the rest
+  const earlierPaid = earlier.map(p => ({ carrier: p.carrier, residual: p.total, residualPayments: p.payments, firstResidual: polMap[p.policy].first, lastResidual: polMap[p.policy].last }));
+  const inforce = active + earlier.length, earlierMA = earlier.filter(p => p.type === 'Medicare Advantage');
+  const maPay = pols.filter(p => p.family === 'Medicare Advantage' && payingNow[p.policy]).concat(earlierMA).map(p => payingNow[p.policy]);
   const matureMAMonthly = maPay.length ? maPay.reduce((x, y) => x + y, 0) / maPay.length : 0;
   // New members whose residual hasn't started (one already paying is in the run-rate): this year's start next January,
   // last year's are due now.
@@ -1997,8 +2009,10 @@ function buildSummary(allRecords, config) {
     'Other':              [1.5, 2.0, 2.5],
   };
   const DEF_MULT = [2, 2.5, 3];
-  const totFamResid = byFamily.reduce((s, f) => s + Math.max(0, f.residual), 0);
-  const valueByType = byFamily.map(f => {
+  const residByFam = {};
+  for (const p of policies) residByFam[p.type] = (residByFam[p.type] || 0) + p.total;
+  const totFamResid = Object.values(residByFam).reduce((s, v) => s + Math.max(0, v), 0);
+  const valueByType = Object.entries(residByFam).map(([key, residual]) => ({ key, residual })).map(f => {
     const share = totFamResid > 0 ? Math.max(0, f.residual) / totFamResid : 0;
     const annual = round2(residualAnnual * share);
     const m = FAMILY_MULT[f.key] || DEF_MULT;
@@ -2010,13 +2024,14 @@ function buildSummary(allRecords, config) {
   const blend = v => residualAnnual > 0 ? round2(v / residualAnnual) : 0;
   const value = {
     residual_annual: residualAnnual,
-    inforce_policies: active,
+    inforce_policies: inforce,
+    earlier: { policies: earlier.length, clients: new Set(earlier.map(p => p.client).filter(c => !clientSummaries[c])).size },   // sold before the first statement
     monthly_residual: monthlyResidual,
     new_ma_this_year: newMAThisYear,
     new_ma_due: newMADue,                                // written last year, first payment due any day
     ma_step_up_monthly: maStepUp,
     // Grounding figures for the what-if sliders and goal advisor:
-    avg_residual_per_policy: active ? round2(residualAnnual / active) : 0,  // annual residual a typical active policy adds
+    avg_residual_per_policy: inforce ? round2(residualAnnual / inforce) : 0,  // annual residual a typical active policy adds
     base_retention: retention.totals.persistency,                           // observed persistency (null if unknown)
     book_value: { mult_low: blend(vLow) || 2, mult_mid: blend(vMid) || 2.5, mult_high: blend(vHigh) || 3,
       low: vLow, mid: vMid, high: vHigh, by_type: valueByType, blended_mult: blend(vMid) || 2.5 },
@@ -2026,7 +2041,7 @@ function buildSummary(allRecords, config) {
   // AEP re-enrollment forecast: next year's Medicare Advantage renewal income. Every active
   // MA member (including this year's new enrollments, who begin paying in January) renews at
   // roughly their per-member annual residual, discounted by the retention rate.
-  const activeMA = famMA ? famMA.active : 0;
+  const activeMA = (famMA ? famMA.active : 0) + earlierMA.length;
   const perMemberAnnual = round2(matureMAMonthly * 12);
   const maRetention = (famMA && famMA.persistency != null) ? famMA.persistency : 0.85;
   value.ma_renewal = {
@@ -2418,10 +2433,10 @@ function buildSummary(allRecords, config) {
   const curYearNet = series.filter(s => inSpan(s.date, 0, 364)).map(s => s.net).filter(n => isFinite(n));   // the last year's statements
   const base = round2(projections.net_annual || 0);
   let low = base, high = base, spreadFrac = 0;
-  if (curYearNet.length >= 3) {
+  if (curYearNet.length) {
     const mean = curYearNet.reduce((a, b) => a + b, 0) / curYearNet.length;
     const sd = Math.sqrt(curYearNet.reduce((a, b) => a + (b - mean) ** 2, 0) / curYearNet.length);
-    spreadFrac = mean ? Math.min(0.4, Math.max(0.05, sd / Math.abs(mean))) : 0.12;
+    spreadFrac = curYearNet.length < 3 ? 0.4 : mean ? Math.min(0.4, Math.max(0.05, sd / Math.abs(mean))) : 0.12;   // one or two statements say little: the widest range
     // What's been paid is certain: only the rest of the year can still differ, so the range closes as the year goes by.
     const rest = Math.abs(base - (projections.net_ytd || 0)) * spreadFrac;
     low = round2(base - rest); high = round2(base + rest);
@@ -2489,7 +2504,7 @@ function buildSummary(allRecords, config) {
     if (pace < goalNet) grow.push({ area: 'Goal', title: `You're pacing ${money0(pace)} against a ${money0(goalNet)} goal`,
       body: `About ${money0((goalNet - ytd))} to go this year. Steady weekly writing closes most of the gap — the Goals page breaks down the pace you need.` });
   }
-  if (value && value.ma_renewal && value.ma_renewal.active_members > 0) grow.push({ area: 'Book value', title: `Keep ${value.ma_renewal.active_members} MA members for ~${money0(value.ma_renewal.next_year_income)} in renewals`,
+  if (value && value.ma_renewal && value.ma_renewal.next_year_income >= 1) grow.push({ area: 'Book value', title: `Keep ${value.ma_renewal.active_members} MA member${value.ma_renewal.active_members === 1 ? '' : 's'} for ~${money0(value.ma_renewal.next_year_income)} in renewals`,
     body: `Re-enrollment income is the cheapest you earn all year — no new writing. Every member kept also lifts the multiple your whole book would sell at.` });
   const growth = { suggestions: grow, cross_sell: crossSell };
 
@@ -2525,6 +2540,8 @@ function buildSummary(allRecords, config) {
     dismissed_gaps: [...dismissed],
     statements: reviewItems.sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1)),
     no_pay: noPay,
+    all: cloned.map(aside.say).sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1)),
+    set_aside: takenOut.map(aside.say),
     counts: {
       flagged: reviewItems.length,
       high: reviewItems.filter(s => s.issues.some(i => i.sev === 'high')).length,
@@ -2692,7 +2709,7 @@ function buildSummary(allRecords, config) {
   };
   // Carrier scorecard (scorecard.js): each carrier marked on whether clients stay, advances are kept, it pays right,
   // on time, and answers disputes, from what the pages above worked out.
-  summary.scorecard = buildScorecard(pols, latestDate, { check: carrierCheck, paycal: summary.paycal, cbwatch: summary.cbwatch, disputes });
+  summary.scorecard = buildScorecard(pols, latestDate, { check: carrierCheck, paycal: summary.paycal, cbwatch: summary.cbwatch, disputes, earlier: earlierPaid });
   // Ready to sell (ready.js): the plan year's AHIP and carrier certifications (the carriers from the book's Medicare
   // Advantage and Part D), state licenses and E&O, from the list the agent keeps.
   summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today });
@@ -2778,7 +2795,7 @@ function onboardingState(s) {
 // that need "new business" to include Medicare Advantage initials.
 function prepareRecords(allRecords, config) {
   config = config || {};
-  const cloned = allRecords.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
+  const cloned = aside.split(allRecords, config).kept.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
   const records = mergeByPeriod(cloned.filter(r => !r.pending));
   reclassifyMA(records, config.ma_reclass);
   classifyBonuses(records);
