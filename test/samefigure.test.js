@@ -68,6 +68,7 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     ok((await text('convention')).includes((await said('how many points do i have')).value.toLocaleString('en-US')), 'convention points');
     ok((await text('residuals')).includes((await said('what percent of my income is residual')).head + ' of earnings'), 'the residual share');
     { const a = await said('how much am i owed'); ok(new RegExp('\\$' + whole(a.value).toLocaleString('en-US') + '\\b|' + a.value.toLocaleString('en-US')).test(await text('check')), 'what is missing or short'); }
+    { const a = await said('who needs a scope'), c = await said('how many scopes do i have'), page = await text('soa'); ok(new RegExp('Without one soon ' + a.value + '\\b', 'i').test(page) && a.view === 'soa', `scopes needed: ${a.head}`); eq(c.value, data.soa.totals.good, 'scopes that are good now'); }
     { const a = await said('how many reviews are left'); ok((await text('reviews')).includes(a.head + ' to go'), 'reviews left'); }
     { const a = await said('how many active policies do i have'); ok((await text('value')).includes(a.value.toLocaleString('en-US')), 'policies in force: ' + a.value); }
     { const a = await said('am i too dependent on one carrier'); ok((await text('scorecard')).includes(a.head), `the biggest carrier's share: ${a.head}`); }
