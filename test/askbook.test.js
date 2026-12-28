@@ -322,6 +322,42 @@ eq(D('who left this year').kind, 'lapsed', 'who left');
   const x = D('am i up or down from last year'); eq([x.a, x.b], [net(Y + '-01-01', LAST), net(back(Y + '-01-01'), back(LAST))], 'this year against the same weeks of last year');
 }
 
+// ---- 2b. averages, shares, rates, who may change plans, who hasn't heard from you ------------------------------------
+{ const yr = x => x.d.startsWith(Y), r2 = v => Math.round(v * 100) / 100, on = (d, t) => A.ask(d, S, { today: t }), act = c => (c.detail || []).filter(d => d.status === 'Yes'), num = v => Number(String(v).replace(/[^\d.]/g, ''));
+  // an average sale and an average client, not a month's total or the best client
+  const maNew = S.clients.list.flatMap(c => c.detail).filter(d => d.family === MA && String(d.first_written).startsWith(Y)).length, maPay = add(raw.filter(x => yr(x) && x.f === MA && x.k === 'adv'), x => x.v);
+  let x = D("what's my average commission per ma sale"); eq([x.kind, x.value], ['perapp', r2(maPay / maNew)], 'an average Medicare Advantage sale'); ok(x.value > 50 && x.value < 900, 'the size of one sale: ' + x.value);
+  for (const q of ['how much do i make per client', 'what is a client worth', 'what is an average client worth']) { x = D(q); eq([x.kind, x.value], ['avgclient', D('residual per client on average').value], q); }
+  // shares of what was earned, before chargebacks
+  const all = add(raw.filter(z => yr(z) && z.k !== 'cb'), z => z.v), pct = f => Math.round(100 * add(raw.filter(z => yr(z) && z.k !== 'cb' && f(z)), z => z.v) / all);
+  for (const c of carriers) eq(D(`how much of my income is from ${c}`).value, pct(z => z.c === c), 'the share from ' + c);
+  eq(D('how much of my income is new business').value + D('how much of my income is residual').value, 100, 'new business and residuals make the whole'); eq(D('how much of my income is annuities').value, pct(z => z.f === AN), 'the share of a product');
+  x = D('am i too dependent on one carrier'); const top = S.scorecard.carriers.slice().sort((a, b) => b.share - a.share)[0]; ok(x.kind === 'depend' && x.line.includes(top.carrier) && x.value === Math.round(top.share), 'the biggest carrier: ' + x.line);
+  // rates from one year to the next, and pay under the usual one
+  const R = S.rates; eq(D('did anyone cut my rate').value, R.changes.filter(z => z.to < z.from).length, 'cuts'); eq(D('which carriers raised commissions').value, R.changes.filter(z => z.to > z.from).length, 'raises');
+  for (const c of carriers) { eq(D(`did ${c} cut my rates`).value, R.changes.filter(z => z.carrier === c && z.to < z.from).length, c + ': cuts'); const u = R.under.filter(z => z.carrier === c); eq(D(`is ${c} underpaying me`).value, r2(add(u, z => z.expected - z.paid)), c + ': under the usual rate'); }
+  for (const c of carriers) { const l = R.lines.filter(z => z.carrier === c), parts = add(l, z => !!z.new + !!z.renewal); if (!parts) continue; x = D(`what's my commission rate at ${c}`); eq([x.kind, x.value], ['rates', parts], c + ': every rate it pays'); const z = l.find(y => y.new || y.renewal), v = (z.new || z.renewal).rate; ok(Math.abs(num(x.head) - v) < 0.06, `${c}: ${x.head}, by the statements ${v}`); }
+  // who may change plans: Medicare Advantage clients, once, January to March
+  const ma = S.clients.list.filter(c => act(c).some(d => d.family === MA)).length;
+  for (const [t, says] of [['2026-12-28', 'from Jan 1 to Mar 31, 2027'], ['2027-01-01', 'until Mar 31, 2027'], ['2027-03-31', 'until Mar 31, 2027'], ['2027-04-01', 'from Jan 1 to Mar 31, 2028']]) { x = on('who can change plans right now', t); ok(x.kind === 'planchange' && x.value === ma && x.line.endsWith(says), `${t}: ${x.line}`); }
+  ok(on('which clients can switch plans in january', '2026-12-28').value === ma && on('who can change plans in october', '2026-06-01').kind === 'unsure', 'January, not October'); eq(on('who can switch their med supp', day).kind, 'window', 'a Med Supp has its own rule');
+  eq(on('when does the medicare advantage open enrollment end', '2026-12-28').value, '2027-03-31', 'the Medicare Advantage one ends in March'); eq(on('when does open enrollment end', '2026-12-28').value, '2027-12-07', 'the yearly one in December');
+  // a season by product
+  const A1 = S.seasons.list.find(z => z.kind === 'AEP' && z.apps > 0); eq(on('how did aep go', A1.end).value, A1.apps, 'how AEP went'); for (const f of A1.by_family) if (/Advantage|Med Supp|Annuity/.test(f.family)) eq(on(`how many ${f.family.toLowerCase()} sales during aep`, A1.end).value, f.apps, `${f.family} in AEP`);
+  // who hasn't heard from you, by the days in the question
+  const T0 = S.touch.today, quiet = days => S.touch.clients.filter(c => Date.parse(T0) - Date.parse(c.last_touch || c.since) >= days * 864e5).length;
+  eq(on("who hasn't heard from me in 90 days", T0).value, quiet(90), '90 days'); eq(on("which clients haven't i called in 3 weeks", T0).value, quiet(21), 'three weeks'); eq(on("who hasn't heard from me", T0).value, quiet(S.touch.quiet_days), 'a year, as on Keep in touch'); ok(quiet(21) > quiet(90) && quiet(90) >= quiet(365), 'the longer, the fewer');
+  // more than two policies; the next three months; a question that has "medicare" in it twice
+  const many = k => S.clients.list.filter(c => act(c).length >= k).length; eq([D('who has more than 2 policies').value, D('who has more than one policy').value, D('clients with 3 or more policies').value, D('who has at least two policies').value], [many(3), many(2), many(3), many(2)], 'how many policies each');
+  const turn = (t, to) => S.t65.people.filter(z => z.turns65 && !z.enrolled && z.turns65 >= t.slice(0, 7) && z.turns65 <= to).length, m3 = new Date(Date.UTC(+T0.slice(0, 4), +T0.slice(5, 7) + 2, 1)).toISOString().slice(0, 7); eq(on('who turns 65 in the next 3 months', T0).value, turn(T0, m3), 'turning 65 in three months'); eq(on('who is new to medicare this month', T0).value, turn(T0, T0.slice(0, 7)), 'new to Medicare this month');
+  // which carrier keeps its clients, which month was busiest
+  const stay = S.scorecard.carriers.map(c => [c.carrier, parseFloat(c.marks.stay.value)]).filter(z => z[1] >= 0), hi = Math.max(...stay.map(z => z[1])), lo = Math.min(...stay.map(z => z[1])); ok(stay.some(z => z[0] === D('which carrier keeps clients the longest').value && z[1] === hi) && stay.some(z => z[0] === D('which carrier cancels the most').value && z[1] === lo), 'who keeps the most and the fewest');
+  const wrote = {}; for (const d of S.clients.list.flatMap(c => c.detail)) if (d.first_written) wrote[d.first_written.slice(0, 7)] = (wrote[d.first_written.slice(0, 7)] || 0) + 1; ok(D('what is my busiest month').line.endsWith(': ' + Math.max(...Object.values(wrote))), 'the busiest month by policies written');
+  // the next tax payment, asked by its month
+  const tax = () => ({ year: 2026, total: 21000, aside: 22, paid: 0, next: { due: '2027-01-15', amount: 9000, covers: 'Sep–Dec 2026' } }), tq = q => A.ask(q, S, { today: '2026-12-28', tax }); eq([tq('how much do i owe the irs in january').value, tq('when are quarterly taxes due').value], [9000, '2027-01-15'], 'the January payment'); eq(tq('how much do i owe the irs in march').kind, 'unsure', 'nothing said about a month without one');
+  eq(D('did my residuals drop').value, D('are my residuals up or down').value, 'did it drop: the same as up or down');
+}
+
 // ---- 3. one word it doesn't know ------------------------------------------------------------------------------------
 const GOOD = ['how much did i make this year', 'what was my best month', 'who got charged back this year', 'how many active policies do i have', 'when is my next statement', 'am i up or down from last year', 'what is my book worth', 'who should i call', 'which carrier pays me the most',
   'how many policies did i write last year', 'residuals by month', 'who left this year', 'who turns 65 next month', 'birthdays in january', 'how much do i make a month on average'];
