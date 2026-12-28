@@ -439,6 +439,9 @@ function buildTouch(state, pols, opts) {
 
   out.windows.sort((a, b) => (a.open === b.open ? 0 : a.open ? -1 : 1) || (a.open ? a.left - b.left : a.in - b.in) || (a.client < b.client ? -1 : 1));   // open ones first, the soonest to close
 
+  // a birthday inside its window says so (the agenda repeats it)
+  for (const o of out.upcoming) { const w = o.kind === 'birthday' && out.windows.find(x => x.cid === o.cid); if (w && w.opens <= o.date && o.date <= w.closes) o.win = { state: w.state, closes: w.closes }; }
+
   // the year ahead: birthdays and anniversaries in each of the next 12 months (cards to buy), from this month
   const C = out.clients;
   for (let i = 0; i < 12; i++) {

@@ -187,6 +187,13 @@ is('who turns 65 next month', '1 person', 1);
 is('who is turning 65 in december', '1 person', 1);
 is('whose birthday is next week', '1 birthday', 1);
 is('birthdays in january', '1 birthday', 1); eq(Q('birthdays in january').line, 'In January 2027', 'a birthday month is the next one');
+// Med Supp windows (touch.js): who may change plans around a birthday with no health questions
+{ const win = [{ client: "O'NEIL, PAT", name: "Pat O'Neil", open: true, opens: '2026-03-01', closes: '2026-04-29' }, { client: 'MARCH, JUNE', name: 'June March', open: false, opens: '2026-04-10', closes: '2026-06-08' }];
+  const W = (q, windows) => A.ask(q, { ...BOOK, touch: { ...BOOK.touch, windows } }, { today: T });
+  for (const q of ['who can switch their med supp', 'whose birthday window is open', 'birthday rule', 'med supp windows', 'which clients could switch their medicare supplement', 'guaranteed issue clients']) { const r = W(q, win); eq([r.kind, r.value, r.head, r.view], ['window', 2, '2 clients', 'touch'], q); }
+  const r = W('birthday rule', win); eq([r.line, r.rows.map(x => `${x.l}: ${x.v}`)], ['1 can change their Med Supp now, 1 within 60 days', ["Pat O'Neil: until Apr 29", 'June March: from Apr 10']], 'who, and until or from when');
+  eq([W('birthday rule', win.slice(0, 1)).line, W('birthday rule', win.slice(1)).line, W('birthday rule', []).head], ['Can change their Med Supp now', 'Can change their Med Supp within 60 days', '0 clients'], 'one of a kind, and nobody');
+  for (const q of ['who can change their medicare advantage', 'which clients are in the chargeback window', 'can i change my goal']) ok((W(q, win) || {}).kind !== 'window', `not about that: ${q}`); }
 // typed as people type
 is('How mcuh did I maek this yaer', '$1,186.50', 1186.5);
 is('RESIDAULS FROM ACME, FEBURARY', '$25.50', 25.5);

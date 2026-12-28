@@ -25,9 +25,9 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
-  "touch.js": "b50ed26c426d7b5d8c1aff10a4da45bb",
+  "touch.js": "e730c5d6c0b0e3d6632e1bce4b6e56ec",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "923cf091793f4ec1fa68a8ac58846967",
+  "agenda.js": "8f91ac6ecc591f309786b5c1b8f93c4b",
   "todos.js": "e56b8796ce89a16b2832d0888c7b9329",
   "card.js": "54e88d8b02e77b18963d4a484e3a1494",
   "costs.js": "506470fc7c6af73cda7c2f3450a4f69e",
@@ -41,7 +41,7 @@
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "9f930c6a8bb46892807aaf8aa26d98a3",
-  "askbook.js": "6f8867e4f385451a3d122db4ebfbb42c",
+  "askbook.js": "b410d27c95280d3035d47313099095ee",
   "lite.js": "4f72b0b53dc780b852860dce04b09257",
   "fresh.js": "471a3f6f61b7a11f96dbf45b6dbe0ca6",
   "steady.js": "2d5ce9fba868d3dd8b872b2b2f74d2a7",
@@ -61,12 +61,12 @@
   "test/datesshown.test.js": "c7c99d1a0169556db4cc79e62c3aa73b",
   "test/signs.test.js": "3f1399c985e27264a0e44a85de5d56af",
   "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
-  "test/askbook.test.js": "9d46ca505125403f1e2acec92ff55556",
-  "test/touch.test.js": "0e9339fad344bf0a6b6ac397b523a0a0",
+  "test/askbook.test.js": "75549abac4cee4bcd19dd6bd65c4b1e5",
+  "test/touch.test.js": "f7d059eaa34f0172aea8a8da07870812",
   "test/callmode.test.js": "c0f62730aafc5ca276b08472ba47db82",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "8a5e9f312e8c8d0c61eb8fd977887870",
-  "test/agenda.test.js": "a1fc99230e06d295188a5ff96d36fd20",
+  "test/agenda.test.js": "b65a31cf3c5e7541aa76d9f3aa3ac6fe",
   "test/todos.test.js": "7564281fe132fe71f6404e06c5595464",
   "test/calls.test.js": "971736f6fb808ffd7621f5328cad11f9",
   "test/back.test.js": "8820ad2664b00daa1f8acb6f12b06a82",
@@ -184,7 +184,7 @@
  },
  "sections": {
   "agenda": {
-   "digest": "e603648612074085c32c683cfb591f89",
+   "digest": "2ab8d2e52d07a1b19bf40364893b6fd9",
    "figures": {
     "count": 146,
     "late": 28,
@@ -932,7 +932,7 @@
    }
   },
   "touch": {
-   "digest": "4b89fb5f3e8f9d113dd231e4fb464de5",
+   "digest": "a7631d958d55774bfe6af72fdf25daab",
    "figures": {
     "clients": 115,
     "with_birthday": 93,

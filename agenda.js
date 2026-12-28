@@ -180,7 +180,7 @@ function buildAgenda(summary, opts) {
     if (u.status !== 'open') continue;
     const who = u.name || personName(u.client);
     const title = u.kind === 'birthday' ? `${who}’s birthday` : `${who}: ${u.years === 1 ? 'a year' : (u.years || 0) + ' years'} with you`;
-    add('touch', 't' + u.id, u.date, true, title, u.kind === 'birthday' ? 'Send a card or call.' : 'A thank-you note keeps clients and brings referrals.', { src: u.id });
+    add('touch', 't' + u.id, u.date, true, title, u.kind === 'birthday' ? 'Send a card or call.' + (u.win ? ` ${u.win.state} lets them change their Med Supp until ${fmtDate(u.win.closes)}.` : '') : 'A thank-you note keeps clients and brings referrals.', { src: u.id });
   }
   // Follow-ups with a day of their own: the end of a new Medicare Advantage plan's rapid-disenrollment window (a dated
   // day: after it the advance is safe), a save call, a plan change to confirm. Reviews and prospects come from their own
