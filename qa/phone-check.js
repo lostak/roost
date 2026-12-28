@@ -77,6 +77,30 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const ready = (f, ms = 180000) => page.waitForFunction(f, null, { timeout: ms, polling: 500 });
   const state = async why => console.log(why, JSON.stringify(await page.evaluate(() => ({ url: location.href, ready: document.readyState, RM: typeof RM, shown: document.visibilityState, app: typeof RoostAndroid, text: document.body ? document.body.innerText.slice(0, 200) : '' })).catch(e => String(e))));
   await state('opened:'); await ready(() => window.RM && RM.readyP);
+  // where the page sits on the glass: below the status bar, above the navigation bar
+  const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
+  const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
+  const st = frame('statusBars'), nv = frame('navigationBars'), top = st ? st[3] : 0, bottom = nv ? nv[1] : S.h;
+  const v = await page.evaluate(() => ({ h: window.innerHeight, w: window.innerWidth, d: devicePixelRatio }));
+  console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
+  ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
+  ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
+  // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
+  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
+    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
+    await wait(300);
+    const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
+
+  // a new agent's first look, before there is any book on the phone: sample numbers, and out of them again
+  await page.evaluate(() => { localStorage.setItem('roost.tourSeen', '1'); RM.closeSync && RM.closeSync(); }); await wait(800); shot('02-first-visit');
+  await tap('[data-sample="start"]');
+  ok(await until(() => page.evaluate(() => !!(DATA && DATA.sample && DATA.statement_count > 20 && document.getElementById('sampleBar') && document.getElementById('content').offsetHeight)), 60000), 'sample numbers open in the app, with no statements on the phone');
+  await page.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('welcome'); }); await wait(1500); shot('03-sample');
+  const sb = await page.evaluate(() => { const b = document.querySelector('#sampleBar button').getBoundingClientRect(), s = document.getElementById('sampleBar').getBoundingClientRect(); return { left: s.left, right: s.right, W: innerWidth, h: b.height, recs: RM.recs.length, over: document.documentElement.scrollWidth - innerWidth }; });
+  ok(sb.left >= 0 && sb.right <= sb.W && sb.h >= 24 && sb.over <= 1 && sb.recs === 0, `the bar that says so fits, and nothing went into the phone's own book (${JSON.stringify(sb)})`);
+  await page.evaluate(() => gotoView('overview')); await wait(2000); shot('04-sample-overview');
+  await tap('#sampleBar button');
+  ok(await until(() => page.evaluate(() => !!DATA && !DATA.sample && !DATA.statement_count && !document.getElementById('sampleBar') && document.getElementById('uploadModal').classList.contains('open')), 60000), 'Use my own statements leaves them and opens Add statements'); await wait(700); shot('05-own-statements');
   // "the desktop" is Roost's own server on this computer (qa/desktop.js), with the demo book, reached as over Tailscale
   const desk = await desktop({ recs: demo.recs }); ok(desk.count === demo.recs.length, `Roost on the desktop has the demo book (${desk.count} statements)`);
   adb('reverse', 'tcp:47813', 'tcp:47813');
@@ -95,19 +119,6 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(await page.evaluate(() => window.__same === 1 && innerHeight > 0), 'the page stays open when the phone\'s screen changes');
   sh('wm size 1080x2400'); await wait(4000);
 
-  // where the page sits on the glass: below the status bar, above the navigation bar
-  const ins = sh('dumpsys window displays') + sh('dumpsys window'), S = screen();
-  const frame = t => { const m = ins.match(new RegExp(`type=${t}[^\\n]*?frame=\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]`)); return m ? m.slice(1).map(Number) : null; };
-  const st = frame('statusBars'), nv = frame('navigationBars'), top = st ? st[3] : 0, bottom = nv ? nv[1] : S.h;
-  const v = await page.evaluate(() => ({ h: window.innerHeight, w: window.innerWidth, d: devicePixelRatio }));
-  console.log('status bar ends', top, 'navigation bar starts', bottom, 'page', JSON.stringify(v));
-  ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
-  ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
-  // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
-  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
-    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
-    await wait(300);
-    const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
   // as a person types: look at what arrived. A slow test phone's own keyboard sometimes swallows letters ("Noahd back"): then it's
   // typed once more, and said so. Swallowed twice, it's left as it is, and the checks after it fail.
   const inBox = () => page.evaluate(() => { const e = document.activeElement; return e && /^(INPUT|TEXTAREA)$/.test(e.tagName) ? e.value : null; }), plain = v => String(v).replace(/[^a-z0-9]/gi, '').toLowerCase();

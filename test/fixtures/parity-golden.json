@@ -21,7 +21,7 @@
   "referrals.js": "fb7dc08203a089c137f5d5652fcf603e",
   "reviews.js": "815dc4bb0efa2c1d7dbca68ecd659ee6",
   "safestore.js": "7edc46b8a2624621428df07d75963fe4",
-  "scorecard.js": "166d12c242477dc2a04c774cf5a9d93b",
+  "scorecard.js": "5e3a44becd874a00fab70807bdea5c18",
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
@@ -47,6 +47,7 @@
   "steady.js": "22b61b471659c0c0da7f2224aee872b0",
   "samplebook.js": "142032e551a409d328231bb4a75e83e3",
   "test/sample.test.js": "358bc837509c51d00d593a85ac3c1b87",
+  "test/smallbook.test.js": "b3d3086ef2aeb95b9895e3c3726f0ea3",
   "test/fresh.test.js": "c05fe5c695ae1a7fdf040011ad7560a4",
   "test/otherdevice.test.js": "f4bdf04e955bc18d077ac3d4665e6138",
   "test/steady.test.js": "460bcbe7977048d255f9c309a136f28d",
@@ -124,7 +125,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "d1cffe6678b2835c5e8eb57c5f772d5c",
+  "test/parity.test.js": "93c5dba9559fde88f2b6833f2109bb3b",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "db0be3f5aea4cb4568bb2cdee374e4d0",
@@ -951,7 +952,7 @@
    "digest": "fca9fd857751ef437bc3bd422759641c"
   },
   "value": {
-   "digest": "5817b9e5f5f3bd6b65f695e140fcf2d6",
+   "digest": "8af371b3767f8b45afd7f0a78b094e1e",
    "figures": {
     "residual_annual": 46997.64,
     "inforce_policies": 209,

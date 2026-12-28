@@ -5689,6 +5689,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <h2 class="section">Clients &amp; households</h2>
         <div class="banner">Your book by person, not by policy. See who's worth the most, who has room for another product (a Medicare client with no dental or hospital plan is an easy conversation), and which clients are likely the same household.</div>
         <div class="kpis kpis-2up" id="cliKpis"></div>
+        <p class="hint" id="cliEarlier" hidden></p>
         <div class="tabletools">
           <input class="searchbox" id="cliSearch" type="search" placeholder="Name, policy #, carrier&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
           <button class="btn ghost" id="cliCsvBtn" onclick="exportTableCsv('cli')" title="Download the clients shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
@@ -6369,7 +6370,7 @@ function render(){
   checkUnread();
   coDriveDraw();
   $('#meta').innerHTML=(d.statement_count
-    ? `${d.statement_count} statements${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
+    ? `${d.statement_count} statement${d.statement_count===1?'':'s'}${yl.length?` &middot; ${yl[0]}&ndash;${yl[yl.length-1]}`:''}`
     : 'No statements yet')+(d.statement_count?`<br>updated ${whenSaid(d.generated)}`:'');
   const empty=!d.statement_count;
   if($('#firstRun'))$('#firstRun').style.display=empty?'block':'none';
@@ -6957,7 +6958,7 @@ function renderForecast(){
   const f=DATA.forecast; if(!f)return;
   const pct=x=>x==null?'—':Math.round(x*100)+'%';
   const pb=f.projection_band||{}, pc=f.predicted_chargebacks||{}, ps=f.persistency||{};
-  const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1;   // every statement of that year is in: nothing left to differ
+  const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1&&Math.abs(pb.base-((DATA.projections||{}).net_ytd||0))<1;   // every statement of that year is in: nothing left to differ
   $('#fcBandHead').textContent=fcDone?`What ${pb.year} paid`:pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
   $('#fcBandHint').textContent=fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
     :`Your projected net for ${pb.year||'the year'}. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.`;
@@ -7205,7 +7206,7 @@ function renderDownline(){
   const curDl=(dl.series||[]).filter(p=>p.year===cur.year).reduce((s,p)=>s+p.net,0);
   const t=dl.totals||{}, cw=dl.co_written||{net:0,count:0};
   const kp=[
-    {l:'Downline override',v:fmt0(t.net||0),s:`${t.count||0} override lines, all years`,gold:true},
+    {l:'Downline override',v:fmt0(t.net||0),s:`${t.count||0} override line${t.count===1?'':'s'}, all years`,gold:true},
     {l:'New business',v:fmt0(t.advances||0),s:'downline-written initials'},
     {l:'Residual',v:fmt0(t.residual||0),s:'recurring override'},
     {l:`${cur.year||''} override`,v:fmt0(curDl),s:`earned ${yearSaid(cur.year)}`},
@@ -7981,8 +7982,10 @@ function chgLedeHtml(m){
     if(R.changed_count) bits.push(`${R.changed_count} paid a different amount (${chgSigned(R.changed_total)})`);
     if(bits.length) why.push(`Residual ${rp.delta>=0?'up':'down'} ${fmt0(Math.abs(rp.delta))}: ${bits.join(', ')}.`);
   }
-  if(!C.partial&&C.statements!==C.prev_statements)
-    why.push(`<span class="hint">${esc(C.label)} had ${C.statements} statements and ${esc(C.prev_label)} had ${C.prev_statements}, so a policy that pays every four weeks can land twice in one month and once in the next.</span>`);
+  if(C.prev_first_date&&C.prev_first_date===((DATA.series||[])[0]||{}).date&&+C.prev_first_date.slice(8)>8)
+    why.push(`<span class="hint">Your statements here start on ${fmtDate(C.prev_first_date)}, so ${esc(C.prev_label)} isn&rsquo;t whole and part of the change is only that.</span>`);
+  else if(!C.partial&&C.statements!==C.prev_statements)
+    why.push(`<span class="hint">${esc(C.label)} had ${C.statements} statement${C.statements===1?'':'s'} and ${esc(C.prev_label)} had ${C.prev_statements}, so a policy that pays every four weeks can land twice in one month and once in the next.</span>`);
   if(why.length) out.push(why.join(' '));
   for(const c of R.late_carriers||[]) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${esc(c.carrier)}</b> paid on ${c.paid_before} policies in ${esc(C.prev_label)}, and ${c.count===c.paid_before?'none of them has':`${c.count} of them haven&rsquo;t`} paid since (${fmt0(c.total)}). That many at once is usually the carrier&rsquo;s payment running late: ask the carrier before you call clients.</span>`);
   if(R.missing_count) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${R.missing_count} polic${R.missing_count===1?'y':'ies'}</b> that paid residual in ${esc(C.prev_label)} ${R.missing_count===1?'has':'have'} not paid since. Worth a call to the client or the carrier.</span>`);
@@ -8085,7 +8088,7 @@ function renderHubs(){
   const strips={
     production:[['New business',m(Y.advances),yearSaid(Y.year)],['Residual',m(Y.residual),yearSaid(Y.year)],['Bonuses',m(Y.bonus),yearSaid(Y.year)],['Chargebacks',m(Y.chargebacks),yearSaid(Y.year)]],
     outlook:[['Annual residual',m(V.residual_annual),'run-rate'],['Monthly residual',m(V.monthly_residual),'in-force'],['In-force policies',n(V.inforce_policies),'paying residual']],
-    book:[['Active policies',n(R.active),(R.policies!=null?'of '+R.policies+' all-time':'')],['Persistency',pct(R.persistency),'in-force rate'],['Lapsed',n(R.lapsed),'no longer paying'],['Clients',n(C.count),(C.cross_sell_count?C.cross_sell_count+' with cross-sell room':'in your book')]],
+    book:[['Active policies',n(V.inforce_policies),(R.policies!=null?'of '+(R.policies+((V.earlier||{}).policies||0))+' all-time':'')],['Persistency',pct(R.persistency),'in-force rate'],['Lapsed',n(R.lapsed),'no longer paying'],['Clients',n(C.count),(C.cross_sell_count?C.cross_sell_count+' with cross-sell room':'in your book')]],
     money:[['Net paid',m(Y.net),yearSaid(Y.year)],['In dispute',DT.open?m(DT.open_amount):'—',DT.open?`${DT.open} open with carriers`:'nothing open'],['Recovered',DT.recovered_year?m(DT.recovered_year):'—','from disputes this year']],
     taxes:[['Net income',m(Y.net),yearSaid(Y.year)],['Gross',m(Y.gross),'before chargebacks'],['Expenses',XT.total?m(XT.total):'—',Y.year?`${XT.total?'':'none '}entered for ${Y.year}`:'']]
   };
@@ -8123,7 +8126,9 @@ function renderWelcome(){
     set('welNum', money(lifeNet));
     set('welRange','');
     set('welSub', lifeNet>0
-      ? `Set aside around <b>${money(taxSet)}</b> for taxes on that. Your <b>book value</b> and <b>residual run-rate</b> appear here once your renewals start to stack up — usually a few months in.`
+      ? `Set aside around <b>${money(taxSet)}</b> for taxes on that. `+(V.residual_annual>0&&V.inforce_policies>=5
+        ? `Your <b>${V.inforce_policies}</b> policies in force pay about <b>${money(V.residual_annual)}</b> a year in residual. Add older statements to see how well clients stay and what the book is worth.`
+        : `Your <b>book value</b> and <b>residual run-rate</b> appear here once your renewals start to stack up — usually a few months in.`)
       : `Add a few statements and your earnings, tax set-aside, and book value will take shape here.`);
     const story=[];
     if(Y.advances>0) story.push(`That's <b>${money(Y.advances)}</b> of new business written so far.`);
@@ -10055,6 +10060,9 @@ function renderClients(){
   ];
   $('#cliKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
+  // people whose policies were sold before the first statement: they pay residual, but there is no sale to show them by
+  const E=((DATA.value||{}).earlier)||{}, first=((DATA.series||[])[0]||{}).date, en=$('#cliEarlier'); en.hidden=!E.clients;
+  if(E.clients) en.innerHTML=`<b>${E.clients} more ${E.clients===1?'person pays':'people pay'} you residual</b> on ${E.policies===1?'a policy':'policies'} sold before your first statement here${first?` (${fmtDate(first)})`:''}. They join this list once the statement with the sale is in. <a href="#" data-earlier>Add older statements</a>`, en.querySelector('a').onclick=e=>{ e.preventDefault(); openUpload(); };
   const rows=filteredClients(), q=($('#cliSearch').value||'').trim();
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
@@ -10260,8 +10268,8 @@ function renderProducts(){
   const kp=[
     {l:'Lines of business',v:String(P.length),s:'product families written',gold:true},
     {l:'Top net line',v:byNet[0]?byNet[0].key:'—',s:byNet[0]?fmt0(byNet[0].net)+' net':''},
-    {l:'Top residual line',v:topRes?topRes.key:'—',s:topRes?fmt0(topRes.residual)+' recurring':''},
-    {l:'Most charged back',v:worstCb?worstCb.key:'—',s:worstCb?fmt0(worstCb.chargebacks)+' reversed':''}
+    {l:'Top residual line',v:topRes&&topRes.residual>0?topRes.key:'—',s:topRes&&topRes.residual>0?fmt0(topRes.residual)+' recurring':'no residual yet'},
+    {l:'Most charged back',v:worstCb&&worstCb.chargebacks<0?worstCb.key:'—',s:worstCb&&worstCb.chargebacks<0?fmt0(worstCb.chargebacks)+' reversed':'no chargebacks yet'}
   ];
   $('#prodKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val${k.v.length>10?' val-long':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
@@ -10378,8 +10386,8 @@ function monthCsvRows(m){
     ...m.statements.map(r=>row('Statement',r.date,r.counted?r:{advances:'',residual:'',bonus:'',chargebacks:'',other:'',net:r.net},
       (r.paid?'Paid':monNoPay(r))+(r.counted?'':' (not counted)')+(r.holder?' · '+r.holder:''))),
     ...m.by_carrier.map(x=>row('Carrier',x.carrier,x)),
-    row('Month total',m.label,m.totals,`${m.statement_count} statements`+(m.partial?' · month not complete':'')),
-    row('Year to date',m.ytd.from_key+' to '+m.key,m.ytd,`${m.ytd.statements} statements`),
+    row('Month total',m.label,m.totals,`${m.statement_count} statement${m.statement_count===1?'':'s'}`+(m.partial?' · month not complete':'')),
+    row('Year to date',m.ytd.from_key+' to '+m.key,m.ytd,`${m.ytd.statements} statement${m.ytd.statements===1?'':'s'}`),
   ];
 }
 function exportMonthCsv(){
@@ -10762,7 +10770,7 @@ function renderYearEnd(year){
   // For your CPA: the year's income next to your expenses, the trip value, and the statements' own year-to-date.
   const X=yeExpenses(Y.year), R=((DATA.audit&&DATA.audit.reconciliation)||[]).find(r=>String(r.year)===String(Y.year));
   const line=(k,v,cl,sub)=>`<tr${cl?` class="${cl}"`:''}><td>${k}${sub?`<small>${sub}</small>`:''}</td>${v==null?'<td></td>':`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`}</tr>`;
-  let cpa=line('Net commissions paid',T.net,'',`${Y.statements} statements, ${fmtDate(Y.first)} to ${fmtDate(Y.last)}`);
+  let cpa=line('Net commissions paid',T.net,'',`${Y.statements} statement${Y.statements===1?'':'s'}, ${Y.first===Y.last?fmtDate(Y.last):`${fmtDate(Y.first)} to ${fmtDate(Y.last)}`}`);
   if(Y.trip_imputed>=0.005) cpa+=line('Trip &amp; incentive awards',Y.trip_imputed,'','imputed value: taxable, not paid in cash; usually on your 1099');
   cpa+=X.items.length?X.items.map(([k,v])=>line(esc(k),-v)).join('')
     :line('Business expenses',null,'',`none entered for ${Y.year}<span class="ye-np">: <a href="#" onclick="gotoView('expenses');return false">add them on Expenses</a></span>`);
@@ -10877,8 +10885,8 @@ function yeCsvRows(Y,K,X,P){
   const blank={advances:'',residual:'',bonus:'',chargebacks:'',other:'',net:''};
   const qs=c=>c.quarters?c.quarters.map((v,i)=>`Q${i+1} ${v.toFixed(2)}`).join(' · '):'';
   return [
-    ...Y.quarters.map(q=>row('Quarter',`${q.label} (${q.months.replace('–','-')})`,q,null,`${q.statements} statements`)),
-    row('Year total',String(Y.year),Y.totals,null,`${Y.statements} statements, ${Y.first} to ${Y.last}`+(Y.complete?'':' · year not complete')),
+    ...Y.quarters.map(q=>row('Quarter',`${q.label} (${q.months.replace('–','-')})`,q,null,`${q.statements} statement${q.statements===1?'':'s'}`)),
+    row('Year total',String(Y.year),Y.totals,null,`${Y.statements} statement${Y.statements===1?'':'s'}, ${Y.first} to ${Y.last}`+(Y.complete?'':' · year not complete')),
     ...Y.by_carrier.map(c=>row('Carrier',c.carrier,c,null,qs(c))),
     ...(Y.unassigned?[row('Carrier','Fees & other (not on a carrier line)',Y.unassigned,null,qs(Y.unassigned))]:[]),
     ...(P?P.rows.filter(r=>r.st!=='ahead').map(r=>row('Estimated tax',`${r.label} (${r.covers.replace('–','-')}, due ${r.due})`,Object.assign({},blank,{net:r.income}),null,
@@ -13044,7 +13052,7 @@ function renderPayCal(){
       `${esc(c.when)}; ${esc(c.late_for||'not in yet')}. Last paid ${pcDay(c.last_paid.date)} (${fmt(c.last_paid.amount)}).${pcBatch(c.carrier)?' Most of its policies missed at once: likely a late carrier payment.':''}${ck(c)}`))),
     grp('Still to come',due.map(c=>pcItem(c,'due',`about ${fmt0(c.to_come||c.usual)}`,
       `${esc(c.when)}${c.due_by?`; due by ${pcDay(c.due_by)}`:''}.${c.this_month.count?` ${fmt0(c.this_month.amount)} in so far.`:''}`))),
-    grp('In',paid.map(c=>pcItem(c,'paid',`${fmt0(c.this_month.amount)}${c.to_come>=1?`<small>about ${fmt0(c.to_come)} more to come</small>`:`<small>usual ${fmt0(c.usual)}</small>`}`,
+    grp('In',paid.map(c=>pcItem(c,'paid',`${fmt0(c.this_month.amount)}${c.to_come>=1?`<small>about ${fmt0(c.to_come)} more to come</small>`:`${c.usual?`<small>usual ${fmt0(c.usual)}</small>`:''}`}`,
       `${esc(c.when)}; ${pcPlural(c.this_month.count,'payment','payments')}, last ${pcDay(c.last_paid.date)}.${c.next&&c.kind!=='every'?` Next around ${pcRange(c.next)}.`:''}`))),
     grp('Not expected this month',quiet.map(c=>pcItem(c,'quiet',c.usual?`${fmt0(c.usual)}<small>usual payment</small>`:'',
       `${esc(c.when)}; last paid ${pcDay(c.last_paid.date)}${c.next&&c.kind!=='new'?`, next around ${pcRange(c.next)}`:''}.`))),
