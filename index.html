@@ -15719,12 +15719,12 @@ let _cmdkSel=0,_cmdkItems=[];
 const SRCH_ALSO={
   month:['One month: what paid, what changed','monthly recap summary paycheck report how much paid'],
   overview:['Your pay over time, in charts','trends charts graph income earnings'],
-  review:['Your statements: ones to look at, and gaps','take out remove delete a statement added by mistake undo upload wrong file twice wrong amount mistakes errors missing statements gaps duplicate flagged unread'],
-  followups:['Clients to call back, and why','reminders notes call back callbacks tasks things to do'],
+  review:['Your statements: ones to look at, and gaps','take out remove delete a statement added by mistake undo upload wrong file twice wrong amount mistakes errors missing statements gaps duplicate flagged unread wrong carrier rename carrier fix carrier other unknown misread'],
+  followups:['Clients to call back, and why','reminders notes call back callbacks tasks things to do undo call log outcome mark done snooze'],
   agenda:['Everything dated, day by day','calendar schedule reminders due dates planner appointments today tomorrow week'],
   paycal:['When each carrier pays, and who’s late','payday paycheck deposits when do i get paid late missing next statement'],
   check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount'],
-  disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier'],
+  disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier payment dispute raise complain'],
   apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
   rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv'],
   watch:['Advances a carrier could still take back','clawback charged back at risk take back'],
@@ -15735,45 +15735,56 @@ const SRCH_ALSO={
   products:['What each line of business pays you','lines of business plan types'],
   bonuses:['Pay on top of commission','extra pay incentive trip'],
   chargebacks:['What carriers took back, and why','clawbacks takebacks taken back cancelled canceled returned money'],
-  taxes:['What to set aside, and what is due when','irs quarterly estimated payment set aside self employment deductions federal state llc s corp'],
+  taxes:['What to set aside, and what is due when','irs quarterly estimated payment set aside self employment deductions federal state llc s corp tax rate bracket withholding'],
   yearend:['The year’s report, and your 1099s checked','tax return schedule c 1099 nec accountant cpa report'],
   expenses:['Miles, meals and other costs you can deduct','costs mileage miles drives receipts photo budget deductions write offs gas meals spending cost per lead'],
   cashflow:['What comes in and goes out, month by month','bills savings money in out month ahead budget'],
   value:['What your book would sell for','sell my book worth sale price buyer valuation'],
   retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept'],
   scorecard:['Which carriers keep clients and pay right','best carrier rating grade compare carriers'],
-  policies:['Every policy, and what it has paid','policy number plans coverage'],
+  policies:['Every policy, and what it has paid','find a policy look up policy number plans coverage'],
   audit:['Do the statements add up?','reconcile reconciliation ytd duplicate missing weeks wrong total mistakes'],
   grow:['Where the next dollars are','ideas opportunities cross sell more money advice'],
   projections:['The next years at this pace','next year future estimate scenario'],
   forecast:['What the coming months should pay','future next months prediction expected'],
-  goals:['Your target, and the pace to reach it','targets budget quota pace activity calls needed dials'],
+  goals:['Your target, and the pace to reach it','targets budget quota pace activity calls needed dials target set change'],
   season:['Season target, pace and who to call','annual open enrollment october medicare season'],
-  ready:['AHIP, certifications, licenses, E&O renewals','licenses license expires not contracted renewal insurance ahip certification certified contracted contracting appointed appointment training ce credits'],
-  convention:['How close you are to the trip','trip points incentive qualify award level'],
+  ready:['AHIP, certifications, licenses, E&O renewals','licenses license expires not contracted renewal insurance ahip certification certified contracted contracting appointed training ce credits add my license'],
+  convention:['How close you are to the trip','trip points incentive qualify award level level lvl'],
   plan:['What the policies you plan to write will pay','income planner what if scenario'],
   insights:['Your book in plain words','ai ask questions summary advice chat'],
   compare:['One period next to another','versus vs last year difference side by side'],
-  downline:['Your agents, and what they bring you','override overrides team agents recruits agency'],
-  clients:['Everyone you have been paid for','people customers members address book contacts names policies'],
+  downline:['Your agents, and what they bring you','override overrides team agents recruits agency split splits shared co written'],
+  clients:['Everyone you have been paid for','people customers members address book contacts names policies phone number address email note notes details edit change move history find look up'],
   lists:['Make your own and work through it','campaign filter group texts text messages scripts dialer'],
   newclients:['Check-in calls of their first 90 days','onboarding welcome calls first 90 days check in'],
-  reviews:['Who to review before AEP, call script','annual plan checkup'],
-  touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email'],
-  referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you'],
+  reviews:['Who to review before AEP, call script','annual plan checkup mark reviewed reviewed'],
+  touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email add birthday'],
+  referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you referred who live together lives with two clients one household'],
   t65:['Medicare windows, who to call, Medigap','aging in new to medicare part b 65'],
   prospects:['Not clients yet, next steps, win rate','leads pipeline potential lead sources cost per lead closing'],
   soa:['Who has signed one, and who needs one','soa signature form compliance permission to contact cms'],
   switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
   welcome:['What to do next, and your book at a glance','dashboard start main']};
 const SRCH_ALSO_DO=[['Upload','add pdf import statement file drop scan'],['Refresh','reload update sync'],['Toggle dark','night mode light appearance display'],['Export to Excel','backup spreadsheet download data print copy xlsx'],['Export ZIP','backup save download everything data copy'],
-  ['Download','file export list'],['New to-do','reminder task note'],['New appointment','meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],
-  ['Phone sync','phone app backup'],['Getting started','settings setup help'],['Add an application','new sale enrollment']];
+  ['Download','file export list'],['New to-do','reminder task note add set a reminder'],['New appointment','add book make meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],
+  ['Phone sync','phone app backup get it on my phone android install'],['Getting started','settings setup help'],['Add an application','new sale enrollment']];
 function srchActions(){
   return [{type:'action',label:'Take the tour',also:'help tutorial how to guide learn show me around',ic:'&#9734;',run:startTour},
     {type:'action',label:'Send feedback or report a problem',also:'help contact support bug broken question idea feature request email us',ic:'&#9993;',run:openContact},
     {type:'action',label:'Print this page, or save it as a PDF',also:'printer paper report',ic:'&#9113;',run:()=>setTimeout(printPage,350)},
+    {type:'action',label:'Choose your pages: the ones at the top of the menu',also:'pin a page hide star favorite favourites order rearrange menu',ic:'&#9733;',run:()=>setTimeout(()=>{ const b=document.querySelector('[data-npa="edit"]'); if(!b) return;
+      if(!b.getClientRects().length||b.getBoundingClientRect().right<0) toggleNav(); if(b.getAttribute('aria-pressed')!=='true') b.click(); const nb=document.querySelector('[data-npa="edit"]'); if(nb) nb.scrollIntoView({block:'center'}); },0)},
     {type:'action',label:'Color theme',also:'settings colors colour accent appearance display lite performance speed slow',ic:'&#9680;',run:()=>setTimeout(()=>togglePalette(),0)}]; }
+// Nothing fits every word typed ("how do i change my goal"): the pages and actions that fit the words that say most. A word
+// few of them know counts for more than one that many do, and "add", "change" or "see" alone never decide.
+const SRCH_DOING=/^(add|put|set|get|see|find|make|change|mark|note|turn|move|show|look|use|open|go|one|this|that|new|on|up|out|off|as|by|from|about|need|want|would|should|there|page|last)$/;
+function srchNear(q){
+  const l=cmdkCommands().filter(x=>x.type==='view'||x.type==='action'), kw=[...new Set(srchWords(q))].filter(w=>w.length>1&&!/^(an|the|my|to|how|do|does|can|in|of|for|is|are|where|what|and|me|it|with|if|when)$/.test(w));
+  const words=l.map(x=>srchWords(x.label+' '+(x.also||''))), hits=kw.map(w=>words.map(ws=>srchBest(w,ws)>=(w.length>5?.45:.85)));
+  const many=hits.map(h=>h.filter(Boolean).length), s=l.map((x,i)=>kw.reduce((t,w,k)=>t+(hits[k][i]?(SRCH_DOING.test(w)?.2:1)/many[k]:0),0)), sure=l.map((x,i)=>kw.some((w,k)=>hits[k][i]&&!SRCH_DOING.test(w)));
+  const r=l.map((x,i)=>({x,s:s[i],ok:sure[i]})).filter(m=>m.ok).sort((a,b)=>b.s-a.s), top=r.length?r[0].s:0;
+  return r.length?[{sec:'Closest'}].concat(r.filter(m=>m.s>=top*.4).slice(0,4).map(m=>m.x)):[]; }
 function srchAlso(l){ for(const x of l){ if(x.type==='view'){ const d=SRCH_ALSO[x.view]; if(d){ x.what=d[0]; x.also=d[1]+' '+srchWords(d[0]).join(' '); } else x.what=x.label.replace(/ overview$/i,'')+': every page in short'; }
   else if(!x.also&&x.type==='action'){ const d=SRCH_ALSO_DO.find(d=>x.label.indexOf(d[0])===0); if(d) x.also=d[1]; } } return l; }
 // ================= SEARCH WORDS end =================
@@ -15959,7 +15970,9 @@ window.addEventListener('popstate',e=>{
 function cmdkRender(q){
   let rows=cmdkResults(q), miss=null;
   // nothing fits a question: say which word it was, and offer some that work
-  if(!rows.length&&q.trim()){ const a=askNow(q); if(a&&a.kind==='unsure'&&a.asks){ miss=a; rows=askTries(5); } }
+  // (a way to do something, "how do i change my goal", or a few words: the closest pages instead)
+  if(!rows.length&&q.trim()){ const a=askNow(q), asks=a&&a.kind==='unsure'&&a.asks, near=!asks||/^\s*(how (do|can|to|would)|where (do|can|is|are)|can i|i (want|need))\b/i.test(q)?srchNear(q):[];
+    if(near.length) rows=near; else if(asks){ miss=a; rows=askTries(5); } }
   _cmdkItems=rows.filter(x=>!x.sec).slice(0,60); _cmdkSel=0;
   let i=0, html=miss?`<div class="cmdk-empty">${esc(askMiss(miss))}</div>`:'';
   for(const x of rows){ if(x.sec){ html+=`<div class="cmdk-sec" role="presentation">${x.sec}</div>`; continue; }

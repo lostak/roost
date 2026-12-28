@@ -42,6 +42,14 @@ const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'a
         for (const q of ['zebra', 'qqq']) ok((await first(q)) === null, `"${q}" finds nothing rather than something wrong`);
       }
 
+      // a way to do something, in a sentence: the closest page or action first, never a shrug
+      if (width > 600) { const how = Object.assign({ 'how do i change my goal': 'goals', "how do i add a client's phone number": 'clients', 'how do i put two clients in one household': 'referrals', 'how do i change the colors': 'Color theme', 'how do i turn on dark mode': 'Toggle dark', 'where do i put my mileage': 'expenses',
+          'how do i add an appointment': 'New appointment', 'how do i set a reminder': 'New to-do', 'how do i fix a wrong carrier': 'review', 'how do i delete a statement': 'review', 'how do i dispute a missing payment': 'disputes', 'how do i add my license': 'ready', 'how do i mark a client as reviewed': 'reviews', 'how do i find a policy': 'policies', 'how do i pin a page': 'Choose your pages' },
+          accounts ? { 'how do i change my password': 'Account', 'how do i sign out': 'Sign out' } : {});
+        const top = q => p.evaluate(q => { cmdkRender(q); const x = _cmdkItems[0]; return x ? x.view || x.label : ''; }, q);
+        for (const [q, want] of Object.entries(how)) { const r = await top(q); ok(r === want || r.indexOf(want) === 0, `"${q}" offers ${want} first, got ${r}`); }
+        ok(await p.evaluate(() => { cmdkRender('how much did i make in bananas'); return /bananas/.test(document.getElementById('cmdkList').innerText || document.getElementById('cmdkList').textContent); }), 'a question about the numbers still says which word it does not know'); }
+
       // every page and action, one row each: the same height, no words cut off, down to a small phone
       for (const w of width < 600 ? [360, 390] : [width]) { await p.setViewportSize({ width: w, height });
         const rows = await p.evaluate(async () => { openCmdk(); const out = [], all = cmdkCommands(); await document.fonts.ready;
@@ -60,6 +68,8 @@ const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'a
       await pick('color', 'Color theme'); ok(await seen('#palettePop.open'), `${width}: the color themes open`);
       const box = await p.evaluate(() => { const r = document.querySelector('#palettePop').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); }); ok(box.every(v => v >= 0), `${width}: and fit the screen ${box}`);
       await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#palettePop').classList.remove('open'));
+      await pick('pin a page', 'Choose your pages'); ok(await p.waitForFunction(() => { const b = document.querySelector('[data-npa="edit"][aria-pressed="true"]'), r = b && b.getBoundingClientRect(); return b && r.width && r.left >= 0 && r.top >= 0 && r.bottom <= innerHeight; }, null, { timeout: 5000 }).then(() => true, () => false), `${width}: the menu opens to choose your pages`);
+      await p.evaluate(() => { document.querySelector('[data-npa="edit"]').click(); document.body.classList.remove('nav-open'); });
       await pick('mileage', 'Expenses'); await p.waitForFunction(() => document.querySelector('.view.active').id === 'view-expenses'); n++;
       await pick('report a bug', 'Send feedback'); ok(await seen('#contactModal.open'), `${width}: feedback opens`);
       await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
