@@ -69,7 +69,7 @@
   "test/january.test.js": "b72fd04153f873b292bfd04bd519994f",
   "test/readable.test.js": "e30b92eb86606dcad6d5457c2048ed10",
   "test/cutlines.test.js": "b71048915e1682635fc66ec19ca788ba",
-  "test/samefigure.test.js": "a5c0107aa7fc25696431159559ce97a2",
+  "test/samefigure.test.js": "d551ba305f65e1c7366645cbc7b67006",
   "test/fittables.test.js": "b29b73e569e97732cf74281bb31e219a",
   "test/evenpages.test.js": "0d3c6734369c5898cedb56651e5cad6d",
   "test/paper.test.js": "155214b1f29c056bf056841c9fedfc54",
