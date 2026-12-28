@@ -73,6 +73,7 @@ class DriveService : Service(), LocationListener {
         val icon: android.graphics.drawable.Icon? = null
         val still = m.parked(System.currentTimeMillis())
         return Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.widget_mark).setColor(0xFF00696B.toInt()).setOngoing(true).setOnlyAlertOnce(true)
+            .setGroup("drive")   // by itself: folded in with the reminders, "Stop and log" would be a tap further away
             .setContentTitle(if (still) "Still driving?" else "Recording your drive").setContentText(text(m)).setWhen(m.from).setShowWhen(true)
             .setCategory(Notification.CATEGORY_NAVIGATION).setContentIntent(open("drive", 71)).setVisibility(Notification.VISIBILITY_PUBLIC)
             .addAction(Notification.Action.Builder(icon, "Stop and log", open("drivestop", 72)).build()).build()
