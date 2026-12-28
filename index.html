@@ -3509,10 +3509,10 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 #fitProbe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font:20px monospace}
 @media screen and (max-width:350px){ .view .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .view .est-row .est-in{grid-column:1/-1} }
 /* bigger phone text: what stood side by side goes under each other once it no longer fits, and nothing pushes the page wider */
-@media screen and (max-width:640px){
+@media screen and (max-width:1024px){   /* a phone held sideways and a tablet too */
   /* .bl: the phone's words are bigger than usual; .bt: half again as big, or more (fitText) */
   .bl .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .bl .est-row .est-in{grid-column:1/-1} .bl :is(.t6-months,.pq-months,.tc-months){grid-template-columns:repeat(4,minmax(0,1fr))} .bl .rv-progress{grid-template-columns:minmax(0,1fr)}
-  .bt .hubcard .hc-ic{width:auto} .bt .chg-row{flex-wrap:wrap} .bt .chg-row .who{flex:1 1 min-content} .bt .chg-row .amt{margin-left:auto} .bt .pc-row>.pc-name{grid-column:1/-1} .bt .pc-row>.pc-usual{grid-row:2;grid-column:1/-1;justify-content:flex-start}
+  .bt .hubcard .hc-ic{width:auto} .bt .chg-row{flex-wrap:wrap} .bt .chg-row .who{flex:1 1 min-content} .bt .chg-row .amt{margin-left:auto}
   .bl .view .fu-side:not(#_){display:flex;flex-wrap:wrap} .bl .view .fu-acts.fu-acts:not(#_){flex-wrap:wrap} .bl .fu-side .fu-acts{flex:1 1 100%;justify-content:flex-start} .bt .fu-acts .tc-reach{flex-wrap:wrap}
   .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row){grid-template-columns:minmax(0,1fr)} .bt .view :is(.rv-row,.pq-row,.ap-row,.tc-row,.t6-row,.rd-row,.rh-row)>*{grid-column:1/-1;grid-row:auto}
   .bt :is(.rv-key,.pq-key,.ap-key,.tc-key,.t6-key){text-align:left;white-space:normal} .bt .kpis .kpi .val{overflow-wrap:normal}
@@ -3524,8 +3524,21 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .bt .cm-dial{flex-wrap:wrap} .bt .cm-dial .btn.btn{flex:1 1 100%} .bt .mt-times{flex:none} .bt .mt-times li{flex-wrap:wrap;padding:8px 8px 8px 12px} .bt .mt-times b{flex:1 1 100%}
   .bt .td-days:not([hidden]){display:flex;flex-wrap:wrap} .bt .td-days .btn.btn{flex:1 1 auto} .bt .cmdk-item span:not(#_){white-space:normal}
   .bt .mt-row{height:auto;flex-wrap:wrap;padding:10px 12px} .bt .mt-row>:first-child{flex:1 1 100%;min-width:0}
-  .bt .view table.mcards td:not(#_){text-align:left!important} .bt .view table.mcards td:not(.mc-title) small{white-space:normal;max-width:none;text-align:left}
   .bt .kpis .kpi .val.val-long{line-height:1.25}
+  .chg-nav{max-width:100%} .chg-nav select{min-width:0;flex:0 1 auto} .chg-nav button{flex:0 0 34px}
+  .bt .seg{flex-wrap:wrap;max-width:100%}
+  .ye-np a{white-space:normal} .bt .dp-title{overflow-wrap:break-word}
+  .bt .sw-flow{display:flex;flex-wrap:wrap;justify-content:space-between} .bt .sw-flow>:first-child{flex:1 1 min-content;min-width:0} .bt .sw-flow .sw-amt{margin-left:auto}
+}
+@media screen and (min-width:641px) and (max-width:1024px){
+  .bt .grid2{grid-template-columns:minmax(0,1fr)} .bt .hubgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .bt .cw-row{grid-template-columns:140px minmax(0,1fr) 210px} .bt .fcbar-row{grid-template-columns:max-content minmax(0,1fr) max-content max-content}
+  .bt .pc-grid{min-width:2000px;grid-template-columns:300px repeat(14,minmax(108px,1fr)) 150px}
+  .bt .nav a .ic{width:auto;height:auto;line-height:1}
+}
+@media screen and (max-width:640px){
+  .bt .pc-row>.pc-name{grid-column:1/-1} .bt .pc-row>.pc-usual{grid-row:2;grid-column:1/-1;justify-content:flex-start}
+  .bt .view table.mcards td:not(#_){text-align:left!important} .bt .view table.mcards td:not(.mc-title) small{white-space:normal;max-width:none;text-align:left}
   .sw-flow{display:flex;flex-wrap:wrap;justify-content:space-between} .sw-flow>:first-child{flex:1 1 min-content;min-width:0} .sw-flow .sw-amt{margin-left:auto}
   .rt-chg{flex-wrap:wrap} .rt-chg>div{flex:1 1 min-content;min-width:0}
   .t6-pq{white-space:normal} .tq-cal .btn{flex:0 1 auto;white-space:normal}
