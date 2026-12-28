@@ -34,7 +34,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       if (/print-head/.test(e.parentElement.className) && /^\s*\u00b7/.test(e.textContent)) out.lead.push(said);
     }
     for (const c of V.querySelectorAll('canvas')) {
-      const ch = Chart.getChart(c); if (!ch || !c.offsetWidth) continue; out.charts++;
+      const ch = Chart.getChart(c); if (!ch) continue; if (!c.offsetWidth) { if (c.closest('.card').checkVisibility()) out.blank.push(c.id + ' has no width'); continue; } out.charts++;
       const px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let ink = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 40) ink++;
       if (ink < 200) out.blank.push(c.id); if (Math.abs(c.offsetWidth / c.offsetHeight - c.width / c.height) > .06 * c.width / c.height) out.blank.push(c.id + ' is squeezed');
       const said = [ch.options.color].concat(ch.data.datasets.flatMap(d => [d.backgroundColor, d.borderColor].flat())).filter(x => typeof x === 'string');
@@ -50,9 +50,9 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
         await p.evaluate(x => { gotoView(x); }, v); await p.waitForTimeout(30); await paper(o, true); const r = await read(p);
         for (const k of ['off', 'cut', 'blank', 'tint', 'lead']) if (r[k].length) bad[k].push(`${v}: ${r[k].slice(0, 3).join(' | ')}`);
         if (r.dark) bad.dark.push(v); words += r.words; charts += r.charts;
-        await paper(o, false); const left = await p.evaluate(() => document.querySelectorAll('.pap-wrap,.pap-grow,[data-pap]').length + (document.body.classList.contains('dark') ? 1e6 : 0)); if (left !== (width === 1280 ? 1e6 : 0)) bad.left.push(v);
+        await paper(o, false); const left = await p.evaluate(() => document.querySelectorAll('.pap-wrap,.pap-grow,.pap-whole,[data-pap]').length + (document.body.classList.contains('dark') ? 1e6 : 0)); if (left !== (width === 1280 ? 1e6 : 0)) bad.left.push(v);
       }
-      ok(views.length > 40 && words > 5000 && charts > 10, `${at}: every page was printed (${views.length} pages, ${words} pieces of text, ${charts} charts)`);
+      ok(views.length > 40 && words > 5000 && charts > 30, `${at}: every page was printed (${views.length} pages, ${words} pieces of text, ${charts} charts)`);
       eq(bad.off, [], `${at}: nothing runs off the paper`); eq(bad.cut, [], `${at}: no line is cut short`); eq(bad.blank, [], `${at}: every chart is drawn, in its own shape`);
       eq(bad.tint, [], `${at}: charts are in the light theme's colors`); eq(bad.dark, [], `${at}: paper is light`); eq(bad.lead, [], `${at}: the line under the title doesn't start with a dot`);
       eq(bad.left, [], `${at}: the screen is as it was afterwards`);

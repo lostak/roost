@@ -153,6 +153,7 @@
 
   var API = {
     '/api/data': async function (init, qs) {
+      if (qs.has('sample')) return core.sample();   // "Look around with sample numbers" (samplebook.js)
       await RM.readyP;
       if (RM.err === 'nostore') throw new Error('Storage isn’t available. Open Roost Mobile on claude.ai, signed in.');
       var s = summaryFor(qs.get('holder') || '__all__');

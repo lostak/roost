@@ -2337,6 +2337,15 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
   .rangebar .sel{flex:1 1 0;min-width:0}
   .rangebar .rb-note{display:none}
 }
+/* ==== sample numbers: begin (the same in Roost and HiStak; the parity golden and test/sample.test.js hold it) ==== */
+.sample-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px 10px 16px;border-radius:14px;border:1px dashed var(--gold);
+  background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--on-surface);font-size:14px;line-height:1.45}
+.sample-bar span{flex:1 1 260px;min-width:0}
+.sample-bar .btn{flex:0 0 auto;min-height:40px}
+.sample-go{display:flex;justify-content:center;margin:12px 0 0}
+@media(max-width:640px){.sample-bar .btn{flex:1 1 100%}}
+@media print{.sample-bar{border:1px dashed #888;background:none;color:#111;padding:6px 10px}.sample-bar .btn{display:none}}
+/* ==== sample numbers: end ==== */
 /* ==== paper: begin (the same in Roost and HiStak; the parity golden and test/paper.test.js hold it) ====
    Print / Save as PDF, from any page (the browser's Print, or a page's Print / PDF button): only the page you're on,
    in the light colors whatever the theme, without the app bar, the menu or the buttons. Rows and charts aren't cut
@@ -2364,7 +2373,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
   .view.active .mon-print-head span{font-size:12.5px}
   .view.active h2,.view.active h3{break-after:avoid}
   .view.active .card,.view.active .kpi,.view.active .sc-card,.view.active .mon-note,.view.active .banner{border:1px solid #bbb!important}
-  .view.active :is(.kpi,.sc-card,.mon-note,.banner,.chart-wrap,li,.chg-row,.card:has(canvas):not(:has(table,li))){break-inside:avoid}
+  .view.active :is(.pap-whole,.kpi,.sc-card,.mon-note,.banner,.chart-wrap,li,.chg-row,.card:has(canvas):not(:has(table,li))){break-inside:avoid}
   .view.active :is(.rd-row,.t6-row,.rv-row,.pq-row){border:0!important;border-top:1px solid #ccc!important;border-radius:0!important}
   .view.active *{grid-auto-rows:auto!important}
   .view.active .card{margin-bottom:12px!important}
@@ -2379,8 +2388,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
   .view.active tr{break-inside:avoid}
   .view.active table{font-size:11.5px}
   .view.active th,.view.active td{border-color:#ccc!important;white-space:normal!important;padding:6px 5px!important}
-  .view.active canvas{display:block;margin:0 auto;width:auto!important;height:auto!important;max-width:100%!important;max-height:90mm!important}
-  .view.active .chart-wrap{height:auto!important;min-height:0!important}
+  .view.active canvas{display:inline-block!important;margin:0!important;width:auto!important;height:auto!important;max-width:100%!important;max-height:90mm!important}
+  .view.active .chart-wrap{height:auto!important;min-height:0!important;text-align:center}   /* not margins: Chart.js takes them off the width it draws in, again and again */
   .view.active svg text{fill:#111!important}
   .view.active ::placeholder{color:transparent!important}
   .view.active .pl-pay:not([open]){display:none}
@@ -3642,6 +3651,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <h2 style="margin:6px 0 6px;font-size:28px">Welcome to Roost</h2>
             <p class="hint" style="max-width:52ch;margin:0 auto 22px;font-size:15px">Add your commission-statement PDFs and Roost turns them into a live picture of your book &mdash; income over time, residuals, retention, goals, and taxes. Your files never need a special name.</p>
             <button class="btn" onclick="openUpload()"><span>&#8613;</span> Add your first statement</button>
+            <p class="sample-go"><button class="btn ghost" type="button" data-sample="start">Look around with sample numbers</button></p>
             <p class="hint" style="margin:12px 0 0" data-touch="one PDF, or a whole year of them at once">or drop PDFs into your Statements folder and click Refresh</p>
           </div>
           <div class="feats">
@@ -5741,6 +5751,47 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
   </main>
 </div>
 <script>
+// ================= SAMPLE NUMBERS =================
+// "Look around with sample numbers", on the first page of an agent with no statements yet: the whole app on a made-up
+// agent's book (samplebook.js, asked for with /api/data?sample=1). For this tab, until "Use my own statements" or the
+// tab is closed. Nothing done in it is kept or sent: what the page saves in the browser goes to a copy in memory, and
+// the page's own fetch answers every save itself. The same block in Roost and HiStak (test/sample.test.js, the parity golden).
+const SAMPLE=(()=>{
+  const FLAG='sampleNumbers', THEN='sampleThen', SAY='These are sample numbers, so nothing is saved.', OWN=/^(theme|lite|.*\.(accent|tourSeen|theme|lite)|.*_last_active)$/;
+  let tab=null, on=false;
+  try{ tab=window.sessionStorage; on=tab.getItem(FLAG)==='1'; }catch(e){ tab=null; }
+  const turn=(to,then)=>{ try{ if(to) tab.setItem(FLAG,'1'); else tab.removeItem(FLAG); if(then) tab.setItem(THEN,then); }catch(e){ return; }
+    history.replaceState(null,'',location.pathname+location.search); location.reload(); };
+  if(on) try{
+    // the theme and colors are the agent's own here too, and so is the time they last touched the page (it keeps their other tabs signed in)
+    const real=window.localStorage, kept=new Map();
+    const copy={getItem:k=>OWN.test(k)?real.getItem(k):kept.has(String(k))?kept.get(String(k)):null, setItem(k,v){ if(OWN.test(k)) real.setItem(k,v); else kept.set(String(k),String(v)); },
+      removeItem:k=>{ if(OWN.test(k)) real.removeItem(k); else kept.delete(String(k)); }, clear:()=>kept.clear(), key:i=>[...kept.keys()][i]??null, get length(){ return kept.size; }};
+    Object.defineProperty(window,'localStorage',{configurable:true,value:copy});
+    if(window.localStorage!==copy) throw new Error('kept');
+    const send=window.fetch.bind(window), no=()=>Promise.resolve(new Response(JSON.stringify({ok:false,status:'error',message:SAY,error:SAY}),{status:409,headers:{'Content-Type':'application/json'}}));
+    window.fetch=(what,o)=>{
+      const u=new URL(typeof what==='string'?what:what.url||String(what),location.href), way=String(o&&o.method||what.method||'GET').toUpperCase();
+      if(!/^\/api\//.test(u.pathname)) return send(what,o);
+      if(u.pathname==='/api/logout'){ try{ tab.removeItem(FLAG); }catch(e){} return send(what,o); }
+      if(way!=='GET'||u.searchParams.has('apply')) return no();
+      return send(u.pathname==='/api/data'?'/api/data?sample=1':what,o);
+    };
+  }catch(e){ on=false; try{ tab.removeItem(FLAG); }catch(x){} }
+  document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-sample]'); if(b) b.dataset.sample==='start'?turn(true):turn(false,'upload');
+    if(on&&e.target.closest&&e.target.closest('a[href^="/api/"]')){ e.preventDefault(); fuToast('These are sample numbers: a download would hold your own book, which is empty.'); } });
+  return {on, say:SAY, leave:then=>turn(false,then),
+    // render() calls this with what came: the bar over every page, or out of it again if a server that knows no sample sent the agent's own (empty) book
+    draw(d){
+      if(!on){ let then=null; if(d&&!d.statement_count) try{ then=tab.getItem(THEN); tab.removeItem(THEN); }catch(e){} if(then==='upload') setTimeout(openUpload,60); return true; }
+      if(!d||!d.sample){ turn(false); return false; }
+      if(!document.getElementById('sampleBar')){ const b=document.createElement('div'); b.id='sampleBar'; b.className='sample-bar'; b.setAttribute('role','note');
+        b.innerHTML='<span><b>Sample numbers.</b> A made-up agent&rsquo;s book: look around, nothing here is saved or sent.</span><button class="btn" type="button" data-sample="leave">Use my own statements</button>';
+        const c=document.getElementById('content'); c.insertBefore(b,c.firstChild); }
+      return true;
+    }};
+})();
+// ================= SAMPLE NUMBERS end =================
 const $ = s => document.querySelector(s);
 // One formatter each, made once: toLocaleString with options builds a new one on every call, which a big book
 // (thousands of amounts on a page) pays for many times over. Same output.
@@ -6307,6 +6358,7 @@ function renderHolderSel(d){
   wrap.style.display='';
 }
 function render(){
+  if(!SAMPLE.draw(DATA)) return;
   destroyCharts();
   const d=DATA, years=d.years, yl=d.all_years;
   renderHolderSel(d);
@@ -15486,7 +15538,7 @@ document.addEventListener('click',e=>{
 
 // ---- statement upload ----
 let _uploadPrevFocus=null;
-function openUpload(){ $('#uploadResults').innerHTML=''; $('#dzShare').hidden=!(window.RoostAndroidInfo&&RoostAndroidInfo.statements); const m=$('#uploadModal'); _uploadPrevFocus=document.activeElement; m.classList.add('open');
+function openUpload(){ if(SAMPLE.on){ SAMPLE.leave('upload'); return; } $('#uploadResults').innerHTML=''; $('#dzShare').hidden=!(window.RoostAndroidInfo&&RoostAndroidInfo.statements); const m=$('#uploadModal'); _uploadPrevFocus=document.activeElement; m.classList.add('open');
   const x=m.querySelector('.modal-x'); if(x)setTimeout(()=>x.focus(),20); }
 function closeUpload(){ $('#uploadModal').classList.remove('open');
   if(_uploadPrevFocus&&_uploadPrevFocus.focus){try{_uploadPrevFocus.focus();}catch(e){}} _uploadPrevFocus=null; firstBook(); }
@@ -18008,6 +18060,7 @@ function papTable(id){
   if(id==='convention'&&convLimit<PAP_ROWS){ convLimit=PAP_ROWS; renderConvention(); }
 }
 function papWrap(v){
+  v.querySelectorAll('.card').forEach(c=>c.classList.toggle('pap-whole',c.offsetHeight<420));   // a short card stays in one piece
   const cut=[...v.querySelectorAll('*')].filter(e=>{ const s=getComputedStyle(e); return s.textOverflow==='ellipsis'||(s.webkitLineClamp||'none')!=='none'; });
   cut.forEach(e=>{
     e.classList.add('pap-wrap');
@@ -18025,7 +18078,7 @@ window.addEventListener('beforeprint',()=>{
   papCharts(v); papWrap(v);
 });
 window.addEventListener('afterprint',()=>{
-  document.querySelectorAll('.pap-wrap,.pap-grow').forEach(e=>e.classList.remove('pap-wrap','pap-grow'));
+  document.querySelectorAll('.pap-wrap,.pap-grow,.pap-whole').forEach(e=>e.classList.remove('pap-wrap','pap-grow','pap-whole'));
   document.querySelectorAll('[data-pap]').forEach(e=>{ delete e.dataset.pap; });
   if(_papDark){ _papDark=false; papTheme(document.querySelector('.view.active'),true); }
 });

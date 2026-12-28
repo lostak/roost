@@ -78,7 +78,9 @@ your machine.
   statement saved as `11-14-25.pdf`), filing each as `<year>/M-D-YY - Agent Name.pdf` from the
   date inside the PDF. Preview first, then apply; true duplicates are removed and
   nothing else is deleted.
-- **Guided tour** — a short, skippable walkthrough teaches the app on first run
+- **Sample numbers** — with no statements yet, "Look around with sample numbers" opens the whole app on a made-up agent's
+  book set around today (`samplebook.js`): for that tab only, with nothing saved or sent, until "Use my own statements"
+- **Guided tour** — a short, skippable walkthrough teaches the app once the first statements are in
   and can be reopened anytime from the **?** button in the top bar.
 - **Color themes** — six hand-tuned accent themes (picker in the top bar), each
   readable in both light and dark; the logo adopts the chosen theme.

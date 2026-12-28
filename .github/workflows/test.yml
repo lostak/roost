@@ -63,6 +63,7 @@ jobs:
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures
       - run: node test/paper.test.js   # every page printed: whole lines, names, charts, light colors
       - run: node test/firstuse.test.js   # the app before any statement is in, and the tour after the first ones
+      - run: node test/sample.test.js   # sample numbers for a new agent: nothing sent, nothing kept
       - run: node test/ai.test.js   # what the AI is given and what it says when a reply fails
       - run: node test/viewsteps.test.js
       - run: node test/perf-ui.test.js   # speed with a big book (synthetic): Home and five heavy pages, generous budgets

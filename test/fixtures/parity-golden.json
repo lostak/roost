@@ -45,6 +45,8 @@
   "lite.js": "4f72b0b53dc780b852860dce04b09257",
   "fresh.js": "471a3f6f61b7a11f96dbf45b6dbe0ca6",
   "steady.js": "22b61b471659c0c0da7f2224aee872b0",
+  "samplebook.js": "142032e551a409d328231bb4a75e83e3",
+  "test/sample.test.js": "358bc837509c51d00d593a85ac3c1b87",
   "test/fresh.test.js": "c05fe5c695ae1a7fdf040011ad7560a4",
   "test/otherdevice.test.js": "f4bdf04e955bc18d077ac3d4665e6138",
   "test/steady.test.js": "460bcbe7977048d255f9c309a136f28d",
@@ -70,7 +72,7 @@
   "test/samefigure.test.js": "a5c0107aa7fc25696431159559ce97a2",
   "test/fittables.test.js": "b29b73e569e97732cf74281bb31e219a",
   "test/evenpages.test.js": "0d3c6734369c5898cedb56651e5cad6d",
-  "test/paper.test.js": "474d0b1224cdc199b3068df4139818bc",
+  "test/paper.test.js": "155214b1f29c056bf056841c9fedfc54",
   "test/firstuse.test.js": "4f8f37178c1489b7f65eb4f472da0514",
   "test/ai.test.js": "47a0b6321d719622fafa62a14b8d1d16",
   "test/soa.test.js": "c172a7f9266c5ae5b3feb682efd4a844",
@@ -93,7 +95,7 @@
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
   "test/newclients.test.js": "327116890e43257972f0f804ab67209e",
   "test/lists.test.js": "8b1eacd11859c4c3cf90087e20adae94",
-  "test/agenda-page.test.js": "415002b286b4dbe2c8f0bee539ef4886",
+  "test/agenda-page.test.js": "1741c77a6ee5fa52d82293e649f6e5ee",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "472e41ee63339d7e363b04318820897e",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
@@ -122,7 +124,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "5eeae5f39a39dc24d3bbf600f42e7a11",
+  "test/parity.test.js": "d1cffe6678b2835c5e8eb57c5f772d5c",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "db0be3f5aea4cb4568bb2cdee374e4d0",
@@ -162,8 +164,10 @@
   "close out the year CSS": "e59ce9da58671110cd97bf2f10799e56",
   "nav pins script": "d07dbbd55fbbaa828241a173fa711c93",
   "nav pins CSS": "52ce880204993df97f78ec4c67d76d7c",
-  "paper script": "ad55d6ee2db00672803f6ddb4a7742db",
-  "paper CSS": "610bb57a962e1793ea5941e6ebe04db9"
+  "sample numbers script": "f1b84176ed7ed5651088e1af874b11f0",
+  "sample numbers CSS": "ea660e95d7b9720ba6195c91f12c4bd8",
+  "paper script": "453b7100e53a5d8b3fc9cde31ecee46c",
+  "paper CSS": "7d5f9049b267a2e714c012d0ae65d196"
  },
  "sections": {
   "agenda": {
