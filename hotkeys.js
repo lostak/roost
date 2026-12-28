@@ -144,7 +144,9 @@
   // Text cut with an ellipsis gets its full text as a tooltip when the pointer reaches it (unless it has one).
   function cutText(el) {
     for (var i = 0; el && el.nodeType === 1 && i < 4; i++, el = el.parentElement) {
-      if (el.scrollWidth > el.clientWidth + 1 && /ellipsis/.test(getComputedStyle(el).textOverflow)) return el;
+      var s = getComputedStyle(el);
+      if (el.scrollWidth > el.clientWidth + 1 && /ellipsis/.test(s.textOverflow)) return el;
+      if (el.scrollHeight > el.clientHeight + 2 && s.overflowY === 'hidden' && s.webkitLineClamp && s.webkitLineClamp !== 'none') return el;   // cut after two lines
     }
     return null;
   }
@@ -168,7 +170,9 @@
   // open than that entry says, so the top one closes, the way Esc closes it. Closed any other way (its own button, Save),
   // the entry is taken off again; one left under a page turned in the meantime is passed when Back reaches it.
   // Taking it off is not immediate: a page turned before it has happened waits for it, or it would be the one taken off.
-  var held = 0, heldAt = '', leaving = null, waiting = [];
+  var held = 0, heldAt = '', leaving = null, waiting = [], coming = null, going = 0;
+  // The address of the page that is open: until a page turned meanwhile gets its own, location still says the one before.
+  function here() { return coming === null ? location.hash : coming; }
   function sheets() {
     var all = document.querySelectorAll('[role="dialog"][aria-modal="true"]'), out = [];
     for (var i = 0; i < all.length; i++) if (all[i].getClientRects().length && !all[i].classList.contains('cmdk')) out.push(all[i]);
@@ -196,16 +200,16 @@
       held = n;
       setTimeout(function () {
         var over = depth(history.state) - openCount();
-        if (over > 0 && !leaving) { leaving = setTimeout(left, 1000); try { history.go(-over); } catch (e) { left(); } }
+        if (over > 0 && !leaving && Date.now() > going) { leaving = setTimeout(left, 1000); try { history.go(-over); } catch (e) { left(); } }
       }, 60);
     }
   }
-  function left() { clearTimeout(leaving); leaving = null; var w = waiting; waiting = []; w.forEach(function (f) { f(); }); sync(); }
+  function left() { clearTimeout(leaving); leaving = null; var w = waiting; waiting = []; coming = null; w.forEach(function (f) { f(); }); sync(); }
   function patient(name) {
     var was = history[name];
     history[name] = function () {
       var a = arguments, go = function () { return was.apply(history, a); };
-      if (leaving) waiting.push(go); else return go();
+      if (leaving) { waiting.push(go); if (a.length > 2) coming = String(a[2]).replace(/^[^#]*/, ''); } else return go();
     };
   }
   function onPop(e) {
@@ -223,6 +227,8 @@
     for (var i = 0; i < named.length; i++) o.observe(named[i], { attributes: true, attributeFilter: ['class'] });
     patient('pushState'); patient('replaceState');
     window.addEventListener('popstate', onPop, true);
+    // another page is on its way (signing out, a download): a step back now would call it off
+    window.addEventListener('beforeunload', function () { going = Date.now() + 5000; });
   }
 
   function init(o) {
@@ -236,5 +242,5 @@
     watchLayers();
   }
 
-  return { init: init, keyAction: keyAction, isTyping: isTyping, isLine: isLine, submitsItself: submitsItself, editMenu: editMenu, refresh: refresh, touchOnly: touchOnly, noKey: noKey };
+  return { init: init, keyAction: keyAction, isTyping: isTyping, isLine: isLine, submitsItself: submitsItself, editMenu: editMenu, refresh: refresh, touchOnly: touchOnly, noKey: noKey, here: here };
 });

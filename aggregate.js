@@ -1201,9 +1201,10 @@ function buildSummary(allRecords, config) {
       if ((a.level || 0) >= 100 && (!t.since100 || r.date < t.since100)) t.since100 = r.date;
     }
   }
+  const ME = new Set(records.map(r => normName(r.holder)).filter(Boolean));   // the statements' own name: listed as a writer, you're still not your own downline
   const isDL = {};
   for (const k of Object.keys(allAgents)) {
-    let dl = !!autoDL[k];
+    let dl = !!autoDL[k] && !ME.has(k);
     if (INC.includes(k)) dl = true;
     if (EXC.includes(k)) dl = false;
     if (HOUSE_AGENTS.has(k)) dl = false;   // the IMO/agency is your upline, never downline
@@ -1498,7 +1499,7 @@ function buildSummary(allRecords, config) {
   // observed renewal-to-initial ratio: for policies that have BOTH an up-front
   // initial (advance) and recurring residual, how much a year of residual is worth
   // relative to the initial that created it. Median across matched policies.
-  const initByPol = {}, residByPol = {}, famOf = {}, wrote = {}, famNew = {};
+  const initByPol = {}, residByPol = {}, famOf = {}, wrote = {}, famNew = {}, carNew = {};
   for (const r of records) {
     for (const it of r.items) {
       if (!it.policy) continue;
@@ -1506,7 +1507,10 @@ function buildSummary(allRecords, config) {
         initByPol[it.policy] = (initByPol[it.policy] || 0) + it.payable;
         const fam = famOf[it.policy] = productFamily(it.product);
         if (!wrote[it.policy] || r.date < wrote[it.policy]) wrote[it.policy] = r.date;
-        if (inSpan(r.date, 0, 364)) famNew[fam] = (famNew[fam] || 0) + it.payable;
+        if (inSpan(r.date, 0, 364)) {
+          famNew[fam] = (famNew[fam] || 0) + it.payable;
+          const c = (carNew[it.carrier] ||= {}); c[fam] = (c[fam] || 0) + it.payable;
+        }
       } else if (it.section === 'commission') {
         const p = (residByPol[it.policy] ||= { sum: 0, count: 0 });
         p.sum += it.payable; p.count += 1;
@@ -1612,8 +1616,11 @@ function buildSummary(allRecords, config) {
     body: `Every retained enrollment renews as residual, and every new enrollment converts to next year's residual. Small retention gains compound across years — try the retention slider to see the multi-year swing.` });
   if (aepShare >= 0.4) focus.push({ title: `AEP drives ${Math.round(aepShare * 100)}% of new business`,
     body: `New enrollments concentrate in Oct–Jan. Front-loading effort and follow-up into AEP has outsized payoff for both this year's advances and next year's residual base.` });
-  if (newByCarrier[0]) focus.push({ title: `Scale enrollments with ${newByCarrier[0].carrier}`,
-    body: `${newByCarrier[0].carrier} is your top new-business source (${money0(newByCarrier[0].total)}). If its members persist, growing enrollments there builds the recurring book fastest.` });
+  // The carrier whose new policies build the most residual, not the one that paid the most up front: an annuity pays once.
+  const builds = Object.entries(carNew).map(([carrier, by]) => ({ carrier, yr: Object.entries(by).reduce((s, [fam, v]) => s + Math.max(0, v) * (lineRatio(fam) || 0), 0) }))
+    .sort((a, b) => b.yr - a.yr)[0];
+  if (builds && builds.yr >= 1) focus.push({ title: `Scale enrollments with ${builds.carrier}`,
+    body: `What you wrote with ${builds.carrier} in the last year is on course to pay about ${money0(builds.yr)} a year in residual, the most of any carrier. More enrollments there build the recurring book fastest.` });
   if (bestYield && (!top3Resid[0] || bestYield.carrier !== top3Resid[0].carrier)) focus.push({ title: `Lean into ${bestYield.carrier} for value per policy`,
     body: `It pays the most residual per policy (${money0(bestYield.yield)}). Each enrollment here is worth more over time than an average one.` });
 
@@ -2160,7 +2167,8 @@ function buildSummary(allRecords, config) {
       const combined = pPts + dPts;
       if (combined > 0) (convCSeries[d.date] ||= { date: d.date, points: 0 }).points += combined;
       const fm = (convFamMap[fam] ||= { family: fam, policies: 0, points: 0, ma: cp.ma });
-      fm.policies++; fm.points += pPts;
+      if (selfShare > 0) fm.policies++;   // yours: a policy your downline wrote outright counts toward the combined total only
+      fm.points += pPts;
     }
     const annualized = fam === 'Annuity' ? round2(num(d.premium)) : round2(num(d.premium) * 12);
     convPols.push({ date: d.date, policy, client: d.client, carrier: d.carrier, product: d.product, family: fam,

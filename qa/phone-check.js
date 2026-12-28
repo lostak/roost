@@ -20,7 +20,9 @@ const LIMIT = { timeout: 180000, killSignal: 'SIGKILL', maxBuffer: 1 << 26 };
 const adbOnce = (...a) => execFileSync('adb', a, { encoding: 'utf8', ...LIMIT });
 // the line to the test phone can drop for a moment ("device offline") while the phone runs on: wait for it, ask once more
 const adb = (...a) => { try { return adbOnce(...a); } catch (e) {
-  if (!/device offline|device '[^']*' not found|no devices/.test(String(e.stderr))) throw e;
+  // cut off in the middle of an answer (code 255, nothing said, Dec 27 2026): only a question is asked again, never a tap
+  const cut = e.status === 255 && !String(e.stderr || '').trim() && a[0] === 'shell' && /^(dumpsys|getprop|pidof|cat|ls|logcat -d)\b/.test(a[1]);
+  if (!cut && !/device offline|device '[^']*' not found|no devices/.test(String(e.stderr))) throw e;
   console.log('the line to the test phone dropped; waiting for it'); try { adbOnce('reconnect', 'offline'); } catch { /* it may be back already */ } adbOnce('wait-for-device'); return adbOnce(...a); } };
 // 'am start -W' waits until the page is drawn, now and then for ever: a minute is enough, and what follows looks for itself
 const sh = c => adb('shell', c.startsWith('am start -W ') ? `timeout 60 ${c} || true` : c);

@@ -57,7 +57,21 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
     // the Search palette keeps its own entry, and still does
     await p.evaluate(() => openCmdk()); await wait(100); await back(); eq([await p.evaluate(() => document.querySelector('#cmdkOv').classList.contains('open')), (await at())[1]], [false, 'clients'], 'Back closes Search');
     await back(); eq((await at())[1], 'goals', 'and then turns the page');
+    // a page turned while the entry of a sheet that closed is being taken off, and the data refreshed at that moment (a save
+    // asks for one): the page stays the one just turned to, also when it was turned back at once
+    for (const again of [false, true]) {
+      const got = await p.evaluate(async again => {
+        gotoView('clients'); await new Promise(r => setTimeout(r, 100)); tdOpen({}); await new Promise(r => setTimeout(r, 100));
+        const go = history.go, off = new Promise(r => { history.go = n => { go.call(history, n); history.go = go; r(); }; }); tdClose(); await off;
+        gotoView('residuals'); applyRoute(); if (again) { gotoView('clients'); applyRoute(); }
+        const now = document.querySelector('.view.active').id; await new Promise(r => setTimeout(r, 200)); applyRoute(); return [now, location.hash, document.querySelector('.view.active').id];
+      }, again);
+      eq(got, again ? ['view-clients', '#/clients', 'view-clients'] : ['view-residuals', '#/residuals', 'view-residuals'], again ? 'turned back at once' : 'the page just turned to');
+    }
     eq(errs, []);
+    // the way to another page (signing out) isn't called off by a sheet that closed just before
+    await p.route('**/elsewhere', async r => { await wait(400); await r.fulfill({ contentType: 'text/html', body: '<p>Elsewhere</p>' }); });
+    await p.evaluate(() => { tdOpen({}); }); await wait(120); await p.evaluate(() => { tdClose(); location.href = '/elsewhere'; }); await p.waitForURL('**/elsewhere', { timeout: 5000 }); eq(await p.innerText('p'), 'Elsewhere');
   } finally { await browser.close(); }
   console.log(`back: ${n} checks passed`); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

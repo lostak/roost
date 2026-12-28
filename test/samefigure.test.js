@@ -1,0 +1,114 @@
+'use strict';
+// The same figure reads the same on every page that shows it: the year's net pay, the residual run rate a year and a
+// month, the book's value, where the year is heading. And the tools built on a figure open on it: Book value's what-if
+// starts at the value at the top of the page and moves in steps small enough to use. Read off the open pages, not the code.
+// The same file in Roost and HiStak. Run: node test/samefigure.test.js
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const { buildSummary } = require('../aggregate.js');
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+
+// ---- What to write more of: the carrier whose new policies build residual, never the one that pays once up front ----
+const rec = (date, items) => { const s = k => Math.round(items.filter(i => i.section === k).reduce((a, i) => a + i.payable, 0) * 100) / 100, adv = s('advances'), res = s('commission'), cb = s('chargebacks');
+  return { file: `Statement ${date}.pdf`, date, year: +date.slice(0, 4), quarter: Math.ceil(+date.slice(5, 7) / 3), month: +date.slice(5, 7), label: date, ytd_total: null, pay_period_net: adv + res + cb, advances_total: adv, residual_total: res,
+    commission_total: res, bonus_total: 0, chargebacks_total: cb, uncategorized_total: 0, trip_total: 0, section_totals: {}, notes: [], pending: false, items }; };
+const line = (section, client, carrier, product, policy, payable) => ({ section, client, carrier, product, policy, payable, writing_agents: [{ name: 'Demo Agent', pct: 100 }] });
+const SUPP = 'AETNA MEDICARE SUPP PLAN G', ANN = 'ATHENE PERF ELITE 10', book = [];
+for (let m = 0; m < 18; m++) {
+  const date = new Date(Date.UTC(2025, m, 5)).toISOString().slice(0, 10), items = [line('advances', `DEMO, A${m}`, 'Athene', ANN, `AN${m}`, 2500), line('advances', `SAMPLE, B${m}`, 'Aetna', SUPP, `MS${m}`, 240)];
+  for (let k = 0; k < m; k++) items.push(line('commission', `SAMPLE, B${k}`, 'Aetna', SUPP, `MS${k}`, 20));   // each Med Supp pays $20 a month from the month after
+  book.push(rec(date, items));
+}
+const S = buildSummary(book, {}), scale = S.insights.focus.filter(f => /^Scale enrollments/.test(f.title));
+eq(S.new_by_carrier[0].carrier, 'Athene', 'the annuities paid the most up front');
+eq(scale.map(f => f.title), ['Scale enrollments with Aetna'], 'but the residual is built with Aetna');
+// 12 Med Supps in the last 52 weeks x $240, each paying $20 x 12 = $240 a year: $2,880 a year (13 statements fall in the span when it starts on one)
+ok(/\$(2,880|3,120) a year/.test(scale[0].body), scale[0].body);
+eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Athene'))), {}).insights.focus.filter(f => /^Scale/.test(f.title)), [], 'annuities alone: nothing said about building residual');
+
+// ---- Off the open pages ----
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; console.log(`samefigure: ${n} checks passed, the pages skipped (no browser)`); return; }
+  const A = require(path.join(__dirname, 'fixtures', 'realapp.js')); await A.start();
+  const now = JSON.parse((await A.request('GET', '/api/data')).body), demo = require(['../docs/demo-data.js', './fixtures/demo-book.js'].find(f => fs.existsSync(path.join(__dirname, f))));
+  const browser = await chromium.launch();
+  const open = async recs => {
+    const data = Object.assign({}, now, buildSummary(recs, {})), ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(A.cookieFor());
+    const p = await ctx.newPage(); p.on('pageerror', e => { throw e; });
+    await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
+    await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+    await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
+    // the figure under a card's label on a page, as a number
+    const card = (view, label) => p.evaluate(([view, label]) => { gotoView(view); const L = document.querySelector('.view.active').innerText.split('\n').map(s => s.trim()).filter(Boolean), i = L.findIndex(s => s.toLowerCase().startsWith(label.toLowerCase()));
+      const hit = i < 0 ? null : L.slice(i + 1, i + 4).find(s => /^[-−]?\$[\d,.]+/.test(s)); return hit ? Number(hit.match(/[\d,.]+/)[0].replace(/,/g, '')) : `no "${label}" on ${view}`; }, [view, label]);
+    return { p, data, card };
+  };
+  try {
+    const { p, data, card } = await open(demo.recs), year = data.projections.current_year, whole = Math.round;
+    const same = async (what, want, places) => { for (const [view, label] of places) eq(await card(view, label), whole(want), `${what} on ${view} ("${label}")`); };
+    const net = data.years.find(y => y.year === year).net, annual = data.runrate.annual;
+    ok(net > 1000 && annual > 1000, 'the made-up book has pay in it');
+    await same('net pay this year', net, [['welcome', 'Net paid'], ['overview', 'YTD net paid'], ['cat-money', 'Net paid'], ['cat-taxes', 'Net income'], ['goals', `${year} net so far`]]);
+    await same('residual a year', annual, [['welcome', 'Residual run-rate'], ['cat-outlook', 'Annual residual'], ['residuals', 'Projected annual residual'], ['value', 'Annualized residual'], ['projections', 'Residual now']]);
+    await same('residual a month', annual / 12, [['cat-outlook', 'Monthly residual'], ['residuals', 'Projected monthly residual']]);
+    await same('the book’s value', data.value.book_value.mid, [['value', 'Book value (est.)'], ['value', 'Projected book value'], ['welcome', 'Your book of business']]);
+    await same('where the year is heading', data.projections.net_annual, [['forecast', `Projected net for ${year}`]]);
+    ok((await p.evaluate(() => { gotoView('taxes'); return document.querySelector('.view.active').innerText; })).includes('$' + whole(data.projections.net_annual).toLocaleString('en-US')), 'Taxes figures the year from the same net');
+
+    // Book value's what-if
+    const drag = (id, v) => p.evaluate(([id, v]) => { gotoView('value'); const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); return +e.value; }, [id, v]);
+    const box = () => p.evaluate(() => document.getElementById('wiOut').innerText.replace(/\s+/g, ' ')), money = async () => Number((await box()).match(/\$([\d,]+)/)[1].replace(/,/g, ''));
+    const mid = data.value.book_value.mid, base = await box(), S1 = await p.evaluate(() => ['wiResidual', 'wiRet', 'wiMult'].map(id => { const e = document.getElementById(id); return { id, v: +e.value, stops: (e.max - e.min) / e.step }; }));
+    ok(/the same as today/.test(base), `untouched, it is today's value: ${base}`);
+    for (const s of S1) ok(s.stops >= 40, `${s.id} moves in ${s.stops} steps`);
+    eq(S1[0].v, whole(annual), 'the residual slider stands on your residual');
+    const mult = await drag('wiMult', 350);
+    ok(Math.abs(await money() - annual * mult / 100) <= 2 && new RegExp(`▲ \\$${whole(whole(annual) * mult / 100 - mid).toLocaleString('en-US')} vs today`).test(await box()), `a higher multiple is worth more than today: ${await box()}`);
+    const more = await drag('wiResidual', whole(annual) + 3000);
+    ok(more > annual + 1500 && more < annual + 4500, `a few thousand more a year can be picked: ${more}`);
+    ok(Math.abs(await money() - more * mult / 100) <= 2, 'and is worth that times the multiple');
+    // new statements: a slider nobody moved follows the new figure, one that was moved stays
+    const after = await p.evaluate(() => { const V = DATA.value; V.base_retention = 0.77; V.residual_annual = 12000; initValueTools(V); return ['wiResidual', 'wiRet', 'wiMult'].map(id => +document.getElementById(id).value); });
+    eq(after, [more, 77, mult], 'new figures move only the sliders left alone');
+
+    // The planner says why it and Forecast differ, with both figures; and says nothing when they agree or speak of different years
+    const plan = (net, year) => p.evaluate(([net, year]) => { gotoView('plan'); const m = document.getElementById('plKpis').innerText.match(/(20\d\d) in the plan\s*\$([\d,]+)/i);
+      const has = Number(m[2].replace(/,/g, '')); Object.assign(DATA.projections, { current_year: Number(m[1]) + year, net_annual: has * net }); renderPlan();
+      const li = [...document.querySelectorAll('.view.active li')].find(x => /Not the same as Forecast/.test(x.textContent)); return { li: li && li.textContent, plan: '$' + m[2], forecast: '$' + Math.round(has * net).toLocaleString('en-US') }; }, [net, year]);
+    const far = await plan(1.6, 0); ok(far.li && far.li.includes(`to ${far.plan},`) && far.li.includes(`about ${far.forecast}:`), `far apart, both figures are said: ${JSON.stringify(far)}`);
+    eq((await plan(1.02, 0)).li, undefined, 'about the same: not said'); eq((await plan(1.6, -1)).li, undefined, 'another year: not said');
+
+    // Comparison: the change and the average are of whole periods, so a year two weeks old doesn't read as a 97% drop
+    const cmpOn = (dim, series) => p.evaluate(([dim, series]) => { const was = DATA.series, from = [RANGE_START, RANGE_END]; RANGE_START = RANGE_END = null; DATA.series = series; cmp.dim = dim; cmp.metrics = ['net']; gotoView('compare'); renderComparison(); const t = document.getElementById('cmpStats').innerText.replace(/\s+/g, ' '); DATA.series = was; [RANGE_START, RANGE_END] = from; return t; }, [dim, series]);
+    const weeks = (a, b, net) => { const L = []; for (let t = Date.parse(a); t <= Date.parse(b); t += 7 * 864e5) { const date = new Date(t).toISOString().slice(0, 10); L.push({ date, net: net(date), advances: 0, residual: 0, chargebacks: 0, bonus: 0 }); } return L; };
+    const byYear = { 2024: 100, 2025: 200, 2026: 300, 2027: 300 }, S4 = weeks('2024-10-02', '2027-01-13', d => byYear[d.slice(0, 4)]);   // Wednesdays: 53 in 2025 (Jan 1 to Dec 31), 52 in 2026, 2 in 2027
+    let c = await cmpOn('year', S4); ok(c.includes('+47% 2025 $10,600 → 2026 $15,600') && c.includes('$13,100 per full year') && /across 4 years/.test(c), c);
+    c = await cmpOn('year', S4.filter(x => x.date < '2026-06-01')); ok(/— needs two full years to compare/.test(c) && c.includes('$10,600 per full year'), c);
+    c = await cmpOn('month', S4.filter(x => x.date > '2026-10-31')); ok(c.includes("Nov '26 $1,200 → Dec '26 $1,500"), c);
+
+    // Convention: points are counted, not dollars; Medicare Advantage is the gold bar the note speaks of; each graph names whose production it is;
+    // the checklist says what the list below it shows; a long list comes a page at a time and nothing is lost
+    const V = data.convention, cv = await p.evaluate(() => { gotoView('convention'); const f = charts.convFam, C = f.data.datasets[0], x = f.options.scales.x.ticks.callback;
+      return { bars: f.data.labels.map((l, i) => [l, C.data[i], C.backgroundColor[i]]), tick: x.call({}, 20000), said: [charts.convPersonal, charts.convDownline].map(c => c.data.datasets[0].label), check: document.querySelector('#convChecklist').innerText }; });
+    eq(cv.bars.map(b => b[1]), V.by_family.map(f => f.points), 'the bars are the points'); eq(cv.tick, '20,000', 'points on the axis, no dollar sign');
+    ok(V.by_family.some(f => f.ma) && V.by_family.some(f => !f.ma) && cv.bars.every((b, i) => (b[2] === '#c0872f') === !!V.by_family[i].ma), `only Medicare Advantage is gold: ${JSON.stringify(cv.bars)}`);
+    eq(cv.said, ['Your production', 'You and your downline'], 'whose production each graph shows');
+    const repl = V.policies.filter(x => x.auto_replacement && x.excluded).length; ok(repl > 1 && cv.check.includes(`${repl} replacements are already left out`), cv.check);
+    const paged = await p.evaluate(() => { const rows = () => document.querySelectorAll('#convPolTable tbody tr').length, bar = () => document.getElementById('convMoreBar').innerText, out = [];
+      convLimit = 10; renderConvention(); out.push(rows(), /Showing 10 of/.test(bar())); tableAll('conv'); out.push(rows(), /more/.test(bar())); convLimit = TABLE_PAGE; renderConvention(); return out; });
+    eq(paged, [10, true, V.policies.length, false], 'the list of policies a page at a time, then all of it');
+
+    // Downline: the agent whose name is on the statements is never their own downline, even listed as the writer at 100
+    const own = buildSummary(demo.recs.map(r => ({ ...r, holder: 'Demo Agent', items: r.items.map(i => (i.agents && i.agents.length ? i : { ...i, agents: [{ name: 'DEMO AGENT', level: 100 }] })) })), {}).downline;
+    eq(own.agents.map(a => a.name), ['Riley Demo'], 'your downline is Riley, not you');
+
+    // Statements that print no year-to-date total: nothing to compare, so no made-up gap the size of the year
+    ok(data.audit.reconciliation.every(r => !r.printed_latest && !r.printed_ytd), 'the made-up statements print none');
+    const audit = await p.evaluate(() => { gotoView('audit'); document.querySelector('#audReconTable tbody tr').click(); return { top: document.querySelector('#audKpis').innerText, row: document.querySelector('#audReconTable tbody tr').innerText, why: document.getElementById('audReconDetail').innerText }; });
+    ok(!/\$/.test(audit.top.split(/off-sequence/i)[0]) && /no year-to-date printed/.test(audit.top), audit.top); ok(/not printed/.test(audit.row), audit.row); ok(/nothing to check/.test(audit.why), audit.why);
+    await p.context().close();
+    let run = 0; const y0 = demo.recs[demo.recs.length - 1].year, withYtd = demo.recs.map(r => (r.year === y0 ? { ...r, ytd_total: Math.round((run += r.pay_period_net) * 100) / 100 - 500 } : r)), B = await open(withYtd);
+    ok(/Reconciliation gap\s*\$500/i.test(await B.p.evaluate(() => { gotoView('audit'); return document.querySelector('#audKpis').innerText; })), 'a printed total $500 short still shows as a $500 gap');
+  } finally { await browser.close(); }
+  console.log(`samefigure: ${n} checks passed`); process.exit(0);
+})().catch(e => { console.error(e.message || e); process.exit(1); });

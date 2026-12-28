@@ -12,12 +12,15 @@ const FIRST = ['ALICE', 'BOB', 'CAROL', 'DAVID', 'EVA', 'FRANK', 'GRACE', 'HENRY
 const LAST = ['SAMPLE', 'EXAMPLE', 'DEMO', 'TESTER', 'PLACEHOLDER', 'FICTION', 'MOCK', 'SPECIMEN'];
 const PRODUCTS = [
   ['Humana', 'HUMANA MEDADVANTAGE PPO', 320, 0], ['UnitedHealthcare', 'AARP MEDICARE ADVANTAGE', 340, 0],
-  ['Aetna', 'AETNA MEDICARE SUPP PLAN G', 260, 2400], ['Mutual of Omaha', 'MUTUAL MED SUPP PLAN N', 210, 1900],
+  ['Aetna', 'AETNA MEDICARE SUPP PLAN G', 260, 200], ['Mutual of Omaha', 'MUTUAL MED SUPP PLAN N', 210, 160],
   ['Athene', 'ATHENE PERF ELITE 10', 2600, 50000], ['Wellcare', 'WELLCARE PDP VALUE', 70, 0],
 ];
+// Who wrote it, as statements list it: nobody but you on most; one policy in nine by an agent in your downline (level 100),
+// one in thirteen together with them (their half listed, the rest yours).
+const writers = policy => { const k = Number(String(policy).replace(/\D/g, '')) || 1; return k % 9 === 0 ? [{ name: 'RILEY DEMO', level: 100 }] : k % 13 === 0 ? [{ name: 'RILEY DEMO', level: 50 }] : []; };
 const item = (section, policy, client, [carrier, product], payable, premium) =>
   ({ section, policy, client, product, carrier, premium: premium || 0, comm_pct: 0, payable,
-     agents: [{ name: 'DEMO AGENT', level: 100 }] });
+     agents: writers(policy) });
 
 const book = [], recs = [];
 let pol = 1000;
@@ -55,7 +58,7 @@ for (let w = 0; w < 112; w++) {
   // (well clear of the policy anniversary, where a lower renewal rate is normal)
   const current = book.filter(b => aetna(b) && b.since < last - 40 && (last - b.since) % 52 >= 8 && (paysIn(b, last) || paysIn(b, last - 1)));
   const [cut, short] = current;
-  for (const r of recs) for (const i of r.items) if (i.policy === cut.id && i.section === 'commission') { i.comm_pct = 20; i.premium = 2400; }
+  for (const r of recs) for (const i of r.items) if (i.policy === cut.id && i.section === 'commission') { i.comm_pct = 20; i.premium = 200; }
   const lastPay = b => { for (let w = last; w >= 0; w--) { const i = paysIn(b, w); if (i) return i; } };
   Object.assign(lastPay(cut), { comm_pct: 14 }).payable = Math.round(lastPay(cut).payable * 0.7 * 100) / 100;
   lastPay(short).payable = Math.round(lastPay(short).payable * 0.45 * 100) / 100;

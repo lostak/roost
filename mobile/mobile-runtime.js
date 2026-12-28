@@ -456,7 +456,7 @@
     try {
       var buf = core.buildWorkbook(summaryFor(null));
       var u8 = new Uint8Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length));
-      await dl.save({ filename: 'commissions-' + new Date().toISOString().slice(0, 10) + '.xlsx', data: u8 });
+      await dl.save({ filename: 'commissions-' + isoToday() + '.xlsx', data: u8 });
     } catch (e) {
       if (e && e.code === 'declined') return;
       toast(e && e.code === 'rate_limited' ? 'A save is already open' : 'Export failed: ' + ((e && e.message) || e));
@@ -469,7 +469,7 @@
     var dl = null; try { dl = await claude.use('downloads'); } catch (e) {}
     if (!dl) { toast('Downloads aren’t available in this view'); return; }
     try {
-      var stamp = new Date().toISOString().slice(0, 10);
+      var stamp = isoToday();   // the day here, not in UTC
       // the photos of receipts too: those added on the desktop are fetched first
       var box = rcptBox(), ids = box ? core.costs.photos(((RM.cfg || {}).profile || {}).costs) : [];
       for (var i = 0; i < ids.length; i++) if (!box.load(ids[i]) && await box.fetch(ids[i]) === 'away') break;

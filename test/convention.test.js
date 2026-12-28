@@ -78,7 +78,8 @@ const BOOK = () => [
   // D1 (your downline's alone), R1 (a replacement) and L1 (before the window) are left out
   eq(C.fyc, 830, 'first-year commission');
   eq(C.by_family.map(f => [f.family, f.policies, f.points]),
-    [['Medicare Advantage', 3, 4000], ['Med Supp', 2, 2250], ['Hospital / Supplemental', 1, 1200]], 'by line (D1 counts as an app, at 0 personal points)');
+    [['Medicare Advantage', 2, 4000], ['Med Supp', 2, 2250], ['Hospital / Supplemental', 1, 1200]], 'by line: yours, so D1 (your downline wrote it) is not in it');
+  eq(C.by_family.reduce((a, f) => a + f.policies, 0), C.apps, 'the lines add up to the applications');
   eq(C.personal_series, [{ date: '2026-02-04', points: 7450 }], 'all of it credited on Feb 4');
 }
 

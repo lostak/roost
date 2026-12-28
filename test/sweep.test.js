@@ -1098,8 +1098,8 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(!x.kpiOverflow.length, `${where}: summary numbers fit their cards: ${x.kpiOverflow.slice(0, 4).join(' | ')}`);
         if (r.name !== 'welcome') ok(!!x.heading, `${where}: the view has a heading`);
       }
-      if (book === 'demo') {   // long tables: a phone starts with 60 rows (each is a card), a desktop with 300; the rest is a tap away
-        const long = await page.evaluate(() => { const out = {}, n = id => document.querySelectorAll(id + ' tbody tr:not(.tot)').length, page = innerWidth <= 640 ? 60 : 300;
+      if (book === 'demo') {   // long tables: a phone starts with 30 rows (each is a card), a desktop with 300; the rest is a tap away
+        const long = await page.evaluate(() => { const out = {}, n = id => document.querySelectorAll(id + ' tbody tr:not(.tot)').length, page = innerWidth <= 640 ? 30 : 300;
           for (const [v, w, id, all] of [['policies', 'pol', '#polTable', DATA.policies.length], ['clients', 'cli', '#cliTable', DATA.clients.list.length], ['downline', 'dl', '#dlPolTable', DATA.downline.policies.length]]) {
             gotoView(v); const first = n(id), bar = document.getElementById(w + 'MoreBar').textContent; tableMore(w); const second = n(id); tableAll(w);
             out[v] = { ok: first === Math.min(page, all) && second === Math.min(page * 2, all) && n(id) === all && (all <= page || bar.includes(`of ${all}`)), first, second, last: n(id), all, bar }; }

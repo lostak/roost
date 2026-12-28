@@ -1456,7 +1456,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(row.includes('<span class="rd-pill p-late">Call back today</span>') && row.includes('<a class="rv-name" href="#/client/SAMPLE%2C%20%3CALICE%3E" data-client="SAMPLE%2C%20%3CALICE%3E">SAMPLE, &lt;ALICE></a>'), 'a client due now: a red pill, the name escaped and linked');
   ok(row.includes('Medicare Advantage, Dental / Vision &middot; Carrier A &middot; with you since 2024') && row.includes('<p class="rv-next due">Call back today.</p>') && row.includes('<p class="rv-note">Mornings &lt;best></p>'), 'lines, carriers, since, the next step and the note');
   ok(row.includes('<li>Not with you yet: &lt;Hospital></li>') && row.includes('<b>$612</b><small>residual a year</small>'), 'what to bring up, and the residual a year');
-  ok(row.includes('data-act="log" data-id="a1b2c3d4e5f6" aria-label="Log the review: SAMPLE, &lt;ALICE>">Log review</button>') && row.includes('data-act="noanswer"'), 'Log review and No answer, labelled');
+  ok(row.includes('data-act="log" data-id="a1b2c3d4e5f6" aria-label="Log review: SAMPLE, &lt;ALICE>">Log review</button>') && row.includes('data-act="noanswer"'), 'Log review and No answer, labelled');
   ok(!/onclick|style=/.test(row), 'no inline handlers or styles');
   const done = R.rvRow(D, Object.assign({}, c, { status: 'reviewed', status_label: 'Reviewed', due_now: false, next: 'Staying on their plan.', last: { o: 'kept', note: '' } }));
   ok(done.includes('<span class="rd-pill p-done">Reviewed</span>') && done.includes('>Details</button>') && !done.includes('No answer') && !done.includes('rv-points'), 'reviewed: a green pill, Details, nothing to bring up');
