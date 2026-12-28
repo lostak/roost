@@ -61,7 +61,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
         return out; }); };
     for (const [w, r] of await Promise.all([390, 360].map(async w => [w, await large(w)]))) { eq(r.cut, [], `${w} px: no figure is cut, at the usual text size or a large one`); eq(r.split, [], `${w} px: no sum is broken over two lines`); ok(r.two > 5, `${w} px: with large text cards go two across (${r.two})`); eq(r.tall, 0, `${w} px: no tag is cut through`); if (w === 390) eq(r.plain, [], 'and stay three across at the usual size'); }
 
-    // a small phone, or one with its display size set large: no page (nor a client's, with a follow-up on it) is wider than the screen
+    // a small phone, one with its display size set large, or half a window: no page (nor a client's, with a follow-up on it) is wider than the screen
     const sideways = async w => { const p = await open(w); return p.evaluate(async w => { const out = [], frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
       const look = at => { const past = [...document.querySelectorAll('.view.active *')].find(e => { const b = e.getBoundingClientRect(); if (!b.width || b.right <= w + 1) return false;
         for (let q = e.parentElement; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).overflowX !== 'visible' && q.getBoundingClientRect().right <= w + 1) return false; return true; });
@@ -69,7 +69,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) { gotoView(v); await frame(); look(v); }
       const due = DATA.clients.list.slice(0, 40); let acts = 0; for (const c of due) { openClient(c.client); await frame(); look('client ' + c.client); if (document.querySelector('.view.active .fu-acts')) acts++; }
       return { out, acts }; }, w); };
-    for (const [w, r] of (await Promise.all([360, 320].map(async w => [w, await sideways(w)])))) { eq(r.out, [], `${w} px: nothing past the screen`); ok(r.acts > 0, `${w} px: a client with a follow-up was among them`); }
+    for (const [w, r] of (await Promise.all([660, 360, 320].map(async w => [w, await sideways(w)])))) { eq(r.out, [], `${w} px: nothing past the screen`); ok(r.acts > 0, `${w} px: a client with a follow-up was among them`); }
 
     // Convention's last column holds a control: all of it is inside the card
     await laptop.evaluate(() => gotoView('convention')); await settle(laptop);

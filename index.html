@@ -3390,7 +3390,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   #taxTable td,#monSumTable td{white-space:nowrap}
   .view table:is(.pq-src,#yeCpaTable){table-layout:fixed}
   .view table#yeCpaTable td:last-child{width:9.5em}
-  .view table.pq-src th{white-space:normal}
+  .view table.pq-src th{white-space:normal} .view table.pq-src th:first-child{width:35%}
   /* a pill is cut with an ellipsis like the text around it, not sliced by the edge of its cell */
   .view table.mcards td > .chip{display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
   /* what a card is for is never cut: each year's rate, what a carrier can take back, both amounts of a rewrite */
@@ -5557,7 +5557,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <div class="rd-head"><h3>Where your clients come from</h3><span class="rd-when" id="pqConvWhen"></span></div>
           <div class="pq-funnel" id="pqFunnel"></div>
           <p class="pq-sub-h">By source</p>
-          <table class="pq-src" id="pqSrcTable"></table>
+          <div class="tablecard"><table class="pq-src" id="pqSrcTable"></table></div>
           <p class="pq-sub-h">By month</p>
           <div class="pq-months" id="pqMonths"></div>
           <p class="pq-legend"><span><i class="pq-sw" aria-hidden="true"></i>came in</span><span><i class="pq-sw w" aria-hidden="true"></i>won</span></p>
@@ -12594,7 +12594,7 @@ function pqFunnel(D){
 function pqSrcTable(D){
   const B=D.by_source||[];
   if(!B.length) return '';
-  return `<thead><tr><th>Source</th><th class="num">Prospects</th><th class="num pq-hide">Open</th><th class="num">Won</th><th class="num pq-hide">Lost</th><th class="num">Win rate</th><th class="num">Days to close</th><th class="pq-hide">Lost mostly to</th></tr></thead><tbody>`
+  return `<thead><tr><th>Source</th><th class="num">Came in</th><th class="num pq-hide">Open</th><th class="num">Won</th><th class="num pq-hide">Lost</th><th class="num">Win rate</th><th class="num">Days to close</th><th class="pq-hide">Lost mostly to</th></tr></thead><tbody>`
     +B.map(s=>`<tr><td>${esc(s.label)}</td><td class="num">${s.total}</td><td class="num pq-hide">${s.open}</td><td class="num">${s.won}</td><td class="num pq-hide">${s.lost}</td>`
       +`<td class="num">${s.rate!=null?`<span class="pq-rate">${pqBar(s.rate,100)}<b>${s.rate}%</b></span>`:'&ndash;'}</td><td class="num">${s.avg_days!=null?s.avg_days:'&ndash;'}</td>`
       +`<td class="pq-hide">${s.lost_why&&s.lost_why.length?esc(s.lost_why[0].label)+(s.lost_why[0].n>1?` (${s.lost_why[0].n})`:''):'&ndash;'}</td></tr>`).join('')+'</tbody>';
