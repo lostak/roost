@@ -98,7 +98,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
         keepReceipt: (b, used) => { window.__pic = b; window.__used = used; return '0123456789abcdef'; }, readReceipt: id => (window.__pic && id === '0123456789abcdef' ? window.__pic : null), waitingReceipts: () => (window.__pic ? 1 : 0),
         fetchReceipt: (id, p) => cb(id, 'away'), sendReceipts: id => cb(id, JSON.stringify({ sent: 0, waiting: 1, error: 'off' })),
         keyboard: () => { window.__kb = document.activeElement.id; }, takeOpen: () => { const w = window.__want || ''; window.__want = ''; return w; },
-        saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length }); return 'ok'; },
+        saveDownload: (name, data) => { window.__saved.push({ name, bytes: atob(data).length, data: /\.zip$/.test(name) ? data : '' }); return 'ok'; },
       };
       try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {}
     }, syncB64);
@@ -225,6 +225,15 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     await phone.evaluate(() => RM.exportZip());
     await phone.waitForFunction(() => window.__saved.some(s => /\.zip$/.test(s.name)), null, { timeout: 15000 }).catch(() => {});
     ok(await phone.evaluate(() => window.__saved.some(s => /\.zip$/.test(s.name) && s.bytes > 1000)), 'Export ZIP saves the workbook ZIP to the phone');
+    { // that ZIP opened on the phone again: a statement gone from it since comes back, and so does what was typed (bringback.js)
+      const had = await phone.evaluate(async () => { window.__zip = window.__saved.find(s => /\.zip$/.test(s.name)); const n = RM.recs.length, r = RM.recs[0], id = Object.keys(RM.byId).find(k => RM.byId[k] === r) || Object.keys(RM.byId)[0];
+        await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'add', text: 'Typed after the copy', date: '2030-01-02' }) });
+        await RM.col.doc(id).delete(); openUpload(); await bbOpen(new File([Uint8Array.from(atob(window.__zip.data), c => c.charCodeAt(0))], window.__zip.name)); return n; });
+      ok(await phone.waitForFunction(n => RM.recs.length === n - 1, had, { timeout: 5000 }).then(() => true, () => false), 'one statement is gone from the phone');
+      await phone.evaluate(() => { document.getElementById('bbSet').checked = true; }); await phone.locator('[data-bb=go]').tap(); await phone.waitForSelector('[data-bb=undo]');
+      const said = await phone.evaluate(() => document.querySelector('#uploadResults .ur').innerText); ok(/1 statement added/.test(said) && /What you typed in is back/.test(said), 'the copy brought back on the phone: ' + said);
+      ok(await phone.waitForFunction(n => RM.recs.length === n && !JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), had, { timeout: 5000 }).then(() => true, () => false), 'it has every statement again, and what was typed is as in the copy');
+      await phone.locator('[data-bb=undo]').tap(); ok(await phone.waitForFunction(() => JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), null, { timeout: 5000 }).then(() => true, () => false), 'and Undo works there'); await phone.evaluate(() => closeUpload()); }
 
     await P.checkBrowserBar(phone, ok);
     await P.checkNothingLost(phone, D.views, ok);

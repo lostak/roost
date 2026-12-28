@@ -380,6 +380,12 @@
         cfg.set_aside = list; return { status: 'ok', set_aside: list.length };
       });
     },
+    // What was typed in, brought back from an export ZIP (bringback.js); a phone's own ZIP also holds what it read from the statements.
+    '/api/bring-back': async function (init) {
+      var o = body(init); await RM.readyP;
+      if (o.records) { var r = await putRecords(recordsFromJson(o), 'mobile', { keepExisting: true }); if (r.failed) throw new Error('Couldn’t save: ' + r.error); return { status: 'ok', added: r.added, same: r.same }; }
+      return saveCfg(function (cfg) { return core.bringback.answer(cfg, o, 'Roost', isoToday(), function (c) { core.buildSummary(sortedRecs(), c); }); });
+    },
     '/api/downline-overrides': function (init) {
       var o = body(init);
       var clean = function (a) { if (!Array.isArray(a)) return []; var seen = {}, out = []; a.forEach(function (x) { if (typeof x === 'string' && x.trim() && !seen[x]) { seen[x] = 1; out.push(x); } }); return out; };

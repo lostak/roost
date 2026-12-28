@@ -2740,6 +2740,19 @@ h2.section{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600}
 .sa-h{margin:10px 0;font-size:13px;font-weight:600}
 @media print{.sa-row .btn{display:none}}
 /* ==== your statements: end ==== */
+/* ==== bring back: begin (a copy of everything, and back; the same in Roost and HiStak) ==== */
+.bb-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bb-row .btn{min-height:44px} .bb-row .btn.ghost{border:1px solid var(--outline-var)}
+.ur.bb{display:block;padding:14px;color:var(--on-surface)} .ur.bb.ok,.ur.bb.dup{background:var(--surface-1);border:1px solid var(--outline-var)}
+.bb-h{display:block;font-size:15px;margin-bottom:4px} .ur.bb .hint{margin:6px 0 0}
+.bb-opt{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer} .bb-opt+.bb-opt{border-top:1px solid var(--outline-var)}
+.bb-opt input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent)}
+.bb-opt b,.bb-opt small{display:block;font-size:14px} .bb-opt small{margin-top:3px;font-size:13px;line-height:1.5;color:var(--on-surface-var)}
+.bb-do{margin-top:10px} .bb-do .btn{min-height:44px} .bb-do .btn.ghost{border:1px solid var(--outline-var)}
+.bb-at{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--on-surface-var)}
+.bb-new{margin:14px 0 0;font-size:14px} .bb-new button{background:none;border:0;padding:10px 6px;font:inherit;color:var(--accent-ink);text-decoration:underline;cursor:pointer}
+@media print{#bbCard{display:none}}
+/* ==== bring back: end ==== */
 /* readable, scannable list rows (review + flagged statements) */
 .revlist{display:flex;flex-direction:column;gap:10px}
 .revrow{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;
@@ -3500,7 +3513,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
     <div class="dropzone" id="dropzone">
       <div class="dz-icon">&#8613;</div>
       <div class="dz-main">Add statement PDFs</div>
-      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf" multiple hidden></label><br>
+      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf,.zip" multiple hidden></label><br>
         each PDF is read and filed into the right year automatically<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
     </div>
     <ul class="upload-results" id="uploadResults"></ul>
@@ -3675,6 +3688,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
             <p class="hint" style="max-width:52ch;margin:0 auto 22px;font-size:15px">Add your commission-statement PDFs and Roost turns them into a live picture of your book &mdash; income over time, residuals, retention, goals, and taxes. Your files never need a special name.</p>
             <button class="btn" onclick="openUpload()"><span>&#8613;</span> Add your first statement</button>
             <p class="sample-go"><button class="btn ghost" type="button" data-sample="start">Look around with sample numbers</button></p>
+            <p class="bb-new">Used it before? <button type="button" data-bb="pick">Bring back a copy</button></p>
             <p class="hint" style="margin:12px 0 0" data-touch="one PDF, or a whole year of them at once">or drop PDFs into your Statements folder and click Refresh</p>
           </div>
           <div class="feats">
@@ -4289,6 +4303,11 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
           <h3>Your statements</h3>
           <p class="hint">Every statement on file. Added one by mistake, or the same one twice? Take it out and no figure counts it. The PDF stays where it is, and you can put it back any time.</p>
           <div id="saList"></div>
+        </div>
+        <div class="card chart-card tablecard" id="bbCard" style="margin-bottom:24px">
+          <h3>Keep a copy, or bring one back</h3>
+          <p class="hint">One ZIP holds your statements, your photos of receipts, everything you typed in, and a workbook for each client. Keep it somewhere safe: it has client names in it. On a new computer, or if something goes wrong, bring it back here.</p>
+          <div class="bb-row"><a class="btn tonal" href="/api/export/zip" data-bb="save">Save a copy</a><button class="btn ghost" type="button" data-bb="pick">Bring one back</button></div>
         </div>
         <div class="card chart-card tablecard">
           <h3>Teach Roost your carriers</h3>
@@ -6981,6 +7000,79 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   const rv=DATA&&DATA.review||{}, back=b.dataset.sa==='back', s=(b.dataset.sa==='flag'?rv.statements:back?rv.set_aside:rv.all||[])[+b.dataset.i]; if(s) saSend(s,back); });
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('sa-year')&&_saOpen) d.open?_saOpen.add(d.dataset.y):_saOpen.delete(d.dataset.y); },true);
 // ================= YOUR STATEMENTS end =================
+// ================= BRING BACK =================
+// Keep a copy of everything, and bring one back: on a new computer, or after something went wrong. The copy is the export
+// ZIP, from either app. It is opened here in the page: its statements go in the way any upload does (one that is here
+// already is skipped), then what was typed in, which can be undone, then the photos of receipts. bringback.js reads what
+// was typed. The same block in Roost and HiStak (test/bringback.test.js).
+let _bb=null;
+// The files of a ZIP: name -> a function that gives its bytes. Also one that was unpacked and zipped again.
+function bbZip(u8){
+  const v=new DataView(u8.buffer,u8.byteOffset,u8.byteLength), out=new Map(); let e=u8.length-22;
+  while(e>=0&&e>u8.length-65600&&v.getUint32(e,true)!==0x06054b50) e--;
+  if(e<0||v.getUint32(e,true)!==0x06054b50) throw new Error('not a zip');
+  for(let i=v.getUint16(e+10,true),p=v.getUint32(e+16,true);i>0;i--){
+    if(v.getUint32(p,true)!==0x02014b50) throw new Error('not a zip');
+    const how=v.getUint16(p+10,true), size=v.getUint32(p+20,true), full=v.getUint32(p+24,true), n=v.getUint16(p+28,true), at=v.getUint32(p+42,true);
+    out.set(new TextDecoder().decode(u8.subarray(p+46,p+46+n)).replace(/\\/g,'/'),async()=>{
+      if(full>4e7) throw new Error('too big'); const from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true), raw=u8.subarray(from,from+size);
+      if(how===0) return raw; if(how!==8) throw new Error('not a zip');
+      return new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); });
+    p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true); }
+  return out;
+}
+const bbMany=(n,one,more)=>`${n.toLocaleString('en-US')} ${n===1?one:more}`, bbList=c=>c.map(([n,one,more])=>bbMany(n,one,more)).join(', ');
+const bbSay=(li,cls,html)=>{ li.className='ur bb '+cls; li.innerHTML=html; };
+async function bbPost(o){ const r=await fetch('/api/bring-back',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
+  if(!r.ok||j.status!=='ok') throw Object.assign(new Error(j.message||'That didn’t work. Try again.'),{plain:true}); return j; }
+function bbPick(){ if(SAMPLE.on){ SAMPLE.leave('upload'); return; }
+  const f=document.createElement('input'); f.type='file'; f.accept='.zip,application/zip,application/x-zip-compressed'; f.id='bbFile'; f.hidden=true; const was=$('#bbFile'); if(was) was.remove(); document.body.appendChild(f);
+  f.addEventListener('change',()=>{ const z=f.files[0]; f.remove(); if(z){ openUpload(); bbOpen(z); } }); f.click(); }
+async function bbOpen(file){
+  const li=uploadRow(file.name,'pending','Opening…');
+  try{
+    if(typeof DecompressionStream==='undefined') throw Object.assign(new Error('This browser is too old to open the copy. Update it, then try again.'),{plain:true});
+    const z=bbZip(new Uint8Array(await file.arrayBuffer())), names=[...z.keys()], has=re=>names.filter(n=>re.test(n)).sort(), json=async re=>{ const n=has(re)[0]; return n?JSON.parse(new TextDecoder().decode(await z.get(n)())):null; };
+    const bb={li,z,pdfs:has(/(^|\/)Statements\/(?!\._)[^/]*\/?[^/]+\.pdf$/i),pics:has(/(^|\/)Receipts\/(.*\/)?[^/]+\.jpg$/i),file:await json(/(^|\/)Backup\/settings\.json$/),recs:await json(/(^|\/)Backup\/statements\.json$/)};
+    if(!bb.pdfs.length&&!bb.file) throw Object.assign(new Error('Not a copy made by Roost or HiStak'),{plain:true});
+    const L=bb.look=bb.file?await bbPost({file:bb.file,look:true}):null, phone=!!window.RM, kept=(bb.recs&&bb.recs.records||[]).length;
+    bb.phoneRecs=!bb.pdfs.length&&kept&&phone; const n=bb.pdfs.length||(bb.phoneRecs?kept:0);
+    const opt=(id,on,b,s)=>`<label class="bb-opt"><input type="checkbox" id="${id}"${on?' checked':''}><span><b>${b}</b><small>${s}</small></span></label>`;
+    bbSay(li,'',`<b class="bb-h">${L&&L.made?`A copy from ${fmtDate(L.made)}`:'A copy of your statements'}</b>`
+      +(n?opt('bbPdf',true,bbMany(n,'statement','statements'),'Any that are here already are skipped.'):kept?`<p class="hint">Made on a phone, so it holds no statement PDFs. Add those here yourself, or bring this copy back on the phone.</p>`:'')
+      +(L&&L.any?opt('bbSet',!L.here.length,'What you typed in',`${esc(bbList(L.has)||'Your settings')}.${bb.pics.length?` With ${bbMany(bb.pics.length,'photo of a receipt','photos of receipts')}.`:''} ${L.here.length?`It takes the place of what is here now: ${esc(bbList(L.here))}. You can undo that.`:'Nothing typed in is here yet.'}`):'')
+      +`<div class="bb-do"><button class="btn" type="button" data-bb="go">Bring it back</button></div>`);
+    _bb=bb; const go=li.querySelector('[data-bb=go]'); if(go) go.focus({preventScroll:true});
+  }catch(e){ li.className='ur err'; li.innerHTML=''; const a=document.createElement('span'), b=document.createElement('span'); a.className='ur-name'; a.textContent=file.name; b.className='ur-msg'; b.textContent=e.plain?e.message:'This ZIP can’t be opened. It may be damaged.'; li.append(a,b); }
+}
+async function bbGo(){
+  const bb=_bb; if(!bb||bb.busy) return; const on=id=>{ const e=$('#'+id); return !!(e&&e.checked); }, pdf=on('bbPdf'), set=on('bbSet'), li=bb.li;
+  if(!pdf&&!set){ fuToast('Tick what to bring back first.',null); return; }
+  bb.busy=true; const done=[], bad=[]; let was=null, added=0, had=0, stop='';
+  const at=t=>{ const s=li.querySelector('.bb-at'); if(s) s.textContent=t; };
+  bbSay(li,'','<b class="bb-h">Bringing it back</b><p class="bb-at" role="status">One moment…</p>');
+  try{
+    if(set){ was=(await bbPost({file:bb.file})).was; }
+    if(pdf&&bb.phoneRecs){ const j=await bbPost({records:bb.recs.records}); added=j.added; had=j.same; }
+    else if(pdf) for(let i=0;i<bb.pdfs.length&&!stop;i++){ const n=bb.pdfs[i], name=n.split('/').pop(); at(`Statement ${i+1} of ${bb.pdfs.length}`);
+      try{ const r=await fetch('/api/upload?name='+encodeURIComponent(name),{method:'POST',body:new Blob([await bb.z.get(n)()],{type:'application/pdf'})}), j=await r.json();
+        if(j.status==='filed') added++; else if(j.status==='duplicate') had++; else if(r.status===429||r.status===413||r.status===503) stop=j.message; else bad.push(name); }catch(e){ bad.push(name); } }
+    if(set) for(let i=0;i<bb.pics.length;i++){ at(`Receipt ${i+1} of ${bb.pics.length}`);
+      try{ const b=await bb.z.get(bb.pics[i])(); let s=''; for(let k=0;k<b.length;k+=8192) s+=String.fromCharCode.apply(null,b.subarray(k,k+8192));
+        const r=await fetch('/api/receipt',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify({jpeg:btoa(s)})}); if(!r.ok) bad.push(bb.pics[i].split('/').pop()); }catch(e){ bad.push(bb.pics[i].split('/').pop()); } }
+  }catch(e){ stop=e.plain?e.message:'Something went wrong. What was brought back so far is kept; try again for the rest.'; }
+  if(pdf) done.push(added?`${bbMany(added,'statement','statements')} added${had?`, ${had.toLocaleString('en-US')} ${had===1?'was':'were'} here already`:''}.`:had?'Every statement was here already.':'');
+  if(was) done.push('What you typed in is back.');
+  if(bad.length) done.push(`${bbMany(bad.length,'file','files')} couldn’t be read: ${bad.slice(0,5).join(', ')}${bad.length>5?' and more':''}.`);
+  bbSay(li,stop||bad.length?'dup':'ok',`<b class="bb-h">${stop?'Not all of it is back':'It’s back'}</b><p class="bb-at" role="status">${esc([stop,...done].filter(Boolean).join(' '))}</p>${was?'<div class="bb-do"><button class="btn ghost" type="button" data-bb="undo">Undo what was typed in</button></div>':''}`);
+  _bb={li,was}; await loadData(true);
+}
+async function bbUndo(){ const bb=_bb; if(!bb||!bb.was||bb.busy) return; bb.busy=true;
+  try{ await bbPost({file:bb.was}); bbSay(bb.li,'','<b class="bb-h">Undone</b><p class="bb-at" role="status">What you typed in is as it was before. Statements that were added are still here.</p>'); _bb=null; await loadData(true); }
+  catch(e){ bb.busy=false; fuToast(e.plain?e.message:'Couldn’t undo that. Try again.',null); } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-bb]'); if(!b) return; const a=b.dataset.bb;
+  if(a==='pick') bbPick(); else if(a==='go') bbGo(); else if(a==='undo') bbUndo(); else if(a==='save'&&window.RM){ e.preventDefault(); RM.exportZip(); } });
+// ================= BRING BACK end =================
 async function dismissGap(after,before){
   try{ await fetch('/api/dismiss-gap',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({after,before})}); loadData(true); }catch(e){}
 }
@@ -15626,6 +15718,7 @@ function uploadRow(name,cls,msg){
 async function uploadFiles(files){
   let filed=0;
   for(const f of files){
+    if(/\.zip$/i.test(f.name)){ await bbOpen(f); continue; }   // a copy of everything
     if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ const pic=/^image\//.test(f.type), row=uploadRow(f.name,'err',pic?'A picture, not a statement':'Skipped — not a PDF'); if(pic) coOffer(row,f); continue; }
     const li=uploadRow(f.name,'pending','Uploading…');
     const msg=li.querySelector('.ur-msg');
@@ -15772,6 +15865,7 @@ const SRCH_ALSO_DO=[['Upload','add pdf import statement file drop scan'],['Refre
 function srchActions(){
   return [{type:'action',label:'Take the tour',also:'help tutorial how to guide learn show me around',ic:'&#9734;',run:startTour},
     {type:'action',label:'Send feedback or report a problem',also:'help contact support bug broken question idea feature request email us',ic:'&#9993;&#65038;',run:openContact},
+    {type:'action',label:'Keep a copy, or bring one back',also:'backup back up restore recover get my data back lost new computer laptop move transfer import data zip safe',ic:'&#8635;',run:()=>{ gotoView('review'); setTimeout(()=>{ const c=$('#bbCard'); if(c) c.scrollIntoView({block:'center'}); },300); }},
     {type:'action',label:'Print this page, or save it as a PDF',also:'printer paper report',ic:'&#9113;',run:()=>setTimeout(printPage,350)},
     {type:'action',label:'Choose your pages: the ones at the top of the menu',also:'pin a page hide star favorite favourites order rearrange menu',ic:'&#9733;',run:()=>setTimeout(()=>{ const b=document.querySelector('[data-npa="edit"]'); if(!b) return;
       if(!b.getClientRects().length||b.getBoundingClientRect().right<0) toggleNav(); if(b.getAttribute('aria-pressed')!=='true') b.click(); const nb=document.querySelector('[data-npa="edit"]'); if(nb) nb.scrollIntoView({block:'center'}); },0)},
