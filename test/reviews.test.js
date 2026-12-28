@@ -77,7 +77,7 @@ const log = (state, client, outcome, more, today) => applyAction(state, Object.a
   ok(!JSON.stringify(st).includes('ADAMS'), 'no name in the saved state');
   let a = find(build(st), A);
   eq([a.status, a.attempts, a.retry_on, a.due_now], ['tried', 1, '2026-08-20', true], 'no answer three days ago: try again now');
-  eq(a.next, 'No answer once, last Aug 17, 2026. Try again now.', '... in words');
+  eq(a.next, 'No answer once, last Aug 17, 2026. Call again now.', '... in words');
   st = log(st, A, 'callback', { on: '2026-08-25', note: 'After her trip' });
   a = find(build(st), A);
   eq([a.status, a.on, a.due_now, a.next], ['callback', '2026-08-25', false, 'Call back Aug 25, 2026.'], 'call back next week: not due yet');

@@ -1389,7 +1389,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(row.includes('data-act="called" data-id="p1">Log a call</button>') && /<select class="sel t6-stage" data-act="stage" data-id="p1" aria-label="Stage: Ruth &lt;Sample>">/.test(row) && row.includes('<option value="appt" selected>') && row.includes('<option value="enrolled:mspd">Enrolled: Medicare Supplement + Part D</option>'), 'Log a call, a labelled stage picker (the plan with Enrolled), Edit');
   ok(row.includes('href="tel:+13035550101"') && row.includes('(303) 555-0101<small> on SAMPLE, ALICE&rsquo;s number</small>') && !row.includes('tc-txt'), 'no number of their own: the spouse\'s, which it says, with no Text');
   const own = T.t6Row(D, Object.assign({}, p, { tel: 'tel:+13035550142', sms: 'sms:+13035550142', phone_fmt: '(303) 555-0142', again: '2026-12-18' }));
-  ok(own.includes('href="tel:+13035550142"') && own.includes('href="sms:+13035550142"') && !own.includes('555-0101') && own.includes('tried, try again Dec 18'), 'their own number, with Text; tried with no answer');
+  ok(own.includes('href="tel:+13035550142"') && own.includes('href="sms:+13035550142"') && !own.includes('555-0101') && own.includes('no answer, call again Dec 18'), 'their own number, with Text; tried with no answer');
   ok(!T.t6Row(D, Object.assign({}, p, { rel: 'referral' })).includes('tel:'), 'someone referred: not the number of who sent them');
   ok(!/onclick|style=/.test(row), 'no inline handlers or styles (a delegated listener runs the buttons)');
   const strip = T.t6Strip(p);

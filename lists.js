@@ -247,7 +247,7 @@
 
   /**
    * Where everyone on a list stands. people: the page's people; returns { rows, call, wait, done, no_phone, asked } with rows in
-   * the order to call: call backs due, then the ones to try again, then the rest by what they pay a year; then the ones
+   * the order to call: call backs due, then the ones to call again, then the rest by what they pay a year; then the ones
    * waiting for their day, then the ones done with, the latest first.
    */
   function work(list, people, today) {
@@ -275,7 +275,7 @@
     const e = r.last, note = e && e.n ? `: ${e.n}` : ''; if (!e) return '';
     if (e.o === 'cb') return `Call back ${r.due < today ? `was due ${short(r.due)}` : r.due === today ? 'today' : short(r.due)}${note}`;
     if (r.status === 'done') return `${OUTS[e.o]} ${short(e.d)}${note}`;
-    return `${OUTS[e.o]} ${short(e.d)}, ${r.status === 'wait' ? `try again ${days(today, r.due) === 1 ? 'tomorrow' : short(r.due)}` : 'try again now'}${note}`;
+    return `${OUTS[e.o]} ${short(e.d)}, ${r.status === 'wait' ? `call again ${days(today, r.due) === 1 ? 'tomorrow' : short(r.due)}` : 'call again now'}${note}`;
   }
 
   // ---- the text to send ----

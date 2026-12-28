@@ -1701,6 +1701,11 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .sp-ask b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sp-ask small{white-space:nowrap;font-size:12.5px;color:var(--on-surface-var)}
 .sp-ask select{width:100%;height:44px;min-width:0}#spYear{height:44px;width:auto}.sp-foot{margin:14px 0 0}.sp-foot .btn,#spLoose .btn{min-height:44px}.sp-key{margin-top:10px}.sp-key i{background:var(--primary)}.sp-key i.s{background:var(--on-surface-var)}
 /* ==== drives and costs: end ==== */
+/* ==== saving: begin (the button whose save is on the way; the same in Roost and HiStak) ==== */
+.saving{cursor:progress;animation:saving .55s ease-in-out .15s infinite alternate}
+@keyframes saving{from{opacity:1}to{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.saving{animation:none;opacity:.6}}
+/* ==== saving: end ==== */
 /* ==== nav pins: begin (the same in Roost and HiStak; test/navpins.test.js and the parity golden hold it) ==== */
 #navPins{margin:4px 0 2px}
 .np-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 4px 2px 16px;font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--on-surface-var)}
@@ -1715,7 +1720,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .nav.np-editing a[role="checkbox"]::after{content:"\2606";margin-left:auto;font-size:17px;line-height:1;color:var(--on-surface-var)}
 .nav.np-editing a[role="checkbox"][aria-checked="true"]::after{content:"\2605";color:var(--primary)}
 .nav.np-editing a.active{background:transparent;color:var(--on-surface-var);box-shadow:none}
-.nav.np-editing > a:not([role="checkbox"]),.nav.np-editing a[data-view^="cat-"]{opacity:.45}
+.nav.np-editing a[aria-disabled="true"]{opacity:.6}
 /* the narrow, icons-only menu: just the icons (their names on hover); choosing needs the full menu */
 @media(min-width:641px) and (max-width:900px){.np-h,.np-say,.np-reset{display:none}#navPins:has(a){padding-bottom:6px;border-bottom:1px solid var(--outline-var)}}
 @media(pointer:coarse){.np-btn{min-height:44px}#navPins a{padding-top:11px;padding-bottom:11px}}
@@ -4166,7 +4171,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="card" style="margin-bottom:20px">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <span class="lbl-inline">Compare carriers</span>
-            <button class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="carrierFilter.clear();renderCarriers()">All</button>
+            <button id="carrierAll" class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="carrierFilter.clear();renderCarriers()">All</button>
             <span class="hint">pick a few to compare; none selected shows all</span>
           </div>
           <div id="carrierPick" class="pickchips"></div>
@@ -4263,7 +4268,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         <div class="card" style="margin-bottom:20px">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <span class="lbl-inline">Compare product lines</span>
-            <button class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="productFilter.clear();renderProducts()">All</button>
+            <button id="prodAll" class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="productFilter.clear();renderProducts()">All</button>
             <span class="hint">pick a few to compare; none selected shows all</span>
           </div>
           <div id="prodPick" class="pickchips"></div>
@@ -4421,7 +4426,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
         </div>
         <div class="card chart-card tablecard">
           <h3>Teach Roost your carriers</h3>
-          <p class="hint">Lines Roost couldn't match to a carrier show up as "Other". Map a keyword to the right carrier and every past and future statement is corrected automatically.</p>
+          <p class="hint">A line from a carrier Roost doesn't know yet counts as "Other". When one shows up below, type the carrier's name next to it, and every statement, past and future, is corrected automatically.</p>
           <div id="carrierTeach"></div>
         </div>
       </section>
@@ -5909,6 +5914,27 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
   </main>
 </div>
 <script>
+// ================= SAVING =================
+// The button that was pressed shows that its save is on the way: it breathes until the answer is in and the page has its
+// new numbers. On a phone, or a slow connection, that can take a second or two, and a button that shows nothing gets
+// pressed again. A quick save shows nothing: the style waits a moment first. The same block in Roost and HiStak
+// (test/saving.test.js); it goes around the page's own fetch, so every save has it, also one that's added later.
+(()=>{
+  let last=null, at=0, held=null, n=0;
+  const send=window.fetch.bind(window), RECENT=600;
+  const painted=()=>new Promise(go=>{ requestAnimationFrame(()=>setTimeout(go)); setTimeout(go,80); });
+  const free=()=>{ if(n||!held) return; held.classList.remove('saving'); held.removeAttribute('aria-busy'); held=null; };
+  document.addEventListener('click',e=>{ last=e.target.closest?e.target.closest('button,[role="button"],a.btn'):null; at=Date.now(); },true);
+  window.fetch=async(what,o)=>{
+    const url=typeof what==='string'?what:what&&what.url||'', save=url.startsWith('/api/')&&String(o&&o.method||'GET').toUpperCase()!=='GET';
+    if(save&&!held&&last&&Date.now()-at<RECENT&&!last.hasAttribute('aria-busy')){ held=last; held.classList.add('saving'); held.setAttribute('aria-busy','true'); last=null;
+      n++; try{ if(window.RM) await painted(); }finally{ n--; } }      // on the phone the page does the server's work itself, so it has to draw the button first
+    if(!held) return send(what,o);
+    n++; try{ return await send(what,o); }finally{ n--; setTimeout(free,60); }      // the new numbers are fetched right after the answer
+  };
+})();
+// ================= SAVING end =================
+
 // ================= SAMPLE NUMBERS =================
 // "Look around with sample numbers", on the first page of an agent with no statements yet: the whole app on a made-up
 // agent's book (samplebook.js, asked for with /api/data?sample=1). For this tab, until "Use my own statements" or the
@@ -7353,7 +7379,8 @@ function renderCarriers(){
   (d.new_by_carrier||[]).forEach(c=>ctotAll[c.carrier]=(ctotAll[c.carrier]||0)+c.total);
   const allCarriers=Object.entries(ctotAll).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
   const pick=$('#carrierPick');
-  if(pick)pick.innerHTML=allCarriers.map(c=>`<button class="${carrierFilter.has(c)?'on':''}" data-carrier="${encodeURIComponent(c)}">${c}</button>`).join('');
+  if(pick)pick.innerHTML=allCarriers.map(c=>`<button class="${carrierFilter.has(c)?'on':''}" aria-pressed="${carrierFilter.has(c)}" data-carrier="${encodeURIComponent(c)}">${c}</button>`).join('');
+  const every=$('#carrierAll'); if(every){ every.setAttribute('aria-pressed',String(!carrierFilter.size)); every.classList.toggle('ghost',!!carrierFilter.size); every.classList.toggle('tonal',!carrierFilter.size); }   // nothing picked is "All", and it looks it
   const active=carrierFilter.size>0;
   const keep=c=>!active||carrierFilter.has(c);
   const cs=(d.carrier_series||[]).filter(r=>keep(r.carrier)&&inRange(r.date));
@@ -10559,7 +10586,8 @@ function renderProducts(){
   ['prodNet','prodMix','prodTime'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});
   const d=DATA, Pall=(d.products&&d.products.by_family)||[];
   const pick=$('#prodPick');
-  if(pick)pick.innerHTML=[...Pall].sort((a,b)=>b.net-a.net).map(f=>`<button class="${productFilter.has(f.key)?'on':''}" data-fam="${encodeURIComponent(f.key)}">${f.key}</button>`).join('');
+  if(pick)pick.innerHTML=[...Pall].sort((a,b)=>b.net-a.net).map(f=>`<button class="${productFilter.has(f.key)?'on':''}" aria-pressed="${productFilter.has(f.key)}" data-fam="${encodeURIComponent(f.key)}">${f.key}</button>`).join('');
+  const every=$('#prodAll'); if(every){ every.setAttribute('aria-pressed',String(!productFilter.size)); every.classList.toggle('ghost',!!productFilter.size); every.classList.toggle('tonal',!productFilter.size); }   // nothing picked is "All", and it looks it
   const active=productFilter.size>0, keep=f=>!active||productFilter.has(f);
   const P=Pall.filter(f=>keep(f.key));
   const cs=((d.products&&d.products.series)||[]).filter(r=>keep(r.family)&&inRange(r.date));
@@ -11988,7 +12016,7 @@ function t6Row(D,p){
   if(p.stage==='contacted'||p.stage==='appt') bits.push(esc(p.stage_label));
   if(p.called) bits.push(`${p.due?'<span class="t6-due">':''}last call ${t6Ago(p.since_call)}${p.due?'</span>':''}`);
   else if(p.due) bits.push('<span class="t6-due">not called yet</span>');
-  if(p.again) bits.push(`tried, try again ${p.again<=D.today?'now':fmtDate(p.again).replace(/, \d{4}$/,'')}`);
+  if(p.again) bits.push(`no answer, call again ${p.again<=D.today?'now':fmtDate(p.again).replace(/, \d{4}$/,'')}`);
   const K=t6Key(D,p);
   const key=K?`<div class="t6-key"><small>${esc(K.lab)}</small><b>${esc(fmtDate(K.d).replace(/, \d{4}$/,''))}</b><small>${esc(K.sub)}</small></div>`:'<div class="t6-key"></div>';
   const opts=[['new','Not contacted'],['contacted','Contacted'],['appt','Appointment set'],...Object.entries(D.plans||{}).map(([k,v])=>['enrolled:'+k,'Enrolled: '+v]),['lost','Not going ahead']];
@@ -12236,7 +12264,7 @@ function rvScript(D){
   $('#rvScriptList').innerHTML=(D.checks||[]).map(c=>`<li>${esc(c.label)}</li>`).join('');
 }
 function rvRow(D,c){
-  const T=D.today, pill=c.due_now?rdPill('late',c.status==='tried'?'Try again':c.status==='booked'?(c.on===T?'Review today':'Review was due'):(c.on===T?'Call back today':'Call back due')):rdPill(RV_PILL[c.status]||'todo',c.status_label);
+  const T=D.today, pill=c.due_now?rdPill('late',c.status==='tried'?'Call again':c.status==='booked'?(c.on===T?'Review today':'Review was due'):(c.on===T?'Call back today':'Call back due')):rdPill(RV_PILL[c.status]||'todo',c.status_label);
   const sub=[esc(c.lines.join(', ')),esc(c.carriers.join(', '))];
   if(c.since) sub.push(`with you since ${esc(fmtDate(c.since).replace(/^\w+ \d+, /,''))}`);
   if(c.first_review) sub.push('<span class="rv-first">first review</span>');
@@ -15517,7 +15545,7 @@ function lpCell(m){
   return `<td class="lp-pc lp-h${h}${m.few?' lp-few':''}" title="${esc(`${m.kept} of ${m.n} still paying at ${m.months} months${m.partial?' (the rest aren’t that old yet)':''}`)}"><b>${m.pct}%</b><small>of ${m.n}</small></td>`;
 }
 function lpRow(D,x){
-  const T=D.today, pill=x.due_now?rdPill('late',x.status==='tried'?'Try again':(x.on===T?'Call today':'Call was due')):rdPill(LP_PILL[x.status]||'todo',x.status==='open'?x.reason_tag:x.status_label);
+  const T=D.today, pill=x.due_now?rdPill('late',x.status==='tried'?'Call again':(x.on===T?'Call today':'Call was due')):rdPill(LP_PILL[x.status]||'todo',x.status==='open'?x.reason_tag:x.status_label);
   const sub=[esc(x.carrier),esc(x.family),esc(x.product||'')].filter(Boolean);
   sub.push(`written ${esc(fmtDate(x.written))}`);
   const when=x.kind==='chargeback'?`Charged back ${esc(fmtDate(x.ended))}`:`Last paid ${esc(fmtDate(x.ended))}`;
@@ -15690,7 +15718,7 @@ function lpClick(e){
   if(act==='call') return lpOpenForm(x.id,'call');
   if(act==='noanswer'){
     const was=x.history.slice().reverse().map(lpRaw);
-    return lpPost({action:'log',id:x.id,outcome:'noanswer'},`${lpPlain(x.client)}: no answer logged. Try again in 3 days.`,()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'));
+    return lpPost({action:'log',id:x.id,outcome:'noanswer'},`${lpPlain(x.client)}: no answer logged. Call again in 3 days.`,()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'));
   }
 }
 // Open the list on one lapse's form (Follow-ups' save calls and its Residual stopped / Chargeback calls link here).
@@ -17768,7 +17796,7 @@ function ncPastHtml(e){
   const how=e.stayed?'Stayed past three months':`Left early${e.left_on?`, ${fmtDate(e.left_on)}`:''}`;
   return `<li class="nc-row"><span class="nc-main"><b>${esc(e.name)}</b><small>${how} &middot; ${esc(e.carrier)} ${esc(e.line)}, from ${e.about?'about ':''}${fmtDate(e.start)}</small></span>${rdPill(e.stayed?'done':'late',e.stayed?'Stayed':'Left')}</li>`;
 }
-const NC_HINT={call:'The last day to call comes first, then the most commission at risk.',soon:'Nothing to do yet: a try again, the next check-in, or all calls made.',past:'Plans that started in the last 12 months and are past their first three, or ended before.'};
+const NC_HINT={call:'The last day to call comes first, then the most commission at risk.',soon:'Nothing to do yet: a second call later on, the next check-in, or all calls made.',past:'Plans that started in the last 12 months and are past their first three, or ended before.'};
 function ncRows(){
   const D=ncData(), q=apToks(_ncQ), hit=r=>!q.length||q.every(w=>apToks(r.name).some(x=>x.startsWith(w)));
   const l=_ncShow==='past'?D.ended.slice().sort((a,b)=>(a.stayed?1:0)-(b.stayed?1:0)):D.people.filter(r=>_ncShow==='call'?r.call:!r.call);
@@ -17962,7 +17990,7 @@ function lsRowHtml(r,l,t){
   return `<li class="nc-row ls-row"><button type="button" class="nc-open" data-ls="person" data-id="${esc(p.id)}"><span class="nc-main"><b>${esc(p.name)}</b><small>${esc(sub)}</small></span>${st}</button>`
     +(r.status!=='done'&&Lists.telOf(p)?`<a class="nc-dial" data-ls="dial" data-id="${esc(p.id)}" href="${esc(Lists.telOf(p))}" aria-label="Call ${esc(p.name)}"><span aria-hidden="true">&#9742;&#65038;</span></a>`:'')+`</li>`;
 }
-const LS_HINT={call:'Call backs first, then who to try again, then what they pay you a year.',wait:'Each comes back to the list on the day shown.',done:'Reached, or not interested. The latest first.'};
+const LS_HINT={call:'Call backs first, then who to call again, then the clients who pay you most.',wait:'Each comes back to the list on the day shown.',done:'Reached, or not interested. The latest first.'};
 function lsOneHtml(l,D){
   const w=lsWork(l), q=apToks(_lsQ), rows=w.rows.filter(r=>r.status===_lsShow&&(!q.length||q.every(x=>apToks(r.p.name).some(y=>y.startsWith(x))))), shown=_lsAll?rows:rows.slice(0,LS_MAX), n=w.rows.length;
   const none=_lsQ?'No one by that name here.':!n?'No one in your book fits these rules today. Someone who starts to fit joins the list.':{call:'No one left to call today.',wait:'No one waiting for a day.',done:'No one yet. Reached and not interested land here.'}[_lsShow];
@@ -18412,6 +18440,8 @@ function npRender(){
     +(_npEdit&&(p.on.length||p.off.length)?'<button type="button" class="np-btn np-reset" data-npa="reset">Back to the ones you use most</button>':'');
   const nav=document.getElementById('nav'); nav.classList.toggle('np-editing',_npEdit);
   // while choosing, each page in the menu is a checkbox
+  // the ones that can't be kept there do nothing meanwhile, and say so
+  document.querySelectorAll('#nav a[data-view]').forEach(a=>{ if(npOk(a.dataset.view)) return; if(_npEdit) a.setAttribute('aria-disabled','true'); else a.removeAttribute('aria-disabled'); });
   links.forEach(a=>{ if(_npEdit){ a.setAttribute('role','checkbox'); a.setAttribute('aria-checked',String(_npShown.includes(a.dataset.view))); } else { a.setAttribute('role','link'); a.removeAttribute('aria-checked'); } });
 }
 function npEdit(on){ _npEdit=!!on; _npMsg=''; npRender(); }

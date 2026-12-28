@@ -285,7 +285,7 @@ function buildReviews(state, pols, opts) {
       next = status === 'declined' ? `Not this year (${short(fin.d)}).` : `${entryLabel(fin)}. Reviewed ${short(fin.d)}${fin.k ? `, ${bits(fin.k)} of ${CHECKS.length} on the checklist` : ''}.`;
     } else if (status === 'booked') next = on < today ? `The review was booked for ${short(on)}: log how it went.` : on === today ? 'Review booked for today.' : `Review booked for ${short(on)}.`;
     else if (status === 'callback') next = on < today ? `Call back was due ${short(on)}.` : on === today ? 'Call back today.' : `Call back ${short(on)}.`;
-    else if (status === 'tried') next = `No answer ${attempts === 1 ? 'once' : attempts + ' times'}, last ${short(last.d)}. ` + (attempts >= 3 ? 'Try a text or a letter.' : due_now ? 'Try again now.' : `Try again from ${short(retryOn)}.`);
+    else if (status === 'tried') next = `No answer ${attempts === 1 ? 'once' : attempts + ' times'}, last ${short(last.d)}. ` + (attempts >= 3 ? 'Try a text or a letter.' : due_now ? 'Call again now.' : `Call again from ${short(retryOn)}.`);
     else next = S.phase === 'early' || S.phase === 'anoc' ? 'Book their review before AEP opens Oct 15.'
       : S.phase === 'aep' ? 'Review before Dec 7, while a change can still start Jan 1.'
       : (S.phase === 'after' || S.phase === 'oep') && c.fams.has('Medicare Advantage') ? 'Medicare Advantage: a change is still possible until Mar 31 (OEP).'
@@ -362,7 +362,7 @@ function reviewFollowups(R, fu, today) {
       const sub = c.status === 'tried' ? 'retry' : c.status, date = c.on || c.retry_on;
       const why = sub === 'booked' ? `Annual review booked for ${short(date)}${c.last.note ? ` (${c.last.note})` : ''}. Log how it went on Annual reviews.`
         : sub === 'callback' ? `Asked you to call back ${short(date)} for their annual review${c.last.note ? ` (${c.last.note})` : ''}.`
-        : `No answer to the annual review call ${c.attempts === 1 ? 'once' : c.attempts + ' times'}, last ${short(c.last.d)}.${c.attempts >= 3 ? ' Try a text or a letter.' : ' Try again.'}`;
+        : `No answer to the annual review call ${c.attempts === 1 ? 'once' : c.attempts + ' times'}, last ${short(c.last.d)}.${c.attempts >= 3 ? ' Try a text or a letter.' : ' Call again.'}`;
       items.push({ ...base, id: hash12(`review|${sub}|${c.id}|${date}`), review: sub, date, due: date, why });
     }
     if (c.status === 'reviewed' && c.last.o === 'changed') {
@@ -386,7 +386,7 @@ function reviewsHome(R) {
   const due = R.clients.filter(c => c.due_now);
   const season = (S.phase === 'early' || S.phase === 'anoc' || S.phase === 'aep') && T.open > 0;
   if (!due.length && !season) return null;
-  const rows = due.map(c => ({ id: c.id, client: c.client, status: c.status, tag: c.status === 'tried' ? 'Try again' : c.status === 'booked' ? 'Booked' : 'Call back', text: c.next }));
+  const rows = due.map(c => ({ id: c.id, client: c.client, status: c.status, tag: c.status === 'tried' ? 'Call again' : c.status === 'booked' ? 'Booked' : 'Call back', text: c.next }));
   if (rows.length < HOME_MAX && season)
     for (const c of R.clients) { if (rows.length >= HOME_MAX) break; if (c.status === 'todo') rows.push({ id: c.id, client: c.client, status: 'todo', tag: 'To do', text: c.points[0] ? c.points[0] + '.' : c.next }); }
   const pace = T.per_week ? `${plural(T.open, 'client', 'clients')} to go: about ${T.per_week} a week to finish ${T.target.label} (${short(T.target.date)}).`
