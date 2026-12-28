@@ -53,15 +53,19 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     return out;
   });
   try {
-    const pages = await Promise.all([1280, 390, 820, 700, 360].map(open)), got = await Promise.all(pages.map(read)), [laptop, phone] = pages;
+    const pages = await Promise.all([1280, 390, 820, 700, 360, 1920].map(open)), got = await Promise.all(pages.map(read)), [laptop, phone] = pages;
     // a tablet, a narrow window and the smallest phone too (their widest tables may scroll sideways)
-    for (const [at, r] of [['1280 px', got[0]], ['390 px', got[1]], ['820 px', got[2]], ['700 px', got[3]], ['360 px', got[4]]]) {
+    for (const [at, r] of [['1280 px', got[0]], ['390 px', got[1]], ['820 px', got[2]], ['700 px', got[3]], ['360 px', got[4]], ['1920 px', got[5]]]) {
       ok(r.pages > 40 && r.cards > 150 && r.selects > 10, `${at}: every page was read (${r.pages} pages, ${r.cards} cards, ${r.selects} choice boxes)`);
-      eq(r.near, [], `${at}: no two cards touch`); eq(r.far, [], `${at}: no two cards stand twice as far apart as the rest`); if (at === '1280 px' || at === '390 px') eq(r.past, [], `${at}: every table stays inside its card's padding`);
+      eq(r.near, [], `${at}: no two cards touch`); eq(r.far, [], `${at}: no two cards stand twice as far apart as the rest`); if (at === '1280 px' || at === '390 px' || at === '1920 px') eq(r.past, [], `${at}: every table stays inside its card's padding`);
       eq(r.choice, [], `${at}: every choice box shows its whole choice`); eq(r.notes, [], `${at}: notes are smaller than what they explain`);
       eq(r.tiles, [], `${at}: the figures of one row of tiles line up`); eq(r.holes, [], `${at}: no empty place beside the last tile`); eq(r.tight, [], `${at}: every figure has room in its tile`);
       eq(r.chips, [], `${at}: every tag is whole`); eq(r.segs, [], `${at}: a row of buttons that wraps fills its lines`);
     }
+
+    // a big screen: the page stands in the middle of what the menu leaves, not against it with a quarter of the screen empty
+    const big = await pages[5].evaluate(() => { const m = document.querySelector('.main').getBoundingClientRect(), n = document.querySelector('#nav').getBoundingClientRect(); return { left: Math.round(m.left - n.right), right: Math.round(document.documentElement.clientWidth - m.right), wide: Math.round(m.width) }; });
+    ok(Math.abs(big.left - big.right) <= 1 && big.wide === 1440, `1920 px: the page is in the middle (${JSON.stringify(big)})`);
 
     // Residuals: the running total is drawn over the bars, not behind them
     eq(await laptop.evaluate(() => { gotoView('residuals'); const D = charts.resid.data.datasets, z = t => D.find(d => d.type === t).order; return z('line') < z('bar'); }), true, 'the running total is in front of the bars');

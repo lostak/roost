@@ -78,7 +78,7 @@
   "test/searchwords.test.js": "5bf77747ee38fef17f9f4e37107df93b",
   "test/fittables.test.js": "b62733cf1986f684a783228881aba85a",
   "test/sideways.test.js": "9de82a6180de13d9c310cbf691263d34",
-  "test/evenpages.test.js": "0d3c6734369c5898cedb56651e5cad6d",
+  "test/evenpages.test.js": "c31fc482e431beb0eae9b2aa4ebeba87",
   "test/paper.test.js": "155214b1f29c056bf056841c9fedfc54",
   "test/firstuse.test.js": "4f8f37178c1489b7f65eb4f472da0514",
   "test/ai.test.js": "47a0b6321d719622fafa62a14b8d1d16",
