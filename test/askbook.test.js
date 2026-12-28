@@ -371,6 +371,7 @@ const GOOD = ['how much did i make this year', 'what was my best month', 'who go
   'how many policies did i write last year', 'residuals by month', 'who left this year', 'who turns 65 next month', 'birthdays in january', 'how much do i make a month on average'];
 for (const q of GOOD) { ok(D(q) && D(q).kind !== 'unsure', 'a good question: ' + q); const w = q.split(' '); for (const x of ['florida', 'except', 'spouse', 'zzyzx', '9999999']) for (let i = 0; i <= w.length; i++) { const t = w.slice(0, i).concat(x, w.slice(i)).join(' '), a = D(t); assert.ok(!a || a.kind === 'unsure', `answered "${t}" as if "${x}" wasn't there`); n++; } }
 for (const q of A.examples(S)) ok(D(q).kind !== 'unsure' && D(q).asks, 'an example it offers works: ' + q);
+{ const at = t => A.examples({ ...S, touch: { ...S.touch, today: t, totals: { quiet: 3 } } }); for (const [t, q] of [['2026-12-14', "Who hasn't heard from me in 6 months?"], ['2026-12-15', 'Who can change plans right now?'], ['2027-03-31', 'Who can change plans right now?'], ['2027-04-01', "Who hasn't heard from me in 6 months?"]]) ok(at(t).includes(q), `${t}: ${q}`); }
 ok(A.examples({}).length >= 4, 'examples without a book too');
 
 // ---- 4. the page ----------------------------------------------------------------------------------------------------
