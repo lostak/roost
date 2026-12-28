@@ -355,6 +355,14 @@ eq(D('who left this year').kind, 'lapsed', 'who left');
   const wrote = {}; for (const d of S.clients.list.flatMap(c => c.detail)) if (d.first_written) wrote[d.first_written.slice(0, 7)] = (wrote[d.first_written.slice(0, 7)] || 0) + 1; ok(D('what is my busiest month').line.endsWith(': ' + Math.max(...Object.values(wrote))), 'the busiest month by policies written');
   // the next tax payment, asked by its month
   const tax = () => ({ year: 2026, total: 21000, aside: 22, paid: 0, next: { due: '2027-01-15', amount: 9000, covers: 'Sep–Dec 2026' } }), tq = q => A.ask(q, S, { today: '2026-12-28', tax }); eq([tq('how much do i owe the irs in january').value, tq('when are quarterly taxes due').value], [9000, '2027-01-15'], 'the January payment'); eq(tq('how much do i owe the irs in march').kind, 'unsure', 'nothing said about a month without one');
+  // the average sale; what is disputed and won back; referrals; the oldest client; residuals lost; what turns safe
+  const apps = add(S.series.filter(z => z.date.startsWith(Y)), z => z.enrollments), adv = add(raw.filter(z => yr(z) && z.k === 'adv'), z => z.v); eq(D("what's my average sale").value, r2(adv / apps), 'an average sale, not an average month of them');
+  eq([D('how much is in dispute').value, D('how much did i win in disputes').value], [S.disputes.totals.open_amount, S.disputes.totals.recovered].map(z => (S.disputes.totals.open ? z : D('how much is in dispute').value)), 'disputes');
+  eq(D('how many reviews did i do').kind === 'unsure', false, 'reviews still answer'); eq(D('how many clients were referred to me').value, S.referrals.totals.referred, 'referred clients');
+  const firsts = S.clients.list.flatMap(c => act(c).map(d => d.first_written)).filter(Boolean).sort(); eq(D('who has been with me the longest').value, firsts[0], 'the longest with you');
+  const ly = S.lapses.by_year.find(z => z.year === +Y); if (ly) eq(D('how much residual did i lose this year').value, ly.residual_year, 'residuals lost');
+  eq([D('how much is safe from chargebacks').value, D('who might charge back').value], [S.cbwatch.totals.safe_30, S.cbwatch.totals.at_risk], 'safe is not at risk'); eq(D('how much would i make if i sold my book').kind, 'worth', 'the book, sold');
+  const res = add(raw.filter(z => yr(z) && z.k === 'residual'), z => z.v); x = D('do i make more from residual or new business'); eq([x.head, x.value], [adv > res ? 'New business' : 'Residuals', r2(Math.abs(adv - res))], 'which is more');
   eq(D('did my residuals drop').value, D('are my residuals up or down').value, 'did it drop: the same as up or down');
 }
 
