@@ -2235,6 +2235,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .ye-row.ye-hdr{padding:4px 2px 8px;font-size:12.5px;color:var(--on-surface-var);font-weight:500}
 .ye-row.ye-all{border-bottom:none;border-top:2px solid var(--outline-var);margin-top:6px}
 .ye-who b{display:block;font-weight:600}
+.ye-st{white-space:nowrap}
 .ye-who small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
 .ye-in{display:flex;align-items:center;gap:8px}
 .ye-in span{display:none;font-size:12px;color:var(--on-surface-var)}
@@ -3452,7 +3453,9 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.mcards.c2 td.mc-wide{grid-column:1/-1}
   .view table.mcards.c2 td:is(.mc-c,.mc-r):not(.mc-2){text-align:left!important}
   /* a small table that isn't cards: closer cells, headings on two lines, then its words cut (a tap shows them), before a figure is */
-  .view.view table.snug{min-width:0;width:100%} .view.view table.snug :is(th,td){padding-left:4px;padding-right:4px;font-size:13px} .view.view table.snug th{white-space:normal;vertical-align:bottom} .view.view table.snug2 tbody td:first-child{max-width:var(--s1)} #taxTable.snug td:last-child{white-space:normal}
+  .view.view table.snug{min-width:0;width:100%} .view.view table.snug :is(th,td){padding-left:4px;padding-right:4px;font-size:13px} .view.view table.snug th{white-space:normal;vertical-align:bottom} .view.view table.snug2 tbody td:first-child{max-width:var(--s1)} #taxTable.snug td:last-child,.view .lp-co.snug2 td.lp-k{white-space:normal} .view.view table.snug3{width:max-content;min-width:100%;table-layout:auto}
+  .rangebar{flex-wrap:wrap} .rangebar .sel.sel{min-width:max-content} .wel-num .rng{white-space:normal}
+  .view table.mcards.c2.c0 td:not(#_){grid-column:1/-1;text-align:left!important;white-space:normal}
   .view table.mcards.c2.c1 td.mc-title:not(:only-child),.view table.mcards.c2.c1 td.mc-2{grid-column:1/-1;text-align:left!important}
 }
 /* ==== tables fit their card: end ==== */
@@ -6806,19 +6809,29 @@ function fitTable(t){
 // On a phone each row is a card with three values across. With the phone's text size turned up a figure can be wider than
 // its third: that table's cards go two across, and their headline value gets a line of its own if it still doesn't fit.
 function fitCards(t){
-  if(!matchMedia('(max-width:640px)').matches||!t.offsetWidth){ t.classList.remove('snug','snug2'); return; }
+  if(!matchMedia('(max-width:640px)').matches||!t.offsetWidth){ t.classList.remove('snug','snug2','snug3'); return; }
   for(const g of t.querySelectorAll('.sw-tags')){ const h=g.firstElementChild?g.firstElementChild.offsetHeight:0; if(h>16&&g.offsetHeight<h) g.style.maxHeight=h+'px'; }   // one line of tags, however tall their text is
   if(!t.classList.contains('mcards')){ const b=t.parentElement, over=()=>Math.max(b.scrollWidth-b.clientWidth,...[...t.querySelectorAll('td.num')].slice(0,60).map(c=>c.scrollWidth-c.clientWidth));
     if(b&&!t.classList.contains('snug')&&over()>1) t.classList.add('snug');
-    const w=b&&t.tBodies[0]&&t.tBodies[0].rows[0]&&t.classList.contains('snug')&&over(); if(w>1){ t.style.setProperty('--s1',Math.max(96,t.tBodies[0].rows[0].cells[0].offsetWidth-w)+'px'); t.classList.add('snug2'); } return; }
-  if(t._fitAt!==innerWidth){ t._fitAt=innerWidth; t.classList.remove('c2','c1'); }
+    const w=b&&t.tBodies[0]&&t.tBodies[0].rows[0]&&t.classList.contains('snug')&&over(); if(w>1){ t.style.setProperty('--s1',Math.max(96,t.tBodies[0].rows[0].cells[0].offsetWidth-w)+'px'); t.classList.add('snug2'); if(over()>1) t.classList.add('snug3'); } return; }
+  if(t._fitAt!==innerWidth){ t._fitAt=innerWidth; t.classList.remove('c2','c1','c0'); }
   const cut=()=>[...t.rows].slice(0,60).some(r=>[...r.cells].some(c=>c.scrollWidth>c.clientWidth+1&&c.clientWidth>0&&/\d/.test(c.textContent)&&c.textContent.trim().length<18&&!c.classList.contains('mc-title')));
   if(!t.classList.contains('c2')&&cut()) t.classList.add('c2');
   if(t.classList.contains('c2')&&!t.classList.contains('c1')&&cut()) t.classList.add('c1');
+  if(t.classList.contains('c1')&&!t.classList.contains('c0')&&cut()) t.classList.add('c0');
+}
+// The same for a tile's figure ("$46,99" over "8" reads as another sum): it gets smaller, and the tiles beside it with it.
+function fitTiles(v){
+  if(v._tileW!==innerWidth){ v._tileW=innerWidth; v.querySelectorAll('[data-fz]').forEach(e=>{ e.style.fontSize=e.style.whiteSpace=''; delete e.dataset.fz; }); }
+  const split=e=>{ if(/\s/.test(e.textContent.trim())||!e.offsetWidth) return false; const r=document.createRange(); r.selectNodeContents(e); const q=[...r.getClientRects()]; return q.length>1&&q[q.length-1].top-q[0].top>q[0].height*.6; };
+  const by=new Map(); for(const e of [...v.querySelectorAll('.kpi .val,.sc-name h3,.sc-stats b,#welNum')].filter(split)){ const g=e.closest('.kpis')||e; if(!by.has(g)) by.set(g,[]); by.get(g).push(e); }
+  for(const [g,l] of by){ const all=g===l[0]?l:[...g.querySelectorAll('.kpi .val:not(.val-long)')]; l.forEach(e=>{ e.style.whiteSpace='nowrap'; });
+    const size=new Map(all.map(e=>[e,parseFloat(getComputedStyle(e).fontSize)]));   // more than once: what's read may already have the phone's text size in it
+    for(let n=0,k=1;n<5;n++){ const w=Math.min(1,...l.map(e=>e.clientWidth/e.scrollWidth)); if(n&&w===1) break; k*=w<1?w-.01:1; all.forEach(e=>{ e.style.fontSize=(size.get(e)*k).toFixed(1)+'px'; e.dataset.fz=''; }); } }
 }
 if(window.ResizeObserver){
   const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return;
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); } });
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); } fitTiles(v); });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }
