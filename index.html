@@ -1101,6 +1101,7 @@ body.cm-on{overflow:hidden}
 .cm-dial{display:flex;gap:8px;margin-top:4px}
 .cm-dial .btn{flex:1;min-height:52px;justify-content:center;font-size:16px;font-weight:700;text-decoration:none}
 .cm-dial .cm-txt{flex:0 0 32%}
+.cm-dial .cm-call span span{white-space:nowrap}
 .cm-dial .cm-call,.cm-dial .cm-txt{display:none}
 .cm-num{flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:14px;background:var(--surface-2)}
 .cm-num span{font-size:12.5px;color:var(--on-surface-var)}
@@ -1214,7 +1215,7 @@ body.ys-on{overflow:hidden}
 .td-bg{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(10,16,16,.55);padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
 .td-card{width:min(480px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px 18px;border-radius:20px;background:var(--surface,var(--bg));color:var(--on-surface);box-shadow:0 18px 60px rgba(0,0,0,.35)}
 .td-top{display:flex;align-items:center;gap:10px}
-.td-top h3{flex:1;min-width:0;margin:0;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.td-top h3{flex:1;min-width:0;margin:0;font-size:17px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .td-close{min-width:44px;min-height:44px;justify-content:center;padding:0}
 .td-in{width:100%;box-sizing:border-box;min-height:52px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--outline-var);background:var(--surface-2,transparent);color:inherit;font:inherit;font-size:16.5px}
 .td-in:focus{outline:none;border-color:var(--primary)}
@@ -1228,8 +1229,9 @@ body.ys-on{overflow:hidden}
 .td-days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .td-days .btn{justify-content:center;white-space:nowrap}
 .td-days .btn.on{border-color:var(--primary);color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
-.td-more{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.2fr) minmax(0,.95fr);gap:8px}
-.td-more label{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12.5px;color:var(--on-surface-var)}
+.td-more{display:flex;flex-wrap:wrap;gap:8px}   /* three side by side; with the phone's text large, as many as show whole */
+.td-more label{display:flex;flex-direction:column;gap:4px;flex:1 1 0;min-width:max-content;font-size:12.5px;color:var(--on-surface-var)}
+.td-more select{field-sizing:content}
 .td-more input,.td-more select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:8px 7px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2,transparent);color:var(--on-surface);font:inherit;font-size:13.5px;letter-spacing:-.01em}
 .td-err{margin:0;font-size:13.5px;color:var(--neg)}
 .td-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
@@ -1278,10 +1280,10 @@ body.ys-on{overflow:hidden}
 .mt-acts .btn{min-height:48px;justify-content:center;text-align:center;padding:6px 10px}
 .mt-acts .wide{grid-column:1/-1}
 .mt-q{margin:0;font-weight:650}
-.mt-times{list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
-.mt-times li{display:flex;align-items:center;gap:8px;height:52px;padding:0 6px 0 14px;border-top:1px solid var(--outline-var)}
+.mt-times{display:grid;grid-auto-rows:1fr;list-style:none;margin:0;padding:0;border:1px solid var(--outline-var);border-radius:14px;overflow:hidden}
+.mt-times li{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 6px 0 14px;border-top:1px solid var(--outline-var)}
 .mt-times li:first-child{border-top:0}
-.mt-times b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.mt-times b{flex:1;min-width:0;font-size:15px}
 .mt-times .btn{flex:0 0 auto;min-height:44px}
 .mt-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;grid-column:1/-1}
 .mt-days .btn{min-height:44px;padding:0;justify-content:center}
@@ -3388,9 +3390,9 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.mcards > tbody > tr{align-content:start}   /* a card with less in it: the space is under it, not between its lines */
   .view table.mcards td,.view table.chk-t td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
   #taxTable td,#monSumTable td{white-space:nowrap}
-  .view table:is(.pq-src,#yeCpaTable){table-layout:fixed}
+  .view table:is(.pq-src,#yeCpaTable){table-layout:fixed;min-width:0}
   .view table#yeCpaTable td:last-child{width:9.5em}
-  .view table.pq-src th{white-space:normal} .view table.pq-src th:first-child{width:35%}
+  .view table.pq-src th{white-space:normal} .view table.pq-src th:first-child{width:39%}
   /* a pill is cut with an ellipsis like the text around it, not sliced by the edge of its cell */
   .view table.mcards td > .chip{display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
   /* what a card is for is never cut: each year's rate, what a carrier can take back, both amounts of a rewrite */
@@ -9485,7 +9487,7 @@ function cmCardHtml(c){
     <h2 class="cm-who">${esc(c.client)}</h2>
     ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
-    <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(c.phone_fmt)}</a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
+    <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(c.phone_fmt)}</span></span></a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
     ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${esc(c.client)}</p>`:''}
   </div>
   ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
@@ -16704,7 +16706,7 @@ function mtOfferHtml(words){
   if(MT.edit==='offer') return words('offer'); if(MT.edit==='hours') return mtHoursHtml();
   if(sent) return `<p class="mt-q">Which one did they pick?</p><div class="mt-acts">${MT.times.filter(x=>x.slice(0,10)>=now).map(x=>`<button type="button" class="btn tonal wide" data-mt="picked" data-at="${esc(x)}">${esc(mtSlot(x))}</button>`).join('')}<button type="button" class="btn ghost" data-mt="picked" data-at="">Another time</button><button type="button" class="btn ghost" data-mt="ask">Offer again</button><button type="button" class="btn ghost" data-mt="drop">Take it off</button>${r?`<a class="btn ghost" href="${esc(r.tel)}">Call</a>`:''}</div>`;
   if(!MT.times.length) return '<p class="td-hint">No free hour in the next three weeks.</p><div class="mt-acts"><button type="button" class="btn wide" data-mt="edit" data-kind="hours">Change my hours</button></div>';
-  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x))}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button>${mcNudge()}</div>`;
+  return `<ul class="mt-times">${MT.times.map((x,i)=>`<li><b>${esc(mtSlot(x)).replace(/ (?=[AP]M)/,"&nbsp;")}</b><button type="button" class="btn ghost" data-mt="next" data-n="${i}" aria-label="Another time than ${esc(mtSlot(x))}">Another</button></li>`).join('')}</ul><div class="mt-acts">${mtSend(t,'offer',mtOfferText()).replace('<p class="mt-msg"','<p class="mt-msg wide"')}<button type="button" class="btn ghost" data-mt="edit" data-kind="offer">Change the words</button><button type="button" class="btn ghost" data-mt="edit" data-kind="hours">My hours</button>${mcNudge()}</div>`;
 }
 // The text is on its way: the times are kept on a to-do for tomorrow, and a prospect waits for the answer.
 async function mtOffered(){
@@ -17699,7 +17701,7 @@ function ncOpen(id){
     <ul class="nc-steps">${r.steps.map(s=>`<li><b>${esc(s.label)}</b>${esc(ncStepText(r,s))}</li>`).join('')}</ul>
     ${r.status==='help'?`<p class="nc-help"><b>Needs help</b> ${esc(r.note||'Look at this again')} &middot; ${r.call?'now':fmtDate(r.due)}</p>`:''}
     ${can?`<div class="nc-ask"><b>${r.status==='next'?`Next call, from ${fmtDate(r.due).replace(/, \d{4}$/,'')}`:'Ask about'}</b><ul>${r.ask.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:`<p class="td-hint">${esc(r.text)}.</p>`}
-    ${r.tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(r.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(r.phone_fmt)}</a><a class="btn tonal cm-txt" href="${esc(r.sms)}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(r.phone_fmt)}</b></div></div>`
+    ${r.tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(r.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(r.phone_fmt)}</span></span></a><a class="btn tonal cm-txt" href="${esc(r.sms)}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(r.phone_fmt)}</b></div></div>`
       :r.client?`<button type="button" class="btn tonal" data-nc="tcphone">Add a phone number</button>`
       :`<div class="nc-pair"><label class="nc-f"><span>Phone</span><input id="ncPhone" class="td-in" type="tel" autocomplete="off" maxlength="24" placeholder="(303) 555-0123"></label><button type="button" class="btn tonal" data-nc="phone">Save</button></div>`}
     ${can?`<label class="nc-f"><span>Note (optional, no health details)</span><input id="ncNote" class="td-in" type="text" maxlength="140" autocomplete="off" placeholder="What was said"></label>
