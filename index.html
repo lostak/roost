@@ -3341,6 +3341,10 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .ins-col > div > .ins{margin-bottom:0}
 @media(min-width:641px){.ye-chk:has(> .ye-hdr){grid-template-rows:auto}}
 /* the Search palette: a result with a second line or without, the same height */
+/* A page or an action found by Search: its name, and under it what it does (test/searchwords.test.js). */
+.cmdk-item .cl-main{flex:1}
+.cmdk-item .cl-why{font-size:12px;color:var(--on-surface-var);margin-top:2px}
+@media (max-width:640px){#cmdkList .cl-main:has(.cl-why)+.tag{display:none}}
 #cmdkList .cmdk-item{white-space:nowrap;min-height:58px;box-sizing:border-box}
 #cmdkList .cmdk-item .cl-main{min-width:0;overflow:hidden}
 #cmdkList .cmdk-item :is(.cl-name,.cl-why){display:block;overflow:hidden;text-overflow:ellipsis}
@@ -5983,7 +5987,8 @@ function perfRow(){
   return '<div class="pptitle pperf">Performance</div><div class="ppseg" role="group" aria-label="Performance">'+[['auto','Auto'],['lite','Lite'],['full','Full']].map(([id,n])=>`<button class="btn ghost${id===c?' sel':''}" aria-pressed="${id===c}" onclick="setPerf('${id}')">${n}</button>`).join('')+'</div><div class="ppwhy">'+s.why+'</div>';
 }
 function setPerf(c){ if(!window.Lite)return; Lite.set(c); const p=$('#palettePop'); if(p&&p.classList.contains('open'))renderPalette(); }
-function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); p.classList.toggle('open'); }
+function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); p.classList.toggle('open');
+  p.style.translate=''; const x=p.getBoundingClientRect().left; if(p.classList.contains('open')&&x<8) p.style.translate=(8-x)+'px 0'; }   // on a phone it starts at the edge, never past it
 document.addEventListener('click',e=>{ const p=$('#palettePop'); if(p&&p.classList.contains('open')&&!e.target.closest('#palettePop')&&!(e.target.closest('button')&&/127912/.test(e.target.closest('button').innerHTML||''))) p.classList.remove('open'); });
 (function(){let a;try{a=localStorage.getItem('roost.accent');}catch(e){} if(a&&a!=='teal')document.body.dataset.accent=a;})();
 (function(){let t;try{t=localStorage.getItem('theme');}catch(e){}
@@ -15654,6 +15659,70 @@ function renderAskTry(){ const el=$('#askTry'); if(!el) return; el.textContent='
 /* ---- command palette (Cmd/Ctrl-K) ---- */
 // Also the phone's client search: one tap on Search in the app bar, from any view.
 let _cmdkSel=0,_cmdkItems=[];
+// ================= SEARCH WORDS =================
+// What each page is for, said under its name in Search, and what people type for it when they call it something else
+// ("mileage", "cancelled"); then the things Search can do anywhere. Pages by their address, actions by how their name starts. The same block in Roost and HiStak (test/searchwords.test.js).
+const SRCH_ALSO={
+  month:['One month: what paid, what changed','monthly recap summary paycheck report how much paid'],
+  overview:['Your pay over time, in charts','trends charts graph income earnings'],
+  review:['Statements to look at, and gaps','wrong amount mistakes errors missing statements gaps duplicate flagged unread'],
+  followups:['Clients to call back, and why','reminders notes call back callbacks tasks things to do'],
+  agenda:['Everything dated, day by day','calendar schedule reminders due dates planner appointments today tomorrow week'],
+  paycal:['When each carrier pays, and who’s late','payday paycheck deposits when do i get paid late missing next statement'],
+  check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount'],
+  disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier'],
+  apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
+  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv'],
+  watch:['Advances a carrier could still take back','clawback charged back at risk take back'],
+  newbusiness:['Advances on what you wrote','advances sales first year enrollments written'],
+  residuals:['What pays every month','renewals recurring passive monthly income'],
+  cumulative:['All you have been paid, added up','running total growth over time'],
+  carriers:['What each carrier pays you','companies company insurers insurer'],
+  products:['What each line of business pays you','lines of business plan types'],
+  bonuses:['Pay on top of commission','extra pay incentive trip'],
+  chargebacks:['What carriers took back, and why','clawbacks takebacks taken back cancelled canceled returned money'],
+  taxes:['What to set aside, and what is due when','irs quarterly estimated payment set aside self employment deductions federal state llc s corp'],
+  yearend:['The year’s report, and your 1099s checked','tax return schedule c 1099 nec accountant cpa report'],
+  expenses:['Miles, meals and other costs you can deduct','costs mileage miles drives receipts photo budget deductions write offs gas meals spending cost per lead'],
+  cashflow:['What comes in and goes out, month by month','bills savings money in out month ahead budget'],
+  value:['What your book would sell for','sell my book worth sale price buyer valuation'],
+  retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept'],
+  scorecard:['Which carriers keep clients and pay right','best carrier rating grade compare carriers'],
+  policies:['Every policy, and what it has paid','policy number plans coverage'],
+  audit:['Do the statements add up?','reconcile reconciliation ytd duplicate missing weeks wrong total mistakes'],
+  grow:['Where the next dollars are','ideas opportunities cross sell more money advice'],
+  projections:['The next years at this pace','next year future estimate scenario'],
+  forecast:['What the coming months should pay','future next months prediction expected'],
+  goals:['Your target, and the pace to reach it','targets budget quota pace activity calls needed dials'],
+  season:['Season target, pace and who to call','annual open enrollment october medicare season'],
+  ready:['AHIP, certifications, licenses, E&O renewals','licenses license expires not contracted renewal insurance ahip certification certified contracted contracting appointed appointment training ce credits'],
+  convention:['How close you are to the trip','trip points incentive qualify award level'],
+  plan:['What the policies you plan to write will pay','income planner what if scenario'],
+  insights:['Your book in plain words','ai ask questions summary advice chat'],
+  compare:['One period next to another','versus vs last year difference side by side'],
+  downline:['Your agents, and what they bring you','override overrides team agents recruits agency'],
+  clients:['Everyone you have been paid for','people customers members address book contacts names policies'],
+  lists:['Make your own and work through it','campaign filter group texts text messages scripts dialer'],
+  newclients:['Check-in calls of their first 90 days','onboarding welcome calls first 90 days check in'],
+  reviews:['Who to review before AEP, call script','annual plan checkup'],
+  touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email'],
+  referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you'],
+  t65:['Medicare windows, who to call, Medigap','aging in new to medicare part b 65'],
+  prospects:['Not clients yet, next steps, win rate','leads pipeline potential lead sources cost per lead closing'],
+  soa:['Who has signed one, and who needs one','soa signature form compliance permission to contact cms'],
+  switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
+  welcome:['What to do next, and your book at a glance','dashboard start main']};
+const SRCH_ALSO_DO=[['Upload','add pdf import statement file drop scan'],['Refresh','reload update sync'],['Toggle dark','night mode light appearance display'],['Export to Excel','backup spreadsheet download data print copy xlsx'],['Export ZIP','backup save download everything data copy'],
+  ['Download','file export list'],['New to-do','reminder task note'],['New appointment','meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],
+  ['Phone sync','phone app backup'],['Getting started','settings setup help'],['Add an application','new sale enrollment']];
+function srchActions(){
+  return [{type:'action',label:'Take the tour',also:'help tutorial how to guide learn show me around',ic:'&#9734;',run:startTour},
+    {type:'action',label:'Send feedback or report a problem',also:'help contact support bug broken question idea feature request email us',ic:'&#9993;',run:openContact},
+    {type:'action',label:'Print this page, or save it as a PDF',also:'printer paper report',ic:'&#9113;',run:()=>setTimeout(printPage,350)},
+    {type:'action',label:'Color theme',also:'settings colors colour accent appearance display lite performance speed slow',ic:'&#9680;',run:()=>setTimeout(()=>togglePalette(),0)}]; }
+function srchAlso(l){ for(const x of l){ if(x.type==='view'){ const d=SRCH_ALSO[x.view]; if(d){ x.what=d[0]; x.also=d[1]+' '+srchWords(d[0]).join(' '); } else x.what=x.label.replace(/ overview$/i,'')+': every page in short'; }
+  else if(!x.also&&x.type==='action'){ const d=SRCH_ALSO_DO.find(d=>x.label.indexOf(d[0])===0); if(d) x.also=d[1]; } } return l; }
+// ================= SEARCH WORDS end =================
 function cmdkCommands(){
   // where each page sits in the menu ("Money › Pay"), shown beside it and searched too ("taxes" finds Year-End)
   const where=a=>{ const g=a.closest('.navgroup'); let sec='';
@@ -15669,40 +15738,21 @@ function cmdkCommands(){
   const extra=[{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload},
     {type:'action',label:'Refresh data',ic:'&#8635;',run:refreshNow},
     {type:'action',label:'What changed this month',ic:'&#8645;',run:()=>openChanges()},
-    {type:'action',label:'Carrier check: pay to chase',ic:'&#10003;',run:()=>openCheck()},
-    {type:'action',label:'Carrier disputes: log one, chase it, see what you recovered',ic:'&#9873;',run:()=>gotoView('disputes')},
     {type:'action',label:'New carrier dispute',ic:'&#9873;',run:()=>{gotoView('disputes');dpOpenForm();}},
-    {type:'action',label:'Agenda: everything dated, by day',ic:'&#9638;',run:()=>gotoView('agenda')},
     {type:'action',label:'Add the agenda to your calendar (.ics)',ic:'&#9638;',run:()=>{ gotoView('agenda'); agSaveIcs(); }},
-    {type:'action',label:'Applications: every one you wrote, and whether it was paid',ic:'&#9998;',run:()=>gotoView('apps')},
     {type:'action',label:'Add an application',ic:'&#43;',run:()=>{ gotoView('apps'); apOpenForm(); }},
-    {type:'action',label:'Pay rates: each carrier\'s schedule and rate changes',ic:'&#37;',run:()=>gotoView('rates')},
-    {type:'action',label:'Chargeback watch: advances a carrier could still take back',ic:'&#9719;',run:()=>gotoView('watch')},
-    {type:'action',label:'Carrier scorecard: which carriers keep clients, keep advances and pay right',ic:'&#10026;',run:()=>gotoView('scorecard')},
-    {type:'action',label:'Ready to sell: AHIP, carrier certifications, licenses and E&O renewals',ic:'&#9745;',run:()=>gotoView('ready')},
-    {type:'action',label:'Turning 65: Medicare enrollment windows, who to call, Medigap with no health questions',ic:'&#9788;',run:()=>gotoView('t65')},
-    {type:'action',label:'Annual reviews: who to review before AEP, call script, log the outcome',ic:'&#8635;',run:()=>gotoView('reviews')},
-    {type:'action',label:'Prospects: people who aren’t clients yet, next steps, win rate by source',ic:'&#10022;',run:()=>gotoView('prospects')},
-    {type:'action',label:'Call lists: make your own and work through it',ic:'&#9776;',run:()=>gotoView('lists')},
     {type:'action',label:'New call list',ic:'+',run:()=>lsNew()},
-    {type:'action',label:'New clients: the check-in calls of their first 90 days',ic:'&#9737;',run:()=>gotoView('newclients')},
-    {type:'action',label:'Scope of Appointment: who has signed one, and who needs one',ic:'&#10003;',run:()=>gotoView('soa')},
     {type:'action',label:'New appointment',ic:'&#9638;',run:()=>tdOpen({meet:true})},
     {type:'action',label:'Log a Scope of Appointment',ic:'&#43;',run:()=>soOpen({})},
     {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#43;',run:()=>coOpen({})},
     {type:'action',label:'My card: a code that saves your number on their phone',ic:'&#9638;',run:()=>mcOpen()},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#43;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
-    {type:'action',label:'Keep in touch: birthdays, years with you, clients to check in with',ic:'&#9825;',run:()=>gotoView('touch')},
     {type:'action',label:'Add birthdays from a list',ic:'&#43;',run:()=>{ gotoView('touch'); tcOpenPaste(); }},
-    {type:'action',label:'Income planner: what the next 12 or 24 months pay for the policies you plan to write',ic:'&#10138;',run:()=>gotoView('plan')},
-    {type:'action',label:'Pay calendar: when each carrier pays, what’s still to come, who’s late',ic:'&#9638;',run:()=>gotoView('paycal')},
-    {type:'action',label:'Plan changes: clients who switched plans or carriers, and what it did to your pay',ic:'&#8644;',run:()=>gotoView('switches')},
-    {type:'action',label:'Referrals & households: who to thank, who to ask, coverage gaps',ic:'&#9741;',run:()=>gotoView('referrals')},
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
-    {type:'action',label:'AEP & OEP: season target, pace and who to call',ic:'&#10047;',run:()=>openSeason()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
+    {type:'action',label:'Policy anniversaries: who to call',ic:'&#8635;',run:()=>{gotoView('retention');scrollToSection('annCard');}},
     {type:'action',label:'Export ZIP: workbook + one per client',ic:'&#8681;',run:()=>location.href='/api/export/zip'},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
     {type:'action',label:'Download policies as CSV',ic:'&#8681;',run:()=>exportTableCsv('pol')},
@@ -15716,7 +15766,7 @@ function cmdkCommands(){
     type:'carrier',label:c.key,ic:'&#9707;',sub:'carrier',run:()=>gotoView('carriers')}));
   const prods=((DATA&&DATA.products&&DATA.products.by_family)||[]).map(p=>({
     type:'product',label:p.key,ic:'&#9638;',sub:'product line',run:()=>gotoView('products')}));
-  return views.concat(extra).concat(carriers).concat(prods);
+  return srchAlso(views.concat(extra,srchActions())).concat(carriers).concat(prods);
 }
 
 // ---- search: words, typos ----
@@ -15810,7 +15860,11 @@ function cmdkResults(q){
     return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(tries.length?[{sec:'Ask'}].concat(tries):[]).concat(rec.length||tries.length?[{sec:'Go to'}]:[]).concat(go);
   }
   const cli=clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
-  const go=cmds.map(x=>({x,s:Math.max(srchLabel(qw,x.label),x.path?.9*srchLabel(qw,x.label+' '+x.path):0)})).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
+  const kw=qw.filter(w=>!/^(a|an|the|my|to|how|do|does|can|i|in|of|for|is|are|on|where|what|and|me|it|with)$/.test(w));   // "how do i change my password"
+  const ks=' '+kw.join(' ')+' ';   // a name counts most, then other words for it said whole ("log out"), then what is said after the colon
+  const go=cmds.map(x=>{ const full=Math.max(srchLabel(qw,x.label),kw.length?.98*srchLabel(kw,x.label):0), i=x.type==='action'?x.label.indexOf(':'):-1, also=x.also&&kw.length?srchLabel(kw,x.label+' '+x.also):0;
+    return {x,s:[qw,kw].some(w=>w.join(' ')===srchWords(x.label).join(' '))?1.01:Math.max(i>0?Math.max(srchLabel(qw,x.label.slice(0,i)),.85*full):full,x.path?.9*srchLabel(qw,x.label+' '+x.path):0,
+      also<(ks.length<7?.6:.4)?0:(' '+x.also+' ').includes(ks)?.93:.75*also)}; }).filter(m=>m.s>0).sort((a,b)=>b.s-a.s).slice(0,8);
   const gs=go.length?go[0].s:0;
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
@@ -15827,8 +15881,9 @@ function cmdkRowHtml(x,i){
       <span class="ic">&#9787;&#65038;</span><span class="cl-main"><span class="cl-name">${titleize(c.client)}</span><span class="cl-why">${why}</span></span>
       <span class="cl-side"><span class="chg-tag ${st.k}">${st.t}</span>${lp?`<span class="cl-paid${lp.amount<0?' neg':''}" title="Latest payment">${fmt(lp.amount)} · ${srchDate(lp.date,ref)}</span>`:''}</span></div>`;
   }
+  const cut=x.type==='action'?Math.max(0,x.label.indexOf(':')):0, what=x.what||(cut?x.label.slice(cut+1).trim():'');   // "Pay calendar: when each carrier pays" on two lines
   return `<div class="cmdk-item${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
-    <span class="ic">${x.ic}</span><span>${esc(x.label)}</span><span class="tag">${x.sub||x.type}</span></div>`;
+    <span class="ic">${x.ic}</span><span class="cl-main"><span class="cl-name">${esc(cut?x.label.slice(0,cut):x.label)}</span>${what?`<span class="cl-why">${esc(what[0].toUpperCase()+what.slice(1))}</span>`:''}</span>${x.type==='action'?'':`<span class="tag">${x.sub||x.type}</span>`}</div>`;
 }
 let _cmdkPrevFocus=null,_cmdkPushed=false,_cmdkSwallow=0,_cmdkThen=null;
 function openCmdk(){ const ov=$('#cmdkOv'); if(!ov)return; _cmdkPrevFocus=document.activeElement; ov.classList.add('open');
