@@ -18,6 +18,9 @@
 // A phone number the agent keeps for a client (typed in, or pasted with the birthdays) makes each reason one tap on a
 // phone: Call (tel:) or Text with the message already written (sms:). US numbers, 10 digits, kept as digits only.
 //
+// Med Supp windows: some states let a client with a Medicare Supplement change it around their birthday each year with no
+// health questions. Another agent can call them then too, so the clients whose window is open, or opens soon, are listed.
+//
 // Saved state: { c: { <client id>: { b?: 'MM-DD', p?: '3035551234', t?: [ { d: 'YYYY-MM-DD', k: kind, v: via, y?: year } ] } },
 //   tpl?: { birthday?, anniv?, checkin? } }. A client is a short opaque id (the same hash of the name as reviews.js),
 // so no name sits in the saved state; only a template that differs from the default is kept.
@@ -289,6 +292,39 @@ function applyAction(state, o, today) {
   return { state: sanitizeState(st), id, entry: e };
 }
 
+// ---- Med Supp windows ----
+// State rules as of December 2026: the NAIC's chart (May 2026), KFF (October 2026) and the states' own pages. at: the window
+// starts on the birthday, on the 1st of its month, or `before` days ahead of it; len: days, the first one counted (where a
+// state says "a month" or "at least", the shorter reading). own: only their own insurer has to; letter: only the same plan
+// letter. from: the first day the rule holds. Not here: Missouri (goes by the policy's own anniversary), and the states
+// where the whole year or a fixed season is open (Connecticut, New York, Massachusetts, Maine, Washington and others).
+const WINDOWS = {
+  CA: { name: 'California', len: 60 }, DE: { name: 'Delaware', before: 30, len: 61 }, ID: { name: 'Idaho', len: 63 },
+  IL: { name: 'Illinois', len: 45, own: 1, note: 'ages 65 to 75' }, IN: { name: 'Indiana', before: 28, len: 57, letter: 1 }, KY: { name: 'Kentucky', len: 60, letter: 1 },
+  LA: { name: 'Louisiana', len: 63, own: 1 }, MD: { name: 'Maryland', len: 31 }, NV: { name: 'Nevada', month: 1, len: 60 },
+  NM: { name: 'New Mexico', month: 1, len: 60, from: '2027-01-01' }, OK: { name: 'Oklahoma', len: 60 }, OR: { name: 'Oregon', before: 30, len: 61 },
+  UT: { name: 'Utah', len: 60, own: 1 }, VA: { name: 'Virginia', len: 60, letter: 1 }, WV: { name: 'West Virginia', month: 1, len: 60, own: 1, note: 'every two years' },
+  WY: { name: 'Wyoming', len: 63 } };
+// The state is read off the phone number's area code: the only thing kept about a client that says where they live.
+const AREAS = { CA: '209 213 279 310 323 341 350 357 408 415 424 442 510 530 559 562 619 626 628 650 657 661 669 707 714 738 747 760 805 818 820 831 837 840 858 909 916 925 949 951',
+  DE: '302', ID: '208 986', IL: '217 224 309 312 331 447 464 618 630 708 730 773 779 815 847 861 872', IN: '219 260 317 463 574 765 812 930', KY: '270 364 502 606 859',
+  LA: '225 318 337 457 504 985', MD: '227 240 301 410 443 667', NV: '702 725 775', NM: '505 575', OK: '405 539 572 580 918', OR: '458 503 541 971', UT: '385 435 801',
+  VA: '276 434 540 571 686 703 757 804 826 948', WV: '304 681', WY: '307' };
+const AREA_STATE = {}; for (const s of Object.keys(AREAS)) for (const a of AREAS[s].split(' ')) AREA_STATE[a] = s;
+const SOON_DAYS = 60;             // a window opening within this many days is listed
+/** The window a client's birthday opens in the state of their phone number: the one open now, or the next. Null without one. */
+function switchWindow(md, phone, today) {
+  const st = PHONE_RE.test(String(phone || '')) && validMD(md) ? AREA_STATE[String(phone).slice(0, 3)] : null; if (!st) return null;
+  const R = WINDOWS[st], Y = Number(today.slice(0, 4));
+  for (let y = Y - 1; y <= Y + 2; y++) {
+    const b = onYear(md, y); let opens = R.month ? b.slice(0, 8) + '01' : addDays(b, -(R.before || 0)); const closes = addDays(opens, R.len - 1);
+    if (R.from && opens < R.from) opens = R.from;
+    if (closes >= today && closes >= opens) return { st, state: R.name, opens, closes, open: opens <= today, in: Math.max(0, days(today, opens)), left: days(today, closes), own: !!R.own, letter: !!R.letter, note: R.note || '' };
+  }
+  return null;
+}
+const windowMsg = (first, w) => `Hi ${first}, ${w.open ? `until ${MONTHS_LONG[Number(w.closes.slice(5, 7)) - 1]} ${Number(w.closes.slice(8))}` : `from ${MONTHS_LONG[Number(w.opens.slice(5, 7)) - 1]} ${Number(w.opens.slice(8))}`} you can change your Medicare Supplement plan${w.own ? ' with your insurance company' : ''} with no health questions. Would you like me to check what that could save you?`;
+
 // ---- the book ----
 // In force: not charged back or lost, and paying residual (or written lately and waiting for it), as reviews.js.
 function inForce(p, t0) {
@@ -342,7 +378,7 @@ function buildTouch(state, pols, opts) {
     by.set(p.client, c);
   }
   const out = { today, as_of: asOf, kinds: KINDS, vias: VIAS, done_labels: DONE, templates: tpl, default_templates: DEFAULT_TPL,
-    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], months: [], totals: null, home: null, reach: {} };
+    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], windows: [], months: [], totals: null, home: null, reach: {} };
   // every client on the statements with a number kept (in force or not: a lapse's save call too), by name, for Call and
   // Text on the other pages (Follow-ups, Annual reviews, Retention, the client page); a plain text there, no message
   for (const c of by.values()) { const r = st.c[clientId(c.client)]; if (r && r.p) out.reach[c.client] = reach(r.p, ''); }
@@ -380,6 +416,8 @@ function buildTouch(state, pols, opts) {
       msg_checkin: fillTemplate(tpl.checkin, { first, name, years: since ? years : 0, since }) };
     const rc = reach(rec.p, C.msg_checkin); C.tel = rc ? rc.tel : null; C.sms = rc ? rc.sms : null;
     out.clients.push(C);
+    const w = c.fams.has('Med Supp') ? switchWindow(rec.b, rec.p, today) : null;
+    if (w && w.in <= SOON_DAYS) { const msg = windowMsg(first, w), r = reach(rec.p, msg); out.windows.push(Object.assign({ cid: id, client: c.client, first, name, residual_year: C.residual_year, msg, phone_fmt: r.phone_fmt, tel: r.tel, sms: r.sms, last_touch: last, last_how: lastHow }, w)); }
     // this client's birthday and anniversary, from BEHIND_DAYS ago to AHEAD_DAYS ahead
     const occ = [];
     if (rec.b) for (let y = Y - 1; y <= Y + 1; y++) { const d = onYear(rec.b, y); if (d >= from && d <= to) occ.push({ kind: 'birthday', d, y }); }
@@ -398,6 +436,8 @@ function buildTouch(state, pols, opts) {
   }
   out.clients.sort((a, b) => (a.client < b.client ? -1 : a.client > b.client ? 1 : 0));
   out.upcoming.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.kind === b.kind ? 0 : a.kind === 'birthday' ? -1 : 1) || (a.client < b.client ? -1 : 1));
+
+  out.windows.sort((a, b) => (a.open === b.open ? 0 : a.open ? -1 : 1) || (a.open ? a.left - b.left : a.in - b.in) || (a.client < b.client ? -1 : 1));   // open ones first, the soonest to close
 
   // the year ahead: birthdays and anniversaries in each of the next 12 months (cards to buy), from this month
   const C = out.clients;
@@ -448,5 +488,5 @@ function touchHome(D) {
 }
 
 module.exports = { buildTouch, touchHome, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
-  normPhone, fmtPhone, telHref, smsHref,
+  normPhone, fmtPhone, telHref, smsHref, switchWindow, WINDOWS, SOON_DAYS,
   KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, NOTE_MAX, entryLabel, shortY };

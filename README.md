@@ -496,7 +496,9 @@ your machine.
   belated card still counts), then the days ahead, each with its message filled in for that client. **Copy message**
   puts it on the clipboard; **Mark done** records a card, a call, a text, an email or a visit (or *Skip* for this year).
   *Not in touch* lists the clients with no touch for a year, the most residual first: a logged touch, an annual review
-  that reached them or a new policy each count. The three messages (birthday, anniversary, check-in) are yours to word,
+  that reached them or a new policy each count. *Med Supp windows*
+  lists clients whose state lets them change a Med Supp around their birthday with no health questions (16 states, read off
+  the area code of their number): open now or within 60 days, with a message ready. The three messages (birthday, anniversary, check-in) are yours to word,
   with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
   Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists
   the week's birthdays and anniversaries (today's first) and any missed; a line opens the list at it; hidden when there

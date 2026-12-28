@@ -923,6 +923,16 @@ async function openPage(browser, book, width, errors, scheme) {
         await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
         await until(id => { const o = DATA.touch.upcoming.find(x => x.id === id); return !!o && o.status === 'open'; }, hx);
         ok(await tcState() === tc0, `${at}: and Undo puts it back`);
+        // Med Supp windows: its button only when there is one, a row for each with what it allows, and the CSV the same
+        const mw = await page.evaluate(() => { const D = DATA.touch, was = D.windows, b = document.querySelector('#tcShow button[data-k="win"]'), P = D.clients.filter(c => c.tel).slice(0, 2), out = {};
+          const base = { letter: false, own: false, note: '', msg: 'Hi, until March 1 you can change your plan.', residual_year: 120, tel: P[0].tel, sms: P[0].sms, phone_fmt: P[0].phone_fmt };
+          D.windows = []; tcPick('win'); out.none = [b.hidden, _tcShow]; out.real = was.every(w => P.length && D.clients.some(c => c.id === w.cid && c.lines.includes('Med Supp')));
+          D.windows = [Object.assign({}, base, { cid: P[0].id, client: P[0].client, state: 'Idaho', opens: '2026-12-01', closes: '2027-02-01', open: true, in: 0, left: 9 }), Object.assign({}, base, { cid: P[1].id, client: P[1].client, state: 'Illinois', own: true, note: 'ages 65 to 75', opens: '2027-01-05', closes: '2027-02-18', open: false, in: 8, left: 52 })];
+          tcPick('win'); const L = [...document.querySelectorAll('#tcList .tc-row')]; out.rows = L.map(r => [r.querySelector('.rd-pill').textContent, r.querySelector('.tc-sub').textContent.replace(/\u00a0/g, ' '), r.querySelector('.tc-key').innerText.replace(/\s+/g, ' ').trim()]); out.count = b.querySelector('.pq-n').textContent; out.shown = !b.hidden;
+          out.csv = touchCsvRows(D).rows.map(r => r.slice(2, 8)); out.high = new Set(L.map(r => Math.round(r.offsetHeight))).size; out.past = L.some(r => r.getBoundingClientRect().right > innerWidth + 1); D.windows = was; return out; });
+        assert.deepStrictEqual([mw.none, mw.real, mw.shown, mw.count, mw.high, mw.past], [[true, 'soon'], true, true, '2', 1, false], `${at}: the Med Supp windows list comes and goes with its clients`);
+        assert.deepStrictEqual(mw.rows, [['Open now', 'Idaho \u00b7 since Dec 1 \u00b7 same or less, any insurer', 'Closes Feb 1 in 9 days'], ['In 8 days', 'Illinois \u00b7 until Feb 18 \u00b7 same or less, own insurer, ages 65 to 75', 'Opens Jan 5 in 8 days']], `${at}: when, and what they may change to`);
+        ok(mw.csv[0].join() === 'Idaho,2026-12-01,2027-02-01,Any,Same or fewer benefits,' && mw.csv[1][3] === 'Their own', `${at}: and in the CSV`);
         await page.evaluate(() => { window.removeEventListener('click', window.__stopTel); _tcAll = false; tcPick('soon'); });
         // Call / Text on the other pages, from the numbers kept here: the client page (or Add a phone number), Annual
         // reviews and Follow-ups; every link is that client's own number

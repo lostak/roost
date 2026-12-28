@@ -25,7 +25,7 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
-  "touch.js": "daa693d2ad13e44f542cb1c6f02d6ea5",
+  "touch.js": "b50ed26c426d7b5d8c1aff10a4da45bb",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
   "agenda.js": "923cf091793f4ec1fa68a8ac58846967",
   "todos.js": "e56b8796ce89a16b2832d0888c7b9329",
@@ -45,7 +45,7 @@
   "lite.js": "4f72b0b53dc780b852860dce04b09257",
   "fresh.js": "471a3f6f61b7a11f96dbf45b6dbe0ca6",
   "steady.js": "2d5ce9fba868d3dd8b872b2b2f74d2a7",
-  "samplebook.js": "142032e551a409d328231bb4a75e83e3",
+  "samplebook.js": "7658d503fc74616643263437b67f72a4",
   "aside.js": "65722fd7bb5acf9de7a866f68796437e",
   "test/aside.test.js": "ad835253c96b1bcb14b6d687c224e3c4",
   "bringback.js": "f8b50592872650d91b0869163bb4a29b",
@@ -62,7 +62,7 @@
   "test/signs.test.js": "3f1399c985e27264a0e44a85de5d56af",
   "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
   "test/askbook.test.js": "9d46ca505125403f1e2acec92ff55556",
-  "test/touch.test.js": "8d06769f41dbae57073d98dbcf681501",
+  "test/touch.test.js": "0e9339fad344bf0a6b6ac397b523a0a0",
   "test/callmode.test.js": "c0f62730aafc5ca276b08472ba47db82",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/apps.test.js": "8a5e9f312e8c8d0c61eb8fd977887870",
@@ -168,7 +168,7 @@
   "your statements CSS": "112d62918677b9ea462ed1a8deec79ae",
   "bring back script": "a344f5469355207b347e4145eecbd5e4",
   "bring back CSS": "7dc6f5e12d6b13d6cda03550c863052b",
-  "search words": "8c141b7d238a99c670a368b24cd95fd2",
+  "search words": "36bf7506dfc9fe0d8ba1d4e4a466b022",
   "search row": "28b1aa494560f552f626c6ec5e45b3c9",
   "search ranking": "36f3cca766d04338fb146720dff49f12",
   "your year script": "30757164984f7784ef45d8ef0818ccbd",
@@ -408,7 +408,7 @@
    "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
   },
   "lists": {
-   "digest": "42885ffabf4f1152635ebfe096dbbeb8"
+   "digest": "39455bd239dc8eb68731dfc1c9672ea6"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
@@ -454,7 +454,7 @@
    ]
   },
   "newclients": {
-   "digest": "d439a42c77adaa5b44446464b00fc0e9",
+   "digest": "aff63fe1929496d3fed431fce9c3c0b3",
    "figures": {
     "people": 39,
     "started": 28,
@@ -932,7 +932,7 @@
    }
   },
   "touch": {
-   "digest": "c0be5128c776a8a3d64d75e7f267805c",
+   "digest": "4b89fb5f3e8f9d113dd231e4fb464de5",
    "figures": {
     "clients": 115,
     "with_birthday": 93,

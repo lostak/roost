@@ -5690,7 +5690,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
       <section class="view" id="view-touch">
         <div class="mon-head">
           <h2 class="section">Keep in touch</h2>
-          <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
+          <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="win" aria-pressed="false" hidden>Med Supp windows</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
           <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
@@ -14464,9 +14464,10 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // With a number on file, a phone gets Text (the message already written in) and Call on every row and on Home; a
 // computer shows the number.
 let _tcBusy=false, _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcBack=null, _tcPaste=null, _tcTplDirty=false;
-const TC_SEG={soon:'Coming up',quiet:'Not in touch',all:'Everyone'};
-const TC_TITLE={soon:'Coming up',quiet:'Not in touch for a year',all:'Everyone'};
+const TC_SEG={soon:'Coming up',win:'Med Supp windows',quiet:'Not in touch',all:'Everyone'};
+const TC_TITLE={soon:'Coming up',win:'Med Supp windows',quiet:'Not in touch for a year',all:'Everyone'};
 const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, then any missed in the last two weeks (a belated card still counts), then the days ahead. Copy the message, send it your way, then mark how.',
+  win:'Some states let a client change their Med Supp around their birthday each year with no health questions. Another agent can call them then too, so check their price first. &ldquo;Same letter&rdquo; is the same plan with another insurer; &ldquo;same or less&rdquo; is any plan with the same or fewer benefits. The state comes from the area code of their phone number; rules as of December 2026, so check with the state before you quote.',
   quiet:'Clients you haven&rsquo;t been in touch with for more than a year, the most residual first: no touch logged, no annual review that reached them, no new policy. A short check-in call keeps them yours.',
   all:'Every client with a policy in force: their birthday, how long they&rsquo;ve been with you and when you were last in touch.'};
 const TC_MAX=40;
@@ -14928,6 +14929,7 @@ function tcRows(D){
   const rk=o=>o.in===0?0:o.in<0?1:2;
   if(_tcShow==='soon') return (D.upcoming||[]).filter(o=>o.in<=_tcWin&&(o.in>=0||o.status==='open')&&m(o))
     .sort((a,b)=>rk(a)-rk(b)||(rk(a)===1?b.in-a.in:a.in-b.in)||(a.date<b.date?-1:a.date>b.date?1:0));
+  if(_tcShow==='win') return (D.windows||[]).filter(m);
   if(_tcShow==='quiet') return (D.clients||[]).filter(c=>c.quiet&&m(c)).sort((a,b)=>b.residual_year-a.residual_year
     ||(b.quiet_days==null?1e9:b.quiet_days)-(a.quiet_days==null?1e9:a.quiet_days)||(a.client<b.client?-1:a.client>b.client?1:0));
   return (D.clients||[]).filter(m);
@@ -14968,6 +14970,14 @@ function tcOccRow(D,o){
   return `<li class="tc-row tc-${o.status==='open'?'open':'done'}" data-id="${esc(o.id)}">${tcPill(o)}<div class="tc-main"><b class="tc-name">${tcCli(o.client)}</b>`
     +`<span class="tc-sub">${sub.join(' &middot; ')}</span>${line}</div>${key}<div class="tc-acts">${acts.join('')}</div></li>`;
 }
+// A client whose Med Supp can be changed with no health questions, now or soon (touch.js: switchWindow).
+function tcWinRow(D,w){
+  const nm=titleize(w.client), what=`same ${w.letter?'letter':'or less'}, ${w.own?'own insurer':'any insurer'}${w.note?`, ${esc(w.note)}`:''}`;
+  const sub=[esc(w.state),w.open?`since ${esc(tcShortD(w.opens))}`:`until ${esc(tcShortD(w.closes))}`,what];
+  const acts=[tcReach(w,w.cid,nm,'Med Supp'),`<button class="btn tonal" type="button" data-act="copy-win" data-id="${esc(w.cid)}" aria-label="Copy the Med Supp message for ${nm}">Copy message</button>`,tcViaSelect('log',w.cid,`Log a touch: ${w.client}`,'Log a touch&hellip;')];
+  return `<li class="tc-row tc-${w.open?'open':'done'}" data-id="${esc(w.cid)}">${w.open?rdPill(w.left<=14?'due':'soon','Open now'):rdPill('todo',tcIn(w.in))}<div class="tc-main"><b class="tc-name">${tcCli(w.client)}</b>`
+    +`<span class="tc-sub">${sub.join(' &middot; ')}</span><p class="tc-line msg" title="${esc(w.msg)}">&ldquo;${esc(w.msg)}&rdquo;</p></div><div class="tc-key"><small>${w.open?'Closes':'Opens'}</small><b>${esc(tcShortD(w.open?w.closes:w.opens))}</b><small>${esc(tcIn(w.open?w.left:w.in).toLowerCase())}</small></div><div class="tc-acts">${acts.join('')}</div></li>`;
+}
 function tcCliRow(D,c){
   const sub=[];
   if(c.lines&&c.lines.length) sub.push(esc(c.lines.join(', ')));
@@ -15004,9 +15014,10 @@ function renderTouch(){
   const box=$('#tcList'); if(!box) return;
   const D=tcData(), T=D.totals||{}, C=D.clients||[];
   tcKpis(D);
+  if(_tcShow==='win'&&!(D.windows||[]).length) _tcShow='soon';
   const rows=tcRows(D), shown=_tcAll?rows:rows.slice(0,TC_MAX);
-  const counts={soon:(D.upcoming||[]).filter(o=>o.status==='open'&&o.in<=_tcWin).length,quiet:T.quiet||0,all:T.clients||0};
-  document.querySelectorAll('#tcShow button').forEach(b=>{ const on=b.dataset.k===_tcShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on));
+  const counts={soon:(D.upcoming||[]).filter(o=>o.status==='open'&&o.in<=_tcWin).length,win:(D.windows||[]).length,quiet:T.quiet||0,all:T.clients||0};
+  document.querySelectorAll('#tcShow button').forEach(b=>{ const on=b.dataset.k===_tcShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); if(b.dataset.k==='win') b.hidden=!counts.win;
     b.innerHTML=`${TC_SEG[b.dataset.k]}<span class="pq-n">${counts[b.dataset.k]}</span>`; });
   const f=$('#tcFind'); if(f&&f.value!==_tcQ) f.value=_tcQ;
   const w=$('#tcWin'); w.hidden=_tcShow!=='soon'; w.value=String(_tcWin);
@@ -15020,7 +15031,7 @@ function renderTouch(){
   else if(!rows.length&&_tcShow==='soon') empty=T.with_birthday?`<b>Nothing in the ${_tcWin===7?'next week':`next ${_tcWin} days`}.</b>No birthday or client anniversary to mark. Look further ahead, or check in with someone on <i>Not in touch</i>.`
     :'<b>No birthdays on file yet.</b>Add them from a list (your CRM or a carrier&rsquo;s book of business) and each one shows here with a message ready to send. <span class="pq-empty-acts"><button class="btn tonal" type="button" data-act="paste">Add birthdays</button></span>';
   else if(!rows.length&&_tcShow==='quiet') empty='<b>You&rsquo;ve been in touch with everyone this year.</b>Every client in force has had a touch, an annual review that reached them or a new policy in the last 12 months.';
-  box.innerHTML=empty?`<li class="tc-empty">${empty}</li>`:shown.map(x=>_tcShow==='soon'?tcOccRow(D,x):tcCliRow(D,x)).join('');
+  box.innerHTML=empty?`<li class="tc-empty">${empty}</li>`:shown.map(x=>_tcShow==='soon'?tcOccRow(D,x):_tcShow==='win'?tcWinRow(D,x):tcCliRow(D,x)).join('');
   const mb=$('#tcMoreBar'); mb.hidden=_tcAll||rows.length<=TC_MAX; $('#tcMoreBtn').textContent=`Show all ${rows.length}`;
   $('#tcMonths').innerHTML=tcMonthsHtml(D); $('#tcYearSum').innerHTML=tcYearSum(D);
   $('#tcYearWhen').textContent=T.clients?`${T.with_birthday} of ${chkPlural(T.clients,'birthday','birthdays')} on file`:'';
@@ -15043,6 +15054,8 @@ function touchCsvRows(D){
   if(_tcShow==='soon') return {head:['Client','Phone','For','Date','Years with you','Status','Marked on','How','Lines','Message'],
     rows:rows.map(o=>[o.client,o.phone_fmt||'',o.kind==='birthday'?'Birthday':'Years with you',o.date,o.years||'',o.status==='open'?(o.in<0?'Missed':'To do'):o.status==='done'?'Done':'Skipped',
       o.done?o.done.d:'',o.done&&o.status==='done'?o.done.label:'',(o.lines||[]).join(', '),o.msg])};
+  if(_tcShow==='win') return {head:['Client','Phone','State','Opens','Closes','Insurer','Plan','Note','Residual a year','Message'],
+    rows:rows.map(w=>[w.client,w.phone_fmt||'',w.state,w.opens,w.closes,w.own?'Their own':'Any',w.letter?'Same letter':'Same or fewer benefits',w.note,w.residual_year,w.msg])};
   return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message'],
     rows:rows.map(c=>[c.client,c.phone_fmt||'',c.b?tcMD(c.b):'',c.since||'',c.years!=null?c.years:'',c.last_touch||'',TC_HOW[c.last_how]||'',c.quiet_days!=null?c.quiet_days:'',c.quiet?'Yes':'',
       c.residual_year,(c.lines||[]).join(', '),c.msg_checkin])};
@@ -15074,6 +15087,7 @@ function tcClick(e){
   const o=(D.upcoming||[]).find(x=>x.id===b.dataset.id), c=o?tcClient(D,o.cid):tcClient(D,b.dataset.id);
   if(!c) return;
   if(act==='copy'&&o) return tcCopy(o.msg,`the ${o.kind==='birthday'?'birthday':'anniversary'} message for ${c.name}`);
+  if(act==='copy-win'){ const w=(D.windows||[]).find(x=>x.cid===c.id); return w&&tcCopy(w.msg,`the Med Supp message for ${c.name}`); }
   if(act==='copy-checkin') return tcCopy(c.msg_checkin,`a check-in message for ${c.name}`);
   if(act==='skip'&&o) return tcMark(o,'skip');
   if(act==='unmark'&&o) return tcUnmark(o,c);
@@ -15891,7 +15905,7 @@ const SRCH_ALSO={
   lists:['Make your own and work through it','campaign filter group texts text messages scripts dialer'],
   newclients:['Check-in calls of their first 90 days','onboarding welcome calls first 90 days check in'],
   reviews:['Who to review before AEP, call script','annual plan checkup mark reviewed reviewed'],
-  touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email add birthday'],
+  touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email add birthday rule medigap switch med supp window guaranteed issue'],
   referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you referred who live together lives with two clients one household'],
   t65:['Medicare windows, who to call, Medigap','aging in new to medicare part b 65'],
   prospects:['Not clients yet, next steps, win rate','leads pipeline potential lead sources cost per lead closing'],

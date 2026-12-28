@@ -143,7 +143,8 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
       if (!dark) shot(`v-${w}-1top`); else shot(`w-${w}-dark`);
       if (dark) continue;
       const m = await page.evaluate(() => { window.scrollTo(0, 1e7); const a = document.querySelector('.view.active'), H = innerHeight;
-        const last = [...a.querySelectorAll('button,a,td,li,p,h3')].filter(e => e.getClientRects().length).reduce((z, e) => Math.max(z, e.getBoundingClientRect().bottom), 0);
+        const last = [...a.querySelectorAll('button,a,td,li,p,h3')].filter(e => e.getClientRects().length && e.checkVisibility())   /* not what a closed list holds */
+          .reduce((z, e) => Math.max(z, e.getBoundingClientRect().bottom), 0);
         return { last, H, over: document.documentElement.scrollWidth - innerWidth }; }); await wait(300);
       shot(`v-${w}-2end`);
       ok(m.last <= m.H + 1 && m.over <= 1, `${w}: the last line is above the navigation bar and nothing runs off the side (${Math.round(m.last)} of ${m.H}, ${m.over})`);
@@ -296,11 +297,11 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   // both ends of Android's slider: Large (130%), and 200%, the most it goes to. Every figure whole, no sum over two lines.
   for (const scale of ['1.3', '2.0']) {
     if (scale !== '1.3') { sh(`settings put system font_scale ${scale}`); await wait(6000); await calm(); await came(`with the text at ${scale},`); }
-    const at = await page.evaluate(() => location.hash.slice(1)), cut = await page.evaluate(async () => { const out = []; let two = 0; for (const v of ['overview', 'products', 'forecast', 'value', 'chargebacks', 'referrals', 'yearend']) { gotoView(v); await new Promise(r => setTimeout(r, 900));
+    const at = await page.evaluate(() => location.hash), cut = await page.evaluate(async () => { const out = []; let two = 0; for (const v of ['overview', 'products', 'forecast', 'value', 'chargebacks', 'referrals', 'yearend']) { gotoView(v); await new Promise(r => setTimeout(r, 900));
       for (const x of document.querySelectorAll('.view.active table')) { if (x.classList.contains('c2')) two++; for (const c of x.querySelectorAll('td')) if (/\d/.test(c.textContent) && c.textContent.trim().length < 18 && c.clientWidth && c.scrollWidth > c.clientWidth + 1 && !c.classList.contains('mc-title')) out.push(v + ': ' + c.textContent.trim()); }
       for (const e of document.querySelectorAll('.view.active .kpi .val')) { if (!e.offsetWidth || /\s/.test(e.textContent.trim())) continue; const r = document.createRange(); r.selectNodeContents(e); const q = [...r.getClientRects()]; if ((q.length > 1 && q[q.length - 1].top - q[0].top > q[0].height * 0.6) || e.scrollWidth > e.clientWidth + 1) out.push(v + ' tile: ' + e.textContent.trim()); } } return { out, two }; });
     ok(!cut.out.length && cut.two > 0, `with the text at ${scale} every figure shows whole, on one line (${cut.two} tables two across; not whole: ${cut.out.slice(0, 4).join(', ') || 'none'})`);
-    await page.evaluate(() => { gotoView('overview'); document.querySelector('#yearTable, .view.active table').scrollIntoView(); }); await wait(900); shot('z-text-' + scale); await page.evaluate(() => { gotoView('yearend'); scrollTo(0, 0); }); await wait(900); shot('z-tiles-' + scale); await page.evaluate(v => gotoView(v || 'welcome'), at); await wait(900); }
+    await page.evaluate(() => { gotoView('overview'); document.querySelector('#yearTable, .view.active table').scrollIntoView(); }); await wait(900); shot('z-text-' + scale); await page.evaluate(() => { gotoView('yearend'); scrollTo(0, 0); }); await wait(900); shot('z-tiles-' + scale); await page.evaluate(h => { location.hash = h || '#/welcome'; }, at); await wait(900); }
   sh('settings put system font_scale 1.0'); await wait(6000); await calm(); await came('and back again,');
   await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
 
