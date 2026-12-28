@@ -1201,9 +1201,10 @@ function buildSummary(allRecords, config) {
       if ((a.level || 0) >= 100 && (!t.since100 || r.date < t.since100)) t.since100 = r.date;
     }
   }
+  const ME = new Set(records.map(r => normName(r.holder)).filter(Boolean));   // the statements' own name: listed as a writer, you're still not your own downline
   const isDL = {};
   for (const k of Object.keys(allAgents)) {
-    let dl = !!autoDL[k];
+    let dl = !!autoDL[k] && !ME.has(k);
     if (INC.includes(k)) dl = true;
     if (EXC.includes(k)) dl = false;
     if (HOUSE_AGENTS.has(k)) dl = false;   // the IMO/agency is your upline, never downline
@@ -2166,7 +2167,8 @@ function buildSummary(allRecords, config) {
       const combined = pPts + dPts;
       if (combined > 0) (convCSeries[d.date] ||= { date: d.date, points: 0 }).points += combined;
       const fm = (convFamMap[fam] ||= { family: fam, policies: 0, points: 0, ma: cp.ma });
-      fm.policies++; fm.points += pPts;
+      if (selfShare > 0) fm.policies++;   // yours: a policy your downline wrote outright counts toward the combined total only
+      fm.points += pPts;
     }
     const annualized = fam === 'Annuity' ? round2(num(d.premium)) : round2(num(d.premium) * 12);
     convPols.push({ date: d.date, policy, client: d.client, carrier: d.carrier, product: d.product, family: fam,

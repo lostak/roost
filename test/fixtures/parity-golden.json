@@ -67,7 +67,8 @@
   "test/january.test.js": "b72fd04153f873b292bfd04bd519994f",
   "test/readable.test.js": "e30b92eb86606dcad6d5457c2048ed10",
   "test/cutlines.test.js": "b71048915e1682635fc66ec19ca788ba",
-  "test/samefigure.test.js": "f92e2fe476e15395a2de83d4e48c3c74",
+  "test/samefigure.test.js": "6180ca1d4b29b4153b979c03b2bc0564",
+  "test/fittables.test.js": "82063ddf44cbfc4b1ad426cd3120c3ab",
   "test/soa.test.js": "c172a7f9266c5ae5b3feb682efd4a844",
   "test/costs.test.js": "5a73e987a2a96ce2a4e1e83c8cd5df4f",
   "test/sources.test.js": "bc30a134293d452eff97ff13223fc4cd",
@@ -93,7 +94,7 @@
   "test/money-edges.test.js": "de61cd87b49241aca9461b6e2eb5aa90",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
   "test/fixtures/row-lists.js": "2f6a73c80cbd76681827bf1478ae64f8",
-  "test/convention.test.js": "bd04dee07fa53a969ef8c61fe93bc43c",
+  "test/convention.test.js": "e7d16de92fbc8af7d090e0a9540b4ac9",
   "test/phoneparity.js": "94dfc4e7b9fab2b702482613de99ada0",
   "test/devicewords.mjs": "7d467ee2ab9957cf40f09e947e73c5c1",
   "test/fixtures/big-book.js": "93398669891d85014ad228a46962250b",
@@ -117,11 +118,13 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "121b43b6bee762c25d3368cddc69ed39",
+  "test/parity.test.js": "5e04817bf7da95520f208c2b8c8e47ac",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "f9bdf028dd4217091b903630c21e1efc",
   "full text on a tap": "1303c62df23c393c44f2b213eb2bac75",
+  "tables fit their card: code": "decf97c891173b91cf8cc4821cad947a",
+  "tables fit their card: CSS": "3c30e0dba6598bb33a11914aafbb8e0d",
   "lite mode CSS": "3c03412db429690655f935d048a17101",
   "call mode script": "769855f8df79c80dff35803a87427131",
   "call mode CSS": "a566c2d2101c9a025cb528a0874935e5",
@@ -285,14 +288,14 @@
    }
   },
   "clients": {
-   "digest": "68bd40d12e5b8cff1e38d998db237738",
+   "digest": "8fb0b37fcf7c4aef7b4f0d64923de819",
    "figures": {
     "count": 120,
     "avg_net": 2177.34
    }
   },
   "convention": {
-   "digest": "02b83927b4f6e62f89e13d05a4d176c5"
+   "digest": "fcf5aaac8c8ec180b715aab29dd5aab4"
   },
   "costs": {
    "digest": "b0761f3ff5e1ff87ed02439cabe0abaa"
@@ -323,13 +326,13 @@
    }
   },
   "downline": {
-   "digest": "c4c29447b13f82849d14206e4b64a02a",
+   "digest": "cfe4ff8effddcf7228228b45537af371",
    "figures": {
-    "advances": 211356,
-    "residual": 55593.23,
-    "chargebacks": -5669,
-    "net": 261280.23,
-    "count": 3231
+    "advances": 26607,
+    "residual": 6218.42,
+    "chargebacks": -1715,
+    "net": 31110.42,
+    "count": 359
    }
   },
   "expenses": {
@@ -560,7 +563,7 @@
    }
   },
   "rates": {
-   "digest": "baae935432bf88d4322d927660f1e7f6",
+   "digest": "d08bf5c860e2d93a55f7fe46e20d8ff4",
    "figures": {
     "total": {
      "lines": 9,

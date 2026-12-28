@@ -1,0 +1,63 @@
+'use strict';
+// Every table fits its card on a laptop, so no column (an Exclude box, what to offer next) has to be scrolled to; only words are
+// ever cut to make room, never a figure, and each cut cell still holds its whole text. Words start at the left under a heading
+// that does too. A phone keeps its cards. The same file in Roost and HiStak. Run: node test/fittables.test.js
+const assert = require('assert'), fs = require('fs'), path = require('path');
+let n = 0;
+const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; console.log('fittables: skipped (no browser)'); return; }
+  const A = require(path.join(__dirname, 'fixtures', 'realapp.js')); await A.start();
+  const now = JSON.parse((await A.request('GET', '/api/data')).body), demo = require(['../docs/demo-data.js', './fixtures/demo-book.js'].find(f => fs.existsSync(path.join(__dirname, f))));
+  const data = Object.assign({}, now, require('../aggregate.js').buildSummary(demo.recs, {})), browser = await chromium.launch();
+  const open = async width => {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce', timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(A.cookieFor());
+    const p = await ctx.newPage(); p.on('pageerror', e => { throw e; });
+    await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
+    await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
+    await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
+    return p;
+  };
+  const settle = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
+  // every page: what runs past its card, figures that are cut, headings that stand elsewhere than their words
+  const read = p => p.evaluate(async () => {
+    const out = { tables: 0, fitted: 0, wide: [], cut: [], head: [] }, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) {
+      gotoView(v); await frame();
+      for (const t of document.querySelectorAll('.view.active table')) {
+        if (!t.offsetWidth || !t.tHead || !t.tBodies[0]) continue; out.tables++; const at = `${v} ${t.id || t.className}`; if (t.classList.contains('fit')) out.fitted++;
+        let box = t.parentElement; while (box && !/auto|scroll/.test(getComputedStyle(box).overflowX) && !box.classList.contains('view')) box = box.parentElement;
+        if (box && box.scrollWidth > box.clientWidth + 1) out.wide.push(`${at}: ${box.scrollWidth} in ${box.clientWidth}`);
+        const H = [...t.tHead.rows[0].cells];
+        for (const r of [...t.tBodies[0].rows].slice(0, 30)) if (r.cells.length === H.length) [...r.cells].forEach((c, i) => {
+          const said = c.innerText.trim(); if (!said) return;
+          if (/^[-−+]?\$?[\d,.]+%?$/.test(said) && c.scrollWidth > c.clientWidth + 1) out.cut.push(`${at}: ${said}`);
+          if (i && r === t.tBodies[0].rows[0]) { const a = getComputedStyle(H[i]).textAlign, b = getComputedStyle(c).textAlign; if (/[a-z]{3}/i.test(said) && !/\d/.test(said) && a !== b && c.children.length < 2) out.head.push(`${at}: ${H[i].innerText} ${a}, its words ${b}`); }
+        });
+      }
+    }
+    return out;
+  });
+  try {
+    const [laptop, desk, phone] = await Promise.all([1280, 1440, 390].map(open));
+    const [L, D, P] = await Promise.all([laptop, desk, phone].map(read));
+    ok(L.tables > 40 && L.fitted > 5, `the laptop's tables were read, and some needed fitting (${L.tables}, ${L.fitted})`);
+    for (const [name, r] of [['1280 px', L], ['1440 px', D]]) { eq(r.wide, [], `${name}: every table fits its card`); eq(r.cut, [], `${name}: no figure is cut`); eq(r.head, [], `${name}: a heading stands over its words`); }
+    eq(P.fitted, 0, 'a phone has cards, nothing to fit'); eq(P.cut, [], 'a phone: no figure is cut');
+
+    // Convention's last column holds a control: all of it is inside the card
+    await laptop.evaluate(() => gotoView('convention')); await settle(laptop);
+    const box = await laptop.evaluate(() => { const c = document.querySelector('#convPolTable .convExcl').getBoundingClientRect(), k = document.querySelector('#convPolTable').closest('.tablecard').getBoundingClientRect(); return { right: c.right, card: k.right }; });
+    ok(box.right <= box.card, `the Exclude box is on the card: ${JSON.stringify(box)}`);
+
+    // a table too wide for its card: words give way, figures don't, and the text is all still there; with room again it's as it was
+    const T = async (words, w) => { await laptop.evaluate(([words, w]) => { gotoView('convention'); const t = document.querySelector('#convFamTable'), k = t.closest('.tablecard'); k.style.width = w; k.style.boxSizing = 'border-box';
+      t.innerHTML = '<thead><tr><th>Client</th><th>Product</th><th>Notes</th><th>Premium</th></tr></thead><tbody>' + '<tr><td>DEMO, ANA</td><td>' + words + '</td><td>short note</td><td>$123,456.78</td></tr>'.repeat(3) + '</tbody>'; }, [words, w]); await settle(laptop);
+      return laptop.evaluate(() => { const t = document.querySelector('#convFamTable'), k = t.closest('.tablecard'), c = [...t.tBodies[0].rows[0].cells]; return { over: k.scrollWidth - k.clientWidth, cut: c.map(x => x.scrollWidth > x.clientWidth + 1), said: c[1].textContent, fit: t.classList.contains('fit'), left: c.map(x => getComputedStyle(x).textAlign === 'left') }; }); };
+    const long = 'A PRODUCT NAME THAT GOES ON AND ON FOR THE LENGTH OF TWO', a = await T(long, '460px');
+    ok(a.over <= 1 && a.fit, `it fits: ${JSON.stringify(a)}`); eq(a.cut, [false, true, false, false], 'only the long words are cut'); eq(a.said, long, 'and all of them are still in the cell'); eq(a.left, [true, true, true, a.left[3]], 'words at the left');
+    const b = await T('SHORT', '460px'); ok(b.over <= 1 && !b.cut.some(Boolean), `shorter words: nothing is cut any more: ${JSON.stringify(b)}`);
+    const c = await T(long, ''); eq([c.fit, c.cut.some(Boolean)], [false, false], 'a wider card: the whole text again');
+  } finally { await browser.close(); }
+  console.log(`fittables: ${n} checks passed`); process.exit(0);
+})().catch(e => { console.error(e.message || e); process.exit(1); });

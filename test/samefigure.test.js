@@ -86,6 +86,22 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     c = await cmpOn('year', S4.filter(x => x.date < '2026-06-01')); ok(/— needs two full years to compare/.test(c) && c.includes('$10,600 per full year'), c);
     c = await cmpOn('month', S4.filter(x => x.date > '2026-10-31')); ok(c.includes("Nov '26 $1,200 → Dec '26 $1,500"), c);
 
+    // Convention: points are counted, not dollars; Medicare Advantage is the gold bar the note speaks of; each graph names whose production it is;
+    // the checklist says what the list below it shows; a long list comes a page at a time and nothing is lost
+    const V = data.convention, cv = await p.evaluate(() => { gotoView('convention'); const f = charts.convFam, C = f.data.datasets[0], x = f.options.scales.x.ticks.callback;
+      return { bars: f.data.labels.map((l, i) => [l, C.data[i], C.backgroundColor[i]]), tick: x.call({}, 20000), said: [charts.convPersonal, charts.convDownline].map(c => c.data.datasets[0].label), check: document.querySelector('#convChecklist').innerText }; });
+    eq(cv.bars.map(b => b[1]), V.by_family.map(f => f.points), 'the bars are the points'); eq(cv.tick, '20,000', 'points on the axis, no dollar sign');
+    ok(V.by_family.some(f => f.ma) && V.by_family.some(f => !f.ma) && cv.bars.every((b, i) => (b[2] === '#c0872f') === !!V.by_family[i].ma), `only Medicare Advantage is gold: ${JSON.stringify(cv.bars)}`);
+    eq(cv.said, ['Your production', 'You and your downline'], 'whose production each graph shows');
+    const repl = V.policies.filter(x => x.auto_replacement && x.excluded).length; ok(repl > 1 && cv.check.includes(`${repl} replacements are already left out`), cv.check);
+    const paged = await p.evaluate(() => { const rows = () => document.querySelectorAll('#convPolTable tbody tr').length, bar = () => document.getElementById('convMoreBar').innerText, out = [];
+      convLimit = 10; renderConvention(); out.push(rows(), /Showing 10 of/.test(bar())); tableAll('conv'); out.push(rows(), /more/.test(bar())); convLimit = TABLE_PAGE; renderConvention(); return out; });
+    eq(paged, [10, true, V.policies.length, false], 'the list of policies a page at a time, then all of it');
+
+    // Downline: the agent whose name is on the statements is never their own downline, even listed as the writer at 100
+    const own = buildSummary(demo.recs.map(r => ({ ...r, holder: 'Demo Agent', items: r.items.map(i => (i.agents && i.agents.length ? i : { ...i, agents: [{ name: 'DEMO AGENT', level: 100 }] })) })), {}).downline;
+    eq(own.agents.map(a => a.name), ['Riley Demo'], 'your downline is Riley, not you');
+
     // Statements that print no year-to-date total: nothing to compare, so no made-up gap the size of the year
     ok(data.audit.reconciliation.every(r => !r.printed_latest && !r.printed_ytd), 'the made-up statements print none');
     const audit = await p.evaluate(() => { gotoView('audit'); document.querySelector('#audReconTable tbody tr').click(); return { top: document.querySelector('#audKpis').innerText, row: document.querySelector('#audReconTable tbody tr').innerText, why: document.getElementById('audReconDetail').innerText }; });

@@ -59,5 +59,6 @@ jobs:
       - run: node test/readable.test.js   # light, dark and every color theme: pale words, tiny buttons, hints that don't fit
       - run: node test/cutlines.test.js   # a line cut short is read whole by a tap or the mouse
       - run: node test/samefigure.test.js   # a figure is the same on every page that shows it
+      - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/viewsteps.test.js
       - run: node test/perf-ui.test.js   # speed with a big book (synthetic): Home and five heavy pages, generous budgets
