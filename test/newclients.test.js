@@ -77,7 +77,7 @@ const line = r => [r.name, r.status, r.step, r.start, r.about, r.by];
   eq(on('2026-12-21'), ['next', false, 'card', '2026-12-22', 'From Dec 22: before it starts'], 'the day before');
   eq(on('2026-12-22'), ['due', true, 'card', '2026-12-22', 'Call by Dec 31: before it starts'], 'due');
   log('2026-12-22', { s: 'card', o: 'vm' });
-  eq([on('2026-12-22'), on('2026-12-24')[4], on('2026-12-25')], [['tried', false, 'card', '2026-12-25', 'Try again Dec 25: before it starts'], 'Try again tomorrow: before it starts', ['due', true, 'card', '2026-12-25', 'Call by Dec 31: before it starts, 1 try so far']], 'a voicemail: again in three days');
+  eq([on('2026-12-22'), on('2026-12-24')[4], on('2026-12-25')], [['tried', false, 'card', '2026-12-25', 'Call again Dec 25: before it starts'], 'Call again tomorrow: before it starts', ['due', true, 'card', '2026-12-25', 'Call by Dec 31: before it starts, 1 try so far']], 'a voicemail: again in three days');
   log('2026-12-28', { s: 'card', o: 'na' }); eq(on('2026-12-29')[4], 'Call by Dec 31: before it starts, 2 tries so far', 'no answer: again tomorrow');
   eq([on('2027-01-05')[4], on('2027-01-06')[2]], ['Was due by Dec 31: before it starts', 'first'], 'a call nobody made gives way to the next one');
   log('2027-01-07', { s: 'first', o: 'help', n: 'Pharmacy says  not covered <b>', on: '2027-01-11' });

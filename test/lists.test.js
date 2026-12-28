@@ -78,7 +78,7 @@ act({ action: 'log', id: l1, c: id('DUNN, DI'), o: 'tx' }); eq(view('2027-01-01'
 act({ action: 'log', id: l1, c: A, o: 'ok', n: 'Quote' }, '2027-01-05'); act({ action: 'log', id: l1, c: B, o: 'no' }, '2027-01-04');
 eq(view('2027-01-05'), 'Cy call 12-29, Di call 01-02, Ann done, Bo done | 2/0/2 2', 'done with, the latest first');
 { const D = build(st, null, '2027-01-05'), w = L.work(D.lists[0], D.people, D.today), say = f => L.say(w.rows.find(r => r.p.f === f), D.today);
-  eq([say('Ann'), say('Bo'), say('Cy'), L.say(L.work(build(st).lists[0], build(st).people, TODAY).rows.find(r => r.p.f === 'Cy'), TODAY)], ['Reached Jan 5: Quote', 'Not interested Jan 4', 'No answer Dec 28, try again now', 'No answer Dec 28, try again tomorrow'], 'where each one stands, in words'); }
+  eq([say('Ann'), say('Bo'), say('Cy'), L.say(L.work(build(st).lists[0], build(st).people, TODAY).rows.find(r => r.p.f === 'Cy'), TODAY)], ['Reached Jan 5: Quote', 'Not interested Jan 4', 'No answer Dec 28, call again now', 'No answer Dec 28, call again tomorrow'], 'where each one stands, in words'); }
 { // someone worked stays when they stop fitting: a list of people not heard from doesn't empty itself
   let s = L.applyAction(null, { action: 'save', n: 'Quiet', r: { q: 12 } }, TODAY); const q = s.id; s = L.applyAction(s.state, { action: 'log', id: q, c: C, o: 'ok' }, TODAY).state;
   const D = build(s), cy = D.people.find(p => p.f === 'Cy'), w = L.work(D.lists[0], D.people, TODAY);

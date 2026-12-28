@@ -355,7 +355,7 @@ function say(r, today) {
   if (r.status === 'aside') return 'No check-in calls for this one';
   if (r.status === 'help') return r.call ? `Needs help${r.note ? ': ' + r.note : ''}` : `Needs help, look again ${short(r.due)}${r.note ? ': ' + r.note : ''}`;
   if (r.status === 'due') return r.late ? `Was due by ${short(r.by)}: ${what}` : `Call by ${short(r.by)}: ${what}${r.tries ? `, ${plural(r.tries, 'try', 'tries')} so far` : ''}`;
-  if (r.status === 'tried') return `Try again ${days(today, r.due) === 1 ? 'tomorrow' : short(r.due)}: ${what}`;
+  if (r.status === 'tried') return `Call again ${days(today, r.due) === 1 ? 'tomorrow' : short(r.due)}: ${what}`;
   if (r.status === 'next') return `From ${short(r.due)}: ${what}`;
   return `No more calls planned. Three months are up ${short(r.end)}`;
 }

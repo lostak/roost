@@ -306,7 +306,7 @@ function buildLapses(state, pols, opts) {
     if (status === 'saved') next = `Saved ${short(cur.d)}${cur.n ? ` (${cur.n})` : ''}.`;
     else if (status === 'gone') next = `Gone${cur.r ? `: ${GONE[cur.r].toLowerCase()}` : ''} (${short(cur.d)}).`;
     else if (status === 'call') next = on < today ? `The save call was due ${short(on)}.` : on === today ? 'Save call today.' : `Save call ${short(on)}.`;
-    else if (status === 'tried') next = `No answer ${attempts === 1 ? 'once' : attempts + ' times'}, last ${short(cur.d)}. ` + (attempts >= 3 ? 'Try a letter, or the family.' : due_now ? 'Try again now.' : `Try again from ${short(on)}.`);
+    else if (status === 'tried') next = `No answer ${attempts === 1 ? 'once' : attempts + ' times'}, last ${short(cur.d)}. ` + (attempts >= 3 ? 'Try a letter, or the family.' : due_now ? 'Call again now.' : `Call again from ${short(on)}.`);
     else next = reason === 'together' ? 'Call the family first.' : p.loss_type === 'chargeback' ? 'Call to find out what happened.' : 'Call to save it or write a new plan.';
     out.lapses.push({ id, client: p.client, policy: p.policy || '', carrier: p.carrier || '', product: p.product || '', family: p.family || '',
       kind: p.loss_type, written: writtenOn(p), ended: when, months_paid: p.residualPayments || 0, reason, reason_label: REASONS[reason].label, reason_tag: REASONS[reason].tag,
@@ -352,7 +352,7 @@ function saveFollowups(R, fu, today) {
     if (!x.due_now || (x.status !== 'call' && x.status !== 'tried')) continue;
     const sub = x.status === 'call' ? 'call' : 'retry';
     const why = sub === 'call' ? `Save call booked for ${short(x.on)}: ${x.reason_label.toLowerCase()}, ${x.kind === 'chargeback' ? 'charged back' : 'last paid'} ${short(x.ended)}.${x.last && x.last.note ? ` (${x.last.note})` : ''}`
-      : `No answer to the save call ${x.attempts === 1 ? 'once' : x.attempts + ' times'}, last ${short(x.last.d)}.${x.attempts >= 3 ? ' Try a letter, or the family.' : ' Try again.'}`;
+      : `No answer to the save call ${x.attempts === 1 ? 'once' : x.attempts + ' times'}, last ${short(x.last.d)}.${x.attempts >= 3 ? ' Try a letter, or the family.' : ' Call again.'}`;
     items.push({ kind: 'save', lid: x.id, id: hash12(`save|${sub}|${x.id}|${x.on}`), client: x.client, policy: x.policy, carrier: x.carrier,
       product: x.product, family: x.family, amount: x.residual_year || x.clawed || null, save: sub, date: x.on, due: x.on, why });
   }

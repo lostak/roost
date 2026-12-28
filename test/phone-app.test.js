@@ -136,6 +136,12 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     await phone.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('review'); }); await phone.locator('#saList [data-sa=back]').first().tap(); await phone.waitForFunction(n => DATA.statement_count === n, st0.n, { timeout: 8000 });
     assert.deepStrictEqual(await st(), st0, 'and put back'); n++;
 
+    // a save shows on its button at once, before the phone starts on its numbers, and lets go after (the SAVING block)
+    const press = await phone.evaluate(async () => { gotoView('newclients'); const x = ncData().people.find(r => r.status !== 'aside' && r.step); ncOpen(x.id); const b = document.querySelector('#ncBg [data-o=na]'), seen = []; let drawn = 0;
+      new MutationObserver(() => { seen.push(b.classList.contains('saving')); if (seen.length === 1) requestAnimationFrame(() => { drawn = document.body.contains(b) ? 1 : -1; }); }).observe(b, { attributes: true, attributeFilter: ['class'] });
+      b.click(); const at = b.classList.contains('saving'); for (let i = 0; i < 200 && document.getElementById('ncBg'); i++) await new Promise(r => setTimeout(r, 25)); await new Promise(r => setTimeout(r, 200)); return [at, drawn, document.querySelectorAll('.saving').length]; });
+    eq(press, [true, 1, 0], 'a press on No answer: shown at once, drawn before the work, gone after');
+
     // the AI page says where the summary is, and never asks a phone for a key, a config file or a restart
     const ai = await phone.evaluate(async () => { gotoView('insights'); await aiSummarize(); document.querySelector('#aiAskInput').value = 'How am I doing?'; await aiAsk();
       return ['#aiSetup', '#aiSummary', '#aiChat'].map(q => document.querySelector(q).textContent.replace(/\s+/g, ' ').trim()); });
