@@ -3580,7 +3580,7 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
     <div class="cmdk-hint" data-touch="Tap a result to open it, or Cancel to close."><span><kbd>&#8593;</kbd><kbd>&#8595;</kbd> navigate</span><span><kbd>&#8629;</kbd> open</span><span><kbd>esc</kbd> close</span><span><kbd>/</kbd> search this page</span></div>
   </div>
 </div>
-<div class="appbar">
+<div class="appbar" role="banner">
   <button class="btn ghost" id="navToggle" onclick="toggleNav()" aria-label="Menu" title="Menu">&#9776;</button>
   <h1 class="brand">
     <svg class="mark" viewBox="-5 -8 86 102" width="26" height="31" aria-hidden="true">
@@ -10134,7 +10134,7 @@ function renderConvention(){
     +'<tbody>'+(V.policies||[]).slice(0,convLimit).map(p=>`<tr${p.excluded?' class="conv-excl"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${esc(p.client)||'&mdash;'}</td>
       <td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-wide mc-last" data-label="Product">${esc(p.product||'')}</td><td data-label="Line">${esc(p.family)}</td>
       <td class="mc-c" data-label="Premium">${fmt(p.premium)}</td><td class="mc-r" data-label="Annualized">${fmt(p.annualized)}</td><td class="mc-r mc-2" data-label="Points">${p.excluded?'<span class="conv-x">excluded</span>':p.self_share===0?'<span class="hint" title="Your downline wrote it: it counts toward the combined total, not your own">downline</span>':`<b>${num0(p.points)}</b>`}</td>
-      <td class="mc-r mc-last" data-label="Exclude" style="text-align:center;white-space:nowrap">${p.auto_replacement?'<span class="hint" title="Same client already had an earlier policy in this family" style="color:var(--gold)">repl&nbsp;</span>':''}<input type="checkbox" class="convExcl" data-policy="${encodeURIComponent(p.policy||'')}" data-auto="${p.auto_replacement?1:0}"${p.excluded?' checked':''} title="Exclude (1035 replacement, family member, or ineligible)"></td></tr>`).join('')+'</tbody>';
+      <td class="mc-r mc-last" data-label="Exclude" style="text-align:center;white-space:nowrap">${p.auto_replacement?'<span class="hint" title="Same client already had an earlier policy in this family" style="color:var(--gold)">repl&nbsp;</span>':''}<input type="checkbox" class="convExcl" data-policy="${encodeURIComponent(p.policy||'')}" data-auto="${p.auto_replacement?1:0}"${p.excluded?' checked':''} aria-label="Exclude ${esc([p.client,p.policy].filter(Boolean).join(', '))} from the count" title="Exclude (1035 replacement, family member, or ineligible)"></td></tr>`).join('')+'</tbody>';
   $('#convMoreBar').innerHTML=moreBarHtml('conv',Math.min(convLimit,(V.policies||[]).length),(V.policies||[]).length);
 }
 
@@ -10651,7 +10651,7 @@ function renderMonthSummary(key){
     ['Year to date',fmt(Y.net),`net paid, ${monYtdLabel(m)}`,''],
   ].map(k=>`<div class="card kpi${k[3]}"><div class="label">${k[0]}</div><div class="val${k[1].length>10?' val-big':''}">${k[1]}</div><div class="sub">${k[2]}</div></div>`).join('');
   const parts=monParts(m), c=v=>`<td class="num${v<-0.004?' neg':''}">${fmt(v)}</td>`;
-  $('#monSumTable').innerHTML=`<thead><tr><th></th><th class="num">${esc(m.label)}</th><th class="num">Year to date</th></tr></thead><tbody>`
+  $('#monSumTable').innerHTML=`<thead><tr><th><span class="sr-only">Kind of pay</span></th><th class="num">${esc(m.label)}</th><th class="num">Year to date</th></tr></thead><tbody>`
     +parts.map(([k,l])=>`<tr><td>${esc(l)}</td>${c(T[k])}${c(Y[k])}</tr>`).join('')
     +`<tr class="tot"><td>Net paid</td>${c(T.net)}${c(Y.net)}</tr></tbody>`;
   // Columns with money in them this month (Bonuses only when there were any). On a phone each row is a card
