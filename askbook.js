@@ -102,6 +102,7 @@
     ['depend', /\b(?:too )?(?:depend(?:ent|ing|s)?|reliant|rely(?:ing)?|concentrated)(?: too (?:much|heavily))?(?: (?:on|in|with)(?: just| only)? (?:one|1|a single|any one)(?: carrier| company)?)?(?= )/],
     ['oldest', /\b(?:oldest|longest[- ]standing|been (?:with|a client of) (?:me|us) (?:the )?longest)\b/],
     ['refer', /\b(?:referr(?:als?|ed|ers?|ing)|refers?)\b/],
+    ['n1099', /\b1099(?: ?necs?| forms?|s)?\b/],
     // questions about one page: the goal, taxes, the trip, the seasons, what changed, what is due (answered by onePage)
     ['reach', /\bhow (?:close|far|near)\b|\b(?:reach|hit|meet|make|short of)(?= (?:my |the |our )?goals?\b)|\bto go\b|\b(?:qualif(?:y|ied|ying))\b/],
     ['goal', /\b(?:goals?|targets?)\b/],
@@ -121,7 +122,7 @@
     ['profit', /\bprofits?\b|\bafter (?:my |all |all my )?(?:expenses|costs)\b/],
     ['team', /\b(?:downline|overrides?|agents?)\b/],
     ['ready', /\b(?:ahip|certif(?:y|ied|ications?)|licen[sc](?:es?|ed|ing)|e and o)\b/], ['expire', /\bexpir(?:e|es|ed|ing)\b/],
-    ['gone', /\bmissing (?:any |some )?statements?\b|\bstatements? (?:is |are |am i )?missing\b/],
+    ['gone', /\bmissing (?:any |some )?(?:statements?|1099s?)\b|\bstatements? (?:is |are |am i )?missing\b/],
     ['part', /\bhow much of my\b/],
     ['lapse', /\b(?:stopped|quit) paying\b/],
     // the agent's own work: costs and drives, prospects, appointments (a client called Miles is still a name: ask())
@@ -357,10 +358,11 @@
     const families = [], famNames = [];
     for (const [key, name, re] of FAMILIES) { const m = re.exec(s); if (m) { families.push(key); famNames.push(name); takeOut(m); } }
 
+    if (/ 1099(?:s| |necs?)/.test(s)) s = s.replace(/ (?:missing|match(?:es|ed)?|says?|correct|right|wrong|agree|enter(?:ed)?|left|arriv(?:e|ed)|waiting (?:on|for))(?= )/g, ' ');   // said of a 1099: read off the whole question below
     // 3. dates, then what is being asked
     const q0 = s, has = new Set();
     // "turning 65", "how am i doing" and the like before the dates, so "is 65" or "new to medicare" isn't read as anything else
-    for (const [k, re] of CONCEPTS.slice(0, 9)) { let m; while ((m = re.exec(s))) { has.add(k); takeOut(m); } }
+    for (const [k, re] of CONCEPTS.slice(0, 10)) { let m; while ((m = re.exec(s))) { has.add(k); takeOut(m); } }
     const P = periods(s.replace(/\s+/g, ' '), C); s = P.rest;
     if (P.list.length === 2 && P.list[0].unit === 'month' && P.list[0].from === P.list[1].from && / (?:last|this) /.test(full)) P.list[1] = withYear(P.list[1], +P.list[1].from.slice(0, 4) - 1);   // the same month twice: the year before
     if (!P.list.length && !families.length) { const m = /\bmedicare\b/.exec(s); if (m && !/new to medicare/.test(full)) { families.push(...MEDICARE); famNames.push('Medicare'); takeOut(m); } }
@@ -381,7 +383,7 @@
 
     const asks = /^ (?:how|what|when|who|whom|whose|which|did|do|does|has|have|is|are|am|will|can|show|tell|list|give|compare|where)\b/.test(full) || /\?\s*$/.test(String(text));
     const f = { carriers, families, carrierName: carriers.join(' and '), familyName: famNames.join(' and ') };
-    const Q = { C, D, has, f, P: P.list, who, several, asks, text: full, today, now: (opt && opt.now) || null, tax: (opt && opt.tax) || null, headline: (opt && opt.headline) || null, q0 };
+    const Q = { C, D, has, f, P: P.list, who, several, asks, text: full, today, now: (opt && opt.now) || null, tax: (opt && opt.tax) || null, forms: (opt && opt.forms) || null, headline: (opt && opt.headline) || null, q0 };
     const r = answer(Q); if (!r) return unsure([], full);
     // a question in few words ("aetna residuals june") counts as one too, when it names a carrier, product, client or date
     r.asks = asks || (P.list.length > 0 && has.size > 0) || ((carriers.length > 0 || families.length > 0) && (has.has('residual') || has.has('cb') || has.has('adv') || has.has('many')));
@@ -775,6 +777,17 @@
       const l = T.clients.filter(c => (c.last_touch || c.since || '') <= since).sort((a, b) => ((a.last_touch || a.since || '') < (b.last_touch || b.since || '') ? -1 : 1));
       return done({ kind: 'quiet', value: l.length, head: count(l.length, 'client'), line: `Not heard from you in ${said}`, rows: l.slice(0, 8).map(c => ({ l: c.name, v: c.last_touch ? 'last ' + long(c.last_touch) : 'nothing logged', client: c.client })), note: `Of ${count(T.clients.length, 'client')}, by what is logged on Keep in touch and in Call mode.`, view: 'touch' });
     }
+    // the carriers' 1099s against the statements, as Year-End has them
+    if (h('n1099')) {
+      use('n1099', 'who', 'which', 'what', 'carrier', 'much', 'many', 'pay', 'late', 'gone', 'without', 'have', 'last', 'year', 'when', 'need', 'expect', 'project', 'tax'); if (Q.P.length > 1 || Q.P.length && Q.P[0].unit !== 'year' || f.families.length) return null;
+      const K = Q.forms && Q.forms(Q.P.length ? Q.P[0].year : null); if (!K) return null;
+      const l = K.rows.filter(x => !f.carriers.length || f.carriers.some(c => c.toUpperCase() === String(x.label).toUpperCase())), left = l.filter(x => x.status === 'none'), off = l.filter(x => x.status === 'off'), base = { view: 'yearend', note: `Carriers send them by January 31, or the Monday after. Type or photograph each one on Year-End.` }, amt = x => ({ l: x.label, v: money(x.statements) }); if (!l.length) return null;
+      if (/ (?:match(?:es|ed)?|right|correct|wrong|agree) /.test(text)) return done({ ...base, kind: 'forms', value: off.length, head: off.length ? `${count(off.length, '1099')} to look at` : left.length === l.length ? 'None entered yet' : 'Yes', line: `${l.length - left.length} of ${l.length} entered for ${K.year}`, rows: off.slice(0, 8).map(x => ({ l: x.label, v: `${x.diff > 0 ? '+' : ''}${money(x.diff)}` })) }, { period: true, carrier: true });
+      if (h('late') || h('gone') || h('without') || / (?:missing|left|waiting|enter(?:ed)?|(?:get|got|have) all) /.test(text)) return done({ ...base, kind: 'forms', value: left.length, head: left.length ? count(left.length, '1099') : 'None', line: left.length ? `Not entered yet for ${K.year}, of ${l.length}. By your statements they should say:` : `Every 1099 for ${K.year} is entered`, rows: left.slice(0, 8).map(amt) }, { period: true, carrier: true });
+      if (h('when')) { const e = mk(K.year + 1, 1, 31), wd = new Date(ms(e)).getUTCDay(), by = addDays(e, wd === 6 ? 2 : wd === 0 ? 1 : 0); return done({ ...base, kind: 'forms', value: by, head: 'By ' + long(by), line: `Carriers have to send your 1099s for ${K.year} by then`, rows: left.slice(0, 8).map(amt), note: 'Type or photograph each one on Year-End.' }, { period: true, carrier: true }); }
+      if (h('many')) return done({ ...base, kind: 'forms', value: l.length, head: count(l.length, 'carrier'), line: `Paid you in ${K.year}. By your statements their 1099s should say:`, rows: l.slice(0, 8).map(amt) }, { period: true, carrier: true });
+      const v = round2(sum(l, x => x.statements)); return done({ ...base, kind: 'forms', value: v, head: money(v), line: `What ${f.carriers.length ? f.carrierName + '’s 1099' : 'your 1099s'} for ${K.year} should ${f.carriers.length ? 'say' : 'add up to'}, by your statements`, rows: f.carriers.length ? [] : l.slice(0, 8).map(amt) }, { period: true, carrier: true });
+    }
     // applications: the ones not paid yet, and how many of them were
     if (h('write') && !h('residual') && !h('cb') && !h('much') && (h('late') || h('season') && h('many') && h('pay'))) {
       use('write', 'late', 'pay', 'many', 'who', 'client', 'policy', 'season', 'have', 'last'); const X = D.apps; if (!X || Q.P.length > 1 || h('season') && Q.P.length || / oep /.test(text)) return null;
@@ -1112,7 +1125,7 @@
     + 'write wrote written sold sales enrolled lapsed lapse left lost dropped cancelled canceled active worth value track projected projection forecast expected follow birthday birthdays phone number risk retention persistency '
     + 'turning medicare advantage supplement supplements dental vision hospital annuity annuities life insurance first second third fourth should could would there their where these those about still people product products total most least each every latest newest recent '
     + 'prospect prospects appointment appointments mileage miles spend spent spending expense expenses source sources deduct deductible marketing '
-    + 'started start other doing going things money after change changes changed charge charges come calls march along being never under until while right which white words whole').split(' ').concat([...STOP]));
+    + 'started start other doing going things money after change changes changed charge charges come calls march along being never under until while right which white words whole match matches').split(' ').concat([...STOP]));
 
   return { ask, examples, norm, periods: (t, today, last) => periods(norm(t), { today, last: last || today }).list };
 });
