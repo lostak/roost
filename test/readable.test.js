@@ -72,7 +72,7 @@ function look(what) {
       const ctx = await browser.newContext({ viewport: { width, height }, timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(A.cookieFor());
       const p = await ctx.newPage(); await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
       await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(data) }));
-      await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
+      await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count && !_viewQ.length);   // every page is drawn, those behind the first one too
       // colors as they end up, not halfway through a change; no moving light behind the page
       await p.evaluate(() => { const s = new CSSStyleSheet(); s.replaceSync('*,*::before,*::after{transition:none!important;animation:none!important}#aurora{display:none!important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; });
       return p;

@@ -13724,7 +13724,7 @@ function refHomeRow(c){
   const done=(act,ids,label,aria)=>`<button class="btn ghost rh-done" type="button" data-rh="${act}" data-ids="${ids.join(',')}" aria-label="${aria}">${label}</button>`;
   let who='', what='', act='';
   if(c.kind==='thank'){ who=`${tag('Thank','thank')}<span class="rh-who">${refBy(c.by)}</span>`;
-    act=done('thanked',(c.referred||[]).map(x=>x.id),'Thanked',`Mark the thank-you to ${c.by.is_client?titleize(c.by.name):esc(c.by.name)} done`);
+    act=done('thanked',(c.referred||[]).map(x=>x.id),'Thanked',`Thanked ${c.by.is_client?titleize(c.by.name):esc(c.by.name)} for the referral`);
     const r=c.referred||[], sent=r.slice(0,2).map(x=>refCli(x.client)).join(' and ')+(r.length>2?` and ${r.length-2} more`:'');
     what=`Sent you ${sent}${r.length===1&&r[0].first?` (first policy ${fmtDate(r[0].first)})`:''}${c.net>0?` &middot; ${fmt0(c.net)} so far`:''}`; }
   else if(c.kind==='gap'){ who=`${tag('Cover','gap')}<span class="rh-who">${refCli(c.client)}</span>`;
@@ -18482,7 +18482,7 @@ function npTap(v){
 // block. Runs after the pages' own beforeprint steps. The same in Roost and HiStak (test/paper.test.js, the parity golden).
 const PAP_MORE='.chk-more,.ref-more,[data-act="more"],[data-nc="more"],[data-ls="more"],[data-so="more"]', PAP_ROWS=300;
 let _papDark=false;
-function papCharts(v){ v.querySelectorAll('canvas').forEach(c=>{ const ch=window.Chart&&Chart.getChart&&Chart.getChart(c); if(ch){ ch.stop(); ch.update('none'); } }); }
+function papCharts(v){ v.querySelectorAll('canvas').forEach(c=>{ const ch=window.Chart&&Chart.getChart&&Chart.getChart(c); if(ch){ ch.stop(); ch.resize(); ch.update('none'); } }); }   // resize: a page printed the moment it opens has no sizes yet
 function papTheme(v,dark){
   document.body.classList.toggle('dark',dark); themeColors();
   if(v&&v.querySelector('canvas')&&DATA.statement_count) VIEW_STEPS.filter(s=>s[0]===v.id.slice(5)).forEach(viewStep);
