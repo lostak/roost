@@ -20,9 +20,11 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
     return { p, errors, width };
   };
+  // a chart gets its size when the browser draws, in one frame, and is drawn in the next: on a busy computer that is later than any fixed wait
+  const frames = p => p.evaluate(async () => { for (let k = 0; k < 4; k++) await new Promise(r => requestAnimationFrame(() => setTimeout(r))); });
   const paper = async (o, on) => {   // what a browser does around its Print window
-    if (on) { await o.p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); await o.p.emulateMedia({ media: 'print' }); await o.p.setViewportSize({ width: PAPER, height: 1000 }); await o.p.waitForTimeout(60); }
-    else { await o.p.emulateMedia({ media: 'screen' }); await o.p.setViewportSize({ width: o.width, height: 900 }); await o.p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await o.p.waitForTimeout(30); }
+    if (on) { await o.p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); await o.p.emulateMedia({ media: 'print' }); await o.p.setViewportSize({ width: PAPER, height: 1000 }); await frames(o.p); }
+    else { await o.p.emulateMedia({ media: 'screen' }); await o.p.setViewportSize({ width: o.width, height: 900 }); await o.p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); await frames(o.p); }
   };
   const read = p => p.evaluate(W => {
     const V = document.querySelector('.view.active'), out = { off: [], cut: [], blank: [], tint: [], lead: [], words: 0, rows: V.querySelectorAll('tbody tr').length, dark: document.body.classList.contains('dark'), charts: 0 };
@@ -44,19 +46,21 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
   }, PAPER);
   try {
     for (const o of await Promise.all([open(1280, true), open(390, false)])) {
-      const { p, width } = o, at = `from ${width} px`, bad = { off: [], cut: [], blank: [], tint: [], lead: [], dark: [], left: [] }; let words = 0, charts = 0;
+      const { p, width } = o, at = `from ${width} px`, bad = { off: [], cut: [], blank: [], tint: [], lead: [], dark: [], left: [], soon: [] }; let words = 0, charts = 0;
       const views = await p.evaluate(() => [...document.querySelectorAll('section.view')].map(s => s.id.slice(5)));
       for (const v of views) {
-        await p.evaluate(x => { gotoView(x); }, v); await p.waitForTimeout(30); await paper(o, true); const r = await read(p);
+        // opened and printed at once, before the browser has drawn the page: its charts are drawn all the same
+        const soon = await p.evaluate(x => { gotoView(x); window.dispatchEvent(new Event('beforeprint')); const none = [...document.querySelectorAll('.view.active canvas')].filter(c => Chart.getChart(c) && c.closest('.card').checkVisibility() && !(c.width > 50 && c.offsetWidth > 50)).map(c => c.id); window.dispatchEvent(new Event('afterprint')); return none; }, v); if (soon.length) bad.soon.push(`${v}: ${soon.join(', ')}`);
+        await frames(p); await paper(o, true); const r = await read(p);
         for (const k of ['off', 'cut', 'blank', 'tint', 'lead']) if (r[k].length) bad[k].push(`${v}: ${r[k].slice(0, 3).join(' | ')}`);
         if (r.dark) bad.dark.push(v); words += r.words; charts += r.charts;
         await paper(o, false); const left = await p.evaluate(() => document.querySelectorAll('.pap-wrap,.pap-grow,.pap-whole,[data-pap]').length + (document.body.classList.contains('dark') ? 1e6 : 0)); if (left !== (width === 1280 ? 1e6 : 0)) bad.left.push(v);
       }
       ok(views.length > 40 && words > 5000 && charts > 30, `${at}: every page was printed (${views.length} pages, ${words} pieces of text, ${charts} charts)`);
-      eq(bad.off, [], `${at}: nothing runs off the paper`); eq(bad.cut, [], `${at}: no line is cut short`); eq(bad.blank, [], `${at}: every chart is drawn, in its own shape`);
+      eq(bad.soon, [], `${at}: a page printed the moment it opens has its charts`); eq(bad.off, [], `${at}: nothing runs off the paper`); eq(bad.cut, [], `${at}: no line is cut short`); eq(bad.blank, [], `${at}: every chart is drawn, in its own shape`);
       eq(bad.tint, [], `${at}: charts are in the light theme's colors`); eq(bad.dark, [], `${at}: paper is light`); eq(bad.lead, [], `${at}: the line under the title doesn't start with a dot`);
       eq(bad.left, [], `${at}: the screen is as it was afterwards`);
-      const seen = async (v, sel) => { await p.evaluate(x => gotoView(x), v); await p.waitForTimeout(60); await paper(o, true); const r = await p.evaluate(q => [...document.querySelectorAll('.view.active ' + q)].filter(e => e.checkVisibility()).map(e => (e.value !== undefined && e.value !== 0 ? String(e.value) : e.textContent).trim()), sel); return r; };
+      const seen = async (v, sel) => { await p.evaluate(x => gotoView(x), v); await frames(p); await paper(o, true); const r = await p.evaluate(q => [...document.querySelectorAll('.view.active ' + q)].filter(e => e.checkVisibility()).map(e => (e.value !== undefined && e.value !== 0 ? String(e.value) : e.textContent).trim()), sel); return r; };
       const people = await seen('newclients', '.nc-main b'), due = await p.evaluate(() => ncRows().map(r => r.name)); ok(due.length > 5, `${at}: there are new clients to call`); eq(people, due, `${at}: New clients names everyone to call`); await paper(o, false);
       const lists = await seen('lists', '.ls-start b'); ok(lists.length > 3 && lists.every(Boolean), `${at}: Call lists prints the lists`); await paper(o, false);
       const plan = await seen('plan', '#plLines .numbox'), want = await p.evaluate(() => [...document.querySelectorAll('#plLines .numbox')].map(e => e.value)); eq(plan, want, `${at}: the Income planner prints the policies a month`); ok(plan.length > 4, `${at}: for every line`); await paper(o, false);

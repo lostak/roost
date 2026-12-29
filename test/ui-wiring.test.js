@@ -987,7 +987,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/No hospital or life with you; EXAMPLE, DAVID has them &middot; usually \$820 up front/.test(h), 'a household gap says what it usually pays');
   ok(h.includes('6 referrals to thank &middot; 4 household members to cover &middot; 60 clients worth asking'), 'how many of each');
   ok(!/undefined|NaN|\sstyle=|\sonclick=/.test(h), 'no blanks, no inline styles or handlers');
-  ok(h.includes('<button class="btn ghost rh-done" type="button" data-rh="thanked" data-ids="b,c" aria-label="Mark the thank-you to FICTION, NOAH done">Thanked</button>')
+  ok(h.includes('<button class="btn ghost rh-done" type="button" data-rh="thanked" data-ids="b,c" aria-label="Thanked FICTION, NOAH for the referral">Thanked</button>')
     && h.includes('data-rh="asked" data-ids="e" aria-label="Asked TESTER, OLIVE for a referral">Asked</button>') && (h.match(/rh-done/g) || []).length === 2,
     'Thanked (everyone the referrer sent) and Asked right on Home; a household gap has no button');
   ok(/async function refHomeDone\(action,ids\)\{\n  ids=\(ids\|\|\[\]\)\.filter\(id=>\/\^\[a-f0-9\]\{12\}\$\/\.test\(id\)\)/.test(src) && /closest\('button\.rh-done'\);\n\s*if\(d\)\{ d\.disabled=true; refHomeDone\(d\.dataset\.rh,/.test(src),
