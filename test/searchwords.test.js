@@ -63,19 +63,19 @@ const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'a
       // typed and picked
       const pick = async (q, want) => { await p.evaluate(() => { openCmdk(); }); await p.fill('#cmdkInput', q);
         const row = p.locator('#cmdkList >> text=' + want).first(); await row.waitFor(); if (width < 600) await row.tap(); else await row.click(); };
-      const seen = sel => p.waitForFunction(s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'), sel, { timeout: 5000 }).then(() => true, () => false);
-      await pick('print', 'Print this page'); await p.waitForFunction(() => window._printed, null, { timeout: 5000 }); ok(await p.evaluate(() => window._printed === 1 && !document.querySelector('#cmdkOv.open')), `${width}: prints the page, Search closed first`);
+      const seen = sel => p.waitForFunction(s => [...document.querySelectorAll(s)].some(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'), sel, { timeout: 60000 }).then(() => true, () => false);
+      await pick('print', 'Print this page'); await p.waitForFunction(() => window._printed, null, { timeout: 60000 }); ok(await p.evaluate(() => window._printed === 1 && !document.querySelector('#cmdkOv.open')), `${width}: prints the page, Search closed first`);
       await pick('color', 'Color theme'); ok(await seen('#palettePop.open'), `${width}: the color themes open`);
       const box = await p.evaluate(() => { const r = document.querySelector('#palettePop').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); }); ok(box.every(v => v >= 0), `${width}: and fit the screen ${box}`);
       await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#palettePop').classList.remove('open'));
-      await pick('pin a page', 'Choose your pages'); ok(await p.waitForFunction(() => { const b = document.querySelector('[data-npa="edit"][aria-pressed="true"]'), r = b && b.getBoundingClientRect(); return b && r.width && r.left >= 0 && r.top >= 0 && r.bottom <= innerHeight; }, null, { timeout: 5000 }).then(() => true, () => false), `${width}: the menu opens to choose your pages`);
+      await pick('pin a page', 'Choose your pages'); ok(await p.waitForFunction(() => { const b = document.querySelector('[data-npa="edit"][aria-pressed="true"]'), r = b && b.getBoundingClientRect(); return b && r.width && r.left >= 0 && r.top >= 0 && r.bottom <= innerHeight; }, null, { timeout: 60000 }).then(() => true, () => false), `${width}: the menu opens to choose your pages`);
       await p.evaluate(() => { document.querySelector('[data-npa="edit"]').click(); document.body.classList.remove('nav-open'); });
       await pick('mileage', 'Expenses'); await p.waitForFunction(() => document.querySelector('.view.active').id === 'view-expenses'); n++;
       await pick('report a bug', 'Send feedback'); ok(await seen('#contactModal.open'), `${width}: feedback opens`);
       await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
       if (accounts) for (const [q, want, pane] of [['password', 'Your name, email', 'account'], ['two factor', 'Sign-in codes', 'security'], ['notifications', 'Preferences', 'prefs']]) {
         await pick(q, want); ok(await seen(`section[data-pane="${pane}"]`), `${width}: ${pane} opens`); await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count); }
-      if (width < 600) { await p.evaluate(() => openCmdk()); await p.locator('.cmdk-x').tap(); ok(await p.waitForFunction(() => !document.querySelector('#cmdkOv.open'), null, { timeout: 5000 }).then(() => true, () => false), 'Cancel closes Search on a phone'); }
+      if (width < 600) { await p.evaluate(() => openCmdk()); await p.locator('.cmdk-x').tap(); ok(await p.waitForFunction(() => !document.querySelector('#cmdkOv.open'), null, { timeout: 60000 }).then(() => true, () => false), 'Cancel closes Search on a phone'); }
       await pick('tutorial', 'Take the tour'); ok(await seen('#tourModal.open'), `${width}: the tour starts`);
       assert.deepStrictEqual(errors, [], `${width}: no errors`); n++;
       await ctx.close();

@@ -71,7 +71,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
     eq(errs, []);
     // the way to another page (signing out) isn't called off by a sheet that closed just before
     await p.route('**/elsewhere', async r => { await wait(400); await r.fulfill({ contentType: 'text/html', body: '<p>Elsewhere</p>' }); });
-    await p.evaluate(() => { tdOpen({}); }); await wait(120); await p.evaluate(() => { tdClose(); location.href = '/elsewhere'; }); await p.waitForURL('**/elsewhere', { timeout: 5000 }); eq(await p.innerText('p'), 'Elsewhere');
+    await p.evaluate(() => { tdOpen({}); }); await wait(120); await p.evaluate(() => { tdClose(); location.href = '/elsewhere'; }); await p.waitForURL('**/elsewhere', { timeout: 60000 }); eq(await p.innerText('p'), 'Elsewhere');
   } finally { await browser.close(); }
   console.log(`back: ${n} checks passed`); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

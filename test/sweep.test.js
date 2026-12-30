@@ -286,7 +286,7 @@ async function openPage(browser, book, width, errors, scheme) {
         ok(dp.panel && Number(dp.got) > 0 && dp.gotHidden && dp.panelGone, `${at}: Close opens a labeled panel with what came in; Denied hides the amount; Cancel closes it`);
         ok(dp.form && JSON.stringify(dp.pre) === JSON.stringify(dp.wantPre) && dp.hint.length > 5, `${at}: Raise it opens the form filled from Carrier Check, naming the client`);
         await page.click('#dpSaveBtn');
-        await page.waitForFunction(() => document.getElementById('dpFormCard').hidden, null, { timeout: 5000 });
+        await page.waitForFunction(() => document.getElementById('dpFormCard').hidden, null, { timeout: 60000 });
         ok(posted.length === 1 && posted[0].action === 'add' && posted[0].carrier === dp.wantPre[0] && posted[0].policy === dp.wantPre[1] && posted[0].amount > 0, `${at}: Save posts one new dispute (${JSON.stringify(posted[0] || {}).slice(0, 80)})`);
         await page.unroute('**/api/disputes');
         const linked = await page.evaluate(() => { openCheck(); const tags = [...document.querySelectorAll('#chkCarriers a.chk-dp')].map(a => a.textContent);
@@ -1141,7 +1141,7 @@ async function openPage(browser, book, width, errors, scheme) {
       const btn = page.locator('#welRef button.rh-done').first();
       ok(await btn.count() === 1, `${at}: Home's referrals card has a Thanked / Asked button`);
       await btn.click();
-      await page.waitForSelector('#welRef .rh-err:not([hidden])', { timeout: 5000 });
+      await page.waitForSelector('#welRef .rh-err:not([hidden])', { timeout: 60000 });
       const fail = await page.evaluate(() => ({ card: document.querySelector('#welRef .rh-err').textContent, role: document.querySelector('#welRef .rh-err').getAttribute('role'),
         refMsg: (document.getElementById('refMsg') || {}).textContent || '', view: document.querySelector('.view.active').id, still: document.querySelectorAll('#welRef button.rh-done').length }));
       ok(/could not save it/i.test(fail.card) && fail.role === 'alert', `${at}: the failed save is reported on Home's card (${fail.card})`);

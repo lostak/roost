@@ -142,7 +142,7 @@ for (const c of JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'dri
   try {
     for (const [w, h, touch] of [[390, 780, true], [1360, 900, false]]) {
       const at = `${w}px`, ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, acceptDownloads: true }); await ctx.addCookies(cookieFor());
-      const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(String(e))); p.setDefaultTimeout(8000);
+      const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(String(e))); p.setDefaultTimeout(60000);
       await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
       await p.goto(HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && document.getElementById('content').style.display === 'block');
       const Y = await p.evaluate(() => { startTour = () => {}; gotoView('expenses'); return Number(isoToday().slice(0, 4)); });

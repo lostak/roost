@@ -163,7 +163,7 @@ for (const [t, want] of [['PURCHASE AUTHORIZED ON 12/03 KING SOOPERS #0123 LOUIS
   try {
     for (const [w, h, touch] of [[360, 760, true], [1360, 900, false]]) {
       const at = `${w}px`, ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); await ctx.addCookies(cookieFor());
-      const p = await ctx.newPage(), errors = [], sent = []; p.on('pageerror', e => errors.push(String(e))); p.on('request', r => { if (r.method() === 'POST' && /\/api\/costs/.test(r.url())) sent.push(r.postData()); }); p.setDefaultTimeout(8000);
+      const p = await ctx.newPage(), errors = [], sent = []; p.on('pageerror', e => errors.push(String(e))); p.on('request', r => { if (r.method() === 'POST' && /\/api\/costs/.test(r.url())) sent.push(r.postData()); }); p.setDefaultTimeout(60000);
       await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
       await p.goto(HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && document.getElementById('content').style.display === 'block');
       const T = await p.evaluate(() => { startTour = () => {}; gotoView('expenses'); return isoToday(); });

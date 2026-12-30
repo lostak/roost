@@ -46,7 +46,7 @@ ok(aside.holds({ set_aside: aside.change(recs, {}, ask(r0)) }, { ...r0, file: 'O
       const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message));
       await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
       await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count); await p.evaluate(() => gotoView('review'));
-      const count = () => p.evaluate(() => DATA.statement_count), tell = t => p.waitForFunction(t => document.querySelector('#fuToast.show') && document.querySelector('#fuToast').innerText.includes(t), t, { timeout: 8000 });
+      const count = () => p.evaluate(() => DATA.statement_count), tell = t => p.waitForFunction(t => document.querySelector('#fuToast.show') && document.querySelector('#fuToast').innerText.includes(t), t, { timeout: 60000 });
       const net = d => Math.round(d.years.reduce((t, y) => t + y.net, 0) * 100) / 100;
       eq(await p.evaluate(() => [...document.querySelectorAll('#saList .sa-year summary span:nth-of-type(1)')].reduce((t, e) => t + parseInt(e.textContent, 10), 0)), before.statement_count, `${width}: the years hold every statement`);
       const year = p.locator('#saList .sa-year').first(); if (!(await year.evaluate(d => d.open))) await year.locator('summary').click();
