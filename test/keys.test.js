@@ -365,11 +365,11 @@ const go = (page, js) => page.evaluate(js => { (0, eval)(js); window.scrollTo(0,
     await page.evaluate(() => document.activeElement.blur());
     await go(page, "gotoView('overview')");
     await pressed(page, 'Control+f');
-    ok(await page.waitForFunction(() => !!document.querySelector('#cmdkOv.open') && document.activeElement.id === 'cmdkInput', null, { timeout: 3000 }).then(() => true, () => false), 'Ctrl+F on a page with no search box opens the Search palette, ready to type');
+    ok(await page.waitForFunction(() => !!document.querySelector('#cmdkOv.open') && document.activeElement.id === 'cmdkInput', null, { timeout: 60000 }).then(() => true, () => false), 'Ctrl+F on a page with no search box opens the Search palette, ready to type');
     await page.keyboard.press('Escape');
     await page.waitForTimeout(100);
     k = await pressed(page, '/');
-    ok(k.prevented && await page.waitForFunction(() => !!document.querySelector('#cmdkOv.open'), null, { timeout: 3000 }).then(() => true, () => false), '/ does the same');
+    ok(k.prevented && await page.waitForFunction(() => !!document.querySelector('#cmdkOv.open'), null, { timeout: 60000 }).then(() => true, () => false), '/ does the same');
     await page.keyboard.press('Escape');
     // ---- no shortcut while typing ----
     await go(page, "gotoView('goals')");

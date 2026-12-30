@@ -130,10 +130,10 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // a statement taken out on the phone is in no figure, stays out after a sync, and comes back (aside.js through mobile-runtime.js)
     const st = () => phone.evaluate(() => ({ n: DATA.statement_count, net: Math.round(DATA.years.reduce((t, y) => t + y.net, 0) * 100), out: DATA.review.set_aside.length, first: DATA.review.all[0] })), st0 = await st();
     await phone.evaluate(() => { gotoView('review'); const d = document.querySelector('#saList .sa-year'); if (!d.open) d.querySelector('summary').click(); }); await phone.locator('#saList [data-sa=out]').first().tap();
-    await phone.waitForFunction(n => DATA.statement_count === n - 1, st0.n, { timeout: 8000 }); const st1 = await st();
+    await phone.waitForFunction(n => DATA.statement_count === n - 1, st0.n, { timeout: 60000 }); const st1 = await st();
     ok(st1.out === 1 && st1.net === st0.net - Math.round(st0.first.net * 100), `one statement taken out on the phone: ${JSON.stringify([st0, st1])}`);
     await phone.evaluate(() => RM.sync()); ok((await st()).out === 1, 'a sync leaves it out');
-    await phone.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('review'); }); await phone.locator('#saList [data-sa=back]').first().tap(); await phone.waitForFunction(n => DATA.statement_count === n, st0.n, { timeout: 8000 });
+    await phone.evaluate(() => { RM.closeSync && RM.closeSync(); gotoView('review'); }); await phone.locator('#saList [data-sa=back]').first().tap(); await phone.waitForFunction(n => DATA.statement_count === n, st0.n, { timeout: 60000 });
     assert.deepStrictEqual(await st(), st0, 'and put back'); n++;
 
     // a save shows on its button at once, before the phone starts on its numbers, and lets go after (the SAVING block)
@@ -235,11 +235,11 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
       const had = await phone.evaluate(async () => { window.__zip = window.__saved.find(s => /\.zip$/.test(s.name)); const n = RM.recs.length, r = RM.recs[0], id = Object.keys(RM.byId).find(k => RM.byId[k] === r) || Object.keys(RM.byId)[0];
         await fetch('/api/todos', { method: 'POST', body: JSON.stringify({ action: 'add', text: 'Typed after the copy', date: '2030-01-02' }) });
         await RM.col.doc(id).delete(); openUpload(); await bbOpen(new File([Uint8Array.from(atob(window.__zip.data), c => c.charCodeAt(0))], window.__zip.name)); return n; });
-      ok(await phone.waitForFunction(n => RM.recs.length === n - 1, had, { timeout: 5000 }).then(() => true, () => false), 'one statement is gone from the phone');
+      ok(await phone.waitForFunction(n => RM.recs.length === n - 1, had, { timeout: 60000 }).then(() => true, () => false), 'one statement is gone from the phone');
       await phone.evaluate(() => { document.getElementById('bbSet').checked = true; }); await phone.locator('[data-bb=go]').tap(); await phone.waitForSelector('[data-bb=undo]');
       const said = await phone.evaluate(() => document.querySelector('#uploadResults .ur').innerText); ok(/1 statement added/.test(said) && /What you typed in is back/.test(said), 'the copy brought back on the phone: ' + said);
-      ok(await phone.waitForFunction(n => RM.recs.length === n && !JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), had, { timeout: 5000 }).then(() => true, () => false), 'it has every statement again, and what was typed is as in the copy');
-      await phone.locator('[data-bb=undo]').tap(); ok(await phone.waitForFunction(() => JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), null, { timeout: 5000 }).then(() => true, () => false), 'and Undo works there'); await phone.evaluate(() => closeUpload()); }
+      ok(await phone.waitForFunction(n => RM.recs.length === n && !JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), had, { timeout: 60000 }).then(() => true, () => false), 'it has every statement again, and what was typed is as in the copy');
+      await phone.locator('[data-bb=undo]').tap(); ok(await phone.waitForFunction(() => JSON.stringify(RM.cfg.profile.todos || {}).includes('Typed after the copy'), null, { timeout: 60000 }).then(() => true, () => false), 'and Undo works there'); await phone.evaluate(() => closeUpload()); }
 
     await P.checkBrowserBar(phone, ok);
     await P.checkNothingLost(phone, D.views, ok);

@@ -16,6 +16,10 @@ const { HOME, start, cookieFor } = require('./fixtures/realapp.js');
   await ctx.addInitScript(() => { localStorage.setItem('histak.tourSeen', '1'); localStorage.setItem('roost.tourSeen', '1'); document.addEventListener('DOMContentLoaded', () => { window.drainViews = () => {}; }); });
   const open = async hash => { const p = await ctx.newPage(), errors = []; p.on('pageerror', e => errors.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
     await p.goto(HOME + hash); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && document.querySelector('.view.active') && _viewQ.length && getComputedStyle(document.getElementById('content')).display !== 'none', null, { timeout: 60000 }); return { p, errors }; };
+  // What the page itself does to a view once it is on the screen (tables fitted to their card by a ResizeObserver) comes with
+  // its next frames, on a busy PC long after any fixed time (Dec 29 2026): read once the words stand still for 5 frames.
+  const settled = v => { const frame = () => new Promise(r => { const t = setTimeout(r, 1000); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r(); })); }), e = document.getElementById('view-' + v), end = Date.now() + 30000;
+    return (async () => { for (let was = null, same = 0; same < 5 && Date.now() < end;) { await frame(); const now = e.innerHTML; same = now === was ? same + 1 : 0; was = now; } })(); };
   const read = v => {
     const e = document.getElementById('view-' + v), c = e.cloneNode(true); c.querySelectorAll('canvas,.chart-dl').forEach(x => x.remove()); c.querySelectorAll('[style]').forEach(x => x.removeAttribute('style'));
     const plain = x => JSON.stringify(x, (k, y) => typeof y === 'function' || (typeof CanvasGradient !== 'undefined' && y instanceof CanvasGradient) ? '-' : y);
@@ -24,10 +28,10 @@ const { HOME, start, cookieFor } = require('./fixtures/realapp.js');
   };
   const all = await open(''); const views = await all.p.evaluate(() => { while (_viewQ.length) viewStep(_viewQ.shift()); return [...new Set(VIEW_STEPS.map(s => s[0]))].filter(v => v !== '*'); });
   assert.ok(views.length > 40, views.length + ' views'); n++;
-  const want = {}; for (const v of views) { await all.p.evaluate(x => gotoView(x), v); await all.p.waitForTimeout(60); want[v] = await all.p.evaluate(read, v); }
+  const want = {}; for (const v of views) { await all.p.evaluate(x => gotoView(x), v); await all.p.evaluate(settled, v); want[v] = await all.p.evaluate(read, v); }
   const queue = views.slice(), wrong = [];
   await Promise.all([1, 2, 3, 4].map(async () => { for (let v; (v = queue.shift());) {
-    const { p, errors } = await open('#/' + v); await p.waitForTimeout(60);
+    const { p, errors } = await open('#/' + v); await p.evaluate(settled, v);
     const got = await p.evaluate(read, v), left = await p.evaluate(x => [document.querySelector('.view.active').id, _viewQ.some(s => s[0] === x), _viewQ.length > 30], v);
     if (JSON.stringify(left) !== JSON.stringify(['view-' + v, false, true])) wrong.push(`${v}: opened as ${left}`);
     if (errors.length) wrong.push(`${v}: ${errors[0]}`);
