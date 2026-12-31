@@ -229,6 +229,9 @@ if (has('mobile/build.js')) ok(/'newclients\.js'/.test(rd('mobile/build.js')) &&
       const kept = state; await page.click('#ncShow [data-k="soon"]'); await page.click('#ncList .nc-row:nth-child(1) .nc-open'); await page.fill('#ncSt', '2026-06-15'); await page.click('[data-nc="start"]');
       await toast('Start day not changed.'); eq([await text('#ncErr'), await page.inputValue('#ncSt')], [['Nothing on this card starts within four months of Jun 15, 2026, so it still goes by Jan 1, 2027.'], '2027-01-01'], `${at}: the day that wasn't taken`);
       await page.fill('#ncSt', '2027-02-01'); await page.click('[data-nc="start"]'); await toast('Start day changed.'); eq([await page.inputValue('#ncSt'), await page.evaluate(() => $('#ncErr').hidden)], ['2027-02-01', true], `${at}: a day near it is`);
+      // the same day again changes nothing and says so; Undo on the open card puts the old day back in it
+      const sent = posts.length; await page.click('[data-nc="start"]'); eq([await text('#ncErr'), posts.length], [['It already goes by Feb 1, 2027. Pick another day first.'], sent], `${at}: the same day`);
+      await page.evaluate(() => document.querySelector('#undo').click()); await toast('Undone.'); await page.waitForFunction(() => $('#ncSt') && $('#ncSt').value === '2027-01-01'); n++;
       await page.click('[data-nc="close"]'); await closed(); state = kept; posts.length = 0; await page.evaluate(() => ncReload());
       await page.click('#ncShow [data-k="soon"]'); eq(await text('#ncList .nc-main'), ['Walter Newman Needs help, look again Dec 30 · Aetna Medicare Advantage'], `${at}: coming up`);
       await page.click('#ncShow [data-k="past"]'); eq(await text('#ncList .nc-row'), ['Penny Past Stayed past three months · Humana Med Supp, from about Jun 1, 2026 Stayed'], `${at}: past 90 days`);
