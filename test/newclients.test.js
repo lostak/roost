@@ -225,6 +225,11 @@ if (has('mobile/build.js')) ok(/'newclients\.js'/.test(rd('mobile/build.js')) &&
       await page.click('[data-nc="needhelp"]'); eq(await page.inputValue('#ncOn'), '2026-12-31', `${at}: three days on`);
       await page.fill('#ncOn', '2026-12-30'); await page.click('#ncHelp .btn'); await closed(); await toast('Walter Newman: Needs help.');
       eq(posts.pop(), { id: N.nameId('Walter Newman'), action: 'log', s: 'card', o: 'help', on: '2026-12-30' }, `${at}: needs help, looked at again that day`);
+      // a start day no policy is near: nothing changes, and the card says so instead of "Start day changed."
+      const kept = state; await page.click('#ncShow [data-k="soon"]'); await page.click('#ncList .nc-row:nth-child(1) .nc-open'); await page.fill('#ncSt', '2026-06-15'); await page.click('[data-nc="start"]');
+      await toast('Start day not changed.'); eq([await text('#ncErr'), await page.inputValue('#ncSt')], [['Nothing on this card starts within four months of Jun 15, 2026, so it still goes by Jan 1, 2027.'], '2027-01-01'], `${at}: the day that wasn't taken`);
+      await page.fill('#ncSt', '2027-02-01'); await page.click('[data-nc="start"]'); await toast('Start day changed.'); eq([await page.inputValue('#ncSt'), await page.evaluate(() => $('#ncErr').hidden)], ['2027-02-01', true], `${at}: a day near it is`);
+      await page.click('[data-nc="close"]'); await closed(); state = kept; posts.length = 0; await page.evaluate(() => ncReload());
       await page.click('#ncShow [data-k="soon"]'); eq(await text('#ncList .nc-main'), ['Walter Newman Needs help, look again Dec 30 · Aetna Medicare Advantage'], `${at}: coming up`);
       await page.click('#ncShow [data-k="past"]'); eq(await text('#ncList .nc-row'), ['Penny Past Stayed past three months · Humana Med Supp, from about Jun 1, 2026 Stayed'], `${at}: past 90 days`);
       await page.click('#ncShow [data-k="call"]'); await page.click('#ncCsvBtn');

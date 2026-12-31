@@ -1846,4 +1846,8 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(PAGE.includes('\nbutton,.btn{-webkit-user-select:none;user-select:none}'), "a button's words can't be selected"); n++;
   assert.ok(/@media\(max-width:560px\)\{\.ur(:not\(\.shared-ask\))?\{flex-direction:column;[^}]*\} \.ur-name\{max-width:none;white-space:normal;overflow-wrap:anywhere\}/.test(PAGE), 'the added statements stack on a phone'); n++;
 }
+{ // Read on a phone or in the laptop's window, "this machine" would be the wrong one: no sentence on the page says it (the app testers, Dec 28 2026)
+  const said = html.replace(/<!--[\s\S]*?-->/g, '').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).map(l => (/\b[Tt]his (?:computer|PC|machine|laptop)\b.{0,60}/.exec(l) || [])[0]).filter(Boolean);
+  assert.deepStrictEqual(said, [], 'words that name the wrong device somewhere'); n++;
+}
 console.log(`ui-wiring: ${n} checks passed`);

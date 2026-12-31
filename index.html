@@ -4434,10 +4434,10 @@ body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0p
       <!-- AI INSIGHTS -->
       <section class="view" id="view-insights">
         <h2 class="section">AI Insights</h2>
-        <div class="banner">Your book, read back to you in plain English. Anomalies are flagged automatically (no AI needed); your questions are answered from your own statements, on this device. The written summary, and a question the page can't work out, use AI if you turn it on. Optional and local by default &mdash; nothing leaves this machine unless you set an API key and ask.</div>
+        <div class="banner">Your book, read back to you in plain English. Anomalies are flagged automatically (no AI needed); your questions are answered from your own statements, on this device. The written summary, and a question the page can't work out, use AI if you turn it on. Optional and local by default &mdash; nothing is sent anywhere unless you set an API key and ask.</div>
         <div class="card" id="aiSetup" style="margin-bottom:24px;border-left:4px solid var(--primary);display:none">
           <h3 style="margin-top:0">&#128273; Turn on AI summaries &amp; chat</h3>
-          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's stored only on this computer (in your config) and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600">console.anthropic.com</a>.</p>
+          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's kept only in Roost's own settings on your computer and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600">console.anthropic.com</a>.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
             <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
@@ -8790,7 +8790,7 @@ function showContactFallback(j,message,from){
   const label=_contactKind==='feature'?'Feature request':'Bug report';
   _contactText=label+' — Roost'+(from?'\nFrom: '+from:'')+'\n\n'+message;
   const out=$('#contactMsgOut'); out.style.color='var(--on-surface-var)';
-  out.textContent=(j&&j.message)||'Saved on this computer. Email it or copy it below.';
+  out.textContent=(j&&j.message)||'Saved in Roost. Email it or copy it below.';
   const subj=(j&&j.subject)||('[Roost '+_contactKind+']');
   $('#contactMail').href='mailto:'+encodeURIComponent((j&&j.email_to)||'')+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(_contactText.slice(0,1800));
   $('#contactAlt').hidden=false; $('#contactSend').style.display='none'; $('#contactCancel').textContent='Close';
@@ -17901,6 +17901,13 @@ async function ncReload(){
 }
 const NC_SAID={ok:'All good',help:'Needs help',vm:'Voicemail left',na:'No answer',skip:'Call skipped'};
 async function ncDo(r,body,msg){ const raw=r.raw; return ncPost(Object.assign({id:r.id},body),msg,()=>ncPost({action:'restore',id:r.id,rec:raw},'Undone.')); }
+// The day is for the policy that starts nearest to it: one further than four months from all of them changes nothing, and the card says so.
+async function ncSetStart(r,d){
+  const j=await ncDo(r,{action:'start',d},'Start day changed.'); if(!j) return;
+  const p=ncPerson(r.id); if(!p) return ncClose();
+  ncOpen(r.id);
+  if(d&&p.start!==d&&!r.plans.some(x=>Math.abs(Date.parse(x.start)-Date.parse(d))<=120*864e5)){ fuToast('Start day not changed.',null); ncErr(`Nothing on this card starts within four months of ${fmtDate(d)}, so it still goes by ${fmtDate(p.start)}.`); }
+}
 async function ncOut(o){
   if(!NC) return; const r=NC.r, n=$('#ncNote').value.trim(), body={action:'log',s:r.step,o}; if(n) body.n=n;
   if(o==='help'){ const on=$('#ncOn'); if(!on.value||!on.checkValidity()){ ncErr('Pick a day from today on.'); return; } body.on=on.value; }
@@ -17932,7 +17939,7 @@ document.addEventListener('click',e=>{
     else if(a==='client'){ ncClose(true); openClient(r.client,null,'newclients'); }
     else if(a==='tcphone'){ ncClose(true); gotoView('touch'); tcPick('all'); tcOpenForm(r.id,true,()=>{ gotoView('newclients'); ncOpen(r.id); }); }
     else if(a==='phone') ncDo(r,{action:'phone',p:$('#ncPhone').value},'Phone number saved.').then(j=>{ if(j) ncOpen(r.id); });
-    else if(a==='start') ncDo(r,{action:'start',d:$('#ncSt').value},'Start day changed.').then(j=>{ if(j){ if(ncPerson(r.id)) ncOpen(r.id); else ncClose(); } });
+    else if(a==='start') ncSetStart(r,$('#ncSt').value);
     else if(a==='aside') ncDo(r,{action:'aside',start:r.start},`No calls for ${r.name}.`).then(j=>{ if(j) ncClose(); });
     else if(a==='unaside') ncDo(r,{action:'back'},`${r.name} is back on the list.`).then(j=>{ if(j) ncClose(); });
     else if(a==='unlog'){ const h=r.history[Number(b.dataset.k)]; if(h) ncDo(r,{action:'remove',i:h.i},'Entry removed.').then(j=>{ if(j){ if(ncPerson(r.id)) ncOpen(r.id); else ncClose(); } }); }
