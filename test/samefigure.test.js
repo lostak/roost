@@ -3,6 +3,7 @@
 // month, the book's value, where the year is heading. And the tools built on a figure open on it: Book value's what-if
 // starts at the value at the top of the page and moves in steps small enough to use. Read off the open pages, not the code.
 // The same file in Roost and HiStak. Run: node test/samefigure.test.js
+process.env.TZ = 'America/Denver';   // the pages below are in Denver, and so are the figures they are held against: from 5 PM there it is tomorrow in UTC (Dec 30 2026)
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const { buildSummary } = require('../aggregate.js');
 let n = 0;
