@@ -156,7 +156,7 @@ function makeHome() {
     let r = await call(pA, '/api/contact', { method: 'POST', body: { kind: 'bug', message: 'Chart is blank', email: 'demo@example.com' } });
     eq(r.status, 200, 'contact answered');
     eq(r.json.forwarded, false, 'nothing configured: not forwarded');
-    ok(/Saved on this computer/.test(r.json.message), 'says it’s saved here');
+    ok(/Saved in Roost/.test(r.json.message), 'says it’s saved here');
     eq(r.json.email_to, '', 'no address baked in');
     ok(/^\[Roost bug\] from demo@example\.com$/.test(r.json.subject), 'subject for the email');
     const fb = fs.readFileSync(path.join(homeA, 'feedback.jsonl'), 'utf8');

@@ -117,6 +117,11 @@ for (let i = 0; i < 400; i++) {
       // in the middle of a year too: short of the goal by what the year is heading for, not by what's paid so far
       const J = await open('2026-08-12', '2026-08-12', 390, { 2026: { net: 5000000 } }), said = await J.text('goals', '#goalKpis'), short = Number(/short by \$([\d,]+) at current pace/i.exec(said)[1].replace(/,/g, '')); ok(Math.abs(short - (5000000 - J.data.projections.net_annual)) <= 1, said); await J.end();
     }
+    {   // New Year's Eve: no week is left after today, and what is missing is still said (it was $0 a week, and no answer in Ask)
+      const E = await open('2026-12-31', '2026-12-30', 390, { 2026: { net: 5000000 } }), g = await E.text('goals', '#goalKpis'), wk = Number((/to finish on goal \$([\d,]+)\/wk/i.exec(g) || [0, '0'])[1].replace(/,/g, ''));
+      const paid = E.data.series.filter(x => x.year === 2026).reduce((t, x) => t + x.net, 0); ok(paid > 0 && Math.abs(wk - (5000000 - paid)) <= 1, `all that is missing, this week: ${g}`);
+      eq(await E.p.evaluate(() => { const a = askNow('how much do i need to make a week to hit my goal'); return a && [a.kind, Math.round(a.value)]; }), ['goal', wk], 'Ask says the same'); ok(!/<b>0\.0\/week|roughly 0\.0/.test(await E.text('goals', '#goalAppsAnalysis')), 'and the applications a week'); await E.end();
+    }
     // ---- January 2, every statement of last year in ----
     {
       const X = await open('2027-01-02', '2026-12-30', 390, { 2026: { net: 30000 } });

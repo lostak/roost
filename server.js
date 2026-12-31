@@ -785,7 +785,7 @@ function handleContact(req, res) {
       // Nowhere to send it from this computer: it's saved locally, and the page offers email / copy.
       return sendJson(res, 200, { status: 'ok', forwarded: false, email_to: String(process.env.CONTACT_EMAIL || '').trim(),
         subject: '[Roost ' + kind + ']' + (entry.from_email ? ' from ' + entry.from_email : ''),
-        message: 'Saved on this computer. Roost isn’t set up to send it from here, so email it or copy it below.' });
+        message: 'Saved in Roost. Roost isn’t set up to send it from here, so email it or copy it below.' });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
     }
@@ -1656,7 +1656,7 @@ const server = http.createServer((req, res) => {
         try {
           const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
           if (o.action === 'lock') { upsertEnvVar('DEV_UNLOCKED', null); delete process.env.DEV_UNLOCKED; return sendJson(res, 200, { status: 'ok', unlocked: false }); }
-          if (!devAvailable()) return sendJson(res, 200, { status: 'ok', unlocked: false, available: false, message: 'Developer mode isn’t set up on this computer.' });
+          if (!devAvailable()) return sendJson(res, 200, { status: 'ok', unlocked: false, available: false, message: 'Developer mode isn’t set up on the computer Roost runs on.' });
           if (devGuesses.blocked()) return sendJson(res, 429, { status: 'error', unlocked: false, message: 'Too many wrong passwords. Try again in a few minutes.' });
           if (localsecrets.verifyPassword(typeof o.password === 'string' ? o.password : '', process.env.DEV_UNLOCK_HASH)) {
             devGuesses.reset(); upsertEnvVar('DEV_UNLOCKED', '1'); process.env.DEV_UNLOCKED = '1'; return sendJson(res, 200, { status: 'ok', unlocked: true });

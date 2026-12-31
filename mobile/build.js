@@ -166,7 +166,7 @@ rep('each PDF is read and filed into the right year automatically',
   'each PDF is read right here &mdash; only the numbers are saved, never the file', 'upload hint');
 rep('or drop PDFs into your Statements folder and click Refresh',
   'or tap <a href="#" onclick="RM.syncNow();return false" style="color:var(--accent);font-weight:600">Sync</a> to bring over everything Roost has on your laptop', 'first-run hint');
-rep('Optional and local by default &mdash; nothing leaves this machine unless you set an API key and ask.',
+rep('Optional and local by default &mdash; nothing is sent anywhere unless you set an API key and ask.',
   'In Roost Mobile the summary is written by Claude, only when you ask. Questions are answered right here from your own statements.', 'ai banner');
 
 // No key to paste and no config.json on a phone: where Claude can't be reached, the words say where it can.
