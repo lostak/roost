@@ -952,7 +952,7 @@
       if (left <= 0) return done({ ...base, value: left, head: 'Goal met', line: `${money(got)} against a goal of ${money(goal)} for ${gy}` }, ok);
       if (over) return done({ ...base, value: left, head: `${pct}% of it`, line: `${money(got)} against a goal of ${money(goal)} for ${gy}` }, ok);
       if (h('week') || h('month') || h('many') && (h('write') || h('policy'))) {   // what it takes from here, the same pace Goals says
-        const wks = Math.max(0, (ms(mk(gy + 1, 1, 1)) - ms(today) - DAY) / (7 * DAY)); if (!(wks > 0)) return null; const per = left / Math.max(1, wks), y1 = C.S.filter(x => inP(x.date, inYear(gy))), n = sum(y1, x => x.enrollments || 0), each = n ? sum(y1, x => x.advances || 0) / n : 0;
+        const wks = Math.max(0, (ms(mk(gy + 1, 1, 1)) - ms(today) - DAY) / (7 * DAY)); const per = left / Math.max(1, wks), y1 = C.S.filter(x => inP(x.date, inYear(gy))), n = sum(y1, x => x.enrollments || 0), each = n ? sum(y1, x => x.advances || 0) / n : 0;
         if (h('week') || h('month')) return done({ ...base, value: round2(per), head: `${money(per)} a week`, line: `To reach your ${gy} goal of ${money(goal)}`, rows: R.concat(rows(['Weeks left', N0.format(Math.max(1, Math.round(wks)))])) }, ok);
         if (!(each > 0)) return null; const need = Math.ceil(left / each); return done({ ...base, value: need, head: count(need, 'application'), line: `At ${money(each)} of new business each, to reach your ${gy} goal of ${money(goal)}`, rows: R, note: 'If nothing but new business filled the gap. ' + base.note }, ok);
       }
