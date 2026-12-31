@@ -276,8 +276,9 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
     // 7. a phone with nothing on it yet: the sample numbers open, say what they are, and go again
     {
       const fresh = await browser.newContext({ viewport: P.PIXEL10, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }), q = await fresh.newPage(); q.on('pageerror', e => errors.push('sample: ' + e.message));
-      await q.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} }); await q.route(u => !u.href.startsWith('file:'), r => r.abort());
-      await q.goto('file://' + phoneFile); await q.waitForSelector('[data-sample="start"]', { timeout: 20000 });
+      await q.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); } catch (e) {} }); // at an https address, as the app's WebViewAssetLoader opens it: from a Windows file:///E:/ page "/api/data" is "/E:/api/data" (Dec 30 2026)
+      const APP = 'https://appassets.androidplatform.net/assets/index.html'; await q.route('**/*', r => r.request().url().split(/[?#]/)[0] === APP ? r.fulfill({ contentType: 'text/html; charset=utf-8', body: fs.readFileSync(phoneFile, 'utf8') }) : r.abort());
+      await q.goto(APP); await q.waitForSelector('[data-sample="start"]', { timeout: 20000 });
       await Promise.all([q.waitForEvent('load'), q.click('[data-sample="start"]')]);
       ok(await q.waitForFunction(() => DATA && DATA.sample && DATA.statement_count > 20 && document.getElementById('sampleBar'), null, { timeout: 20000 }).then(() => true, () => false), 'sample numbers open in the app with nothing on the phone');
       await Promise.all([q.waitForEvent('load'), q.click('#sampleBar button')]);
