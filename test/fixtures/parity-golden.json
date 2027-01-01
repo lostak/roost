@@ -133,7 +133,7 @@
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
   "test/newclients.test.js": "f86147953400db947ce4cf94b26ef66f",
   "test/lists.test.js": "b12b80d3eb34854e0dd3c660b3754d35",
-  "test/agenda-page.test.js": "88dc1ba45167f63d9b58dec29520ed5b",
+  "test/agenda-page.test.js": "067cb34985edf0744a231c23a7634fa2",
   "test/money.test.js": "5eca736bf784aa980d3f64a5f4cc5040",
   "test/money-edges.test.js": "189c6f3ca3a82c5a414ef053a0328be9",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
