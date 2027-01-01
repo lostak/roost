@@ -8,7 +8,9 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
 const { rhythm, dueAfter } = require('../rhythm.js'), S = require('../samplebook.js'), { buildSummary } = require('../aggregate.js'), { buildClientSummaries } = require('../clients.js');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
 const pay = (date, policy, v = 10, carrier = 'Acme', product = 'ACME DENTAL', section = 'commission') => ({ date, items: [{ section, policy, client: 'DOE, ' + policy, carrier, product, payable: v, agents: [] }] });
-const R = l => rhythm(l), ev = (l, p = 'A') => R(l).every(p, 'Acme', 'ACME DENTAL');
+// (the agency's own statements come every month, with or without this carrier on them: without one in between, a long time between two payments says nothing)
+const months = l => { const a = l.map(r => r.date).sort(), out = []; for (let d = a[0].slice(0, 8) + '27'; d < a[a.length - 1]; d = new Date(Date.parse(d + 'T00:00:00Z') + 31 * 864e5).toISOString().slice(0, 8) + '27') if (d > a[0]) out.push({ date: d, items: [] }); return l.concat(out); };
+const R = l => rhythm(months(l)), ev = (l, p = 'A') => R(l).every(p, 'Acme', 'ACME DENTAL');
 
 // --- by hand
 eq(ev(['2026-01-10', '2026-02-10', '2026-03-10'].map(d => pay(d, 'A'))), 0, 'every month'); eq(R([pay('2026-01-10', 'A')]).wait('A'), 62, 'two months for a monthly one');
@@ -21,6 +23,11 @@ eq(R([...qs('B'), pay('2026-07-10', 'A', 10, 'Other', 'X')]).every('A'), 0, 'not
 eq(R([pay('2026-01-10', 'a 1'), pay('2026-04-10', 'A1')]).every('A1'), 91, 'a number is a number, spaces or not'); eq(dueAfter('2026-01-10', 91), '2026-04-11', 'the day it was due'); eq(ev([pay('2026-01-10', 'A', -5), pay('2026-02-10', 'A', 0)]), 0, 'nothing paid, nothing known');
 { const l = [...['2025-03-31', '2025-06-30', '2025-09-30', '2025-12-31', '2026-03-31'].map(d => pay(d, 'A', 30)), ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => pay(new Date(Date.UTC(2025, 9 + i, 15)).toISOString().slice(0, 10), 'X', 1, 'Zed', 'ZED DENTAL'))].sort((a, b) => (a.date < b.date ? -1 : 1)), full = l.map(r => ({ ...r, year: +r.date.slice(0, 4), advances_total: 0, residual_total: r.items[0].payable, chargebacks_total: 0, pay_period_net: r.items[0].payable, file: r.date + '.pdf' }));
   const s = buildSummary(full, {}, { today: '2026-06-01' }); ok(Math.abs(s.runrate.annual - (30 * 365 / 91 + 12)) < 4, `$30 a quarter is $120 a year, and $1 a month is $12 (${s.runrate.annual})`); }
+
+// statements are missing: what is paid on every one there is isn't a slow payer (money.test.js has such a book, worked out by hand)
+{ const l = ['2026-01-10', '2026-04-10', '2026-07-10', '2026-10-10'].map(d => pay(d, 'A')); eq([rhythm(l).every('A'), rhythm(l).wait('A')], [0, 62], 'four statements, paid on all four: nothing says it pays by the quarter'); eq(rhythm(months(l)).every('A'), 91, 'with the months between them it does');
+  const one = [...l, { date: '2026-08-20', items: [] }, { date: '2026-09-05', items: [] }]; eq(rhythm(one).every('A'), 91, 'one gap that was looked into is enough'); eq(rhythm([pay('2026-01-10', 'A'), pay('2026-02-10', 'A'), pay('2026-03-10', 'A'), pay('2026-08-10', 'A')]).every('A'), 0, 'monthly, then five months without a statement: still monthly');
+  eq(rhythm(l.map(r => ({ ...r, sheet: 's1' }))).every('A'), 91, 'a company\'s own lists come when it pays: theirs is the rhythm'); }
 
 // --- one book, paid in every rhythm
 const sum = (r, k) => Math.round(r.items.filter(i => i.section === k).reduce((t, i) => t + i.payable, 0) * 100) / 100, re = r => { const a = sum(r, 'advances'), c = sum(r, 'commission'), b = sum(r, 'chargebacks'); return { ...r, advances_total: a, residual_total: c, chargebacks_total: b, pay_period_net: Math.round((a + c + b) * 100) / 100 }; };

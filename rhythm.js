@@ -25,10 +25,10 @@ const snap = g => g >= 80 && g <= 100 ? 91 : g >= 165 && g <= 200 ? 182 : g >= 3
 const usual = g => [91, 182, 365].includes(snap(g));
 
 function rhythm(records) {
-  const P = new Map(), newest = new Map(), see = (src, d) => { if (!(newest.get(src) >= d)) newest.set(src, d); };   // each source's newest day: the agency's own statements (''), a company's lists
+  const P = new Map(), own = new Set(), newest = new Map(), see = (src, d) => { if (!(newest.get(src) >= d)) newest.set(src, d); };   // each source's newest day: the agency's own statements (''), a company's lists
   for (const r of records || []) {
     if (!r || r.pending || !r.date) continue;
-    if (!r.sheet) see('', r.date);
+    if (!r.sheet) { see('', r.date); own.add(r.date); }
     for (const it of r.items || []) {
       const src = it.src || r.sheet || ''; if (src) see(src, r.date);
       if (it.section !== 'commission' || !it.policy || !(it.payable > 0)) continue;
@@ -36,13 +36,15 @@ function rhythm(records) {
       p.carrier = norm(it.carrier) || p.carrier || ''; p.plan = norm(it.product) || p.plan || ''; p.src = src; p.on.set(r.date, (p.on.get(r.date) || 0) + it.payable);
     }
   }
+  // Two payments far apart say nothing when no statement came between them: the policy was paid on every statement there is.
+  const days = [...own].sort().map(ms), seen = (a, b) => days.some(t => t > a + ONE_PAYMENT * DAY && t < b - ONE_PAYMENT * DAY);
   const groups = new Map(), group = k => groups.get(k) || groups.set(k, { gaps: [], sure: false, once: [] }).get(k);
   for (const p of P.values()) {
     p.pays = [];
     for (const d of [...p.on.keys()].sort()) { const last = p.pays[p.pays.length - 1]; if (last && (ms(d) - ms(last.d)) / DAY <= ONE_PAYMENT) last.v += p.on.get(d); else p.pays.push({ d, v: p.on.get(d) }); }
     p.on = null;
-    const g = p.pays.slice(1).map((x, i) => (ms(x.d) - ms(p.pays[i].d)) / DAY).slice(-3);
-    p.gap = g.length ? median(g) : null; p.n = p.pays.length;
+    const at = p.pays.map(x => ms(x.d)), g = at.slice(1).map((t, i) => p.src || (t - at[i]) / DAY <= SLOW || seen(at[i], t) ? (t - at[i]) / DAY : null).filter(x => x != null).slice(-3);
+    p.gap = g.length ? median(g) : at.length > 1 ? 0 : null; p.n = p.pays.length;
     for (const k of [p.carrier + '|' + p.plan, p.carrier + '|']) { const G = group(k); if (p.gap == null) { if ((ms(newest.get(p.src)) - ms(p.pays[0].d)) / DAY > MONTHLY_WAIT) G.once.push(p.pays[0].d); else G.fresh = true; } else { G.gaps.push(p.gap); if (p.n > 2) G.sure = true; } }
   }
   for (const G of groups.values()) {

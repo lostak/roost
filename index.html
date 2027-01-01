@@ -9213,7 +9213,7 @@ function renderWelcome(){
     const story=[];
     if(Y.advances>0) story.push(`That's <b>${money(Y.advances)}</b> of new business written so far.`);
     story.push(`You're <b>${mat.statements}</b> statement${mat.statements===1?'':'s'} in${mat.months_span?` over ${mat.months_span} month${mat.months_span===1?'':'s'}`:''} — early days, but the picture fills in fast.`);
-    if(conv.days_left>0&&conv.apps!=null) story.push(`And you've already got <b>${conv.apps}</b> apps toward the convention trip, with ${conv.days_left} days left.`);
+    if(conv.days_left>0&&conv.apps>0) story.push(`And you've already got <b>${conv.apps}</b> apps toward the convention trip, with ${conv.days_left} days left.`);
     set('welStory', story.join(' '));
     set('welMoneyLab','Start here');
     set('welMoney', [
@@ -9244,7 +9244,7 @@ function renderWelcome(){
     if(persPct!=null) story.push(persLow
       ? `The one thing to watch: retention is at <b>${persPct}%</b> — lifting it compounds faster than your next few sales.`
       : `Retention is holding at <b>${persPct}%</b>.`);
-    if(conv.days_left>0&&conv.apps!=null) story.push(`And you've got <b>${conv.apps}</b> apps toward the convention trip with ${conv.days_left} days left.`);
+    if(conv.days_left>0&&conv.apps>0) story.push(`And you've got <b>${conv.apps}</b> apps toward the convention trip with ${conv.days_left} days left.`);
     if(isBuilding) story.push(`You're still building history, so retention and projections will firm up over the next few months.`);
     set('welStory', story.join(' '));
     set('welMoneyLab','Money on the table');
