@@ -33,6 +33,7 @@
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
 
 const { normPhone, fmtPhone, telHref, smsHref } = require('./touch.js');   // one rule for phone numbers in the whole app
+const { personName } = require('./agenda.js');   // "SAMPLE, ALICE" said the way people say it
 
 const DAY = 864e5;
 const STALE_DAYS = 14;          // open, no next step, nothing logged for this long: flagged
@@ -459,7 +460,7 @@ function prospectFollowups(R, fu, today) {
   const items = [];
   for (const p of R.people) {
     const base = { kind: 'prospect', pid: p.id, client: p.name, policy: '', carrier: '', product: '', family: p.line_label || '', amount: null };
-    const from = p.src === 'referral' && p.via ? `a referral from ${p.via}` : p.src === 't65' ? 'Turning 65' : p.src_label.toLowerCase();
+    const from = p.src === 'referral' && p.via ? `a referral from ${personName(p.via)}` : p.src === 't65' ? 'Turning 65' : p.src_label.toLowerCase();
     if (p.due) items.push({ ...base, id: hash12(`prospect|${p.id}|${p.next}`), prospect: 'next', date: p.next, due: p.next,
       why: `${p.step || 'Your next step'}${p.overdue ? `, due ${short(p.next)}` : ''}. A prospect (${p.stage_label.toLowerCase()}), from ${from}.` });
     if (p.check) items.push({ ...base, id: hash12(`prospect|check|${p.id}|${p.closed}`), prospect: 'check', date: p.closed, due: addDays(p.closed, CHECK_FROM),

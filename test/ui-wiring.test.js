@@ -1116,7 +1116,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     ok(/\$\('#fuMoved'\)[^\n]*fuMovedHtml\(\)/.test(fr), 'Follow-ups draws Moved, not lost under the call list');
     ok(page.includes('<div id="fuMoved"></div>'), 'the Follow-ups view has #fuMoved');
     const mh = js.match(/function fuMovedHtml\(\)[\s\S]*?\n\}/)[0];
-    ok(/esc\(r\.note\)/.test(mh) && /esc\(r\.client\)/.test(mh), 'each moved row shows its note, escaped');
+    ok(/esc\(r\.note\)/.test(mh) && /titleize\(r\.client\)/.test(mh), 'each moved row shows its note, escaped');
     ok(/fuOpenMoved\(\$\{i\}\)/.test(mh) && /gotoView\('switches'\)/.test(mh), 'a moved row opens the client; the card links to Plan changes');
     ok(/e\.moved\?\{t:`Moved to \$\{histPolLabel\(to\)\}`/.test(js), "client history says Moved to, not Rewritten as");
     ok(/#view-followups \.hint\{font-size:12\.5px;line-height:1\.5;color:var\(--on-surface-var\)\}/.test(page), "Follow-ups' footnotes read as small print, not body text");

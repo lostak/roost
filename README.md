@@ -123,6 +123,8 @@ your machine.
   one of the newest three years, or dates of your own, by week, month, quarter or year. One switch for every page;
   each graph has one scale. Empty periods show as gaps, a pick moves along with new
   statements, and a refresh keeps it. Tables, figures, goals and reports keep their own periods. Same as HiStak.
+- **The year ahead**: once every statement of a year is in, Forecast shows where the next one is heading at your pace,
+  with the same figure as the Income planner: what comes from the policies you have and what from new ones.
 - **Statement-quality warning** — every statement is checked as it's read: line items that don't add up
   to the printed net pay, no date, nothing readable (an unrecognized layout or a scanned image), or mostly
   unrecognized carriers. A statement that reads with low or medium confidence is still filed, but the

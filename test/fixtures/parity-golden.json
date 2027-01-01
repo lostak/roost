@@ -14,7 +14,7 @@
   "paycal.js": "8545b8908007dc3c3357e4fb8be45f9d",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
   "plan.js": "4238123fbc70267907a8416c44ac5cfb",
-  "prospects.js": "6c4bf854b97c73ae6eb3f1f850a52c35",
+  "prospects.js": "88b85d8ebb95e58b5e5d28ae110882cf",
   "cmsmax.js": "65e0b39cdd9e47c1b07138000739241f",
   "rates.js": "11740397537c5d8a12870979a7ba4f82",
   "ready.js": "41bb84c4250f8bd25fdfe35aa01a6ff2",
@@ -27,7 +27,7 @@
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
   "touch.js": "e730c5d6c0b0e3d6632e1bce4b6e56ec",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "8f91ac6ecc591f309786b5c1b8f93c4b",
+  "agenda.js": "49ea4f26b08110b05d2e0db4762377fa",
   "todos.js": "e56b8796ce89a16b2832d0888c7b9329",
   "card.js": "54e88d8b02e77b18963d4a484e3a1494",
   "costs.js": "9c00e85e3607befdbe41b594f06b2be2",
@@ -73,15 +73,15 @@
   "test/calls.test.js": "800e6a17dac926ae77ecd5a48ef37cfe",
   "test/back.test.js": "751ee4ae8bf128226398e9ac69ec0ba0",
   "test/yearstory.test.js": "882d43e8a5102a5d8f98db30228ba20b",
-  "test/january.test.js": "8e678b60a4ba253a047d10c5846a9974",
+  "test/january.test.js": "27cecbc0c705e4b4e43707752c9bbb49",
   "test/readable.test.js": "11818a6b6d64a1a3cbd325f9e9ea36e4",
   "test/cutlines.test.js": "4532d4d06d01c4c0ce1358e5977e64cc",
   "test/samefigure.test.js": "cc716c7815ab20d71f3972d87a424b1d",
   "test/homechart.test.js": "c729d9b955b301bf02d42f7d1210dbb4",
-  "test/pageheads.test.js": "e15ba3d0ffcb65b3f4f1041910f7a8d3",
+  "test/pageheads.test.js": "177e226470444c3efe3b761a184e7efc",
   "test/range.test.js": "68e765ec1eabd0c64479e06c9822d94a",
   "test/grow.test.js": "aa9a7d4bc70cbda8b67e2b4a58f24e67",
-  "test/answerfirst.test.js": "655d21ba9b8634097b22bb983111b64a",
+  "test/answerfirst.test.js": "d73f20fb6f61199d5946dc394871f013",
   "test/goalhelp.test.js": "3c384eae44c4d9f8f7de15efedbbc5bf",
   "test/toastover.test.js": "23210a2f5f0993258f0a942a0c240890",
   "test/searchwords.test.js": "5b2235131eb63c35a97d0ad77ac4446a",
@@ -151,21 +151,21 @@
   "tables fit their card: code": "4d2d4706b6ba378b0a0b635d9ee9575e",
   "tables fit their card: CSS": "ad7e0a78b5759ab429cba6547eb40763",
   "lite mode CSS": "3c03412db429690655f935d048a17101",
-  "call mode script": "0f6a1d11ec635cf85b7c7f43df4960e3",
+  "call mode script": "7dfb6b9d1f2ba0f0fa614ca539c43489",
   "call mode CSS": "306e167634c77d6385176ef886cba37f",
   "to-dos script": "a20d3d36a706c40afd5c2925cffe030c",
-  "to-dos CSS": "c9a738d17b44e92c7403d763c89f4077",
+  "to-dos CSS": "08fda71c1d835bcb4abd38ed273d11ce",
   "home chart script": "c655fbfa563d5b25c46b977714a2d304",
   "home chart CSS": "bb54eacea7e596161b91571a50f8bcc1",
   "page heads script": "fd05bfb94df9ee14d64b32e76f9a9589",
-  "page heads CSS": "9c5cd0c4c33dbfe86667efea9d2c7421",
+  "page heads CSS": "43ac1e1ec7f3b0127e56cebe38524c6b",
   "time range script": "e1b168c2899459695fa4a3792de22046",
   "time range CSS": "ace3101ef8574ed9df5bedb61c806f26",
   "grow in dollars script": "c9f2a9334b1f3dea8292b6e6bf36e053",
   "grow in dollars CSS": "9ab6efbee47cf7fd285109b784dc7ca4",
   "graph manners script": "381c755c4920eed90966da890e44c725",
-  "goal help script": "5d088516020a315cefe6e02d5805430e",
-  "goal help CSS": "dac0021ad0b79b6430de90d190733ffd",
+  "goal help script": "71e6fca059fc9359ca33173a65b3ad70",
+  "goal help CSS": "c671bcb3eec262183edaacc661ae5b89",
   "company lists script": "f1a0648dc54599cf3b6effca71d85477",
   "company lists CSS": "bfa2e15637d7f6d10986234c7f2f5a5a",
   "drives and costs script": "eb4fc6c040cfe12c5c619029e6aedf01",
@@ -205,7 +205,7 @@
   "nav pins CSS": "f50f474458f22584acde7d14455d0538",
   "sample numbers script": "f1b84176ed7ed5651088e1af874b11f0",
   "sample numbers CSS": "ea660e95d7b9720ba6195c91f12c4bd8",
-  "paper script": "933b450dea2d5dbe18100286e04af542",
+  "paper script": "ba7100c6421a38b706620f807c2cdfde",
   "paper CSS": "7d5f9049b267a2e714c012d0ae65d196"
  },
  "sections": {
@@ -388,7 +388,7 @@
    "digest": "74866238595966b3bb131acd37f10ef7"
   },
   "followups": {
-   "digest": "08bf8e3e3ca7e47237772224875d03f6"
+   "digest": "01ddc5c979946c9b0f14b483210d605c"
   },
   "forecast": {
    "digest": "0dcf74c9afc4dfd783963c6e1d7e6ebe"
@@ -581,7 +581,7 @@
    "digest": "19ec9cd3d7381149c9bbb69edf82a5c6"
   },
   "prospects": {
-   "digest": "73f6bd9266c0dbaf44baa7022914e57d",
+   "digest": "03096156d77790166f25138f85924ee3",
    "figures": {
     "people": 24,
     "to_call": 5,

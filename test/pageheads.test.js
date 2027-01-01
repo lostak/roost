@@ -84,6 +84,12 @@ for (const [v, t] of Object.entries(LINES)) { ok(t.length <= 90 && /[a-z]\.$/.te
       if (w > 640) { await page.evaluate(() => { gotoView('expenses'); scrollTo(0, 0); }); await page.waitForTimeout(80);
         for (const q of ['#coBox [data-bk="file"]', '#expKpis .kpi', '#coBox', '.nav a:not(.active)']) { const b = await page.locator(q).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height - 0.5); await page.waitForTimeout(350);
           eq(await page.evaluate(async x => { const e = document.querySelector(x), s = new Set(); for (let i = 0; i < 6; i++) { await new Promise(r => requestAnimationFrame(r)); const r = e.getBoundingClientRect(); s.add([r.x, r.y].map(v => Math.round(v * 10) / 10).join()); } return [...s]; }, q), [[b.x, b.y].map(v => Math.round(v * 10) / 10).join()], at + q + ' stands still under the pointer'); } }
+      // a client is called the same on every page: "Tester, Jack", never the capitals of a statement
+      if (w === 1366 || w === 390) { const loud = await page.evaluate(async () => { const out = {}, seen = v => { const m = document.querySelector('.view.active').innerText.match(/\b[A-Z][A-Z'-]+, [A-Z][A-Z'-]+\b/g); if (m) out[v] = m.slice(0, 2); };
+          for (const v of [...document.querySelectorAll('section.view')].map(x => x.id.slice(5)).filter(v => v !== 'client')) { gotoView(v); await new Promise(r => setTimeout(r, 20)); seen(v); }
+          openClient(DATA.clients.list[0].client); await new Promise(r => setTimeout(r, 300)); if (!document.getElementById('cliDetailName').getClientRects().length) out.client = 'not opened'; seen('client'); return out; });
+        eq(loud, {}, at + 'names as people write them');
+        eq(await page.evaluate(() => ["O'BRIEN, PAT", 'MCDONALD, ANN', "D'ANGELO, VI", 'SMITH-JONES, AL', 'ACME LLC', "WOMEN'S PLAN"].map(x => titleize(x).replace(/&#39;/g, "'"))), ["O'Brien, Pat", 'McDonald, Ann', "D'Angelo, Vi", 'Smith-Jones, Al', 'Acme LLC', "Women's Plan"], at + 'with the capitals names have'); }
       if (w === 390) eq(late, [], at + 'the figures start in the upper half of the first screen');
       eq(errors, [], at + 'no error on the page'); await ctx.close();
     }
