@@ -1601,7 +1601,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const start = html.indexOf('let _lpBusy=false'), end = html.indexOf('function renderLapses(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
-  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn, lpLetter };`)(
+  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
     esc, fmtDate, v => '$' + Math.round(v).toLocaleString('en-US'), (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-15', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
   const D = { today: '2026-12-15' };
   const x = { id: 'abcdef012345', client: 'SAMPLE, <ALICE>', policy: 'P1', carrier: 'Carrier A', product: 'MA plan', family: 'Medicare Advantage', kind: 'lapse', written: '2025-01-10', ended: '2026-12-01',
@@ -1614,10 +1614,10 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // who left a Medicare plan may be written to, not called: no Text, Call, Save call or No answer on the row until they ask
   const wr = R.lpRow(D, Object.assign({}, x, { rule: 'write' })), wt = R.lpRow(D, Object.assign({}, x, { rule: 'wait', status: 'wait', status_label: 'Waiting for April 1' })), sent = R.lpRow(D, Object.assign({}, x, { rule: 'write', status: 'wrote', status_label: 'Letter sent' }));
   ok(row.includes('class="reach"') && ![wr, wt, sent].some(h => /class="reach"|data-act="noanswer"|>Save call</.test(h)) && [wr, wt, sent].every(h => h.includes('>They asked for a call</button>') && h.includes('>Saved / gone</button>')), 'left a Medicare plan: no Text or Call, only the call they ask for');
-  ok(JSON.stringify([wr, wt, sent].map(h => [h.includes('data-letter="abcdef012345">Copy letter<'), h.includes('data-act="letter"')])) === '[[true,true],[false,false],[false,false]]', 'the letter when one may be sent, not before April 1 and not twice');
+  ok(JSON.stringify([wr, wt, sent].map(h => [h.includes('data-lid="abcdef012345">Letter<'), h.includes('data-act="letter"')])) === '[[true,true],[false,false],[false,false]]', 'the letter when one may be sent, not before April 1 and not twice');
   const booked = R.lpRow(D, Object.assign({}, x, { rule: 'write', status: 'call', status_label: 'Call booked', on: '2026-12-15', due_now: true }));
   ok(booked.includes('class="reach"') && booked.includes('data-act="noanswer"'), 'a call they asked for, on its day: Text and Call');
-  const letter = R.lpLetter({ client: 'Sample, Alice', carrier: 'Aetna' });
+  const LS = require('../lists.js'), letter = LS.fillLetter(LS.LETTERS.left.t, { f: 'Alice', name: 'Alice Sample', c: ['Aetna'] });
   ok(letter.startsWith('Dear Alice,\n\nI see that your Aetna plan with me has ended.') && /If you would rather not hear from me again/.test(letter) && !/enroll|switch|premium|benefit|compare|save|new plan|better|Medicare|April|free/i.test(letter), 'the letter: a kind word and a way out, nothing about plans or enrolling');
   const due = R.lpRow(D, Object.assign({}, x, { status: 'call', status_label: 'Call booked', on: '2026-12-15', due_now: true, next: 'Save call today.', kind: 'chargeback', residual_year: 0, clawed: 300, last: { note: 'After <lunch>' } }));
   ok(due.includes('<span class="rd-pill p-late">Call today</span>') && due.includes('<p class="rv-next due">Charged back Dec 1, 2026. Save call today.</p>') && due.includes('<b>$300</b><small>clawed back</small>') && due.includes('<p class="rv-note">After &lt;lunch></p>'), 'a save call due: red, today, what was clawed back, the note');
@@ -1732,18 +1732,18 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // Call / Text on the other pages: by name, from DATA.touch.reach (a lapsed client too); the client page offers to add one
   const DT = { touch: { clients: [{ id: 'aaaaaaaaaaa9', client: 'NONUM, NED' }], reach: { 'SAMPLE, ALICE': { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123' } } } };
   const RA = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'cliKey', 'cliLink', 'cliOf', '$', 'fuToast', 'openClient',
-    `const lpData = () => DATA.lapses || {}; ${JS.slice(JS.indexOf('function lpRule(k)'), JS.indexOf('function lpLetter(x)'))}; ${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
+    `const lpData = () => DATA.lapses || {}; ${JS.slice(JS.indexOf('function lpRule(k)'), JS.indexOf('function lpRow(D,x)'))}; ${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
   eq(RA.tcReachAny('SAMPLE, ALICE'), '<span class="tc-reach tc-any"><a class="btn tc-txt" href="sms:+13035550123" aria-label="Text SAMPLE, ALICE">Text</a><a class="btn tonal tc-call" href="tel:+13035550123" aria-label="Call SAMPLE, ALICE, (303) 555-0123">Call</a><span class="tc-num">(303) 555-0123</span></span>',
     'Call / Text for a client with a number (the number itself on a computer)');
   eq([RA.tcReachAny('NONUM, NED'), RA.tcReachAny('toString'), RA.tcReachAny('')], ['', '', ''], 'no number, or a name that is no client: nothing');
-  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button><p class="tc-note tc-know"><button class="ref-lb tc-cli-add" type="button" data-id="aaaaaaaaaaa9" data-at="goes">Birthday, nickname, email, address</button></p></div>'
+  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button><p class="tc-note tc-know"><button class="ref-lb tc-cli-add" type="button" data-id="aaaaaaaaaaa9" data-at="goes">Birthday, nickname, email, address</button><button class="ref-lb" type="button" data-lt="one" data-id="aaaaaaaaaaa9">Write a letter</button></p></div>'
     && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
   // somebody who left a Medicare plan: the page says what may be done, and never offers Text or Call on the lists
   const RL = require('../lapses.js').RULES, left = (rule, o) => ({ lapses: { rules: RL, lapses: [Object.assign({ id: 'aaaaaaaaaaa7', client: 'GONE, GUS', rule, status: rule === 'wait' ? 'wait' : 'open', still: [] }, o)] } });
   Object.assign(DT, left('wait'));
-  ok(RA.tcClientReach('GONE, GUS').includes(RL.wait.tag) && RA.tcClientReach('GONE, GUS').includes('April 1') && !/data-letter/.test(RA.tcClientReach('GONE, GUS')), 'left at AEP, in January: no contact before April 1, no letter yet');
+  ok(RA.tcClientReach('GONE, GUS').includes(RL.wait.tag) && RA.tcClientReach('GONE, GUS').includes('April 1') && !/data-lid/.test(RA.tcClientReach('GONE, GUS')), 'left at AEP, in January: no contact before April 1, no letter yet');
   Object.assign(DT, left('write'));
-  ok(RA.tcClientReach('GONE, GUS').includes(RL.write.tag) && /data-letter="aaaaaaaaaaa7">Copy letter</.test(RA.tcClientReach('GONE, GUS')), 'later: the letter to copy');
+  ok(RA.tcClientReach('GONE, GUS').includes(RL.write.tag) && /data-lid="aaaaaaaaaaa7">Letter</.test(RA.tcClientReach('GONE, GUS')), 'later: the letter');
   Object.assign(DT, left('write', { still: ['Dental / Vision'] })); eq(RA.tcClientReach('GONE, GUS'), '', 'still with you for another line: a client like any other');
   Object.assign(DT, left('write', { status: 'wrote' })); eq(RA.tcClientReach('GONE, GUS'), '', 'written to: nothing more to do'); delete DT.lapses;
   ok(/const acts=\(!open\?'':it\.rule\?lpLetterBtns\(it\.lid\):it\.kind!=='prospect'&&!compact\?tcReachAny\(it\.client\):''\)\+\(open/.test(JS), 'Follow-ups: Call / Text on each open one (not a prospect, and not somebody who may only be written to)');

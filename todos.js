@@ -22,7 +22,7 @@
 //   m: how you meet (HOWS), w?: where (an address, a place, a video link), p?: a prospect's or a Turning 65 person's id
 //   (q12, p3) when it isn't a client, s?: the day a text to confirm went out, k?: 1 once they said yes,
 //   o?: kept or noshow, on a done one. And t?: { confirm, missed, offer }, the agent's own words for the texts, and me?: the
-//   agent's card { n: name, o: agency, p: ten digits, e: email, w: website } (card.js).
+//   agent's card { n: name, o: agency, p: ten digits, e: email, w: website, a: the address on their letters } (card.js).
 //
 // Before there is a time: a to-do for someone can hold the times offered to them, f?: ['YYYY-MM-DDTHH:MM', up to three].
 // freeTimes() finds them in the agent's working hours, h?: { a: from, b: to, d: '12345' the days }, around everything that
@@ -470,8 +470,8 @@
   function sanitizeMe(v) {
     if (!isObj(v)) return null;
     const n = cleanText(v.n, ME_MAX); if (!n) return null;
-    const out = { n }, o = cleanText(v.o, ME_MAX), e = cleanText(v.e, 80), w = cleanText(v.w, 120);
-    if (o) out.o = o; if (/^\d{10}$/.test(String(v.p || ''))) out.p = String(v.p); if (MAIL_RE.test(e)) out.e = e; if (WEB_RE.test(w)) out.w = w;
+    const out = { n }, o = cleanText(v.o, ME_MAX), e = cleanText(v.e, 80), w = cleanText(v.w, 120), a = cleanText(v.a, 140);
+    if (a) out.a = a; if (o) out.o = o; if (/^\d{10}$/.test(String(v.p || ''))) out.p = String(v.p); if (MAIL_RE.test(e)) out.e = e; if (WEB_RE.test(w)) out.w = w;
     return out;
   }
   const isEmptyState = st => !isObj(st) || (!(Array.isArray(st.i) && st.i.length) && !(isObj(st.n) && Object.keys(st.n).length) && !(isObj(st.t) && Object.keys(st.t).length) && !isObj(st.h) && !isObj(st.me) && !isObj(st.k) && !isObj(st.y));
@@ -515,10 +515,10 @@
       st.t = t; return { state: sanitizeState(st, today), id: k };
     }
     if (action === 'me') {
-      const text = k => { need(o[k] == null || typeof o[k] === 'string', 'the card is text'); return cleanText(o[k], 200); }, n = text('name'), e = text('email'), w = text('web'), d = text('phone').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+      const text = k => { need(o[k] == null || typeof o[k] === 'string', 'the card is text'); return cleanText(o[k], 200); }, n = text('name'), e = text('email'), w = text('web'), a = text('addr'), d = text('phone').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
       if (!n && !e && !w && !d && !text('org')) { delete st.me; return { state: sanitizeState(st, today), id: 'me' }; }
       need(n, 'the card needs your name'); need(!d && !text('phone') || /^\d{10}$/.test(d), 'a phone number is 10 digits'); need(!e || MAIL_RE.test(e), 'that email address isn’t one'); need(!w || WEB_RE.test(w), 'that website isn’t one'); need(d || e, 'put in your phone number or your email');
-      st.me = { n, o: text('org'), p: d, e, w }; return { state: sanitizeState(st, today), id: 'me' };
+      st.me = { n, o: text('org'), p: d, e, w, a }; return { state: sanitizeState(st, today), id: 'me' };
     }
     if (action === 'called') {
       const m = CALL_AT.exec(String(o.at)), x = m ? m.slice(1).join('') + o.out : ''; need(CALL_RE.test(x) && validDate(String(o.at).slice(0, 10)) && own(CALLS, String(o.out)), 'when was the call, and how did it go');
@@ -619,7 +619,7 @@
     open.sort((a, b) => cmp(a.date, b.date) || cmp(a.time || '99', b.time || '99') || cmp(a.title, b.title));
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
     const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
-    return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign({}, me ? WORDING_ME : WORDING, words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '' } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
+    return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign({}, me ? WORDING_ME : WORDING, words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '' } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
       calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] }, closeout: st.y || {},
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
   }

@@ -1512,6 +1512,30 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .ls-msg p{margin:6px 0 8px;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
 #lsTitle:focus{outline:none}
 @media print{#view-lists .nc-tools,#view-lists .td-acts,#view-lists .ls-top .btn{display:none!important}}
+/* letters: the page on screen is the page that prints, drawn in inches (--in) that shrink with the preview's width */
+.lt-card{width:min(980px,100%)}
+.lt-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px;align-items:start}
+.lt-l{display:flex;flex-direction:column;gap:12px;min-width:0}.lt-n{margin:0;font-size:15px;line-height:1.45}
+.lt-l .td-in{line-height:1.5}.lt-l .ref-lb{align-self:flex-start}
+.lt-miss summary{cursor:pointer;padding:10px 0;font-weight:600;color:var(--primary);min-height:44px;box-sizing:border-box}.lt-miss .nc-f{margin-bottom:10px}
+.lt-paper{container-type:inline-size;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.28)}
+.lt-nav{display:flex;align-items:center;justify-content:center;gap:14px;font-size:14px;margin:10px 0 4px}.lt-nav:empty{display:none}.lt-nav .btn{min-width:46px;min-height:44px;font-size:20px;padding:0}
+.lt-page{--in:calc(100cqw / 8.5);position:relative;box-sizing:border-box;width:calc(8.5*var(--in));height:calc(10.99*var(--in));overflow:hidden;background:#fff;color:#111;font:400 calc(.1667*var(--in))/1.38 Inter,Arial,sans-serif}
+.lt-head,.lt-date,.lt-to,.lt-body{position:absolute;left:calc(1*var(--in));right:calc(1*var(--in));overflow-wrap:anywhere}
+.lt-head{top:calc(.55*var(--in));font-size:calc(.132*var(--in))}.lt-head b{display:block;font-size:calc(.23*var(--in));line-height:1.25;font-weight:700}.lt-head span,.lt-to span,.lt-to b{display:block}
+.lt-date{top:calc(1.72*var(--in))}
+.lt-to{top:calc(2.52*var(--in));right:calc(4.15*var(--in));font-size:calc(.153*var(--in));line-height:1.35}.lt-to b{font-weight:400}
+.lt-body{top:calc(3.85*var(--in));bottom:calc(.6*var(--in));overflow:hidden;white-space:pre-line}
+.lt-sign{margin-top:calc(.24*var(--in));break-inside:avoid}.lt-sign i{display:block;height:calc(.5*var(--in))}.lt-sign span{display:block}
+#ltSheet{display:none}
+@media (max-width:640px){#tcLabelBtn{display:none}}
+@media (max-width:760px){.lt-two{grid-template-columns:minmax(0,1fr)}.lt-acts .btn{flex:1 1 40%}}
+@page ltpage{size:8.5in 11in;margin:0}
+@media print{
+  .lt-on body>:not(#ltSheet){display:none!important}
+  .lt-on #ltSheet{display:block;page:ltpage}
+  #ltSheet .lt-page{--in:1in;break-after:page}#ltSheet .lt-page:last-child{break-after:auto}
+}
 /* ==== call lists: end ==== */
 
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
@@ -2020,7 +2044,7 @@ svg.lp-bar .lp-bar-f{fill:var(--neg)}
   #lpShow,#lpDim{flex-basis:100%;display:flex}
   #lpShow button,#lpDim button{flex:1 1 auto;padding:8px 4px}
   .lp-acts{flex-basis:100%}
-  .lp-acts .btn{flex:1 1 0}
+  .lp-acts .btn{flex:1 1 auto;padding-inline:10px;white-space:nowrap}
   .lp-form{padding:12px}
   table.lp-co th,table.lp-co td,table.lp-years th,table.lp-years td{padding:6px 4px}
   table.lp-co,table.lp-years{font-size:12.5px}
@@ -4814,7 +4838,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <div class="lp-head">
             <h3 id="lpListTitle">Lapses to work</h3>
             <div class="seg" id="lpShow" role="group" aria-label="Which lapses"><button type="button" data-k="work" class="on" aria-pressed="true">To work</button><button type="button" data-k="booked" aria-pressed="false">Waiting</button><button type="button" data-k="done" aria-pressed="false">Done</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
-            <div class="lp-acts"><button class="btn ghost" id="lpPrintBtn" type="button" data-act="print" title="Print this page, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="lpCsvBtn" type="button" data-act="csv" title="Download the lapses as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+            <div class="lp-acts"><button class="btn tonal" id="lpLetBtn" type="button" data-lt="left" hidden title="Print a letter to everyone who left a Medicare plan and may not be called">Letters</button><button class="btn ghost" id="lpPrintBtn" type="button" data-act="print" title="Print this page, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="lpCsvBtn" type="button" data-act="csv" title="Download the lapses as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
           </div>
           <p class="lp-sum" id="lpSum"></p>
           <p class="hint" id="lpListHint"></p>
@@ -6103,7 +6127,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="mon-head">
           <h2 class="section">Keep in touch</h2>
           <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="win" aria-pressed="false" hidden>Med Supp windows</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
-          <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcLabelBtn" type="button" data-act="labels" title="Address labels for the cards of this list: Avery 5160, 30 to a sheet">Labels</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcLetBtn" type="button" data-lt="touch" title="Letters and address labels for everyone in this list">Letters</button><button class="btn ghost" id="tcLabelBtn" type="button" data-act="labels" title="Address labels for the cards of this list: Avery 5160, 30 to a sheet">Labels</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
         <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays and numbers are yours to add (from your contacts, or a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
@@ -15317,8 +15341,8 @@ const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, th
   all:'Every client with a policy in force: their birthday, how long they&rsquo;ve been with you and when you were last in touch.'};
 const TC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 const TC_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const TC_HOW={card:'card',call:'call',text:'text',email:'email',visit:'visit',review:'annual review',sale:'new policy'};
-const TC_VIA_OPTS=[['card','Card sent'],['call','Called'],['text','Texted'],['email','Emailed'],['visit','Visited']];
+const TC_HOW={card:'card',call:'call',text:'text',email:'email',letter:'letter',visit:'visit',review:'annual review',sale:'new policy'};
+const TC_VIA_OPTS=[['card','Card sent'],['call','Called'],['text','Texted'],['email','Emailed'],['letter','Letter sent'],['visit','Visited']];
 function tcData(){ const t=isoToday(); return (DATA&&DATA.touch)||{today:t,clients:[],upcoming:[],months:[],templates:{},default_templates:{},done_labels:{},vias:{},
   totals:{clients:0,with_birthday:0,known_since:0,reached:0,quiet:0,reached_pct:0,today:0,week:0,week_birthdays:0,week_anniv:0,month:0,missed:0,done:0,skipped:0,touches_year:0,by_via:{},residual_quiet:0},home:null}; }
 function tcSay(msg,bad){ const m=$('#tcMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
@@ -15412,7 +15436,7 @@ function tcClientReach(name){
 // what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
 function tcKnowHtml(c){
   const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:'',esc(c.email||''),esc(c.addr||'')].filter(Boolean);
-  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button></p>`;
+  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button><button class="ref-lb" type="button" data-lt="one" data-id="${esc(c.id)}">Write a letter</button></p>`;
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
 function tcNoteHtml(c){
@@ -15955,16 +15979,16 @@ function tcLabelRows(D){
   const ids=[...new Set(tcRows(D).filter(x=>!x.status||x.status==='open').map(x=>x.cid||x.id))], all=ids.map(id=>tcClient(D,id)).filter(Boolean), on=all.filter(c=>c.addr);
   return {all:all.length,rows:on.map(c=>{ const i=c.addr.lastIndexOf(',',c.addr.lastIndexOf(',')-1); return {name:c.name,street:c.addr.slice(0,i),town:c.addr.slice(i+1).trim()}; })};
 }
-function tcLabels(){
-  const L=tcLabelRows(tcData()), miss=L.all-L.rows.length;
-  if(!L.rows.length){ fuToast('Nobody in this list has a mailing address yet. Add them one at a time, or from a contacts file under Birthdays & phones.',null); return; }
+function tcLabels(){ const L=tcLabelRows(tcData()); tcLabelPrint(L.rows,L.all-L.rows.length); }
+function tcLabelPrint(rows,miss){
+  if(!rows.length){ fuToast('Nobody in this list has a mailing address yet. Add them one at a time, or from a contacts file under Birthdays & phones.',null); return; }
   let box=$('#tcLabelSheet'); if(!box){ box=document.createElement('div'); box.id='tcLabelSheet'; document.body.appendChild(box); }
-  const sheets=[]; for(let i=0;i<L.rows.length;i+=30) sheets.push(L.rows.slice(i,i+30));
+  const sheets=[]; for(let i=0;i<rows.length;i+=30) sheets.push(rows.slice(i,i+30));
   box.innerHTML=sheets.map(s=>`<div class="tc-sheet">${s.map(r=>`<div class="tc-label"><b>${esc(r.name)}</b><span>${esc(r.street)}</span><span>${esc(r.town)}</span></div>`).join('')}</div>`).join('');
   const done=()=>{ document.documentElement.classList.remove('tc-labels-on'); window.removeEventListener('afterprint',done); };
   document.documentElement.classList.add('tc-labels-on'); window.addEventListener('afterprint',done);
   printPage();
-  fuToast(`${chkPlural(L.rows.length,'label','labels')}, 30 to a sheet (Avery 5160). Print at 100%, no scaling.${miss?` ${miss} without an address left out.`:''}`,null);
+  fuToast(`${chkPlural(rows.length,'label','labels')}, 30 to a sheet (Avery 5160). Print at 100%, no scaling.${miss?` ${miss} without an address left out.`:''}`,null);
 }
 function exportTouchCsv(){
   const D=tcData(), x=touchCsvRows(D); if(!x.rows.length) return;
@@ -16324,11 +16348,7 @@ function lpCell(m){
 // Who left a Medicare plan may not be called about it (lapses.js, leftRule): what the rule says, and the letter to send instead.
 function lpRule(k){ return (lpData().rules||{})[k]||{tag:'',why:'',next:''}; }
 function lpLeft(name){ const L=(lpData().lapses||[]).filter(x=>x.client===name); return L.length&&!(L[0].still||[]).length?L.find(x=>x.rule&&/^(open|wait)$/.test(x.status))||null:null; }
-function lpLetterBtns(id){ return id?`<button class="btn tonal" type="button" data-letter="${esc(id)}">Copy letter</button>`:''; }
-function lpLetter(x){
-  const first=lpPlain(x.client).includes(',')?lpPlain(x.client).split(',')[1].trim().split(' ')[0]:lpPlain(x.client).split(' ')[0];
-  return `Dear ${first||'friend'},\n\nI see that your ${x.carrier?x.carrier+' ':''}plan with me has ended. I hope your new coverage is working out well for you.\n\nIf something about it isn\u2019t what you expected, or a question comes up, I\u2019m glad to help. Call me any time; otherwise there is nothing you need to do.\n\nThank you for letting me look after your coverage.\n\nIf you would rather not hear from me again, just let me know and I won\u2019t write.`;
-}
+function lpLetterBtns(id){ return id?`<button class="btn tonal" type="button" data-lt="one" data-lid="${esc(id)}">Letter</button>`:''; }
 function lpRow(D,x){
   const T=D.today, pill=x.due_now?rdPill('late',x.status==='tried'?'Call again':(x.on===T?'Call today':'Call was due')):rdPill(LP_PILL[x.status]||'todo',x.status==='open'?x.reason_tag:x.status_label);
   const sub=[esc(x.carrier),esc(x.family),esc(x.product||'')].filter(Boolean);
@@ -16381,7 +16401,7 @@ function renderLapses(){
   const D=lpData(), T=D.totals||{}, C=D.cohorts||{};
   document.querySelectorAll('#lpShow button').forEach(b=>{ const on=b.dataset.k===_lpShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   document.querySelectorAll('#lpDim button').forEach(b=>{ const on=b.dataset.k===_lpDim; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
-  $('#lpListTitle').textContent=LP_TITLE[_lpShow]||LP_TITLE.work;
+  lpLetBtn(); $('#lpListTitle').textContent=LP_TITLE[_lpShow]||LP_TITLE.work;
   const rl=_lpReason&&D.reasons&&D.reasons[_lpReason]?D.reasons[_lpReason].label:'';
   $('#lpListHint').innerHTML=(LP_HINT[_lpShow]||'')+(rl?` <span class="lp-filter">Showing: <b>${esc(rl)}</b> <button class="btn ghost" type="button" data-act="clearreason">Show every reason</button></span>`:'');
   $('#lpSum').innerHTML=T.lost||T.saved||T.moved
@@ -16411,8 +16431,7 @@ function renderLapses(){
   const ph=$('#lpPrintSub'); if(ph) ph.textContent=`${LP_TITLE[_lpShow]}${rl?' ('+rl+')':''} · on statements through ${fmtDate(D.as_of)} · printed ${fmtDate(isoToday())}`;
   if(_lpEdit&&!$('#lpFormCard').hidden) lpFillHist();
 }
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-letter]'); if(!b) return;
-  const x=(lpData().lapses||[]).find(r=>r.id===b.dataset.letter); if(x) tcCopy(lpLetter(x),'the letter'); });
+function lpLetBtn(){ const b=$('#lpLetBtn'), n=ltLeft().length; if(b){ b.hidden=!n; b.textContent=`Letters (${n})`; } }
 function lpPick(k){ _lpShow=LP_TITLE[k]?k:'work'; _lpAll=false; renderLapses(); }
 // The form: log what happened on one lapsed policy.
 function lpOutcomeChange(){
@@ -17979,7 +17998,7 @@ function mcOpen(edit,then){
   const bg=document.createElement('div'); bg.id='mcBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mcTitle');
   document.body.appendChild(bg); mcDraw();
 }
-function mcClose(){ const bg=document.getElementById('mcBg'); if(bg) bg.remove(); const b=MC&&MC.back; MC=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function mcClose(){ const bg=document.getElementById('mcBg'); if(bg) bg.remove(); const b=MC&&MC.back; MC=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); if(LT) ltDraw(); }
 function mcErr(m){ const e=document.getElementById('mcErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
 function mcText(m){ return `Hi, it’s ${m.name}${m.org?`, ${m.org}`:''}.${m.phone?` My number is ${mcPhone(m.phone)}.`:''}${m.email?` ${m.email}`:''}${m.web?` ${m.web}`:''}`; }
 function mcDraw(){
@@ -17988,7 +18007,7 @@ function mcDraw(){
   const field=(k,label,type,more)=>`<label><span>${label}</span><input id="mc-${k}" type="${type}" value="${esc(k==='phone'?mcPhone(m.phone):m[k]||'')}" ${more||''}></label>`;
   bg.innerHTML=MC.edit?`<form class="td-card" id="mcForm" novalidate>${top('My card')}
     <p class="td-hint">Shown as a code: someone points their phone&rsquo;s camera at it and has you in their contacts. The texts you send about an appointment say your name too.</p>
-    <div class="me-form">${field('name','Your name','text','maxlength="60" autocomplete="name"')}${field('org','Agency (optional)','text','maxlength="60" autocomplete="organization"')}${field('phone','Phone','tel','maxlength="24" autocomplete="tel-national"')}${field('email','Email (optional)','email','maxlength="80" autocomplete="email"')}${field('web','Website (optional)','text','maxlength="120" inputmode="url" autocapitalize="none" autocomplete="url"')}</div>
+    <div class="me-form">${field('name','Your name','text','maxlength="60" autocomplete="name"')}${field('org','Agency (optional)','text','maxlength="60" autocomplete="organization"')}${field('phone','Phone','tel','maxlength="24" autocomplete="tel-national"')}${field('email','Email (optional)','email','maxlength="80" autocomplete="email"')}${field('web','Website (optional)','text','maxlength="120" inputmode="url" autocapitalize="none" autocomplete="url"')}${field('addr','Mailing address (optional, only on your letters)','text','maxlength="140" autocomplete="street-address"')}</div>
     <p class="td-err" id="mcErr" role="alert" hidden></p>
     <div class="td-acts">${m.name?'<button type="button" class="btn ghost" data-mc="clear">Take it off</button>':''}<button type="submit" class="btn td-save">Save</button></div></form>`
     :`<div class="td-card">${top('My card')}<div class="me-card"><div class="me-code" id="mcCode"></div><b>${esc(m.name)}</b>${m.org?`<span>${esc(m.org)}</span>`:''}<span>${[mcPhone(m.phone),m.email,m.web].filter(Boolean).map(esc).join('<br>')}</span></div>
@@ -18003,10 +18022,10 @@ async function mcCode(m){
   catch(e){ box.innerHTML='<p>The code can&rsquo;t be drawn right now. Check the connection and open this again.</p>'; }
 }
 async function mcSave(clear){
-  const v=k=>clear?'':document.getElementById('mc-'+k).value.trim(), body={action:'me',name:v('name'),org:v('org'),phone:v('phone'),email:v('email'),web:v('web')};
+  const v=k=>clear?'':document.getElementById('mc-'+k).value.trim(), body={action:'me',name:v('name'),org:v('org'),phone:v('phone'),email:v('email'),web:v('web'),addr:v('addr')};
   if(!clear&&!body.name){ mcErr('Put in your name.'); return; }
   const r=await tdPost(body,clear?'Your card is off.':'Saved.',null); if(!r||!MC) return;
-  if(clear||MC.then==='text'){ mcClose(); if(MT) mtDraw(); return; } MC.edit=false; mcDraw();
+  if(clear||MC.then){ mcClose(); if(MT) mtDraw(); return; } MC.edit=false; mcDraw();
 }
 document.addEventListener('click',e=>{
   if(e.target.id==='mcBg'){ mcClose(); return; }
@@ -18999,7 +19018,7 @@ const LS_HINT={call:'Call backs first, then who to call again, then the clients 
 function lsOneHtml(l,D){
   const w=lsWork(l), q=apToks(_lsQ), rows=w.rows.filter(r=>r.status===_lsShow&&(!q.length||q.every(x=>apToks(r.p.name).some(y=>y.startsWith(x))))), shown=_lsAll?rows:rows.slice(0,LS_MAX), n=w.rows.length;
   const none=_lsQ?'No one by that name here.':!n?'No one in your book fits these rules today. Someone who starts to fit joins the list.':{call:'No one left to call today.',wait:'No one waiting for a day.',done:'No one yet. Reached and not interested land here.'}[_lsShow];
-  return `<div class="card chart-card ls-one"><div class="ls-top"><h3 id="lsName">${esc(l.n)}</h3><button type="button" class="btn ghost" data-ls="edit">Change</button></div>
+  return `<div class="card chart-card ls-one"><div class="ls-top"><h3 id="lsName">${esc(l.n)}</h3>${n?'<button type="button" class="btn ghost" data-lt="list">Letters</button>':''}<button type="button" class="btn ghost" data-ls="edit">Change</button></div>
     <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>${w.no_phone?'<button type="button" class="btn ghost ls-nums" data-ls="numbers">Add phone numbers</button>':''}
     ${w.asked?`<p class="ls-warn"><b>${w.asked===1?'1 of them':`${w.asked} of them`} left a Medicare Advantage or Part D plan.</b> Medicare rules don&rsquo;t allow a call to someone who left unless they asked for it.</p>`:''}
     <div class="nc-tools"><div class="seg" id="lsShow" role="group" aria-label="Which part of the list to show">${[['call','To call'],['wait','Waiting'],['done','Done']].map(([k,t])=>`<button type="button" data-ls="show" data-k="${k}" class="${k===_lsShow?'on':''}" aria-pressed="${k===_lsShow}">${t} ${w[k]}</button>`).join('')}</div><input id="lsFind" class="numbox" type="search" autocomplete="off" placeholder="Find a person" aria-label="Find a person"${n<8?' hidden':''}></div>
@@ -19230,6 +19249,128 @@ document.addEventListener('keydown',e=>{
 },true);
 // Printed, the list is the call sheet: every row on screen, not the first 40.
 window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-lists'); if(v&&v.classList.contains('active')&&!_lsAll){ _lsAll=true; renderLists(); } });
+// ---- letters ----
+// A real letter to print: one page each, the agent's name on top (My card), the address where the window of a #10 envelope
+// shows it once the page is folded in thirds. Opened from a call list, Keep in touch, Retention and a client's page. For
+// somebody who left a Medicare plan and may not be called a letter is the way; somebody who left at AEP gets none until
+// April 1 (lapses.js). The words are lists.js LETTERS, reworded ones are saved. "Mark as mailed" logs it everywhere at once.
+const LT_ORDER=['checkin','review','thanks','left','own'];
+let LT=null;
+// o: to [{cid, k?, y?, yrs?}] (k: the letter meant for this one, a birthday or years with you), k: the letter to start with, list: a call list's id
+function ltOpen(o){
+  ltClose(true); if(!(o.to||[]).length){ fuToast('No one here to write to.',null); return; }
+  const kinds=[...new Set(o.to.map(x=>x.k).filter(Boolean))]; LT={to:o.to,kinds,k:o.k||kinds[0]||'checkin',list:o.list||null,i:0,back:document.activeElement,busy:false,text:null};
+  const bg=document.createElement('div'); bg.id='ltBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','ltTitle');
+  document.body.appendChild(bg); ltDraw(); $('#ltTitle').focus({preventScroll:true});
+}
+function ltClose(keep){ const bg=document.getElementById('ltBg'); if(bg) bg.remove(); const b=LT&&LT.back; LT=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function ltText(){ return LT.text!=null?LT.text:(lsData().letters||{})[LT.k]||Lists.LETTERS[LT.k].t; }
+// Who gets one: the ones with an address; the rest are named, so that it can be typed right here.
+function ltWho(any){   // any: whichever letter is theirs (labels are for the whole list)
+  const R={rows:[],none:[],wait:0}, seen=new Set();
+  for(const x of LT.to){
+    if((!any&&x.k&&x.k!==LT.k)||seen.has(x.cid)) continue; const p=lsPerson(x.cid); if(!p) continue; seen.add(x.cid);
+    const left=p.on?null:lpLeft(p.client); if(left&&left.rule==='wait'){ R.wait++; continue; }
+    const mine=left||LT.k==='left'?(lpData().lapses||[]).filter(l=>l.client===p.client&&l.rule==='write'&&l.status==='open'):[];
+    (p.a?R.rows:R.none).push({p,x,lids:mine.map(l=>l.id),car:(left||mine[0]||{}).carrier||p.c[0]||''});
+  }
+  return R;
+}
+function ltWords(r){ return Lists.fillLetter(ltText(),{f:r.p.f,name:r.p.name,c:[r.car],yrs:r.x.yrs}); }
+function ltTown(a){ const i=a.lastIndexOf(',',a.lastIndexOf(',')-1); return i<0?[a]:[a.slice(0,i),a.slice(i+1).trim()]; }
+function ltPage(r){
+  const m=tdData().me||{}, D=new Date();
+  return `<div class="lt-page"><div class="lt-head">${m.name?`<b>${esc(m.name)}</b>${m.org?`<span>${esc(m.org)}</span>`:''}<span>${[m.addr,mcPhone(m.phone),m.email,m.web].filter(Boolean).map(esc).join(' &middot; ')}</span>`:''}</div>
+    <div class="lt-date">${Lists.MONTHS[D.getMonth()]} ${D.getDate()}, ${D.getFullYear()}</div>
+    <div class="lt-to"><b>${esc(r.p.name)}</b>${r.p.a?ltTown(r.p.a).map(x=>`<span>${esc(x)}</span>`).join(''):''}</div>
+    <div class="lt-body">${esc(ltWords(r))}<div class="lt-sign">Sincerely,<i></i>${esc(m.name||'')}${m.name&&m.phone?`<span>${esc(mcPhone(m.phone))}</span>`:''}</div></div></div>`;
+}
+function ltDraw(){
+  const bg=document.getElementById('ltBg'); if(!bg||!LT) return;
+  const W=ltWho(), all=W.rows.concat(W.none), one=LT.to.length===1, n=W.rows.length, m=tdData().me||{}, D=lsData();
+  const kinds=LT.kinds.length?LT.kinds:LT_ORDER.filter(k=>k!=='left'||LT.k==='left'||all.some(r=>!r.p.on)), card=bg.querySelector('.td-card'), y=card?card.scrollTop:0;
+  const nobody=!all.length, title=one&&all[0]?`Letter to ${all[0].p.name}`:'Letters', sheets=one?(n||W.none.length):n;
+  LT.i=Math.max(0,Math.min(LT.i,(n||1)-1));
+  bg.innerHTML=`<div class="td-card lt-card">
+    <div class="td-top"><h3 id="ltTitle" tabindex="-1">${esc(title)}</h3><button type="button" class="btn ghost td-close" data-lt="close" aria-label="Close">&#10005;</button></div>
+    ${W.wait?`<p class="ls-warn"><b>${one?'Not before April 1.':`${W.wait} left out until April 1.`}</b> Who changed their Medicare plan at AEP may not be written to until then, unless they get in touch first.</p>`:''}
+    ${nobody?'':`<div class="lt-two"><div class="lt-l">
+      ${one?'':`<p class="lt-n"><b>${n}</b> of ${all.length} ${all.length===1?'has':'have'} a mailing address${n<all.length?', and get a letter':''}.</p>`}
+      <div class="ls-chips" role="group" aria-label="Which letter">${kinds.map(k=>`<button type="button" class="ls-chip${k===LT.k?' on':''}" data-lt="kind" data-k="${k}" aria-pressed="${k===LT.k}">${esc(Lists.LETTERS[k].n)}</button>`).join('')}</div>
+      <label class="nc-f"><span>The letter, with {first} for their first name</span><textarea id="ltMsg" class="td-in" rows="11" maxlength="${Lists.LETTER_MAX}"></textarea></label>
+      <button type="button" class="ref-lb" id="ltAgain" data-lt="again" hidden>Back to the first wording</button>
+      ${W.none.length?`<details class="lt-miss"${one||!n?' open':''}><summary>${one?'Their mailing address':`${W.none.length} without an address`}</summary>${W.none.slice(0,LT.more?W.none.length:10).map(r=>`<label class="nc-f"><span>${esc(r.p.name)}</span><input class="td-in lt-addr" type="text" maxlength="200" autocomplete="off" placeholder="12 Oak St, Denver, CO 80202" data-id="${esc(r.p.id)}"></label>`).join('')}${W.none.length>10&&!LT.more?`<button type="button" class="btn ghost" data-lt="more">Show all ${W.none.length}</button>`:''}</details>`:''}
+    </div><div class="lt-r">
+      <div class="lt-paper" id="ltPaper"></div>
+      <div class="lt-nav">${n>1?'<button type="button" class="btn ghost" data-lt="prev" aria-label="The letter before">&#8249;</button><span id="ltAt" aria-live="polite"></span><button type="button" class="btn ghost" data-lt="next" aria-label="The next letter">&#8250;</button>':''}</div>
+      <p class="td-hint">Fold it in thirds: the address shows in the window of a #10 envelope.</p>
+    </div></div>
+    ${m.name?'':'<button type="button" class="btn tonal wide" data-lt="me">Put your name and address on top</button>'}`}
+    <p class="td-err" id="ltErr" role="alert" hidden></p>
+    ${nobody?'':`<div class="td-acts lt-acts">${m.name?'<button type="button" class="btn ghost" data-lt="me">Your letterhead</button>':''}${one?'<button type="button" class="btn ghost" data-lt="copy">Copy</button>':n?'<button type="button" class="btn ghost" data-lt="labels">Labels</button>':''}
+      <button type="button" class="btn ${LT.printed?'':'ghost'}" data-lt="mailed"${sheets?'':' disabled'}>Mark as mailed</button><button type="button" class="btn ${LT.printed?'tonal':''}" data-lt="print"${sheets?'':' disabled'}>Print ${one?'the letter':chkPlural(n,'letter','letters')}</button></div>`}
+  </div>`;
+  if(!nobody){ $('#ltMsg').value=ltText(); ltShow(); } bg.querySelector('.td-card').scrollTop=y;
+}
+// The page as it prints, for the one being looked at; and whether the words still fit on it.
+function ltShow(){
+  const box=$('#ltPaper'); if(!box) return; const W=ltWho(), r=W.rows[LT.i]||W.none[0]; if(!r) return;
+  box.innerHTML=ltPage(r); const b=box.querySelector('.lt-body'); LT.over=b.scrollHeight>b.clientHeight+1;
+  ltErr(LT.over?'That is more than one page holds. Take a few lines out.':''); const at=$('#ltAt'); if(at) at.textContent=`${LT.i+1} of ${W.rows.length}`;
+  $('#ltAgain').hidden=Lists.cleanLetter(ltText())===Lists.cleanLetter(Lists.LETTERS[LT.k].t);
+}
+function ltErr(m){ const e=document.getElementById('ltErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
+// Reworded: kept for the next time, in this letter's place.
+async function ltKeep(){
+  if(!LT||LT.text==null) return; const k=LT.k, was=(lsData().letters||{})[k]||Lists.LETTERS[k].t, t=Lists.cleanLetter(LT.text);
+  if(t!==Lists.cleanLetter(was)) await lsPost({action:'letter',k,m:t===Lists.cleanLetter(Lists.LETTERS[k].t)?'':t},null,null,()=>{});
+}
+async function ltAddr(i){
+  const a=i.value.trim(), ok=a?tcAddrOk(a):''; if(!a||!LT||i.dataset.was===a) return; i.dataset.was=a; ltErr('');
+  if(!ok){ ltErr('An address is the street, the city, the state and the ZIP code: 12 Oak St, Denver, CO 80202.'); return; }
+  if(await tcPost({action:'details',id:i.dataset.id,a:ok},'',null,ltErr)&&LT) ltDraw();
+}
+async function ltPrint(){
+  if(LT.over) return ltShow(); const W=ltWho(), rows=W.rows.length?W.rows:LT.to.length===1?W.none:[]; if(!rows.length) return;
+  let box=$('#ltSheet'); if(!box){ box=document.createElement('div'); box.id='ltSheet'; document.body.appendChild(box); }
+  box.innerHTML=rows.map(ltPage).join('');
+  const done=()=>{ document.documentElement.classList.remove('lt-on'); window.removeEventListener('afterprint',done); box.innerHTML=''; };
+  document.documentElement.classList.add('lt-on'); window.addEventListener('afterprint',done);
+  printPage(); await ltKeep(); if(LT){ LT.printed=true; ltDraw(); }
+}
+function ltLabels(){ const W=ltWho(true), R=W.rows; tcLabelPrint(R.map(r=>({name:r.p.name,street:ltTown(r.p.a)[0],town:ltTown(r.p.a)[1]||''})),W.none.length); if(LT){ LT.printed=true; ltDraw(); } }
+// In the mail: on the call list it came from (back to call in ten days), or in Keep in touch; and in Retention for who left.
+async function ltMailed(){
+  if(LT.busy) return; LT.busy=true; const W=ltWho(), rows=W.rows.length?W.rows:LT.to.length===1?W.none:[], list=LT.list, k=LT.k;
+  const lids=rows.flatMap(r=>r.lids), cs=rows.map(r=>r.p.id), on=rows.filter(r=>!list&&(r.p.on||!r.lids.length)).map(r=>Object.assign({id:r.p.id,kind:r.x.k||'checkin'},r.x.k?{y:r.x.y}:{}));
+  const send=async off=>{ const o=off?{off:true}:{}, say=m=>{ if(document.getElementById('ltErr')) ltErr(m); else fuToast(m,null); };
+    return (!list||await lsPost(Object.assign({action:'mailed',id:list,cs},o),null,null,say))&&(!on.length||await tcPost(Object.assign({action:'mailed',list:on},o),'',null,say))&&(!lids.length||await lpPost(Object.assign({action:'letters',ids:lids},o),'',null,say)); };
+  await ltKeep(); const ok=await send(false); if(LT) LT.busy=false; if(!ok) return;
+  ltClose(); fuToast(rows.length===1?`Letter to ${rows[0].p.name}: mailed today.`:`${chkPlural(rows.length,'letter','letters')} marked as mailed today.`,async()=>{ if(await send(true)) fuToast('Undone.',null); });
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='ltBg'){ ltKeep(); ltClose(); return; }
+  const b=e.target.closest&&e.target.closest('[data-lt]'); if(!b||b.disabled) return; const a=b.dataset.lt;
+  // opened from a page: one person (by their coded id, or a lapse's), the list on screen, or everyone who left and may only be written to
+  if(a==='one'){ const l=b.dataset.lid?(lpData().lapses||[]).find(x=>x.id===b.dataset.lid):null, p=l?lsData().people.find(x=>x.client===l.client):lsPerson(b.dataset.id); if(p) ltOpen({to:[{cid:p.id}],k:l?'left':'checkin'}); return; }
+  if(a==='left') return ltOpen({to:ltLeft().map(p=>({cid:p.id})),k:'left'});
+  if(a==='list'){ const l=lsList(_lsId); if(l){ const P=lsWork(l).rows.filter(r=>r.status!=='done').map(r=>r.p); ltOpen({to:P.map(p=>({cid:p.id})),k:P.length&&P.every(p=>!p.on)?'left':'checkin',list:l.id}); } return; }
+  if(a==='touch'){ const D=tcData(); return ltOpen({to:tcRows(D).filter(x=>!x.status||x.status==='open').map(x=>_tcShow==='soon'?{cid:x.cid,k:x.kind,y:x.y,yrs:x.years===1?'a year':`${x.years} years`}:{cid:x.cid||x.id})}); }
+  if(!LT) return;
+  if(a==='close'){ ltKeep(); ltClose(); }
+  else if(a==='kind'){ ltKeep(); LT.k=b.dataset.k; LT.text=null; LT.i=0; ltDraw(); const c=document.querySelector(`#ltBg [data-k="${LT.k}"]`); if(c) c.focus({preventScroll:true}); }
+  else if(a==='prev'||a==='next'){ const n=ltWho().rows.length; LT.i=(LT.i+(a==='next'?1:n-1))%n; ltShow(); }
+  else if(a==='again'){ LT.text=Lists.LETTERS[LT.k].t; $('#ltMsg').value=LT.text; ltShow(); $('#ltMsg').focus({preventScroll:true}); }
+  else if(a==='more'){ LT.more=true; ltDraw(); }
+  else if(a==='me') mcOpen(true,'letter');
+  else if(a==='copy'){ const W=ltWho(), r=W.rows[0]||W.none[0], m=tdData().me||{}; tcCopy(ltWords(r)+`\n\nSincerely,\n${m.name||''}`.trimEnd(),'the letter'); }
+  else if(a==='labels') ltLabels(); else if(a==='print') ltPrint(); else if(a==='mailed') ltMailed();
+});
+document.addEventListener('input',e=>{ if(LT&&e.target.id==='ltMsg'){ LT.text=e.target.value; ltShow(); } });
+document.addEventListener('change',e=>{ if(LT&&e.target.classList&&e.target.classList.contains('lt-addr')) ltAddr(e.target); });
+window.addEventListener('keydown',e=>{ if(!LT||document.getElementById('mcBg')) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); ltKeep(); ltClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('ltBg'),e); } },true);
+// Who left a Medicare plan, may not be called about it, and hasn't been written to yet.
+function ltLeft(){ const N=new Set((lpData().lapses||[]).filter(x=>x.rule==='write'&&x.status==='open').map(x=>x.client)); return lsData().people.filter(p=>N.has(p.client)); }
 // ================= CALL LISTS end =================
 
 // ================= SCOPE OF APPOINTMENT =================

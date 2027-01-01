@@ -527,6 +527,10 @@ your machine.
   with the same message and a subject written in, and **Labels** prints the addresses of the list on screen on Avery 5160 (30 to a
   sheet). A contacts file (Google, iPhone, Outlook, a CRM's CSV) fills in emails and addresses along with birthdays and numbers; an
   address also says which state somebody lives in, for the Med Supp windows and *Can they change plans?*
+  **Letters** prints real ones, a page each, for the list on screen, a call list, everyone who left a Medicare plan and may not be
+  called (Retention), or one client: seven to start from, yours to reword, your name and address on top (*My card*), and the
+  address where a #10 window envelope shows it once the page is folded in thirds. Somebody who changed plans at AEP gets none
+  until April 1. *Mark as mailed* logs it on each (on a call list they come back ten days later), with Undo. `test/letters.test.js`.
   The three messages (birthday, anniversary, check-in) are yours to word,
   with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
   Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists

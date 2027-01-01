@@ -9,7 +9,8 @@
 //   - A list is its rules, not a copy of names: a client who starts to fit joins it, one who no longer fits leaves it. A
 //     client already worked stays, so a list of people not heard from in a year doesn't empty itself as they're reached.
 //   - After a call or a text the client is done (reached, not interested), or back on the list later: the day picked for a
-//     call back, 3 days after a voicemail, the next day after no answer, 5 days after a text nobody answered.
+//     call back, 3 days after a voicemail, the next day after no answer, 5 days after a text nobody answered, 10 after a letter
+//     (somebody who left a Medicare plan is done with it: the next step is theirs).
 //   - Labels are the agent's own words on a client ("VIP", "Spanish speaker"), and a rule can use them. One is the app's:
 //     a client labelled "Do not call" is left out of every list here and of Call mode.
 //
@@ -18,7 +19,7 @@
 //
 // Saved state: { l: [ { id, n: name, r: rules, m?: text to send, t?: { <client id>: [ { d, o, n?, on? } ] } } ],
 //   g?: { <client id>: ['VIP'] }, u?: the last list deleted or started again, so Undo can put it back }. A client is a short
-// opaque id (the same hash of the name as touch.js), never a name.
+// opaque id (the same hash of the name as touch.js), never a name. w?: { <kind>: text } the letters the agent has reworded.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Lists = factory();
@@ -27,6 +28,7 @@
 
   const DAY = 864e5;
   const NAME_MAX = 60, MSG_MAX = 300, NOTE_MAX = 140, LABEL_MAX = 24;
+  const LETTER_MAX = 1600, LETTER_LINES = 30;
   const MAX_LISTS = 30, MAX_LOG = 8, MAX_WORKED = 3000, MAX_LABELS = 6, MAX_LABELLED = 5000;
   const ID_RE = /^[a-f0-9]{12}$/, LIST_RE = /^l[a-z0-9]{6,12}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -39,9 +41,21 @@
   const QUIET = [3, 6, 12, 24], YEARS = { new: 'Under a year', 1: 'A year or more', 3: '3 years or more', 5: '5 years or more', 10: '10 years or more' };
   const POLICIES = { one: 'Only one policy', more: 'Two or more policies' }, PHONE = { yes: 'Has a phone number', no: 'No phone number' };
   // How it went: what the page and the CSV call it, whether they're done with, and how many days until they're back.
-  const OUTS = { ok: 'Reached', no: 'Not interested', cb: 'Call back', vm: 'Voicemail left', na: 'No answer', tx: 'Texted' };
-  const DONE = ['ok', 'no'], WAIT = { vm: 3, na: 1, tx: 5 };
+  const OUTS = { ok: 'Reached', no: 'Not interested', cb: 'Call back', vm: 'Voicemail left', na: 'No answer', tx: 'Texted', lt: 'Letter sent' };
+  const DONE = ['ok', 'no'], WAIT = { vm: 3, na: 1, tx: 5, lt: 10 };
   const DEFAULT_MSG = 'Hi {first}, I’d like to catch up and make sure your coverage still fits. When is a good time for a quick call?';
+
+  // Letters to print. None names a plan, a price or a benefit, so none is marketing material (42 CFR 422.2260); the one to
+  // somebody whose plan ended asks for nothing and offers a way out of more mail. {first}, {name}, {carrier}, {years}.
+  const LETTERS = {
+    checkin: { n: 'Checking in', t: 'Dear {first},\n\nIt has been a while since we last spoke, and I wanted to see how you are doing.\n\nIs your coverage still working well for you? If a bill doesn’t look right, a doctor has changed, or you simply have a question, please call me. Sorting those things out is my job, and it costs you nothing.\n\nIf anything has changed for you this year, a new address, a new prescription, a move closer to family, let me know that too, so that I can keep an eye on it.\n\nI look forward to hearing from you.' },
+    review: { n: 'Yearly review', t: 'Dear {first},\n\nOnce a year it is worth ten minutes to make sure your coverage still fits you: your doctors, your prescriptions and what you pay.\n\nI would like to go over it with you, by phone or in person, whichever you prefer. There is no cost, and nothing you have to change.\n\nPlease call me and we will pick a time that suits you. It helps to have your cards and a list of your prescriptions at hand.\n\nThank you for trusting me with this.' },
+    thanks: { n: 'Thank you', t: 'Dear {first},\n\nI don’t say it often enough: thank you for trusting me with your coverage.\n\nLooking after you is the best part of my work. If there is ever anything I can do, or something in the mail you would like a second pair of eyes on, please call me. I am always glad to help.\n\nWith my best wishes to you and your family.' },
+    birthday: { n: 'Happy birthday', t: 'Dear {first},\n\nHappy birthday!\n\nI hope the day brings you good company, something sweet, and a year ahead with plenty to look forward to.\n\nThank you for letting me look after your coverage. If anything about it ever comes up, I am just a call away.' },
+    anniv: { n: 'Years with you', t: 'Dear {first},\n\nIt has been {years} since you became my client, and I wanted to mark it with a proper thank you.\n\nYour trust means a great deal to me. If anything has changed, or there is a question you have been meaning to ask, please call me any time.\n\nHere’s to the next one.' },
+    left: { n: 'Their plan ended', t: 'Dear {first},\n\nI see that your {carrier} plan with me has ended. I hope your new coverage is working out well for you.\n\nIf something about it isn’t what you expected, or a question comes up, I’m glad to help. Call me any time; otherwise there is nothing you need to do.\n\nThank you for letting me look after your coverage.\n\nIf you would rather not hear from me again, let me know and I won’t write.' },
+    own: { n: 'My own', t: 'Dear {first},\n\n' } };
+  const LETTER_KEYS = Object.keys(LETTERS);
 
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
   const arr = a => (Array.isArray(a) ? a : []);
@@ -53,6 +67,8 @@
   const todayISO = () => { const d = new Date(); return iso(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); };   // the day here, not in UTC
   const validDate = s => typeof s === 'string' && DATE_RE.test(s) && !isNaN(ms(s)) && iso(ms(s)) === s;
   const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
+  // A letter keeps its paragraphs: lines tidied one by one, at most one empty line between them.
+  const cleanLetter = s => String(s == null ? '' : s).replace(/\r\n?/g, '\n').split('\n').map(l => cleanText(l, LETTER_MAX)).join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '').split('\n').slice(0, LETTER_LINES).join('\n').slice(0, LETTER_MAX).trimEnd();
   const uniq = l => [...new Set(l)];
   const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   function need(cond, msg) { if (!cond) throw new Error(msg); }
@@ -121,13 +137,17 @@
       for (const k of Object.keys(state.g)) { if (!ID_RE.test(k) || n >= MAX_LABELLED) continue; const l = labelList(state.g[k], MAX_LABELS); if (l.length) { g[k] = l; n++; } }
       if (n) out.g = g;
     }
+    if (isObj(state.w)) {
+      const w = {}; for (const k of LETTER_KEYS) { const t = own(state.w, k) && typeof state.w[k] === 'string' ? cleanLetter(state.w[k]) : ''; if (t && t !== cleanLetter(LETTERS[k].t)) w[k] = t; }
+      if (Object.keys(w).length) out.w = w;
+    }
     if (isObj(state.u)) {
       if (state.u.k === 'list') { const l = sanitizeList(state.u.l), i = Number(state.u.i); if (l && !seen.has(l.id)) out.u = { k: 'list', i: Number.isInteger(i) && i >= 0 ? i : 0, l }; }
       else if (state.u.k === 'work' && LIST_RE.test(String(state.u.id))) { const t = sanitizeWork(state.u.t); if (t) out.u = { k: 'work', id: state.u.id, t }; }
     }
     return out;
   }
-  const isEmptyState = st => !isObj(st) || (!arr(st.l).length && !(isObj(st.g) && Object.keys(st.g).length) && !st.u);
+  const isEmptyState = st => !isObj(st) || (!arr(st.l).length && !(isObj(st.g) && Object.keys(st.g).length) && !(isObj(st.w) && Object.keys(st.w).length) && !st.u);
   const freshId = taken => { let id; do { id = 'l' + Math.random().toString(36).slice(2, 10).padEnd(8, '0'); } while (taken.has(id)); return id; };
 
   /**
@@ -139,6 +159,8 @@
    *   log      {id, c, o, n?, on?}   how it went with one client: o ok | no | cb (on: the day) | vm | na | tx; n: one short line
    *   person   {id, c, t}            Undo: one client's log on a list as it was (null: none)
    *   labels   {c, g}                a client's labels, all of them ([] for none)
+   *   mailed   {id, cs, off?}        a letter sent today to these clients of a list; off takes today's back (Undo)
+   *   letter   {k, m}                the words of a letter to print ('' puts the app's own back)
    */
   function applyAction(state, o, today) {
     today = validDate(today) ? today : todayISO();
@@ -164,6 +186,11 @@
       if (Object.keys(all).length) st.g = all; else delete st.g;
       return { state: st, id: c };
     }
+    if (action === 'letter') {
+      const k = String(o.k || ''); need(own(LETTERS, k), 'unknown letter');
+      const w = Object.assign({}, st.w || {}), t = cleanLetter(o.m); if (t) w[k] = t; else delete w[k];
+      st.w = w; return { state: sanitizeState(st), id: k };
+    }
     if (action === 'undo') {
       need(st.u, 'nothing to undo');
       const u = st.u; delete st.u;
@@ -171,10 +198,20 @@
       const l = st.l.find(x => x.id === u.id); need(l, 'that list is gone');
       l.t = Object.assign({}, u.t, l.t || {}); return { state: sanitizeState(st), id: l.id };
     }
-    need(['delete', 'again', 'log', 'person'].includes(action), 'unknown action');
+    need(['delete', 'again', 'log', 'person', 'mailed'].includes(action), 'unknown action');
     need(list, 'that list is gone');
     if (action === 'delete') { st.l.splice(at, 1); st.u = { k: 'list', i: at, l: list }; return { state: st, id }; }
     if (action === 'again') { need(list.t, 'no one on it has been called yet'); st.u = { k: 'work', id, t: list.t }; delete list.t; return { state: st, id }; }
+    if (action === 'mailed') {
+      need(Array.isArray(o.cs) && o.cs.length && o.cs.length <= MAX_WORKED && o.cs.every(x => ID_RE.test(String(x))), 'pick who it went to');
+      const t = list.t || {}, mine = e => e.o === 'lt' && e.d === today; let n = 0;
+      for (const k of uniq(o.cs)) {
+        const l = own(t, k) ? t[k] : [], at = l.map(mine).lastIndexOf(true);
+        if (o.off) { if (at < 0) continue; l.splice(at, 1); if (l.length) t[k] = l; else delete t[k]; n++; }
+        else if (at < 0) { need(own(t, k) || Object.keys(t).length < MAX_WORKED, `at most ${MAX_WORKED} clients on a list`); t[k] = l.concat({ d: today, o: 'lt' }); n++; }
+      }
+      list.t = t; return { state: sanitizeState(st), id, n };
+    }
     person();
     const t = list.t || {};
     if (action === 'person') { const l = arr(o.t).map(sanitizeEntry).filter(Boolean); if (l.length) t[c] = l; else delete t[c]; }
@@ -189,11 +226,11 @@
     return { state: sanitizeState(st), id };
   }
 
-  /** The last time each client was spoken to or texted from any list: { <client id>: { d, v } } (touch.js counts it). */
+  /** The last time each client was spoken to, texted or written to from any list: { <client id>: { d, v } } (touch.js counts it). */
   function contacts(state) {
     const out = {};
     for (const l of sanitizeState(state).l) for (const [c, t] of Object.entries(l.t || {})) for (const e of t) {
-      const v = e.o === 'tx' ? 'text' : DONE.includes(e.o) || e.o === 'cb' ? 'call' : ''; if (v && (!own(out, c) || e.d >= out[c].d)) out[c] = { d: e.d, v };
+      const v = e.o === 'tx' ? 'text' : e.o === 'lt' ? 'letter' : DONE.includes(e.o) || e.o === 'cb' ? 'call' : ''; if (v && (!own(out, c) || e.d >= out[c].d)) out[c] = { d: e.d, v };
     }
     return out;
   }
@@ -257,7 +294,7 @@
       if (!e && !fits(p, list.r, today)) continue;
       let status = 'call', due = null;
       if (e) {
-        if (DONE.includes(e.o)) status = 'done';
+        if (DONE.includes(e.o) || (e.o === 'lt' && askedOnly(p))) status = 'done';
         else if (p.g.includes(NO_CALL)) continue;
         else { due = e.o === 'cb' ? e.on : addDays(e.d, WAIT[e.o]); status = due <= today ? 'call' : 'wait'; }
       }
@@ -280,6 +317,8 @@
 
   // ---- the text to send ----
   const fillMsg = (msg, p) => String(msg || DEFAULT_MSG).replace(/\{first\}/gi, p.f || 'there').replace(/\{name\}/gi, p.name || '').replace(/\s+/g, ' ').trim();
+  /** A letter's words for one person: { f, name, c: [carriers], yrs: 'five years' }. What isn't known reads right without it. */
+  const fillLetter = (text, p) => cleanLetter(text).replace(/\{first\}/gi, p.f || 'friend').replace(/\{name\}/gi, p.name || p.f || 'friend').replace(/\{carrier\} ?/gi, p.c && p.c[0] ? p.c[0] + ' ' : '').replace(/\{years\}/gi, p.yrs || 'some time');
   const telOf = p => (digits(p.p) ? 'tel:+1' + p.p : '');
   const smsOf = (msg, p) => (digits(p.p) ? `sms:+1${p.p}?&body=${encodeURIComponent(fillMsg(msg, p))}` : '');
   const fmtPhone = p => (digits(p) ? `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}` : '');
@@ -335,7 +374,7 @@
       people.push({ id, client, name: k ? k.name : opts.plainName(client), f: k ? k.first : opts.firstName(client), on: !!k,
         l: k ? LINE_KEYS.filter(x => k.lines.includes(LINES[x][0])) : LINE_KEYS.filter(x => c.lines.has(x)), c: k ? k.carriers : [...c.car].sort(), n: k ? k.policies : c.n,
         y: k ? k.residual_year : 0, s: k ? k.since : c.first && c.first <= c.any ? c.first : null, u: u || null, pm: months(c, !!k),
-        b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, g: own(G, id) ? G[id] : [] });
+        b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, a: (k ? k.addr : typeof rec.a === 'string' ? rec.a : null) || null, g: own(G, id) ? G[id] : [] });
     }
     people.sort((a, b) => cmp(a.name, b.name));
     const count = {}; for (const p of people) for (const g of p.g) count[g] = (count[g] || 0) + 1;
@@ -343,11 +382,11 @@
     const agenda = [];
     for (const l of st.l) for (const r of work(l, people, today).rows)
       if (r.back && r.status !== 'done') agenda.push({ ref: `${l.id}${r.p.id}`, date: r.due, title: `Call ${r.p.name} back`, detail: r.last.n ? `${l.n}: ${r.last.n}` : l.n, src: `${l.id}:${r.p.id}` });
-    return { today, people, lists: st.l, labels, agenda, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
+    return { today, people, lists: st.l, labels, agenda, letters: st.w || {}, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
       starters: STARTERS.filter(s => inWindow(s.w, today)).map(s => Object.assign({ count: people.filter(p => fits(p, s.r, today)).length }, s)).filter(s => s.count > 0),
       carriers: uniq(people.flatMap(p => p.c)).sort() };
   }
 
-  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, work, say, describe, askedOnly, fillMsg, telOf, smsOf, fmtPhone, monthsBefore,
-    LINES, LINE_KEYS, STATUS, QUIET, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, NO_CALL, MONTHS, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
+  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, work, say, describe, askedOnly, fillMsg, fillLetter, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
+    LINES, LINE_KEYS, STATUS, QUIET, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, NO_CALL, MONTHS, LETTERS, LETTER_MAX, LETTER_LINES, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
 });

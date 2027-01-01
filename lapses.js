@@ -151,6 +151,7 @@ function need(cond, msg) { if (!cond) throw new Error(msg); }
  *   log      {id | client + policy, outcome, date?, on?, reason?, note?}
  *            outcome: call (a save call booked, with `on`, its day) | noanswer | letter | saved | gone (reason: one of GONE).
  *            date: when (today if none).
+ *   letters  {ids, off?}      a letter sent today about each of these policies; off takes today's back (Undo)
  *   remove   {id, i}          take one entry off a policy's log (by its place in the log)
  *   restore  {id, log}        Undo: put a policy's log back as it was (an empty log removes it)
  */
@@ -159,6 +160,18 @@ function applyAction(state, o, today) {
   const st = sanitizeState(state);
   o = isObj(o) ? o : {};
   const action = String(o.action || '');
+  if (action === 'letters') {
+    need(Array.isArray(o.ids) && o.ids.length && o.ids.length <= MAX_POLICIES && o.ids.every(x => ID_RE.test(String(x))), 'pick who it went to');
+    let n = 0;
+    for (const k of new Set(o.ids)) {
+      const log = st.p[k] || [], at = log.map(e => e.o === 'letter' && e.d === today).lastIndexOf(true);
+      if (o.off ? at < 0 : at >= 0) continue;
+      if (o.off) log.splice(at, 1); else { need(st.p[k] || Object.keys(st.p).length < MAX_POLICIES, `at most ${MAX_POLICIES} policies in the log`); log.push({ d: today, o: 'letter' }); }
+      if (log.length) st.p[k] = log; else delete st.p[k];
+      n++;
+    }
+    return { state: sanitizeState(st), n };
+  }
   let id = String(o.id || '');
   if (!ID_RE.test(id) && action === 'log') {
     const nm = cleanText(o.client, 120), pol = cleanText(o.policy, 60);

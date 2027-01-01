@@ -47,8 +47,8 @@ const MD_RE = /^(\d{2})-(\d{2})$/;
 const PHONE_RE = /^[2-9]\d{2}[2-9]\d{6}$/;   // a US number: area code and exchange never start with 0 or 1
 const KINDS = { birthday: 'Birthday', anniv: 'Years with you', checkin: 'Check-in', other: 'Touch' };
 const OCCASIONS = ['birthday', 'anniv'];
-const VIAS = { card: 'Card', call: 'Call', text: 'Text', email: 'Email', visit: 'Visit', skip: 'Skipped' };
-const DONE = { card: 'Card sent', call: 'Called', text: 'Texted', email: 'Emailed', visit: 'Visited', skip: 'Skipped this year' };
+const VIAS = { card: 'Card', call: 'Call', text: 'Text', email: 'Email', letter: 'Letter', visit: 'Visit', skip: 'Skipped' };
+const DONE = { card: 'Card sent', call: 'Called', text: 'Texted', email: 'Emailed', letter: 'Letter sent', visit: 'Visited', skip: 'Skipped this year' };
 const TPL_KINDS = ['birthday', 'anniv', 'checkin'];
 const DEFAULT_TPL = {
   birthday: "Happy birthday, {first}! I hope it's a wonderful day and a great year ahead. If anything about your coverage ever comes up, I'm just a call away.",
@@ -240,6 +240,7 @@ function resolveId(o, msg) {
  *   log        {client | id, kind, via, y?, date?, note?}   a touch: kind birthday | anniv (with y, the occasion's year; a
  *              second mark for the same occasion replaces the first; via skip skips it) | checkin | other; note: what
  *              was said, one short line (NOTE_MAX characters, tidied)
+ *   mailed     {list: [{id, kind, y?}], off?}   a letter sent today to many at once (kinds as for log); off takes today's back
  *   remove     {id, i}                 take one touch off a client's log (by its place in the log)
  *   restore    {id, rec}               Undo: put a client's record back as it was (none removes them)
  *   template   {kind, text}            a message template (empty: back to the default)
@@ -276,6 +277,26 @@ function applyAction(state, o, today) {
       if (hasB) { if (b) r.b = b; else delete r.b; }
       if (hasP) { if (p) r.p = p; else delete r.p; }
       if (kept(r)) { room(id); st.c[id] = r; } else delete st.c[id];
+    }
+    return { state: sanitizeState(st), n };
+  }
+  if (action === 'mailed') {
+    need(Array.isArray(o.list) && o.list.length, 'pick who it went to');
+    need(o.list.length <= BULK_MAX, `at most ${BULK_MAX} at once`);
+    let n = 0;
+    for (const x of o.list) {
+      need(isObj(x), 'pick who it went to');
+      const id = resolveId(x), k = String(x.kind || 'checkin'), occ = OCCASIONS.includes(k), y = occ ? Number(x.y) : 0;
+      need(own(KINDS, k), 'pick what the touch was for');
+      need(!occ || (Number.isInteger(y) && y >= Y - 1 && y <= Y + 1), 'which year’s ' + (k === 'birthday' ? 'birthday' : 'anniversary'));
+      const r = st.c[id] || {}, same = e => e.k === k && e.v === 'letter' && (occ ? e.y === y : e.d === today);
+      let t = r.t || []; const has = t.some(same);
+      if (o.off ? !has : has) continue;
+      if (o.off) t = t.filter(e => !same(e));
+      else { room(id); t = t.filter(e => !(occ && e.k === k && e.y === y)).concat(Object.assign({ d: today, k, v: 'letter' }, occ ? { y } : {})); }
+      if (t.length) r.t = t; else delete r.t;
+      if (kept(r)) st.c[id] = r; else delete st.c[id];
+      n++;
     }
     return { state: sanitizeState(st), n };
   }
