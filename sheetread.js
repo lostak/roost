@@ -377,7 +377,9 @@
     let src = 0; for (const w of page.words || []) { src++;
       let t = String(w.t == null ? '' : w.t).replace(/[\u00a0\u202f\t]/g, ' '); if (!t.trim()) continue;
       if (page.photo) {   // specks and bits of ruled lines read as letters, an O for a 0, a comma for the point
-        t = t.trim().replace(/^[\u2018\u2019\u201c\u201d'"`|[\]{}_~=\u2014]+(?=[\w$(-])/, '').replace(/(\w|\))[\u2018\u201c\u201d"`|[\]{}_~=]+$/, '$1'); if (!/[A-Za-z0-9]/.test(t) && !/^[-()#%&$]$/.test(t) || /^[ijl]$/.test(t)) continue;
+        t = t.trim().replace(/^[\u2018\u2019\u201c\u201d'"`|[\]{}_~=\u2014]+(?=[\w$(-])/, '').replace(/(\w|\))[\u2018\u201c\u201d"`|[\]{}_~=]+$/, '$1')
+          .replace(/^[!;:.,\\/Il1]*(\(\$?\d[\d,]*\.\d{2}\))\S{1,2}$/, '$1').replace(/^[!;:]?([-$]{0,2}\d[\d,]*\.\d{2}-?)[!;:\\/'\u2019.,]{0,2}$/, '$1');   // "(247.20)!": the line beside it
+        if (!/[A-Za-z0-9]/.test(t) && !/^[-()#%&$]$/.test(t) || /^[ijl]$/.test(t)) continue;
         if (/\d/.test(t) && /^[-($\dOolI|,.)]+$/.test(t)) t = t.replace(/[Oo]/g, '0').replace(/[lI|]/g, '1').replace(/,(?=\d{2}[-)]*$)/, '.');
       }
       // a PDF gives "01/15/2027 Renewal" as one piece when two cells stand close: it is taken by the word, each where its letters put it

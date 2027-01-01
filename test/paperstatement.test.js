@@ -43,8 +43,8 @@ assert.throws(() => S.laid([page([line(20, [[20, 'Dear agent, thank you for your
 
 // ---- what a picture gets wrong, put right ----
 { // the point lost, a comma for it, a speck beside it, an O for a 0, a bar from a ruled line
-  const W = [line(70, HEAD), ...[['1044'], ['7,18'], ['12.5O'], ['33.20', 'i'], ['21.00|'], ['5.10'], ['6.20'], ['8.30'], ['9.40'], ['4.50']].map(([a, b], i) => [...line(90 + i * 20, [[20, 'DEMO, ' + 'ABCDEFGHIJ'[i] + 'NN'], [160, 'H12345' + (10 + i)], [300, 'Gold Plus HMO'], [480, a]]), ...(b ? line(90 + i * 20, [[520, b]]) : [])])];
-  eq(read([page(W, { photo: true })]).r.statements[0].items.map(i => i.payable).sort((a, b) => a - b), [4.5, 5.1, 6.2, 7.18, 8.3, 9.4, 10.44, 12.5, 21, 33.2], 'ten amounts a reader got slightly wrong');
+  const W = [line(70, HEAD), ...[['1044'], ['7,18'], ['12.5O'], ['33.20', 'i'], ['21.00|'], ['5.10'], ['6.20'], ['8.30'], ['9.40'], ['4.50'], ['(247.20)!'], ['I(3.10)l'], ['!5.25'], ['6.35;']].map(([a, b], i) => [...line(90 + i * 20, [[20, 'DEMO, ' + 'ABCDEFGHIJKLMN'[i] + 'NN'], [160, 'H12345' + (10 + i)], [300, 'Gold Plus HMO'], [480, a]]), ...(b ? line(90 + i * 20, [[520, b]]) : [])])];
+  eq(read([page(W, { photo: true })]).r.statements[0].items.map(i => i.payable).sort((a, b) => a - b), [-247.2, -3.1, 4.5, 5.1, 5.25, 6.2, 6.35, 7.18, 8.3, 9.4, 10.44, 12.5, 21, 33.2], 'fourteen amounts a reader got slightly wrong, a ruled line read as a mark beside some');
 }
 { // a reader that lost the minus of one chargeback, or read one amount two ways: the statement's own total says which
   const rows = [['Client', 'Policy Number', 'Type', 'Amount Paid'], ['DEMO, JANE', 'H1234567', 'Chargeback', 139.52], ['DEMO, BOB', 'H1234568', 'Chargeback', -40], ['DEMO, SAM', 'H1234569', 'Renewal', 20.1], ['DEMO, KIM', 'H1234570', 'Renewal', 11], ['Total', '', '', -148.42]], set = { head: 0, map: { client: 0, policy: 1, kind: 2, amount: 3 }, paid: '2027-01-15', carrier: 'Humana', kind: 'auto', order: 'last' };
