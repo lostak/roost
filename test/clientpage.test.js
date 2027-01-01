@@ -60,7 +60,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
     eq(P.hist.map(h => h[1]), (cut ? ev.slice(0, most) : ev).map(money), `${width}px: the newest ${most}`); eq(new Set(P.hist.map(h => h[0])).size, 1, 'rows of one height'); ok(P.hist[0][0] <= (phone ? 72 : 60), `and low: ${P.hist[0][0]}px`); eq(P.more, cut ? [`Show all ${ev.length}`] : [], 'and how many there are');
     const years = l => [...new Set(l.map(e => String(e.e || e.d).slice(0, 4)))]; eq(P.yrs, years(cut ? ev.slice(0, most) : ev), 'each year once');
     if (cut) { await q.click('#cliHistAll'); eq(await q.evaluate(() => [document.querySelectorAll('#cliHist .hist-row').length, document.getElementById('cliHistMore').hidden, [...document.querySelectorAll('#cliHist .hist-row')].indexOf(document.activeElement)]), [ev.length, true, most], 'Show all: the whole of it, and the keyboard goes on where it stopped'); }
-    if (phone) ok(P.tall < 3600, `the page is ${P.tall}px (it was over 6,000)`);
+    if (phone) ok(P.tall < 3900, `the page is ${P.tall}px (it was over 6,000; since January 2027 their calls and notes are on it too)`);
     // one policy's history, and back to all
     await q.evaluate(() => { const r = document.querySelector('#cliDetailTable tbody tr:nth-child(2)'); r.click(); }); const pol = big.detail[1].policy; eq(await q.evaluate(() => [_hist.pol, document.querySelectorAll('#cliHist .hist-row').length]), [pol, ev.filter(e => e.p === pol).length], 'a tap on a policy shows its own history'); ok((await rows(q)).length === R.length, 'what is coming up stays whole');
     // no name or policy in what this card writes
@@ -71,6 +71,12 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
     await go(q, big.client); await q.click('#cliHistNext .cn-cb summary'); await q.click('#cliHistNext [open] [data-cn=watch]'); eq(await q.evaluate(() => document.querySelector('.view.active').id), 'view-watch', 'the windows open Chargeback watch');
     // a client with nothing coming up has no empty card
     const calm = await q.evaluate(() => (DATA.clients.list.find(c => !cnRows(c.client).length) || {}).client); if (calm) { await go(q, calm); eq(await q.evaluate(() => [document.getElementById('cliNextCard').offsetHeight, document.getElementById('cliHistNext').textContent]), [0, ''], 'nothing coming up: no card'); }
+  }
+  { // drawn again while it is read (something was saved, newer data is in): same place, same button; another client starts at the top
+    const q = await open(390), two = [...list].sort((a, b) => b.policies - a.policies).slice(0, 2).map(c => c.client); await go(q, two[0]);
+    await q.evaluate(() => { window.scrollTo(0, 600); document.querySelector('#cliReach [data-pp="open"]').focus({ preventScroll: true }); applyRoute(); }); await q.waitForTimeout(300);
+    eq(await q.evaluate(() => [Math.round(scrollY), document.activeElement.dataset.pp]), [600, 'open'], 'a page drawn again keeps its place and the button in use');
+    await go(q, two[1]); eq(await q.evaluate(() => Math.round(scrollY)), 0, 'the next client starts at the top');
   }
   // what there is gets a box, what there isn't a button
   const b = await p.evaluate(() => { const out = []; for (const id of ['cliSoa', 'cliCosts']) { const e = document.getElementById(id); out.push(e.classList.contains('none'), !!e.querySelector('button')); } return out; }); eq([b[1], b[3]], [true, true], 'a scope and a drive can always be logged here');

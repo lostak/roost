@@ -240,7 +240,9 @@ function buildReviews(state, pols, opts) {
 
   // every client with a Medicare plan in force
   const by = new Map();
+  const older = new Set();
   for (const p of (pols || [])) {
+    if (p && p.client && p.before) older.add(p.client);   // sold before the first statement: since when isn't known
     if (!p || !p.client || !inForce(p, t0)) continue;
     const c = by.get(p.client) || { client: p.client, fams: new Set(), carriers: new Set(), policies: 0, residual_year: 0, since: null, ms_from: [] };
     c.fams.add(p.family); if (p.carrier) c.carriers.add(p.carrier); c.policies++;
@@ -277,7 +279,7 @@ function buildReviews(state, pols, opts) {
     const renew = c.ms_from.map(d => nextAnniversary(d, today)).filter(Boolean).sort()[0];
     if (renew && days(today, renew) <= RENEW_DAYS) points.push(`Supplement renews ${short(renew)}: the rate usually goes up then`);
     if (cross.has(c.client)) points.push(`Not with you yet: ${cross.get(c.client)}`);
-    const first = !!c.since && c.since >= firstCut && !prev;
+    const first = !!c.since && !older.has(c.client) && c.since >= firstCut && !prev;
     if (first) points.push('First annual review with you');
     if (prev) points.push(`Last review ${short(prev.d)}: ${entryLabel(prev).toLowerCase()}`);
     let next;
@@ -291,7 +293,7 @@ function buildReviews(state, pols, opts) {
       : (S.phase === 'after' || S.phase === 'oep') && c.fams.has('Medicare Advantage') ? 'Medicare Advantage: a change is possible until Mar 31 (OEP), if they ask for one.'
       : 'Review their cover for the year ahead.';
     out.clients.push({ id, client: c.client, kind, lines, carriers: [...c.carriers].sort(), policies: c.policies, residual_year: round2(c.residual_year),
-      since: c.since, first_review: first, points, status, status_label: STATUS[status], on, due_now, overdue: dueOn && dueOn < today ? days(dueOn, today) : 0,
+      since: older.has(c.client) ? null : c.since, first_review: first, points, status, status_label: STATUS[status], on, due_now, overdue: dueOn && dueOn < today ? days(dueOn, today) : 0,
       retry_on: retryOn, attempts, next,
       last: last ? { d: last.d, o: last.o, label: entryLabel(last), on: last.on || null, checks: last.k ? bits(last.k) : 0,
         ticked: last.k ? CHECKS.filter((x, i) => last.k & (1 << i)).map(x => x.k) : [], change: last.ch || '', note: last.n || '' } : null,

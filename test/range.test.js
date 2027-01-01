@@ -111,6 +111,7 @@ ok(/@media print\{[\s\S]{0,200}\.appbar,#nav,#navBackdrop,#aurora,#rangeBar,/.te
         const two = document.querySelectorAll('.grainSeg').length; return { out, seen, two }; });
       eq(odd.out, [], at + 'every graph has one scale'); ok(odd.seen >= 12, at + odd.seen + ' graphs looked at'); eq(odd.two, 2, at + 'the switch stands once over the graphs, and once on Goals, which has no time range');
       await p.evaluate(() => { gotoView('compare'); }); ok(!(await p.locator('#rangeGrain').isVisible()), at + 'Comparison has a breakdown of its own'); await p.evaluate(() => gotoView('residuals')); await p.waitForTimeout(60);
+      eq(await p.evaluate(() => outlierOf({ options: { scales: { x: { stacked: true }, y: { stacked: true } } } }, [10, 11, 12, 10, 11, 900])), null, 'nor one piece of a stacked bar');
       eq(await p.evaluate(() => [[...outlierOf(charts.resid, [10, 11, 12, 10, 11, 900])], outlierOf({ options: { indexAxis: 'y' } }, [10, 11, 12, 10, 11, 900])]), [[5], null], at + 'a spike along time is marked, a big name among names is not');
       // ---------- the keys, and a refresh ----------
       await p.evaluate(id => document.querySelector(`#rangePicks [data-range="${id}"]`).focus(), 'y' + Y); await p.keyboard.press('Enter'); await p.waitForTimeout(60);

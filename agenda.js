@@ -43,7 +43,8 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The Medicare year, the same every year (CMS): month-day, what happens, whether it is a day to act on.
 const SEASON = [
-  ['01-01', 'OEP opens: Medicare Advantage members can switch once until Mar 31', 'New plan year starts; AEP sales take effect.'],
+  ['01-01', 'OEP opens: one Medicare Advantage switch until Mar 31', 'New plan year starts; AEP sales take effect.'],
+  ['02-29', 'Last day for clients whose plan stopped on December 31', 'They can join another Medicare Advantage or Part D plan until today. Call Lists makes a list of everyone on a plan.'],
   ['03-31', 'OEP closes today', 'Last day a Medicare Advantage member can switch plans or go back to Original Medicare.'],
   ['09-30', 'ANOCs are in: members have their Annual Notice of Change', 'Plans for next year are known: good week to book annual reviews.'],
   ['10-01', 'Marketing for next year’s plans may start', 'Certifications and AHIP should be done by today.'],
@@ -264,7 +265,7 @@ function buildAgenda(summary, opts) {
   for (const [day, s] of safe) add('watch', 'safe', day, false, `${money(s.amt)} of advances stop being at risk`, `${s.n} polic${s.n === 1 ? 'y' : 'ies'} pass the day a carrier could take an advance back.`, { amount: round2(s.amt) });
   // The Medicare calendar.
   for (let y = Number(today.slice(0, 4)); y <= Number(to.slice(0, 4)); y++)
-    for (const [md, title, detail] of SEASON) add('season', md, `${y}-${md}`, false, title, detail);
+    for (const [md, title, detail] of SEASON) add('season', md, validDate(`${y}-${md}`) ? `${y}-${md}` : `${y}-02-28`, false, title, detail);
 
   const cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
   items.sort((a, b) => (a.late !== b.late) ? (a.late ? -1 : 1) : cmp(a.date, b.date) ||

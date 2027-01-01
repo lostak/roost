@@ -61,6 +61,8 @@
       z: 'Estimado(a) {first}:\n\nYa hace {years} que usted es mi cliente, y quería celebrarlo dándole las gracias como es debido.\n\nSu confianza significa mucho para mí. Si algo ha cambiado, o si hay una pregunta que ha querido hacerme, por favor llámeme cuando guste.\n\n¡Que sean muchos más!' },
     left: { n: 'Their plan ended', t: 'Dear {first},\n\nI see that your {carrier} plan with me has ended. I hope your new coverage is working out well for you.\n\nIf something about it isn’t what you expected, or a question comes up, I’m glad to help. Call me any time; otherwise there is nothing you need to do.\n\nThank you for letting me look after your coverage.\n\nIf you would rather not hear from me again, let me know and I won’t write.',
       z: 'Estimado(a) {first}:\n\nVeo que su plan de {carrier} conmigo ha terminado. Espero que su nueva cobertura le esté funcionando bien.\n\nSi algo no es lo que esperaba, o si surge una pregunta, con gusto le ayudo. Llámeme cuando quiera; si no, no tiene que hacer nada.\n\nGracias por permitirme cuidar de su cobertura.\n\nSi prefiere que no le escriba más, dígamelo y no lo haré.' },
+    stop: { n: 'Plan not offered again', t: 'Dear {first},\n\nThe plan you have through me isn’t being offered again, and I want to be sure you have coverage you are happy with.\n\nYou can still choose something new, but only until a certain date, and it takes a little time to go through your doctors and your prescriptions. So please don’t wait.\n\nCall me, and we will go over it together. There is no cost, and the choice is always yours.',
+      z: 'Estimado(a) {first}:\n\nEl plan que usted tiene conmigo ya no se va a ofrecer, y quiero asegurarme de que tenga una cobertura con la que esté a gusto.\n\nTodavía puede elegir algo nuevo, pero solo hasta cierta fecha, y toma un poco de tiempo repasar sus médicos y sus medicamentos recetados. Por eso, por favor no espere.\n\nLlámeme y lo repasamos juntos. No tiene costo, y la decisión siempre es suya.' },
     own: { n: 'My own', t: 'Dear {first},\n\n',
       z: 'Estimado(a) {first}:\n\n' } };
   // z: the same in Spanish, for whoever has a label that says so ("Spanish", "Spanish speaker", "Habla español"). A letter reworded
@@ -68,6 +70,27 @@
   const LETTER_KEYS = Object.keys(LETTERS).flatMap(k => [k, k + 'Es']);
   const letterOf = k => (/Es$/.test(k) ? LETTERS[k.slice(0, -2)].z : LETTERS[k].t);
   const spanish = g => Array.isArray(g) && g.some(x => /\b(spanish|espa[nñ]ol)/i.test(x));
+
+  // ---- plans: a list of everybody on one a carrier doesn't offer again ----
+  // A plan is 'Carrier: PRODUCT' as the statements write it; planName says it as people do.
+  const PLAN_RE = /^[^:]{1,40}: .+$/, MEDICARE_ONE = ['Medicare Advantage', 'Part D (PDP)', 'Med Supp'];   // a person has one of each at a time
+  const KEEP_CAPS = /^(AARP|HMO|PPO|PDP|SNP|DSNP|CSNP|ISNP|POS|PFFS|MSA|MA|MAPD|HD|GI|USA|II|III|IV|[A-Z]|\d\w*)$/;
+  const planKey = (carrier, product) => (carrier && product ? cleanText(`${String(carrier).replace(/:/g, ' ')}: ${product}`, 80) : '');
+  function planName(k) {
+    const i = k.indexOf(': '), c = k.slice(0, i), all = k.slice(i + 2), head = c.split(' ')[0], rest = all.toUpperCase().startsWith(head.toUpperCase() + ' ') && all.length - head.length > 4 ? all.slice(head.length + 1) : all;
+    return c + ' ' + (/[a-z]{2}/.test(rest) ? rest : rest.split(' ').map(w => (KEEP_CAPS.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(' ')).replace(/\bMedadvantage\b/g, 'MedAdvantage');
+  }
+  // When a plan stops on December 31: from October the news is out, from December 8 to the end of February its members can
+  // still join another (42 CFR 422.62(b)(1)), and a Medicare Advantage member can buy Medigap with no health questions until
+  // 63 days after the end (section 1882(s)(3) of the Social Security Act). null the rest of the year.
+  function planSeason(today) {
+    const y = Number(today.slice(0, 4)), md = today.slice(5), before = md >= '10-01' && md <= '12-07', end = md >= '12-08' ? y : y - 1;
+    if (!before && !(md >= '12-08' || md < '03-01')) return null;
+    const last = before ? y : end;
+    return { before, year: last + 1, ends: `${last}-12-31`, until: addDays(`${last + 1}-03-01`, -1), medigap: addDays(`${last}-12-31`, 63) };
+  }
+  const PLAN_MSG = { m: 'Hi {first}, the plan you have through me isn’t being offered again. You can still choose a new one, and I’d like to go over it with you before the date to do it passes. When is a good time for a call?',
+    z: 'Hola, {first}. El plan que usted tiene conmigo ya no se va a ofrecer. Todavía puede elegir uno nuevo, y me gustaría repasarlo con usted antes de que pase la fecha. ¿Cuándo sería un buen momento para una llamada?' };
 
   const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
   const arr = a => (Array.isArray(a) ? a : []);
@@ -102,7 +125,7 @@
     return out.slice(0, max);
   }
   // Rules: only what's set is kept. st: on | off | all; has / not: lines; car: carriers; q: months not in touch; yr: years
-  // with you; tw: towns they live in ('Boulder, CO'); bm / pm: the month of the birthday / a plan's start; n: one | more policies; ph: yes | no; lab / nolab: labels.
+  // with you; pl: the plans they are on ('Humana: HUMANA MEDADVANTAGE PPO'); tw: towns they live in ('Boulder, CO'); bm / pm: the month of the birthday / a plan's start; n: one | more policies; ph: yes | no; lab / nolab: labels.
   function sanitizeRules(r) {
     const o = {}; if (!isObj(r)) return o;
     const lines = l => LINE_KEYS.filter(k => arr(l).includes(k)), month = v => Number.isInteger(v) && v >= 1 && v <= 12;
@@ -111,6 +134,7 @@
     if (has.length) o.has = has; if (not.length) o.not = not;
     const car = uniq(arr(r.car).filter(c => typeof c === 'string').map(c => cleanText(c, 60)).filter(Boolean)).slice(0, 12).sort(); if (car.length) o.car = car;
     const tw = uniq(arr(r.tw).filter(c => typeof c === 'string').map(c => cleanText(c, 60)).filter(c => /^.+, [A-Z]{2}$/.test(c))).slice(0, 12).sort(); if (tw.length) o.tw = tw;
+    const pl = uniq(arr(r.pl).filter(c => typeof c === 'string').map(c => cleanText(c, 80)).filter(c => PLAN_RE.test(c))).slice(0, 40).sort(); if (pl.length) o.pl = pl;
     if (QUIET.includes(r.q)) o.q = r.q;
     if (own(YEARS, String(r.yr))) o.yr = String(r.yr);
     if (month(r.bm)) o.bm = r.bm; if (month(r.pm)) o.pm = r.pm;
@@ -260,7 +284,7 @@
 
   // ---- who fits ----
   /**
-   * Does this person fit these rules? p: { on (a policy in force), l: [line keys], c: [carriers], n: policies, s: since, u: last
+   * Does this person fit these rules? p: { on (a policy in force), l: [line keys], c: [carriers], k: [plans], n: policies, s: since, u: last
    * in touch, pm: [months], b: 'MM-DD', p: phone, g: [labels] }. For someone who left, the lines and carriers are the ones
    * they had. What isn't known never fits: no birthday kept is not "a birthday in May".
    */
@@ -270,6 +294,7 @@
     if (r.has && !any(r.has, p.l)) return false;
     if (r.not && any(r.not, p.l)) return false;
     if (r.car && !any(r.car, p.c)) return false;
+    if (r.pl && !any(r.pl, p.k || [])) return false;
     if (r.tw) { const w = placeOf(p.a); if (!w || !r.tw.some(x => x.toLowerCase() === w.town.toLowerCase())) return false; }
     if (r.q && p.u && p.u > monthsBefore(today, r.q)) return false;
     if (r.yr) { if (!p.s) return false; if (r.yr === 'new' ? p.s <= monthsBefore(today, 12) : p.s > monthsBefore(today, 12 * Number(r.yr))) return false; }
@@ -292,6 +317,7 @@
     if (r.has) out.push(`${off ? 'had' : 'have'} ${joinOr(r.has.map(w))}`);
     if (r.not) out.push(`${off ? 'never had' : 'no'} ${joinOr(r.not.map(w))}`);
     if (r.car) out.push(`with ${joinOr(r.car)}`);
+    if (r.pl) out.push(`${off ? 'were on' : 'on'} ${joinOr(r.pl.map(planName))}`);
     if (r.tw) out.push(`living in ${joinOr(r.tw.map(x => x.split(',')[0]))}`);
     if (r.n) out.push(r.n === 'one' ? 'only one policy' : 'two or more policies');
     if (r.q) out.push(`not in touch for ${r.q} months`);
@@ -393,8 +419,8 @@
     const by = new Map();
     for (const p of arr(pols)) {
       if (!p || !p.client) continue;
-      const c = by.get(p.client) || { lines: new Set(), car: new Set(), n: 0, first: null, last: null, starts: [] }, start = p.firstAdvance || p.firstResidual || null;
-      if (KEY_OF[p.family]) c.lines.add(KEY_OF[p.family]); if (p.carrier) c.car.add(p.carrier); c.n++;
+      const c = by.get(p.client) || { lines: new Set(), car: new Set(), n: 0, first: null, last: null, starts: [], all: [] }, start = p.before ? '0000-01-01' : p.firstAdvance || p.firstResidual || null;
+      if (KEY_OF[p.family]) c.lines.add(KEY_OF[p.family]); if (p.carrier) c.car.add(p.carrier); c.n++; c.all.push({ p, d: start || '' });
       if (p.firstAdvance) { c.starts.push(p); if (!c.first || p.firstAdvance < c.first) c.first = p.firstAdvance; if (!c.last || p.firstAdvance > c.last) c.last = p.firstAdvance; }
       if (start && (!c.any || start < c.any)) c.any = start;
       by.set(p.client, c);
@@ -402,6 +428,14 @@
     const live = new Map(arr(T.clients).map(c => [c.client, c])), people = [];
     // the months this client's plans started in (an anniversary to talk before): the ones in force, or for someone who left, all
     const months = (c, on) => uniq(c.starts.filter(p => !on || !(p.hasChargeback || p.loss_type || p.status === 'No')).map(p => Number(p.firstAdvance.slice(5, 7)))).sort((a, b) => a - b);
+    // the plans they are on, or for someone who left, were on last: of the Medicare plans only the newest of each kind, so a
+    // client already on a new one isn't called about the old one while it is still being paid
+    const plansOf = (c, on) => {
+      const l = c.all.filter(x => !on || !(x.p.hasChargeback || x.p.loss_type || x.p.status === 'No')), top = {};
+      for (const x of l) if (MEDICARE_ONE.includes(x.p.family) && (!top[x.p.family] || x.d >= top[x.p.family].d)) top[x.p.family] = x;
+      return uniq(l.filter(x => !top[x.p.family] || top[x.p.family] === x).map(x => planKey(x.p.carrier, x.p.product)).filter(Boolean)).sort();
+    };
+    const lineOfPlan = {}; for (const c of by.values()) for (const x of c.all) lineOfPlan[planKey(x.p.carrier, x.p.product)] = KEY_OF[x.p.family] || '';
     for (const [client, c] of by) {
       const k = live.get(client), id = k ? k.id : opts.clientId(client), rec = isObj(saved[id]) ? saved[id] : {}, r = own(reach, client) ? reach[client] : null;
       let u = k ? k.last_touch : c.last;
@@ -410,7 +444,7 @@
         if (own(called, id) && (!u || called[id].d > u)) u = called[id].d;
       }
       people.push({ ...(spanish(G[id]) ? { es: true } : {}), id, client, name: k ? k.name : opts.plainName(client), f: k ? k.first : (typeof rec.g === 'string' && rec.g) || opts.firstName(client), on: !!k,
-        l: k ? LINE_KEYS.filter(x => k.lines.includes(LINES[x][0])) : LINE_KEYS.filter(x => c.lines.has(x)), c: k ? k.carriers : [...c.car].sort(), n: k ? k.policies : c.n,
+        l: k ? LINE_KEYS.filter(x => k.lines.includes(LINES[x][0])) : LINE_KEYS.filter(x => c.lines.has(x)), c: k ? k.carriers : [...c.car].sort(), n: k ? k.policies : c.n, k: plansOf(c, !!k),
         y: k ? k.residual_year : 0, s: k ? k.since : c.first && c.first <= c.any ? c.first : null, u: u || null, pm: months(c, !!k),
         b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, a: (k ? k.addr : typeof rec.a === 'string' ? rec.a : null) || null, g: own(G, id) ? G[id] : [] });
     }
@@ -420,14 +454,17 @@
     // the towns the clients in force live in, the most first; one spelling each
     const tn = new Map(); for (const p of people) { const w = p.on && placeOf(p.a); if (!w) continue; const k = w.town.toLowerCase(), t = tn.get(k) || { t: w.town, n: 0 }; t.n++; tn.set(k, t); }
     const towns = [...tn.values()].sort((a, b) => b.n - a.n || cmp(a.t, b.t));
+    // the plans, the most clients first: { k, n, l: the line }
+    const pn = {}; for (const p of people) if (p.on && !p.g.includes(NO_CALL)) for (const k of p.k) pn[k] = (pn[k] || 0) + 1;
+    const plans = Object.keys(pn).map(k => ({ k, n: pn[k], l: lineOfPlan[k] || '' })).sort((a, b) => b.n - a.n || cmp(a.k, b.k));
     const agenda = [];
     for (const l of st.l) for (const r of work(l, people, today).rows)
       if (r.back && r.status !== 'done') agenda.push({ ref: `${l.id}${r.p.id}`, date: r.due, title: `Call ${r.p.name} back`, detail: r.last.n ? `${l.n}: ${r.last.n}` : l.n, src: `${l.id}:${r.p.id}` });
-    return { today, people, lists: st.l, labels, towns, agenda, letters: st.w || {}, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
+    return { today, people, lists: st.l, labels, towns, plans, agenda, letters: st.w || {}, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
       starters: STARTERS.filter(s => inWindow(s.w, today)).map(s => Object.assign({ count: people.filter(p => fits(p, s.r, today)).length }, s)).filter(s => s.count > 0),
       carriers: uniq(people.flatMap(p => p.c)).sort() };
   }
 
-  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, placeOf, near, work, say, describe, askedOnly, fillMsg, readyEs, spanish, fillLetter, letterOf, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
+  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, planKey, planName, planSeason, PLAN_MSG, placeOf, near, work, say, describe, askedOnly, fillMsg, readyEs, spanish, fillLetter, letterOf, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
     LINES, LINE_KEYS, STATUS, QUIET, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, DEFAULT_ES, NO_CALL, MONTHS, LETTERS, LETTER_MAX, LETTER_LINES, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
 });

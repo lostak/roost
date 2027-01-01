@@ -119,7 +119,7 @@ const fnSrc = name => SRC.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[
   eq([done('2026-12-30', '2026-12-31', 2026), done('2026-12-16', '2027-01-02', 2026), done('2026-12-30', '2027-01-02', 2026), done('2025-11-12', '2027-01-02', 2025)].join(), 'false,false,true,true',
     'finished: over, with its last statements in; an older year is finished whatever its last statement');
   const seen = {}, els = q => seen[q] = seen[q] || { innerHTML: '' };
-  const INS = new Function('$', 'fmt0', 'DATA', 'weeksText', fnSrc('goalToWrite') + fnSrc('goalInsights') + '; return goalInsights;')(els, v => '$' + Math.round(v).toLocaleString('en-US'), { new_by_carrier: [{ carrier: 'Acme Life' }] }, w => w + ' weeks');
+  const INS = new Function('$', 'fmt0', 'DATA', 'weeksText', 'const goalFresh = () => null;' + fnSrc('goalAvgApp') + fnSrc('goalToWrite') + fnSrc('goalInsights') + '; return goalInsights;')(els, v => '$' + Math.round(v).toLocaleString('en-US'), { new_by_carrier: [{ carrier: 'Acme Life' }] }, w => w + ' weeks');
   const base = { year: 2026, ytdNew: 50000, ytdRes: 10000, ytdCB: -500, ytdEnr: 100, avgApp: 500, bestMon: 'Dec', bestNet: 9000, di: { weeksLeft: 0 }, needWk: 0, avgWk: 1000 };
   INS({ ...base, goal: 52000, ytdNet: 59500, ended: true, finalDelta: 7500, avgWkYear: 59500 / 52, delta: 7500, gap: -7500, projected: 59500 });
   ok(/Goal met/.test(seen['#goalWorking'].innerHTML) && /\$7,500<\/b> over your <b>\$52,000/.test(seen['#goalWorking'].innerHTML) && /Lessons for next year/.test(seen['#goalToDoTitle'].innerHTML), 'goal met: what it came to, and lessons for next year');
@@ -133,7 +133,7 @@ const fnSrc = name => SRC.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[
 
 // Goals, Forecast and Taxes give one figure for where the year is heading
 { const src = SRC.slice(SRC.indexOf('const goalProjected='), SRC.indexOf('const goalYearDone='));
-  const G = (DATA, name) => new Function('DATA', src + '; return ' + name + ';')(DATA);
+  const G = (DATA, name) => new Function('DATA', 'const goalFresh = () => null;' + src + '; return ' + name + ';')(DATA);
   const jan = at('2026-01-07'), P = jan.projections, ytd = P.net_ytd, di = { frac: 7 / 365, elapsed: 7 };
   ok(P.current_year === 2026 && P.net_annual > 0, 'the first statement of 2026 is in');
   eq(G(jan, 'goalProjected')(2026, ytd, di), P.net_annual, 'one week into January, Goals shows the Forecast page\'s figure');

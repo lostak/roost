@@ -7,15 +7,15 @@
 // Rules:
 //  - A policy is only listed once it was NEW BUSINESS (had an advance / initial payment).
 //    Residual-only lines feed an existing policy row but never create one on their own.
-//  - Each row shows whether the residual is still coming through (a residual payment
-//    within ~2 months of the latest statement).
+//  - Each row shows whether the residual is still coming through (a residual payment within ~2 months of the latest
+//    statement, or as long as a carrier that pays by the quarter or the year takes: rhythm.js).
 
 const fs = require('fs');
 const path = require('path');
 const { buildXlsx } = require('./xlsxlite.js');
+const { rhythm } = require('./rhythm.js');
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
-const RESIDUAL_ACTIVE_DAYS = 62; // no residual in ~2 months => considered dropped off
 const isMedAdvantage = product => /MED\s?ADV/i.test(product || ''); // Humana/UHC/etc. MedAdvantage
 // House/accounting "clients" that aren't real people (interest on chargebacks, bonuses,
 // overrides, adjustments) — skip these, same rule the downline logic uses.
@@ -46,9 +46,10 @@ function clocks(records) {
   return src => at[src || ''] || newest;
 }
 
-// Roll every real client policy up: client -> policy -> aggregated figures.
-function buildClientSummaries(records) {
-  const clock = clocks(records);
+// Roll every real client policy up: client -> policy -> aggregated figures. o.before: the other ones instead, whose sale is on
+// no statement here (written before the first of them): only their residual is known.
+function buildClientSummaries(records, o) {
+  const clock = clocks(records), R = (o && o.rhythm) || rhythm(records);
 
   const clients = {};
   const cbByPolicy = new Set(); // policy numbers with a chargeback, tracked globally by
@@ -91,21 +92,22 @@ function buildClientSummaries(records) {
   for (const client of Object.keys(clients)) {
     for (const pol of Object.keys(clients[client])) {
       const p = clients[client][pol];
-      if (!p.hasAdvance) { delete clients[client][pol]; continue; }
+      if (!p.hasAdvance !== !!(o && o.before) || !p.hasAdvance && !p.residualPayments && !(p.chargebacks < 0)) { delete clients[client][pol]; continue; }
       const latest = clock(p.src), latestYear = Number(latest.slice(0, 4)) || 0;
-      const active = !!(p.lastResidual && daysBetween(latest, p.lastResidual) <= RESIDUAL_ACTIVE_DAYS);
+      const wait = R.wait(p.policy, p.carrier, p.product), active = !!(p.lastResidual && daysBetween(latest, p.lastResidual) <= wait);
       p.residual_active = active;
       p.hasChargeback = cbByPolicy.has(p.policy);   // match by policy number, any client spelling
-      if (p.hasChargeback) {
+      if (!p.hasAdvance) p.residual_status = active && !p.hasChargeback ? 'Yes' : 'No';
+      else if (p.hasChargeback) {
         // A chargeback means the policy lapsed / was clawed back -> not active.
         p.residual_status = 'No';
       } else if (isMedAdvantage(p.product)) {
         // MA residuals only begin the January AFTER enrollment. A policy still in its
         // enrollment year hasn't started paying yet, so it's on track (Yes), not dropped.
         // The first January payment comes on the carrier's own day, so a policy that has never paid residual gets the
-        // same two months from Jan 1 as any other: the year's first statement doesn't turn last year's sales into lapses.
+        // same time from Jan 1 as any other: the year's first statement doesn't turn last year's sales into lapses.
         const writeYear = p.firstAdvance ? Number(p.firstAdvance.slice(0, 4)) : latestYear;
-        const starting = !p.lastResidual && daysBetween(latest, `${writeYear + 1}-01-01`) <= RESIDUAL_ACTIVE_DAYS;
+        const starting = !p.lastResidual && daysBetween(latest, `${writeYear + 1}-01-01`) <= wait;
         p.residual_status = (latestYear <= writeYear || active || starting) ? 'Yes' : 'No';
       } else {
         p.residual_status = !p.lastResidual ? 'No Residual' : (active ? 'Yes' : 'No');

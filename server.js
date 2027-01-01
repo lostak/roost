@@ -53,6 +53,7 @@ const soa = require('./soa.js');
 const trueups = require('./trueups.js');
 const costs = require('./costs.js');
 const aside = require('./aside.js');
+const sameperson = require('./sameperson.js');
 const bringback = require('./bringback.js');
 const receipts = require('./receipts.js');
 const newclients = require('./newclients.js');
@@ -791,6 +792,23 @@ function handleContact(req, res) {
       return sendJson(res, 200, { status: 'ok', forwarded: false, email_to: String(process.env.CONTACT_EMAIL || '').trim(),
         subject: '[Roost ' + kind + ']' + (entry.from_email ? ' from ' + entry.from_email : ''),
         message: 'Saved in Roost. Roost isn’t set up to send it from here, so email it or copy it below.' });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
+// Says two spellings are one person, or two people, or takes that back (sameperson.js). The statements are not touched.
+function handleSamePerson(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), recs = loadStatements(), all = Array.isArray(o && o.all) ? o.all.slice(0, 40) : [o];
+      let r = {}; for (const x of all) r = sameperson.change(recs, cfg, x);
+      saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', ...r });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
     }
@@ -1604,6 +1622,9 @@ const server = http.createServer((req, res) => {
     if (url === '/api/set-aside' && req.method === 'POST') {
       return handleSetAside(req, res);
     }
+    if (url === '/api/same-person' && req.method === 'POST') {
+      return handleSamePerson(req, res);
+    }
     if (url === '/api/bring-back' && req.method === 'POST') {
       return handleBringBack(req, res);
     }
@@ -1712,7 +1733,7 @@ const server = http.createServer((req, res) => {
         let o = {}; try { o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch {}
         try {
           const cfg = loadConfig(); ai.setKey(cfg.ai_key);
-          const summary = buildSummary(loadStatements(), cfg);
+          const summary = o.mode === 'anomalies' && /[?&]sample=/.test(req.url) ? JSON.parse(sampleBody()) : buildSummary(loadStatements(), cfg);
           if (o.mode === 'anomalies') return sendJson(res, 200, { configured: ai.isConfigured(), anomalies: ai.anomalies(summary) });
           if (o.mode === 'ask') return sendJson(res, 200, await ai.ask(summary, o.question));
           return sendJson(res, 200, await ai.summary(summary));

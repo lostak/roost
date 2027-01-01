@@ -184,6 +184,7 @@ function buildReferrals(pols, asOf, opts) {
     c.net += Number(p.net != null ? p.net : (p.advances || 0) + (p.residual || 0) + (p.chargebacks || 0)) || 0;
     const d = [p.firstAdvance, p.firstResidual].filter(Boolean).sort()[0];
     if (d && (!c.first || d < c.first)) c.first = d;
+    if (p.before) c.older = true;
     const ln = lineOf(p.family);
     if (ln) c.ever.add(ln);
     if (inForce(p, t0)) { c.active++; c.residual_annual += annualResidual(p); if (ln) c.lines.add(ln); }
@@ -191,7 +192,7 @@ function buildReferrals(pols, asOf, opts) {
     if (p.hasChargeback && p.lastChargeback && (!c.last_cb || p.lastChargeback > c.last_cb)) c.last_cb = p.lastChargeback;
   }
   const clients = Object.values(C);
-  for (const c of clients) { c.net = round2(c.net); c.residual_annual = round2(c.residual_annual); }
+  for (const c of clients) { c.net = round2(c.net); c.residual_annual = round2(c.residual_annual); if (c.older) c.first = null; }   // sold before the first statement: since when isn't known
   const brief = c => ({ id: c.id, client: c.client, first: c.first, net: c.net, residual_annual: c.residual_annual,
     active: c.active, policies: c.policies });
 
@@ -237,12 +238,12 @@ function buildReferrals(pols, asOf, opts) {
   const cbAfter = asOf ? addDays(asOf, -ASK_CB_DAYS) : '9999-99-99';
   const askedSince = addDays(today, -ASK_COOLDOWN_DAYS);
   const years = c => (c.first ? Math.max(0, (t0 - ms(c.first)) / (365.25 * DAY)) : 0);
-  const candidates = clients.filter(c => c.active > 0 && c.first && c.first <= askBefore && !(c.last_cb && c.last_cb >= cbAfter));
+  const candidates = clients.filter(c => c.active > 0 && (c.older || c.first && c.first <= askBefore) && !(c.last_cb && c.last_cb >= cbAfter));
   const score = c => (sent[c.id] || 0) * 3 + Math.min(c.active, 4) * 2 + Math.min(years(c), 6) + (c.net > 0 ? Math.log10(1 + c.net) : 0);
   const longDate = iso => `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][iso.slice(5, 7) - 1]} ${Number(iso.slice(8, 10))}, ${iso.slice(0, 4)}`;
   const why = c => [
     sent[c.id] ? `has referred ${sent[c.id]} before` : null,
-    years(c) >= 1 ? `with you ${Math.floor(years(c))} year${Math.floor(years(c)) === 1 ? '' : 's'}` : 'with you since ' + longDate(c.first),
+    c.older ? 'with you from before your statements' : years(c) >= 1 ? `with you ${Math.floor(years(c))} year${Math.floor(years(c)) === 1 ? '' : 's'}` : 'with you since ' + longDate(c.first),
     `${c.active} polic${c.active === 1 ? 'y' : 'ies'} in force`,
   ].filter(Boolean).join(', ');
   const ranked = candidates.map(c => ({ ...brief(c), years: round2(years(c)), referred_before: sent[c.id] || 0,

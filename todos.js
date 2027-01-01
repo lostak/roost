@@ -69,9 +69,18 @@
   };
   const usual = (k, me) => (/Es$/.test(k) ? WORDING_ES[k.slice(0, -2)].replace('{first}.', me ? '{first}. Soy {me}.' : '{first}.') : (me ? WORDING_ME : WORDING)[k]);
   const WORD_KEYS = Object.keys(WORDING).flatMap(k => [k, k + 'Es']), usuals = me => Object.fromEntries(WORD_KEYS.map(k => [k, usual(k, me)]));
+  // What somebody who sells for more than one company has to say before Medicare Advantage or Part D benefits are talked about
+  // (42 CFR 422.2267(e)(41), as changed for 2027: from October 1, 2026 before the benefits instead of in the first minute, and
+  // without the State Health Insurance Program). x companies, y plans, as a number or from and to; every: all there are in the area.
+  const COUNT_RE = /^[1-9]\d{0,2}(?:-[1-9]\d{0,2})?$/, countOf = s => { const c = String(s == null ? '' : s).replace(/\s*(?:to|-|\u2013)\s*/g, '-').trim(); return COUNT_RE.test(c) && !(c.includes('-') && Number(c.split('-')[0]) >= Number(c.split('-')[1])) ? c : ''; };
+  function medicareWords(x, y, every) {
+    const a = countOf(x), b = countOf(y); if (!a || !b || a === '1') return '';
+    const we = `urrently we represent ${a.replace('-', ' to ')} organizations which offer ${b.replace('-', ' to ')} products in your area.`;
+    return every ? `C${we} You can always contact Medicare.gov or 1-800-MEDICARE for help with plan choices.` : `We do not offer every plan available in your area. C${we} Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.`;
+  }
   const ME_MAX = 60, MAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i, WEB_RE = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"]*)?$/i;
   const CALLS = { a: 'an appointment', r: 'reached', v: 'a voicemail', n: 'no answer' }, CALL_RE = /^\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[arvn]$/, CALL_AT = /^20(\d{2})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
-  const CLOSE_STEPS = ['costs', 'forms', 'goal', 'nec', 'stmts', 'tax'], CLOSE_YEARS = 2;
+  const CLOSE_STEPS = ['costs', 'forms', 'goal', 'nec', 'put', 'stmts', 'tax'], CLOSE_YEARS = 2;
   const CALL_DAYS = 200, MAX_CALLS = 6000, CALL_GOAL_MAX = 999;
   const UNIT = { d: 'day', w: 'week', m: 'month', y: 'year' };
 
@@ -485,6 +494,7 @@
     if (!isObj(v)) return null;
     const n = cleanText(v.n, ME_MAX); if (!n) return null;
     const out = { n }, o = cleanText(v.o, ME_MAX), e = cleanText(v.e, 80), w = cleanText(v.w, 120), a = cleanText(v.a, 140);
+    if (countOf(v.x) && countOf(v.y)) { out.x = countOf(v.x); out.y = countOf(v.y); if (v.z === 1) out.z = 1; }
     if (a) out.a = a; if (o) out.o = o; if (/^\d{10}$/.test(String(v.p || ''))) out.p = String(v.p); if (MAIL_RE.test(e)) out.e = e; if (WEB_RE.test(w)) out.w = w;
     return out;
   }
@@ -532,7 +542,8 @@
       const text = k => { need(o[k] == null || typeof o[k] === 'string', 'the card is text'); return cleanText(o[k], 200); }, n = text('name'), e = text('email'), w = text('web'), a = text('addr'), d = text('phone').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
       if (!n && !e && !w && !d && !text('org')) { delete st.me; return { state: sanitizeState(st, today), id: 'me' }; }
       need(n, 'the card needs your name'); need(!d && !text('phone') || /^\d{10}$/.test(d), 'a phone number is 10 digits'); need(!e || MAIL_RE.test(e), 'that email address isn’t one'); need(!w || WEB_RE.test(w), 'that website isn’t one'); need(d || e, 'put in your phone number or your email');
-      st.me = { n, o: text('org'), p: d, e, w, a }; return { state: sanitizeState(st, today), id: 'me' };
+      const was = st.me || {}, x = text('cos'), y = text('plans'); need(!x && !y || countOf(x) && countOf(y), 'how many companies and how many plans: a number in each, or from and to, like 3-5');
+      st.me = { n, o: text('org'), p: d, e, w, a, ...(o.cos == null ? { x: was.x, y: was.y, z: was.z } : { x, y, z: o.every === true ? 1 : 0 }) }; return { state: sanitizeState(st, today), id: 'me' };
     }
     if (action === 'called') {
       const m = CALL_AT.exec(String(o.at)), x = m ? m.slice(1).join('') + o.out : ''; need(CALL_RE.test(x) && validDate(String(o.at).slice(0, 10)) && own(CALLS, String(o.out)), 'when was the call, and how did it go');
@@ -614,7 +625,7 @@
   /**
    * The list for the page and the Agenda. names: every client's name on the statements. opts: { today, people: { q12: { name, phone } } }
    * (prospects and Turning 65 people, by id). An appointment has appt: { how, how_label, where, asked, sure, said, text, missed }.
-   * items: open, soonest first (one with a time before one without on the same day); done: the latest first.
+   * items: open, soonest first (one with a time before one without on the same day); done: the latest first, past: those before them, in short.
    */
   function buildTodos(state, names, opts) {
     const today = opts && validDate(opts.today) ? opts.today : todayISO();
@@ -633,7 +644,7 @@
     open.sort((a, b) => cmp(a.date, b.date) || cmp(a.time || '99', b.time || '99') || cmp(a.title, b.title));
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
     const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
-    return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign(usuals(!!me), words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '' } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
+    return { today, items: open, done: done.slice(0, HOME_DONE), ...(done.length > HOME_DONE ? { past: done.slice(HOME_DONE).map(x => ({ id: x.id, title: x.title, date: x.date, done: x.done, client: x.client, name: x.name, ...(x.appt ? { appt: { where: x.appt.where } } : {}) })) } : {}), notes, words: Object.assign(usuals(!!me), words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '', ...(me.x ? { cos: me.x, plans: me.y, every: !!me.z, say: medicareWords(me.x, me.y, me.z) } : {}) } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
       calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] }, closeout: st.y || {},
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
   }
@@ -689,6 +700,6 @@
     return { d, h: `${pad(Math.floor(q / 60))}:${pad(q % 60)}` };
   }
 
-  return { parseQuick, callStats, CALLS, CALL_DAYS, CALL_GOAL_MAX, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
+  return { medicareWords, parseQuick, callStats, CALLS, CALL_DAYS, CALL_GOAL_MAX, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
     TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS };
 });

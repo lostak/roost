@@ -198,6 +198,7 @@ if (has('mobile/build.js')) ok(/'newclients\.js'/.test(rd('mobile/build.js')) &&
         const fuToast=(m,u)=>{ $('#toast').textContent=m; _undo=u; }; $('#undo').onclick=()=>_undo&&_undo();
         window.fetch=async(u,o)=>{ if(u==='/api/todos') return {ok:true,status:200,json:async()=>({status:'ok'})}; const j=await srv(o?JSON.parse(o.body):null); return {ok:j.status!=='error',json:async()=>j}; };
         ${fn('chkPlural')}${fn('apToks')}
+        const mwCallHtml=()=>'';
         ${CMB}
         ${JSB}
         renderNewClients(); ncClientDraw('SAMPLE, ALICE M');<\/script></body></html>`);

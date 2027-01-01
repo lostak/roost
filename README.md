@@ -425,6 +425,23 @@ your machine.
   It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
+- **Your book against a carrier's own list** — on Carrier check, choose the list of clients a carrier's site gives you
+  (Book of Business, Active Members; Excel or CSV) and see who it counts as yours and never paid you for, whose pay stopped
+  while it still has them as active, who is ending or has ended, and whom it pays you for and doesn't list. Clients are
+  matched by number, then by name and kind of plan. Each one opens a dispute filled in, or all of them are copied for an
+  email; phones and birthdays on the list can be kept. It is read on the device, and nothing in it is sent or kept
+  (`test/booklist.test.js`, the same in Roost and HiStak). A list dropped on Upload offers it too.
+- **Put money away, pay less tax** — on Taxes: how much a SEP-IRA or a Solo 401(k) takes on this year's profit, what any amount
+  takes off the tax (drag the slider), and until which day it can still go in. Until the return is filed that is last year's
+  too, so it is also a step of *Close out the year*, and *Ask your book* answers "how much can I put into a SEP-IRA". One tap
+  counts it in the estimate. The 20% QBI deduction is worked out as the law has it in a good year: above $201,750 of taxable
+  income in 2026 ($403,500 married) it shrinks to half of the wages you pay, which for an agent with no employees is nothing.
+  The limits are in `TAX_YEARS`, to add to every November; `test/taxes.test.js`, `test/putaway.test.js`.
+- **What to say before Medicare plans** — somebody who sells Medicare Advantage or Part D for more than one company has to
+  say how many companies and plans they offer before they talk about what a plan covers (42 CFR 422.2267(e)(41); since
+  October 1, 2026 before the benefits, no longer in the first minute, and without the State Health Insurance Program). Put the
+  two numbers on My card once: the words are one tap away in Call mode, on the meeting sheet, and to copy for under an
+  email. `Todos.medicareWords` in `todos.js`; check the wording there when CMS changes it.
 - **Medicare pay against the most CMS allows** — on Pay rates, what each carrier pays you on Medicare Advantage and Part D
   beside the most CMS lets it pay for that plan year (2021 to 2027 are in; $725 new and $363 a renewal for 2027 in most
   states, and the California, New Jersey, Connecticut, Pennsylvania, DC and Puerto Rico amounts when your pay matches

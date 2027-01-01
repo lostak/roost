@@ -62,6 +62,9 @@ jobs:
       - run: node test/samefigure.test.js   # a figure is the same on every page that shows it
       - run: node test/homechart.test.js   # Home's residual chart against the statements
       - run: node test/goalhelp.test.js   # a year's goal in one tap, against the Income planner, and the applications it takes after the residual
+      - run: node test/firstweeks.test.js   # a year's first weeks and its middle: one year-end on every page, and a tax payment that fits it
+      - run: node test/tablet.test.js   # every page at a tablet's width: names beside their switch, no words cut at an edge
+      - run: node test/smallchange.test.js   # a small change on a page stays small: no style rule that looks through the whole page
       - run: node test/answerfirst.test.js   # Taxes and Expenses: what to pay and what you kept first, the forms folded under them
       - run: node test/grow.test.js   # what is worth doing next, in dollars, against the pages it comes from
       - run: node test/pageheads.test.js   # the phone's top bar, and the line each page opens with
@@ -72,12 +75,18 @@ jobs:
       - run: node test/mailcards.test.js   # emails, mailing addresses and labels
       - run: node test/letters.test.js   # letters to print, in the window of an envelope
       - run: node test/near.test.js   # where clients live: who is nearby, lists by town, a move
+      - run: node test/plans.test.js   # everybody on a plan that stopped, as a call list, and the dates that count
+      - run: node test/sameperson.test.js   # one client under two spellings: suggested, put together, apart again, and every figure the same
+      - run: node test/rhythm.test.js   # how often a carrier pays (month, quarter, year), and policies sold before the first statement that leave
+      - run: node test/ownwords.test.js   # Search finds what the agent wrote; a client's calls and notes by day
       - run: node test/meetsheet.test.js   # the sheet to take to a meeting, and appointments as a calendar file
       - run: node test/handover.test.js   # the handover file: who to call, each carrier, every client, and its numbers
       - run: node test/coverage.test.js   # a page to give a client: what they have, in large letters, English or Spanish
       - run: node test/prodnames.test.js   # Products as people write them, and names beside graphs never cut
       - run: node test/spanish.test.js   # Clients labelled Spanish are written to in Spanish
       - run: node test/trueups.test.js   # The other half of a first Medicare Advantage plan's commission
+      - run: node test/booklist.test.js   # a carrier's own list of clients against the statements
+      - run: node test/putaway.test.js   # money put into a retirement plan, and the 20% deduction in a good year
       - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/sideways.test.js   # a tablet or a phone held sideways: a menu with names, Call mode all in view
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures
