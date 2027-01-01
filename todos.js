@@ -625,7 +625,7 @@
   /**
    * The list for the page and the Agenda. names: every client's name on the statements. opts: { today, people: { q12: { name, phone } } }
    * (prospects and Turning 65 people, by id). An appointment has appt: { how, how_label, where, asked, sure, said, text, missed }.
-   * items: open, soonest first (one with a time before one without on the same day); done: the latest first.
+   * items: open, soonest first (one with a time before one without on the same day); done: the latest first, past: those before them, in short.
    */
   function buildTodos(state, names, opts) {
     const today = opts && validDate(opts.today) ? opts.today : todayISO();
@@ -644,7 +644,7 @@
     open.sort((a, b) => cmp(a.date, b.date) || cmp(a.time || '99', b.time || '99') || cmp(a.title, b.title));
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
     const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
-    return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign(usuals(!!me), words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '', ...(me.x ? { cos: me.x, plans: me.y, every: !!me.z, say: medicareWords(me.x, me.y, me.z) } : {}) } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
+    return { today, items: open, done: done.slice(0, HOME_DONE), ...(done.length > HOME_DONE ? { past: done.slice(HOME_DONE).map(x => ({ id: x.id, title: x.title, date: x.date, done: x.done, client: x.client, name: x.name, ...(x.appt ? { appt: { where: x.appt.where } } : {}) })) } : {}), notes, words: Object.assign(usuals(!!me), words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '', ...(me.x ? { cos: me.x, plans: me.y, every: !!me.z, say: medicareWords(me.x, me.y, me.z) } : {}) } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
       calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] }, closeout: st.y || {},
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
   }

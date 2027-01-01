@@ -78,6 +78,7 @@ jobs:
       - run: node test/plans.test.js   # everybody on a plan that stopped, as a call list, and the dates that count
       - run: node test/sameperson.test.js   # one client under two spellings: suggested, put together, apart again, and every figure the same
       - run: node test/rhythm.test.js   # how often a carrier pays (month, quarter, year), and policies sold before the first statement that leave
+      - run: node test/ownwords.test.js   # Search finds what the agent wrote; a client's calls and notes by day
       - run: node test/meetsheet.test.js   # the sheet to take to a meeting, and appointments as a calendar file
       - run: node test/handover.test.js   # the handover file: who to call, each carrier, every client, and its numbers
       - run: node test/coverage.test.js   # a page to give a client: what they have, in large letters, English or Spanish

@@ -3231,6 +3231,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cn-w{flex:1 1 0;min-width:0} .cn-a{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums}
 .cn summary :is(b,small){display:block;line-height:1.4} .cn summary b{font-size:14px;font-weight:600} .cn summary small{font-size:12px;color:var(--on-surface-var)}
 .cn-w :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cn-a.neg b{color:var(--neg)}
+/* ==== your words: begin (search's section of the agent's own notes, and the list on a client's page) ==== */
+#cmdkList .cmdk-yw{align-items:flex-start} #cmdkList .cmdk-yw :is(.yw-x,.yw-t){display:block;font-size:12.5px;line-height:1.45;color:var(--on-surface-var);margin-top:2px}
+#cmdkList .cmdk-yw .yw-x{color:var(--on-surface);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden} .cmdk-yw .yw-t{font-size:12px}
+.cmdk-yw mark{background:color-mix(in srgb,var(--primary) 22%,transparent);color:inherit;border-radius:4px;padding:0 1px;margin:0 -1px;font-weight:600}
+.yw-list{list-style:none;margin:0;padding:0} .yw{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:2px 14px;align-items:center;min-height:52px;padding:8px 0;box-sizing:border-box;border-top:1px solid var(--outline-var)}
+.yw:first-child{border-top:0} .yw-d{font-size:13px;color:var(--on-surface-var);font-variant-numeric:tabular-nums} .yw-w{min-width:0;font-size:13.5px;line-height:1.45} .yw-w b{display:block;font-weight:500;color:var(--on-surface-var)}
+.yw-said .yw-w b{font-size:12.5px} .yw-said .yw-w span{display:block;font-size:14px;color:var(--on-surface);overflow-wrap:anywhere} .yw:not(.yw-said) .yw-w b{color:var(--on-surface)}
+.yw-go{min-height:40px} .yw.yw-hit{margin:0 -10px;padding-inline:10px;background:color-mix(in srgb,var(--primary) 10%,transparent);border-radius:12px;border-top-color:transparent} .yw-hit+.yw{border-top-color:transparent}
+@media (max-width:640px){ .yw{grid-template-columns:minmax(0,1fr) auto} .yw-d{grid-column:1;font-size:12px} .yw-w{grid-column:1} .yw-go{grid-column:2;grid-row:1 / span 2;min-height:44px} }
+/* ==== your words: end ==== */
 .cn-d{padding:0 12px 12px;font-size:13px;line-height:1.5;color:var(--on-surface-var)} .cn-d p{margin:0 0 8px} .cn-d .btn{min-height:40px}
 .hist-row.yr:not(:first-child){border-top:1px solid var(--outline-var)}
 .hist-when b,.hist-d b{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;color:var(--on-surface)} .hist-when b{display:block}
@@ -6346,6 +6356,11 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <div class="cn-list" id="cliHistNext"></div>
         </div>
         <div id="cliDetailCross"></div>
+        <div class="card" id="cliYwCard" hidden>
+          <div class="hist-head"><h3>Your calls and notes</h3><div class="mon-acts"><button type="button" class="btn ghost" id="cliYwCopy" title="Copy them as plain lines, for the client's file">Copy</button></div></div>
+          <ul class="yw-list" id="cliYw"></ul>
+          <div class="hist-all" hidden><button type="button" class="btn ghost" id="cliYwAll">Show all</button></div>
+        </div>
         <div class="card tablecard">
           <div class="hist-head"><h3>Policies</h3><div class="mon-acts"><button type="button" class="btn ghost" id="cliWhen" title="Which enrollment periods are open for them today">Can they change plans?</button></div></div>
           <p class="hint d-only" id="cliDetailNote" style="margin-top:0;display:none"></p>
@@ -10280,6 +10295,7 @@ function cnDraw(name){
   box.innerHTML=rows.map(cnHtml).join(''); card.hidden=!rows.length;
   // the cross-sell line says the same as the follow-up above it: once is enough
   const x=$('#cliDetailCross'); if(x) x.hidden=fuItems().some(i=>i.client===name&&i.kind==='cross_sell'&&i.status==='open');
+  ywDraw(name);
   const bar=document.querySelector('.cli-bar'); if(bar) cliBarOpen(bar,false);
 }
 // The buttons of the page: on a phone the ones used now and then wait behind "⋯".
@@ -16728,6 +16744,7 @@ function agTake(d){
   const on=v=>{ const e=document.getElementById('view-'+v); return !!e&&e.classList.contains('active'); };
   if(!on('welcome')) _viewLate.add('welcome');
   if(d.agenda){ DATA.agenda=d.agenda; if(on('agenda')) renderAgenda(); else { _viewLate.add('agenda'); agBadge(); } }
+  if(on('client')) setTimeout(ywDraw,0);   // what was just logged, on the client's page
 }
 // The Agenda and Home were drawn before that change, so the one that isn't open is drawn again when it is opened: a to-do
 // added on Home is on the Agenda, and one marked done on the Agenda is gone from Home.
@@ -17477,6 +17494,113 @@ function renderAskTry(){ const el=$('#askTry'); if(!el) return; el.textContent='
 /* ---- command palette (Cmd/Ctrl-K) ---- */
 // Also the phone's client search: one tap on Search in the app bar, from any view.
 let _cmdkSel=0,_cmdkItems=[];
+// ================= YOUR WORDS =================
+// What the agent wrote: notes on calls, reviews and save calls, the pinned note, to-dos, prospects, disputes, call lists,
+// applications, drives. Until Jan 1 2027 Search knew none of it ("who had the cataract surgery?"), and one client's notes
+// stood on eight pages. Search has a section of them, and a client's page lists theirs by day ("Your calls and notes").
+// Built from what the page already has, in both apps the same; nothing is saved here.
+// One entry: {t: what it is, x: the agent's own words or '', d: its day or null, c: the client or null, n: the name it is
+// under, go: [kind, id] for what opens by itself, p: somebody's own
+// name, also without words of theirs, top: shown higher on the client's page already, ahead: still to come}.
+function ywBuild(D){
+  const out=[], of=(a,k)=>((a&&a[k])||[]), put=(t,x,d,c,n,o)=>out.push(Object.assign({t,x:String(x||'').trim(),d:d||null,c:c||null,n:n||(c?Todos.plainName(c):'')},o));
+  const T=D.todos||{}, L=D.lists||{}, byId=new Map(of(L,'people').map(p=>[p.id,p])), low=s=>s?s[0].toLowerCase()+s.slice(1):'';
+  for(const c of Object.keys(T.notes||{})) put('Good to know',T.notes[c],null,c,'',{top:true});
+  for(const p of of(L,'people')) for(const g of p.g||[]) put('Label',g,null,p.client,p.name,{top:true});
+  for(const c of of(D.touch,'clients')){ if(c.alt&&c.alt.who) put('Second number',c.alt.who,null,c.client,'',{top:true}); for(const h of c.history||[]) put(h.label,h.n,h.d,c.client); }
+  for(const c of of(D.reviews,'clients')) for(const h of c.history||[]) put('Annual review: '+low(h.label),h.note,h.d,c.client);
+  for(const l of of(D.lapses,'lapses')) for(const h of l.history||[]) put(/^(save call|letter)/i.test(h.label)?h.label:'Save call: '+low(h.label),h.note,h.d,l.client);
+  for(const p of of(D.newclients,'people')) for(const h of p.history||[]) put(h.label,h.n,h.d,p.client,p.name);
+  for(const l of of(L,'lists')){ put('Call list',l.n,null,null,l.n,{go:['list',l.id]});
+    for(const id of Object.keys(l.t||{})){ const p=byId.get(id); if(p) for(const e of l.t[id]) put(`${l.n}: ${low(Lists.OUTS[e.o])}`,e.n,e.d,p.client,p.name); } }
+  const todo=(t,done)=>{ const w=t.appt&&t.appt.where; put(t.appt?(done?'Appointment':'Appointment ahead'):done?'Done':'To-do',t.title+(w&&!t.title.includes(w)?`, ${w}`:''),done||t.date,t.client,t.name,{go:done?null:['todo',t.id],ahead:!done,top:!done}); };
+  for(const t of of(T,'items')) todo(t,null); for(const t of of(T,'done').concat(of(T,'past'))) todo(t,t.done||t.date);
+  for(const p of of(D.prospects,'people')) put(`Prospect: ${low(p.stage_label)}`,[p.note,p.open?p.step:'',p.via_client?'':p.via].filter(Boolean).join('. '),p.moved||p.added,p.client,p.name,{go:['prospects',p.id],p:true});
+  for(const p of of(D.t65,'people')) put(p.client&&Todos.plainName(p.client)!==p.name?`Turning 65: ${p.name}`:'Turning 65',p.note,p.called||p.added,p.client,p.name,{go:['t65',p.id],p:true,top:!p.called&&!p.note});
+  for(const i of of(D.disputes,'items')){ put(`Dispute with ${i.carrier}`,[i.note,i.ref].filter(Boolean).join('. '),i.raised,i.client,i.client?'':i.carrier,{go:['disputes',i.id]});
+    for(const e of i.log||[]) if(e.note) put(`Dispute with ${i.carrier}`,e.note,e.date,i.client,i.client?'':i.carrier,{go:['disputes',i.id]}); }
+  for(const a of of(D.apps,'items')) put(`Application: ${[a.carrier,a.line].filter(Boolean).join(', ')}`,a.note,a.written,a.client,a.name,{go:['apps',a.id],p:true});
+  for(const s of of(D.soa,'items')) put(`Scope of appointment${s.how_label?': '+low(s.how_label):''}`,s.where,s.signed,s.client,s.name,{go:['soa',s.id],p:true});
+  const names=D.costs&&D.costs.clients||{};
+  for(const i of of(D.costs,'items')) put(i.m?'Drive':'Cost',[Costs.placeOf(i.t,i.c&&names[i.c]?Todos.plainName(names[i.c]):''),i.p].filter(Boolean).join('. '),i.d,i.c&&names[i.c]||null,'',{go:['costs',i.id]});
+  for(const c of of(D.ready,'carriers')) put(`Ready to sell: ${c.carrier}`,c.note,c.done,null,c.carrier,{go:['ready',c.id]});
+  // the same thing logged on two pages at once (a review that is also a day in touch) is one line
+  const seen=new Set();
+  return out.filter(e=>{ const k=[e.t,e.x,e.d,e.c,e.n].join('|'); return !seen.has(k)&&!!seen.add(k); }).sort((a,b)=>(a.d||'9999')<(b.d||'9999')?1:(a.d||'9999')>(b.d||'9999')?-1:0);
+}
+const YW_FROM=['todos','lists','touch','reviews','lapses','newclients','prospects','t65','disputes','apps','soa','costs','ready'];
+let _ywOf=null, _ywList=[], _ywHit=null, _ywOpen=false, _ywName=null, _ywMore=false;
+function ywAll(){ const now=YW_FROM.map(k=>DATA&&DATA[k]); if(!_ywOf||now.some((x,i)=>x!==_ywOf[i])){ _ywList=ywBuild(DATA||{}); _ywOf=now; } return _ywList; }
+// "who had the cataract surgery?" is asked with cataract and surgery.
+const YW_SMALL=/^(a|an|the|my|to|how|do|does|did|can|i|in|of|for|is|are|was|were|on|at|by|or|where|when|what|which|and|me|it|with|who|whos|whose|whom|had|has|have|that|this|about|from|said|says|her|his|their|she|he|they|client|clients|note|notes)$/;
+function ywWords(q){ const w=srchWords(q), k=w.filter(x=>!YW_SMALL.test(x)); return k.filter(x=>x.length>1); }
+// How well a typed word fits one that was written: whole or its start, or a typo in a word long enough to tell.
+function ywFit(q,t){ const s=srchWord(q,t); return s>=.85?s:s===.45&&q.length>4&&t.length>=q.length-1?s:0; }
+// The entries with every word typed, the closest first, then the newest. At least one of the words has to be the agent's own
+// (a client's name alone is found above), unless the name is on no statement: a prospect is found by name here.
+// some: nothing has them all, so the ones with half of them.
+function ywSearch(list,q,some){
+  const qw=ywWords(q); if(!qw.length||!qw.some(w=>w.length>2)) return [];
+  const hits=[], known=qw.map(()=>new Map()), fit=(i,t)=>{ let v=known[i].get(t); if(v===undefined) known[i].set(t,v=ywFit(qw[i],t)); return v; };   // the same words come back in note after note
+  for(const e of list){
+    if(!e.w){ e.w=srchWords(e.x); e.o=srchWords(e.n); }
+    let s=0, own=0, sure=true, n=0;
+    for(let i=0;i<qw.length;i++){ const w=qw[i]; let a=0,b=0; if(some&&(w.length<4||SRCH_DOING.test(w))) continue; for(const t of e.w){ const v=fit(i,t); if(v>a) a=v; } for(const t of e.o){ const v=fit(i,t); if(v>b) b=v; }
+      const v=Math.max(a,b*.9); if(!v) continue; if(a>=b*.9) own++; if(v<.7) sure=false; s+=v; n++; }
+    if(!(own||(n&&e.p&&!e.c))||(some?qw.length<2||n<Math.ceil(qw.length/2)||!sure:n<qw.length)) continue;
+    hits.push({e,s:s/qw.length,sure});
+  }
+  const sure=hits.some(h=>h.sure);
+  return hits.filter(h=>!sure||h.sure).sort((a,b)=>Math.round((b.s-a.s)*20)||((a.e.d||'9999')<(b.e.d||'9999')?1:(a.e.d||'9999')>(b.e.d||'9999')?-1:0));
+}
+// The words found, marked; a long note starts shortly before the first of them.
+function ywMark(text,qw,max){
+  const parts=String(text).split(/([\p{L}\p{N}]+)/u), hit=parts.map((p,i)=>i%2===1&&srchWords(p).some(t=>qw.some(q=>ywFit(q,t)))), first=hit.indexOf(true); let from=0;
+  if(max&&text.length>max&&first>0){ let at=parts.slice(0,first).join('').length; while(from<first-1&&at>max/3){ at-=parts[from].length+(parts[from+1]||'').length; from+=2; } }
+  return (from?'&hellip;':'')+parts.slice(from).map((p,i)=>hit[i+from]?`<mark>${esc(p)}</mark>`:esc(from&&!i?p.replace(/^[^\p{L}\p{N}]+/u,''):p)).join('');
+}
+const YW_FEW=4;
+function ywItems(q,some){
+  const r=ywSearch(ywAll(),q,some), qw=ywWords(q); if(!r.length) return [];
+  const all=_ywMore===q, rows=(all?r.slice(0,50):r.slice(0,YW_FEW+(r.length===YW_FEW+1?1:0))).map(h=>({type:'note',e:h.e,qw,label:h.e.n,s:h.s,run:()=>ywGo(h.e)}));
+  return [{sec:some?'Closest in what you wrote':'What you wrote'}].concat(rows,rows.length<r.length&&!all?[{type:'notes',label:`All ${r.length} that say it`,ic:'&#8943;',what:'',more:q}]:[]);
+}
+function ywRowHtml(x,i){ const e=x.e, sel=i===0;
+  return `<div class="cmdk-item cmdk-yw${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}"><span class="ic">&#9998;&#65038;</span>`
+    +`<span class="cl-main"><span class="cl-name">${ywMark(e.n,x.qw)}</span><span class="yw-x">${e.x&&e.x!==e.n?ywMark(e.x,x.qw,150):esc(e.t)}</span>${e.x&&e.x!==e.n?`<span class="yw-t">${esc(e.t)}${e.d?' · '+fmtDate(e.d):''}</span>`:e.d?`<span class="yw-t">${fmtDate(e.d)}</span>`:''}</span></div>`; }
+// Open what was found: the thing itself (a to-do, a prospect, a dispute), or the client's page at that line.
+function ywGo(e){
+  const g=e.go, page=e.c&&(DATA.clients&&DATA.clients.list||[]).find(c=>c.client===e.c);
+  if(g){ const [k,id]=g;
+    if(k==='todo') return tdOpen({id}); if(k==='soa') return soOpen({id}); if(k==='costs') return coOpen({id});
+    gotoView(k==='list'?'lists':k); if(k==='list') return lsShowList(id);
+    const f={prospects:pqOpenForm,t65:t6OpenForm,disputes:dpOpenForm,apps:apOpenForm,ready:rdOpenForm}[k]; if(f&&id) f(id); return; }
+  if(!page) return gotoView('touch');
+  _ywHit=e; cmdkOpenClient(page.client); const at=$('#cliYw .yw-hit');
+  if(at) setTimeout(()=>at.scrollIntoView({block:'center'}),60);
+}
+// ---- on a client's page: every call and note, by day ----
+const YW_MAX=6;
+function ywOf(name){ return ywAll().filter(e=>e.c===name&&!e.top); }
+function ywDraw(name){
+  if(name!==undefined){ if(name!==_ywName) _ywOpen=false; _ywName=name; }
+  const card=$('#cliYwCard'), box=$('#cliYw'); if(!card||!box||!_ywName) return;
+  const l=ywOf(_ywName), hit=_ywHit&&_ywHit.c===_ywName?l.indexOf(_ywHit):-1; if(name!==undefined) _ywHit=null;
+  if(hit>=YW_MAX) _ywOpen=true;
+  const shown=_ywOpen||l.length<=YW_MAX+1?l:l.slice(0,YW_MAX);
+  card.hidden=!l.length; $('#cliYwCopy').hidden=!l.length;
+  box.innerHTML=shown.map((e,i)=>`<li class="yw${i===hit?' yw-hit':''}${e.x?' yw-said':''}"><span class="yw-d">${fmtDate(e.d)}</span><span class="yw-w"><b>${esc(e.t)}</b>${e.x?`<span>${esc(e.x)}</span>`:''}</span>${e.go?`<button type="button" class="btn ghost yw-go" data-yw="${i}" aria-label="Open: ${esc(e.t)}">Open</button>`:''}</li>`).join('');
+  const more=$('#cliYwAll'); more.parentElement.hidden=shown.length===l.length; more.textContent=`Show all ${l.length}`;
+}
+// For the file, or a question from a carrier: the days and words as plain lines.
+function ywText(name){ const l=ywOf(name), note=(DATA.todos&&DATA.todos.notes||{})[name]; return [`${Todos.plainName(name)}: calls and notes, ${fmtDate(isoToday())}`,...(note?[`Good to know: ${note}`]:[]),'',...l.map(e=>`${fmtDate(e.d)}: ${e.t}${e.x?`. ${e.x}`:''}`)].join('\n').replace(/\u00a0/g,' '); }
+document.addEventListener('click',async e=>{
+  const t=e.target.closest&&e.target.closest('#cliYwAll,#cliYwCopy,[data-yw]'); if(!t) return;
+  if(t.id==='cliYwAll'){ _ywOpen=true; ywDraw(); const n=document.querySelectorAll('#cliYw .yw')[YW_MAX]; if(n){ n.tabIndex=-1; n.focus({preventScroll:true}); } return; }
+  if(t.id==='cliYwCopy'){ try{ await navigator.clipboard.writeText(ywText(_ywName)); fuToast('Copied.',null); }catch(x){ fuToast('Couldn’t copy it here.',null); } return; }
+  const x=ywOf(_ywName)[+t.dataset.yw]; if(x) ywGo(x);
+});
+// ================= YOUR WORDS end =================
 // ================= SEARCH WORDS =================
 // What each page is for, said under its name in Search, and what people type for it when they call it something else
 // ("mileage", "cancelled"); then the things Search can do anywhere. Pages by their address, actions by how their name starts. The same block in Roost and HiStak (test/searchwords.test.js).
@@ -17703,10 +17827,13 @@ function cmdkResults(q){
   const gs=go.length?go[0].s:0;
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
-  return telItems(q,list).concat(askItems(q)).concat(gs>cs?B.concat(A):A.concat(B));
+  // what the agent wrote: after the clients, before the pages when it fits better than they do
+  const own=ywItems(q), ns=own.length>1?own[1].s:0, asked=telItems(q,list).concat(askItems(q)), sure=ns>=.85;
+  return asked.concat(gs>cs?(sure&&gs<.9?own.concat(B,A):B.concat(A,own)):sure&&cs<.6?own.concat(A,B):A.concat(own,B));
 }
 function cmdkRowHtml(x,i){
   const sel=i===0;
+  if(x.type==='note') return ywRowHtml(x,i);
   if(x.type.indexOf('ask')===0) return askItemHtml(x,{cls:sel?' sel':'',attrs:`id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}"`});
   if(x.type==='client'){
     const c=x.c, st=cliState(c), lp=c.last_paid, ref=DATA&&DATA.retention&&DATA.retention.latest_date;
@@ -17718,7 +17845,7 @@ function cmdkRowHtml(x,i){
   }
   const cut=x.type==='action'?Math.max(0,x.label.indexOf(':')):0, what=x.what||(cut?x.label.slice(cut+1).trim():'');   // "Pay calendar: when each carrier pays" on two lines
   return `<div class="cmdk-item${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
-    <span class="ic">${x.ic}</span><span class="cl-main"><span class="cl-name">${esc(cut?x.label.slice(0,cut):x.label)}</span>${what?`<span class="cl-why">${esc(what[0].toUpperCase()+what.slice(1))}</span>`:''}</span>${x.type==='action'?'':`<span class="tag">${x.sub||x.type}</span>`}</div>`;
+    <span class="ic">${x.ic}</span><span class="cl-main"><span class="cl-name">${esc(cut?x.label.slice(0,cut):x.label)}</span>${what?`<span class="cl-why">${esc(what[0].toUpperCase()+what.slice(1))}</span>`:''}</span>${x.type==='action'||x.type==='notes'?'':`<span class="tag">${x.sub||x.type}</span>`}</div>`;
 }
 let _cmdkPrevFocus=null,_cmdkPushed=false,_cmdkSwallow=0,_cmdkThen=null;
 function openCmdk(){ const ov=$('#cmdkOv'); if(!ov)return; _cmdkPrevFocus=document.activeElement; ov.classList.add('open');
@@ -17742,12 +17869,12 @@ function cmdkRender(q){
   // nothing fits a question: say which word it was, and offer some that work
   // (a way to do something, "how do i change my goal", or a few words: the closest pages instead)
   if(!rows.length&&q.trim()){ const a=askNow(q), asks=a&&a.kind==='unsure'&&a.asks, near=!asks||/^\s*(how (do|can|to|would)|where (do|can|is|are)|can i|i (want|need))\b/i.test(q)?srchNear(q):[];
-    if(near.length) rows=near; else if(asks){ miss=a; rows=askTries(5); } }
+    const some=near.length&&!asks?[]:ywItems(q,true); if(some.length||near.length) rows=some.concat(near); else if(asks){ miss=a; rows=askTries(5); } }
   _cmdkItems=rows.filter(x=>!x.sec).slice(0,60); _cmdkSel=0;
   let i=0, html=miss?`<div class="cmdk-empty">${esc(askMiss(miss))}</div>`:'';
   for(const x of rows){ if(x.sec){ html+=`<div class="cmdk-sec" role="presentation">${x.sec}</div>`; continue; }
     if(i>=_cmdkItems.length)break; html+=cmdkRowHtml(x,i++); }
-  $('#cmdkList').innerHTML=html||`<div class="cmdk-empty">No client, policy or view matches &ldquo;${esc(q)}&rdquo;.</div>`;
+  $('#cmdkList').innerHTML=html||`<div class="cmdk-empty">No client, policy, page or note of yours matches &ldquo;${esc(q)}&rdquo;.</div>`;
   $('#cmdkList').querySelectorAll('.cmdk-item[data-i]').forEach(el=>{
     el.onclick=()=>cmdkRun(+el.dataset.i); el.onmousemove=()=>cmdkHi(+el.dataset.i); });
   const inp=$('#cmdkInput'); if(inp){ inp.setAttribute('aria-expanded',_cmdkItems.length?'true':'false');
@@ -17758,6 +17885,7 @@ function cmdkHi(i){ if(isNaN(i))return; _cmdkSel=i;
   const inp=$('#cmdkInput'); if(inp)inp.setAttribute('aria-activedescendant','cmdk-opt-'+i); }
 function cmdkRun(i){ const x=_cmdkItems[i]; if(!x)return;
   if(x.fill){ const inp=$('#cmdkInput'); inp.value=x.fill; cmdkRender(x.fill); inp.focus(); return; }   // a question to try: ask it here
+  if(x.more){ _ywMore=x.more; const inp=$('#cmdkInput'); cmdkRender(inp.value); inp.focus(); return; }   // every note that says it
   closeCmdk(()=>{ if(x.type==='view')gotoView(x.view); else if(x.run)x.run(); }); }
 (function(){ const i=$('#cmdkInput'); if(!i)return;
   i.addEventListener('input',()=>cmdkRender(i.value));
