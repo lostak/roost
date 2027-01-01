@@ -19188,7 +19188,7 @@ function soClientDraw(name){
   const m=soData().clients, c=Object.prototype.hasOwnProperty.call(m,_soClient)?m[_soClient]:null, id=Todos.clientId(_soClient);
   b.classList.toggle('none',!c);   // none on file: one button among the others, not a box
   b.innerHTML=`<span class="so-line"><b>Scope of Appointment</b> ${c?`${c.status==='out'?'ran out':'good through'} ${fmtDate(c.through)} &middot; ${esc(c.products_label)}`:'none on file'}</span>`
-    +(c?`<button type="button" class="btn ghost" data-so="open" data-id="${esc(c.id)}">Open</button>`:'')+`<button type="button" class="btn ghost" data-so="new" data-cid="${id}">${c?'Log a new one':'+ Scope of Appointment'}</button>`;
+    +(c?`<button type="button" class="btn ghost" data-so="open" data-id="${esc(c.id)}">Open</button>`:'')+`<button type="button" class="btn ghost" data-so="new" data-cid="${id}" title="Scope of Appointment">${c?'Log a new one':'+ Scope'}</button>`;
 }
 // Call mode's card: a scope to have before the plan talk, when this call is coming up without one (once scopes are logged).
 function soCallHtml(c){
