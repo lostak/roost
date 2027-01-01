@@ -60,7 +60,7 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
     eq(P.hist.map(h => h[1]), (cut ? ev.slice(0, most) : ev).map(money), `${width}px: the newest ${most}`); eq(new Set(P.hist.map(h => h[0])).size, 1, 'rows of one height'); ok(P.hist[0][0] <= (phone ? 72 : 60), `and low: ${P.hist[0][0]}px`); eq(P.more, cut ? [`Show all ${ev.length}`] : [], 'and how many there are');
     const years = l => [...new Set(l.map(e => String(e.e || e.d).slice(0, 4)))]; eq(P.yrs, years(cut ? ev.slice(0, most) : ev), 'each year once');
     if (cut) { await q.click('#cliHistAll'); eq(await q.evaluate(() => [document.querySelectorAll('#cliHist .hist-row').length, document.getElementById('cliHistMore').hidden, [...document.querySelectorAll('#cliHist .hist-row')].indexOf(document.activeElement)]), [ev.length, true, most], 'Show all: the whole of it, and the keyboard goes on where it stopped'); }
-    if (phone) ok(P.tall < 3600, `the page is ${P.tall}px (it was over 6,000)`);
+    if (phone) ok(P.tall < 3900, `the page is ${P.tall}px (it was over 6,000; since January 2027 their calls and notes are on it too)`);
     // one policy's history, and back to all
     await q.evaluate(() => { const r = document.querySelector('#cliDetailTable tbody tr:nth-child(2)'); r.click(); }); const pol = big.detail[1].policy; eq(await q.evaluate(() => [_hist.pol, document.querySelectorAll('#cliHist .hist-row').length]), [pol, ev.filter(e => e.p === pol).length], 'a tap on a policy shows its own history'); ok((await rows(q)).length === R.length, 'what is coming up stays whole');
     // no name or policy in what this card writes

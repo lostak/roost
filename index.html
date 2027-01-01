@@ -17447,14 +17447,14 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll()}):null; }
 // The year's tax as Taxes shows it (its first two tiles), the next quarterly payment and what was marked as paid. null: not that year.
 function askTax(year){
   const y=(DATA.projections||{}).current_year; if(!y||(year&&year!==y)) return null;
   const s=taxSaved(), def=taxDefaults(), inp=taxInputs(), income=s.income!=null?Number(s.income):def.income, expenses=s.expenses!=null?Number(s.expenses):def.expenses;
   const r=calcTax(Object.assign({},inp,{year:y,income,expenses,salary:inp.salary!=null?inp.salary:Math.round(Math.max(0,income-expenses)*0.4)}));
   const Y=yeYears().find(x=>x.year===y), N=estNextDue();
-  return {year:y,total:r.total,aside:Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1),paid:Y?estPlanFor(Y).paid:0,saved:Number(s.saved)||0,next:N&&N.next?{due:N.next.due,amount:N.next.left,catchup:N.next.catchup||0,covers:N.next.covers+' '+N.year}:null};
+  return {year:y,total:r.total,rate:r.netProfit>0?Math.round(r.total/r.netProfit*100):null,aside:Math.min(50,Math.ceil((r.total/Math.max(1,r.netProfit))*100)+1),paid:Y?estPlanFor(Y).paid:0,saved:Number(s.saved)||0,next:N&&N.next?{due:N.next.due,amount:N.next.left,catchup:N.next.catchup||0,covers:N.next.covers+' '+N.year}:null};
 }
 // The carriers' 1099s of a year (Year-End's own default when none is named), with what was typed there. null: no statements that year.
 function ask1099(year){ const y=year||yeDefaultYear(), Y=yeYears().find(x=>x.year===y); return Y?{year:y,rows:yeCheck(Y,load1099()[y]||{}).rows}:null; }
@@ -17501,19 +17501,19 @@ let _cmdkSel=0,_cmdkItems=[];
 // Built from what the page already has, in both apps the same; nothing is saved here.
 // One entry: {t: what it is, x: the agent's own words or '', d: its day or null, c: the client or null, n: the name it is
 // under, go: [kind, id] for what opens by itself, p: somebody's own
-// name, also without words of theirs, top: shown higher on the client's page already, ahead: still to come}.
+// name, also without words of theirs, top: shown higher on the client's page already, talk: the two of them were in touch, ahead: still to come}.
 function ywBuild(D){
   const out=[], of=(a,k)=>((a&&a[k])||[]), put=(t,x,d,c,n,o)=>out.push(Object.assign({t,x:String(x||'').trim(),d:d||null,c:c||null,n:n||(c?Todos.plainName(c):'')},o));
   const T=D.todos||{}, L=D.lists||{}, byId=new Map(of(L,'people').map(p=>[p.id,p])), low=s=>s?s[0].toLowerCase()+s.slice(1):'';
   for(const c of Object.keys(T.notes||{})) put('Good to know',T.notes[c],null,c,'',{top:true});
   for(const p of of(L,'people')) for(const g of p.g||[]) put('Label',g,null,p.client,p.name,{top:true});
-  for(const c of of(D.touch,'clients')){ if(c.alt&&c.alt.who) put('Second number',c.alt.who,null,c.client,'',{top:true}); for(const h of c.history||[]) put(h.label,h.n,h.d,c.client); }
-  for(const c of of(D.reviews,'clients')) for(const h of c.history||[]) put('Annual review: '+low(h.label),h.note,h.d,c.client);
-  for(const l of of(D.lapses,'lapses')) for(const h of l.history||[]) put(/^(save call|letter)/i.test(h.label)?h.label:'Save call: '+low(h.label),h.note,h.d,l.client);
-  for(const p of of(D.newclients,'people')) for(const h of p.history||[]) put(h.label,h.n,h.d,p.client,p.name);
+  for(const c of of(D.touch,'clients')){ if(c.alt&&c.alt.who) put('Second number',c.alt.who,null,c.client,'',{top:true}); for(const h of c.history||[]) put(h.label,h.n,h.d,c.client,'',{talk:h.v!=='skip'}); }
+  for(const c of of(D.reviews,'clients')) for(const h of c.history||[]) put('Annual review: '+low(h.label),h.note,h.d,c.client,'',{talk:h.o!=='noanswer'});
+  for(const l of of(D.lapses,'lapses')) for(const h of l.history||[]) put(/^(save call|letter)/i.test(h.label)?h.label:'Save call: '+low(h.label),h.note,h.d,l.client,'',{talk:['call','saved','gone'].includes(h.o)});
+  for(const p of of(D.newclients,'people')) for(const h of p.history||[]) put(h.label,h.n,h.d,p.client,p.name,{talk:['ok','help'].includes(h.o)});
   for(const l of of(L,'lists')){ put('Call list',l.n,null,null,l.n,{go:['list',l.id]});
-    for(const id of Object.keys(l.t||{})){ const p=byId.get(id); if(p) for(const e of l.t[id]) put(`${l.n}: ${low(Lists.OUTS[e.o])}`,e.n,e.d,p.client,p.name); } }
-  const todo=(t,done)=>{ const w=t.appt&&t.appt.where; put(t.appt?(done?'Appointment':'Appointment ahead'):done?'Done':'To-do',t.title+(w&&!t.title.includes(w)?`, ${w}`:''),done||t.date,t.client,t.name,{go:done?null:['todo',t.id],ahead:!done,top:!done}); };
+    for(const id of Object.keys(l.t||{})){ const p=byId.get(id); if(p) for(const e of l.t[id]) put(`${l.n}: ${low(Lists.OUTS[e.o])}`,e.n,e.d,p.client,p.name,{talk:['ok','no','cb','tx'].includes(e.o)}); } }
+  const todo=(t,done)=>{ const w=t.appt&&t.appt.where; put(t.appt?(done?'Appointment':'Appointment ahead'):done?'Done':'To-do',t.title+(w&&!t.title.includes(w)?`, ${w}`:''),done||t.date,t.client,t.name,{go:done?null:['todo',t.id],ahead:!done,top:!done,talk:!!(done&&t.appt&&t.appt.out!=='noshow')}); };
   for(const t of of(T,'items')) todo(t,null); for(const t of of(T,'done').concat(of(T,'past'))) todo(t,t.done||t.date);
   for(const p of of(D.prospects,'people')) put(`Prospect: ${low(p.stage_label)}`,[p.note,p.open?p.step:'',p.via_client?'':p.via].filter(Boolean).join('. '),p.moved||p.added,p.client,p.name,{go:['prospects',p.id],p:true});
   for(const p of of(D.t65,'people')) put(p.client&&Todos.plainName(p.client)!==p.name?`Turning 65: ${p.name}`:'Turning 65',p.note,p.called||p.added,p.client,p.name,{go:['t65',p.id],p:true,top:!p.called&&!p.note});
@@ -17580,7 +17580,7 @@ function ywGo(e){
   if(at) setTimeout(()=>at.scrollIntoView({block:'center'}),60);
 }
 // ---- on a client's page: every call and note, by day ----
-const YW_MAX=6;
+const YW_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?4:6;   // on a phone the policies are not far below
 function ywOf(name){ return ywAll().filter(e=>e.c===name&&!e.top); }
 function ywDraw(name){
   if(name!==undefined){ if(name!==_ywName) _ywOpen=false; _ywName=name; }
