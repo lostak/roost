@@ -22,9 +22,12 @@ const saved = require('./steady.js').answers();   // a save sent twice over a ba
 const { parseStatement, parseStatementNew, isNewFormat, assessQuality } = require('./parser.js');
 const { buildSummary, prepareRecords, onboardingState } = require('./aggregate.js');
 
+const sheetread = require('./sheetread.js');
 // Parse a statement PDF buffer, auto-selecting the line-based parser (prior
 // format) or the column-aware parser (2026 ASB format).
 function parsePdfBuffer(buf, fname){
+  const list = sheetread.take(buf);   // a company's own list, read on the page and filed as this PDF
+  if (list) return { ...list, file: String(fname || '').replace(/^.*[\\/]/, '') };
   const text = extractText(buf);
   const rec = isNewFormat(text) ? parseStatementNew(extractPages(buf), text, fname)
                                 : parseStatement(text, fname);
@@ -156,7 +159,7 @@ const MOBILE_SYNC_FILE = 'roost-sync.json.gz';
 const settingsmerge = require('./settingsmerge.js');
 const MOBILE_CFG_KEYS = settingsmerge.SYNC_KEYS;
 const MOBILE_REC_KEYS = ['file', 'holder', 'date', 'year', 'pending', 'paid', 'no_pay_reason', 'pay_period_net', 'advances_total', 'residual_total',
-  'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text'];
+  'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text', 'sheet'];
 let lastMobileSig = null, lastMobileDir = null, lastMobileQuick = null;
 function mobileRecId(r) {
   return [r.date || 'nodate', r.holder || '', r.pending ? 'P' : 'S', Math.round((r.pay_period_net || 0) * 100)].join('_');
@@ -464,7 +467,7 @@ const VENDOR_FILES = {
   '/vendor/fonts/inter-5.3.2-latin-wght.woff2': 'font/woff2',
   '/vendor/fonts/space-grotesk-5.3.1-latin-wght.woff2': 'font/woff2',
   '/vendor/fonts/roboto-mono-5.3.1-latin-wght.woff2': 'font/woff2',
-  '/vendor/fonts/signs-1.woff2': 'font/woff2',
+  '/vendor/fonts/signs-2.woff2': 'font/woff2',
   '/vendor/ocr-7.0.0/tesseract.min.js': 'text/javascript; charset=utf-8',   // reads the words on a photo of a receipt, on this computer
   '/vendor/ocr-7.0.0/worker.min.js': 'text/javascript; charset=utf-8',
   '/vendor/ocr-7.0.0/tesseract-core-simd-lstm.wasm.js': 'text/javascript; charset=utf-8',
@@ -512,7 +515,8 @@ function fileStatement(buf, origName) {
     // File as "M-D-YY - Agent Name.pdf" so every statement shows whose book it is (and the
     // personal vs. LLC statement of a pair stay distinct). Falls back to "M-D-YY.pdf" only
     // when the holder couldn't be read.
-    const safeHolder = String(rec.holder || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    // A company's own list says whose list it is instead.
+    const safeHolder = safeHolderName(rec.sheet || rec.holder);
     const desiredBase = safeHolder ? `${base} - ${safeHolder}` : base;
     const candidates = [`${desiredBase}.pdf`];
     for (let i = 2; i <= 20; i++) candidates.push(`${desiredBase} (${i}).pdf`);
@@ -575,7 +579,7 @@ function organizeFiles(apply) {
       const [Y, M, D] = rec.date.split('-').map(Number);
       const b = `${M}-${D}-${String(Y).slice(2)}`;
       const targetDir = path.join(base, String(Y));
-      const holder = safeHolderName(rec.holder);
+      const holder = safeHolderName(rec.sheet || rec.holder);
       const rel = p => path.relative(base, p).replace(/\\/g, '/');
 
       // Is this file already byte-identical to a different, correctly-named file in the right dir?
@@ -1520,6 +1524,10 @@ const server = http.createServer((req, res) => {
     if (url === '/receiptread.js') {   // what a receipt says, from the words on its photo
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'receiptread.js')));
+    }
+    if (url === '/sheetread.js') {   // a company's own commission list is read on the page; what's filed is a statement
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'sheetread.js')));
     }
     if (url === '/bankread.js') {   // a bank's list of charges is read on the page, so the file itself is never sent
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });

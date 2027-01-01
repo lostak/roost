@@ -1,7 +1,7 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const aside = require('./aside.js');
-const { buildClientSummaries } = require('./clients.js');
+const { buildClientSummaries, clocks, STOPPED } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
@@ -232,11 +232,13 @@ function mergeByPeriod(recs) {
   const byDate = new Map(); const undated = [];
   for (const r of recs) {
     if (!r.date) { undated.push(r); continue; }
+    if (r.sheet) for (const it of (r.items || [])) it.src = r.sheet;   // a company's own list (sheetread.js): its lines keep saying so
     const ex = byDate.get(r.date);
     if (!ex) {
-      byDate.set(r.date, { ...r, items: [...(r.items || [])], holders: r.holder ? [r.holder] : [] });
+      byDate.set(r.date, { ...r, items: [...(r.items || [])], holders: r.holder ? [r.holder] : [], lists: !!r.sheet, listed: r.sheet ? r.pay_period_net || 0 : 0 });
     } else {
       ex.items = ex.items.concat(r.items || []);
+      if (r.sheet) { if (ex.sheet && !ex.sheet.split(' + ').includes(r.sheet)) ex.sheet += ' + ' + r.sheet; ex.lists = true; ex.listed = round2(ex.listed + (r.pay_period_net || 0)); } else ex.sheet = null;
       ex.pay_period_net = round2((ex.pay_period_net || 0) + (r.pay_period_net || 0));
       ex.advances_total = round2((ex.advances_total || 0) + (r.advances_total || 0));
       ex.residual_total = round2((ex.residual_total || 0) + (r.residual_total || 0));
@@ -269,25 +271,48 @@ function mergeByPeriod(recs) {
 // the same number of statements from the month before, so a half month never looks like a crash.
 const CHANGE_PARTS = [['advances', 'New business'], ['residual', 'Residual'],
   ['chargebacks', 'Chargebacks'], ['bonus', 'Bonuses'], ['other', 'Fees & other']];
+// The agency's own statements set the rhythm (which are due, which are missing); a company's own list comes when it's
+// fetched. With nothing but lists, or once they have stopped for good, the lists do.
+const newestOf = recs => recs.reduce((a, r) => (r.date > a ? r.date : a), '');
+function ownStatements(recs) { const own = recs.filter(r => !r.sheet); return own.some(r => r.date) && Date.parse(newestOf(recs)) - Date.parse(newestOf(own)) <= STOPPED * 864e5 ? own : recs; }
+// The months those statements have reached: a list alone in a later month can't be held against a whole one.
+function reached(recs) { const to = newestOf(ownStatements(recs)).slice(0, 7); return recs.filter(r => r.date.slice(0, 7) <= to); }
+
+// Each record's money by where it came from: the agency's own part, and each company's list. A list fetched a month after
+// (or before) the newest statement says nothing about the others, so what counts back "from now" counts from each one's own newest day.
+function bySource(records) {
+  const out = [], SUM = { advances_total: 'advances', residual_total: 'commission' };
+  for (const r of records) {
+    if (!r.lists) { out.push({ src: '', date: r.date, advances_total: num(r.advances_total), residual_total: num(r.residual_total), pay_period_net: num(r.pay_period_net) }); continue; }
+    const own = { src: '', date: r.date, advances_total: num(r.advances_total), residual_total: num(r.residual_total), pay_period_net: num(r.pay_period_net) }, parts = new Map();
+    for (const it of (r.items || [])) if (it.src) {
+      if (!parts.has(it.src)) parts.set(it.src, { src: it.src, date: r.date, advances_total: 0, residual_total: 0, pay_period_net: 0 });
+      const p = parts.get(it.src), v = num(it.payable); p.pay_period_net += v; own.pay_period_net -= v; for (const k in SUM) if (it.section === SUM[k]) { p[k] += v; own[k] -= v; }
+    }
+    if (!r.sheet) out.push(own); out.push(...parts.values());
+  }
+  return out;
+}
+
 // Statement cadence (median gap between the last few statements) decides whether the latest
 // month is complete: if the next statement is due inside the same month, it's still filling in.
 // `sorted` is dated records, oldest first.
 function nextStatementDue(sorted) {
   const ms = d => Date.parse(d + 'T00:00:00Z');
   if (!sorted.length) return { cadence: null, next_due: null, partial: false };
+  const newest = sorted[sorted.length - 1].date; sorted = ownStatements(sorted);
   const tail = sorted.slice(-9), gaps = [];
   for (let i = 1; i < tail.length; i++) gaps.push((ms(tail[i].date) - ms(tail[i - 1].date)) / 864e5);
   const cadence = gaps.length ? Math.max(1, Math.round(median(gaps))) : 7;
-  const lastDate = sorted[sorted.length - 1].date;
   // (twice-a-month and monthly statements stay on their days of the month: paycal.js nextStatementDates)
   const nextDue = nextStatementDates(sorted.map(r => r.date), cadence, 1)[0];
-  return { cadence, next_due: nextDue, partial: nextDue.slice(0, 7) === lastDate.slice(0, 7) };
+  return { cadence, next_due: nextDue, partial: nextDue.slice(0, 7) <= newest.slice(0, 7) };
 }
 
 function buildMonthChanges(records, opts) {
   opts = opts || {};
   const KEEP = opts.months || 13, LIST = opts.list || 25;
-  const sorted = records.filter(r => r && r.date).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const sorted = reached(records.filter(r => r && r.date)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const out = { latest_key: null, default_key: null, months: [] };
   if (!sorted.length) return out;
   const byMonth = new Map();
@@ -347,7 +372,9 @@ function buildMonthChanges(records, opts) {
     const k = keys[i], pk = keys[i - 1];
     const partial = i === keys.length - 1 && latestPartial;
     const cur = byMonth.get(k), prevAll = byMonth.get(pk);
-    const prev = partial && prevAll.length > cur.length ? prevAll.slice(0, cur.length) : prevAll;
+    // as many of the agency's own statements as this month has so far, and the lists that came by then
+    const own = recs => recs.filter(r => !r.sheet), was = own(prevAll), is = own(cur).length, cut = is && was.length > is ? was[is - 1].date : null;
+    const prev = !partial ? prevAll : cut ? prevAll.filter(r => r.date <= cut) : !is && prevAll.length > cur.length ? prevAll.slice(0, cur.length) : prevAll;
     const T = totals(cur), P = totals(prev);
     const parts = CHANGE_PARTS.map(([key, name]) => ({ key, label: name, cur: round2(T[key]), prev: round2(P[key]), delta: round2(T[key] - P[key]) }))
       .filter(p => p.key !== 'other' || Math.abs(p.cur) >= 0.5 || Math.abs(p.prev) >= 0.5);
@@ -453,7 +480,7 @@ function buildMonthLedger(records, pendingRecs) {
   const month = k => { if (!byMonth.has(k)) byMonth.set(k, { stmts: [], tot: zero(), car: {}, paid: 0, paid_n: 0, counted: 0 }); return byMonth.get(k); };
   for (const r of sorted) {
     const M = month(r.date.slice(0, 7)), t = parts(r), paid = r.paid !== false && t.net > 0;
-    M.stmts.push({ date: r.date, holder: r.holder || '', counted: true, paid, no_pay_reason: paid ? null : (r.no_pay_reason || (t.net < 0 ? 'chargebacks' : 'nothing')), ...r2(t) });
+    M.stmts.push({ date: r.date, holder: r.holder || '', counted: true, paid, no_pay_reason: paid ? null : (r.no_pay_reason || (t.net < 0 ? 'chargebacks' : 'nothing')), ...(r.sheet ? { sheet: r.sheet } : {}), ...r2(t) });
     for (const k of LEDGER_PARTS) M.tot[k] += t[k];
     M.counted++; if (paid) { M.paid += t.net; M.paid_n++; }
     for (const it of (r.items || [])) {
@@ -476,7 +503,7 @@ function buildMonthLedger(records, pendingRecs) {
     if (y !== ytdYear) { ytd = zero(); ytdYear = y; ytdN = 0; }
     for (const p of LEDGER_PARTS) ytd[p] += M.tot[p];
     ytdN += M.counted;
-    const partial = k === keys[keys.length - 1] && due.partial;
+    const partial = due.partial && (k === keys[keys.length - 1] || k >= due.next_due.slice(0, 7));
     out.months.push({
       key: k, year: y, label: `${MONTHS_LONG[Number(k.slice(5, 7)) - 1]} ${y}`, partial,
       next_due: partial ? due.next_due : null,
@@ -690,7 +717,7 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   const out = { as_of: asOf || null, total: { expected: 0, paid: 0, gap: 0, count: 0 }, by_kind: {}, carriers: [] };
   for (const k of CHECK_KINDS) out.by_kind[k] = { count: 0, gap: 0 };
   if (!asOf || asOf === '0000-00-00') return out;
-  const T = ms(asOf), Y = asOf.slice(0, 4);
+  const END = ms(asOf), Y = asOf.slice(0, 4), own = clocks(records), clock = src => (own(src) < asOf ? own(src) : asOf);   // each source to its own newest day
   const normC = s => (s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const day = d => { const [y, m, dd] = d.split('-').map(Number); return `${MONTHS[m - 1]} ${dd}${String(y) === Y ? '' : ', ' + y}`; };
   const usd = n => '$' + NF2.format(round2(n));
@@ -700,19 +727,19 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   // Residual payments per policy (summed per statement), first advance, chargebacks.
   const hist = {}, firstAdv = {}, cbDates = {}, advByCF = {};
   for (const r of records) {
-    if (!r || !r.date || r.pending || ms(r.date) > T) continue;
+    if (!r || !r.date || r.pending || ms(r.date) > END) continue;
     for (const it of (r.items || [])) {
       if (!it.policy || it.product === 'MISC') continue;
-      const pay = num(it.payable);
+      const pay = num(it.payable), src = it.src || r.sheet || '';
       if (it.section === 'commission') {
-        const h = (hist[it.policy] ||= { client: '', carrier: '', product: '', byDate: {} });
-        if (it.client) h.client = it.client; if (it.carrier) h.carrier = it.carrier; if (it.product) h.product = it.product;
+        const h = (hist[it.policy] ||= { client: '', carrier: '', product: '', byDate: {}, src: '' });
+        h.src = src; if (it.client) h.client = it.client; if (it.carrier) h.carrier = it.carrier; if (it.product) h.product = it.product;
         const e = (h.byDate[r.date] ||= { date: r.date, amt: 0, pct: null, prem: null, big: -Infinity });
         e.amt += pay;
         if (pay > e.big) { e.big = pay; e.pct = num(it.comm_pct) || null; e.prem = num(it.premium) || null; }
       } else if (it.section === 'advances' && pay > 0) {
         const a = firstAdv[it.policy];
-        if (!a || r.date < a.date) firstAdv[it.policy] = { date: r.date, client: it.client || (a && a.client) || '',
+        if (!a || r.date < a.date) firstAdv[it.policy] = { date: r.date, src, client: it.client || (a && a.client) || '',
           carrier: it.carrier || (a && a.carrier) || '', product: it.product || (a && a.product) || '', amt: pay };
         else if (r.date === a.date) a.amt += pay;
         (advByCF[normC(it.client) + '|' + productFamily(it.product)] ||= []).push({ policy: it.policy, date: r.date });
@@ -769,6 +796,7 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   const payingNow = {};   // carrier -> policies paying on a rhythm lately (current or just missed)
   for (const [pol, p] of Object.entries(P)) {
     if (p.pays.length < 2 || !p.cad) continue;
+    const to = clock(p.src), T = ms(to);
     const last = p.pays[p.pays.length - 1], grace = Math.max(10, Math.round(p.cad * 0.35));
     const due = ms(last.date) + p.cad * DAY;
     const missed = T > due + grace * DAY ? Math.floor((T - due) / (p.cad * DAY)) + 1 : 0;
@@ -779,13 +807,13 @@ function buildCarrierCheck(records, pols, asOf, opts) {
     add('missed', pol, { client: p.client, carrier: p.carrier || 'Other', product: p.product, family: p.family,
       last_paid: last.date, due: new Date(due).toISOString().slice(0, 10), missed, usual: round2(per),
       expected: per * missed, paid: 0,
-      why: `Paid about ${usd(per)} ${every(p.cad)} through ${day(last.date)}; nothing since. ${missed === 1 ? 'One payment' : missed === 2 ? 'Two payments' : 'Three payments'} due by ${day(asOf)}.` });
+      why: `Paid about ${usd(per)} ${every(p.cad)} through ${day(last.date)}; nothing since. ${missed === 1 ? 'One payment' : missed === 2 ? 'Two payments' : 'Three payments'} due by ${day(to)}.` });
   }
 
   // short / rate: the latest payment came in well under the policy's own usual
   for (const [pol, p] of Object.entries(P)) {
     if (p.pays.length < 4 || !p.cad || DIP_SKIP.has(p.family)) continue;
-    const last = p.pays[p.pays.length - 1], prev = p.pays.slice(-7, -1);
+    const T = ms(clock(p.src)), last = p.pays[p.pays.length - 1], prev = p.pays.slice(-7, -1);
     if ((T - ms(last.date)) / DAY > p.cad + Math.max(10, Math.round(p.cad * 0.35))) continue;   // not paying now: see missed
     const usual = median(prev.map(x => x.amt)), paid = last.amt;
     if (!(paid < usual * 0.8 && usual - paid >= 5)) continue;
@@ -808,7 +836,7 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   const maPaying = (lag['*|Medicare Advantage'] || []).length;
   for (const [pol, a] of Object.entries(firstAdv)) {
     if (P[pol]) continue;
-    const fam = productFamily(a.product), carrier = a.carrier || 'Other';
+    const to = clock(a.src), T = ms(to), fam = productFamily(a.product), carrier = a.carrier || 'Other';
     if (chargedBack(pol) || replaced(pol, a.client, fam, a.date)) continue;
     const L = lagFor(carrier, fam);
     let due, cad, why;
@@ -816,7 +844,7 @@ function buildCarrierCheck(records, pols, asOf, opts) {
       if (maPaying < 3) continue;                 // this book doesn't get MA residual (or too little to know)
       due = Date.UTC(Number(a.date.slice(0, 4)) + 1, 0, 1);
       cad = L ? Math.round(median(L.map(x => x.cad))) : 30;
-      why = `Written ${day(a.date)}. Medicare Advantage residual starts the January after it's written; none by ${day(asOf)}.`;
+      why = `Written ${day(a.date)}. Medicare Advantage residual starts the January after it's written; none by ${day(to)}.`;
     } else {
       if (!L) continue;                           // no history of this line paying residual: nothing to expect
       const days = L.map(x => x.days).sort((x, y) => x - y), typ = Math.round(median(days));
@@ -846,8 +874,8 @@ function buildCarrierCheck(records, pols, asOf, opts) {
     out.total.expected += it.expected; out.total.paid += it.paid; out.total.gap += it.gap; out.total.count++;
   }
   const res30 = {};
-  for (const r of records) if (r && r.date && !r.pending && ms(r.date) <= T && T - ms(r.date) < 30 * DAY)
-    for (const it of (r.items || [])) if (it.section === 'commission') res30[it.carrier || 'Other'] = (res30[it.carrier || 'Other'] || 0) + num(it.payable);
+  for (const r of records) if (r && r.date && !r.pending && ms(r.date) <= END)
+    for (const it of (r.items || [])) if (it.section === 'commission' && ms(clock(it.src || r.sheet)) - ms(r.date) < 30 * DAY) res30[it.carrier || 'Other'] = (res30[it.carrier || 'Other'] || 0) + num(it.payable);
   const LIST = opts.list || 200;
   out.carriers = Object.values(C).map(c => {
     const paying = (payingNow[c.carrier] || new Set()).size, missed = c.kinds.missed || 0;
@@ -990,7 +1018,7 @@ function buildSummary(allRecords, config) {
   // year boundary (e.g. Dec 28 -> Jan 11) is detected too. Gaps use a cadence-derived
   // threshold (not a hardcoded day count), and carry whether the user dismissed them.
   const _gapDates = [...new Set([
-    ...records.filter(r => r.date).map(r => r.date),
+    ...ownStatements(records).filter(r => r.date).map(r => r.date),
     ...pendingRecs.filter(r => r.date).map(r => r.date),
   ])].sort();
   const _gapDaily = [];
@@ -1073,14 +1101,14 @@ function buildSummary(allRecords, config) {
     const cbk = recs.reduce((s, r) => s + num(r.chargebacks_total), 0);
     const bon = recs.reduce((s, r) => s + num(r.bonus_total), 0);
     const net = recs.reduce((s, r) => s + num(r.pay_period_net), 0);
-    const latest = recs.reduce((a, b) => (a.date > b.date ? a : b));
+    const latest = recs.reduce((a, b) => (a.date > b.date ? a : b)), printed = ownStatements(recs).reduce((a, b) => (a.date > b.date ? a : b));   // only the agency's statements print the year so far
     years.push({
       year, statements: recs.length,
       advances: round2(adv), residual: round2(res), chargebacks: round2(cbk), bonus: round2(bon),
       net: round2(net), gross: round2(adv + res),
       avg_per_statement: recs.length ? round2(net / recs.length) : 0,
-      ytd_advances: latest.ytd_advances, ytd_commission: latest.ytd_commission,
-      ytd_chargebacks: latest.ytd_chargebacks, ytd_total: latest.ytd_total,
+      ytd_advances: printed.ytd_advances, ytd_commission: printed.ytd_commission,
+      ytd_chargebacks: printed.ytd_chargebacks, ytd_total: printed.ytd_total,
       last_statement: latest.date,
     });
   }
@@ -1095,7 +1123,7 @@ function buildSummary(allRecords, config) {
 
   // ---- per-statement time series ----
   const series = records.map(r => ({
-    date: r.date, year: r.year, holder: r.holder || '', holders: r.holders || null, merged: !!r.merged,
+    date: r.date, year: r.year, holder: r.holder || '', holders: r.holders || null, merged: !!r.merged, ...(r.sheet ? { sheet: r.sheet } : {}),
     net: num(r.pay_period_net), advances: num(r.advances_total),
     residual: num(r.residual_total), chargebacks: num(r.chargebacks_total),
     bonus: num(r.bonus_total), enrollments: enrollByDate[r.date] || 0,
@@ -1150,14 +1178,14 @@ function buildSummary(allRecords, config) {
         p.carrier = it.carrier;
         p.product = it.product || p.product;
         p.years[r.year] = (p.years[r.year] || 0) + it.payable;
-        p.count += 1;
+        p.count += 1; p.src = it.src || '';
       }
     }
   }
   const policies = [];
   for (const [policy, d] of Object.entries(polMap)) {
     const row = { policy, client: d.client, carrier: d.carrier, product: d.product,
-      type: productFamily(d.product),
+      type: productFamily(d.product), ...(d.src ? { src: d.src } : {}),
       payments: d.count, total: round2(Object.values(d.years).reduce((a, b) => a + b, 0)) };
     for (const y of allYears) row[y] = round2(d.years[y] || 0);
     policies.push(row);
@@ -1370,25 +1398,29 @@ function buildSummary(allRecords, config) {
   }
 
   // ---- residual run-rate projection ----
-  const sortedRes = records.slice().sort((a, b) => a.date < b.date ? -1 : 1);
+  const slices = bySource(records), clockOf = clocks(records);
   let runrate = { window_days: 0, residual_in_window: 0, monthly: 0, annual: 0,
     recent_monthly: [], last_date: null };
-  if (sortedRes.length) {
-    const lastDate = sortedRes[sortedRes.length - 1].date;
+  if (records.length) {
+    const lastDate = records.reduce((a, r) => (r.date > a ? r.date : a), ''), dayMs = d => Date.parse(d + 'T00:00:00Z');
     runrate.last_date = lastDate;
-    const lastMs = Date.parse(lastDate + 'T00:00:00Z');
     const windowDays = 90;
-    const cutoff = lastMs - windowDays * 86400000;
-    const inWin = sortedRes.filter(r => Date.parse(r.date + 'T00:00:00Z') >= cutoff);
-    const resWin = inWin.reduce((s, r) => s + num(r.residual_total), 0);
-    const firstMs = inWin.length ? Date.parse(inWin[0].date + 'T00:00:00Z') : lastMs;
-    // N statements pay for N pay periods, but first-to-last spans only N-1 of them: add one average period, or
-    // weekly statements read ~8% high (13 weeks of pay over 12 weeks of days).
-    const rawSpan = Math.round((lastMs - firstMs) / 86400000);
-    const spanDays = inWin.length > 1 && rawSpan > 0 ? rawSpan * inWin.length / (inWin.length - 1) : windowDays;
-    const perDay = resWin / spanDays;
-    runrate.window_days = Math.round(spanDays);
-    runrate.residual_in_window = round2(resWin);
+    // each source over its own last 90 days; one that stopped long before the newest of all has ended
+    let perDay = 0, resAll = 0, most = -1;
+    for (const src of new Set(slices.map(x => x.src))) {
+      const lastMs = dayMs(clockOf(src)), cutoff = lastMs - windowDays * 86400000;
+      if (dayMs(lastDate) - lastMs > STOPPED * 86400000) continue;
+      const inWin = slices.filter(x => x.src === src && dayMs(x.date) >= cutoff);
+      const resWin = inWin.reduce((s, r) => s + r.residual_total, 0);
+      const firstMs = inWin.length ? Math.min(...inWin.map(x => dayMs(x.date))) : lastMs;
+      // N statements pay for N pay periods, but first-to-last spans only N-1 of them: add one average period, or
+      // weekly statements read ~8% high (13 weeks of pay over 12 weeks of days).
+      const rawSpan = Math.round((lastMs - firstMs) / 86400000);
+      const spanDays = inWin.length > 1 && rawSpan > 0 ? rawSpan * inWin.length / (inWin.length - 1) : windowDays;
+      perDay += resWin / spanDays; resAll += resWin;
+      if (resWin > most || src === '') { most = src === '' ? Infinity : resWin; runrate.window_days = Math.round(spanDays); }
+    }
+    runrate.residual_in_window = round2(resAll);
     runrate.monthly = round2(perDay * 30.437);
     runrate.annual = round2(perDay * 365);
     runrate.recent_monthly = monthly.slice(-6).map(m => ({ label: m.label, residual: m.residual }));
@@ -1402,8 +1434,10 @@ function buildSummary(allRecords, config) {
   const curYear = allYears.length ? allYears[allYears.length - 1] : new Date().getFullYear();
   const curRecs = byYear[curYear] || [];
   const lastStmtMonth = curRecs.length ? Math.max(...curRecs.map(r => Number(r.date.slice(5, 7)))) : 12;
-  const lastISO = records.reduce((a, r) => (r.date > a ? r.date : a), '');
-  const firstISO = records.reduce((a, r) => (!a || r.date < a ? r.date : a), '');
+  // the newest day: the agency's own statements say how far the year is in, unless a list has started a new one
+  const newestISO = records.reduce((a, r) => (r.date > a ? r.date : a), ''), ownISO = clockOf('');
+  const lastISO = ownISO.slice(0, 4) === newestISO.slice(0, 4) ? ownISO : newestISO;
+  const firstISO = ownStatements(records).reduce((a, r) => (!a || r.date < a ? r.date : a), '');
   const isoMs = d => Date.parse(d + 'T00:00:00Z'), DAYMS = 86400000, iso = t => new Date(t).toISOString().slice(0, 10);
   const dayNo = d => Math.round((isoMs(d) - Date.UTC(Number(d.slice(0, 4)), 0, 1)) / DAYMS) + 1;
   const curThrough = lastISO ? dayNo(lastISO) : 365;
@@ -1411,9 +1445,9 @@ function buildSummary(allRecords, config) {
   // Everything below that compares "now" with "a year ago" uses the same span of days a year apart (52 weeks, so weekly
   // statements line up), never the calendar year: on the first statement of January a calendar year is one week long.
   const histDays = lastISO ? Math.round((isoMs(lastISO) - isoMs(firstISO)) / DAYMS) + 1 : 0;
-  const ago = d => Math.round((isoMs(lastISO) - isoMs(d)) / DAYMS);          // 0 = the newest statement
-  const inSpan = (d, from, len) => { const n = ago(d); return n >= from && n < from + len; };
-  const spanSum = (field, from, len) => records.reduce((s, r) => s + (inSpan(r.date, from, len) ? num(r[field]) : 0), 0);
+  const ago = (d, src) => Math.round((isoMs(clockOf(src)) - isoMs(d)) / DAYMS);          // 0 = the newest statement (of that source)
+  const inSpan = (d, from, len, src) => { const n = ago(d, src); return n >= from && n < from + len; };
+  const spanSum = (field, from, len, of) => (of || slices).reduce((s, r) => s + (inSpan(r.date, from, len, r.src) ? r[field] : 0), 0);
   const refYear = (allYears.includes(curYear - 1) && (byYear[curYear - 1] || []).length >= 15) ? curYear - 1 : null;
 
   function monthShares(recs, field) {
@@ -1458,7 +1492,7 @@ function buildSummary(allRecords, config) {
   const RET_DAYS = 91;
   const usualPay = (from, len) => {      // policy -> its average residual payment in those days
     const by = {};
-    for (const r of records) if (inSpan(r.date, from, len)) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy) {
+    for (const r of records) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy && inSpan(r.date, from, len, it.src)) {
       const p = (by[it.policy] ||= { sum: 0, dates: new Set() }); p.sum += it.payable; p.dates.add(r.date);
     }
     const out = {}; for (const k in by) { const v = by[k].sum / by[k].dates.size; if (v > 0) out[k] = v; }
@@ -1481,9 +1515,12 @@ function buildSummary(allRecords, config) {
   let growthObs = null, growthYoy = null, netGrowth = null;
   const growDays = Math.min(364, Math.floor((histDays - 364) / 7) * 7);
   if (growDays >= 91) {
-    const was = spanSum('advances_total', 364, growDays), is = spanSum('advances_total', 0, growDays);
+    // a list that has no two years behind it isn't growth
+    const began = {}; for (const x of slices) if (!began[x.src] || x.date < began[x.src]) began[x.src] = x.date;
+    const both = slices.filter(x => !x.src || ago(began[x.src], x.src) >= 364 + growDays - 31);
+    const was = spanSum('advances_total', 364, growDays, both), is = spanSum('advances_total', 0, growDays, both);
     if (was > 0) { growthObs = (is - was) / was; growthYoy = { weeks: growDays / 7, from: round2(was), to: round2(is) }; }
-    const nWas = spanSum('pay_period_net', 364, growDays), nIs = spanSum('pay_period_net', 0, growDays);
+    const nWas = spanSum('pay_period_net', 364, growDays, both), nIs = spanSum('pay_period_net', 0, growDays, both);
     if (nWas > 0) netGrowth = round2((nIs - nWas) / nWas);
   }
   const growthDefault = clamp(growthObs, -0.25, 0.25) ?? 0.05;  // cap for multi-year sanity
@@ -1510,7 +1547,7 @@ function buildSummary(allRecords, config) {
         initByPol[it.policy] = (initByPol[it.policy] || 0) + it.payable;
         const fam = famOf[it.policy] = productFamily(it.product);
         if (!wrote[it.policy] || r.date < wrote[it.policy]) wrote[it.policy] = r.date;
-        if (inSpan(r.date, 0, 364)) {
+        if (inSpan(r.date, 0, 364, it.src)) {
           famNew[fam] = (famNew[fam] || 0) + it.payable;
           const c = (carNew[it.carrier] ||= {}); c[fam] = (c[fam] || 0) + it.payable;
         }
@@ -1651,7 +1688,9 @@ function buildSummary(allRecords, config) {
         agents: [...(p.agents || [])].join(', ') });
     }
   }
-  const latestDate = records.reduce((a, r) => (!r.pending && r.date > a ? r.date : a), '0000-00-00');
+  // "Now" for the book is the agency's own newest statement: a list from one company, fetched later, doesn't make everything
+  // else weeks old. Only when those statements have stopped coming is it the newest of all.
+  const latestDate = clocks(records)('');
   const daysAgo = d => d ? Math.round((Date.parse(latestDate + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 86400000) : null;
 
   // Re-enrollment awareness: Medicare Advantage (and Med Supp) members who stay with the agent
@@ -1918,6 +1957,7 @@ function buildSummary(allRecords, config) {
   const reconciliation = allYears.map(y => {
     const rs = byYr[y] || [];
     const summed = round2(rs.reduce((s, r) => s + num(r.pay_period_net), 0));
+    const listed = round2(rs.reduce((s, r) => s + num(r.listed), 0));   // from companies' own lists, which the printed year doesn't count
     const printed = round2(rs.reduce((m, r) => (r.ytd_total != null && r.ytd_total > m ? r.ytd_total : m), 0));
     const components = {
       advances: round2(rs.reduce((s, r) => s + num(r.advances_total), 0)),
@@ -1930,8 +1970,8 @@ function buildSummary(allRecords, config) {
     const withYtd = rs.filter(r => r.ytd_total != null);
     const latest = withYtd.length ? withYtd[withYtd.length - 1] : null;  // rs is date-sorted
     const drops = ytdDrops.filter(d => String(d.date).slice(0, 4) === String(y));
-    return { year: y, summed_net: summed, printed_ytd: printed, diff: round2(summed - printed),
-      pct: printed ? round2((summed - printed) / printed) : null,
+    return { year: y, summed_net: summed, printed_ytd: printed, ...(listed ? { listed } : {}), diff: !printed && listed ? 0 : round2(summed - listed - printed),
+      pct: printed ? round2((summed - listed - printed) / printed) : null,
       components, drops,
       printed_latest: latest ? round2(latest.ytd_total) : null, printed_latest_date: latest ? latest.date : null };
   });
@@ -2082,7 +2122,7 @@ function buildSummary(allRecords, config) {
   const asEarnedFrom = histStart ? shiftDate(histStart, 45) : null;
   const convFirst = {};
   for (const r of records) for (const it of (r.items || [])) {
-    if (!it.policy || !(it.section === 'advances' || (it.section === 'commission' && it.payable > 0))) continue;
+    if (it.src || !it.policy || !(it.section === 'advances' || (it.section === 'commission' && it.payable > 0))) continue;   // a company's own list isn't business through the agency
     const cur = convFirst[it.policy];
     const info = { premium: it.premium, product: it.product, carrier: it.carrier, client: it.client, agents: it.agents };
     if (!cur) { convFirst[it.policy] = { date: r.date, fromAdv: it.section === 'advances', ...info }; continue; }
@@ -2636,6 +2676,7 @@ function buildSummary(allRecords, config) {
     statements: _matN, months_span: _matMonths, first_date: _matFirst, last_date: _matLast,
     tier: (_matMonths >= 12 && _matN >= 10) ? 'established' : (_matMonths < 3 || _matN < 5) ? 'new' : 'building',
   };
+  const ownRecs = ownStatements(records).map(r => (r.lists && !r.sheet ? { ...r, items: r.items.filter(it => !it.src) } : r));
   const carrierCheck = buildCarrierCheck(records, pols, latestDate);
   // A follow-up on a policy Carrier Check also flags says so (fucheck.js): the residual may be the carrier's late
   // payment, not the client leaving.
@@ -2656,7 +2697,7 @@ function buildSummary(allRecords, config) {
     // Chargeback watch (cbwatch.js): advances still inside the chargeback window, and the policies showing trouble
     cbwatch: buildCbWatch(pols, latestDate, { check: carrierCheck }),
     // Pay calendar (paycal.js): when each carrier pays residual, what's in this month, what's still to come, what's late
-    paycal: buildPayCalendar(records, latestDate, { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []) }),
+    paycal: buildPayCalendar(ownRecs, ownRecs.reduce((a, r) => (r.date > a ? r.date : a), '0000-00-00'), { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []) }),
     // Plan changes (switches.js): a client's move to a new policy, and what it did to your pay
     switches,
     // Pay rates (rates.js): each carrier's schedule learned from the statements, changes, payments under it

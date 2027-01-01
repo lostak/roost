@@ -59,9 +59,9 @@ const RELEASES = [
     tgz: 'sha512-h4EdYQczmGhbOlqc3PPZwxevn7ApdWPbovAuWXOB/DjIyigSnwfy2oze7c6mRcSr9XgLp3eN3EeL4DyySTPMFw==',
     sha256: 'cd10f3bdfa9bb5eb7632776675385f5948f4b09afe6b8b563b6199aa99d5da52' },
 ];
-// Ours, cut from two npm releases: only the 13 signs both apps use (test/signs.test.js), with a line as low as the text's so no row grows
-const SIGNS = { file: 'vendor/fonts/signs-1.woff2', from: '13 signs of @fontsource/noto-sans-symbols-2@6.0.0 and @fontsource/noto-sans-symbols@6.0.0', license: 'vendor/fonts/LICENSE-signs.txt',
-  sha256: 'fd28b9147883e08adbd6ea829841e5356aed4e9fb9040537df4abe0426bfcf85' };
+// Our own drawings, made by qa/signs.py (test/signs.test.js looks at each), with a line as low as the text's so no row grows
+const SIGNS = { file: 'vendor/fonts/signs-2.woff2', from: 'what qa/signs.py draws', license: 'qa/signs.py',
+  sha256: '74b2cba07fc0bab91d9d9f421dee5bd0123fbc4e1ca1d766c8558cc0c957e3bd' };
 const CHART = RELEASES[0].file, FONTS = RELEASES.filter(r => r.file.endsWith('.woff2'));
 
 // ---------- the files are the releases ----------
@@ -70,7 +70,7 @@ for (const r of [...RELEASES, SIGNS]) {
   ok(fs.existsSync(path.join(ROOT, r.license)), `${r.file}: its license ships with it (${r.license})`);
 }
 ok(/^The MIT License/.test(read('vendor/LICENSE-chartjs.md')), 'Chart.js: MIT license');
-for (const f of ['inter', 'space-grotesk', 'roboto-mono', 'signs']) ok(/SIL Open Font License, Version 1\.1/.test(read(`vendor/fonts/LICENSE-${f}.txt`)), `${f}: SIL Open Font License`);
+for (const f of ['inter', 'space-grotesk', 'roboto-mono']) ok(/SIL Open Font License, Version 1\.1/.test(read(`vendor/fonts/LICENSE-${f}.txt`)), `${f}: SIL Open Font License`);
 // Optional, with network: NPM_VERIFY=1 re-downloads each release and compares (the registry's sha512 first).
 if (process.env.NPM_VERIFY === '1') {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'roost-vendor-'));

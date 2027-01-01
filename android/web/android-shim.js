@@ -109,7 +109,7 @@
     picture: function () { return !!B.hasPicture && B.hasPicture(); },
     takePicture: function () { var b = atob(B.takePicture() || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], 'receipt'); },
     words: function () { return !!B.hasWords && B.hasWords(); },
-    takeWords: function () { var b = atob(B.takeWords() || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], 'leads.txt'); },
+    takeWords: function () { var b = atob(B.takeWords() || ''), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new File([u], 'shared list.csv'); },
     keep: function (name, u8) { return B.keepStatement(name, bytesToB64(u8)); },
     waiting: function () { return B.waitingStatements(); },
     send: async function () { try { return JSON.parse(await nativeAsync('sendStatements')); } catch (e) { return { filed: 0, refused: [], waiting: B.waitingStatements(), error: 'couldn’t reach the desktop' }; } }
@@ -267,7 +267,7 @@
     else if (what === 'drive') coDriveDraw();
     else if (what === 'calls') gotoView('lists');
     else if (what === 'statements') addShared();
-    else if (what === 'lead') { ldTake(''); ldFile(AInfo.statements.takeWords()); }
+    else if (what === 'lead') slShared(AInfo.statements.takeWords());
     else if (what === 'receipt') coTakeFile(AInfo.statements.takePicture());
     else if (what === 'ask') { gotoView('insights'); var q = document.getElementById('aiAskInput'); if (q) q.focus(); }
     else { var it = (agData().items || []).filter(function (i) { return i.id === what; })[0]; if (it) agOpen(it); else gotoView('agenda'); }

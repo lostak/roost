@@ -28,10 +28,27 @@ function sanitize(s) {
 }
 const daysBetween = (a, b) => Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 86400000);
 
+// A list from one company (sheetread.js) says nothing about the others, so each source runs to its own newest day: a
+// January list from Humana doesn't make every other policy look a month behind, nor the other way round. '' is the
+// agency's own statements; once those have stopped for good (STOPPED days behind the newest of all), the newest day is theirs
+// too. The answer is a function: the source's name -> its newest day.
+const STOPPED = 120;
+function clocks(records) {
+  const at = {}; let newest = '0000-00-00';
+  const see = (s, d) => { if (!(at[s] >= d)) at[s] = d; };
+  for (const r of records) {
+    if (r.pending || !r.date) continue;
+    if (r.date > newest) newest = r.date;
+    if (!r.sheet) see('', r.date);
+    if (r.sheet || r.lists) for (const it of (r.items || [])) if (it.src || r.sheet) see(it.src || r.sheet, r.date);
+  }
+  if (at[''] && daysBetween(newest, at['']) > STOPPED) at[''] = newest;
+  return src => at[src || ''] || newest;
+}
+
 // Roll every real client policy up: client -> policy -> aggregated figures.
 function buildClientSummaries(records) {
-  let latest = '0000-00-00';
-  for (const r of records) if (!r.pending && r.date > latest) latest = r.date;
+  const clock = clocks(records);
 
   const clients = {};
   const cbByPolicy = new Set(); // policy numbers with a chargeback, tracked globally by
@@ -47,7 +64,7 @@ function buildClientSummaries(records) {
       const p = (c[it.policy] ||= { policy: it.policy, carrier: it.carrier, product: it.product,
         advances: 0, residual: 0, chargebacks: 0, agents: new Set(), payments: 0,
         hasAdvance: false, hasChargeback: false, firstAdvance: null, lastResidual: null, firstResidual: null,
-        residualPayments: 0, lastChargeback: null, first: r.date, last: r.date, lastAmt: 0 });
+        residualPayments: 0, lastChargeback: null, first: r.date, last: r.date, lastAmt: 0, src: '' });
       p.carrier = it.carrier || p.carrier;
       p.product = it.product || p.product;
       for (const a of (it.agents || [])) if (a && a.name) p.agents.add(a.name);
@@ -63,6 +80,7 @@ function buildClientSummaries(records) {
         if (it.payable < 0) { cbByPolicy.add(it.policy); if (!p.lastChargeback || r.date > p.lastChargeback) p.lastChargeback = r.date; }
       }
       p.payments++;
+      if (r.date >= p.last) p.src = it.src || r.sheet || '';
       if (r.date < p.first) p.first = r.date;
       // the newest statement this policy is on, and what it paid there (lines on the same statement add up)
       if (r.date > p.last) { p.last = r.date; p.lastAmt = it.payable; } else if (r.date === p.last) p.lastAmt += it.payable;
@@ -70,11 +88,11 @@ function buildClientSummaries(records) {
   }
 
   // Keep only policies that were new business; work out the residual-active status.
-  const latestYear = Number((latest || '').slice(0, 4)) || 0;
   for (const client of Object.keys(clients)) {
     for (const pol of Object.keys(clients[client])) {
       const p = clients[client][pol];
       if (!p.hasAdvance) { delete clients[client][pol]; continue; }
+      const latest = clock(p.src), latestYear = Number(latest.slice(0, 4)) || 0;
       const active = !!(p.lastResidual && daysBetween(latest, p.lastResidual) <= RESIDUAL_ACTIVE_DAYS);
       p.residual_active = active;
       p.hasChargeback = cbByPolicy.has(p.policy);   // match by policy number, any client spelling
@@ -139,4 +157,4 @@ function writeClientFolders(records, clientsDir) {
   return { clients: clientCount, policies: policyCount };
 }
 
-module.exports = { buildClientSummaries, writeClientFolders, clientWorkbook, sanitize };
+module.exports = { clocks, STOPPED, buildClientSummaries, writeClientFolders, clientWorkbook, sanitize };

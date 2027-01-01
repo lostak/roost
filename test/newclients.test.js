@@ -238,7 +238,7 @@ if (has('mobile/build.js')) ok(/'newclients\.js'/.test(rd('mobile/build.js')) &&
       await page.click('#ncShow [data-k="call"]'); await page.click('#ncCsvBtn');
       const csv = await page.evaluate(() => saved); eq([csv[0], csv[1].split('\n').length, csv[1].split('\n').find(l => /^Walter/.test(l))], ['test-new-clients-2026-12-28.csv', 4, 'Walter Newman|No|Aetna|Medicare Advantage||2027-01-01||Before it starts|Needs help, look again Dec 30|2026-12-30||2026-12-28|Needs help||300|(303) 555-0191'], `${at}: the CSV`);
       // Call mode works the same list: the one with a number
-      await page.click('#view-newclients .cm-start'); eq([await text('.cm-who'), await text('.cm-step'), (await text('.cm-more li')).length, await text('.cm-out')], [['SAMPLE, ALICE M'], ['1 of 1'], 4, ['✓ All good', '⚑ Needs help', '✉︎ Left a voicemail', '↻ No answer', '→ Skip']], `${at}: Call mode`);
+      await page.click('#view-newclients .cm-start'); eq([await text('.cm-who'), await text('.cm-step'), (await text('.cm-more li')).length, await text('.cm-out')], [['SAMPLE, ALICE M'], ['1 of 1'], 4, ['✓ All good', '\ue113 Needs help', '✉︎ Left a voicemail', '↻ No answer', '→ Skip']], `${at}: Call mode`);
       await page.click('.cm-out[data-out="voicemail"]'); await page.waitForSelector('.cm-end'); eq([posts.pop(), await text('.cm-end .cm-why')], [{ action: 'log', id: id('SAMPLE, ALICE M'), s: 'card', o: 'vm' }, ['1 call: 1 voicemail.', '1 person on the list has no phone number yet.']], `${at}: one tap for how it went`);
       await page.click('[data-cm="back"]'); await page.waitForSelector('.cm-out'); eq(posts.pop(), { action: 'restore', id: id('SAMPLE, ALICE M'), rec: null }, `${at}: Back`);
       await page.click('[data-cm="close"]');

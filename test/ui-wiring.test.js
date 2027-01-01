@@ -491,7 +491,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     assert.ok(ye.includes(`id="${id}"`), `Year-end has #${id}`); n++; }
   assert.ok(/\['\w+',\(\)=>renderCheck\(\)\],\n  \['\w+',\(\)=>renderYearEnd\(\)\],/.test(html), 'render() fills the year-end report'); n++;
   assert.ok(/else if\(r\.view==='yearend'\) openYearEnd\(r\.arg\);/.test(html), '#/yearend/2025 opens that year'); n++;
-  assert.ok(/onclick="openYearEnd\(\)"><span>&#128196;<\/span> Year-end report &amp; 1099 check<\/button>/.test(html), 'Taxes opens the year-end report'); n++;
+  assert.ok(/onclick="openYearEnd\(\)"><span>[^<]+<\/span> Year-end report &amp; 1099 check<\/button>/.test(html), 'Taxes opens the year-end report'); n++;
   assert.ok(!/function yearEndReport\(/.test(html) && !/yearEndReport\(\)/.test(html), 'the old pop-up summary is gone'); n++;
   assert.ok(/gotoView\('yearend'\)" role="button"/.test(html), 'Money overview has a Year-End card'); n++;
   assert.ok(/label:'Year-end report & 1099 check'[^}]*run:\(\)=>openYearEnd\(\)/.test(html), 'Year-end is in the command palette'); n++;
@@ -1054,7 +1054,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const pc=pcHome\(DATA\.paycal\);\n\s*if\(pc\) cards\.push\(\{t:pc\.t, d:pc\.d, view:'paycal'/.test(html) && /paycal:'Pay calendar'/.test(html), 'Home flags a late carrier');
   ok(/const pcd=pcDigest\(DATA\.paycal\); if\(pcd\) parts\.push\(pcd\);/.test(html), 'the Overview digest has a line for this month\'s residual');
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
-  ok(/paycal: buildPayCalendar\(records, latestDate, \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
+  ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
   ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
@@ -1262,7 +1262,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
-  ok(/<a data-view="retention">[^\n]*<\/a>\n\s*<a data-view="scorecard" title="Carrier scorecard"><span class="ic">&#10026;<\/span><span class="lbl">Scorecard<\/span><\/a>/.test(html), 'Carrier Scorecard is under Book, after Retention');
+  ok(/<a data-view="retention">[^\n]*<\/a>\n\s*<a data-view="scorecard" title="Carrier scorecard"><span class="ic">[^<]+<\/span><span class="lbl">Scorecard<\/span><\/a>/.test(html), 'Carrier Scorecard is under Book, after Retention');
   const v = html.slice(html.indexOf('id="view-scorecard"'), html.indexOf('<!-- BOOK VALUE -->'));
   ok(['scShow', 'scCsvBtn', 'scNote', 'scKpis', 'scList', 'scTableCard', 'scTable'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, CSV, note, summary, cards and table');
   ok(/<h2 class="section">Carrier scorecard<\/h2>/.test(v) && /not a rating of the carrier/.test(v), 'a heading, and the page says what the grade is');
@@ -1313,7 +1313,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(card.includes('data-carrier="Acme%20%3CLife%3E"') && card.includes('2 likely chargebacks') && /And 1 more on the <a class="sch-open"/.test(card), 'a link per carrier, likely chargebacks, the rest counted');
   ok(/function scHomeOpen\(carrier\)\{\n  gotoView\('scorecard'\); scPick\(carrier\?'watch':'all'\);/.test(html), 'a carrier opens the scorecard on Watch');
   // Ready to sell
-  ok(/<a data-view="season">[^\n]*<\/a>\n\s*<a data-view="ready" title="Licenses, AHIP and carrier certifications"><span class="ic">&#9745;<\/span><span class="lbl">Ready to Sell<\/span><\/a>/.test(html), 'Ready to Sell is under Outlook, after AEP & OEP');
+  ok(/<a data-view="season">[^\n]*<\/a>\n\s*<a data-view="ready" title="Licenses, AHIP and carrier certifications"><span class="ic">[^<]+<\/span><span class="lbl">Ready to Sell<\/span><\/a>/.test(html), 'Ready to Sell is under Outlook, after AEP & OEP');
   const v = html.slice(html.indexOf('id="view-ready"'), html.indexOf('<!-- CARRIER SCORECARD'));
   ok(['rdNewBtn', 'rdCsvBtn', 'rdKpis', 'rdFormCard', 'rdForm', 'rdKind', 'rdState', 'rdLabel', 'rdExpires', 'rdNoteIn', 'rdYear', 'rdCarrierForm', 'rdCarrierIn', 'rdDated'].every(id => v.includes(`id="${id}"`)), 'the view has its summary, form, plan-year list and licenses');
   ok(/<h2 class="section">Ready to sell<\/h2>/.test(v) && /no license or policy numbers/.test(v), 'a heading, and the page says what it keeps');
@@ -1355,7 +1355,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const plural = (k, a, b) => k + ' ' + (k === 1 ? a : b);
-  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;<\/span><span class="lbl">Turning 65<\/span><\/a>/.test(html), 'Turning 65 is under Clients, after Referrals');
+  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">[^<]+<\/span><span class="lbl">Turning 65<\/span><\/a>/.test(html), 'Turning 65 is under Clients, after Referrals');
   const v = html.slice(html.indexOf('id="view-t65"'), html.indexOf('<!-- CLIENTS -->'));
   ok(['t6Show', 't6NewBtn', 't6PrintBtn', 't6CsvBtn', 't6PrintSub', 't6Kpis', 't6FormCard', 't6Form', 't6Name', 't6BornM', 't6BornY', 't6Rel', 't6Who', 't6Clients', 't6NoteIn', 't6First', 't6Delay', 't6PbM', 't6PbY', 't6DelBtn', 't6YearCard', 't6Months', 't6ListCard', 't6List', 't6Legend', 't6MoreBar'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, summary, form, year ahead and list');
   ok(/<h2 class="section">Turning 65<\/h2>/.test(v) && /no Medicare number, no full date of birth/.test(v), 'a heading, and the page says what it keeps');
@@ -1423,7 +1423,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const plural = (k, a, b) => k + ' ' + (k === 1 ? a : b);
-  ok(/<a data-view="clients">[^\n]*<\/a>\n\s*<a data-view="lists"[^\n]*<\/a>\n\s*<a data-view="newclients"[^\n]*<\/a>\n\s*<a data-view="reviews" title="[^"]+"><span class="ic">&#8635;<\/span><span class="lbl">Annual Reviews<\/span><\/a>/.test(html), 'Annual Reviews is under Clients, after Clients');
+  ok(/<a data-view="clients">[^\n]*<\/a>\n\s*<a data-view="lists"[^\n]*<\/a>\n\s*<a data-view="newclients"[^\n]*<\/a>\n\s*<a data-view="reviews" title="[^"]+"><span class="ic">[^<]+<\/span><span class="lbl">Annual Reviews<\/span><\/a>/.test(html), 'Annual Reviews is under Clients, after Clients');
   const v = html.slice(html.indexOf('id="view-reviews"'), html.indexOf('<!-- CLIENTS -->'));
   ok(['rvShow', 'rvPrintBtn', 'rvCsvBtn', 'rvPrintSub', 'rvLede', 'rvKpis', 'rvFormCard', 'rvForm', 'rvOutcome', 'rvDate', 'rvOn', 'rvChange', 'rvNoteIn', 'rvChecks', 'rvChecksGrid',
     'rvHist', 'rvPaceCard', 'rvProgress', 'rvPace', 'rvMonths', 'rvScriptCard', 'rvOpener', 'rvScriptList', 'rvListCard', 'rvFind', 'rvList', 'rvMoreBar'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, summary, form, season, script and list');
@@ -1440,7 +1440,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(read('desktop/scripts/sync-core.js').includes('"reviews.js"'), 'the Windows app ships reviews.js');
   ok(/"test": "[^"]*node test\/reviews\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   ok(/\['\/api\/reviews', \{ action: 'log'/.test(read('test/data-cache-server.test.js')), 'a review logged drops the /api/data cache (data-cache-server test)');
-  ok(/review:\{tag:'Annual review',ic:'&#8635;'/.test(html) && /\['review','Annual reviews'\]/.test(html) && /if\(it\.kind==='review'\) return it\.why/.test(html), 'Follow-ups shows a review call, with its own filter and why');
+  ok(/review:\{tag:'Annual review',ic:'[^']+'/.test(html) && /\['review','Annual reviews'\]/.test(html) && /if\(it\.kind==='review'\) return it\.why/.test(html), 'Follow-ups shows a review call, with its own filter and why');
   ok(/class="fu-rv-a" data-id="\$\{esc\(it\.rid\|\|''\)\}"/.test(html) && /closest\('a\.fu-rv-a, a\.sea-rv-a'\)/.test(html), 'a review call opens the client\'s review; AEP & OEP\'s review list links here');
   // the page's helpers, run against made-up reviews
   const start = html.indexOf('let _rvBusy=false'), end = html.indexOf('function renderReviews(');
@@ -1492,7 +1492,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 {
   const ok = (c, m) => { assert.ok(c, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
-  ok(/<a data-view="cat-analysis"[^\n]*<\/a>\n\s*<a data-view="plan" title="[^"]+"><span class="ic">&#10138;<\/span><span class="lbl">Income Planner<\/span><\/a>/.test(html), 'Income Planner is first under Analysis');
+  ok(/<a data-view="cat-analysis"[^\n]*<\/a>\n\s*<a data-view="plan" title="[^"]+"><span class="ic">[^<]+<\/span><span class="lbl">Income Planner<\/span><\/a>/.test(html), 'Income Planner is first under Analysis');
   ok(/<script src="vendor\/chart\.umd-4\.4\.1\.js"[^>]*><\/script>\n<script src="plan\.js"><\/script>/.test(html), 'the page loads plan.js (after Chart.js)');
   ok(/if \(url === '\/plan\.js'\) \{[\s\S]{0,400}path\.join\(APP_DIR, 'plan\.js'\)/.test(read('server.js')), 'the desktop serves plan.js');
   ok(/rep\('<script src="plan\.js"><\/script>', '<script>\\n' \+ src\('plan\.js'\)/.test(read('mobile/build.js')), 'the phone builds inline plan.js');
@@ -1528,7 +1528,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  ok(/<a data-view="t65"[^\n]*<\/a>\n\s*<a data-view="prospects" title="[^"]+"><span class="ic">&#10022;<\/span><span class="lbl">Prospects<\/span><\/a>/.test(html), 'Prospects is under Clients, after Turning 65');
+  ok(/<a data-view="t65"[^\n]*<\/a>\n\s*<a data-view="prospects" title="[^"]+"><span class="ic">[^<]+<\/span><span class="lbl">Prospects<\/span><\/a>/.test(html), 'Prospects is under Clients, after Turning 65');
   const v = html.slice(html.indexOf('id="view-prospects"'), html.indexOf('<!-- CLIENTS -->'));
   ok(['pqShow', 'pqNewBtn', 'pqPrintBtn', 'pqCsvBtn', 'pqPrintSub', 'pqKpis', 'pqQuick', 'pqQName', 'pqQSrc', 'pqQNext', 'pqFormCard', 'pqForm', 'pqName', 'pqSrc', 'pqVia', 'pqLine', 'pqDate',
     'pqNext', 'pqStep', 'pqNoteIn', 'pqCli', 'pqDelBtn', 'pqListCard', 'pqFind', 'pqSrcPick', 'pqList', 'pqMoreBar', 'pqConvCard', 'pqFunnel', 'pqSrcTable', 'pqMonths', 'pqSum'].every(id => v.includes(`id="${id}"`)),
@@ -1546,7 +1546,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(read('desktop/scripts/sync-core.js').includes('"prospects.js"'), 'the Windows app ships prospects.js');
   ok(/"test": "[^"]*node test\/prospects\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   ok(/\['\/api\/prospects', \{ action: 'add'/.test(read('test/data-cache-server.test.js')), 'a prospect added drops the /api/data cache (data-cache-server test)');
-  ok(/prospect:\{tag:'Prospect',ic:'&#10022;'/.test(html) && /\['prospect','Prospects'\]/.test(html) && /if\(it\.kind==='prospect'\) return it\.why/.test(html) && /class="fu-pq-a" data-id="\$\{esc\(it\.pid\|\|''\)\}"/.test(html), 'Follow-ups shows a prospect call, with its own filter, opening the prospect');
+  ok(/prospect:\{tag:'Prospect',ic:'[^']+'/.test(html) && /\['prospect','Prospects'\]/.test(html) && /if\(it\.kind==='prospect'\) return it\.why/.test(html) && /class="fu-pq-a" data-id="\$\{esc\(it\.pid\|\|''\)\}"/.test(html), 'Follow-ups shows a prospect call, with its own filter, opening the prospect');
   ok(/\$\{t6PqAct\(p,open\)\}/.test(html) && /if\(act==='prospect'\) return pqFromT65\(p\);/.test(html), 'Turning 65 adds a person to Prospects, or links them there');
   ok(/onclick="pqFromReferral\('\$\{a\.id\}'\)"/.test(html), 'a client asked for a referral on Referrals starts a prospect');
   // the page's helpers, run against a made-up prospect
@@ -1640,7 +1640,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // Roost's script as HiStak's: only the client's link differs
   const TOHS = t => t.replace("// A client's link: the name, as Roost's other pages link a client.\nfunction tcCli(name){ return `<a class=\"tc-cli\" href=\"#/client/${esc(encodeURIComponent(name))}\" data-client=\"${esc(encodeURIComponent(name))}\">${titleize(name)}</a>`; }\nfunction tcOpenClient(el){ openClient(decodeURIComponent(el.dataset.client),null,'touch'); }",
     "// A client's link: the opaque key HiStak links a client by, never the name (cliLink).\nfunction tcCli(name){ return cliLink(name,'tc-cli'); }\nfunction tcOpenClient(el){ openClient(cliOf(el),'touch'); }");
-  ok(/<a data-view="reviews"[^\n]*<\/a>\n\s*<a data-view="touch" title="[^"]+"><span class="ic">&#9825;<\/span><span class="lbl">Keep in Touch<\/span><\/a>/.test(PAGE), 'Keep in Touch is under Clients, after Annual Reviews');
+  ok(/<a data-view="reviews"[^\n]*<\/a>\n\s*<a data-view="touch" title="[^"]+"><span class="ic">[^<]+<\/span><span class="lbl">Keep in Touch<\/span><\/a>/.test(PAGE), 'Keep in Touch is under Clients, after Annual Reviews');
   const v = cut(PAGE, '<section class="view" id="view-touch">', '</section>');
   ok(['tcShow', 'tcPasteBtn', 'tcPrintBtn', 'tcCsvBtn', 'tcKpis', 'tcPasteCard', 'tcPasteForm', 'tcPasteIn', 'tcPreview', 'tcPvSum', 'tcPvList', 'tcPvSave', 'tcFormCard', 'tcForm',
     'tcMonth', 'tcDay', 'tcDelBtn', 'tcListCard', 'tcFind', 'tcWin', 'tcList', 'tcMoreBar', 'tcYearCard', 'tcMonths', 'tcYearSum', 'tcTplForm', 'tcTplBirthday', 'tcTplAnniv', 'tcTplCheckin'].every(id => v.includes(`id="${id}"`)),
@@ -1760,7 +1760,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const PAGE = html, JS = html, CSS = html;
   // Roost's script as HiStak's: only how a client's page is opened differs (the argument order of openClient)
   const TOHS = t => t.replace("function apOpenClient(name){ openClient(name,null,'apps'); }", "function apOpenClient(name){ openClient(name,'apps'); }");
-  ok(/<a data-view="disputes">[^\n]*<\/a>\n\s*<a data-view="apps" title="[^"]+"><span class="ic">&#9998;<\/span><span class="lbl">Applications<\/span><\/a>/.test(PAGE), 'Applications is under Money › Pay, after Disputes');
+  ok(/<a data-view="disputes">[^\n]*<\/a>\n\s*<a data-view="apps" title="[^"]+"><span class="ic">[^<]+<\/span><span class="lbl">Applications<\/span><\/a>/.test(PAGE), 'Applications is under Money › Pay, after Disputes');
   const v = cut(PAGE, '<section class="view" id="view-apps">', '</section>');
   ok(['apShow', 'apAddBtn', 'apPrintBtn', 'apCsvBtn', 'apKpis', 'apFormCard', 'apForm', 'apWho', 'apWhoNote', 'apCar', 'apLine', 'apW', 'apE', 'apX', 'apXNote', 'apNote', 'apSaveMore', 'apMsg',
     'apWhoList', 'apCarList', 'apListCard', 'apFind', 'apList', 'apMoreBar', 'apMonCard', 'apMonTable', 'apMonWhen'].every(id => v.includes(`id="${id}"`)), 'the page has its lists, the form, and the month-by-month table');

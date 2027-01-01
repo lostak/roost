@@ -57,7 +57,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       else { await p.evaluate(() => ldTake('Tara Q. Placeholder 303-555-0166')); await p.waitForFunction(() => document.querySelectorAll('.ld-row').length === 1); }   // shared to the app
       await p.click('#ldAdd'); await p.waitForFunction(() => pqData().people.length === 2);
       // what it can't read is said
-      await p.click('[data-ld="open"]'); await p.setInputFiles('#ldFile', { name: 'leads.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from([0x50, 0x4b, 3, 4, 0, 0]) }); await p.waitForFunction(() => /Excel/.test(document.getElementById('ldMsg').textContent)); ok(true, `${at}: an Excel file`);
+      await p.click('[data-ld="open"]'); await p.setInputFiles('#ldFile', { name: 'leads.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from([0x50, 0x4b, 3, 4, 0, 0]) }); await p.waitForFunction(() => /spreadsheet is damaged/.test(document.getElementById('ldMsg').textContent)); ok(true, `${at}: a damaged Excel file`);
       await p.fill('#ldText', 'See you at nine tomorrow.'); await p.waitForFunction(() => /No name or phone number/.test(document.getElementById('ldMsg').textContent)); ok(true, `${at}: nothing in it`); await p.click('[data-ld="cancel"]');
 
       // the number in the form, in Find and in Search
