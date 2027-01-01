@@ -7876,7 +7876,7 @@ function renderGoals(){
   ['goalPace','goalCum','goalDriver','goalTraj'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});
   const G=DATA.goals||{config:{},current_year:(DATA.all_years||[]).slice(-1)[0]};
   const years=G.years||DATA.all_years||[];
-  if(GOAL_YEAR==null||!years.includes(GOAL_YEAR)) GOAL_YEAR=G.current_year;
+  if(GOAL_YEAR==null||!years.includes(GOAL_YEAR)) GOAL_YEAR=years.includes(G.now_year)&&Number((goalsSaved()[G.now_year]||{}).net)>0?G.now_year:G.current_year;   // this year once it has a goal, also before its first statement
   const sel=$('#goalYear');
   sel.innerHTML=years.map(y=>`<option value="${y}"${y===GOAL_YEAR?' selected':''}>${y}</option>`).join('');
   sel.onchange=()=>{GOAL_YEAR=Number(sel.value);renderGoals();};

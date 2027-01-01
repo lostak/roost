@@ -233,6 +233,13 @@ eq([A.ask('how much did i make', null), A.ask('how much did i make', {}), A.ask(
   const togo = round2(6000 - net26);
   for (const q of ['how far am i from my goal', 'how close am i to my goal', 'how much more do i need to reach my goal', 'how much do i need to hit my goal']) an(q, 'goal', money(togo) + ' to go', togo);
   an('what is my goal', 'goal', '$6,000.00', 6000); an('am i on track for my goal', 'goal', 'Not at this pace', -1000); an('did i hit my goal in 2025', 'goal', 'Goal met');
+  {   // January: last year's goal until this year has one; then this year's, also before its first statement
+    const J = (q, g, day) => A.ask(q, { ...D, goals: { config: { 2026: { net: 6000 }, ...g }, current_year: 2026 } }, { today: day || '2027-01-20', now: '12:00', tax }), h = (...a) => { const x = J(...a) || {}; return [x.kind, x.head, x.value]; };
+    eq(h('what is my goal'), ['goal', '$6,000.00', 6000], 'the goal, not how much of it'); eq(row(J('what is my goal'), 'Short by'), money(togo)); eq(h('how close am i to my goal'), ['goal', `${Math.round(net26 / 60)}% of it`, togo]);
+    const g27 = { 2027: { net: 52000 } }; eq(h('what is my goal', g27), ['goal', '$52,000.00', 52000]); eq(J('what is my goal', g27).line, 'Your goal for 2027, in take-home pay'); eq(h('what was my goal last year', g27).slice(1), ['$6,000.00', 6000]);
+    eq(h('am i on track for my goal', g27), ['goal', 'Too early to say', null]); eq(h('how much do i need to make a week to hit my goal', g27), ['goal', '$1,000.00 a week', 1000], 'a week of it, as Goals says'); eq(h('how far am i from my goal', g27), ['goal', '$52,000.00 to go', 52000]);
+    eq(h('am i on track for my goal', g27, '2026-12-31')[1], 'Not at this pace', 'not before the year begins');
+  }
   an('what is my goal for 2024', 'goal', 'No goal set'); eq(row(an('what is my goal this year', 'goal', '$6,000.00'), 'Heading for'), 'About $5,000', 'the same figure Goals heads for');
   an('how much tax do i owe', 'tax', 'About $1,200'); an('how much should i set aside for taxes', 'tax', '24%', 24); an('when is my next tax payment due', 'tax', 'Apr 15, 2026', '2026-04-15'); an('how much did i pay in taxes this year', 'tax', '$150.00', 150);
   an('how much have i saved for taxes', 'tax', 'Nothing noted yet', 0); { const r = A.ask('how much have i set aside for taxes', D, { today: T, tax: y => { const z = tax(y); return z && { ...z, saved: 900 }; } }); eq([r.head, r.value], ['$900.00', 900], 'what was noted on Taxes, not the percent to set aside'); } an('what is my tax bill', 'tax', 'About $1,200');
