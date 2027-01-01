@@ -2521,7 +2521,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .rangebar .seg button{padding:7px 14px;font-variant-numeric:tabular-nums}
 .rangebar .rb-by{margin-left:4px}
 .rb-open{display:none} .rb-open .rb-by{margin:0}
-body:has(#view-compare.active) :is(.rb-by,#rangeGrain){display:none}   /* it has a breakdown of its own */
+/* body[data-page] (set where a page is shown), not body:has(...): with that the browser worked every style out again at each small change, 5 ms instead of 1 on a laptop */
+body[data-page="compare"] :is(.rb-by,#rangeGrain){display:none}   /* it has a breakdown of its own */
 .rb-dates{display:inline-flex;align-items:center;gap:6px}
 .rb-dates[hidden]{display:none}
 .rb-dates .sel{padding:5px 8px;font-size:13px}
@@ -2538,8 +2539,8 @@ body:has(#view-compare.active) :is(.rb-by,#rangeGrain){display:none}   /* it has
   .rb-dates{flex:1 1 100%}
   .rb-dates .sel{flex:1 1 0;min-width:0;min-height:40px}
 }
-body:not(:has(:is(#view-overview,#view-newbusiness,#view-residuals,#view-compare,#view-carriers,#view-downline,#view-products,#view-bonuses,#view-chargebacks).active canvas)) #rangeBar{display:none!important}
-body:has(#view-bonuses.active #bonusCharts:is([hidden],[style*="none"])) #rangeBar{display:none!important}   /* no bonuses yet, no graphs */
+body:not([data-page="overview"],[data-page="newbusiness"],[data-page="residuals"],[data-page="compare"],[data-page="carriers"],[data-page="downline"],[data-page="products"],[data-page="bonuses"],[data-page="chargebacks"]) #rangeBar{display:none!important}
+body.no-bonus[data-page="bonuses"] #rangeBar{display:none!important}   /* no bonuses yet, no graphs */
 /* time range: end ==== */
 /* ==== sample numbers: begin (the same in Roost and HiStak; the parity golden and test/sample.test.js hold it) ==== */
 .sample-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px 10px 16px;border-radius:14px;border:1px dashed var(--gold);
@@ -4022,9 +4023,9 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 /* ==== steady: begin (a save waiting for a connection, steady.js; the same in Roost and HiStak) ==== */
 #steadyBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--kb,0px) + env(safe-area-inset-bottom,0px));z-index:9990;width:max-content;max-width:min(560px,calc(100vw - 24px));display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:#1f2a2b;color:#fff;font-size:14px;line-height:1.4;box-shadow:var(--shadow-2)}
 #steadyBar .btn{flex:0 0 auto;color:#fff;border-color:rgba(255,255,255,.45);background:transparent}
-body:has(#steadyBar) .fu-toast{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+body .fu-toast:has(~ #steadyBar){bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 /* over an open card (Dec 31 2026: "Start day changed" and its Undo were behind it): at the top, off the card's own buttons */
-body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
 [data-waits]{opacity:.72}
 @media print{#steadyBar{display:none}}
 /* ==== steady: end ==== */
@@ -6699,7 +6700,8 @@ document.querySelectorAll('#nav a').forEach(a=>{
   a.classList.add('active'); a.setAttribute('aria-current','page');
   const v=a.dataset.view;
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
-  $('#view-'+v).classList.add('active'); viewLate(v);
+  $('#view-'+v).querySelectorAll('table').forEach(fewCards);   // a long list is cut to its first rows before the page is drawn, not after
+  $('#view-'+v).classList.add('active'); document.body.dataset.page=v; viewLate(v);
   openGroup(a.closest('.navgroup'));   // null for the standalone Overview -> collapses all
   markActiveGroup();
   document.body.classList.remove('nav-open');   // close the mobile drawer after choosing a view
@@ -7277,7 +7279,7 @@ function renderBonuses(){
   $('#bonusKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val${String(k.v).length>10?' val-long':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   // No bonus lines: one empty state in place of two blank charts and an empty table.
-  const none=!b||!b.count; $('#bonusCharts').style.display=none?'none':'';
+  const none=!b||!b.count; $('#bonusCharts').style.display=none?'none':''; document.body.classList.toggle('no-bonus',none);
   if(none){ box.innerHTML='<p class="empty-state">No bonus or override lines on your statements yet. Production bonuses, agency overrides and earnings adjustments show here, by category and over time, once a statement has one.</p>'; return; }
   // by category (accompanies the table)
   const bk=b.by_kind.slice(0,10);
@@ -7476,7 +7478,7 @@ function fitTiles(v){
 }
 if(window.ResizeObserver){
   const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return; fitText();
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); fewCards(t); } fitTiles(v); noteFold(v); rowFold(v); cardFold(v); });
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } fewCards(t); wordsLeft(t); fitTable(t); fitCards(t); } fitTiles(v); noteFold(v); rowFold(v); cardFold(v); });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }
@@ -9596,7 +9598,7 @@ function openClient(name,policy,from){viewReady('clients');
   _hxAll=false; renderClientHistory(c,null);
   cnDraw(c.client);
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
-  $('#view-client').classList.add('active');
+  $('#view-client').classList.add('active'); document.body.dataset.page='client';
   window.scrollTo(0,0);
   const hit=policy&&$('#cliDetailTable tr.hitrow'); if(hit&&hit.scrollIntoView) setTimeout(()=>hit.scrollIntoView({block:'nearest'}),0);
   setRoute('#/client/'+encodeURIComponent(c.client));
@@ -17792,7 +17794,8 @@ function rowFold(v){
 // (.tr-x, or the cells whose labels the table names in data-fold).
 function cardFold(v){
   const phone=matchMedia('(max-width:640px)').matches&&!matchMedia('print').matches;
-  for(const r of v.querySelectorAll('table.tr-more > tbody > tr')){
+  // the rows behind "Show all" are folded when they are shown
+  for(const r of [...v.querySelectorAll('table.tr-more > tbody > tr')].filter(r=>!phone||r.offsetHeight||!r.closest('table.few'))){
     const head=r.querySelector('.mc-head,.mc-title')||r.cells[0]; let b=head.querySelector(':scope > .card-more'); if(b&&!phone){ b.remove(); r.classList.remove('tr-open'); r.parentElement.style.gridAutoRows=''; }
     const fold=(r.closest('table').dataset.fold||'').split(','); for(const c of r.cells) if(c.dataset.label&&fold.includes(c.dataset.label)) c.classList.add('tr-x');
     if(b||!phone||!r.querySelector('.tr-x')) continue;

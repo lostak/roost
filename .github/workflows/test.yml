@@ -64,6 +64,7 @@ jobs:
       - run: node test/goalhelp.test.js   # a year's goal in one tap, against the Income planner, and the applications it takes after the residual
       - run: node test/firstweeks.test.js   # a year's first weeks and its middle: one year-end on every page, and a tax payment that fits it
       - run: node test/tablet.test.js   # every page at a tablet's width: names beside their switch, no words cut at an edge
+      - run: node test/smallchange.test.js   # a small change on a page stays small: no style rule that looks through the whole page
       - run: node test/answerfirst.test.js   # Taxes and Expenses: what to pay and what you kept first, the forms folded under them
       - run: node test/grow.test.js   # what is worth doing next, in dollars, against the pages it comes from
       - run: node test/pageheads.test.js   # the phone's top bar, and the line each page opens with
