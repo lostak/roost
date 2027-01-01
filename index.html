@@ -1550,6 +1550,17 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
   #msSheet .ms-doc{gap:.12in;font-family:Inter,Arial,sans-serif}#msSheet .ms-doc *{color:#000}#msSheet h2{font-size:18pt}#msSheet h4{font-size:10pt;border-bottom:1px solid #999;padding-bottom:2px;margin-bottom:5px}#msSheet p,#msSheet ul{font-size:10.5pt}#msSheet small{font-size:9.5pt}
   #msSheet section{break-inside:avoid}#msSheet .ms-ask li{padding-bottom:.2in}#msSheet .ms-lines{display:block}#msSheet .ms-lines i{display:block;height:.3in;border-bottom:1px solid #bbb}#msSheet .ms-plans li{padding:3px 0;border-color:#ddd}
 }
+/* what somebody has, on a page to give them: large letters */
+.cv-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:20px;align-items:start}.cv-pick{display:grid;gap:0}.cv-pick .t6-check{padding:9px 0;border-top:1px solid var(--outline-var)}.cv-pick .t6-check:first-of-type{border-top:0}.cv-pick small{display:block;color:var(--on-surface-var)}
+.cv-page{--in:calc(100cqw / 8.5);box-sizing:border-box;width:calc(8.5*var(--in));height:calc(10.99*var(--in));overflow:hidden;padding:calc(.6*var(--in)) calc(.75*var(--in)) 0;background:#fff;color:#111;font:400 calc(.195*var(--in))/1.35 Inter,Arial,sans-serif;overflow-wrap:anywhere}.cv-page.cv-l{font-size:calc(.222*var(--in))}.cv-page.cv-s{font-size:calc(.162*var(--in))}
+.cv-page *{color:#111}.cv-page h2{margin:0;font-size:1.9em;line-height:1.15}.cv-page .cv-sub{margin:.25em 0 0;font-size:.92em}.cv-page h4{margin:1em 0 .3em;font-size:1.08em;line-height:1.2;border-bottom:1px solid #999;padding-bottom:.15em}
+.cv-page ul{margin:0;padding-left:1.25em}.cv-page li{margin:.2em 0}.cv-page .cv-have{padding:0;list-style:none}.cv-page .cv-have li{margin:.35em 0}.cv-have b,.cv-have span{display:block}.cv-have span{font-size:.9em}
+.cv-me{margin-top:.95em;padding:.6em .95em;border:2px solid #111;border-radius:.5em}.cv-me b{display:block;font-size:1.75em;line-height:1.2}.cv-me span{display:block}
+.pp-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.pp-list .btn{width:100%;min-height:60px;display:block;text-align:left;white-space:normal;padding:10px 16px}.pp-list small{display:block;font-weight:400;font-size:13px;line-height:1.4;color:var(--on-surface-var)}
+#cvSheet{display:none}
+@media (max-width:760px){.cv-two{grid-template-columns:minmax(0,1fr)}}
+@page cvpage{size:8.5in 11in;margin:0}
+@media print{.cv-on body>:not(#cvSheet){display:none!important}.cv-on #cvSheet{display:block;page:cvpage}#cvSheet .cv-page{--in:1in;break-after:page}#cvSheet .cv-page:last-child{break-after:auto}}
 /* the handover file: what somebody else needs to know if the agent couldn't work */
 .hd-state{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}.hd-state p{margin:0;flex:1 1 260px;font-size:14.5px;line-height:1.5}
 .hd-l h4{margin:8px 0 -4px;font-size:15px}.hd-l h4:first-child{margin-top:0}.hd-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:10px}
@@ -15470,7 +15481,7 @@ function tcClientReach(name){
 // what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
 function tcKnowHtml(c){
   const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:'',esc(c.email||''),esc(c.addr||'')].filter(Boolean);
-  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button><button class="ref-lb" type="button" data-lt="one" data-id="${esc(c.id)}">Write a letter</button><button class="ref-lb" type="button" data-ms="client" data-id="${esc(c.id)}">Meeting sheet</button>${nrBtn(c.id,'ref-lb')}</p>`;
+  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button><button class="ref-lb" type="button" data-pp="open" data-id="${esc(c.id)}">On paper</button>${nrBtn(c.id,'ref-lb')}</p>`;
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
 function tcNoteHtml(c){
@@ -18034,7 +18045,7 @@ function mcOpen(edit,then){
   const bg=document.createElement('div'); bg.id='mcBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mcTitle');
   document.body.appendChild(bg); mcDraw();
 }
-function mcClose(){ const bg=document.getElementById('mcBg'); if(bg) bg.remove(); const b=MC&&MC.back; MC=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); if(LT) ltDraw(); }
+function mcClose(){ const bg=document.getElementById('mcBg'); if(bg) bg.remove(); const b=MC&&MC.back; MC=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); if(CV) cvDraw(); if(LT) ltDraw(); }
 function mcErr(m){ const e=document.getElementById('mcErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
 function mcText(m){ return `Hi, it’s ${m.name}${m.org?`, ${m.org}`:''}.${m.phone?` My number is ${mcPhone(m.phone)}.`:''}${m.email?` ${m.email}`:''}${m.web?` ${m.web}`:''}`; }
 function mcDraw(){
@@ -19347,7 +19358,7 @@ function ltDraw(){
     </div></div>
     ${m.name?'':'<button type="button" class="btn tonal wide" data-lt="me">Put your name and address on top</button>'}`}
     <p class="td-err" id="ltErr" role="alert" hidden></p>
-    ${nobody?'':`<div class="td-acts lt-acts">${m.name?'<button type="button" class="btn ghost" data-lt="me">Your letterhead</button>':''}${one?'<button type="button" class="btn ghost" data-lt="copy">Copy</button>':n?'<button type="button" class="btn ghost" data-lt="labels">Labels</button>':''}
+    ${nobody?'':`<div class="td-acts lt-acts">${m.name?'<button type="button" class="btn ghost" data-lt="me">Your letterhead</button>':''}${one?'<button type="button" class="btn ghost" data-lt="copy">Copy</button>':n?'<button type="button" class="btn ghost" data-lt="labels">Labels</button>':''}${one?'':'<button type="button" class="btn ghost" data-cv="list">Coverage pages</button>'}
       <button type="button" class="btn ${LT.printed?'':'ghost'}" data-lt="mailed"${sheets?'':' disabled'}>Mark as mailed</button><button type="button" class="btn ${LT.printed?'tonal':''}" data-lt="print"${sheets?'':' disabled'}>Print ${one?'the letter':chkPlural(n,'letter','letters')}</button></div>`}
   </div>`;
   if(!nobody){ $('#ltMsg').value=ltText(); ltShow(); } bg.querySelector('.td-card').scrollTop=y;
@@ -19536,6 +19547,79 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{ if(MS&&e.target.id==='msNotes'){ MS.notes=e.target.checked; msDraw(); $('#msNotes').focus({preventScroll:true}); } });
 window.addEventListener('keydown',e=>{ if(!MS) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); msClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('msBg'),e); } },true);
+// ---- their coverage, on a page to give them ----
+// What somebody has through the agent, whom to call and when, the dates that matter and how to stay safe, in large letters, in
+// English or Spanish. Nothing about pay, no policy numbers (a carrier may use the Medicare number for one), no start dates (a statement has the day it was paid, not the day it began), and nothing about
+// January to March's one more change: an agent may not bring that up (42 CFR 422.2263(b)(7)). For one, or for a whole list.
+const CV_WORDS={
+  en:{t:'Your coverage',have:'What you have',call:'Call me first',c:['before you change or cancel anything, or answer an ad','when a bill or a letter comes that you don’t understand','when you move, even within town'],cm:'when a doctor, a pharmacy or a prescription changes',cl:'when somebody else should receive the money',dates:'Dates to remember',meet:'{d}: we meet.',win:'{a} to {b}: you can change your Medicare Supplement plan with no health questions.',sep:'September: your plan writes what changes next year. Keep that letter for me.',aep:'October 15 to December 7: the time to change your Medicare plan for next year. Call me, and we go through it together.',up:'When your Medicare Supplement company writes that the price goes up, call me.',safe:'Stay safe',sm:['Medicare does not call you out of the blue to ask for your Medicare number. Hang up, and call me.','Medicare itself: 1-800-MEDICARE (1-800-633-4227).'],s:['Never give your Social Security or bank account number to somebody who calls you.'],
+    l:{'Medicare Advantage':'Medicare Advantage plan','Med Supp':'Medicare Supplement','Part D (PDP)':'Prescription drug plan (Part D)','Dental / Vision':'Dental or vision','Hospital / Supplemental':'Hospital or supplemental','Life / Final Expense':'Life insurance','Annuity':'Annuity'}},
+  es:{t:'Su cobertura',have:'Lo que usted tiene',call:'Llámeme primero',c:['antes de cambiar o cancelar algo, o de responder a un anuncio','cuando llegue una factura o una carta que no entienda','cuando se mude, aunque sea en la misma ciudad'],cm:'cuando cambie un médico, una farmacia o una receta',cl:'cuando otra persona deba recibir el dinero',dates:'Fechas importantes',meet:'{d}: nos reunimos.',win:'Del {a} al {b}: puede cambiar su plan Suplementario de Medicare sin preguntas de salud.',sep:'Septiembre: su plan le escribe lo que cambia el próximo año. Guárdeme esa carta.',aep:'Del 15 de octubre al 7 de diciembre: el tiempo para cambiar su plan de Medicare para el próximo año. Llámeme y lo revisamos juntos.',up:'Cuando su plan Suplementario de Medicare le escriba que sube el precio, llámeme.',safe:'Protéjase',sm:['Medicare no llama sin aviso para pedirle su número de Medicare. Cuelgue y llámeme.','Medicare: 1-800-MEDICARE (1-800-633-4227). También atienden en español.'],s:['Nunca dé su número de Seguro Social ni el de su cuenta bancaria a alguien que le llame.'],
+    l:{'Medicare Advantage':'Plan Medicare Advantage','Med Supp':'Suplemento de Medicare','Part D (PDP)':'Plan de medicamentos recetados (Parte D)','Dental / Vision':'Dental o de la vista','Hospital / Supplemental':'Hospital o suplementario','Life / Final Expense':'Seguro de vida','Annuity':'Anualidad'}}};
+const CV_MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const CV_ROWS=20;
+let CV=null, PP=null;
+function cvDate(d,lang){ return lang==='es'?`${+d.slice(8)} de ${CV_MES[+d.slice(5,7)-1]} de ${d.slice(0,4)}`:fmtDate(d); }
+// Who gets theirs in Spanish without being asked: whoever has a label that says so.
+function cvLang(p){ return CV&&CV.lang||((p.g||[]).some(x=>/\b(spanish|espa[nñ]ol)/i.test(x))?'es':'en'); }
+// Each policy, and whether it goes on the page: somebody with a Medicare Advantage plan has no Supplement or Part D beside it, so
+// of those only the newest holds. The agent can still tick or untick any of them.
+function cvHave(p){
+  const L=msPlans((((DATA.clients||{}).list)||[]).find(x=>x.client===p.client)), med=f=>['Medicare Advantage','Med Supp','Part D (PDP)'].includes(f), newest=L.find(x=>med(x.family)), seen=new Set();
+  return L.map(x=>{ let on=true; if(med(x.family)){ on=!seen.has(x.family)&&((x.family==='Medicare Advantage')===(newest.family==='Medicare Advantage')); if(on) seen.add(x.family); } const o=CV&&CV.pick[x.policy]; return {x,on:o==null?on:o}; });
+}
+function cvPage(p){
+  const g=cvLang(p), w=CV_WORDS[g], H=cvHave(p).filter(h=>h.on).map(h=>h.x), has=f=>H.some(x=>x.family===f), ma=has('Medicare Advantage'), ms=has('Med Supp'), pd=has('Part D (PDP)'), m=tdData().me||{}, put=(t,o)=>t.replace(/\{(\w)\}/g,(s,k)=>o[k]||''), li=L=>`<ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  const appt=(tdData().items||[]).filter(t=>t.appt&&t.cid===p.id&&!mtPast(t)).sort((a,b)=>a.date<b.date?-1:1)[0], win=ms?(tcData().windows||[]).find(x=>x.cid===p.id):null, dates=[];
+  if(appt) dates.push(put(w.meet,{d:cvDate(appt.date,g)+(appt.time?`, ${Todos.fmtTime(appt.time)}`:'')})); if(win&&!win.own&&!win.letter) dates.push(put(w.win,{a:cvDate(win.opens,g),b:cvDate(win.closes,g)})); if(ma||pd) dates.push(w.sep,w.aep); if(ms) dates.push(w.up);
+  const calls=w.c.concat(ma||ms||pd?[w.cm]:[],has('Life / Final Expense')||has('Annuity')?[w.cl]:[]);
+  // the largest letters that leave it on one page: about how many lines there are, Spanish needs more of them
+  const rows=(H.length*2+calls.length+(dates.length+1)*2)*(g==='es'?1.12:1)+(m.name?0:-1), size=rows<=15?' cv-l':rows<=CV_ROWS?'':' cv-s';
+  return `<div class="cv-page${size}" lang="${g}"><h2>${esc(w.t)}</h2><p class="cv-sub">${esc(p.name)} &middot; ${esc(cvDate(isoToday(),g))}</p>
+    <div class="cv-me">${m.name?`<b>${esc(m.name)}${m.phone?`, ${esc(mcPhone(m.phone))}`:''}</b><span>${[m.org,m.email,m.web].filter(Boolean).map(esc).join(' &middot; ')}</span>`:'<b>&nbsp;</b>'}</div>
+    <h4>${esc(w.have)}</h4><ul class="cv-have">${H.slice(0,7).map(x=>`<li><b>${esc(x.carrier)}: ${esc(w.l[x.family]||titleize(x.product||x.family))}</b><span>${x.product?esc(titleize(x.product)):''}</span></li>`).join('')}</ul>
+    <h4>${esc(w.call)}</h4>${li(calls)}${dates.length?`<h4>${esc(w.dates)}</h4>${li(dates)}`:''}<h4>${esc(w.safe)}</h4>${li(ma||ms||pd?w.sm:w.s)}</div>`;
+}
+function cvWho(){ return CV.to.map(lsPerson).filter(p=>p&&p.on&&cvHave(p).some(h=>h.on)); }
+function cvOpen(to,back){
+  cvClose(true); CV={to,i:0,lang:null,pick:{},back:back||document.activeElement}; if(!CV.to.map(lsPerson).some(p=>p&&p.on)){ CV=null; fuToast('No one here has a policy in force with you.',null); return; }
+  const bg=document.createElement('div'); bg.id='cvBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','cvTitle'); document.body.appendChild(bg); cvDraw(); $('#cvTitle').focus({preventScroll:true});
+}
+function cvClose(keep){ const bg=document.getElementById('cvBg'); if(bg) bg.remove(); let b=CV&&CV.back; CV=null; if(b&&!document.contains(b)) b=document.querySelector('.view.active [data-pp="open"]'); if(!keep&&b&&b.focus) b.focus({preventScroll:true}); }
+function cvDraw(){
+  const bg=document.getElementById('cvBg'); if(!bg||!CV) return; const one=CV.to.length===1, R=cvWho(), n=R.length, p=one?lsPerson(CV.to[0]):R[CV.i=Math.max(0,Math.min(CV.i,n-1))], m=tdData().me||{}, card=bg.querySelector('.td-card'), y=card?card.scrollTop:0, es=CV.to.map(lsPerson).filter(q=>q&&/es/.test(cvLang(q))).length, g=CV.lang||(one?cvLang(p):'');
+  const chip=(k,t)=>`<button type="button" class="ls-chip${g===k?' on':''}" data-cv="lang" data-k="${k}" aria-pressed="${g===k}">${t}</button>`;
+  bg.innerHTML=`<div class="td-card lt-card"><div class="td-top"><h3 id="cvTitle" tabindex="-1">${one?`For ${esc(p.name)}`:'A page for each of them'}</h3><button type="button" class="btn ghost td-close" data-cv="close" aria-label="Close">&#10005;</button></div>
+    <div class="cv-two"><div class="lt-l"><p class="lt-n">What they have through you, when to call you, and the dates that matter, in large letters. Nothing about your pay.</p>
+      <div class="ls-chips" role="group" aria-label="Language">${one?'':chip('','By their label')}${chip('en','English')}${chip('es','Espa&ntilde;ol')}</div>${one?'':`<p class="td-hint">${es&&!CV.lang?`${es} of them ${es===1?'has':'have'} a label that says Spanish.`:'Who has the label Spanish gets theirs in Spanish.'}${n<CV.to.length?` ${CV.to.length-n} without a policy in force ${CV.to.length-n===1?'is':'are'} left out.`:''}</p>`}
+      ${one?`<div class="cv-pick" role="group" aria-label="What goes on the page">${cvHave(p).map(h=>`<label class="t6-check"><input type="checkbox" data-pol="${esc(h.x.policy)}"${h.on?' checked':''}><span>${esc(histPolLabel({family:h.x.family,carrier:h.x.carrier,product:h.x.product}))}<small>${[h.x.product?esc(titleize(h.x.product)):'',h.x.first_written?`since ${esc(fmtDate(h.x.first_written))}`:''].filter(Boolean).join(', ')}</small></span></label>`).join('')}</div><p class="td-hint">Untick what they don&rsquo;t have any more.</p>`:''}
+      ${m.name&&m.phone?'':'<button type="button" class="btn tonal wide" data-cv="me">Put your name and phone number on it</button>'}</div>
+    <div class="lt-r"><div class="lt-paper" id="cvPaper">${p&&n?cvPage(p):''}</div><div class="lt-nav">${n>1?`<button type="button" class="btn ghost" data-cv="prev" aria-label="The one before">&#8249;</button><span aria-live="polite">${CV.i+1} of ${n}</span><button type="button" class="btn ghost" data-cv="next" aria-label="The next one">&#8250;</button>`:''}</div></div></div>
+    <p class="td-err" id="cvErr" role="alert" hidden></p><div class="td-acts"><button type="button" class="btn" data-cv="print"${n?'':' disabled'}>Print ${one||n<2?'the page':`${n} pages`}</button></div></div>`;
+  bg.querySelector('.td-card').scrollTop=y; const pg=bg.querySelector('.cv-page'), over=pg&&pg.scrollHeight>pg.clientHeight+1, e=$('#cvErr'); e.textContent=over?'That is more than one page holds. Untick a policy.':''; e.hidden=!over;
+}
+function cvPrint(){
+  const R=cvWho(); if(!R.length) return; let box=$('#cvSheet'); if(!box){ box=document.createElement('div'); box.id='cvSheet'; document.body.appendChild(box); } box.innerHTML=R.map(cvPage).join('');
+  const done=()=>{ document.documentElement.classList.remove('cv-on'); window.removeEventListener('afterprint',done); box.innerHTML=''; }; document.documentElement.classList.add('cv-on'); window.addEventListener('afterprint',done); printPage();
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='cvBg'){ cvClose(); return; } const b=e.target.closest&&e.target.closest('[data-cv]'); if(!b||b.disabled) return; const a=b.dataset.cv;
+  if(a==='list'){ if(LT){ const to=LT.to.map(x=>x.cid); ltKeep(); ltClose(); cvOpen(to); } return; } if(!CV) return;
+  if(a==='close') cvClose(); else if(a==='print') cvPrint(); else if(a==='me') mcOpen(true,'cover');
+  else if(a==='lang'){ CV.lang=b.dataset.k||null; cvDraw(); const c=document.querySelector(`#cvBg [data-cv="lang"][data-k="${b.dataset.k}"]`); if(c) c.focus({preventScroll:true}); }
+  else if(a==='prev'||a==='next'){ const n=cvWho().length; CV.i=(CV.i+(a==='next'?1:n-1))%n; cvDraw(); const c=document.querySelector(`#cvBg [data-cv="${a}"]`); if(c) c.focus({preventScroll:true}); }
+});
+document.addEventListener('change',e=>{ const k=CV&&e.target.dataset&&e.target.dataset.pol; if(k){ CV.pick[k]=e.target.checked; cvDraw(); const c=[...document.querySelectorAll('#cvBg [data-pol]')].find(x=>x.dataset.pol===k); if(c) c.focus({preventScroll:true}); } });
+window.addEventListener('keydown',e=>{ if(!CV||document.getElementById('mcBg')) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); cvClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('cvBg'),e); } },true);
+// ---- on paper: the three things to print for a client, behind one button ----
+function ppOpen(cid){
+  const p=lsPerson(cid); if(!p) return; ppClose(true); PP={cid,back:document.activeElement}; const bg=document.createElement('div'); bg.id='ppBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','ppTitle');
+  bg.innerHTML=`<div class="td-card"><div class="td-top"><h3 id="ppTitle" tabindex="-1">On paper: ${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-pp="close" aria-label="Close">&#10005;</button></div><ul class="pp-list">${[['letter','A letter','To mail: the address shows in the envelope’s window'],['me','Meeting sheet, for you','What they have, what to see to first, what to ask'],...(p.on?[['them','Their coverage, for them','What they have and when to call you, in large letters, English or Spanish']]:[])].map(([k,t,s])=>`<li><button type="button" class="btn ghost" data-pp="${k}">${t}<small>${s}</small></button></li>`).join('')}</ul></div>`;
+  document.body.appendChild(bg); $('#ppTitle').focus({preventScroll:true});
+}
+function ppClose(keep){ const bg=document.getElementById('ppBg'); if(bg) bg.remove(); const b=PP&&PP.back; PP=null; if(!keep&&b&&document.contains(b)) b.focus({preventScroll:true}); }
+document.addEventListener('click',e=>{ if(e.target.id==='ppBg'){ ppClose(); return; } const b=e.target.closest&&e.target.closest('[data-pp]'); if(!b) return; const a=b.dataset.pp; if(a==='open'){ ppOpen(b.dataset.id); return; } if(!PP) return; const id=PP.cid; ppClose(); if(a==='letter') ltOpen({to:[{cid:id}],k:'checkin'}); else if(a==='me') msOpen({cid:id}); else if(a==='them') cvOpen([id]); });
+window.addEventListener('keydown',e=>{ if(!PP) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); ppClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('ppBg'),e); } },true);
 // ---- the handover file ----
 // If the agent couldn't work: what the book pays, whom to call, what to do first, each carrier, and the clients. It's built
 // from the statements; ready.js (DATA.ready.hand) keeps what only the agent knows. Written by the agent to somebody who

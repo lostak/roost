@@ -203,6 +203,9 @@ your machine.
   card on the Agenda says how many were kept in the last 90 days. Each has a **meeting sheet**: one page to print or read on the phone, with what they have, the Scope of Appointment, open to-dos, what to ask, which details are missing and lines to write on, and nothing about pay (any client has one on their page). **To my calendar** saves one or all of them as a calendar file (`test/meetsheet.test.js`). A prospect's next step is their appointment, so
   nobody is told to call them before it. Nothing is sent by the app itself. `test/appts.test.js`; the same in Roost
   and HiStak.
+- **A page to give a client** — *On paper* on their page: what they have, when to call you first, the dates that matter and
+  how to stay safe, in large letters, in English or Spanish (a label that says Spanish picks it). For one, or for a whole
+  list from its letters. No pay, no numbers, and nothing about January to March (`test/coverage.test.js`).
 - **A handover file** — on Book value, *If you couldn't work*: what the book pays a month, whom to call, the first week's
   steps, each carrier with what its contract says about the pay, licenses, what's promised in the next 30 days and the
   clients, printed for your family or the agent who would step in. Most of it comes from the statements; the rest you type

@@ -74,6 +74,7 @@ jobs:
       - run: node test/near.test.js   # where clients live: who is nearby, lists by town, a move
       - run: node test/meetsheet.test.js   # the sheet to take to a meeting, and appointments as a calendar file
       - run: node test/handover.test.js   # the handover file: who to call, each carrier, every client, and its numbers
+      - run: node test/coverage.test.js   # a page to give a client: what they have, in large letters, English or Spanish
       - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/sideways.test.js   # a tablet or a phone held sideways: a menu with names, Call mode all in view
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures
