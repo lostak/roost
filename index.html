@@ -1536,6 +1536,9 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
   .lt-on #ltSheet{display:block;page:ltpage}
   #ltSheet .lt-page{--in:1in;break-after:page}#ltSheet .lt-page:last-child{break-after:auto}
 }
+/* who lives near, and a new address */
+.nr-card h4{margin:6px 0 -4px;font-size:13px;color:var(--on-surface-var)}.nr-card .nc-list{margin:0}
+.mv-to{margin:0;font-size:15.5px;line-height:1.5}
 /* ==== call lists: end ==== */
 
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
@@ -15436,7 +15439,7 @@ function tcClientReach(name){
 // what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
 function tcKnowHtml(c){
   const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:'',esc(c.email||''),esc(c.addr||'')].filter(Boolean);
-  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button><button class="ref-lb" type="button" data-lt="one" data-id="${esc(c.id)}">Write a letter</button></p>`;
+  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button><button class="ref-lb" type="button" data-lt="one" data-id="${esc(c.id)}">Write a letter</button>${nrBtn(c.id,'ref-lb')}</p>`;
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
 function tcNoteHtml(c){
@@ -15749,7 +15752,7 @@ async function tcSaveBday(){
   if(e!==(c.email||'')) said.push(e?`email: ${e}`:'email removed'); if(a!==(c.addr||'')) said.push(a?'mailing address':'mailing address removed');
   if(!said.length) return tcCloseForm();
   const j=await tcPost({action:'details',id:c.id,b,p,g,q,w,e,a},`${c.name}’s ${said.length>2?said.slice(0,-1).join(', ')+' and '+said[said.length-1]:said.join(' and ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
-  if(j) tcCloseForm();
+  if(j){ tcCloseForm(); if(a&&a!==c.addr) mvAsk(c.id,c.addr,a); }
 }
 async function tcClearBday(){
   const D=tcData(), c=tcClient(D,_tcEdit); if(!c) return tcCloseForm();
@@ -17085,7 +17088,8 @@ function srchIndex(list){
   const goes=(typeof DATA!=='undefined'&&DATA&&DATA.touch&&DATA.touch.goes)||null;   // "bob" finds Robert
   if(_srchFor===list&&_srchIdx&&_srchGoes===goes) return _srchIdx;
   _srchFor=list; _srchGoes=goes;
-  _srchIdx=(list||[]).map(c=>({c,name:srchWords(c.client).concat(goes&&goes[c.client]?srchWords(goes[c.client]):[]),
+  const live=new Map(((typeof DATA!=='undefined'&&DATA&&DATA.touch&&DATA.touch.clients)||[]).filter(c=>c.addr).map(c=>[c.client,srchWords(c.addr.split(',').slice(-2).join(' ')).concat(srchWords(c.addr.split(',')[0]))]));   // "boulder", "80301" and "12 oak st" find who lives there
+  _srchIdx=(list||[]).map(c=>({c,at:live.get(c.client)||[],name:srchWords(c.client).concat(goes&&goes[c.client]?srchWords(goes[c.client]):[]),
     pols:(c.detail||[]).map(p=>{ const num=srchWords(p.policy), sq=String(p.policy||'').toLowerCase().replace(/[^a-z0-9]/g,'');
       return {p,num:sq&&num.indexOf(sq)<0?num.concat(sq):num,car:srchWords(p.carrier),prod:srchWords(p.product).concat(srchWords(p.family))}; })}));
   return _srchIdx;
@@ -17100,7 +17104,7 @@ function clientSearch(list,q,limit){
     const nm=qw.map(w=>srchBest(w,e.name));
     let best=null;
     const consider=(P)=>{ let s=0,by='name';
-      for(let i=0;i<qw.length;i++){ let v=nm[i],how='name';
+      for(let i=0;i<qw.length;i++){ let v=nm[i],how='name'; const t=e.at.includes(qw[i])||qw[i].length>3&&e.at.some(w=>w.startsWith(qw[i]))?.75:0; if(t>v) v=t;   // where they live, as it's written
         if(P){ const a=srchBest(qw[i],P.num), b=srchBest(qw[i],P.car)*.8, d=srchBest(qw[i],P.prod)*.7;
           if(a>v){v=a;how='policy';} if(b>v){v=b;how='carrier';} if(d>v){v=d;how='product';} }
         if(!v) return; s+=v; if(how!=='name'&&(by==='name'||how==='policy'))by=how; }
@@ -17595,6 +17599,7 @@ function tdRead(){
   }
   const r=Todos.parseQuick(TD.typed,{today,now:d.getHours()*60+d.getMinutes(),clients:TD.noClient?[]:tdPeople(),cid:TD.cid||undefined,pick:TD.pick||undefined,meet:!!TD.meet&&v.how!==''});
   if(v.how!=null) r.how=v.how; if(v.where!=null) r.where=v.where.trim(); if(!r.how) r.where='';
+  if(r.how==='home'&&!r.where&&v.where==null) r.where=nrAddr(r.cid);   // their mailing address, when it's kept
   if(v.date) r.date=v.date; if(v.time!=null) r.time=v.time||null; if(v.repeat!=null) r.repeat=v.repeat||null;
   return r;
 }
@@ -17822,7 +17827,7 @@ document.addEventListener('input',e=>{
   else if(id==='tdDate'){ if(v){ TD.over.date=v; tdSync(); } }
   else if(id==='tdTime'){ TD.over.time=v; tdSync(); }
   else if(id==='tdRepeat'){ TD.over.repeat=v; tdSync(); }
-  else if(id==='tdHow'){ TD.over.how=v; TD.over.where=document.getElementById('tdWhere').value; tdSync(); }
+  else if(id==='tdHow'){ const w=document.getElementById('tdWhere').value, mine=nrAddr(tdRead().cid); TD.over.how=v; TD.over.where=v==='home'&&!w?mine:v!=='home'&&mine&&w===mine?'':w; tdSync(); }
   else if(id==='tdWhere'){ TD.over.where=v; tdSync(); }
 });
 // Esc closes this box first (it can be open over Call mode); Tab stays inside it.
@@ -17861,7 +17866,7 @@ function mtStage(pid){
   const was=pqRaw(p); return {go:()=>pqPost({action:'stage',id:pid,stage:'appt'},'',null,()=>{}),undo:()=>pqPost({action:'restore',id:pid,item:was},'',null,()=>{})};
 }
 function mtFacts(t){
-  const A=t.appt, w=A.where, place=mtPlace(A.how,w), url=!w?'':A.how==='video'?(mtIsLink(w)?(/^https?:/i.test(w)?w:'https://'+w):''):A.how==='phone'?'':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(w);
+  const A=t.appt, w=A.where||(A.how==='home'?nrAddr(t.cid):''), place=mtPlace(A.how,w), url=!w?'':A.how==='video'?(mtIsLink(w)?(/^https?:/i.test(w)?w:'https://'+w):''):A.how==='phone'?'':'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(w);
   return `<p class="mt-facts"><b>${esc(tdWhen(t.date,t.time))}</b>${place?`<br>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(A.how==='video'?'Open the video call':place)}</a>`:esc(place)}`:''}</p>`;
 }
 // The sheet. ask: what's next is how it went (Done was tapped), whatever the time.
@@ -17929,7 +17934,7 @@ function mtDraw(){
   else if(MT.ask||mtPast(t)) body=mtFacts(t)+`<p class="mt-q">How did it go?</p><div class="mt-acts"><button type="button" class="btn" data-mt="out" data-out="kept">&#10003; We met</button><button type="button" class="btn tonal" data-mt="out" data-out="noshow">No-show</button><button type="button" class="btn ghost" data-mt="change">Move it</button>${call.replace('tonal','ghost')}</div>`;
   else body=mtFacts(t)+(words('confirm')||(A.sure?`<p class="mt-q">&#10003; They said yes</p><div class="mt-acts">${call}<button type="button" class="btn ghost" data-mt="sure" data-on="0">Not confirmed after all</button>`
     :`<div class="mt-acts">${mtSend(t,'confirm',A.text).replace('<p class="mt-msg"','<p class="mt-msg wide"')}${A.asked?`<small class="td-hint wide">Texted ${A.asked===isoToday()?'today':fmtDate(A.asked)}.</small>`:''}<button type="button" class="btn tonal" data-mt="sure" data-on="1">&#10003; They said yes</button><button type="button" class="btn ghost" data-mt="edit" data-kind="confirm">Change the words</button>${call}`)
-      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button>${mcNudge()}</div>`);
+      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button>${A.how==='home'?nrBtn(t.cid,'btn ghost wide'):''}${mcNudge()}</div>`);
   bg.innerHTML=`<div class="td-card">${top}${body}<p class="td-err" id="mtErr" role="alert" hidden></p></div>`;
 }
 const mtErr=m=>{ const e=document.getElementById('mtErr'); if(e){ e.textContent=m; e.hidden=!m; } };
@@ -18986,7 +18991,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // A list is made in the box: tap who, watch the count, write the text to send. A tap on a person opens their card: Call,
 // Text, one tap for how it went, their labels. Call mode works the same list. This block is the same in Roost and HiStak
 // (the parity golden holds it): no inline handlers or styles, no names in links.
-let LS=null, LSE=null, LSG=null, _lsId=null, _lsShow='call', _lsQ='', _lsAll=false, _lsBusy=false, _lsClient=null, _lsNo=null;
+let LS=null, LSE=null, LSG=null, _lsId=null, _lsShow='call', _lsQ='', _lsAll=false, _lsBusy=false, _lsClient=null, _lsNo=null, _lsTowns=false;
 const LS_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function lsData(){ return (DATA&&DATA.lists)||{today:isoToday(),people:[],lists:[],labels:[],agenda:[],starters:[],carriers:[],no_call:[]}; }
 function lsList(id){ return lsData().lists.find(l=>l.id===id)||null; }
@@ -19004,6 +19009,7 @@ function lsHomeHtml(D){
   const names=new Set(D.lists.map(l=>l.n.toLowerCase())), st=D.starters.map((s,k)=>({s,k})).filter(x=>!names.has(x.s.n.toLowerCase()));
   return `<ul class="ls-cards">${D.lists.map(lsCardHtml).join('')}</ul>`
     +(st.length?`<div class="card chart-card"><h3>${D.lists.length?'More to start from':'Start from one of these'}</h3><p class="hint">Counted from your book today. Open one to change who is on it.</p><ul class="ls-starts">${st.map(({s,k})=>`<li><button type="button" class="ls-start" data-ls="starter" data-k="${k}"><span><b>${esc(s.n)}</b><small>${esc(Lists.describe(s.r))}</small></span><span class="ls-n">${s.count}</span></button></li>`).join('')}</ul></div>`:'')
+    +((D.towns||[]).length?`<div class="card chart-card"><h3>Towns</h3><p class="hint">Where your clients live, from their mailing addresses. One of them makes a list: a round of visits, an invitation.</p><div class="ls-chips">${D.towns.slice(0,_lsTowns?999:12).map(t=>`<button type="button" class="ls-chip" data-ls="bytown" data-k="${D.towns.indexOf(t)}">${esc(t.t)} <i>${t.n}</i></button>`).join('')}${D.towns.length>12&&!_lsTowns?`<button type="button" class="btn ghost" data-ls="towns">All ${D.towns.length}</button>`:''}</div></div>`:'')
     +`<div class="card chart-card"><h3>Labels</h3><p class="hint">Your own words on a client, set on their card or their page. A list can use them.${D.no_call.length?` ${chkPlural(D.no_call.length,'client is','clients are')} on Do not call, left out of every list here and of Call mode.`:''}</p>`
     +(D.labels.length?`<div class="ls-chips">${D.labels.map((g,k)=>g.g===Lists.NO_CALL?`<span class="ls-chip no">${esc(g.g)} <i>${g.n}</i></span>`:`<button type="button" class="ls-chip" data-ls="bylabel" data-k="${k}">${esc(g.g)} <i>${g.n}</i></button>`).join('')}</div>`:'<p class="ls-none">None yet. Try &ldquo;VIP&rdquo;, &ldquo;Spanish speaker&rdquo; or &ldquo;Do not call&rdquo;.</p>')+`</div>`;
 }
@@ -19049,11 +19055,12 @@ function lsRulesHtml(){
   const D=lsData(), r=LSE.r, has=(f,v)=>(r[f]||[]).includes(v), lines=f=>Lists.LINE_KEYS.map(k=>lsChip(f,k,Lists.LINES[k][0],has(f,k))).join('');
   const one=f=>(LS_ORDER[f]||Object.keys(CH[f])).map(k=>lsChip(f,k,CH[f][k],f==='st'?(r.st||'on')===k:r[f]===k)).join(''), off=r.st==='off';
   const month=(f,t)=>`<label class="nc-f"><span>${t}</span><select id="ls_${f}" data-lsm="${f}"><option value="">Any month</option>${Lists.MONTHS.map((m,i)=>`<option value="${i+1}"${r[f]===i+1?' selected':''}>${m}</option>`).join('')}</select></label>`;
-  const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
+  const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.tw?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
   return lsGroup('st','Clients',one('st'))+lsGroup('has',off?'They had':'They have',lines('has'),'any of these')+lsGroup('not',off?'They never had':'They don&rsquo;t have',lines('not'))
     +lsGroup('q','Not in touch for',Lists.QUIET.map(q=>lsChip('q',q,q===12?'A year':q===24?'2 years':`${q} months`,r.q===q)).join(''))
     +`<details class="ls-more"${LSE.more||more?' open':''}><summary>More ways to choose${more?` <i>${more}</i>`:''}</summary>`
     +(D.carriers.length?lsGroup('car','Carrier',D.carriers.map(c=>lsChip('car',c,c,has('car',c))).join(''),'any of these'):'')
+    +((D.towns||[]).length||r.tw?lsGroup('tw','Live in',(D.towns||[]).slice(0,16).map(t=>t.t).concat((r.tw||[]).filter(t=>!(D.towns||[]).slice(0,16).some(x=>x.t===t))).map(t=>lsChip('tw',t,t,has('tw',t))).join(''),'any of these'):'')
     +lsGroup('yr','With you',one('yr'))+lsGroup('n','Policies',one('n'))+lsGroup('ph','Phone',one('ph'))
     +(tags.length?lsGroup('lab','Labelled',tags.map(g=>lsChip('lab',g.g,g.g,has('lab',g.g))).join(''),'any of these')+lsGroup('nolab','Leave out',tags.map(g=>lsChip('nolab',g.g,g.g,has('nolab',g.g))).join('')):'')
     +`<div class="ls-two">${month('bm','Birthday in')}${month('pm','A plan started in')}</div></details>`;
@@ -19091,7 +19098,7 @@ function lsEdit(o){
 // One rule tapped: a line, carrier or label goes on or off; the rest pick one, or none when tapped again.
 function lsRule(f,v){
   const r=LSE.r; if(f==='q') v=Number(v);
-  if(['has','not','car','lab','nolab'].includes(f)){
+  if(['has','not','car','tw','lab','nolab'].includes(f)){
     const l=r[f]||[], other={has:'not',not:'has',lab:'nolab',nolab:'lab'}[f]; r[f]=l.includes(v)?l.filter(x=>x!==v):l.concat(v);
     if(other&&r[f].includes(v)) r[other]=(r[other]||[]).filter(x=>x!==v);
   }else if(f==='st') r.st=v; else r[f]=r[f]===v?undefined:v;
@@ -19211,6 +19218,8 @@ document.addEventListener('click',e=>{
   else if(a==='home') lsShowList(null);
   else if(a==='new') lsNew();
   else if(a==='starter'){ const s=D.starters[Number(b.dataset.k)]; if(s) lsEdit({n:s.n,r:s.r,m:s.m}); }
+  else if(a==='towns'){ _lsTowns=true; renderLists(); }
+  else if(a==='bytown'){ const t=D.towns[Number(b.dataset.k)]; if(t) lsEdit({n:t.t.split(',')[0],r:{tw:[t.t]}}); }
   else if(a==='bylabel'){ const g=D.labels[Number(b.dataset.k)]; if(g) lsEdit({n:g.g,r:{lab:[g.g]}}); }
   else if(a==='show'){ _lsShow=b.dataset.k; _lsAll=false; renderLists(); }
   else if(a==='more'){ _lsAll=true; renderLists(); }
@@ -19371,6 +19380,55 @@ document.addEventListener('change',e=>{ if(LT&&e.target.classList&&e.target.clas
 window.addEventListener('keydown',e=>{ if(!LT||document.getElementById('mcBg')) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); ltKeep(); ltClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('ltBg'),e); } },true);
 // Who left a Medicare plan, may not be called about it, and hasn't been written to yet.
 function ltLeft(){ const N=new Set((lpData().lapses||[]).filter(x=>x.rule==='write'&&x.status==='open').map(x=>x.client)); return lsData().people.filter(p=>N.has(p.client)); }
+// ---- who lives near ----
+// From the mailing addresses: on an appointment at somebody's home and on a client's page, the other clients in the same ZIP
+// code and town, the longest not in touch first, so that one drive is worth two visits. Worked out here, with no map service.
+let NR=null, MV=null;
+function nrAddr(cid){ const p=cid?lsPerson(cid):null; return p&&p.a||''; }
+function nrOpen(cid){
+  const p=lsPerson(cid); if(!p||!p.a) return; nrClose(true); const l=Lists.near(lsData().people,p), w=Lists.placeOf(p.a);
+  NR={cid,l,w,back:document.activeElement};
+  const row=x=>`<li class="nc-row"><button type="button" class="nc-open" data-nr="client" data-id="${esc(x.p.id)}"><span class="nc-main"><b>${esc(x.p.name)}</b><small>${esc([x.p.a.slice(0,x.p.a.lastIndexOf(',',x.p.a.lastIndexOf(',')-1)),x.p.u?`last in touch ${fmtDate(x.p.u)}`:'no contact on record'].join(' · '))}</small></span></button>${Lists.telOf(x.p)?`<a class="nc-dial" href="${esc(Lists.telOf(x.p))}" aria-label="Call ${esc(x.p.name)}"><span aria-hidden="true">&#9742;&#65038;</span></a>`:''}</li>`;
+  const part=(t,z)=>{ const r=l.filter(x=>x.zip===z); return r.length?`<h4>${esc(t)}</h4><ul class="nc-list">${r.slice(0,z?20:10).map(row).join('')}</ul>${r.length>(z?20:10)?`<p class="td-hint">and ${r.length-(z?20:10)} more</p>`:''}`:''; };
+  const bg=document.createElement('div'); bg.id='nrBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','nrTitle');
+  bg.innerHTML=`<div class="td-card nr-card"><div class="td-top"><h3 id="nrTitle" tabindex="-1">Near ${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-nr="close" aria-label="Close">&#10005;</button></div>
+    <p class="td-hint">${l.length?'Clients with a policy in force. The longest not in touch first.':'No other client with a mailing address near there.'}</p>${part(`ZIP code ${w.zip}`,true)}${part(l.some(x=>x.zip)?`Elsewhere in ${w.town}`:w.town,false)}
+    ${l.length?'<div class="td-acts"><button type="button" class="btn ghost" data-nr="list">Make it a list</button><button type="button" class="btn" data-nr="letters">Write to them</button></div>':''}</div>`;
+  document.body.appendChild(bg); $('#nrTitle').focus({preventScroll:true});
+}
+function nrClose(keep){ for(const id of ['nrBg','mvBg']){ const bg=document.getElementById(id); if(bg) bg.remove(); } const b=(NR||MV||{}).back; NR=MV=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+// The button: on an appointment (where it is) and on a client's page, when there is anybody.
+function nrBtn(cid,cls){ const p=lsPerson(cid), n=p&&p.a?Lists.near(lsData().people,p).length:0; return n?`<button type="button" class="${cls}" data-nr="open" data-id="${esc(cid)}">${n} ${n===1?'client':'clients'} nearby</button>`:''; }
+// A new ZIP code for somebody who had an address: did they move? A move opens a period to change plans, and ends others.
+function mvAsk(cid,was,now){
+  const a=Lists.placeOf(was||''), b=Lists.placeOf(now||''), p=lsPerson(cid); if(!a||!b||a.zip===b.zip||!p||!p.on) return;
+  nrClose(true); MV={cid,client:p.client,name:p.name,town:b.town,back:document.activeElement};
+  const d=isoToday(), until=fmtDate(epLast(epM(d)+2)), goes=p.l.includes('ma')||p.l.includes('pdp'), ms=p.l.includes('ms');
+  const bg=document.createElement('div'); bg.id='mvBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mvTitle');
+  bg.innerHTML=`<div class="td-card"><div class="td-top"><h3 id="mvTitle" tabindex="-1">Did ${esc(p.name)} move?</h3><button type="button" class="btn ghost td-close" data-nr="close" aria-label="Close">&#10005;</button></div>
+    <p class="mv-to">${esc(a.town)} ${a.zip} <span aria-hidden="true">&rarr;</span><span class="sr-only"> to </span> <b>${esc(b.town)} ${b.zip}</b></p>
+    ${goes?`<p class="td-hint">${p.l.includes('ma')?'A Medicare Advantage':'A Part D'} plan goes by where they live, and the new place may not have it. After a move this month they can change until <b>${until}</b>.</p>`:''}
+    ${ms?`<p class="td-hint">A Medicare Supplement moves with them. Its price can change${a.st!==b.st?', and the yearly time to switch without health questions is now the new state&rsquo;s':''}. Tell the carrier the new address.</p>`:''}
+    ${goes||ms?'':'<p class="td-hint">Tell their carrier the new address, so that bills and cards arrive.</p>'}
+    <div class="mt-acts">${goes||ms?'<button type="button" class="btn wide" data-nr="periods">See what they can change</button>':''}<button type="button" class="btn ${goes||ms?'tonal':''} wide" data-nr="todo">Put it on my to-dos</button><button type="button" class="btn ghost wide" data-nr="close">Only a correction</button></div></div>`;
+  document.body.appendChild(bg); $('#mvTitle').focus({preventScroll:true});
+}
+document.addEventListener('click',e=>{
+  if(e.target.id==='nrBg'||e.target.id==='mvBg'){ nrClose(); return; }
+  const b=e.target.closest&&e.target.closest('[data-nr]'); if(!b) return; const a=b.dataset.nr;
+  if(a==='open') return nrOpen(b.dataset.id); if(a==='close') return nrClose();
+  if(NR){
+    if(a==='client'){ const p=lsPerson(b.dataset.id); nrClose(true); if(MT) mtClose(); if(p) openClient(p.client); }
+    else if(a==='letters'){ const to=NR.l.map(x=>({cid:x.p.id})); nrClose(true); if(MT) mtClose(); ltOpen({to,k:'checkin'}); }
+    else if(a==='list'){ const t=NR.w.town; nrClose(true); if(MT) mtClose(); gotoView('lists'); lsEdit({n:t.split(',')[0],r:{tw:[t]}}); }
+    return;
+  }
+  if(!MV) return; const m=MV;
+  if(a==='todo'){ nrClose(true); tdOpen({client:m.client,text:`Go over ${m.name}’s plans after the move to ${m.town.split(',')[0]}, tell the carrier`}); }
+  else if(a==='periods'){ nrClose(true); gotoView('periods'); epFor((DATA.clients&&DATA.clients.list||[]).find(x=>x.client===m.client)||null);
+    const c=document.querySelector('#epEvents [data-ev="moved"]'), d=document.querySelector('#epEvents [data-when="moved"]'); c.checked=true; d.value=isoToday(); d.closest('.ep-when').hidden=false; document.getElementById('epWhat').open=true; epRead(); epDraw(); }
+});
+window.addEventListener('keydown',e=>{ if(!NR&&!MV) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); nrClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById(NR?'nrBg':'mvBg'),e); } },true);
 // ================= CALL LISTS end =================
 
 // ================= SCOPE OF APPOINTMENT =================

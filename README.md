@@ -531,6 +531,11 @@ your machine.
   called (Retention), or one client: seven to start from, yours to reword, your name and address on top (*My card*), and the
   address where a #10 window envelope shows it once the page is folded in thirds. Somebody who changed plans at AEP gets none
   until April 1. *Mark as mailed* logs it on each (on a call list they come back ten days later), with Undo. `test/letters.test.js`.
+  **Addresses at work**: an appointment at somebody's home fills in where they live, with the way there; it and the client's page
+  say how many clients are nearby (same ZIP code, then same town, the longest not in touch first), to call, write to or make a
+  list of. A call list can be by town, and Search finds *Boulder*, *80301* or *12 Oak St*. A new ZIP code asks whether they moved:
+  until when they can change plans, the plan-change page filled in, or a to-do. All worked out here, no map service.
+  `test/near.test.js`.
   The three messages (birthday, anniversary, check-in) are yours to word,
   with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
   Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists

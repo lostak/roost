@@ -38,7 +38,7 @@
   "sheetread.js": "ef1d41cc56d2c46c68091d13f007ea50",
   "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
   "newclients.js": "5131587d552c8b2698d966687da506dc",
-  "lists.js": "ac0846989c7459405ed65637f5c8608a",
+  "lists.js": "18351ba9c12a3ca3eb80dd291d010572",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "9f930c6a8bb46892807aaf8aa26d98a3",
@@ -88,6 +88,7 @@
   "test/goesby.test.js": "3d8cb4808eca855db34cd2369f333de8",
   "test/mailcards.test.js": "b66e8e6b85f9ea968cc1020c5423efcc",
   "test/letters.test.js": "f8a4f4e55dd652966f3db451bc9badfb",
+  "test/near.test.js": "8c9201e0a8bc5df6c99fb7b7c66446b3",
   "test/range.test.js": "cee4a4143b48ff3b94b5672f4f823237",
   "test/grow.test.js": "aa9a7d4bc70cbda8b67e2b4a58f24e67",
   "test/answerfirst.test.js": "d73f20fb6f61199d5946dc394871f013",
@@ -152,7 +153,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "a0e2ba31694207943b41f2d50db04222",
-  "test/parity.test.js": "4ac5cb9a2b1cfdf6a5c926bd12695a2b",
+  "test/parity.test.js": "be019f3c71bd3d565742a3cbee44b50c",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
@@ -162,7 +163,7 @@
   "lite mode CSS": "3c03412db429690655f935d048a17101",
   "call mode script": "02c64436ab97d85d4a1f27177f120734",
   "call mode CSS": "8d0384b3d520d95269af3f2a72de9dad",
-  "to-dos script": "8a85924b4902a4717f8c57a9664f34bf",
+  "to-dos script": "9a089e892efb60cde0ccb58e0cd415c1",
   "to-dos CSS": "d976f757e2b8920f82e6714742c16041",
   "home chart script": "c655fbfa563d5b25c46b977714a2d304",
   "home chart CSS": "bb54eacea7e596161b91571a50f8bcc1",
@@ -195,8 +196,8 @@
   "new clients script": "be25097cc29e784b1b0681121e9d0395",
   "new clients CSS": "fe97521baeebe865c4ba8c973f9ba87a",
   "new clients view": "edb5ff375cd0acefa344670fa9273a82",
-  "call lists script": "8002edef15af0e6b0910ddfec361f482",
-  "call lists CSS": "d57ea42c891ada64a0f00131ff4a18b0",
+  "call lists script": "1f2ead7bf5ddf95d7e4dd44ac9eeb6d9",
+  "call lists CSS": "9d948cf8093aefac3496d4cfbf9a9ede",
   "call lists view": "ccdb2f1028dfd8b13fd351a1cac8b275",
   "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
   "most CMS allows CSS": "1e9c1b082d4013f463db53dd5cc7b75e",
@@ -448,7 +449,7 @@
    "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
   },
   "lists": {
-   "digest": "52c9717c1aba3ca9cbeaeaf511d5731b"
+   "digest": "873a936da6c7f68b934f5b8eb16a9f2a"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"

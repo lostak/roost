@@ -71,6 +71,7 @@ jobs:
       - run: node test/goesby.test.js   # the name a client goes by, and a second number
       - run: node test/mailcards.test.js   # emails, mailing addresses and labels
       - run: node test/letters.test.js   # letters to print, in the window of an envelope
+      - run: node test/near.test.js   # where clients live: who is nearby, lists by town, a move
       - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/sideways.test.js   # a tablet or a phone held sideways: a menu with names, Call mode all in view
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures

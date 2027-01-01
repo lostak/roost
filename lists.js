@@ -90,7 +90,7 @@
     return out.slice(0, max);
   }
   // Rules: only what's set is kept. st: on | off | all; has / not: lines; car: carriers; q: months not in touch; yr: years
-  // with you; bm / pm: the month of the birthday / a plan's start; n: one | more policies; ph: yes | no; lab / nolab: labels.
+  // with you; tw: towns they live in ('Boulder, CO'); bm / pm: the month of the birthday / a plan's start; n: one | more policies; ph: yes | no; lab / nolab: labels.
   function sanitizeRules(r) {
     const o = {}; if (!isObj(r)) return o;
     const lines = l => LINE_KEYS.filter(k => arr(l).includes(k)), month = v => Number.isInteger(v) && v >= 1 && v <= 12;
@@ -98,6 +98,7 @@
     const has = lines(r.has), not = lines(r.not).filter(k => !has.includes(k));
     if (has.length) o.has = has; if (not.length) o.not = not;
     const car = uniq(arr(r.car).filter(c => typeof c === 'string').map(c => cleanText(c, 60)).filter(Boolean)).slice(0, 12).sort(); if (car.length) o.car = car;
+    const tw = uniq(arr(r.tw).filter(c => typeof c === 'string').map(c => cleanText(c, 60)).filter(c => /^.+, [A-Z]{2}$/.test(c))).slice(0, 12).sort(); if (tw.length) o.tw = tw;
     if (QUIET.includes(r.q)) o.q = r.q;
     if (own(YEARS, String(r.yr))) o.yr = String(r.yr);
     if (month(r.bm)) o.bm = r.bm; if (month(r.pm)) o.pm = r.pm;
@@ -235,6 +236,16 @@
     return out;
   }
 
+  // ---- where they live ----
+  /** A kept address ("12 Oak St, Boulder, CO 80301") as { town: 'Boulder, CO', st: 'CO', zip: '80301' }, or null. */
+  function placeOf(a) { const m = /, ([^,]+), ([A-Z]{2}) (\d{5})(?:-\d{4})?$/.exec(String(a || '')); return m ? { town: `${m[1].trim()}, ${m[2]}`, st: m[2], zip: m[3] } : null; }
+  /** The clients in force who live near this one: [{ p, zip: in the same ZIP code }], those first, the longest not in touch first. */
+  function near(people, p) {
+    const w = placeOf(p.a), out = []; if (!w) return out;
+    for (const x of people) { if (x.id === p.id || !x.on || x.g.includes(NO_CALL)) continue; const v = placeOf(x.a); if (v && (v.zip === w.zip || v.town.toLowerCase() === w.town.toLowerCase())) out.push({ p: x, zip: v.zip === w.zip }); }
+    return out.sort((a, b) => b.zip - a.zip || cmp(a.p.u || '', b.p.u || '') || b.p.y - a.p.y || cmp(a.p.name, b.p.name));
+  }
+
   // ---- who fits ----
   /**
    * Does this person fit these rules? p: { on (a policy in force), l: [line keys], c: [carriers], n: policies, s: since, u: last
@@ -247,6 +258,7 @@
     if (r.has && !any(r.has, p.l)) return false;
     if (r.not && any(r.not, p.l)) return false;
     if (r.car && !any(r.car, p.c)) return false;
+    if (r.tw) { const w = placeOf(p.a); if (!w || !r.tw.some(x => x.toLowerCase() === w.town.toLowerCase())) return false; }
     if (r.q && p.u && p.u > monthsBefore(today, r.q)) return false;
     if (r.yr) { if (!p.s) return false; if (r.yr === 'new' ? p.s <= monthsBefore(today, 12) : p.s > monthsBefore(today, 12 * Number(r.yr))) return false; }
     if (r.bm && (!p.b || Number(p.b.slice(0, 2)) !== r.bm)) return false;
@@ -268,6 +280,7 @@
     if (r.has) out.push(`${off ? 'had' : 'have'} ${joinOr(r.has.map(w))}`);
     if (r.not) out.push(`${off ? 'never had' : 'no'} ${joinOr(r.not.map(w))}`);
     if (r.car) out.push(`with ${joinOr(r.car)}`);
+    if (r.tw) out.push(`living in ${joinOr(r.tw.map(x => x.split(',')[0]))}`);
     if (r.n) out.push(r.n === 'one' ? 'only one policy' : 'two or more policies');
     if (r.q) out.push(`not in touch for ${r.q} months`);
     if (r.yr) out.push(r.yr === 'new' ? 'with you less than a year' : `with you ${r.yr === '1' ? 'a year' : r.yr + ' years'} or more`);
@@ -379,14 +392,17 @@
     people.sort((a, b) => cmp(a.name, b.name));
     const count = {}; for (const p of people) for (const g of p.g) count[g] = (count[g] || 0) + 1;
     const labels = Object.keys(count).sort((a, b) => cmp(a.toLowerCase(), b.toLowerCase())).map(g => ({ g, n: count[g] }));
+    // the towns the clients in force live in, the most first; one spelling each
+    const tn = new Map(); for (const p of people) { const w = p.on && placeOf(p.a); if (!w) continue; const k = w.town.toLowerCase(), t = tn.get(k) || { t: w.town, n: 0 }; t.n++; tn.set(k, t); }
+    const towns = [...tn.values()].sort((a, b) => b.n - a.n || cmp(a.t, b.t));
     const agenda = [];
     for (const l of st.l) for (const r of work(l, people, today).rows)
       if (r.back && r.status !== 'done') agenda.push({ ref: `${l.id}${r.p.id}`, date: r.due, title: `Call ${r.p.name} back`, detail: r.last.n ? `${l.n}: ${r.last.n}` : l.n, src: `${l.id}:${r.p.id}` });
-    return { today, people, lists: st.l, labels, agenda, letters: st.w || {}, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
+    return { today, people, lists: st.l, labels, towns, agenda, letters: st.w || {}, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
       starters: STARTERS.filter(s => inWindow(s.w, today)).map(s => Object.assign({ count: people.filter(p => fits(p, s.r, today)).length }, s)).filter(s => s.count > 0),
       carriers: uniq(people.flatMap(p => p.c)).sort() };
   }
 
-  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, work, say, describe, askedOnly, fillMsg, fillLetter, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
+  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, placeOf, near, work, say, describe, askedOnly, fillMsg, fillLetter, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
     LINES, LINE_KEYS, STATUS, QUIET, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, NO_CALL, MONTHS, LETTERS, LETTER_MAX, LETTER_LINES, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
 });
