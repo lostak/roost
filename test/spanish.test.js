@@ -2,6 +2,8 @@
 // Whoever has a label that says Spanish is written to in Spanish: the texts and emails of Keep in touch, the calls to new
 // clients, the call lists, appointments and letters. Same words missing nowhere, no English left in, the agent's own Spanish
 // words kept beside the English ones. The same file in Roost and HiStak. Run: node test/spanish.test.js
+// January 1, 2027 for the whole test, whenever it is run: what it reads hangs on the day (qa/dates.js runs it on others too).
+{ const Real = Date, AT = Real.parse('2027-01-01T18:00:00Z'); globalThis.Date = class Date extends Real { constructor(...a) { if (a.length) super(...a); else super(AT); } static now() { return AT; } }; }
 const assert = require('assert'), path = require('path');
 const ROOT = path.join(__dirname, '..'), M = f => require(path.join(ROOT, f)), L = M('lists.js'), T = M('touch.js'), O = M('todos.js'), S = M('samplebook.js'), { buildSummary } = M('aggregate.js');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
