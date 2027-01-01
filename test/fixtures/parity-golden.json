@@ -28,7 +28,7 @@
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
   "touch.js": "b96b8a7030a90ec9e9bfdbdbb42bd43a",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "47f001ab6afed28280aef9da38ed5a36",
+  "agenda.js": "83ddefa9dba256119549ec1baf68f4bf",
   "todos.js": "cc621c2b989a963b4de4e2b5d7ad05a9",
   "card.js": "54e88d8b02e77b18963d4a484e3a1494",
   "costs.js": "9c00e85e3607befdbe41b594f06b2be2",
@@ -39,7 +39,7 @@
   "sheetread.js": "ef1d41cc56d2c46c68091d13f007ea50",
   "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
   "newclients.js": "47e88cce8dc38049678e773c3a44d03b",
-  "lists.js": "7bcb1ba917d6a897dde1468fe7164fdc",
+  "lists.js": "10b6df7f36c35a8d8e203f41b03fe0a0",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "9f930c6a8bb46892807aaf8aa26d98a3",
@@ -133,6 +133,7 @@
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
   "test/newclients.test.js": "f86147953400db947ce4cf94b26ef66f",
   "test/lists.test.js": "b12b80d3eb34854e0dd3c660b3754d35",
+  "test/plans.test.js": "f14a354cb802a0d286e31048f1259a1d",
   "test/agenda-page.test.js": "067cb34985edf0744a231c23a7634fa2",
   "test/money.test.js": "5eca736bf784aa980d3f64a5f4cc5040",
   "test/money-edges.test.js": "189c6f3ca3a82c5a414ef053a0328be9",
@@ -165,13 +166,13 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "84cdad0b07ec307d7bf808d1d63d69f4",
-  "test/parity.test.js": "063a7d481d3c931ab77bcb31bb13bae1",
+  "test/parity.test.js": "382518ce959412f008042890e00ed1dc",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
   "full text on a tap": "1303c62df23c393c44f2b213eb2bac75",
   "tables fit their card: code": "4bdcd7a37f784274d6f3a5236c414202",
-  "tables fit their card: CSS": "7ce180fb12b5c831a940931595088366",
+  "tables fit their card: CSS": "2ba3ee6bf82934bcdbb0d60ba4f14be6",
   "lite mode CSS": "3c03412db429690655f935d048a17101",
   "call mode script": "e3707f080f2f0b66704f812d860f3ecd",
   "call mode CSS": "8d0384b3d520d95269af3f2a72de9dad",
@@ -214,7 +215,7 @@
   "new clients script": "be25097cc29e784b1b0681121e9d0395",
   "new clients CSS": "fe97521baeebe865c4ba8c973f9ba87a",
   "new clients view": "edb5ff375cd0acefa344670fa9273a82",
-  "call lists script": "18c5b218bf768ddfc35fbd628c6c602c",
+  "call lists script": "c52c7b8e2e7fb27ffccd7e225514e2a9",
   "call lists CSS": "ec47f1aa2b8f705afb88c5880d076778",
   "call lists view": "ccdb2f1028dfd8b13fd351a1cac8b275",
   "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
@@ -467,7 +468,7 @@
    "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
   },
   "lists": {
-   "digest": "258e88a2cf16297584c5aae591edf532"
+   "digest": "42ac4e9c4b929097899335bfdf37a47d"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"

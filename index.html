@@ -3978,6 +3978,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .pc-scroll{direction:rtl} .pc-grid{direction:ltr} .pc-row>.pc-name{position:sticky;left:0;z-index:1} .card:has(>.pc-scroll) :is(.pc-scroll,.pc-grid,.pc-row,.pc-name){background:inherit}   /* wider than the card: it starts at the newest month, and the carrier's name stays in sight */
 }
 #cliTable .cl-1{display:none}
+.ls-info{margin:0 0 12px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:color-mix(in srgb,var(--primary) 9%,transparent)} .ls-info .btn{min-height:0;padding:2px 8px;margin-left:2px}
 #fitProbe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font:20px monospace}
 @media screen and (max-width:350px){ .view .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .view .est-row .est-in{grid-column:1/-1} }
 /* bigger phone text: what stood side by side goes under each other once it no longer fits, and nothing pushes the page wider */
@@ -19498,10 +19499,28 @@ function lsCardHtml(l){
   const w=lsWork(l), n=w.rows.length;
   return `<li><button type="button" class="ls-card" data-ls="open" data-id="${esc(l.id)}"><span class="ls-top"><b>${esc(l.n)}</b><span class="ls-n">${n?w.call:'&ndash;'}<small>${n?'to call':'no one fits'}</small></span></span><small class="ls-rule">${esc(Lists.describe(l.r))}</small>${lsBar(w)}<small>${n?`${w.done} of ${n} done${w.wait?` &middot; ${w.wait} waiting for their day`:''}`:'Someone who starts to fit joins it.'}</small></button></li>`;
 }
+// ---- plans: who is on one a carrier doesn't bring back ----
+// From October to the end of February this card comes first, with the Medicare plans and the dates that count; the rest of the
+// year it is a way to find everybody on a plan that changed.
+let _lsPlans=false;
+function lsPlanDates(S,ma){ return S.before?`They can choose until December 7 and, because their plan ends, on until <b>${fmtDate(S.until)}</b>.`:`They can join another Medicare Advantage or Part D plan until <b>${fmtDate(S.until)}</b>; it starts the month after.`+(ma?` Or buy a Medicare Supplement with no health questions until <b>${fmtDate(S.medigap)}</b>.`:''); }
+function lsPlanList(D){ const l=D.plans||[], S=Lists.planSeason(D.today); return S?l.filter(x=>x.l==='ma'||x.l==='pdp'):l; }
+function lsPlanFirst(D){ return !!Lists.planSeason(D.today)&&lsPlanList(D).length>0; }
+function lsPlansHtml(D){
+  const l=lsPlanList(D), S=Lists.planSeason(D.today), m=12; if(!l.length) return '';
+  return `<div class="card chart-card" id="lsPlans"><h3>${S?S.before?`Is a plan not coming back for ${S.year}?`:`Did a plan stop for ${S.year}?`:'Plans'}</h3><p class="hint">${S?`Tap it, and everyone on it is a call list. ${lsPlanDates(S,l.some(x=>x.l==='ma'))}`:'Everyone on a plan, by what your statements call it. When one changes or stops, it makes a list.'}</p>`
+    +`<div class="ls-chips">${l.slice(0,_lsPlans?999:m).map(x=>`<button type="button" class="ls-chip" data-ls="byplan" data-k="${D.plans.indexOf(x)}">${esc(Lists.planName(x.k))} <i>${x.n}</i></button>`).join('')}${l.length>m&&!_lsPlans?`<button type="button" class="btn ghost" data-ls="plans">All ${l.length}</button>`:''}</div></div>`;
+}
+// What a list of a plan's clients says about the dates, while they count.
+function lsPlanNote(l,D){
+  const S=l.r.pl&&Lists.planSeason(D.today), on=S?(D.plans||[]).filter(x=>l.r.pl.includes(x.k)):[], ma=on.some(x=>x.l==='ma'); if(!S||!on.some(x=>x.l==='ma'||x.l==='pdp')) return '';
+  return `<p class="ls-info"><b>If ${on.length===1?'this plan':'these plans'} ${S.before?'end':'ended'} on December 31:</b> ${lsPlanDates(S,ma)} <button type="button" class="btn ghost" data-ls="periods">All the dates</button></p>`;
+}
 function lsHomeHtml(D){
   const names=new Set(D.lists.map(l=>l.n.toLowerCase())), st=D.starters.map((s,k)=>({s,k})).filter(x=>!names.has(x.s.n.toLowerCase()));
-  return `<ul class="ls-cards">${D.lists.map(lsCardHtml).join('')}</ul>`
+  return `<ul class="ls-cards">${D.lists.map(lsCardHtml).join('')}</ul>`+(lsPlanFirst(D)?lsPlansHtml(D):'')
     +(st.length?`<div class="card chart-card"><h3>${D.lists.length?'More to start from':'Start from one of these'}</h3><p class="hint">Counted from your book today. Open one to change who is on it.</p><ul class="ls-starts">${st.map(({s,k})=>`<li><button type="button" class="ls-start" data-ls="starter" data-k="${k}"><span><b>${esc(s.n)}</b><small>${esc(Lists.describe(s.r))}</small></span><span class="ls-n">${s.count}</span></button></li>`).join('')}</ul></div>`:'')
+    +(lsPlanFirst(D)?'':lsPlansHtml(D))
     +((D.towns||[]).length?`<div class="card chart-card"><h3>Towns</h3><p class="hint">Where your clients live, from their mailing addresses. One of them makes a list: a round of visits, an invitation.</p><div class="ls-chips">${D.towns.slice(0,_lsTowns?999:12).map(t=>`<button type="button" class="ls-chip" data-ls="bytown" data-k="${D.towns.indexOf(t)}">${esc(t.t)} <i>${t.n}</i></button>`).join('')}${D.towns.length>12&&!_lsTowns?`<button type="button" class="btn ghost" data-ls="towns">All ${D.towns.length}</button>`:''}</div></div>`:'')
     +`<div class="card chart-card"><h3>Labels</h3><p class="hint">Your own words on a client, set on their card or their page. A list can use them.${D.no_call.length?` ${chkPlural(D.no_call.length,'client is','clients are')} on Do not call, left out of every list here and of Call mode.`:''}</p>`
     +(D.labels.length?`<div class="ls-chips">${D.labels.map((g,k)=>g.g===Lists.NO_CALL?`<span class="ls-chip no">${esc(g.g)} <i>${g.n}</i></span>`:`<button type="button" class="ls-chip" data-ls="bylabel" data-k="${k}">${esc(g.g)} <i>${g.n}</i></button>`).join('')}</div>`:'<p class="ls-none">None yet. Try &ldquo;VIP&rdquo;, &ldquo;Spanish speaker&rdquo; or &ldquo;Do not call&rdquo;.</p>')+`</div>`;
@@ -19518,7 +19537,7 @@ function lsOneHtml(l,D){
   const w=lsWork(l), q=apToks(_lsQ), rows=w.rows.filter(r=>r.status===_lsShow&&(!q.length||q.every(x=>apToks(r.p.name).some(y=>y.startsWith(x))))), shown=_lsAll?rows:rows.slice(0,LS_MAX), n=w.rows.length;
   const none=_lsQ?'No one by that name here.':!n?'No one in your book fits these rules today. Someone who starts to fit joins the list.':{call:'No one left to call today.',wait:'No one waiting for a day.',done:'No one yet. Reached and not interested land here.'}[_lsShow];
   return `<div class="card chart-card ls-one"><div class="ls-top"><h3 id="lsName">${esc(l.n)}</h3>${n?'<button type="button" class="btn ghost" data-lt="list">Letters</button>':''}<button type="button" class="btn ghost" data-ls="edit">Change</button></div>
-    <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>${w.no_phone?'<button type="button" class="btn ghost ls-nums" data-ls="numbers">Add phone numbers</button>':''}
+    <p class="ls-rule">${esc(Lists.describe(l.r))}</p>${lsPlanNote(l,D)}${lsBar(w)}<p class="ls-sum"><b>${w.done}</b> of ${n} done${w.wait?` &middot; ${w.wait} waiting`:''}${w.no_phone?` &middot; ${w.no_phone} to call with no phone number`:''}</p>${w.no_phone?'<button type="button" class="btn ghost ls-nums" data-ls="numbers">Add phone numbers</button>':''}
     ${w.asked?`<p class="ls-warn"><b>${w.asked===1?'1 of them':`${w.asked} of them`} left a Medicare Advantage or Part D plan.</b> Medicare rules don&rsquo;t allow a call to someone who left unless they asked for it.</p>`:''}
     <div class="nc-tools"><div class="seg" id="lsShow" role="group" aria-label="Which part of the list to show">${[['call','To call'],['wait','Waiting'],['done','Done']].map(([k,t])=>`<button type="button" data-ls="show" data-k="${k}" class="${k===_lsShow?'on':''}" aria-pressed="${k===_lsShow}">${t} ${w[k]}</button>`).join('')}</div><input id="lsFind" class="numbox" type="search" autocomplete="off" placeholder="Find a person" aria-label="Find a person"${n<8?' hidden':''}></div>
     <p class="hint">${rows.length?LS_HINT[_lsShow]:''}</p>
@@ -19543,16 +19562,19 @@ function lsShowList(id){ _lsId=id; _lsShow='call'; _lsQ=''; _lsAll=false; render
 const LS_ORDER={yr:['new','1','3','5','10']};
 function lsChip(f,v,label,on){ return `<button type="button" class="ls-chip${on?' on':''}" data-ls="rule" data-f="${f}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(label)}</button>`; }
 function lsGroup(id,title,html,sub){ return `<div class="ls-g"><span id="lsG${id}">${title}${sub?` <small>${sub}</small>`:''}</span><div class="ls-chips" role="group" aria-labelledby="lsG${id}">${html}</div></div>`; }
+// The plans to choose from: of the carriers and lines chosen, the 16 with the most clients, and whichever are chosen already.
+function lsPlanPick(D,r){ const l=(D.plans||[]).filter(x=>(!r.car||!r.car.length||r.car.some(c=>x.k.startsWith(c+': ')))&&(!r.has||!r.has.length||r.has.includes(x.l))).slice(0,16).map(x=>x.k); return l.concat((r.pl||[]).filter(k=>!l.includes(k))); }
 function lsRulesHtml(){
   const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS};
   const D=lsData(), r=LSE.r, has=(f,v)=>(r[f]||[]).includes(v), lines=f=>Lists.LINE_KEYS.map(k=>lsChip(f,k,Lists.LINES[k][0],has(f,k))).join('');
   const one=f=>(LS_ORDER[f]||Object.keys(CH[f])).map(k=>lsChip(f,k,CH[f][k],f==='st'?(r.st||'on')===k:r[f]===k)).join(''), off=r.st==='off';
   const month=(f,t)=>`<label class="nc-f"><span>${t}</span><select id="ls_${f}" data-lsm="${f}"><option value="">Any month</option>${Lists.MONTHS.map((m,i)=>`<option value="${i+1}"${r[f]===i+1?' selected':''}>${m}</option>`).join('')}</select></label>`;
-  const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.tw?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
+  const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.pl?1:0)+(r.tw?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
   return lsGroup('st','Clients',one('st'))+lsGroup('has',off?'They had':'They have',lines('has'),'any of these')+lsGroup('not',off?'They never had':'They don&rsquo;t have',lines('not'))
     +lsGroup('q','Not in touch for',Lists.QUIET.map(q=>lsChip('q',q,q===12?'A year':q===24?'2 years':`${q} months`,r.q===q)).join(''))
     +`<details class="ls-more"${LSE.more||more?' open':''}><summary>More ways to choose${more?` <i>${more}</i>`:''}</summary>`
     +(D.carriers.length?lsGroup('car','Carrier',D.carriers.map(c=>lsChip('car',c,c,has('car',c))).join(''),'any of these'):'')
+    +((D.plans||[]).length||r.pl?lsGroup('pl','On the plan',lsPlanPick(D,r).map(k=>lsChip('pl',k,Lists.planName(k),has('pl',k))).join(''),'any of these'):'')
     +((D.towns||[]).length||r.tw?lsGroup('tw','Live in',(D.towns||[]).slice(0,16).map(t=>t.t).concat((r.tw||[]).filter(t=>!(D.towns||[]).slice(0,16).some(x=>x.t===t))).map(t=>lsChip('tw',t,t,has('tw',t))).join(''),'any of these'):'')
     +lsGroup('yr','With you',one('yr'))+lsGroup('n','Policies',one('n'))+lsGroup('ph','Phone',one('ph'))
     +(tags.length?lsGroup('lab','Labelled',tags.map(g=>lsChip('lab',g.g,g.g,has('lab',g.g))).join(''),'any of these')+lsGroup('nolab','Leave out',tags.map(g=>lsChip('nolab',g.g,g.g,has('nolab',g.g))).join('')):'')
@@ -19592,7 +19614,7 @@ function lsEdit(o){
 // One rule tapped: a line, carrier or label goes on or off; the rest pick one, or none when tapped again.
 function lsRule(f,v){
   const r=LSE.r; if(f==='q') v=Number(v);
-  if(['has','not','car','tw','lab','nolab'].includes(f)){
+  if(['has','not','car','pl','tw','lab','nolab'].includes(f)){
     const l=r[f]||[], other={has:'not',not:'has',lab:'nolab',nolab:'lab'}[f]; r[f]=l.includes(v)?l.filter(x=>x!==v):l.concat(v);
     if(other&&r[f].includes(v)) r[other]=(r[other]||[]).filter(x=>x!==v);
   }else if(f==='st') r.st=v; else r[f]=r[f]===v?undefined:v;
@@ -19713,6 +19735,9 @@ document.addEventListener('click',e=>{
   else if(a==='new') lsNew();
   else if(a==='starter'){ const s=D.starters[Number(b.dataset.k)]; if(s) lsEdit({n:s.n,r:s.r,m:s.m}); }
   else if(a==='towns'){ _lsTowns=true; renderLists(); }
+  else if(a==='plans'){ _lsPlans=true; renderLists(); }
+  else if(a==='periods') gotoView('periods');
+  else if(a==='byplan'){ const x=(D.plans||[])[Number(b.dataset.k)], S=Lists.planSeason(D.today); if(x) lsEdit({n:Lists.planName(x.k).slice(0,Lists.NAME_MAX-8)+(S?' stopped':''),r:{pl:[x.k]},...(S?Lists.PLAN_MSG:{})}); }
   else if(a==='bytown'){ const t=D.towns[Number(b.dataset.k)]; if(t) lsEdit({n:t.t.split(',')[0],r:{tw:[t.t]}}); }
   else if(a==='bylabel'){ const g=D.labels[Number(b.dataset.k)]; if(g) lsEdit({n:g.g,r:{lab:[g.g]}}); }
   else if(a==='show'){ _lsShow=b.dataset.k; _lsAll=false; renderLists(); }
@@ -19757,7 +19782,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // shows it once the page is folded in thirds. Opened from a call list, Keep in touch, Retention and a client's page. For
 // somebody who left a Medicare plan and may not be called a letter is the way; somebody who left at AEP gets none until
 // April 1 (lapses.js). The words are lists.js LETTERS, reworded ones are saved. "Mark as mailed" logs it everywhere at once.
-const LT_ORDER=['checkin','review','thanks','left','own'];
+const LT_ORDER=['checkin','review','thanks','stop','left','own'];
 let LT=null;
 // o: to [{cid, k?, y?, yrs?}] (k: the letter meant for this one, a birthday or years with you), k: the letter to start with, list: a call list's id
 function ltOpen(o){
@@ -19795,7 +19820,7 @@ function ltPage(r){
 function ltDraw(){
   const bg=document.getElementById('ltBg'); if(!bg||!LT) return;
   const W=ltWho(), all=W.rows.concat(W.none), one=LT.to.length===1, n=W.rows.length, m=tdData().me||{}, D=lsData(), nEs=(n?W.rows:all).filter(ltEs).length;
-  const kinds=LT.kinds.length?LT.kinds:LT_ORDER.filter(k=>k!=='left'||LT.k==='left'||all.some(r=>!r.p.on)), card=bg.querySelector('.td-card'), y=card?card.scrollTop:0;
+  const kinds=LT.kinds.length?LT.kinds:LT_ORDER.filter(k=>k==='stop'?LT.k==='stop'||!!Lists.planSeason(lsData().today):k!=='left'||LT.k==='left'||all.some(r=>!r.p.on)), card=bg.querySelector('.td-card'), y=card?card.scrollTop:0;
   const nobody=!all.length, title=one&&all[0]?`Letter to ${all[0].p.name}`:'Letters', sheets=one?(n||W.none.length):n;
   LT.i=Math.max(0,Math.min(LT.i,(n||1)-1));
   bg.innerHTML=`<div class="td-card lt-card">
@@ -19863,7 +19888,7 @@ document.addEventListener('click',e=>{
   // opened from a page: one person (by their coded id, or a lapse's), the list on screen, or everyone who left and may only be written to
   if(a==='one'){ const l=b.dataset.lid?(lpData().lapses||[]).find(x=>x.id===b.dataset.lid):null, p=l?lsData().people.find(x=>x.client===l.client):lsPerson(b.dataset.id); if(p) ltOpen({to:[{cid:p.id}],k:l?'left':'checkin'}); return; }
   if(a==='left') return ltOpen({to:ltLeft().map(p=>({cid:p.id})),k:'left'});
-  if(a==='list'){ const l=lsList(_lsId); if(l){ const P=lsWork(l).rows.filter(r=>r.status!=='done').map(r=>r.p); ltOpen({to:P.map(p=>({cid:p.id})),k:P.length&&P.every(p=>!p.on)?'left':'checkin',list:l.id}); } return; }
+  if(a==='list'){ const l=lsList(_lsId); if(l){ const P=lsWork(l).rows.filter(r=>r.status!=='done').map(r=>r.p); ltOpen({to:P.map(p=>({cid:p.id})),k:P.length&&P.every(p=>!p.on)?'left':l.r.pl&&Lists.planSeason(lsData().today)?'stop':'checkin',list:l.id}); } return; }
   if(a==='touch'){ const D=tcData(); return ltOpen({to:tcRows(D).filter(x=>!x.status||x.status==='open').map(x=>_tcShow==='soon'?{cid:x.cid,k:x.kind,y:x.y,yrs:x.years===1?'a year':`${x.years} years`}:{cid:x.cid||x.id})}); }
   if(!LT) return;
   if(a==='close'){ ltKeep(); ltClose(); }
