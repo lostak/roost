@@ -68,7 +68,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     await p.context().close();
   }
   const d = await open(1280); await go(d, 't65');
-  await go(d, 'retention'); eq(await d.evaluate(() => document.querySelectorAll('.few-more,table.few').length), 0, 'a computer shows the tables whole'); await go(d, 't65');
+  await go(d, 'retention'); eq(await d.evaluate(() => [...document.querySelectorAll('.view.active table.few')].filter(t => !/^(ann|retRisk|retLapse)Table$/.test(t.id)).length), 0, 'a computer shows the tables whole, but for three long lists'); await go(d, 't65');
   eq(await d.evaluate(() => [document.querySelectorAll('.note-more').length, document.querySelector('.view.active .mon-foot').clientHeight > 40]), [0, true], 'a computer shows the notes whole');
   await browser.close(); console.log(`phonerows: ${n} checks passed`); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

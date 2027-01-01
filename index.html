@@ -267,8 +267,6 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 #annTable td.topic{white-space:normal;min-width:180px;color:var(--on-surface-var)}
 #annTable td.num small{display:none}
 .ann-fams .hint{align-self:center;font-size:12.5px;margin:0 0 0 4px}
-#annTable a.ann-cli{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
-#annTable a.ann-cli:hover{color:var(--primary);border-bottom-color:var(--primary)}
 .ann-stale{font-size:13px;line-height:1.55;margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
   background:color-mix(in srgb,var(--amber) 10%,transparent);color:var(--on-surface)}
 .ann-stale a{color:var(--primary);font-weight:600}
@@ -1944,6 +1942,25 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .lp-foot{margin:14px 0 0;font-size:12px;line-height:1.55}
 .lp-grid{margin-bottom:18px}
 .lp-grid .card{min-width:0}
+/* ==== retention tables: begin (the same in Roost and HiStak) ==== */
+#view-retention a.ann-cli{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
+#view-retention a.ann-cli:hover{color:var(--primary);border-bottom-color:var(--primary)}
+#view-retention td.who,#view-retention td.when{white-space:nowrap}
+#view-retention td.who small,#view-retention td.when small,#view-retention td.pol small{display:block;font-size:11.5px;font-weight:400;color:var(--on-surface-var)}
+.lp-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.lp-col > .card{margin:0}
+.lp-col > :last-child{flex:1 0 auto}
+#view-retention .tablecard #retHoldTable{min-width:0;width:100%}
+#retHoldTable td.who{font-weight:600}
+@media(min-width:641px){#retHoldTable td.who{max-width:150px;overflow:hidden;text-overflow:ellipsis}}
+#retHoldTable .rt-kept b{margin-right:3px;font-variant-numeric:tabular-nums}
+#retHoldTable .rt-kept small{font-size:11.5px;color:var(--on-surface-var);white-space:nowrap}
+.rt-bar{display:block;width:100%;height:6px;margin-bottom:4px}
+.rt-hi{fill:var(--pos)}.rt-mid{fill:var(--gold)}.rt-lo{fill:var(--neg)}
+.grid2:has(> .card[hidden]){grid-template-columns:minmax(0,1fr)}
+@media(min-width:641px){.view table.few > tbody > tr:nth-child(n+11):not(.tot){display:none}}
+@media(max-width:640px){#retHoldTable .rt-bar{display:none}#view-retention td.who,#view-retention td.when{white-space:normal}}
+/* ==== retention tables: end ==== */
 table.lp-co,table.lp-years{width:100%;min-width:0;border-collapse:collapse;font-size:13px}
 #view-retention .tablecard table.lp-co,#view-retention .tablecard table.lp-years{min-width:0;width:100%}
 table.lp-co th,table.lp-co td,table.lp-years th,table.lp-years td{padding:7px 8px;border-bottom:1px solid var(--outline-var);text-align:left}
@@ -4627,37 +4644,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <div class="rv-more" id="lpMoreBar" hidden><button class="btn ghost" type="button" data-act="more">Show all</button></div>
           <p class="hint lp-foot">How it works: a lapse is a policy the client really left, charged back or its residual stopped, with nothing replacing it; a client who moved to a new plan with you (Plan changes) or a rewrite isn&rsquo;t one. The likely reason comes from the statements: when it stopped, the line, and whether everything they had stopped at once. Someone who left a Medicare Advantage or Part D plan may not be called, texted or left a voicemail about it unless they ask (42 CFR 422.2264 and 423.2264), and from January 1 to March 31 whoever changed plans at AEP may not be contacted at all unless they come first (42 CFR 422.2263): those rows offer a letter, or wait for April 1. A save call booked comes up on Follow-ups on its day; once you log a lapse here, Follow-ups&rsquo; own call for it goes. What you log is saved with your settings, each policy by a coded id rather than the client&rsquo;s name or the policy number; keep health details out of the note.</p>
         </div>
-        <div class="grid2 lp-grid">
-          <div class="card chart-card" id="lpCohortCard">
-            <div class="lp-head"><h3>Still paying after 3, 6 and 12 months</h3>
-              <div class="seg" id="lpDim" role="group" aria-label="Group by"><button type="button" data-k="month" class="on" aria-pressed="true">Month written</button><button type="button" data-k="carrier" aria-pressed="false">Carrier</button><button type="button" data-k="line" aria-pressed="false">Line</button></div></div>
-            <p class="hint" id="lpCohortHint"></p>
-            <div class="tablecard"><table class="lp-co" id="lpCohort"></table></div>
-            <p class="lp-weak" id="lpWeak"></p>
-          </div>
-          <div class="card chart-card" id="lpWhyCard">
-            <h3>Why clients left</h3>
-            <p class="hint">The last 12 months, as the statements suggest it. Tap a reason to list its policies.</p>
-            <ul class="lp-why" id="lpWhy"></ul>
-            <h4 class="lp-sub-h">What lapses cost, by the year they were lost</h4>
-            <div class="tablecard"><table class="lp-years" id="lpYears"></table></div>
-          </div>
-        </div>
-        <div class="grid2">
-          <div class="card chart-card">
-            <h3>Persistency by carrier</h3>
-            <p class="hint">Of the policies that pay a residual, the share still paying. A carrier that pays none isn&rsquo;t here.</p>
-            <div class="chart-wrap"><canvas id="retPersistChart"></canvas></div>
-          </div>
-          <div class="card chart-card">
-            <h3>Money clawed back by carrier</h3>
-            <p class="hint">Chargebacks reverse commission you were already paid when a policy lapses.</p>
-            <div class="chart-wrap"><canvas id="retClawChart"></canvas></div>
-          </div>
-        </div>
-        <div class="card chart-card tablecard">
-          <h3>&#9888;&#65038; At-risk: Medicare Advantage in the rapid-disenrollment window</h3>
-          <p class="hint">Written within ~90 days &mdash; a disenrollment here reverses the entire initial commission shown.</p>
+        <div class="card chart-card tablecard" id="retRiskCard">
+          <h3>&#9888;&#65038; In their first 90 days</h3>
+          <p class="hint">Medicare Advantage clients who leave now take back the whole commission. Worth a short call: did the card come, are their doctors and drugs covered?</p>
           <table class="mcards" id="retRiskTable"></table>
         </div>
         <div class="card chart-card" id="annCard">
@@ -4671,16 +4660,33 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <div class="ann-fams" id="annFams"></div>
           <div class="tablecard"><table class="mcards" id="annTable"></table></div>
         </div>
-        <div class="card chart-card tablecard">
-          <h3>By carrier</h3>
-          <table class="mcards" id="retCarrierTable"></table>
+        <div class="grid2 lp-grid">
+          <div class="card chart-card" id="lpCohortCard">
+            <div class="lp-head"><h3>Still paying after 3, 6 and 12 months</h3>
+              <div class="seg" id="lpDim" role="group" aria-label="Group by"><button type="button" data-k="month" class="on" aria-pressed="true">Month written</button><button type="button" data-k="carrier" aria-pressed="false">Carrier</button><button type="button" data-k="line" aria-pressed="false">Line</button></div></div>
+            <p class="hint" id="lpCohortHint"></p>
+            <div class="tablecard"><table class="lp-co" id="lpCohort"></table></div>
+            <p class="lp-weak" id="lpWeak"></p>
+          </div>
+          <div class="lp-col">
+            <div class="card chart-card" id="lpWhyCard">
+              <h3>Why clients left</h3>
+              <p class="hint">The last 12 months, as the statements suggest it. Tap a reason to list its policies.</p>
+              <ul class="lp-why" id="lpWhy"></ul>
+              <h4 class="lp-sub-h">What lapses cost, by the year they were lost</h4>
+              <div class="tablecard"><table class="lp-years" id="lpYears"></table></div>
+            </div>
+            <div class="card chart-card" id="retHoldCard">
+              <div class="lp-head"><h3>Kept and lost</h3>
+                <div class="seg" id="rtDim" role="group" aria-label="Group by"><button type="button" data-k="carrier" class="on" aria-pressed="true">Carrier</button><button type="button" data-k="line" aria-pressed="false">Line</button></div></div>
+              <p class="hint">Of the policies that pay a renewal, the share still paying, and what was taken back.</p>
+              <div class="tablecard"><table class="mcards" id="retHoldTable"></table></div>
+            </div>
+          </div>
         </div>
         <div class="card chart-card tablecard">
-          <h3>By product family</h3>
-          <table class="mcards" id="retFamilyTable"></table>
-        </div>
-        <div class="card chart-card tablecard">
-          <h3>Biggest lapses &amp; chargebacks</h3>
+          <h3>Biggest losses</h3>
+          <p class="hint">Every policy that was charged back or stopped paying, the most taken back first.</p>
           <table class="mcards" id="retLapseTable"></table>
         </div>
       </section>
@@ -7070,11 +7076,12 @@ function fitText(){
   const by=e.offsetWidth/c.measureText(e.textContent).width, L=document.documentElement.classList; L.toggle('bl',by>=1.15); L.toggle('bt',by>=1.45);
 }
 // On a phone a table's rows are cards, seven to a screen or fewer: a long one shows its first six and the rest on a tap.
+// On a computer only Retention's three lists do it, ten rows each.
 // The tables with a "Show more" of their own (policies, clients, the downline, the contest) keep that one.
 function fewCards(t){
   const rows=t.tBodies[0]?[...t.tBodies[0].rows].filter(r=>!r.matches('.tot,.emptyrow')).length:0, phone=matchMedia('(max-width:640px)').matches;
   let b=t.nextElementSibling; if(b&&!b.matches('.few-more')) b=null;
-  const few=phone&&rows>9&&!t._all&&t.matches('.mcards')&&!/^(pol|cli|dlPol|convPol)Table$/.test(t.id); t.classList.toggle('few',few);
+  const cap=phone?9:/^(ann|retRisk|retLapse)Table$/.test(t.id)?13:Infinity, few=rows>cap&&!t._all&&t.matches('.mcards')&&!/^(pol|cli|dlPol|convPol)Table$/.test(t.id); t.classList.toggle('few',few);
   if(!few){ if(b) b.remove(); return; }
   if(!b){ b=document.createElement('button'); b.type='button'; b.className='btn tonal few-more'; t.after(b); b.addEventListener('click',()=>{ t._all=true; fewCards(t); }); }
   b.textContent=`Show all ${rows}`;
@@ -7768,16 +7775,16 @@ function renderDownline(){
     datasets:[{label:'Downline income',data:bc.map(c=>c.total),money:true,backgroundColor:COLORS.nb}]},
     options:baropts(false,true)});
 
-  const ag=(dl.agents||[]).slice(0,12);
-  charts.dlAgents=new Chart($('#dlAgentChart'),{type:'bar',data:{labels:ag.map(a=>a.name),
+  const ag=(dl.agents||[]).slice(0,12), agc=$('#dlAgentChart').closest('.card'); agc.hidden=ag.length<2;   // one agent's only bar says what the table under it says
+  if(ag.length>1) charts.dlAgents=new Chart($('#dlAgentChart'),{type:'bar',data:{labels:ag.map(a=>a.name),
     datasets:[{label:'Override income',data:ag.map(a=>a.total),money:true,backgroundColor:COLORS.resid}]},
     options:baropts(false,true)});
 
-  $('#dlAgentTable').innerHTML=thead(['Writing agent','Since',...yl.map(String),'Advances','Residual','Chargebacks','Total','Lines'])
+  $('#dlAgentTable').innerHTML=thead(['Writing agent','Since',...yl.map(String),'New business','Residual','Chargebacks','Total','Lines'])
     +'<tbody>'+(dl.agents||[]).map(a=>`<tr>
       <td class="mc-title mc-1">${esc(a.name)}</td><td class="mc-last" data-label="Since">${a.since?fmtDate(a.since):''}</td>
       ${yl.map(y=>`<td data-label="${y}">${fmt(a[String(y)]||0)}</td>`).join('')}
-      <td class="mc-3" data-label="Advances">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
+      <td class="mc-3" data-label="New business">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
       <td class="mc-r mc-2" data-label="Total"><b>${fmt(a.total)}</b></td><td class="mc-last" data-label="Lines">${a.count}</td></tr>`).join('')+'</tbody>';
 
   const coAgents=(dl.agents||[]).filter(a=>a.cw_count).sort((a,b)=>Math.abs(b.cw_total)-Math.abs(a.cw_total));
@@ -7792,7 +7799,7 @@ function renderDownline(){
   $('#dlPolTable').innerHTML=thead(['Date','Client','Carrier','Product','Type','Amount','Writing agents'])
     +'<tbody>'+(dl.policies||[]).slice(0,dlLimit).map(p=>`<tr>
       <td data-label="Date">${fmtDate(p.date)}</td><td class="mc-title mc-1">${titleize(p.client)||'&mdash;'}</td><td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
-      <td class="mc-wide" data-label="Product">${esc(p.product||'')}</td><td class="mc-r" data-label="Type">${esc(p.section)}</td>
+      <td class="mc-wide" data-label="Product">${esc(p.product||'')}</td><td class="mc-r" data-label="Type">${esc({advances:'new business',commission:'residual',chargebacks:'chargeback'}[p.section]||p.section)}</td>
       <td class="${cls(p.amount)} mc-r mc-2" data-label="Amount">${fmt(p.amount)}</td><td class="mc-full mc-last" data-label="Writing agents">${esc(p.agents)}</td></tr>`).join('')+'</tbody>';
   $('#dlMoreBar').innerHTML=moreBarHtml('dl',Math.min(dlLimit,(dl.policies||[]).length),(dl.policies||[]).length);
 }
@@ -9305,7 +9312,7 @@ const FU_KINDS={
 const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['review','Annual reviews'],['prospect','Prospects'],['save','Save calls'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
 const FU_SOMETIMES=['review','prospect','save'];
 const FU_MAX_STATE=1500;
-const FU_PAGE=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:50;   // on a phone ten to start with
+const FU_PAGE=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 let fuKind='all', fuShowAll=false, fuLimit=FU_PAGE, _fuUndo=null, _fuToastT=null, _fuSaveT=null, _cliBackView='clients', _fuClient=null;
 try{const k=localStorage.getItem('roost.fuKind'); if(k&&FU_KINDS[k])fuKind=k;}catch(e){}
 function fuAddDays(iso,d){ return new Date(Date.parse(iso+'T00:00:00Z')+d*864e5).toISOString().slice(0,10); }
@@ -12223,7 +12230,7 @@ const T6_HINT={now:'In their window, in the Medigap window, or opening within si
   closed:'Enrolled, not going ahead, or their first windows have closed.',all:'Everyone on your list, the most urgent first.'};
 const T6_PILL={window:'due',medigap:'due',soon:'todo',later:'skipped',working:'skipped',missed:'late',enrolled:'done',lost:'skipped'};
 const T6_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const T6_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
+const T6_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function t6Data(){ const t=isoToday(); return (DATA&&DATA.t65)||{today:t,month:t.slice(0,7),people:[],months:[],stages:{},plans:{},rels:{},phases:{},aep:{},call_days:30,
   totals:{people:0,open:0,window:0,medigap:0,soon:0,later:0,missed:0,enrolled:0,lost:0,due:0,enrolled_year:0,by_plan:{},signup_month:0},home:null}; }
 function t6Say(msg,bad){ const m=$('#t6Msg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
@@ -12479,7 +12486,7 @@ const RV_HINT={todo:'Not reviewed yet this season, and the reviews and call back
   all:'Every client with a Medicare plan in force, in the order to work through them.'};
 const RV_PILL={todo:'todo',tried:'todo',booked:'soon',callback:'soon',reviewed:'done',declined:'skipped'};
 const RV_FINAL=['kept','changed','added'];
-const RV_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
+const RV_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function rvData(){ const t=isoToday(); return (DATA&&DATA.reviews)||{today:t,season:{plan_year:Number(t.slice(0,4))+1,phase:'early',lede:'',target:null},clients:[],months:[],checks:[],outcomes:{},changes:{},script:'',
   totals:{clients:0,reviewed:0,declined:0,done:0,todo:0,booked:0,callback:0,tried:0,due_now:0,open:0,pct:0,residual:0,residual_open:0,by_outcome:{kept:0,changed:0,added:0,declined:0},week:0,per_week:null,days_left:null,target:null},home:null,followups:[]}; }
 function rvSay(msg,bad){ const m=$('#rvMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
@@ -12968,7 +12975,7 @@ const PQ_HINT={open:'Everyone you&rsquo;re still working on: next steps due firs
   lost:'Lost, newest first, with the reason. Move one back to an open stage if they come back.',
   all:'Every prospect you keep, open first.'};
 const PQ_PILL={new:'todo',contacted:'todo',appt:'soon',app:'soon',won:'done',lost:'skipped'};
-const PQ_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
+const PQ_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function pqData(){ const t=isoToday(); return (DATA&&DATA.prospects)||{today:t,people:[],by_source:[],months:[],by_t65:{},stages:{},sources:{},lost_reasons:{},lines:{},stale_days:14,
   totals:{people:0,open:0,new:0,contacted:0,appt:0,app:0,won:0,lost:0,due:0,stale:0,upcoming:0,won_year:0,lost_year:0,added_year:0,rate:null,avg_days:null,rate_year:null,avg_days_year:null,waiting:0,linked:0,check:0,credit:0},
   followups:[],home:null}; }
@@ -14332,7 +14339,6 @@ function exportSeasonCallsCsv(){
 })();
 
 // ================= RETENTION & CHARGEBACKS =================
-function pctColor(v){return chartTone(v>=.7?'#2e7d5b':v>=.5?'#c0872f':'#b3261e');}
 // ---- Policy anniversaries (call list). DATA.retention.anniversaries comes from aggregate.js
 // (buildAnniversaries), up to 150 days past the latest statement; the card shows the next 30/60/90 days from today.
 let ANN_DAYS=60;
@@ -14353,6 +14359,7 @@ function annStale(A,today){
 }
 function ordinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
 function annWhen(d){ return d===0?'today':d===1?'tomorrow':d===-1?'yesterday':d<0?`${-d} days ago`:`in ${d} days`; }
+function annCli(name){ return `<a href="#" class="ann-cli" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
 function renderAnniversaries(){
   const card=$('#annCard'); if(!card) return;
   const A=DATA&&DATA.retention&&DATA.retention.anniversaries;
@@ -14373,7 +14380,7 @@ function renderAnniversaries(){
   $('#annTable').innerHTML=rows.length
     ? '<thead><tr><th>When</th><th>Client</th><th>Policy</th><th class="num">Residual, last 12 mo</th><th>Talk about</th></tr></thead>'
       +'<tbody>'+rows.map(r=>`<tr${r.days_away<0?' class="ann-past"':''}><td class="when mc-r mc-2">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
-        +`<td class="who mc-title mc-1">${known.has(r.client)?`<a href="#" class="ann-cli" data-client="${esc(encodeURIComponent(r.client))}">${titleize(r.client)}</a>`:titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
+        +`<td class="who mc-title mc-1">${known.has(r.client)?annCli(r.client):titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
         +`<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(r.carrier)}">${esc(r.carrier)}</span><small>${esc(r.product||'')}</small></td>`
         +`<td class="num mc-r" data-label="Residual, 12 mo">${r.residual_12m?fmt(r.residual_12m):'&mdash;'}</td>`
         +`<td class="topic mc-full" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
@@ -14388,57 +14395,63 @@ function exportAnnCsv(){
 (function wireAnniversaries(){
   const seg=document.getElementById('annDays'); if(!seg) return;
   segPick('#annDays','d',v=>{ ANN_DAYS=Number(v)||60; renderAnniversaries(); });
-  document.getElementById('annTable').addEventListener('click',e=>{
+  document.getElementById('view-retention').addEventListener('click',e=>{
     const a=e.target.closest('a.ann-cli'); if(!a) return;
-    e.preventDefault(); gotoView('clients'); openClient(decodeURIComponent(a.dataset.client));
+    e.preventDefault(); openClient(decodeURIComponent(a.dataset.client),null,'retention');
   });
 })();
 function renderRetention(){
-  ['retPersist','retClaw'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});
   const R=DATA.retention||{totals:{},by_carrier:[],by_family:[],at_risk:[],lapses:[]};
   const t=R.totals||{}, pctP=v=>v==null?'—':Math.round(v*100)+'%';
   const kp=[
-    {l:'Persistency',v:pctP(t.persistency),s:`${t.active||0} active of ${(t.active||0)+(t.lapsed||0)} residual-eligible`,gold:true},
+    {l:'Persistency',v:pctP(t.persistency),s:`${t.active||0} of ${(t.active||0)+(t.lapsed||0)} policies still pay a renewal`,gold:true},
     {l:'Lapsed policies',v:String(t.lapsed||0),s:`${t.cb_policies||0} took a chargeback`},
     {l:'Clawed back',v:fmt0(t.clawback||0),s:'commission reversed by lapses'},
-    {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} MA in disenroll window`}
+    {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} client${t.at_risk_count===1?'':'s'} in their first 90 days`}
   ];
   $('#retKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  const pctOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
-    tooltip:{callbacks:{label:c=>c.parsed.y+'%'}}},
-    scales:{x:{grid:{display:false},ticks:{maxRotation:50,minRotation:0}},
-      y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:GRID}}}};
-  const bc=(R.by_carrier||[]).filter(c=>c.persistency!=null).sort((a,b)=>b.persistency-a.persistency).slice(0,12);
-  charts.retPersist=new Chart($('#retPersistChart'),{type:'bar',data:{labels:bc.map(c=>c.key),
-    datasets:[{label:'Persistency',data:bc.map(c=>Math.round(c.persistency*100)),backgroundColor:bc.map(c=>pctColor(c.persistency))}]},options:pctOpts});
-  const cbc=(R.by_carrier||[]).filter(c=>c.chargebacks<0).sort((a,b)=>a.chargebacks-b.chargebacks).slice(0,12);
-  charts.retClaw=new Chart($('#retClawChart'),{type:'bar',data:{labels:cbc.map(c=>c.key),
-    datasets:[{label:'Clawed back',data:cbc.map(c=>c.chargebacks),backgroundColor:COLORS.cbk}]},options:baropts(false,true)});
-
   renderAnniversaries();
   renderLapses();
-  $('#retRiskTable').innerHTML=(R.at_risk&&R.at_risk.length)
-    ? thead(['Client','Carrier','Product','At risk','Written','Days ago'])
-      +'<tbody>'+R.at_risk.map(x=>`<tr><td class="mc-title mc-1">${titleize(x.client)}</td><td class="mc-wide" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
-        <td class="mc-wide mc-last" data-label="Product">${esc(x.product||'')}</td><td class="neg mc-r mc-2" data-label="At risk">${fmt(x.at_risk)}</td><td class="mc-r" data-label="Written">${fmtDate(x.written)}</td><td class="mc-r mc-last" data-label="Days ago">${x.days_ago}</td></tr>`).join('')+'</tbody>'
-    : '<tbody><tr><td class="hint">No Medicare Advantage policies currently inside the rapid-disenrollment window.</td></tr></tbody>';
-
-  // by carrier / by product family: name and net, then persistency and the counts (phone cards: app.css)
-  const retRow=c=>`<tr><td class="mc-title mc-1">${esc(c.key)}</td><td class="mc-c" data-label="Policies">${c.policies}</td><td class="mc-r" data-label="Active">${c.active}</td><td data-label="Lapsed">${c.lapsed}</td>
-      <td class="mc-3" data-label="Persistency">${(c.active+c.lapsed)?pctP(c.persistency):'—'}</td><td class="neg mc-c" data-label="Chargebacks">${fmt(c.chargebacks)}</td><td class="mc-r mc-2" data-label="Net"><b>${fmt(c.net)}</b></td></tr>`;
-  const carRows=(R.by_carrier||[]);
-  $('#retCarrierTable').innerHTML=thead(['Carrier','Policies','Active','Lapsed','Persistency','Chargebacks','Net'])
-    +'<tbody>'+carRows.map(retRow).join('')+'</tbody>';
-  $('#retFamilyTable').innerHTML=thead(['Product family','Policies','Active','Lapsed','Persistency','Chargebacks','Net'])
-    +'<tbody>'+(R.by_family||[]).map(retRow).join('')+'</tbody>';
-  $('#retLapseTable').innerHTML=(R.lapses&&R.lapses.length)
-    ? thead(['Client','Carrier','Product','Family','Chargebacks','Net so far','Last residual'])
-      +'<tbody>'+R.lapses.map(x=>`<tr><td class="mc-title mc-1">${titleize(x.client)}</td><td class="mc-wide mc-3" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
-        <td class="mc-full mc-last" data-label="Product">${esc(x.product||'')}</td><td class="mc-wide" data-label="Family">${esc(x.family)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(x.chargebacks)}</td>
-        <td class="${cls(x.net)} mc-r mc-2" data-label="Net so far">${fmt(x.net)}</td><td class="mc-r" data-label="Last residual">${fmtDate(x.last_residual)||'&mdash;'}</td></tr>`).join('')+'</tbody>'
-    : '<tbody><tr><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
+  renderRetTables();
 }
+
+// ================= RETENTION TABLES =================
+// Who is in the first 90 days, what each carrier and line kept, and the biggest losses. The same in Roost and HiStak
+// (test/retentiontables.test.js). annCli(name) is a client's link, as each app writes one.
+let RT_DIM='carrier';
+function rtHead(words,nums){ return '<thead><tr>'+words.map(w=>`<th>${w}</th>`).concat(nums.map(w=>`<th class="num">${w}</th>`)).join('')+'</tr></thead>'; }
+function rtDay(iso,n){ return new Date(Date.parse(iso+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
+function rtPolicy(x){ return `<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span><small>${esc(x.product||'')}</small></td>`; }
+// The day the whole commission is no longer at risk: 90 days after it was paid.
+function rtRisk(R){
+  const A=R.at_risk||[], left=x=>90-x.days_ago;
+  if(!A.length) return '<tbody><tr class="emptyrow"><td class="hint">No Medicare Advantage client is in the first 90 days right now.</td></tr></tbody>';
+  return rtHead(['Client','Policy','Safe after'],['At risk'])+'<tbody>'+A.map(x=>`<tr><td class="who mc-title mc-1">${annCli(x.client)}<small>written ${fmtDate(x.written)}</small></td>${rtPolicy(x)}`
+    +`<td class="when mc-r" data-label="Safe after">${fmtDate(rtDay(x.written,90))}<small>${left(x)>0?`${left(x)} day${left(x)===1?'':'s'} left`:'today'}</small></td><td class="num neg mc-r mc-2" data-label="At risk">${fmt(x.at_risk)}</td></tr>`).join('')+'</tbody>';
+}
+function rtHold(R,dim){
+  const G=(dim==='line'?R.by_family:R.by_carrier)||[];
+  if(!G.length) return '<tbody><tr class="emptyrow"><td class="hint">No policies on your statements yet.</td></tr></tbody>';
+  const kept=g=>g.persistency==null?'<small>pays no renewals</small>'
+    :`<svg class="lp-bar rt-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="8" class="lp-bar-bg"></rect><rect x="0" y="0" width="${(g.persistency*100).toFixed(0)}" height="8" class="rt-${g.persistency>=.9?'hi':g.persistency>=.7?'mid':'lo'}"></rect></svg><b>${Math.round(g.persistency*100)}%</b> <small>${g.active} of ${g.active+g.lapsed}</small>`;
+  return rtHead([dim==='line'?'Line':'Carrier','Still paying'],['Lapsed','Clawed back','Net'])+'<tbody>'+G.map(g=>`<tr><td class="who mc-title mc-1" title="${esc(g.key)}">${esc(g.key)}<small>${g.policies.toLocaleString()} polic${g.policies===1?'y':'ies'}</small></td>`
+    +`<td class="rt-kept" data-label="Still paying">${kept(g)}</td><td class="num mc-c" data-label="Lapsed">${g.lapsed||'&ndash;'}</td><td class="num mc-r${g.chargebacks<0?' neg':''}" data-label="Clawed back">${g.chargebacks?fmt0(g.chargebacks):'&ndash;'}</td><td class="num mc-r mc-2" data-label="Net"><b>${fmt0(g.net)}</b></td></tr>`).join('')+'</tbody>';
+}
+function rtLost(R){
+  const L=R.lapses||[], said=x=>x.loss_type==='rewrite'?'Replaced by a new policy':x.loss_type==='lapse'?'Residual stopped':'Charged back';
+  if(!L.length) return '<tbody><tr class="emptyrow"><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
+  return rtHead(['Client','Policy','What happened'],['Clawed back','Net so far'])+'<tbody>'+L.map(x=>`<tr><td class="who mc-title mc-1">${annCli(x.client)}<small>${esc(x.family)}</small></td>${rtPolicy(x)}`
+    +`<td class="when mc-wide" data-label="What happened">${said(x)}<small>${x.last_residual?`last paid ${fmtDate(x.last_residual)}`:'never paid a renewal'}</small></td><td class="num mc-r${x.chargebacks<0?' neg':''}" data-label="Clawed back">${x.chargebacks?fmt(x.chargebacks):'&ndash;'}</td>`
+    +`<td class="num ${cls(x.net)} mc-r mc-2" data-label="Net so far">${fmt(x.net)}</td></tr>`).join('')+'</tbody>';
+}
+function renderRetTables(){
+  const R=(DATA&&DATA.retention)||{}; if(!$('#retRiskTable')) return;
+  $('#retRiskTable').innerHTML=rtRisk(R); $('#retHoldTable').innerHTML=rtHold(R,RT_DIM); $('#retLapseTable').innerHTML=rtLost(R);
+  document.querySelectorAll('#rtDim button').forEach(b=>{ const on=b.dataset.k===RT_DIM; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('#rtDim button'); if(b){ RT_DIM=b.dataset.k; renderRetTables(); } });
+// ================= RETENTION TABLES end =================
 
 // ================= LEADS =================
 // Prospects › "From a message or a list": what's pasted, a file (CSV or text), a photo of a card or what was shared to the
@@ -14551,7 +14564,7 @@ const AP_HINT={chase:'Applications with no commission by the day it was due (as 
   waiting:'Written and not paid yet, and not due yet: the soonest due first. Each is due 45 days after it takes effect.',
   paid:'Matched to a policy on your statements, with what it paid and when. A charged-back one is here too.',
   all:'Every application you&rsquo;ve logged, the newest written first.'};
-const AP_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
+const AP_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 const AP_RANK={late:0,short:1,cb:2,waiting:3,paid:4,out:5};
 function apData(){ const t=isoToday(); return (DATA&&DATA.apps)||{today:t,as_of:null,lines:{},outs:{},status_labels:{},clients:[],carriers:[],typical:{carrier:{},line:{}},items:[],months:[],
   totals:{apps:0,live:0,paid:0,paid_full:0,short:0,cb:0,waiting:0,late:0,out:0,chase:0,expected:0,paid_amt:0,gap:0,late_amt:0,short_amt:0,next_due:null,waiting_amt:0},home:null}; }
@@ -14886,7 +14899,7 @@ const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, th
   win:'Some states let a client change their Med Supp around their birthday each year with no health questions. Another agent can call them then too, so check their price first. &ldquo;Same letter&rdquo; is the same plan with another insurer; &ldquo;same or less&rdquo; is any plan with the same or fewer benefits. The state comes from the area code of their phone number; rules as of December 2026, so check with the state before you quote.',
   quiet:'Clients you haven&rsquo;t been in touch with for more than a year, the most residual first: no touch logged, no annual review that reached them, no new policy. A short check-in call keeps them yours.',
   all:'Every client with a policy in force: their birthday, how long they&rsquo;ve been with you and when you were last in touch.'};
-const TC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
+const TC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 const TC_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const TC_HOW={card:'card',call:'call',text:'text',email:'email',visit:'visit',review:'annual review',sale:'new policy'};
 const TC_VIA_OPTS=[['card','Card sent'],['call','Called'],['text','Texted'],['email','Emailed'],['visit','Visited']];
@@ -15793,7 +15806,7 @@ const LP_HINT={work:'The policies clients left in the last year that nobody has 
   done:'Policies you saved and clients you know are gone, with why, newest first.',
   all:'Every policy lost in the last year, and any older one you logged.'};
 const LP_PILL={open:'todo',wait:'soon',call:'soon',tried:'soon',wrote:'soon',saved:'done',gone:'skipped'};
-const LP_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:30;   // on a phone ten to start with
+const LP_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function lpData(){ const t=isoToday(); return (DATA&&DATA.lapses)||{today:t,as_of:t,reasons:{},gone_reasons:{},outcomes:{},status_labels:{},lapses:[],by_reason:[],by_year:[],moved:0,
   cohorts:{marks:[3,6,12],all:{written:0,lost:0,marks:[]},by_month:[],by_carrier:[],by_line:[],weak_carrier:null,weak_line:null},
   totals:{lost:0,residual_year:0,clawed:0,open:0,due_now:0,call:0,tried:0,saved:0,gone:0,saved_residual:0,moved:0,persist_12:null,persist_12_n:0,persist_3:null},followups:[]}; }
@@ -15859,8 +15872,10 @@ function lpYears(D){
   return '<thead><tr><th>Year</th><th class="num">Policies</th><th class="num">Residual a year</th><th class="num">Clawed back</th><th class="num">Cost</th></tr></thead><tbody>'
     +Y.map(y=>`<tr><td>${y.year}</td><td class="num">${y.policies}</td><td class="num">${fmt0(y.residual_year)}</td><td class="num">${fmt0(y.clawed)}</td><td class="num"><b>${fmt0(y.total)}</b></td></tr>`).join('')+'</tbody>';
 }
+// Months written too lately for a figure say nothing yet, unless somebody left already: they're a line under the heading.
+function lpOldEnough(M){ const R=M.filter(g=>g.lost||(g.marks||[]).some(m=>m&&m.pct!=null)); return R.length?R:M; }
 function lpCohort(D){
-  const C=D.cohorts||{}, rows=_lpDim==='carrier'?(C.by_carrier||[]):_lpDim==='line'?(C.by_line||[]):(C.by_month||[]);
+  const C=D.cohorts||{}, rows=_lpDim==='carrier'?(C.by_carrier||[]):_lpDim==='line'?(C.by_line||[]):lpOldEnough(C.by_month||[]);
   const first=_lpDim==='carrier'?'Carrier':_lpDim==='line'?'Line of business':'Written in';
   if(!rows.length) return `<tbody><tr><td class="hint">${_lpDim==='month'?'No policies written in the last 18 months yet.':'No policies on your statements yet.'}</td></tr></tbody>`;
   const row=(g,cls)=>`<tr${cls?` class="${cls}"`:''}><td class="lp-k">${esc(g.label)}</td><td class="num">${g.written}</td>${(g.marks||[]).map(lpCell).join('')}<td class="num${g.lost?' lp-lost':''}">${g.lost?g.lost:'&ndash;'}</td></tr>`;
@@ -15893,8 +15908,9 @@ function renderLapses(){
   $('#lpWhy').innerHTML=lpWhy(D);
   $('#lpYears').innerHTML=lpYears(D);
   $('#lpCohort').innerHTML=lpCohort(D);
+  const old=lpOldEnough(C.by_month||[]), young=(C.by_month||[]).filter(g=>!old.includes(g)&&g.written);
   $('#lpCohortHint').textContent=_lpDim==='month'
-    ? 'Of the policies written each month (the last 18), the share still paying 3, 6 and 12 months later. A dash: not that old yet. A client who moved to a new plan with you counts as kept.'
+    ? 'Of the policies written each month (the last 18), the share still paying 3, 6 and 12 months later. A dash: not that old yet. A client who moved to a new plan with you counts as kept.'+(young.length?` ${chkPlural(young.reduce((n,g)=>n+g.written,0),'policy','policies')} written since ${young[young.length-1].label} ${young.length===1&&young[0].written===1?'is':'are'} too new for a figure.`:'')
     : `Of the policies ${_lpDim==='carrier'?'with each carrier':'in each line'}, the share still paying 3, 6 and 12 months after it was written (only the ones that old).`;
   const wk=[C.weak_carrier,C.weak_line].filter(Boolean);
   $('#lpWeak').innerHTML=wk.length?'Holds worst: '+wk.map(w=>`<b>${esc(w.key)}</b>, ${w.pct}% still paying at ${w.months} months (of ${w.n})`).join('; ')+'.':'';
@@ -16028,7 +16044,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // ---- table paging: show a page at a time instead of silently truncating ----
 // rows a long table starts with: on a phone each row is a card, so 300 of them would be some 70 screens of scrolling, and 30 are about seven
 const TABLE_PAGE=window.matchMedia&&window.matchMedia('(max-width:640px)').matches?30:300;
-let polLimit=TABLE_PAGE, cliLimit=TABLE_PAGE, dlLimit=TABLE_PAGE===30?10:TABLE_PAGE, convLimit=dlLimit;   // these two stand under a page of other things: ten cards to start with
+let polLimit=TABLE_PAGE, cliLimit=TABLE_PAGE, dlLimit=TABLE_PAGE===30?10:25, convLimit=dlLimit;   // these two stand under a page of other things: ten cards, or 25 rows, to start with
 function moreBarHtml(which, shown, total){
   if(total<=shown) return total>TABLE_PAGE?`<span class="hint">Showing all ${total.toLocaleString()}</span>`:'';
   return `<span class="hint">Showing ${shown.toLocaleString()} of ${total.toLocaleString()}</span>`
@@ -18227,7 +18243,7 @@ document.addEventListener('keydown',e=>{
 // mode works the same list. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or
 // styles, no names in links.
 let NC=null, _ncBusy=false, _ncQ='', _ncAll=false, _ncShow='call', _ncClient=null;
-const NC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
+const NC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function ncData(){ return (DATA&&DATA.newclients)||{today:isoToday(),steps:{},outs:{},people:[],ended:[],agenda:[],home:null,totals:{people:0,started:0,starting:0,call:0,help:0,late:0,tried:0,no_phone:0,risk:0,reached:0,aside:0,past:0,stayed:0,left:0,per_day:0,pace_calls:0,until:null}}; }
 function ncPerson(id){ return ncData().people.find(r=>r.id===id)||null; }
 function ncDots(r){ return `<span class="nc-dots" aria-hidden="true">${r.steps.map(s=>`<i class="d-${r.status==='help'&&s.key===r.step?'help':esc(s.st)}"></i>`).join('')}</span>`; }
@@ -18416,7 +18432,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // Text, one tap for how it went, their labels. Call mode works the same list. This block is the same in Roost and HiStak
 // (the parity golden holds it): no inline handlers or styles, no names in links.
 let LS=null, LSE=null, LSG=null, _lsId=null, _lsShow='call', _lsQ='', _lsAll=false, _lsBusy=false, _lsClient=null, _lsNo=null;
-const LS_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
+const LS_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function lsData(){ return (DATA&&DATA.lists)||{today:isoToday(),people:[],lists:[],labels:[],agenda:[],starters:[],carriers:[],no_call:[]}; }
 function lsList(id){ return lsData().lists.find(l=>l.id===id)||null; }
 function lsPerson(id){ return lsData().people.find(p=>p.id===id)||null; }

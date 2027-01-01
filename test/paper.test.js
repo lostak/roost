@@ -56,7 +56,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
         if (r.dark) bad.dark.push(v); words += r.words; charts += r.charts;
         await paper(o, false); const left = await p.evaluate(() => document.querySelectorAll('.pap-wrap,.pap-grow,.pap-whole,[data-pap]').length + (document.body.classList.contains('dark') ? 1e6 : 0)); if (left !== (width === 1280 ? 1e6 : 0)) bad.left.push(v);
       }
-      ok(views.length > 40 && words > 5000 && charts > 30, `${at}: every page was printed (${views.length} pages, ${words} pieces of text, ${charts} charts)`);
+      ok(views.length > 40 && words > 5000 && charts > 25, `${at}: every page was printed (${views.length} pages, ${words} pieces of text, ${charts} charts)`);
       eq(bad.soon, [], `${at}: a page printed the moment it opens has its charts`); eq(bad.off, [], `${at}: nothing runs off the paper`); eq(bad.cut, [], `${at}: no line is cut short`); eq(bad.blank, [], `${at}: every chart is drawn, in its own shape`);
       eq(bad.tint, [], `${at}: charts are in the light theme's colors`); eq(bad.dark, [], `${at}: paper is light`); eq(bad.lead, [], `${at}: the line under the title doesn't start with a dot`);
       eq(bad.left, [], `${at}: the screen is as it was afterwards`);

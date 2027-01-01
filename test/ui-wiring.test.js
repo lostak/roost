@@ -1582,7 +1582,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const v = html.slice(html.indexOf('<!-- LAPSES (lapses.js'), html.indexOf('<div class="grid2">', html.indexOf('id="lpWhyCard"')));
+  const v = html.slice(html.indexOf('<!-- LAPSES (lapses.js'), html.indexOf('id="annCard"')) + html.slice(html.indexOf('id="lpCohortCard"'), html.indexOf('<!-- READY TO SELL'));
   ok(['lpListCard', 'lpListTitle', 'lpShow', 'lpPrintBtn', 'lpCsvBtn', 'lpSum', 'lpListHint', 'lpFormCard', 'lpFormTitle', 'lpFormSub', 'lpForm', 'lpOutcome', 'lpDate', 'lpOnF', 'lpOn', 'lpReasonF', 'lpReason', 'lpNoteIn', 'lpMsg',
     'lpHistH', 'lpHist', 'lpList', 'lpMoreBar', 'lpCohortCard', 'lpDim', 'lpCohortHint', 'lpCohort', 'lpWeak', 'lpWhyCard', 'lpWhy', 'lpYears'].every(id => v.includes(`id="${id}"`)), 'Retention has the lapses, the form, the cohort table and why clients left');
   ok(/<h2 class="section">Retention &amp; chargebacks<\/h2>\n\s*<div class="mon-print-head" aria-hidden="true"><b>Retention: lapses and persistency<\/b><span id="lpPrintSub"><\/span><\/div>/.test(html), 'a printed Retention page says what it is');
