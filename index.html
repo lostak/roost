@@ -3374,11 +3374,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 @media print{.pi-more{display:none}}
 /* a long note on a phone: its first lines and More (noteFold) */
 .note-more{margin-left:6px}
-.note-cut{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;padding-right:46px}
+.note-cut{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .note-cut.note-one{-webkit-line-clamp:1;line-clamp:1}
 .note-cut>.note-more{position:absolute;right:0;bottom:0;margin:0;padding:0;line-height:inherit}
 .note-cut{cursor:pointer}
-@media print{.note-cut,.note-cut.note-one{display:block;overflow:visible;padding-right:0} .note-more{display:none}}
+@media print{.note-cut,.note-cut.note-one{display:block;overflow:visible;padding-right:0!important} .note-more{display:none}}
 .mon-head+.pi.pi.pi,.mon-print-head+.pi.pi.pi{margin-top:8px}
 .w-slim{display:none}
 @media (max-width:640px){
@@ -3560,8 +3560,11 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   :is(.rv-main,.t6-main,.pq-main,.ap-main,.tc-main){grid-column:1/-1;grid-row:2}
   :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts){grid-column:1/-1;grid-row:3}
   :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts)>.btn{flex:1 1 auto;min-width:0;text-align:center;justify-content:center}
-  :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts)>select{order:3;flex:1 1 45%;min-width:0;width:auto}
+  :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts)>select{order:3;flex:1 1 45%;min-width:0;max-width:none;width:auto}
 }
+@media(max-width:640px){.view table.few > tbody > tr:nth-child(n+7):not(.tot){display:none}}
+.few-more{display:block;margin:10px auto 4px}
+@media print{.view table.few > tbody > tr:nth-child(n+7):not(.tot){display:revert} .few-more{display:none}}
 /* phone cards: each table's cards as tall as the tallest, after the cuts */
 @media(max-width:640px){
   .view table.mcards > tbody,.view table.chk-t > tbody{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
@@ -7062,6 +7065,17 @@ function fitText(){
   const c=document.createElement('canvas').getContext('2d'); c.font='20px monospace';
   const by=e.offsetWidth/c.measureText(e.textContent).width, L=document.documentElement.classList; L.toggle('bl',by>=1.15); L.toggle('bt',by>=1.45);
 }
+// On a phone a table's rows are cards, seven to a screen or fewer: a long one shows its first six and the rest on a tap.
+// The tables with a "Show more" of their own (policies, clients, the downline, the contest) keep that one.
+function fewCards(t){
+  const rows=t.tBodies[0]?[...t.tBodies[0].rows].filter(r=>!r.matches('.tot,.emptyrow')).length:0, phone=matchMedia('(max-width:640px)').matches;
+  let b=t.nextElementSibling; if(b&&!b.matches('.few-more')) b=null;
+  const few=phone&&rows>9&&!t._all&&t.matches('.mcards')&&!/^(pol|cli|dlPol|convPol)Table$/.test(t.id); t.classList.toggle('few',few);
+  if(!few){ if(b) b.remove(); return; }
+  if(!b){ b=document.createElement('button'); b.type='button'; b.className='btn tonal few-more'; t.after(b); b.addEventListener('click',()=>{ t._all=true; fewCards(t); }); }
+  b.textContent=`Show all ${rows}`;
+  if(!t._few){ t._few=new MutationObserver(()=>fewCards(t)); t._few.observe(t,{childList:true}); }   // the page drew it anew
+}
 function fitTiles(v){
   if(v._tileW!==innerWidth){ v._tileW=innerWidth; v.querySelectorAll('[data-fz]').forEach(e=>{ e.style.fontSize=e.style.whiteSpace=''; delete e.dataset.fz; }); }
   const wide=e=>e.offsetWidth>0&&e.scrollWidth>e.clientWidth+1;
@@ -7076,7 +7090,7 @@ function fitTiles(v){
 }
 if(window.ResizeObserver){
   const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return; fitText();
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); } fitTiles(v); noteFold(v); });
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); fewCards(t); } fitTiles(v); noteFold(v); });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }
@@ -9295,7 +9309,8 @@ const FU_KINDS={
 const FU_FILTERS=[['all','All'],['ma_window','90-day window'],['review','Annual reviews'],['prospect','Prospects'],['save','Save calls'],['chargeback','Chargebacks'],['lapse','Residual stopped'],['cross_sell','Cross-sell']];
 const FU_SOMETIMES=['review','prospect','save'];
 const FU_MAX_STATE=1500;
-let fuKind='all', fuShowAll=false, fuLimit=50, _fuUndo=null, _fuToastT=null, _fuSaveT=null, _cliBackView='clients', _fuClient=null;
+const FU_PAGE=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:50;   // on a phone ten to start with
+let fuKind='all', fuShowAll=false, fuLimit=FU_PAGE, _fuUndo=null, _fuToastT=null, _fuSaveT=null, _cliBackView='clients', _fuClient=null;
 try{const k=localStorage.getItem('roost.fuKind'); if(k&&FU_KINDS[k])fuKind=k;}catch(e){}
 function fuAddDays(iso,d){ return new Date(Date.parse(iso+'T00:00:00Z')+d*864e5).toISOString().slice(0,10); }
 // Mirrors followups.statusOf: done, snoozed (until a date), or open.
@@ -9440,8 +9455,8 @@ function renderClientFollowups(name){
   card.innerHTML=rows.map(it=>fuItemHtml(it,true)).join('');
   wrap.style.display=rows.length?'':'none';
 }
-function fuFilter(k){ fuKind=(FU_KINDS[k]||k==='all')?k:'all'; fuLimit=50; try{localStorage.setItem('roost.fuKind',fuKind);}catch(e){} renderFollowups(); }
-function fuToggleDone(){ const sd=$('#fuShowDone'); fuShowAll=!!(sd&&sd.checked); fuLimit=50; renderFollowups(); }
+function fuFilter(k){ fuKind=(FU_KINDS[k]||k==='all')?k:'all'; fuLimit=FU_PAGE; try{localStorage.setItem('roost.fuKind',fuKind);}catch(e){} renderFollowups(); }
+function fuToggleDone(){ const sd=$('#fuShowDone'); fuShowAll=!!(sd&&sd.checked); fuLimit=FU_PAGE; renderFollowups(); }
 function fuMore(){ fuLimit+=50; renderFollowups(); }
 function fuOpenClient(id){ const it=fuItems().find(x=>x.id===id); if(it) openClient(it.client,null,'followups'); }
 function cliGoBack(){ gotoView(CLI_BACK[_cliBackView]?_cliBackView:'clients'); }
@@ -12212,7 +12227,7 @@ const T6_HINT={now:'In their window, in the Medigap window, or opening within si
   closed:'Enrolled, not going ahead, or their first windows have closed.',all:'Everyone on your list, the most urgent first.'};
 const T6_PILL={window:'due',medigap:'due',soon:'todo',later:'skipped',working:'skipped',missed:'late',enrolled:'done',lost:'skipped'};
 const T6_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const T6_MAX=40;
+const T6_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
 function t6Data(){ const t=isoToday(); return (DATA&&DATA.t65)||{today:t,month:t.slice(0,7),people:[],months:[],stages:{},plans:{},rels:{},phases:{},aep:{},call_days:30,
   totals:{people:0,open:0,window:0,medigap:0,soon:0,later:0,missed:0,enrolled:0,lost:0,due:0,enrolled_year:0,by_plan:{},signup_month:0},home:null}; }
 function t6Say(msg,bad){ const m=$('#t6Msg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
@@ -12468,7 +12483,7 @@ const RV_HINT={todo:'Not reviewed yet this season, and the reviews and call back
   all:'Every client with a Medicare plan in force, in the order to work through them.'};
 const RV_PILL={todo:'todo',tried:'todo',booked:'soon',callback:'soon',reviewed:'done',declined:'skipped'};
 const RV_FINAL=['kept','changed','added'];
-const RV_MAX=40;
+const RV_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
 function rvData(){ const t=isoToday(); return (DATA&&DATA.reviews)||{today:t,season:{plan_year:Number(t.slice(0,4))+1,phase:'early',lede:'',target:null},clients:[],months:[],checks:[],outcomes:{},changes:{},script:'',
   totals:{clients:0,reviewed:0,declined:0,done:0,todo:0,booked:0,callback:0,tried:0,due_now:0,open:0,pct:0,residual:0,residual_open:0,by_outcome:{kept:0,changed:0,added:0,declined:0},week:0,per_week:null,days_left:null,target:null},home:null,followups:[]}; }
 function rvSay(msg,bad){ const m=$('#rvMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
@@ -12957,7 +12972,7 @@ const PQ_HINT={open:'Everyone you&rsquo;re still working on: next steps due firs
   lost:'Lost, newest first, with the reason. Move one back to an open stage if they come back.',
   all:'Every prospect you keep, open first.'};
 const PQ_PILL={new:'todo',contacted:'todo',appt:'soon',app:'soon',won:'done',lost:'skipped'};
-const PQ_MAX=40;
+const PQ_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
 function pqData(){ const t=isoToday(); return (DATA&&DATA.prospects)||{today:t,people:[],by_source:[],months:[],by_t65:{},stages:{},sources:{},lost_reasons:{},lines:{},stale_days:14,
   totals:{people:0,open:0,new:0,contacted:0,appt:0,app:0,won:0,lost:0,due:0,stale:0,upcoming:0,won_year:0,lost_year:0,added_year:0,rate:null,avg_days:null,rate_year:null,avg_days_year:null,waiting:0,linked:0,check:0,credit:0},
   followups:[],home:null}; }
@@ -14540,7 +14555,7 @@ const AP_HINT={chase:'Applications with no commission by the day it was due (as 
   waiting:'Written and not paid yet, and not due yet: the soonest due first. Each is due 45 days after it takes effect.',
   paid:'Matched to a policy on your statements, with what it paid and when. A charged-back one is here too.',
   all:'Every application you&rsquo;ve logged, the newest written first.'};
-const AP_MAX=40;
+const AP_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
 const AP_RANK={late:0,short:1,cb:2,waiting:3,paid:4,out:5};
 function apData(){ const t=isoToday(); return (DATA&&DATA.apps)||{today:t,as_of:null,lines:{},outs:{},status_labels:{},clients:[],carriers:[],typical:{carrier:{},line:{}},items:[],months:[],
   totals:{apps:0,live:0,paid:0,paid_full:0,short:0,cb:0,waiting:0,late:0,out:0,chase:0,expected:0,paid_amt:0,gap:0,late_amt:0,short_amt:0,next_due:null,waiting_amt:0},home:null}; }
@@ -14875,7 +14890,7 @@ const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, th
   win:'Some states let a client change their Med Supp around their birthday each year with no health questions. Another agent can call them then too, so check their price first. &ldquo;Same letter&rdquo; is the same plan with another insurer; &ldquo;same or less&rdquo; is any plan with the same or fewer benefits. The state comes from the area code of their phone number; rules as of December 2026, so check with the state before you quote.',
   quiet:'Clients you haven&rsquo;t been in touch with for more than a year, the most residual first: no touch logged, no annual review that reached them, no new policy. A short check-in call keeps them yours.',
   all:'Every client with a policy in force: their birthday, how long they&rsquo;ve been with you and when you were last in touch.'};
-const TC_MAX=40;
+const TC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
 const TC_MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const TC_HOW={card:'card',call:'call',text:'text',email:'email',visit:'visit',review:'annual review',sale:'new policy'};
 const TC_VIA_OPTS=[['card','Card sent'],['call','Called'],['text','Texted'],['email','Emailed'],['visit','Visited']];
@@ -15782,7 +15797,7 @@ const LP_HINT={work:'The policies clients left in the last year that nobody has 
   done:'Policies you saved and clients you know are gone, with why, newest first.',
   all:'Every policy lost in the last year, and any older one you logged.'};
 const LP_PILL={open:'todo',wait:'soon',call:'soon',tried:'soon',wrote:'soon',saved:'done',gone:'skipped'};
-const LP_MAX=30;
+const LP_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:30;   // on a phone ten to start with
 function lpData(){ const t=isoToday(); return (DATA&&DATA.lapses)||{today:t,as_of:t,reasons:{},gone_reasons:{},outcomes:{},status_labels:{},lapses:[],by_reason:[],by_year:[],moved:0,
   cohorts:{marks:[3,6,12],all:{written:0,lost:0,marks:[]},by_month:[],by_carrier:[],by_line:[],weak_carrier:null,weak_line:null},
   totals:{lost:0,residual_year:0,clawed:0,open:0,due_now:0,call:0,tried:0,saved:0,gone:0,saved_residual:0,moved:0,persist_12:null,persist_12_n:0,persist_3:null},followups:[]}; }
@@ -16017,7 +16032,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // ---- table paging: show a page at a time instead of silently truncating ----
 // rows a long table starts with: on a phone each row is a card, so 300 of them would be some 70 screens of scrolling, and 30 are about seven
 const TABLE_PAGE=window.matchMedia&&window.matchMedia('(max-width:640px)').matches?30:300;
-let polLimit=TABLE_PAGE, cliLimit=TABLE_PAGE, dlLimit=TABLE_PAGE, convLimit=TABLE_PAGE;
+let polLimit=TABLE_PAGE, cliLimit=TABLE_PAGE, dlLimit=TABLE_PAGE===30?10:TABLE_PAGE, convLimit=dlLimit;   // these two stand under a page of other things: ten cards to start with
 function moreBarHtml(which, shown, total){
   if(total<=shown) return total>TABLE_PAGE?`<span class="hint">Showing all ${total.toLocaleString()}</span>`:'';
   return `<span class="hint">Showing ${shown.toLocaleString()} of ${total.toLocaleString()}</span>`
@@ -16729,14 +16744,14 @@ function noteFold(v){
   for(const el of v.querySelectorAll('p.hint')){
     let b=el.querySelector(':scope > .note-more'); const text=b?el._note:el.textContent, key=innerWidth+text;
     if(b&&phone&&el._key===key) continue;
-    if(b) b.remove(); el.classList.remove('note-cut','note-one'); if(!phone||!el.offsetHeight||el.querySelector('button,input,select,.chip')) continue;
+    if(b){ b.remove(); el.style.paddingRight=''; } el.classList.remove('note-cut','note-one'); if(!phone||!el.offsetHeight||el.querySelector('button,input,select,.chip')) continue;
     const c=getComputedStyle(el), lines=Math.round((el.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))/(parseFloat(c.lineHeight)||parseFloat(c.fontSize)*1.4)), one=/^How (it|the)/.test(text.trim());
     if(lines<(one?3:5)) continue;
     if(el._note!==text) el._open=false; el._note=text; el._key=key;
     b=document.createElement('button'); b.type='button'; b.className='pi-more note-more'; el.append(b);
-    const say=()=>{ el.classList.toggle('note-cut',!el._open); el.classList.toggle('note-one',one&&!el._open); b.textContent=el._open?'Less':'More'; b.setAttribute('aria-expanded',String(!!el._open)); b.setAttribute('aria-label',(el._open?'Less: ':'More: ')+text.trim().split(/\s+/).slice(0,5).join(' ')); };
+    const say=()=>{ el.classList.toggle('note-cut',!el._open); el.classList.toggle('note-one',one&&!el._open); b.textContent=el._open?'Less':'More'; el.style.paddingRight=el._open?'':`${b.offsetWidth+10}px`; b.setAttribute('aria-expanded',String(!!el._open)); b.setAttribute('aria-label',(el._open?'Less: ':'More: ')+text.trim().split(/\s+/).slice(0,5).join(' ')); };
     b.addEventListener('click',e=>{ e.stopPropagation(); el._open=!el._open; say(); }); say();
-    if(!el._seen){ el._seen=new MutationObserver(()=>{ if(!el.querySelector(':scope > .note-more')&&el.classList.contains('note-cut')) noteFold(v); }); el._seen.observe(el,{childList:true});   // the page wrote the note anew
+    if(!el._seen){ el._seen=new MutationObserver(()=>{ if(!el.querySelector(':scope > .note-more')&&el.classList.contains('note-cut')){ el.style.paddingRight=''; noteFold(v); } }); el._seen.observe(el,{childList:true});   // the page wrote the note anew
       el.addEventListener('click',e=>{ const m=el.querySelector(':scope > .note-more'); if(m&&!el._open&&!e.target.closest('a')) m.click(); }); }
   }
 }
@@ -18216,7 +18231,7 @@ document.addEventListener('keydown',e=>{
 // mode works the same list. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or
 // styles, no names in links.
 let NC=null, _ncBusy=false, _ncQ='', _ncAll=false, _ncShow='call', _ncClient=null;
-const NC_MAX=40;
+const NC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
 function ncData(){ return (DATA&&DATA.newclients)||{today:isoToday(),steps:{},outs:{},people:[],ended:[],agenda:[],home:null,totals:{people:0,started:0,starting:0,call:0,help:0,late:0,tried:0,no_phone:0,risk:0,reached:0,aside:0,past:0,stayed:0,left:0,per_day:0,pace_calls:0,until:null}}; }
 function ncPerson(id){ return ncData().people.find(r=>r.id===id)||null; }
 function ncDots(r){ return `<span class="nc-dots" aria-hidden="true">${r.steps.map(s=>`<i class="d-${r.status==='help'&&s.key===r.step?'help':esc(s.st)}"></i>`).join('')}</span>`; }
@@ -18405,7 +18420,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // Text, one tap for how it went, their labels. Call mode works the same list. This block is the same in Roost and HiStak
 // (the parity golden holds it): no inline handlers or styles, no names in links.
 let LS=null, LSE=null, LSG=null, _lsId=null, _lsShow='call', _lsQ='', _lsAll=false, _lsBusy=false, _lsClient=null, _lsNo=null;
-const LS_MAX=40;
+const LS_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:40;   // on a phone ten to start with
 function lsData(){ return (DATA&&DATA.lists)||{today:isoToday(),people:[],lists:[],labels:[],agenda:[],starters:[],carriers:[],no_call:[]}; }
 function lsList(id){ return lsData().lists.find(l=>l.id===id)||null; }
 function lsPerson(id){ return lsData().people.find(p=>p.id===id)||null; }

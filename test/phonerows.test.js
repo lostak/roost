@@ -1,7 +1,7 @@
 'use strict';
 // A phone's lists and long notes, on the real pages with the demo book. Each row: what it is and its figure on one line, the
 // words over the whole width, the buttons at the foot, choices on lines of their own. A long note: its first lines and More,
-// whole again on a tap, on paper and on a computer, and still folded after the page wrote it anew.
+// whole again on a tap, on paper and on a computer, and still folded after the page wrote it anew. A long list starts with ten.
 // The same file in Roost and HiStak. Run: node test/phonerows.test.js
 const assert = require('assert'), fs = require('fs'), path = require('path');
 let n = 0;
@@ -55,9 +55,20 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     // the month of a row without percentages stands level with its figures
     await go(p, 'retention'); const level = await p.evaluate(() => { const mid = e => { const r = document.createRange(); r.selectNodeContents(e); const q = [...r.getClientRects()].filter(x => x.width > 2); return (q[0].top + q[q.length - 1].bottom) / 2; }; return [...document.querySelectorAll('#lpCohort tbody tr')].map(t => Math.abs(mid(t.cells[0]) - mid(t.cells[1]))); });
     ok(level.length >= 12 && Math.max(...level) <= 2, `${width}px: each month level with its figures (${Math.max(...level)}px off)`);
+    // ---- long lists: ten to start with, tables under a page of other things six, the rest on a tap and on paper ----
+    for (const [view, list, more] of [['reviews', '#rvList > li', '#rvMoreBar button'], ['touch', '#tcList > li', '#tcMoreBar button'], ['newclients', '#ncList > li', '#ncMoreBtn'], ['followups', '#fuList > .fu-item', '#fuMoreBar button']]) {
+      await go(p, view); const count = () => p.evaluate(s => document.querySelectorAll(s).length, list); eq(await count(), 10, `${width}px ${view}: ten to start with`);
+      await p.evaluate(s => document.querySelector(s).click(), more); await p.waitForTimeout(150); ok(await count() > 20, `${view}: the rest on a tap`);
+    }
+    await go(p, 'retention'); const tables = () => p.evaluate(() => [...document.querySelectorAll('.view.active table.mcards')].map(t => { const r = [...t.tBodies[0].rows].filter(x => !x.matches('.tot,.emptyrow')), b = t.nextElementSibling; return { all: r.length, shown: r.filter(x => x.offsetHeight).length, said: b && b.matches('.few-more') ? b.textContent : '' }; }));
+    const T = await tables(); ok(T.filter(t => t.all > 9).length >= 2, 'long tables to look at');
+    for (const t of T) eq([t.shown, t.said], t.all > 9 ? [6, `Show all ${t.all}`] : [t.all, ''], `${width}px retention: a table of ${t.all}`);
+    await p.emulateMedia({ media: 'print' }); ok((await tables()).every(t => t.shown === t.all), 'on paper all of them'); await p.emulateMedia({ media: null });
+    await p.evaluate(() => document.querySelector('#retLapseTable + .few-more').click()); const L = await p.evaluate(() => [[...document.querySelectorAll('#retLapseTable tbody tr')].every(r => r.offsetHeight), !!document.querySelector('#retLapseTable + .few-more')]); eq(L, [true, false], 'a tap shows the whole table');
     await p.context().close();
   }
   const d = await open(1280); await go(d, 't65');
+  await go(d, 'retention'); eq(await d.evaluate(() => document.querySelectorAll('.few-more,table.few').length), 0, 'a computer shows the tables whole'); await go(d, 't65');
   eq(await d.evaluate(() => [document.querySelectorAll('.note-more').length, document.querySelector('.view.active .mon-foot').clientHeight > 40]), [0, true], 'a computer shows the notes whole');
   await browser.close(); console.log(`phonerows: ${n} checks passed`); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });
