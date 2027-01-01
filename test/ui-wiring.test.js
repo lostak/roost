@@ -453,7 +453,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
-  const titleSrc = html.match(/const _ACR=\{[\s\S]*?\};/)[0] + html.match(/function esc\(s\)\{.*\}/)[0] + html.match(/function titleize\(s\)\{[^\n]*\n[^\n]*\}/)[0];
+  const titleSrc = html.match(/const _ACR=\{[\s\S]*?\};/)[0] + html.match(/function esc\(s\)\{.*\}/)[0] + html.match(/function titleWords\(s\)\{[^\n]*\n[^\n]*\}\nfunction titleize\(s\)\{[^\n]*\}/)[0];
   const fmtSrc = html.match(/const _nf2 = .*\n/)[0] + html.match(/const fmt = n => .*\n/)[0] + html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
   const H = new Function('MONTHS', 'DATA', [titleSrc, fmtSrc, html.match(/const histPlain=.*\n/)[0], one('histDay'), one('histPolicy'), one('histPolLabel'),
     one('histChecks'), one('histFlagged'), fnSrc('histText')].join('\n') + '; return { histDay, histPolLabel, histText };');
@@ -1601,7 +1601,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const start = html.indexOf('let _lpBusy=false'), end = html.indexOf('function renderLapses(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
-  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
+  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const prodWords = s => s || '', tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
     esc, fmtDate, v => '$' + Math.round(v).toLocaleString('en-US'), (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-15', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
   const D = { today: '2026-12-15' };
   const x = { id: 'abcdef012345', client: 'SAMPLE, <ALICE>', policy: 'P1', carrier: 'Carrier A', product: 'MA plan', family: 'Medicare Advantage', kind: 'lapse', written: '2025-01-10', ended: '2026-12-01',

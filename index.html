@@ -6380,14 +6380,17 @@ function fmtDate(iso){ if(!iso)return ''; const p=String(iso).split('-').map(Num
   return `${MONTHS[(p[1]||1)-1]} ${p[2]||1}, ${p[0]}`; }
 // Title-case a raw name/product from a statement, keeping common insurance acronyms upper.
 // "SMITH, JOHN" -> "Smith, John"; "MAPD HMO" stays "MAPD HMO".
-const _ACR={LLC:1,INC:1,MAPD:1,PDP:1,HMO:1,PPO:1,POS:1,PFFS:1,SNP:1,MA:1,FE:1,IUL:1,WL:1,DVH:1,LTC:1,RX:1,
+const _ACR={LLC:1,INC:1,MAPD:1,PDP:1,HMO:1,PPO:1,POS:1,PFFS:1,SNP:1,DSNP:1,CSNP:1,MA:1,FE:1,IUL:1,WL:1,DVH:1,LTC:1,RX:1,
   AARP:1,UHC:1,AIG:1,GTL:1,UNL:1,FGL:1,NWL:1,GWIC:1,BFLIC:1,II:1,III:1,IV:1};
 // HTML-escape, for any PDF-derived string going into innerHTML (product/client/policy names can
 // contain characters like "<65 Medical"). Safe for display; never use on values used for logic.
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 // titleize humanizes AND escapes, so every display site that uses it is XSS/markup-safe.
-function titleize(s){ if(s==null)return ''; return esc(String(s).trim().replace(/\s+/g,' ')
-  .replace(/[A-Za-z0-9&']+/g,w=>{ const u=w.toUpperCase(); return _ACR[u]?u:(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).replace(/^(O'|D'|Mc)([a-z])(?=[a-z]{2})/,(m,a,b)=>a+b.toUpperCase()); })); }
+function titleWords(s){ return String(s==null?'':s).trim().replace(/\s+/g,' ')
+  .replace(/[A-Za-z0-9&']+/g,w=>{ const u=w.toUpperCase(); return _ACR[u]?u:(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).replace(/^(O'|D'|Mc)([a-z])(?=[a-z]{2})/,(m,a,b)=>a+b.toUpperCase()); }); }
+function titleize(s){ return esc(titleWords(s)); }
+// A product as people write it. Beside its carrier's name it doesn't start with that name again.
+function prodWords(s,carrier){ let t=String(s||'').trim(); const c=String(carrier||''), w=[c,c.split(' ')[0]].find(w=>w.length>3&&t.toUpperCase().startsWith(w.toUpperCase()+' ')&&!/^ of /i.test(t.slice(w.length))&&t.length-w.length>4); if(w) t=t.slice(w.length+1).trim(); return /[a-z]{2}/.test(t)?t.replace(/\s+/g,' '):titleWords(t); }
 // The charts' colors were picked for a white card; on the dark one half of them were too dim to see. chartTone gives the
 // same color, lighter, while the page is dark. themeColors() fills COLORS, PALETTE and METRICS with it before a redraw.
 const DARK_TONES={'#00696e':'#1f9ea6','#c0872f':'#d39a3c','#4b607c':'#7e99c0','#7a5195':'#a97cc8','#2f6b46':'#57a879','#b3261e':'#e2675c','#bc5090':'#d673ad','#00838f':'#3bb6d6','#a1887f':'#b39b91','#546e7a':'#839eac','#8a5a00':'#a67c2c','#5c6bc0':'#8593e8','#2e7d5b':'#4fa983','#5fb8ae':'#a9e4da','#4a6364':'#829c9d','#d64545':'#f08078'};
@@ -6785,11 +6788,16 @@ function timeAxis(buckets,opt){
     plugins:{legend:{position:'bottom'},
       tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.dataset.money===false?Number(c.parsed.y).toLocaleString():fmt(c.parsed.y))}}}};
 }
+// A long name beside a lying bar takes two lines on a narrow graph: the graph only leaves so much room, and cut its start off.
+function nameTick(v){
+  const s=String(this.getLabelForValue(v)==null?'':this.getLabelForValue(v)); if(this.chart.width>460||s.length<15) return s;
+  const at=[...s.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>Math.abs(a-s.length/2)-Math.abs(b-s.length/2))[0]; return at?[s.slice(0,at),s.slice(at+1)]:s;
+}
 function baropts(stacked,horizontal,counts){ // counts: the axis is a number of something, not dollars
   // The value axis gets the $ formatter; the category axis keeps its labels
   // (e.g. carrier names). For horizontal bars the value axis is x, not y.
   const valAxis={stacked:!!stacked,ticks:{callback:v=>counts?Number(v).toLocaleString():axMoney(v)},grid:{color:GRID}};
-  const catAxis={stacked:!!stacked,grid:{display:false},ticks:{autoSkip:false}};
+  const catAxis={stacked:!!stacked,grid:{display:false},ticks:horizontal?{autoSkip:false,callback:nameTick}:{autoSkip:false}};
   return{responsive:true,maintainAspectRatio:false,
     indexAxis:horizontal?'y':'x',interaction:{mode:'nearest',intersect:false,axis:'xy'},
     scales:horizontal?{x:valAxis,y:catAxis}:{x:catAxis,y:valAxis},
@@ -7276,7 +7284,7 @@ function renderRewrites(){
       <td data-label="Replaced">${originChip(e.origin)}</td>
       <td class="mc-title mc-1" style="text-align:left">${titleize(e.client||'')||'&mdash;'}</td>
       <td class="mc-wide mc-r" style="text-align:left" data-label="Line">${esc(e.family)}</td>
-      <td class="mc-full mc-last" style="text-align:left" data-label="From &rarr; to">${esc(e.from_product||'')} <span class="hint">&rarr;</span> ${esc(e.to_product||'')}</td>
+      <td class="mc-full mc-last" style="text-align:left" data-label="From &rarr; to">${esc(titleWords(e.from_product||''))} <span class="hint">&rarr;</span> ${esc(titleWords(e.to_product||''))}</td>
       <td class="mc-full mc-last" style="text-align:left" data-label="Carrier">${e.carrier_changed?`${esc(e.from_carrier)} <span class="hint">&rarr;</span> ${esc(e.to_carrier)}`:esc(e.to_carrier)}</td>
       <td class="mc-r mc-2" data-label="Offset">${e.clawed?`<span class="neg">${fmt(e.clawed)}</span> <span class="hint">&rarr;</span> `:''}${fmt0(e.new_advance)}</td>
     </tr>`).join('')+'</tbody></table>':'';
@@ -8100,7 +8108,7 @@ function renderDownline(){
   $('#dlPolTable').innerHTML=thead(['Date','Client','Carrier','Product','Type','Amount','Writing agents'])
     +'<tbody>'+(dl.policies||[]).slice(0,dlLimit).map(p=>`<tr>
       <td data-label="Date">${fmtDate(p.date)}</td><td class="mc-title mc-1">${titleize(p.client)||'&mdash;'}</td><td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
-      <td class="mc-wide" data-label="Product">${esc(p.product||'')}</td><td class="mc-r" data-label="Type">${esc({advances:'new business',commission:'residual',chargebacks:'chargeback'}[p.section]||p.section)}</td>
+      <td class="mc-wide" data-label="Product">${esc(prodWords(p.product,p.carrier))}</td><td class="mc-r" data-label="Type">${esc({advances:'new business',commission:'residual',chargebacks:'chargeback'}[p.section]||p.section)}</td>
       <td class="${cls(p.amount)} mc-r mc-2" data-label="Amount">${fmt(p.amount)}</td><td class="mc-full mc-last" data-label="Writing agents">${esc(p.agents)}</td></tr>`).join('')+'</tbody>';
   $('#dlMoreBar').innerHTML=moreBarHtml('dl',Math.min(dlLimit,(dl.policies||[]).length),(dl.policies||[]).length);
 }
@@ -8218,7 +8226,7 @@ function cmpOptions(stacked,horizontal,money,buckets){
     scales:{x:{stacked:!!stacked,grid:xgrid,
         ticks:horizontal?{callback:v=>money?axMoney(v):Number(v).toLocaleString()}:{autoSkip:true,maxRotation:0,autoSkipPadding:12}},
       y:{stacked:!!stacked,grid:{color:GRID},
-        ticks:horizontal?{}:{callback:v=>money?axMoney(v):Number(v).toLocaleString()}}},
+        ticks:horizontal?{callback:nameTick}:{callback:v=>money?axMoney(v):Number(v).toLocaleString()}}},
     plugins:{legend:{position:'bottom'},
       tooltip:{callbacks:{label:c=>{const v=c.parsed[horizontal?'x':'y'];
         return c.dataset.label+': '+(c.dataset.money?fmt(v):Number(v).toLocaleString());}}}}};
@@ -8854,9 +8862,9 @@ function chgPanel(title,sub,rows,total,emptyText){
 }
 function chgWho(r){
   const known=(DATA.clients&&DATA.clients.list||[]).some(c=>c.client===r.client);
-  const name=r.client?titleize(r.client):esc(r.product||r.policy||'Unnamed line');
+  const name=r.client?titleize(r.client):esc(prodWords(r.product,r.carrier)||r.policy||'Unnamed line');
   const who=known?`<a class="chg-cli" data-client="${esc(encodeURIComponent(r.client))}" href="#">${name}</a>`:name;
-  const meta=[r.carrier,r.client?r.product:'',r.policy].filter(Boolean).map(esc).join(' · ');
+  const meta=[r.carrier,r.client?prodWords(r.product,r.carrier):'',r.policy].filter(Boolean).map(esc).join(' · ');
   return {who,meta};
 }
 function chgListsHtml(m){
@@ -9470,7 +9478,7 @@ function openClient(name,policy,from){viewReady('clients');
       .replace('<th>Chargebacks</th>',noCb?'<th class="d-hide">Chargebacks</th>':'<th>Chargebacks</th>')
       .replace('<th>Writing agents</th>',oneAgent?'<th class="d-hide">Writing agents</th>':'<th>Writing agents</th>')
     +'<tbody>'+det.map(p=>`<tr data-pol="${esc(encodeURIComponent(p.policy))}" title="Show this policy's history"${policy&&p.policy===policy?' class="hitrow"':''}>
-      <td class="mono mc-title mc-1">${esc(p.policy)}</td><td class="mc-r mc-2"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-full" data-label="Product">${esc(p.product)||'&mdash;'}</td>
+      <td class="mono mc-title mc-1">${esc(p.policy)}</td><td class="mc-r mc-2"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-full" data-label="Product">${esc(prodWords(p.product,p.carrier))||'&mdash;'}</td>
       <td class="mc-wide" data-label="Line">${esc(p.family)}</td><td data-label="New business">${fmt(p.advances)}</td><td class="mc-c" data-label="Residual">${fmt(p.residual)}</td>
       <td class="mc-r${p.chargebacks?' neg':''}${cbC}" data-label="Chargebacks">${fmt(p.chargebacks)}</td><td class="${cls(p.net)}" data-label="Net"><b>${fmt(p.net)}</b></td>
       <td class="mc-r" data-label="Status">${st(p.status)}</td><td class="mc-c" data-label="First written">${fmtDate(p.first_written)||'&mdash;'}</td><td class="mc-r" data-label="Last residual">${fmtDate(p.last_residual)||'&mdash;'}</td>
@@ -9689,7 +9697,7 @@ document.addEventListener('click',e=>{
 });
 function fuItemHtml(it,compact){
   const k=FU_KINDS[it.kind]||FU_KINDS.cross_sell, open=it.status==='open';
-  const meta=[it.carrier,(it.product||'').slice(0,34),it.policy].filter(Boolean).map(esc).join(' &middot; ');
+  const meta=[it.carrier,prodWords(it.product,it.carrier),it.policy].filter(Boolean).map(esc).join(' &middot; ');
   const urgent=it.kind==='ma_window'&&it.days_left<=14&&open, when=fuWhen(it);
   const why=it.kind==='cross_sell'?`Has ${esc(it.family||'coverage')} but no <b>${esc(it.missing||'common line')}</b>. An easy review conversation.`:esc(fuWhyText(it));
   const acts=(!open?'':it.rule?lpLetterBtns(it.lid):it.kind!=='prospect'&&!compact?tcReachAny(it.client):'')+(open
@@ -9749,7 +9757,7 @@ function fuMovedHtml(){
     <p class="hint">Their old policy stopped paying because they moved to a new plan, so there's no one to win back and they're not on the call list. <a href="#/switches" onclick="gotoView('switches');return false">Open Plan changes &rarr;</a></p>
     ${m.slice(0,50).map((r,i)=>`<div class="fu-mv">
       <div class="fu-client"><a href="#/client/${esc(encodeURIComponent(r.client))}" onclick="fuOpenMoved(${i});return false">${titleize(r.client)}</a></div>
-      <div class="fu-meta">${[r.carrier,r.family&&r.family!=='Other'?r.family:(r.product||'').slice(0,34),r.policy].filter(Boolean).map(esc).join(' &middot; ')}</div>
+      <div class="fu-meta">${[r.carrier,r.family&&r.family!=='Other'?r.family:prodWords(r.product,r.carrier),r.policy].filter(Boolean).map(esc).join(' &middot; ')}</div>
       <div class="fu-why"><b>${esc(r.note)}</b>. ${r.was==='chargeback'?'Charged back':'Last residual'} ${fmtDate(r.date)}; ${esc(r.to.policy?'policy '+r.to.policy:'the new policy')} from ${fmtDate(r.to.start)}.</div>
     </div>`).join('')}</div>`;
 }
@@ -10913,7 +10921,7 @@ function renderConvention(){
       <td class="mc-c" data-label="Points"><b>${num0(f.points)}</b></td><td class="mc-r conv-share" data-label="Share"><span class="conv-bar" aria-hidden="true"><i class="${f.ma?'ma':''}" style="width:${share(f)}%"></i></span>${share(f)}%</td></tr>`).join('')+'</tbody>';
   $('#convPolTable').innerHTML=thead(['Issued','Client','Carrier','Product','Line','Premium','Annualized','Points','Exclude'])
     +'<tbody>'+(V.policies||[]).slice(0,convLimit).map(p=>`<tr${p.excluded?' class="conv-excl"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${titleize(p.client)||'&mdash;'}</td>
-      <td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-wide mc-last" data-label="Product">${esc(p.product||'')}</td><td data-label="Line">${esc(p.family)}</td>
+      <td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-wide mc-last" data-label="Product">${esc(prodWords(p.product,p.carrier))}</td><td data-label="Line">${esc(p.family)}</td>
       <td class="mc-c" data-label="Premium">${fmt(p.premium)}</td><td class="mc-r" data-label="Annualized">${fmt(p.annualized)}</td><td class="mc-r mc-2" data-label="Points">${p.excluded?'<span class="conv-x">excluded</span>':p.self_share===0?'<span class="hint" title="Your downline wrote it: it counts toward the combined total, not your own">downline</span>':`<b>${num0(p.points)}</b>`}</td>
       <td class="mc-r mc-last" data-label="Exclude" style="text-align:center;white-space:nowrap">${p.auto_replacement?'<span class="hint" title="Same client already had an earlier policy in this family" style="color:var(--gold)">repl&nbsp;</span>':''}<input type="checkbox" class="convExcl" data-policy="${encodeURIComponent(p.policy||'')}" data-auto="${p.auto_replacement?1:0}"${p.excluded?' checked':''} aria-label="Exclude ${esc([p.client,p.policy].filter(Boolean).join(', '))} from the count" title="Exclude (1035 replacement, family member, or ineligible)"></td></tr>`).join('')+'</tbody>';
   $('#convMoreBar').innerHTML=moreBarHtml('conv',Math.min(convLimit,(V.policies||[]).length),(V.policies||[]).length);
@@ -11081,7 +11089,7 @@ function renderAudit(){
   $('#audUnderTable').innerHTML=(A.underpaid&&A.underpaid.length)
     ? thead(['Client','Carrier','Product','Typical (median)','Latest','As of','Shortfall'])
       +'<tbody>'+A.underpaid.map(u=>`<tr><td class="mc-title mc-1">${titleize(u.client)}</td><td class="mc-wide mc-last" data-label="Carrier"><span class="chip" title="${esc(u.carrier)}">${esc(u.carrier)}</span></td>
-        <td class="mc-full mc-last" data-label="Product">${esc(u.product||'')}</td><td data-label="Typical (median)">${fmt(u.median)}</td><td class="mc-c" data-label="Latest">${fmt(u.latest)}</td>
+        <td class="mc-full mc-last" data-label="Product">${esc(prodWords(u.product,u.carrier))}</td><td data-label="Typical (median)">${fmt(u.median)}</td><td class="mc-c" data-label="Latest">${fmt(u.latest)}</td>
         <td class="mc-r" data-label="As of">${fmtDate(u.latest_date)}</td><td class="neg mc-r mc-2" data-label="Shortfall">${fmt(-u.shortfall)}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No residual payments materially below their norm.</td></tr></tbody>';
 }
@@ -12192,13 +12200,13 @@ async function dpReload(){
 function dpPolicyOptions(){
   const c=($('#dpCarrier').value||'').trim().toUpperCase(), pols=(DATA&&DATA.policies)||[];
   const mine=c?pols.filter(p=>String(p.carrier||'').toUpperCase()===c):[];
-  $('#dpPolicyList').innerHTML=mine.slice(0,400).map(p=>`<option value="${esc(p.policy)}">${titleize(p.client)} &middot; ${esc(p.product||p.type||'')}</option>`).join('');
+  $('#dpPolicyList').innerHTML=mine.slice(0,400).map(p=>`<option value="${esc(p.policy)}">${titleize(p.client)} &middot; ${esc(titleWords(p.product||p.type||''))}</option>`).join('');
   dpPolicyHint();
 }
 function dpPolicyFind(v){ const n=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return n?((DATA&&DATA.policies)||[]).find(p=>String(p.policy).toUpperCase().replace(/[^A-Z0-9]/g,'')===n)||null:null; }
 function dpPolicyHint(){
   const v=($('#dpPolicy').value||'').trim(), p=dpPolicyFind(v), h=$('#dpPolHint');
-  h.innerHTML=!v?'':p?`${titleize(p.client)} &middot; ${esc(p.carrier)} &middot; ${esc(p.product||'')}`:'Not on your statements: saved, but not checked for payments.';
+  h.innerHTML=!v?'':p?`${titleize(p.client)} &middot; ${esc(p.carrier)} &middot; ${esc(prodWords(p.product,p.carrier))}`:'Not on your statements: saved, but not checked for payments.';
 }
 // Open the form: a new dispute (pre: carrier, policy, kind, amount, note from Carrier Check), or edit one (id).
 function dpOpenForm(id,pre){
@@ -12264,7 +12272,7 @@ function dpItemHtml(i,D,known){
   const today=D.today||isoToday(), s=i.looks_paid?'paidq':i.chase?'chase':i.status;
   const st=i.looks_paid?'Looks paid':i.chase?'To chase':(D.statuses||{})[i.status]||i.status;
   const who=dpCli(i,known);
-  const meta=[i.policy?esc(i.policy):i.has_policy?'a policy not on these statements':'the whole carrier',i.product?esc(String(i.product).slice(0,34)):'',
+  const meta=[i.policy?esc(i.policy):i.has_policy?'a policy not on these statements':'the whole carrier',i.product?esc(prodWords(i.product,i.carrier)):'',
     `raised ${fmtDate(i.raised)} (${i.open?`${i.days} day${i.days===1?'':'s'} ago`:`answered in ${i.days} day${i.days===1?'':'s'}`})`,i.ref?`case ${esc(i.ref)}`:''].filter(Boolean).join(' &middot; ');
   let watch='';
   if(i.open&&i.linked){
@@ -14252,7 +14260,7 @@ function renderSwitches(){
     ? `<thead><tr><th>Client</th><th>What changed</th><th class="num">Residual a year</th><th class="num">Up front</th></tr></thead><tbody>`
       +shown.map(i=>{ const tags=(i.carrier_changed?['<span class="chk-tag">New carrier</span>']:[]).concat(i.flags.map(f=>`<span class="chk-tag${SW_FLAG[f][1]?' k-'+SW_FLAG[f][1]:''}">${SW_FLAG[f][0]}</span>`)), why=swWhy(i);
         return `<tr><td class="who mc-title mc-1">${swWho(i,known)}<small>${fmtDate(i.date)} &middot; ${esc(i.line)}</small></td>`
-          +`<td class="what mc-full">${tags.length?`<div class="sw-tags">${tags.join('')}</div>`:''}<small>${esc(i.from.carrier)} ${esc(i.from.product)}<span class="sw-arrow">&rarr;</span><wbr>${esc(i.to.carrier)} ${esc(i.to.product)}.${why?' '+esc(why):''}</small></td>`
+          +`<td class="what mc-full">${tags.length?`<div class="sw-tags">${tags.join('')}</div>`:''}<small>${esc(i.from.carrier)} ${esc(prodWords(i.from.product,i.from.carrier))}<span class="sw-arrow">&rarr;</span><wbr>${esc(i.to.carrier)} ${esc(prodWords(i.to.product,i.to.carrier))}.${why?' '+esc(why):''}</small></td>`
           +`<td class="num sw-res mc-wide" data-label="Residual a year">${fmt0(i.before)} &rarr; <b>${i.after==null?'not started':fmt0(i.after)}</b></td>`
           +`<td class="num gap sw-v mc-r mc-2${i.upfront<0?' sw-down':''}" data-label="Up front">${swSigned(i.upfront)}<small>${i.yearly==null?'residual not started':swSigned(i.yearly)+' a year'}</small></td></tr>`; }).join('')+`</tbody>`
     : `<tbody><tr class="emptyrow"><td>${!(W.items||[]).length?`No plan changes on your statements${W.as_of?` through ${fmtDate(W.as_of)}`:''}: no client has moved from one policy to a newer one in the same line.`
@@ -14770,7 +14778,7 @@ function renderSeason(key){
   $('#seaPolTable').innerHTML=pols.length
     ? '<thead><tr><th>Paid</th><th>Client</th><th>Policy</th><th class="num">Initial commission</th></tr></thead><tbody>'
       +shown.map(p=>`<tr><td class="when mc-r mc-2">${seaD(p.written)}</td><td class="mc-title mc-1">${seaCliLink(p.client)}<small>${p.new_client?'<span class="sea-tag">New client</span>':''}${p.charged_back?'<span class="sea-tag cb">Charged back</span>':''}${esc(p.family||'')}</small></td>`
-        +`<td class="mc-wide" data-label="Policy"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span><small>${esc(String(p.product||'').slice(0,32))} &middot; ${esc(p.policy||'')}</small></td>`
+        +`<td class="mc-wide" data-label="Policy"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span><small>${esc(prodWords(p.product,p.carrier))} &middot; ${esc(p.policy||'')}</small></td>`
         +`<td class="num mc-r" data-label="Initial commission">${fmt0(p.commission)}</td></tr>`).join('')+'</tbody>'
     : `<tbody><tr class="emptyrow"><td>${st==='upcoming'?`${esc(s.label)} starts ${fmtDate(s.start)}. Applications show here as their first commissions are paid.`:'No applications on your statements in this season.'}</td></tr></tbody>`;
   const pm=$('#seaPolMore'); pm.hidden=_seaPolAll||pols.length<=SEA_SHOW; pm.textContent=`Show all ${pols.length}`;
@@ -14866,7 +14874,7 @@ function renderAnniversaries(){
     ? '<thead><tr><th>When</th><th>Client</th><th>Policy</th><th class="num">Residual, last 12 mo</th><th>Talk about</th></tr></thead>'
       +'<tbody>'+rows.map(r=>`<tr${r.days_away<0?' class="ann-past"':''}><td class="when mc-r mc-2">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
         +`<td class="who mc-title mc-1">${known.has(r.client)?annCli(r.client):titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
-        +`<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(r.carrier)}">${esc(r.carrier)}</span><small>${esc(r.product||'')}</small></td>`
+        +`<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(r.carrier)}">${esc(r.carrier)}</span><small>${esc(prodWords(r.product,r.carrier))}</small></td>`
         +`<td class="num mc-r${r.residual_12m?'':' mc-empty'}" data-label="Residual, 12 mo">${r.residual_12m?fmt(r.residual_12m):'&mdash;'}</td>`
         +`<td class="topic mc-full" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
     : `<tbody><tr class="emptyrow"><td colspan="5">No policy anniversaries ${stale?`since ${fmtDate(A.as_of)} or `:''}in the next ${ANN_DAYS} days.${ANN_DAYS<90?' <button class="btn tonal" onclick="document.querySelector(\'#annDays button[data-d=&quot;90&quot;]\').click()">Look 90 days ahead</button>':''}</td></tr></tbody>`;
@@ -14907,7 +14915,7 @@ function renderRetention(){
 let RT_DIM='carrier';
 function rtHead(words,nums){ return '<thead><tr>'+words.map(w=>`<th>${w}</th>`).concat(nums.map(w=>`<th class="num">${w}</th>`)).join('')+'</tr></thead>'; }
 function rtDay(iso,n){ return new Date(Date.parse(iso+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
-function rtPolicy(x){ return `<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span><small>${esc(x.product||'')}</small></td>`; }
+function rtPolicy(x){ return `<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span><small>${esc(prodWords(x.product,x.carrier))}</small></td>`; }
 // The day the whole commission is no longer at risk: 90 days after it was paid.
 function rtRisk(R){
   const A=R.at_risk||[], left=x=>90-x.days_ago;
@@ -15210,7 +15218,7 @@ function apLine(D,it){
   if(it.status==='late') return `<p class="ap-line due">Due ${esc(fmtDate(it.due))}: no commission on your statements${asOf?` (the newest is ${esc(asOf)})`:''}${it.days_late?`, ${chkPlural(it.days_late,'day','days')} late`:''}.${it.link_lost?' The policy you linked is no longer on your statements.':''}</p>`;
   if(it.status==='waiting') return `<p class="ap-line">Due by ${esc(fmtDate(it.due))}${it.in_days!=null&&it.in_days>=0?` (${it.in_days===0?'today':it.in_days===1?'tomorrow':`in ${it.in_days} days`})`:''}: not on a statement yet.${it.link_lost?' The policy you linked is no longer on your statements.':''}</p>`;
   if(it.status==='out') return `<p class="ap-line">${esc(it.out_label||'Not going ahead')}.</p>`;
-  const what=`${fmt(it.paid)} on ${esc(fmtDate(it.paid_on))}${it.product?` (${esc(titleize(it.product))})`:''}`;
+  const what=`${fmt(it.paid)} on ${esc(fmtDate(it.paid_on))}${it.product?` (${titleize(it.product)})`:''}`;
   if(it.status==='short') return `<p class="ap-line due">Paid ${what}: ${fmt(it.gap)} under the ${fmt(it.expected)} ${it.expected_from==='you'?'you expected':'this carrier usually pays you'}.</p>`
     +(it.before?'<p class="ap-note">They had this line before: a change from one plan to another often pays the renewal rate, about half.</p>':'');
   if(it.status==='cb') return `<p class="ap-line due">Paid ${what}, then charged back (${fmt(it.chargeback)}).</p>`;
@@ -16396,7 +16404,7 @@ function lpLeft(name){ const L=(lpData().lapses||[]).filter(x=>x.client===name);
 function lpLetterBtns(id){ return id?`<button class="btn tonal" type="button" data-lt="one" data-lid="${esc(id)}">Letter</button>`:''; }
 function lpRow(D,x){
   const T=D.today, pill=x.due_now?rdPill('late',x.status==='tried'?'Call again':(x.on===T?'Call today':'Call was due')):rdPill(LP_PILL[x.status]||'todo',x.status==='open'?x.reason_tag:x.status_label);
-  const sub=[esc(x.carrier),esc(x.family),esc(x.product||'')].filter(Boolean);
+  const sub=[esc(x.carrier),esc(x.family),esc(prodWords(x.product,x.carrier))].filter(Boolean);
   sub.push(`written ${esc(fmtDate(x.written))}`);
   const when=x.kind==='chargeback'?`Charged back ${esc(fmtDate(x.ended))}`:`Last paid ${esc(fmtDate(x.ended))}`;
   const done=x.status==='saved'||x.status==='gone';
@@ -16695,7 +16703,7 @@ function renderPolicies(yl){
       <td class="mc-title mc-1" style="text-align:left">${titleize(p.client)||'&mdash;'}</td><td style="text-align:left" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
       <td class="mono mc-wide mc-last tr-x" style="text-align:left" data-label="Policy">${esc(p.policy)}</td>
       <td class="mc-wide tr-x" style="text-align:left" data-label="Type"><span class="chip clickchip" data-pf="type" data-pv="${esc(p.type||'Other')}" title="Show all ${esc(p.type||'Other')} policies">${esc(p.type||'Other')}</span></td>
-      <td class="mc-full" style="text-align:left" data-label="Product"><span class="clickchip" data-pf="product" data-pv="${esc(p.product||'')}" title="Show all policies with this product" style="text-decoration:underline;text-decoration-style:dotted;cursor:pointer">${esc(p.product||'')||'&mdash;'}</span></td>
+      <td class="mc-full" style="text-align:left" data-label="Product"><span class="clickchip" data-pf="product" data-pv="${esc(p.product||'')}" title="Show all policies with this product" style="text-decoration:underline;text-decoration-style:dotted;cursor:pointer">${esc(prodWords(p.product,p.carrier))||'&mdash;'}</span></td>
       ${yl.map(y=>`<td class="tr-x" data-label="${y}">${fmt(p[String(y)]||0)}</td>`).join('')}
       <td class="mc-r mc-2" data-label="Total"><b>${fmt(p.total)}</b></td><td class="mc-last tr-x" data-label="Payments">${p.payments}</td></tr>`).join('')+'</tbody>';
   if($('#polMoreBar'))$('#polMoreBar').innerHTML=moreBarHtml('pol',Math.min(polLimit,rows.length),rows.length);
@@ -16837,7 +16845,7 @@ function slDraw(){
       ${R.ask.name?`<label class="sl-f"><span>Names are written</span><select class="sel" id="slOrder">${opt('first','First name first',S.order)}${opt('last','Last name first',S.order)}</select></label>`:''}
     </div>
     ${R.ask.back?`<p class="sl-note">${R.ask.back===1?'One chargeback is':R.ask.back+' chargebacks are'} written without a minus in this list. ${R.ask.back===1?'It is':'They are'} taken off here.</p>`:''}
-    ${show.length?`<ul class="sl-rows" aria-label="How its lines read">${show.map(i=>{ const k=SL_KIND[kindOf(i)]; return `<li><span class="sl-who"><b>${esc(i.client||'No client')}</b><small>${esc([i.carrier,i.product==='MISC'||i.product==='PRODUCT NOT SAID'?'':i.product,i.policy].filter(Boolean).join(' · '))}</small></span><span class="sl-pay"><b>${fmt(i.payable)}</b><small class="sl-k k-${k[1]}">${k[0]}</small></span></li>`; }).join('')}</ul>${items.length>show.length?`<p class="sl-note">And ${items.length-show.length} more.</p>`:''}`:''}
+    ${show.length?`<ul class="sl-rows" aria-label="How its lines read">${show.map(i=>{ const k=SL_KIND[kindOf(i)]; return `<li><span class="sl-who"><b>${esc(i.client||'No client')}</b><small>${esc([i.carrier,i.product==='MISC'||i.product==='PRODUCT NOT SAID'?'':prodWords(i.product,i.carrier),i.policy].filter(Boolean).join(' · '))}</small></span><span class="sl-pay"><b>${fmt(i.payable)}</b><small class="sl-k k-${k[1]}">${k[0]}</small></span></li>`; }).join('')}</ul>${items.length>show.length?`<p class="sl-note">And ${items.length-show.length} more.</p>`:''}`:''}
     <details class="sl-cols"${SL.cols?' open':''}><summary>Columns</summary><div class="sl-set">${Object.keys(SL_FIELD).map(col).join('')}</div></details>
     ${lost.length?`<details class="sl-left"><summary>${lost.length} ${lost.length===1?'line':'lines'} left out</summary><ul>${lost.slice(0,40).map(l=>`<li>Line ${l.line}: ${esc(l.why)}. <small>${esc(l.text)}</small></li>`).join('')}</ul></details>`:''}
     ${twice?`<p class="sl-warn">${twice.both} of these ${twice.of} policies are already paid on your other statements. If it is the same money, adding this list counts it twice.</p>`:''}
@@ -19577,7 +19585,7 @@ function cvPage(p){
   const rows=(H.length*2+calls.length+(dates.length+1)*2)*(g==='es'?1.12:1)+(m.name?0:-1), size=rows<=15?' cv-l':rows<=CV_ROWS?'':' cv-s';
   return `<div class="cv-page${size}" lang="${g}"><h2>${esc(w.t)}</h2><p class="cv-sub">${esc(p.name)} &middot; ${esc(cvDate(isoToday(),g))}</p>
     <div class="cv-me">${m.name?`<b>${esc(m.name)}${m.phone?`, ${esc(mcPhone(m.phone))}`:''}</b><span>${[m.org,m.email,m.web].filter(Boolean).map(esc).join(' &middot; ')}</span>`:'<b>&nbsp;</b>'}</div>
-    <h4>${esc(w.have)}</h4><ul class="cv-have">${H.slice(0,7).map(x=>`<li><b>${esc(x.carrier)}: ${esc(w.l[x.family]||titleize(x.product||x.family))}</b><span>${x.product?esc(titleize(x.product)):''}</span></li>`).join('')}</ul>
+    <h4>${esc(w.have)}</h4><ul class="cv-have">${H.slice(0,7).map(x=>`<li><b>${esc(x.carrier)}: ${esc(w.l[x.family]||titleize(x.product||x.family))}</b><span>${x.product?esc(titleWords(x.product)):''}</span></li>`).join('')}</ul>
     <h4>${esc(w.call)}</h4>${li(calls)}${dates.length?`<h4>${esc(w.dates)}</h4>${li(dates)}`:''}<h4>${esc(w.safe)}</h4>${li(ma||ms||pd?w.sm:w.s)}</div>`;
 }
 function cvWho(){ return CV.to.map(lsPerson).filter(p=>p&&p.on&&cvHave(p).some(h=>h.on)); }
@@ -19592,7 +19600,7 @@ function cvDraw(){
   bg.innerHTML=`<div class="td-card lt-card"><div class="td-top"><h3 id="cvTitle" tabindex="-1">${one?`For ${esc(p.name)}`:'A page for each of them'}</h3><button type="button" class="btn ghost td-close" data-cv="close" aria-label="Close">&#10005;</button></div>
     <div class="cv-two"><div class="lt-l"><p class="lt-n">What they have through you, when to call you, and the dates that matter, in large letters. Nothing about your pay.</p>
       <div class="ls-chips" role="group" aria-label="Language">${one?'':chip('','By their label')}${chip('en','English')}${chip('es','Espa&ntilde;ol')}</div>${one?'':`<p class="td-hint">${es&&!CV.lang?`${es} of them ${es===1?'has':'have'} a label that says Spanish.`:'Who has the label Spanish gets theirs in Spanish.'}${n<CV.to.length?` ${CV.to.length-n} without a policy in force ${CV.to.length-n===1?'is':'are'} left out.`:''}</p>`}
-      ${one?`<div class="cv-pick" role="group" aria-label="What goes on the page">${cvHave(p).map(h=>`<label class="t6-check"><input type="checkbox" data-pol="${esc(h.x.policy)}"${h.on?' checked':''}><span>${esc(histPolLabel({family:h.x.family,carrier:h.x.carrier,product:h.x.product}))}<small>${[h.x.product?esc(titleize(h.x.product)):'',h.x.first_written?`since ${esc(fmtDate(h.x.first_written))}`:''].filter(Boolean).join(', ')}</small></span></label>`).join('')}</div><p class="td-hint">Untick what they don&rsquo;t have any more.</p>`:''}
+      ${one?`<div class="cv-pick" role="group" aria-label="What goes on the page">${cvHave(p).map(h=>`<label class="t6-check"><input type="checkbox" data-pol="${esc(h.x.policy)}"${h.on?' checked':''}><span>${esc(histPolLabel({family:h.x.family,carrier:h.x.carrier,product:h.x.product}))}<small>${[h.x.product?esc(titleWords(h.x.product)):'',h.x.first_written?`since ${esc(fmtDate(h.x.first_written))}`:''].filter(Boolean).join(', ')}</small></span></label>`).join('')}</div><p class="td-hint">Untick what they don&rsquo;t have any more.</p>`:''}
       ${m.name&&m.phone?'':'<button type="button" class="btn tonal wide" data-cv="me">Put your name and phone number on it</button>'}</div>
     <div class="lt-r"><div class="lt-paper" id="cvPaper">${p&&n?cvPage(p):''}</div><div class="lt-nav">${n>1?`<button type="button" class="btn ghost" data-cv="prev" aria-label="The one before">&#8249;</button><span aria-live="polite">${CV.i+1} of ${n}</span><button type="button" class="btn ghost" data-cv="next" aria-label="The next one">&#8250;</button>`:''}</div></div></div>
     <p class="td-err" id="cvErr" role="alert" hidden></p><div class="td-acts"><button type="button" class="btn" data-cv="print"${n?'':' disabled'}>Print ${one||n<2?'the page':`${n} pages`}</button></div></div>`;
