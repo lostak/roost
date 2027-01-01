@@ -897,6 +897,7 @@
   const rateOf = (basis, v) => (basis === 'usd' ? (Math.abs(v % 1) < 0.005 ? '$' + N0.format(v) : money(v)) : round1(v) + '%');
   function ownPage(Q, done, use, newest, of) {
     const { C, D, has, f, today, text } = Q, h = k => has.has(k), fit = x => (!f.carriers.length || f.carriers.includes(x.carrier)) && (!f.families.length || f.families.includes(x.family)), both = { carrier: true, family: true }, who = f.carriers.length || f.families.length ? of : '';
+    if (h('seen') && / how many \S+ (?:did|have|had) (?:i|we) reach(?:ed)? (?!out )/.test(text) && D.todos && D.todos.calls && (D.todos.calls.list || []).length) { use('seen', 'who', 'what', 'have', 'last'); return dialAnswer(Q, done, use); }   // the calls in Call mode say who picked up
     if (h('seen') || h('mydid')) {   // who I was in touch with, or all I logged, in a week or on a day (the page's own list: ywBuild)
       use('seen', 'mydid', 'client', 'who', 'what', 'have', 'last'); const q = Q.P[0]; if (!Q.notes || !q || Q.P.length > 1 || of || q.from > today) return null;
       const l = Q.notes.filter(x => x.d && !x.ahead && inP(x.d, q) && (h('mydid') || x.talk && x.c)).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)), one = new Map(); for (const x of l) if (!one.has(x.c)) one.set(x.c, x); const when = q.label.replace(' so far', '');
