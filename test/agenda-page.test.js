@@ -40,19 +40,33 @@ const rdPill = (st, label) => `<span class="rd-pill p-${esc(st)}">${esc(label)}<
 const store = {};
 const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
 const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', 'APP_TAG', 'localStorage', 'toCsv', 'saveTextFile',
-  `${block}; return { agData, agRows, agRowHtml, agStripHtml, agHomeHtml, agIcs, agOff, setShow: k => { _agShow = k; } };`)(
+  `${block}; return { agData, agRows, agRowHtml, agStripHtml, agHomeHtml, agIcs, agOff, agListHtml, agOpen: _agOpen, paper: v => { _agPaper = v; }, setShow: k => { _agShow = k; } };`)(
   esc, fmt0, fmtDate, rdPill, () => TODAY, { agenda: AG }, HISTAK ? 'histak' : 'roost', localStorage, null, null);
 
 {
   const late = AG.items.find(i => i.late && i.kind === 'dispute');
   const row = P.agRowHtml(late, AG.items.indexOf(late));
-  ok(row.startsWith(`<li class="ag-row ag-k-dispute"><a class="ag-go" href="#/disputes" data-n="${AG.items.indexOf(late)}"`), 'a row opens its page; data-n is its place in the agenda');
+  ok(row.startsWith(`<li class="ag-row ag-k-dispute ag-islate"><a class="ag-go" href="#/disputes" data-n="${AG.items.indexOf(late)}"`), 'a row opens its page; data-n is its place in the agenda');
   ok(row.includes(`<span class="rd-pill p-late">${late.when}</span>`) && /\d+ days late/.test(late.when), 'a late row says how late');
-  ok(row.includes(`<b>${esc(late.title)}</b><small>Dispute &middot; ${esc(late.detail)}</small>`), 'the title, then the kind and the detail');
+  ok(row.includes(`<b>${esc(late.title)}</b><small><em class="ag-ago">${late.when}</em>Dispute &middot; ${esc(late.detail)}</small>`), 'the title, then the kind and the detail');
   const paid = AG.items.find(i => !i.late && i.kind === 'pay' && i.amount > 0) || AG.items.find(i => !i.late && i.amount > 0);
   const pr = P.agRowHtml(paid, 0);
   ok(pr.includes(`<span class="ag-amt">${fmt0(paid.amount)}</span>`) && !pr.includes('rd-pill'), 'a row on its day shows its amount, not a pill (the day heading says when)');
   ok(P.agRowHtml(AG.items.find(i => !i.task), 0).includes('ag-row ag-k-') && P.agRowHtml(AG.items.find(i => !i.task), 0).includes(' dated"'), 'a day only worth knowing is marked dated');
+}
+// ---- a day's birthdays and its check-in calls are one line each ----
+{
+  const it = (kind, title, days, more) => ({ id: title, kind, kind_label: kind, view: kind, title, detail: '', task: true, days, late: days < 0, when: days < 0 ? `${-days} days late` : 'Today', ...more });
+  const day = [it('touch', 'Ann: a year with you', -14, { who: 'Ann' }), it('dispute', 'Chase Humana', -9), it('touch', 'Bo’s birthday', -3, { who: 'Bo', bday: true }), it('touch', 'Cy’s birthday', -1, { who: 'Cy', bday: true }), it('touch', 'Cy: 2 years with you', -1, { who: 'Cy' }), it('touch', 'Di: 2 years with you', -1, { who: 'Di' }), it('newclient', 'Check in with Ed', -2, { who: 'Ed' }), it('newclient', 'Check in with Flo', -2, { who: 'Flo' }), it('newclient', 'Help Gus', -2)];
+  const text = h => [...h.matchAll(/<li class="([^"]*)"[\s\S]*?<b>([\s\S]*?)<\/b><small>([\s\S]*?)<\/small>/g)].map(m => [m[2], m[3].replace(/<[^>]+>/g, '|')]), g = { key: 'late', items: day };
+  let h = P.agListHtml(g, day);
+  eq(text(h).map(x => x[0]), ['2 birthdays, 3 anniversaries', 'Chase Humana', 'Check in with Ed', 'Check in with Flo', 'Help Gus'], 'five notes to send are one line where the first stood; a dispute, and two calls, stay as they are');
+  eq(text(h)[0][1], '|up to 14 days late|Ann, Bo, Cy and 1 more', 'who, each person once, and how late the oldest is'); ok(/<button type="button" class="ag-go" data-many="late\|touch" aria-expanded="false">/.test(h), 'a button that says it is closed');
+  P.agOpen.add('late|touch'); h = P.agListHtml(g, day); eq(text(h).length, 1 + day.length, 'open: everybody'); ok(h.includes('aria-expanded="true"') && (h.match(/ag-row ag-in/g) || []).length === 5 && h.includes('data-n="4"'), 'each opens as before'); P.agOpen.clear();
+  P.paper(true); eq(text(P.agListHtml(g, day)).length, 1 + day.length, 'on paper everybody'); P.paper(false);
+  eq(text(P.agListHtml({ key: '2027-01-02', items: day.slice(2, 4) }, day)).length, 2, 'two on a day stay two lines');
+  const one = P.agListHtml({ key: 'd', items: ['Hal', 'Ida', 'Jo'].map(w => it('newclient', `Check in with ${w}`, 0, { who: w })) }, []); eq(text(one), [['3 new clients to check in with', 'Hal, Ida, Jo']], 'today’s: no lateness');
+  ok(AG.items.filter(i => i.kind === 'touch').every(i => i.who && i.title.startsWith(i.who) && i.bday === /birthday$/.test(i.title)) && AG.items.some(i => i.kind === 'newclient' && i.who), 'the agenda says who each is about');
 }
 {
   const rows = P.agRows(AG);
@@ -92,7 +106,7 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
   ok(/agIcs\(rows,APP_TAG==='histak'\?'HiStak':'Roost'\)/.test(block), 'named for the app it comes from');
 }
 
-// ---- Home on a phone: section labels fold their cards ----
+// ---- Home, "Also on your desk": a line for each page with something waiting ----
 {
   const code = cut(JS, 'const WEL_FOLD=', '// Printed, the list');
   ok(code.length > 500, 'the page has the Home fold script');
@@ -111,7 +125,7 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
     return { els, keys, st };
   };
   const ph = run(true);
-  eq(ph.keys, ['Ap', 'Rd', 'Sc', 'T6', 'Rv', 'Pq', 'Tc', 'Ref'], 'every Home section after the week ahead folds (Money on the table stays open)');
+  eq(ph.keys, ['Nc', 'Ap', 'Rd', 'Sc', 'T6', 'Rv', 'Pq', 'Tc', 'Ref'], 'every page with something waiting is a line (the week ahead and Money on the table stay open)');
   for (const k of ph.keys) {
     const lab = ph.els['wel' + k + 'Lab'];
     eq([lab.attrs.role, lab.attrs.tabindex, lab.attrs['aria-controls'], lab.attrs['aria-expanded'], lab.has('fold-tog')], ['button', '0', 'wel' + k, 'false', true], `${k}: the label is a button for its card, folded on a phone`);
@@ -127,15 +141,16 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
   eq(lab.attrs['aria-expanded'], 'true', 'so does Space');
   lab.on.keydown({ key: 'a', preventDefault: () => { throw new Error('no'); } });
   eq(lab.attrs['aria-expanded'], 'true', 'other keys do nothing');
-  const wide = run(false);
-  ok(wide.keys.every(k => !wide.els['wel' + k].has('wel-fold') && wide.els['wel' + k + 'Lab'].attrs['aria-expanded'] === 'true'), 'on a wider screen every card starts open');
+  const wide = run(false); ok(wide.keys.every(k => wide.els['wel' + k].has('wel-fold')), 'on a wider screen too');
+  const tap = on => wide.els.welPq.on.click({ target: { closest: q => on === 'link' && q === 'a,button' ? {} : null } }); tap('link'); ok(wide.els.welPq.has('wel-fold'), 'a link in a closed line is only a link'); tap(); ok(!wide.els.welPq.has('wel-fold'), 'a tap anywhere else opens it'); tap(); ok(!wide.els.welPq.has('wel-fold'), 'a tap in an open one doesn’t close it');
   const back = run(true, { Rv: false, Sc: true });
   eq([back.els.welRv.has('wel-fold'), back.els.welSc.has('wel-fold'), back.els.welAp.has('wel-fold')], [false, true, true], 'a saved choice wins over the phone default');
   const bad = run(true); // a broken saved value falls back to the default
   ok(bad.keys.every(k => bad.els['wel' + k].has('wel-fold')), 'nothing saved: folded on a phone');
   ok(CSS.includes('.card.wel-fold > :not(.rh-head):not(.rh-top){display:none!important}'), 'a folded card keeps only its heading and first line');
-  ok(/\.wel-sectlab\.fold-tog\{[^}]*min-height:44px/.test(CSS), 'the label is a 44px touch target');
+  ok(/\.wel-sectlab\.fold-tog\{[^}]*width:44px;height:44px/.test(CSS), 'the label is a 44px touch target');
   ok(CSS.includes('.wel-sectlab.fold-tog[hidden]{display:none}'), 'an empty section’s label stays hidden (display:flex would show it)');
+  { const desk = cut(PAGE, '<div class="wel-desk" id="welDesk">', 'id="welTripLab"'); ok(ph.keys.every(k => desk.includes(`id="wel${k}"`)) && CSS.includes('.wel-desk:not(:has(.card:not([hidden]))){display:none}'), 'all in one card, gone with nothing waiting'); }
   for (const k of ph.keys) ok(PAGE.includes(`id="wel${k}Lab"`) && PAGE.includes(`id="wel${k}"`), `Home has the ${k} label and card`);
 }
 

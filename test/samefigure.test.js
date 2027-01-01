@@ -52,8 +52,8 @@ eq(buildSummary(book.map(r => rec(r.date, r.items.filter(i => i.carrier === 'Ath
     // in January the newest statement is still last year's, and the card says the year instead of "YTD"
     const over = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Denver', year: 'numeric' }).format() > String(year);
     await p.evaluate(y => goalFor(y), year);   // Goals opens on the year we are in; the pages before it are about the newest year on file
-    await same('net pay this year', net, [['welcome', 'Net paid'], ['overview', over ? `${year} net paid` : 'YTD net paid'], ['cat-money', 'Net paid'], ['cat-taxes', 'Net income'], ['goals', `${year} net so far`]]);
-    await same('residual a year', annual, [['welcome', 'Residual run-rate'], ['cat-outlook', 'Annual residual'], ['residuals', 'Residual a year'], ['value', 'Annualized residual'], ['projections', 'Residual now']]);
+    await same('net pay this year', net, [['overview', over ? `${year} net paid` : 'YTD net paid'], ['cat-money', 'Net paid'], ['cat-taxes', 'Net income'], ['goals', `${year} net so far`]]);
+    await same('residual a year', annual, [['cat-outlook', 'Annual residual'], ['residuals', 'Residual a year'], ['value', 'Annualized residual'], ['projections', 'Residual now']]);
     await same('residual a month', annual / 12, [['cat-outlook', 'Monthly residual'], ['residuals', 'Residual a month']]);
     await same('the book’s value', data.value.book_value.mid, [['value', 'Book value (est.)'], ['value', 'Projected book value'], ['welcome', 'Your book of business']]);
     await same('where the year is heading', data.projections.net_annual, [['forecast', `Projected net for ${year}`]]);

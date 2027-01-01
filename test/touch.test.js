@@ -212,7 +212,7 @@ const set = (st, id, b) => applyAction(st, { action: 'birthday', id, b }, TODAY)
   eq([D.totals.touches_year, D.totals.by_via.card, D.totals.reached], [1, 1, 1], 'one touch this year, by card');
   // Home: the week first (soonest), then the week's missed (latest first), four at most
   eq(D.home.rows.map(r => [r.client, r.kind, r.tag]), [['ADAMS, ALICE', 'anniv', 'In 2 days']], 'Home: Alice’s anniversary on Sunday (her birthday card is sent; Carla’s anniversary was missed more than a week ago)');
-  eq(D.home.title, '1 client anniversary this week', 'Home’s title');
+  eq(D.home.title, '1 anniversary this week', 'Home’s title');
   eq(D.home.top, 'In touch with 1 of 5 clients in the last year', 'Home’s line');
   // a missed one inside the week shows after the week's
   const D2 = build(set(st, F, '12-15'));

@@ -981,7 +981,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(require('../docs/demo-data.js').summary().referrals.home.calls.map(c => [c.kind, c.kind === 'thank' ? c.by.name : c.client]), [['thank', 'FICTION, NOAH'], ['gap', 'EXAMPLE, MAYA'], ['ask', 'TESTER, OLIVE']],
     'the demo book: a referrer to thank, a household member to cover, a client to ask');
   const h = M.refHomeHtml(H);
-  ok(h.includes('<h3>Worth a call</h3>') && (h.match(/class="rh-row"/g) || []).length === 3 && h.includes('<a class="rh-open" href="#/referrals">'), 'three calls and a link to Referrals');
+  ok(/<h3>\d+ [a-z ]+<\/h3>/.test(h) && (h.match(/class="rh-row"/g) || []).length === 3 && h.includes('<a class="rh-open" href="#/referrals">'), 'three calls and a link to Referrals');
   ok(/Top source: <a class="ref-cli"[^>]*>FICTION, NOAH<\/a>, 4 clients, \$10,265 earned/.test(h), 'the top source');
   ok(/rh-tag thank">Thank<\/span><span class="rh-who"><a class="ref-cli"[^>]*>FICTION, NOAH<\/a><\/span><\/div><small>Sent you <a[^>]*>SPECIMEN, MAYA<\/a> and <a[^>]*>EXAMPLE, GRACE<\/a> &middot; \$3,462 so far/.test(h), 'a thank-you names who they sent');
   ok(/No hospital or life with you; EXAMPLE, DAVID has them &middot; usually \$820 up front/.test(h), 'a household gap says what it usually pays');

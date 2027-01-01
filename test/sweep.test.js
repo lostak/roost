@@ -360,7 +360,7 @@ async function openPage(browser, book, width, errors, scheme) {
             strips: v.querySelectorAll('#t6List .t6-strip .t6-c').length, keys: v.querySelectorAll('#t6List .t6-key b').length, calls: v.querySelectorAll('#t6List button[data-act="called"]').length,
             selects: v.querySelectorAll('#t6List select[aria-label^="Stage: "]').length, kpis: v.querySelectorAll('#t6Kpis .kpi').length, months: v.querySelectorAll('#t6Months .t6-m').length,
             inside: fits('.t6-row *') && fits('#t6Months *') && fits('#t6Kpis *') };
-          t6Pick('all'); r.all = v.querySelectorAll('#t6List .t6-row').length; r.allWant = Math.min(innerWidth < 641 ? 10 : 40, D.people.length);
+          t6Pick('all'); r.all = v.querySelectorAll('#t6List .t6-row').length; r.allWant = Math.min(innerWidth < 641 ? 10 : 20, D.people.length);
           t6Pick('closed'); r.closed = v.querySelectorAll('#t6List .t6-row').length; r.closedCalls = v.querySelectorAll('#t6List button[data-act="called"]').length; r.closedWant = D.people.filter(p => ['enrolled', 'missed', 'lost'].includes(p.phase)).length; r.missed = D.people.filter(p => p.phase === 'missed').length;
           r.insideAll = fits('.t6-row *'); t6Pick('now');
           t6OpenForm(); r.form = !document.getElementById('t6FormCard').hidden; r.pb = !document.getElementById('t6PbF').hidden; r.who = !document.getElementById('t6WhoF').hidden;
@@ -398,10 +398,10 @@ async function openPage(browser, book, width, errors, scheme) {
           const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
           const n = sel => v.querySelectorAll(sel).length;
           const todo = D.clients.filter(c => c.status === 'todo' || c.status === 'tried' || c.due_now).length;
-          const r = { active: v.classList.contains('active'), rows: n('#rvList .rv-row'), want: Math.min(innerWidth < 641 ? 10 : 40, todo), logs: n('#rvList button[data-act="log"]'), na: n('#rvList button[data-act="noanswer"]'),
+          const r = { active: v.classList.contains('active'), rows: n('#rvList .rv-row'), want: Math.min(innerWidth < 641 ? 10 : 20, todo), logs: n('#rvList button[data-act="log"]'), na: n('#rvList button[data-act="noanswer"]'),
             keys: n('#rvList .rv-key b'), kpis: n('#rvKpis .kpi'), months: n('#rvMonths .t6-m'), rects: n('#rvProgress rect'), more: !document.getElementById('rvMoreBar').hidden, todoAll: todo,
             inside: fits('.rv-row *') && fits('#rvPaceCard *') && fits('#rvKpis *') };
-          rvPick('done'); r.done = n('#rvList .rv-row'); r.doneWant = Math.min(innerWidth < 641 ? 10 : 40, D.totals.done); r.doneNa = n('#rvList button[data-act="noanswer"]');
+          rvPick('done'); r.done = n('#rvList .rv-row'); r.doneWant = Math.min(innerWidth < 641 ? 10 : 20, D.totals.done); r.doneNa = n('#rvList button[data-act="noanswer"]');
           rvPick('booked'); r.booked = n('#rvList .rv-row'); r.bookedWant = D.clients.filter(c => (c.status === 'booked' || c.status === 'callback') && !c.due_now).length;
           rvPick('all'); v.querySelector('#rvMoreBar button').click(); r.all = n('#rvList .rv-row'); r.allWant = D.clients.length; r.insideAll = fits('.rv-row *');
           rvPick('todo');
@@ -419,9 +419,9 @@ async function openPage(browser, book, width, errors, scheme) {
           r.formInside = fits('#rvForm *'); v.querySelector('button[data-act="cancel"]').click(); r.closed = hid('rvFormCard');
           return r; });
         ok(rv.active && rv.rows === rv.want && rv.rows >= 10 && rv.logs === rv.rows && rv.na === rv.rows && rv.keys === rv.rows, `${at}: #/reviews lists the ${rv.rows} clients to do, each with Log review, No answer and the residual a year`);
-        ok(rv.kpis === 4 && rv.months === 12 && rv.rects >= 3 && rv.more === (rv.todoAll > (width < 641 ? 10 : 40)), `${at}: four summary cards, the season's twelve months and its bar`);
+        ok(rv.kpis === 4 && rv.months === 12 && rv.rects >= 3 && rv.more === (rv.todoAll > (width < 641 ? 10 : 20)), `${at}: four summary cards, the season's twelve months and its bar`);
         ok(rv.done === rv.doneWant && rv.done >= 10 && rv.doneNa === 0 && rv.booked === rv.bookedWant && rv.booked >= 1 && rv.all === rv.allWant, `${at}: Done (${rv.done}), Booked (${rv.booked}) and All (${rv.all}) switch the list`);
-        ok(rv.found === Math.min(width < 641 ? 10 : 40, rv.foundWant) && rv.found >= 1 && rv.none && rv.cleared, `${at}: Find narrows the list, says when nothing matches, and clears`);
+        ok(rv.found === Math.min(width < 641 ? 10 : 20, rv.foundWant) && rv.found >= 1 && rv.none && rv.cleared, `${at}: Find narrows the list, says when nothing matches, and clears`);
         ok(rv.inside && rv.insideAll && rv.formInside, `${at}: Annual reviews, its rows and its form fit the screen`);
         ok(JSON.stringify([rv.form, rv.checks, rv.k1, rv.k2, rv.k3, rv.k4, rv.ticked, rv.closed]) === JSON.stringify([true, 9, [true, true, false], [true, false, false], [false, true, true], [true, true, true], 9, true]),
           `${at}: the form asks for the day, the change and the call script only when they apply; Tick all; Cancel`);
@@ -458,7 +458,7 @@ async function openPage(browser, book, width, errors, scheme) {
             inside: fits('.pq-row *') && fits('#pqKpis *') && fits('#pqQuickCard *') && fits('#pqConvCard *') };
           pqPick('won'); r.won = n('#pqList .pq-row'); r.wonWant = D.totals.won; r.wonCalls = n('#pqList button[data-act="called"]'); r.cliLinks = n('#pqList a.pq-cli'); r.insideWon = fits('.pq-row *');
           pqPick('lost'); r.lost = n('#pqList .pq-row'); r.lostWant = D.totals.lost;
-          pqPick('all'); r.all = n('#pqList .pq-row'); r.allWant = Math.min(innerWidth < 641 ? 10 : 40, D.totals.people);
+          pqPick('all'); r.all = n('#pqList .pq-row'); r.allWant = Math.min(innerWidth < 641 ? 10 : 20, D.totals.people);
           pqPick('open'); const pick = document.getElementById('pqSrcPick'); pick.value = 'referral'; pick.dispatchEvent(new Event('change', { bubbles: true }));
           r.bySrc = n('#pqList .pq-row'); r.bySrcWant = D.people.filter(p => p.open && p.src === 'referral').length;
           const f = document.getElementById('pqFind'); f.value = 'zzzz-nobody'; f.dispatchEvent(new Event('input', { bubbles: true })); r.none = !!v.querySelector('#pqList .pq-empty button[data-act="clearq"]');
@@ -482,7 +482,7 @@ async function openPage(browser, book, width, errors, scheme) {
           const r = { went: document.querySelector('.view.active').id, back: document.getElementById('cliBack').textContent }; pqPick('open'); return r; });
         ok(/^view-clients?$/.test(pqc.went) && /Prospects/.test(pqc.back), `${at}: a won prospect's client opens their page, with Back to Prospects (${pqc.back})`);
         const pqh = await page.evaluate(() => { location.hash = '#/'; applyRoute(); gotoView('welcome');
-          const W = document.documentElement.clientWidth, H = DATA.prospects.home, box = document.getElementById('welPq');
+          const W = document.documentElement.clientWidth, H = DATA.prospects.home, box = document.getElementById('welPq'); welFoldSet('Pq', false);
           const r = { shown: !box.hidden && !document.getElementById('welPqLab').hidden, rows: box.querySelectorAll('.sch-row').length, want: H ? H.rows.length : -1,
             fits: [...box.querySelectorAll('*')].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1) };
           const a = box.querySelector('a.pqh-go'); if (a) { a.click(); r.went = document.querySelector('.view.active').id; r.form = !document.getElementById('pqFormCard').hidden;
@@ -511,7 +511,7 @@ async function openPage(browser, book, width, errors, scheme) {
           const want = k => D.lapses.filter(x => k === 'work' ? x.recent && (x.status === 'open' || x.due_now) : k === 'booked' ? /^(call|tried|wait|wrote)$/.test(x.status) && !x.due_now
             : k === 'done' ? x.status === 'saved' || x.status === 'gone' : true).length;
           const r = { active: v.classList.contains('active'), rows: n('#lpList .lp-row'), want: want('work'), calls: n('#lpList button[data-act="call"]'), letters: n('#lpList button[data-letter]'), lettersWant: D.lapses.filter(x => x.recent && x.status === 'open' && x.rule === 'write').length, reachLeft: [...v.querySelectorAll('#lpList .lp-row')].filter(e => e.querySelector('[data-letter]') && e.querySelector('a[href^="tel:"],a[href^="sms:"]')).length, first: (v.querySelector('#lpList .lp-row .rd-pill') || {}).textContent,
-            sum: document.getElementById('lpSum').textContent, why: n('#lpWhy .lp-why-b'), whyWant: D.by_reason.length, years: n('#lpYears tbody tr'), months: n('#lpCohort tbody tr'), monthsWant: D.cohorts.by_month.length,
+            sum: document.getElementById('lpSum').textContent, why: n('#lpWhy .lp-why-b'), whyWant: D.by_reason.length, years: n('#lpYears tbody tr'), months: n('#lpCohort tbody tr'), monthsWant: D.cohorts.by_month.filter(m => m.lost || m.marks.some(k => k && k.pct != null)).length   /* the ones old enough for a figure */,
             foot: n('#lpCohort tfoot tr'), inside: fits('#lpListCard *') && fits('#lpCohortCard *') && fits('#lpWhyCard *') };
           lpPick('booked'); r.booked = n('#lpList .lp-row'); r.bookedWant = want('booked');
           lpPick('done'); r.done = n('#lpList .lp-row'); r.doneWant = want('done'); r.details = n('#lpList button[data-act="log"]'); r.insideDone = fits('#lpListCard *');
@@ -1091,7 +1091,7 @@ async function openPage(browser, book, width, errors, scheme) {
           return { T: { quiet: T.quiet, clients: T.clients }, q, a }; });
         ok(tabs.q.n === tabs.T.quiet && tabs.q.seg === String(tabs.T.quiet) && tabs.q.pills && tabs.q.res.every((v, i) => !i || v <= tabs.q.res[i - 1]),
           `${at}: Not in touch lists the ${tabs.T.quiet} clients not reached in a year, the most residual first`);
-        ok(tabs.a.n === Math.min(width < 641 ? 10 : 40, tabs.T.clients) && tabs.a.more === `Show all ${tabs.T.clients}` && tabs.a.all === tabs.T.clients, `${at}: Everyone lists ${tabs.a.n}, then all ${tabs.T.clients}`);
+        ok(tabs.a.n === Math.min(width < 641 ? 10 : 20, tabs.T.clients) && tabs.a.more === `Show all ${tabs.T.clients}` && tabs.a.all === tabs.T.clients, `${at}: Everyone lists ${tabs.a.n}, then all ${tabs.T.clients}`);
         ok(await tcState() === tc0, `${at}: Keep in touch ends as it began`);
       }
       const views = await page.$$eval('#nav a[data-view]', as => as.map(a => a.dataset.view));
@@ -1114,9 +1114,9 @@ async function openPage(browser, book, width, errors, scheme) {
       if (book === 'demo') {   // long tables: a phone starts with 30 rows (each is a card), a desktop with 300; the rest is a tap away
         const long = await page.evaluate(() => { const out = {}, n = id => document.querySelectorAll(id + ' tbody tr:not(.tot)').length, page = innerWidth <= 640 ? 30 : 300;
           for (const [v, w, id, all] of [['policies', 'pol', '#polTable', DATA.policies.length], ['clients', 'cli', '#cliTable', DATA.clients.list.length], ['downline', 'dl', '#dlPolTable', DATA.downline.policies.length]]) {
-            const start = v === 'downline' && page === 30 ? 10 : page;   // the downline's stand under other things
+            const start = v !== 'downline' ? page : page === 30 ? 10 : 25, step = v === 'downline' && page > 30 ? 100 : page;   // the downline's stand under other things
             gotoView(v); const first = n(id), bar = document.getElementById(w + 'MoreBar').textContent; tableMore(w); const second = n(id); tableAll(w);
-            out[v] = { ok: first === Math.min(start, all) && second === Math.min(start + page, all) && n(id) === all && (all <= start || bar.includes(`of ${all}`)), first, second, last: n(id), all, bar }; }
+            out[v] = { ok: first === Math.min(start, all) && second === Math.min(start + step, all) && n(id) === all && (all <= start || bar.includes(`of ${all}`)), first, second, last: n(id), all, bar }; }
           return out; });
         for (const v in long) ok(long[v].ok, `${at}: ${v} opens with a page of rows and shows the rest (${JSON.stringify(long[v])})`);
       }
@@ -1135,8 +1135,8 @@ async function openPage(browser, book, width, errors, scheme) {
       ok(!(await page.evaluate(() => document.body.classList.contains('dark'))), `${at}: the page follows the light system theme`);
       await page.route('**/api/referrals', r => r.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ status: 'error', message: 'the server could not save it' }) }));
       await page.evaluate(() => gotoView('welcome')); await page.waitForFunction(() => !_viewQ.length);
-      if (width <= 640) {   // a phone opens Home with each section folded to its heading; the label opens it
-        ok(await page.evaluate(() => document.getElementById('welRef').classList.contains('wel-fold') && document.getElementById('welRefLab').getAttribute('aria-expanded') === 'false'), `${at}: Home's referrals card starts folded on a phone`);
+      {   // Home opens with each page that has something waiting as one line; its arrow opens it
+        ok(await page.evaluate(() => document.getElementById('welRef').classList.contains('wel-fold') && document.getElementById('welRefLab').getAttribute('aria-expanded') === 'false'), `${at}: Home's referrals start as one line`);
         await page.click('#welRefLab');
         ok(await page.evaluate(() => !document.getElementById('welRef').classList.contains('wel-fold')), `${at}: a tap on its label opens it`);
       }

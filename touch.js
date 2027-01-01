@@ -482,7 +482,7 @@ function touchHome(D) {
       tag: o.in === 0 ? 'Today' : o.in === 1 ? 'Tomorrow' : o.in > 0 ? `In ${o.in} days` : 'Missed',
       text: o.kind === 'birthday' ? (o.in === 0 ? 'Birthday today' : o.in > 0 ? `Birthday ${short(o.date)}` : `Birthday was ${short(o.date)}: a belated card`)
         : (o.in < 0 ? `${yearsText(o.years).replace(/^a /, '1 ')} with you on ${short(o.date)}: a late thank-you` : `${yearsText(o.years).replace(/^a /, '1 ')} with you ${o.in === 0 ? 'today' : 'on ' + short(o.date)}`) }));
-  const say = (b, a) => [b ? plural(b, 'birthday', 'birthdays') : '', a ? plural(a, 'client anniversary', 'client anniversaries') : ''].filter(Boolean).join(' and ');
+  const say = (b, a) => [b ? plural(b, 'birthday', 'birthdays') : '', a ? plural(a, 'anniversary', 'anniversaries') : ''].filter(Boolean).join(', ');
   const missed = open.filter(o => o.in < 0), missedWeek = missed.length;
   const title = T.week ? `${say(T.week_birthdays, T.week_anniv)} this week`
     : `${say(missed.filter(o => o.kind === 'birthday').length, missed.filter(o => o.kind === 'anniv').length)} missed this week`;

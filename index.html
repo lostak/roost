@@ -1864,20 +1864,37 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .ag-row.dated .ag-txt b{font-weight:500}
 .ag-amt{font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--on-surface-var)}
 .ag-end{display:flex;align-items:center;justify-content:flex-end;white-space:nowrap}
+.ag-many .ag-go{width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.ag-many .ag-go:hover,.ag-many .ag-go:focus-visible{background:color-mix(in srgb,var(--primary) 8%,transparent)}
+.ag-chev{width:8px;height:8px;margin:0 6px 4px 14px;border-right:2px solid var(--on-surface-var);border-bottom:2px solid var(--on-surface-var);transform:rotate(45deg)}
+.ag-many .ag-go[aria-expanded="true"] .ag-chev{margin-bottom:-4px;transform:rotate(-135deg)}
+.ag-in .ag-go{padding-left:28px}
+.ag-ago{display:none;margin-right:6px;font-style:normal;font-weight:700;color:var(--neg)}
 .ag-empty{padding:18px 6px;color:var(--on-surface-var)}
 .ag-more{margin:6px 0 16px}
 .ag-k-review{--ag-c:#3f7bd9}.ag-k-prospect{--ag-c:#8b5cf6}.ag-k-touch{--ag-c:#e0567a}.ag-k-followup{--ag-c:#0f9d8a}
 .ag-k-t65{--ag-c:#d9822b}.ag-k-newclient{--ag-c:#1f9d55}.ag-k-list{--ag-c:#0e7c86}.ag-k-app{--ag-c:#2e8bc0}.ag-k-form{--ag-c:#6d5bd0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
 .ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}
 #view-agenda .mon-foot a{color:var(--primary);font-weight:600}
-/* Home: a section label folds its card to the heading and first line (folded by default on a phone) */
-.wel-sectlab.fold-tog{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:16px;margin-bottom:6px;cursor:pointer;user-select:none;border-radius:8px}
-.wel-sectlab.fold-tog::after{content:'';width:8px;height:8px;margin-left:auto;margin-right:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s ease}
-.wel-sectlab.fold-tog[aria-expanded="false"]::after{transform:rotate(-45deg)}
+/* Home, "Also on your desk": one line for each page with something waiting; the label is its arrow */
+.wel-desk:not(:has(.card:not([hidden]))){display:none}
+.wel-rows{border:1px solid var(--outline-var);border-radius:var(--r-lg,20px);background:var(--surface-1);overflow:hidden}
+.wel-rows > .card{margin:0;border:0;border-radius:0;box-shadow:none;background:none;padding:12px 52px 14px 18px}
+.wel-rows > .card:not([hidden]) ~ .card:not([hidden]){border-top:1px solid var(--outline-var)}
+.wel-rows > .card:not(.wel-fold){padding-bottom:18px}
+.wel-rows > .card.wel-fold{display:flex;flex-direction:column;justify-content:center;min-height:68px;padding-top:8px;padding-bottom:8px;cursor:pointer}
+.wel-rows > .card.wel-fold[hidden]{display:none}
+.wel-rows > .card.wel-fold .rh-head{flex-wrap:nowrap}
+.wel-rows > .card.wel-fold h3{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:15px}
+.wel-rows > .card.wel-fold:hover{background:color-mix(in srgb,var(--primary) 6%,transparent)}
+.wel-rows > .card.wel-fold .rh-open{display:none}
+.wel-sectlab.fold-tog{position:relative;z-index:1;display:block;width:44px;height:44px;margin:12px 6px -56px auto;font-size:0;cursor:pointer;user-select:none;border-radius:50%}
+.wel-sectlab.fold-tog::after{content:'';position:absolute;left:17px;top:15px;width:8px;height:8px;color:var(--on-surface-var);border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-135deg) translate(-3px,-3px);transition:transform .18s ease}
+.wel-sectlab.fold-tog[aria-expanded="false"]::after{transform:rotate(45deg)}
 .wel-sectlab.fold-tog[hidden]{display:none}
-.wel-sectlab.fold-tog:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.wel-sectlab.fold-tog:focus-visible{outline:2px solid var(--accent-2);outline-offset:-4px}
 .card.wel-fold > :not(.rh-head):not(.rh-top){display:none!important}
-.card.wel-fold .rh-top{margin-bottom:0}
+.card.wel-fold .rh-top{margin:2px 0 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 @media(prefers-reduced-motion:reduce){.wel-sectlab.fold-tog::after{transition:none}}
 /* Home: the week ahead */
 .wel-ag{padding:16px 18px}
@@ -1900,7 +1917,9 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
   .ag-kchip{flex:0 0 auto}
   .ag-go{grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px;padding:0 10px}
   .ag-ic{width:36px;height:36px;border-radius:10px;font-size:15px}
-  .ag-end .rd-pill{font-size:11px;padding:3px 8px}
+  .ag-islate .ag-end .rd-pill{display:none}.ag-ago{display:inline}
+  .ag-chev{margin-left:6px}.ag-in .ag-go{padding-left:20px}
+  .wel-rows > .card{padding-left:14px;padding-right:48px}
   .wel-ag .ag-dchip{flex:1 0 40px}
 }
 @media print{.view.active .ag-strip,.view.active .ag-kinds,.view.active .ag-more{display:none!important}.view.active .ag-dayhead{position:static}.view.active .ag-row{break-inside:avoid}}
@@ -4009,11 +4028,14 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card wel-cl" id="welCl" hidden></div>
         <div class="wel-sectlab" id="welAgLab" hidden>The week ahead</div>
         <div class="card wel-ag" id="welAg" hidden></div>
-        <div class="wel-sectlab" id="welNcLab" hidden>New clients</div>
-        <div class="card wel-nc" id="welNc" hidden></div>
         <div class="wel-sectlab" id="welMoneyLab">Money on the table</div>
         <div class="hubgrid" id="welMoney" style="margin-top:0"></div>
         <div class="wel-more" id="welMore" hidden></div>
+        <div class="wel-desk" id="welDesk">
+        <div class="wel-sectlab">Also on your desk</div>
+        <div class="wel-rows">
+        <div class="wel-sectlab" id="welNcLab" hidden>New clients</div>
+        <div class="card wel-nc" id="welNc" hidden></div>
         <div class="wel-sectlab" id="welApLab" hidden>Applications to chase</div>
         <div class="card wel-ap" id="welAp" hidden></div>
         <div class="wel-sectlab" id="welRdLab" hidden>Ready to sell</div>
@@ -4030,13 +4052,15 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card wel-tc" id="welTc" hidden></div>
         <div class="wel-sectlab" id="welRefLab" hidden>Referrals &amp; households</div>
         <div class="card wel-ref" id="welRef" hidden></div>
+        </div>
+        </div>
         <div class="wel-sectlab" id="welTripLab">The finish line</div>
         <div class="wel-trip" id="welTrip" onclick="gotoView('convention')" role="button" tabindex="0" title="Open the Convention tab" style="cursor:pointer">
           <div class="row"><h3>&#9992;&#65038; ASB 2027 convention trip</h3><span class="hc-arrow" style="margin-left:auto">&rarr;</span></div>
           <div class="chk" id="welTripChips"></div>
           <p class="hint" id="welTripNote" style="margin:12px 2px 0"></p>
         </div>
-        <div class="wel-sectlab">The numbers</div>
+        <div class="wel-sectlab" id="welKpisLab">The numbers</div>
         <div class="kpis" id="welKpis"></div>
         <div class="wel-sectlab">Dig deeper</div>
         <div class="wel-browse">
@@ -8799,13 +8823,9 @@ function renderWelcome(){
     const shown=cards.filter(c=>keep.includes(c));
     set('welMoney', shown.length ? shown.map(card).join('') : '<p class="hint">Nothing flagged right now — your book looks clean.</p>');
     welMore(cards.filter(c=>!keep.includes(c)));
-    set('welKpis', [
-      ['Net paid · '+(Y.year||''), money(Y.net), yearIsIn(Y.year)?'actual, the whole year':yearSaid(Y.year)==='this year'?'actual, this year':'actual, so far', 'overview'],
-      ['New business', money(Y.advances), 'up-front', 'newbusiness'],
-      ['Residual run-rate', (V.residual_annual!=null?money(V.residual_annual)+'/yr':'—'), isBuilding?'early, recurring':'recurring', 'residuals'],
-      ['Persistency', (persPct!=null?persPct+'%':'—'), persLow?'needs attention':(isBuilding?'preliminary':'in-force rate'), 'retention']
-    ].map(kpi).join(''));
+    set('welKpis','');   // the Overview opens with these figures, and the lines at the top of Home say them
   }
+  { const l=document.getElementById('welKpisLab'); if(l) l.hidden=!isNew; }
   renderHomeChart(!isNew);   // the residual month by month
   renderRdHome();   // licenses, AHIP and certifications to do
   renderT6Home();   // people turning 65 in or near their enrollment window
@@ -12199,6 +12219,7 @@ function rdClick(e){
 function rdHomeHtml(H){
   const rows=H.rows||[];
   return `<div class="rh-head"><h3>${chkPlural(H.count,'thing','things')} to do to keep selling</h3><a class="rh-open rdh-open" href="#/ready">Ready to sell <span aria-hidden="true">&rarr;</span></a></div>`
+    +`<p class="rh-top">${rows.map(r=>esc(r.what)).join(', ')}</p>`
     +`<ul class="sch-list">${rows.map(r=>`<li class="sch-row"><a class="rdh-go" href="#/ready">${rdPill(r.tone==='bad'?'late':'due',r.tag)}<span class="sch-who"><b>${esc(r.what)}</b><small>${esc(r.text)}</small></span></a></li>`).join('')}</ul>`
     +(H.more?`<p class="rh-foot">And ${chkPlural(H.more,'more','more')} on <a class="rdh-open" href="#/ready">Ready to sell</a>.</p>`:'');
 }
@@ -14026,7 +14047,7 @@ function refHomeHtml(H){
       +`<p class="rh-empty">&#10003; Every referral from the last year is thanked and every household you noted has the same lines with you.</p>`;
   const bits=[K.thank?chkPlural(K.thank,'referral','referrals')+' to thank':'',K.cover?chkPlural(K.cover,'household member','household members')+' to cover':'',
     K.ask?chkPlural(K.ask,'client','clients')+' worth asking':''].filter(Boolean);
-  return `<div class="rh-head"><h3>Worth a call</h3>${open('All referrals')}</div>${topLine}`
+  return `<div class="rh-head"><h3>${bits.length?esc(bits[0]):'Worth a call'}</h3>${open('All referrals')}</div>${topLine}`
     +`<ul class="rh-list">${calls.map(refHomeRow).join('')}</ul><p class="rh-err" role="alert" hidden></p>`
     +(bits.length||!H.noted?`<p class="rh-foot">${bits.join(' &middot; ')}${H.noted?'':`${bits.length?'. ':''}Note who referred a client to see who sends you business.`}</p>`:'');
 }
@@ -14404,7 +14425,7 @@ function renderRetention(){
   const R=DATA.retention||{totals:{},by_carrier:[],by_family:[],at_risk:[],lapses:[]};
   const t=R.totals||{}, pctP=v=>v==null?'—':Math.round(v*100)+'%';
   const kp=[
-    {l:'Persistency',v:pctP(t.persistency),s:`${t.active||0} of ${(t.active||0)+(t.lapsed||0)} policies still pay a renewal`,gold:true},
+    {l:'Persistency',v:pctP(t.persistency),s:`${t.active||0} of ${(t.active||0)+(t.lapsed||0)} ${(t.active||0)+(t.lapsed||0)===1?'policy still pays':'policies still pay'} a renewal`,gold:true},
     {l:'Lapsed policies',v:String(t.lapsed||0),s:`${t.cb_policies||0} took a chargeback`},
     {l:'Clawed back',v:fmt0(t.clawback||0),s:'commission reversed by lapses'},
     {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} client${t.at_risk_count===1?'':'s'} in their first 90 days`}
@@ -15602,11 +15623,28 @@ function agSaveOff(){ try{ localStorage.setItem(APP_TAG+'AgendaOff',JSON.stringi
 function agRows(D){ const off=agOff(); return (D.items||[]).filter(i=>!off.has(i.kind)&&(_agShow!=='todo'||i.task)); }
 function agPill(i){ return rdPill('late',i.when); }
 function agRowHtml(i,n){
-  return `<li class="ag-row ag-k-${esc(i.kind)}${i.task?'':' dated'}"><a class="ag-go" href="#/${esc(i.view)}" data-n="${n}" title="${esc(i.title+(i.detail?' — '+i.detail:''))}">`
+  return `<li class="ag-row ag-k-${esc(i.kind)}${i.task?'':' dated'}${i.late?' ag-islate':''}"><a class="ag-go" href="#/${esc(i.view)}" data-n="${n}" title="${esc(i.title+(i.detail?' — '+i.detail:''))}">`
     +`<span class="ag-ic" aria-hidden="true">${AG_IC[i.kind]||'&#8226;'}</span>`
-    +`<span class="ag-txt"><b>${esc(i.title)}</b><small>${esc(i.kind_label)}${i.detail?' &middot; '+esc(i.detail):''}</small></span>`
+    +`<span class="ag-txt"><b>${esc(i.title)}</b><small>${i.late?`<em class="ag-ago">${esc(i.when)}</em>`:''}${esc(i.kind_label)}${i.detail?' &middot; '+esc(i.detail):''}</small></span>`
     +`<span class="ag-end">${i.late?agPill(i):i.amount!=null&&i.amount>0?`<span class="ag-amt">${fmt0(i.amount)}</span>`:''}</span></a>`
     +(i.kind==='todo'?`<button type="button" class="ag-done" data-td="done" data-id="${esc(i.src)}" aria-label="Done: ${esc(i.title)}"><span aria-hidden="true">&#10003;</span></button>`:'')+`</li>`;   // the day heading says when; a late one says how late
+}
+// Three or more birthdays and client anniversaries on a day (or late), or check-in calls, are one line that opens to them:
+// a year with somebody never hides a commission that didn't come.
+const AG_MANY=3, _agOpen=new Set(); let _agPaper=false;
+function agManyHtml(g,kind,L){
+  const key=g.key+'|'+kind, open=_agPaper||_agOpen.has(key), b=L.filter(i=>i.bday).length, a=L.length-b, n=(k,one,many)=>`${k} ${k===1?one:many}`;
+  const title=kind==='touch'?[b?n(b,'birthday','birthdays'):'',a?n(a,'anniversary','anniversaries'):''].filter(Boolean).join(', '):`${L.length} new clients to check in with`;
+  const who=[...new Set(L.map(i=>i.who))], most=Math.max(...L.map(i=>-i.days));
+  return `<li class="ag-row ag-k-${kind} ag-many${L[0].late?' ag-islate':''}"><button type="button" class="ag-go" data-many="${esc(key)}" aria-expanded="${open}"><span class="ag-ic" aria-hidden="true">${AG_IC[kind]}</span>`
+    +`<span class="ag-txt"><b>${title}</b><small>${L[0].late?`<em class="ag-ago">up to ${most} day${most===1?'':'s'} late</em>`:''}${esc(who.slice(0,3).join(', '))}${who.length>3?` and ${who.length-3} more`:''}</small></span>`
+    +`<span class="ag-end">${L[0].late?rdPill('late',`up to ${most} day${most===1?'':'s'} late`):''}<i class="ag-chev" aria-hidden="true"></i></span></button></li>`;
+}
+function agListHtml(g,all){
+  const many={}; for(const i of g.items) if(i.who) (many[i.kind]||(many[i.kind]=[])).push(i);
+  const said=new Set();
+  return g.items.map(i=>{ const L=i.who&&many[i.kind].length>=AG_MANY?many[i.kind]:null; if(!L) return agRowHtml(i,all.indexOf(i)); if(said.has(i.kind)) return ''; said.add(i.kind);
+    return agManyHtml(g,i.kind,L)+(_agPaper||_agOpen.has(g.key+'|'+i.kind)?L.map(x=>agRowHtml(x,all.indexOf(x)).replace('class="ag-row','class="ag-row ag-in')).join(''):''); }).join('');
 }
 // The next two weeks as day chips: what's on each day (late things on today's chip); a chip jumps to its day.
 function agStripHtml(D,rows,days,home){
@@ -15645,7 +15683,7 @@ function renderAgenda(){
   const label=g=>{ if(g.key==='late') return ['Late','still open, past their day']; const d=(D.days||[]).find(x=>x.date===g.key); const t=g.items.filter(i=>i.task).length;
     return [d?d.label:fmtDate(g.key),`${g.items.length} thing${g.items.length===1?'':'s'}${t?`, ${t} to do`:''}`]; };
   body.innerHTML=groups.map(g=>{ const [a,b]=label(g); return `<section class="ag-day${g.key==='late'?' late':''}" data-day="${g.key}"><h4 class="ag-dayhead"><b>${esc(a)}</b><span>${esc(b)}</span></h4>`
-    +`<ul class="ag-list">${g.items.map(i=>agRowHtml(i,all.indexOf(i))).join('')}</ul></section>`; }).join('');
+    +`<ul class="ag-list">${agListHtml(g,all)}</ul></section>`; }).join('');
   const more=rows.length-shown.length; $('#agMoreBar').hidden=!more; $('#agMoreBtn').textContent=`Show all ${rows.length}`;
   agBadge();
 }
@@ -15735,6 +15773,7 @@ function agClick(e){
   const kc=e.target.closest('.ag-kchip[data-kind]'); if(kc){ const off=agOff(), k=kc.dataset.kind; if(off.has(k)) off.delete(k); else off.add(k); agSaveOff(); _agAll=false; renderAgenda(); return; }
   const dc=e.target.closest('.ag-dchip[data-day]'); if(dc){ agJump(dc.dataset.day); return; }
   const kp=e.target.closest('.ag-kpi[data-k]'); if(kp){ const k=kp.dataset.k; if(k==='late'||k==='today') agJump(isoToday()); else if(k==='week'){ agPick('todo'); } else agPick('all'); return; }
+  const mb=e.target.closest('button[data-many]'); if(mb){ const k=mb.dataset.many; if(!_agOpen.delete(k)) _agOpen.add(k); renderAgenda(); const again=[...document.querySelectorAll('#agBody button[data-many]')].find(x=>x.dataset.many===k); if(again) again.focus({preventScroll:true}); return; }
   const row=e.target.closest('a.ag-go[data-n]'); if(row){ e.preventDefault(); agOpen((agData().items||[])[Number(row.dataset.n)]); return; }
   const b=e.target.closest('button[data-act]'); if(!b) return;
   const act=b.dataset.act;
@@ -15771,28 +15810,30 @@ function renderAgHome(){
     const a=e.target.closest('a.agh-open'); if(!a) return; e.preventDefault(); gotoView('agenda');
   });
 })();
-// ---- Home on a phone: each section after the week ahead folds to its heading and first line ----
-// The section label is the switch (a button for touch, keyboard and screen readers). Folded by default on a phone,
-// open on a wider screen; what you choose is kept in this browser. Nothing in a card is lost: unfolding shows it all.
-const WEL_FOLD=['Ap','Rd','Sc','T6','Rv','Pq','Tc','Ref'];
+// ---- Home, "Also on your desk": each page with something waiting is one line, and opens to who or what it is ----
+// The section label is the switch (a button for touch, keyboard and screen readers, drawn as the line's arrow); a tap on
+// a closed line opens it too. What you choose is kept in this browser.
+const WEL_FOLD=['Nc','Ap','Rd','Sc','T6','Rv','Pq','Tc','Ref'];
 function welFoldState(){ try{ return JSON.parse(localStorage.getItem(APP_TAG+'HomeFold')||'{}')||{}; }catch(e){ return {}; } }
 function welFoldSet(k,folded){
   const lab=document.getElementById('wel'+k+'Lab'), box=document.getElementById('wel'+k); if(!lab||!box) return;
   box.classList.toggle('wel-fold',folded); lab.setAttribute('aria-expanded',folded?'false':'true');
 }
 (function welFoldInit(){
-  const phone=!!(window.matchMedia&&window.matchMedia('(max-width:640px)').matches), saved=welFoldState();
+  const saved=welFoldState();
   for(const k of WEL_FOLD){
     const lab=document.getElementById('wel'+k+'Lab'), box=document.getElementById('wel'+k); if(!lab||!box) continue;
     lab.classList.add('fold-tog'); lab.setAttribute('role','button'); lab.setAttribute('tabindex','0'); lab.setAttribute('aria-controls','wel'+k);
-    welFoldSet(k,typeof saved[k]==='boolean'?saved[k]:phone);
+    welFoldSet(k,typeof saved[k]==='boolean'?saved[k]:true);
     const flip=()=>{ const f=!box.classList.contains('wel-fold'), st=welFoldState(); st[k]=f; try{ localStorage.setItem(APP_TAG+'HomeFold',JSON.stringify(st)); }catch(e){} welFoldSet(k,f); };
     lab.addEventListener('click',flip);
+    box.addEventListener('click',e=>{ if(box.classList.contains('wel-fold')&&!e.target.closest('a,button')) flip(); });
     lab.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); } });
   }
 })();
 // Printed, the list is every row, not the first page.
-window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!_agAll){ _agAll=true; renderAgenda(); } });
+window.addEventListener('beforeprint',()=>{ const v=document.getElementById('view-agenda'); if(v&&v.classList.contains('active')&&!_agPaper){ _agAll=_agPaper=true; renderAgenda(); } });
+window.addEventListener('afterprint',()=>{ if(_agPaper){ _agPaper=false; renderAgenda(); } });
 
 // ================= LAPSES =================
 // DATA.lapses comes from lapses.js (buildLapses, the same file in Roost and HiStak): how each month's business holds
@@ -16045,10 +16086,11 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // rows a long table starts with: on a phone each row is a card, so 300 of them would be some 70 screens of scrolling, and 30 are about seven
 const TABLE_PAGE=window.matchMedia&&window.matchMedia('(max-width:640px)').matches?30:300;
 let polLimit=TABLE_PAGE, cliLimit=TABLE_PAGE, dlLimit=TABLE_PAGE===30?10:25, convLimit=dlLimit;   // these two stand under a page of other things: ten cards, or 25 rows, to start with
+const moreStep=w=>TABLE_PAGE>30&&(w==='dl'||w==='conv')?100:TABLE_PAGE;
 function moreBarHtml(which, shown, total){
   if(total<=shown) return total>TABLE_PAGE?`<span class="hint">Showing all ${total.toLocaleString()}</span>`:'';
   return `<span class="hint">Showing ${shown.toLocaleString()} of ${total.toLocaleString()}</span>`
-    +` <button class="btn tonal" style="padding:5px 13px;margin-left:10px" onclick="tableMore('${which}')">Show ${Math.min(TABLE_PAGE,total-shown)} more</button>`
+    +` <button class="btn tonal" style="padding:5px 13px;margin-left:10px" onclick="tableMore('${which}')">Show ${Math.min(moreStep(which),total-shown)} more</button>`
     +` <button class="btn ghost" style="padding:5px 13px" onclick="tableAll('${which}')">Show all</button>`;
 }
 // ---- CSV download of exactly the rows a table is showing (search + filter applied, every page) ----
@@ -16102,7 +16144,7 @@ function csvFileName(w){
 }
 function exportTableCsv(w){ return saveTextFile(csvFileName(w),tableCsv(w),'text/csv'); }
 
-function tableMore(w){ if(w==='dl'){dlLimit+=TABLE_PAGE;renderDownline();} else if(w==='conv'){convLimit+=TABLE_PAGE;renderConvention();} else if(w==='pol'){polLimit+=TABLE_PAGE;renderPolicies(DATA.all_years);} else {cliLimit+=TABLE_PAGE;renderClients();} }
+function tableMore(w){ if(w==='dl'){dlLimit+=moreStep(w);renderDownline();} else if(w==='conv'){convLimit+=moreStep(w);renderConvention();} else if(w==='pol'){polLimit+=TABLE_PAGE;renderPolicies(DATA.all_years);} else {cliLimit+=TABLE_PAGE;renderClients();} }
 function tableAll(w){ if(w==='dl'){dlLimit=1e9;renderDownline();} else if(w==='conv'){convLimit=1e9;renderConvention();} else if(w==='pol'){polLimit=1e9;renderPolicies(DATA.all_years);} else {cliLimit=1e9;renderClients();} }
 
 let polFilter=null; // {field:'type'|'product', value}
