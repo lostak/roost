@@ -18,7 +18,7 @@ const { FIXTURES, fixturePdf } = require('./fixtures/statements.js');
 const { parseStatement, parseStatementNew, isNewFormat, assessQuality } = require('../parser.js');
 const { extractText, extractPages } = require('../pdftext.js');
 // server.js's own reader, as mobile/build.js takes it into the phone's bundle
-const parsePdfBuffer = new Function('extractText', 'extractPages', 'parseStatement', 'parseStatementNew', 'isNewFormat', /function parsePdfBuffer[\s\S]*?\n\}/.exec(fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8'))[0] + '; return parsePdfBuffer;')(extractText, extractPages, parseStatement, parseStatementNew, isNewFormat);
+const parsePdfBuffer = new Function('sheetread', 'extractText', 'extractPages', 'parseStatement', 'parseStatementNew', 'isNewFormat', /function parsePdfBuffer[\s\S]*?\n\}/.exec(fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8'))[0] + '; return parsePdfBuffer;')(require('../sheetread.js'), extractText, extractPages, parseStatement, parseStatementNew, isNewFormat);
 const mods = { settingsmerge: M, touch: require('../touch.js'), todos: require('../todos.js'), prospects: require('../prospects.js'), lists: require('../lists.js'), costs: require('../costs.js'), aside: require('../aside.js'), bringback: require('../bringback.js') };
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };

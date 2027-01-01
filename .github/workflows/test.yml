@@ -49,6 +49,7 @@ jobs:
       - run: node test/receiptpdf.test.js   # a receipt that came as a PDF, the same way
       - run: node test/nec1099.test.js   # a 1099, from a photo or a PDF, on its carrier's line
       - run: node test/leads.test.js   # a lead's mail, a list or a photo of a card on Prospects, and Call mode on them
+      - run: node test/sheetread.test.js   # a company's own commission list, from the file to the dollars on the pages
       - run: node test/appts.test.js   # appointments: the typed line, the text to confirm, how it went, and where else they show
       - run: node test/bankread.test.js   # a bank's own list of charges read into the log of costs, phone and desktop size
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer
@@ -59,6 +60,7 @@ jobs:
       - run: node test/readable.test.js   # light, dark and every color theme: pale words, tiny buttons, hints that don't fit
       - run: node test/cutlines.test.js   # a line cut short is read whole by a tap or the mouse
       - run: node test/samefigure.test.js   # a figure is the same on every page that shows it
+      - run: node test/homechart.test.js   # Home's residual chart against the statements
       - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/sideways.test.js   # a tablet or a phone held sideways: a menu with names, Call mode all in view
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures

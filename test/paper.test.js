@@ -11,7 +11,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; console.log('paper: skipped (no browser)'); return; }
   const A = require(path.join(__dirname, 'fixtures', 'realapp.js')); await A.start();
   const now = JSON.parse((await A.request('GET', '/api/data')).body), demo = require(['../docs/demo-data.js', './fixtures/demo-book.js'].find(f => fs.existsSync(path.join(__dirname, f))));
-  const data = Object.assign({}, now, require('../aggregate.js').buildSummary(demo.recs, {})), browser = await chromium.launch();
+  const data = Object.assign({}, now, require('../aggregate.js').buildSummary(require('./fixtures/near.js')(demo.recs), {})), browser = await chromium.launch();
   const open = async (width, dark) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(A.cookieFor());
     const p = await ctx.newPage(), errors = []; p.setDefaultTimeout(60000); p.on('pageerror', e => errors.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });

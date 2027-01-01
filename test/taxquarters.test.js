@@ -132,7 +132,7 @@ const Y27 = { year: 2027, est_periods: [per(2027, 1, 5000, 5000, { status: 'open
   const P = page([Y26], { 2026: { 1: 7500 } });
   eq(P.taxDueCard('2026-12-12'), null, '34 days out: no reminder yet');
   eq(P.taxDueCard('2026-12-15'), null, '31 days out: still none');
-  eq(P.taxDueCard('2026-12-16'), { t: 'Estimated tax: $22,500 due in 30 days', view: 'taxes', ic: '$',
+  eq(P.taxDueCard('2026-12-16'), { t: 'Estimated tax: $22,500 due in 30 days', view: 'taxes', ic: '&#57613;',
     d: 'The 4th payment for 2026, by 2027-01-15. Pay with Form 1040-ES (and your state), then mark it paid on Taxes.' }, '30 days out: how much, when, and where to mark it');
   eq(P.taxDueCard('2027-01-14').t, 'Estimated tax: $22,500 due tomorrow', 'the day before');
   eq(P.taxDueCard('2027-01-15').t, 'Estimated tax: $22,500 due today', 'the day it is due');

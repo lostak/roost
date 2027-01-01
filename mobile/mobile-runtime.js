@@ -11,7 +11,7 @@
   var DRIVE = 'Google Drive', SYNC_NAME = 'roost-sync.json.gz';
   var CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside'];
   var REC_KEYS = ['file', 'holder', 'date', 'year', 'pending', 'paid', 'no_pay_reason', 'pay_period_net', 'advances_total', 'residual_total',
-    'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text'];
+    'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text', 'sheet'];
 
   var RM = window.RM = { db: null, col: null, recs: [], byId: {}, cfg: {}, syncMeta: null, ready: false, err: null, busy: 0 };
   var readyResolve; RM.readyP = new Promise(function (r) { readyResolve = r; });
@@ -29,7 +29,7 @@
   function pickCfg(o) { var c = {}; CFG_KEYS.forEach(function (k) { if (o && o[k] !== undefined) c[k] = clone(o[k]); }); return c; }
   function isRoostConfig(o) { return o && !Array.isArray(o) && typeof o === 'object' && CFG_KEYS.concat(['statements_dir', 'ai_key']).some(function (k) { return k in o; }); }
   function recId(r) {
-    var raw = [r.date || 'nodate', r.holder || '', r.pending ? 'P' : 'S', Math.round((r.pay_period_net || 0) * 100)].join('_');
+    var raw = [r.date || 'nodate', r.holder || '', r.pending ? 'P' : 'S', Math.round((r.pay_period_net || 0) * 100)].concat(r.sheet ? [r.sheet] : []).join('_');   // a company's own list: whose
     return ('s_' + raw.replace(/[^A-Za-z0-9_\-.~:@+]/g, '-')).slice(0, 190);
   }
   function cleanRec(r) {

@@ -71,6 +71,12 @@ your machine.
 - **In-browser upload** — drag statement PDFs onto the page and they're dated,
   named, and filed into the right year folder automatically. Duplicates are
   detected and skipped.
+- **Lists from any company** — drop in the CSV or Excel file from a company's own site (UnitedHealthcare, Humana, Aetna,
+  Devoted, anyone's) and Roost finds the client, the policy, the plan, the pay date and the money by itself, then shows you
+  how it reads before anything counts: its total against the list's own, a line of each kind, every line it leaves out and
+  why. Chargebacks written without a minus are taken off, a list that pays policies your other statements already pay says so,
+  and the next list like it needs no answers. Dates of birth, Medicare and Social Security numbers are never kept
+  (`sheetread.js`). It's filed as a plain PDF with the others. Same as HiStak.
 - **Statements from a mail on the phone** — share the PDF to Roost for Android: it's in the book on the phone at once, and
   filed on the desktop as soon as it answers.
 - **File organizer** — the Review page can re-read every statement and rename /
@@ -788,7 +794,7 @@ server.
 
 ## Adding statements
 
-Two ways to add a weekly statement:
+Three ways to add a statement:
 
 - **In the browser** — click **Upload** in the top bar and drop one or more
   statement PDFs (or browse to them). Each file is read, dated from its contents,
@@ -796,6 +802,8 @@ Two ways to add a weekly statement:
   name it was downloaded with doesn't matter. Files whose date is already on file
   are reported as duplicates and left untouched, and the dashboard refreshes as
   soon as something new is added.
+- **A company's own list** — drop its CSV or Excel file on the same panel. You see how it reads, correct a column if it
+  needs it, and **Add it** files it as `M-D-YY - Company.pdf`, one for each pay date in the list.
 - **By hand** — drop the PDF straight into the matching year folder under
   `Statements/`, then click **Refresh**. If you're not sure a hand-dropped file is
   named or filed correctly, use **Review → Organize files** to re-file everything

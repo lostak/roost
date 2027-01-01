@@ -17,7 +17,8 @@ if (process.env.BOOK_TEST_DAY) {   // loaded into each test before it: the same 
   const M = require('module'), load = M._load;
   if (!process.env.BOOK_TEST_PAGES) M._load = function (name, ...a) { if (/^playwright/.test(name)) throw Object.assign(new Error('no browser on another day'), { code: 'MODULE_NOT_FOUND' }); return load.call(this, name, ...a); };
   else {   // every page a browser opens has the moved clock; a test that sets a page's clock itself still does
-    const pageClock = off => { const Real = Date; class Moved extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } } window.Date = Moved; };
+    const pageClock = off => { const Real = Date; class Moved extends Real { constructor(...a) { if (a.length) super(...a); else super(Real.now() + off); } static now() { return Real.now() + off; } } window.Date = Moved;
+      for (const k of ['watchPosition', 'getCurrentPosition']) { const G = window.Geolocation && Geolocation.prototype, real = G && G[k]; if (real) G[k] = function (ok, ...a) { return real.call(this, p => ok({ coords: p.coords, timestamp: p.timestamp + off }), ...a); }; } };   // where it is says when, by the same clock
     M._load = function (name, ...a) {
       const P = load.call(this, name, ...a); if (!/^playwright/.test(name) || !P.chromium || P.chromium.moved) return P;
       const launch = P.chromium.launch.bind(P.chromium); P.chromium.moved = true;

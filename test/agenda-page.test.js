@@ -158,7 +158,7 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
 
 // ---- wiring ----
 const nav = cut(PAGE, '<nav class="nav" id="nav">', '</nav>');
-ok(/<a data-view="followups">[^\n]*<\/a>\n\s*<a data-view="agenda" title="Agenda: everything dated, by day"><span class="ic">&#9638;<\/span><span class="lbl">Agenda<\/span><span class="navbadge" id="agBadge"/.test(nav), 'Agenda is in the menu after Follow-ups, with a badge');
+ok(/<a data-view="followups">[^\n]*<\/a>\n\s*<a data-view="agenda" title="Agenda: everything dated, by day"><span class="ic">[^<]+<\/span><span class="lbl">Agenda<\/span><span class="navbadge" id="agBadge"/.test(nav), 'Agenda is in the menu after Follow-ups, with a badge');
 const view = cut(PAGE, '<section class="view" id="view-agenda">', '</section>');
 for (const id of ['agShow', 'agIcsBtn', 'agPrintBtn', 'agCsvBtn', 'agKpis', 'agStrip', 'agKinds', 'agBody', 'agMoreBar', 'agMoreBtn', 'agPrintSub'])
   ok(view.includes(`id="${id}"`), `the page has #${id}`);
@@ -166,7 +166,7 @@ ok(!/\sstyle="|\sonclick="/.test(view), 'no inline styles or handlers (HiStak’
 ok(PAGE.indexOf('id="welAg"') > 0 && PAGE.indexOf('id="welAg"') < PAGE.indexOf('id="welMoneyLab"'), 'Home: The week ahead comes first, before Money on the table');
 ok(/\['\w+',\(\)=>renderAgenda\(\)\],/.test(JS) && /renderAgHome\(\);   \/\/ agenda: what's late and the week ahead/.test(JS), 'drawn with the other views, and on Home');
 ok(/\n  agenda:\['[^']+','[^']+'\]/.test(JS) && /label:'Add the agenda to your calendar \(\.ics\)'[^\n]*agSaveIcs\(\)/.test(JS), 'Search finds it, and saves the calendar file');
-ok(/\{ic:'&#9638;',t:'Agenda',b:'[^']+',view:'agenda'\}/.test(JS), 'the tour has it');
+ok(/\{ic:'[^']+',t:'Agenda',b:'[^']+',view:'agenda'\}/.test(JS), 'the tour has it');
 ok(CSS.includes('body:not(:has(.view.active canvas)) #rangeBar{display:none!important}'), 'the graph time range shows only on a page with a graph');
 ok(CSS.includes("'.ag-list > .ag-row'") || rd('test/fixtures/row-lists.js').includes("'.ag-list > .ag-row'"), 'its rows are held to one height (rows.test.js)');
 if (!HISTAK) {

@@ -51,12 +51,13 @@ const LEFT_OUT = {
 const LAPTOP_ONLY = ['/api/organize', '/api/dev-unlock', '/api/data-key'];   // data-key: only asked where fresh.js runs, on a server's page
 
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z', source: 'Roost', records: demo.recs, config: {} })).toString('base64');
+const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z', source: 'Roost', records: require('./fixtures/near.js')(demo.recs), config: {} })).toString('base64');
 
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'roost-phone-'));
   const phoneFile = path.join(tmp, 'android.html');
   fs.writeFileSync(phoneFile, buildAndroidPage(path.join(tmp, 'base.html'), true));
+  fs.copyFileSync(path.join(ROOT, 'sheetread.js'), path.join(tmp, 'sheetread.js'));
   fs.copyFileSync(path.join(ROOT, 'leadread.js'), path.join(tmp, 'leadread.js'));   // it stands beside the page in the app
   fs.copyFileSync(path.join(ROOT, 'card.js'), path.join(tmp, 'card.js'));
   let browser;
@@ -164,6 +165,13 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
       RoostAndroid.hasWords = () => !!w; RoostAndroid.takeWords = () => { const b = btoa(String.fromCharCode(...new TextEncoder().encode(w))); w = ''; return b; }; window.__want = 'lead'; window.__roostOpen();
       for (let i = 0; i < 60 && !document.querySelector('.ld-row'); i++) await new Promise(r => setTimeout(r, 100)); const r = document.querySelector('.ld-row'), out = [document.querySelector('.view.active').id, r && r.querySelector('.ld-name').value, r && r.querySelector('.ld-tel').value, w, pqData().people.length]; ldClose(); return out; });
     ok(JSON.stringify(lead) === JSON.stringify(['view-prospects', 'Zo\u00eb Sample', '(303) 555-0142', '', 0]), `a message shared to Roost is on Prospects to check (${lead})`);
+    // a commission list shared to Roost isn't a list of leads: it's looked over, added to the phone's book, and waits for the desktop as a PDF
+    const sheet = await phone.evaluate(async () => { let w = 'Humana\nMember Name,Policy Number,Plan,Paid Date,Type,Commission Amount\n"SAMPLE, JANE",H901,Humana Gold Plus HMO,1/15/2027,Renewal,28.92\n"DEMO, KATE",H902,Humana Gold Plus HMO,1/15/2027,Renewal,12.08\n';
+      const until = async f => { for (let i = 0; i < 80 && !f(); i++) await new Promise(r => setTimeout(r, 100)); }, had = RM.recs.length, kept = [], keep = RoostAndroid.keepStatement; RoostAndroid.keepStatement = (n, b) => { kept.push([n, atob(b).slice(0, 18)]); return keep ? keep.call(RoostAndroid, n, b) : ''; };
+      RoostAndroid.hasWords = () => !!w; RoostAndroid.takeWords = () => { const b = btoa(w); w = ''; return b; }; window.__want = 'lead'; window.__roostOpen();
+      await until(() => document.getElementById('slTitle')); const sum = document.querySelector('.sl-sum') && document.querySelector('.sl-sum').innerText.replace(/\s+/g, ' '); document.getElementById('slAdd').click(); await until(() => RM.recs.length > had);
+      await until(() => DATA.policies.some(p => p.policy === 'H901')); const r = RM.recs.find(x => x.sheet), out = [sum, RM.recs.length - had, r && r.sheet, r && r.pay_period_net, DATA.policies.filter(p => /^H90[12]$/.test(p.policy)).map(p => p.total).sort(), kept]; closeUpload(); RoostAndroid.keepStatement = keep; return out; });
+    ok(JSON.stringify(sheet) === JSON.stringify(['$41.00 2 lines, paid Jan 15, 2027', 1, 'Humana', 41, [12.08, 28.92], [['Humana 2027-01-15.pdf', '%PDF-1.4\n%RSHEET1 ']]]), `a commission list shared to Roost is added as one (${JSON.stringify(sheet)})`);
     const rowTap = await open(mine.id); ok(rowTap.box === 'Order dental cards', 'a tap on a row opens that to-do');
     const fresh = await open('new'); ok(fresh.box === '' && fresh.focus === 'tdIn' && fresh.view === 'view-agenda', 'the + opens a new to-do, ready to type');
     await phone.fill('#tdIn', 'half a thought'); const stay = await open('calls'); ok(stay.box === 'half a thought', 'something half written is not taken away'); await phone.evaluate(() => tdClose());
