@@ -97,15 +97,15 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     }
 
     // a client's page: everything you can do in one row of buttons, how things stand side by side, and no red on a $0
-    for (const [at, p, rows] of [['1280 px', laptop, 1], ['390 px', phone, 2]]) {
+    for (const [at, p, rows] of [['1280 px', laptop, 1], ['390 px', phone, 1]]) {
       const c = await p.evaluate(async () => {
         const who = DATA.clients.list.find(x => x.policies > 5 && (DATA.followups.items || []).some(i => i.client === x.client)), r = e => e.getBoundingClientRect(), tops = l => new Set(l.map(e => Math.round(r(e).top))).size; openClient(who.client); await new Promise(q => setTimeout(q, 120));
-        const V = document.querySelector('#view-client'), acts = [...V.querySelectorAll('.cli-bar button')], facts = [...V.querySelectorAll('.cli-facts > div')].filter(e => e.offsetWidth), cards = [...V.querySelectorAll(':scope > .card')].filter(e => e.offsetWidth);
+        const V = document.querySelector('#view-client'), acts = [...V.querySelectorAll('.cli-bar button')].filter(e => e.offsetWidth && !e.closest('.cli-f:not(.none)')), facts = [...V.querySelectorAll('.cli-f:not(.none)')].filter(e => e.offsetWidth), cards = [...V.querySelectorAll(':scope > .card')].filter(e => e.offsetWidth);
         return { bar: tops(acts), n: acts.length, facts: facts.length, tall: Math.max(...facts.map(e => r(e).height)), same: new Set(facts.map(e => Math.round(r(e).height))).size, gaps: cards.slice(1).map((e, i) => Math.round(r(e).top - r(cards[i]).bottom)), red: [...V.querySelectorAll('.neg')].filter(e => /^\$0(\.00)?$/.test(e.textContent.trim())).length,
           fu: [...V.querySelectorAll('.fu-acts')].every(a => tops([...a.children]) === 1), first: Math.round(r(V.querySelector('.kpi')).top - r(V).top) };
       });
-      ok(c.n >= 5 && c.bar === rows, `${at}: the buttons stand in ${rows} row${rows > 1 ? 's' : ''}: ${JSON.stringify(c)}`); ok(c.facts >= 2 && c.same === 1 && c.tall < 76, `${at}: the facts are boxes of one height`);
-      ok(c.gaps.length && c.gaps.every(g => g === 24), `${at}: the cards stand 24 px apart: ${c.gaps}`); eq([c.red, c.fu], [0, true], `${at}: $0 isn't red, and a follow-up's buttons share a line`); ok(c.first < (rows > 1 ? 480 : 260), `${at}: the figures start near the top: ${c.first}`);
+      ok(c.n >= (at === '1280 px' ? 7 : 3) && c.bar === rows, `${at}: the buttons stand in ${rows} row${rows > 1 ? 's' : ''}: ${JSON.stringify(c)}`); ok(c.facts <= 1 || c.same === 1 && c.tall < 76, `${at}: the facts are boxes of one height`);
+      ok(c.gaps.length && c.gaps.every(g => g === 24), `${at}: the cards stand 24 px apart: ${c.gaps}`); eq([c.red, c.fu], [0, true], `${at}: $0 isn't red, and a follow-up's buttons share a line`); ok(c.first < 260, `${at}: the figures start near the top: ${c.first}`);
     }
 
     // AI Insights: a summary that failed doesn't turn the warnings into "nothing unusual"

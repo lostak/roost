@@ -115,7 +115,7 @@ if (has('settingsmerge.js')) {
 const files = ['app.js', 'app.css', 'index.html'].filter(has).map(rd), PAGE = files.join('\n');
 const JSB = (PAGE.match(/\/\/ ================= DRIVES AND COSTS =================[\s\S]*?\/\/ ================= DRIVES AND COSTS end =================/) || [''])[0];
 ok(JSB.length > 9000 && !/ on(click|input|change|submit)=/.test(JSB) && !/ style="/.test(JSB) && !/(?:confirm|alert|prompt)\(/.test(JSB), 'the page has its block: no inline handlers or styles, no pop-up boxes');
-ok(/\/api\/costs/.test(rd('server.js')) && /<script src="\/?costs\.js">/.test(rd('index.html')) && /<div id="coBox">/.test(rd('index.html')) && /<div id="cliCosts">/.test(rd('index.html')), 'the server takes changes; Expenses and a client\'s page have it');
+ok(/\/api\/costs/.test(rd('server.js')) && /<script src="\/?costs\.js">/.test(rd('index.html')) && /<div id="coBox">/.test(rd('index.html')) && /<div id="cliCosts"[ >]/.test(rd('index.html')), 'the server takes changes; Expenses and a client\'s page have it');
 if (has('mobile/build.js')) ok(/'costs\.js'/.test(rd('mobile/build.js')) && /costs: __req\('costs\.js'\)/.test(rd('mobile/build.js')) && /'\/api\/costs'/.test(rd('mobile/mobile-runtime.js')) && /"costs\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone build and the Windows app carry it');
 
 // ---- a drive measured on the way: made-up drives, the miles worked out from their route (DriveMeterTest.kt reads the same) ----

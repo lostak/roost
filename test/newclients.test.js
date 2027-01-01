@@ -167,7 +167,7 @@ ok(JSB.length > 8000 && css('new clients').length > 2000 && VIEW.length > 1000, 
 ok(!/ on(click|input|change|submit)=/.test(JSB + VIEW) && !/ style="/.test(JSB + VIEW) && !/(?:confirm|alert|prompt)\(/.test(JSB), 'no inline handlers or styles, no pop-up boxes');
 ok(/422\.2263\(b\)\(7\)/.test(VIEW) && /unless they ask/.test(VIEW) && /Not legal advice/.test(VIEW), 'the open enrollment rule is on the page');
 ok(!Object.values(N.ASK).some(l => Object.values(l).flat().some(q => /switch|open enrollment|OEP|another plan/i.test(q))) && !Object.values(N.TEXT).some(q => /switch|enroll|another plan/i.test(q)), 'no question or message brings up switching plans');
-ok(/\/api\/newclients/.test(rd('server.js')) && /<a data-view="newclients"/.test(rd('index.html')) && /<div id="cliNc">/.test(rd('index.html')) && /id="welNc"/.test(rd('index.html')) && /\n  newclients:\['/.test(PAGE), 'the server, the menu, the client page, Home and Search have it');
+ok(/\/api\/newclients/.test(rd('server.js')) && /<a data-view="newclients"/.test(rd('index.html')) && /<div id="cliNc"[ >]/.test(rd('index.html')) && /id="welNc"/.test(rd('index.html')) && /\n  newclients:\['/.test(PAGE), 'the server, the menu, the client page, Home and Search have it');
 if (has('mobile/build.js')) ok(/'newclients\.js'/.test(rd('mobile/build.js')) && /newclients: __req\('newclients\.js'\)/.test(rd('mobile/build.js')) && /'\/api\/newclients'/.test(rd('mobile/mobile-runtime.js')) && /"newclients\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the phone and Windows apps have it');
 
 (async () => {

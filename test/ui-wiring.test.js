@@ -448,7 +448,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/function openClient\(name,policy,from\)\{[\s\S]*?renderClientHistory\(c,null\);/.test(html), 'opening a client fills the history, all policies'); n++;
   assert.ok(/<tr data-pol="\$\{esc\(encodeURIComponent\(p\.policy\)\)\}"/.test(html), 'each policy row knows its policy'); n++;
   assert.ok(/closest\('#cliDetailTable tbody tr\[data-pol\]'\)[\s\S]*?_hist\.pol=_hist\.pol===p\?null:p; renderClientHistory\(\);[\s\S]*?scrollToSection\('cliHistCard'\)/.test(html), 'a policy row shows that policy\'s history (again: all of them)'); n++;
-  assert.ok(/closest\('#cliHistNext a\.hist-chk'\)[\s\S]*?openCheck\(/.test(html), 'a flagged policy links to its carrier in Carrier check'); n++;
+  assert.ok(/if\(t\.dataset\.cn==='check'\) openCheck\(t\.dataset\.carrier\)/.test(html), 'a flagged policy links to its carrier in Carrier check'); n++;
   assert.ok(/onclick="exportClientHistoryCsv\(\)"/.test(html) && /function exportClientHistoryCsv\(\)\{[\s\S]*?toCsv\(\['Date','Through','Policy'[\s\S]*?saveTextFile\(/.test(html), 'history downloads as CSV'); n++;
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -479,7 +479,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(g.t === 'No residual for 84 days' && g.s === "about 2 payments didn't come in", 'a gap: how long, how many'); n++;
   assert.strictEqual(M.histText({ k: 'stopped', p: 'A1', d: '2026-03-01' }, c).t, 'Residual stopped: nothing since Mar 1, 2026', 'stopped: since when'); n++;
   assert.strictEqual(M.histText({ k: 'rewritten', p: 'A1', d: '2026-03-01', to: 'A2' }, c).t, 'Rewritten as Humana · Humana MAPD · A2', 'rewritten: into what'); n++;
-  assert.strictEqual(M.histText({ k: 'waiting', p: 'A2', d: '2026-10-01', from: '2027-01' }, c).t, 'Medicare Advantage residual starts in January 2027', 'MA: when residual starts'); n++;
+  assert.strictEqual(M.histText({ k: 'waiting', p: 'A2', d: '2026-10-01', from: '2027-01' }, c).t, 'Residual starts in January 2027', 'MA: when residual starts'); n++;
 }
 
 // Year-end report + 1099 check: the year by quarter and carrier, each carrier's 1099 against its statements.
@@ -931,7 +931,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderPayCal\(\)\],\n  \['\w+',\(\)=>renderReferrals\(\)\],/.test(html), 'render() fills it');
   ok(/<button class="welchip" onclick="gotoView\('referrals'\)">Referrals<\/button>/.test(html), "Home's Dig deeper has it under Clients");
   ok(/\n  referrals:\['[^']+','[^']+'\]/.test(html), 'Search finds it');
-  ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
+  ok(/<div id="cliDetailCross"><\/div>[\s\S]{0,900}?<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
   ok(/openClient\(decodeURIComponent\(a\.dataset\.client\),null,'referrals'\)/.test(html) && /referrals:'referrals'/.test(html), 'a client opened from it comes back to it');
   ok(/fetch\('\/api\/referrals',\{method:'POST'/.test(html), 'changes go to /api/referrals');
   ok(/function fuUndo\(\)\{[^\n]*typeof u==='function'/.test(html), 'the toast can undo a referral change');
@@ -1022,15 +1022,14 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
-  const M = new Function('chkPlural', 'fmt0', 'fmt', 'fmtDate', [html.match(/function cwTrouble\(i\)\{[^\n]*\}/)[0], one('cwHome'), html.match(/function cwClientLine\(i\)\{[^\n]*\}/)[0],
-    html.match(/function cwRows\(W,k\)\{[^\n]*\}/)[0]].join('\n') + '; return { cwHome, cwClientLine, cwRows };')(
+  const M = new Function('chkPlural', 'fmt0', 'fmt', 'fmtDate', [html.match(/function cwTrouble\(i\)\{[^\n]*\}/)[0], one('cwHome'),
+    html.match(/function cwRows\(W,k\)\{[^\n]*\}/)[0]].join('\n') + '; return { cwHome, cwRows };')(
     (k, a, b) => k + ' ' + (k === 1 ? a : b), fmt0, fmt, d => d);
   eq(M.cwHome({ totals: { likely: { count: 0, at_risk: 0 }, check: { count: 0, at_risk: 0 } } }), null, 'nothing showing trouble: no Home card');
   eq(M.cwHome({ totals: { likely: { count: 2, at_risk: 300 }, check: { count: 1, at_risk: 50.4 } } }),
     { t: '3 advances may be charged back', d: '$350 still unearned on them: 2 stopped or replaced, 1 flagged by Carrier Check. A call now may save it.' }, 'the Home card');
   eq(M.cwHome({ totals: { likely: { count: 1, at_risk: 120 }, check: { count: 0, at_risk: 0 } } }).d,
     '$120 still unearned on it: residual stopped or the policy was replaced. A call now may save it.', 'one likely chargeback');
-  ok(M.cwClientLine({ kind: 'likely', at_risk: 42.5, safe_on: '2027-01-01' }) === '<b>May be charged back</b> &middot; <span class="neg">$42.50 could come back</span> until 2027-01-01', 'the client line');
   const W = { items: [{ kind: 'likely' }, { kind: 'early' }, { kind: 'check' }, { kind: 'paying' }] };
   eq([M.cwRows(W, 'trouble').length, M.cwRows(W, 'early').length, M.cwRows(W, 'all').length], [2, 1, 4], 'the filter: trouble, the 3-month window, all');
   for (const f of ['cbwatch.js', 'test/cbwatch.test.js']) {

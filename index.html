@@ -1319,17 +1319,6 @@ body.ys-on{overflow:hidden}
 /* a client's page, top: what to do in one row of buttons, then how things stand side by side (they were six rows of one button) */
 #cliDetailName{margin:8px 0 14px;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em;text-transform:none;color:var(--on-surface);overflow-wrap:anywhere}
 .lp-left{flex:1 0 100%;margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface-var);max-width:82ch} .lp-left .btn{margin:6px 0 0;display:inline-flex}
-.cli-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
-.cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
-.cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
-.cli-bar .btn{min-height:44px}
-.cli-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:0 0 20px}
-.cli-facts > div{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px 10px 16px;border:1px solid var(--outline-var);border-radius:16px;background:var(--surface-1)}
-.cli-facts > div:empty{display:none}
-.cli-facts :is(.nc-line,.so-line,.co-cli > span){flex:1 1 0;min-width:0;font-size:13px;line-height:1.4;color:var(--on-surface-var)}
-.cli-facts b{display:block;font-size:14px;color:var(--on-surface)}
-.cli-facts .btn{flex:0 0 auto;min-height:44px}
-.cli-facts .co-cli{flex:1 1 0;flex-wrap:nowrap;gap:10px;margin:0;min-width:0}
 .ag-k-todo,.ag-k-appt{--ag-c:var(--primary)}
 .ag-row.ag-k-todo{display:flex;align-items:center}
 .ag-row.ag-k-todo .ag-go{flex:1;min-width:0}
@@ -2142,7 +2131,9 @@ table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
   .ref-acts{width:100%}
   .ref-acts .btn{flex:1 1 0}
   .ref-mem{grid-template-columns:1fr}
-  .ref-cl-k{flex-basis:100%}
+  .ref-cl-k{flex:0 0 78px}   /* the label beside what it says; "not noted" is said by the button */
+  .ref-cl-k+span:not(.hint){flex:1 1 0;min-width:0} .ref-cl-row:has(.ref-cl-acts) .hint{display:none}
+  .bt .ref-cl-k{flex-basis:100%}
   .ref-cl-acts{margin-left:0}
   table.ref-t td.ref-sent{max-width:none}
 }
@@ -3035,24 +3026,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   border:1px solid var(--outline-var);background:transparent;color:var(--on-surface);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist-pols button.on{background:var(--primary);border-color:var(--primary);color:var(--primary-c)}
 .hist-pols button .hp-n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
-.hist-next{margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--amber) 9%,transparent)}
-.hist-next h4{margin:2px 0 4px;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--on-surface-var)}
-.hist-next .hn{font-size:13px;line-height:1.5;padding:4px 0}
-.hist-next .hn b{font-weight:600}
-.hist-next .hn small{display:block;color:var(--on-surface-var);font-size:12px}
-.hist-next a{color:var(--primary);font-weight:600;text-decoration:none}
-.hist-next a:hover{text-decoration:underline}
-.hist-yr{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;font-size:13px;color:var(--on-surface-var);margin:14px 0 2px;padding-left:2px}
-.hist-yr:first-child{margin-top:0}
-#cliHist .hist-yr{align-self:end}
-#cliHist{grid-template-rows:auto}
 #view-client > .card{margin-bottom:24px}
 #view-client > .card:last-child{margin-bottom:0}
 #view-client > .card > h3{margin:0 0 12px;font-size:17px}
 .hist-list{position:relative}
 .hist-row{display:grid;grid-template-columns:150px 14px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:8px 0;font-size:13.5px;position:relative}
 .hist-row::before{content:'';position:absolute;left:calc(150px + 12px + 5px);top:0;bottom:0;width:2px;background:var(--outline-var);opacity:.55}
-.hist-yr+.hist-row::before{top:14px}
+.hist-row:first-child::before{top:14px}
 .hist-row.last::before{bottom:calc(100% - 14px)}
 .hist-when{color:var(--on-surface-var);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:1px}
 .hist-dot{width:12px;height:12px;border-radius:50%;margin-top:3px;background:var(--surface);border:2px solid var(--outline);position:relative;z-index:1;box-sizing:border-box}
@@ -3066,19 +3046,60 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .hist-what small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist-what a{color:var(--primary);text-decoration:none;font-weight:600;cursor:pointer}
 .hist-amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.hist-pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--on-surface-var);max-width:100%}
+.hist-pick select{font:inherit;font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);max-width:100%;min-width:0}
 .hist-empty{font-size:13px;color:var(--on-surface-var);padding:6px 0}
 @media(max-width:640px){
-  .hist-row{grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px}
-  .hist-row::before{left:6px}
-  .hist-when{grid-column:2/-1;grid-row:1;padding:0}
-  .hist-dot{grid-column:1;grid-row:1}
-  .hist-what{grid-column:2;grid-row:2}
-  .hist-amt{grid-column:3;grid-row:2}
-  .hist-what small{white-space:normal}
+  .hist-pick,.hist-pick select{width:100%}
   .hist-pols{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .hist-pols::-webkit-scrollbar{display:none}
   .hist-pols button{flex:none}
 }
+/* ==== client page: begin (test/clientpage.test.js; the same in both apps) ==== */
+.cli-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 20px}
+.cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
+.cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
+.cli-bar .btn{min-height:44px}
+#cliMore{display:none;min-width:44px;padding:0;justify-content:center;font-weight:800;letter-spacing:.5px;order:1}
+.cli-bar > .cli-f:not(:empty,.none){display:flex;order:3;flex:1 1 250px;align-items:center;gap:10px;min-width:0;min-height:66px;box-sizing:border-box;padding:10px 12px 10px 16px;border:1px solid var(--outline-var);border-radius:16px;background:var(--surface-1)}
+.cli-bar:has(> .cli-f:not(:empty,.none))::after{content:'';order:2;flex:1 0 100%;height:0}
+.cli-f.none :is(.so-line,.co-cli > span){display:none} .cli-f.none .co-cli{display:contents}
+.cli-f:not(.none) :is(.nc-line,.so-line,.co-cli > span){flex:1 1 0;min-width:0;font-size:13px;line-height:1.4;color:var(--on-surface-var)}
+.cli-f:not(.none) b{display:block;font-size:14px;color:var(--on-surface)}
+.cli-f .btn{flex:0 0 auto} .cli-f:not(.none) .co-cli{display:flex;flex:1 1 0;flex-wrap:nowrap;align-items:center;gap:10px;margin:0;min-width:0}
+.cn-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.cn{border:1px solid var(--outline-var);border-left:4px solid var(--outline);border-radius:12px;background:var(--surface-1);min-width:0}
+.cn.cn-due{border-left-color:var(--neg)} .cn.cn-cb{border-left-color:var(--amber)} .cn.cn-ann{border-left-color:var(--primary)}
+.cn summary{display:flex;align-items:center;gap:12px;min-height:60px;box-sizing:border-box;padding:8px 12px;cursor:pointer;list-style:none;border-radius:10px}
+.cn summary::-webkit-details-marker{display:none}
+.cn summary::after{content:'';flex:0 0 auto;width:7px;height:7px;margin:-4px 2px 0 0;border:solid var(--on-surface-var);border-width:0 2px 2px 0;transform:rotate(45deg)} .cn[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.cn summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.cn-w{flex:1 1 0;min-width:0} .cn-a{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums}
+.cn summary :is(b,small){display:block;line-height:1.4} .cn summary b{font-size:14px;font-weight:600} .cn summary small{font-size:12px;color:var(--on-surface-var)}
+.cn-w :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cn-a.neg b{color:var(--neg)}
+.cn-d{padding:0 12px 12px;font-size:13px;line-height:1.5;color:var(--on-surface-var)} .cn-d p{margin:0 0 8px} .cn-d .btn{min-height:40px}
+.hist-row.yr:not(:first-child){border-top:1px solid var(--outline-var)}
+.hist-when b,.hist-d b{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;color:var(--on-surface)} .hist-when b{display:block}
+.hist-d{display:none}
+.hist-all{display:flex;justify-content:center;margin:12px 0 0} .hist-all .btn{min-height:44px}
+.bl .cn-w :is(b,small){white-space:normal} .bt .cn summary{flex-wrap:wrap} .bt .cn-w{flex:1 1 100%} .bt .cn-a{text-align:left;flex:1 1 0}
+@media (max-width:640px){
+  #cliMore{display:inline-flex}
+  .cli-bar:not(.open) :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){display:none}
+  .cli-bar :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){order:2}
+  .cn-list{grid-template-columns:minmax(0,1fr);gap:8px}
+  .hist-row{grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;padding:7px 0;align-content:start} .hist-x{display:none} .bl .hist-what > small{-webkit-line-clamp:none} .hist-row::before{left:6px}
+  .hist-when{display:none} .hist-what{display:contents} .hist-d{display:inline}
+  .hist-dot{grid-column:1;grid-row:1} .hist-what > b{grid-column:2;grid-row:1} .hist-what > small{grid-column:2;grid-row:2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2} .hist-what:not(:has(.hist-tags)) > small{grid-column:2/4} .hist-n{display:none}
+  .hist-amt{grid-column:3;grid-row:1} .hist-tags{grid-column:3;grid-row:2;display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:3px}
+  .hist-tags .chg-tag{margin:0}
+  #cliDetailTable.tr-more tr:not(.tr-open){display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 0}
+  .view #cliDetailTable.tr-more tr:not(.tr-open) td{flex:0 0 auto;order:1;text-align:left!important} .view #cliDetailTable.tr-more tr:not(.tr-open) td::before{display:none}
+  .view #cliDetailTable.tr-more tr:not(.tr-open) td[data-label=Line]{flex:1 1 calc(100% - 92px);min-width:0;order:0;font-weight:600} .view #cliDetailTable.tr-more tr:not(.tr-open) td[data-label=Net]{order:0;min-width:82px;text-align:right!important}
+  .view #cliDetailTable.tr-more tr:not(.tr-open) td[data-label=Status]{padding-right:44px}
+  .view #cliDetailTable.tr-more .card-more{top:auto;bottom:4px} .view #cliDetailTable.tr-more tr.tr-open{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:46px}
+}
+/* ==== client page: end ==== */
 /* getting started (the checklist on Home) */
 .card.onb{margin:0 0 18px;padding:18px 20px 8px}
 .onb-head{display:flex;align-items:center;gap:14px}
@@ -3579,12 +3600,12 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .view table tbody td > .pq-rate{display:flex}
 .view table.rt-t tbody td.rt-who:not(:has(.rt-chk))::after{content:"\a0";display:block;font-size:12px;margin-top:4px;line-height:normal}
 /* lists of rows: every row as tall as the tallest, after the cuts; a list's header row keeps its own height */
-:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest > .dp-sugs,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,.ap-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
+:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest > .dp-sugs,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,.ap-list,#swFlows,.vbreak,.hist-list,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
 :is(#healthComps,.ins-col,#refHh) > *{margin-top:0;margin-bottom:0}
 #healthComps{row-gap:0} #healthComps:has(details[open]){grid-auto-rows:auto}
 :is(.ins-col,#refHh){row-gap:12px}
 /* the heading over a list isn't one of its rows: it keeps its own height (it stood as tall as the tallest card) */
-:is(.ins-col,.pc-group,.hist-next,.ref-cl):has(> :is(h3,h4):first-child){grid-template-rows:auto}
+:is(.ins-col,.pc-group,.ref-cl):has(> :is(h3,h4):first-child){grid-template-rows:auto}
 .ins-col > div:has(> .ins + .ins){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;row-gap:12px}
 .ins-col > div > .ins{margin-bottom:0}
 @media(min-width:641px){.ye-chk:has(> .ye-hdr){grid-template-rows:auto}}
@@ -6042,27 +6063,30 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-client">
         <a class="backlink" id="cliBack" onclick="cliGoBack()">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
-        <div class="cli-bar"><div id="cliReach"></div><div id="cliTodos"></div><div id="cliLs"></div></div>
-        <div class="cli-facts"><div id="cliNc"></div><div id="cliSoa"></div><div id="cliCosts"></div></div>
+        <div class="cli-bar"><div id="cliReach"></div><div id="cliTodos"></div><div id="cliLs"></div><button type="button" class="btn ghost" id="cliMore" aria-expanded="false" aria-label="More actions">&#8943;</button><div id="cliNc" class="cli-f"></div><div id="cliSoa" class="cli-f"></div><div id="cliCosts" class="cli-f"></div></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
-        <div id="cliDetailCross"></div>
-        <div id="cliDetailRef"></div>
         <div class="card" id="cliDetailFuCard" style="display:none">
           <h3>Follow-ups for this client</h3>
           <div class="fu-list" id="cliDetailFu"></div>
         </div>
+        <div class="card" id="cliNextCard" hidden>
+          <h3>Coming up &amp; to check</h3>
+          <div class="cn-list" id="cliHistNext"></div>
+        </div>
+        <div id="cliDetailCross"></div>
         <div class="card tablecard">
           <h3>Policies</h3>
           <p class="hint d-only" id="cliDetailNote" style="margin-top:0;display:none"></p>
-          <table class="mcards" id="cliDetailTable"></table>
+          <table class="mcards tr-more" id="cliDetailTable" data-fold="Product,New business,Residual,Chargebacks,First written,Last residual,Payments,Writing agents"></table>
         </div>
+        <div id="cliDetailRef"></div>
         <div class="card" id="cliHistCard">
           <div class="hist-head"><h3>History</h3>
             <div class="mon-acts"><button class="btn ghost" id="cliHistCsvBtn" onclick="exportClientHistoryCsv()" title="Download this client's history as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div></div>
           <p class="hint hist-lede" id="cliHistLede"></p>
           <div class="hist-pols" id="cliHistPols" role="group" aria-label="Show one policy"></div>
-          <div id="cliHistNext"></div>
           <div class="hist-list" id="cliHist"></div>
+          <div class="hist-all" id="cliHistMore" hidden><button type="button" class="btn ghost" id="cliHistAll"></button></div>
         </div>
       </section>
 
@@ -9250,7 +9274,8 @@ function openClient(name,policy,from){viewReady('clients');
       <td data-label="Payments">${p.payments}</td><td class="hint mc-wide${p.agents?'':' mc-empty'}${agC}" data-label="Writing agents">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
   renderClientFollowups(c.client);
   renderClientRef(c.client);
-  renderClientHistory(c,null);
+  _hxAll=false; renderClientHistory(c,null);
+  cnDraw(c.client);
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
   window.scrollTo(0,0);
@@ -9620,7 +9645,7 @@ function histText(e,c){
     case 'rewritten':{ const to=histPolicy(c,e.to);   // e.moved: a move found on Plan changes (switches.js), e.g. MA to a Med Supp
       return e.moved?{t:`Moved to ${histPolLabel(to)}`,to:e.to,tags:[{c:'new',t:'not lost'}]}:{t:`Rewritten as ${histPolLabel(to)}`,to:e.to}; }
     case 'waiting':{ const [y,m]=String(e.from||'').split('-').map(Number);
-      return {t:`Medicare Advantage residual starts in ${['January','February','March','April','May','June','July','August','September','October','November','December'][(m||1)-1]} ${y||''}`.trim()}; }
+      return {t:`Residual starts in ${['January','February','March','April','May','June','July','August','September','October','November','December'][(m||1)-1]} ${y||''}`.trim()}; }
   }
   return {t:HIST_LABEL[e.k]||e.k};
 }
@@ -9641,49 +9666,36 @@ function renderClientHistory(c,pol){
       +(c.last_paid?`${since?'; ':''}last paid <b>${fmtDate(c.last_paid.date)}</b> (${fmt(c.last_paid.amount)})`:'')
       +(since||c.last_paid?'. ':'')+`${paying} of ${c.policies} ${c.policies===1?'policy':'policies'} paying.`
     : 'No payments on your statements for this client yet.';
-  $('#cliHistPols').innerHTML=pols.length>1
+  // A few policies: one chip each. Many (a big household account): a picker, so a phone never scrolls sideways.
+  $('#cliHistPols').innerHTML=pols.length>6
+    ? `<label class="hist-pick"><span>Show</span><select onchange="histPickSel(this)" aria-label="Show one policy"><option value="">All policies (${all.length})</option>`
+      +pols.map(d=>`<option value="${esc(encodeURIComponent(d.policy))}"${pol===d.policy?' selected':''}>${esc(histPolLabel(d))} (${all.filter(e=>e.p===d.policy).length})</option>`).join('')+`</select></label>`
+    : pols.length>1
     ? `<button data-pol="" class="${pol?'':'on'}" aria-pressed="${!pol}">All<span class="hp-n">${all.length}</span></button>`
       +pols.map(d=>{ const n=all.filter(e=>e.p===d.policy).length;
         return `<button data-pol="${esc(encodeURIComponent(d.policy))}" class="${pol===d.policy?'on':''}" aria-pressed="${pol===d.policy}" title="${esc(d.product||'')}">${esc(histPolLabel(d))}<span class="hp-n">${n}</span></button>`; }).join('')
     : '';
   document.querySelectorAll('#cliDetailTable tbody tr[data-pol]').forEach(tr=>tr.classList.toggle('histon',!!pol&&decodeURIComponent(tr.dataset.pol)===pol));
-  // Coming up & to check: anniversaries ahead, and what Carrier Check flagged on these policies.
-  const mine=x=>x.client===c.client&&(!pol||x.policy===pol);
-  const A=DATA.retention&&DATA.retention.anniversaries;
-  const ann=annRows(A,400,isoToday()).filter(mine);
-  const chk=histChecks(c).filter(mine);
-  const cw=((DATA.cbwatch&&DATA.cbwatch.items)||[]).filter(mine);
-  const KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
-  const dps=((DATA.disputes&&DATA.disputes.items)||[]).filter(i=>i.open&&mine(i));
-  $('#cliHistNext').innerHTML=(ann.length||chk.length||cw.length||dps.length)
-    ? `<div class="hist-next"><h4>Coming up &amp; to check</h4>`
-      +dps.map(i=>`<div class="hn"><b>Disputed with ${esc(i.carrier)}</b> &middot; ${esc(histPolLabel(i))}${i.amount?` &middot; ${fmt(i.amount)} asked for`:''}`
-        +`<small>${esc(i.kind_label)}: raised ${fmtDate(i.raised)}${i.ref?`, case ${esc(i.ref)}`:''}. ${i.looks_paid?'Your statements say it looks paid.':i.chase?'Due a chase.':i.status==='waiting'?`The carrier is fixing it: check ${fmtDate(i.next)}.`:`Next chase ${fmtDate(i.next)}.`} <a href="#/disputes" class="hist-dp">Disputes &rarr;</a></small></div>`).join('')
-      +cw.map(i=>`<div class="hn">${cwClientLine(i)} &middot; ${esc(histPolLabel(i))}<small>${esc(i.why)} <a href="#/watch" class="hist-cw">Chargeback watch &rarr;</a></small></div>`).join('')
-      +chk.map(i=>`<div class="hn"><b>${KIND[i.kind]||'To check'}</b> &middot; ${esc(histPolLabel(i))}`
-        +(i.gap?` &middot; <span class="neg">${fmt(i.gap)} short</span>`:'')
-        +`<small>${esc(i.why||'')} <a href="${chkRoute(i.carrier)}" class="hist-chk" data-carrier="${esc(encodeURIComponent(i.carrier))}">Carrier check &rarr;</a></small></div>`).join('')
-      +ann.map(a=>`<div class="hn"><b>${ordinal(a.year)} anniversary ${fmtDate(a.date)}</b> (${annWhen(a.days_away)}) &middot; ${esc(histPolLabel(a))}<small>${esc(a.topic)}: ${esc(a.why)}</small></div>`).join('')
-      +`</div>`
-    : '';
-  // The timeline, grouped by the year each event ends in.
-  let html='', yr=null;
-  ev.forEach((e,i)=>{
+  // The timeline: the year stands at the first event of each (the year an event ends in). A long one starts with the newest.
+  let html='', yr=null; const shown=_hxAll||ev.length<=HX_MAX+2?ev:ev.slice(0,HX_MAX);
+  shown.forEach((e,i)=>{
     const end=e.e||e.d, y=Number(String(end).slice(0,4));
-    if(y!==yr){ html+=`<div class="hist-yr">${y}</div>`; yr=y; }
-    const T=histText(e,c), d=histPolicy(c,e.p), nextYr=ev[i+1]?Number(String(ev[i+1].e||ev[i+1].d).slice(0,4)):null;
+    const first=y!==yr; yr=y;
+    const T=histText(e,c), d=histPolicy(c,e.p);
     const when=e.e&&e.e!==e.d?`${histDay(e.d,y)} &ndash; ${histDay(e.e,y)}`:histDay(e.d,y);
     const tags=(T.tags||[]).map(g=>`<span class="chg-tag ${g.c}">${esc(g.t)}</span>`).join('');
     const title=T.to&&(c.detail||[]).some(x=>x.policy===T.to)
       ? esc(T.t).replace(esc(histPolLabel(histPolicy(c,T.to))),`<a class="hist-to" data-pol="${esc(encodeURIComponent(T.to))}">${esc(histPolLabel(histPolicy(c,T.to)))}</a>`)
-      : esc(T.t);
-    html+=`<div class="hist-row k-${e.k}${nextYr!==y?' last':''}" data-pol="${esc(encodeURIComponent(e.p))}"><div class="hist-when">${when}</div><div class="hist-dot"></div>`
-      +`<div class="hist-what"><b>${title}</b>${tags}<small>${T.s?esc(T.s)+' &middot; ':''}${esc(histPolLabel(d))}</small></div>`
+      : esc(T.t).replace(/^Residual: (?=\d)/,'<span class="hist-x">$&</span>');
+    html+=`<div class="hist-row k-${e.k}${first?' yr':''}${i===shown.length-1?' last':''}" data-pol="${esc(encodeURIComponent(e.p))}"><div class="hist-when">${first?`<b>${y}</b>`:''}${when}</div><div class="hist-dot"></div>`
+      +`<div class="hist-what"><b>${title}</b>${tags?`<span class="hist-tags">${tags}</span>`:''}<small><span class="hist-d">${first?`<b>${y}</b> `:''}${when}${d.policy?` &middot; ${esc(d.policy)}`:''} &middot; </span>${T.s?esc(T.s)+' &middot; ':''}${esc(histPolLabel({...d,policy:''}))}${d.policy?`<span class="hist-n"> &middot; ${esc(d.policy)}</span>`:''}</small></div>`
       +`<div class="hist-amt ${e.a!=null?cls(e.a):''}">${e.a!=null?(e.a>0?'+':'')+fmt(e.a):''}</div></div>`;
   });
   $('#cliHist').innerHTML=html||'<div class="hist-empty">Nothing on your statements yet.</div>';
+  const more=$('#cliHistMore'); more.hidden=shown.length===ev.length; $('#cliHistAll').textContent=`Show all ${ev.length}`;
   $('#cliHistCsvBtn').disabled=!ev.length;
 }
+function histPickSel(el){ _hist.pol=el&&el.value?decodeURIComponent(el.value):null; renderClientHistory(); }
 function exportClientHistoryCsv(){
   const c=_hist.c; if(!c) return;
   const rows=histEvents(c,_hist.pol).map(e=>{ const d=histPolicy(c,e.p), T=histText(e,c);
@@ -9697,14 +9709,61 @@ document.addEventListener('click',e=>{
   if(b){ _hist.pol=decodeURIComponent(b.dataset.pol)||null; renderClientHistory(); return; }
   const to=e.target.closest('#cliHist a.hist-to');
   if(to){ e.preventDefault(); _hist.pol=decodeURIComponent(to.dataset.pol); renderClientHistory(); return; }
-  const ck=e.target.closest('#cliHistNext a.hist-chk');
-  if(ck){ e.preventDefault(); openCheck(decodeURIComponent(ck.dataset.carrier)); return; }
-  if(e.target.closest('#cliHistNext a.hist-cw')){ e.preventDefault(); gotoView('watch'); return; }
-  if(e.target.closest('#cliHistNext a.hist-dp')){ e.preventDefault(); gotoView('disputes'); return; }
   const tr=e.target.closest('#cliDetailTable tbody tr[data-pol]');
   if(tr){ const p=decodeURIComponent(tr.dataset.pol); _hist.pol=_hist.pol===p?null:p; renderClientHistory();
     if(_hist.pol) scrollToSection('cliHistCard'); }
 });
+
+// ================= CLIENT PAGE =================
+// What a client's page is about before its records (the same block in Roost and HiStak; the parity golden holds it).
+// "Coming up & to check", above the policies: one line each, a tap shows the rest. What needs doing comes first (a
+// dispute, a policy about to be charged back, a residual that didn't come in), then the chargeback windows still open,
+// added up on one line, then the policy anniversaries in the order they come.
+const CN_KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
+const CN_GO={disputes:'Disputes',watch:'Chargeback watch',check:'Carrier check'};
+// [{k: kind, t: title, w: which policy, a: figure, s: what the figure is, neg, d: [lines of detail], go, carrier}]
+function cnRows(name){
+  const mine=x=>x.client===name, money=n=>fmt(n), out=[];
+  for(const i of ((DATA.disputes&&DATA.disputes.items)||[]).filter(x=>x.open&&mine(x)))
+    out.push({k:'due',t:`Disputed with ${i.carrier}`,w:histPolLabel(i),a:i.amount?money(i.amount):'',s:i.amount?'asked for':'',go:'disputes',
+      d:[`${i.kind_label}: raised ${fmtDate(i.raised)}${i.ref?`, case ${i.ref}`:''}. ${i.looks_paid?'Your statements say it looks paid.':i.chase?'Due a chase.':i.status==='waiting'?`The carrier is fixing it: check ${fmtDate(i.next)}.`:`Next chase ${fmtDate(i.next)}.`}`]});
+  const cw=((DATA.cbwatch&&DATA.cbwatch.items)||[]).filter(mine);
+  for(const i of cw.filter(cwTrouble)) out.push({k:'due',t:i.kind==='likely'?'May be charged back':'Chargeback window',w:histPolLabel(i),a:money(i.at_risk),s:`until ${fmtDate(i.safe_on)}`,neg:true,go:'watch',d:[i.why]});
+  for(const i of ((DATA.carrier_check&&DATA.carrier_check.carriers)||[]).flatMap(k=>k.items||[]).filter(mine))
+    out.push({k:'due',t:CN_KIND[i.kind]||'To check',w:histPolLabel(i),a:i.gap?money(i.gap):'',s:i.gap?'short':'',neg:!!i.gap,go:'check',carrier:i.carrier,d:[i.why||'']});
+  const open=cw.filter(i=>!cwTrouble(i)).sort((a,b)=>a.safe_on<b.safe_on?-1:a.safe_on>b.safe_on?1:b.at_risk-a.at_risk), last=open[open.length-1];
+  if(open.length) out.push({k:'cb',t:'Chargeback window',go:'watch',a:money(open.reduce((s,i)=>s+Math.round(i.at_risk*100),0)/100),s:open.length===1?`until ${fmtDate(last.safe_on)}`:'could come back',
+    w:open.length===1?histPolLabel(last):`${open.length} policies, to ${fmtDate(last.safe_on)}`,
+    d:open.length===1?[`${money(last.at_risk)} could come back until ${fmtDate(last.safe_on)}. ${last.why}`]:open.map(i=>`${histPolLabel(i)}: ${money(i.at_risk)} until ${fmtDate(i.safe_on)}. ${i.why}`)});
+  for(const a of annRows(DATA.retention&&DATA.retention.anniversaries,400,isoToday()).filter(mine))
+    out.push({k:'ann',t:`${ordinal(a.year)} anniversary`,w:histPolLabel(a),a:fmtDate(a.date),s:annWhen(a.days_away),d:[`${a.topic}: ${a.why}`]});
+  return out;
+}
+function cnHtml(r){
+  return `<details class="cn cn-${r.k}"><summary><span class="cn-w"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></span>`
+    +`<span class="cn-a${r.neg?' neg':''}"><b>${esc(r.a)}</b><small>${esc(r.s)}</small></span></summary>`
+    +`<div class="cn-d">${r.d.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}`
+    +`${r.go?`<button type="button" class="btn ghost" data-cn="${r.go}"${r.carrier?` data-carrier="${esc(r.carrier)}"`:''}>${CN_GO[r.go]} <span aria-hidden="true">&rarr;</span></button>`:''}</div></details>`;
+}
+function cnDraw(name){
+  const box=$('#cliHistNext'), card=$('#cliNextCard'); if(!box||!card) return; const rows=cnRows(name);
+  box.innerHTML=rows.map(cnHtml).join(''); card.hidden=!rows.length;
+  // the cross-sell line says the same as the follow-up above it: once is enough
+  const x=$('#cliDetailCross'); if(x) x.hidden=fuItems().some(i=>i.client===name&&i.kind==='cross_sell'&&i.status==='open');
+  const bar=document.querySelector('.cli-bar'); if(bar) cliBarOpen(bar,false);
+}
+// The buttons of the page: on a phone the ones used now and then wait behind "⋯".
+function cliBarOpen(bar,open){ bar.classList.toggle('open',open); const b=$('#cliMore'); if(b){ b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',open?'Fewer actions':'More actions'); } }
+// The history starts with the newest ten on a phone, twenty on a computer.
+const HX_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;
+let _hxAll=false;
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('#cliMore,#cliHistAll,[data-cn]'); if(!t) return;
+  if(t.id==='cliMore') return cliBarOpen(t.closest('.cli-bar'),!t.closest('.cli-bar').classList.contains('open'));
+  if(t.id==='cliHistAll'){ _hxAll=true; renderClientHistory(); const next=document.querySelectorAll('#cliHist .hist-row')[HX_MAX]; if(next){ next.tabIndex=-1; next.focus({preventScroll:true}); } return; }
+  if(t.dataset.cn==='check') openCheck(t.dataset.carrier); else gotoView(t.dataset.cn);
+});
+// ================= CLIENT PAGE end =================
 
 // ================= CALL MODE =================
 // Call mode (phone first): work a call list one person at a time. Five lists use it: the open follow-ups, the annual
@@ -13588,7 +13647,6 @@ function cwHome(W){
   return {t:`${chkPlural(n,'advance','advances')} may be charged back`,
     d:`${fmt0(amt)} still unearned on ${n===1?'it':'them'}: ${L&&C?`${L} stopped or replaced, ${C} flagged by Carrier Check`:L?'residual stopped or the policy was replaced':'residual missed or not started'}. A call now may save it.`};
 }
-function cwClientLine(i){ return `<b>${i.kind==='likely'?'May be charged back':'In the chargeback window'}</b> &middot; <span class="${cwTrouble(i)?'neg':''}">${fmt(i.at_risk)} could come back</span> until ${fmtDate(i.safe_on)}`; }
 function cwShowAll(){ _cwAll=true; renderCbWatch(); }
 function exportCbWatchCsv(){
   const W=cwData(), rows=cwRows(W,cwKindNow(W)); if(!rows.length) return;
@@ -18309,6 +18367,7 @@ function coClientDraw(name){
   if(name!==undefined) _coClient=name;
   const b=document.getElementById('cliCosts'); if(!b) return; if(!_coClient){ b.innerHTML=''; return; }
   const cid=Todos.clientId(_coClient), all=coData().items.filter(x=>x.c===cid&&x.g!=='gas'), mi=all.reduce((s,x)=>s+(x.m||0),0), spent=all.reduce((s,x)=>s+(x.a||0),0), n=all.filter(Costs.isDrive).length;
+  b.classList.toggle('none',!all.length);
   b.innerHTML=`<div class="co-cli"><span><b>Drives and costs</b> ${all.length?[n?`${n} drive${n===1?'':'s'}, ${esc(Costs.fmtMiles(mi))}`:'',spent?fmt(spent):''].filter(Boolean).join(' &middot; '):'none logged'}</span><button type="button" class="btn ghost" data-co="new" data-cid="${cid}">+ Drive or cost</button></div>`;
 }
 document.addEventListener('click',e=>{
@@ -18873,8 +18932,9 @@ function soClientDraw(name){
   if(name!==undefined) _soClient=name;
   const b=$('#cliSoa'); if(!b) return; if(!_soClient){ b.innerHTML=''; return; }
   const m=soData().clients, c=Object.prototype.hasOwnProperty.call(m,_soClient)?m[_soClient]:null, id=Todos.clientId(_soClient);
+  b.classList.toggle('none',!c);   // none on file: one button among the others, not a box
   b.innerHTML=`<span class="so-line"><b>Scope of Appointment</b> ${c?`${c.status==='out'?'ran out':'good through'} ${fmtDate(c.through)} &middot; ${esc(c.products_label)}`:'none on file'}</span>`
-    +(c?`<button type="button" class="btn ghost" data-so="open" data-id="${esc(c.id)}">Open</button>`:'')+`<button type="button" class="btn ghost" data-so="new" data-cid="${id}">Log ${c?'a new one':'one'}</button>`;
+    +(c?`<button type="button" class="btn ghost" data-so="open" data-id="${esc(c.id)}">Open</button>`:'')+`<button type="button" class="btn ghost" data-so="new" data-cid="${id}">${c?'Log a new one':'+ Scope of Appointment'}</button>`;
 }
 // Call mode's card: a scope to have before the plan talk, when this call is coming up without one (once scopes are logged).
 function soCallHtml(c){
@@ -19113,7 +19173,7 @@ function papWrap(v){
 window.addEventListener('beforeprint',()=>{
   const v=document.querySelector('.view.active'); if(!v||!DATA) return;
   papTable(v.id.slice(5));
-  v.querySelectorAll('details.fold:not([open])').forEach(d=>{ d.open=true; d.dataset.papfold='1'; });   // paper has nothing to press
+  v.querySelectorAll('details:is(.fold,.cn):not([open])').forEach(d=>{ d.open=true; d.dataset.papfold='1'; });   // paper has nothing to press
   for(let i=0;i<20;i++){ const b=[...v.querySelectorAll(PAP_MORE)].find(x=>x.offsetParent&&!x.dataset.pap); if(!b) break; b.dataset.pap='1'; b.click(); }
   const last=DATA.maturity&&DATA.maturity.last_date;
   v.dataset.paper=(last?`From your statements through ${fmtDate(last)} \u00b7 `:'')+`printed ${fmtDate(isoToday())}`;
