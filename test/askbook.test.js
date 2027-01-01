@@ -452,9 +452,11 @@ const means = [];
   eq(sc('who needs a scope'), ['1 person', 'Ann New', 'soa'], 'who needs one'); eq(sc('soa due'), ['1 person', 'Ann New', 'soa'], 'in short'); eq(sc('how many scopes do i have'), ['2 people', 'On file', 'soa'], 'how many are good'); eq(sc('which scopes expire soon'), ['1 person', 'Pat O\'Neil', 'soa'], 'and which run out');
 }
 
+// the sample's calls, notes and to-dos are set around today, so its book on another day is made with the clock on that day
+function asOn(day, make) { const C = require('./fixtures/clock-shift.js'); C.setOffset(0); C.setOffset(Date.parse(day + 'T12:00:00Z') - Date.now()); try { return make(); } finally { C.setOffset(0); } }
 // ---- 3c. one client, a town, another agent, and a year that has just begun ---------------------------------------------
 {
-  const day1 = '2027-01-01', bare = r => r && { kind: r.kind, head: r.head, value: r.value, line: r.line, rows: r.rows, view: r.view }, J = require('../samplebook.js').sample(day1), names = c => c.split(', ').reverse().join(' ').toLowerCase(), who = J.clients.list.find(c => c.policies > 2 && (J.lists.people.find(x => x.client === c.client) || {}).y > 0).client, name = names(who), nice = A.ask(`${name} birthday`, J, { today: day1 }).line;
+  const day1 = '2027-01-01', bare = r => r && { kind: r.kind, head: r.head, value: r.value, line: r.line, rows: r.rows, view: r.view }, J = asOn(day1, () => require('../samplebook.js').sample(day1)), names = c => c.split(', ').reverse().join(' ').toLowerCase(), who = J.clients.list.find(c => c.policies > 2 && (J.lists.people.find(x => x.client === c.client) || {}).y > 0).client, name = names(who), nice = A.ask(`${name} birthday`, J, { today: day1 }).line;
   const t = J.touch.clients.find(x => x.client === who), notes = [{ c: who, t: 'Save call booked', x: 'After lunch', d: '2026-12-30', talk: true }, { c: who, t: 'Annual review: no answer', x: '', d: '2026-12-31' }, { c: who, t: 'To-do', x: 'Call them', d: '2027-01-05', ahead: true }, { c: 'SOMEBODY, ELSE', t: 'Call', x: 'Not theirs', d: '2026-12-31', talk: true }];
   const AJ = (q, o) => A.ask(q, J, { today: day1, notes, ...(o || {}) }), head = (q, o) => { const r = AJ(q, o); return [r.kind, r.head]; };
   // when I last talked to them, however it is asked: the newest of what is logged; a call nobody answered is no talk
