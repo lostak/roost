@@ -1423,8 +1423,9 @@ function buildSummary(allRecords, config) {
       // N statements pay for N pay periods, but first-to-last spans only N-1 of them: add one average period, or
       // weekly statements read ~8% high (13 weeks of pay over 12 weeks of days).
       const rawSpan = Math.round((lastMs - firstMs) / 86400000);
-      // Most carriers pay a residual once a month: a few weeks of statements, or one, count as a month of it.
-      const spanDays = Math.max(MONTH_DAYS, inWin.length > 1 && rawSpan > 0 ? rawSpan * inWin.length / (inWin.length - 1) : 0);
+      // Most carriers pay a residual once a month: a few weeks of statements, or one, count as a month of it. A single
+      // list somebody added says nothing about how often it comes: that one counts as a whole window.
+      const spanDays = Math.max(MONTH_DAYS, inWin.length > 1 && rawSpan > 0 ? rawSpan * inWin.length / (inWin.length - 1) : src === '' ? 0 : windowDays);
       perDay += resWin / spanDays; resAll += resWin;
       if (resWin > most || src === '') { most = src === '' ? Infinity : resWin; runrate.window_days = Math.round(spanDays); }
     }
