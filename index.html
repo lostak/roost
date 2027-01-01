@@ -17386,6 +17386,8 @@ async function slPaper(files,li,sure){
     li.remove(); return await slShow(name,o.sheets,scans?'photo':'pdf',doubt);
   }catch(e){ li.className=was[0]; msg.textContent=sure?(e&&!/^No list/.test(e.message)&&(e.plain||/^That /.test(e.message))?e.message:files.some(f=>!/pdf/i.test(f.type))?'No payments could be read on it. Take it from straight above, in good light, with all four edges of the page in view.':'That can’t be read. Try another one.'):was[1]; return null; }
 }
+// Files that are a statement for sure: photos of a paper one, or what was taken for a receipt.
+function slTake(f){ const li=uploadRow(f.length>1?f.length+' photos':f[0].name||'Photo','pending','Reading…'); return slPaper(f,li,true).then(n=>{ if(n) loadData(true); }); }
 // Pictures: a statement on paper, page by page, or receipts. Only the person knows, so both are offered.
 function slPhotos(files){
   const rows=files.map(f=>{ const li=uploadRow(f.name,'err','A picture. What is it?'); return li; }), b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.textContent=files.length>1?`These ${files.length} are one statement: read them`:'It’s a statement: read it';
@@ -17510,7 +17512,7 @@ async function uploadFiles(files){
   const dz=$('#dropzone'), inp=$('#fileInput');
   if(!dz) return;
   inp.addEventListener('change',()=>{ if(inp.files.length)uploadFiles([...inp.files]); inp.value=''; });
-  const cam=$('#shotInput'); if(cam) cam.addEventListener('change',()=>{ const f=[...cam.files]; cam.value=''; if(f.length){ const li=uploadRow(f.length>1?f.length+' photos':f[0].name,'pending','Reading…'); slPaper(f,li,true).then(n=>{ if(n) loadData(true); }); } });
+  const cam=$('#shotInput'); if(cam) cam.addEventListener('change',()=>{ const f=[...cam.files]; cam.value=''; if(f.length) slTake(f); });
   ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
   ['dragleave','dragend'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
   dz.addEventListener('drop',e=>{ e.preventDefault();dz.classList.remove('drag');
@@ -18912,7 +18914,7 @@ function coSync(){
 function coShotHtml(r){
   const p=CO.photo;
   if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><button type="button" class="btn ghost" data-co="pdf">Its PDF</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1"><input type="file" id="coPdf" accept="application/pdf,.pdf" hidden aria-hidden="true" tabindex="-1">';
-  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img${p.pdf?' class="is-page"':''} src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="${p.nec?'tonec">Check it':'unshot">Take off'}</button>`;
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img${p.pdf?' class="is-page"':''} src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="${p.nec?'tonec">Check it':p.pay?'topay">Add it':'unshot">Take off'}</button>`;
 }
 function coShotDraw(r){
   const b=document.getElementById('coShot'); if(!b) return;
@@ -19003,18 +19005,19 @@ async function ocrLook(c){
   return async(mode,way,raw)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); const k=way+(raw?'t':''), E=()=>raw?bare=bare||ReceiptRead.unrule(e,w,h):e; const B=(await W.recognize(pics[k]=pics[k]||(way==='up'?pgm(E(),w,h):way==='over'?pgm(E().slice().reverse(),w,h):turn(E(),w,h,way==='left')),{},{text:false,blocks:true})).data.blocks; return raw?ReceiptRead.wordsOf(B):ReceiptRead.fromBlocks(B); };
 }
 async function ocrRead(c){
-  let nec=false; const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>{ const L=await lines(mode,way); nec=nec||ReceiptRead.nec(L).form==='NEC'; return ReceiptRead.read(L,today); };
+  let nec=false, pay=false; const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>{ const L=await lines(mode,way); nec=nec||ReceiptRead.nec(L).form==='NEC'; pay=pay||ReceiptRead.pays(L); return ReceiptRead.read(L,today); };
   let way='up', R=await look('4',way);
   if(R.amount==null&&!R.date) for(const w of ['right','left']){ const r=await look('4',w); if(r.amount!=null||r.date){ R=r; way=w; break; } }   // held sideways
-  for(const mode of ['6','11']) if(!nec&&(R.amount==null||!R.date)) R=ReceiptRead.fill(R,await look(mode,way));   // read as one block, then as loose words
+  for(const mode of ['6','11']) if(!nec&&!pay&&(R.amount==null||!R.date)) R=ReceiptRead.fill(R,await look(mode,way));   // read as one block, then as loose words
   if(nec) R.nec=true;   // a tax form, not a receipt
+  else if(pay) R.pay=true;   // a commission statement
   return R;
 }
 function coShotRead(mine,p,c){
-  clearTimeout(_ocrIdle); const said=p.pdf&&p.pdf.rows.length?ReceiptRead.read(p.pdf.rows,isoToday()):null; if(said) said.nec=ReceiptRead.nec(p.pdf.rows).form==='NEC';   // a scan in a PDF has no words of its own: read like a photo
-  p.reading=Promise.race([said&&(said.amount!=null||said.nec)?Promise.resolve(said):ocrRead(c).then(R=>said?ReceiptRead.fill(said,R):R).catch(()=>said),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
+  clearTimeout(_ocrIdle); const said=p.pdf&&p.pdf.rows.length?ReceiptRead.read(p.pdf.rows,isoToday()):null; if(said){ said.nec=ReceiptRead.nec(p.pdf.rows).form==='NEC'; said.pay=!said.nec&&ReceiptRead.pays(p.pdf.rows); }   // a scan in a PDF has no words of its own: read like a photo
+  p.reading=Promise.race([said&&(said.amount!=null||said.nec||said.pay)?Promise.resolve(said):ocrRead(c).then(R=>said?ReceiptRead.fill(said,R):R).catch(()=>said),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
     p.reading=null; clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); if(CO!==mine||mine.photo!==p) return;
-    if(R&&R.nec){ p.nec=true; coSync(); return; }
+    if(R&&(R.nec||R.pay)){ p[R.nec?'nec':'pay']=true; coSync(); return; }
     p.got=R&&(R.amount!=null||R.text)?R:null; const i=document.getElementById('coIn');
     if(p.got&&!mine.item&&!mine.typed.trim()) i.value=mine.typed=p.words=R.text||'Receipt';
     coSync(); if(!mine.typed.trim()) i.focus({preventScroll:true});
@@ -19029,7 +19032,7 @@ function coShotSays(r){
   return r;
 }
 function coShotNote(p,r){
-  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(p.nec) return 'That’s a 1099, not a cost.'; if(!G||G.amount==null||!r) return p.pdf&&p.pdf.pages>2?`The first 2 of its ${p.pdf.pages} pages are with it`:'The receipt is with it';
+  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(p.nec) return 'That’s a 1099, not a cost.'; if(p.pay) return 'That’s a commission statement, not a cost.'; if(!G||G.amount==null||!r) return p.pdf&&p.pdf.pages>2?`The first 2 of its ${p.pdf.pages} pages are with it`:'The receipt is with it';
   if(G.cur!=='USD') return `The receipt says ${G.amount.toFixed(2)} ${G.cur}. ${r.amount?'Logged in dollars.':'What was it in dollars?'}`;
   return r.amount===G.amount?`Read from the ${p.pdf?'PDF':'photo'}. Is it right?`:`The receipt says ${fmt(G.amount)}`;
 }
@@ -19529,6 +19532,7 @@ document.addEventListener('click',e=>{
   else if(a==='necshot'||a==='necpdf') document.getElementById(a==='necpdf'?'necPdf':'necShot').click();
   else if(a==='necundo') necUndo();
   else if(a==='tonec'){ const f=CO&&CO.photo&&CO.photo.file; coClose(); if(f) necFrom([f]); }
+  else if(a==='topay'){ const f=CO&&CO.photo&&CO.photo.file; coClose(); if(f){ openUpload(); slTake([f]); } }
   else if(a==='need'){ _coNeed=!_coNeed; _coShow=CO_SHOW; coDraw(); }
   else if(a==='auto'){ _coAuto=!_coAuto; coDraw(); const g=document.querySelector('#coBox [data-co="auto"]'); if(g) g.focus({preventScroll:true}); }
   else if(a==='stop') coDriveStop();

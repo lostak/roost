@@ -4,6 +4,7 @@
 //   even(gray, w, h)        evens out the light of a photo (a shadow over half the paper hides the amounts from the reader)
 //   rows(words)             the words as the lines a person sees: name on the left, amount on the right, also on a tilted photo
 //   read(lines, today)      { amount, cur, date, time, place, kind, text, sure }
+//   pays(lines)             is this a commission statement, which is pay and no cost?
 //   nec(lines)              a tax form: { form: 'NEC' | 'MISC' | null, amount (box 1, 1a on the 2026 form), year, payer, near }
 //   payerIn(text, names)    which of these carriers a payer's legal name belongs to, or null
 // Nothing is made up: what isn't clear on the paper is null and is left to be typed. sure: the total is confirmed by the
@@ -267,6 +268,11 @@
     const is = seen.find(s => near(flat(s))); if (is != null) return is;
     const part = seen.filter(s => cut(s, name) || cut(name, s)); return part.length === 1 ? part[0] : null;
   }
+  // pay, not a cost: a commission statement, by the words such a page has and no receipt does
+  function pays(lines) {
+    const all = (lines || []).join('\n'), hits = [/\b(?:policy|policies|certificate|contract)\b/i, /\b(?:insured|member|client|subscriber|first name)s?\b/i, /\b(?:renewal|residual|charge\s?back|advance|first year|new business)s?\b/i, /\bpremium\b/i].filter(r => r.test(all)).length;
+    return hits >= 2 && /\bcomm(?:ission)?s?\b/i.test(all) && (/\b(?:commissions?|compensation)\s+(?:statement|report|detail)/i.test(all) || (lines || []).filter(l => amounts(l).length).length >= 2);
+  }
   function nec(lines) {
     lines = (lines || []).map(l => String(l).trim()).filter(Boolean);
     const all = lines.join('\n'), comp = /n[o0]n\s?emp[l1i]oyee\s+comp/i, misc = /1099\s?-?\s?MISC|miscellaneous\s+(?:information|income)/i, is = comp.test(all) || /1099\s?-?\s?NEC/i.test(all) || /1545-?\s?0116/.test(all);
@@ -304,5 +310,5 @@
     return best && best.n;
   }
 
-  return { even, unrule, rows, fromBlocks, wordsOf, twice, read, fill, amounts, nec, payerIn, samePayer };
+  return { even, unrule, rows, fromBlocks, wordsOf, twice, read, fill, amounts, pays, nec, payerIn, samePayer };
 });

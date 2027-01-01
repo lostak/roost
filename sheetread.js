@@ -362,10 +362,16 @@
       words.push({ t, font: i.fontName, x, y, ux: dx / n, uy: dy / n, h, w });
     }
     const side = words.filter(w => Math.abs(w.uy) > .7).length > words.length / 2, up = side && mid(words.filter(w => Math.abs(w.uy) > .7).map(w => w.uy)) < 0;   // a table printed sideways on an upright page
-    return { words: words.filter(w => (side ? Math.abs(w.uy) > .7 : w.ux > .7)).map(w => { const [x, y] = side ? (up ? [-w.y, w.x] : [w.y, -w.x]) : [w.x, w.y]; return { t: w.t, font: w.font, x0: x, x1: x + w.w, y0: y - w.h, y1: y }; }) };
+    const out = words.filter(w => (side ? Math.abs(w.uy) > .7 : w.ux > .7)).map(w => { const [x, y] = side ? (up ? [-w.y, w.x] : [w.y, -w.x]) : [w.x, w.y]; return { t: w.t, font: w.font, x0: x, x1: x + w.w, y0: y - w.h, y1: y }; });
+    // bold made by printing a word twice, a hair apart, is one word; and a font that doesn't say how wide it is may not reach over the next piece
+    const rows = new Map(); for (const w of out) { const r = Math.round(w.y1 / 2); if (!rows.has(r)) rows.set(r, []); rows.get(r).push(w); }
+    for (const l of rows.values()) { l.sort((p, q) => p.x0 - q.x0); for (let i = 0; i + 1 < l.length; i++) { const p = l[i], q = l[i + 1]; if (p.t === q.t && q.x0 - p.x0 < Math.min(1.5, (p.y1 - p.y0) * .2)) { p.twin = true; continue; } if (p.x1 > q.x0 + (p.y1 - p.y0) * .3 && q.x0 - p.x0 > (p.x1 - p.x0) * .2) p.x1 = q.x0 - (p.y1 - p.y0) * .6; } }
+    return { words: out.filter(w => !w.twin) };
   }
   const broad = c => (/[iljtfrI.,:;'|!()\[\] \/-]/.test(c) ? .31 : /[mwMW@%]/.test(c) ? .86 : /[A-Z&#]/.test(c) ? .68 : .55);   // how wide a letter is, near enough
   function linesOf(page, people) {
+    // some fonts give every space twice: two are then one, and no gap between columns
+    const P0 = page.words || [], two = P0.filter(w => /\S {2}\S/.test(w.t)).length; if (two > 3 && P0.filter(w => /\S (?:\S| {2,})/.test(w.t)).length < two * .1) page = { ...page, words: P0.map(w => ({ ...w, t: String(w.t).replace(/ {2}/g, ' ') })) };
     const W = [], tilt = page.slope || 0;
     const em = (page.words || []).filter(w => String(w.t).trim().length > 3).map(w => (w.x1 - w.x0) / String(w.t).length / Math.max(1, w.y1 - w.y0)), m0 = mid(em), typed = !page.photo && em.length > 5 && m0 > .5 && m0 < .7 && em.filter(x => Math.abs(x - m0) < .012).length > em.length * .8;   // every letter as wide as the next: a typewriter's print, where a space is as wide as they are
     let src = 0; for (const w of page.words || []) { src++;
