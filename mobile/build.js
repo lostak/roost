@@ -172,8 +172,8 @@ rep('Optional and local by default &mdash; nothing is sent anywhere unless you s
 
 // No key to paste and no config.json on a phone: where Claude can't be reached, the words say where it can.
 const between = (from, to, b, label) => { const i = html.indexOf(from), j = html.indexOf(to, i); if (i < 0 || j < 0) throw new Error('index.html changed — cannot find: ' + label); html = html.slice(0, i) + b + html.slice(j); swaps.push(label); };
-between('<h3 style="margin-top:0">&#128273;&#65038; Turn on AI summaries &amp; chat</h3>', '</div>\n        <div class="card chart-card tablecard" style="margin-bottom:24px">\n          <h3>Flagged automatically</h3>',
-  '<h3 style="margin-top:0">AI summaries are in Roost on your desktop</h3>\n          <p class="hint" style="margin:0">They are written there, not in this app. Your questions and everything flagged below are worked out right here, without AI.</p>\n        ', 'ai setup');
+between('<h3 style="margin-top:0">&#128273;&#65038; Turn on AI summaries &amp; chat</h3>', '</div>\n      </section>\n\n      <!-- GROW -->',
+  '<h3 style="margin-top:0">AI summaries are in Roost on your desktop</h3>\n          <p class="hint" style="margin:0">They are written there, not in this app. Your questions and everything flagged above are worked out right here, without AI.</p>\n        ', 'ai setup');
 rep("AI summaries aren\\'t enabled yet. Set an <code>ANTHROPIC_API_KEY</code> environment variable (or add <code>\"ai_key\"</code> to config.json) and restart. The anomalies above work without it.",
   'The summary is written in Roost on your desktop, not in this app. The anomalies above work without it.', 'ai summary off');
 

@@ -74,11 +74,11 @@ for (const [v, t] of Object.entries(LINES)) { ok(t.length <= 90 && /[a-z]\.$/.te
         eq([c.btn, c.exp], ['Less', 'true'], at + v + ' says it is open'); if (!/\d{4}/.test(whole[v])) eq(c.said, v === 'reviews' ? await page.evaluate(() => document.getElementById('rvLede').dataset.said.slice(DATA.reviews.season.lede.length)) : whole[v], at + v + ': the whole text, word for word');
         await page.evaluate(x => document.querySelector(`#view-${x} > .pi .pi-more`).click(), v); eq((await head()).said, a.said, at + v + ' folds again');
       }
-      // a page's own actions: on one row from 390 px, Print and CSV as signs where there are three or more, and always with a name
+      // a page's own actions: on one row from 390 px, Print and CSV as signs, and always with a name
       if (w < 641) for (const v of ['ready', 't65', 'prospects', 'touch', 'reviews', 'newclients', 'scorecard', 'referrals']) { await page.evaluate(x => gotoView(x), v); await page.waitForTimeout(40);
         const acts = await page.evaluate(x => [...document.querySelectorAll(`#view-${x} .mon-acts>.btn`)].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return { t: Math.round(r.top), w: r.width, r: r.right, word: b.innerText.replace(/[^\w ]/g, '').trim(), name: b.getAttribute('aria-label') || b.innerText.trim() }; }), v);
         ok(acts.length && acts.every(b => b.w >= 40 && b.r <= w && /[A-Za-z]{3}/.test(b.name)), at + v + ': its buttons fit and each has a name ' + JSON.stringify(acts));
-        const short = acts.filter(b => b.name === 'CSV' || b.name === 'Print / PDF'); ok(short.length && (w !== 640 ? short.every(b => !b.word === acts.length > 2) : true), at + v + ': Print and CSV give way only where there are more');
+        const short = acts.filter(b => b.name === 'CSV' || b.name === 'Print / PDF'); ok(short.length && (w !== 640 ? short.every(b => !b.word) : true), at + v + ': Print and CSV are signs on a phone');
         if (w === 390) eq(new Set(acts.map(b => b.t)).size, 1, at + v + ': on one row'); }
       // what is under the pointer stands still: a button or card that lifts when pointed at flickers at its own edge
       if (w > 640) { await page.evaluate(() => { gotoView('expenses'); scrollTo(0, 0); }); await page.waitForTimeout(80);

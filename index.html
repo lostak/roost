@@ -2419,14 +2419,19 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .rangebar .rb-lbl{font-weight:600}
 .rangebar .seg button{padding:7px 14px;font-variant-numeric:tabular-nums}
 .rangebar .rb-by{margin-left:4px}
+.rb-open{display:none} .rb-open .rb-by{margin:0}
 body:has(#view-compare.active) :is(.rb-by,#rangeGrain){display:none}   /* it has a breakdown of its own */
 .rb-dates{display:inline-flex;align-items:center;gap:6px}
 .rb-dates[hidden]{display:none}
 .rb-dates .sel{padding:5px 8px;font-size:13px}
 .rb-dates:not([hidden])+.rb-cur{display:none}
 @media(max-width:640px){
-  .rangebar{margin:0 0 14px}
+  .rangebar{margin:-6px 0 6px} .rangebar.open{margin-bottom:14px}
   .rangebar .rb-lbl,.rangebar .rb-cur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* a phone: what the graphs show in one line; the switches open under it */
+  .rb-open{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px 0 0;border:0;background:none;color:var(--primary);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .rb-open::after{content:'';width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s} .rangebar.open .rb-open::after{margin-top:4px;transform:rotate(225deg)}
+  .rangebar:not(.open)>:is(.seg,.rb-dates){display:none!important}
   .rangebar .seg{display:flex;flex:1 1 100%}
   .rangebar .seg button{flex:1 1 auto;padding:9px 4px;white-space:nowrap}
   .rb-dates{flex:1 1 100%}
@@ -2526,6 +2531,8 @@ body:has(#view-bonuses.active #bonusCharts:is([hidden],[style*="none"])) #rangeB
 .tablecard table:has(.emptyrow) thead{display:none}
 .emptyrow .btn{margin-left:8px;padding:5px 13px}
 @media (max-width:600px){.tabletools .searchbox{flex:1;min-width:0;width:auto}}
+.cmp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px} .cmp-row>.btn{padding:5px 14px;font-size:13px}
+@media (max-width:640px){ .cmp-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:0 2px 2px} .cmp-row::-webkit-scrollbar{display:none} .cmp-row>*{flex:0 0 auto} .cmp-row .pickchips{flex-wrap:nowrap} .cmp-row>.btn,.cmp-row .pickchips button{min-height:36px} }
 .pickchips{display:flex;flex-wrap:wrap;gap:8px}
 .pickchips button{font-family:inherit;font-size:13px;padding:5px 12px;border-radius:16px;cursor:pointer;
   border:1px solid var(--outline-var);background:var(--surface);color:var(--on-surface-var);transition:all .12s}
@@ -3401,14 +3408,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .mon-head+.pi.pi.pi,.mon-print-head+.pi.pi.pi{margin-top:8px}
 .w-slim{display:none}
 @media (max-width:640px){
-  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])) .act-w,.w-wide,.fu-tools .act-w{display:none}
+  .mon-acts .act-w,.w-wide,.fu-tools .act-w{display:none}
   .w-slim{display:inline}
   .fu-tools{flex:1 0 100%;flex-wrap:nowrap;gap:8px 12px} .fu-tools>.fu-csv{min-width:42px;margin-left:auto;padding:7px 10px;justify-content:center;gap:0}
   /* the kinds of call in one row that slides, as on the Agenda */
   .fu-filters{flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:0 2px 2px} .fu-filters::-webkit-scrollbar{display:none} .fu-chip{flex:0 0 auto;white-space:nowrap}
   .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])){flex:1 0 100%;gap:6px}   /* a page's own actions at the left, print and CSV at the right */
   .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn{padding:7px 10px}
-  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:has(.act-w){min-width:42px;justify-content:center;gap:0}
+  .mon-acts>.btn:has(.act-w){padding:7px 10px;min-width:42px;justify-content:center;gap:0}
   .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:not(:has(.act-w))+.btn:has(.act-w){margin-left:auto}
 }
 /* A form under its answer: folded to one line that says what is in it. */
@@ -3921,6 +3928,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
     <div class="co-strip" id="coDrive" role="status" hidden></div>
     <div class="rangebar" id="rangeBar" style="display:none" role="group" aria-label="Time range for the graphs">
+      <button type="button" class="rb-open" id="rangeOpen" aria-expanded="false" aria-controls="rangePicks rangeGrain"></button>
       <span class="rb-lbl">Graphs show</span>
       <div class="seg" id="rangePicks"></div>
       <span class="rb-dates" id="rangeDates" hidden><input type="date" id="rangeFrom" class="sel" aria-label="From"> &ndash; <input type="date" id="rangeTo" class="sel" aria-label="To"></span>
@@ -4290,27 +4298,24 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <!-- CARRIERS -->
       <section class="view" id="view-carriers">
         <h2 class="section">By carrier</h2>
-        <div class="card" style="margin-bottom:20px">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-            <span class="lbl-inline">Compare carriers</span>
-            <button id="carrierAll" class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="carrierFilter.clear();renderCarriers()">All</button>
-            <span class="hint">pick a few to compare; none selected shows all</span>
-          </div>
+        <div class="cmp-row" role="group" aria-label="Carriers to compare" title="Pick a few to compare them">
+          <span class="lbl-inline">Compare</span>
+          <button id="carrierAll" class="btn ghost" onclick="carrierFilter.clear();renderCarriers()">All</button>
           <div id="carrierPick" class="pickchips"></div>
         </div>
         <div class="card chart-card">
           <h3>Total income by carrier</h3>
-          <p class="hint">New business and residual together. Year shows a bar for each carrier; Week, Month and Quarter show them stacked over time.</p>
+          <p class="hint">New business and residual together.</p>
           <div class="chart-wrap"><canvas id="incomeCarrierChart"></canvas></div>
         </div>
         <div class="card chart-card">
           <h3>New business by carrier</h3>
-          <p class="hint">First-year commission only. Year shows a bar for each carrier; Week, Month and Quarter show them stacked over time.</p>
+          <p class="hint">First-year commission only.</p>
           <div class="chart-wrap"><canvas id="newbizCarrierChart"></canvas></div>
         </div>
         <div class="card chart-card">
           <h3>Residual income by carrier</h3>
-          <p class="hint">Residual only. Year shows a bar for each carrier; Week, Month and Quarter show them stacked over time.</p>
+          <p class="hint">Residual only.</p>
           <div class="chart-wrap"><canvas id="carrierChart"></canvas></div>
         </div>
         <div class="card chart-card tablecard">
@@ -4379,12 +4384,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-products">
         <h2 class="section">Profit by line of business</h2>
         <div class="banner">Your production grouped into product families &mdash; they behave very differently: annuities and final expense pay big up front with little or no trail, Med Supp and Medicare Advantage build a recurring book, and each carries its own chargeback risk. This is where you see which lines actually make you money.</div>
-        <div class="card" style="margin-bottom:20px">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-            <span class="lbl-inline">Compare product lines</span>
-            <button id="prodAll" class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="productFilter.clear();renderProducts()">All</button>
-            <span class="hint">pick a few to compare; none selected shows all</span>
-          </div>
+        <div class="cmp-row" role="group" aria-label="Product lines to compare" title="Pick a few to compare them">
+          <span class="lbl-inline">Compare</span>
+          <button id="prodAll" class="btn ghost" onclick="productFilter.clear();renderProducts()">All</button>
           <div id="prodPick" class="pickchips"></div>
         </div>
         <div class="kpis" id="prodKpis"></div>
@@ -4528,14 +4530,15 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-insights">
         <h2 class="section">AI Insights</h2>
         <div class="banner">Your book, read back to you in plain English. Anomalies are flagged automatically (no AI needed); your questions are answered from your own statements, on this device. The written summary, and a question the page can't work out, use AI if you turn it on. Optional and local by default &mdash; nothing is sent anywhere unless you set an API key and ask.</div>
-        <div class="card" id="aiSetup" style="margin-bottom:24px;border-left:4px solid var(--primary);display:none">
-          <h3 style="margin-top:0">&#128273;&#65038; Turn on AI summaries &amp; chat</h3>
-          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's kept only in Roost's own settings on your computer and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600">console.anthropic.com</a>.</p>
+        <div class="card" style="margin-bottom:24px">
+          <h3 style="margin-top:0">Ask your book anything</h3>
+          <p class="hint">Answered from your own statements, on this device. Tap one to try it.</p>
+          <div class="ask-chips" id="askTry" style="margin:0 0 14px"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
-            <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
+            <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
+            <button class="btn" onclick="aiAsk()">Ask</button>
           </div>
-          <p class="hint" id="aiKeyMsg" style="margin:10px 2px 0"></p>
+          <div id="aiChat" style="margin-top:16px"></div>
         </div>
         <div class="card chart-card tablecard" style="margin-bottom:24px">
           <h3>Flagged automatically</h3>
@@ -4546,15 +4549,14 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <button class="btn" id="aiSumBtn" onclick="aiSummarize()">&#10038; Summarize my book</button></div>
           <div id="aiSummary" style="margin-top:14px"></div>
         </div>
-        <div class="card">
-          <h3 style="margin-top:0">Ask your book anything</h3>
-          <p class="hint">Answered from your own statements, on this device. Tap one to try it.</p>
-          <div class="ask-chips" id="askTry" style="margin:0 0 14px"></div>
+        <div class="card" id="aiSetup" style="margin-bottom:24px;border-left:4px solid var(--primary);display:none">
+          <h3 style="margin-top:0">&#128273;&#65038; Turn on AI summaries &amp; chat</h3>
+          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's kept only in Roost's own settings on your computer and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600">console.anthropic.com</a>.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
-            <button class="btn" onclick="aiAsk()">Ask</button>
+            <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
+            <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
           </div>
-          <div id="aiChat" style="margin-top:16px"></div>
+          <p class="hint" id="aiKeyMsg" style="margin:10px 2px 0"></p>
         </div>
       </section>
 
@@ -4927,8 +4929,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <button id="monNext" type="button" aria-label="Next month">&#8250;</button>
           </div>
           <div class="mon-acts">
-            <button class="btn tonal" id="monPrintBtn" onclick="printMonth()" title="Print this summary, or save it as a PDF"><span>&#9113;</span> Print / PDF</button>
             <button class="btn ghost" type="button" data-bk="payfile" title="Check these paychecks against the list of deposits from your bank (CSV, Excel, QFX or OFX)"><span aria-hidden="true">&#10003;</span> Did it arrive?</button>
+            <button class="btn tonal" id="monPrintBtn" onclick="printMonth()" title="Print this summary, or save it as a PDF"><span>&#9113;</span> Print / PDF</button>
             <button class="btn ghost" id="monCsvBtn" onclick="exportMonthCsv()" title="Download this month as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
           </div>
         </div>
@@ -6146,7 +6148,13 @@ function updateRangeLabel(){
   if(el) el.textContent=(fmtDate(RANGE_START)||'…')+' – '+(fmtDate(RANGE_END)||'…');
   if(box){ const all=[...rangePicks(DATA_MIN,DATA_MAX),{id:'dates',label:'Dates'}], at=box.contains(document.activeElement)&&document.activeElement.dataset.range;
     box.innerHTML=all.map(p=>`<button type="button" data-range="${p.id}" class="${p.id===RANGE_PICK?'on':''}" aria-pressed="${p.id===RANGE_PICK}">${p.label}</button>`).join(''); if(at){ const b=box.querySelector(`[data-range="${at}"]`); if(b) b.focus({preventScroll:true}); } }
-  const d=$('#rangeDates'); if(d) d.hidden=!own;
+  const d=$('#rangeDates'); if(d) d.hidden=!own; rangeSaid();
+}
+// What the graphs show, in words: the one line a phone has of the bar.
+function rangeSaid(){
+  const b=document.getElementById('rangeOpen'); if(!b) return; const p=rangePicks(DATA_MIN,DATA_MAX).find(x=>x.id===RANGE_PICK), on=document.querySelector('#rangeGrain .on');
+  const said=document.createElement('span'), by=document.createElement('span'); by.className='rb-by'; by.textContent=on?`, by ${on.textContent.toLowerCase()}`:'';
+  said.append(`Graphs: ${!p?`${fmtDate(RANGE_START)} \u2013 ${fmtDate(RANGE_END)}`:p.id==='all'?'all time':p.id==='12m'?'last 12 months':p.label}`,by); b.replaceChildren(said);
 }
 function pickRange(id){
   const p=rangePicks(DATA_MIN,DATA_MAX).find(x=>x.id===id); if(!p&&id!=='dates') return;
@@ -6157,6 +6165,7 @@ function onRangeChange(){
   RANGE_PICK='dates'; RANGE_START=a; RANGE_END=b; updateRangeLabel(); rangeSave(); redrawViews(GRAPH_VIEWS);
 }
 (function(){ const box=document.getElementById('rangePicks'); if(!box) return;
+  const op=document.getElementById('rangeOpen'); if(op) op.addEventListener('click',()=>{ const on=document.getElementById('rangeBar').classList.toggle('open'); op.setAttribute('aria-expanded',String(on)); });
   box.addEventListener('click',e=>{ const b=e.target.closest('[data-range]'); if(b) pickRange(b.dataset.range); });
   document.getElementById('rangeDates').addEventListener('change',onRangeChange); })();
 // ================= TIME RANGE end =================
@@ -6169,7 +6178,7 @@ function redrawViews(names){
   _viewQ=_viewQ.concat(VIEW_STEPS.filter(s=>names.includes(s[0])&&!_viewQ.includes(s)));
   if(on) viewReady(on.id.slice(5)); if(!_viewT) _viewT=setTimeout(drainViews,0);
 }
-function syncGrainSegs(){ document.querySelectorAll('.grainSeg button').forEach(b=>{ const on=b.dataset.g===GRAIN; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+function syncGrainSegs(){ document.querySelectorAll('.grainSeg button').forEach(b=>{ const on=b.dataset.g===GRAIN; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rangeSaid(); }
 function setGrain(g){ GRAIN=g; syncGrainSegs(); try{ localStorage.setItem('grain',g); }catch(e){} redrawViews([...GRAPH_VIEWS,'goals']); }
 if(window.Chart&&Chart.defaults){
   const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -7617,7 +7626,7 @@ function renderCarriers(){
         rows=Object.entries(inc).map(([carrier,o])=>({carrier,val:o.v})).sort((a,b)=>b.val-a.val).slice(0,CAP||12); }
       return new Chart($(id),{type:'bar',data:{labels:rows.map(r=>r.carrier),
         datasets:[{label:lbl,data:rows.map(r=>r.val),
-          backgroundColor:rows.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,false)});
+          backgroundColor:rows.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
     }
     const g=build(field);
     if(GRAIN==='year'){
@@ -7625,7 +7634,7 @@ function renderCarriers(){
       const carriers=g.carriers.slice(0,CAP||14);
       return new Chart($(id),{type:'bar',data:{labels:carriers,
         datasets:[{label:lbl,data:carriers.map(c=>g.ctot[c]),
-          backgroundColor:carriers.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,false)});
+          backgroundColor:carriers.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
     }
     // sub-year: timeframes on the x-axis (like the overview graphs), stacked by carrier
     const carriers=g.carriers.slice(0,CAP||8);
@@ -9107,7 +9116,7 @@ function renderExpenses(){
   const data=[Math.max(0,trueNet),...T.rows.map(x=>x.amount)];
   const cols=[chartTone('#2e7d5b'),...T.rows.map((_,i)=>PALETTE[i%PALETTE.length])];
   foldSaid(); $('#expWhere').hidden=!(totalExp>0); if(!(totalExp>0)) return;   // one bar says nothing
-  charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,false)});
+  charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,true)});
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
@@ -10862,10 +10871,10 @@ function renderProducts(){
     <div class="val${k.v.length>10?' val-long':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   const fams=byNet.map(f=>f.key);
   charts.prodNet=new Chart($('#prodNetChart'),{type:'bar',data:{labels:fams,
-    datasets:[{label:'Net',data:byNet.map(f=>f.net),backgroundColor:fams.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,false)});
+    datasets:[{label:'Net',data:byNet.map(f=>f.net),backgroundColor:fams.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
   charts.prodMix=new Chart($('#prodMixChart'),{type:'bar',data:{labels:fams,datasets:[
     {label:'New business',data:byNet.map(f=>f.advances),backgroundColor:COLORS.nb},
-    {label:'Residual',data:byNet.map(f=>f.residual),backgroundColor:COLORS.resid}]},options:baropts(false,false)});
+    {label:'Residual',data:byNet.map(f=>f.residual),backgroundColor:COLORS.resid}]},options:baropts(false,true)});
   if(cs.length){
     const map={},bmap={},ftot={}; let minD=null,maxD=null;
     for(const row of cs){if(!minD||row.date<minD)minD=row.date; if(!maxD||row.date>maxD)maxD=row.date;
@@ -14406,7 +14415,7 @@ function renderRetention(){
     datasets:[{label:'Persistency',data:bc.map(c=>Math.round(c.persistency*100)),backgroundColor:bc.map(c=>pctColor(c.persistency))}]},options:pctOpts});
   const cbc=(R.by_carrier||[]).filter(c=>c.chargebacks<0).sort((a,b)=>a.chargebacks-b.chargebacks).slice(0,12);
   charts.retClaw=new Chart($('#retClawChart'),{type:'bar',data:{labels:cbc.map(c=>c.key),
-    datasets:[{label:'Clawed back',data:cbc.map(c=>c.chargebacks),backgroundColor:COLORS.cbk}]},options:baropts(false,false)});
+    datasets:[{label:'Clawed back',data:cbc.map(c=>c.chargebacks),backgroundColor:COLORS.cbk}]},options:baropts(false,true)});
 
   renderAnniversaries();
   renderLapses();
@@ -16687,9 +16696,9 @@ const PAGE_LINE={
   followups:'Who to call today, and why.', review:'Statements that may have been read wrong, and pay periods that look missing.', grow:'Ways to grow your income, the biggest first.',
   forecast:'Where this year is heading, and what sticks.', projections:'Your book carried forward. Estimates only.', value:'What your book is worth, and what it will pay.', taxes:'What you\u2019ll owe for the year, and what to set aside.',
   ready:'What you need to keep selling, and when it runs out.', scorecard:'Which carriers are good to you after the sale.', plan:'What the months ahead would pay if you write what you plan.',
-  month:'What a month\u2019s statements paid, and where it came from.', yearend:'The year\u2019s income for your CPA, checked against your 1099s.', season:'How your two Medicare selling seasons are going.',
-  check:'What each carrier should have paid you, against what it paid.', disputes:'Pay you asked a carrier about, and how it ended.', rates:'What each carrier pays you for a new policy and for a renewal.',
-  watch:'Advances a carrier could still take back, and which look at risk.', paycal:'When each carrier pays, and which one is late.', switches:'What a client\u2019s move to a new policy did to your pay.',
+  month:'What a month\u2019s statements paid, and where it came from.', yearend:'The year\u2019s income for your CPA, checked against your 1099s.', season:'How your Medicare selling seasons are going.',
+  check:'What each carrier should have paid you, against what it paid.', disputes:'Pay you asked a carrier for, and how it ended.', rates:'What each carrier pays you for a new policy and for a renewal.',
+  watch:'Advances a carrier could still take back, and which look at risk.', paycal:'When each carrier pays, and which one is late.', switches:'What a client\u2019s new policy did to your pay.',
   referrals:'Who sends you business, and who to thank.', t65:'People about to come onto Medicare.',
   prospects:'People who aren\u2019t clients yet, and your next step with each.', apps:'Applications you wrote, and whether each one was paid.', soa:'Signed Scopes of Appointment, and who still needs one.',
   agenda:'Everything with a day on it, on one list.', touch:'Birthdays, anniversaries and people you haven\u2019t called in a while.' };
@@ -16705,7 +16714,7 @@ function pageLine(el,line){
   el.replaceChildren(lead,whole,document.createTextNode(' '),b);
 }
 document.querySelectorAll('.view > .banner:not([id]),.view > .mon-lede').forEach(el=>pageLine(el,PAGE_LINE[el.parentElement.id.slice(5)]));
-// Print and CSV stand beside a page's own actions: where a phone has no room for three, these two keep their signs (app styles, .act-w).
+// Print and CSV stand beside a page's own actions: on a phone these two keep only their signs (app styles, .act-w).
 document.querySelectorAll('.mon-acts>.btn,.fu-tools>.btn').forEach(b=>{ const t=b.lastChild, w=t&&t.nodeType===3?t.textContent.trim():''; if(w!=='CSV'&&w!=='Print / PDF'&&w!=='Add to calendar') return;
   const s=document.createElement('span'); s.className='act-w'; s.textContent=t.textContent; t.replaceWith(s); if(!b.hasAttribute('aria-label')) b.setAttribute('aria-label',w); });
 // The forms of Taxes and Expenses, folded to what is in them.
