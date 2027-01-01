@@ -93,7 +93,10 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
   ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
   // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
-  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
+  const tap = async sel => { await calm();
+    // a phone's row keeps its other buttons behind its "⋯", which a slow test phone draws a moment after the row: opened first, as a person would
+    await page.evaluate(q => { const e = document.querySelector(q), r = e && !e.getClientRects().length && e.closest('.row-one:not(.row-open)'), m = r && r.querySelector('.row-more'); if (m) m.click(); }, sel);
+    await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
     await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
     await wait(300);
     const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
