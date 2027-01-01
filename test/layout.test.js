@@ -90,10 +90,10 @@ assert.ok(/class="grid2 grid2-wide2"/.test(html) && /@media\(min-width:901px\)\{
 assert.ok(/@media \(max-width:640px\)\{\.dlnode\{flex-wrap:wrap;white-space:normal;[^}]*max-width:100%;box-sizing:border-box\}\}/.test(css), 'a Downline pill wraps on phones'); n++;
 assert.ok(/^\.dlnode\{display:inline-flex;/m.test(css) && !/^\.dlnode\{[^}]*flex-wrap:wrap/m.test(css), 'desktop pills stay on one line'); n++;
 
-// 5. The phone top bar: two rows, Upload on the first, words dropped (titles and aria-labels kept).
-const tb = mediaBlock('.appbar>.ab-main{order:1}');
+// 5. The phone top bar: one row, the rest under "More" with their words (test/pageheads.test.js opens it in the real app).
+const tb = mediaBlock('.appbar>.brand{margin-right:auto}');
 assert.ok(/^@media \(max-width:640px\)/.test(tb.block) && tb.open > css.indexOf('.cmdk-trigger{display:inline-flex'), 'top bar rules are phone-only and come after the search button style'); n++;
-assert.ok(/\.appbar::after\{content:"";order:2;flex:0 0 100%/.test(tb.block) && /\.appbar \.btlabel\{display:none\}/.test(tb.block), 'a row break, and icon-only secondary buttons'); n++;
+assert.ok(/\.appbar>\.ab-menu\{display:none;position:absolute/.test(tb.block) && /\.ab-menu \.btlabel,\.ab-menu \.ab-l\{display:inline\}/.test(tb.block), 'the other buttons are in a list, each with its word'); n++;
 assert.ok(html.includes('<button class="btn ab-main" onclick="openUpload()">'), 'Upload is the first-row action'); n++;
 // what a screen reader says: the bar is a landmark, each Exclude box says whose policy it is, no column without a name
 { const all = html + (fs.existsSync(path.join(__dirname, '..', 'app.js')) ? fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8') : '');

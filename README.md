@@ -114,10 +114,14 @@ your machine.
   lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
   a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
   CSV, ready for a client call or a carrier dispute.
-- **Time range for every graph** — a From / To bar above the views narrows every time-based graph (Overview,
-  New Business, Residual, Bonuses, Chargebacks, Carriers, Products, Downline, Comparison, Goals) to the dates
-  you pick, with empty periods shown as gaps; Reset goes back to your full history, which grows as new
-  statements come in. Tables, KPIs and reports keep their own periods. Same as HiStak.
+- **Grow, in dollars** — `#/grow`: what is worth doing next from your own book, the biggest first. What carriers owe you
+  (missed, short or late) counts whole; clients to keep count at the rate your own policies stop or are taken back; a new
+  sale counts what one usually pays you in its first year, times the yeses you expect (1 in 20, 10 or 5; your own record
+  once five are settled). Each line says how it was counted and makes the call list or opens the page with the names. Home
+  shows the first three. Same as HiStak.
+- **Time range for the graphs** — one tap above the pages whose graphs run over time: all, the last 12 months,
+  one of the newest three years, or dates of your own. Empty periods show as gaps, a pick moves along with new
+  statements, and a refresh keeps it. Tables, figures, goals and reports keep their own periods. Same as HiStak.
 - **Statement-quality warning** — every statement is checked as it's read: line items that don't add up
   to the printed net pay, no date, nothing readable (an unrecognized layout or a scanned image), or mostly
   unrecognized carriers. A statement that reads with low or medium confidence is still filed, but the
@@ -126,7 +130,8 @@ your machine.
 - **Fits a phone and a laptop** — on a phone every wide table (Clients, a client's policies, Policies,
   Cash Flow, Retention, Chargebacks, Downline, Convention, Audit, the Overview years...) shows each row as a
   small card: the name and headline number on top, then labelled values three across, so nothing scrolls
-  sideways. The phone top bar is two tidy rows (Upload on the first, the rest as icons). On a 1280px laptop
+  sideways. The phone top bar is one row: menu, Search, Upload, and **⋯** for the rest,
+  each with its name. A page opens on its figures: one line says what it is for, and **More** opens the whole text. On a 1280px laptop
   the same tables fit their card: long carrier names are cut with the full name on hover, product-line chips
   wrap, and a client's page says "All written by ..." once above the table instead of repeating it on every
   row. Same layout as HiStak.
@@ -240,6 +245,9 @@ your machine.
   miles, with *Stop and log*), and a restart loses nothing. Only the miles are kept, never the way, and nothing
   about the place leaves the phone. `costs.js` and `DriveMeter.kt` are held to the same made-up drives
   (`test/fixtures/drive-cases.json`).
+- **The answer first, the form under it** — Taxes opens on what to pay and by when, Expenses on what you kept. What they are
+  worked out from stands below, folded to one line that says what is in it ("Single · $139,087 income · 4.4% state tax");
+  press it to change something. A figure you typed that no longer fits your statements is said above the payment.
 - **Each tax year with its own figures** — Taxes, Estimated tax, Year-End and Cash Flow use the IRS's brackets and
   standard deduction and Social Security's wage base of the year they are about (2025, 2026 and 2027 are in; a year without
   its own takes the nearest and says so). Every November the next year's go into `TAX_YEARS` in both repos;
@@ -641,6 +649,9 @@ your machine.
   exact due date with what's still to pay on it (or ✓ if marked paid), payments past your statements at a
   quarter of the year's tax at your pace so far, and starts the tax reserve from the months of set-aside
   already banked toward the next payment, not $0. The same as HiStak's tax calendar.
+- **This year's goal in one tap** — a year without a goal opens Goals on three, worked out from your own book as the Income
+  planner does: what your pace brings, 10% more and 25% more, each with the new policies a month it takes and how it
+  compares with last year. The applications (and calls) a goal still takes are counted after the residual you already have.
 - **What your calls come to** — on Goals, from the calls you save in Call mode: this week against a weekly goal you set, the last
   8 weeks, how many people you reach, how many of those become appointments, how many calls it takes to write a policy and what a
   call is worth in first pay (your own statements since the first call), the calls a week the year's goal takes at that rate, and

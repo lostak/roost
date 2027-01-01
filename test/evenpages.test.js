@@ -76,8 +76,8 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     // the years laid over each other: twelve months under the chart, each once
     eq(await laptop.evaluate(async () => { gotoView('cumulative'); await new Promise(r => setTimeout(r, 60)); return Object.values(charts).find(c => c && c.canvas && c.canvas.closest('#view-cumulative')).scales.x.ticks.map(t => t.label).filter(Boolean); }),
       ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 'each month is named once');
-    // nothing to reset: the button looks it
-    eq(await laptop.evaluate(() => { gotoView('carriers'); const b = document.querySelector('#rangeReset'); return [b.disabled, Number(getComputedStyle(b).opacity) < 0.6]; }), [true, true], 'Reset is dimmed while the whole history is shown');
+    // the graphs' time range: the pick in use is filled, the others are not
+    eq(await laptop.evaluate(() => { gotoView('carriers'); const c = id => getComputedStyle(document.querySelector(`#rangePicks [data-range="${id}"]`)).backgroundColor; return [c('all') !== c('12m'), c('12m') === c('dates')]; }), [true, true], 'the pick in use stands out');
     // dark mode: every bar, line and slice stands out from the card (3 to 1), and light mode gets its own colors back
     const tones = await laptop.evaluate(async () => {
       const lum = c => { const v = c.map(x => x / 255).map(x => x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };

@@ -119,7 +119,7 @@ const fnSrc = name => SRC.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[
   eq([done('2026-12-30', '2026-12-31', 2026), done('2026-12-16', '2027-01-02', 2026), done('2026-12-30', '2027-01-02', 2026), done('2025-11-12', '2027-01-02', 2025)].join(), 'false,false,true,true',
     'finished: over, with its last statements in; an older year is finished whatever its last statement');
   const seen = {}, els = q => seen[q] = seen[q] || { innerHTML: '' };
-  const INS = new Function('$', 'fmt0', 'DATA', 'weeksText', fnSrc('goalInsights') + '; return goalInsights;')(els, v => '$' + Math.round(v).toLocaleString('en-US'), { new_by_carrier: [{ carrier: 'Acme Life' }] }, w => w + ' weeks');
+  const INS = new Function('$', 'fmt0', 'DATA', 'weeksText', fnSrc('goalToWrite') + fnSrc('goalInsights') + '; return goalInsights;')(els, v => '$' + Math.round(v).toLocaleString('en-US'), { new_by_carrier: [{ carrier: 'Acme Life' }] }, w => w + ' weeks');
   const base = { year: 2026, ytdNew: 50000, ytdRes: 10000, ytdCB: -500, ytdEnr: 100, avgApp: 500, bestMon: 'Dec', bestNet: 9000, di: { weeksLeft: 0 }, needWk: 0, avgWk: 1000 };
   INS({ ...base, goal: 52000, ytdNet: 59500, ended: true, finalDelta: 7500, avgWkYear: 59500 / 52, delta: 7500, gap: -7500, projected: 59500 });
   ok(/Goal met/.test(seen['#goalWorking'].innerHTML) && /\$7,500<\/b> over your <b>\$52,000/.test(seen['#goalWorking'].innerHTML) && /Lessons for next year/.test(seen['#goalToDoTitle'].innerHTML), 'goal met: what it came to, and lessons for next year');

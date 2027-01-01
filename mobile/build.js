@@ -236,7 +236,8 @@ RM.accentPick = function () {
 @media(max-width:640px){
   .appbar{flex-wrap:nowrap!important;gap:6px!important;padding:8px 10px!important}
   /* one row here: Roost's two-row phone bar (browser) is for its larger button set */
-  .appbar::after{content:none!important}
+  .appbar>#abMore{display:none!important} .appbar>.ab-menu{display:contents!important} .ab-menu>#phoneSyncWrap{display:none!important}   /* the phone has its own few buttons, and the rest under Sync */
+  .ab-menu .btn:not(.palettepop *){width:auto!important;min-height:40px!important;justify-content:center!important;padding:7px 11px!important;border:1px solid var(--outline-var)!important;border-radius:20px!important}
   .appbar>*{order:0!important}
   .appbar .cmdk-trigger .btlabel{display:inline!important}
   .appbar .cmdk-trigger{justify-content:flex-start!important;gap:8px!important}

@@ -35,8 +35,12 @@ function bookFacts(s) {
     `At-risk Medicare Advantage (90-day window): ${r.at_risk_count || 0} policies, ${money(r.at_risk_dollars)}.`,
     `Per year:\n${years || '  (none)'}`,
   ];
-  const gw = (s.growth && s.growth.suggestions) || [];
-  if (gw.length) lines.push('Current growth opportunities: ' + gw.map(g => g.title).join('; ') + '.');
+  // what the Grow page counts straight from the book (the page works out the rest in the browser)
+  const ck = (s.carrier_check || {}).total || {}, ap = (s.apps || {}).totals || {}, rv = (s.reviews || {}).totals || {}, todo = [];
+  if (ck.count > 0 && ck.gap > 0) todo.push(`${ck.count} carrier payments missed or short, ${money(ck.gap)}`);
+  if (ap.late > 0) todo.push(`${ap.late} applications not paid on time, ${money(ap.late_amt)}`);
+  if (rv.open > 0) todo.push(`${rv.open} annual reviews open, on ${money(rv.residual_open)} of residual a year`);
+  if (todo.length) lines.push('Worth doing next: ' + todo.join('; ') + '.');
   return lines.join('\n');
 }
 

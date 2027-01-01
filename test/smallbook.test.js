@@ -27,7 +27,6 @@ for (const k of [1, 5, 13, 30, recs.length]) {
   near(sum('residual_annual'), V.residual_annual, 0.1, `${at}: the lines of business add up to the residual a year`); near(sum('mid'), V.book_value.mid, 0.1, `${at}: and to the book's value`);
   ok(V.book_value.low > V.residual_annual && V.book_value.mid > V.book_value.low, `${at}: a book that pays ${$0(V.residual_annual)} a year is worth something`);
   const B = S.forecast.projection_band, net = S.projections.net_ytd; ok(B.low <= B.base && B.base <= B.high && (Math.abs(B.base - net) < 1 || B.high - B.low > 1), `${at}: money still to come has a range`);
-  for (const g of S.growth.suggestions) ok(!/~\$0\b|\b1 MA members/.test(g.title), `${at}: ${g.title}`);
   const C = S.scorecard; ok(C.carriers.reduce((x, c) => x + c.share, 0) <= 101, `${at}: the carriers' shares are parts of a whole`);
   if (k <= 5) ok(C.carriers.some(c => c.residual_year > 0 && !c.graded), `${at}: a carrier too new to grade still shows what it pays`);
 }

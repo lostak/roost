@@ -183,7 +183,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 /* category hub (per-group overview landing) */
 .hubgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-rows:1fr;gap:16px;margin-top:20px}
 .hubcard{display:block;text-align:left;cursor:pointer;background:var(--surface-1);border:1px solid var(--glass-brd);border-radius:16px;padding:16px 18px;transition:transform .1s,border-color .15s,box-shadow .15s}
-.hubcard:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
+.hubcard:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
 .hubcard .hc-top{display:flex;align-items:center;gap:10px}
 .hubcard .hc-ic{font-size:17px;width:22px;text-align:center}
 .hubcard .hc-t{font-weight:600;font-size:15px;flex:1}
@@ -205,7 +205,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .wel-sub b,.wel-story b{color:#fff;font-weight:800}
 .wel-story{font-size:14.5px;line-height:1.6;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
 .wel-cta{display:inline-flex;align-items:center;gap:8px;margin-top:22px;background:#fff;color:var(--primary);border:none;border-radius:12px;padding:12px 20px;cursor:pointer;font:inherit;font-weight:700;box-shadow:0 12px 26px -12px rgba(0,0,0,.4);transition:transform .12s}
-.wel-cta:hover{transform:translateY(-2px)}
+
 /* ==== home chart: begin ==== Home's top card: the residual month by month (the HOME CHART block), beside the worth on a wide screen */
 .wel-ch{margin-top:18px;min-width:0}
 .wel-ch[hidden]{display:none}
@@ -243,7 +243,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .wel-trip .chk .chip{font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 11px;background:var(--surface-2);color:var(--on-surface-var)}
 .wel-trip .chk .chip.ok{background:color-mix(in srgb,var(--pos) 18%,transparent);color:var(--pos)}
 .wel-change{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 16px;border-radius:16px;background:var(--surface-1);border:1px solid var(--glass-brd);box-shadow:var(--shadow);color:var(--on-surface);text-decoration:none;cursor:pointer;transition:border-color .15s,transform .12s}
-.wel-change:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd));transform:translateY(-1px)}
+.wel-change:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
 .wel-change:hover .hc-arrow{transform:translateX(3px);color:var(--accent-ink)}
 .wel-change[hidden]{display:none}
 .wel-change .wc-badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:13px;padding:5px 10px;border-radius:999px;font-variant-numeric:tabular-nums;background:var(--surface-2);color:var(--on-surface-var)}
@@ -1914,7 +1914,6 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .wel-ag .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
 .wel-ag .rh-foot a:hover,.wel-ag .rh-foot a:focus-visible{text-decoration:underline}
 /* The graph time range only where there's a graph: on a list page it's just in the way (most of all on a phone). */
-body:not(:has(.view.active canvas)) #rangeBar{display:none!important}
 .ag-dchip i:empty{visibility:hidden}
 @media(max-width:640px){
   #view-agenda .mon-lede{display:none}
@@ -2199,7 +2198,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .chg-sum{font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap;padding:6px 4px}
 .chg-sum:hover{text-decoration:underline}
 @media(max-width:640px){
-  .mon-head h2.section{flex-basis:100%}
+  .mon-head h2.section{flex:1 1 auto}
   .mon-acts{margin-left:auto}
   #view-month .tablecard table.mon-t{min-width:0}
 }
@@ -2376,24 +2375,57 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .chip{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--surface-3);font-size:12px}
 .mono{font-family:'Roboto Mono',monospace;font-size:12px}
 .loading{padding:60px;text-align:center;color:var(--on-surface-var)}
-/* global graph time range (same as HiStak's #rangeBar) */
-.rangebar{align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
-.rangebar .rb-lbl{font-size:12.5px;font-weight:600}
-.rangebar .sel{padding:5px 8px;font-size:13px}
-.rangebar .btn{padding:6px 12px}
-.rangebar .btn:disabled{opacity:.45;cursor:default}
-.rangebar .rb-cur{font-size:12px;margin-left:2px}
-.rangebar .rb-note{font-size:11.5px;margin-left:auto}
-/* phones: "Time range  Jan 1, 2026 -> Nov 18, 2026" on one line, the two dates and Reset under it */
-@media(max-width:640px){
-  .rangebar{gap:6px;row-gap:8px}
-  .rangebar>*{order:2}
-  .rangebar .rb-lbl,.rangebar .rb-cur{order:0}
-  .rangebar .rb-cur{margin-left:auto}
-  .rangebar::before{content:"";order:1;flex:0 0 100%;height:0}
-  .rangebar .sel{flex:1 1 0;min-width:0}
-  .rangebar .rb-note{display:none}
+/* ==== goal help: begin (the same in Roost and HiStak) ==== */
+#goalStart{margin-bottom:24px} #goalStart[hidden]{display:none}
+#goalStart h3{margin:0 0 6px} #goalStart .hint{margin:0}
+.gs-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 12px}
+.gs-pick{display:block;text-align:left;padding:14px 16px;border:1px solid var(--outline-var);border-radius:14px;background:var(--surface-2);color:var(--on-surface);cursor:pointer}
+.gs-pick:hover,.gs-pick:focus-visible{border-color:var(--primary)}
+.gs-pick small,.gs-pick span{display:block;font-size:13px;line-height:1.45;color:var(--on-surface-var)}
+.gs-pick b{display:block;margin:2px 0 3px;font-family:'Space Grotesk','Inter',sans-serif;font-size:24px;font-weight:600;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){ .gs-row{grid-template-columns:1fr;gap:8px} .gs-pick{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;padding:12px 14px} .gs-pick b{grid-row:1;margin:0;font-size:21px} .gs-pick small{grid-row:1;grid-column:2} .gs-pick span{grid-column:1/-1} }
+/* ==== goal help: end ==== */
+/* ==== grow in dollars: begin ==== the same in Roost and HiStak */
+.gp{list-style:none;margin:0;padding:0}
+.gp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:14px 0;border-bottom:1px solid var(--outline-var)}   /* at a large text size the amount goes under the line, not over it */
+.gp-main{flex:1 1 55%;min-width:0} .gp-amt{flex:0 0 auto;min-width:124px;margin-left:auto} .gp-go{min-width:144px}
+.gp-row:last-child{border-bottom:0}
+.gp-main b{font-weight:600;font-size:15px}
+.gp-main small{display:block;margin-top:3px;color:var(--on-surface-var);font-size:13px;line-height:1.45}
+.gp-bar{display:block;height:4px;margin-top:9px;border-radius:2px;background:var(--surface-3)}
+.gp-bar svg{display:block;width:100%;height:4px;color:var(--accent-3)}
+.gp-bar rect{fill:currentColor}
+.gp-row.owed .gp-bar svg{color:var(--gold)} .gp-row.keep .gp-bar svg{color:var(--accent-2)}
+.gp-amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gp-amt b{display:block;font-family:'Space Grotesk','Inter',sans-serif;font-size:20px;font-weight:600;letter-spacing:-.3px}
+.gp-amt small{color:var(--on-surface-var);font-size:12px}
+.gp-go{justify-content:center;white-space:nowrap}
+.gp-yes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px;font-size:13px;color:var(--on-surface-var)}
+@media (max-width:640px){
+  .gp-row{gap:10px 14px;align-items:flex-start;padding:16px 0}
+  .gp-main{flex-basis:60%} .gp-amt{min-width:112px} .gp-go{flex:1 0 100%;min-height:44px}
 }
+/* grow in dollars: end ==== */
+/* ==== time range: begin ==== the same in Roost and HiStak */
+/* One line over the pages whose graphs follow it: the picks, and two dates when "Dates" is on. */
+.rangebar{align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
+.rangebar .rb-lbl{font-weight:600}
+.rangebar .seg button{padding:7px 14px;font-variant-numeric:tabular-nums}
+.rb-dates{display:inline-flex;align-items:center;gap:6px}
+.rb-dates[hidden]{display:none}
+.rb-dates .sel{padding:5px 8px;font-size:13px}
+.rb-dates:not([hidden])+.rb-cur{display:none}
+@media(max-width:640px){
+  .rangebar{margin:0 0 14px}
+  .rangebar .rb-lbl,.rangebar .rb-cur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rangebar .seg{display:flex;flex:1 1 100%}
+  .rangebar .seg button{flex:1 1 auto;padding:9px 4px;white-space:nowrap}
+  .rb-dates{flex:1 1 100%}
+  .rb-dates .sel{flex:1 1 0;min-width:0;min-height:40px}
+}
+body:not(:has(:is(#view-overview,#view-newbusiness,#view-residuals,#view-compare,#view-carriers,#view-downline,#view-products,#view-bonuses,#view-chargebacks).active canvas)) #rangeBar{display:none!important}
+body:has(#view-bonuses.active #bonusCharts:is([hidden],[style*="none"])) #rangeBar{display:none!important}   /* no bonuses yet, no graphs */
+/* time range: end ==== */
 /* ==== sample numbers: begin (the same in Roost and HiStak; the parity golden and test/sample.test.js hold it) ==== */
 .sample-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px 10px 16px;border-radius:14px;border:1px dashed var(--gold);
   background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--on-surface);font-size:14px;line-height:1.45}
@@ -2747,11 +2779,11 @@ body.dark[data-accent="amber"]{--accent:#e0912f;--accent-2:#e86a9a;--accent-3:#d
 /* clickable summary KPIs that scroll to their detail section */
 .kpi-jump{cursor:pointer;position:relative}
 .kpi-jump::after{content:'\2193';position:absolute;top:10px;right:12px;font-size:12px;color:var(--on-surface-var);opacity:.55}
-.kpi-jump:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
+.kpi-jump:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
 /* kpi-go: like kpi-jump but navigates to another view (right arrow, not down) */
 .kpi-go{cursor:pointer;position:relative}
 .kpi-go::after{content:'\2192';position:absolute;top:10px;right:12px;font-size:12px;color:var(--on-surface-var);opacity:.55}
-.kpi-go:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
+.kpi-go:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd))}
 @keyframes jumpflash{0%{box-shadow:0 0 0 2px var(--accent),var(--glow)}100%{box-shadow:var(--glow)}}
 .jump-flash{animation:jumpflash 1.25s ease-out}
 /* back-to-top (mobile) */
@@ -2785,7 +2817,7 @@ body.dark .brand{color:transparent}
 .card{background:var(--glass);backdrop-filter:blur(14px) saturate(1.25);-webkit-backdrop-filter:blur(14px) saturate(1.25);
   border:1px solid var(--glass-brd);border-radius:18px;box-shadow:var(--glow);
   transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
-.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd));
+.card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd));
   box-shadow:var(--glow),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 24px 60px -24px color-mix(in srgb,var(--accent) 45%,transparent)}
 @media(min-width:1181px){.kpis:has(> .kpi:nth-child(5):last-child){grid-template-columns:repeat(5,1fr)}} /* five tiles: one row, not four and a leftover */
 /* a tablet or a narrow window: four tiles in one row (they were three and one alone), two and two where that's too tight */
@@ -2822,11 +2854,11 @@ h2.section{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600}
 .nav a{border-radius:14px;transition:background .18s,color .18s,box-shadow .18s,transform .08s}
 .nav a.active{background:var(--grad-brand);color:#fff;box-shadow:0 10px 26px -12px color-mix(in srgb,var(--accent) 70%,transparent)}
 .nav a.active .ic{color:#fff}
-.nav a:hover:not(.active){background:color-mix(in srgb,var(--accent) 12%,transparent);transform:translateX(2px)}
+.nav a:hover:not(.active){background:color-mix(in srgb,var(--accent) 12%,transparent)}
 /* primary buttons: gradient + glow */
 .btn{background:var(--grad-brand);color:#fff;border-radius:14px;font-weight:600;
   box-shadow:0 8px 22px -12px color-mix(in srgb,var(--accent) 70%,transparent);transition:transform .12s,box-shadow .2s,filter .15s}
-.btn:hover{transform:translateY(-1px);box-shadow:0 12px 30px -10px color-mix(in srgb,var(--accent) 75%,transparent)}
+.btn:hover{box-shadow:0 12px 30px -10px color-mix(in srgb,var(--accent) 75%,transparent)}
 .btn.tonal{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--on-surface);box-shadow:none;border:1px solid var(--glass-brd)}
 .btn.ghost{background:transparent;color:var(--on-surface-var);box-shadow:none}
 .banner{border-radius:16px}
@@ -3322,25 +3354,60 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   :where(.tablecard table:not(.mcards,.chk-t)) :is(th,td){padding-left:7px;padding-right:7px} /* a small table reaches the card's edge, not past it */
   #taxTable td,#monSumTable td,#monSumTable th{white-space:normal}
 }
-/* Phone top bar: two tidy rows. Row 1 is menu, logo, the book picker (when there is more than one book) and
-   Upload, the primary action; row 2 is Search and the secondary actions as icon buttons spread edge to edge.
-   The button words and the Ctrl K hint are dropped; each icon keeps its title and aria-label. These rules sit
-   after the overhaul's .cmdk-trigger{display:inline-flex}. Same layout as HiStak. */
+/* ==== top bar and page heads: begin ==== the same in Roost and HiStak */
+/* On a phone the bar is one row: menu, name, Search, Upload, and the rest under one button, each with its name. */
+#abMore{display:none}
+.ab-dots{width:20px;height:20px;background:radial-gradient(circle,currentColor 1.9px,transparent 2.4px) 0 0/33.34% 100%}
+.ab-menu{display:contents}
+.ab-l{display:none}
 @media (max-width:640px){
-  .appbar{flex-wrap:wrap;justify-content:space-between;column-gap:6px;row-gap:0;padding:8px 12px 9px}
-  .appbar>*{order:3}
-  .appbar>#navToggle,.appbar>.brand,.appbar>#holderWrap{order:0}
-  .appbar>.ab-main{order:1}
-  .appbar::after{content:"";order:2;flex:0 0 100%;height:8px}
+  .appbar{flex-wrap:wrap;gap:8px 6px;padding:8px 12px}
   .appbar>.brand{margin-right:auto}
-  .appbar .cmdk-trigger kbd{display:none}
-  .appbar .cmdk-trigger{padding:7px 11px;min-width:38px;justify-content:center;gap:0}
-  .appbar .btlabel{display:none}
-  .appbar .btn{padding:7px 11px;min-width:38px;justify-content:center;white-space:nowrap}
-  .appbar .holderbtn{padding:7px 12px;max-width:100%}
-  .appbar>#holderWrap{flex:1 1 0;min-width:0;justify-content:flex-end}
-  #holderWrap .holderbtn{min-width:0}
+  .appbar .btn,.appbar .cmdk-trigger{padding:7px 11px;min-width:40px;min-height:40px;justify-content:center;gap:0;white-space:nowrap}
+  .appbar .cmdk-trigger{display:inline-flex;border-radius:20px}
+  .appbar .cmdk-trigger kbd,.appbar .cmdk-trigger .btlabel{display:none}
+  .appbar .ab-main{gap:6px}
+  .appbar>#holderWrap{order:9;flex:1 0 100%;min-width:0}
+  #holderWrap .holderbtn{min-width:0;max-width:100%;padding:7px 12px}
+  .appbar>#abMore{display:inline-flex}
+  .appbar>.ab-menu{display:none;position:absolute;z-index:70;top:calc(100% + 6px);right:10px;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;
+    padding:8px;border:1px solid var(--outline-var);border-radius:20px;background:var(--surface);box-shadow:0 18px 44px rgba(0,0,0,.28)}
+  .appbar>.ab-menu.open{display:block;animation:abIn .16s ease-out}
+  .ab-menu>div{display:block!important}
+  .ab-menu .btn:not(.palettepop *){display:flex;width:100%;min-height:48px;justify-content:flex-start;gap:14px;padding:8px 14px;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--on-surface);font-size:15px;font-weight:500;text-align:left}
+  .ab-menu .btn:not(.palettepop *):active{background:var(--surface-2,var(--surface-1))}
+  .ab-menu .btn:not(.palettepop *)>span:first-child{width:22px;text-align:center;font-size:17px;color:var(--primary)}
+  .ab-menu .btlabel,.ab-menu .ab-l{display:inline}
+  .ab-menu .palettepop{position:static;width:auto;margin:2px 4px 8px;translate:none!important;box-shadow:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+@media (max-width:360px){ .appbar{gap:6px 5px;padding:8px} .appbar>.brand{font-size:16px;gap:6px} .appbar>.brand .mark{width:20px} .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px} }   /* the smallest phones */
+@keyframes abIn{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.appbar>.ab-menu.open{animation:none}}
+/* What a page is for: one line, the rest on request, so a page opens on its figures. */
+.pi.pi.pi{display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--on-surface-var);font-size:14px;line-height:1.5;max-width:82ch;margin:-4px 0 14px}
+.pi-more{display:inline-block;margin:-8px 0;padding:8px 8px 8px 0;border:0;background:none;color:var(--primary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pi-more:hover{text-decoration:underline}
+.pi [hidden]{display:none}
+@media print{.pi-more{display:none}}
+.mon-head+.pi.pi.pi{margin-top:6px}
+@media (max-width:640px){
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])) .act-w{display:none}
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])){flex:1 0 100%;gap:6px}   /* a page's own actions at the left, print and CSV at the right */
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn{padding:7px 10px}
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:has(.act-w){min-width:42px;justify-content:center;gap:0}
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:not(:has(.act-w))+.btn:has(.act-w){margin-left:auto}
+}
+/* A form under its answer: folded to one line that says what is in it. */
+.fold{margin-bottom:24px}
+#taxFollow:not(:empty){margin:0 0 20px}
+.fold>summary{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;cursor:pointer;list-style:none;min-height:28px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h3{margin:0}
+.fold-said{flex:1 1 200px;min-width:0;color:var(--on-surface-var);font-size:13px;line-height:1.45}
+.fold-go{color:var(--primary);font-size:13px;font-weight:600}
+.fold-go::before{content:"Change"} .fold[open] .fold-go::before{content:"Close"}
+.fold[open]>summary{margin-bottom:16px} .fold[open] .fold-said{visibility:hidden}
+/* top bar and page heads: end ==== */
 /* Between a phone and a desktop (a phone on its side, a tablet, a narrow window): the buttons with words lose them, or the
    bar is wider than the screen and the whole page slides sideways (test/yearstory.test.js holds both apps to it) */
 @media (min-width:641px) and (max-width:1180px){
@@ -3359,10 +3426,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .appbar.has-books .btn:not(.ab-main):not(#refreshBtn) .btlabel,.appbar.has-books .cmdk-trigger kbd{display:none}
 }
 @media (max-width:1279px){.appbar.has-books #meta{display:none}}
-@media (max-width:360px){
-  .appbar{column-gap:4px}
-  .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px;min-width:34px}
-}
 /* ---- quality pass (Dec 2026; same rules in HiStak's app.css) ---------------------------------------------
    Text on the brand gradient: a scrim keeps white text at 4.5:1 or better at the gradient's brightest stop,
    in every accent theme (the bare gradient was as low as 1.4:1 in dark mode). */
@@ -3661,21 +3724,24 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
   </h1>
   <button class="cmdk-trigger" onclick="openCmdk()" title="Search clients, policies &amp; views" aria-label="Search clients, policies and views"><span>&#9906;</span><span class="btlabel"> Search</span><kbd id="cmdkKbd">&#8984;K</kbd></button>
   <button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upload</button>
+  <div class="holderdd" id="holderWrap" style="display:none">
+    <button type="button" class="holderbtn" id="holderBtn" onclick="toggleHolderMenu(event)" aria-haspopup="listbox" aria-expanded="false" title="Which book to show (personal, LLC, or both combined)"><span class="hlbl" id="holderBtnLabel">All books combined</span><span class="holdercar"></span></button>
+    <div class="holdermenu" id="holderMenu" role="listbox"></div>
+  </div>
+  <button class="btn ghost" id="abMore" type="button" aria-label="More" title="More" aria-expanded="false" aria-controls="abMenu"><span class="ab-dots" aria-hidden="true"></span></button>
+  <div class="ab-menu" id="abMenu">
   <button class="btn tonal" id="refreshBtn" onclick="refreshNow()" title="Refresh (F5)" aria-label="Refresh" aria-keyshortcuts="F5 Control+R"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>
   <a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></a>
   <div id="phoneSyncWrap" style="position:relative;display:inline-flex">
     <button class="btn tonal" id="phoneSyncBtn" onclick="togglePhoneSync(event)" title="Phone sync: set where Roost auto-saves your phone file, or save a one-time copy" aria-label="Phone sync"><span>&#8645;</span><span class="btlabel"> Phone sync</span></button>
     <div class="palettepop phonepop" id="phoneSyncPop"></div>
   </div>
-  <button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour">&#63;</button>
+  <button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour"><span>&#63;</span><span class="ab-l">Take the tour</span></button>
   <div style="position:relative;display:inline-flex">
-    <button class="btn ghost" onclick="togglePalette(event)" title="Color theme" aria-label="Color theme">&#9672;</button>
+    <button class="btn ghost" onclick="togglePalette(event)" title="Color theme" aria-label="Color theme"><span>&#9672;</span><span class="ab-l">Color theme</span></button>
     <div class="palettepop" id="palettePop"></div>
   </div>
   <button class="btn ghost" id="themeBtn" onclick="toggleTheme()" title="Toggle dark / light" aria-label="Toggle dark or light theme"></button>
-  <div class="holderdd" id="holderWrap" style="display:none">
-    <button type="button" class="holderbtn" id="holderBtn" onclick="toggleHolderMenu(event)" aria-haspopup="listbox" aria-expanded="false" title="Which book to show (personal, LLC, or both combined)"><span class="hlbl" id="holderBtnLabel">All books combined</span><span class="holdercar"></span></button>
-    <div class="holdermenu" id="holderMenu" role="listbox"></div>
   </div>
   <!-- Developer mode has no header button: it's reachable only via the command palette (Cmd/Ctrl-K → "dev"). -->
   <div class="meta" id="meta"></div>
@@ -3841,13 +3907,10 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
     <div class="co-strip" id="coDrive" role="status" hidden></div>
     <div class="rangebar" id="rangeBar" style="display:none" role="group" aria-label="Time range for the graphs">
-      <span class="rb-lbl">Time range</span>
-      <input type="date" id="rangeFrom" onchange="onRangeChange()" class="sel" aria-label="From">
-      <span class="rb-dash">&ndash;</span>
-      <input type="date" id="rangeTo" onchange="onRangeChange()" class="sel" aria-label="To">
-      <button class="btn ghost" id="rangeReset" onclick="resetRange()" title="Reset to your full history">Reset</button>
+      <span class="rb-lbl">Graphs show</span>
+      <div class="seg" id="rangePicks"></div>
+      <span class="rb-dates" id="rangeDates" hidden><input type="date" id="rangeFrom" class="sel" aria-label="From"> &ndash; <input type="date" id="rangeTo" class="sel" aria-label="To"></span>
       <span class="rb-cur" id="rangeLabel"></span>
-      <span class="rb-note">Applies to all time-based graphs</span>
     </div>
     <div class="qbanner" id="settingsBanner" style="display:none" role="status"></div>
     <div class="qbanner" id="unreadBanner" style="display:none" role="status"></div>
@@ -4539,16 +4602,12 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <!-- GROW -->
       <section class="view" id="view-grow">
         <h2 class="section">Grow &mdash; your biggest opportunities</h2>
-        <div class="banner">Concrete, data-grounded ways to grow income and book value, pulled from your own numbers. Start at the top &mdash; these are ordered by leverage, not effort.</div>
-        <div class="card chart-card tablecard" style="margin-bottom:24px">
-          <h3>Ways to move the needle</h3>
+        <div class="banner">What is worth doing next, in dollars from your own book, biggest first. Money a carrier owes you counts whole. Money to keep counts at the rate your own policies stop or are taken back. A new sale counts what one usually pays you in its first year, times the yeses you expect: choose how many below. Each one opens the page or makes the call list to work it.</div>
+        <div class="kpis" id="growKpis"></div>
+        <div class="card chart-card">
+          <h3>Biggest first</h3>
+          <div class="gp-yes"><span id="growYesL">New sales: yeses</span><div class="seg" id="growYes" role="group" aria-labelledby="growYesL"></div></div>
           <div id="growList"></div>
-        </div>
-        <div class="grid2">
-          <div class="card chart-card tablecard"><h3>Cross-sell: dental / vision / hearing</h3>
-            <p class="hint">Medicare clients with no DVH policy &mdash; the easiest add-on sale you have.</p><div id="growDvh"></div></div>
-          <div class="card chart-card tablecard"><h3>Cross-sell: life / final expense</h3>
-            <p class="hint">Health clients with no life or final-expense policy &mdash; a warm, household-rounding conversation.</p><div id="growFe"></div></div>
         </div>
       </section>
 
@@ -4995,7 +5054,25 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="tax-head"><h2 class="section">Tax estimate &mdash; self-employed (1099)</h2>
           <button class="btn tonal" onclick="openYearEnd()"><span>&#128196;&#65038;</span> Year-end report &amp; 1099 check</button></div>
         <div class="banner">A working estimate of what you'll owe as a 1099 insurance agent: self-employment tax, federal &amp; state income tax, the 20% QBI deduction, and how much to set aside from every commission check. Adjust the inputs; everything saves to your profile. <b>Estimate only &mdash; not tax advice. Confirm with your CPA.</b></div>
+        <div id="taxFollow" class="hint" role="status" aria-live="polite"></div>
         <div class="card" style="margin-bottom:24px">
+          <h3 style="margin-top:0">What to pay, and when</h3>
+          <div class="est-next" id="taxEstNext" role="note"></div>
+          <div class="est-list" id="taxEstList"></div>
+          <p class="hint" id="taxSaveNote"></p>
+          <p class="hint est-foot" id="taxEstFoot"></p>
+          <div class="tq-cal">
+            <button class="btn tonal" id="taxIcs" onclick="downloadTaxCalendar()" title="Download a calendar file with your next four unpaid estimated-tax due dates"><span aria-hidden="true">&#43;</span> Add due dates to my calendar</button>
+            <span class="hint">Your next four unpaid payments, with reminders a week and a day ahead. Opens in Apple, Google or Outlook Calendar; dates only, no amounts.</span>
+          </div>
+        </div>
+        <div class="card" id="taxAccrualCard" style="margin-bottom:24px;border-left:4px solid var(--primary)">
+          <h3 style="margin-top:0">This tax year &mdash; accruing now</h3>
+          <div class="kpis" id="taxAccrualKpis" style="margin-bottom:8px"></div>
+          <p class="hint" id="taxAccrual"></p>
+        </div>
+        <details class="card fold" id="taxIn">
+          <summary><h3>What it's worked out from</h3><span class="fold-said" id="taxInSum"></span><span class="fold-go" aria-hidden="true"></span></summary>
           <div class="sliders cols3" style="grid-template-columns:1fr 1fr 1fr">
             <div class="sl"><label for="taxStatus">Filing status</label>
               <select id="taxStatus" class="sel" style="width:100%">
@@ -5015,13 +5092,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <div class="sl"><label for="taxSaved">Already saved for taxes $ <span class="hint">(for that tax year)</span></label><input type="number" id="taxSaved" class="numbox" style="width:100%" step="500"></div>
             <div class="sl" id="taxSalaryWrap" style="display:none"><label for="taxSalary">Reasonable W-2 salary $ <span class="hint">(S-corp)</span></label><input type="number" id="taxSalary" class="numbox" style="width:100%" step="1000"></div>
           </div>
-          <div id="taxFollow" class="hint" role="status" aria-live="polite"></div>
-        </div>
-        <div class="card" id="taxAccrualCard" style="margin-bottom:24px;border-left:4px solid var(--primary)">
-          <h3 style="margin-top:0">This tax year &mdash; accruing now</h3>
-          <div class="kpis" id="taxAccrualKpis" style="margin-bottom:8px"></div>
-          <p class="hint" id="taxAccrual"></p>
-        </div>
+        </details>
         <h3 style="margin:0 2px 10px">Full-year projection</h3>
         <div class="kpis" id="taxKpis"></div>
         <div class="grid2">
@@ -5037,17 +5108,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card" id="taxScorpCard" style="margin-bottom:24px">
           <h3 style="margin-top:0">S-corp check</h3>
           <p class="hint" id="taxScorpNote"></p>
-        </div>
-        <div class="card" style="margin-bottom:24px">
-          <h3 style="margin-top:0">Set-aside &amp; quarterly estimates</h3>
-          <p class="hint" id="taxSaveNote"></p>
-          <div class="est-next" id="taxEstNext" role="note"></div>
-          <div class="est-list" id="taxEstList"></div>
-          <p class="hint est-foot" id="taxEstFoot"></p>
-          <div class="tq-cal">
-            <button class="btn tonal" id="taxIcs" onclick="downloadTaxCalendar()" title="Download a calendar file with your next four unpaid estimated-tax due dates"><span aria-hidden="true">&#43;</span> Add due dates to my calendar</button>
-            <span class="hint">Your next four unpaid payments, with reminders a week and a day ahead. Opens in Apple, Google or Outlook Calendar; dates only, no amounts.</span>
-          </div>
         </div>
         <h2 class="section" style="margin-top:8px">Tax playbook for 1099 agents</h2>
         <div class="grid2"><div class="ins-col" id="taxTips1"></div><div class="ins-col" id="taxTips2"></div></div>
@@ -5148,6 +5208,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-goals">
         <h2 class="section">Annual goal &amp; pace</h2>
         <div class="banner">Set your <b>annual net-paid goal</b> for the year. Roost tracks where you actually are versus where you need to be by this point in the calendar year (goal &times; share of the year elapsed), and breaks down how new business, residual, and applications are getting you there. What the year would pay for the policies you plan to write, month by month: the <a href="#/plan" onclick="gotoView('plan');return false">Income planner</a>.</div>
+        <div class="card" id="goalStart" hidden></div>
         <div class="card" style="margin-bottom:24px">
           <div class="controls" style="gap:14px;flex-wrap:wrap">
             <label class="lbl-inline" for="goalYear">Year</label>
@@ -5288,9 +5349,10 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <label class="lbl-inline" for="expYear">Year</label>
           <select id="expYear" class="sel"></select>
         </div>
+        <div class="kpis" id="expKpis"></div>
         <div id="coBox"></div>
-        <div class="card" style="margin-bottom:24px">
-          <h3 class="co-h">Totals for the whole year</h3>
+        <details class="card fold" id="expTot">
+          <summary><h3>Totals for the whole year</h3><span class="fold-said" id="expTotSum"></span><span class="fold-go" aria-hidden="true"></span></summary>
           <p class="td-hint co-p">For what you'd rather enter once a year. The log above counts on top of these, so don't put the same cost in both.</p>
           <div class="controls" style="gap:14px;flex-wrap:wrap;margin-bottom:14px">
             <button class="btn tonal" id="expSave" onclick="saveExpenses()"><span>&#128190;&#65038;</span> Save expenses</button>
@@ -5304,9 +5366,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <div class="sl"><label for="exp_staff">Staff / VA $</label><input type="number" class="numbox" id="exp_staff" data-enter="#expSave" min="0" step="100" style="width:100%"></div>
             <div class="sl"><label for="exp_other">Other $</label><input type="number" class="numbox" id="exp_other" data-enter="#expSave" min="0" step="50" style="width:100%"></div>
           </div>
-        </div>
-        <div class="kpis" id="expKpis"></div>
-        <div class="card chart-card">
+        </details>
+        <div class="card chart-card" id="expWhere">
           <h3>Where the money goes</h3>
           <p class="hint">Your commission net for the year against each expense category.</p>
           <div class="chart-wrap"><canvas id="expChart"></canvas></div>
@@ -6095,36 +6156,51 @@ let DATA=null, charts={}, cumMetric='net', overviewType='bar', nbType='bar', GRA
 // Which statement book to show: '__all__' = personal + LLC combined (default), or a holder name.
 let holderView=(function(){try{return localStorage.getItem('roost.holderView')||'__all__';}catch(e){return '__all__';}})();
 function setHolderView(v){holderView=v||'__all__';try{localStorage.setItem('roost.holderView',holderView);}catch(e){}loadData(true);}
-// Global graph time-range (inclusive ISO dates), same as HiStak's. Defaults to first -> last statement.
-let RANGE_START=null, RANGE_END=null, DATA_MIN=null, DATA_MAX=null;
+// ================= TIME RANGE =================
+// The days the graphs over time cover. The same in Roost and HiStak. Quick picks (all, the last 12 months, a year) follow the
+// book: a new statement moves them along. Only the pages in the styles' list show the bar; everywhere else it changed nothing.
+let RANGE_START=null, RANGE_END=null, DATA_MIN=null, DATA_MAX=null, RANGE_PICK='all';
 function inRange(dateStr){ return (!RANGE_START||dateStr>=RANGE_START) && (!RANGE_END||dateStr<=RANGE_END); }
-// Set the range inputs' bounds from the loaded data; default the selection to the full span.
+// [{id,label,from,to}] for a book that runs from min to max: its newest three years by name, and the 12 months that end with the newest statement's.
+function rangePicks(min,max){
+  if(!min||!max) return []; const cut=(from,to)=>({from:from<min?min:from,to:to>max?max:to}), y=+max.slice(0,4), m=+max.slice(5,7), first=m===12?`${y}-01-01`:`${y-1}-${String(m+1).padStart(2,'0')}-01`;
+  const out=[{id:'all',label:'All',from:min,to:max}], years=[]; for(let k=y;k>=+min.slice(0,4)&&years.length<3;k--) years.push(k);
+  if(first>min) out.push({id:'12m',label:'12 months',...cut(first,max)});
+  if(+min.slice(0,4)<y) years.forEach(k=>out.push({id:'y'+k,label:String(k),...cut(k+'-01-01',k+'-12-31')}));
+  return out;
+}
+function rangeSave(){ try{ sessionStorage.setItem('graphRange',JSON.stringify(RANGE_PICK==='dates'?[RANGE_PICK,RANGE_START,RANGE_END]:[RANGE_PICK])); }catch(e){} }
+// The dates' bounds from the numbers on the page. A quick pick is worked out again; dates of one's own stay, inside the book.
 function initRange(){
-  const prevMin=DATA_MIN, prevMax=DATA_MAX;
+  const was=RANGE_START==null&&RANGE_PICK==='all';
   const dates=(DATA&&DATA.series||[]).map(p=>p.date).filter(Boolean).sort();
   DATA_MIN=dates[0]||null; DATA_MAX=dates[dates.length-1]||null;
-  const f=$('#rangeFrom'), t=$('#rangeTo');
-  // Keep any custom selection; if the user was viewing the full span, grow it with new data.
-  if(RANGE_START==null||RANGE_START<DATA_MIN||RANGE_START===prevMin) RANGE_START=DATA_MIN;
-  if(RANGE_END==null||RANGE_END>DATA_MAX||RANGE_END===prevMax) RANGE_END=DATA_MAX;
-  if(f&&t){ f.min=t.min=DATA_MIN||''; f.max=t.max=DATA_MAX||''; f.value=RANGE_START||''; t.value=RANGE_END||''; }
-  const bar=$('#rangeBar'); if(bar) bar.style.display = DATA_MIN ? 'flex' : 'none';
+  if(was) try{ const s=JSON.parse(sessionStorage.getItem('graphRange')||'[]'); if(s[0]) RANGE_PICK=String(s[0]); if(s[0]==='dates'){ RANGE_START=s[1]; RANGE_END=s[2]; } }catch(e){}
+  if(RANGE_PICK==='dates'&&RANGE_START<=DATA_MAX&&RANGE_END>=DATA_MIN){ if(RANGE_START<DATA_MIN) RANGE_START=DATA_MIN; if(RANGE_END>DATA_MAX) RANGE_END=DATA_MAX; }
+  else { const picks=rangePicks(DATA_MIN,DATA_MAX), p=picks.find(x=>x.id===RANGE_PICK)||picks[0]; RANGE_PICK=p?p.id:'all'; RANGE_START=p?p.from:null; RANGE_END=p?p.to:null; }
+  const bar=$('#rangeBar'); if(bar) bar.style.display=DATA_MIN?'flex':'none';
   updateRangeLabel();
 }
-function updateRangeLabel(){ const el=$('#rangeLabel'); if(!el)return;
-  const full=(RANGE_START===DATA_MIN&&RANGE_END===DATA_MAX);
-  el.textContent = full ? 'Full history' : (fmtDate(RANGE_START)||'…')+' → '+(fmtDate(RANGE_END)||'…');
-  const r=$('#rangeReset'); if(r) r.disabled=full; }
+function updateRangeLabel(){
+  const f=$('#rangeFrom'), t=$('#rangeTo'), el=$('#rangeLabel'), box=$('#rangePicks'), own=RANGE_PICK==='dates';
+  if(f&&t){ f.min=t.min=DATA_MIN||''; f.max=t.max=DATA_MAX||''; f.value=RANGE_START||''; t.value=RANGE_END||''; }
+  if(el) el.textContent=(fmtDate(RANGE_START)||'…')+' – '+(fmtDate(RANGE_END)||'…');
+  if(box){ const all=[...rangePicks(DATA_MIN,DATA_MAX),{id:'dates',label:'Dates'}], at=box.contains(document.activeElement)&&document.activeElement.dataset.range;
+    box.innerHTML=all.map(p=>`<button type="button" data-range="${p.id}" class="${p.id===RANGE_PICK?'on':''}" aria-pressed="${p.id===RANGE_PICK}">${p.label}</button>`).join(''); if(at){ const b=box.querySelector(`[data-range="${at}"]`); if(b) b.focus({preventScroll:true}); } }
+  const d=$('#rangeDates'); if(d) d.hidden=!own;
+}
+function pickRange(id){
+  const p=rangePicks(DATA_MIN,DATA_MAX).find(x=>x.id===id); if(!p&&id!=='dates') return;
+  RANGE_PICK=id; if(p){ RANGE_START=p.from; RANGE_END=p.to; } updateRangeLabel(); rangeSave(); if(p&&DATA) render();
+}
 function onRangeChange(){
-  RANGE_START=$('#rangeFrom').value||DATA_MIN; RANGE_END=$('#rangeTo').value||DATA_MAX;
-  if(RANGE_START&&RANGE_END&&RANGE_END<RANGE_START){ const s=RANGE_START; RANGE_START=RANGE_END; RANGE_END=s;
-    $('#rangeFrom').value=RANGE_START; $('#rangeTo').value=RANGE_END; }
-  updateRangeLabel(); if(DATA) render();
+  let a=$('#rangeFrom').value||DATA_MIN, b=$('#rangeTo').value||DATA_MAX; if(a&&b&&b<a) [a,b]=[b,a];
+  RANGE_PICK='dates'; RANGE_START=a; RANGE_END=b; updateRangeLabel(); rangeSave(); if(DATA) render();
 }
-function resetRange(){ RANGE_START=DATA_MIN; RANGE_END=DATA_MAX;
-  const f=$('#rangeFrom'),t=$('#rangeTo'); if(f)f.value=RANGE_START||''; if(t)t.value=RANGE_END||'';
-  updateRangeLabel(); if(DATA) render();
-}
+(function(){ const box=document.getElementById('rangePicks'); if(!box) return;
+  box.addEventListener('click',e=>{ const b=e.target.closest('[data-range]'); if(b) pickRange(b.dataset.range); });
+  document.getElementById('rangeDates').addEventListener('change',onRangeChange); })();
+// ================= TIME RANGE end =================
 // ---- theme (dark / light) ----
 let GRID='#e0e8e8', GRIDQ='rgba(0,0,0,.20)', GRIDBOUND='rgba(0,0,0,.30)';
 // Hover/tooltip tracks the cursor's actual position (both axes) and highlights the single
@@ -6237,7 +6313,7 @@ function perfRow(){
   return '<div class="pptitle pperf">Performance</div><div class="ppseg" role="group" aria-label="Performance">'+[['auto','Auto'],['lite','Lite'],['full','Full']].map(([id,n])=>`<button class="btn ghost${id===c?' sel':''}" aria-pressed="${id===c}" onclick="setPerf('${id}')">${n}</button>`).join('')+'</div><div class="ppwhy">'+s.why+'</div>';
 }
 function setPerf(c){ if(!window.Lite)return; Lite.set(c); const p=$('#palettePop'); if(p&&p.classList.contains('open'))renderPalette(); }
-function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); p.classList.toggle('open');
+function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); if(p.classList.toggle('open')&&typeof abMenu==='function') abMenu(true);
   p.style.translate=''; const x=p.getBoundingClientRect().left; if(p.classList.contains('open')&&x<8) p.style.translate=(8-x)+'px 0'; }   // on a phone it starts at the edge, never past it
 document.addEventListener('click',e=>{ const p=$('#palettePop'); if(p&&p.classList.contains('open')&&!e.target.closest('#palettePop')&&!(e.target.closest('button')&&/127912/.test(e.target.closest('button').innerHTML||''))) p.classList.remove('open'); });
 (function(){let a;try{a=localStorage.getItem('roost.accent');}catch(e){} if(a&&a!=='teal')document.body.dataset.accent=a;})();
@@ -6391,9 +6467,9 @@ function fullBucketRange(minDate,maxDate,grain){
   }
   return out;
 }
-function bucketSeries(grain,src){
+function bucketSeries(grain,src,whole){
   const own=!src;   // the book's own series (not a goal year's or the downline's rows)
-  src=(src||DATA.series).filter(p=>inRange(p.date));
+  src=(src||DATA.series).filter(p=>whole||inRange(p.date));
   const map=new Map(); let minD=null,maxD=null;
   for(const p of src){
     if(!minD||p.date<minD)minD=p.date; if(!maxD||p.date>maxD)maxD=p.date;
@@ -7093,19 +7169,99 @@ function renderReview(){
     :'<p class="hint">Every statement parsed cleanly. Nothing to review.</p>';
   renderStatements();
 }
-function renderGrow(){
-  const G=DATA.growth; if(!G)return;
-  const sg=G.suggestions||[];
-  $('#growList').innerHTML=sg.length?'<div class="revlist">'+sg.map((s,i)=>`<div class="revrow"><div class="revrow-ic">${i+1}</div><div style="flex:1">
-    <div class="revrow-t"><span class="chip" style="margin-right:8px">${s.area}</span>${s.title}</div><div class="revrow-s">${s.body}</div></div></div>`).join('')+'</div>'
-    :'<p class="hint">No standout plays right now — your book looks healthy across the board.</p>';
-  const cs=G.cross_sell||{};
-  const list=(arr,fam)=>{const names=(arr&&arr.clients)||[];return names.length?`<p style="margin:0 0 10px"><b>${arr.count}</b> client${arr.count===1?'':'s'} &mdash; a potential ${fam} sale each.</p>`
-    +'<div style="display:flex;flex-wrap:wrap;gap:6px">'+names.slice(0,24).map(n=>`<span class="chip">${titleize(n)}</span>`).join('')+(names.length>24?` <span class="chip">+${arr.count-24} more</span>`:'')+'</div>'
-    :'<p class="hint">No gaps here — nicely cross-sold.</p>';};
-  $('#growDvh').innerHTML=list(cs.dvh,'dental / vision');
-  $('#growFe').innerHTML=list(cs.fe,'final-expense');
+// ================= GOAL HELP =================
+// A year without a goal: three to pick from, worked out from your own book (the Income planner's figures at the pace you write),
+// each with the new policies a month it takes. One press sets it. And what is left to write for a goal once your residual has paid.
+function goalPicks(D,saved,P){
+  const B=D&&D.plan, G=D&&D.goals; if(!P||!B||!Array.isArray(B.fams)||!G||!D.statement_count) return null;
+  const year=Number(String(B.start).slice(0,4)), years=G.years||[]; if(!years.includes(year)||(saved[year]&&Number(saved[year].net)>0)) return null;
+  if(!B.fams.some(F=>F.pace>0)) return null;
+  const S=P.paceScenario(B), paid=y=>(D.series||[]).filter(s=>s.year===y).reduce((t,s)=>t+(Number(s.net)||0),0);
+  const ytd=(D.series||[]).filter(s=>s.year===year&&String(s.date)<B.start).reduce((t,s)=>t+(Number(s.net)||0),0);
+  const run=n=>P.project(B,Object.assign({},S,{months:12},n?{n}:{}),{goal:{year,net:1,ytd}}), R=run(), pace=R.goal.projected, mine=pace-run({}).goal.projected;
+  const ms=R.months.filter(m=>m.year===year), now=ms.reduce((t,m)=>t+m.written,0)/Math.max(1,ms.length);
+  if(!(pace>=1000)||!(mine>0)||!(now>0)) return null;
+  const step=pace<20000?100:1000, whole=(D.series||[]).some(s=>String(s.date)<`${year-1}-02-15`), last=whole?paid(year-1):0;   // a year you only saw the end of compares with nothing
+  const pick=(k,title)=>{ const net=k===1?Math.floor(pace/step)*step:Math.ceil(pace*k/step)*step;
+    return {net,title,more:k>1,month:k===1?now:now*(1+Math.max(0,net-pace)/mine),vs:last>0?Math.round((net/last-1)*100):null}; };
+  return {year,now,last,ytd,pace,picks:[pick(1,'Keep your pace'),pick(1.1,'10% more'),pick(1.25,'25% more')]};
 }
+// What a goal still needs from new policies: the residual you have goes on paying to December, the rest is to be written.
+function goalToWrite(c){
+  const P=typeof DATA!=='undefined'&&DATA&&DATA.projections, f=c.di?c.di.frac:1, avg=c.ytdEnr>0?c.ytdNew/c.ytdEnr:0;
+  const year=P&&P.current_year===c.year&&P.residual_annual>0?P.residual_annual:f>0?c.ytdRes/f:0, resLeft=c.ended||(c.di&&c.di.over)?0:Math.max(0,year*(1-f));
+  const left=Math.max(0,c.goal-c.ytdNet), write=Math.max(0,left-resLeft);
+  return {avg,left,resLeft,resYear:c.ytdRes+resLeft,write,apps:avg>0?write/avg:null};
+}
+const goalOne=n=>{ const v=Math.round(n*10)/10; return v===1?'1 new policy':`${v} new policies`; };
+function renderGoalStart(){
+  const box=$('#goalStart'); if(!box) return;
+  const g=goalPicks(DATA,goalsSaved(),window.IncomePlan); box.hidden=!g; if(!g){ box.innerHTML=''; return; }
+  box.innerHTML=`<h3>Your goal for ${g.year}, in one tap</h3><p class="hint">From your own book: what it pays by itself, and new policies at the pace you write now, ${goalOne(g.now)} a month.${g.last>0?` ${g.year-1} paid ${fmt0(g.last)}${(DATA.goals||{}).current_year===g.year-1?' so far':''}.`:''}</p><div class="gs-row">`
+    +g.picks.map(p=>`<button type="button" class="gs-pick" data-goal-take="${p.net}" data-goal-year="${g.year}"><small>${p.title}</small><b>${fmt0(p.net)}</b><span>${p.more?`${goalOne(p.month)} a month`:'As many as you write now'}${p.vs==null?'':p.vs===0?`, the same as ${g.year-1}`:`, ${Math.abs(p.vs)}% ${p.vs>0?'over':'under'} ${g.year-1}`}</span></button>`).join('')
+    +`</div><p class="hint">It can be changed at any time. To plan it month by month: <a href="#/plan" data-goal-plan>Income planner</a></p>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-goal-take],[data-goal-plan]'); if(!t) return;
+  if(!t.dataset.goalTake){ e.preventDefault(); gotoView('plan'); return; }
+  GOAL_YEAR=Number(t.dataset.goalYear); renderGoals(); $('#goalInput').value=t.dataset.goalTake; saveGoal(); $('#goalInput').focus({preventScroll:true});
+});
+// ================= GOAL HELP end =================
+
+// ================= GROW IN DOLLARS =================
+// What is worth doing next, in dollars from your own book, biggest first. The same in Roost and HiStak. Three kinds: money you're
+// owed (counted whole), money to keep (counted at your own loss rate), and new sales (your own usual pay times the yeses you
+// expect). Every line says how it was counted, and its button does the work: a call list, or the page that has the names.
+const GP_YES=[[20,'1 in 20'],[10,'1 in 10'],[5,'1 in 5']], GP_KINDS={owed:['Owed to you','paid short, late or missed'],keep:['Worth keeping','at your own loss rate'],sell:['New sales','their first year']};
+let gpYes=(()=>{ try{ return +localStorage.getItem('growYes')||10; }catch(e){ return 10; } })();
+// the clients still to work: lost, and not saved, gone or moved with you
+const gpLost=D=>((D.lapses&&D.lapses.lapses)||[]).filter(l=>/^(open|call|tried)$/.test(l.status)&&l.recent!==false&&l.residual_year>0);
+// D = the page's numbers, yes = one client in how many says yes, match(rules) = how many clients fit a call list
+function gpPlays(D,yes,match){
+  const out=[], r0=n=>Math.round(n), many=(n,a,b)=>`${r0(n).toLocaleString('en-US')} ${r0(n)===1?a:b}`, $$=n=>'$'+r0(n).toLocaleString('en-US');
+  const typ=(D.referrals&&D.referrals.typical)||{}, fam=Object.fromEntries(((D.products&&D.products.by_family)||[]).map(f=>[f.key,f])), yr=Object.fromEntries((((D.value||{}).book_value||{}).by_type||[]).map(t=>[t.type,t.residual_annual])), after=k=>fam[k]&&fam[k].active>0&&yr[k]>0?yr[k]/fam[k].active:0;
+  // how sure the figure is: a pay seen once or twice is said so
+  const sold=(k,pay)=>{ const n=(fam[k]&&fam[k].policies)||0; return n===1?`The one you sold paid ${$$(pay)}`:n===2?`The two you sold paid about ${$$(pay)}`:`A new one usually pays you ${$$(pay)}`; };
+  const add=o=>{ if(o.worth==null||r0(o.worth)>=1) out.push(o); };
+  // ---- owed ----
+  const cc=(D.carrier_check||{}).total; if(cc&&cc.count&&cc.gap>0) add({id:'check',kind:'owed',worth:cc.gap,title:`${many(cc.count,'payment','payments')} a carrier missed or cut short`,why:`${$$(cc.expected)} was due on them and ${$$(cc.paid)} came.`,view:'check',go:'Carrier check'});
+  const un=((D.rates&&D.rates.under)||[]).filter(u=>u.kind==='new'&&u.gap>0), ug=un.reduce((t,u)=>t+u.gap,0); if(un.length) add({id:'rates',kind:'owed',worth:ug,title:`${many(un.length,'new policy','new policies')} paid under the usual rate`,why:'Against what the same carrier pays you on the others like it.',view:'rates',go:'Carrier rates'});
+  const ap=(D.apps&&D.apps.totals)||{}; if(ap.late&&ap.late_amt>0) add({id:'apps',kind:'owed',worth:ap.late_amt,title:`${many(ap.late,'application','applications')} not paid yet`,why:'Past the day that carrier usually pays by.',view:'apps',go:'Applications'});
+  // ---- to keep ----
+  const lost=gpLost(D), lr=lost.reduce((t,l)=>t+l.residual_year,0), lt=(D.lapses&&D.lapses.totals)||{}, told=(lt.saved||0)+(lt.gone||0), share=told>=5?lt.saved/told:1/yes;
+  if(lost.length) add({id:'lapses',kind:'keep',worth:lr*share,title:`${many(lost.length,'client who left','clients who left')} to call back`,why:`They paid ${$$(lr)} a year. ${told>=5?`You win back ${Math.round(share*100)}% of the ones you work.`:`Counted at 1 in ${yes} won back.`}`,view:'retention',go:'Save calls'});
+  const nc=(D.newclients&&D.newclients.totals)||{}, cb=(D.cbwatch&&D.cbwatch.totals)||{}; if(nc.call&&nc.risk>0&&cb.rate>0) add({id:'newclients',kind:'keep',worth:nc.risk*cb.rate/100,title:`${many(nc.call,'new client','new clients')} to check in with`,why:`${$$(nc.risk)} of commission can still be taken back, and carriers take back ${cb.rate}% of yours.`,view:'newclients',go:'New clients'});
+  const rv=(D.reviews&&D.reviews.totals)||{}, keep=D.value&&D.value.base_retention; if(rv.open&&rv.residual_open>0&&keep>0&&keep<1) add({id:'reviews',kind:'keep',worth:rv.residual_open*(1-keep),title:`${many(rv.open,'Medicare client','Medicare clients')} not reviewed yet`,why:`They pay ${$$(rv.residual_open)} a year, and ${Math.round((1-keep)*100)}% of your policies stop paying.`,view:'reviews',go:'Annual reviews'});
+  // ---- to sell: who hasn't got it, at what it usually pays you ----
+  const lines=[['dv','Dental / Vision','Medicare, no dental or vision',{has:['ma','pdp','ms'],not:['dv']},'without dental or vision',typ['Dental / Vision']],['hosp','Hospital / Supplemental','Medicare Advantage, no hospital plan',{has:['ma'],not:['hosp']},'on Medicare Advantage without a hospital plan',typ['Hospital / Supplemental']],
+    ['life','Life / Final Expense','Medicare, no life cover',{has:['ma','pdp','ms'],not:['life']},'without life cover',typ['Life / Final Expense']],['pdp','Part D (PDP)','Medicare Supplement, no Part D',{has:['ms'],not:['pdp','ma']},'with a Supplement and no Part D',fam['Part D (PDP)']&&fam['Part D (PDP)'].policies>0?fam['Part D (PDP)'].advances/fam['Part D (PDP)'].policies:0]];
+  for(const [id,line,name,rule,words,pay] of lines){ const c=match(rule); if(!c) continue; const own=pay>0, n=c/yes, next=after(line);
+    out.push({id,kind:'sell',worth:own?n*pay:null,after:own&&next?n*next:0,title:`${many(c,'client','clients')} ${words}`,why:own?`${sold(line,pay)}${next?`, then ${$$(next)} a year`:''}. Counted at 1 in ${yes}.`:'You haven\u2019t been paid for one yet, so there is no pay of your own to count with.',list:{n:name,r:rule},go:'Call list'}); }
+  const pr=(D.prospects&&D.prospects.totals)||{}, done=(pr.won||0)+(pr.lost||0), win=done>=5?pr.won/done:1/yes, med=typ['Medicare plan']||0; if(pr.open&&med>0) add({id:'prospects',kind:'sell',worth:pr.open*win*med,title:`${many(pr.open,'open prospect','open prospects')}`,why:`${done>=5?`You win ${Math.round(win*100)}% of yours`:`Counted at 1 in ${yes}`}, and a new Medicare plan usually pays you ${$$(med)}.`,view:'prospects',go:'Prospects'});
+  const t6=(D.t65&&D.t65.totals)||{}, t6n=(t6.window||0)+(t6.soon||0); if(t6n&&med>0) add({id:'t65',kind:'sell',worth:t6n*med/yes,title:`${many(t6n,'person','people')} turning 65 to talk to now`,why:`A new Medicare plan usually pays you ${$$(med)}. Counted at 1 in ${yes}.`,view:'t65',go:'Turning 65'});
+  return out.sort((a,b)=>(b.worth==null?-1:b.worth)-(a.worth==null?-1:a.worth));
+}
+const gpMatch=rule=>Lists.work({r:rule},lsData().people,lsData().today).rows.length;
+// Home's growth ideas: the first ones, in the same words
+function gpHome(n){ return gpPlays(DATA,gpYes,gpMatch).filter(p=>p.worth!=null).slice(0,n).map(p=>({t:`${fmt0(p.worth)}: ${p.title}`,d:p.why,view:'grow',ic:'&#57621;'})); }
+function renderGrow(){
+  const box=$('#growList'); if(!box||!DATA) return; const all=gpPlays(DATA,gpYes,gpMatch), sum=k=>all.filter(p=>p.kind===k).reduce((t,p)=>t+Math.round(p.worth||0),0), n=k=>all.filter(p=>p.kind===k).length;
+  $('#growKpis').innerHTML=[['Worth doing now',sum('owed')+sum('keep')+sum('sell'),all.length===1?'one thing to do':`${all.length} things to do`,1],...Object.entries(GP_KINDS).map(([k,[l,s]])=>[l,sum(k),n(k)?s:'nothing right now'])].map(([l,v,s,g])=>`<div class="card kpi${g?' gold':''}"><div class="label">${l}</div><div class="val">${fmt0(v)}</div><div class="sub">${s}</div></div>`).join('');
+  $('#growYes').innerHTML=GP_YES.map(([y,l])=>`<button type="button" data-gp-yes="${y}" class="${y===gpYes?'on':''}" aria-pressed="${y===gpYes}">${l}</button>`).join('');
+  const top=Math.max(1,...all.map(p=>p.worth||0));
+  box.innerHTML=all.length?`<ol class="gp">${all.map((p,i)=>`<li class="gp-row ${p.kind}"><div class="gp-main"><b>${esc(p.title)}</b><small>${esc(p.why)}</small><span class="gp-bar" aria-hidden="true"><svg viewBox="0 0 100 4" preserveAspectRatio="none"><rect width="${p.worth==null?0:Math.max(1,p.worth/top*100).toFixed(1)}" height="4" rx="2"/></svg></span></div><div class="gp-amt"><b>${p.worth==null?'&ndash;':fmt0(p.worth)}</b><small>${p.worth==null?'not known':p.after>=1?`then ${fmt0(p.after)} a year`:p.kind==='keep'&&p.id!=='newclients'?'a year':GP_KINDS[p.kind][0].toLowerCase()}</small></div><button type="button" class="btn ghost gp-go" data-gp="${p.id}" aria-label="${esc(p.go)}: ${esc(p.title)}">${esc(p.go)}</button></li>`).join('')}</ol>`
+    :'<p class="empty-state">Nothing stands out right now. New ideas come with your next statements.</p>';
+}
+document.addEventListener('click',e=>{
+  const y=e.target.closest('[data-gp-yes]'), g=e.target.closest('[data-gp]');
+  if(y){ gpYes=+y.dataset.gpYes; try{ localStorage.setItem('growYes',gpYes); }catch(x){} renderGrow(); const b=$(`[data-gp-yes="${gpYes}"]`); if(b) b.focus({preventScroll:true}); return; }
+  if(!g) return; const p=gpPlays(DATA,gpYes,gpMatch).find(x=>x.id===g.dataset.gp); if(!p) return;
+  if(!p.list){ gotoView(p.view); return; }
+  // the list made from it before, or a new one with its rules filled in
+  const same=JSON.stringify(p.list.r), made=lsData().lists.find(l=>JSON.stringify(l.r)===same); if(made){ gotoView('lists'); lsShowList(made.id); return; }
+  const s=(lsData().starters||[]).find(x=>JSON.stringify(x.r)===same); lsNew(s?{n:s.n,r:s.r,m:s.m}:p.list);
+});
+// ================= GROW IN DOLLARS end =================
 let _visitCur=null;
 function renderHealth(){
   const H=DATA.health, card=$('#healthCard'); if(!card)return;
@@ -7949,6 +8105,7 @@ function renderGoals(){
   const sel=$('#goalYear');
   sel.innerHTML=years.map(y=>`<option value="${y}"${y===GOAL_YEAR?' selected':''}>${y}</option>`).join('');
   sel.onchange=()=>{GOAL_YEAR=Number(sel.value);renderGoals();};
+  renderGoalStart();
   const year=GOAL_YEAR;
   const cfgGoals=goalsSaved(); // on-device overrides until server persists
   const goal=(cfgGoals[year]&&Number(cfgGoals[year].net))||0;
@@ -8008,7 +8165,7 @@ function renderGoals(){
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
 
   // ---- pace chart: actual net per period vs even target per period ----
-  const buckets=bucketSeries(GRAIN,rows);
+  const buckets=bucketSeries(GRAIN,rows,true);   // a goal is for its whole year
   const perTarget=goal?goal/PERIODS[GRAIN]:0;
   charts.goalPace=new Chart($('#goalPaceChart'),{type:'bar',data:{labels:buckets.map(b=>b.label),datasets:[
     {label:'Actual net',data:buckets.map(b=>b.net),backgroundColor:COLORS.resid},
@@ -8066,12 +8223,12 @@ function goalBreakdownRows(c){
     const dow=(new Date(asMs).getUTCDay()+6)%7, s=asMs-dow*864e5;              // Monday of the week
     return {s,e:s+6*864e5,label:'of '+(new Date(s).getUTCMonth()+1)+'/'+new Date(s).getUTCDate()};
   };
-  const P={year:1,quarter:4,month:12,week:52};
+  const P={year:1,quarter:4,month:12,week:52}, resYear=goalToWrite(c).resYear;   // the residual's share isn't to be written
   const netIn=(s,e)=>{ const a=iso(s), b=iso(Math.min(e,asMs)); return rows.filter(r=>r.date>=a&&r.date<=b).reduce((x,r)=>x+(r.net||0),0); };
   return ['year','quarter','month','week'].map(t=>{
     const b=bounds(t), total=(b.e-b.s)/864e5+1, elapsed=Math.max(0,Math.min(total,(asMs-b.s)/864e5+1)), frac=c.ended?1:total>0?elapsed/total:0;   // a finished year: each period whole
     const earned=netIn(b.s,b.e), target=goal/P[t], onPace=target*frac;
-    return {t,label:b.label,earned,onPace,target,delta:earned-onPace,frac,apps:avgApp>0?Math.ceil(target/avgApp):null};
+    return {t,label:b.label,earned,onPace,target,delta:earned-onPace,frac,apps:avgApp>0?Math.ceil(Math.max(0,target-resYear/P[t])/avgApp):null};
   });
 }
 // A year that's over while its last statements are still to come: nothing more to write, only those to add.
@@ -8094,9 +8251,9 @@ function renderGoalBreakdown(c){
   if(!an) return;
   const avgApp=ytdEnr>0?ytdNew/ytdEnr:0;
   if(!(avgApp>0)){ an.innerHTML='<p class="hint">No applications with new-business commission yet this year, so per-app figures aren&rsquo;t available.</p>'; return; }
-  const appsAnnual=goalAppsPace(ytdEnr,di,c.asOf), gapApps=Math.max(0,gap)/avgApp, perWk=di.over?0:gapApps/Math.max(1,di.weeksLeft);
+  const appsAnnual=goalAppsPace(ytdEnr,di,c.asOf), W=goalToWrite(c), gapApps=W.apps, perWk=di.over?0:gapApps/Math.max(1,di.weeksLeft);
   an.innerHTML=`<div class="banner" style="margin:0"><b>Applications analysis.</b> You've written <b>${ytdEnr}</b> application${ytdEnr===1?'':'s'} for <b>${fmt0(ytdNew)}</b> of new business &mdash; an average of <b>${fmt0(avgApp)}</b> per app. `
-    +(gap>0?(di.over&&!c.ended?goalLastIn(c):di.over?`${c.year} came in <b>${fmt0(gap)}</b> short of the goal: about <b>${Math.ceil(gapApps)}</b> more applications at that average.`:`To close the remaining <b>${fmt0(gap)}</b> you need about <b>${Math.ceil(gapApps)}</b> more by year-end &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${weeksText(di.weeksLeft)} left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`)
+    +(gap>0?(di.over&&!c.ended?goalLastIn(c):di.over?`${c.year} came in <b>${fmt0(gap)}</b> short of the goal: about <b>${Math.ceil(gapApps)}</b> more applications at that average.`:`<b>${fmt0(gap)}</b> to go to the goal. ${W.resLeft>=1?`The residual you have should bring about <b>${fmt0(Math.min(W.resLeft,W.left))}</b> of it by year-end`+(gapApps>0?'; the rest':', all of it: new policies are on top.'):'That'}`+(!(gapApps>0)?'':` takes about <b>${Math.ceil(gapApps)}</b> more application${Math.ceil(gapApps)===1?'':'s'} &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${weeksText(di.weeksLeft)} left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`))
       :c.ended?`${c.year} finished <b>${fmt0(-gap)}</b> past the goal.`:`You're at or past goal &mdash; each additional app (~${fmt0(avgApp)}) is upside.`)+`</div>`;
 }
 function renderGoalTraj(){
@@ -8142,12 +8299,12 @@ function renderGoalTraj(){
     datasets=[{label:'Applications written',data:cumEnr,borderColor:COLORS.nb,backgroundColor:COLORS.nb,tension:.2,pointRadius:2,fill:false},
       {label:'At current pace',data:fwdLine(cumEnrAt,f=>appsAnnual*(f-fNow)),borderColor:COLORS.nb,borderDash:DASH,backgroundColor:'transparent',pointRadius:0,fill:false}];
     if(goal&&avgApp>0){
-      const appsNeed=Math.max(0,(goal-cumNetAt)/avgApp);
+      const appsNeed=goalToWrite(c).apps;
       datasets.push({label:'Needed to hit goal',data:fwdLine(cumEnrAt,f=>(1-fNow>0?appsNeed*((f-fNow)/(1-fNow)):0)),borderColor:COLORS.resid,borderDash:[3,3],backgroundColor:'transparent',pointRadius:0,fill:false});
       const perMo=appsNeed/Math.max((1-fNow)*12,0.1);
       hint=`Average <b>${fmt0(avgApp)}</b> of commission per application. `+
-        (appsNeed>0?`About <b>${Math.ceil(appsNeed)}</b> more applications by year-end (~<b>${Math.ceil(perMo)}/mo</b>) reach the goal; you're writing ~<b>${(appsAnnual/12).toFixed(1)}/mo</b> lately.`
-        :`You've already written enough to reach the goal on commissions booked.`);
+        (appsNeed>0?`With your residual still to come, about <b>${Math.ceil(appsNeed)}</b> more applications by year-end (~<b>${Math.ceil(perMo)}/mo</b>) reach the goal; you're writing ~<b>${(appsAnnual/12).toFixed(1)}/mo</b> lately.`
+        :`You've already written enough to reach the goal: what's paid, and the residual still to come, cover it.`);
     }else hint=`Applications written this year, projected through December at your current pace.`;
   }else{
     let label, color=COLORS.resid, rate;
@@ -8225,7 +8382,8 @@ function goalInsights(x){
     todo.push(card('Close the gap',`You need <b>${fmt0(x.gap)}</b> more to reach the goal. Over the <b>${weeksText(x.di.weeksLeft)}</b> left that's <b>${fmt0(x.needWk)}/week</b> — versus <b>${fmt0(x.avgWk)}/week</b> lately.`,'focus'));
     if(x.needWk>x.avgWk*1.05) todo.push(card('Pace needs to step up',`The required <b>${fmt0(x.needWk)}/week</b> is above your recent run-rate. New business is the main lever — residual compounds slowly, so extra applications move the number fastest.`,'focus'));
     else todo.push(card('Stay the course',`Your recent <b>${fmt0(x.avgWk)}/week</b> is enough to reach the goal if you hold it. Protect renewals (watch chargebacks) so residual doesn't leak.`,'focus'));
-    if(avgInit>0) todo.push(card('In applications',`At ~<b>${fmt0(avgInit)}</b> per new policy, roughly <b>${Math.ceil(x.gap/avgInit)}</b> more applications would cover the remaining gap.`,'focus'));
+    const W=goalToWrite(x);
+    if(W.apps>0) todo.push(card('In applications',`${W.resLeft>=1?`Your residual should bring about <b>${fmt0(W.resLeft)}</b> of it by year-end. `:''}At ~<b>${fmt0(avgInit)}</b> per new policy, roughly <b>${Math.ceil(W.apps)}</b> more applications would cover the rest.`,'focus'));
     todo.push(card('Use the season',`Medicare skews to AEP (Oct–Dec) and the Jan effective-date wave, so new business — and the gap — can close quickly in Q4/Q1.`,'focus'));
   }else{
     todo.push(card('Goal in reach',`At the current pace you finish about <b>${fmt0(x.projected)}</b>, ${x.endGap<0?`<b>${fmt0(-x.endGap)}</b> over`:'right on'} goal. Consider setting a stretch target, or bank the cushion against Q4 chargebacks.`,'focus'));
@@ -8564,7 +8722,7 @@ function renderWelcome(){
   clHome();
   const V=DATA.value||{}, bv=V.book_value||{}, R=((DATA.retention||{}).totals)||{};
   const Y=(DATA.years||[]).slice(-1)[0]||{};
-  const conv=DATA.convention||{}, growth=DATA.growth||{}, audit=DATA.audit||{};
+  const conv=DATA.convention||{}, audit=DATA.audit||{};
   const mat=DATA.maturity||{tier:'established',statements:(DATA.statement_count||0),months_span:0};
   const isNew=mat.tier==='new', isBuilding=mat.tier==='building';
   const money=v=>(v==null||isNaN(v))?'—':fmt0(v);
@@ -8637,7 +8795,7 @@ function renderWelcome(){
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#57617;'});
     const cm=cmsHome(DATA.rates&&DATA.rates.cms);
     if(cm) cards.push({t:cm.t, d:cm.d, view:'rates', ic:'&#57617;'});
-    (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'&#57621;'}));
+    cards.push(...gpHome(3));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
       cards.push({t:`${ann.length} policy anniversar${ann.length===1?'y':'ies'} `+(past?'to call about':'in the next 30 days'),
@@ -8981,6 +9139,7 @@ function renderExpenses(){
   const labels=['Net (kept)',...T.rows.map(x=>x.label)];
   const data=[Math.max(0,trueNet),...T.rows.map(x=>x.amount)];
   const cols=[chartTone('#2e7d5b'),...T.rows.map((_,i)=>PALETTE[i%PALETTE.length])];
+  foldSaid(); $('#expWhere').hidden=!(totalExp>0); if(!(totalExp>0)) return;   // one bar says nothing
   charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,false)});
 }
 
@@ -9871,7 +10030,7 @@ function cgCount(out,was){
 }
 function cgStats(){
   const T=tdData(), c=typeof _goalCtx!=='undefined'&&_goalCtx, now=isoToday(), left=c&&c.di&&!c.ended&&c.goal&&String(c.year)===now.slice(0,4)&&c.di.weeksLeft>=4&&c.ytdEnr>0&&c.ytdNew>0;
-  return Todos.callStats(cgCalls(),{today:now,appts:T.appts,series:(DATA&&DATA.series)||[],apps_week:left?Math.max(0,c.gap)/(c.ytdNew/c.ytdEnr)/c.di.weeksLeft:0});
+  return Todos.callStats(cgCalls(),{today:now,appts:T.appts,series:(DATA&&DATA.series)||[],apps_week:left?goalToWrite(c).apps/c.di.weeksLeft:0});
 }
 const cgN=(n,one)=>`${n} ${one}${n===1?'':'s'}`;
 // this week in one line: "23 of 40 calls this week, 17 to go"
@@ -10076,6 +10235,7 @@ function taxCompute(e){
   // set-aside + quarterly
   const wk=r.total/52;
   $('#taxSaveNote').innerHTML=`Set aside about <b>${setAside}%</b> of every commission deposit &mdash; roughly <b>${fmt0(wk)}/week</b> at your pace &mdash; into a separate tax account. Pay federal + state <b>quarterly estimates</b> to avoid underpayment penalties (safe harbor: pay 100% of last year's tax, or 110% if your AGI topped $150k).`;
+  foldSaid();
   renderTaxEst();
   if(DATA&&DATA.value&&$('#cfTable2')) renderCashflow();   // Cash Flow follows the tax settings
   const card=(t,b)=>`<div class="ins good"><div class="ins-t">${t}</div><div class="ins-b">${b}</div></div>`;
@@ -10087,7 +10247,7 @@ function taxCompute(e){
   $('#taxTips2').innerHTML='<h3>&#128161;&#65038; Optimize</h3>'
     +card('You get the 20% QBI deduction',`Insurance agents aren't a "specified service" business, so the 20% qualified-business-income deduction applies at any income level. It's built into the estimate above.`)
     +card('Fund a retirement plan',`A SEP-IRA (about 25% of what you net, at most ${fmt0(taxFigures(inp.year).sep)} for ${taxFigures(inp.year).year}) or Solo 401(k) cuts your taxable income dollar-for-dollar &mdash; one of the biggest levers you have.`)
-    +card('Consider an S-corp',`Once net profit clears ~$80&ndash;100k, an S-corp election can save thousands by moving profit above a reasonable salary out of the 15.3% SE tax. Toggle "How you're paid" above to see your number.`)
+    +card('Consider an S-corp',`Once net profit clears ~$80&ndash;100k, an S-corp election can save thousands by moving profit above a reasonable salary out of the 15.3% SE tax. Set "How you're paid" under "What it's worked out from" to see your number.`)
     +card('Separate business banking',`A dedicated business account and clean books protect your deductions in an audit and make the S-corp path painless.`);
 }
 
@@ -16541,13 +16701,60 @@ function pageSearch(){
   if(box&&box.offsetParent!==null){ box.focus(); box.select(); } else openCmdk();
 }
 const layerOpen=(sel,cls)=>{ const el=document.querySelector(sel); return !!el&&el.classList.contains(cls||'open'); };
-if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, watch: '.modal-overlay,#settingsOverlay,#phoneSyncPop,#palettePop,#holderWrap', layers: [
+// ================= TOP BAR AND PAGE HEADS =================
+// The same in Roost and HiStak. On a phone the bar's other buttons are under one (#abMore), each with its name.
+function abMenu(on){
+  const m=$('#abMenu'), b=$('#abMore'); if(!m||!b||(on&&!b.offsetWidth)) return; const open=on==null?!m.classList.contains('open'):!!on; if(open===m.classList.contains('open')) return;
+  m.classList.toggle('open',open); b.setAttribute('aria-expanded',String(open)); if(!open){ m.querySelectorAll('.palettepop.open').forEach(p=>p.classList.remove('open')); if(m.contains(document.activeElement)) b.focus({preventScroll:true}); }
+}
+(function(){
+  const m=document.getElementById('abMenu'), b=document.getElementById('abMore'); if(!m||!b) return;
+  b.addEventListener('click',()=>abMenu());
+  document.addEventListener('click',e=>{ if(m.classList.contains('open')&&!e.target.closest('#abMenu,#abMore')) abMenu(false); });
+  // an action closes it; the colours and the theme stay open to be tried
+  m.addEventListener('click',e=>{ const t=e.target.closest('button,a'); if(t&&!t.closest('.palettepop')&&!(t.nextElementSibling&&t.nextElementSibling.matches('.palettepop'))&&t.id!=='themeBtn') abMenu(false); });
+})();
+// What each page is for, in a line; its whole text is one tap away. A page not named here shows its text's first sentence.
+const PAGE_LINE={
+  newbusiness:'Up-front commissions on new applications and annuities.', residuals:'Renewal commissions that keep paying after the sale.', downline:'Your downline, found from your own commissions.',
+  products:'What each line of business really pays you.', bonuses:'Bonuses, overrides and adjustments, kept apart from your residual.', chargebacks:'What carriers took back when a policy ended early.',
+  followups:'Who to call today, and why.', review:'Statements that may have been read wrong, and pay periods that look missing.', grow:'Ways to grow your income, the biggest first.',
+  forecast:'Where this year is heading, from your own history.', value:'What your book is worth, and what it will pay.', taxes:'What you\u2019ll owe for the year, and what to set aside.',
+  ready:'What you need to keep selling, and when it runs out.', scorecard:'Which carriers are good to you after the sale.', plan:'What the months ahead would pay if you write what you plan.',
+  month:'What a month\u2019s statements paid, and where it came from.', yearend:'The year\u2019s income for your CPA, checked against your 1099s.', season:'How your two Medicare selling seasons are going.',
+  check:'What each carrier should have paid you, against what it paid.', disputes:'Pay you asked a carrier about, and how it ended.', rates:'What each carrier pays you for a new policy and for a renewal.',
+  watch:'Advances a carrier could still take back, and which look at risk.', paycal:'When each carrier pays, and which one is late.', switches:'What a client\u2019s move to a new policy did to your pay.',
+  referrals:'Who sends you business, and who to thank.', t65:'People about to come onto Medicare.',
+  prospects:'People who aren\u2019t clients yet, and your next step with each.', apps:'Applications you wrote, and whether each one was paid.', soa:'Signed Scopes of Appointment, and who still needs one.',
+  agenda:'Everything with a day on it, on one list.', touch:'Birthdays, anniversaries and people you haven\u2019t called in a while.' };
+function pageLine(el,line){
+  const whole=document.createElement('span'), text=el.textContent, cut=line?null:/^[\s\S]{20,}?[.!?](?=\s)/.exec(text); el.classList.add('pi'); if(!line&&!cut) return;
+  const lead=document.createElement('span'), b=document.createElement('button');
+  if(line){ lead.textContent=line; whole.append(...el.childNodes); }
+  else { const r=document.createRange(), w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n, at=0; while((n=w.nextNode())&&at+n.length<cut[0].length) at+=n.length; if(!n) return; r.setStart(n,cut[0].length-at); r.setEnd(el,el.childNodes.length); whole.append(r.extractContents()); lead.append(...el.childNodes); }
+  whole.hidden=true; b.type='button'; b.className='pi-more'; b.textContent='More'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-label','More about this page');
+  b.addEventListener('click',()=>{ const on=whole.hidden; whole.hidden=!on; if(line) lead.hidden=on; b.textContent=on?'Less':'More'; b.setAttribute('aria-expanded',String(on)); b.setAttribute('aria-label',on?'Less about this page':'More about this page'); });
+  el.replaceChildren(lead,whole,document.createTextNode(' '),b);
+}
+document.querySelectorAll('.view > .banner:not([id]),.view > .mon-lede').forEach(el=>pageLine(el,PAGE_LINE[el.parentElement.id.slice(5)]));
+// Print and CSV stand beside a page's own actions: where a phone has no room for three, these two keep their signs (app styles, .act-w).
+document.querySelectorAll('.mon-acts>.btn').forEach(b=>{ const t=b.lastChild, w=t&&t.nodeType===3?t.textContent.trim():''; if(w!=='CSV'&&w!=='Print / PDF') return;
+  const s=document.createElement('span'); s.className='act-w'; s.textContent=t.textContent; t.replaceWith(s); if(!b.hasAttribute('aria-label')) b.setAttribute('aria-label',w); });
+// The forms of Taxes and Expenses, folded to what is in them.
+function foldSaid(){
+  const say=id=>{ const s=$(id); return s&&s.selectedOptions&&s.selectedOptions[0]?s.selectedOptions[0].textContent.trim():''; }, v=id=>Number(($(id)||{}).value)||0, t=$('#taxInSum'), e=$('#expTotSum');
+  if(t) t.textContent=[say('#taxStatus'),$('#taxEntity').value==='scorp'?'S corp':'sole proprietor or LLC',`${fmt0(v('#taxIncome'))} income`,`${fmt0(v('#taxExpenses'))} costs`,...[['#taxOther','other income'],['#taxRetire','to retirement'],['#taxSaved','saved']].filter(([id])=>v(id)>0).map(([id,w])=>`${fmt0(v(id))} ${w}`),`${v('#taxState')}% state tax`].join(' · ');
+  if(e){ const sum=EXP_CATS.reduce((n,[k])=>n+v('#exp_'+k),0); e.textContent=sum>0?`${fmt0(sum)} entered`:'Nothing entered'; }
+}
+// ================= TOP BAR AND PAGE HEADS end =================
+if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, watch: '.modal-overlay,#settingsOverlay,#phoneSyncPop,#palettePop,#holderWrap,#abMenu', layers: [
   { open: ()=>layerOpen('#cmdkOv'), close: ()=>closeCmdk() },
   { open: ()=>layerOpen('#tourModal'), close: endTour },
   { open: ()=>layerOpen('#contactModal'), close: closeContact },
   { open: ()=>layerOpen('#uploadModal'), close: closeUpload },
   { menu: true, open: ()=>layerOpen('#phoneSyncPop'), close: ()=>document.getElementById('phoneSyncPop').classList.remove('open') },
   { menu: true, open: ()=>layerOpen('#palettePop'), close: ()=>document.getElementById('palettePop').classList.remove('open') },
+  { menu: true, open: ()=>layerOpen('#abMenu'), close: ()=>abMenu(false) },
   { menu: true, open: ()=>layerOpen('#holderWrap'), close: closeHolderMenu },
   { menu: true, open: ()=>document.body.classList.contains('nav-open'), close: toggleNav },
 ]});

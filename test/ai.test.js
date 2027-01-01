@@ -31,6 +31,9 @@ const lost = a => a.filter(x => /left early/.test(x.text));
   ok(!/\$-/.test(facts), 'a minus stands before the dollar sign'); ok(!/undefined|NaN|\[object/.test(facts), 'no holes in the facts');
   ok(facts.includes('Book health score: 81/100 (grade B).'), 'the health score is among the facts');
   eq(ai.bookFacts(null), 'No statements have been uploaded yet.', 'an empty book');
+  { const b = { ...book, carrier_check: { total: { count: 3, gap: 250 } }, apps: { totals: { late: 2, late_amt: 485 } }, reviews: { totals: { open: 20, residual_open: 6000 } } }, f = ai.bookFacts(b);
+    ok(/Worth doing next: 3 carrier payments missed or short, \$250(\.00)?; 2 applications not paid on time, \$485(\.00)?; 20 annual reviews open, on \$6,000(\.00)? of residual a year\./.test(f), 'what is worth doing next, in figures: ' + f.split('\n').pop());
+    ok(!/Worth doing next/.test(ai.bookFacts({ ...book, carrier_check: null, apps: null, reviews: null })), 'nothing open: no such line'); }
 
   // what it warns about without any AI
   eq(lost(ai.anomalies(book)), [], 'mostly rewrites: no warning about clients leaving');

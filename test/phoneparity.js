@@ -91,9 +91,12 @@ function checkTaps(sweep, ok, what) {
 
 // 2. Every desktop app-bar control is on the phone's app bar, or has a home on the phone (homes: name -> selector).
 async function checkAppBar(page, D, Ph, homes, ok) {
+  // the browser on a phone keeps the rest of the bar under one button: open it and see what is there
+  const under = await page.evaluate(() => { const b = document.getElementById('abMore'); if (!b || !b.offsetWidth) return []; b.click(); const n = [...document.querySelectorAll('#abMenu .btn')].filter(x => x.offsetWidth && !x.closest('.palettepop')).map(x => x.getAttribute('aria-label') || x.textContent.trim()); b.click(); return n; });
   for (const c of D.controls.filter(c => c.shown)) {
     const onBar = Ph.controls.some(p => p.name === c.name && p.shown);
     if (onBar) { ok(true, `${c.name}: on the phone's app bar`); continue; }
+    if (under.includes(c.name)) { ok(true, `${c.name}: under More in the phone's app bar`); continue; }
     const sel = homes[c.name];
     ok(!!sel, `"${c.name}" (desktop app bar) is hidden on the phone and has no home there`);
     ok(await page.evaluate(s => !!document.querySelector(s), sel), `"${c.name}" lives on the phone at ${sel}`);
