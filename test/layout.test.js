@@ -28,9 +28,9 @@ const fnSrc = name => { const i = html.indexOf('function ' + name + '('); assert
 const ids = ['annTable', 'yearTable', 'cmpTable', 'nbCarrierTable', 'carrierTable', 'dlAgentTable', 'dlCoTable', 'dlPolTable', 'prodTable',
   'retRiskTable', 'retHoldTable', 'retLapseTable', 'projTable', 'convPolTable', 'convFamTable', 'goalDriverTable',
   'audReconTable', 'audDropTable', 'audUnderTable', 'cliTable', 'cliHouseTable', 'cliDetailTable', 'polTable'];
-for (const id of ids) { assert.ok(html.includes(`<table class="mcards" id="${id}">`), `#${id} is a phone-card table`); n++; }
+for (const id of ids) { assert.ok(new RegExp(`<table class="mcards[^"]*" id="${id}"[^>]*>`).test(html), `#${id} is a phone-card table`); n++; }
 for (const fn of ['renderCashflow', 'renderChargebacks', 'renderRewrites', 'renderCarrierTeach', 'renderForecast', 'renderValue']) {
-  assert.ok(/<table class="mcards">/.test(fnSrc(fn)), `${fn} builds a phone-card table`); n++;
+  assert.ok(/<table class="mcards[^"]*">/.test(fnSrc(fn)), `${fn} builds a phone-card table`); n++;
 }
 
 // 2. Cells are labelled on phones; empty lines drop out.

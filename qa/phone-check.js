@@ -156,7 +156,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
       if (dark) continue;
       const m = await page.evaluate(() => { window.scrollTo(0, 1e7); const a = document.querySelector('.view.active'), H = innerHeight;
         const last = [...a.querySelectorAll('button,a,td,li,p,h3')].filter(e => e.getClientRects().length && e.checkVisibility())   /* not what a closed list holds */
-          .reduce((z, e) => Math.max(z, e.getBoundingClientRect().bottom), 0);
+          .reduce((z, e) => { let b = e.getBoundingClientRect().bottom; for (let q = e.parentElement; q && q !== a; q = q.parentElement) if (getComputedStyle(q).overflowY !== 'visible') b = Math.min(b, q.getBoundingClientRect().bottom); return Math.max(z, b); }, 0);   /* a folded note's rest is no line on the page */
         return { last, H, over: document.documentElement.scrollWidth - innerWidth }; }); await wait(300);
       shot(`v-${w}-2end`);
       ok(m.last <= m.H + 1 && m.over <= 1, `${w}: the last line is above the navigation bar and nothing runs off the side (${Math.round(m.last)} of ${m.H}, ${m.over})`);

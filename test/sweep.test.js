@@ -60,8 +60,10 @@ function inspect() {
   for (const el of view.querySelectorAll('button,a,input,select,[role="button"]')) {
     if (!shown(el)) continue;
     const r = el.getBoundingClientRect();
+    let abs = getComputedStyle(el).position === 'absolute';
     for (let a = el.parentElement; a && a !== view.parentElement; a = a.parentElement) {
       const s = getComputedStyle(a);
+      if (abs) { if (s.position === 'static') continue; abs = false; }   // placed by a box further up: the ones between don't cut it
       if (!/(hidden|clip)/.test(s.overflowX)) continue;
       const b = a.getBoundingClientRect();
       if (r.right > b.right + 1 || r.left < b.left - 1) { out.cutOff.push(desc(el)); break; }

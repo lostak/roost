@@ -1856,7 +1856,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .ag-row:first-child{border-top:0}
 .ag-go{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;column-gap:12px;height:100%;padding:0 14px 0 12px;color:inherit;text-decoration:none}
 .ag-go:hover,.ag-go:focus-visible{background:color-mix(in srgb,var(--primary) 8%,transparent)}
-.ag-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:17px;line-height:1;background:color-mix(in srgb,var(--ag-c) 18%,transparent);color:var(--ag-c)}
+.ag-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:17px;line-height:1;background:color-mix(in srgb,var(--ag-c) 18%,transparent);color:color-mix(in srgb,var(--ag-c) 65%,var(--on-surface))}
 .ag-txt{min-width:0}
 .ag-txt b,.ag-txt small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .ag-txt b{font-size:14.5px;font-weight:650}
@@ -3616,7 +3616,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .row-one:not(.row-open) .rv-points{display:none}
   .row-one:not(.row-open) .lp-why-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
   .row-one .tc-reach.tc-reach{flex:1 1 auto;width:auto} .row-one .tc-reach .btn{flex:1 1 auto;justify-content:center}
-  .row-one :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts,.fu-acts,.dp-acts) .btn{min-height:36px;padding-inline:11px}
+  .row-one :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts,.fu-acts,.dp-acts) .btn{padding-inline:11px} .row-one.row-one .btn,.row-one.row-one select{min-height:40px}
   .fu-item{position:relative}
   .fu-side.fu-side{flex:1 1 100%;padding-left:0}
   .fu-side .fu-amt{position:absolute;top:10px;right:13px;font-size:16px}
@@ -3624,6 +3624,38 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .fu-item:has(.fu-amt) .fu-top{padding-right:74px} .fu-item:has(.fu-amt-l) .fu-client{padding-right:96px}
   :root.bl .fu-side :is(.fu-amt,.fu-amt-l){position:static;max-width:none} :root.bl .fu-side.fu-side{flex-wrap:wrap;gap:4px 10px} :root.bl .fu-item:has(.fu-amt) .fu-top,:root.bl .fu-item:has(.fu-amt-l) .fu-client{padding-right:0}
   .fu-side .fu-acts{flex:1 1 100%;justify-content:stretch} .fu-side .fu-acts > :is(.btn,.tc-reach){flex:1 1 auto;justify-content:center} .fu-side .fu-acts .tc-reach .btn{flex:1 1 auto;justify-content:center}
+}
+.rw-sum{display:flex;flex-wrap:wrap;gap:22px;margin:4px 0 14px}
+/* a table's card that opens (cardFold): its figures first */
+@media print{.card-more{display:none!important}}
+@media screen and (max-width:640px){
+  .view table.tr-more tr{position:relative;grid-template-columns:repeat(2,minmax(0,1fr))} .view table.tr-more td.mc-head{padding-right:48px;white-space:normal}
+  .view table.rt-t.tr-more tr:not(.tr-open) td.rt-who::after{display:none}
+  .bl .view table.tr-more td.mc-head :is(b,small){white-space:normal}
+  .view table.tr-more .card-more{position:absolute;top:2px;right:0;min-width:44px;min-height:40px;padding:0;justify-content:center;font-weight:800;letter-spacing:.5px;border-color:transparent;background:none;color:var(--on-surface-var)}
+  .view table.tr-more tr:not(.tr-open) .tr-x{display:none}
+  .view table.rt-t.tr-more tr:not(.tr-open) td.rt-c{grid-column:auto} .view table.rt-t.tr-more tr:not(.tr-open) td.rt-c small{display:none}
+  .view table.cw-lines.tr-more tr:not(.tr-open) td.cw-rule{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} .view table.cw-lines.tr-more tr:not(.tr-open) td.cw-rule::before{display:none}
+  .view table.cw-lines.tr-more tr:not(.tr-open) td.cw-rec{grid-column:auto}
+  /* a policy: who, what it has paid, the carrier and the product; the years, its number and the rest behind the dots */
+  .view #polTable.tr-more tr{grid-template-columns:repeat(3,minmax(0,1fr))} .view #polTable.tr-more .card-more{top:auto;bottom:4px} .view #polTable.tr-more tr.tr-open{padding-bottom:46px} .view #polTable.tr-more tr:not(.tr-open){row-gap:12px}
+  .view #polTable.tr-more tr:not(.tr-open) td:is([data-label=Carrier],[data-label=Product])::before{display:none} .view #polTable.tr-more tr:not(.tr-open) td[data-label=Product]{grid-column:2/4;padding-right:50px;align-self:center}
+  .view #polTable.tr-more tr:not(.tr-open) td.mc-2::before,.view #cliTable td:is([data-label=Policies],[data-label=Active],[data-label=Lapsed],[data-label="Net earned"],.mc-note)::before{display:inline;margin-right:6px}
+  .view #polTable.tr-more tr:not(.tr-open){padding-bottom:14px} .view #cliTable td.mc-note{background:none;padding:0;border:0} .view #cliTable tr{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr) minmax(0,1.3fr)} .view #cliTable td.cl-net::before{content:'Net'}
+  /* two lines: who and the figure, then the two things to know it by */
+  .view table.tr-two.tr-more tr:not(.tr-open){display:flex;flex-wrap:wrap;gap:12px 14px;padding-bottom:14px} .view table.tr-two.tr-more tr:not(.tr-open) td{flex:0 0 auto}
+  .view table.tr-two.tr-more tr:not(.tr-open) td.mc-title{flex:1 1 50%} .view table.tr-two.tr-more tr:not(.tr-open) td.mc-2::before{display:inline;margin-right:6px}
+  .view table.tr-two.tr-more tr:not(.tr-open) td:is([data-label=Product],[data-label="Writing agents"],[data-label=Paid]){flex:1 1 0;padding-right:50px;text-align:left!important}
+  .view table.tr-two.tr-more tr:not(.tr-open) td:not(.mc-2)::before{display:none} .view table.ap-mt.tr-two tr:not(.tr-open) td:not(.mc-2)[data-label]::before{display:inline;margin-right:6px} .view table.ap-mt.tr-two tr:not(.tr-open) .ap-mt-unk{display:none}
+  .view table.tr-two.tr-more .card-more{top:auto;bottom:4px} .view table.tr-two.tr-more tr.tr-open{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:46px}
+  .ap-mt tr.ap-mt-mon td.ap-mt-who,.ap-mt tr.ap-mt-mon td[data-label]{border-top:0}
+  .bt .view table.tr-two.tr-more tr:not(.tr-open) td:not(.tr-x){flex:1 1 auto;white-space:normal;overflow:visible} .bt .view table.tr-two.tr-more tr:not(.tr-open) td.mc-2{flex:0 0 auto}
+  /* a carrier's record: four figures across */
+  .view table.dp-car tr:not(.emptyrow){grid-template-columns:repeat(4,minmax(0,1fr))} .view table.dp-car td[data-label="Days to answer"]::before{content:'Days'}
+  /* a rewrite: its labels say what the line says by itself */
+  .view table.rw-t td::before{display:none} .view table.rw-t td.mc-2{white-space:nowrap}
+  .rw-sum{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px!important} .bt .rw-sum{grid-template-columns:minmax(0,1fr)!important}
+  .ref-row.ref-row:has(.ref-acts > :only-child){flex-wrap:nowrap} .ref-row:has(.ref-acts > :only-child) .ref-acts{width:auto}
 }
 @media(max-width:640px){.view table.few > tbody > tr:nth-child(n+7):not(.tot){display:none}}
 .few-more{display:block;margin:10px auto 4px}
@@ -4432,7 +4464,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         </div>
         <div class="card chart-card tablecard">
           <h3>Downline production detail (roster)</h3>
-          <table class="mcards" id="dlPolTable"></table>
+          <table class="mcards tr-more tr-two" id="dlPolTable" data-fold="Carrier,Product,Type"></table>
           <div style="margin:12px 2px" id="dlMoreBar"></div>
         </div>
       </section>
@@ -5206,7 +5238,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card tablecard">
           <h3>Qualifying policies</h3>
           <p class="hint">Policies tagged <b style="color:var(--gold)">repl</b> are auto-detected replacements &mdash; the same client already had an earlier policy in that family (e.g. MA plan A &rarr; plan B) &mdash; and are excluded by default. Uncheck one to count it anyway, or check any other policy to exclude it (family member / ineligible). Changes save to your profile.</p>
-          <table class="mcards" id="convPolTable"></table>
+          <table class="mcards tr-more tr-two" id="convPolTable" data-fold="Carrier,Line,Premium,Annualized,Exclude"></table>
           <div style="margin:12px 2px" id="convMoreBar"></div>
         </div>
       </section>
@@ -5493,7 +5525,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         </div>
         <div class="card chart-card">
           <h3>Your schedule by carrier</h3>
-          <div class="tablecard"><table class="mcards rt-t" id="rtTable"></table></div>
+          <div class="tablecard"><table class="mcards rt-t tr-more" id="rtTable"></table></div>
         </div>
         <p class="hint mon-foot" id="rtFoot">How the rates are worked out: a new policy&rsquo;s rate is its first statement&rsquo;s initial commission; a renewal&rsquo;s is each residual payment. Where your statements show a commission percent (or a premium), the rate is the percent of premium; otherwise it&rsquo;s the dollars paid. The rate for a year is the middle of that year&rsquo;s payments (three or more). Medicare Advantage and Part D enrollments outside the AEP and OEP usually pay a prorated first year, so they don&rsquo;t set or break the rate. <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a> compares each policy with its own history; this compares it with the carrier&rsquo;s other policies.</p>
       </section>
@@ -5528,7 +5560,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card">
           <h3>Each line&rsquo;s window, and your record</h3>
           <p class="hint">How long a carrier can take an advance back on each line (the usual contract terms; yours can differ), and how many of your policies past that window were charged back.</p>
-          <div class="tablecard"><table class="mcards cw-lines" id="cwLines"></table></div>
+          <div class="tablecard"><table class="mcards cw-lines tr-more" id="cwLines"></table></div>
         </div>
         <p class="hint mon-foot" id="cwFoot">How it&rsquo;s worked out: each window starts at the policy&rsquo;s first initial commission on your statements; Medicare Advantage and Part D sold from Oct 15 start in January, when the plan does. What could still come back is the part of the advance not yet earned on that line&rsquo;s schedule. Expected chargebacks are the policies showing trouble plus the rest at your own chargeback rate on that line (your whole book&rsquo;s rate where a line has fewer than five policies past the window). Policies already charged back are on <a href="#/chargebacks" onclick="gotoView('chargebacks');return false">Chargebacks</a>, residual to chase is on <a href="#/check" onclick="gotoView('check');return false">Carrier Check</a>, and who to call is on <a href="#/followups" onclick="gotoView('followups');return false">Follow-ups</a>.</p>
       </section>
@@ -5848,7 +5880,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card tablecard" id="apMonCard">
           <div class="rd-head"><h3>Expected and paid, month by month</h3><span class="rd-when" id="apMonWhen"></span></div>
           <p class="hint">By the month each application takes effect, carrier by carrier: what you expected, what the statements paid, and what&rsquo;s short (not paid when due, or paid short). The figure to take to each carrier or your FMO.</p>
-          <table class="mcards ap-mt" id="apMonTable"></table>
+          <table class="mcards ap-mt tr-more tr-two" id="apMonTable" data-fold="Apps,Apps paid,Still open"></table>
         </div>
         <p class="hint mon-foot">How it works: an application is matched to the first policy on your statements for the same client, carrier and line whose first commission came after the day it was written (up to two weeks before, for a date typed a little late); two applications for one client go to their policies in order. A client on your statements is matched by a coded id, a new client by the words of their name in any order (initials left out). It takes effect on Jan 1 when Medicare Advantage or Part D is written in AEP (Oct 15 &ndash; Dec 7), otherwise on the first of the next month (change it if it doesn&rsquo;t), and its first commission is due 45 days after that (at least 30 days after it was written). It&rsquo;s <b>not paid</b> when that day has passed by your newest statement with nothing; <b>paid short</b> when the advance is under 90% of what you said to expect or, with nothing typed, under 60% of what this carrier usually pays you for the line (the median of your own advances over two years). When the statement spells the carrier differently, or the line differs, link the policy by hand. <b>Ask the carrier</b> starts a dispute on <a href="#/disputes" data-go="disputes">Disputes</a>, filled in. What you keep here is saved with your settings: a client on your statements by a coded id rather than their name, a new client&rsquo;s name as you type it, a linked policy by a coded key, and your notes.</p>
       </section>
@@ -6044,7 +6076,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <p class="hint" style="margin:6px 2px 10px">Tip: open a <b>type</b> or <b>product</b> below to see every policy of that kind.</p>
         <div id="polFilterBar"></div>
         <div class="card tablecard">
-          <table class="mcards" id="polTable"></table>
+          <table class="mcards tr-more" id="polTable"></table>
         </div>
         <div id="polMoreBar" style="margin:12px 2px"></div>
       </section>
@@ -7009,7 +7041,7 @@ function renderChargebacks(){
 function renderRewrites(){
   const rw=DATA.rewrites||{}; const sum=$('#cbRewriteSummary'), list=$('#cbRewrites'); if(!sum||!list)return;
   if(!rw.count){ sum.innerHTML='<p class="hint">No rewrites detected &mdash; no lapsed or stopped policies were replaced by a comparable product.</p>'; list.innerHTML=''; return; }
-  sum.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:22px;margin:4px 0 14px">
+  sum.innerHTML=`<div class="rw-sum">
     <div><div class="val" style="font-size:24px;font-weight:700">${rw.count}</div><div class="hint">rewrites tracked</div></div>
     <div><div class="val" style="font-size:24px;font-weight:700">${rw.from_chargeback}</div><div class="hint">in the initial-commission window</div></div>
     <div><div class="val" style="font-size:24px;font-weight:700">${rw.from_residual_stop}</div><div class="hint">after residual stopped</div></div>
@@ -7019,7 +7051,7 @@ function renderRewrites(){
   </div>`;
   const ev=rw.events||[];
   const originChip=o=>o==='initial_window'?'<span class="chip">Initial window</span>':'<span class="chip" style="background:#e5e0f5;color:#4a3b8c">Post-residual</span>';
-  list.innerHTML=ev.length?'<table class="mcards">'+thead(['Replaced','Client','Line of business','From &rarr; to','Carrier','Offset'])+'<tbody>'
+  list.innerHTML=ev.length?'<table class="mcards rw-t">'+thead(['Replaced','Client','Line of business','From &rarr; to','Carrier','Offset'])+'<tbody>'
     +ev.slice(0,40).map(e=>`<tr>
       <td data-label="Replaced">${originChip(e.origin)}</td>
       <td class="mc-title mc-1" style="text-align:left">${titleize(e.client||'')||'&mdash;'}</td>
@@ -7148,7 +7180,7 @@ function fitTiles(v){
 }
 if(window.ResizeObserver){
   const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return; fitText();
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); fewCards(t); } fitTiles(v); noteFold(v); rowFold(v); });
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); fewCards(t); } fitTiles(v); noteFold(v); rowFold(v); cardFold(v); });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }
@@ -13461,9 +13493,9 @@ function renderRates(){
   const chk=new Set(((DATA.carrier_check&&DATA.carrier_check.carriers)||[]).map(c=>c.carrier));
   tbl.innerHTML=(R.lines||[]).length
     ? `<thead><tr><th>Carrier &amp; line</th><th>New business</th><th>Renewal</th><th>Year by year</th></tr></thead><tbody>`
-      +R.lines.map(l=>`<tr><td class="rt-who mc-head"><b>${esc(l.carrier)}</b><small>${esc(l.family)}</small>${chk.has(l.carrier)?`<a href="${chkRoute(l.carrier)}" class="rt-chk" data-carrier="${esc(l.carrier)}">Carrier check &rarr;</a>`:''}</td>`
+      +R.lines.map(l=>`<tr><td class="rt-who mc-head"><b>${esc(l.carrier)}</b><small>${esc(l.family)}</small>${chk.has(l.carrier)?`<a href="${chkRoute(l.carrier)}" class="rt-chk tr-x" data-carrier="${esc(l.carrier)}">Carrier check &rarr;</a>`:''}</td>`
         +`<td class="rt-c${l.new?'':' mc-empty'}" data-label="New business">${rtCell(l,'new')}</td><td class="rt-c${l.renewal?'':' mc-empty'}" data-label="Renewal">${rtCell(l,'renewal')}</td>`
-        +`<td class="rt-y mc-full" data-label="Year by year">${rtYears(l)}</td></tr>`).join('')+`</tbody>`
+        +`<td class="rt-y mc-full tr-x" data-label="Year by year">${rtYears(l)}</td></tr>`).join('')+`</tbody>`
     : `<tbody><tr class="emptyrow"><td>No schedule yet. Pay rates are learned from your statements: add a few and each carrier&rsquo;s rates show here.</td></tr></tbody>`;
 }
 (function wireRates(){
@@ -13615,8 +13647,8 @@ function renderCbWatch(){
     ? `<thead><tr><th>Line</th><th>A carrier can take back</th><th class="num">In the window</th><th>Your record</th></tr></thead><tbody>`
       +W.lines.map(l=>`<tr><td class="mc-head"><b>${esc(l.family)}</b></td><td class="cw-rule mc-full" data-label="A carrier can take back">${esc(l.rule)}</td>`
         +`<td class="num" data-label="In the window">${l.policies?`${fmt0(l.at_risk)}<small>${chkPlural(l.policies,'policy','policies')}</small>`:'&mdash;'}</td>`
-        +`<td class="cw-rec mc-full" data-label="Your record">${l.matured?`${l.charged_back} of ${chkPlural(l.matured,'policy','policies')} past the window charged back${l.own_rate?` (${l.rate}%)`:''}`:'None past the window yet'}`
-        +`${l.median_days!=null?`<small>Usually ${cwMonths(l.median_days)} after the sale</small>`:''}${!l.own_rate&&l.rate!=null?`<small>Too few to go on: your whole book&rsquo;s ${l.rate}% is used</small>`:''}</td></tr>`).join('')+`</tbody>`
+        +`<td class="cw-rec mc-full" data-label="Your record">${l.matured?`${l.charged_back} of ${l.matured}<span class="tr-x"> ${l.matured===1?'policy':'policies'} past the window</span> charged back${l.own_rate?` (${l.rate}%)`:''}`:'None past the window yet'}`
+        +`${l.median_days!=null?`<small class="tr-x">Usually ${cwMonths(l.median_days)} after the sale</small>`:''}${!l.own_rate&&l.rate!=null?`<small class="tr-x">Too few to go on: your whole book&rsquo;s ${l.rate}% is used</small>`:''}</td></tr>`).join('')+`</tbody>`
     : `<tbody><tr class="emptyrow"><td>Add statements with new business and each line&rsquo;s window shows here.</td></tr></tbody>`;
 }
 (function wireCbWatch(){
@@ -16199,11 +16231,11 @@ function renderPolicies(yl){
   $('#polTable').innerHTML=thead(['Client','Carrier','Policy','Type','Product',...yl.map(String),'Total','Pmts'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7+yl.length,'policies',q,(DATA.policies||[]).length,"clearTableSearch('pol')"))+rows.slice(0,polLimit).map(p=>`<tr>
       <td class="mc-title mc-1" style="text-align:left">${titleize(p.client)||'&mdash;'}</td><td style="text-align:left" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
-      <td class="mono mc-wide mc-last" style="text-align:left" data-label="Policy">${esc(p.policy)}</td>
-      <td class="mc-wide" style="text-align:left" data-label="Type"><span class="chip clickchip" data-pf="type" data-pv="${esc(p.type||'Other')}" title="Show all ${esc(p.type||'Other')} policies">${esc(p.type||'Other')}</span></td>
+      <td class="mono mc-wide mc-last tr-x" style="text-align:left" data-label="Policy">${esc(p.policy)}</td>
+      <td class="mc-wide tr-x" style="text-align:left" data-label="Type"><span class="chip clickchip" data-pf="type" data-pv="${esc(p.type||'Other')}" title="Show all ${esc(p.type||'Other')} policies">${esc(p.type||'Other')}</span></td>
       <td class="mc-full" style="text-align:left" data-label="Product"><span class="clickchip" data-pf="product" data-pv="${esc(p.product||'')}" title="Show all policies with this product" style="text-decoration:underline;text-decoration-style:dotted;cursor:pointer">${esc(p.product||'')||'&mdash;'}</span></td>
-      ${yl.map(y=>`<td data-label="${y}">${fmt(p[String(y)]||0)}</td>`).join('')}
-      <td class="mc-r mc-2" data-label="Total"><b>${fmt(p.total)}</b></td><td class="mc-last" data-label="Payments">${p.payments}</td></tr>`).join('')+'</tbody>';
+      ${yl.map(y=>`<td class="tr-x" data-label="${y}">${fmt(p[String(y)]||0)}</td>`).join('')}
+      <td class="mc-r mc-2" data-label="Total"><b>${fmt(p.total)}</b></td><td class="mc-last tr-x" data-label="Payments">${p.payments}</td></tr>`).join('')+'</tbody>';
   if($('#polMoreBar'))$('#polMoreBar').innerHTML=moreBarHtml('pol',Math.min(polLimit,rows.length),rows.length);
 }
 
@@ -16852,6 +16884,22 @@ function rowFold(v){
     const who=r.querySelector('.rv-name,.t6-name,.pq-name,.ap-name,.tc-name,.fu-client,.dp-title'); b.setAttribute('aria-label','More: '+(who?who.textContent.trim():'this row')); b.setAttribute('aria-expanded','false');
     b.addEventListener('click',e=>{ e.stopPropagation(); const list=r.parentElement, open=!r.classList.contains('row-open'); list.style.gridAutoRows=`minmax(${Math.min(...[...list.children].filter(x=>x.offsetHeight&&x!==r).map(x=>x.offsetHeight),r.offsetHeight)}px,auto)`;
       r.classList.toggle('row-open',open); b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',(open?'Less: ':'More: ')+(who?who.textContent.trim():'this row')); if(!open&&!list.querySelector('.row-open')) list.style.gridAutoRows=''; });
+  }
+}
+// A table whose cards carry a lot (.tr-more): on a phone each card shows its figures, and "⋯" opens the rest of it
+// (.tr-x, or the cells whose labels the table names in data-fold).
+function cardFold(v){
+  const phone=matchMedia('(max-width:640px)').matches&&!matchMedia('print').matches;
+  for(const r of v.querySelectorAll('table.tr-more > tbody > tr')){
+    const head=r.querySelector('.mc-head,.mc-title')||r.cells[0]; let b=head.querySelector(':scope > .card-more'); if(b&&!phone){ b.remove(); r.classList.remove('tr-open'); r.parentElement.style.gridAutoRows=''; }
+    const fold=(r.closest('table').dataset.fold||'').split(','); for(const c of r.cells) if(c.dataset.label&&fold.includes(c.dataset.label)) c.classList.add('tr-x');
+    if(b||!phone||!r.querySelector('.tr-x')) continue;
+    const who=[...head.querySelectorAll('b,small')].map(e=>e.textContent.trim()).join(', ')||head.textContent.trim();
+    b=document.createElement('button'); b.type='button'; b.className='btn ghost card-more'; b.textContent='⋯'; head.append(b);
+    const say=open=>{ b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',(open?'Less: ':'More: ')+who); }; say(false);
+    b.addEventListener('click',e=>{ e.stopPropagation(); const list=r.parentElement, open=!r.classList.contains('tr-open');
+      if(!list.querySelector('.tr-open')) list.style.gridAutoRows=`minmax(${r.offsetHeight}px,auto)`;
+      r.classList.toggle('tr-open',open); say(open); if(!list.querySelector('.tr-open')) list.style.gridAutoRows=''; });
   }
 }
 // Print and CSV stand beside a page's own actions: on a phone these two keep only their signs (app styles, .act-w).
