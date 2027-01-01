@@ -53,6 +53,16 @@ eq(C.vcard({ name: 'Cher;Demo\nTEL:1' }).split('\r\n').length, 5, 'a name can ad
   eq(T.sanitizeState({ me: { n: '<b>x</b>', p: '12', e: 'x', w: 'ftp:x', z: 1 } }, D).me, { n: 'b x /b' }, 'nothing else gets in');
 }
 
+// ---- what has to be said before Medicare plans ----
+{
+  const D = '2026-12-22', W1 = 'We do not offer every plan available in your area. Currently we represent 5 organizations which offer 32 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.';
+  eq([T.medicareWords('5', '32'), T.medicareWords('3 to 6', '20-41'), T.medicareWords(8, 60, true)], [W1, W1.replace('5 org', '3 to 6 org').replace('32', '20 to 41'), 'Currently we represent 8 organizations which offer 60 products in your area. You can always contact Medicare.gov or 1-800-MEDICARE for help with plan choices.'], 'with the numbers in');
+  eq(['1', '', '0', 'x', '5-3', '5-5', '1234'].map(x => T.medicareWords(x, '32')), ['', '', '', '', '', '', ''], 'one company only has nothing to say; not a number: nothing'); eq(T.medicareWords('5', ''), '');
+  let s = null; const me = o => { s = T.applyAction(s, { action: 'me', name: 'Pat Example', phone: '3035550142', ...o }, D).state; return T.buildTodos(s, [], { today: D, people: {} }).me; };
+  eq(me({ cos: '5', plans: '32', every: false }).say, W1); eq(s.me, { n: 'Pat Example', p: '3035550142', x: '5', y: '32' }, 'kept with the card'); eq([me({}).cos, me({ cos: '3 - 6', plans: '40', every: true }).every, s.me.x, s.me.z], ['5', true, '3-6', 1], 'an older page that doesn’t send them leaves them as they are');
+  for (const o of [{ cos: '5', plans: '' }, { cos: '', plans: '32' }, { cos: 'five', plans: '32' }]) bad(() => me(o), /how many companies/); eq(['say', 'cos', 'x'].map(k => k in me({ cos: '', plans: '' }) || k in s.me), [false, false, false], 'taken out');
+}
+
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; }
   if (!chromium) { console.log(`card: ${n} checks passed, no browser`); return; }
@@ -66,7 +76,7 @@ eq(C.vcard({ name: 'Cher;Demo\nTEL:1' }).split('\r\n').length, 5, 'a name can ad
       await p.goto(HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && document.getElementById('content').style.display === 'block');
       if (touch) await p.evaluate(() => document.body.classList.add('dark'));
       await p.evaluate(() => { startTour = () => {}; gotoView('prospects'); });
-      const fits = async m => ok(await p.evaluate(() => { const c = document.querySelector('#mcBg .td-card,#mtBg .td-card'); return document.documentElement.scrollWidth <= document.documentElement.clientWidth && c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('button,input,a.btn')].every(b => b.getBoundingClientRect().height >= 43.5 && b.scrollWidth <= b.clientWidth + 1); }), `${at}: ${m}: fits, room for a finger`);
+      const fits = async m => ok(await p.evaluate(() => { const c = document.querySelector('#mcBg .td-card,#mtBg .td-card'); return document.documentElement.scrollWidth <= document.documentElement.clientWidth && c.scrollWidth <= c.clientWidth && [...c.querySelectorAll('button,input:not([type=checkbox]),a.btn')].filter(b => b.getClientRects().length).every(b => b.getBoundingClientRect().height >= 43.5 && b.scrollWidth <= b.clientWidth + 1); }), `${at}: ${m}: fits, room for a finger`);
       const shot = m => process.env.SHOT ? p.screenshot({ path: path.join(process.env.SHOT, `card-${w}-${m}.png`) }) : null;
       await p.click('#view-prospects [data-mc="open"]'); await fits('the form'); await shot('form');
       await p.click('#mcForm .td-save'); ok(/your name/.test(await p.innerText('#mcErr')), `${at}: asks for the name`);
@@ -86,7 +96,15 @@ eq(C.vcard({ name: 'Cher;Demo\nTEL:1' }).split('\r\n').length, 5, 'a name can ad
       const id = await p.evaluate(async () => { const c = DATA.clients.list[0].client, d = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10); await tdPost({ action: 'add', text: 'Appointment with {c}', cid: Todos.clientId(c), date: d, time: '14:00', how: 'office' }); const t = tdData().items[0]; mtOpen(t.id); return t.id; });
       ok(!/it’s/.test(await p.innerText('#mtBg .mt-msg')), `${at}: no name yet`); await p.click('#mtBg .me-ask'); await p.fill('#mc-name', 'Pat Example'); await p.fill('#mc-phone', '3035550142'); await p.click('#mcForm .td-save'); await p.waitForFunction(() => !document.getElementById('mcBg'));
       await p.waitForFunction(() => /it’s Pat Example\. This is to confirm/.test(document.querySelector('#mtBg .mt-msg').innerText)); ok(await p.$('#mtBg .me-ask') === null, `${at}: back in the text, which says it now`); await fits('the text'); await shot('text');
-      await p.evaluate(id => mtClose() || tdPost({ action: 'delete', id }), id); await p.evaluate(() => tdPost({ action: 'me' }));
+      await p.evaluate(id => mtClose() || tdPost({ action: 'delete', id }), id);
+      // what to say before Medicare plans: asked for in Call mode, there once the numbers are, on the sheet for a meeting, and to copy
+      await p.evaluate(async () => { await pqPost({ action: 'add', name: 'Zoe Sample', src: 'online', phone: '3035550185' }, ''); gotoView('prospects'); cmOpen('prospects'); }); await p.click('#cmOverlay .mw-say summary, .cm-card .mw-say summary'); await p.fill('#cmNote', 'Likes her doctor').catch(() => {});
+      await p.click('.mw-say [data-mw]'); await p.fill('#mc-cos', '5'); await p.click('#mcForm .td-save'); await p.waitForFunction(() => /how many companies/i.test(document.getElementById('mcErr').textContent)); await fits('the numbers'); await p.fill('#mc-plans', '32'); await p.click('#mcForm .td-save'); await p.waitForFunction(() => !document.getElementById('mcBg'));
+      const said = 'We do not offer every plan available in your area. Currently we represent 5 organizations which offer 32 products in your area. Please contact Medicare.gov or 1-800-MEDICARE to get information on all of your options.';
+      eq(await p.evaluate(() => [document.querySelector('.cm-card .mw-say p').textContent, document.getElementById('cmNote') ? document.getElementById('cmNote').value : 'Likes her doctor']), [said, 'Likes her doctor'], `${at}: the words are on the call, and the note typed stays`); await shot('say');
+      await p.evaluate(() => { cmClose(); msOpen({ pid: pqData().people[0].id }); }); const sheet = await p.evaluate(() => (document.getElementById('msBg') || { innerText: '' }).innerText); ok(sheet.includes(said), `${at}: and on the meeting sheet`); await p.evaluate(() => msClose());
+      await p.evaluate(() => mcOpen()); ok((await p.innerText('#mcBg .mw-card')).includes(said), `${at}: and on My card`); await fits('the card with it'); await shot('say-card'); await p.evaluate(async () => { mcClose(); await pqPost({ action: 'delete', ids: pqData().people.map(x => x.id) }, ''); });
+      await p.evaluate(() => tdPost({ action: 'me' }));
       eq(errors, [], `${at}: no errors`); await ctx.close();
     }
   } finally { await browser.close(); }

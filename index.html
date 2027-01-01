@@ -1337,6 +1337,8 @@ body.ys-on{overflow:hidden}
 .me-code{width:min(280px,100%);aspect-ratio:1;background:#fff;color:#1a1c1c;border-radius:16px;overflow:hidden;display:grid;place-items:center}
 .me-code svg{display:block;width:100%;height:100%}.me-code p{padding:16px;margin:0}.me-how{text-align:center}
 .me-form{display:grid;gap:10px}.me-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var)}
+.mw-say,.mw-set{border:1px solid var(--outline-var);border-radius:14px;padding:0 14px}.mw-set{margin-top:12px}.mw-say summary,.mw-set summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}.mw-say{margin-top:12px}.mw-say summary::after,.mw-set summary::after{content:'';width:8px;height:8px;margin:0 4px 4px auto;flex:none;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg)}.mw-say[open] summary::after,.mw-set[open] summary::after{transform:rotate(225deg);margin-bottom:-4px}.mw-say p{margin:0 0 8px;font-size:17px;line-height:1.5}.mw-say small{display:block;margin:0 0 12px;color:var(--on-surface-var)}.mw-say .btn{margin:0 0 12px;min-height:44px}
+.mw-set .t6-check{margin:10px 0 12px}.mw-two{grid-template-columns:1fr 1fr;align-items:end}.mw-card{margin-top:14px;border-top:1px solid var(--outline-var);padding-top:12px}.mw-card .btn{min-height:44px}
 .me-form input{height:48px;width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2);color:var(--on-surface);font:inherit;font-size:16px}
 /* ==== to-dos: end ==== */
 /* ==== ask your book: begin (askbook.js; the same in Roost and HiStak) ==== */
@@ -10412,7 +10414,7 @@ function cmCardHtml(c){
     ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(c.phone_fmt)}</span></span></a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
-    ${cmAltHtml(c,out)}${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}
+    ${cmAltHtml(c,out)}${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}${mwCallHtml(c)}
   </div>
   ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
   ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
@@ -17222,7 +17224,7 @@ const SRCH_ALSO={
   followups:['Clients to call back, and why','reminders notes call back callbacks tasks things to do undo call log outcome mark done snooze'],
   agenda:['Everything dated, day by day','calendar schedule reminders due dates planner appointments today tomorrow week'],
   paycal:['When each carrier pays, and who’s late','payday paycheck deposits when do i get paid late missing next statement'],
-  check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount book of business active members carrier list compare reconcile client list'],
+  check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount book of business active members carrier list'],
   disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier payment dispute raise complain'],
   apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
   rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv true-up trueup true up second half initial'],
@@ -17267,7 +17269,7 @@ const SRCH_ALSO={
   switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
   welcome:['What to do next, and your book at a glance','dashboard start main']};
 const SRCH_ALSO_DO=[['Upload','add pdf import statement file drop scan'],['Refresh','reload update sync'],['Toggle dark','night mode light appearance display'],['Export to Excel','backup spreadsheet download data print copy xlsx'],['Export ZIP','backup save download everything data copy'],
-  ['Download','file export list'],['New to-do','reminder task note add set a reminder'],['New appointment','add book make meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],
+  ['Download','file export list'],['New to-do','reminder task note add set a reminder'],['New appointment','add book make meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],['What to say before','disclaimer tpmo cms notice say first script'],
   ['Phone sync','phone app backup get it on my phone android install'],['Getting started','settings setup help'],['Add an application','new sale enrollment']];
 function srchActions(){
   return [{type:'action',label:'Take the tour',also:'help tutorial how to guide learn show me around',ic:'&#9734;',run:startTour},
@@ -17312,6 +17314,7 @@ function cmdkCommands(){
     {type:'action',label:'Log a Scope of Appointment',ic:'&#57623;',run:()=>soOpen({})},
     {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#57623;',run:()=>coOpen({})},
     {type:'action',label:'My card: a code that saves your number on their phone',ic:'&#57624;',run:()=>mcOpen()},
+    {type:'action',label:'What to say before Medicare plans',ic:'&#57624;',run:()=>mcOpen(mwSay()?false:'mw')},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#57623;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
     {type:'action',label:'Add birthdays from a list',ic:'&#57623;',run:()=>{ gotoView('touch'); tcOpenPaste(); }},
@@ -18284,8 +18287,15 @@ let MC=null;
 const mcName=()=>(tdData().me||{}).name||'';
 const mcPhone=p=>p&&p.length===10?`(${p.slice(0,3)}) ${p.slice(3,6)}-${p.slice(6)}`:p||'';
 function mcNudge(){ return mcName()?'':'<button type="button" class="btn ghost wide me-ask" data-mc="open">Say who it&rsquo;s from: add my name</button>'; }
+// What has to be said before Medicare Advantage or Part D benefits are talked about (Todos.medicareWords, with the numbers on My
+// card): one tap away in Call mode where plans come up, on the meeting sheet, and on My card to copy under an email.
+function mwSay(){ return (tdData().me||{}).say||''; }
+function mwCallHtml(c){
+  if(!(c.t6||c.pq||c.rv)) return ''; const say=mwSay(), m=tdData().me||{}; if(!say&&m.cos) return '';   // one company only: nothing to say
+  return `<details class="mw-say"${CM&&CM.say?' open':''}><summary>Say before Medicare plans</summary>${say?`<p>${esc(say)}</p><small>If you record the call, keep it for 6 years.</small>`:'<p>Somebody who sells for more than one company has to say how many companies and plans they offer. Put in your numbers once, and the words are here on every call.</p><button type="button" class="btn ghost" data-mc="open" data-mw="1">Add my numbers</button>'}</details>`;
+}
 function mcOpen(edit,then){
-  mcClose(); MC={edit:!!edit||!mcName(),then:then||null,back:document.activeElement};
+  mcClose(); MC={edit:edit||!mcName(),then:then||null,back:document.activeElement};
   const bg=document.createElement('div'); bg.id='mcBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','mcTitle');
   document.body.appendChild(bg); mcDraw();
 }
@@ -18299,13 +18309,14 @@ function mcDraw(){
   bg.innerHTML=MC.edit?`<form class="td-card" id="mcForm" novalidate>${top('My card')}
     <p class="td-hint">Shown as a code: someone points their phone&rsquo;s camera at it and has you in their contacts. The texts you send about an appointment say your name too.</p>
     <div class="me-form">${field('name','Your name','text','maxlength="60" autocomplete="name"')}${field('org','Agency (optional)','text','maxlength="60" autocomplete="organization"')}${field('phone','Phone','tel','maxlength="24" autocomplete="tel-national"')}${field('email','Email (optional)','email','maxlength="80" autocomplete="email"')}${field('web','Website (optional)','text','maxlength="120" inputmode="url" autocapitalize="none" autocomplete="url"')}${field('addr','Mailing address (optional, only on your letters)','text','maxlength="140" autocomplete="street-address"')}</div>
+    <details class="mw-set"${MC.edit==='mw'||m.cos?' open':''}><summary>To say before Medicare plans</summary><p class="td-hint">If you offer Medicare Advantage or Part D from more than one company, you say how many before you talk about what a plan covers. With your numbers here, the words are ready on calls and on the meeting sheet.</p><div class="me-form mw-two">${field('cos','Companies you offer','text','maxlength="9" inputmode="numeric" autocomplete="off" placeholder="e.g. 5"')}${field('plans','Plans you offer in your area','text','maxlength="9" inputmode="numeric" autocomplete="off" placeholder="e.g. 32"')}</div><label class="t6-check"><input type="checkbox" id="mc-every"${m.every?' checked':''}> That is every Medicare plan in my area</label></details>
     <p class="td-err" id="mcErr" role="alert" hidden></p>
     <div class="td-acts">${m.name?'<button type="button" class="btn ghost" data-mc="clear">Take it off</button>':''}<button type="submit" class="btn td-save">Save</button></div></form>`
     :`<div class="td-card">${top('My card')}<div class="me-card"><div class="me-code" id="mcCode"></div><b>${esc(m.name)}</b>${m.org?`<span>${esc(m.org)}</span>`:''}<span>${[mcPhone(m.phone),m.email,m.web].filter(Boolean).map(esc).join('<br>')}</span></div>
     <p class="td-hint me-how">They point their phone&rsquo;s camera at it and tap to save you. Their phone needs no app for it.</p>
-    <div class="mt-acts"><button type="button" class="btn wide" data-mc="add">Got their number? Add them</button>${boxOnTouch()?`<a class="btn tonal" href="sms:?&amp;body=${encodeURIComponent(mcText(m))}">Text it</a>`:'<button type="button" class="btn tonal" data-mc="copy">Copy as a text</button>'}<button type="button" class="btn ghost" data-mc="edit">Change</button></div><p class="td-err" id="mcErr" role="alert" hidden></p></div>`;
+    <div class="mt-acts"><button type="button" class="btn wide" data-mc="add">Got their number? Add them</button>${boxOnTouch()?`<a class="btn tonal" href="sms:?&amp;body=${encodeURIComponent(mcText(m))}">Text it</a>`:'<button type="button" class="btn tonal" data-mc="copy">Copy as a text</button>'}<button type="button" class="btn ghost" data-mc="edit">Change</button></div>${m.say?`<div class="mw-card"><p class="td-hint"><b>Before Medicare plans, say:</b> ${esc(m.say)}</p><button type="button" class="btn ghost" data-mc="say">Copy it, for under your emails</button></div>`:''}<p class="td-err" id="mcErr" role="alert" hidden></p></div>`;
   if(!MC.edit) mcCode(m);
-  const f=document.getElementById(MC.edit&&!boxOnTouch()?'mc-name':'mcTitle'); if(f) f.focus({preventScroll:true});
+  const mw=MC.edit==='mw'&&m.name, f=document.getElementById(mw?'mc-cos':MC.edit&&!boxOnTouch()?'mc-name':'mcTitle'); if(f) f.focus({preventScroll:!mw});
 }
 async function mcCode(m){
   const box=document.getElementById('mcCode');
@@ -18313,15 +18324,16 @@ async function mcCode(m){
   catch(e){ box.innerHTML='<p>The code can&rsquo;t be drawn right now. Check the connection and open this again.</p>'; }
 }
 async function mcSave(clear){
-  const v=k=>clear?'':document.getElementById('mc-'+k).value.trim(), body={action:'me',name:v('name'),org:v('org'),phone:v('phone'),email:v('email'),web:v('web'),addr:v('addr')};
+  const v=k=>clear?'':document.getElementById('mc-'+k).value.trim(), body={action:'me',name:v('name'),org:v('org'),phone:v('phone'),email:v('email'),web:v('web'),addr:v('addr'),cos:v('cos'),plans:v('plans'),every:!clear&&document.getElementById('mc-every').checked};
   if(!clear&&!body.name){ mcErr('Put in your name.'); return; }
   const r=await tdPost(body,clear?'Your card is off.':'Saved.',null); if(!r||!MC) return;
-  if(clear||MC.then){ mcClose(); if(MT) mtDraw(); return; } MC.edit=false; mcDraw();
+  if(clear||MC.then){ mcClose(); if(MT) mtDraw(); if(typeof CM!=='undefined'&&CM){ CM.note=cmNote(); CM.say=true; cmRender(); CM.say=false; } return; } MC.edit=false; mcDraw();
 }
 document.addEventListener('click',e=>{
   if(e.target.id==='mcBg'){ mcClose(); return; }
   const b=e.target.closest('[data-mc]'); if(!b) return; const a=b.dataset.mc;
-  if(a==='open') mcOpen(false,b.classList.contains('me-ask')?'text':null); else if(a==='close') mcClose(); else if(a==='edit'){ MC.edit=true; mcDraw(); } else if(a==='clear') mcSave(true); else if(a==='copy') navigator.clipboard.writeText(mcText(tdData().me)).then(()=>fuToast('Copied.',null),()=>mcErr('Couldn’t copy that.'));
+  if(a==='open') mcOpen(b.dataset.mw?'mw':false,b.classList.contains('me-ask')||b.dataset.mw?'text':null);
+  else if(a==='say') navigator.clipboard.writeText(mwSay()).then(()=>fuToast('Copied.',null),()=>mcErr('Couldn’t copy that.')); else if(a==='close') mcClose(); else if(a==='edit'){ MC.edit=true; mcDraw(); } else if(a==='clear') mcSave(true); else if(a==='copy') navigator.clipboard.writeText(mcText(tdData().me)).then(()=>fuToast('Copied.',null),()=>mcErr('Couldn’t copy that.'));
   else if(a==='add'){ mcClose(); gotoView('prospects'); pqOpenForm(null,{src:'event',title:'Someone you just met'}); }
 });
 document.addEventListener('submit',e=>{ if(e.target.id==='mcForm'){ e.preventDefault(); mcSave(); } });
@@ -19742,6 +19754,7 @@ function msParts(W){
   const names=[...new Set(so.flatMap(x=>x.products))], label=l=>l.map(x=>((DATA.soa||{}).products||{})[x]||x).join(', '), want=lines.filter(x=>x==='ma'||x==='pdp'), todo=[];
   if(so.length) todo.push(`Scope of Appointment on file: ${label(names)}, good until ${fmtDate(so.map(x=>x.through).sort().pop())}.`);
   if(!so.length||want.some(x=>!names.includes(x))) todo.push(`${so.length?'It doesn’t cover '+label(want.filter(x=>!names.includes(x))):'No Scope of Appointment on file'}: have one signed before you talk about ${so.length?'that':'Medicare Advantage or Part D'}.`);
+  if(mwSay()&&(W.q||!p||want.length||!lines.length)) todo.push(`Say before you talk about Medicare plans: “${mwSay()}”`);
   const win=p?(tcData().windows||[]).find(x=>x.cid===p.id):null; if(win) todo.push(`Med Supp: ${win.open?`open until ${fmtDate(win.closes)}`:`opens ${fmtDate(win.opens)}`}, no health questions${win.own?', with their own insurer':''}${win.letter?', to the same plan letter':''} (${win.state}).`);
   for(const x of (tdData().items||[]).filter(x=>!(W.t&&x.id===W.t.id)&&(p?x.client===p.client:W.q&&x.pid===W.q.id)).slice(0,5)) todo.push(`To do: ${x.title}, ${tdWhen(x.date,x.time)}.`);
   const nc=p?((DATA.newclients||{}).people||[]).find(x=>x.client===p.client):null; if(nc&&nc.end>=day) todo.push(`New with you: ${nc.carrier} ${nc.line} from ${fmtDate(nc.start)}. Is everything working as they expected?`);
