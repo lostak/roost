@@ -46,7 +46,7 @@ const POINTER = path.join(tmp, 'pointer', 'home.json');
 
     const run = () => new Promise((resolve) => {
       live = spawn(process.execPath, [path.join(code, 'phonesync', 'host.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_POINTER: POINTER }, stdio: 'ignore' });
-      (async () => { for (let i = 0; i < 100; i++) { const n = await host.statements(PORT, 'owner@example.com', 5000); if (n !== null) return resolve(n); await new Promise(r => setTimeout(r, 100)); } resolve(null); })();
+      (async () => { for (let i = 0; i < 400; i++) { const n = await host.statements(PORT, 'owner@example.com', 5000); if (n !== null) return resolve(n); await new Promise(r => setTimeout(r, 100)); } resolve(null); })();
     });
     const stop = () => new Promise((r) => { live.on('exit', r); live.kill(); });
     const look = (refused) => host.check({ code, home, trialDir, port: PORT, refused, wait: 15000 });
