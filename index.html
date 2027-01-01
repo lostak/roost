@@ -3099,6 +3099,25 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .view #cliDetailTable.tr-more tr:not(.tr-open) td[data-label=Status]{padding-right:44px}
   .view #cliDetailTable.tr-more .card-more{top:auto;bottom:4px} .view #cliDetailTable.tr-more tr.tr-open{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:46px}
 }
+/* Referrals on a phone: the day of the latest one beside the name, and the names beside what they are. */
+@media (max-width:640px){
+  .view #refTable.mcards tr:not(.emptyrow) td.mc-head{grid-column:1/3;grid-row:1} .view #refTable.mcards td[data-label=Latest]{grid-column:3;grid-row:1;text-align:right;align-self:center;white-space:nowrap} .view #refTable.mcards td[data-label=Latest]::before{display:none}
+  .view #refTable.mcards td.ref-sent{display:flex;align-items:baseline;gap:8px} .view #refTable.mcards td.ref-sent::before{content:"Sent you";flex:0 0 auto;margin:0} .view #refTable.mcards td.ref-sent>.ref-sent-l{flex:1 1 0;min-width:0}
+  .bt .view #refTable.mcards td:is(.mc-head,[data-label=Latest]){grid-column:1/-1!important;grid-row:auto!important;text-align:left}
+}
+/* Retention's client lists on a phone: who and how much on one line, its dates beside what it is, the policy below. Nothing
+   is left out; a label stands in front of its figure instead of above it. */
+@media (max-width:640px){
+  .view table.rt-3.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:auto;gap:3px 12px;padding:10px 0;align-content:start}
+  .view table.rt-3.mcards tr:not(.emptyrow) td{grid-column:auto;padding:0;text-align:left} .view table.rt-3.mcards tr:not(.emptyrow) td:is(.mc-r,.num){text-align:right}
+  .view table.rt-3.mcards td[data-label]::before{display:inline;margin-right:6px} .view table.rt-3.mcards td.pol::before,.view #retLapseTable.rt-3 td.when::before{display:none}
+  .view table.rt-3.mcards td.who{grid-column:1;grid-row:1/3} .view table.rt-3.mcards td.mc-2{grid-column:2;grid-row:1}
+  .view table.rt-3.mcards td.pol{display:flex;align-items:center;gap:8px;grid-column:1;grid-row:3;min-width:0} .view table.rt-3.mcards td.pol small{flex:1 1 0;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .view #retRiskTable.rt-3 td.when{grid-column:2;grid-row:2/4} .view #retRiskTable.rt-3 td.pol{grid-column:1/-1;grid-row:4}
+  .view #annTable.rt-3 td.when{grid-row:1/3} .view #annTable.rt-3 td.pol{grid-column:1/-1} .view #annTable.rt-3 td.num{grid-column:2;grid-row:4} .view #annTable.rt-3 td.topic{grid-column:1;grid-row:4}
+  .view #retLapseTable.rt-3 td.num:not(.mc-2){grid-column:2;grid-row:2} .view #retLapseTable.rt-3 td.pol{grid-column:1/-1} .view #retLapseTable.rt-3 td.when{grid-column:1/-1;grid-row:4} .view #retLapseTable.rt-3 td.when small{display:inline;margin-left:8px}
+  .bt .view table.rt-3.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr)} .bt .view table.rt-3.mcards tr:not(.emptyrow) td{grid-column:1!important;grid-row:auto!important;text-align:left!important} .bt .view table.rt-3.mcards td.pol small{white-space:normal}
+}
 /* ==== client page: end ==== */
 /* getting started (the checklist on Home) */
 .card.onb{margin:0 0 18px;padding:18px 20px 8px}
@@ -4747,7 +4766,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card tablecard" id="retRiskCard">
           <h3>&#9888;&#65038; In their first 90 days</h3>
           <p class="hint">Medicare Advantage clients who leave now take back the whole commission. Worth a short call: did the card come, are their doctors and drugs covered?</p>
-          <table class="mcards" id="retRiskTable"></table>
+          <table class="mcards rt-3" id="retRiskTable"></table>
         </div>
         <div class="card chart-card" id="annCard">
           <div class="ann-head">
@@ -4758,7 +4777,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <p class="hint" id="annHint">Med Supp premiums usually go up on the policy anniversary, annuity rates renew, and life coverage is due a review. A call before the date keeps the client. Medicare Advantage and Part D renew in January (AEP), so they aren't listed.</p>
           <p class="ann-stale" id="annStale" role="note" hidden></p>
           <div class="ann-fams" id="annFams"></div>
-          <div class="tablecard"><table class="mcards" id="annTable"></table></div>
+          <div class="tablecard"><table class="mcards rt-3" id="annTable"></table></div>
         </div>
         <div class="grid2 lp-grid">
           <div class="card chart-card" id="lpCohortCard">
@@ -4787,7 +4806,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card tablecard">
           <h3>Biggest losses</h3>
           <p class="hint">Every policy that was charged back or stopped paying, the most taken back first.</p>
-          <table class="mcards" id="retLapseTable"></table>
+          <table class="mcards rt-3" id="retLapseTable"></table>
         </div>
       </section>
 
@@ -13943,7 +13962,7 @@ function swWho(i,known){ return known.has(i.client)
 // households you've noted with each member's lines and the gaps between them; same-name clients written close
 // together as possible households. Each change goes to POST /api/referrals (applied by referrals.js and saved
 // with your settings), then the referrals are reloaded.
-const REF_SHOW={ask:8,pairs:5};
+const REF_SHOW=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?{ask:5,pairs:3}:{ask:8,pairs:5};   // what each list starts with
 const REF_LINE={'Medicare plan':'Medicare','Dental / Vision':'Dental / vision','Hospital / Supplemental':'Hospital','Life / Final Expense':'Life'};
 let _refShow={ask:REF_SHOW.ask,pairs:REF_SHOW.pairs}, _refBusy=false;
 function refData(){ return (DATA&&DATA.referrals)||{totals:{},clients:[],sources:[],referrers:[],referred:[],thank:[],ask:[],asked:[],households:[],suggestions:[],by_client:{},typical:{}}; }
@@ -14020,6 +14039,8 @@ function refStart(mode,id){
 function refMore(k){ const R=refData(); const n=k==='ask'?R.ask.length:R.suggestions.length;
   _refShow[k]=_refShow[k]>=n?REF_SHOW[k]:n; renderReferrals(); }
 function refLines(lines){ return (lines||[]).length?lines.map(l=>`<span class="chip ref-line">${esc(REF_LINE[l]||l)}</span>`).join(''):'<span class="hint">nothing in force</span>'; }
+// Why to ask this client, in a line. That they referred somebody before is said beside the name already.
+function refWhy(a){ const w=a.referred_before?a.why.replace(/^has referred \d+ before, /,''):a.why; return w.charAt(0).toUpperCase()+w.slice(1); }
 function renderReferrals(){
   renderRefHome();   // Home's card reads the same data
   const box=$('#refKpis'); if(!box) return;
@@ -14046,7 +14067,7 @@ function renderReferrals(){
   const ask=R.ask||[], nAsk=Math.min(ask.length,_refShow.ask);
   $('#refAsk').innerHTML=ask.length
     ? '<div class="ref-list">'+ask.slice(0,nAsk).map(a=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(a.client)}${a.referred_before?` <span class="ref-tag">referred ${a.referred_before}</span>`:''}</div>`
-        +`<small>${esc(a.why.charAt(0).toUpperCase()+a.why.slice(1))} &middot; ${fmt0(a.net)} earned</small></div>`
+        +`<small>${esc(refWhy(a))} &middot; ${fmt0(a.net)} earned</small></div>`
         +`<div class="ref-acts"><button class="btn ghost" type="button" onclick="pqFromReferral('${a.id}')" title="They gave you a name: add it to Prospects">+ Prospect</button><button class="btn ghost" type="button" onclick="refAct('asked','${a.id}')">Asked</button></div></div>`).join('')+'</div>'
       +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" onclick="refAct('unask','${a.id}')" aria-label="undo: ${titleize(a.client)} goes back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
     : `<p class="hint ref-none">No one to ask yet: clients show here after six months with you, with a policy in force and no recent chargeback.</p>`;
@@ -14516,7 +14537,7 @@ function renderAnniversaries(){
       +'<tbody>'+rows.map(r=>`<tr${r.days_away<0?' class="ann-past"':''}><td class="when mc-r mc-2">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
         +`<td class="who mc-title mc-1">${known.has(r.client)?annCli(r.client):titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
         +`<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(r.carrier)}">${esc(r.carrier)}</span><small>${esc(r.product||'')}</small></td>`
-        +`<td class="num mc-r" data-label="Residual, 12 mo">${r.residual_12m?fmt(r.residual_12m):'&mdash;'}</td>`
+        +`<td class="num mc-r${r.residual_12m?'':' mc-empty'}" data-label="Residual, 12 mo">${r.residual_12m?fmt(r.residual_12m):'&mdash;'}</td>`
         +`<td class="topic mc-full" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
     : `<tbody><tr class="emptyrow"><td colspan="5">No policy anniversaries ${stale?`since ${fmtDate(A.as_of)} or `:''}in the next ${ANN_DAYS} days.${ANN_DAYS<90?' <button class="btn tonal" onclick="document.querySelector(\'#annDays button[data-d=&quot;90&quot;]\').click()">Look 90 days ahead</button>':''}</td></tr></tbody>`;
 }

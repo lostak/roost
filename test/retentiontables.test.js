@@ -38,6 +38,19 @@ eq(cells(T.rtLost({ lapses: [lost('chargeback', null, -40), lost('rewrite', '202
     for (const c of R.by_carrier) { const row = x.hold.find(h => h.startsWith(c.key)); ok(row && (c.persistency == null ? row.includes('pays no renewals') : row.includes(`${Math.round(100 * c.active / (c.active + c.lapsed))}% ${c.active} of ${c.active + c.lapsed}`)), `${c.key}: ${row}`); }
     await p.locator('#rtDim button', { hasText: 'Line' }).click(); x = await look(); eq(x.hold.length, R.by_family.length, 'Line shows the lines'); ok(R.by_family.every(f => x.hold.some(h => h.startsWith(f.key))));
     if (all[2] > cap) { await p.locator('#retLapseTable + .few-more').click(); eq((await look()).rows[2], all[2], 'Show all shows all'); }
+    // ---- on a phone each client takes little room, with nothing left out and nothing on top of anything else ----
+    if (phone) for (const view of ['retention', 'referrals']) {
+      await p.evaluate(v => gotoView(v), view); await p.waitForTimeout(400);
+      const r = await p.evaluate(v => [...document.querySelectorAll(v === 'retention' ? 'table.rt-3' : '#refTable')].map(t => { const rows = [...t.querySelectorAll('tbody tr:not(.emptyrow)')].filter(r => r.offsetHeight), bad = [];
+        for (const r of rows) { const c = [...r.cells].map(x => [x, x.getBoundingClientRect()]); for (const [x, b] of c) { if (!x.offsetHeight && !x.matches('.mc-empty')) bad.push('hidden ' + x.dataset.label); if (b.right > innerWidth) bad.push('off the screen ' + x.dataset.label);
+          for (const [y, d] of c) if (x !== y && b.width && d.width && Math.min(b.right, d.right) - Math.max(b.left, d.left) > 1 && Math.min(b.bottom, d.bottom) - Math.max(b.top, d.top) > 1) bad.push(x.dataset.label + ' on ' + y.dataset.label); } }
+        return { id: t.id, n: rows.length, tall: Math.max(...rows.map(r => r.offsetHeight)), bad }; }), view);
+      for (const t of r) { ok(t.n > 0 && t.tall <= 118, `${t.id}: a client takes at most 118 px on a phone: ${t.tall}`); eq(t.bad, [], `${t.id}: everything is there and has its own place`); }
+    }
+    await p.evaluate(() => gotoView('referrals')); await p.waitForTimeout(300); const F = data.referrals, rf = await p.evaluate(() => [...document.querySelectorAll('#refAsk .ref-row')].map(r => [r.querySelector('.ref-tag') ? r.querySelector('.ref-tag').textContent : '', r.querySelector('small').textContent]).concat([[document.querySelectorAll('#refPairs .ref-row').length, document.getElementById('refAskMore').textContent]]));
+    eq([rf.length - 1, rf[rf.length - 1]], [Math.min(F.ask.length, phone ? 5 : 8), [Math.min(F.suggestions.length, phone ? 3 : 5), `Show all ${F.ask.length}`]], `${width}px: the two lists start short and say how many there are`);
+    F.ask.slice(0, rf.length - 1).forEach((a, i) => { eq(rf[i][0], a.referred_before ? `referred ${a.referred_before}` : '', 'who referred before has it beside the name'); ok(!/before/i.test(rf[i][1]) && rf[i][1].includes(`${a.active} polic`), `the line below doesn't say it again: ${rf[i][1]}`); });
+    await p.evaluate(() => gotoView('retention')); await p.waitForTimeout(200);
     const who = p.locator('#retRiskTable a.ann-cli').first(), name = await who.innerText(); await who.click(); await p.waitForTimeout(300);
     ok(await p.evaluate(nm => document.querySelector('.view.active').id === 'view-client' && document.querySelector('.view.active').innerText.toLowerCase().includes(nm.toLowerCase().split(',')[0]), name), `${name} opens the client's page`);
     const young = data.lapses.cohorts.by_month.filter(m => !m.lost && m.marks.every(k => !k || k.pct == null)); await p.evaluate(() => gotoView('retention')); await p.waitForTimeout(200);

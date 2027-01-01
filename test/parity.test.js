@@ -71,6 +71,7 @@ const ROOST_ONLY = {
 const HISTAK_ONLY = {
   readersday: 'the hosted server may run in another time zone than the reader; Roost runs on your own machine',
   push: 'a to-do said with the app closed: HiStak\'s server sends it to the browser; in Roost the phone does it (Reminders.kt, the phone check)',
+  'signin-guard': 'accounts',
   'accounts-2fa': 'accounts', 'agency-accounts': 'accounts', 'session-idle': 'accounts', 'session-revoke': 'accounts',
   'hardening': 'hosted server security', 'security-headers': 'hosted server security', 'upload-limits': 'hosted server security',
   'csp-styles': "the hosted CSP (no inline styles)", 'ui-actions': "the hosted CSP's run-time styles",
