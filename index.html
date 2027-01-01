@@ -4398,7 +4398,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
           <div class="card chart-card">
             <h3>New business vs. residual</h3>
-            <p class="hint">How front-loaded each line is. Tall new-business bars with short residual = you keep re-earning it; tall residual = it compounds.</p>
+            <p class="hint">How front-loaded each line is. Long new-business bars with short residual = you keep re-earning it; long residual = it compounds.</p>
             <div class="chart-wrap"><canvas id="prodMixChart"></canvas></div>
           </div>
         </div>
@@ -6206,7 +6206,7 @@ if(window.Chart&&Chart.Tooltip){
   Chart.defaults.plugins.tooltip.callbacks=Chart.defaults.plugins.tooltip.callbacks||{};
   Chart.defaults.plugins.tooltip.callbacks.afterLabel=function(ctx){
     try{
-      const set=outlierIndices(ctx.dataset.data); if(!set||!set.has(ctx.dataIndex)) return '';
+      const set=outlierOf(ctx.chart,ctx.dataset.data); if(!set||!set.has(ctx.dataIndex)) return '';
       const v=_numAt(ctx.dataset.data[ctx.dataIndex]); const med=set._median;
       const dir = v>=med ? 'high' : 'low';
       let mult='';
@@ -6232,6 +6232,8 @@ function outlierIndices(data){
   if(!set.size) return null;
   set._median=med; return set;
 }
+// Only along time: a carrier or a line that pays much more than the others is no mistake to look into.
+function outlierOf(chart,data){ return chart&&chart.options&&chart.options.indexAxis==='y'?null:outlierIndices(data); }
 if(window.Chart){
   Chart.register({ id:'outlierFlag',
     afterDatasetsDraw(chart){
@@ -6239,7 +6241,7 @@ if(window.Chart){
       const ctx=chart.ctx;
       chart.data.datasets.forEach((ds,di)=>{
         const meta=chart.getDatasetMeta(di); if(meta.hidden) return;
-        const set=outlierIndices(ds.data); if(!set) return;
+        const set=outlierOf(chart,ds.data); if(!set) return;
         set.forEach(i=>{
           const el=meta.data[i]; if(!el) return;
           const p=el.tooltipPosition?el.tooltipPosition():{x:el.x,y:el.y};

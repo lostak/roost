@@ -107,10 +107,11 @@ ok(/@media print\{[\s\S]{0,200}\.appbar,#nav,#navBackdrop,#aurora,#rangeBar,/.te
       const odd = await p.evaluate(async () => { const out = []; let seen = 0;
         for (const v of [...document.querySelectorAll('section.view')].map(x => x.id.slice(5)).filter(v => v !== 'client')) { gotoView(v); await new Promise(r => setTimeout(r, 30));
           for (const c of document.querySelectorAll(`#view-${v} canvas`)) { const ch = Chart.getChart(c); if (!ch || !ch.scales || !ch.width) continue; seen++; const value = Object.values(ch.scales).filter(s => s.axis === (ch.options.indexAxis === 'y' ? 'x' : 'y'));
-            if (value.length > 1) out.push(`${c.id}: two scales`); if (/^(bar|line)$/.test(ch.config.type) && ch.data.datasets.length < 2 && ch.legend && ch.legend.options.display) out.push(`${c.id}: a legend for one name`); } }
+            if (value.length > 1) out.push(`${c.id}: two scales`); if (ch.options.indexAxis === 'y' && ch.data.datasets.some(d => outlierOf(ch, d.data))) out.push(`${c.id}: a big carrier marked as a mistake`); if (/^(bar|line)$/.test(ch.config.type) && ch.data.datasets.length < 2 && ch.legend && ch.legend.options.display) out.push(`${c.id}: a legend for one name`); } }
         const two = document.querySelectorAll('.grainSeg').length; return { out, seen, two }; });
       eq(odd.out, [], at + 'every graph has one scale'); ok(odd.seen >= 12, at + odd.seen + ' graphs looked at'); eq(odd.two, 2, at + 'the switch stands once over the graphs, and once on Goals, which has no time range');
       await p.evaluate(() => { gotoView('compare'); }); ok(!(await p.locator('#rangeGrain').isVisible()), at + 'Comparison has a breakdown of its own'); await p.evaluate(() => gotoView('residuals')); await p.waitForTimeout(60);
+      eq(await p.evaluate(() => [[...outlierOf(charts.resid, [10, 11, 12, 10, 11, 900])], outlierOf({ options: { indexAxis: 'y' } }, [10, 11, 12, 10, 11, 900])]), [[5], null], at + 'a spike along time is marked, a big name among names is not');
       // ---------- the keys, and a refresh ----------
       await p.evaluate(id => document.querySelector(`#rangePicks [data-range="${id}"]`).focus(), 'y' + Y); await p.keyboard.press('Enter'); await p.waitForTimeout(60);
       eq(await p.evaluate(() => [RANGE_PICK, document.activeElement.dataset.range]), ['y' + Y, 'y' + Y], at + 'with the keys, and the place is kept');
