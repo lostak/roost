@@ -3433,6 +3433,11 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:not(:has(.act-w))+.btn:has(.act-w){margin-left:auto}
 }
 /* A form under its answer: folded to one line that says what is in it. */
+.conv-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:12px} .conv-head h3{margin:0;flex:1 1 auto} .conv-h{margin-top:0} .conv-lv{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0} .conv-lv select{max-width:100%}
+#view-convention .grid2{margin-bottom:24px} #view-convention .grid2>.card{margin:0} #convLevelMsg:empty{display:none}
+.conv-step{display:grid;grid-template-columns:1fr auto 48px;gap:0 12px;padding:4px 0;font-size:13.5px} .conv-step>b{text-align:right} .conv-step>div{grid-column:1/-1;margin:3px 0 0} .conv-step.done>b{color:var(--pos)} #convTarget>.hint{margin:0 0 6px}
+#convChecklist{font-size:14px;line-height:1.55} #convChecklist>div{display:grid;grid-template-columns:minmax(18px,auto) minmax(0,1fr);gap:0 8px;padding:5px 0}
+.conv-bar{display:inline-block;vertical-align:middle;width:clamp(40px,9vw,120px);height:8px;margin-right:10px;border-radius:4px;background:var(--surface-3);overflow:hidden} .conv-bar i{display:block;height:100%;border-radius:4px;background:var(--conv-else,#2f7d78)} .conv-bar i.ma{background:#c0872f}
 .fold{margin-bottom:24px}
 #taxFollow:not(:empty){margin:0 0 20px}
 .fold>summary{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;cursor:pointer;list-style:none;min-height:28px}
@@ -3617,6 +3622,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .fu-side .fu-amt{position:absolute;top:10px;right:13px;font-size:16px}
   .fu-side .fu-amt-l{position:absolute;top:31px;right:13px;max-width:40%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
   .fu-item:has(.fu-amt) .fu-top{padding-right:74px} .fu-item:has(.fu-amt-l) .fu-client{padding-right:96px}
+  :root.bl .fu-side :is(.fu-amt,.fu-amt-l){position:static;max-width:none} :root.bl .fu-side.fu-side{flex-wrap:wrap;gap:4px 10px} :root.bl .fu-item:has(.fu-amt) .fu-top,:root.bl .fu-item:has(.fu-amt-l) .fu-client{padding-right:0}
   .fu-side .fu-acts{flex:1 1 100%;justify-content:stretch} .fu-side .fu-acts > :is(.btn,.tc-reach){flex:1 1 auto;justify-content:center} .fu-side .fu-acts .tc-reach .btn{flex:1 1 auto;justify-content:center}
 }
 @media(max-width:640px){.view table.few > tbody > tr:nth-child(n+7):not(.tot){display:none}}
@@ -5132,29 +5138,15 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <h2 class="section">Convention tracker &mdash; ASB 2027 incentive trip</h2>
         <div class="kpis" id="convKpis"></div>
         <div class="grid2">
-          <div class="card chart-card">
-            <h3>Personal production toward qualifying</h3>
-            <p class="hint">Cumulative points from business <b>you personally wrote</b>, against your level's personal-production target (dashed).</p>
-            <div class="chart-wrap"><canvas id="convPersonalChart"></canvas></div>
+          <div class="card">
+            <div class="conv-head"><h3>Where you stand</h3><span class="conv-lv"><label class="lbl-inline" for="convLevel">My contract level</label><select id="convLevel" class="sel"></select></span></div>
+            <span class="hint" id="convLevelMsg"></span>
+            <div id="convTarget"></div>
           </div>
-          <div class="card chart-card">
-            <h3>Combined production toward qualifying</h3>
-            <p class="hint">Your share <b>plus downline</b> production, against your level's combined (downline) target (dashed).</p>
-            <div class="chart-wrap"><canvas id="convDownlineChart"></canvas></div>
+          <div class="card">
+            <h3 class="conv-h">Qualification checklist</h3>
+            <div id="convChecklist"></div>
           </div>
-        </div>
-        <div class="card chart-card">
-          <h3>Points by line of business</h3>
-          <p class="hint">Where your credit comes from &mdash; gold is Medicare Advantage, which can be at most half your total.</p>
-          <div class="chart-wrap"><canvas id="convFamChart"></canvas></div>
-        </div>
-        <div class="card" id="convTripsCard" style="margin-bottom:24px;display:none">
-          <h3 style="margin-top:0">&#9992;&#65038; Trips &amp; incentives earned <span class="hint" style="font-weight:400">&mdash; the reward, not cash income</span></h3>
-          <div id="convTrips"></div>
-        </div>
-        <div class="card" style="margin-bottom:24px">
-          <h3 style="margin-top:0">Qualification checklist</h3>
-          <div id="convChecklist" style="font-size:14px;line-height:1.9"></div>
         </div>
         <div class="card" id="convSimCard" style="margin-bottom:24px">
           <div class="controls" style="margin-bottom:6px">
@@ -5170,18 +5162,33 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <div id="convSimOut" style="margin-bottom:16px"></div>
           <div class="sliders" id="convSimSliders"></div>
         </div>
+        <div class="grid2">
+          <div class="card chart-card">
+            <h3>Personal production toward qualifying</h3>
+            <p class="hint">Cumulative points from business <b>you personally wrote</b>, against your level's personal-production target (dashed).</p>
+            <div class="chart-wrap"><canvas id="convPersonalChart"></canvas></div>
+          </div>
+          <div class="card chart-card">
+            <h3>Combined production toward qualifying</h3>
+            <p class="hint">Your share <b>plus downline</b> production, against your level's combined (downline) target (dashed).</p>
+            <div class="chart-wrap"><canvas id="convDownlineChart"></canvas></div>
+          </div>
+        </div>
         <div class="card chart-card tablecard">
-          <h3>By product family</h3>
+          <h3>Where your points come from</h3>
+          <p class="hint">Gold is Medicare Advantage, which can be at most half of your total.</p>
           <table class="mcards" id="convFamTable"></table>
         </div>
-        <div class="card" style="margin-bottom:24px">
-          <h3 style="margin-top:0">Settings &amp; qualification rules</h3>
+        <div class="card" id="convTripsCard" style="margin-bottom:24px;display:none">
+          <h3 style="margin-top:0">&#9992;&#65038; Trips &amp; incentives earned <span class="hint" style="font-weight:400">&mdash; the reward, not cash income</span></h3>
+          <div id="convTrips"></div>
+        </div>
+        <details class="card fold" id="convRules">
+          <summary><h3>Settings &amp; qualification rules</h3><span class="fold-said" id="convRulesSum"></span><span class="fold-go" aria-hidden="true"></span></summary>
           <div class="controls" style="gap:14px;flex-wrap:wrap;margin-top:6px">
-            <label class="lbl-inline" for="convLevel">My contract level</label>
-            <select id="convLevel" class="sel"></select>
             <label class="lbl-inline" for="convLag">Payment-date offset (days)</label>
             <input id="convLag" type="number" class="sel" style="width:80px" min="0" max="180" onchange="saveConventionLag()">
-            <span class="hint" id="convLevelMsg" style="align-self:center"></span>
+            <span class="hint" id="convLagMsg" style="align-self:center"></span>
           </div>
           <p class="hint" id="convLagNote" style="margin:8px 2px 0"></p>
           <div style="margin-top:16px">
@@ -5194,9 +5201,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             </div>
           </div>
           <p class="hint" style="margin:12px 2px 0">Only <b>your</b> share of each policy counts &mdash; the percentage paid to you (100% minus the other agents' cuts). Anything under a name you check counts toward you.</p>
-          <div id="convTarget" style="margin-top:14px"></div>
           <p class="hint" style="margin:14px 2px 0;line-height:1.7"><b>How qualification works:</b> Runs <b>Feb 1, 2026 &ndash; Jan 31, 2027</b> (Nassau, Bahamas, Jun 10&ndash;14, 2027). Points are earned on new, issued annualized premium: Med Supp 125% (AARP/UHC flat 1,500), Medicare Advantage 2,000/policy, annuities 15% of premium, life &amp; LTC / supplemental health 250%. Part D and under-65 medical don't count. You also need <b>25+ issued applications</b> and at least <b>50% of credit from non-MA</b> lines. Each level qualifies on <b>downline OR personal</b> production. These are Roost's estimates &mdash; ASB's official tally governs.</p>
-        </div>
+        </details>
         <div class="card chart-card tablecard">
           <h3>Qualifying policies</h3>
           <p class="hint">Policies tagged <b style="color:var(--gold)">repl</b> are auto-detected replacements &mdash; the same client already had an earlier policy in that family (e.g. MA plan A &rarr; plan B) &mdash; and are excluded by default. Uncheck one to count it anyway, or check any other policy to exclude it (family member / ineligible). Changes save to your profile.</p>
@@ -10308,13 +10314,13 @@ async function saveConventionLag(){
   const days=Math.max(0,Math.min(180,Math.round(Number($('#convLag').value)||0)));
   const local=kept('Profile'); local.convention_pay_lag_days=days;
   keep('Profile',local);
-  $('#convLevelMsg').textContent='Recalculating…';
+  $('#convLagMsg').textContent='Recalculating…';
   try{
     const r=await fetch('/api/profile',{method:'POST',steady:false,headers:{'Content-Type':'application/json'},body:JSON.stringify({convention_pay_lag_days:days})});
     const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
-    if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_pay_lag_days:days});$('#convLevelMsg').textContent='';await loadData(true);}
-    else $('#convLevelMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';
-  }catch(e){$('#convLevelMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';}
+    if(r.ok&&j&&j.status==='ok'){keptDone('Profile',{convention_pay_lag_days:days});$('#convLagMsg').textContent='';await loadData(true);}
+    else $('#convLagMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';
+  }catch(e){$('#convLagMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';}
 }
 async function saveConventionSelf(){
   const box=$('#convSelfBox');
@@ -10332,7 +10338,7 @@ async function saveConventionSelf(){
   }catch(e){$('#convSelfMsg').textContent='Saved on this device. The points follow as soon as Roost can be reached.';}
 }
 function renderConvention(){
-  ['convPersonal','convDownline','convFam'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});
+  ['convPersonal','convDownline'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});
   const V=DATA.convention; if(!V){return;}
   const num0=n=>Math.round(n).toLocaleString();
   const pPts=V.personal_points!=null?V.personal_points:V.points, dPts=V.downline_points||0;
@@ -10354,13 +10360,17 @@ function renderConvention(){
     ? (V.candidates||[]).map(c=>`<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer">
         <input type="checkbox" value="${c.name.replace(/"/g,'&quot;')}"${selfSet.has(norm(c.name))?' checked':''}> ${c.name} <span class="hint">(${c.note})</span></label>`).join('')
     : '<span class="hint">No LLCs paid solo at 100% were found &mdash; so your production is credited under your own name (the statement holder). Add an LLC below only if you\'re paid through one.</span>';
-  const lt=(V.levels||[]).find(l=>l.level===lv);
+  const lt=(V.levels||[]).find(l=>l.level===lv), lag=Number(lagEl&&lagEl.value)||0;
+  $('#convRulesSum').textContent=[selfNames.length?`Paid under ${selfNames.length===1?titleize(selfNames[0]):selfNames.length+' names'}`:'Paid under your own name',lag?`first payments counted ${lag} day${lag===1?'':'s'} later`:'same dates as the ASB dashboard'].join(' · ');
   const bar=(pct,color)=>`<div style="height:12px;border-radius:8px;background:var(--surface-3);overflow:hidden;margin:5px 0 2px"><div style="height:100%;width:${Math.max(0,Math.min(100,Math.round(pct*100)))}%;background:${color};transition:width .3s"></div></div>`;
   const GREEN='#2e7d5b', GOLD='#c0872f';
   if(!V.levels){
     $('#convTarget').innerHTML='<p class="hint">&#9888;&#65038; Convention level targets aren\'t loaded yet &mdash; <b>reopen Roost</b> to get the latest update, then pick your level here.</p>';
   }else if(!lt){
-    $('#convTarget').innerHTML='<p class="hint">Select your contract level above to see the production you need to qualify. It saves to your profile, so you only set it once.</p>';
+    const steps=[]; (V.levels||[]).forEach(l=>{ if(!l.personal) return; const s=steps.find(x=>x.need===l.personal); if(s) s.of.push(l.level); else steps.push({need:l.personal,of:[l.level]}); });
+    $('#convTarget').innerHTML=`<p class="hint">Pick your contract level. Your own ${num0(pPts)} points against what each level asks for:</p>`
+      +steps.map(s=>`<div class="conv-step${pPts>=s.need?' done':''}"><span>Level${s.of.length>1?'s':''} ${s.of.join(' and ')}</span><span>${num0(s.need)} pts</span><b>${Math.floor(pPts/s.need*100)}%</b>${bar(pPts/s.need,pPts>=s.need?GREEN:COLORS.resid)}</div>`).join('')
+      +'<p class="hint">Level 7 and up qualify on downline production.</p>';
   }else{
     let h='';
     if(lt.personal){
@@ -10413,7 +10423,7 @@ function renderConvention(){
   rows.push(`${dot} E&amp;O coverage in place and under contract at convention`);
   const repl=(V.policies||[]).filter(p=>p.auto_replacement&&p.excluded).length;
   rows.push(`${dot} Replacements and policies on family members don't count &mdash; ${repl?`<b>${repl}</b> ${repl===1?'replacement is':'replacements are'} already left out`:'no replacements were found'}; check <b>Exclude</b> below on any policy on a family member`);
-  $('#convChecklist').innerHTML=rows.map(r=>`<div>${r}</div>`).join('');
+  $('#convChecklist').innerHTML=rows.map(r=>`<div>${r.replace('</span> ','</span><div>')}</div></div>`).join('');
   renderConvSim();
   // trips & incentives earned (imputed 1099 value — carved out of income + chargebacks, shown here)
   (function(){
@@ -10458,14 +10468,10 @@ function renderConvention(){
   }
   charts.convPersonal=convProg('#convPersonalChart',V.personal_series,lt?lt.personal:null,COLORS.resid,'Your production');
   charts.convDownline=convProg('#convDownlineChart',V.combined_series,lt?lt.downline:null,COLORS.nb,'You and your downline');
-  // by family (MA gold, others teal)
-  const bf=V.by_family||[];
-  charts.convFam=new Chart($('#convFamChart'),{type:'bar',data:{labels:bf.map(f=>f.family),
-    datasets:[{label:'Points',data:bf.map(f=>f.points),backgroundColor:bf.map(f=>f.ma?COLORS.resid:COLORS.nb)}]},
-    options:{...baropts(false,true,true),plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>num0(c.parsed.x)+' pts'}}}}});
+  const bf=V.by_family||[], share=f=>V.points?Math.round(f.points/V.points*100):0;
   $('#convFamTable').innerHTML=thead(['Product family','Policies','Points','Share'])
     +'<tbody>'+bf.map(f=>`<tr><td class="mc-head">${f.family}${f.ma?' <span class="hint">(MA)</span>':''}</td><td data-label="Policies">${f.policies}</td>
-      <td class="mc-c" data-label="Points"><b>${num0(f.points)}</b></td><td class="mc-r" data-label="Share">${V.points?Math.round(f.points/V.points*100):0}%</td></tr>`).join('')+'</tbody>';
+      <td class="mc-c" data-label="Points"><b>${num0(f.points)}</b></td><td class="mc-r conv-share" data-label="Share"><span class="conv-bar" aria-hidden="true"><i class="${f.ma?'ma':''}" style="width:${share(f)}%"></i></span>${share(f)}%</td></tr>`).join('')+'</tbody>';
   $('#convPolTable').innerHTML=thead(['Issued','Client','Carrier','Product','Line','Premium','Annualized','Points','Exclude'])
     +'<tbody>'+(V.policies||[]).slice(0,convLimit).map(p=>`<tr${p.excluded?' class="conv-excl"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${titleize(p.client)||'&mdash;'}</td>
       <td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-wide mc-last" data-label="Product">${esc(p.product||'')}</td><td data-label="Line">${esc(p.family)}</td>
@@ -10564,7 +10570,7 @@ function convSimUpdate(){
         <div style="width:${c*100}%;background:${COLORS.resid}"></div><div style="width:${a*100}%;background:${hexA(COLORS.resid,.45)};transition:width .2s"></div></div>
       <div class="hint" style="margin-top:3px">${ptsOk?'This plan clears the points target.':n0(T.target-T.projT)+' points still short.'} Solid = earned so far, light = this plan.</div>`;
   }else{
-    bar=`<p class="hint" style="margin:0">Pick your contract level in <b>Settings</b> below to plan against a points target. With this plan: <b>${n0(T.projP)}</b> personal points.</p>`;
+    bar=`<p class="hint" style="margin:0">Pick your contract level above to plan against a points target. With this plan: <b>${n0(T.projP)}</b> personal points.</p>`;
   }
   const premTot=fams.reduce((s,f)=>s+(f.ma?0:f.prem),0);
   $('#convSimOut').innerHTML=bar+`<div style="display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:12px;font-size:14px">
