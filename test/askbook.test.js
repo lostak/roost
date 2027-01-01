@@ -437,6 +437,11 @@ const means = [];
   for (const q of ['how much did i make this year', 'who left this year', 'how many policies did i write this year', 'chargebacks this year']) eq([q, AJ(q).head], [q, 'Nothing yet'], 'no statement of 2027 yet');
   { const y = AJ('how much will i make this year'); eq([y.value, y.view], [J.projections.residual_annual, 'plan'], 'what 2027 looks like'); ok(/^Residuals in 2027 at today's pace/.test(y.line), y.line); }
   { const v = AJ('how was last quarter'), sum3 = (a, b) => add(J.series.filter(x => x.date >= a && x.date <= b), x => x.net); ok(/in Q4 2026 against Q3 2026$/.test(v.line), v.line); eq([v.a, v.b], [sum3('2026-10-01', '2026-12-31'), sum3('2026-07-01', '2026-09-30')], 'two whole quarters'); }
+  // true-ups
+  const tr = (client, status, more) => ({ client, status, more, carrier: 'Aetna' }), tu = { items: [tr('SAMPLE, ANN', 'late', 362.5), tr('DEMO, BO', 'wait', 173.5), tr('MOCK, CY', 'ask', 347), tr('FAKE, DI', 'in', 0)], totals: {} };
+  const tq = (q, d) => { const r = A.ask(q, { ...BOOK, trueups: d || tu }, { today: T }); return r && [r.head, r.line, (r.rows || []).map(x => x.l + ' ' + x.v).join(', '), r.view]; };
+  for (const q of ['true-ups', 'who owes me a true-up', 'how many true ups are due']) eq(tq(q), ['2 true-ups', 'Still to come: $536.00, 1 of them late', 'Ann Sample $362.50, Bo Demo $173.50, Not known yet 1', 'rates'], q);
+  eq(tq('true ups', { items: [tr('FAKE, DI', 'in', 0)], totals: {} }), ['None', 'Due now', '', 'rates'], 'none'); eq([A.ask('what is a true-up', BOOK, { today: T }).head, A.ask('what is a true-up', BOOK, { today: T }).view], ['True-up', 'rates'], 'the word');
   // Scope of Appointment
   const so = { items: [{ name: 'Pat O\'Neil', client: "O'NEIL, PAT", status: 'soon', through: '2026-03-30', old: false }, { name: 'June March', client: 'MARCH, JUNE', status: 'ok', through: '2026-12-30', old: false }], needs: [{ name: 'Ann New', client: null, date: '2026-03-25' }], totals: { on_file: 2, people: 2, good: 2, soon: 1, out: 0, need: 1 } };
   const sc = q => { const r = A.ask(q, { ...BOOK, soa: so }, { today: T }); return r && [r.head, r.rows.length ? r.rows[0].l : '', r.view]; };

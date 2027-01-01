@@ -257,10 +257,10 @@ const go = (page, js) => page.evaluate(js => { (0, eval)(js); window.scrollTo(0,
     await go(page, "gotoView('clients'); openClient(DATA.clients.list[0].client)");
     await page.evaluate(() => window.scrollTo(0, 200));
     await page.waitForTimeout(400);
-    const c0 = await page.evaluate(d => ({ hash: location.hash, y: (0, eval)(d), text: document.getElementById('view-client').textContent.includes('SECOND REFRESH ZR') }), DOWN);
+    const c0 = await page.evaluate(d => ({ hash: location.hash, y: (0, eval)(d), text: document.getElementById('view-client').textContent.match(/second refresh zr/i) != null }), DOWN);
     page.book = V3;
     k = await pressed(page, 'Control+r');
-    await page.waitForFunction(() => document.getElementById('view-client').textContent.includes('SECOND REFRESH ZR'), null, { timeout: 10000 });
+    await page.waitForFunction(() => document.getElementById('view-client').textContent.match(/second refresh zr/i) != null, null, { timeout: 10000 });
     const c1 = await page.evaluate(d => ({ hash: location.hash, y: (0, eval)(d), view: document.querySelector('.view.active').id, mark: window.__mark }), DOWN);
     ok(k.prevented && !c0.text, 'Ctrl+R is the page\'s');
     eq([c1.view, c1.hash, c1.mark], ['view-client', c0.hash, 'same page'], 'Ctrl+R keeps the client\'s page open (same address, no reload)');

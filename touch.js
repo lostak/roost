@@ -32,7 +32,7 @@
 // so no name sits in the saved state; only a template that differs from the default is kept.
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
 
-const { contacts } = require('./lists.js');
+const { contacts, spanish } = require('./lists.js');
 const DAY = 864e5;
 const AHEAD_DAYS = 90;            // occasions listed this far ahead
 const BEHIND_DAYS = 14;           // a birthday or anniversary missed stays on the list this long (a belated card)
@@ -47,13 +47,16 @@ const MD_RE = /^(\d{2})-(\d{2})$/;
 const PHONE_RE = /^[2-9]\d{2}[2-9]\d{6}$/;   // a US number: area code and exchange never start with 0 or 1
 const KINDS = { birthday: 'Birthday', anniv: 'Years with you', checkin: 'Check-in', other: 'Touch' };
 const OCCASIONS = ['birthday', 'anniv'];
-const VIAS = { card: 'Card', call: 'Call', text: 'Text', email: 'Email', visit: 'Visit', skip: 'Skipped' };
-const DONE = { card: 'Card sent', call: 'Called', text: 'Texted', email: 'Emailed', visit: 'Visited', skip: 'Skipped this year' };
-const TPL_KINDS = ['birthday', 'anniv', 'checkin'];
+const VIAS = { card: 'Card', call: 'Call', text: 'Text', email: 'Email', letter: 'Letter', visit: 'Visit', skip: 'Skipped' };
+const DONE = { card: 'Card sent', call: 'Called', text: 'Texted', email: 'Emailed', letter: 'Letter sent', visit: 'Visited', skip: 'Skipped this year' };
+const TPL_KINDS = ['birthday', 'anniv', 'checkin', 'birthdayEs', 'annivEs', 'checkinEs'];   // Es: for a client labelled Spanish
 const DEFAULT_TPL = {
   birthday: "Happy birthday, {first}! I hope it's a wonderful day and a great year ahead. If anything about your coverage ever comes up, I'm just a call away.",
   anniv: "{first}, it's been {years} since you became my client. Thank you for trusting me with your coverage. If anything has changed, or someone you know needs help with Medicare, I'm always glad to help.",
   checkin: "Hi {first}, it's been a while, so I wanted to check in. How are you doing, and is your plan still working well for you? If anything has changed, I'm here to help.",
+  birthdayEs: '¡Feliz cumpleaños, {first}! Que tenga un día maravilloso y un año excelente. Si alguna vez surge algo con su cobertura, estoy a una llamada de distancia.',
+  annivEs: '{first}, ya hace {years} que usted es mi cliente. Gracias por confiarme su cobertura. Si algo ha cambiado, o si alguien que conoce necesita ayuda con Medicare, siempre es un gusto ayudar.',
+  checkinEs: 'Hola, {first}. Ha pasado un tiempo y quería saber cómo está. ¿Su plan todavía le funciona bien? Si algo ha cambiado, estoy aquí para ayudarle.',
 };
 const LINE_ORDER = ['Medicare Advantage', 'Part D (PDP)', 'Med Supp', 'Dental / Vision', 'Hospital / Supplemental', 'Life / Final Expense', 'Annuity'];
 // an annual review that reached the client counts as a touch; "no answer" doesn't
@@ -113,17 +116,19 @@ function validMD(md) {
 }
 // The day a month-day falls on in a year (Feb 29 on Feb 28 in a year that has none).
 const onYear = (md, y) => (md === '02-29' && !leap(y) ? `${y}-02-28` : `${y}-${md}`);
-const yearsText = n => (n === 1 ? 'a year' : `${n} years`);
-const sinceText = iso => (validDate(iso) ? `${MONTHS_LONG[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : '');
+const MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const dayEs = iso => `${Number(iso.slice(8))} de ${MONTHS_ES[Number(iso.slice(5, 7)) - 1]}`;
+const yearsText = (n, es) => (es ? (n === 1 ? 'un año' : `${n} años`) : n === 1 ? 'a year' : `${n} years`);
+const sinceText = (iso, es) => (validDate(iso) ? es ? `${MONTHS_ES[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}` : `${MONTHS_LONG[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : '');
 // Fill a template for one client. Unknown words in braces are left as they are.
 function fillTemplate(tpl, ctx) {
   ctx = ctx || {};
   return String(tpl || '').replace(/\{(first|name|years|since)\}/g, (m, k) => {
-    if (k === 'first') return ctx.first || ctx.name || 'there';
+    if (k === 'first') return ctx.first || ctx.name || (ctx.es ? '' : 'there');
     if (k === 'name') return ctx.name || ctx.first || '';
-    if (k === 'years') return ctx.years ? yearsText(ctx.years) : 'a while';
-    return ctx.since ? sinceText(ctx.since) : '';
-  }).replace(/ +([,.!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+    if (k === 'years') return ctx.years ? yearsText(ctx.years, ctx.es) : ctx.es ? 'un tiempo' : 'a while';
+    return ctx.since ? sinceText(ctx.since, ctx.es) : '';
+  }).replace(/ +([,.!?])/g, '$1').replace(/,(?=[.!])/g, '').replace(/\s{2,}/g, ' ').trim();
 }
 
 // ---- phone numbers ----
@@ -143,7 +148,8 @@ const smsHref = (p, body) => (PHONE_RE.test(String(p || '')) ? `sms:+1${p}` + (b
 // An email address as typed, or null. One message, written in and with a subject: "mailto:" opens the person's own mail app.
 const normMail = v => { const s = typeof v === 'string' ? v.trim().replace(/^mailto:/i, '') : ''; return s.length <= MAIL_MAX && /^[^\s@<>,;:"()\\]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s) ? s : null; };
 const mailHref = (e, subject, body) => (e ? `mailto:${encodeURIComponent(e).replace(/%40/g, '@')}?subject=${encodeURIComponent(subject || '')}` + (body ? `&body=${encodeURIComponent(body)}` : '') : '');
-const SUBJECT = { birthday: 'Happy birthday!', anniv: 'Thank you', checkin: 'Checking in', window: 'Your Medicare Supplement' };
+const SUBJECT = { birthday: 'Happy birthday!', anniv: 'Thank you', checkin: 'Checking in', window: 'Your Medicare Supplement',
+  birthdayEs: '¡Feliz cumpleaños!', annivEs: 'Gracias', checkinEs: 'Quería saber cómo está', windowEs: 'Su Suplemento de Medicare' };
 // A US mailing address, on one line or several: the street, the city, the state and the ZIP code ("12 Main St, Apt 4, Denver, CO 80202").
 const POSTAL = new Set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA VI WA WV WI WY GU AS MP AA AE AP'.split(' '));
 function normAddr(v) {
@@ -240,6 +246,7 @@ function resolveId(o, msg) {
  *   log        {client | id, kind, via, y?, date?, note?}   a touch: kind birthday | anniv (with y, the occasion's year; a
  *              second mark for the same occasion replaces the first; via skip skips it) | checkin | other; note: what
  *              was said, one short line (NOTE_MAX characters, tidied)
+ *   mailed     {list: [{id, kind, y?}], off?}   a letter sent today to many at once (kinds as for log); off takes today's back
  *   remove     {id, i}                 take one touch off a client's log (by its place in the log)
  *   restore    {id, rec}               Undo: put a client's record back as it was (none removes them)
  *   template   {kind, text}            a message template (empty: back to the default)
@@ -276,6 +283,26 @@ function applyAction(state, o, today) {
       if (hasB) { if (b) r.b = b; else delete r.b; }
       if (hasP) { if (p) r.p = p; else delete r.p; }
       if (kept(r)) { room(id); st.c[id] = r; } else delete st.c[id];
+    }
+    return { state: sanitizeState(st), n };
+  }
+  if (action === 'mailed') {
+    need(Array.isArray(o.list) && o.list.length, 'pick who it went to');
+    need(o.list.length <= BULK_MAX, `at most ${BULK_MAX} at once`);
+    let n = 0;
+    for (const x of o.list) {
+      need(isObj(x), 'pick who it went to');
+      const id = resolveId(x), k = String(x.kind || 'checkin'), occ = OCCASIONS.includes(k), y = occ ? Number(x.y) : 0;
+      need(own(KINDS, k), 'pick what the touch was for');
+      need(!occ || (Number.isInteger(y) && y >= Y - 1 && y <= Y + 1), 'which year’s ' + (k === 'birthday' ? 'birthday' : 'anniversary'));
+      const r = st.c[id] || {}, same = e => e.k === k && e.v === 'letter' && (occ ? e.y === y : e.d === today);
+      let t = r.t || []; const has = t.some(same);
+      if (o.off ? !has : has) continue;
+      if (o.off) t = t.filter(e => !same(e));
+      else { room(id); t = t.filter(e => !(occ && e.k === k && e.y === y)).concat(Object.assign({ d: today, k, v: 'letter' }, occ ? { y } : {})); }
+      if (t.length) r.t = t; else delete r.t;
+      if (kept(r)) st.c[id] = r; else delete st.c[id];
+      n++;
     }
     return { state: sanitizeState(st), n };
   }
@@ -362,7 +389,7 @@ function switchWindow(md, phone, today, lives) {
   }
   return null;
 }
-const windowMsg = (first, w) => `Hi ${first}, ${w.open ? `until ${MONTHS_LONG[Number(w.closes.slice(5, 7)) - 1]} ${Number(w.closes.slice(8))}` : `from ${MONTHS_LONG[Number(w.opens.slice(5, 7)) - 1]} ${Number(w.opens.slice(8))}`} you can change your Medicare Supplement plan${w.own ? ' with your insurance company' : ''} with no health questions. Would you like me to check what that could save you?`;
+const windowMsg = (first, w, es) => es ? `Hola, ${first}. ${w.open ? `Hasta el ${dayEs(w.closes)}` : `A partir del ${dayEs(w.opens)}`} usted puede cambiar su plan Suplementario de Medicare${w.own ? ' con su compañía de seguros' : ''} sin preguntas de salud. ¿Le gustaría que revise cuánto podría ahorrar?` : `Hi ${first}, ${w.open ? `until ${MONTHS_LONG[Number(w.closes.slice(5, 7)) - 1]} ${Number(w.closes.slice(8))}` : `from ${MONTHS_LONG[Number(w.opens.slice(5, 7)) - 1]} ${Number(w.opens.slice(8))}`} you can change your Medicare Supplement plan${w.own ? ' with your insurance company' : ''} with no health questions. Would you like me to check what that could save you?`;
 
 // ---- the book ----
 // In force: not charged back or lost, and paying residual (or written lately and waiting for it), as reviews.js.
@@ -417,10 +444,11 @@ function buildTouch(state, pols, opts) {
     by.set(p.client, c);
   }
   const out = { today, as_of: asOf, kinds: KINDS, vias: VIAS, done_labels: DONE, templates: tpl, default_templates: DEFAULT_TPL,
-    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], windows: [], months: [], totals: null, home: null, reach: {}, goes: {}, mail: {} };
+    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], windows: [], months: [], totals: null, home: null, reach: {}, goes: {}, mail: {}, es: {} };
+  const G = isObj(opts.lists) && isObj(opts.lists.g) ? opts.lists.g : {}, isEs = id => own(G, id) && spanish(G[id]);   // whoever is labelled Spanish is written to in Spanish
   // every client on the statements with a number kept (in force or not: a lapse's save call too), by name, for Call and
   // Text on the other pages (Follow-ups, Annual reviews, Retention, the client page); a plain text there, no message
-  for (const c of by.values()) { const r = st.c[clientId(c.client)]; if (r && r.p) out.reach[c.client] = Object.assign(reach(r.p, ''), r.q ? { alt: other(r) } : {}, r.g ? { goes: r.g } : {}); if (r && r.g) out.goes[c.client] = r.g; if (r && r.e) out.mail[c.client] = r.e; }
+  for (const c of by.values()) { const r = st.c[clientId(c.client)]; if (isEs(clientId(c.client))) out.es[c.client] = true; if (r && r.p) out.reach[c.client] = Object.assign(reach(r.p, ''), r.q ? { alt: other(r) } : {}, r.g ? { goes: r.g } : {}); if (r && r.g) out.goes[c.client] = r.g; if (r && r.e) out.mail[c.client] = r.e; }
   const viaYear = {};
   for (const k of Object.keys(VIAS)) if (k !== 'skip') viaYear[k] = 0;
   let touchesYear = 0;
@@ -447,16 +475,16 @@ function buildTouch(state, pols, opts) {
     const first = rec.g || firstName(c.client), name = plainName(c.client);
     let bNext = null;
     if (rec.b) { bNext = onYear(rec.b, Y); if (bNext < today) bNext = onYear(rec.b, Y + 1); }
-    const C = { id, client: c.client, first, name, lines: LINE_ORDER.filter(f => c.fams.has(f)).concat([...c.fams].filter(f => !LINE_ORDER.includes(f)).sort()),
+    const es = isEs(id), E = es ? 'Es' : '', C = { id, client: c.client, first, name, lines: LINE_ORDER.filter(f => c.fams.has(f)).concat([...c.fams].filter(f => !LINE_ORDER.includes(f)).sort()),
       carriers: [...c.carriers].sort(), policies: c.active, residual_year: round2(c.residual_year), since, years: since ? years : null,
       b: rec.b || null, phone: rec.p || null, phone_fmt: rec.p ? fmtPhone(rec.p) : null, goes: rec.g || null, alt: other(rec), email: rec.e || null, addr: rec.a || null, lives: rec.a ? normAddr(rec.a).st : null, birthday_next: bNext, last_touch: last, last_how: lastHow, last_note: note, quiet, quiet_days: last ? days(last, today) : null,
       touches_year: log.filter(e => e.v !== 'skip' && e.d > yearAgo).length,
       history: log.map((e, i) => ({ i, d: e.d, k: e.k, v: e.v, y: e.y || null, n: e.n || null, label: entryLabel(e) })).reverse(),
-      msg_checkin: fillTemplate(tpl.checkin, { first, name, years: since ? years : 0, since }) };
-    const rc = reach(rec.p, C.msg_checkin); C.tel = rc ? rc.tel : null; C.sms = rc ? rc.sms : null; C.mail = mailHref(rec.e, SUBJECT.checkin, C.msg_checkin) || null;
+      msg_checkin: fillTemplate(tpl['checkin' + E], { first, name, years: since ? years : 0, since, es }) }; if (es) C.es = true;
+    const rc = reach(rec.p, C.msg_checkin); C.tel = rc ? rc.tel : null; C.sms = rc ? rc.sms : null; C.mail = mailHref(rec.e, SUBJECT['checkin' + E], C.msg_checkin) || null;
     out.clients.push(C);
     const w = c.fams.has('Med Supp') ? switchWindow(rec.b, rec.p, today, C.lives) : null;
-    if (w && w.in <= SOON_DAYS) { const msg = windowMsg(first, w), r = reach(rec.p, msg); out.windows.push(Object.assign({ cid: id, client: c.client, first, name, residual_year: C.residual_year, msg, phone_fmt: r ? r.phone_fmt : null, tel: r ? r.tel : null, sms: r ? r.sms : null, mail: mailHref(rec.e, SUBJECT.window, msg) || null, last_touch: last, last_how: lastHow }, w)); }
+    if (w && w.in <= SOON_DAYS) { const msg = windowMsg(first, w, es), r = reach(rec.p, msg); out.windows.push(Object.assign({ cid: id, client: c.client, first, name, residual_year: C.residual_year, msg, phone_fmt: r ? r.phone_fmt : null, tel: r ? r.tel : null, sms: r ? r.sms : null, mail: mailHref(rec.e, SUBJECT['window' + E], msg) || null, last_touch: last, last_how: lastHow }, w)); }
     // this client's birthday and anniversary, from BEHIND_DAYS ago to AHEAD_DAYS ahead
     const occ = [];
     if (rec.b) for (let y = Y - 1; y <= Y + 1; y++) { const d = onYear(rec.b, y); if (d >= from && d <= to) occ.push({ kind: 'birthday', d, y }); }
@@ -467,10 +495,10 @@ function buildTouch(state, pols, opts) {
     for (const o of occ) {
       const mark = log.filter(e => e.k === o.kind && e.y === o.y).pop() || null;
       const status = !mark ? 'open' : mark.v === 'skip' ? 'skipped' : 'done';
-      const ctx = { first, name, years: o.n || (since ? years : 0), since }, msg = fillTemplate(tpl[o.kind], ctx), rc = reach(rec.p, msg);
+      const ctx = { first, name, years: o.n || (since ? years : 0), since, es }, msg = fillTemplate(tpl[o.kind + E], ctx), rc = reach(rec.p, msg);
       out.upcoming.push({ id: hash12(`${o.kind}|${id}|${o.y}`), kind: o.kind, cid: id, client: c.client, first, name, date: o.d, y: o.y, in: days(today, o.d),
         years: o.n || null, since, lines: C.lines, status, done: mark ? { d: mark.d, v: mark.v, label: DONE[mark.v] } : null,
-        missed: status === 'open' && o.d < today, msg, phone: rc ? rc.phone : null, phone_fmt: rc ? rc.phone_fmt : null, tel: rc ? rc.tel : null, sms: rc ? rc.sms : null, mail: mailHref(rec.e, SUBJECT[o.kind], msg) || null });
+        missed: status === 'open' && o.d < today, msg, phone: rc ? rc.phone : null, phone_fmt: rc ? rc.phone_fmt : null, tel: rc ? rc.tel : null, sms: rc ? rc.sms : null, mail: mailHref(rec.e, SUBJECT[o.kind + E], msg) || null });
     }
   }
   out.clients.sort((a, b) => (a.client < b.client ? -1 : a.client > b.client ? 1 : 0));
@@ -529,6 +557,6 @@ function touchHome(D) {
     pct: T.reached_pct, rows, more: Math.max(0, open.length - rows.length) };
 }
 
-module.exports = { buildTouch, touchHome, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
+module.exports = { buildTouch, touchHome, annualResidual, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, dayEs, validMD, onYear,
   normPhone, fmtPhone, telHref, smsHref, switchWindow, WINDOWS, SOON_DAYS,
   KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, NOTE_MAX, GOES_MAX, WHOSE_MAX, MAIL_MAX, ADDR_MAX, normMail, normAddr, mailHref, entryLabel, shortY };

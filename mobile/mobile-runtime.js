@@ -288,6 +288,15 @@
       if (why !== 'ok') return { _status: 404, status: 'error', message: why === 'away' ? 'The photo is on the desktop, which doesn’t answer right now.' : 'The photo isn’t on this phone or the desktop.' };
       return { _bytes: Uint8Array.from(atob(box.load(id)), function (c) { return c.charCodeAt(0); }), _type: 'image/jpeg' };
     },
+    '/api/trueups': function (init) {
+      var o = body(init);
+      return saveCfg(function (cfg) {
+        var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+        var r = core.trueups.applyAction(profile.trueups, o);
+        if (core.trueups.isEmptyState(r.state)) delete profile.trueups; else profile.trueups = r.state;
+        cfg.profile = profile; return { status: 'ok', was: r.was };
+      });
+    },
     '/api/soa': function (init) {
       var o = body(init);
       return saveCfg(function (cfg) {

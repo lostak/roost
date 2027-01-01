@@ -50,6 +50,7 @@ const reviews = require('./reviews.js');
 const prospects = require('./prospects.js');
 const todos = require('./todos.js');
 const soa = require('./soa.js');
+const trueups = require('./trueups.js');
 const costs = require('./costs.js');
 const aside = require('./aside.js');
 const bringback = require('./bringback.js');
@@ -1217,6 +1218,28 @@ function handleSoa(req, res) {
   });
 }
 
+// True-ups: whose first Medicare Advantage plan it was, or a carrier whose other half the agency keeps, applied and tidied by
+// trueups.js and kept in the profile (each policy by a coded key).
+function handleTrueups(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e5) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+      const cfg = loadConfig();
+      const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
+      const { state, was } = trueups.applyAction(profile.trueups, o);
+      if (trueups.isEmptyState(state)) delete profile.trueups; else profile.trueups = state;
+      cfg.profile = profile;
+      saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', was });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
 // New clients: one check-in call logged, a start day or phone number set, or Undo, applied and tidied by newclients.js and
 // kept in the profile (each person by a coded id, never their name).
 function handleNewClients(req, res) {
@@ -1619,6 +1642,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/costs' && req.method === 'POST') {
       return handleCosts(req, res);
+    }
+    if (url === '/api/trueups' && req.method === 'POST') {
+      return handleTrueups(req, res);
     }
     if (url === '/api/soa' && req.method === 'POST') {
       return handleSoa(req, res);

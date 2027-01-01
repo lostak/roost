@@ -200,9 +200,19 @@ your machine.
   has to answer, and moving it to another time asks again. The reminder comes an hour before. Once its time has come
   it asks *How did it go?*: a no-show brings the text for a new time, and puts a prospect back on the call list, and
   one that was kept offers to log the drive there, with the miles it was the last time. The
-  card on the Agenda says how many were kept in the last 90 days. A prospect's next step is their appointment, so
+  card on the Agenda says how many were kept in the last 90 days. Each has a **meeting sheet**: one page to print or read on the phone, with what they have, the Scope of Appointment, open to-dos, what to ask, which details are missing and lines to write on, and nothing about pay (any client has one on their page). **To my calendar** saves one or all of them as a calendar file (`test/meetsheet.test.js`). A prospect's next step is their appointment, so
   nobody is told to call them before it. Nothing is sent by the app itself. `test/appts.test.js`; the same in Roost
   and HiStak.
+- **A page to give a client** — *On paper* on their page: what they have, when to call you first, the dates that matter and
+  how to stay safe, in large letters, in English or Spanish (a label that says Spanish picks it). For one, or for a whole
+  list from its letters. No pay, no numbers, and nothing about January to March (`test/coverage.test.js`).
+- **Clients who prefer Spanish**: with a label that says Spanish, the ready-made texts, emails, letters and appointment
+  messages are written to them in Spanish. Each can be reworded in both languages (Keep in touch, a call list, a letter,
+  an appointment).
+- **A handover file** — on Book value, *If you couldn't work*: what the book pays a month, whom to call, the first week's
+  steps, each carrier with what its contract says about the pay, licenses, what's promised in the next 30 days and the
+  clients, printed for your family or the agent who would step in. Most of it comes from the statements; the rest you type
+  once. It asks where the passwords are, never for them (`ready.js`, `test/handover.test.js`).
 - **Offer times in one text** — in an appointment's box when there is no time yet, and after a no-show: three free hours of
   your week (*My hours*, Monday to Friday 9 to 5 until changed), an hour and a half clear of your appointments, never on
   a holiday, never one you offered someone else. **Another** swaps one for the next free hour. Sent, it waits on
@@ -422,6 +432,14 @@ your machine.
   From July it says what January's raise should add to your renewals; from mid February, which carriers still pay last
   year's amount, and Home says so too. January payments are left out of that check, as they're usually for December.
   Add a year to `CMS_MAX` in `cmsmax.js` when CMS publishes it (May to July). The same file in Roost and HiStak.
+- **True-ups: the other half of a first plan** — carriers pay a new Medicare Advantage member at the renewal amount first,
+  about half, and the rest once CMS's report says it was their first plan: in January for plans that start January 1, within
+  about two months for the others. Pay rates lists every new plan paid at half and asks the one thing a statement doesn't
+  say (their first one, had Part D, or had one before), works out what is still due, and says when it is late, with the
+  dispute filled in. Earlier plans on your own statements answer it by themselves, and a carrier whose other half your
+  agency keeps can be left out. Home says so too, and the search answers "who owes me a true-up". `trueups.js` and
+  `test/trueups.test.js` are the same in Roost and HiStak. Every fall, check `BY_MONTH` there: the carriers that pay a first
+  plan by the month instead of the whole year (Humana, since April 2026).
 - **Carrier scorecard: which carriers are good to you** — under Book, each carrier you write with marked out of 100 on
   what happens after the sale, from your own statements: **Clients stay** (the share of its policies still paying
   residual; a client who moved to a new plan isn't lost), **Advances kept** (the share of the advances paid at least
@@ -527,6 +545,15 @@ your machine.
   with the same message and a subject written in, and **Labels** prints the addresses of the list on screen on Avery 5160 (30 to a
   sheet). A contacts file (Google, iPhone, Outlook, a CRM's CSV) fills in emails and addresses along with birthdays and numbers; an
   address also says which state somebody lives in, for the Med Supp windows and *Can they change plans?*
+  **Letters** prints real ones, a page each, for the list on screen, a call list, everyone who left a Medicare plan and may not be
+  called (Retention), or one client: seven to start from, yours to reword, your name and address on top (*My card*), and the
+  address where a #10 window envelope shows it once the page is folded in thirds. Somebody who changed plans at AEP gets none
+  until April 1. *Mark as mailed* logs it on each (on a call list they come back ten days later), with Undo. `test/letters.test.js`.
+  **Addresses at work**: an appointment at somebody's home fills in where they live, with the way there; it and the client's page
+  say how many clients are nearby (same ZIP code, then same town, the longest not in touch first), to call, write to or make a
+  list of. A call list can be by town, and Search finds *Boulder*, *80301* or *12 Oak St*. A new ZIP code asks whether they moved:
+  until when they can change plans, the plan-change page filled in, or a to-do. All worked out here, no map service.
+  `test/near.test.js`.
   The three messages (birthday, anniversary, check-in) are yours to word,
   with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
   Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists

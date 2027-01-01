@@ -43,7 +43,7 @@ eq(C.vcard({ name: 'Cher;Demo\nTEL:1' }).split('\r\n').length, 5, 'a name can ad
   const view = () => T.buildTodos(s, [], { today: D, people: { q1: { name: 'Carl Sample', phone: '3035550150' } } });
   eq([view().me, view().items[0].appt.text], [null, 'Hi Carl, this is to confirm our appointment on Wednesday, Jun 24 at 2:00 PM at your home. Does that still work for you?'], 'no card: as before');
   me({ name: ' Pat  Example ', org: 'Example Insurance', phone: '+1 (303) 555-0142', email: 'pat@example.com', web: 'example.com' });
-  eq(s.me, { n: 'Pat Example', o: 'Example Insurance', p: '3035550142', e: 'pat@example.com', w: 'example.com' }, 'kept, tidied'); eq(view().me, { name: 'Pat Example', org: 'Example Insurance', phone: '3035550142', email: 'pat@example.com', web: 'example.com' }, 'and shown');
+  eq(s.me, { n: 'Pat Example', o: 'Example Insurance', p: '3035550142', e: 'pat@example.com', w: 'example.com' }, 'kept, tidied'); eq(view().me, { name: 'Pat Example', org: 'Example Insurance', phone: '3035550142', email: 'pat@example.com', web: 'example.com', addr: '' }, 'and shown');
   const W = view().words, A = view().items[0].appt;
   eq([A.text, A.missed], ['Hi Carl, it’s Pat Example. This is to confirm our appointment on Wednesday, Jun 24 at 2:00 PM at your home. Does that still work for you?', 'Hi Carl, it’s Pat Example. Sorry we missed each other on Wednesday, Jun 24 at 2:00 PM. When would be a better time for you?'], 'the texts say who they are from');
   eq(T.apptText('offer', { first: 'Carl', times: ['2026-06-23T10:00'], me: 'Pat Example' }, W.offer, D), 'Hi Carl, it’s Pat Example. Would one of these times work for you: tomorrow at 10:00 AM? If not, tell me what does.', 'so does the one that offers times');

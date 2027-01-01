@@ -17,6 +17,13 @@ test('a screen Android closed and builds again opens on the page it showed, and 
   assert.match(save, /at\.startsWith\("\$origin\/assets\/www\/index\.html#\/"\)/); assert.match(save, /at\.substring\(at\.indexOf\('#'\)\)/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8'), /loadData\(\)\.then\(\(\)=>\{applyRoute\(\);/, 'and the page goes there once its data is in');
 });
+test('Roost goes on when Android takes the page away, in its own window and in the one for a report', () => {
+  const k = fs.readFileSync(path.join(MAIN, 'java', 'com', 'lostak', 'roost', 'MainActivity.kt'), 'utf8');
+  const clients = k.split('object : WebViewClient()').slice(1); assert.ok(clients.length >= 2);
+  for (const c of clients) assert.match(c.slice(0, 900), /override fun onRenderProcessGone\(/, 'without an answer in every window Android closes the whole app');
+  assert.match(k, /private fun js\(code: String\) = runOnUiThread \{ if \(!isDestroyed && !gone\)/); assert.match(k, /if \(isDestroyed \|\| gone\) otherwise\(\)/, 'a reminder still comes, as a notification');
+  assert.match(k, /if \(shot != null && \(gone \|\| fileCallback == null\)\)/, 'a photo taken meanwhile is kept'); assert.match(k, /out\.putString\(WANTED, wanted\)/);
+});
 test('the home screen widget: only what a home screen can draw, readable in light and dark', () => {
   const read = (...f) => fs.readFileSync(path.join(MAIN, 'res', ...f), 'utf8');
   for (const f of ['widget_day.xml', 'widget_row.xml', 'widget_preview.xml']) {

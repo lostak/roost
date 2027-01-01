@@ -99,11 +99,11 @@ ok(kept > 3000 && clash > 60, `the random days had something in them: ${kept} en
 // A phone older than the desktop would drop a field it doesn't know, and that would look like "removed on the phone".
 // So when what a section keeps changes, SETTINGS_V goes up (then put the new mark here).
 {
-  const files = ['followups', 'seasons', 'referrals', 'disputes', 'ready', 't65', 'reviews', 'prospects', 'todos', 'soa', 'newclients', 'lists', 'lapses', 'touch', 'apps', 'plan', 'costs'];
+  const files = ['followups', 'seasons', 'referrals', 'disputes', 'ready', 't65', 'reviews', 'prospects', 'todos', 'soa', 'newclients', 'lists', 'lapses', 'touch', 'apps', 'plan', 'costs', 'trueups'];
   const mark = files.map(f => { const s = fs.readFileSync(path.join(__dirname, '..', f + '.js'), 'utf8').replace(/\r\n/g, '\n');
     return [...s.matchAll(/^( *)function sanitize\w+\([\s\S]*?\n\1\}/gm)].map(m => m[0].replace(/\s*\/\/.*$/gm, '')).join('\n'); });
   mark.forEach((m, i) => ok(m.length > 100 || files[i] === 'seasons', files[i] + ': found what it keeps'));
   const now = crypto.createHash('sha256').update(mark.join('\n')).digest('hex').slice(0, 16);
-  eq([M.SETTINGS_V, now], [11, 'b6698d571c770536'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
+  eq([M.SETTINGS_V, now], [14, '2a657278a73040a2'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
 }
 console.log(`settingsmerge: ${n} checks passed (${days} random days, ${kept} entries, ${clash} clashes)`);

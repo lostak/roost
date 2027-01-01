@@ -13,7 +13,7 @@
   const HEAD = 'X-Save-Id';
   // Everything a page saves with a JSON body (a receipt's photo is one too). Not: signing in, passwords, uploads, questions to the AI; nor goals,
   // expenses and what else has its own copy on the device until it's saved ("kept until saved"; steady:false).
-  const SAVES = ['apps', 'carrier-map', 'costs', 'dismiss-gap', 'set-aside', 'disputes', 'downline-hierarchy', 'downline-overrides', 'followups', 'form1099', 'lapses', 'lists',
+  const SAVES = ['apps', 'carrier-map', 'costs', 'dismiss-gap', 'set-aside', 'trueups', 'disputes', 'downline-hierarchy', 'downline-overrides', 'followups', 'form1099', 'lapses', 'lists',
     'newclients', 'onboarding', 'plan', 'profile', 'prospects', 'ready', 'receipt', 'referrals', 'reviews', 'season-target', 'soa', 't65', 'tax-paid', 'todos', 'touch'].map(k => '/api/' + k);
 
   if (typeof module !== 'undefined' && module.exports) {

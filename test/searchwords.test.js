@@ -69,7 +69,8 @@ const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'a
       const box = await p.evaluate(() => { const r = document.querySelector('#palettePop').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom].map(Math.round); }); ok(box.every(v => v >= 0), `${width}: and fit the screen ${box}`);
       await p.keyboard.press('Escape'); await p.evaluate(() => document.querySelector('#palettePop').classList.remove('open'));
       await pick('pin a page', 'Choose your pages'); ok(await p.waitForFunction(() => { const b = document.querySelector('[data-npa="edit"][aria-pressed="true"]'), r = b && b.getBoundingClientRect(); return b && r.width && r.left >= 0 && r.top >= 0 && r.bottom <= innerHeight; }, null, { timeout: 60000 }).then(() => true, () => false), `${width}: the menu opens to choose your pages`);
-      await p.evaluate(() => { document.querySelector('[data-npa="edit"]').click(); document.body.classList.remove('nav-open'); });
+      // closing the menu steps back in the history: on a busy computer that is reported late, and would close the next Search
+      await p.evaluate(() => new Promise(r => { addEventListener('popstate', () => setTimeout(r, 50), { once: true }); setTimeout(r, 3000); document.querySelector('[data-npa="edit"]').click(); document.body.classList.remove('nav-open'); }));
       await pick('mileage', 'Expenses'); await p.waitForFunction(() => document.querySelector('.view.active').id === 'view-expenses'); n++;
       await pick('report a bug', 'Send feedback'); ok(await seen('#contactModal.open'), `${width}: feedback opens`);
       await p.reload(); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);

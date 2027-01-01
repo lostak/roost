@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
 const read = f => fs.existsSync(path.join(ROOT, f)) ? fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n') : '';
 const src = read('app.js') || read('index.html'), block = /\/\/ =+ RETENTION TABLES =+[\s\S]*?\/\/ =+ RETENTION TABLES end =+/.exec(src); ok(block, 'the block is on the page');
-const T = new Function('esc', 'fmt', 'fmt0', 'fmtDate', 'cls', 'annCli', 'document', block[0] + '\nreturn { rtDay, rtRisk, rtHold, rtLost };')(s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), v => '$' + v.toFixed(2), v => '$' + Math.round(v), d => d || '', v => v < 0 ? 'neg' : 'pos', c => `[${c}]`, { addEventListener() {} });
+const T = new Function('esc', 'fmt', 'fmt0', 'fmtDate', 'cls', 'annCli', 'document', 'prodWords', block[0] + '\nreturn { rtDay, rtRisk, rtHold, rtLost };')(s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), v => '$' + v.toFixed(2), v => '$' + Math.round(v), d => d || '', v => v < 0 ? 'neg' : 'pos', c => `[${c}]`, { addEventListener() {} }, s => s || '');
 const cells = html => [...html.matchAll(/<tr(?! class="emptyrow")[^>]*>([\s\S]*?)<\/tr>/g)].slice(1).map(r => [...r[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(c => c[1].replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '|').replace(/(\|\s*)+/g, '|').replace(/^\||\|$/g, '').trim()));
 // ---- 90 days from the day it was paid ----
 eq([T.rtDay('2026-12-16', 90), T.rtDay('2026-11-04', 90), T.rtDay('2027-12-02', 90)], ['2027-03-16', '2027-02-02', '2028-03-01'], 'over the year, and a leap day');

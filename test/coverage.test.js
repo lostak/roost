@@ -1,0 +1,43 @@
+'use strict';
+// A page to give a client: what they have, when to call, the dates that matter, in large letters, in English or Spanish. What
+// is not on it matters as much: no pay, no policy number (a carrier may use the Medicare number for one), nothing about January
+// to March's one more change, which an agent may not bring up. The same file in Roost and HiStak. Run: node test/coverage.test.js
+const assert = require('assert'), path = require('path');
+const ROOT = path.join(__dirname, '..'), M = f => require(path.join(ROOT, f)), O = M('todos.js'), T = M('touch.js'), L = M('lists.js'), S = M('samplebook.js'), { buildSummary } = M('aggregate.js');
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+const DAY = '2027-01-01', recs = S.movedTo(DAY);
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch { console.log('coverage: no browser here'); process.exit(0); }
+  const H = require('./fixtures/realapp.js'); await H.start(); const b = await chromium.launch(), errs = [];
+  for (const width of [1280, 390]) {
+    const phone = width < 600, w = `${width}px: `, ctx = await b.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, timezoneId: 'America/Denver', serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addCookies(H.cookieFor()); const p = await ctx.newPage();
+    p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); window.print = () => { window.__printed = (window.__printed || 0) + 1; }; }); await p.clock.setFixedTime(new Date('2027-01-01T18:00:00Z'));
+    const cfg = S.sampleConfig(); cfg.profile = cfg.profile || {}; const set = (k, m, o) => { const z = m.applyAction(cfg[k] || cfg.profile[k], o, DAY); cfg[k] = cfg.profile[k] = z.state; return z; }, id = T.clientId('DEMO, DAVID'), es = T.clientId('SAMPLE, NOAH');
+    set('todos', O, { action: 'add', text: 'Appointment with {c}', date: '2027-01-05', time: '14:00', cid: id, how: 'home' });
+    await p.route('**/api/data*', x => x.fulfill({ contentType: 'application/json', body: JSON.stringify(buildSummary(recs, cfg)) })); await p.route('**/api/todos', x => { const z = set('todos', O, x.request().postDataJSON()); x.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok', id: z.id }) }); });
+    await p.goto(H.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count); const txt = s => p.locator(s).first().innerText().then(s => s.replace(/\u00a0/g, ' ')), D = buildSummary(recs, cfg), c = D.clients.list.find(x => x.client === 'DEMO, DAVID');
+
+    // one client, from their page; the button for paper holds three things
+    await p.evaluate(() => openClient('DEMO, DAVID')); await p.click('#cliReach [data-pp="open"]'); eq(await p.locator('#ppBg .pp-list button').count(), 3, w + 'a letter, a sheet for the agent, a page for them'); await p.click('#ppBg [data-pp="them"]'); let s = await txt('#cvPaper');
+    ok(/^Your coverage\s+David Demo · Jan 1, 2027/.test(s) && /UnitedHealthcare: Medicare Advantage plan/.test(s) && /Jan 5, 2027, 2:00 PM: we meet\./.test(s) && /October 15 to December 7/.test(s) && /1-800-633-4227/.test(s), w + s);
+    ok(!/Mutual of Omaha|Wellcare|Supplement/.test(s), w + 'the Supplement and the drug plan they had before the Medicare Advantage plan are not on it'); eq(await p.evaluate(() => [...document.querySelectorAll('#cvBg [data-pol]')].map(e => e.checked)), [true, false, false], w + 'and can be ticked');
+    ok(!/\$|residual|commission|advance\b/i.test(s) && !c.detail.some(x => s.includes(x.policy)) && !/January 1|March 31|one more change/i.test(s), w + 'no pay, no numbers, nothing about the open enrollment an agent may not bring up');
+    await p.click('#cvBg [data-pol="D1075"]'); s = await txt('#cvPaper'); ok(/Mutual of Omaha: Medicare Supplement/.test(s) && /price goes up, call me/.test(s), w + 'ticked: on it, with what goes with it'); await p.click('#cvBg [data-pol="D1075"]');
+    await p.click('#cvBg [data-k="es"]'); s = await txt('#cvPaper'); ok(/^Su cobertura\s+David Demo · 1 de enero de 2027/.test(s) && /UnitedHealthcare: Plan Medicare Advantage/.test(s) && /5 de enero de 2027, 2:00 PM: nos reunimos\./.test(s) && /15 de octubre al 7 de diciembre/.test(s) && !/Your|Call|Medicare itself/.test(s), w + 'all of it in Spanish'); eq(await p.evaluate(() => document.querySelector('.cv-page').lang), 'es');
+    // the agent's name, put in here
+    await p.click('#cvBg [data-cv="me"]'); await p.fill('#mc-name', 'Alex Agent'); await p.fill('#mc-phone', '3035550177'); await p.click('#mcForm .td-save'); await p.waitForFunction(() => /Alex Agent, \(303\) 555-0177/.test(document.querySelector('#cvPaper').innerText)); eq(await p.locator('#cvBg [data-cv="me"]').count(), 0, w + 'the name and number on it');
+    await p.click('#cvBg [data-cv="print"]'); await p.waitForFunction(() => window.__printed === 1); await p.emulateMedia({ media: 'print' }); eq(await p.evaluate(() => [[...document.body.children].filter(e => e.id !== 'cvSheet' && getComputedStyle(e).display !== 'none' && e.offsetHeight).length, document.querySelectorAll('#cvSheet .cv-page').length]), [0, 1], w + 'only the page prints');
+    const pt = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('#cvSheet li')).fontSize) * 0.75); ok(pt >= 14, w + 'large letters: ' + pt + ' points'); if (!phone) eq(((await p.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g) || []).length, 1, 'one sheet'); await p.evaluate(() => dispatchEvent(new Event('afterprint'))); await p.emulateMedia({ media: null });
+    await p.keyboard.press('Escape'); eq(await p.evaluate(() => [!!document.getElementById('cvBg'), (document.activeElement.dataset || {}).pp, document.getElementById('cvSheet').innerHTML]), [false, 'open', ''], w + 'closed, back at the button');
+
+    // everybody: one page each, whoever has the label in Spanish, every page whole
+    const l = set('lists', L, { action: 'labels', c: es, g: ['Spanish'] }); ok(l.state, 'labelled'); await p.evaluate(() => loadData()); await p.waitForFunction(i => { const q = lsPerson(i); return q && (q.g || []).includes('Spanish'); }, es);
+    const spanish = buildSummary(recs, cfg).lists.people.filter(x => x.on && x.g.some(g => g.startsWith('Spanish'))).length; const all = await p.evaluate(() => { const P = lsData().people; cvOpen(P.map(x => x.id)); const box = document.getElementById('cvPaper'), out = { bad: [], n: cvWho().length, on: P.filter(x => x.on).length, es: 0, t: document.getElementById('cvBg').innerText, two: [] };
+      for (const q of cvWho()) { const t = cvLang(q); if (t === 'es') out.es++; const have = cvHave(q).filter(h => h.on).map(h => h.x.family); if (have.includes('Medicare Advantage') && (have.includes('Med Supp') || have.includes('Part D (PDP)'))) out.two.push(q.name); for (const lang of ['en', 'es']) { CV.lang = lang; box.innerHTML = cvPage(q); const g = box.firstChild, end = g.lastElementChild.getBoundingClientRect().bottom, r = g.getBoundingClientRect(); if (end > r.bottom - r.height * 0.015) out.bad.push(`${q.name} ${lang}`); } CV.lang = null; } return out; });
+    eq([all.bad, all.two, all.n, all.es], [[], [], all.on, spanish], w + 'every page fits in both languages; nobody has Medicare Advantage beside a Supplement or Part D'); ok(spanish > 0 && all.t.includes(`${spanish} of them ${spanish === 1 ? 'has' : 'have'} a label that says Spanish.`) && new RegExp(`1 of ${all.n}`).test(all.t), w + 'and says so');
+    await p.evaluate(() => cvDraw()); await p.click('#cvBg [data-cv="prev"]'); ok((await txt('#cvBg .lt-nav')).includes(`${all.n} of ${all.n}`), w + 'around to the last'); eq(await p.evaluate(() => { const c = document.querySelector('#cvBg .td-card'); return [c.scrollWidth <= c.clientWidth, document.documentElement.scrollWidth <= innerWidth]; }), [true, true], w + 'nothing sticks out'); await p.keyboard.press('Escape');
+    // from a list's letters
+    await p.evaluate(ids => ltOpen({ to: ids.map(cid => ({ cid })) }), [id, es]); await p.click('#ltBg [data-cv="list"]'); ok(/A page for each of them/.test(await txt('#cvTitle')) && !await p.locator('#ltBg').count() && /Print 2 pages/.test(await txt('#cvBg [data-cv="print"]')), w + 'from a list'); await p.keyboard.press('Escape'); await ctx.close();
+  }
+  eq(errs, []); await b.close(); console.log(`coverage: ${n} checks passed`); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

@@ -6,6 +6,7 @@ const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
+const { buildTrueups, withoutHalves } = require('./trueups.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch } = require('./cbwatch.js');
 const { buildPayCalendar, nextStatementDates } = require('./paycal.js');
@@ -23,7 +24,7 @@ const { buildCosts, together } = require('./costs.js');
 const { buildNewClients } = require('./newclients.js');
 const { buildLists } = require('./lists.js');
 const { buildLapses, leftRule, policyId: lapseId } = require('./lapses.js');
-const { buildTouch, clientId: touchId, plainName, firstName } = require('./touch.js');
+const { buildTouch, clientId: touchId, plainName, firstName, annualResidual } = require('./touch.js');
 const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
 const { buildPlan } = require('./plan.js');
@@ -2718,7 +2719,7 @@ function buildSummary(allRecords, config) {
   summary.scorecard = buildScorecard(pols, latestDate, { check: carrierCheck, paycal: summary.paycal, cbwatch: summary.cbwatch, disputes, earlier: earlierPaid });
   // Ready to sell (ready.js): the plan year's AHIP and carrier certifications (the carriers from the book's Medicare
   // Advantage and Part D), state licenses and E&O, from the list the agent keeps.
-  summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today });
+  summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today, monthly: value.monthly_residual, annual: annualResidual });
   // Turning 65 (t65.js): the people about to come onto Medicare the agent keeps, each one's enrollment windows and
   // where they are now, linked to the client they came through.
   summary.t65 = buildT65((config.profile || {}).t65, pols, { today: config.today });
@@ -2758,6 +2759,11 @@ function buildSummary(allRecords, config) {
   // commission on the statements (by the client's coded id, or a new client's name), what's waiting, what wasn't paid
   // when due or was paid short, and expected against paid by month and carrier.
   summary.apps = buildApps((config.profile || {}).apps, pols, { today: config.today, asOf: latestDate });
+  // True-ups (trueups.js, the same file as HiStak's): new Medicare Advantage plans paid at half the first-year amount, whose
+  // first plan it was (the agent's answer), and whether the other half came.
+  const begun = {}; for (const i of summary.apps.items) if (i.policy && i.effective_typed) begun[i.policy] = i.effective;
+  summary.trueups = buildTrueups((config.profile || {}).trueups, records, pols, { asOf: latestDate, cms: summary.rates.cms, starts: begun });
+  summary.rates = withoutHalves(summary.rates, summary.trueups);
   // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
   // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
   // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was
@@ -2769,7 +2775,7 @@ function buildSummary(allRecords, config) {
   const today = config.today || localToday();
   // An appointment can be with a prospect or someone turning 65 too: their names and numbers, by their own ids.
   const people = {}; for (const p of [...summary.prospects.people, ...summary.t65.people]) people[p.id] = { name: p.name, phone: p.phone || '' };
-  summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today, people });
+  summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today, people, goes: summary.touch.goes, es: summary.touch.es });
   // Drives and costs (costs.js, the same file as HiStak's): the log of what the work costs, with each year's miles, their
   // worth at the IRS rate of their day, and what of it is deductible. A year with a log can be picked on Expenses.
   summary.costs = buildCosts((config.profile || {}).costs, new Set(pols.map(p => p.client)), { today });

@@ -50,6 +50,8 @@ const front = () => (sh('dumpsys activity activities').match(/(?:topResumedActiv
 const nodes = () => { let x = ''; try { x = adb('exec-out', 'uiautomator', 'dump', '/dev/tty'); } catch (e) {}
   return [...x.matchAll(/<node [^>]*>/g)].map(([t]) => { const g = k => (t.match(new RegExp(k + '="([^"]*)"')) || [])[1] || ''; const b = g('bounds').match(/\d+/g).map(Number);
     return { text: g('text') || g('content-desc'), x: (b[0] + b[2]) >> 1, y: (b[1] + b[3]) >> 1 }; }); };
+// what Android does to an app's page when it needs the memory (the page's processes belong to nobody's app: root ends them)
+const pageKilled = () => { const ids = [...sh('ps -A -o PID,NAME').matchAll(/^\s*(\d+)\s+\S*sandboxed_process\S*/gm)].map(m => m[1]); if (ids.length) sh(`su 0 kill -9 ${ids.join(' ')}`); return ids.length; };
 const tapText = (rx, ms) => until(() => { const e = nodes().find(k => rx.test(k.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return e; }, ms);
 
 // "Pixel Launcher isn't responding" is the test phone being slow, and it lies over Roost and takes its taps: tap Wait.
@@ -91,7 +93,10 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   ok(top > 0 && bottom < S.h, 'this phone has a status bar and a navigation bar');
   ok(Math.abs(v.h * v.d - (bottom - top)) <= 4 && Math.abs(v.w * v.d - S.w) <= 4, `the page fills exactly the space between the bars (${Math.round(v.h * v.d)} of ${bottom - top} px)`);
   // found and scrolled to by the page itself: after a phone link Playwright's own finder waits for a page load that never comes
-  const tap = async sel => { await calm(); await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
+  const tap = async sel => { await calm();
+    // a phone's row keeps its other buttons behind its "⋯", which a slow test phone draws a moment after the row: opened first, as a person would
+    await page.evaluate(q => { const e = document.querySelector(q), r = e && !e.getClientRects().length && e.closest('.row-one:not(.row-open)'), m = r && r.querySelector('.row-more'); if (m) m.click(); }, sel);
+    await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
     await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
     await wait(300);
     const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
@@ -314,6 +319,11 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   await page.evaluate(() => { gotoView('expenses'); window.__same = 1; }); await wait(800);
   sh('input keyevent KEYCODE_HOME'); await wait(3000); const pid = sh(`pidof ${PKG} || true`).trim(); sh(`am kill ${PKG}`); await wait(2000);
   ok(!!pid && sh(`pidof ${PKG} || true`).trim() !== pid, 'Android closed Roost in the background'); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); await calm(); await came('closed by Android,');
+  // the page runs in a process of its own, and Android takes that away first: the whole app used to close with it (Jan 1 2027)
+  for (const away of [true, false]) {
+    await page.evaluate(() => { gotoView('expenses'); window.__same = 1; }); await wait(800); const app = sh(`pidof ${PKG}`).trim(); if (away) { sh('input keyevent KEYCODE_HOME'); await wait(2500); }
+    ok(pageKilled() > 0, 'the page is taken away ' + (away ? 'with Roost out of sight' : 'while you look at it')); await wait(2500); if (away) sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); await calm();
+    ok(front().includes(PKG) && sh(`pidof ${PKG} || true`).trim() === app, 'Roost itself goes on'); await came('with a new page,'); ok(await page.evaluate(() => !window.__same), 'a new page indeed'); }
   sh('settings put system font_scale 1.3'); await wait(6000); await calm(); await came('after a new text size,'); shot('z-larger-text');
   // both ends of Android's slider: Large (130%), and 200%, the most it goes to. Every figure whole, no sum over two lines.
   for (const scale of ['1.3', '2.0']) {
@@ -422,11 +432,15 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     const thumb = () => page.evaluate(() => { const i = document.querySelector('#coShot img'); return !!i && i.complete && i.naturalWidth > 0; }), newest = () => page.evaluate(() => coData().items.find(x => x.t === 'Lunch') || {});
     desk.line(false); await page.evaluate(() => { gotoView('expenses'); window.scrollTo(0, 0); coOpen({}); }); await wait(900); if (!keyboard()) await tap('#coIn'); await type('lunch 24.50'); await wait(900); shot('y-P1-box'); await tap('[data-co="shot"]');
     await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); shot('y-P2-choose'); ok(await tapText(/^camera$/i, 10000), 'Photo of the receipt offers the phone\'s camera');
-    let taken = false; for (let i = 0; i < 25 && !front().includes(PKG + '/.MainActivity'); i++) { await calm(); const k = nodes(), press = rx => { const e = k.find(q => rx.test(q.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return !!e; };
+    const inCamera = async mid => { let taken = false; for (let i = 0; i < 25 && !front().includes(PKG + '/.MainActivity'); i++) { await calm(); const k = nodes(), press = rx => { const e = k.find(q => rx.test(q.text)); if (e) sh(`input tap ${e.x} ${e.y}`); return !!e; };
       if (press(/^(next|allow|got it|ok|while using the app|only this time|turn on|no thanks)$/i)) { await wait(1500); continue; } if (press(/^(done|save|accept)$/i)) { await wait(2500); continue; }
-      if (!taken && press(/shutter|^take photo$|^photo$/i)) { taken = true; await wait(4000); shot('y-P3-camera'); continue; } if (i === 8 || i === 16) { console.log('in the camera:', k.map(q => q.text).filter(Boolean).slice(0, 20).join(' | ')); shot('y-P3-stuck' + i); taken = false; } await wait(1500); }
+      if (!taken && press(/shutter|^take photo$|^photo$/i)) { taken = true; await wait(4000); shot('y-P3-camera'); if (mid) { mid(); mid = null; await wait(1000); } continue; } if (i === 8 || i === 16) { console.log('in the camera:', k.map(q => q.text).filter(Boolean).slice(0, 20).join(' | ')); shot('y-P3-stuck' + i); taken = false; } await wait(1500); } };
+    await inCamera();
     ok(await until(thumb, 20000), 'the photo taken is with the cost'); await wait(700); shot('y-P4-with-photo'); await tap('#coForm .td-save'); await gone('#coBg');
     const one = await newest(); ok(one.a === 24.5 && /^[0-9a-f]{16}$/.test(one.f) && await page.evaluate(() => RoostAndroid.waitingReceipts()) === 1 && !desk.receipts().length, `in the log, and it waits for the desktop (${JSON.stringify(one)})`); await wait(1000); shot('y-P5-logged');
+    // the camera needs the room, and Android takes Roost's page away meanwhile: the photo is there all the same, on a new cost
+    await page.evaluate(() => coOpen({})); await wait(900); await tap('[data-co="shot"]'); await until(() => nodes().some(k => /^camera$/i.test(k.text)), 20000); await tapText(/^camera$/i, 10000); let ended = 0; await inCamera(() => { ended = pageKilled(); }); await wait(4000); await calm(); await again(new Error('Target closed'));
+    await ready(() => typeof DATA !== 'undefined' && DATA && DATA.costs); ok(ended > 0 && await until(thumb, 30000), 'a photo taken while Android took the page away is not lost'); shot('y-P5-after-camera'); await page.evaluate(() => { const b = document.querySelector('#coBg [data-co="close"]'); if (b) b.click(); }); await gone('#coBg');
     const store = sh(`run-as ${PKG} ls files/receipts/new`).trim(); ok(store === one.f + '.jpg', `kept in Roost's own storage (${store})`);
     desk.line(true); await page.evaluate(() => RM.sendReceipts()); ok(await until(() => page.evaluate(() => RoostAndroid.waitingReceipts() === 0), 60000) && desk.receipts().join() === one.f + '.jpg', 'then the desktop has it, once');
     // not on the phone any more, as with one added on the desktop: it comes from there

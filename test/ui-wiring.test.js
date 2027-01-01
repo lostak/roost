@@ -453,7 +453,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
-  const titleSrc = html.match(/const _ACR=\{[\s\S]*?\};/)[0] + html.match(/function esc\(s\)\{.*\}/)[0] + html.match(/function titleize\(s\)\{[^\n]*\n[^\n]*\}/)[0];
+  const titleSrc = html.match(/const _ACR=\{[\s\S]*?\};/)[0] + html.match(/function esc\(s\)\{.*\}/)[0] + html.match(/function titleWords\(s\)\{[^\n]*\n[^\n]*\}\nfunction titleize\(s\)\{[^\n]*\}/)[0];
   const fmtSrc = html.match(/const _nf2 = .*\n/)[0] + html.match(/const fmt = n => .*\n/)[0] + html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
   const H = new Function('MONTHS', 'DATA', [titleSrc, fmtSrc, html.match(/const histPlain=.*\n/)[0], one('histDay'), one('histPolicy'), one('histPolLabel'),
     one('histChecks'), one('histFlagged'), fnSrc('histText')].join('\n') + '; return { histDay, histPolLabel, histText };');
@@ -686,7 +686,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const core = read('desktop/scripts/sync-core.js');
   for (const f of ['server.js', 'aggregate.js', 'clients.js']) for (const m of read(f).matchAll(/require\('\.\/([a-z0-9-]+\.js)'\)/g))
     ok(core.includes(`"${m[1]}"`), `the Windows app ships ${m[1]} (${f} needs it)`);
-  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
+  ok(/'clients\.js', 'followups\.js', 'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]/.test(read('mobile/build.js')) && /followups: __req\('followups\.js'\)/.test(read('mobile/build.js')), 'the phone builds bundle followups.js');
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];
@@ -896,7 +896,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\n  rates:\['[^']+','[^']+'\]/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
   ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
-  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
+  ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -1018,7 +1018,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
   ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
-  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
+  ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
@@ -1055,7 +1055,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
   ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
-  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
+  ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1124,7 +1124,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\$\{fuChkHtml\(it\)\}/.test(js.match(/function fuItemHtml\([\s\S]*?\n\}/)[0]), 'a follow-up shows its Carrier Check note');
   ok(!/onclick/.test(js.slice(js.indexOf('function fuChkHtml('), js.indexOf('function fuItemHtml('))) && /a\.fu-chk-a/.test(js), 'its link carries the carrier as data (a delegated listener opens Carrier Check)');
   ok(rd('desktop/scripts/sync-core.js').includes('"switches.js", "fucheck.js"'), 'the Windows app ships switches.js and fucheck.js');
-  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
+  ok(/'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')), 'the phone builds bundle them');
   // the helpers, rendered on synthetic changes
   const one = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const line = name => js.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[^\\n]*\\}'))[0];
@@ -1270,7 +1270,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/view:'scorecard'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'the tour shows it');
   ok(/summary\.scorecard = buildScorecard\(pols, latestDate, \{ check: carrierCheck, paycal: summary\.paycal, cbwatch: summary\.cbwatch, disputes, earlier: earlierPaid \}\);\n/.test(read('aggregate.js')), 'the summary carries it');
   ok(read('desktop/scripts/sync-core.js').includes('"scorecard.js"'), 'the Windows app ships scorecard.js');
-  ok(/'disputes\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
+  ok(/'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle scorecard.js');
   ok(/"test": "[^"]*node test\/scorecard\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   // the page's helpers, run against a made-up scorecard
   const start = html.indexOf('var _scShow='), end = html.indexOf('function scorecardCsvRows(');
@@ -1319,7 +1319,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderScorecard\(\)\],\n  \['\w+',\(\)=>renderReady\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  ready:\['[^']+','[^']+'\]/.test(html) && /view:'ready'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welRdLab" hidden>Ready to sell<\/div>\n\s*<div class="card wel-rd" id="welRd" hidden><\/div>/.test(html) && /renderRdHome\(\);/.test(html), 'Home has a Ready to sell card, hidden when nothing is due');
-  ok(/summary\.ready = buildReady\(\(config\.profile \|\| \{\}\)\.ready, pols, \{ today: config\.today \}\);/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/summary\.ready = buildReady\(\(config\.profile \|\| \{\}\)\.ready, pols, \{ today: config\.today, monthly: value\.monthly_residual, annual: annualResidual \}\);/.test(read('aggregate.js')), 'the summary carries it');
   ok(/if \(url === '\/api\/ready' && req\.method === 'POST'\) \{\n\s*return handleReady\(req, res\);/.test(read('server.js')) && /ready\.applyAction\(profile\.ready, o\)/.test(read('server.js')), 'the desktop saves it in the profile');
   ok(/'\/api\/ready': function \(init\) \{[\s\S]*?core\.ready\.applyAction\(profile\.ready, o\)/.test(read('mobile/mobile-runtime.js')) && /ready: __req\('ready\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');
   ok(read('desktop/scripts/sync-core.js').includes('"ready.js"'), 'the Windows app ships ready.js');
@@ -1601,7 +1601,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const start = html.indexOf('let _lpBusy=false'), end = html.indexOf('function renderLapses(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
-  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn, lpLetter };`)(
+  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const prodWords = s => s || '', tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
     esc, fmtDate, v => '$' + Math.round(v).toLocaleString('en-US'), (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-15', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
   const D = { today: '2026-12-15' };
   const x = { id: 'abcdef012345', client: 'SAMPLE, <ALICE>', policy: 'P1', carrier: 'Carrier A', product: 'MA plan', family: 'Medicare Advantage', kind: 'lapse', written: '2025-01-10', ended: '2026-12-01',
@@ -1614,10 +1614,10 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // who left a Medicare plan may be written to, not called: no Text, Call, Save call or No answer on the row until they ask
   const wr = R.lpRow(D, Object.assign({}, x, { rule: 'write' })), wt = R.lpRow(D, Object.assign({}, x, { rule: 'wait', status: 'wait', status_label: 'Waiting for April 1' })), sent = R.lpRow(D, Object.assign({}, x, { rule: 'write', status: 'wrote', status_label: 'Letter sent' }));
   ok(row.includes('class="reach"') && ![wr, wt, sent].some(h => /class="reach"|data-act="noanswer"|>Save call</.test(h)) && [wr, wt, sent].every(h => h.includes('>They asked for a call</button>') && h.includes('>Saved / gone</button>')), 'left a Medicare plan: no Text or Call, only the call they ask for');
-  ok(JSON.stringify([wr, wt, sent].map(h => [h.includes('data-letter="abcdef012345">Copy letter<'), h.includes('data-act="letter"')])) === '[[true,true],[false,false],[false,false]]', 'the letter when one may be sent, not before April 1 and not twice');
+  ok(JSON.stringify([wr, wt, sent].map(h => [h.includes('data-lid="abcdef012345">Letter<'), h.includes('data-act="letter"')])) === '[[true,true],[false,false],[false,false]]', 'the letter when one may be sent, not before April 1 and not twice');
   const booked = R.lpRow(D, Object.assign({}, x, { rule: 'write', status: 'call', status_label: 'Call booked', on: '2026-12-15', due_now: true }));
   ok(booked.includes('class="reach"') && booked.includes('data-act="noanswer"'), 'a call they asked for, on its day: Text and Call');
-  const letter = R.lpLetter({ client: 'Sample, Alice', carrier: 'Aetna' });
+  const LS = require('../lists.js'), letter = LS.fillLetter(LS.LETTERS.left.t, { f: 'Alice', name: 'Alice Sample', c: ['Aetna'] });
   ok(letter.startsWith('Dear Alice,\n\nI see that your Aetna plan with me has ended.') && /If you would rather not hear from me again/.test(letter) && !/enroll|switch|premium|benefit|compare|save|new plan|better|Medicare|April|free/i.test(letter), 'the letter: a kind word and a way out, nothing about plans or enrolling');
   const due = R.lpRow(D, Object.assign({}, x, { status: 'call', status_label: 'Call booked', on: '2026-12-15', due_now: true, next: 'Save call today.', kind: 'chargeback', residual_year: 0, clawed: 300, last: { note: 'After <lunch>' } }));
   ok(due.includes('<span class="rd-pill p-late">Call today</span>') && due.includes('<p class="rv-next due">Charged back Dec 1, 2026. Save call today.</p>') && due.includes('<b>$300</b><small>clawed back</small>') && due.includes('<p class="rv-note">After &lt;lunch></p>'), 'a save call due: red, today, what was clawed back, the note');
@@ -1732,18 +1732,18 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // Call / Text on the other pages: by name, from DATA.touch.reach (a lapsed client too); the client page offers to add one
   const DT = { touch: { clients: [{ id: 'aaaaaaaaaaa9', client: 'NONUM, NED' }], reach: { 'SAMPLE, ALICE': { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123' } } } };
   const RA = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'cliKey', 'cliLink', 'cliOf', '$', 'fuToast', 'openClient',
-    `const lpData = () => DATA.lapses || {}; ${JS.slice(JS.indexOf('function lpRule(k)'), JS.indexOf('function lpLetter(x)'))}; ${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
+    `const nrBtn = () => '', lpData = () => DATA.lapses || {}; ${JS.slice(JS.indexOf('function lpRule(k)'), JS.indexOf('function lpRow(D,x)'))}; ${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
   eq(RA.tcReachAny('SAMPLE, ALICE'), '<span class="tc-reach tc-any"><a class="btn tc-txt" href="sms:+13035550123" aria-label="Text SAMPLE, ALICE">Text</a><a class="btn tonal tc-call" href="tel:+13035550123" aria-label="Call SAMPLE, ALICE, (303) 555-0123">Call</a><span class="tc-num">(303) 555-0123</span></span>',
     'Call / Text for a client with a number (the number itself on a computer)');
   eq([RA.tcReachAny('NONUM, NED'), RA.tcReachAny('toString'), RA.tcReachAny('')], ['', '', ''], 'no number, or a name that is no client: nothing');
-  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button><p class="tc-note tc-know"><button class="ref-lb tc-cli-add" type="button" data-id="aaaaaaaaaaa9" data-at="goes">Birthday, nickname, email, address</button></p></div>'
+  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button><p class="tc-note tc-know"><button class="ref-lb tc-cli-add" type="button" data-id="aaaaaaaaaaa9" data-at="goes">Birthday, nickname, email, address</button><button class="ref-lb" type="button" data-pp="open" data-id="aaaaaaaaaaa9">On paper</button></p></div>'
     && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
   // somebody who left a Medicare plan: the page says what may be done, and never offers Text or Call on the lists
   const RL = require('../lapses.js').RULES, left = (rule, o) => ({ lapses: { rules: RL, lapses: [Object.assign({ id: 'aaaaaaaaaaa7', client: 'GONE, GUS', rule, status: rule === 'wait' ? 'wait' : 'open', still: [] }, o)] } });
   Object.assign(DT, left('wait'));
-  ok(RA.tcClientReach('GONE, GUS').includes(RL.wait.tag) && RA.tcClientReach('GONE, GUS').includes('April 1') && !/data-letter/.test(RA.tcClientReach('GONE, GUS')), 'left at AEP, in January: no contact before April 1, no letter yet');
+  ok(RA.tcClientReach('GONE, GUS').includes(RL.wait.tag) && RA.tcClientReach('GONE, GUS').includes('April 1') && !/data-lid/.test(RA.tcClientReach('GONE, GUS')), 'left at AEP, in January: no contact before April 1, no letter yet');
   Object.assign(DT, left('write'));
-  ok(RA.tcClientReach('GONE, GUS').includes(RL.write.tag) && /data-letter="aaaaaaaaaaa7">Copy letter</.test(RA.tcClientReach('GONE, GUS')), 'later: the letter to copy');
+  ok(RA.tcClientReach('GONE, GUS').includes(RL.write.tag) && /data-lid="aaaaaaaaaaa7">Letter</.test(RA.tcClientReach('GONE, GUS')), 'later: the letter');
   Object.assign(DT, left('write', { still: ['Dental / Vision'] })); eq(RA.tcClientReach('GONE, GUS'), '', 'still with you for another line: a client like any other');
   Object.assign(DT, left('write', { status: 'wrote' })); eq(RA.tcClientReach('GONE, GUS'), '', 'written to: nothing more to do'); delete DT.lapses;
   ok(/const acts=\(!open\?'':it\.rule\?lpLetterBtns\(it\.lid\):it\.kind!=='prospect'&&!compact\?tcReachAny\(it\.client\):''\)\+\(open/.test(JS), 'Follow-ups: Call / Text on each open one (not a prospect, and not somebody who may only be written to)');

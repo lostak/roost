@@ -29,6 +29,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.RenderProcessGoneDetail
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -62,6 +63,9 @@ class MainActivity : AppCompatActivity() {
     private val dataFile by lazy { DataFile(filesDir) }
     private val origin = "https://appassets.androidplatform.net"
     private val PAGE = "page"   // the page's own address (#/clients), kept by Android with the closed screen
+    private val WANTED = "wanted"
+    private var gone = false      // the page's process is gone (PageLost): this page can't be used any more, the next screen has a new one
+    private var inSight = false
 
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private val pickFiles = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
@@ -69,7 +73,10 @@ class MainActivity : AppCompatActivity() {
         val shot = shotFile().takeIf { r.resultCode == RESULT_OK && r.data?.data == null && r.data?.clipData == null && it.length() > 0 }?.let { arrayOf(shotUri()) }
         // where several can be picked they come back as a list, even a single one; WebView's own parseResult reads only the one by name
         val many = r.data?.clipData?.takeIf { r.resultCode == RESULT_OK }?.let { c -> (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } }?.takeIf { it.isNotEmpty() }?.toTypedArray()
-        fileCallback?.onReceiveValue(shot ?: many ?: WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
+        // the camera needs so much room that Android may have taken the page, or all of Roost, meanwhile: the photo isn't lost,
+        // the next page finds it as if it had been shared with Roost (StatementBox) and opens the cost with it
+        if (shot != null && (gone || fileCallback == null)) try { box.take("receipt.jpg", shotFile().inputStream()) } catch (_: Exception) {}
+        else fileCallback?.onReceiveValue(shot ?: many ?: WebChromeClient.FileChooserParams.parseResult(r.resultCode, r.data))
         fileCallback = null
     }
     private fun typeInPage(tries: Int) {
@@ -145,6 +152,7 @@ class MainActivity : AppCompatActivity() {
                 if (u.host == "appassets.androidplatform.net") return false
                 openExternal(u); return true
             }
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean = pageGone()
             override fun onPageFinished(view: WebView, url: String) { if (firstLoad) { firstLoad = false; autoSync() } }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -161,6 +169,7 @@ class MainActivity : AppCompatActivity() {
                 child.settings.javaScriptEnabled = true
                 val dlg = Dialog(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_NoActionBar)
                 child.webViewClient = object : WebViewClient() {
+                    override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean { dlg.dismiss(); return true }   // Roost's own page says what happens next
                     override fun shouldOverrideUrlLoading(v: WebView, req: WebResourceRequest): Boolean { openExternal(req.url); dlg.dismiss(); return true }
                 }
                 child.webChromeClient = object : WebChromeClient() { override fun onCloseWindow(w: WebView) { dlg.dismiss() } }
@@ -174,8 +183,9 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             // something open on the page holds a history entry, so Back closes it first (hotkeys.js). At the start Roost only steps
             // aside, as other apps do: opening it again finds the page as it was, with nothing to load
-            override fun handleOnBackPressed() { if (web.canGoBack()) web.goBack() else if (!moveTaskToBack(true)) finish() }
+            override fun handleOnBackPressed() { if (!gone && web.canGoBack()) web.goBack() else if (!moveTaskToBack(true)) finish() }
         })
+        wanted = savedInstanceState?.getString(WANTED)
         if (savedInstanceState == null) { wanted = intent?.getStringExtra(DayWidget.OPEN); takeStatements(intent) }
         web.loadUrl("$origin/assets/www/index.html" + (savedInstanceState?.getString(PAGE) ?: ""))
     }
@@ -183,8 +193,20 @@ class MainActivity : AppCompatActivity() {
      *  Roost then opens on the page you were on, which the page itself keeps in its address (applyRoute). */
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
+        if (wanted != null) out.putString(WANTED, wanted)
         val at = web.url ?: return
         if (at.startsWith("$origin/assets/www/index.html#/")) out.putString(PAGE, at.substring(at.indexOf('#')))
+    }
+
+    /** Android took the page's process away, or it crashed (PageLost says what then). True: Roost goes on; false closes it. */
+    private fun pageGone(): Boolean {
+        if (gone) return true
+        gone = true
+        return when (PageLost().lost(android.os.SystemClock.elapsedRealtime(), inSight)) {
+            PageLost.Do.NOW -> { frame.post { if (!isDestroyed) recreate() }; true }
+            PageLost.Do.ON_RETURN -> true   // onResume
+            PageLost.Do.GIVE_UP -> false
+        }
     }
 
     /** Where the widget or an icon shortcut wants to go: an agenda entry's id, "new", "cost", "drive", "drivestop", "receipt", "calls", "ask". The page takes it once its data is there. */
@@ -198,7 +220,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() { super.onStart(); Updater.shown(this); Reminders.shown(this) }
     /** A to-do's time has come while Roost is on screen: the page says so. [otherwise] when there's no page to say it yet. */
     fun due(id: String, otherwise: () -> Unit) = runOnUiThread {
-        if (isDestroyed) otherwise() else web.evaluateJavascript("window.__roostDue&&__roostDue(${JSONObject.quote(id)})?1:0") { if (it != "1") otherwise() }
+        if (isDestroyed || gone) otherwise() else web.evaluateJavascript("window.__roostDue&&__roostDue(${JSONObject.quote(id)})?1:0") { if (it != "1") otherwise() }
     }
 
     /** Commission statements, receipts as a PDF or a picture, and leads as words or a list, shared from another app: copied in while Android still lets us read them,
@@ -271,12 +293,15 @@ class MainActivity : AppCompatActivity() {
     }
     /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
     override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onPause() { inSight = false; super.onPause() }
     override fun onStop() { Reminders.hidden(this); Updater.hidden(this); super.onStop() }
 
     private var firstLoad = true
     private var lastAutoSync = 0L
     override fun onResume() {
         super.onResume()
+        inSight = true
+        if (gone) { frame.post { if (!isDestroyed) recreate() }; return }
         if (!firstLoad && System.currentTimeMillis() - lastAutoSync > 30 * 60_000) autoSync()
     }
     /** Pull the latest from the desktop on open (and after 30+ minutes away). Quiet: never opens the file picker. */
@@ -345,6 +370,7 @@ class MainActivity : AppCompatActivity() {
     /** Android's print screen for the page (a printer, or Save as PDF). A WebView has no window.print of its own; the page
      *  hears "afterprint" when that screen closes, so it keeps its print layout until then. */
     private fun printPage(title: String) {
+        if (gone) return
         val inner = web.createPrintDocumentAdapter(title)
         val adapter = object : PrintDocumentAdapter() {
             override fun onStart() = inner.onStart()
@@ -355,7 +381,7 @@ class MainActivity : AppCompatActivity() {
         (getSystemService(PRINT_SERVICE) as PrintManager).print(title, adapter, PrintAttributes.Builder().build())
     }
 
-    private fun js(code: String) = runOnUiThread { if (!isDestroyed) web.evaluateJavascript(code, null) }
+    private fun js(code: String) = runOnUiThread { if (!isDestroyed && !gone) web.evaluateJavascript(code, null) }
     private fun openExternal(u: Uri) = try { startActivity(Intent(Intent.ACTION_VIEW, u)) } catch (_: Exception) {}
 
     private fun syncUri(): Uri? = prefs.getString("syncUri", null)?.let { Uri.parse(it) }

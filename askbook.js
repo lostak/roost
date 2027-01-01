@@ -106,6 +106,7 @@
     [/^(?:ma|mapd|medicare advantage(?: plans?)?|part c)$/, 'Medicare Advantage', 'A private plan that covers what Medicare Parts A and B cover, often with drug coverage and extras.', 'products'],
     [/^(?:pdp|part d|part d plans?|drug plans?)$/, 'Part D', 'Prescription drug coverage for people with Medicare, sold by private companies.', 'products'],
     [/^scopes?(?: of appointments?)?$/, 'Scope of Appointment', 'A form a person signs before you talk about Medicare Advantage or Part D plans. It says which kinds you may discuss.', 'soa'],
+    [/^true ?ups?$/, 'True-up', 'The second part of a first Medicare Advantage plan’s commission. The carrier pays the renewal amount first, about half, and the rest once Medicare’s report shows it was their first plan.', 'rates'],
     [/^ahip$/, 'AHIP', 'Yearly Medicare training that most carriers ask for before you can sell their Medicare plans.', 'ready'],
     [/^(?:e and o|errors and omissions(?: insurance)?|e and o insurance)$/, 'E&O', 'Errors and omissions insurance. It protects you if a client says a mistake of yours cost them money.', 'ready'],
     [/^1099(?: ?necs?| forms?|s)?$/, '1099-NEC', 'The tax form a company sends you early in the year, with what it paid you the year before.', 'yearend'],
@@ -115,7 +116,7 @@
   function meaning(s) {
     const m = /^ (what is|what are|what does|what do|define|explain|(?:what is )?(?:the )?(?:meaning|definition) of) (an? |the |the word |the term )?(.+?)( means?| stands? for)?(?: exactly)? $/.exec(s); if (!m) return null;
     const e = MEANS.find(x => x[0].test(m[3])); if (!e) return null;
-    return { sure: !!m[4] || /^an? $|word|term/.test(m[2] || '') || !/^what is$/.test(m[1]) || /^(?:sep|ahip|aep|oep|e and o|scope of appointment|guaranteed issue|birthday rules?)$/.test(m[3]), r: { kind: 'word', value: null, head: e[1], line: e[2], rows: [], note: '', view: e[3], client: null, asks: true } };
+    return { sure: !!m[4] || /^an? $|word|term/.test(m[2] || '') || !/^what is$/.test(m[1]) || /^(?:sep|ahip|aep|oep|e and o|true ?ups?|scope of appointment|guaranteed issue|birthday rules?)$/.test(m[3]), r: { kind: 'word', value: null, head: e[1], line: e[2], rows: [], note: '', view: e[3], client: null, asks: true } };
   }
   const resaid = s => SAID.reduce((t, [re, to]) => t.replace(re, to), s);
   const words = s => norm(s).trim().split(' ').filter(Boolean);
@@ -176,7 +177,7 @@
     ['began', /\b(?:did i start|(?:have )?i been (?:doing this|at this|in (?:this )?business))\b/], ['first', /\b(?:very )?first(?! (?:year|half|quarter|\d|two|three))\b/],
     ['todo', /\b(?:coming up (?=today|tomorrow|this week|next week)|to ?dos?|agenda|tasks?|due|(?:have|need|got) to (?:do|get done)|should i (?:do|be doing)|on my (?:list|plate|calendar))\b/],
     ['dispute', /\bdisput(?:e|es|ed|ing)\b/], ['owed', /\b(?:am i|are we|i am|we are|money) (?:still )?owed\b|\bowed(?: to)? me\b/],
-    ['review', /\b(?:reviews?|reviewed)\b/], ['scope', /\bscopes?(?: of (?:appointments?|appts?))?\b/],
+    ['review', /\b(?:reviews?|reviewed)\b/], ['scope', /\bscopes?(?: of (?:appointments?|appts?))?\b/], ['trueup', /\btrue ?ups?\b/],
     ['profit', /\bprofits?\b|\bafter (?:my |all |all my )?(?:expenses|costs)\b/],
     ['team', /\b(?:downline|overrides?|agents?)\b/],
     ['ready', /\b(?:ahip|certif(?:y|ied|ications?)|licen[sc](?:es?|ed|ing)|e and o)\b/], ['expire', /\bexpir(?:e|es|ed|ing)\b|\brenew\b/],
@@ -236,7 +237,7 @@
     ['list', /\b(?:list|show|see|tell|give|find)\b/],
     ['starts', /\b(?:starts?|started|begins?|opens?|ends?|closes?|finish(?:es)?)\b/],
   ];
-  const PAGE = new Set(['goal', 'aside', 'tax', 'trip', 'season', 'why', 'todo', 'dispute', 'owed', 'review', 'scope', 'profit', 'team', 'ready', 'expire', 'gone', 'single', 'part', 'focus', 'multi', 'first', 'began']);
+  const PAGE = new Set(['goal', 'aside', 'tax', 'trip', 'season', 'why', 'todo', 'dispute', 'owed', 'review', 'scope', 'trueup', 'profit', 'team', 'ready', 'expire', 'gone', 'single', 'part', 'focus', 'multi', 'first', 'began']);
   const OWN = new Set(['dial', 'deduct', 'appt', 'miles', 'spend', 'lead', 'source', 'won']);
   const STOP = new Set(('i me my mine we our ours us you your the a an is are was were be been being am do does did had will would can could to of for from in at by and or but so far any all it its '
     + 'that this those these there please how get got gets getting total totals amount amounts out off up now right currently yet already just only still about around roughly really actually hey hi ok okay roost histak '
@@ -930,6 +931,12 @@
     // a year without a statement yet is the newest one that has some, unless it was named
     const curY = +C.last.slice(0, 4), y = p ? p.year : curY, said = v => (v === ty ? 'this year' : `in ${v}`);
 
+    if (h('trueup')) {   // the other half of a first Medicare Advantage plan: late, on its way, or not known yet
+      use('trueup', 'who', 'many', 'client', 'todo', 'next', 'when', 'owed', 'late'); const V = D.trueups, T = V && V.totals; if (!T || Q.P.length || f.families.length) return null;
+      const l = V.items.filter(x => !f.carriers.length || f.carriers.includes(x.carrier)), at = k => l.filter(x => x.status === k), total = z => round2(sum(z, x => x.more)), late = at('late'), ask = at('ask'), wait = at('wait'), due = late.concat(wait);
+      return done({ kind: 'trueup', value: due.length, head: due.length ? count(due.length, 'true-up', 'true-ups') : 'None', line: due.length ? `Still to come: ${money(total(due))}${late.length ? `, ${late.length} of them late` : ''}` : ask.length ? 'None known to be due. Say on Pay rates which ones were first plans' : 'Due now',
+        rows: due.slice(0, 8).map(x => ({ l: nameOf(x.client), v: money(x.more), client: x.client })).concat(ask.length ? [{ l: 'Not known yet', v: N0.format(ask.length) }] : []), view: 'rates' }, { carrier: true });
+    }
     if (h('scope')) {   // who needs one signed, how many are on file, whose runs out
       use('scope', 'who', 'many', 'client', 'todo', 'next', 'without', 'active', 'expire', 'when'); const V = D.soa, T = V && V.totals; if (!T || Q.P.length || filtered || h('when') && !h('expire')) return null;
       if (h('expire')) { const l = V.items.filter(x => x.status === 'soon' && !x.old); return done({ kind: 'scope', value: T.soon, head: count(T.soon, 'person', 'people'), line: T.soon ? 'With a scope that runs out soon' : 'Nobody’s scope runs out soon', rows: l.slice(0, 8).map(x => ({ l: x.name, v: 'until ' + short(x.through), client: x.client || null })), view: 'soa' }); }
