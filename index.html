@@ -1578,6 +1578,20 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 }
 /* ==== call lists: end ==== */
 
+/* ==== true-ups: begin (trueups.js; the same in Roost and HiStak) ==== */
+.tu-sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0 4px}
+.tu-sum div{display:flex;flex-direction:column}.tu-sum b{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.tu-sum small{color:var(--on-surface-var)}
+.tu-sum .late b{color:var(--neg)}.tu-sum .in b{color:var(--pos)}
+.tu-note{background:var(--surface-2)}.tu-note p{margin:6px 0 10px}
+.tu-h{margin:20px 0 4px;font-size:15px}.tu-h span{font-weight:500;color:var(--on-surface-var);margin-left:4px}.tu-h.late{color:var(--neg)}
+.tu-list{list-style:none;margin:8px 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:0 28px}
+.tu-row{min-width:0;padding:12px 0;border-top:1px solid var(--outline-var)}
+.tu-top{display:flex;align-items:baseline;gap:10px;min-width:0}.tu-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tu-top a{color:inherit;text-decoration:none}.tu-top a:hover{text-decoration:underline}.tu-v{margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
+.tu-say{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.8em;line-height:1.4;color:var(--on-surface-var)}
+.tu-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tu-acts .btn,#tuCard .btn[data-tu=all]{min-height:44px}
+.tu-more{margin-top:12px}.tu-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--primary)}
+.tu-off .btn{min-height:44px}p.hint.tu-foot{margin-top:14px}
+/* ==== true-ups: end ==== */
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
 .so-list{list-style:none;margin:0;padding:0}
 .so-row{display:flex;align-items:center;gap:10px;height:64px;box-sizing:border-box;border-top:1px solid var(--outline-var)}
@@ -5692,6 +5706,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <p class="hint mon-lede" id="rtLede">Your commission schedule with each carrier, learned from your statements: what a new policy pays and what each renewal pays, by line of business and year. See when a carrier changed its rates, and which new business came in under what that carrier pays you on the rest.</p>
         <p class="mon-note" id="rtNote" role="note" hidden></p>
         <div class="kpis" id="rtKpis"></div>
+        <div class="card chart-card" id="tuCard" hidden></div>
         <div class="card chart-card" id="cmsCard" hidden></div>
         <div class="card chart-card" id="rtUnderCard">
           <div class="ann-head">
@@ -9085,6 +9100,8 @@ function renderWelcome(){
     if(pc) cards.push({t:pc.t, d:pc.d, view:'paycal', ic:'&#57601;'});
     const rt=rtHome(DATA.rates);
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#57617;'});
+    const tu=tuHome(DATA.trueups);
+    if(tu) cards.push({t:tu.t, d:tu.d, view:'rates', sec:'tuCard', ic:'&#57617;'});
     const cm=cmsHome(DATA.rates&&DATA.rates.cms);
     if(cm) cards.push({t:cm.t, d:cm.d, view:'rates', ic:'&#57617;'});
     cards.push(...gpHome(3));
@@ -13887,7 +13904,7 @@ function renderRates(){
   ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
   $('#rtCsvBtn').disabled=!(R.lines||[]).length;
   $('#rtUnderCsvBtn').disabled=!(R.under||[]).length;
-  renderCms();
+  renderTrueups(); renderCms();
   // Paid under your rate (the same table as Carrier Check)
   $('#rtUnderHint').innerHTML=`New policies since ${fmtDate(since)||'&mdash;'} whose first payment came in under what the carrier pays you on its other new policies of that line that year (and renewals on policies written in the last two years paid under the carrier&rsquo;s renewal rate). Check them on the carrier&rsquo;s portal or with your upline.`;
   const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
@@ -13980,6 +13997,70 @@ function cmsHome(C){
     d:`${chkPlural(old.count,'payment','payments')} at the ${old.items[0].year-1} rate, about ${fmt0(old.gap)} a year short. Ask when the raise will come through.`};
 }
 // ================= MOST CMS ALLOWS end =================
+// ================= TRUE-UPS =================
+// DATA.trueups comes from trueups.js (buildTrueups, the same file in Roost and HiStak): new Medicare Advantage plans paid at
+// about half the first-year amount. Whether the other half is due depends on one thing only the agent knows, asked here with
+// a tap; then the second payment is watched for. A card on Pay rates, a line on Home; the same block in both.
+const TU_NOTE='Their first Medicare Advantage plan, paid at the renewal amount. The rest of the first-year commission is due.';
+let _tuBusy=false, _tuAll={};
+function tuData(){ return (DATA&&DATA.trueups)||{items:[],carriers:[],off:[],totals:{},answers:{}}; }
+function tuAnd(l){ return l.length<2?l.join(''):`${l.slice(0,-1).join(', ')} and ${l[l.length-1]}`; }
+function tuUsd(v){ v=Number(v)||0; return Math.abs(v%1)<0.005?fmt0(v):fmt(v); }
+function tuRow(i){
+  const mid=i.months<12;
+  const when=`${new Date(i.start+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'})} start`, paid=`${tuUsd(i.first)} on ${esc(fmtDate(i.paid_on))}`;
+  const say=i.status==='ask'?`${paid}, ${when}${i.hint==='d'?'. Had Part D with you':''}`
+    :i.status==='in'?`${tuUsd(i.came)} more came by ${esc(fmtDate(i.came_on))}, after ${paid}`
+    :i.status==='no'?`Paid ${paid}. ${i.by==='book'?'Had Medicare Advantage with you before':i.a==='o'?'Had Medicare Advantage before':'Nothing more is due for these months'}`
+    :`${paid}. The rest ${i.status==='late'?'was due':'is due'} by ${esc(fmtDate(i.by_day))}`;
+  const ask=(a,t)=>`<button type="button" class="btn ${a==='n'?'tonal':'ghost'}" data-tu="a" data-id="${esc(i.id)}" data-a="${a}">${t}</button>`;
+  const acts=i.status==='ask'?ask('n','First one')+(mid?ask('d','Had Part D'):'')+ask('o','Had one before')
+    :(i.status==='late'?`<button type="button" class="btn tonal" data-tu="raise" data-id="${esc(i.id)}">Ask ${esc(i.carrier)}</button>`:'')+(i.by==='you'?`<button type="button" class="btn ghost" data-tu="a" data-id="${esc(i.id)}" data-a="">Change answer</button>`:'');
+  return `<li class="tu-row"><div class="tu-top"><b>${pqCli(i.client)}</b><span class="tu-v">${i.status==='in'?'+'+tuUsd(i.came):i.more?tuUsd(i.more):''}</span></div>`
+    +`<small class="tu-say" title="${esc(i.policy)}">${esc(i.carrier)} &middot; ${say}</small>${acts?`<div class="tu-acts">${acts}</div>`:''}</li>`;
+}
+function tuGroup(k,title,T,hint){
+  const l=T.items.filter(i=>i.status===k); if(!l.length) return ''; const max=matchMedia('(max-width:640px)').matches?4:6, all=_tuAll[k], fold=k==='in'||k==='no';
+  const body=(hint?`<p class="hint">${hint}</p>`:'')+`<ul class="tu-list">${(all?l:l.slice(0,max)).map(tuRow).join('')}</ul>${l.length>max&&!all?`<button type="button" class="btn ghost" data-tu="all" data-k="${k}">Show all ${l.length}</button>`:''}`;
+  return fold?`<details class="tu-more"${all?' open':''}><summary>${title} (${l.length})</summary>${body}</details>`:`<h4 class="tu-h ${k}">${title} <span>${l.length}</span></h4>${body}`;
+}
+function tuCard(T){
+  const N=T.totals||{}, live=(N.ask||0)+(N.wait||0)+(N.late||0)+(N.in||0); if(!T.items.length&&!(T.off||[]).length) return '';
+  let h=`<h3>True-ups: the other half of a first plan</h3><p class="hint">A carrier doesn&rsquo;t know at first who is new to Medicare Advantage, so it pays a new member at the renewal amount, about half. When it was their first plan, the rest follows: around the middle of January for plans that start January 1, within about two months for the others. Carriers forget some, and a statement never says so.</p>`;
+  if(live) h+=`<div class="tu-sum">${[['late','Late',N.late_more,N.late],['ask','Up to, if first plans',N.ask_more,N.ask],['wait','On the way',N.wait_more,N.wait],['in','Came in',N.in_sum,N.in]].filter(x=>x[3]).map(x=>`<div class="${x[0]}"><b>${fmt0(x[2])}</b><small>${x[1]}</small></div>`).join('')}</div>`;
+  if((T.carriers||[]).length) h+=`<div class="cms-note tu-note"><b>${esc(tuAnd(T.carriers))} ${T.carriers.length===1?'has':'have'} never sent you a second payment</b><p>So far ${T.carriers.length===1?'it pays':'they pay'} about half the most CMS allows on every new member. Either these are still owed, or your agency keeps the other half: your contract says which.</p><div class="tu-acts">${T.carriers.map(c=>`<button type="button" class="btn ghost" data-tu="car" data-car="${esc(c)}" data-off="1">My agency keeps ${esc(c)}&rsquo;s</button>`).join('')}</div></div>`;
+  h+=tuGroup('late','Late',T)+tuGroup('ask','Was it their first Advantage plan?',T,'With any agent, not only with you. Somebody new to Medicare, or coming from a Medicare Supplement or an employer&rsquo;s plan, counts as first.')+tuGroup('wait','On the way',T)+tuGroup('in','Came in',T)+tuGroup('no','Nothing more due',T);
+  if((T.off||[]).length) h+=`<p class="hint tu-off">Left out, as your agency keeps the other half: ${T.off.map(c=>`<button type="button" class="btn ghost" data-tu="car" data-car="${esc(c)}" data-off="">Watch ${esc(c)} again</button>`).join(' ')}</p>`;
+  return h+`<p class="hint tu-foot">Somebody who had Part D before is paid the first-year amount by the months left in the year. Humana pays a first plan that way too, for plans starting April 1, 2026 or later.</p>`;
+}
+function renderTrueups(){ const el=$('#tuCard'); if(!el) return; const h=tuCard(tuData()); el.hidden=!h; el.innerHTML=h; }
+// Home: the late ones at any time; the question from December, when the January plans are written, to the end of March.
+function tuHome(T){
+  const N=T&&T.totals; if(!N) return null; const late=(T.items||[]).filter(i=>i.status==='late'), m=Number(isoToday().slice(5,7));
+  if(late.length){ const who=[...new Set(late.map(i=>i.carrier))]; return {t:`${chkPlural(late.length,'true-up','true-ups')} late: ${fmt0(N.late_more)}`,d:`${late.length===1?`${titleWords(late[0].client)}’s first Medicare Advantage plan was`:'First Medicare Advantage plans'} paid at half, and the rest hasn’t come. Ask ${tuAnd(who)}.`}; }
+  return N.ask&&(m===12||m<4)?{t:`${chkPlural(N.ask,'new Medicare Advantage plan','new Medicare Advantage plans')} paid at half`,d:`Up to ${fmt0(N.ask_more)} more is due if they were first plans. Say which ones were.`}:null;
+}
+async function tuPost(body,msg,undo){
+  if(_tuBusy) return; _tuBusy=true; let ok=false;
+  try{
+    const r=await fetch('/api/trueups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok') throw new Error('no');
+    const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
+    const d=await (await fetch('/api/data?'+qp)).json(); agTake(d); if(d.trueups&&DATA){ DATA.trueups=d.trueups; if(d.rates) DATA.rates=d.rates; renderRates(); }
+    ok=true; fuToast(msg,undo&&j.was?()=>tuPost(j.was,'Undone.',false):null);
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
+  finally{ _tuBusy=false; } return ok;
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest&&e.target.closest('[data-tu]'); if(!b) return; const T=tuData(), k=b.dataset.tu, i=T.items.find(x=>x.id===b.dataset.id);
+  if(k==='all'){ _tuAll[b.dataset.k]=true; renderTrueups(); return; }
+  if(k==='raise'&&i){ gotoView('disputes'); dpOpenForm(null,{carrier:i.carrier,policy:i.policy,kind:'rate',amount:i.more,note:TU_NOTE}); return; }
+  const rows=[...document.querySelectorAll('#tuCard .tu-row')], at=rows.indexOf(b.closest('.tu-row'));
+  if(k==='car') await tuPost({action:'carrier',car:b.dataset.car,off:!!b.dataset.off},b.dataset.off?`${b.dataset.car} is left out.`:`${b.dataset.car} is watched again.`,true);
+  else if(k==='a'&&i){ const a=b.dataset.a, more=a&&a!=='o'?i.due[a]:0; await tuPost({action:'answer',list:[{id:i.id,a}]},!a?'Asked again.':more>=5?`${titleWords(i.client)}: ${tuUsd(more)} more is due by ${fmtDate(i.by_day)}.`:`${titleWords(i.client)}: nothing more is due.`,true); }
+  const next=document.querySelectorAll('#tuCard .tu-row')[Math.max(0,at)], f=next&&next.querySelector('button'); if(f&&at>=0) f.focus({preventScroll:true});   // the next one to answer
+});
+// ================= TRUE-UPS end =================
 
 const APP_TAG='roost';
 // ================= CHARGEBACK WATCH =================
@@ -17005,7 +17086,7 @@ const SRCH_ALSO={
   check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount'],
   disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier payment dispute raise complain'],
   apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
-  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv'],
+  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv true-up trueup true up second half initial'],
   watch:['Advances a carrier could still take back','clawback charged back at risk take back'],
   newbusiness:['Advances on what you wrote','advances sales first year enrollments written'],
   residuals:['What pays every month','renewals recurring passive monthly income'],

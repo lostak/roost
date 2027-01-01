@@ -6,6 +6,7 @@ const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
+const { buildTrueups, withoutHalves } = require('./trueups.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch } = require('./cbwatch.js');
 const { buildPayCalendar, nextStatementDates } = require('./paycal.js');
@@ -2758,6 +2759,11 @@ function buildSummary(allRecords, config) {
   // commission on the statements (by the client's coded id, or a new client's name), what's waiting, what wasn't paid
   // when due or was paid short, and expected against paid by month and carrier.
   summary.apps = buildApps((config.profile || {}).apps, pols, { today: config.today, asOf: latestDate });
+  // True-ups (trueups.js, the same file as HiStak's): new Medicare Advantage plans paid at half the first-year amount, whose
+  // first plan it was (the agent's answer), and whether the other half came.
+  const begun = {}; for (const i of summary.apps.items) if (i.policy && i.effective_typed) begun[i.policy] = i.effective;
+  summary.trueups = buildTrueups((config.profile || {}).trueups, records, pols, { asOf: latestDate, cms: summary.rates.cms, starts: begun });
+  summary.rates = withoutHalves(summary.rates, summary.trueups);
   // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
   // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
   // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was

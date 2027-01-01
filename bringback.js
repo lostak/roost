@@ -4,10 +4,10 @@
 // The two apps keep the same sections in different places (Roost: inside the profile; HiStak: beside it), so the file has
 // one shape and either app reads the other's. The same file in Roost and HiStak.
 const NAME = 'Backup/settings.json', RECORDS = 'Backup/statements.json', WHAT = 'roost-histak-settings', V = 1;
-const SECTIONS = ['apps', 'costs', 'disputes', 'followups', 'lapses', 'lists', 'newclients', 'plan', 'prospects', 'ready', 'referrals', 'reviews', 'soa', 't65', 'todos', 'touch'];
+const SECTIONS = ['apps', 'costs', 'disputes', 'followups', 'lapses', 'lists', 'newclients', 'plan', 'prospects', 'ready', 'referrals', 'reviews', 'soa', 't65', 'todos', 'touch', 'trueups'];
 const TIDY = { apps: require('./apps.js'), costs: require('./costs.js'), disputes: require('./disputes.js'), followups: require('./followups.js'), lapses: require('./lapses.js'), lists: require('./lists.js'),
   newclients: require('./newclients.js'), plan: require('./plan.js'), prospects: require('./prospects.js'), ready: require('./ready.js'), referrals: require('./referrals.js'), reviews: require('./reviews.js'),
-  soa: require('./soa.js'), t65: require('./t65.js'), todos: require('./todos.js'), touch: require('./touch.js') };
+  soa: require('./soa.js'), t65: require('./t65.js'), todos: require('./todos.js'), touch: require('./touch.js'), trueups: require('./trueups.js') };
 const LISTS = ['carrier_map', 'downline_include', 'downline_exclude', 'dismissed_gaps', 'set_aside'], BOXES = ['goals', 'expenses', 'downline_parents'], BESIDE = ['season_targets', 'onboarding'];
 
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);

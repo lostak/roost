@@ -432,6 +432,14 @@ your machine.
   From July it says what January's raise should add to your renewals; from mid February, which carriers still pay last
   year's amount, and Home says so too. January payments are left out of that check, as they're usually for December.
   Add a year to `CMS_MAX` in `cmsmax.js` when CMS publishes it (May to July). The same file in Roost and HiStak.
+- **True-ups: the other half of a first plan** — carriers pay a new Medicare Advantage member at the renewal amount first,
+  about half, and the rest once CMS's report says it was their first plan: in January for plans that start January 1, within
+  about two months for the others. Pay rates lists every new plan paid at half and asks the one thing a statement doesn't
+  say (their first one, had Part D, or had one before), works out what is still due, and says when it is late, with the
+  dispute filled in. Earlier plans on your own statements answer it by themselves, and a carrier whose other half your
+  agency keeps can be left out. Home says so too, and the search answers "who owes me a true-up". `trueups.js` and
+  `test/trueups.test.js` are the same in Roost and HiStak. Every fall, check `BY_MONTH` there: the carriers that pay a first
+  plan by the month instead of the whole year (Humana, since April 2026).
 - **Carrier scorecard: which carriers are good to you** — under Book, each carrier you write with marked out of 100 on
   what happens after the sale, from your own statements: **Clients stay** (the share of its policies still paying
   residual; a client who moved to a new plan isn't lost), **Advances kept** (the share of the advances paid at least
