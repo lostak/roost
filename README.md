@@ -114,10 +114,9 @@ your machine.
   lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
   a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
   CSV, ready for a client call or a carrier dispute.
-- **Time range for every graph** — a From / To bar above the views narrows every time-based graph (Overview,
-  New Business, Residual, Bonuses, Chargebacks, Carriers, Products, Downline, Comparison, Goals) to the dates
-  you pick, with empty periods shown as gaps; Reset goes back to your full history, which grows as new
-  statements come in. Tables, KPIs and reports keep their own periods. Same as HiStak.
+- **Time range for the graphs** — one tap above the pages whose graphs run over time: all, the last 12 months,
+  one of the newest three years, or dates of your own. Empty periods show as gaps, a pick moves along with new
+  statements, and a refresh keeps it. Tables, figures, goals and reports keep their own periods. Same as HiStak.
 - **Statement-quality warning** — every statement is checked as it's read: line items that don't add up
   to the printed net pay, no date, nothing readable (an unrecognized layout or a scanned image), or mostly
   unrecognized carriers. A statement that reads with low or medium confidence is still filed, but the

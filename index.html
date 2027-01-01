@@ -1914,7 +1914,6 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .wel-ag .rh-foot a{color:var(--primary);font-weight:600;text-decoration:none}
 .wel-ag .rh-foot a:hover,.wel-ag .rh-foot a:focus-visible{text-decoration:underline}
 /* The graph time range only where there's a graph: on a list page it's just in the way (most of all on a phone). */
-body:not(:has(.view.active canvas)) #rangeBar{display:none!important}
 .ag-dchip i:empty{visibility:hidden}
 @media(max-width:640px){
   #view-agenda .mon-lede{display:none}
@@ -2376,24 +2375,26 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .chip{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--surface-3);font-size:12px}
 .mono{font-family:'Roboto Mono',monospace;font-size:12px}
 .loading{padding:60px;text-align:center;color:var(--on-surface-var)}
-/* global graph time range (#rangeBar; the same in Roost and HiStak) */
-.rangebar{align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
-.rangebar .rb-lbl{font-size:12.5px;font-weight:600}
-.rangebar .sel{padding:5px 8px;font-size:13px}
-.rangebar .btn{padding:6px 12px}
-.rangebar .btn:disabled{opacity:.45;cursor:default}
-.rangebar .rb-cur{font-size:12px;margin-left:2px}
-.rangebar .rb-note{font-size:11.5px;margin-left:auto}
-/* phones: "Time range  Jan 1, 2026 -> Nov 18, 2026" on one line, the two dates and Reset under it */
+/* ==== time range: begin ==== the same in Roost and HiStak */
+/* One line over the pages whose graphs follow it: the picks, and two dates when "Dates" is on. */
+.rangebar{align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
+.rangebar .rb-lbl{font-weight:600}
+.rangebar .seg button{padding:7px 14px;font-variant-numeric:tabular-nums}
+.rb-dates{display:inline-flex;align-items:center;gap:6px}
+.rb-dates[hidden]{display:none}
+.rb-dates .sel{padding:5px 8px;font-size:13px}
+.rb-dates:not([hidden])+.rb-cur{display:none}
 @media(max-width:640px){
-  .rangebar{gap:6px;row-gap:8px}
-  .rangebar>*{order:2}
-  .rangebar .rb-lbl,.rangebar .rb-cur{order:0}
-  .rangebar .rb-cur{margin-left:auto}
-  .rangebar::before{content:"";order:1;flex:0 0 100%;height:0}
-  .rangebar .sel{flex:1 1 0;min-width:0}
-  .rangebar .rb-note{display:none}
+  .rangebar{margin:0 0 14px}
+  .rangebar .rb-lbl,.rangebar .rb-cur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .rangebar .seg{display:flex;flex:1 1 100%}
+  .rangebar .seg button{flex:1 1 auto;padding:9px 4px;white-space:nowrap}
+  .rb-dates{flex:1 1 100%}
+  .rb-dates .sel{flex:1 1 0;min-width:0;min-height:40px}
 }
+body:not(:has(:is(#view-overview,#view-newbusiness,#view-residuals,#view-compare,#view-carriers,#view-downline,#view-products,#view-bonuses,#view-chargebacks).active canvas)) #rangeBar{display:none!important}
+body:has(#view-bonuses.active #bonusCharts:is([hidden],[style*="none"])) #rangeBar{display:none!important}   /* no bonuses yet, no graphs */
+/* time range: end ==== */
 /* ==== sample numbers: begin (the same in Roost and HiStak; the parity golden and test/sample.test.js hold it) ==== */
 .sample-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px;padding:10px 12px 10px 16px;border-radius:14px;border:1px dashed var(--gold);
   background:color-mix(in srgb,var(--gold) 12%,var(--surface));color:var(--on-surface);font-size:14px;line-height:1.45}
@@ -3865,13 +3866,10 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
     <div class="co-strip" id="coDrive" role="status" hidden></div>
     <div class="rangebar" id="rangeBar" style="display:none" role="group" aria-label="Time range for the graphs">
-      <span class="rb-lbl">Time range</span>
-      <input type="date" id="rangeFrom" onchange="onRangeChange()" class="sel" aria-label="From">
-      <span class="rb-dash">&ndash;</span>
-      <input type="date" id="rangeTo" onchange="onRangeChange()" class="sel" aria-label="To">
-      <button class="btn ghost" id="rangeReset" onclick="resetRange()" title="Reset to your full history">Reset</button>
+      <span class="rb-lbl">Graphs show</span>
+      <div class="seg" id="rangePicks"></div>
+      <span class="rb-dates" id="rangeDates" hidden><input type="date" id="rangeFrom" class="sel" aria-label="From"> &ndash; <input type="date" id="rangeTo" class="sel" aria-label="To"></span>
       <span class="rb-cur" id="rangeLabel"></span>
-      <span class="rb-note">Applies to all time-based graphs</span>
     </div>
     <div class="qbanner" id="settingsBanner" style="display:none" role="status"></div>
     <div class="qbanner" id="unreadBanner" style="display:none" role="status"></div>
@@ -6119,36 +6117,51 @@ let DATA=null, charts={}, cumMetric='net', overviewType='bar', nbType='bar', GRA
 // Which statement book to show: '__all__' = personal + LLC combined (default), or a holder name.
 let holderView=(function(){try{return localStorage.getItem('roost.holderView')||'__all__';}catch(e){return '__all__';}})();
 function setHolderView(v){holderView=v||'__all__';try{localStorage.setItem('roost.holderView',holderView);}catch(e){}loadData(true);}
-// Global graph time-range (inclusive ISO dates), same as HiStak's. Defaults to first -> last statement.
-let RANGE_START=null, RANGE_END=null, DATA_MIN=null, DATA_MAX=null;
+// ================= TIME RANGE =================
+// The days the graphs over time cover. The same in Roost and HiStak. Quick picks (all, the last 12 months, a year) follow the
+// book: a new statement moves them along. Only the pages in the styles' list show the bar; everywhere else it changed nothing.
+let RANGE_START=null, RANGE_END=null, DATA_MIN=null, DATA_MAX=null, RANGE_PICK='all';
 function inRange(dateStr){ return (!RANGE_START||dateStr>=RANGE_START) && (!RANGE_END||dateStr<=RANGE_END); }
-// Set the range inputs' bounds from the loaded data; default the selection to the full span.
+// [{id,label,from,to}] for a book that runs from min to max: its newest three years by name, and the 12 months that end with the newest statement's.
+function rangePicks(min,max){
+  if(!min||!max) return []; const cut=(from,to)=>({from:from<min?min:from,to:to>max?max:to}), y=+max.slice(0,4), m=+max.slice(5,7), first=m===12?`${y}-01-01`:`${y-1}-${String(m+1).padStart(2,'0')}-01`;
+  const out=[{id:'all',label:'All',from:min,to:max}], years=[]; for(let k=y;k>=+min.slice(0,4)&&years.length<3;k--) years.push(k);
+  if(first>min) out.push({id:'12m',label:'12 months',...cut(first,max)});
+  if(+min.slice(0,4)<y) years.forEach(k=>out.push({id:'y'+k,label:String(k),...cut(k+'-01-01',k+'-12-31')}));
+  return out;
+}
+function rangeSave(){ try{ sessionStorage.setItem('graphRange',JSON.stringify(RANGE_PICK==='dates'?[RANGE_PICK,RANGE_START,RANGE_END]:[RANGE_PICK])); }catch(e){} }
+// The dates' bounds from the numbers on the page. A quick pick is worked out again; dates of one's own stay, inside the book.
 function initRange(){
-  const prevMin=DATA_MIN, prevMax=DATA_MAX;
+  const was=RANGE_START==null&&RANGE_PICK==='all';
   const dates=(DATA&&DATA.series||[]).map(p=>p.date).filter(Boolean).sort();
   DATA_MIN=dates[0]||null; DATA_MAX=dates[dates.length-1]||null;
-  const f=$('#rangeFrom'), t=$('#rangeTo');
-  // Keep any custom selection; if the user was viewing the full span, grow it with new data.
-  if(RANGE_START==null||RANGE_START<DATA_MIN||RANGE_START===prevMin) RANGE_START=DATA_MIN;
-  if(RANGE_END==null||RANGE_END>DATA_MAX||RANGE_END===prevMax) RANGE_END=DATA_MAX;
-  if(f&&t){ f.min=t.min=DATA_MIN||''; f.max=t.max=DATA_MAX||''; f.value=RANGE_START||''; t.value=RANGE_END||''; }
-  const bar=$('#rangeBar'); if(bar) bar.style.display = DATA_MIN ? 'flex' : 'none';
+  if(was) try{ const s=JSON.parse(sessionStorage.getItem('graphRange')||'[]'); if(s[0]) RANGE_PICK=String(s[0]); if(s[0]==='dates'){ RANGE_START=s[1]; RANGE_END=s[2]; } }catch(e){}
+  if(RANGE_PICK==='dates'&&RANGE_START<=DATA_MAX&&RANGE_END>=DATA_MIN){ if(RANGE_START<DATA_MIN) RANGE_START=DATA_MIN; if(RANGE_END>DATA_MAX) RANGE_END=DATA_MAX; }
+  else { const picks=rangePicks(DATA_MIN,DATA_MAX), p=picks.find(x=>x.id===RANGE_PICK)||picks[0]; RANGE_PICK=p?p.id:'all'; RANGE_START=p?p.from:null; RANGE_END=p?p.to:null; }
+  const bar=$('#rangeBar'); if(bar) bar.style.display=DATA_MIN?'flex':'none';
   updateRangeLabel();
 }
-function updateRangeLabel(){ const el=$('#rangeLabel'); if(!el)return;
-  const full=(RANGE_START===DATA_MIN&&RANGE_END===DATA_MAX);
-  el.textContent = full ? 'Full history' : (fmtDate(RANGE_START)||'…')+' → '+(fmtDate(RANGE_END)||'…');
-  const r=$('#rangeReset'); if(r) r.disabled=full; }
+function updateRangeLabel(){
+  const f=$('#rangeFrom'), t=$('#rangeTo'), el=$('#rangeLabel'), box=$('#rangePicks'), own=RANGE_PICK==='dates';
+  if(f&&t){ f.min=t.min=DATA_MIN||''; f.max=t.max=DATA_MAX||''; f.value=RANGE_START||''; t.value=RANGE_END||''; }
+  if(el) el.textContent=(fmtDate(RANGE_START)||'…')+' – '+(fmtDate(RANGE_END)||'…');
+  if(box){ const all=[...rangePicks(DATA_MIN,DATA_MAX),{id:'dates',label:'Dates'}], at=box.contains(document.activeElement)&&document.activeElement.dataset.range;
+    box.innerHTML=all.map(p=>`<button type="button" data-range="${p.id}" class="${p.id===RANGE_PICK?'on':''}" aria-pressed="${p.id===RANGE_PICK}">${p.label}</button>`).join(''); if(at){ const b=box.querySelector(`[data-range="${at}"]`); if(b) b.focus({preventScroll:true}); } }
+  const d=$('#rangeDates'); if(d) d.hidden=!own;
+}
+function pickRange(id){
+  const p=rangePicks(DATA_MIN,DATA_MAX).find(x=>x.id===id); if(!p&&id!=='dates') return;
+  RANGE_PICK=id; if(p){ RANGE_START=p.from; RANGE_END=p.to; } updateRangeLabel(); rangeSave(); if(p&&DATA) render();
+}
 function onRangeChange(){
-  RANGE_START=$('#rangeFrom').value||DATA_MIN; RANGE_END=$('#rangeTo').value||DATA_MAX;
-  if(RANGE_START&&RANGE_END&&RANGE_END<RANGE_START){ const s=RANGE_START; RANGE_START=RANGE_END; RANGE_END=s;
-    $('#rangeFrom').value=RANGE_START; $('#rangeTo').value=RANGE_END; }
-  updateRangeLabel(); if(DATA) render();
+  let a=$('#rangeFrom').value||DATA_MIN, b=$('#rangeTo').value||DATA_MAX; if(a&&b&&b<a) [a,b]=[b,a];
+  RANGE_PICK='dates'; RANGE_START=a; RANGE_END=b; updateRangeLabel(); rangeSave(); if(DATA) render();
 }
-function resetRange(){ RANGE_START=DATA_MIN; RANGE_END=DATA_MAX;
-  const f=$('#rangeFrom'),t=$('#rangeTo'); if(f)f.value=RANGE_START||''; if(t)t.value=RANGE_END||'';
-  updateRangeLabel(); if(DATA) render();
-}
+(function(){ const box=document.getElementById('rangePicks'); if(!box) return;
+  box.addEventListener('click',e=>{ const b=e.target.closest('[data-range]'); if(b) pickRange(b.dataset.range); });
+  document.getElementById('rangeDates').addEventListener('change',onRangeChange); })();
+// ================= TIME RANGE end =================
 // ---- theme (dark / light) ----
 let GRID='#e0e8e8', GRIDQ='rgba(0,0,0,.20)', GRIDBOUND='rgba(0,0,0,.30)';
 // Hover/tooltip tracks the cursor's actual position (both axes) and highlights the single
@@ -6261,7 +6274,7 @@ function perfRow(){
   return '<div class="pptitle pperf">Performance</div><div class="ppseg" role="group" aria-label="Performance">'+[['auto','Auto'],['lite','Lite'],['full','Full']].map(([id,n])=>`<button class="btn ghost${id===c?' sel':''}" aria-pressed="${id===c}" onclick="setPerf('${id}')">${n}</button>`).join('')+'</div><div class="ppwhy">'+s.why+'</div>';
 }
 function setPerf(c){ if(!window.Lite)return; Lite.set(c); const p=$('#palettePop'); if(p&&p.classList.contains('open'))renderPalette(); }
-function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); p.classList.toggle('open');
+function togglePalette(e){ if(e)e.stopPropagation(); const p=$('#palettePop'); if(!p)return; renderPalette(); if(p.classList.toggle('open')&&typeof abMenu==='function') abMenu(true);
   p.style.translate=''; const x=p.getBoundingClientRect().left; if(p.classList.contains('open')&&x<8) p.style.translate=(8-x)+'px 0'; }   // on a phone it starts at the edge, never past it
 document.addEventListener('click',e=>{ const p=$('#palettePop'); if(p&&p.classList.contains('open')&&!e.target.closest('#palettePop')&&!(e.target.closest('button')&&/127912/.test(e.target.closest('button').innerHTML||''))) p.classList.remove('open'); });
 (function(){let a;try{a=localStorage.getItem('roost.accent');}catch(e){} if(a&&a!=='teal')document.body.dataset.accent=a;})();
@@ -6415,9 +6428,9 @@ function fullBucketRange(minDate,maxDate,grain){
   }
   return out;
 }
-function bucketSeries(grain,src){
+function bucketSeries(grain,src,whole){
   const own=!src;   // the book's own series (not a goal year's or the downline's rows)
-  src=(src||DATA.series).filter(p=>inRange(p.date));
+  src=(src||DATA.series).filter(p=>whole||inRange(p.date));
   const map=new Map(); let minD=null,maxD=null;
   for(const p of src){
     if(!minD||p.date<minD)minD=p.date; if(!maxD||p.date>maxD)maxD=p.date;
@@ -8032,7 +8045,7 @@ function renderGoals(){
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
 
   // ---- pace chart: actual net per period vs even target per period ----
-  const buckets=bucketSeries(GRAIN,rows);
+  const buckets=bucketSeries(GRAIN,rows,true);   // a goal is for its whole year
   const perTarget=goal?goal/PERIODS[GRAIN]:0;
   charts.goalPace=new Chart($('#goalPaceChart'),{type:'bar',data:{labels:buckets.map(b=>b.label),datasets:[
     {label:'Actual net',data:buckets.map(b=>b.net),backgroundColor:COLORS.resid},
@@ -16568,7 +16581,7 @@ const layerOpen=(sel,cls)=>{ const el=document.querySelector(sel); return !!el&&
 // ================= TOP BAR AND PAGE HEADS =================
 // The same in Roost and HiStak. On a phone the bar's other buttons are under one (#abMore), each with its name.
 function abMenu(on){
-  const m=$('#abMenu'), b=$('#abMore'); if(!m||!b) return; const open=on==null?!m.classList.contains('open'):!!on; if(open===m.classList.contains('open')) return;
+  const m=$('#abMenu'), b=$('#abMore'); if(!m||!b||(on&&!b.offsetWidth)) return; const open=on==null?!m.classList.contains('open'):!!on; if(open===m.classList.contains('open')) return;
   m.classList.toggle('open',open); b.setAttribute('aria-expanded',String(open)); if(!open){ m.querySelectorAll('.palettepop.open').forEach(p=>p.classList.remove('open')); if(m.contains(document.activeElement)) b.focus({preventScroll:true}); }
 }
 (function(){
