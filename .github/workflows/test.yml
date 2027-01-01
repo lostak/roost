@@ -50,6 +50,7 @@ jobs:
       - run: node test/nec1099.test.js   # a 1099, from a photo or a PDF, on its carrier's line
       - run: node test/leads.test.js   # a lead's mail, a list or a photo of a card on Prospects, and Call mode on them
       - run: node test/sheetread.test.js   # a company's own commission list, from the file to the dollars on the pages
+      - run: node test/paperstatement.test.js   # a statement from any company as a PDF or a photo, read on the page and compared with what was printed
       - run: node test/appts.test.js   # appointments: the typed line, the text to confirm, how it went, and where else they show
       - run: node test/bankread.test.js   # a bank's own list of charges read into the log of costs, phone and desktop size
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer

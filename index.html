@@ -2702,9 +2702,14 @@ tr.sel td{background:var(--primary-container);color:var(--on-primary-container)}
 .dz-icon{font-size:34px;color:var(--primary);line-height:1}
 .dz-main{font-size:15px;font-weight:600;margin-top:8px}
 .dz-sub{font-size:12.5px;color:var(--on-surface-var);margin-top:6px}
-.dz-link{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline}
+.dz-link{position:relative;color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline}
+.dz-link input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.dz-link:focus-within{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
+.dz-shot::before{content:"or ";display:inline-block;white-space:pre;color:var(--on-surface-var);font-weight:400;text-decoration:none}.dz-shot{margin-left:4px}
 .upload-results{list-style:none;margin:16px 0 0;padding:0}
-@media (hover:none) and (pointer:coarse){.dz-drop{display:none}.dz-link{display:inline-block;padding:10px 6px}}
+@media (hover:none) and (pointer:coarse){.dz-drop,.dz-shot::before{display:none}.dz-sub br{display:none}
+  .dz-link{display:block;min-height:48px;box-sizing:border-box;margin:12px 0 0;padding:13px 16px;border-radius:999px;background:var(--grad-ink);color:#fff;font-size:14.5px;line-height:20px;text-decoration:none}.dz-link::first-letter{text-transform:uppercase}
+  .dz-shot{margin:10px 0 14px;background:none;color:var(--on-surface);box-shadow:inset 0 0 0 1px var(--outline)}.dz-link:focus-within{border-radius:999px}}
 .ur{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:10px;margin-bottom:7px;font-size:13px;background:var(--surface-1)}
 .ur-name{font-weight:600;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
 .ur-msg{color:var(--on-surface-var);margin-left:auto;text-align:right}
@@ -2749,6 +2754,11 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
 .sl-who,.sl-pay{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;overflow-wrap:anywhere}
 .sl-pay{align-items:flex-end;flex:none;font-variant-numeric:tabular-nums}
 .sl small{font-size:12px;color:var(--on-surface-var)}
+.sl-chg{display:block;margin:-3px 0;padding:3px 0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;overflow-wrap:anywhere}
+.sl-rows li.sl-can{cursor:pointer}@media (hover:hover){.sl-rows li.sl-can:hover{background:var(--surface-1)}}
+.sl-rows li.sl-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;padding:12px 0}.sl-edit .sl-acts{grid-column:1/-1;margin-top:0}
+.sl .sl-or{color:var(--neg);font-weight:600}
+.sl-all{margin-top:10px;min-height:44px}.sl-left li{margin-bottom:6px}.sl-fix{min-height:44px;margin:4px 0}
 .sl .sl-k{padding:1px 8px;border-radius:999px;background:var(--surface-2,var(--surface-1));color:var(--on-surface)}
 .sl .k-new{background:var(--primary-container);color:var(--on-primary-container)}
 .sl .k-back{background:var(--gold-container);color:var(--on-gold-container)}
@@ -4115,8 +4125,8 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
     <div class="dropzone" id="dropzone">
       <div class="dz-icon">&#8613;</div>
       <div class="dz-main">Add commission statements</div>
-      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf,.zip,.csv,.tsv,.xlsx,.xls,text/csv,text/comma-separated-values,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label><br>
-        PDFs are filed by themselves. A list from any company (CSV or Excel) is shown to you first<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
+      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf,.zip,.csv,.tsv,.xlsx,.xls,text/csv,text/comma-separated-values,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple></label><label class="dz-link dz-shot">photograph a paper one<input type="file" id="shotInput" accept="image/*" multiple></label><br>
+        PDFs from your agency are filed by themselves. Any other company&rsquo;s PDF, list (CSV, Excel) or photo is shown to you first<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
     </div>
     <div class="sl" id="slPanel" role="group" aria-labelledby="slTitle" hidden></div>
     <ul class="upload-results" id="uploadResults"></ul>
@@ -8894,7 +8904,7 @@ function renderDigest(){
     +`${last.merged&&last.holders?` <span class="sub">(combines ${last.holders.length} statements: ${last.holders.map(titleize).join(' + ')})</span>`:''}`);
   const pcd=pcDigest(DATA.paycal); if(pcd) parts.push(pcd);
   const R=DATA.retention&&DATA.retention.totals;
-  if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) are in their first 90 days, when leaving takes back the whole commission. <a href="#" onclick="ovWindow();return false;">See who to call &rarr;</a>`);
+  if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y is':'ies are'} (${fmt0(R.at_risk_dollars)}) in their first 90 days, when leaving takes back the whole commission. <a href="#" onclick="ovWindow();return false;">See who to call &rarr;</a>`);
   // goal pace (uses saved goal incl. on-device)
   const gy=(DATA.goals&&DATA.goals.current_year), gcfg=goalsSaved();
   const goal=gy&&gcfg[gy]&&Number(gcfg[gy].net);
@@ -12531,9 +12541,9 @@ function bklRow(k,r,i){
 }
 function bklHtml(){
   const mem=bklMem(), was=Object.entries(mem).filter(([c,d])=>/^\d{4}-\d\d-\d\d$/.test(d)).sort((a,b)=>a[1]<b[1]?1:-1).slice(0,4);
-  const pick=t=>`<label class="btn ${BKL?'ghost':'tonal'} bkl-file">${t}<input type="file" id="bklFile" accept=".csv,.tsv,.txt,.xlsx,.xls,.html,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>`;
+  const pick=t=>`<label class="btn ${BKL?'ghost':'tonal'} bkl-file">${t}<input type="file" id="bklFile" accept=".pdf,application/pdf,.csv,.tsv,.txt,.xlsx,.xls,.html,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>`;
   let h=`<h3>Check your book against a carrier&rsquo;s list</h3>`;
-  if(!BKL) return h+`<p class="hint">Find the clients a carrier counts as yours and never paid you for, and the ones whose pay stopped while it still has them as active. On the carrier&rsquo;s site for agents, download your list of clients (often called Book of Business or Active Members) as Excel or CSV, and choose it here. It is read on this device and nothing in it is sent or kept.</p><div class="tu-acts">${pick('Choose the list')}</div><p class="hint bkl-say" id="bklSay" role="status"></p>${was.length?`<p class="hint">Checked before: ${was.map(([c,d])=>`${esc(c)} on ${esc(fmtDate(d))}`).join(', ')}.</p>`:''}`;
+  if(!BKL) return h+`<p class="hint">Find the clients a carrier counts as yours and never paid you for, and the ones whose pay stopped while it still has them as active. On the carrier&rsquo;s site for agents, download your list of clients (often called Book of Business or Active Members) as Excel, CSV or PDF, and choose it here. It is read on this device and nothing in it is sent or kept.</p><div class="tu-acts">${pick('Choose the list')}</div><p class="hint bkl-say" id="bklSay" role="status"></p>${was.length?`<p class="hint">Checked before: ${was.map(([c,d])=>`${esc(c)} on ${esc(fmtDate(d))}`).join(', ')}.</p>`:''}`;
   const R=BKL.res, n=k=>R[k].length, all=n('unpaid')+n('stopped')+n('leaving')+n('ended')+n('absent');
   h+=`<p class="hint">${esc(BKL.name)} &middot; ${chkPlural(R.lines,'line','lines')}${R.carriers.length?` &middot; ${esc(tuAnd(R.carriers))}`:''}</p>`;
   if(BKL.ask) h+=`<label class="sl-f"><span>Which company is this list from?</span><select class="sel" id="bklCar"><option value="">Choose</option>${BKL.have.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>`;
@@ -12564,8 +12574,8 @@ async function bklFile(f){
   if(!f) return; bklSay('Reading…');
   try{
     if(f.size>3e7) throw Object.assign(new Error('This file is too big to be a list.'),{plain:true}); await ocrNeed('SheetRead','sheetread.js');
-    const o=await SheetRead.open(new Uint8Array(await f.arrayBuffer()),f.name); bklTake(f.name,o.sheets); const h=$('#bklCard h3'); if(h&&h.scrollIntoView) h.scrollIntoView({block:'nearest'});
-  }catch(e){ bklSay(e&&e.plain?(e.code==='pdf'?'This is a PDF. Download the list as Excel or CSV.':e.message):'Couldn’t read this file. Try the Excel or CSV from the carrier’s site.'); }
+    const o=/^image\//.test(f.type)||await slPdf(f)?SheetRead.laid((await slPages([f],bklSay)).pages,{people:true}):await SheetRead.open(new Uint8Array(await f.arrayBuffer()),f.name); bklTake(f.name,o.sheets); const h=$('#bklCard h3'); if(h&&h.scrollIntoView) h.scrollIntoView({block:'nearest'});
+  }catch(e){ bklSay(e&&(e.plain||/^That /.test(e.message))?e.message:'Couldn’t read this file. Try the Excel or CSV from the carrier’s site.'); }
 }
 function bklText(){
   const R=BKL.res, line=r=>`- ${titleWords(r.client||r.name)}${r.policy?`, policy ${r.policy}`:''}${r.eff?`, effective ${fmtDate(r.eff)}`:''}${r.last?`, last paid ${fmtDate(r.last)}`:''}`, p=[];
@@ -17304,7 +17314,8 @@ function uploadRow(name,cls,msg){
   li.append(n,m); $('#uploadResults').appendChild(li); return li;
 }
 // ================= COMPANY LISTS =================
-// A commission list from any company's own site (CSV or a spreadsheet), read here by sheetread.js. What each column is gets
+// A commission list from any company: a CSV or a spreadsheet from its site, a PDF, a scan or a photo of a paper statement,
+// all read on this device by sheetread.js. What each column is gets
 // guessed, shown on a few of its lines and remembered for the next one; only what's then added goes to the statements, as a
 // PDF made from it. The same block in Roost and HiStak.
 const SL_FIELD={amount:'Paid to you',client:'Client',last:'Last name',first:'First name',policy:'Policy number',product:'Plan',carrier:'Company',kind:'Type of payment',paid:'Pay date',effective:'Effective date',premium:'Premium',rate:'Commission rate'};
@@ -17318,19 +17329,74 @@ function slHash(s){ let h=5381; for(let i=0;i<s.length;i++) h=(h*33^s.charCodeAt
 // Any other list here (leads, a bank's charges, contacts) may come as a spreadsheet too: it's read as the CSV it could have been.
 async function slBook(b){ if(!(b[0]===0x50&&b[1]===0x4b||b[0]===0xd0&&b[1]===0xcf)) return false; await ocrNeed('SheetRead','sheetread.js'); return SheetRead.isBook(b); }
 // Resolves to how many statements were added from it.
+const slShow=(name,sheets,paper,doubt)=>new Promise(done=>{ SL={name,sheets,paper:paper||'',doubt:doubt||[],at:0,done}; slSheet(0); });
 async function slOpen(file){
   const li=uploadRow(file.name,'pending','Reading…'), msg=li.querySelector('.ur-msg');
   try{
     await ocrNeed('SheetRead','sheetread.js'); if(file.size>3e7) throw Object.assign(new Error('This file is too big to be a list.'),{plain:true});
     const o=await SheetRead.open(new Uint8Array(await file.arrayBuffer()),file.name);
     li.remove();
-    return await new Promise(done=>{ SL={name:file.name,sheets:o.sheets,at:0,done}; slSheet(0); });
+    return await slShow(file.name,o.sheets);
   }catch(e){ li.className='ur err'; msg.textContent=e&&e.plain?e.message:'Couldn’t read this file. Try the CSV from the company’s site.'; return 0; }
+}
+// The words on a PDF's pages where they stand, and of a scan or a photo what the reader makes of it. say: how far it is.
+const SL_PAGES=200, SL_SCANS=12, slPdf=async f=>/^%PDF-/m.test(await f.slice(0,1024).text());
+// A photo of a page shows the table around it too: only the paper that has print on it goes to the reader, as large as it can be.
+const SL_PIX=8e6;
+function slNear(img){
+  const q=Math.min(1,700/Math.max(img.width,img.height)), s=document.createElement('canvas'), w=s.width=Math.max(1,Math.round(img.width*q)), h=s.height=Math.max(1,Math.round(img.height*q)); s.getContext('2d').drawImage(img,0,0,w,h); const d=s.getContext('2d').getImageData(0,0,w,h).data, L=(x,y)=>{ const i=(y*w+x)*4; return d[i]*.3+d[i+1]*.59+d[i+2]*.11; }, hist=new Uint32Array(256); for(let y=0;y<h;y++) for(let x=0;x<w;x++) hist[L(x,y)|0]++;
+  // paper is the light part: the cut between light and dark that parts the two best
+  let n=0, sum=0, total=w*h, all=0, cut=128, top=-1; for(let i=0;i<256;i++) all+=i*hist[i]; for(let i=0;i<256;i++){ n+=hist[i]; sum+=i*hist[i]; if(!n||n===total) continue; const a=sum/n, b=(all-sum)/(total-n), v=n*(total-n)*(a-b)**2; if(v>top){ top=v; cut=i; } }
+  const run=(len,at)=>{ const on=[]; for(let i=0;i<len;i++) on.push(at(i)>.35); let best=[0,len-1], most=0, from=-1, gap=0, end=0; for(let i=0;i<=len;i++){ if(on[i]){ if(from<0) from=i; gap=0; end=i; } else if(from>=0&&(++gap>len*.03||i===len)){ if(end-from>most){ most=end-from; best=[from,end]; } from=-1; } } return best; };
+  const light=(x,y)=>L(x,y)>cut?1:0, [y0,y1]=run(h,y=>{ let k=0; for(let x=0;x<w;x++) k+=light(x,y); return k/w; }), [x0,x1]=run(w,x=>{ let k=0; for(let y=y0;y<=y1;y++) k+=light(x,y); return k/(y1-y0+1); }), W=(x1-x0+1)/w, H=(y1-y0+1)/h;
+  if(W*H>.94||W<.3||H<.3) return coCanvas(img,SL_PIX,4200);   // all of it is paper, or no paper to be found
+  const c=document.createElement('canvas'), sw=img.width*W, sh=img.height*H, k=Math.min(1,Math.sqrt(SL_PIX/(sw*sh)),4200/Math.max(sw,sh)); c.width=Math.round(sw*k); c.height=Math.round(sh*k); const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(img,img.width*x0/w,img.height*y0/h,sw,sh,0,0,c.width,c.height); if(img.close) img.close(); return c;
+}
+async function slLook(c,say,way){   // one picture of a page: its words, held the way most of them can be read
+  clearTimeout(_ocrIdle); const look=await ocrLook(c), at=async(w,m)=>{ const r=await Promise.race([look(m||'6',w,true),new Promise((ok,no)=>setTimeout(no,OCR_WAIT,Object.assign(new Error('That took too long. Try a closer photo.'),{plain:true})))]); return {...r,photo:true,way:w}; }, sure=r=>r.words.filter(w=>w.c>70&&/[A-Za-z0-9]{3}/.test(w.t)).length, good=r=>sure(r)>11&&sure(r)>r.words.length*.45;
+  // print on its side or on its head reads as letters too, but hardly any of them for sure
+  let best=await at(way||'up'); if(!good(best)) for(const w of ['right','left','over','up']){ if(w===best.way) continue; const r=await at(w); if(sure(r)>sure(best)) best=r; if(good(best)) break; }
+  best={...best,...ReceiptRead.twice(best,await at(best.way,'11'))};   // as one block first, then word by word: what one way misses the other finds
+  clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); return best;
+}
+async function slPages(files,say){
+  const out=[]; await Promise.all([ocrNeed('SheetRead','sheetread.js'),ocrNeed('ReceiptRead','receiptread.js')]); let scans=0, way='';
+  for(const f of files){
+    if(f.size>3e7) throw Object.assign(new Error('This file is too big to read.'),{plain:true});
+    if(await slPdf(f)) await coPdfOpen(f,async doc=>{
+      const n=Math.min(SL_PAGES,doc.numPages);
+      for(let i=1;i<=n;i++){
+        const g=await doc.getPage(i), v=g.getViewport({scale:1}), items=[], from=g.streamTextContent({includeMarkedContent:true}).getReader(); for(;;){ const {done,value}=await from.read(); if(done) break; items.push(...value.items); }
+        const p=SheetRead.pageOf(items,v.transform); if(p.words.length>7||scans>=SL_SCANS){ out.push(p); continue; }
+        scans++; say(`Reading page ${i} of ${n}…`); const r=await slLook(await coPdfDraw(g,coPdfView(g,5e6)),say,way); way=r.way; out.push(r);
+      }
+    });
+    else{ let img; try{ img=await createImageBitmap(f,{imageOrientation:'from-image'}); }catch(e){ throw Object.assign(new Error('That picture can’t be read. Try another one.'),{plain:true}); } say(files.length>1?`Reading photo ${out.length+1} of ${files.length}…`:'Reading the photo…'); scans++; out.push(await slLook(slNear(img),say,'')); }
+  }
+  const doubt=[]; for(const p of out) for(const w of p.words) if(w.d){ const a=SheetRead.moneyOf(w.t.replace(/,(?=\d\d\D*$)/,'.')), b=SheetRead.moneyOf(w.d.replace(/,(?=\d\d\D*$)/,'.')); if(a!=null&&b!=null&&a!==b) doubt.push([a,b]); }
+  return {pages:out,scans,doubt};
+}
+// A PDF the server didn't know, or photos of a paper statement: what is on it is shown first, like a list. null: no payments on it.
+async function slPaper(files,li,sure){
+  const msg=li.querySelector('.ur-msg'), was=[li.className,msg.textContent], name=files.length>1?files.length+' photos':files[0].name; li.className='ur pending'; msg.textContent='Reading…';
+  try{
+    const {pages,scans,doubt}=await slPages(files,t=>{ msg.textContent=t; }); let o;
+    try{ o=SheetRead.laid(pages); }catch(e){ if(sure) throw e; o=SheetRead.laid(pages,{people:true}); }
+    const g=SheetRead.guess(o.sheets[0].rows,{name}); if(!g.sure&&(!sure||g.map.amount==null)&&!(g.map.amount==null&&(g.map.client!=null||g.map.last!=null)&&g.map.policy!=null)) throw new Error('none');
+    li.remove(); return await slShow(name,o.sheets,scans?'photo':'pdf',doubt);
+  }catch(e){ li.className=was[0]; msg.textContent=sure?(e&&!/^No list/.test(e.message)&&(e.plain||/^That /.test(e.message))?e.message:files.some(f=>!/pdf/i.test(f.type))?'No payments could be read on it. Take it from straight above, in good light, with all four edges of the page in view.':'That can’t be read. Try another one.'):was[1]; return null; }
+}
+// Pictures: a statement on paper, page by page, or receipts. Only the person knows, so both are offered.
+function slPhotos(files){
+  const rows=files.map(f=>{ const li=uploadRow(f.name,'err','A picture. What is it?'); return li; }), b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.textContent=files.length>1?`These ${files.length} are one statement: read them`:'It’s a statement: read it';
+  b.addEventListener('click',async()=>{ b.remove(); rows.slice(1).forEach(r=>r.remove()); const n=await slPaper(files,rows[0],true); if(n) loadData(true); });
+  rows[0].appendChild(b); files.forEach((f,i)=>coOffer(rows[i],f)); return rows[0];
 }
 function slSheet(i){
   const rows=SL.sheets[i].rows, g=SheetRead.guess(rows,{name:SL.name,sheet:SL.sheets[i].name}), key=slHash(SheetRead.layout(g.labels)), was=slMem()[key], H=(DATA&&DATA.holders_available)||[];
-  SL.at=i; SL.rows=rows; SL.g=g; SL.key=key;
-  SL.set={head:g.head,map:{...g.map},paid:g.paid||'',carrier:g.carrier||'',line:'',kind:'auto',order:g.order||'first',holder:H.length?H[0]:''};
+  if(SL.paper==='photo') SheetRead.settle(rows,g,(DATA&&DATA.policies)||[]);
+  SL.at=i; SL.rows=rows; SL.g=g; SL.key=key; SL.edit=-1;
+  SL.set={head:g.head,map:{...g.map},paid:g.paid||'',carrier:g.carrier||'',line:'',kind:'auto',order:g.order||'first',holder:H.length?H[0]:'',doubt:SL.doubt};
   if(was&&was.map){ const ok=Object.fromEntries(Object.entries(was.map).filter(([f,c])=>SL_FIELD[f]&&Number.isInteger(c)&&c<g.labels.length)); SL.set.map=ok; for(const f of ['carrier','line','kind','order','holder']) if(typeof was[f]==='string'&&(f!=='carrier'||!g.carrier)&&(f!=='holder'||H.includes(was[f]))) SL.set[f]=was[f]; }
   SL.cols=!was&&!g.sure; slDraw(); const t=$('#slTitle'); if(t) t.focus({preventScroll:true});
 }
@@ -17341,7 +17407,7 @@ function slTwice(res,from){
 }
 function slDraw(){
   const S=SL.set, P=$('#slPanel'), R=SL.res=SheetRead.build(SL.rows,S), st=R.statements, items=st.flatMap(s=>s.items), many=SL.sheets.length>1, H=(DATA&&DATA.holders_available)||[], has=f=>S.map[f]!=null&&S.map[f]>=0;
-  const kindOf=i=>i.product==='MISC'?'extra':i.section, seen=new Set(), show=items.filter(i=>{ const k=kindOf(i); return seen.has(k)?false:seen.add(k); }); for(const i of items) if(show.length<5&&!show.includes(i)) show.push(i);
+  const kindOf=i=>i.product==='MISC'?'extra':i.section, seen=new Set(), snap=SL.paper==='photo', every=snap||SL.every, show=every?items.slice():items.filter(i=>{ const k=kindOf(i); return seen.has(k)?false:seen.add(k); }); if(!every) for(const i of items) if(show.length<5&&!show.includes(i)) show.push(i);
   const twice=st.length?slTwice(R,st[0].sheet):null, need=!has('amount')?'Which column is the money paid to you? Choose it under Columns.':!has('paid')&&!S.paid?'When was this paid? Type the day.':!has('carrier')&&!S.carrier.trim()?'Which company is this from?':!items.length?'No line in this list has an amount.':'';
   const opt=(v,t,on)=>`<option value="${esc(v)}"${String(v)===String(on)?' selected':''}>${esc(t)}</option>`, col=(f)=>`<label class="sl-f"><span>${SL_FIELD[f]}</span><select class="sel" data-sl-col="${f}">${opt(-1,'Not in this list',has(f)?S.map[f]:-1)}${SL.g.labels.map((l,i)=>SL.g.secret.includes(i)?'':opt(i,l||'Column '+(i+1),has(f)?S.map[f]:-1)).join('')}</select></label>`;
   const when=!st.length?'':st.length===1?`paid ${slDay(st[0].date)}`:`on ${st.length} pay dates, ${slDay(st[0].date)} to ${slDay(st[st.length-1].date)}`, off=R.own==null?null:Math.round((R.own-R.total)*100)/100;
@@ -17349,9 +17415,10 @@ function slDraw(){
   const keep=document.activeElement&&P.contains(document.activeElement)?(document.activeElement.id||document.activeElement.dataset.slCol||''):'', cols=P.querySelector('.sl-cols'); if(cols) SL.cols=cols.open;
   P.hidden=false; $('#uploadModal').classList.add('has-sl');
   P.innerHTML=`<h4 id="slTitle" tabindex="-1">${esc(SL.name)}</h4>
-    ${many?`<label class="sl-f"><span>Sheet</span><select class="sel" id="slSheet">${SL.sheets.map((s,i)=>opt(i,s.name||'List '+(i+1),SL.at)).join('')}</select></label>`:''}
+    ${many?`<label class="sl-f"><span>${SL.paper?'Part of it':'Sheet'}</span><select class="sel" id="slSheet">${SL.sheets.map((s,i)=>opt(i,s.name||'List '+(i+1),SL.at)).join('')}</select></label>`:''}
     <div class="sl-sum" role="status"><b>${fmt(R.total)}</b> <span>${items.length} ${items.length===1?'line':'lines'}${when?', '+when:''}</span></div>
-    ${off==null?'':Math.abs(off)<.01?'<p class="sl-good">&#10003; That is the list’s own total.</p>':`<p class="sl-warn">The list’s own total is ${fmt(R.own)}, ${fmt(Math.abs(off))} ${off>0?'more':'less'} than its lines.</p>`}
+    ${off==null?'':Math.abs(off)<.01?`<p class="sl-good">&#10003; That is the ${SL.paper?'statement':'list'}’s own total.</p>`:`<p class="sl-warn">The ${SL.paper?'statement':'list'}’s own total is ${fmt(R.own)}, ${fmt(Math.abs(off))} ${off>0?'more':'less'} than its lines.</p>`}
+    ${SL.paper==='photo'&&items.length&&!(off!=null&&Math.abs(off)<.01)?`<p class="sl-note">Read from a picture, and ${off==null?'no total on it to check against':'not every amount came out right'}. Compare these with the paper. Tap a line to change it.</p>`:''}
     <div class="sl-set">
       ${has('carrier')?'':`<label class="sl-f"><span>Company</span><input class="numbox" id="slCarrier" list="slCompanies" maxlength="60" autocomplete="off" value="${esc(S.carrier)}"><datalist id="slCompanies">${SheetRead.COMPANIES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>`}
       ${has('paid')?'':`<label class="sl-f"><span>Paid on</span><input class="numbox" type="date" id="slPaid" value="${esc(S.paid)}"></label>`}
@@ -17361,14 +17428,31 @@ function slDraw(){
       ${R.ask.name?`<label class="sl-f"><span>Names are written</span><select class="sel" id="slOrder">${opt('first','First name first',S.order)}${opt('last','Last name first',S.order)}</select></label>`:''}
     </div>
     ${R.ask.back?`<p class="sl-note">${R.ask.back===1?'One chargeback is':R.ask.back+' chargebacks are'} written without a minus in this list. ${R.ask.back===1?'It is':'They are'} taken off here.</p>`:''}
-    ${show.length?`<ul class="sl-rows" aria-label="How its lines read">${show.map(i=>{ const k=SL_KIND[kindOf(i)]; return `<li><span class="sl-who"><b>${esc(i.client||'No client')}</b><small>${esc([i.carrier,i.product==='MISC'||i.product==='PRODUCT NOT SAID'?'':prodWords(i.product,i.carrier),i.policy].filter(Boolean).join(' · '))}</small></span><span class="sl-pay"><b>${fmt(i.payable)}</b><small class="sl-k k-${k[1]}">${k[0]}</small></span></li>`; }).join('')}</ul>${items.length>show.length?`<p class="sl-note">And ${items.length-show.length} more.</p>`:''}`:''}
+    ${show.length?`<ul class="sl-rows" aria-label="How its lines read">${show.map(i=>{ const k=SL_KIND[kindOf(i)], at=R.where.get(i); return at===SL.edit?slEditHtml(at):`<li${SL.paper?` class="sl-can" data-sl-at="${at}"`:''}><span class="sl-who">${SL.paper?`<button type="button" class="sl-chg" aria-label="${esc(`Change the line of ${i.client||'no client'}, ${fmt(i.payable)}`)}">${esc(i.client||'No client')}</button>`:`<b>${esc(i.client||'No client')}</b>`}<small>${esc([i.carrier,i.product==='MISC'||i.product==='PRODUCT NOT SAID'?'':prodWords(i.product,i.carrier),i.policy].filter(Boolean).join(' · '))}</small></span><span class="sl-pay"><b>${fmt(i.payable)}</b><small class="sl-k k-${k[1]}">${k[0]}</small>${R.unsure.has(at)?`<small class="sl-or">or ${fmt(R.unsure.get(at))}?</small>`:''}</span></li>`; }).join('')}</ul>${items.length>show.length?`<button type="button" class="btn ghost sl-all" id="slAll">Show all ${items.length} lines</button>`:''}`:''}
     <details class="sl-cols"${SL.cols?' open':''}><summary>Columns</summary><div class="sl-set">${Object.keys(SL_FIELD).map(col).join('')}</div></details>
-    ${lost.length?`<details class="sl-left"><summary>${lost.length} ${lost.length===1?'line':'lines'} left out</summary><ul>${lost.slice(0,40).map(l=>`<li>Line ${l.line}: ${esc(l.why)}. <small>${esc(l.text)}</small></li>`).join('')}</ul></details>`:''}
+    ${lost.length?`<details class="sl-left"${snap||lost.some(l=>l.line-1===SL.edit)?' open':''}><summary>${lost.length} ${lost.length===1?'line':'lines'} left out</summary><ul>${lost.slice(0,40).map(l=>`<li>${SL.paper?'':`Line ${l.line}: `}${esc(SL.paper?l.why.charAt(0).toUpperCase()+l.why.slice(1):l.why)}. <small>${esc(l.text)}</small>${!SL.paper||l.why!=='no amount'||!has('amount')?'':l.line-1===SL.edit?`<ul class="sl-rows">${slEditHtml(SL.edit)}</ul>`:` <button type="button" class="btn ghost sl-fix" data-sl-at="${l.line-1}">Type its amount</button>`}</li>`).join('')}</ul></details>`:''}
     ${twice?`<p class="sl-warn">${twice.both} of these ${twice.of} policies are already paid on your other statements. If it is the same money, adding this list counts it twice.</p>`:''}
     <p class="sl-need" id="slNeed"${need?'':' hidden'}>${need}</p>${!has('amount')&&(has('client')||has('last'))?'<p class="sl-note">A list of your clients, with no pay in it? <button type="button" class="btn ghost" id="slBk">Check your book against it</button></p>':''}
     <div class="sl-acts"><button type="button" class="btn" id="slAdd"${need?' disabled':''}>${twice?'Add it anyway':'Add '+(st.length>1?st.length+' statements':'it')}</button><button type="button" class="btn ghost" id="slNo">Not now</button></div>`;
   if(keep){ const el=document.getElementById(keep)||P.querySelector(`[data-sl-col="${keep}"]`); if(el) el.focus({preventScroll:true}); }
 }
+// A line read from paper, put right by hand: who, the policy, the amount, or not a payment at all.
+function slEditHtml(at){
+  const r=SL.rows[at]||[], M=SL.set.map, v=f=>M[f]!=null&&M[f]>=0&&r[M[f]]!=null?String(r[M[f]]):'', who=M.last!=null&&M.last>=0?[v('last'),v('first')].filter(Boolean).join(', '):v('client'), f=(id,t,x,more)=>`<label class="sl-f"><span>${t}</span><input class="numbox" id="${id}" autocomplete="off" value="${esc(x)}"${more||''}></label>`;
+  return `<li class="sl-edit">${f('slEdWho','Client',who,' maxlength="80"')}${f('slEdPol','Policy number',v('policy'),' maxlength="40" autocapitalize="characters" spellcheck="false"')}${f('slEdAmt','Paid to you',v('amount'),' maxlength="16" placeholder="-25.00 if it was taken back"')}<div class="sl-acts"><button type="button" class="btn" id="slEdOk">Done</button><button type="button" class="btn ghost" id="slEdOut">Leave it out</button></div></li>`;
+}
+function slEdit(at){ SL.edit=at; slDraw(); const i=$('#slEdAmt'); if(i){ i.focus({preventScroll:true}); i.select(); const li=i.closest('.sl-edit'); if(li&&li.scrollIntoView) li.scrollIntoView({block:'nearest'}); } }
+function slEdited(out){
+  const at=SL.edit, M=SL.set.map, r=SL.rows[at]; if(!r) return; const say=(f,v)=>{ if(M[f]!=null&&M[f]>=0) r[M[f]]=v; };
+  if(out) r.fill(''); else{
+    const a=SheetRead.moneyOf($('#slEdAmt').value); if(a==null){ const i=$('#slEdAmt'); i.setAttribute('aria-invalid','true'); i.focus(); return; }
+    const w=$('#slEdWho').value.trim(); if(M.last!=null&&M.last>=0){ const [l,...rest]=w.split(','); say('last',l.trim()); say('first',rest.join(',').trim()); } else say('client',w); say('policy',$('#slEdPol').value.trim()); say('amount',a);
+  }
+  slFocus(at,()=>{ SL.edit=-1; slDraw(); });
+}
+// Esc and the phone's Back leave the line that is open first, then the window.
+function slEditOff(){ if(!SL||SL.edit<0||!$('#slPanel .sl-edit')) return false; slFocus(SL.edit,()=>{ SL.edit=-1; slDraw(); }); return true; }
+function slFocus(at,then){ then(); const b=$(`#slPanel [data-sl-at="${at}"]`)||$('#slTitle'); if(b) (b.querySelector('.sl-chg')||b).focus({preventScroll:true}); }
 function slClose(n){ const d=SL&&SL.done; SL=null; const P=$('#slPanel'); if(P){ P.hidden=true; P.innerHTML=''; } $('#uploadModal').classList.remove('has-sl'); if(d) d(n||0); }
 async function slAdd(){
   const L=SL, S=L.set, b=$('#slAdd'); b.disabled=true; let filed=0, bad=0;
@@ -17384,7 +17468,8 @@ async function slAdd(){
 }
 (function(){
   const P=document.getElementById('slPanel'); if(!P) return;
-  P.addEventListener('click',e=>{ if(!SL) return; if(e.target.closest('#slAdd')) slAdd(); else if(e.target.closest('#slBk')){ const L=SL; slClose(0); closeUpload(); gotoView('check'); try{ bklTake(L.name,L.sheets); }catch(x){ bklSay(x.message); } const c=document.getElementById('bklCard'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); } else if(e.target.closest('#slNo')){ uploadRow(SL.name,'dup','Not added'); slClose(0); } });
+  P.addEventListener('keydown',e=>{ if(!SL||!e.target.closest('.sl-edit')) return; if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); slEdited(); } });
+  P.addEventListener('click',e=>{ if(!SL) return; const ln=e.target.closest('[data-sl-at]'); if(ln) slEdit(Number(ln.dataset.slAt)); else if(e.target.closest('#slEdOk')) slEdited(); else if(e.target.closest('#slEdOut')) slEdited(true); else if(e.target.closest('#slAll')){ SL.every=true; slDraw(); $('#slTitle').focus({preventScroll:true}); } else if(e.target.closest('#slAdd')) slAdd(); else if(e.target.closest('#slBk')){ const L=SL; slClose(0); closeUpload(); gotoView('check'); try{ bklTake(L.name,L.sheets); }catch(x){ bklSay(x.message); } const c=document.getElementById('bklCard'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); } else if(e.target.closest('#slNo')){ uploadRow(SL.name,'dup','Not added'); slClose(0); } });
   P.addEventListener('change',e=>{ const t=e.target; if(!SL) return; const S=SL.set;
     if(t.id==='slSheet') return slSheet(Number(t.value));
     if(t.dataset.slCol){ const c=Number(t.value); if(c<0) delete S.map[t.dataset.slCol]; else S.map[t.dataset.slCol]=c; }
@@ -17401,11 +17486,11 @@ async function slShared(file){
 }
 // ================= COMPANY LISTS end =================
 async function uploadFiles(files){
-  let filed=0;
+  let filed=0; const pics=[];
   for(const f of files){
     if(/\.zip$/i.test(f.name)){ await bbOpen(f); continue; }   // a copy of everything
     if(!/\.pdf$/i.test(f.name) && slIs(f)){ filed+=await slOpen(f); continue; }   // a list from a company's own site
-    if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ const pic=/^image\//.test(f.type), row=uploadRow(f.name,'err',pic?'A picture, not a statement':'Not a PDF, CSV or Excel file'); if(pic) coOffer(row,f); continue; }
+    if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ if(/^image\//.test(f.type)) pics.push(f); else uploadRow(f.name,'err','Not a PDF, CSV or Excel file'); continue; }
     const li=uploadRow(f.name,'pending','Uploading…');
     const msg=li.querySelector('.ur-msg');
     try{
@@ -17415,15 +17500,17 @@ async function uploadFiles(files){
       const lowConf=j.status==='filed'&&j.quality&&j.quality.confidence!=='high';
       li.className='ur '+(lowConf?'dup':j.status==='filed'?'ok':j.status==='duplicate'?'dup':'err');
       msg.textContent=(j.message||j.status)+(lowConf?'  ⚠ parsed with '+j.quality.confidence+' confidence — review it':'');
-      if(j.status==='filed')filed++; else if(j.status==='error') coOffer(li,f);
+      if(j.status==='filed')filed++; else if(j.status==='error'){ const n=r.status===422?await slPaper([f],li):null; if(n==null) coOffer(li,f); else filed+=n; }
     }catch(e){ li.className='ur err'; msg.textContent='Upload failed'; }
   }
+  if(pics.length) slPhotos(pics);
   if(filed) loadData(true); // refresh dashboard when something new was added
 }
 (function(){
   const dz=$('#dropzone'), inp=$('#fileInput');
   if(!dz) return;
   inp.addEventListener('change',()=>{ if(inp.files.length)uploadFiles([...inp.files]); inp.value=''; });
+  const cam=$('#shotInput'); if(cam) cam.addEventListener('change',()=>{ const f=[...cam.files]; cam.value=''; if(f.length){ const li=uploadRow(f.length>1?f.length+' photos':f[0].name,'pending','Reading…'); slPaper(f,li,true).then(n=>{ if(n) loadData(true); }); } });
   ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
   ['dragleave','dragend'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
   dz.addEventListener('drop',e=>{ e.preventDefault();dz.classList.remove('drag');
@@ -18019,7 +18106,7 @@ if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, watc
   { open: ()=>layerOpen('#cmdkOv'), close: ()=>closeCmdk() },
   { open: ()=>layerOpen('#tourModal'), close: endTour },
   { open: ()=>layerOpen('#contactModal'), close: closeContact },
-  { open: ()=>layerOpen('#uploadModal'), close: closeUpload },
+  { open: ()=>layerOpen('#uploadModal'), close: ()=>slEditOff()||closeUpload() },
   { menu: true, open: ()=>layerOpen('#phoneSyncPop'), close: ()=>document.getElementById('phoneSyncPop').classList.remove('open') },
   { menu: true, open: ()=>layerOpen('#palettePop'), close: ()=>document.getElementById('palettePop').classList.remove('open') },
   { menu: true, open: ()=>layerOpen('#abMenu'), close: ()=>abMenu(false) },
@@ -18912,8 +18999,8 @@ async function ocrLook(c){
   const turn=(g,w,h,back)=>{ const t=new Uint8Array(g.length); for(let y=0;y<h;y++) for(let x=0;x<w;x++) t[back?(w-1-x)*h+y:x*h+h-1-y]=g[y*w+x]; return pgm(t,h,w); };
   const w=c.width, h=c.height, d=c.getContext('2d').getImageData(0,0,w,h).data, g=new Uint8Array(w*h);
   for(let i=0;i<g.length;i++) g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
-  const e=ReceiptRead.even(g,w,h), pics={up:pgm(e,w,h)};
-  return async(mode,way)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); return ReceiptRead.fromBlocks((await W.recognize(pics[way]=pics[way]||turn(e,w,h,way==='left'),{},{text:false,blocks:true})).data.blocks); };
+  const e=ReceiptRead.even(g,w,h), pics={up:pgm(e,w,h)}; let bare=null;
+  return async(mode,way,raw)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); const k=way+(raw?'t':''), E=()=>raw?bare=bare||ReceiptRead.unrule(e,w,h):e; const B=(await W.recognize(pics[k]=pics[k]||(way==='up'?pgm(E(),w,h):way==='over'?pgm(E().slice().reverse(),w,h):turn(E(),w,h,way==='left')),{},{text:false,blocks:true})).data.blocks; return raw?ReceiptRead.wordsOf(B):ReceiptRead.fromBlocks(B); };
 }
 async function ocrRead(c){
   let nec=false; const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>{ const L=await lines(mode,way); nec=nec||ReceiptRead.nec(L).form==='NEC'; return ReceiptRead.read(L,today); };

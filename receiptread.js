@@ -46,6 +46,35 @@
     return out;
   }
 
+  // The ruled lines of a table, taken out of a picture made by even(): a reader takes cells in boxes for drawings and
+  // skips them, or reads the lines as letters. A line is long, dark and thin, also when the page is a little askew.
+  function unrule(ink, w, h) {
+    const dark = i => ink[i] < 150, L = Math.max(60, Math.round(Math.max(w, h) / 42)), T = Math.max(5, Math.round(Math.max(w, h) / 320)), out = new Uint8ClampedArray(ink);
+    const pass = (n, m, at, step) => {   // n lines of m points each; step: to the same point of the next line
+      for (let a = 0; a < n; a++) for (let b = 0; b < m;) {
+        if (!dark(at(a, b))) { b++; continue; }
+        let e = b; while (e < m && dark(at(a, e))) e++;
+        if (e - b >= L) {
+          const thick = []; let thin = 0;
+          for (let x = b; x < e; x++) {
+            const i = at(a, x); let t = 1;
+            for (let k = 1; a - k >= 0 && t < L && dark(i - k * step); k++) t++;
+            for (let k = 1; a + k < n && t < L && dark(i + k * step); k++) t++;
+            thick.push(t); if (t <= T) thin++;
+          }
+          if (thin > (e - b) * 0.6) thick.forEach((t, k) => {
+            if (t > T && t < L) return;   // print that touches the line stays
+            const i = at(a, b + k); out[i] = 255; if (a) out[i - step] = Math.max(out[i - step], ink[i - step] < 60 ? 0 : 255); if (a < n - 1) out[i + step] = Math.max(out[i + step], ink[i + step] < 60 ? 0 : 255);
+          });
+        }
+        b = e;
+      }
+    };
+    pass(h, w, (y, x) => y * w + x, w);
+    pass(w, h, (x, y) => y * w + x, 1);
+    return out;
+  }
+
   // words: [{ t: text, x0, y0, x1, y1 }]. slope: how far the print falls per point to the right (a tilted photo).
   // cut: the words may come in pieces (a PDF's "T" "otal"), which touch.
   function rows(words, slope, cut) {
@@ -60,14 +89,31 @@
   }
 
   // What the reader hands back (Tesseract's blocks) as rows. The tilt is the one most of its lines agree on.
-  function fromBlocks(blocks) {
+  const fromBlocks = blocks => { const w = wordsOf(blocks); return rows(w.words, w.slope); };
+  // the words where they stand, and the tilt of the paper
+  function wordsOf(blocks) {
     const words = [], tilt = [];
     for (const B of blocks || []) for (const P of B.paragraphs || []) for (const L of P.lines || []) {
       const k = L.baseline; if (k && k.x1 - k.x0 > 120) tilt.push((k.y1 - k.y0) / (k.x1 - k.x0));
-      for (const w of L.words || []) if (w.confidence > 20) words.push({ t: w.text, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 });
+      for (const w of L.words || []) if (w.confidence > 20) words.push({ t: w.text, c: w.confidence, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1 });
     }
     tilt.sort((a, b) => a - b);
-    return rows(words, tilt.length ? tilt[tilt.length >> 1] : 0);
+    return { words, slope: tilt.length ? tilt[tilt.length >> 1] : 0 };
+  }
+
+  // Two readings of one picture made one: what only the second found is added, and where they read a number differently
+  // the surer one counts and keeps the other (d). first, second: as wordsOf gives them.
+  function twice(first, second) {
+    const A = first.words.map(w => ({ ...w })), size = w => Math.max(1, (w.x1 - w.x0) * (w.y1 - w.y0)), sum = /^[-($]*\d[\d,]*[.,]\d{2}[-)]*$/;
+    const over = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+    for (const b of second.words) {
+      const on = A.filter(a => over(a, b) > Math.min(size(a), size(b)) * 0.3);
+      if (!on.length) { if (b.c > 50 && /[A-Za-z0-9]/.test(b.t)) A.push({ ...b }); continue; }
+      const a = on[0]; if (on.length > 1 || a.t === b.t || over(a, b) < Math.max(size(a), size(b)) * 0.5) continue;
+      const am = sum.test(a.t), bm = sum.test(b.t); if (am && !bm || !am && !bm && !(a.c < 60 && b.c > a.c + 15)) continue;
+      const other = am && bm ? (b.c > a.c ? a.t : b.t) : undefined; if (!am || b.c > a.c) Object.assign(a, b); if (other) a.d = other;
+    }
+    return { words: A, slope: first.slope };
   }
 
   // ---- amounts ----
@@ -258,5 +304,5 @@
     return best && best.n;
   }
 
-  return { even, rows, fromBlocks, read, fill, amounts, nec, payerIn, samePayer };
+  return { even, unrule, rows, fromBlocks, wordsOf, twice, read, fill, amounts, nec, payerIn, samePayer };
 });

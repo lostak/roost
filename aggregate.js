@@ -1672,7 +1672,7 @@ function buildSummary(allRecords, config) {
   if (momentum != null && momentum >= 0) working.push({ title: `Residual momentum ${pct(momentum)} last quarter`,
     body: `Most recent 3 months of residual vs the prior 3 — ${momentum >= 0.03 ? 'the book is accelerating' : 'the book is holding steady'}.` });
   if (persistPct > 0) working.push({ title: `${Math.round(persistPct * 100)}% of policies are multi-year`,
-    body: `${multiYear} of ${policies.length} policies have 12+ residual payments, averaging ${avgPmts} payments each — a sticky base.` });
+    body: `${multiYear} of ${policies.length} polic${policies.length === 1 ? "y has" : "ies have"} 12+ residual payments, averaging ${avgPmts} payments each — a sticky base.` });
 
   if (concentration >= 0.6) watch.push({ title: `Concentration: top 3 carriers = ${Math.round(concentration * 100)}% of residual`,
     body: `A large share of recurring income rides on a few carriers. Losing one book would hit hard — spreading new enrollments reduces the risk.` });

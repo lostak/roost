@@ -163,8 +163,8 @@ rep("    {type:'action',label:'Phone sync: save a one-time copy',ic:'&#8645;',ru
 rep("    {type:'action',label:'Phone sync: set auto-save location',ic:'&#8645;',run:()=>choosePhoneSyncDir()},\n", '', 'palette phone folder');
 
 // Wording that only fits the laptop.
-rep('PDFs are filed by themselves. A list from any company (CSV or Excel) is shown to you first',
-  'PDFs are read right here, and only the numbers are saved. A list from any company (CSV or Excel) is shown to you first', 'upload hint');
+rep('PDFs from your agency are filed by themselves. Any other',
+  'PDFs from your agency are read right here, and only the numbers are saved. Any other', 'upload hint');
 rep('or drop PDFs into your Statements folder and click Refresh',
   'or tap <a href="#" onclick="RM.syncNow();return false" style="color:var(--accent);font-weight:600">Sync</a> to bring over everything Roost has on your laptop', 'first-run hint');
 rep('Optional and local by default &mdash; nothing is sent anywhere unless you set an API key and ask.',
