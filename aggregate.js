@@ -2769,7 +2769,7 @@ function buildSummary(allRecords, config) {
   const today = config.today || localToday();
   // An appointment can be with a prospect or someone turning 65 too: their names and numbers, by their own ids.
   const people = {}; for (const p of [...summary.prospects.people, ...summary.t65.people]) people[p.id] = { name: p.name, phone: p.phone || '' };
-  summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today, people, goes: summary.touch.goes });
+  summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today, people, goes: summary.touch.goes, es: summary.touch.es });
   // Drives and costs (costs.js, the same file as HiStak's): the log of what the work costs, with each year's miles, their
   // worth at the IRS rate of their day, and what of it is deductible. A year with a log can be picked on Expenses.
   summary.costs = buildCosts((config.profile || {}).costs, new Set(pols.map(p => p.client)), { today });

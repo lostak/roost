@@ -76,6 +76,7 @@ jobs:
       - run: node test/handover.test.js   # the handover file: who to call, each carrier, every client, and its numbers
       - run: node test/coverage.test.js   # a page to give a client: what they have, in large letters, English or Spanish
       - run: node test/prodnames.test.js   # Products as people write them, and names beside graphs never cut
+      - run: node test/spanish.test.js   # Clients labelled Spanish are written to in Spanish
       - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/sideways.test.js   # a tablet or a phone held sideways: a menu with names, Call mode all in view
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures

@@ -28,7 +28,7 @@
 // words of their name, joined to the client once a statement has them. No names are saved.
 // Pure functions, no I/O (Roost's phone builds run this file in the browser).
 
-const { normPhone, fmtPhone, telHref, smsHref, clientId, plainName, firstName, fillTemplate } = require('./touch.js');
+const { normPhone, fmtPhone, telHref, smsHref, clientId, plainName, firstName, fillTemplate, dayEs } = require('./touch.js');
 
 const DAY = 864e5;
 const AHEAD_DAYS = 120;           // plans starting this far ahead are on the list
@@ -83,6 +83,13 @@ const TEXT = {
   first: 'Hi {first}, how are the first weeks with your new coverage going? If a doctor, a pharmacy or a bill gave you any trouble, call or text me and we’ll sort it out.',
   month: 'Hi {first}, you’ve had your new coverage about a month. Is everything working the way you expected? I’m here if anything came up.',
   ninety: 'Hi {first}, checking in on your coverage: are your doctors and prescriptions all working out? If anything is still open, call or text me.',
+};
+// For a client labelled Spanish (lists.js).
+const TEXT_ES = {
+  card: 'Hola, {first}. Su nueva cobertura comienza el {start}. ¿Ya le llegó por correo su tarjeta de identificación? Si falta algo o algo no está claro, llámeme o envíeme un mensaje de texto.',
+  first: 'Hola, {first}. ¿Cómo le ha ido en las primeras semanas con su nueva cobertura? Si tuvo algún problema con un médico, una farmacia o una factura, llámeme o envíeme un mensaje y lo resolvemos.',
+  month: 'Hola, {first}. Ya lleva alrededor de un mes con su nueva cobertura. ¿Todo funciona como esperaba? Estoy aquí si surgió algo.',
+  ninety: 'Hola, {first}. Quería saber cómo va su cobertura: ¿todo bien con sus médicos y sus medicamentos? Si queda algo pendiente, llámeme o envíeme un mensaje.',
 };
 
 const ms = d => Date.parse(d + 'T00:00:00Z');
@@ -323,7 +330,7 @@ function buildNewClients(state, pols, opts) {
     const askFor = step || (cur ? cur.key : sched.length ? sched[0].key : 'first');
     const ask = []; for (const x of lines) for (const q of (ASK[x.f] || ASK.oth)[askFor] || (x === main ? [] : ASK[x.f].first || [])) if (!ask.includes(fill(q)) && ask.length < 7) ask.push(fill(q));
     const phone = p.client && own(reach, p.client) ? null : pick('p'), known = p.client && own(reach, p.client) ? reach[p.client] : null;
-    const digits = known ? known.phone : phone, msg = fillTemplate(fill(TEXT[askFor]), { first: (p.client && own(goes, p.client) && goes[p.client]) || firstName(p.client || p.name), name: p.name });
+    const digits = known ? known.phone : phone, es = !!p.client && own((opts.touch || {}).es || {}, p.client), msg = fillTemplate(es ? TEXT_ES[askFor].replace('{start}', dayEs(start)) : fill(TEXT[askFor]), { es, first: (p.client && own(goes, p.client) && goes[p.client]) || firstName(p.client || p.name), name: p.name });
     const row = { id: p.id, name: p.name, client: p.client, is_new: !(before && before < addDays(main.written || start, -120)),
       plans: now.map(x => ({ line: x.line, carrier: x.carrier, start: x.start, about: x.about, paid: x.paid, amount: x.amount })),
       line: main.line, carrier: main.carrier, start, about: main.about, set: !!main.set, written: main.written, end: main.end, in_days: days(today, start),

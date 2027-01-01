@@ -25,10 +25,10 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
-  "touch.js": "81f6825fef05849086b003f827fe2701",
+  "touch.js": "95326666c42a96609ce05cf23961ff30",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
   "agenda.js": "8e61dbf9692436c95341a3a92f5c8ba7",
-  "todos.js": "2aa179c9413a45d60cdcaecac90c78bf",
+  "todos.js": "6ae5c7db1b888d172a83eafef0bb43d2",
   "card.js": "54e88d8b02e77b18963d4a484e3a1494",
   "costs.js": "9c00e85e3607befdbe41b594f06b2be2",
   "receipts.js": "52a61051f5807eeb2b66ef97a6745973",
@@ -37,8 +37,8 @@
   "leadread.js": "80da301177201ce39625b496c2adf188",
   "sheetread.js": "ef1d41cc56d2c46c68091d13f007ea50",
   "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
-  "newclients.js": "5131587d552c8b2698d966687da506dc",
-  "lists.js": "0d19fc57cbab336a37fafd83f40b1282",
+  "newclients.js": "f34f6bc58229150da1f4f3f6a906566b",
+  "lists.js": "dc8afa0e77539d7fd4cdb4deba09300b",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "9f930c6a8bb46892807aaf8aa26d98a3",
@@ -93,6 +93,7 @@
   "test/handover.test.js": "937911fc498b8eece80b9d9d7e768c85",
   "test/coverage.test.js": "f288fa7d5e2ad31b9577a025487686c9",
   "test/prodnames.test.js": "c3d29d5ba536017efc6538e94d25f8a5",
+  "test/spanish.test.js": "01db06425eea8e701cf63938b32687d3",
   "test/range.test.js": "cee4a4143b48ff3b94b5672f4f823237",
   "test/grow.test.js": "aa9a7d4bc70cbda8b67e2b4a58f24e67",
   "test/answerfirst.test.js": "d73f20fb6f61199d5946dc394871f013",
@@ -157,7 +158,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "a0e2ba31694207943b41f2d50db04222",
-  "test/parity.test.js": "3ed881e111e2607dd52a653bfd96792f",
+  "test/parity.test.js": "b30cb85e6f136a6b848072fc418fbb1d",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
@@ -165,9 +166,9 @@
   "tables fit their card: code": "bb283dbadb232ee20ff0c29048153298",
   "tables fit their card: CSS": "ad7e0a78b5759ab429cba6547eb40763",
   "lite mode CSS": "3c03412db429690655f935d048a17101",
-  "call mode script": "02c64436ab97d85d4a1f27177f120734",
+  "call mode script": "45bbdc96f573ebd968da4e0dd55899d8",
   "call mode CSS": "8d0384b3d520d95269af3f2a72de9dad",
-  "to-dos script": "0834c7a244e82aa4f7ec1c5bf298d19e",
+  "to-dos script": "a60e87dfacc7e75b8697040afdf12b3b",
   "to-dos CSS": "d976f757e2b8920f82e6714742c16041",
   "home chart script": "c655fbfa563d5b25c46b977714a2d304",
   "home chart CSS": "bb54eacea7e596161b91571a50f8bcc1",
@@ -200,8 +201,8 @@
   "new clients script": "be25097cc29e784b1b0681121e9d0395",
   "new clients CSS": "fe97521baeebe865c4ba8c973f9ba87a",
   "new clients view": "edb5ff375cd0acefa344670fa9273a82",
-  "call lists script": "20c02a8ae3fb61f438dc0e93b0c13afb",
-  "call lists CSS": "470665a8897e3f7dc4d8c3b688895d0f",
+  "call lists script": "537ae6a625cd694b11b1e74764ee25b4",
+  "call lists CSS": "ec47f1aa2b8f705afb88c5880d076778",
   "call lists view": "ccdb2f1028dfd8b13fd351a1cac8b275",
   "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
   "most CMS allows CSS": "1e9c1b082d4013f463db53dd5cc7b75e",
@@ -453,7 +454,7 @@
    "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
   },
   "lists": {
-   "digest": "873a936da6c7f68b934f5b8eb16a9f2a"
+   "digest": "258e88a2cf16297584c5aae591edf532"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
@@ -966,7 +967,7 @@
    ]
   },
   "todos": {
-   "digest": "4bd4ff8ec808841c0001ca3175dbf824",
+   "digest": "28cfcf034f42a87981803dc38bee4323",
    "figures": {
     "open": 8,
     "late": 1,
@@ -977,7 +978,7 @@
    }
   },
   "touch": {
-   "digest": "7576ee899de0abdbb12584f00170dc77",
+   "digest": "3650b21168c1378b3c90afde32db839d",
    "figures": {
     "clients": 115,
     "with_birthday": 93,

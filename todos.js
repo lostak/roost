@@ -61,6 +61,14 @@
     missed: 'Hi {first}, it’s {me}. Sorry we missed each other {when}. When would be a better time for you?',
     offer: 'Hi {first}, it’s {me}. Would one of these times work for you: {times}? If not, tell me what does.',
   };
+  // For a client labelled Spanish (lists.js); the agent's own words for them are kept under the kind and "Es".
+  const WORDING_ES = {
+    confirm: 'Hola, {first}. Le escribo para confirmar nuestra cita {when}{place}. ¿Todavía le conviene?',
+    missed: 'Hola, {first}. Siento que no pudimos vernos {when}. ¿Cuándo le convendría más?',
+    offer: 'Hola, {first}. ¿Le conviene alguno de estos horarios: {times}? Si no, dígame cuál le queda mejor.',
+  };
+  const usual = (k, me) => (/Es$/.test(k) ? WORDING_ES[k.slice(0, -2)].replace('{first}.', me ? '{first}. Soy {me}.' : '{first}.') : (me ? WORDING_ME : WORDING)[k]);
+  const WORD_KEYS = Object.keys(WORDING).flatMap(k => [k, k + 'Es']), usuals = me => Object.fromEntries(WORD_KEYS.map(k => [k, usual(k, me)]));
   const ME_MAX = 60, MAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i, WEB_RE = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"]*)?$/i;
   const CALLS = { a: 'an appointment', r: 'reached', v: 'a voicemail', n: 'no answer' }, CALL_RE = /^\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[arvn]$/, CALL_AT = /^20(\d{2})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
   const CLOSE_STEPS = ['costs', 'forms', 'goal', 'nec', 'stmts', 'tax'], CLOSE_YEARS = 2;
@@ -271,20 +279,26 @@
     const n = daysBetween(today, d), wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(ms(d)).getUTCDay()], md = `${MONTHS[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
     return (n === 0 ? 'today' : n === 1 ? 'tomorrow' : n === -1 ? 'yesterday' : n < 0 ? `on ${wd}` : `on ${wd}, ${md}`) + (h ? ` at ${fmtTime(h)}` : '');
   };
-  /** The text to send about an appointment. kind: confirm or missed; a: { first, date, time, how, where, me }; words: the agent's own, if any. */
+  const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  const aLas = h => ` a la${Number(h.slice(0, 2)) % 12 === 1 ? '' : 's'} ${fmtTime(h)}`;
+  const whenEs = (d, h, today, short) => {
+    const n = daysBetween(today, d), wd = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(ms(d)).getUTCDay()];
+    return (n === 0 ? 'hoy' : n === 1 ? 'mañana' : n === -1 ? 'ayer' : n < 0 || (short && n < 7) ? `el ${wd}` : `el ${wd} ${Number(d.slice(8))} de ${MES[Number(d.slice(5, 7)) - 1]}`) + (h ? aLas(h) : '');
+  };
+  /** The text to send about an appointment; a.es: in Spanish. kind: confirm or missed; a: { first, date, time, how, where, me }; words: the agent's own, if any. */
   // "Tuesday at 10:00 AM, Tuesday at 2:00 PM or Jan 5": the times to choose from; past a week, with the date.
-  function timesSaid(times, today) {
-    const one = at => { const [d, h] = at.split('T'), n = daysBetween(today, d); return (n === 0 ? 'today' : n === 1 ? 'tomorrow' : whenSaid(d, null, today).slice(3).replace(n < 7 ? /,.*$/ : /$^/, '')) + ` at ${fmtTime(h)}`; };
-    const l = times.map(one); return l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} or ${l[l.length - 1]}`;
+  function timesSaid(times, today, es) {
+    const one = at => { if (es) return whenEs(at.slice(0, 10), at.slice(11), today, true); const [d, h] = at.split('T'), n = daysBetween(today, d); return (n === 0 ? 'today' : n === 1 ? 'tomorrow' : whenSaid(d, null, today).slice(3).replace(n < 7 ? /,.*$/ : /$^/, '')) + ` at ${fmtTime(h)}`; };
+    const l = times.map(one); return l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ${es ? 'o' : 'or'} ${l[l.length - 1]}`;
   }
   function apptText(kind, a, words, today) {
-    if (!words) words = a.me ? WORDING_ME[kind] : WORDING[kind];
-    if (kind === 'offer') { const f = { first: a.first || 'there', times: timesSaid(a.times || [], validDate(today) ? today : todayISO()), me: a.me || '' }; return words.replace(/\{(first|times|me)\}/g, (m, k) => f[k]).trim(); }
+    const es = !!a.es, now = validDate(today) ? today : todayISO(), there = es ? '' : 'there'; if (!words) words = usual(es ? kind + 'Es' : kind, a.me); if (es && !a.first) words = words.replace(/, ?\{first\}/, '');
+    if (kind === 'offer') { const f = { first: a.first || there, times: timesSaid(a.times || [], now, es), me: a.me || '' }; return words.replace(/\{(first|times|me)\}/g, (m, k) => f[k]).trim(); }
     const w = a.where || '', isLink = /^https?:|\.(?:us|com)\//i.test(w);
-    const place = { home: ' at your home', office: ` at my office${w ? ', ' + w : ''}`, phone: ' by phone (I’ll call you)', video: ' on video', place: w ? ` at ${w}` : '', open: '' }[a.how] || '';
-    const fill = { first: a.first || 'there', when: whenSaid(a.date, a.time, validDate(today) ? today : todayISO()), place, me: a.me || '' };
+    const place = es ? { home: ' en su casa', office: ` en mi oficina${w ? ', ' + w : ''}`, phone: ' por teléfono (yo le llamo)', video: ' por video', place: w ? ` en ${w}` : '', open: '' }[a.how] || '' : { home: ' at your home', office: ` at my office${w ? ', ' + w : ''}`, phone: ' by phone (I’ll call you)', video: ' on video', place: w ? ` at ${w}` : '', open: '' }[a.how] || '';
+    const fill = { first: a.first || there, when: (es ? whenEs : whenSaid)(a.date, a.time, now), place, me: a.me || '' };
     const s = words.replace(/\{(first|when|place|me)\}/g, (m, k) => fill[k]).replace(/\s+([.,?!])/g, '$1').trim();
-    return kind === 'confirm' && a.how === 'video' && isLink ? `${s} The link: ${w}` : s;
+    return kind === 'confirm' && a.how === 'video' && isLink ? `${s} ${es ? 'El enlace' : 'The link'}: ${w}` : s;
   }
 
   // ---- times to offer ----
@@ -445,7 +459,7 @@
       if (k) out.n = n;
     }
     if (isObj(state.t)) {
-      const t = {}; for (const k of Object.keys(WORDING)) if (own(state.t, k) && typeof state.t[k] === 'string') { const s = cleanText(state.t[k], WORDS_MAX); if (s && s !== WORDING[k] && s !== WORDING_ME[k]) t[k] = s; }
+      const t = {}; for (const k of WORD_KEYS) if (own(state.t, k) && typeof state.t[k] === 'string') { const s = cleanText(state.t[k], WORDS_MAX); if (s && s !== usual(k, false) && s !== usual(k, true)) t[k] = s; }
       if (Object.keys(t).length) out.t = t;
     }
     const h = sanitizeHours(state.h); if (h) out.h = h;
@@ -510,7 +524,7 @@
       return { state: sanitizeState(st, today), id };
     }
     if (action === 'words') {
-      need(own(WORDING, String(o.kind)), 'unknown message'); need(o.text == null || typeof o.text === 'string', 'a message is text');
+      need(WORD_KEYS.includes(String(o.kind)), 'unknown message'); need(o.text == null || typeof o.text === 'string', 'a message is text');
       const k = String(o.kind), s = cleanText(o.text, WORDS_MAX), t = Object.assign({}, st.t || {}); if (s) t[k] = s; else delete t[k];
       st.t = t; return { state: sanitizeState(st, today), id: k };
     }
@@ -608,9 +622,9 @@
     for (const n of names || []) if (n) by.set(clientId(n), n);
     const view = it => {
       const client = it.c ? by.get(it.c) || null : null, who = !client && it.p && own(ppl, it.p) ? ppl[it.p] : null, name = client ? plainName(client) : who ? who.name : '', days = daysBetween(today, it.d);
-      const x = { first: client && opts && isObj(opts.goes) && own(opts.goes, client) ? opts.goes[client] : cap(client ? nameParts(client).first || name.split(' ')[0] : name.split(' ')[0] || ''), date: it.d, time: it.h, how: it.m, where: it.w };
+      const x = { first: client && opts && isObj(opts.goes) && own(opts.goes, client) ? opts.goes[client] : cap(client ? nameParts(client).first || name.split(' ')[0] : name.split(' ')[0] || ''), date: it.d, time: it.h, how: it.m, where: it.w, es: !!(client && opts && isObj(opts.es) && own(opts.es, client)) }, E = x.es ? 'Es' : '';
       const appt = it.m ? { how: it.m, how_label: HOWS[it.m], where: it.w || '', asked: it.s || null, sure: it.k === 1, out: it.o || null, said: it.k === 1 ? 'Confirmed' : it.s ? 'Text sent' : 'Not confirmed',
-        text: apptText('confirm', said(x), words.confirm, today), missed: apptText('missed', said(x), words.missed, today) } : null;
+        text: apptText('confirm', said(x), words['confirm' + E], today), missed: apptText('missed', said(x), words['missed' + E], today) } : null;
       return { id: it.id, title: titleOf(it.t, name), text: it.t, date: it.d, time: it.h || null, time_fmt: it.h ? fmtTime(it.h) : '', repeat: it.r || null, repeat_label: repeatLabel(it.r),
         cid: it.c || null, pid: it.p || null, client, name, phone: who && who.phone || '', appt, days, offer: it.f && !it.x ? { times: it.f.map(f => ({ at: f, date: f.slice(0, 10), time: f.slice(11), label: `${fmtDay(f.slice(0, 10), today)}, ${fmtTime(f.slice(11))}` })) } : null, late: !it.x && days < 0, done: it.x || null, raw: it };
     };
@@ -619,7 +633,7 @@
     open.sort((a, b) => cmp(a.date, b.date) || cmp(a.time || '99', b.time || '99') || cmp(a.title, b.title));
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
     const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
-    return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign({}, me ? WORDING_ME : WORDING, words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '' } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
+    return { today, items: open, done: done.slice(0, HOME_DONE), notes, words: Object.assign(usuals(!!me), words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '' } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
       calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] }, closeout: st.y || {},
       totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
   }

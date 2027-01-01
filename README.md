@@ -206,6 +206,9 @@ your machine.
 - **A page to give a client** — *On paper* on their page: what they have, when to call you first, the dates that matter and
   how to stay safe, in large letters, in English or Spanish (a label that says Spanish picks it). For one, or for a whole
   list from its letters. No pay, no numbers, and nothing about January to March (`test/coverage.test.js`).
+- **Clients who prefer Spanish**: with a label that says Spanish, the ready-made texts, emails, letters and appointment
+  messages are written to them in Spanish. Each can be reworded in both languages (Keep in touch, a call list, a letter,
+  an appointment).
 - **A handover file** — on Book value, *If you couldn't work*: what the book pays a month, whom to call, the first week's
   steps, each carrier with what its contract says about the pay, licenses, what's promised in the next 30 days and the
   clients, printed for your family or the agent who would step in. Most of it comes from the statements; the rest you type
