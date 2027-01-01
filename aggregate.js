@@ -1642,7 +1642,8 @@ function buildSummary(allRecords, config) {
   const money0 = x => '$' + NF0.format(Math.round(x));
   const working = [], watch = [], focus = [];
 
-  working.push({ title: `Recurring book ${bookGrowth == null ? 'is building' : (bookGrowth >= 0 ? 'growing ' + pct(bookGrowth) + '/yr' : 'down ' + pct(bookGrowth))}`,
+  // a book that was just starting a year ago has no yearly rate: "growing +2195%/yr" says nothing
+  working.push({ title: `Recurring book ${bookGrowth == null || bookGrowth >= 9 ? 'is building' : (bookGrowth >= 1 ? `pays ${(1 + bookGrowth).toFixed(1).replace(/\.0$/, '')} times what it did a year ago` : bookGrowth >= 0 ? 'growing ' + pct(bookGrowth) + '/yr' : 'down ' + pct(bookGrowth))}`,
     body: `Annualized residual pace is ${money0(residualAnnual)} — ${Math.round(residualShareNow * 100)}% of your current earning pace. This is the passive income that keeps paying even without new sales.` });
   if (top3Resid[0]) working.push({ title: `${top3Resid[0].carrier} is your residual anchor`,
     body: `${top3Resid[0].carrier} is ${Math.round(top3Resid[0].total / totResid * 100)}% of recurring residual (${money0(top3Resid[0].total)}). Retention here has the biggest dollar impact on your book.` });

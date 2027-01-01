@@ -99,6 +99,7 @@
   "test/grow.test.js": "aa9a7d4bc70cbda8b67e2b4a58f24e67",
   "test/answerfirst.test.js": "d73f20fb6f61199d5946dc394871f013",
   "test/goalhelp.test.js": "87f028b672a07cd18bd460c0749e6361",
+  "test/firstweeks.test.js": "cd48514edc44d3b5e5de465948db020e",
   "test/toastover.test.js": "23210a2f5f0993258f0a942a0c240890",
   "test/searchwords.test.js": "3107c24adaa447b8616621f94eeeb08e",
   "test/fittables.test.js": "f8232f11669caed58b054d0ee597a0b4",
@@ -128,8 +129,8 @@
   "test/fixtures/port.js": "7e6d65e54d6dec360ebd61cd6959b5bf",
   "test/fixtures/took.js": "2bbc38d26f804cb64ca1c4359018b766",
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
-  "test/newclients.test.js": "1887891d01b158537a710596aab4522d",
-  "test/lists.test.js": "42ee09bb16158cdde64897269293bbde",
+  "test/newclients.test.js": "f86147953400db947ce4cf94b26ef66f",
+  "test/lists.test.js": "b12b80d3eb34854e0dd3c660b3754d35",
   "test/agenda-page.test.js": "b6b02d94342847b79a4584c55a134f49",
   "test/money.test.js": "5eca736bf784aa980d3f64a5f4cc5040",
   "test/money-edges.test.js": "189c6f3ca3a82c5a414ef053a0328be9",
@@ -161,8 +162,8 @@
   "test/scorecard.test.js": "c5f082fa26de238c810d7c62848970c0",
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
-  "test/year-turn.test.js": "a0e2ba31694207943b41f2d50db04222",
-  "test/parity.test.js": "d204bbe41c65238996bddcdf125250c3",
+  "test/year-turn.test.js": "84cdad0b07ec307d7bf808d1d63d69f4",
+  "test/parity.test.js": "bb1e5fbb6b97218e176d28b489877b7f",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
@@ -186,10 +187,10 @@
   "retention tables": "10be1f865875ca372408943a272ab62b",
   "overview tiles": "e7f658d330cb11dab1a38e645253680c",
   "time range CSS": "a8729a64a0dfd806ce0aaa72b9fc936b",
-  "grow in dollars script": "4d9180f78e8740ed1249d49bc37e2042",
+  "grow in dollars script": "7baef8ddf64704d4c197339c09f250e2",
   "grow in dollars CSS": "9ab6efbee47cf7fd285109b784dc7ca4",
   "graph manners script": "7a71fd2a4959cd60ff133925b9a1ede4",
-  "goal help script": "fba222cb78b014004a64c9ef6450031d",
+  "goal help script": "dbff74d7fd9b14a547ff4dffc1661120",
   "goal help CSS": "9744b6b7dbd74655946fb154c144057f",
   "company lists script": "2f08c078ebba339bef9af7ada9f5b9bd",
   "company lists CSS": "bfa2e15637d7f6d10986234c7f2f5a5a",
@@ -437,7 +438,7 @@
    "digest": "27061526d6050b98efb9b9831d968442"
   },
   "insights": {
-   "digest": "6d9b758c77ffb251a5812be578aa2749"
+   "digest": "bd0785d111cb08c90508ce6689f986ab"
   },
   "lapses": {
    "digest": "2be3de33340aa60e05b760004d658589",

@@ -3726,10 +3726,10 @@ body:not(.dark) .hubcard:hover .hc-arrow,body:not(.dark) .wel-change:hover .hc-a
   .mon-head h2.section{flex-basis:auto}
   .mon-head .seg{order:3;flex-basis:100%;display:flex}
   .mon-head .seg button{flex:1 1 auto;padding:8px 4px}
-  @media(max-width:379px){.seg button{font-size:12px}.mon-head .seg .chk-n{margin-left:2px!important;padding:0 4px!important}}
-  #cmpType{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
-  #cliTable.mcards td.cl-lines .cl-x{display:none}
-  #cliTable.mcards td.cl-lines .cl-n{display:inline-block}
+  @media(max-width:379px){.mon-head .seg button,.controls .seg button{font-size:12px}.mon-head .seg .chk-n{margin-left:2px!important;padding:0 4px!important}}
+  #cmpType{display:flex}#cmpType button{flex:1 1 30%}
+  #cliTable td.cl-lines .cl-x{display:none}
+  #cliTable td.cl-lines .cl-n{display:inline-block}
   .tax-head .btn{flex:1 1 100%;justify-content:center}
   .wel-num .rng{display:block;margin:8px 0 0}
 }
@@ -7551,10 +7551,16 @@ function goalFreshSaid(year,goal,F){
     todo:[over>=0?['Goal in reach',`At your pace ${year} comes to about <b>${fmt0(F.pace)}</b>, <b>${fmt0(over)}</b> past the goal. <b>${goalOne(need)}</b> a month would reach it.${plan}`]
       :['A few more a month',`At your pace ${year} comes to about <b>${fmt0(F.pace)}</b>, <b>${fmt0(-over)}</b> short of the goal. It takes <b>${goalOne(need)}</b> a month in place of ${Math.round(F.now*10)/10}.${plan}`]]};
 }
+// What a new policy brings you: this year's average, or the last twelve months' until a quarter of the year is in (one big annuity in January is no average).
+function goalAvgApp(c){
+  const D=typeof DATA!=='undefined'?DATA:null, own=c.ytdEnr>0?c.ytdNew/c.ytdEnr:0; if(!D||!D.series||!c.asOf||!c.di||!(c.di.elapsed<91)) return own;
+  const R=D.series.filter(r=>r.date<=c.asOf&&(Date.parse(c.asOf)-Date.parse(r.date))/864e5<364), n=R.reduce((t,r)=>t+(r.enrollments||0),0), s=R.reduce((t,r)=>t+(r.advances||0),0);
+  return n>0&&s>0?s/n:own;
+}
 // What a goal still needs from new policies: the residual you have goes on paying to December, the rest is to be written.
 function goalToWrite(c){
   const F=goalFresh(c.year); if(F){ const res=F.pace-F.mine, one=F.mine/(F.now*F.months), w=Math.max(0,c.goal-res); return {avg:one,left:c.goal,resLeft:res,resYear:res,write:w,apps:w/one}; }
-  const P=typeof DATA!=='undefined'&&DATA&&DATA.projections, f=c.di?c.di.frac:1, avg=c.ytdEnr>0?c.ytdNew/c.ytdEnr:0;
+  const P=typeof DATA!=='undefined'&&DATA&&DATA.projections, f=c.di?c.di.frac:1, avg=goalAvgApp(c);
   const year=P&&P.current_year===c.year&&P.residual_annual>0?P.residual_annual:f>0?c.ytdRes/f:0, resLeft=c.ended||(c.di&&c.di.over)?0:Math.max(0,year*(1-f));
   const left=Math.max(0,c.goal-c.ytdNet), write=Math.max(0,left-resLeft);
   return {avg,left,resLeft,resYear:c.ytdRes+resLeft,write,apps:avg>0?write/avg:null};
@@ -7604,7 +7610,7 @@ function renderGoalTraj(){
   const cumNetAt=cumNet[lastIdx]!=null?cumNet[lastIdx]:ytdNet, cumEnrAt=cumEnr[lastIdx]!=null?cumEnr[lastIdx]:ytdEnr;
   const fNow=rows.length?Math.max(di.frac,1e-6):0;
   const landing=goalProjected(year,ytdNet,di), P=DATA.projections, resAnnual=F?F.pace-F.mine:P&&P.current_year===year&&P.residual_annual>0?P.residual_annual:fNow>0?ytdRes/fNow:0, appsAnnual=F?F.now*F.months:goalAppsPace(ytdEnr,di,asOf);
-  const avgApp=F?F.mine/appsAnnual:ytdEnr>0?ytdNew/ytdEnr:0;   // avg new-business commission per application
+  const avgApp=F?F.mine/appsAnnual:goalAvgApp(c);   // avg new-business commission per application
   const DASH=[6,4];
   // forward: seed the actual value at lastIdx, then extend by an annual-rate function of the
   // elapsed-fraction delta, so the Dec landing point is identical across week/month/quarter.
@@ -7680,7 +7686,7 @@ function gpPlays(D,yes,match){
   // ---- to keep ----
   const lost=gpLost(D), lw=lost.filter(l=>l.rule).length, lr=lost.reduce((t,l)=>t+l.residual_year,0), lt=(D.lapses&&D.lapses.totals)||{}, told=(lt.saved||0)+(lt.gone||0), share=told>=5?lt.saved/told:1/yes;
   if(lost.length) add({id:'lapses',kind:'keep',worth:lr*share,title:`${many(lost.length,'client who left','clients who left')} to win back`,why:`They paid ${$$(lr)} a year. ${told>=5?`You win back ${Math.round(share*100)}% of the ones you work.`:`Counted at 1 in ${yes} won back.`}${lw?` ${many(lw,'left a Medicare plan','left Medicare plans')}: a letter, not a call.`:''}`,view:'retention',go:'Lapses'});
-  const nc=(D.newclients&&D.newclients.totals)||{}, cb=(D.cbwatch&&D.cbwatch.totals)||{}; if(nc.call&&nc.risk>0&&cb.rate>0) add({id:'newclients',kind:'keep',worth:nc.risk*cb.rate/100,title:`${many(nc.call,'new client','new clients')} to check in with`,why:`${$$(nc.risk)} of commission can still be taken back, and carriers take back ${cb.rate}% of yours.`,view:'newclients',go:'New clients'});
+  const nc=(D.newclients&&D.newclients.totals)||{}, cb=(D.cbwatch&&D.cbwatch.totals)||{}; if(nc.call&&nc.risk>0&&cb.rate>0) add({id:'newclients',kind:'keep',worth:nc.risk*cb.rate/100,title:`${many(nc.call,'new client','new clients')} to check in with`,why:`${$$(nc.risk)} of commission can still be taken back, and ${cb.rate}% of your older policies were charged back in their first year.`,view:'newclients',go:'New clients'});
   const rv=(D.reviews&&D.reviews.totals)||{}, keep=D.value&&D.value.base_retention; if(rv.open&&rv.residual_open>0&&keep>0&&keep<1) add({id:'reviews',kind:'keep',worth:rv.residual_open*(1-keep),title:`${many(rv.open,'Medicare client','Medicare clients')} not reviewed yet`,why:`They pay ${$$(rv.residual_open)} a year, and ${Math.round((1-keep)*100)}% of your policies stop paying.`,view:'reviews',go:'Annual reviews'});
   // ---- to sell: who hasn't got it, at what it usually pays you ----
   const lines=[['dv','Dental / Vision','Medicare, no dental or vision',{has:['ma','pdp','ms'],not:['dv']},'without dental or vision',typ['Dental / Vision']],['hosp','Hospital / Supplemental','Medicare Advantage, no hospital plan',{has:['ma'],not:['hosp']},'on Medicare Advantage without a hospital plan',typ['Hospital / Supplemental']],
@@ -8567,6 +8573,7 @@ function renderGoals(){
   const needed=goal*di.frac, delta=ytdNet-needed;
   const projected=goalProjected(year,ytdNet,di), gap=goal-ytdNet, endGap=goal-projected;   // gap: from what's paid; endGap: from where the year is heading
   const avgWk=di.elapsed>0?ytdNet/(di.elapsed/7):0;
+  const restWk=di.over?0:Math.max(0,projected-ytdNet)/Math.max(1,di.weeksLeft);   // what the weeks left usually bring, as on Forecast
   const needWk=di.over?0:Math.max(0,gap)/Math.max(1,di.weeksLeft);   // Dec 31 has no week left after it, and still today
   const pct=goal>0?Math.round(ytdNet/goal*100):0;
 
@@ -8609,7 +8616,7 @@ function renderGoals(){
         s:`need ${fmt0(needed)} by now (${Math.round(di.frac*100)}% of year)`}]),
       {l:'Projected year-end',v:fmt0(projected),s:`${endGap>0?'short by '+fmt0(endGap):'over by '+fmt0(-endGap)} ${di.over?`once ${year} is all in`:'at current pace'}`},
       di.over?{l:gap>0?'Still to go':'Past the goal',v:fmt0(Math.abs(gap)),s:`${year} is over; its last statements aren&rsquo;t in yet`}
-        :{l:'To finish on goal',v:fmt0(needWk)+'/wk',s:`over ${weeksText(di.weeksLeft)} left · lately ${fmt0(avgWk)}/wk`}
+        :{l:'To finish on goal',v:fmt0(needWk)+'/wk',s:`over ${weeksText(di.weeksLeft)} left · your pace brings ${fmt0(restWk)}/wk`}
     ];
   }
   $('#goalKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
@@ -8657,14 +8664,14 @@ function renderGoals(){
   renderGoalTraj();
 
   cgDraw();
-  goalInsights({year,goal,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,needed,delta,projected,gap,endGap,avgWk,needWk,di,asOf,ended,finalDelta,avgApp,avgWkYear,bestMon,bestNet});
+  goalInsights({year,goal,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,needed,delta,projected,gap,endGap,avgWk,restWk,needWk,di,asOf,ended,finalDelta,avgApp,avgWkYear,bestMon,bestNet});
 }
 // Pace by timeframe (HiStak's goal breakdown): for this year, quarter, month and week, what you've earned against
 // where the goal says you should be by now, the full target for the period, and the applications it takes at your
 // average new-business commission per app. Below it, the applications it takes to close the rest of the year.
 function goalBreakdownRows(c){
   const {year,goal,rows,ytdNew,ytdEnr,asOf}=c;
-  const avgApp=ytdEnr>0?ytdNew/ytdEnr:0;
+  const avgApp=goalAvgApp(c);
   const [ay,am,ad]=asOf.split('-').map(Number), asMs=Date.UTC(ay,am-1,ad), iso=ms=>new Date(ms).toISOString().slice(0,10);
   const bounds=t=>{
     if(t==='year') return {s:Date.UTC(year,0,1),e:Date.UTC(year,11,31),label:String(year)};
@@ -8703,7 +8710,7 @@ function renderGoalBreakdown(c){
   if(!(avgApp>0)){ an.innerHTML='<p class="hint">No applications with new-business commission yet this year, so per-app figures aren&rsquo;t available.</p>'; return; }
   const appsAnnual=goalAppsPace(ytdEnr,di,c.asOf), W=goalToWrite(c), gapApps=W.apps, perWk=di.over?0:gapApps/Math.max(1,di.weeksLeft);
   an.innerHTML=`<div class="banner" style="margin:0"><b>Applications analysis.</b> You've written <b>${ytdEnr}</b> application${ytdEnr===1?'':'s'} for <b>${fmt0(ytdNew)}</b> of new business &mdash; an average of <b>${fmt0(avgApp)}</b> per app. `
-    +(gap>0?(di.over&&!c.ended?goalLastIn(c):di.over?`${c.year} came in <b>${fmt0(gap)}</b> short of the goal: about <b>${Math.ceil(gapApps)}</b> more applications at that average.`:`<b>${fmt0(gap)}</b> to go to the goal. ${W.resLeft>=1?`The residual you have should bring about <b>${fmt0(Math.min(W.resLeft,W.left))}</b> of it by year-end`+(gapApps>0?'; the rest':', all of it: new policies are on top.'):'That'}`+(!(gapApps>0)?'':` takes about <b>${Math.ceil(gapApps)}</b> more application${Math.ceil(gapApps)===1?'':'s'} &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${weeksText(di.weeksLeft)} left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`))
+    +(gap>0?(di.over&&!c.ended?goalLastIn(c):di.over?`${c.year} came in <b>${fmt0(gap)}</b> short of the goal: about <b>${Math.ceil(gapApps)}</b> more applications at that average.`:`<b>${fmt0(gap)}</b> to go to the goal. ${W.resLeft>=1?`The residual you have should bring about <b>${fmt0(Math.min(W.resLeft,W.left))}</b> of it by year-end`+(gapApps>0?'; the rest':', all of it: new policies are on top.'):'That'}`+(!(gapApps>0)?'':` takes about <b>${Math.ceil(gapApps)}</b> more application${Math.ceil(gapApps)===1?'':'s'}${Math.abs(W.avg-avgApp)>=1?` at the <b>${fmt0(W.avg)}</b> your last twelve months averaged`:''} &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${weeksText(di.weeksLeft)} left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`))
       :c.ended?`${c.year} finished <b>${fmt0(-gap)}</b> past the goal.`:`You're at or past goal &mdash; each additional app (~${fmt0(avgApp)}) is upside.`)+`</div>`;
 }
 function goalInsights(x){
@@ -8745,8 +8752,9 @@ function goalInsights(x){
   if(toDoTitle) toDoTitle.innerHTML=x.di.over?'&#127919;&#65038; To finish the year':'&#127919;&#65038; To hit the goal';
 
   // Working
-  if(x.delta>=0&&!x.di.over) work.push(card('Ahead of pace',`You're <b>${fmt0(x.delta)}</b> ahead of where you need to be, on track to finish about <b>${fmt0(x.projected)}</b> vs a <b>${fmt0(x.goal)}</b> goal.`,'good'));
-  if(x.ytdRes>0) work.push(card('Residual is doing the heavy lifting',`Recurring residual is <b>${fmt0(x.ytdRes)}</b> (${x.ytdNet?Math.round(x.ytdRes/x.ytdNet*100):0}% of net) — income you keep earning without writing anything new.`,'good'));
+  if(x.delta>=0&&!x.di.over&&x.endGap>=1) work.push(card('A good start',`You're <b>${fmt0(x.delta)}</b> ahead of an even path to the goal. By your own seasons ${x.year} still comes to about <b>${fmt0(x.projected)}</b>, <b>${fmt0(x.endGap)}</b> short of it.`,'good'));
+  else if(x.delta>=0&&!x.di.over) work.push(card('Ahead of pace',`You're <b>${fmt0(x.delta)}</b> ahead of where you need to be, on track to finish about <b>${fmt0(x.projected)}</b> vs a <b>${fmt0(x.goal)}</b> goal.`,'good'));
+  if(x.ytdRes>0) work.push(card(x.ytdRes>=x.ytdNet*.5?'Residual is doing the heavy lifting':'Residual comes in by itself',`Recurring residual is <b>${fmt0(x.ytdRes)}</b> (${x.ytdNet?Math.round(x.ytdRes/x.ytdNet*100):0}% of net) — income you keep earning without writing anything new.`,'good'));
   if(x.ytdEnr>0) work.push(card('New applications are landing',`<b>${x.ytdEnr}</b> new policies written in ${x.year} at ~<b>${fmt0(avgInit)}</b> of new-business commission each.`,'good'));
   if(nbTop) work.push(card('Top new-business carrier',`<b>${nbTop.carrier}</b> is your biggest new-business source. Leaning into what already converts is the fastest lift.`,'good'));
   if(!work.length) work.push(card('Getting started',`Track builds as more ${x.year} statements come in.`,'good'));
@@ -8754,11 +8762,11 @@ function goalInsights(x){
   if(x.gap>0&&x.di.over){
     todo.push(card(`Add ${x.year}&rsquo;s last statements`,goalLastIn(x),'focus'));
   }else if(x.gap>0){
-    todo.push(card('Close the gap',`You need <b>${fmt0(x.gap)}</b> more to reach the goal. Over the <b>${weeksText(x.di.weeksLeft)}</b> left that's <b>${fmt0(x.needWk)}/week</b> — versus <b>${fmt0(x.avgWk)}/week</b> lately.`,'focus'));
-    if(x.needWk>x.avgWk*1.05) todo.push(card('Pace needs to step up',`The required <b>${fmt0(x.needWk)}/week</b> is above your recent run-rate. New business is the main lever — residual compounds slowly, so extra applications move the number fastest.`,'focus'));
-    else todo.push(card('Stay the course',`Your recent <b>${fmt0(x.avgWk)}/week</b> is enough to reach the goal if you hold it. Protect renewals (watch chargebacks) so residual doesn't leak.`,'focus'));
+    todo.push(card('Close the gap',`You need <b>${fmt0(x.gap)}</b> more to reach the goal. Over the <b>${weeksText(x.di.weeksLeft)}</b> left that's <b>${fmt0(x.needWk)}/week</b>; at your pace they bring about <b>${fmt0(x.restWk)}/week</b>.`,'focus'));
+    if(x.endGap>=1) todo.push(card('Pace needs to step up',`At your pace ${x.year} ends about <b>${fmt0(x.endGap)}</b> short. New business is the main lever — residual compounds slowly, so extra applications move the number fastest.`,'focus'));
+    else todo.push(card('Stay the course',`Your pace is enough to reach the goal if you hold it: about <b>${fmt0(x.projected)}</b> by December. Protect renewals (watch chargebacks) so residual doesn't leak.`,'focus'));
     const W=goalToWrite(x);
-    if(W.apps>0) todo.push(card('In applications',`${W.resLeft>=1?`Your residual should bring about <b>${fmt0(W.resLeft)}</b> of it by year-end. `:''}At ~<b>${fmt0(avgInit)}</b> per new policy, roughly <b>${Math.ceil(W.apps)}</b> more applications would cover the rest.`,'focus'));
+    if(W.apps>0) todo.push(card('In applications',`${W.resLeft>=1?`Your residual should bring about <b>${fmt0(W.resLeft)}</b> of it by year-end. `:''}At ~<b>${fmt0(W.avg)}</b> per new policy, roughly <b>${Math.ceil(W.apps)}</b> more applications would cover the rest.`,'focus'));
     todo.push(card('Use the season',`Medicare skews to AEP (Oct–Dec) and the Jan effective-date wave, so new business — and the gap — can close quickly in Q4/Q1.`,'focus'));
   }else{
     todo.push(card('Goal in reach',`At the current pace you finish about <b>${fmt0(x.projected)}</b>, ${x.endGap<0?`<b>${fmt0(-x.endGap)}</b> over`:'right on'} goal. Consider setting a stretch target, or bank the cushion against Q4 chargebacks.`,'focus'));
@@ -11808,14 +11816,24 @@ const EST_COVERS=['Jan–Mar','Apr–May','Jun–Aug','Sep–Dec'];
 // Each row: target (owed by then, all told), suggested (to pay for it, after what was paid before),
 // fed/state (the split), catchup (the part that's earlier payments not marked paid), left (still to pay),
 // and st: ahead | paid | short | zero | missed | due.
-function estPlan(Y,inp,paid,expenses,today){
+// How much of what the rest of the year brings falls before the day `to`: by your own seasons (each month's share of a year), or even days.
+function estShare(last,to,S){
+  const y=+to.slice(0,4), on=Array.isArray(S)&&S.length===12&&S.some(v=>v>0), end=Date.UTC(y+1,0,1), from=Date.parse(last)+864e5;
+  const W=(a,b)=>{ let t=0; for(let m=0;m<12;m++){ const s=Date.UTC(y,m,1), e=Date.UTC(y,m+1,1); t+=(on?Math.max(0,S[m]):1)*Math.max(0,Math.min(b,e)-Math.max(a,s))/(e-s); } return t; };
+  const all=W(from,end); return all>0?Math.min(1,W(from,Date.parse(to)+864e5)/all):1;
+}
+// rest: {net, seasons}, what the year is still expected to bring after its newest statement (Forecast's figure). A payment whose
+// months aren't all in counts them to their end with it: two weeks of January are no measure of a year.
+function estPlan(Y,inp,paid,expenses,today,rest){
   paid=paid||{};
   let paidBefore=0, prevTarget=0;
   const rows=(Y.est_periods||[]).map(p=>{
     const v=paid[p.n], got=v!=null&&v!==''&&isFinite(Number(v))?Math.round(Number(v)*100)/100:null;
     const o=Object.assign({},p,{covers:EST_COVERS[p.n-1],paid:got,target:null,suggested:null,fed:null,state:null,catchup:0});
     if(p.status!=='ahead'){
-      const m=p.months_so_far||p.months, t=estTaxOn(Object.assign({},inp,{year:Y.year}),m>0?p.income_to_date*12/m:0,expenses);
+      const ahead=rest&&p.status==='open'&&Y.last&&p.to, m=ahead?p.months:p.months_so_far||p.months, inc=p.income_to_date+(ahead?rest.net*estShare(Y.last,p.to,rest.seasons):0);
+      const t=estTaxOn(Object.assign({},inp,{year:Y.year}),m>0?inc*12/m:0,expenses);
+      if(ahead) o.expected=Math.round(inc);
       const tf=t.fed*p.n/4, ts=t.state*p.n/4, target=tf+ts, sug=Math.max(0,Math.round(target-paidBefore));
       o.target=Math.round(target); o.suggested=sug;
       o.fed=target>0?Math.round(sug*tf/target):0; o.state=sug-o.fed;
@@ -11833,7 +11851,11 @@ function estPlan(Y,inp,paid,expenses,today){
     missed:rows.filter(r=>r.st==='missed').length,marked:rows.filter(r=>r.paid!=null).length};
 }
 function estExpenses(year,inp){ const X=yeExpenses(year); return X.total>0?X.total:(inp.expenses!=null?inp.expenses:taxDefaults().expenses||0); }
-function estPlanFor(Y,today){ const inp=taxInputs(); return estPlan(Y,inp,loadEstPaid()[Y.year]||{},estExpenses(Y.year,inp),today||isoToday()); }
+function estRest(year){
+  const J=(DATA&&DATA.projections)||{}, typed=Number(taxSaved().income)||0; if(J.current_year!==year||!(J.net_annual>0)) return null;
+  return {net:Math.max(0,(typed>0?typed:J.net_annual)-(J.net_ytd||0)),seasons:J.seasonality_net};
+}
+function estPlanFor(Y,today){ const inp=taxInputs(); return estPlan(Y,inp,loadEstPaid()[Y.year]||{},estExpenses(Y.year,inp),today||isoToday(),estRest(Y.year)); }
 // The next payment due, whichever year it's for (January's is for last year).
 function estNextDue(today){
   today=today||isoToday();
@@ -11868,7 +11890,7 @@ function estNextHtml(P,Y,today,open){
     +(amt-fed>=1?`: ${fmt0(fed)} federal (1040-ES), ${fmt0(amt-fed)} state.`:': federal (1040-ES).')
     +(N.st==='short'?` You marked ${fmt0(N.paid)} paid of ${fmt0(N.suggested)}.`:'')
     +(N.catchup>=1&&N.st!=='short'?` Includes ${fmt0(N.catchup)} still owed from earlier payments.`:'')
-    +(N.status==='open'&&Y&&Y.last?` From your statements through ${fmtDate(Y.last)}; it firms up as the rest come in.`:'')
+    +(N.status==='open'&&Y&&Y.last?(N.expected?` From your statements through ${fmtDate(Y.last)} and what the rest of ${N.covers} usually pays you, about ${fmt0(N.expected)} in all; it firms up as they come in.`:` From your statements through ${fmtDate(Y.last)}; it firms up as the rest come in.`):'')
     +`</small>`+estPayHow(P,N,fed,open);
 }
 function estRowHtml(r){

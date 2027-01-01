@@ -807,12 +807,12 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
 // Goals: pace by timeframe (HiStak's goal breakdown) and the applications it takes.
 {
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.strictEqual(a, b, m); n++; };
-  ok(/id="goalKpis"><\/div>\n\s*<div class="card chart-card tablecard" id="goalBreakdownCard"[\s\S]*?id="goalBreakdown"[\s\S]*?id="goalAppsAnalysis"/.test(html), 'Goals: a Pace by timeframe card under the KPIs');
+  ok(/id="goalKpis"><\/div>\n\s*<p class="hint" id="goalFreshLine" hidden><\/p>\n\s*<div class="g-paid card chart-card tablecard" id="goalBreakdownCard"[\s\S]*?id="goalBreakdown"[\s\S]*?id="goalAppsAnalysis"/.test(html), 'Goals: a Pace by timeframe card under the KPIs');
   ok(/_goalCtx=\{[^\n]*\};\n  renderGoalBreakdown\(_goalCtx\);/.test(html), 'it renders with the goal');
   ok(/ytdEnr=sum\('enrollments'\);/.test(html) && !/sum\('applications'\)|r\.applications/.test(html), 'applications come from the series\' enrollments (they read 0 before)');
   ok(/<table class="mcards">'\+thead\(\['Timeframe','Earned so far','On pace by now','Full target','Status','Apps \/ period'\]\)/.test(html), 'a table that becomes cards on a phone');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
-  const M = new Function('MONTHS', fnSrc('goalToWrite') + fnSrc('goalBreakdownRows') + '; return goalBreakdownRows;')(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+  const M = new Function('MONTHS', 'const goalFresh = () => null;' + fnSrc('goalAvgApp') + fnSrc('goalToWrite') + fnSrc('goalBreakdownRows') + '; return goalBreakdownRows;')(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
   // $1,000 a week through Wed Nov 18, 2026 (47 statements), 100 apps for $50,000 of new business; goal $52,000
   const rows = []; for (let t = Date.UTC(2026, 0, 7); t <= Date.UTC(2026, 10, 18); t += 7 * 864e5) rows.push({ date: new Date(t).toISOString().slice(0, 10), net: 1000 });
   const R = M({ year: 2026, goal: 52000, rows, ytdNew: 50000, ytdRes: 0, ytdEnr: 100, asOf: '2026-11-18' });
