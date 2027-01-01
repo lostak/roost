@@ -1580,6 +1580,15 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 }
 /* ==== call lists: end ==== */
 
+/* ==== put money away: begin (the same in Roost and HiStak) ==== */
+#raCard{margin-bottom:24px;scroll-margin-top:80px}.ra-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.ra-head h3{margin:0}.ra-head .seg button{min-height:40px}
+.ra-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:14px 0 4px}.ra-big b{font-size:34px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--pos)}.ra-big span{flex:1 1 240px;color:var(--on-surface-var)}
+.ra-sl{margin:14px 0 18px}.ra-sl input[type=range]{height:28px;padding:11px 0;background-clip:content-box}.ra-ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:12px}
+.ra-way{font:inherit;text-align:left;color:inherit;background:none;border:1px solid var(--outline-var);border-radius:16px;padding:14px 16px;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:start}.ra-way:hover{border-color:var(--primary)}.ra-way:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.ra-n{font-weight:600}.ra-way b{text-align:right;font-variant-numeric:tabular-nums}.ra-s{grid-column:1/-1;margin-bottom:4px;color:var(--pos);font-weight:600}.ra-way small{grid-column:1/-1;color:var(--on-surface-var);line-height:1.45}.ra-way.over{opacity:.6}
+.ra-acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.ra-acts:empty{display:none}.ra-acts .btn{min-height:44px}.ra-in{color:var(--pos);font-weight:600}
+@media print{.ra-sl input,.ra-acts .btn{display:none}}
+/* ==== put money away: end ==== */
 /* ==== book against a carrier's list: begin (the same in Roost and HiStak) ==== */
 #bklCard{margin-top:16px}.bkl-file{position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.bkl-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.bkl-file:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 #bklCard .tu-v small{font-weight:500;color:var(--on-surface-var)}.bkl-acts{margin-top:18px}.bkl-say:empty{display:none}#bklCard .sl-f{margin:12px 0;max-width:360px}#bklCard .btn[data-bkl=all]{min-height:44px}
@@ -5331,6 +5340,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <div class="sl"><label for="taxExpenses">Business expenses $</label><input type="number" id="taxExpenses" class="numbox" style="width:100%" step="500"></div>
             <div class="sl"><label for="taxOther">Other household income $ <span class="hint">(spouse W-2, etc.)</span></label><input type="number" id="taxOther" class="numbox" style="width:100%" step="1000"></div>
             <div class="sl"><label for="taxRetire">Retirement contribution $ <span class="hint">(SEP / Solo 401k)</span></label><input type="number" id="taxRetire" class="numbox" style="width:100%" step="500"></div>
+            <div class="sl"><label for="taxHealth">Your health insurance $ <span class="hint">(premiums you pay yourself)</span></label><input type="number" id="taxHealth" class="numbox" style="width:100%" step="100"></div>
+            <div class="sl" id="taxWagesWrap" style="display:none"><label for="taxWages">Wages you pay employees $ <span class="hint">(W-2; in your expenses already)</span></label><input type="number" id="taxWages" class="numbox" style="width:100%" step="1000"></div>
             <div class="sl"><label for="taxState">State income tax rate %</label><input type="number" id="taxState" class="numbox" style="width:100%" step="0.1"></div>
             <div class="sl"><label for="taxSaved">Already saved for taxes $ <span class="hint">(for that tax year)</span></label><input type="number" id="taxSaved" class="numbox" style="width:100%" step="500"></div>
             <div class="sl" id="taxSalaryWrap" style="display:none"><label for="taxSalary">Reasonable W-2 salary $ <span class="hint">(S-corp)</span></label><input type="number" id="taxSalary" class="numbox" style="width:100%" step="1000"></div>
@@ -5348,13 +5359,14 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <div class="chart-wrap"><canvas id="taxChart"></canvas></div>
           </div>
         </div>
+        <div class="card" id="raCard" hidden></div>
         <div class="card" id="taxScorpCard" style="margin-bottom:24px">
           <h3 style="margin-top:0">S-corp check</h3>
           <p class="hint" id="taxScorpNote"></p>
         </div>
         <h2 class="section" style="margin-top:8px">Tax playbook for 1099 agents</h2>
         <div class="grid2"><div class="ins-col" id="taxTips1"></div><div class="ins-col" id="taxTips2"></div></div>
-        <p class="hint" style="margin-top:18px"><span id="taxFigures"></span> Insurance agents are <b>not</b> a specified service trade for QBI, so the 20% deduction applies regardless of income. This is an estimate to guide savings and quarterly payments &mdash; your CPA's return is authoritative.</p>
+        <p class="hint" style="margin-top:18px"><span id="taxFigures"></span> Insurance agents are <b>not</b> a specified service trade for QBI, so the 20% deduction doesn't end with income; in a very good year it is held to half of the wages you pay. This is an estimate to guide savings and quarterly payments &mdash; your CPA's return is authoritative.</p>
       </section>
 
       <!-- CASH FLOW -->
@@ -6908,12 +6920,12 @@ function taxSaved(){
   for(const k of ['income','expenses','salary']) if(!(Number(s[k])>0)) delete s[k];
   return s;
 }
-const TAX_KEY={taxStatus:'status',taxEntity:'entity',taxIncome:'income',taxExpenses:'expenses',taxOther:'other',taxRetire:'retire',taxState:'stateRate',taxSalary:'salary',taxSaved:'saved'};
+const TAX_KEY={taxStatus:'status',taxEntity:'entity',taxIncome:'income',taxExpenses:'expenses',taxOther:'other',taxRetire:'retire',taxHealth:'health',taxWages:'wages',taxState:'stateRate',taxSalary:'salary',taxSaved:'saved'};
 let _taxSaveT=null;
 function taxFill(){
   const s=taxSaved(), def=taxDefaults(), income=s.income!=null?s.income:def.income, expenses=s.expenses!=null?s.expenses:def.expenses;
   const v={taxStatus:s.status||'single',taxEntity:s.entity||'sole',taxIncome:income,taxExpenses:expenses,taxOther:s.other!=null?s.other:0,
-    taxRetire:s.retire!=null?s.retire:0,taxState:s.stateRate!=null?s.stateRate:4.4,taxSaved:s.saved!=null?s.saved:0,
+    taxRetire:s.retire!=null?s.retire:0,taxHealth:s.health!=null?s.health:0,taxWages:s.wages!=null?s.wages:0,taxState:s.stateRate!=null?s.stateRate:4.4,taxSaved:s.saved!=null?s.saved:0,
     taxSalary:s.salary!=null?s.salary:Math.round(Math.max(0,income-expenses)*0.4)};
   for(const id of Object.keys(v)){ const el=$('#'+id); if(el&&el!==document.activeElement&&el.value!==String(v[id])) el.value=v[id]; }
   taxFollowNote(s,def);
@@ -10569,13 +10581,15 @@ async function cgGoal(){
 //   2026: Rev. Proc. 2025-32, Social Security's wage base $184,500, Notice 2025-67
 //   2027: Rev. Proc. 2026-35, Social Security's wage base $192,300, Notice 2026-66
 // from: the taxable income each rate starts at. sep: the most that can go into a SEP-IRA or Solo 401(k) (section 415(c)).
-// qbiMin/qbiFrom: the least the QBI deduction is, and the income from the business it takes.
+// qbiMin/qbiFrom: the least the QBI deduction is, and the income from the business it takes. qbiTop: the taxable income from
+// which it is held to half the wages paid, and where that is so in full (section 199A(b)(3)). own: the most of one's own pay
+// into a Solo 401(k); own50, own60: that much more from age 50, and from 60 to 63 (section 414(v)).
 const TAX_RATES=[.10,.12,.22,.24,.32,.35,.37], TAX_YEARS={
-  2025:{std:{single:15750,mfj:31500,hoh:23625}, ssBase:176100, sep:70000, qbiMin:0, qbiFrom:0, from:{
+  2025:{std:{single:15750,mfj:31500,hoh:23625}, ssBase:176100, sep:70000, own:23500, own50:7500, own60:11250, qbiMin:0, qbiFrom:0, qbiTop:{single:[197300,247300],mfj:[394600,494600],hoh:[197300,247300]}, from:{
     single:[0,11925,48475,103350,197300,250525,626350], mfj:[0,23850,96950,206700,394600,501050,751600], hoh:[0,17000,64850,103350,197300,250500,626350]}},
-  2026:{std:{single:16100,mfj:32200,hoh:24150}, ssBase:184500, sep:72000, qbiMin:400, qbiFrom:1000, from:{
+  2026:{std:{single:16100,mfj:32200,hoh:24150}, ssBase:184500, sep:72000, own:24500, own50:8000, own60:11250, qbiMin:400, qbiFrom:1000, qbiTop:{single:[201750,276750],mfj:[403500,553500],hoh:[201750,276750]}, from:{
     single:[0,12400,50400,105700,201775,256225,640600], mfj:[0,24800,100800,211400,403550,512450,768700], hoh:[0,17700,67450,105700,201750,256200,640600]}},
-  2027:{std:{single:16600,mfj:33200,hoh:24925}, ssBase:192300, sep:75000, qbiMin:415, qbiFrom:1030, from:{
+  2027:{std:{single:16600,mfj:33200,hoh:24925}, ssBase:192300, sep:75000, own:25500, own50:8500, own60:11750, qbiMin:415, qbiFrom:1030, qbiTop:{single:[208300,283300],mfj:[416600,566600],hoh:[208300,283300]}, from:{
     single:[0,12800,52025,109125,208325,264550,661375], mfj:[0,25600,104050,218250,416650,529100,793650], hoh:[0,18250,69650,109100,208300,264550,661350]}}};
 const TAX_MED_FROM={single:200000,mfj:250000,hoh:200000};   // the 0.9% on top of Medicare; fixed by law, not indexed
 // The figures for a tax year; a year without its own yet has the nearest one's (.year says which).
@@ -10590,7 +10604,9 @@ function taxFiguresNote(year){
 }
 function bracketTax(t,status,year){const b=taxFigures(year).from, from=b[status]||b.single; let tax=0;
   for(let i=0;i<from.length&&t>from[i];i++) tax+=(Math.min(t,from[i+1]||Infinity)-from[i])*TAX_RATES[i]; return tax;}
-// inp.year: the tax year; without it, this year's.
+// inp.year: the tax year; without it, this year's. retire, health: what goes into a retirement plan and for one's own health
+// insurance, which come off the income and off what the QBI deduction is a fifth of. wages: what employees are paid (it is in
+// the expenses already), for that deduction's limit.
 function calcTax(inp){
   const F=taxFigures(inp.year), of=m=>m[inp.status]||m.single;
   const netProfit=Math.max(0,(inp.income||0)-(inp.expenses||0));
@@ -10599,23 +10615,31 @@ function calcTax(inp){
     const sal=Math.max(0,Math.min(inp.salary||0,netProfit));
     const payroll=Math.min(sal,F.ssBase)*0.124+sal*0.029;
     const dist=Math.max(0,netProfit-sal-payroll/2);
-    seOrPayroll=payroll; qbiIncome=dist; indIncome=sal+dist; seWages=sal;
+    seOrPayroll=payroll; qbiIncome=dist-Math.min(inp.retire||0,sal*0.25); indIncome=sal+dist; seWages=sal;   // the company's part, up to a quarter of the salary
   }else{
     const seBase=netProfit*0.9235;
     seOrPayroll=Math.min(seBase,F.ssBase)*0.124+seBase*0.029;
-    halfSE=seOrPayroll/2; qbiIncome=Math.max(0,netProfit-halfSE); indIncome=netProfit; seWages=seBase;
+    halfSE=seOrPayroll/2; qbiIncome=netProfit-halfSE-(inp.retire||0); indIncome=netProfit; seWages=seBase;
   }
-  const agi=Math.max(0,indIncome-halfSE+(inp.other||0)-(inp.retire||0));
+  const health=Math.min(inp.health||0,Math.max(0,indIncome-halfSE)); qbiIncome=Math.max(0,qbiIncome-health);
+  const agi=Math.max(0,indIncome-halfSE+(inp.other||0)-(inp.retire||0)-health);
   const std=of(F.std);
   const tbq=Math.max(0,agi-std);
   const least=F.qbiMin&&qbiIncome>=F.qbiFrom?F.qbiMin:0;
-  const qbi=Math.min(tbq,Math.max(least,Math.min(0.20*qbiIncome,0.20*tbq)));
+  const top=of(F.qbiTop), held=Math.max(0,0.20*qbiIncome-0.5*((inp.wages||0)+(inp.entity==='scorp'?seWages:0)))*Math.min(1,Math.max(0,tbq-top[0])/(top[1]-top[0]));
+  const full=Math.min(tbq,Math.max(least,Math.min(0.20*qbiIncome,0.20*tbq))), qbi=Math.min(tbq,Math.max(least,Math.min(0.20*qbiIncome-held,0.20*tbq)));
   const taxable=Math.max(0,tbq-qbi);
   const fed=bracketTax(taxable,inp.status,F.year);
   const addlMed=Math.max(0,(seWages+(inp.other||0))-of(TAX_MED_FROM))*0.009;
   const state=Math.max(0,agi-std)*((inp.stateRate||0)/100);
   const total=seOrPayroll+fed+state+addlMed;
-  return {netProfit,seOrPayroll,halfSE,qbi,agi,taxable,fed,state,addlMed,total};
+  return {netProfit,seOrPayroll,halfSE,qbi,qbiLost:full-qbi,qbiTop:top[0],agi,taxable,fed,state,addlMed,total};
+}
+// What to know about the 20% deduction: whole, or held to half the wages because the year is that good.
+function taxQbiNote(r,inp){
+  const sc=inp.entity==='scorp';
+  return r.qbiLost>=1?`Above ${fmt0(r.qbiTop)} of taxable income the 20% deduction shrinks toward half of the wages ${sc?'the company pays, your own salary included':'you pay employees'}. This year it is ${fmt0(r.qbi)}, not ${fmt0(r.qbi+r.qbiLost)}.${sc?' A higher salary can bring some of it back.':inp.wages>0?'':' You have none entered: an S-corp salary would count, and money put into a retirement plan brings the income down.'}`
+    :`Insurance agents aren't a "specified service" business, so the 20% qualified-business-income deduction is yours at any income. Above ${fmt0(r.qbiTop)} of taxable income it is held to half of the wages you pay, an S-corp salary included.`;
 }
 // ================= TAX FIGURES end =================
 function taxDefaults(){
@@ -10628,7 +10652,7 @@ let _taxInit=false;
 function renderTaxes(){
   if(!DATA)return;
   if(!_taxInit){
-    ['taxStatus','taxEntity','taxIncome','taxExpenses','taxOther','taxRetire','taxState','taxSaved','taxSalary'].forEach(id=>{
+    Object.keys(TAX_KEY).forEach(id=>{
       $('#'+id).addEventListener('input',taxCompute); $('#'+id).addEventListener('change',taxCompute);});
     _taxInit=true;
   }
@@ -10642,9 +10666,10 @@ function taxCompute(e){
   const inp={year:Number($('#taxYear').value)||0, status:$('#taxStatus').value, entity:$('#taxEntity').value,
     income:Number($('#taxIncome').value)||0, expenses:Number($('#taxExpenses').value)||0,
     other:Number($('#taxOther').value)||0, retire:Number($('#taxRetire').value)||0,
+    health:Number($('#taxHealth').value)||0, wages:Number($('#taxWages').value)||0,
     stateRate:Number($('#taxState').value)||0, salary:Number($('#taxSalary').value)||0,
     saved:Number($('#taxSaved').value)||0};
-  $('#taxSalaryWrap').style.display=inp.entity==='scorp'?'':'none';
+  $('#taxSalaryWrap').style.display=inp.entity==='scorp'?'':'none'; $('#taxWagesWrap').style.display=inp.wages>0||calcTax(inp).qbiLost>=1?'':'none';   // employees' wages count only from there
   // Only what a person changed is saved. Drawing the page must not: it used to save the first projection ever shown as
   // if it had been typed, and the estimate then stayed on that figure whatever the statements said.
   const tid=e&&e.target&&TAX_KEY[e.target.id]?e.target.id:'';
@@ -10713,6 +10738,7 @@ function taxCompute(e){
     +rows.map(x=>`<tr><td>${x[0]}</td><td>${fmt(x[1])}</td></tr>`).join('')
     +`<tr><td><b>Total estimated tax</b></td><td><b>${fmt(r.total)}</b></td></tr>`
     +`<tr><td class="hint">QBI deduction applied</td><td class="hint">${fmt(r.qbi)} off taxable</td></tr>`
+    +(r.qbiLost>=1?`<tr><td class="hint">QBI deduction lost above ${fmt0(r.qbiTop)}</td><td class="hint">${fmt(r.qbiLost)}</td></tr>`:'')
     +`<tr><td class="hint">Net business profit</td><td class="hint">${fmt(r.netProfit)}</td></tr>`
     +'</tbody>';
   const takehome=Math.max(0,r.netProfit-r.total);
@@ -10732,6 +10758,7 @@ function taxCompute(e){
     $('#taxScorpNote').innerHTML=save>1500?`You could save roughly <b>${fmt0(save)}/yr</b> by electing <b>S-corp</b> status: pay yourself a reasonable W-2 salary (~${fmt0(Math.round(r.netProfit*0.4))}) and take the rest as distributions, which skip the 15.3% self-employment tax. It's usually worth it once net profit clears ~$80k, net of ~$1,500&ndash;2,500/yr in payroll/admin. Talk to your CPA.`
       :`At this net profit, staying a sole proprietor is simplest &mdash; an S-corp's payroll/admin cost (~$1,500&ndash;2,500/yr) would outweigh the SE-tax savings (~${fmt0(Math.max(0,save))}).`;
   }
+  raDraw(inp);
   // set-aside + quarterly
   const wk=r.total/52;
   $('#taxSaveNote').innerHTML=`Set aside about <b>${setAside}%</b> of every commission deposit &mdash; roughly <b>${fmt0(wk)}/week</b> at your pace &mdash; into a separate tax account. Pay federal + state <b>quarterly estimates</b> to avoid underpayment penalties (safe harbor: pay 100% of last year's tax, or 110% if your AGI topped $150k).`;
@@ -10745,11 +10772,87 @@ function taxCompute(e){
     +card('Deduct everything ordinary & necessary',`Leads, marketing, E&O, licensing/CE, phone, CRM/software, mileage at the IRS standard rate, home office, 50% of business meals. Every $1,000 deducted saves you roughly $300&ndash;400 in combined SE + income tax.`)
     +card('Self-employed health insurance',`Your health premiums are deductible above the line &mdash; don't leave that on the table.`);
   $('#taxTips2').innerHTML='<h3>&#128161;&#65038; Optimize</h3>'
-    +card('You get the 20% QBI deduction',`Insurance agents aren't a "specified service" business, so the 20% qualified-business-income deduction applies at any income level. It's built into the estimate above.`)
-    +card('Fund a retirement plan',`A SEP-IRA (about 25% of what you net, at most ${fmt0(taxFigures(inp.year).sep)} for ${taxFigures(inp.year).year}) or Solo 401(k) cuts your taxable income dollar-for-dollar &mdash; one of the biggest levers you have.`)
+    +card(r.qbiLost>=1?'The 20% QBI deduction is held back':'You get the 20% QBI deduction',`${taxQbiNote(r,inp)} It's built into the estimate above.`)
+    +card('Fund a retirement plan',`A SEP-IRA or Solo 401(k) cuts your taxable income dollar for dollar, and it's one of the biggest levers you have. "Put money away, pay less tax" above says how much fits and until when.`)
     +card('Consider an S-corp',`Once net profit clears ~$80&ndash;100k, an S-corp election can save thousands by moving profit above a reasonable salary out of the 15.3% SE tax. Set "How you're paid" under "What it's worked out from" to see your number.`)
     +card('Separate business banking',`A dedicated business account and clean books protect your deductions in an audit and make the S-corp path painless.`);
 }
+
+// ================= PUT MONEY AWAY =================
+// On Taxes: what a SEP-IRA or a Solo 401(k) takes on this profit, what each dollar put in takes off the tax, and until when it
+// can still go in. In January that is last year's: a SEP-IRA can be opened and paid into until the return is filed. The most
+// is a fifth of the profit after half the self-employment tax (a quarter of an S-corp's salary), and in a Solo 401(k) one's
+// own part on top (TAX_YEARS: own, sep). Publication 560; SECURE 2.0 section 317 for a first Solo 401(k) opened after the year.
+// The same block in Roost and HiStak; test/putaway.test.js.
+let RA=null, _raInp=null;
+// A return's day (md, with an extension too), moved past a weekend or DC's Emancipation Day.
+function raDay(year,md){
+  const [m,d]=md.split('-').map(Number); let t=new Date(Date.UTC(year,m-1,d)); const e=new Date(Date.UTC(year,3,16)).getUTCDay(), em=`${year}-04-${e===6?15:e===0?17:16}`;
+  for(;;){ const w=t.getUTCDay(), s=t.toISOString().slice(0,10); if(w!==0&&w!==6&&s!==em) return s; t=new Date(t.getTime()+864e5); }
+}
+const raSay=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+function raPlan(inp,today){
+  const y=inp.year, F=taxFigures(y), sc=inp.entity==='scorp', r=calcTax(Object.assign({},inp,{retire:0})), down=n=>Math.max(0,Math.floor(n));
+  const pay=sc?Math.max(0,Math.min(inp.salary||0,r.netProfit)):Math.max(0,r.netProfit-r.halfSE), part=pay*(sc?0.25:0.2), due=raDay(y+1,sc?'03-15':'04-15'), ext=raDay(y+1,sc?'09-15':'10-15'), over=today>`${y}-12-31`;
+  if(today>ext) return null;
+  const ways=[], late=today>due, add=(k,n,most,d)=>{ if(most>=1000) ways.push({k,n,most:down(most),d}); };
+  const solo=!(inp.wages>0)&&(!over||!sc&&!late);
+  if(solo) add('solo','Solo 401(k)',Math.min(F.sep,pay,Math.min(F.own,pay)+part),over?`Your first one can still be opened for ${y}, and paid into, until ${raSay(due)}. If you had one already, your own part had to be chosen by December 31.`
+    :`Open it and choose your own part by December 31, ${y}. The money can follow until ${raSay(due)}.`);
+  add('sep','SEP-IRA',Math.min(F.sep,part),late?`Until ${raSay(ext)}, if you asked for more time to file.`:`Open it and pay in until ${raSay(due)}, or ${raSay(ext)} if you ask for more time to file.`);
+  if(!ways.length) return null;
+  const save=v=>Math.max(0,r.total-calcTax(Object.assign({},inp,{retire:v})).total);
+  for(const w of ways) w.save=save(w.most);
+  const notes=[]; if(solo&&ways[0].k==='solo') notes.push(`From age 50 a Solo 401(k) takes ${fmt0(F.own50)} more, and from 60 to 63 ${fmt0(F.own60)} more.`);
+  if(inp.wages>0) notes.push('With a SEP-IRA, employees who qualify get the same share of their pay as you do. A Solo 401(k) is only for a business with no employees but a spouse.');
+  else if(over&&sc) notes.push(`Your own part of a Solo 401(k) had to be taken out of your salary by December 31.`);
+  if(F.year!==y) notes.push(`The limits are ${F.year}'s, the nearest here.`);
+  return {year:y,over,ways,most:Math.max(...ways.map(w=>w.most)),save,notes,due,ext};
+}
+// A year's figures: what is on the form for the year it is for; for another, its statements and costs.
+function raInputs(year){
+  const inp=taxInputs(), s=taxSaved(), def=taxDefaults(), form=(DATA.projections||{}).current_year===year, Y=yeYears().find(v=>v.year===year); if(!form&&!Y) return null;
+  const income=form?s.income!=null?Number(s.income):def.income:Math.max(0,Number(Y.totals.net)||0), expenses=form?inp.expenses!=null?inp.expenses:def.expenses:Math.round(coTogether(year).deductible)||0;
+  return Object.assign(inp,{year,income,expenses,retire:form?inp.retire:0,salary:inp.salary!=null?inp.salary:Math.round(Math.max(0,income-expenses)*0.4)});
+}
+// The years money can still be put away for: the one on the form, and the one before it while its return is open.
+function raYears(today){
+  if(!_raInp||!_raInp.year) return [];
+  return [raInputs(_raInp.year-1),_raInp].filter(Boolean).map(i=>({inp:i,plan:raPlan(i,today)})).filter(x=>x.plan);
+}
+// The same for a question asked in words, and for closing out the year: the year asked about, or the earliest still open.
+function raAsk(year,today){
+  today=today||isoToday(); const y=(DATA.projections||{}).current_year; if(!y) return null;
+  for(const i of (year?[year]:[y-1,y]).map(raInputs)){ const P=i&&raPlan(i,today); if(P) return Object.assign(P,{put:i.retire||0}); } return null;
+}
+function raDraw(inp){
+  const box=document.getElementById('raCard'); if(!box) return; if(inp) _raInp=inp;
+  const L=raYears(isoToday()); box.hidden=!L.length; if(!L.length){ box.innerHTML=''; RA=null; return; }
+  const on=L.find(x=>RA&&x.plan.year===RA.year&&RA.picked)||L[0], P=on.plan, top=Math.floor(P.most/100)*100, own=on.inp===_raInp?Math.min(P.most,Number(_raInp.retire)||0):0;
+  const was=RA&&RA.year===P.year&&RA.v!=null&&RA.own===own?RA.v:null;
+  RA={year:P.year,picked:!!(RA&&RA.picked),plan:P,own,mine:on.inp===_raInp,v:Math.min(P.most,was!=null?was:own>0?own:Math.max(100,Math.min(top,Math.round(P.most/3/500)*500)))};
+  box.innerHTML=`<div class="ra-head"><h3>Put money away, pay less tax</h3>${L.length>1?`<div class="seg" role="group" aria-label="Tax year">${L.map(x=>`<button type="button" data-ra="year" data-y="${x.plan.year}" class="${x.plan.year===P.year?'on':''}" aria-pressed="${x.plan.year===P.year}">${x.plan.year}</button>`).join('')}</div>`:''}</div>
+    <div class="ra-big" id="raBig" role="status" aria-live="polite"></div>
+    <div class="sl ra-sl"><label for="raIn">Put away for ${P.year} <span class="wival" id="raInV"></span></label><input type="range" id="raIn" min="0" max="${P.most}" step="100" value="${RA.v}"></div>
+    <div class="ra-ways">${P.ways.map(w=>`<button type="button" class="ra-way" data-ra="most" data-v="${w.most}"><span class="ra-n">${w.n}</span><b>up to ${fmt0(w.most)}</b><span class="ra-s">${fmt0(w.save)} less tax</span><small>${w.d}</small></button>`).join('')}</div>
+    <p class="hint">${P.notes.map(esc).join(' ')} It is taxed when you take it out, after 59&frac12; without a penalty. Your own figures decide what fits, so check it with your tax preparer before paying in.</p>
+    <div class="ra-acts" id="raActs"></div>`;
+  raSet(RA.v);
+}
+function raSet(v){
+  if(!RA) return; RA.v=v; const s=RA.plan.save(v), q=id=>document.getElementById(id);
+  q('raInV').textContent=fmt0(v); q('raIn').setAttribute('aria-valuetext',`${fmt0(v)}: ${fmt0(s)} less tax`);
+  q('raBig').innerHTML=v>0?`<b>${fmt0(s)}</b><span>less tax for ${RA.year}. Putting away ${fmt0(v)} then costs you ${fmt0(v-s)}.</span>`:`<b>${fmt0(0)}</b><span>Move the slider to see what it takes off your ${RA.year} tax.</span>`;
+  for(const b of document.querySelectorAll('#raCard .ra-way')) b.classList.toggle('over',v>Number(b.dataset.v));
+  q('raActs').innerHTML=!RA.mine?`<span class="hint">Worked out on your ${RA.year} statements and costs.</span>`:RA.own>0&&Math.abs(RA.own-v)<1?`<span class="ra-in">&#10003; In your estimate above</span><button type="button" class="btn ghost" data-ra="out">Take it out</button>`:v>0?`<button type="button" class="btn tonal" data-ra="use">Count it in my estimate</button>`:'';
+}
+function raCount(v){ const el=document.getElementById('taxRetire'); el.value=v; if(RA) RA.v=null; el.dispatchEvent(new Event('input',{bubbles:true})); el.dispatchEvent(new Event('change',{bubbles:true})); const b=document.querySelector('#raActs button'); if(b) b.focus({preventScroll:true}); }
+document.addEventListener('input',e=>{ if(e.target&&e.target.id==='raIn') raSet(Number(e.target.value)); });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-ra]'); if(!b||!RA) return; const a=b.dataset.ra;
+  if(a==='year'){ RA={year:Number(b.dataset.y),picked:true}; raDraw(); const n=document.querySelector(`#raCard [data-y="${RA.year}"]`); if(n) n.focus({preventScroll:true}); }
+  else if(a==='most'){ document.getElementById('raIn').value=b.dataset.v; raSet(Number(b.dataset.v)); } else if(a==='use') raCount(RA.v); else if(a==='out') raCount(0); });
+function raGo(){ gotoView('taxes'); requestAnimationFrame(()=>{ const c=document.getElementById('raCard'); if(c&&!c.hidden) c.scrollIntoView({block:'start'}); }); }
+// ================= PUT MONEY AWAY end =================
 
 // ================= CONVENTION TRACKER =================
 async function saveConventionLevel(){
@@ -11624,7 +11727,7 @@ let _estSaveT=null;
 function taxInputs(){
   const s=taxSaved();
   return {status:s.status||'single',entity:s.entity||'sole',expenses:s.expenses!=null?Number(s.expenses)||0:null,
-    other:Number(s.other)||0,retire:Number(s.retire)||0,stateRate:s.stateRate!=null?Number(s.stateRate)||0:4.4,
+    other:Number(s.other)||0,retire:Number(s.retire)||0,health:Number(s.health)||0,wages:Number(s.wages)||0,stateRate:s.stateRate!=null?Number(s.stateRate)||0:4.4,
     salary:s.salary!=null?Number(s.salary)||0:null};
 }
 // The tax your commissions add, a year's worth: federal (income tax plus self-employment tax, paid with
@@ -11633,7 +11736,7 @@ function taxInputs(){
 function estTaxOn(inp,income,expenses){
   const o=Object.assign({},inp,{expenses:Math.max(0,expenses||0)});
   if(o.salary==null) o.salary=Math.round(Math.max(0,income-o.expenses)*0.4);
-  const r=calcTax(Object.assign({},o,{income:Math.max(0,income)})), b=calcTax(Object.assign({},o,{income:0,expenses:0}));
+  const r=calcTax(Object.assign({},o,{income:Math.max(0,income)})), b=calcTax(Object.assign({},o,{income:0,expenses:0,retire:0,health:0,wages:0}));   // without the business there is no plan to pay into either
   const pay=o.entity==='scorp'?r.seOrPayroll:0;
   return {fed:Math.max(0,(r.total-r.state-pay)-(b.total-b.state)),state:Math.max(0,r.state-b.state)};
 }
@@ -17167,7 +17270,7 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,forms:ask1099,headline:chgHeadline}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline}):null; }
 // The year's tax as Taxes shows it (its first two tiles), the next quarterly payment and what was marked as paid. null: not that year.
 function askTax(year){
   const y=(DATA.projections||{}).current_year; if(!y||(year&&year!==y)) return null;
@@ -17269,7 +17372,7 @@ const SRCH_ALSO={
   switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
   welcome:['What to do next, and your book at a glance','dashboard start main']};
 const SRCH_ALSO_DO=[['Upload','add pdf import statement file drop scan'],['Refresh','reload update sync'],['Toggle dark','night mode light appearance display'],['Export to Excel','backup spreadsheet download data print copy xlsx'],['Export ZIP','backup save download everything data copy'],
-  ['Download','file export list'],['New to-do','reminder task note add set a reminder'],['New appointment','add book make meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],['What to say before','disclaimer tpmo cms notice say first script'],
+  ['Download','file export list'],['New to-do','reminder task note add set a reminder'],['New appointment','add book make meeting calendar schedule visit'],['Log a drive','mileage receipt expense gas meal trip photo'],['Add a prospect','new lead'],['Add birthdays','import'],['My card','business card contact share qr phone number'],['What to say before','disclaimer tpmo cms notice say first script'],['Put money away','retirement plan sep ira solo 401k pay less tax lower'],
   ['Phone sync','phone app backup get it on my phone android install'],['Getting started','settings setup help'],['Add an application','new sale enrollment']];
 function srchActions(){
   return [{type:'action',label:'Take the tour',also:'help tutorial how to guide learn show me around',ic:'&#9734;',run:startTour},
@@ -17314,6 +17417,7 @@ function cmdkCommands(){
     {type:'action',label:'Log a Scope of Appointment',ic:'&#57623;',run:()=>soOpen({})},
     {type:'action',label:'Log a drive or a cost: miles, lunch, leads, parking',ic:'&#57623;',run:()=>coOpen({})},
     {type:'action',label:'My card: a code that saves your number on their phone',ic:'&#57624;',run:()=>mcOpen()},
+    {type:'action',label:'Put money away, pay less tax',ic:'&#57624;',run:raGo},
     {type:'action',label:'What to say before Medicare plans',ic:'&#57624;',run:()=>mcOpen(mwSay()?false:'mw')},
     {type:'action',label:'New to-do',ic:'&#9744;&#65038;',run:()=>tdOpen({})},
     {type:'action',label:'Add a prospect',ic:'&#57623;',run:()=>{ gotoView('prospects'); pqOpenForm(); }},
@@ -17618,7 +17722,7 @@ document.querySelectorAll('.mon-acts>.btn,.fu-tools>.btn').forEach(b=>{ const t=
 // The forms of Taxes and Expenses, folded to what is in them.
 function foldSaid(){
   const say=id=>{ const s=$(id); return s&&s.selectedOptions&&s.selectedOptions[0]?s.selectedOptions[0].textContent.trim():''; }, v=id=>Number(($(id)||{}).value)||0, t=$('#taxInSum'), e=$('#expTotSum');
-  if(t) t.textContent=[say('#taxStatus'),$('#taxEntity').value==='scorp'?'S corp':'sole proprietor or LLC',`${fmt0(v('#taxIncome'))} income`,`${fmt0(v('#taxExpenses'))} costs`,...[['#taxOther','other income'],['#taxRetire','to retirement'],['#taxSaved','saved']].filter(([id])=>v(id)>0).map(([id,w])=>`${fmt0(v(id))} ${w}`),`${v('#taxState')}% state tax`].join(' · ');
+  if(t) t.textContent=[say('#taxStatus'),$('#taxEntity').value==='scorp'?'S corp':'sole proprietor or LLC',`${fmt0(v('#taxIncome'))} income`,`${fmt0(v('#taxExpenses'))} costs`,...[['#taxOther','other income'],['#taxRetire','to retirement'],['#taxHealth','health insurance'],['#taxSaved','saved']].filter(([id])=>v(id)>0).map(([id,w])=>`${fmt0(v(id))} ${w}`),`${v('#taxState')}% state tax`].join(' · ');
   if(e){ const sum=EXP_CATS.reduce((n,[k])=>n+v('#exp_'+k),0); e.textContent=sum>0?`${fmt0(sum)} entered`:'Nothing entered'; }
 }
 // ================= TOP BAR AND PAGE HEADS end =================
@@ -17801,7 +17905,7 @@ function clDue(year){ const d=new Date(Date.UTC(year+1,0,31)); while([0,6].inclu
 const clOn=today=>today.slice(5,7)==='01'||today.slice(5,7)==='02';
 /* Y: the year's figures (tax_years). F: what the page knows: in (its last statements are in), next and over (statements to
    come, and those that should be out by now), typed (the 1099 amounts), off (how many of them don't match), pay (its 4th
-   estimated payment), costs (deductible), staff (paid to people), goal and aim (the year's goal and the next one's), aside. */
+   estimated payment), costs (deductible), put (what a retirement plan still takes for it: raAsk), staff (paid to people), goal and aim (the year's goal and the next one's), aside. */
 function clBuild(Y,today,F){
   if(!Y||!clOn(today)||Number(today.slice(0,4))!==Y.year+1) return null;
   const y=Y.year, next=y+1, from=y<2026?600:2000, due=clDue(y), steps=[], add=(k,t,done,d,go,when)=>steps.push({k,t,done:!!done,d,go,when:done?'':when||''});
@@ -17814,6 +17918,7 @@ function clBuild(Y,today,F){
   const got=F.typed||{}, has=k=>got[k]!=null&&got[k]!=='', owed=(Y.by_carrier||[]).filter(c=>c.carrier&&c.carrier!=='Other'&&(Number(c.net)||0)-Math.min(0,Number(c.chargebacks)||0)>=from).map(c=>c.carrier);
   if(owed.length){ const inn=has('__all__')?owed.length:owed.filter(has).length, done=inn===owed.length;
     add('forms',`${y} 1099s from carriers`,done,done?F.off?`All in; ${F.off===1?'one doesn\u2019t':`${F.off} don\u2019t`} match your statements.`:'They match your statements.':inn?`${inn} of ${owed.length} checked.`:`${owed.length===1?'One carrier owes':`${owed.length} carriers owe`} you one.`,'Check',due); }
+  if(F.put) add('put',`Money put away for ${y}`,F.put.put>0,F.put.put>0?`${fmt0(F.put.put)} in your estimate.`:`Up to ${fmt0(F.put.ways[0].most)} into a ${F.put.ways[0].n} takes ${fmt0(F.put.ways[0].save)} off the tax.`,'See',F.put.due);
   if(F.staff>=from) add('nec',`${y} 1099s to people you paid`,false,`For anyone you paid ${fmt0(from)} or more.`,'Sent',due);
   add('costs',`${y} miles and costs`,F.costs>0,F.costs>0?`${fmt0(F.costs)} to take off your profit.`:'None logged. They lower your tax.','Log');
   for(const s of steps) s.aside=!s.done&&(F.aside||[]).includes(s.k);
@@ -17825,7 +17930,7 @@ function clNow(today){
   const y=Number(today.slice(0,4))-1, Y=yeYears().find(v=>v.year===y); if(!Y) return null;
   const C=pcData(), typed=load1099()[y]||{}, net=v=>{ const g=goalsSaved()[v]; return (g&&Number(g.net))||0; };
   return clBuild(Y,today,{in:yearIsIn(y),next:C.next_statements||[],over:pcOverdue(C,today),typed,off:yeCheck(Y,typed).flagged,pay:estPlanFor(Y,today).rows.find(r=>r.n===4),
-    costs:coTogether(y).deductible,staff:coSchData(Y).staff,goal:net(y),aim:net(y+1),aside:(tdData().closeout||{})[y]||[]});
+    costs:coTogether(y).deductible,put:raAsk(y,today),staff:coSchData(Y).staff,goal:net(y),aim:net(y+1),aside:(tdData().closeout||{})[y]||[]});
 }
 const clHas=(k,today)=>{ const L=clNow(today); return !!L&&L.open.some(s=>s.k===k); };   // on the list now, so Home needn't say it twice
 function clHome(){
@@ -17845,7 +17950,7 @@ async function clAside(k,on,said){
 function clTake(a,k){
   if(a==='skip'||a==='back') return clAside(k,a==='skip');
   const y=Number(isoToday().slice(0,4))-1, at=id=>{ openYearEnd(y); requestAnimationFrame(()=>{ const c=document.getElementById(id); if(c) c.scrollIntoView({block:'start'}); }); };
-  if(k==='stmts') openUpload(); else if(k==='tax') at('yeEstCard'); else if(k==='forms') at('ye1099Card'); else if(k==='goal') goalFor(y+1);
+  if(k==='put') raGo(); else if(k==='stmts') openUpload(); else if(k==='tax') at('yeEstCard'); else if(k==='forms') at('ye1099Card'); else if(k==='goal') goalFor(y+1);
   else if(k==='nec') clAside('nec',true,'Marked as sent'); else if(k==='costs'){ EXP_YEAR=y; gotoView('expenses'); renderExpenses(); }
 }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-cl]'); if(b){ e.preventDefault(); clTake(b.dataset.cl,b.dataset.k); } });

@@ -431,6 +431,12 @@ your machine.
   matched by number, then by name and kind of plan. Each one opens a dispute filled in, or all of them are copied for an
   email; phones and birthdays on the list can be kept. It is read on the device, and nothing in it is sent or kept
   (`test/booklist.test.js`, the same in Roost and HiStak). A list dropped on Upload offers it too.
+- **Put money away, pay less tax** — on Taxes: how much a SEP-IRA or a Solo 401(k) takes on this year's profit, what any amount
+  takes off the tax (drag the slider), and until which day it can still go in. Until the return is filed that is last year's
+  too, so it is also a step of *Close out the year*, and *Ask your book* answers "how much can I put into a SEP-IRA". One tap
+  counts it in the estimate. The 20% QBI deduction is worked out as the law has it in a good year: above $201,750 of taxable
+  income in 2026 ($403,500 married) it shrinks to half of the wages you pay, which for an agent with no employees is nothing.
+  The limits are in `TAX_YEARS`, to add to every November; `test/taxes.test.js`, `test/putaway.test.js`.
 - **What to say before Medicare plans** — somebody who sells Medicare Advantage or Part D for more than one company has to
   say how many companies and plans they offer before they talk about what a plan covers (42 CFR 422.2267(e)(41); since
   October 1, 2026 before the benefits, no longer in the first minute, and without the State Health Insurance Program). Put the

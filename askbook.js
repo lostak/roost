@@ -74,6 +74,8 @@
     [/ (best|worst) day (?!of|to|for)/, ' $1 check '], [/ how (?:long|many years) have i been (?:an? (?:insurance )?agent|selling(?: insurance)?|in (?:the )?(?:insurance )?business|in insurance|doing this) | how old is my (?:book|business) /, ' when was my first statement '],
     [/ what do i have (?=(?:on )?(?:today|tomorrow|this week|next week) )(?:on )?/, ' what do i have to do '], [/ follow ?ups (?:that are |are )?due (?=today|tomorrow|this|next|by)/, ' follow ups '], [/ (?:late|past due) follow ?ups /, ' overdue follow ups '],
     [/ (?:saved|put away|put back) (?=(?:up )?for (?:my )?(?:taxes|tax) )/, ' set aside '], [/ tax bill /, ' tax '],
+    // putting money away for later: which plan and which year is all that matters of it
+    [/^(?!.* (?:who|clients?|did|have i) ).* (sep ira|sep plan|(?:solo |individual )?401 ?k|retirement (?:plan|account|savings|contribution)s?) .*$/, (m, k) => `${/ (?:when|deadline|until|too late|still) /.test(m) ? ' when' : ' how much'} ${/401/.test(k) ? 'solo 401k' : /sep/.test(k) ? 'sepira' : 'retirement plan'}${(/ (?:20\d\d|last year|this year) /.exec(m) || [''])[0].trimEnd()} `],
     [new RegExp(` who (?:needs|could use|might need|might want|would want|still needs) (?:an? )?${LINE} $`), ' clients without $1 '], [new RegExp(` who (?:can|could|should) i (?:sell|offer|pitch|cross sell) (?:an? )?${LINE}(?: to)? $`), ' clients without $1 '],
     [/^ (?:who (?:can|could|should) i cross ?sell(?: to)?|cross ?sell(?:ing)?(?: opportunit(?:y|ies)| list| ideas)?) $/, ' clients with only one policy '],
     [/ how fast (?:does|do|will) ((?:\w+ ){1,4})pay /, ' when does $1pay '], [/ sells? (?:the )?(?:least|fewest) /, ' worst product for policies written '], [/ (?:pending|outstanding) (app(?:lication)?s) /, ' unpaid $1 '], [/ did i miss (?:a|any) (statements?) /, ' are any statements missing '],
@@ -177,7 +179,7 @@
     ['began', /\b(?:did i start|(?:have )?i been (?:doing this|at this|in (?:this )?business))\b/], ['first', /\b(?:very )?first(?! (?:year|half|quarter|\d|two|three))\b/],
     ['todo', /\b(?:coming up (?=today|tomorrow|this week|next week)|to ?dos?|agenda|tasks?|due|(?:have|need|got) to (?:do|get done)|should i (?:do|be doing)|on my (?:list|plate|calendar))\b/],
     ['dispute', /\bdisput(?:e|es|ed|ing)\b/], ['owed', /\b(?:am i|are we|i am|we are|money) (?:still )?owed\b|\bowed(?: to)? me\b/],
-    ['review', /\b(?:reviews?|reviewed)\b/], ['scope', /\bscopes?(?: of (?:appointments?|appts?))?\b/], ['trueup', /\btrue ?ups?\b/],
+    ['review', /\b(?:reviews?|reviewed)\b/], ['scope', /\bscopes?(?: of (?:appointments?|appts?))?\b/], ['trueup', /\btrue ?ups?\b/], ['nest', /\b(?:sepira|solo 401k|retirement plan)\b/],
     ['profit', /\bprofits?\b|\bafter (?:my |all |all my )?(?:expenses|costs)\b/],
     ['team', /\b(?:downline|overrides?|agents?)\b/],
     ['ready', /\b(?:ahip|certif(?:y|ied|ications?)|licen[sc](?:es?|ed|ing)|e and o)\b/], ['expire', /\bexpir(?:e|es|ed|ing)\b|\brenew\b/],
@@ -237,7 +239,7 @@
     ['list', /\b(?:list|show|see|tell|give|find)\b/],
     ['starts', /\b(?:starts?|started|begins?|opens?|ends?|closes?|finish(?:es)?)\b/],
   ];
-  const PAGE = new Set(['goal', 'aside', 'tax', 'trip', 'season', 'why', 'todo', 'dispute', 'owed', 'review', 'scope', 'trueup', 'profit', 'team', 'ready', 'expire', 'gone', 'single', 'part', 'focus', 'multi', 'first', 'began']);
+  const PAGE = new Set(['goal', 'aside', 'tax', 'trip', 'season', 'why', 'todo', 'dispute', 'owed', 'review', 'scope', 'trueup', 'nest', 'profit', 'team', 'ready', 'expire', 'gone', 'single', 'part', 'focus', 'multi', 'first', 'began']);
   const OWN = new Set(['dial', 'deduct', 'appt', 'miles', 'spend', 'lead', 'source', 'won']);
   const STOP = new Set(('i me my mine we our ours us you your the a an is are was were be been being am do does did had will would can could to of for from in at by and or but so far any all it its '
     + 'that this those these there please how get got gets getting total totals amount amounts out off up now right currently yet already just only still about around roughly really actually hey hi ok okay roost histak '
@@ -445,7 +447,7 @@
 
     const asks = /^ (?:how|what|when|who|whom|whose|which|did|do|does|has|have|is|are|am|will|can|show|tell|list|give|compare|where)\b/.test(full) || /\?\s*$/.test(String(text));
     const f = { carriers, families, carrierName: carriers.join(' and '), familyName: famNames.join(' and ') };
-    const Q = { C, D, has, f, P: P.list, who, several, asks, text: full, today, now: (opt && opt.now) || null, tax: (opt && opt.tax) || null, forms: (opt && opt.forms) || null, headline: (opt && opt.headline) || null, q0 };
+    const Q = { C, D, has, f, P: P.list, who, several, asks, text: full, today, now: (opt && opt.now) || null, tax: (opt && opt.tax) || null, forms: (opt && opt.forms) || null, headline: (opt && opt.headline) || null, put: (opt && opt.put) || null, q0 };
     const r = answer(Q); if (!r) return miss([]);
     // a question in few words ("aetna residuals june") counts as one too, when it names a carrier, product, client or date
     r.asks = asks || (P.list.length > 0 && has.size > 0) || ((carriers.length > 0 || families.length > 0) && (has.has('residual') || has.has('cb') || has.has('adv') || has.has('many')));
@@ -967,6 +969,10 @@
       if (track) { if (fresh) return done({ ...base, value: null, head: 'Too early to say', line: `Your first ${gy} statement isn\u2019t in yet. The goal is ${money(goal)}` }, ok); if (!end) return null; return done({ ...base, value: round2(end - goal), head: end >= goal ? 'Yes, on track' : 'Not at this pace', line: `Heading for ${about(end).toLowerCase()} against a goal of ${money(goal)} for ${gy}` }, ok); }
       if (h('reach') || h('versus') || h('much')) return done({ ...base, value: left, head: `${money(left)} to go`, line: `To reach your ${gy} goal of ${money(goal)}` }, ok);
       return done({ ...base, value: goal, head: money(goal), line: `Your goal for ${gy}, in take-home pay` }, ok);
+    }
+    if (h('nest')) {   // what a SEP-IRA or a Solo 401(k) still takes, and what that takes off the tax
+      use('nest', 'much', 'many', 'when', 'tax', 'aside', 'pay', 'by', 'late', 'year', 'have', 'versus'); if (!yearP || filtered || !Q.put) return null; const X = Q.put(p ? p.year : null); if (!X) return null; const w = X.ways.find(v => / 401/.test(text) ? v.k === 'solo' : / sepira /.test(text) && v.k === 'sep') || X.ways[0];
+      return done({ kind: 'nest', value: h('when') ? X.due : w.most, head: h('when') ? long(X.due) : `Up to ${money(w.most)}`, line: h('when') ? `The day for a ${w.n} for ${X.year}: up to ${money(w.most)}, about ${money(w.save)} less tax` : `Into a ${w.n} for ${X.year}, by ${long(X.due)}. About ${money(w.save)} less tax`, rows: rows(...X.ways.filter(v => v !== w).map(v => [v.n, `up to ${money(v.most)}`]), X.put > 0 ? ['In your estimate now', money(X.put)] : null), note: w.d, view: 'taxes' }, ok);
     }
     if (h('tax') || h('aside')) {
       use('tax', 'aside', 'much', 'need', 'late', 'pay', 'when', 'next', 'todo', 'year', 'project', 'have', 'by', 'rate', 'last', 'owed', 'many'); const due1 = Q.P.length === 1 && p.unit === 'month' && Q.tax && !h('aside') ? Q.tax(null) : null, m1 = ahead(p, today);

@@ -80,7 +80,7 @@
   }
   const ME_MAX = 60, MAIL_RE = /^[^\s@,;<>()]+@[^\s@,;<>()]+\.[a-z]{2,}$/i, WEB_RE = /^(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"]*)?$/i;
   const CALLS = { a: 'an appointment', r: 'reached', v: 'a voicemail', n: 'no answer' }, CALL_RE = /^\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])(?:[01]\d|2[0-3])[0-5]\d[arvn]$/, CALL_AT = /^20(\d{2})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
-  const CLOSE_STEPS = ['costs', 'forms', 'goal', 'nec', 'stmts', 'tax'], CLOSE_YEARS = 2;
+  const CLOSE_STEPS = ['costs', 'forms', 'goal', 'nec', 'put', 'stmts', 'tax'], CLOSE_YEARS = 2;
   const CALL_DAYS = 200, MAX_CALLS = 6000, CALL_GOAL_MAX = 999;
   const UNIT = { d: 'day', w: 'week', m: 'month', y: 'year' };
 

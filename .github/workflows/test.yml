@@ -79,6 +79,7 @@ jobs:
       - run: node test/spanish.test.js   # Clients labelled Spanish are written to in Spanish
       - run: node test/trueups.test.js   # The other half of a first Medicare Advantage plan's commission
       - run: node test/booklist.test.js   # a carrier's own list of clients against the statements
+      - run: node test/putaway.test.js   # money put into a retirement plan, and the 20% deduction in a good year
       - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/sideways.test.js   # a tablet or a phone held sideways: a menu with names, Call mode all in view
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures

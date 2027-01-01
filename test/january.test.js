@@ -38,6 +38,7 @@ const step = (L, k) => { const s = L.steps.find(x => x.k === k); return s && [s.
   eq(s({ typed: { __all__: 90000 }, off: 2 }, 'forms').slice(0, 2), [true, 'All in; 2 don’t match your statements.'], 'one for everything'); eq(s({ typed: { Big: 1, Edge: 1 } }, 'forms')[1], 'They match your statements.'); eq(s({ typed: { Big: '', Edge: null } }, 'forms')[1], '2 carriers owe you one.');
   eq([s({ staff: 1999.99 }, 'nec'), s({ staff: 2000 }, 'nec')], [null, [false, 'For anyone you paid $2,000 or more.', 'Sent', '2027-02-01']]); eq(s({ costs: 812.5 }, 'costs').slice(0, 2), [true, '$813 to take off your profit.']);
   const L = at('2027-02-28', { in: true, aside: ['costs', 'goal', 'stmts'] }); eq([L.done, L.total, L.open.map(x => x.k), L.steps.filter(x => x.aside).map(x => x.k)], [3, 5, ['tax', 'forms'], ['goal', 'costs']], 'what’s done isn’t also set aside');
+  { const put = { put: 0, due: '2027-04-15', ways: [{ n: 'SEP-IRA', most: 25835, save: 5600 }] }, s = o => at('2027-01-05', { put: { ...put, ...o } }).steps.find(x => x.k === 'put'), a = s({}), b = s({ put: 9000 }); eq([a.done, a.d, a.when, b.done, b.d], [false, 'Up to $25,835 into a SEP-IRA takes $5,600 off the tax.', '2027-04-15', true, '$9,000 in your estimate.'], 'money for later, while it can still go in'); }
   eq([at('2027-03-01', {}), at('2026-12-31', {}), at('2028-01-05', {}), W.build(null, '2027-01-05', {})], [null, null, null, null], 'January and February, for the year that just ended');
   eq([2024, 2025, 2026, 2027, 2032].map(W.due), [2024, 2025, 2026, 2027, 2032].map(y => irsDueDate(`${y + 1}-01-31`)), 'the same day the IRS says');
 }
@@ -81,7 +82,7 @@ for (let i = 0; i < 400; i++) {
     // ---- the list in the app ----
     for (const w of [360, 1360]) {
       const X = await open('2027-01-05', '2026-12-23', w, { 2026: { net: 50000 } }), p = X.p, rows = () => p.evaluate(() => [...document.querySelectorAll('#welCl .cl-row .cl-go')].map(b => b.dataset.k)), home = () => p.evaluate(() => gotoView('welcome'));
-      eq([await p.locator('#welClLab').textContent(), await rows()], ['Close out 2026', ['stmts', 'tax', 'goal', 'forms', 'costs']], `${w}: Home has it`);
+      eq([await p.locator('#welClLab').textContent(), await rows()], ['Close out 2026', ['stmts', 'tax', 'goal', 'forms', 'put', 'costs']], `${w}: Home has it`);
       const box = await p.evaluate(() => { const r = [...document.querySelectorAll('#welCl .cl-row')].map(e => Math.round(e.getBoundingClientRect().height)); return { rows: new Set(r).size, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, cut: [...document.querySelectorAll('#welCl b,#welCl small,#welCl .cl-do')].filter(e => e.scrollWidth > e.clientWidth + 1).length, small: [...document.querySelectorAll('#welCl button')].filter(b => b.getBoundingClientRect().height < 32 || b.getBoundingClientRect().width < 44).length }; });
       eq(box, { rows: 1, wide: 0, cut: 0, small: 0 }, `${w}: rows of one height, nothing cut, room for a finger`); if (process.env.SHOT) await p.locator('#welCl').screenshot({ path: path.join(process.env.SHOT, `closeout-${w}.png`) });
       const pay = await p.evaluate(() => { const Y = yeYears().find(y => y.year === 2026), r = estPlanFor(Y).rows[3]; return [fmt0(r.left), r.due]; });
@@ -91,10 +92,11 @@ for (let i = 0; i < 400; i++) {
       const go = k => p.locator(`#welCl [data-cl="go"][data-k="${k}"]`).click(), where = () => p.evaluate(() => document.querySelector('.view.active').id);
       await go('stmts'); ok(await p.locator('#uploadModal').isVisible(), 'the box to add statements'); await p.evaluate(() => closeUpload()); await p.waitForTimeout(400);
       await go('forms'); await p.waitForTimeout(400); eq([await where(), await p.evaluate(() => _yeYear), await p.evaluate(() => { const r = document.getElementById('ye1099Card').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; })], ['view-yearend', 2026, true], 'the 1099s, on the screen'); await home();
+      await go('put'); await p.waitForTimeout(400); eq([await where(), await p.evaluate(() => { const r = document.getElementById('raCard').getBoundingClientRect(); return [RA.year, r.top < innerHeight && r.bottom > 0]; })], ['view-taxes', [2026, true]], 'what can still be put away for last year'); await home();
       await go('costs'); eq([await where(), await p.locator('#expYear').inputValue()], ['view-expenses', '2026'], 'last year’s costs'); await home();
       // a goal set there ticks its step off
       await go('goal'); eq([await where(), await p.locator('#goalYear').inputValue()], ['view-goals', '2027']); await p.locator('#goalInput').fill('64000'); await p.evaluate(() => saveGoal()); await home();
-      ok(!(await rows()).includes('goal') && /Goal for 2027/.test(await p.locator('#welCl .cl-foot').innerText()), 'done'); eq(await p.locator('#welCl .cl-top b').textContent(), '1 of 5 done');
+      ok(!(await rows()).includes('goal') && /Goal for 2027/.test(await p.locator('#welCl .cl-foot').innerText()), 'done'); eq(await p.locator('#welCl .cl-top b').textContent(), '1 of 6 done');
       eq(await p.evaluate(() => { GOAL_YEAR = null; renderGoals(); const a = askNow('what is my goal'); return [document.getElementById('goalYear').value, a.value]; }), ['2027', 64000], 'and from then on it is the goal: Goals opens on it and Ask says it');
       // the payment marked paid
       await go('tax'); await p.waitForTimeout(300); eq(await where(), 'view-yearend'); await p.locator('#yeEstCard .est-row[data-n="4"] .est-mark').click(); await home(); ok(!(await rows()).includes('tax'), 'the payment too');
