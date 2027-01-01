@@ -384,7 +384,7 @@
         for (const e of arr(rec.t)) if (isObj(e) && e.v !== 'skip' && validDate(e.d) && e.d <= today && (!u || e.d > u)) u = e.d;
         if (own(called, id) && (!u || called[id].d > u)) u = called[id].d;
       }
-      people.push({ id, client, name: k ? k.name : opts.plainName(client), f: k ? k.first : opts.firstName(client), on: !!k,
+      people.push({ id, client, name: k ? k.name : opts.plainName(client), f: k ? k.first : (typeof rec.g === 'string' && rec.g) || opts.firstName(client), on: !!k,
         l: k ? LINE_KEYS.filter(x => k.lines.includes(LINES[x][0])) : LINE_KEYS.filter(x => c.lines.has(x)), c: k ? k.carriers : [...c.car].sort(), n: k ? k.policies : c.n,
         y: k ? k.residual_year : 0, s: k ? k.since : c.first && c.first <= c.any ? c.first : null, u: u || null, pm: months(c, !!k),
         b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, a: (k ? k.addr : typeof rec.a === 'string' ? rec.a : null) || null, g: own(G, id) ? G[id] : [] });

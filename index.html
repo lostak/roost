@@ -1539,6 +1539,17 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 /* who lives near, and a new address */
 .nr-card h4{margin:6px 0 -4px;font-size:13px;color:var(--on-surface-var)}.nr-card .nc-list{margin:0}
 .mv-to{margin:0;font-size:15.5px;line-height:1.5}
+/* the sheet for a meeting: on the screen in the app's colours, on paper black on white with lines to write on */
+.ms-card{width:min(680px,100%)}
+.ms-doc{display:grid;gap:14px;overflow-wrap:anywhere}.ms-doc h2{margin:0;font-size:22px;line-height:1.25}.ms-doc h4{margin:0 0 4px;font-size:13px;color:var(--primary)}.ms-doc p{margin:3px 0 0;font-size:14.5px;line-height:1.45}.ms-doc .ms-sub,.ms-doc small{color:var(--on-surface-var)}
+.ms-doc ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}.ms-doc .ms-plans{padding:0;list-style:none}.ms-plans li{padding:7px 0;border-top:1px solid var(--outline-var)}.ms-plans li:first-child{border-top:0;padding-top:2px}.ms-plans b,.ms-plans small{display:block}.ms-plans small{font-size:13px}
+.ms-lines{display:none}#msSheet{display:none}
+@page mspage{size:auto;margin:.5in .65in}
+@media print{
+  .ms-on body>:not(#msSheet){display:none!important}.ms-on #msSheet{display:block;page:mspage;color:#000}
+  #msSheet .ms-doc{gap:.12in;font-family:Inter,Arial,sans-serif}#msSheet .ms-doc *{color:#000}#msSheet h2{font-size:18pt}#msSheet h4{font-size:10pt;border-bottom:1px solid #999;padding-bottom:2px;margin-bottom:5px}#msSheet p,#msSheet ul{font-size:10.5pt}#msSheet small{font-size:9.5pt}
+  #msSheet section{break-inside:avoid}#msSheet .ms-ask li{padding-bottom:.2in}#msSheet .ms-lines{display:block}#msSheet .ms-lines i{display:block;height:.3in;border-bottom:1px solid #bbb}#msSheet .ms-plans li{padding:3px 0;border-color:#ddd}
+}
 /* ==== call lists: end ==== */
 
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
@@ -15439,7 +15450,7 @@ function tcClientReach(name){
 // what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
 function tcKnowHtml(c){
   const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:'',esc(c.email||''),esc(c.addr||'')].filter(Boolean);
-  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button><button class="ref-lb" type="button" data-lt="one" data-id="${esc(c.id)}">Write a letter</button>${nrBtn(c.id,'ref-lb')}</p>`;
+  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button><button class="ref-lb" type="button" data-lt="one" data-id="${esc(c.id)}">Write a letter</button><button class="ref-lb" type="button" data-ms="client" data-id="${esc(c.id)}">Meeting sheet</button>${nrBtn(c.id,'ref-lb')}</p>`;
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
 function tcNoteHtml(c){
@@ -17887,7 +17898,7 @@ function mtOffer(o){
   document.body.appendChild(bg); mtDraw(); document.getElementById('mtTitle').focus({preventScroll:true});
 }
 const mtSlot=at=>tdWhen(at.slice(0,10),at.slice(11));
-function mtOfferText(){ return Todos.apptText('offer',{first:(MT.offer.name||'').split(' ')[0],times:MT.times,me:mcName()},(tdData().words||{}).offer,isoToday()); }
+function mtOfferText(){ return Todos.apptText('offer',{first:(lsPerson(MT.offer.cid)||{}).f||(MT.offer.name||'').split(' ')[0],times:MT.times,me:mcName()},(tdData().words||{}).offer,isoToday()); }
 function mtHoursHtml(){
   const H=tdData().hours||{}, on=MT.days||(MT.days=H.days||'12345'), hs=(v,id)=>`<select id="${id}">${Array.from({length:24},(x,i)=>`${String(i).padStart(2,'0')}:00`).concat(/:00$/.test(v)?[]:[v]).sort().map(h=>`<option value="${h}"${h===v?' selected':''}>${esc(Todos.fmtTime(h))}</option>`).join('')}</select>`;
   return `<p class="td-hint">Times are offered in these hours, around your appointments and holidays.</p><div class="mt-acts"><label>From${hs(H.from||'09:00','mtFrom')}</label><label>To${hs(H.to||'17:00','mtTo')}</label><div class="mt-days" role="group" aria-label="The days you work">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].map((d,i)=>`<button type="button" class="btn ghost${on.includes(i)?' on':''}" data-mt="day" data-n="${i}" aria-pressed="${on.includes(i)}" aria-label="${d}">${d[0]}</button>`).join('')}</div><button type="button" class="btn wide" data-mt="hours">Save my hours</button></div>`;
@@ -17934,7 +17945,7 @@ function mtDraw(){
   else if(MT.ask||mtPast(t)) body=mtFacts(t)+`<p class="mt-q">How did it go?</p><div class="mt-acts"><button type="button" class="btn" data-mt="out" data-out="kept">&#10003; We met</button><button type="button" class="btn tonal" data-mt="out" data-out="noshow">No-show</button><button type="button" class="btn ghost" data-mt="change">Move it</button>${call.replace('tonal','ghost')}</div>`;
   else body=mtFacts(t)+(words('confirm')||(A.sure?`<p class="mt-q">&#10003; They said yes</p><div class="mt-acts">${call}<button type="button" class="btn ghost" data-mt="sure" data-on="0">Not confirmed after all</button>`
     :`<div class="mt-acts">${mtSend(t,'confirm',A.text).replace('<p class="mt-msg"','<p class="mt-msg wide"')}${A.asked?`<small class="td-hint wide">Texted ${A.asked===isoToday()?'today':fmtDate(A.asked)}.</small>`:''}<button type="button" class="btn tonal" data-mt="sure" data-on="1">&#10003; They said yes</button><button type="button" class="btn ghost" data-mt="edit" data-kind="confirm">Change the words</button>${call}`)
-      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button>${A.how==='home'?nrBtn(t.cid,'btn ghost wide'):''}${mcNudge()}</div>`);
+      +`<button type="button" class="btn ghost${call?'':' wide'}" data-mt="change">Move or change it</button><button type="button" class="btn ghost" data-ms="appt" data-id="${esc(t.id)}">Meeting sheet</button><button type="button" class="btn ghost" data-ms="ics" data-id="${esc(t.id)}">To my calendar</button>${A.how==='home'?nrBtn(t.cid,'btn ghost wide'):''}${mcNudge()}</div>`);
   bg.innerHTML=`<div class="td-card">${top}${body}<p class="td-err" id="mtErr" role="alert" hidden></p></div>`;
 }
 const mtErr=m=>{ const e=document.getElementById('mtErr'); if(e){ e.textContent=m; e.hidden=!m; } };
@@ -17980,7 +17991,7 @@ function mtFill(kind,t,words){ return Todos.apptText(kind,{first:(t.name||'').sp
 function mtList(){ const all=(tdData().items||[]).filter(t=>t.appt), past=all.filter(mtPast); return {past,next:all.filter(t=>!mtPast(t)&&t.days<=MT_DAYS)}; }
 function mtCard(){
   const box=document.getElementById('agAppts'); if(!box) return; const L=mtList(), rows=[...L.past,...L.next], S=tdData().appts||{}, met=(S.kept||0)+(S.noshow||0); box.hidden=!rows.length; if(!rows.length){ box.innerHTML=''; return; }
-  box.innerHTML=`<div class="mt-top"><h3>Appointments</h3></div><ul class="mt-list">${rows.slice(0,MT_ROWS).map(t=>{ const A=t.appt, past=L.past.includes(t);
+  box.innerHTML=`<div class="mt-top"><h3>Appointments</h3>${(tdData().items||[]).some(t=>t.appt&&!mtPast(t))?'<button type="button" class="btn ghost" data-ms="all" title="A calendar file with the appointments ahead, for your phone or computer calendar">To my calendar</button>':''}</div><ul class="mt-list">${rows.slice(0,MT_ROWS).map(t=>{ const A=t.appt, past=L.past.includes(t);
     return `<li class="mt-row"><button type="button" class="td-open" data-mt="open" data-id="${esc(t.id)}"><b>${esc(t.name&&t.text==='Appointment with {c}'?t.name:t.title)}</b><small${past?' class="late"':''}>${esc([tdWhen(t.date,t.time),mtPlace(A.how,A.where)].filter(Boolean).join(' · '))}</small></button>`
       +(past?`<button type="button" class="btn tonal" data-mt="open" data-ask="1" data-id="${esc(t.id)}" aria-label="How did it go? ${esc(t.title)}">How was it?</button>`:A.sure?'<span class="mt-ok">&#10003; Confirmed</span>':`<button type="button" class="btn ${A.asked?'ghost':'tonal'}" data-mt="open" data-id="${esc(t.id)}" aria-label="${A.asked?'Texted':'Confirm'}: ${esc(t.title)}">${A.asked?'Texted':'Confirm'}</button>`)+'</li>'; }).join('')}</ul>`
     +(rows.length>MT_ROWS?`<p class="hint mt-rate">${rows.length-MT_ROWS} more on the list below.</p>`:'')+(met>=3?`<p class="hint mt-rate">${S.kept} of ${met} kept in the last ${S.days} days.</p>`:'');
@@ -19429,6 +19440,82 @@ document.addEventListener('click',e=>{
     const c=document.querySelector('#epEvents [data-ev="moved"]'), d=document.querySelector('#epEvents [data-when="moved"]'); c.checked=true; d.value=isoToday(); d.closest('.ep-when').hidden=false; document.getElementById('epWhat').open=true; epRead(); epDraw(); }
 });
 window.addEventListener('keydown',e=>{ if(!NR&&!MV) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); nrClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById(NR?'nrBg':'mvBg'),e); } },true);
+// ---- the sheet for a meeting ----
+// One page to take along, for an appointment or any client: who they are, what they have with you, what to see to first (the
+// Scope of Appointment, to-dos, their Med Supp time), what to ask, what's missing, and lines to write on. No pay is on it: it
+// lies on their table. And the appointment for the phone's own calendar, as a file (msIcs).
+let MS=null;
+function msWho(o){
+  const t=o.tid?tdItem(o.tid):null, cid=t?t.cid:o.cid, pid=t?t.pid:o.pid, p=cid?lsPerson(cid):null, q=pid?(pid[0]==='q'?((DATA.prospects||{}).people||[]):((DATA.t65||{}).people||[])).find(x=>x.id===pid):null;
+  return p||q?{t:t&&t.appt?t:null,p,q,k:p?tcClient(tcData(),p.id):null,c:p?((DATA.clients||{}).list||[]).find(x=>x.client===p.client):null,name:p?p.name:q.name}:null;
+}
+function msPlans(c){
+  const year=cmDay(isoToday(),-456);
+  return (c&&c.detail||[]).filter(p=>p.status==='Yes'||(p.status==='No Residual'&&!(p.chargebacks<0)&&(p.family==='Annuity'||String(p.first_written||'')>=year))).sort((a,b)=>String(b.first_written).localeCompare(String(a.first_written)));
+}
+// [{h: heading, l: [lines of text], ask: true for the ones with room to write}]
+function msParts(W){
+  const S=[], day=W.t?W.t.date:isoToday(), p=W.p, k=W.k, plans=msPlans(W.c), lines=p?p.l:W.q&&W.q.line?[W.q.line]:[], first=p?p.f:W.name.split(' ')[0], so=((DATA.soa||{}).items||[]).filter(x=>p?x.client===p.client:x.name===W.name).filter(x=>x.signed<=day&&x.through>=day&&x.status!=='out');
+  const names=[...new Set(so.flatMap(x=>x.products))], label=l=>l.map(x=>((DATA.soa||{}).products||{})[x]||x).join(', '), want=lines.filter(x=>x==='ma'||x==='pdp'), todo=[];
+  if(so.length) todo.push(`Scope of Appointment on file: ${label(names)}, good until ${fmtDate(so.map(x=>x.through).sort().pop())}.`);
+  if(!so.length||want.some(x=>!names.includes(x))) todo.push(`${so.length?'It doesn’t cover '+label(want.filter(x=>!names.includes(x))):'No Scope of Appointment on file'}: have one signed before you talk about ${so.length?'that':'Medicare Advantage or Part D'}.`);
+  const win=p?(tcData().windows||[]).find(x=>x.cid===p.id):null; if(win) todo.push(`Med Supp: ${win.open?`open until ${fmtDate(win.closes)}`:`opens ${fmtDate(win.opens)}`}, no health questions${win.own?', with their own insurer':''}${win.letter?', to the same plan letter':''} (${win.state}).`);
+  for(const x of (tdData().items||[]).filter(x=>!(W.t&&x.id===W.t.id)&&(p?x.client===p.client:W.q&&x.pid===W.q.id)).slice(0,5)) todo.push(`To do: ${x.title}, ${tdWhen(x.date,x.time)}.`);
+  const nc=p?((DATA.newclients||{}).people||[]).find(x=>x.client===p.client):null; if(nc&&nc.end>=day) todo.push(`New with you: ${nc.carrier} ${nc.line} from ${fmtDate(nc.start)}. Is everything working as they expected?`);
+  if(plans.length) S.push({h:`What ${first} has with you`,plans});
+  S.push({h:'Before you start',l:todo});
+  if(MS&&MS.notes){ const n=[]; if(p&&(tdData().notes||{})[p.client]) n.push(tdData().notes[p.client]); if(W.q&&W.q.note) n.push(W.q.note); if(k&&k.last_note) n.push(`${fmtDate(k.last_note.d)}: ${k.last_note.n}`); if(n.length) S.push({h:'Your notes',l:n}); }
+  const ask=['Any change in your doctors, pharmacy or prescriptions?','Has a bill or a letter come that didn’t look right?','Have you moved, or are you planning to?'];
+  if(W.q&&!p) ask.splice(0,3,'What do you have now, and what would you change about it?','Which doctors and prescriptions matter most to you?','Who else helps you decide?');
+  S.push({h:'To ask',l:ask,ask:true});
+  const has=p?p.l:[], gap=p&&p.on?[['dv','dental or vision'],['hosp','hospital or supplemental'],['life','life or final expense']].filter(x=>!has.includes(x[0])).map(x=>x[1]):[];
+  const miss=p?[[!p.p,'phone number'],[!(k&&k.email),'email'],[!p.a,'mailing address'],[!p.b,'birthday'],[!(k&&k.alt),'a second number, family or a friend']].filter(x=>x[0]).map(x=>x[1]):[];
+  const l=[]; if(gap.length) l.push(`Nothing with you yet for ${gap.join(', ')}.`); if(miss.length) l.push(`Not kept yet: ${miss.join(', ')}.`); l.push('Somebody they know who could use your help?'); S.push({h:'While you are there',l});
+  return S;
+}
+function msDoc(W){
+  const t=W.t, p=W.p, k=W.k, A=t&&t.appt, r=W.q&&!p?{phone_fmt:W.q.phone_fmt}:null, place=A?mtPlace(A.how,A.where||(A.how==='home'&&p&&p.a||'')):'', who=[p&&p.p?Lists.fmtPhone(p.p):r&&r.phone_fmt||'',k&&k.alt?`${k.alt.who||'second number'} ${k.alt.phone_fmt}`:'',k&&k.email||'',p&&p.a&&!place.includes(p.a)?p.a:''].filter(Boolean), sub=[k&&k.goes?`goes by ${k.goes}`:'',p&&p.b?`birthday ${tcMD(p.b)}`:'',p&&p.s?`with you since ${fmtDate(p.s)}`:'',p&&p.u?`last in touch ${fmtDate(p.u)}`:''].filter(Boolean);
+  const part=s=>`<section><h4>${esc(s.h)}</h4>${s.plans?`<ul class="ms-plans">${s.plans.map(x=>`<li><b>${esc(histPolLabel({family:x.family,carrier:x.carrier,product:x.product}))}</b><small>${[x.product?titleize(x.product):'',x.policy?`no. ${esc(x.policy)}`:'',x.first_written?`since ${esc(fmtDate(x.first_written))}`:''].filter(Boolean).join(' &middot; ')}</small></li>`).join('')}</ul>`:`<ul class="${s.ask?'ms-ask':''}">${s.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}</section>`;
+  return `<header><h2>${esc(W.name)}</h2>${t?`<p class="ms-when"><b>${esc(fmtDate(t.date))}${t.time?`, ${esc(Todos.fmtTime(t.time))}`:''}</b>${place?` &middot; ${esc(place)}`:''}</p>`:''}<p>${who.map(esc).join(' &middot; ')}</p><p class="ms-sub">${esc(sub.join(' · '))}</p></header>${msParts(W).map(part).join('')}<section class="ms-lines"><h4>Notes and next step</h4>${'<i></i>'.repeat(7)}</section>`;
+}
+function msOpen(o){
+  msClose(true); MS={o,notes:true,back:document.activeElement}; if(!msWho(o)){ MS=null; return; }
+  const bg=document.createElement('div'); bg.id='msBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','msTitle'); document.body.appendChild(bg); msDraw(); $('#msTitle').focus({preventScroll:true});
+}
+function msClose(keep){ const bg=document.getElementById('msBg'); if(bg) bg.remove(); const b=MS&&MS.back; MS=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function msDraw(){
+  const bg=document.getElementById('msBg'), W=MS&&msWho(MS.o); if(!bg||!W) return msClose();
+  bg.innerHTML=`<div class="td-card ms-card"><div class="td-top"><h3 id="msTitle" tabindex="-1">Meeting sheet</h3><button type="button" class="btn ghost td-close" data-ms="close" aria-label="Close">&#10005;</button></div>
+    <div class="ms-doc">${msDoc(W)}</div><label class="t6-check"><input type="checkbox" id="msNotes"${MS.notes?' checked':''}> With my notes about them</label><p class="td-hint">Nothing about your pay is on it.</p>
+    <div class="td-acts">${W.t&&W.t.time?`<button type="button" class="btn ghost" data-ms="ics" data-id="${esc(W.t.id)}">To my calendar</button>`:''}<button type="button" class="btn" data-ms="print">Print</button></div></div>`;
+}
+function msPrint(){
+  const W=MS&&msWho(MS.o); if(!W) return; let box=$('#msSheet'); if(!box){ box=document.createElement('div'); box.id='msSheet'; document.body.appendChild(box); } box.innerHTML=`<div class="ms-doc">${msDoc(W)}</div>`;
+  const done=()=>{ document.documentElement.classList.remove('ms-on'); window.removeEventListener('afterprint',done); box.innerHTML=''; }; document.documentElement.classList.add('ms-on'); window.addEventListener('afterprint',done); printPage();
+}
+// Appointments as a calendar file (.ics, RFC 5545): an hour each, at the time on the clock where they are, a reminder an hour
+// before, and the same id every time, so that bringing it in again moves an event instead of adding a second one.
+function msIcs(L,stamp){
+  const txt=t=>String(t).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'), at=(d,h,add)=>{ const x=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8),+h.slice(0,2)+add,+h.slice(3))); return x.toISOString().slice(0,16).replace(/[-:]/g,'')+'00'; };
+  // no line is over 75 bytes, and a letter is never cut in two
+  const enc=new TextEncoder(), fold=l=>{ const o=['']; let n=0; for(const ch of l){ const b=enc.encode(ch).length; if(n+b>(o.length>1?74:75)){ o.push(''); n=0; } o[o.length-1]+=ch; n+=b; } return o.join('\r\n '); };
+  const when=new Date(stamp||Date.now()).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z'), out=['BEGIN:VCALENDAR','VERSION:2.0',`PRODID:-//${APP_TAG}//Appointments//EN`,'CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  for(const t of L){
+    const A=t.appt, home=A.how==='home'&&!A.where?nrAddr(t.cid):'', r=mtReach(t), title=t.name&&t.text==='Appointment with {c}'?t.name:t.title;
+    out.push('BEGIN:VEVENT',`UID:appt-${t.id}@${APP_TAG}`,`DTSTAMP:${when}`,...(t.time?[`DTSTART:${at(t.date,t.time,0)}`,`DTEND:${at(t.date,t.time,1)}`]:[`DTSTART;VALUE=DATE:${t.date.replace(/-/g,'')}`]),`SUMMARY:${txt(title)}`,...(A.where||home?[`LOCATION:${txt(A.where||home)}`]:[]),
+      `DESCRIPTION:${txt([A.how==='open'?'':Todos.HOWS[A.how],r&&r.phone_fmt||''].filter(Boolean).join('\n'))}`,...(t.time?['BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${txt(title)}`,'TRIGGER:-PT1H','END:VALARM']:[]),'END:VEVENT');
+  }
+  return out.concat('END:VCALENDAR').map(fold).join('\r\n')+'\r\n';
+}
+function msCal(L){ if(!L.length) return; saveTextFile(L.length===1?`appointment-${L[0].date}.ics`:`appointments-${isoToday()}.ics`,msIcs(L),'text/calendar'); fuToast(`${L.length===1?'The appointment is':`${L.length} appointments are`} in a calendar file: open it to add ${L.length===1?'it':'them'}.`,null); }
+document.addEventListener('click',e=>{
+  if(e.target.id==='msBg'){ msClose(); return; }
+  const b=e.target.closest&&e.target.closest('[data-ms]'); if(!b) return; const a=b.dataset.ms;
+  if(a==='appt') msOpen({tid:b.dataset.id}); else if(a==='client') msOpen({cid:b.dataset.id}); else if(a==='close') msClose(); else if(a==='print') msPrint();
+  else if(a==='ics'){ const t=tdItem(b.dataset.id); if(t&&t.appt) msCal([t]); } else if(a==='all') msCal((tdData().items||[]).filter(t=>t.appt&&!mtPast(t)));
+});
+document.addEventListener('change',e=>{ if(MS&&e.target.id==='msNotes'){ MS.notes=e.target.checked; msDraw(); $('#msNotes').focus({preventScroll:true}); } });
+window.addEventListener('keydown',e=>{ if(!MS) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); msClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('msBg'),e); } },true);
 // ================= CALL LISTS end =================
 
 // ================= SCOPE OF APPOINTMENT =================

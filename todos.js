@@ -608,7 +608,7 @@
     for (const n of names || []) if (n) by.set(clientId(n), n);
     const view = it => {
       const client = it.c ? by.get(it.c) || null : null, who = !client && it.p && own(ppl, it.p) ? ppl[it.p] : null, name = client ? plainName(client) : who ? who.name : '', days = daysBetween(today, it.d);
-      const x = { first: cap(client ? nameParts(client).first || name.split(' ')[0] : name.split(' ')[0] || ''), date: it.d, time: it.h, how: it.m, where: it.w };
+      const x = { first: client && opts && isObj(opts.goes) && own(opts.goes, client) ? opts.goes[client] : cap(client ? nameParts(client).first || name.split(' ')[0] : name.split(' ')[0] || ''), date: it.d, time: it.h, how: it.m, where: it.w };
       const appt = it.m ? { how: it.m, how_label: HOWS[it.m], where: it.w || '', asked: it.s || null, sure: it.k === 1, out: it.o || null, said: it.k === 1 ? 'Confirmed' : it.s ? 'Text sent' : 'Not confirmed',
         text: apptText('confirm', said(x), words.confirm, today), missed: apptText('missed', said(x), words.missed, today) } : null;
       return { id: it.id, title: titleOf(it.t, name), text: it.t, date: it.d, time: it.h || null, time_fmt: it.h ? fmtTime(it.h) : '', repeat: it.r || null, repeat_label: repeatLabel(it.r),

@@ -200,7 +200,7 @@ your machine.
   has to answer, and moving it to another time asks again. The reminder comes an hour before. Once its time has come
   it asks *How did it go?*: a no-show brings the text for a new time, and puts a prospect back on the call list, and
   one that was kept offers to log the drive there, with the miles it was the last time. The
-  card on the Agenda says how many were kept in the last 90 days. A prospect's next step is their appointment, so
+  card on the Agenda says how many were kept in the last 90 days. Each has a **meeting sheet**: one page to print or read on the phone, with what they have, the Scope of Appointment, open to-dos, what to ask, which details are missing and lines to write on, and nothing about pay (any client has one on their page). **To my calendar** saves one or all of them as a calendar file (`test/meetsheet.test.js`). A prospect's next step is their appointment, so
   nobody is told to call them before it. Nothing is sent by the app itself. `test/appts.test.js`; the same in Roost
   and HiStak.
 - **Offer times in one text** — in an appointment's box when there is no time yet, and after a no-show: three free hours of
