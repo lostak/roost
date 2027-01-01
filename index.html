@@ -1347,6 +1347,7 @@ body.ys-on{overflow:hidden}
 .cm-when select{width:100%;min-height:48px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--outline-var);background:var(--surface-2,transparent);color:inherit;font:inherit;font-size:16px}
 /* a client's page, top: what to do in one row of buttons, then how things stand side by side (they were six rows of one button) */
 #cliDetailName{margin:8px 0 14px;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em;text-transform:none;color:var(--on-surface);overflow-wrap:anywhere}
+.lp-left{flex:1 0 100%;margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface-var);max-width:82ch} .lp-left .btn{margin:6px 0 0;display:inline-flex}
 .cli-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
 .cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
 .cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
@@ -4611,7 +4612,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card" id="lpListCard">
           <div class="lp-head">
             <h3 id="lpListTitle">Lapses to work</h3>
-            <div class="seg" id="lpShow" role="group" aria-label="Which lapses"><button type="button" data-k="work" class="on" aria-pressed="true">To work</button><button type="button" data-k="booked" aria-pressed="false">Booked</button><button type="button" data-k="done" aria-pressed="false">Done</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
+            <div class="seg" id="lpShow" role="group" aria-label="Which lapses"><button type="button" data-k="work" class="on" aria-pressed="true">To work</button><button type="button" data-k="booked" aria-pressed="false">Waiting</button><button type="button" data-k="done" aria-pressed="false">Done</button><button type="button" data-k="all" aria-pressed="false">All</button></div>
             <div class="lp-acts"><button class="btn ghost" id="lpPrintBtn" type="button" data-act="print" title="Print this page, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="lpCsvBtn" type="button" data-act="csv" title="Download the lapses as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
           </div>
           <p class="lp-sum" id="lpSum"></p>
@@ -4620,7 +4621,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <h4 id="lpFormTitle">Save</h4>
             <p class="rv-form-sub" id="lpFormSub"></p>
             <form class="dp-form" id="lpForm" novalidate>
-              <label class="dp-field"><span>What happened</span><select id="lpOutcome" class="sel"><option value="call">Save call booked for a day</option><option value="noanswer">Called: no answer</option><option value="saved">Saved: they&rsquo;re staying</option><option value="gone">Gone: they&rsquo;ve left</option></select></label>
+              <label class="dp-field"><span>What happened</span><select id="lpOutcome" class="sel"><option value="call">Save call booked for a day</option><option value="noanswer">Called: no answer</option><option value="letter">Letter sent</option><option value="saved">Saved: they&rsquo;re staying</option><option value="gone">Gone: they&rsquo;ve left</option></select></label>
               <label class="dp-field"><span>When</span><input id="lpDate" class="numbox" type="date"></label>
               <label class="dp-field" id="lpOnF"><span>The day to call</span><input id="lpOn" class="numbox" type="date"></label>
               <label class="dp-field" id="lpReasonF"><span>Why they left</span><select id="lpReason" class="sel"><option value="">Not sure</option></select></label>
@@ -4632,7 +4633,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
           <ul class="rv-list" id="lpList"></ul>
           <div class="rv-more" id="lpMoreBar" hidden><button class="btn ghost" type="button" data-act="more">Show all</button></div>
-          <p class="hint lp-foot">How it works: a lapse is a policy the client really left, charged back or its residual stopped, with nothing replacing it; a client who moved to a new plan with you (Plan changes) or a rewrite isn&rsquo;t one. The likely reason comes from the statements: when it stopped, the line, and whether everything they had stopped at once. A save call booked comes up on Follow-ups on its day; once you log a lapse here, Follow-ups&rsquo; own call for it goes. What you log is saved with your settings, each policy by a coded id rather than the client&rsquo;s name or the policy number; keep health details out of the note.</p>
+          <p class="hint lp-foot">How it works: a lapse is a policy the client really left, charged back or its residual stopped, with nothing replacing it; a client who moved to a new plan with you (Plan changes) or a rewrite isn&rsquo;t one. The likely reason comes from the statements: when it stopped, the line, and whether everything they had stopped at once. Someone who left a Medicare Advantage or Part D plan may not be called, texted or left a voicemail about it unless they ask (42 CFR 422.2264 and 423.2264), and from January 1 to March 31 whoever changed plans at AEP may not be contacted at all unless they come first (42 CFR 422.2263): those rows offer a letter, or wait for April 1. A save call booked comes up on Follow-ups on its day; once you log a lapse here, Follow-ups&rsquo; own call for it goes. What you log is saved with your settings, each policy by a coded id rather than the client&rsquo;s name or the policy number; keep health details out of the note.</p>
         </div>
         <div class="grid2 lp-grid">
           <div class="card chart-card" id="lpCohortCard">
@@ -7209,8 +7210,8 @@ function gpPlays(D,yes,match){
   const un=((D.rates&&D.rates.under)||[]).filter(u=>u.kind==='new'&&u.gap>0), ug=un.reduce((t,u)=>t+u.gap,0); if(un.length) add({id:'rates',kind:'owed',worth:ug,title:`${many(un.length,'new policy','new policies')} paid under the usual rate`,why:'Against what the same carrier pays you on the others like it.',view:'rates',go:'Carrier rates'});
   const ap=(D.apps&&D.apps.totals)||{}; if(ap.late&&ap.late_amt>0) add({id:'apps',kind:'owed',worth:ap.late_amt,title:`${many(ap.late,'application','applications')} not paid yet`,why:'Past the day that carrier usually pays by.',view:'apps',go:'Applications'});
   // ---- to keep ----
-  const lost=gpLost(D), lr=lost.reduce((t,l)=>t+l.residual_year,0), lt=(D.lapses&&D.lapses.totals)||{}, told=(lt.saved||0)+(lt.gone||0), share=told>=5?lt.saved/told:1/yes;
-  if(lost.length) add({id:'lapses',kind:'keep',worth:lr*share,title:`${many(lost.length,'client who left','clients who left')} to call back`,why:`They paid ${$$(lr)} a year. ${told>=5?`You win back ${Math.round(share*100)}% of the ones you work.`:`Counted at 1 in ${yes} won back.`}`,view:'retention',go:'Save calls'});
+  const lost=gpLost(D), lw=lost.filter(l=>l.rule).length, lr=lost.reduce((t,l)=>t+l.residual_year,0), lt=(D.lapses&&D.lapses.totals)||{}, told=(lt.saved||0)+(lt.gone||0), share=told>=5?lt.saved/told:1/yes;
+  if(lost.length) add({id:'lapses',kind:'keep',worth:lr*share,title:`${many(lost.length,'client who left','clients who left')} to win back`,why:`They paid ${$$(lr)} a year. ${told>=5?`You win back ${Math.round(share*100)}% of the ones you work.`:`Counted at 1 in ${yes} won back.`}${lw?` ${many(lw,'left a Medicare plan','left Medicare plans')}: a letter, not a call.`:''}`,view:'retention',go:'Lapses'});
   const nc=(D.newclients&&D.newclients.totals)||{}, cb=(D.cbwatch&&D.cbwatch.totals)||{}; if(nc.call&&nc.risk>0&&cb.rate>0) add({id:'newclients',kind:'keep',worth:nc.risk*cb.rate/100,title:`${many(nc.call,'new client','new clients')} to check in with`,why:`${$$(nc.risk)} of commission can still be taken back, and carriers take back ${cb.rate}% of yours.`,view:'newclients',go:'New clients'});
   const rv=(D.reviews&&D.reviews.totals)||{}, keep=D.value&&D.value.base_retention; if(rv.open&&rv.residual_open>0&&keep>0&&keep<1) add({id:'reviews',kind:'keep',worth:rv.residual_open*(1-keep),title:`${many(rv.open,'Medicare client','Medicare clients')} not reviewed yet`,why:`They pay ${$$(rv.residual_open)} a year, and ${Math.round((1-keep)*100)}% of your policies stop paying.`,view:'reviews',go:'Annual reviews'});
   // ---- to sell: who hasn't got it, at what it usually pays you ----
@@ -9353,8 +9354,8 @@ function fuCount(items){
 function fuWhyText(it){
   const d=fmtDate(it.date);
   if(it.kind==='ma_window') return `Written ${d}. A disenrollment before day 90 reverses the whole initial commission, so a quick check-in call protects it.`;
-  if(it.kind==='chargeback') return `Charged back ${d} with no replacement policy on file. Find out what happened; a rewrite earns a fresh commission.`;
-  if(it.kind==='lapse') return `Last residual ${d}, and nothing has replaced it.${it.check&&it.check.ask==='carrier'?'':' Worth a call to save the policy or write a new one.'}`;
+  if(it.kind==='chargeback') return `Charged back ${d} with no replacement policy on file. ${it.rule?lpRule(it.rule).why:'Find out what happened; a rewrite earns a fresh commission.'}`;
+  if(it.kind==='lapse') return `Last residual ${d}, and nothing has replaced it.${it.rule?' '+lpRule(it.rule).why:it.check&&it.check.ask==='carrier'?'':' Worth a call to save the policy or write a new one.'}`;
   if(it.kind==='review') return it.why||'An annual review call.';
   if(it.kind==='prospect') return it.why||'A prospect to call.';
   if(it.kind==='save') return it.why||'A save call.';
@@ -9385,7 +9386,7 @@ function fuItemHtml(it,compact){
   const meta=[it.carrier,(it.product||'').slice(0,34),it.policy].filter(Boolean).map(esc).join(' &middot; ');
   const urgent=it.kind==='ma_window'&&it.days_left<=14&&open, when=fuWhen(it);
   const why=it.kind==='cross_sell'?`Has ${esc(it.family||'coverage')} but no <b>${esc(it.missing||'common line')}</b>. An easy review conversation.`:esc(fuWhyText(it));
-  const acts=(open&&it.kind!=='prospect'&&!compact?tcReachAny(it.client):'')+(open
+  const acts=(!open?'':it.rule?lpLetterBtns(it.lid):it.kind!=='prospect'&&!compact?tcReachAny(it.client):'')+(open
     ? `<button class="btn tonal" onclick="fuAct('${it.id}','done')" aria-label="Mark done">&#10003; Done</button>`
       +`<button class="btn ghost" onclick="fuAct('${it.id}','snooze')" title="Hide for two weeks">Snooze 2 wk</button>`
     : `<button class="btn ghost" onclick="fuAct('${it.id}','reopen')">Reopen</button>`);
@@ -9676,7 +9677,7 @@ const CM_ORDER_LS=['reached','callback','voicemail','noanswer','texted','decline
 function cmQueue(items,reachOf){
   const by=new Map(), none=new Set();
   for(const it of items||[]){
-    if(!it||it.status!=='open'||it.kind==='prospect'||!it.client) continue;
+    if(!it||it.status!=='open'||it.kind==='prospect'||it.rule||!it.client) continue;   // it.rule: written to, not called
     const r=reachOf(it.client);
     if(!r||!r.tel){ none.add(it.client); continue; }
     let c=by.get(it.client);
@@ -13920,7 +13921,7 @@ function renderReferrals(){
     ? H.map(h=>{
         const sur=titleize(String(h.members[0].client).split(',')[0]);
         const gaps=h.gaps.map(g=>`<li class="ref-gap"><b>${refCli(g.client)}</b> has no ${esc(REF_LINE[g.line]||g.line)} with you; ${g.has.map(titleize).join(' and ')} ${g.has.length>1?'do':'does'}.${g.typical?` <span class="ref-worth">usually ${fmt0(g.typical)} up front</span>`:''}</li>`)
-          .concat(h.lost.map(l=>`<li class="ref-gap lost"><b>${refCli(l.client)}</b>: every policy has ended${l.lines.length?` (${l.lines.map(x=>esc(REF_LINE[x]||x)).join(', ')})`:''}. A win-back call while the household is still with you.</li>`)).join('');
+          .concat(h.lost.map(l=>`<li class="ref-gap lost"><b>${refCli(l.client)}</b>: every policy has ended${l.lines.length?` (${l.lines.map(x=>esc(REF_LINE[x]||x)).join(', ')})`:''}. ${l.rule?esc(lpRule(l.rule).why):'A win-back call while the household is still with you.'}</li>`)).join('');
         return `<div class="ref-hh"><div class="ref-hh-head"><b>${sur} household</b><small>${chkPlural(h.members.length,'client','clients')} &middot; ${chkPlural(h.policies,'policy','policies')} in force &middot; ${fmt0(h.net)} earned</small></div>`
           +`<div class="ref-mem">`+h.members.map(m=>`<div class="ref-m"><div class="ref-m-name">${refCli(m.client)}<button class="ref-x" type="button" title="Take out of this household" aria-label="Take ${titleize(m.client)} out of this household" onclick="refAct('unlink','${m.id}')">&times;</button></div><div class="ref-m-lines">${refLines(m.lines)}</div></div>`).join('')+`</div>`
           +(gaps?`<ul class="ref-gaps">${gaps}</ul>`:`<p class="hint ref-ok">&#10003; Everyone has the same lines with you.</p>`)+`</div>`;
@@ -14260,10 +14261,10 @@ function renderSeason(key){
   const C=seaCalls(S,s,today), card=$('#seaCallCard');
   card.style.display=C.mode?'':'none';
   if(C.mode){
-    $('#seaCallTitle').innerHTML={review:`Before ${esc(s.label)}: annual plan reviews`,checkin:`${esc(s.label)}: check in with last AEP&rsquo;s new members`,lost:`Left during ${esc(s.label)}: win-back calls`}[C.mode];
+    $('#seaCallTitle').innerHTML={review:`Before ${esc(s.label)}: annual plan reviews`,checkin:`${esc(s.label)}: check in with last AEP&rsquo;s new members`,lost:`Left during ${esc(s.label)}`}[C.mode];
     $('#seaCallHint').innerHTML={review:`Your Medicare Advantage and Part D members in force on your statements, most residual first. Plans, networks and drug lists change every January, so each is due a review before Dec 7; one written in the last AEP is marked. Log each review, and see who&rsquo;s still to do, on <a href="#/reviews" class="sea-rv-a">Annual reviews</a>.`,
-      checkin:`Medicare Advantage members you wrote in AEP ${s.year-1}. From Jan 1 to Mar 31 each can switch plans once or go back to Original Medicare; a call early in January (doctors, prescriptions, ID card) keeps them.`,
-      lost:`Members whose residual stopped during the season, with no newer policy with you. Worth a call: the plan they moved to may not be what they expected.`}[C.mode];
+      checkin:`Medicare Advantage members you wrote in AEP ${s.year-1}. From Jan 1 to Mar 31 each can switch plans once or go back to Original Medicare. A service call early in January (doctors, prescriptions, ID card) keeps them; a switch is theirs to bring up, not yours.`,
+      lost:`Members whose residual stopped during the season, with no newer policy with you. They left a Medicare plan, so no call, text or voicemail about it unless they ask; from April 1 a letter is fine. Each is on <a href="#/retention" data-go="retention">Retention</a>, with the letter.`}[C.mode];
     const rows=_seaCallAll?C.rows:C.rows.slice(0,SEA_SHOW);
     $('#seaCallCsvBtn').disabled=!C.rows.length;
     $('#seaCallTable').innerHTML=C.rows.length
@@ -14302,7 +14303,7 @@ function exportSeasonCallsCsv(){
   const S=seaData(), s=(S.list||[]).find(x=>x.key===_seaKey); if(!s) return;
   const C=seaCalls(S,s,isoToday()); if(!C.mode) return;
   const csv=toCsv(['Client','Carrier','Line of business','Product','Policy',C.mode==='lost'?'':'Client since',C.mode==='lost'?'Last residual':'Residual last 12 months','Written in'],seasonCallCsvRows(C));
-  return saveTextFile(`roost-${s.key}-${C.mode==='review'?'plan-reviews':C.mode==='checkin'?'check-ins':'win-backs'}.csv`,csv,'text/csv');
+  return saveTextFile(`roost-${s.key}-${C.mode==='review'?'plan-reviews':C.mode==='checkin'?'check-ins':'left'}.csv`,csv,'text/csv');
 }
 (function wireSeason(){
   const sel=document.getElementById('seaPick'); if(!sel) return;
@@ -14966,7 +14967,9 @@ function telItems(q,list){
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
   const c=(tcData().clients||[]).find(x=>x.client===name);
-  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}${c?tcNoteHtml(c):''}</div>`;
+  const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'';
+  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}${c?tcNoteHtml(c):''}${rule}</div>`;
+  if(rule) return `<div class="tc-cli-reach">${rule}</div>`;
   return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${tcNoteHtml(c)}</div>`:'';
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
@@ -15788,12 +15791,12 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // likely reason and what they cost, and the save log. You log a save call, no answer, saved or gone (and why); it's
 // saved with your settings (/api/lapses), each policy by a coded id. A save call due joins Follow-ups.
 let _lpBusy=false, _lpShow='work', _lpAll=false, _lpReason='', _lpDim='month', _lpEdit=null;
-const LP_TITLE={work:'Lapses to work',booked:'Save calls booked',done:'Saved and gone',all:'Every lapse'};
+const LP_TITLE={work:'Lapses to work',booked:'Booked and waiting',done:'Saved and gone',all:'Every lapse'};
 const LP_HINT={work:'The policies clients left in the last year that nobody has worked yet, and the save calls whose day has come: newest first. A call soon after a lapse saves more of them.',
-  booked:'Save calls booked for a later day, and calls that went unanswered: each comes back under To work on its day.',
+  booked:'Calls booked for a later day or that went unanswered: each comes back under To work on its day. Letters sent, and people who changed plans at AEP (no contact before April 1 unless they come to you), wait here too.',
   done:'Policies you saved and clients you know are gone, with why, newest first.',
   all:'Every policy lost in the last year, and any older one you logged.'};
-const LP_PILL={open:'todo',call:'soon',tried:'soon',saved:'done',gone:'skipped'};
+const LP_PILL={open:'todo',wait:'soon',call:'soon',tried:'soon',wrote:'soon',saved:'done',gone:'skipped'};
 const LP_MAX=30;
 function lpData(){ const t=isoToday(); return (DATA&&DATA.lapses)||{today:t,as_of:t,reasons:{},gone_reasons:{},outcomes:{},status_labels:{},lapses:[],by_reason:[],by_year:[],moved:0,
   cohorts:{marks:[3,6,12],all:{written:0,lost:0,marks:[]},by_month:[],by_carrier:[],by_line:[],weak_carrier:null,weak_line:null},
@@ -15805,7 +15808,7 @@ function lpSay(msg,bad){ const m=$('#lpMsg'); if(!m) return; m.textContent=msg||
 function lpIn(x,k){
   if(k==='all') return true;
   if(k==='done') return x.status==='saved'||x.status==='gone';
-  if(k==='booked') return (x.status==='call'||x.status==='tried')&&!x.due_now;
+  if(k==='booked') return /^(wait|wrote|call|tried)$/.test(x.status)&&!x.due_now;
   return x.recent&&(x.status==='open'||x.due_now);
 }
 function lpRows(D){ return (D.lapses||[]).filter(x=>lpIn(x,_lpShow)&&(!_lpReason||x.reason===_lpReason)); }
@@ -15815,16 +15818,28 @@ function lpCell(m){
   const h=m.pct>=90?4:m.pct>=80?3:m.pct>=70?2:m.pct>=50?1:0;
   return `<td class="lp-pc lp-h${h}${m.few?' lp-few':''}" title="${esc(`${m.kept} of ${m.n} still paying at ${m.months} months${m.partial?' (the rest aren’t that old yet)':''}`)}"><b>${m.pct}%</b><small>of ${m.n}</small></td>`;
 }
+// Who left a Medicare plan may not be called about it (lapses.js, leftRule): what the rule says, and the letter to send instead.
+function lpRule(k){ return (lpData().rules||{})[k]||{tag:'',why:'',next:''}; }
+function lpLeft(name){ const L=(lpData().lapses||[]).filter(x=>x.client===name); return L.length&&!(L[0].still||[]).length?L.find(x=>x.rule&&/^(open|wait)$/.test(x.status))||null:null; }
+function lpLetterBtns(id){ return id?`<button class="btn tonal" type="button" data-letter="${esc(id)}">Copy letter</button>`:''; }
+function lpLetter(x){
+  const first=lpPlain(x.client).includes(',')?lpPlain(x.client).split(',')[1].trim().split(' ')[0]:lpPlain(x.client).split(' ')[0];
+  return `Dear ${first||'friend'},\n\nI see that your ${x.carrier?x.carrier+' ':''}plan with me has ended. I hope your new coverage is working out well for you.\n\nIf something about it isn\u2019t what you expected, or a question comes up, I\u2019m glad to help. Call me any time; otherwise there is nothing you need to do.\n\nThank you for letting me look after your coverage.\n\nIf you would rather not hear from me again, just let me know and I won\u2019t write.`;
+}
 function lpRow(D,x){
   const T=D.today, pill=x.due_now?rdPill('late',x.status==='tried'?'Call again':(x.on===T?'Call today':'Call was due')):rdPill(LP_PILL[x.status]||'todo',x.status==='open'?x.reason_tag:x.status_label);
   const sub=[esc(x.carrier),esc(x.family),esc(x.product||'')].filter(Boolean);
   sub.push(`written ${esc(fmtDate(x.written))}`);
   const when=x.kind==='chargeback'?`Charged back ${esc(fmtDate(x.ended))}`:`Last paid ${esc(fmtDate(x.ended))}`;
   const done=x.status==='saved'||x.status==='gone';
-  const why=x.status==='open'||x.due_now?`<p class="lp-why-t"><b>${esc(x.reason_label)}.</b> ${esc(x.hint)}</p>`:'';
+  const why=x.status==='open'||x.status==='wait'||x.due_now?`<p class="lp-why-t"><b>${esc(x.reason_label)}.</b> ${esc(x.hint)}</p>`:'';
   const note=x.last&&x.last.note?`<p class="rv-note">${esc(x.last.note)}</p>`:'';
   const acts=done
     ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Details: ${titleize(x.client)}">Details</button>`
+    : x.rule&&!x.due_now
+    ? (x.rule==='write'&&x.status!=='wrote'?lpLetterBtns(x.id)+`<button class="btn ghost" type="button" data-act="letter" data-id="${esc(x.id)}" aria-label="Letter sent: ${titleize(x.client)}">Letter sent</button>`:'')
+      +`<button class="btn ghost" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="They asked for a call: ${titleize(x.client)}">They asked for a call</button>`
+      +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved / gone: ${titleize(x.client)}">Saved / gone</button>`
     : tcReachAny(x.client)+`<button class="btn tonal" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="Book a save call: ${titleize(x.client)}">Save call</button>`
       +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(x.id)}" aria-label="No answer: ${titleize(x.client)}">No answer</button>`
       +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved / gone: ${titleize(x.client)}">Saved / gone</button>`;
@@ -15867,6 +15882,7 @@ function renderLapses(){
   $('#lpSum').innerHTML=T.lost||T.saved||T.moved
     ? `<b>${chkPlural(T.lost,'policy','policies')}</b> lost in the last year: <b>${fmt0(T.residual_year)}</b> a year in residual and <b>${fmt0(T.clawed)}</b> clawed back.`
       +(T.moved?` ${chkPlural(T.moved,'client','clients')} moved to a new plan, not lost (<a href="#/switches" data-go="switches">Plan changes</a>).`:'')
+      +(T.wait?` <b>${chkPlural(T.wait,'policy','policies')}</b> ended with a plan change at AEP: no call, text or letter before April 1 unless they come to you.`:'')
     : `No policy lost in the last year${D.as_of?`, on statements through ${esc(fmtDate(D.as_of))}`:''}.`;
   const rows=lpRows(D), shown=_lpAll?rows:rows.slice(0,LP_MAX);
   let empty='';
@@ -15889,6 +15905,8 @@ function renderLapses(){
   const ph=$('#lpPrintSub'); if(ph) ph.textContent=`${LP_TITLE[_lpShow]}${rl?' ('+rl+')':''} · on statements through ${fmtDate(D.as_of)} · printed ${fmtDate(isoToday())}`;
   if(_lpEdit&&!$('#lpFormCard').hidden) lpFillHist();
 }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-letter]'); if(!b) return;
+  const x=(lpData().lapses||[]).find(r=>r.id===b.dataset.letter); if(x) tcCopy(lpLetter(x),'the letter'); });
 function lpPick(k){ _lpShow=LP_TITLE[k]?k:'work'; _lpAll=false; renderLapses(); }
 // The form: log what happened on one lapsed policy.
 function lpOutcomeChange(){
@@ -15930,7 +15948,7 @@ async function lpSave(){
   if(o==='gone') body.reason=$('#lpReason').value;
   const was=x.history.slice().reverse().map(lpRaw);
   const gone=o==='gone'&&body.reason&&D.gone_reasons?D.gone_reasons[body.reason]:'';
-  const msg={call:`save call ${fmtDate(body.on)}. It comes up on Follow-ups that day.`,noanswer:'no answer logged.',saved:'saved.',gone:`gone${gone?': '+gone.toLowerCase():''}.`}[o];
+  const msg={call:`save call ${fmtDate(body.on)}. It comes up on Follow-ups that day.`,noanswer:'no answer logged.',letter:'letter sent. The next step is theirs.',saved:'saved.',gone:`gone${gone?': '+gone.toLowerCase():''}.`}[o];
   const j=await lpPost(body,`${lpPlain(x.client)}: ${msg}`,()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'),m=>lpSay(m,true));
   if(j) lpCloseForm();
 }
@@ -15987,6 +16005,10 @@ function lpClick(e){
   const x=(D.lapses||[]).find(r=>r.id===b.dataset.id); if(!x) return;
   if(act==='log') return lpOpenForm(x.id);
   if(act==='call') return lpOpenForm(x.id,'call');
+  if(act==='letter'){
+    const was=x.history.slice().reverse().map(lpRaw);
+    return lpPost({action:'log',id:x.id,outcome:'letter'},`${lpPlain(x.client)}: letter sent. The next step is theirs.`,()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'));
+  }
   if(act==='noanswer'){
     const was=x.history.slice().reverse().map(lpRaw);
     return lpPost({action:'log',id:x.id,outcome:'noanswer'},`${lpPlain(x.client)}: no answer logged. Call again in 3 days.`,()=>lpPost({action:'restore',id:x.id,log:was},'Undone.'));

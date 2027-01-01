@@ -307,20 +307,22 @@ const DEMO_PROSPECTS = (() => {
   return st;
 })();
 // A made-up save log on the demo book's lapses, set around today: a save call due today, one booked for next week, a
-// client who didn't answer, one saved and one gone to another agent. The rest are still to work.
+// client who didn't answer, one saved and one gone to another agent. The rest are still to work: the calls are about the
+// lines an agent may call about, the Medicare plans left are for a letter (or wait for April 1).
 const DEMO_LAPSES = (() => {
-  const { applyAction } = require('./lapses.js');
+  const { applyAction, PLAN_LINES } = require('./lapses.js');
   const d = new Date(), today = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10);
   const ago = k => new Date(+d - k * 864e5).toISOString().slice(0, 10);
   const ahead = k => new Date(+d + k * 864e5).toISOString().slice(0, 10);
   const L = buildSummary(recs, { convention_level: 'Gold' }).lapses.lapses;
   let st = null;
   const log = (x, o) => { if (x) st = applyAction(st, Object.assign({ action: 'log', id: x.id }, o), today).state; };
-  log(L[0], { outcome: 'call', on: today, date: ago(3), note: 'Her daughter said to call after lunch' });
-  log(L[2], { outcome: 'call', on: ahead(6), date: ago(1) });
-  log(L[3], { outcome: 'noanswer', date: ago(1) });
-  log(L[5], { outcome: 'saved', date: ago(9), note: 'Missed a draft; paid it by phone' });
-  log(L[6], { outcome: 'gone', reason: 'agent', date: ago(20) });
+  const plan = x => PLAN_LINES.includes(x.family), own = L.filter(x => !plan(x)), left = L.filter(plan);
+  log(own[1], { outcome: 'call', on: today, date: ago(3), note: 'Her daughter said to call after lunch' });
+  log(own[2], { outcome: 'call', on: ahead(6), date: ago(1) });
+  log(own[3], { outcome: 'noanswer', date: ago(1) });
+  log(own[4], { outcome: 'saved', date: ago(9), note: 'Missed a draft; paid it by phone' });
+  log(left[1], { outcome: 'gone', reason: 'agent', date: ago(20) });
   return st;
 })();
 // Made-up birthdays and touches for Keep in touch, set around today: a birthday today, two more this week and one

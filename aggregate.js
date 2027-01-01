@@ -22,7 +22,7 @@ const { buildSoa } = require('./soa.js');
 const { buildCosts, together } = require('./costs.js');
 const { buildNewClients } = require('./newclients.js');
 const { buildLists } = require('./lists.js');
-const { buildLapses, policyId: lapseId } = require('./lapses.js');
+const { buildLapses, leftRule, policyId: lapseId } = require('./lapses.js');
 const { buildTouch, clientId: touchId, plainName, firstName } = require('./touch.js');
 const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
@@ -2735,6 +2735,10 @@ function buildSummary(allRecords, config) {
     followups.items = followups.items.filter(it => !((it.kind === 'lapse' || it.kind === 'chargeback') && logged.has(lapseId(it.client, it.policy))));
     // the rest link to the lapse on Retention, to book a save call
     for (const it of followups.items) if ((it.kind === 'lapse' || it.kind === 'chargeback') && listed.has(lapseId(it.client, it.policy))) it.lid = lapseId(it.client, it.policy);
+    // somebody who left a Medicare plan may not be called about it: written to, or left alone until April 1 (then they are
+    // not on the list at all). A residual the carrier may only be late with is no sign that anyone left.
+    for (const it of followups.items) if ((it.kind === 'lapse' || it.kind === 'chargeback') && !(it.check && it.check.ask === 'carrier')) { const rule = leftRule(it.family, it.date, followups.today); if (rule) it.rule = rule; }
+    followups.items = followups.items.filter(it => it.rule !== 'wait');
     const cut = followups.items.findIndex(it => it.kind !== 'ma_window' && it.kind !== 'review' && it.kind !== 'prospect');
     followups.items.splice(cut < 0 ? followups.items.length : cut, 0, ...summary.lapses.followups);
     followups.counts = countFollowups(followups.items, followups.today);

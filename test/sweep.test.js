@@ -508,9 +508,9 @@ async function openPage(browser, book, width, errors, scheme) {
           const W = document.documentElement.clientWidth, D = DATA.lapses, v = document.getElementById('view-retention');
           const fits = sel => [...v.querySelectorAll(sel)].filter(e => e.getClientRects().length).every(e => e.getBoundingClientRect().right <= W + 1);
           const n = sel => v.querySelectorAll(sel).length, hid = id => document.getElementById(id).hidden;
-          const want = k => D.lapses.filter(x => k === 'work' ? x.recent && (x.status === 'open' || x.due_now) : k === 'booked' ? (x.status === 'call' || x.status === 'tried') && !x.due_now
+          const want = k => D.lapses.filter(x => k === 'work' ? x.recent && (x.status === 'open' || x.due_now) : k === 'booked' ? /^(call|tried|wait|wrote)$/.test(x.status) && !x.due_now
             : k === 'done' ? x.status === 'saved' || x.status === 'gone' : true).length;
-          const r = { active: v.classList.contains('active'), rows: n('#lpList .lp-row'), want: want('work'), calls: n('#lpList button[data-act="call"]'), first: (v.querySelector('#lpList .lp-row .rd-pill') || {}).textContent,
+          const r = { active: v.classList.contains('active'), rows: n('#lpList .lp-row'), want: want('work'), calls: n('#lpList button[data-act="call"]'), letters: n('#lpList button[data-letter]'), lettersWant: D.lapses.filter(x => x.recent && x.status === 'open' && x.rule === 'write').length, reachLeft: [...v.querySelectorAll('#lpList .lp-row')].filter(e => e.querySelector('[data-letter]') && e.querySelector('a[href^="tel:"],a[href^="sms:"]')).length, first: (v.querySelector('#lpList .lp-row .rd-pill') || {}).textContent,
             sum: document.getElementById('lpSum').textContent, why: n('#lpWhy .lp-why-b'), whyWant: D.by_reason.length, years: n('#lpYears tbody tr'), months: n('#lpCohort tbody tr'), monthsWant: D.cohorts.by_month.length,
             foot: n('#lpCohort tfoot tr'), inside: fits('#lpListCard *') && fits('#lpCohortCard *') && fits('#lpWhyCard *') };
           lpPick('booked'); r.booked = n('#lpList .lp-row'); r.bookedWant = want('booked');
@@ -526,7 +526,7 @@ async function openPage(browser, book, width, errors, scheme) {
           const o = document.getElementById('lpOutcome'); o.value = 'gone'; o.dispatchEvent(new Event('change', { bubbles: true })); r.goneForm = [hid('lpOnF'), hid('lpReasonF'), document.getElementById('lpReason').options.length];
           v.querySelector('#lpForm button[data-act="cancel"]').click(); r.closed = hid('lpFormCard');
           return r; });
-        ok(lp.active && lp.rows === lp.want && lp.rows >= 3 && lp.calls === lp.rows && /Call today|Call was due/.test(lp.first) && /lost in the last year/.test(lp.sum), `${at}: #/retention lists the ${lp.rows} lapses to work, the save call due first, each with Save call`);
+        ok(lp.active && lp.rows === lp.want && lp.rows >= 3 && lp.calls === lp.rows && lp.letters === lp.lettersWant && lp.reachLeft === 0 && /Call today|Call was due/.test(lp.first) && /lost in the last year/.test(lp.sum), `${at}: #/retention lists the ${lp.rows} lapses to work, the save call due first, each with Save call`);
         ok(lp.booked === lp.bookedWant && lp.booked >= 2 && lp.done === lp.doneWant && lp.done >= 2 && lp.details === lp.done && lp.all === lp.allWant, `${at}: Booked (${lp.booked}), Done (${lp.done}, with Details) and All (${lp.all}) switch the list`);
         ok(lp.why === lp.whyWant && lp.why >= 3 && lp.byReason === lp.byReasonWant && lp.byReason >= 1 && lp.filterNote && lp.cleared, `${at}: ${lp.why} reasons, each narrowing the list (and back)`);
         ok(lp.years >= 2 && lp.months === lp.monthsWant && lp.months >= 12 && lp.foot === 1 && lp.carriers === lp.carriersWant && lp.carriers >= 5 && lp.lines === lp.linesWant, `${at}: what lapses cost by year; still paying at 3/6/12 months by month (${lp.months}), carrier (${lp.carriers}) and line (${lp.lines})`);
