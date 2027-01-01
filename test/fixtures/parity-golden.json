@@ -65,7 +65,7 @@
   "test/datesshown.test.js": "c7c99d1a0169556db4cc79e62c3aa73b",
   "test/signs.test.js": "525cef80852f35b25454e0ac30277464",
   "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
-  "test/askbook.test.js": "0d3c9d675c080cb3a87423a63fef6b6d",
+  "test/askbook.test.js": "5b511914996f6032cc1d3ed8a374fb98",
   "test/touch.test.js": "64d8c9abe630bf0f07ef3aa488d9f79a",
   "test/callmode.test.js": "0be3d3cef8e8a92efe5ea9f688ab4e0e",
   "test/phonerows.test.js": "31a102914a6b960c67845189e7f729ac",
