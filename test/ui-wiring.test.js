@@ -1094,7 +1094,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const page = html, js = html;
-  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65"[^\n]*<\/a>\n\s*<a data-view="prospects"[^\n]*<\/a>\n\s*<a data-view="soa"[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Clients, after Referrals, Turning 65, Prospects and Scope of Appointment');
+  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65"[^\n]*<\/a>\n\s*<a data-view="prospects"[^\n]*<\/a>\n\s*<a data-view="periods"[^\n]*<\/a>\n\s*<a data-view="soa"[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Clients, after Referrals, Turning 65, Prospects, Enrollment Periods and Scope of Appointment');
   const v = page.slice(page.indexOf('id="view-switches"'), page.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['swYear', 'swCsvBtn', 'swNote', 'swKpis', 'swListCard', 'swListTitle', 'swKind', 'swListHint', 'swTable', 'swMore', 'swFlows', 'swCarriers'])
     ok(v.includes(`id="${id}"`), `the Plan changes view has #${id}`);
@@ -1227,7 +1227,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const tops = [...nav.matchAll(/<div class="navsec">([^<]+)<\/div>|<div class="navgroup" data-group="([a-z]+)">|\n    <a data-view="([a-z0-9-]+)"/g)]
     .map(m => m[1] ? '#' + m[1] : m[2] ? '[' + m[2] + ']' : m[3]);
   assert.deepStrictEqual(tops, ['welcome', 'overview', 'review', 'followups', 'agenda', '#Money', '[money]', '[production]', '[taxes]', '#Book', '[book]', '[outlook]', '[analysis]',
-    '#Clients', 'clients', 'lists', 'newclients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'soa', 'switches'], 'the menu: five daily links (Agenda after Follow-ups), then Money, Book and Clients'); n++;
+    '#Clients', 'clients', 'lists', 'newclients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'periods', 'soa', 'switches'], 'the menu: five daily links (Agenda after Follow-ups), then Money, Book and Clients'); n++;
   const group = g => { const i = nav.indexOf(`data-group="${g}"`); const b = nav.slice(i, nav.indexOf('</div>\n    </div>', i));
     return { label: (b.match(/<span class="lbl">([^<]+)<\/span><span class="arrow">/) || [])[1], views: [...b.matchAll(/<a data-view="([a-z-]+)"/g)].map(m => m[1]) }; };
   const want = {
@@ -1428,7 +1428,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'rvHist', 'rvPaceCard', 'rvProgress', 'rvPace', 'rvMonths', 'rvScriptCard', 'rvOpener', 'rvScriptList', 'rvListCard', 'rvFind', 'rvList', 'rvMoreBar'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, summary, form, season, script and list');
   ok(/<h2 class="section">Annual reviews<\/h2>/.test(v) && /no health details/.test(v) && /coded id rather than their name/.test(v), 'a heading, and the page says what it keeps (no health details in the note)');
   ok(!/onclick|onsubmit|onchange|style=/.test(v), 'no inline handlers or styles in the view (delegated listeners, as in HiStak)');
-  ok(/\['\w+',\(\)=>renderT65\(\)\],\n  \['\w+',\(\)=>renderReviews\(\)\],/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderT65\(\)\],\n  \['\w+',\(\)=>renderPeriods\(\)\],\n  \['\w+',\(\)=>renderReviews\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  reviews:\['[^']+','[^']+'\]/.test(html) && /view:'reviews'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welRvLab" hidden>Annual reviews<\/div>\n\s*<div class="card wel-rv" id="welRv" hidden><\/div>/.test(html) && /renderRvHome\(\);   \/\/ annual reviews/.test(html), 'Home has an Annual reviews card, hidden when there is nothing to show');
   ok(/reviews:'Annual reviews'/.test(html) && /openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'reviews'\)/.test(html), 'a client opened from Annual reviews comes back to it');

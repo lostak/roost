@@ -2952,6 +2952,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* book health score */
 .health-wrap{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
 .health-gauge{flex:none}
+#healthCard.early .health-gauge{display:none} #healthCard.early #healthLede{margin:0!important}
 .hc-item{margin-bottom:4px;border-radius:10px}
 .hc-item:last-child{margin-bottom:0}
 .hc-item>.hc-row{min-height:36px;cursor:pointer;list-style:none}
@@ -3079,7 +3080,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .ep-tip{margin:8px 0 0}
 .ep-list{list-style:none;margin:0;padding:0}
 .ep-p{padding:14px 0;border-bottom:1px solid var(--outline-var)}.ep-p:last-child{border-bottom:0}
-.ep-top{display:flex;align-items:center;justify-content:space-between;gap:10px}.ep-top b{font-size:15px;min-width:0}
+.ep-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.ep-top b{font-size:15px;min-width:0}
 .ep-open .ep-pill{background:color-mix(in srgb,var(--pos) 22%,transparent)}
 .ep-days{margin-top:2px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .ep-p p{margin:6px 0 4px;font-size:14px;line-height:1.45}.ep-p small{display:block;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
@@ -3130,8 +3131,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .bl .cn-w :is(b,small){white-space:normal} .bt .cn summary{flex-wrap:wrap} .bt .cn-w{flex:1 1 100%} .bt .cn-a{text-align:left;flex:1 1 0}
 @media (max-width:640px){
   #cliMore{display:inline-flex}
-  .cli-bar:not(.open) :is(#cliWhen,[data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){display:none}
-  .cli-bar :is(#cliWhen,[data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){order:2}
+  .cli-bar:not(.open) :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){display:none}
+  .cli-bar :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){order:2}
   .cn-list{grid-template-columns:minmax(0,1fr);gap:8px}
   .hist-row{grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;padding:7px 0;align-content:start} .hist-x{display:none} .bl .hist-what > small{-webkit-line-clamp:none} .hist-row::before{left:6px}
   .hist-when{display:none} .hist-what{display:contents} .hist-d{display:inline}
@@ -4927,6 +4928,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-value">
         <h2 class="section">Book value &amp; forward cash flow</h2>
         <div class="banner">What you're building. Your in-force residual is an asset &mdash; agencies buy and sell books at a multiple of annual renewals. The cash-flow calendar shows the recurring residual you can expect over the next 12 months if the book holds, including the step-up in January when this year's new Medicare Advantage members begin paying.</div>
+        <div class="caveat" id="valMaturityNote" style="display:none"></div>
         <div class="kpis" id="valKpis"></div>
         <div class="card chart-card tablecard" id="valByTypeCard" style="margin-bottom:24px">
           <h3 style="margin-top:0">Value by line of business</h3>
@@ -5026,8 +5028,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <h3>Projection detail</h3>
           <table class="mcards" id="projTable"></table>
         </div>
-        <h2 class="section" style="margin-top:28px">What's working &amp; where to focus</h2>
-        <div class="ins-grid">
+        <h2 class="section" id="insHead" style="margin-top:28px">What's working &amp; where to focus</h2>
+        <div class="ins-grid" id="insGrid">
           <div class="ins-col"><h3>&#9989;&#65038; Working</h3><div id="insWorking"></div></div>
           <div class="ins-col"><h3>&#9888;&#65038; Watch</h3><div id="insWatch"></div></div>
           <div class="ins-col"><h3>&#127919;&#65038; Focus</h3><div id="insFocus"></div></div>
@@ -6166,7 +6168,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-client">
         <a class="backlink" id="cliBack" onclick="cliGoBack()">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
-        <div class="cli-bar"><div id="cliReach"></div><div id="cliTodos"></div><div id="cliLs"></div><button type="button" class="btn ghost" id="cliWhen" title="Which enrollment periods are open for them today">Can they change plans?</button><button type="button" class="btn ghost" id="cliMore" aria-expanded="false" aria-label="More actions">&#8943;</button><div id="cliNc" class="cli-f"></div><div id="cliSoa" class="cli-f"></div><div id="cliCosts" class="cli-f"></div></div>
+        <div class="cli-bar"><div id="cliReach"></div><div id="cliTodos"></div><div id="cliLs"></div><button type="button" class="btn ghost" id="cliMore" aria-expanded="false" aria-label="More actions">&#8943;</button><div id="cliNc" class="cli-f"></div><div id="cliSoa" class="cli-f"></div><div id="cliCosts" class="cli-f"></div></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div class="card" id="cliDetailFuCard" style="display:none">
           <h3>Follow-ups for this client</h3>
@@ -6178,7 +6180,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         </div>
         <div id="cliDetailCross"></div>
         <div class="card tablecard">
-          <h3>Policies</h3>
+          <div class="hist-head"><h3>Policies</h3><div class="mon-acts"><button type="button" class="btn ghost" id="cliWhen" title="Which enrollment periods are open for them today">Can they change plans?</button></div></div>
           <p class="hint d-only" id="cliDetailNote" style="margin-top:0;display:none"></p>
           <table class="mcards tr-more" id="cliDetailTable" data-fold="Product,New business,Residual,Chargebacks,First written,Last residual,Payments,Writing agents"></table>
         </div>
@@ -7047,7 +7049,7 @@ function renderYearTable(){
   $('#yearTable').innerHTML=thead(['Year','Statements','New business','Residual','Bonuses','Chargebacks','Net paid','Avg / stmt'])
     + '<tbody>'+years.map(y=>`<tr><td class="mc-title mc-1">${y.year}</td><td data-label="Statements">${y.statements}</td>
       <td class="mc-3" data-label="New business">${fmt(y.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(y.residual)}</td><td class="mc-r mc-3" data-label="Bonuses">${fmt(y.bonus||0)}</td>
-      <td class="neg mc-c" data-label="Chargebacks">${fmt(y.chargebacks)}</td><td class="${cls(y.net)} mc-r mc-2" data-label="Net paid">${fmt(y.net)}</td>
+      <td class="mc-c${y.chargebacks?' neg':''}" data-label="Chargebacks">${fmt(y.chargebacks)}</td><td class="${cls(y.net)} mc-r mc-2" data-label="Net paid">${fmt(y.net)}</td>
       <td class="mc-r" data-label="Avg / stmt">${fmt(y.avg_per_statement)}</td></tr>`).join('')+'</tbody>';
 }
 
@@ -7073,6 +7075,7 @@ function renderOverviewTrend(){
 function renderLifetime(){
   if(charts.lifetime)charts.lifetime.destroy();
   const buckets=bucketSeries(GRAIN);
+  $('#lifetimeChart').closest('.card').style.display=buckets.length<2?'none':''; if(buckets.length<2) return;   // one dot is no line
   let run=0; const cum=buckets.map(b=>{run+=b.net;return Math.round(run*100)/100;});
   charts.lifetime=new Chart($('#lifetimeChart'),{type:'line',data:{labels:buckets.map(b=>b.label),
     datasets:[{label:'Lifetime net (cumulative)',data:cum,borderColor:COLORS.net,backgroundColor:hexA(COLORS.net,.16),
@@ -7464,7 +7467,8 @@ document.addEventListener('click',e=>{
 let _visitCur=null;
 function renderHealth(){
   const H=DATA.health, card=$('#healthCard'); if(!card)return;
-  if(!H||H.score==null){card.style.display='none';return;} card.style.display='';
+  const mat=DATA.maturity||{}, early=mat.tier==='new'&&mat.statements>0; card.style.display=!H||H.score==null&&!early?'none':''; if(card.style.display) return;
+  card.classList.toggle('early',early); if(early){ $('#healthGauge').innerHTML=$('#healthComps').innerHTML=''; $('#healthLede').textContent=`Your score comes with three months of statements: ${mat.statements} so far. A new book always looks perfect, so a grade now would only flatter you. Add older statements to see it today.`; return; }
   const sc=H.score;
   const col=sc>=85?'#2e9e6b':sc>=70?'#3aa0d0':sc>=55?'#c0872f':'#d4694a';
   const r=56,c=2*Math.PI*r,off=c*(1-sc/100);
@@ -7710,16 +7714,17 @@ function renderForecast(){
   const f=DATA.forecast; if(!f)return;
   const pct=x=>x==null?'—':Math.round(x*100)+'%';
   const pb=f.projection_band||{}, pc=f.predicted_chargebacks||{}, ps=f.persistency||{};
+  const mat=DATA.maturity||{}, early=mat.tier==='new', late=mat.first_date&&mat.first_date>`${pb.year}-02-15`?mat.first_date:null;   // late: the year's first months aren't in the book
   const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1&&Math.abs(pb.base-((DATA.projections||{}).net_ytd||0))<1;   // every statement of that year is in: nothing left to differ
   const next=fcDone?paceAhead(DATA,window.IncomePlan):null, ahead=next&&next.year===pb.year+1?next:null;
-  $('#fcBandHead').textContent=ahead?`Where ${ahead.year} is heading`:fcDone?`What ${pb.year} paid`:pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
-  $('#fcBandHint').textContent=ahead?`Every ${pb.year} statement is in: it paid ${fmt0(pb.base)}. This is ${ahead.year} if you go on writing as in the last 12 months, as on the Income planner.`:fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
+  $('#fcBandHead').textContent=ahead?`Where ${ahead.year} is heading`:fcDone?(late?`What your ${pb.year} statements paid`:`What ${pb.year} paid`):pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
+  $('#fcBandHint').textContent=ahead?`Every ${pb.year} statement is in: it paid ${fmt0(pb.base)}. This is ${ahead.year} if you go on writing as in the last 12 months, as on the Income planner.`:fcDone&&late?`Your statements start on ${fmtDate(late)}, so this isn't all of ${pb.year}. Add the older ones for the whole year.`:fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
     :`Your projected net for ${pb.year||'the year'}. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.`;
   const kp=[
     {l:'13-month persistency',v:pct(ps.m13),s:'policies still paying after a year'},
-    {l:'Overall persistency',v:pct(ps.overall),s:'of all policies with a verdict'},
-    {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_policies!=null?`~${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'} · recent sales`:`expected on recent sales · ~6 mo`),neg:true},
-    ahead?{l:`${ahead.year} at your pace`,v:fmt0(ahead.pace),s:`${pb.year} paid ${fmt0(pb.base)}`}:{l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?`${pb.year} is complete`:`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
+    {l:'Overall persistency',v:early?'—':pct(ps.overall),s:early?'after three months of statements':'of all policies with a verdict'},
+    {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_policies!=null?`~${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'} · recent sales`:`expected on recent sales · ~6 mo`),neg:pc.next_window>0},
+    ahead?{l:`${ahead.year} at your pace`,v:fmt0(ahead.pace),s:`${pb.year} paid ${fmt0(pb.base)}`}:{l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?(late?`from ${fmtDate(late)} on`:`${pb.year} is complete`):`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
   ];
   kp.unshift(Object.assign(kp.pop(),{gold:true}));   // the year's figure first
   $('#fcKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
@@ -7736,23 +7741,23 @@ function renderForecast(){
   // projection band visual
   const lo=pb.low||0,hi=pb.high||0,base=pb.base||0,span=(hi-lo)||1;
   const basePos=Math.max(0,Math.min(100,((base-lo)/span)*100));
-  $('#fcBand').innerHTML=ahead?paceAheadHtml(ahead):base?`<div class="fcband">
+  $('#fcBand').innerHTML=ahead?paceAheadHtml(ahead):base?`${hi-lo<1?'':`<div class="fcband">
       <div class="fcband-track"><div class="fcband-range"></div><div class="fcband-base" style="left:${basePos}%"></div></div>
       <div class="fcband-scale"><span>${fmt0(lo)}</span><span>${fmt0(hi)}</span></div>
-    </div>
+    </div>`}
     <div style="text-align:center;margin-top:14px"><div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600">${fmt0(base)}</div>
-    <div class="hint">${hi-lo<1?`what ${pb.year} paid: it's all in`:`most likely · ±${pb.spread_pct||0}%, from how much your statements differ`}</div></div>`
+    <div class="hint">${hi-lo<1?(late?`paid since ${fmtDate(late)}`:`what ${pb.year} paid: it's all in`):`most likely · ±${pb.spread_pct||0}%, from how much your statements differ`}</div></div>`
     :'<p class="hint">Need a few statements this year to project a range.</p>';
   // weak carriers
   const wk=ps.weak_carriers||[];
   $('#fcWeak').innerHTML=wk.length?'<table class="mcards">'+thead(['Carrier','Persistency','Lapsed','Policies','Residual at stake'])+'<tbody>'
     +wk.map(w=>`<tr><td class="mc-title mc-1" style="text-align:left">${esc(w.carrier)}</td><td data-label="Persistency">${pct(w.persistency)}</td><td class="neg mc-c" data-label="Lapsed">${w.lapsed}</td><td class="mc-r" data-label="Policies">${w.policies}</td><td class="mc-r mc-2" data-label="Residual at stake">${fmt0(w.residual)}</td></tr>`).join('')
-    +'</tbody></table>':'<p class="hint">No carrier has enough lapses to flag — your book is holding well.</p>';
+    +'</tbody></table>':`<p class="hint">${early?'Too early to tell: nobody who just bought can have left yet.':'No carrier has enough lapses to flag — your book is holding well.'}</p>`;
   // suggestions
   const sg=f.suggestions||[];
   $('#fcSuggest').innerHTML=sg.length?'<div class="revlist">'+sg.map(s=>`<div class="revrow"><div class="revrow-ic">&#9733;</div><div style="flex:1">
     <div class="revrow-t">${s.title}</div><div class="revrow-s">${s.body}</div></div></div>`).join('')+'</div>'
-    :'<p class="hint">No standout actions right now — your book looks healthy.</p>';
+    :`<p class="hint">${early?'Ideas come once there are three months of statements to go by.':'No standout actions right now — your book looks healthy.'}</p>`;
 }
 function renderResidual(){
   if(charts.resid)charts.resid.destroy();
@@ -7991,7 +7996,7 @@ function renderDownline(){
     +'<tbody>'+(dl.agents||[]).map(a=>`<tr>
       <td class="mc-title mc-1">${esc(a.name)}</td><td class="mc-last" data-label="Since">${a.since?fmtDate(a.since):''}</td>
       ${yl.map(y=>`<td data-label="${y}">${fmt(a[String(y)]||0)}</td>`).join('')}
-      <td class="mc-3" data-label="New business">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
+      <td class="mc-3" data-label="New business">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="mc-r mc-3${a.chargebacks?' neg':''}" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
       <td class="mc-r mc-2" data-label="Total"><b>${fmt(a.total)}</b></td><td class="mc-last" data-label="Lines">${a.count}</td></tr>`).join('')+'</tbody>';
 
   const coAgents=(dl.agents||[]).filter(a=>a.cw_count).sort((a,b)=>Math.abs(b.cw_total)-Math.abs(a.cw_total));
@@ -7999,7 +8004,7 @@ function renderDownline(){
     ? thead(['Writing agent','New business','Residual','Chargebacks','Co-written net','Lines'])
       +'<tbody>'+coAgents.map(a=>`<tr>
         <td class="mc-title mc-1">${esc(a.name)}</td><td data-label="New business">${fmt(a.cw_advances)}</td><td class="mc-c" data-label="Residual">${fmt(a.cw_residual)}</td>
-        <td class="neg mc-r" data-label="Chargebacks">${fmt(a.cw_chargebacks)}</td><td class="mc-r mc-2" data-label="Co-written net"><b>${fmt(a.cw_total)}</b></td><td data-label="Lines">${a.cw_count}</td></tr>`).join('')
+        <td class="mc-r${a.cw_chargebacks?' neg':''}" data-label="Chargebacks">${fmt(a.cw_chargebacks)}</td><td class="mc-r mc-2" data-label="Co-written net"><b>${fmt(a.cw_total)}</b></td><td data-label="Lines">${a.cw_count}</td></tr>`).join('')
       +'</tbody>'
     : '<tbody><tr><td class="hint">No co-written production — every downline policy was pure override.</td></tr></tbody>';
 
@@ -9054,6 +9059,10 @@ function applyMaturityNotes(){
     : tier==="building"
     ? `<b>Still firming up.</b> These rest on only a few months of history, so read them as a rough trajectory, not a forecast.`
     : "");
+  show("valMaturityNote", tier==="new"
+    ? `<b>Early days.</b> This goes by ${n} statement${n===1?"":"s"}. Carriers that pay every quarter or once a year may not be in it yet, so treat it as a first look, not a price.`
+    : "");
+  for(const x of ['insHead','insGrid']){ const e=document.getElementById(x); if(e) e.style.display=tier==="new"?'none':''; }   // nothing to say yet about what works
   show("retMaturityNote", tier==="new"
     ? `<b>Too early to read.</b> Persistency needs full renewal cycles to mean anything; with ${n} statement${n===1?"":"s"} it fills in over your first year.`
     : tier==="building"
@@ -11274,7 +11283,7 @@ function renderProducts(){
   const pctP=v=>v==null?'—':Math.round(v*100)+'%';
   $('#prodTable').innerHTML=thead(['Product family','Policies','New business','Residual','Chargebacks','Net','Avg net/policy','Persistency'])
     +'<tbody>'+byNet.map(f=>`<tr><td class="mc-title mc-1">${f.key}</td><td class="mc-3" data-label="Policies">${f.policies}</td><td data-label="New business">${fmt(f.advances)}</td><td class="mc-c" data-label="Residual">${fmt(f.residual)}</td>
-      <td class="neg mc-r" data-label="Chargebacks">${fmt(f.chargebacks)}</td><td class="mc-r mc-2" data-label="Net"><b>${fmt(f.net)}</b></td><td class="mc-c mc-3" data-label="Avg net/policy">${fmt(f.avg_net)}</td>
+      <td class="mc-r${f.chargebacks?' neg':''}" data-label="Chargebacks">${fmt(f.chargebacks)}</td><td class="mc-r mc-2" data-label="Net"><b>${fmt(f.net)}</b></td><td class="mc-c mc-3" data-label="Avg net/policy">${fmt(f.avg_net)}</td>
       <td class="mc-r mc-3" data-label="Persistency">${f.residual>0?pctP(f.persistency):'—'}</td></tr>`).join('')+'</tbody>';
 }
 

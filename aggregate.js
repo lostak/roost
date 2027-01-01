@@ -971,6 +971,13 @@ function buildClientHistory(records, pols) {
   return out;
 }
 
+// The first and last statement, and the calendar months from one to the other (both counted).
+function historyOf(records) {
+  const d = records.map(r => r.date).filter(Boolean).sort(), first = d[0] || null, last = d[d.length - 1] || null, m = x => +x.slice(0, 4) * 12 + +x.slice(5, 7);
+  return { first, last, months: first ? m(last) - m(first) + 1 : 0 };
+}
+const isEarly = records => historyOf(records).months < 3 || records.length < 5;
+
 function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
@@ -1404,7 +1411,7 @@ function buildSummary(allRecords, config) {
   if (records.length) {
     const lastDate = records.reduce((a, r) => (r.date > a ? r.date : a), ''), dayMs = d => Date.parse(d + 'T00:00:00Z');
     runrate.last_date = lastDate;
-    const windowDays = 90;
+    const windowDays = 90, MONTH_DAYS = 365 / 12;
     // each source over its own last 90 days; one that stopped long before the newest of all has ended
     let perDay = 0, resAll = 0, most = -1;
     for (const src of new Set(slices.map(x => x.src))) {
@@ -1416,7 +1423,8 @@ function buildSummary(allRecords, config) {
       // N statements pay for N pay periods, but first-to-last spans only N-1 of them: add one average period, or
       // weekly statements read ~8% high (13 weeks of pay over 12 weeks of days).
       const rawSpan = Math.round((lastMs - firstMs) / 86400000);
-      const spanDays = inWin.length > 1 && rawSpan > 0 ? rawSpan * inWin.length / (inWin.length - 1) : windowDays;
+      // Most carriers pay a residual once a month: a few weeks of statements, or one, count as a month of it.
+      const spanDays = Math.max(MONTH_DAYS, inWin.length > 1 && rawSpan > 0 ? rawSpan * inWin.length / (inWin.length - 1) : 0);
       perDay += resWin / spanDays; resAll += resWin;
       if (resWin > most || src === '') { most = src === '' ? Infinity : resWin; runrate.window_days = Math.round(spanDays); }
     }
@@ -1664,6 +1672,9 @@ function buildSummary(allRecords, config) {
   if (bestYield && (!top3Resid[0] || bestYield.carrier !== top3Resid[0].carrier)) focus.push({ title: `Lean into ${bestYield.carrier} for value per policy`,
     body: `It pays the most residual per policy (${money0(bestYield.yield)}). Each enrollment here is worth more over time than an average one.` });
 
+  // a few weeks of statements say nothing yet about what works: the page says so instead
+  const early = isEarly(records);
+  if (early) working.length = watch.length = focus.length = 0;
   const insights = { working, watch, focus,
     stats: { residual_annual: residualAnnual, residual_share: residualShareNow, book_growth: bookGrowth,
       concentration, persistence_pct: persistPct, avg_payments: avgPmts, aep_share: aepShare,
@@ -2606,10 +2617,12 @@ function buildSummary(allRecords, config) {
       benchmark: 'Clear the Review page to reach 100%.',
       detail: attention === 0 ? 'Every statement parsed cleanly, no gaps.' : `${attention} item${attention === 1 ? '' : 's'} on the Review page out of ${records.length} statements — clearing them sharpens every number.` },
   ];
+  // Under three months (or five statements) every policy is new: nobody can have left yet, and a grade would flatter.
+  if (early) comps.forEach(c => { c.score = null; });
   const scored = comps.filter(c => c.score != null);
   const totalW = scored.reduce((s, c) => s + c.weight, 0) || 1;
-  const score = Math.round(scored.reduce((s, c) => s + c.score * c.weight, 0) / totalW);
-  const grade = score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
+  const score = scored.length ? Math.round(scored.reduce((s, c) => s + c.score * c.weight, 0) / totalW) : null;
+  const grade = score == null ? null : score >= 85 ? 'A' : score >= 70 ? 'B' : score >= 55 ? 'C' : score >= 40 ? 'D' : 'F';
   comps.forEach(c => { c.status = c.score == null ? 'na' : c.score >= 75 ? 'good' : c.score >= 50 ? 'ok' : 'weak'; });
   const lever = scored.filter(c => c.score < 75).sort((a, b) => (a.score * a.weight) - (b.score * b.weight))[0] || null;
   const health = { score, grade, components: comps, concentration: { top_carrier: topCarrier, top_share: round2(topShare) },
@@ -2621,17 +2634,11 @@ function buildSummary(allRecords, config) {
   //   new        — < 3 months of history OR < 5 statements (residual/retention not yet meaningful)
   //   building   — in between (show most things, hedge the year-dependent ones)
   //   established— >= 12 months AND >= 10 statements (full narrative)
-  const _matDates = records.map(r => r.date).filter(Boolean).sort();
-  const _matFirst = _matDates[0] || null, _matLast = _matDates[_matDates.length - 1] || null;
-  let _matMonths = 0;
-  if (_matFirst && _matLast) {
-    const a = new Date(_matFirst), b = new Date(_matLast);
-    _matMonths = (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + 1;
-  }
+  const { first: _matFirst, last: _matLast, months: _matMonths } = historyOf(records);
   const _matN = records.length;
   const maturity = {
     statements: _matN, months_span: _matMonths, first_date: _matFirst, last_date: _matLast,
-    tier: (_matMonths >= 12 && _matN >= 10) ? 'established' : (_matMonths < 3 || _matN < 5) ? 'new' : 'building',
+    tier: (_matMonths >= 12 && _matN >= 10) ? 'established' : early ? 'new' : 'building',
   };
   const ownRecs = ownStatements(records).map(r => (r.lists && !r.sheet ? { ...r, items: r.items.filter(it => !it.src) } : r));
   const carrierCheck = buildCarrierCheck(records, pols, latestDate);
