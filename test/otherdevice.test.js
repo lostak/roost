@@ -104,7 +104,7 @@ const elsewhere = async text => eq((await request('POST', '/api/todos', { action
       await type('taxOther', '50000'); await type('taxIncome', '80000'); await type('taxIncome', '');
       t = await tax(); eq([t.income, t.def > 0], [t.def, true], 'an emptied box does the same');
 
-      await go('goals'); await p.evaluate(y => { document.getElementById('goalYear').value = y; document.getElementById('goalInput').value = '100000'; return saveGoal(); }, yr); await p.waitForTimeout(300);
+      await go('goals'); await p.evaluate(y => { goalFor(y); document.getElementById('goalInput').value = '100000'; return saveGoal(); }, yr); await p.waitForTimeout(300);
       await save('/api/goals', { year: yr, net: 120000 }); await save('/api/profile', { tax: { other: 61000 } });
       await away(90e3); await p.waitForTimeout(300);
       eq(await p.evaluate(y => [goalsSaved()[y].net, +document.getElementById('taxOther').value], yr), [120000, 61000], 'a goal and a tax figure changed on the other device are the ones shown here');
