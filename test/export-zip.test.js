@@ -90,7 +90,7 @@ async function waitUp() {
   ok(html.includes('<a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export">'), 'the top bar exports the ZIP');
   ok(/label:'Export ZIP: workbook \+ one per client',ic:'[^']+',run:\(\)=>location\.href='\/api\/export\/zip'\}/.test(html) && /run:\(\)=>location\.href='\/api\/export'\}/.test(html), 'Ctrl K offers the ZIP and the plain workbook');
   ok(/RM\.exportZip = async function/.test(rt) && /core\.buildExportZip\(sortedRecs\(\)/.test(rt) && /filename: 'roost-export-' \+ stamp \+ '\.zip'/.test(rt), 'Roost Mobile saves the same ZIP');
-  ok(/\$\{grab\('buildExportZip'\)\}/.test(mb) && /'ziplite\.js'/.test(mb) && /buildExportZip: S\.buildExportZip/.test(mb), 'the phone build bundles buildExportZip and ziplite');
+  ok(/\['parsePdfBuffer', 'buildWorkbook', 'buildExportZip'\]\.map\(grab\)/.test(mb) && /server\.match\(\/\^const \.\+ = require/.test(mb) && /'ziplite\.js'/.test(mb) && /buildExportZip: S\.buildExportZip/.test(mb), 'the phone build bundles buildExportZip and ziplite, and reads what it needs from server.js');
   ok(/onclick="RM\.exportZip\(\)"/.test(mb) && /run:\(\)=>RM\.exportZip\(\)\}/.test(mb), 'the phone top bar, menu and Ctrl K export the ZIP');
   ok(/"ziplite\.js"/.test(read('desktop/scripts/sync-core.js')), 'the Windows app ships ziplite.js');
 }
