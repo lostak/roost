@@ -15,7 +15,7 @@ const MONTHLY_WAIT = 62;      // a monthly payer: nothing for two months
 const SLOW = 45;              // more than this between payments: not a monthly payer
 const ONE_PAYMENT = 20;       // lines this close together are one payment (a carrier that pays twice a month, a correction)
 const LATE_MOST = 60;         // a slow payer is given half its rhythm again, and no more than this
-const ALONE = 3;              // this many policies of a carrier, each paid once and all at one time: it pays once a year
+const ALONE = 3;              // this many policies of a carrier, each paid once, all at one time and not since: it pays once a year
 
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const normPol = s => String(s || '').toUpperCase().replace(/\s+/g, '');
@@ -25,13 +25,15 @@ const snap = g => g >= 80 && g <= 100 ? 91 : g >= 165 && g <= 200 ? 182 : g >= 3
 const usual = g => [91, 182, 365].includes(snap(g));
 
 function rhythm(records) {
-  const P = new Map();
+  const P = new Map(), newest = new Map(), see = (src, d) => { if (!(newest.get(src) >= d)) newest.set(src, d); };   // each source's newest day: the agency's own statements (''), a company's lists
   for (const r of records || []) {
     if (!r || r.pending || !r.date) continue;
+    if (!r.sheet) see('', r.date);
     for (const it of r.items || []) {
+      const src = it.src || r.sheet || ''; if (src) see(src, r.date);
       if (it.section !== 'commission' || !it.policy || !(it.payable > 0)) continue;
       const k = normPol(it.policy); let p = P.get(k); if (!p) P.set(k, p = { on: new Map() });
-      p.carrier = norm(it.carrier) || p.carrier || ''; p.plan = norm(it.product) || p.plan || ''; p.on.set(r.date, (p.on.get(r.date) || 0) + it.payable);
+      p.carrier = norm(it.carrier) || p.carrier || ''; p.plan = norm(it.product) || p.plan || ''; p.src = src; p.on.set(r.date, (p.on.get(r.date) || 0) + it.payable);
     }
   }
   const groups = new Map(), group = k => groups.get(k) || groups.set(k, { gaps: [], sure: false, once: [] }).get(k);
@@ -41,11 +43,11 @@ function rhythm(records) {
     p.on = null;
     const g = p.pays.slice(1).map((x, i) => (ms(x.d) - ms(p.pays[i].d)) / DAY).slice(-3);
     p.gap = g.length ? median(g) : null; p.n = p.pays.length;
-    for (const k of [p.carrier + '|' + p.plan, p.carrier + '|']) { const G = group(k); if (p.gap == null) G.once.push(p.pays[0].d); else { G.gaps.push(p.gap); if (p.n > 2) G.sure = true; } }
+    for (const k of [p.carrier + '|' + p.plan, p.carrier + '|']) { const G = group(k); if (p.gap == null) { if ((ms(newest.get(p.src)) - ms(p.pays[0].d)) / DAY > MONTHLY_WAIT) G.once.push(p.pays[0].d); else G.fresh = true; } else { G.gaps.push(p.gap); if (p.n > 2) G.sure = true; } }
   }
   for (const G of groups.values()) {
     if (G.gaps.length && (G.sure || G.gaps.length > 1 || (G.once.length >= ALONE && usual(G.gaps[0])))) { const g = median(G.gaps); G.every = g > SLOW ? snap(g) : 0; }
-    else if (!G.gaps.length && G.once.length >= ALONE) { const s = G.once.sort(); if ((ms(s[s.length - 1]) - ms(s[0])) / DAY <= SLOW) { G.every = 365; G.guess = true; } }
+    else if (!G.gaps.length && !G.fresh && G.once.length >= ALONE) { const s = G.once.sort(); if ((ms(s[s.length - 1]) - ms(s[0])) / DAY <= SLOW) { G.every = 365; G.guess = true; } }
   }
   const memo = new Map(), guessed = new Set();
   const every = (policy, carrier, product) => {
