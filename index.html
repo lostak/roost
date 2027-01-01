@@ -783,13 +783,6 @@ body.dark .sc-verdict{color:var(--sc-c)}
   #t6Show button{flex:1 1 auto;padding:8px 4px}
   .t6-months{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:12px}
   .t6-m-bar{height:44px}
-  .t6-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
-  .t6-row .rd-pill{grid-column:1/-1;grid-row:1}
-  .t6-main{grid-column:1;grid-row:2}
-  .t6-key{grid-column:2;grid-row:2}
-  .t6-acts{grid-column:1/-1;flex-wrap:wrap}
-  .t6-acts .t6-pq,.t6-acts button[data-act="prospect"]{flex:1 1 100%;text-align:center}
-  .t6-acts .t6-stage{flex:1 1 auto}
   .t6-strip{max-width:none}
   .t6-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
@@ -935,12 +928,6 @@ body.dark .pl-sw.s-book{background:#d39a3c}body.dark .pl-sw.s-first{background:#
   #rvShow{order:3;flex-basis:100%;display:flex}
   #rvShow button{flex:1 1 auto;padding:8px 4px}
   .rv-checks-grid,.rv-script-list{grid-template-columns:minmax(0,1fr)}
-  .rv-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
-  .rv-row .rd-pill{grid-column:1/-1;grid-row:1}
-  .rv-main{grid-column:1;grid-row:2}
-  .rv-key{grid-column:2;grid-row:2}
-  .rv-acts{grid-column:1/-1}
-  .rv-acts .btn{flex:1 1 auto}
   .rv-tools .numbox{flex:1 1 100%}
 }
 /* Prospects (prospects.js): the people who aren't clients yet, their stage, source and next step */
@@ -1043,13 +1030,6 @@ body.dark .pl-sw.s-book{background:#d39a3c}body.dark .pl-sw.s-first{background:#
   .pq-src .pq-hide{display:none}
   .pq-src th,.pq-src td{padding:7px 5px}
   .pq-rate svg{display:none}
-  .pq-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
-  .pq-row .rd-pill{grid-column:1/-1;grid-row:1}
-  .pq-main{grid-column:1;grid-row:2}
-  .pq-key{grid-column:2;grid-row:2}
-  .pq-acts{grid-column:1/-1}
-  .pq-acts .pq-stage{flex:1 1 100%;order:3}
-  .pq-acts .btn{flex:1 1 auto;min-width:0}
   .pq-tools .numbox,.pq-tools .sel{flex:1 1 100%}
   .pq-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
@@ -1102,13 +1082,6 @@ table.ap-mt th.num,table.ap-mt td.num{text-align:right;white-space:nowrap}
   #apShow{order:3;flex-basis:100%;display:flex}
   #apShow button{flex:1 1 auto;padding:8px 4px}
   .ap-tools .numbox{flex:1 1 100%}
-  .ap-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
-  .ap-row .rd-pill{grid-column:1/-1;grid-row:1}
-  .ap-main{grid-column:1;grid-row:2}
-  .ap-key{grid-column:2;grid-row:2}
-  .ap-acts{grid-column:1/-1}
-  .ap-acts .sel{flex:1 1 100%;order:3}
-  .ap-acts .btn{flex:1 1 auto;min-width:0}
   .ap-mt tr.ap-mt-car td.ap-mt-who{padding-left:0}
   .ap-mt tr.ap-mt-mon{background:color-mix(in srgb,var(--primary) 7%,transparent);border-radius:10px}
 }
@@ -1944,13 +1917,6 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
   #tcShow{order:3;flex-basis:100%;display:flex}
   #tcShow button{flex:1 1 auto;padding:8px 4px}
   .tc-tools .numbox,.tc-tools .sel{flex:1 1 100%}
-  .tc-row{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
-  .tc-row .rd-pill{grid-column:1/-1;grid-row:1}
-  .tc-main{grid-column:1;grid-row:2}
-  .tc-key{grid-column:2;grid-row:2}
-  .tc-acts{grid-column:1/-1}
-  .tc-acts .sel{flex:1 1 100%;order:3}
-  .tc-acts .btn{flex:1 1 0;min-width:0}
   .tc-acts .tc-reach{flex:1 1 100%;order:-1}
   .tc-acts .tc-reach > *{flex:1 1 0;justify-content:center;padding-top:10px;padding-bottom:10px}
   .tc-months{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:12px}
@@ -3406,6 +3372,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .pi-more:hover{text-decoration:underline}
 .pi [hidden]{display:none}
 @media print{.pi-more{display:none}}
+/* a long note on a phone: its first lines and More (noteFold) */
+.note-more{margin-left:6px}
+.note-cut{position:relative;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden;padding-right:46px}
+.note-cut.note-one{-webkit-line-clamp:1;line-clamp:1}
+.note-cut>.note-more{position:absolute;right:0;bottom:0;margin:0;padding:0;line-height:inherit}
+.note-cut{cursor:pointer}
+@media print{.note-cut,.note-cut.note-one{display:block;overflow:visible;padding-right:0} .note-more{display:none}}
 .mon-head+.pi.pi.pi,.mon-print-head+.pi.pi.pi{margin-top:8px}
 .w-slim{display:none}
 @media (max-width:640px){
@@ -3547,7 +3520,8 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .view table tbody td > a:only-child,.view table tbody td > b > a:only-child{display:inline-block}
 .view table tbody td small{font-size:11.5px;line-height:1.3;margin-top:2px}
 /* a sub-line: every row of the table keeps its space, so a row without one is as tall as a row with one */
-.view table:has(> tbody > tr > td > small) > tbody > tr:not(.tot,.emptyrow):not(:has(> td > small)) > td:first-child::after{content:"\a0";display:block;font-size:11.5px;line-height:1.3;margin-top:2px}
+.view table:not(.lp-co):has(> tbody > tr > td > small) > tbody > tr:not(.tot,.emptyrow):not(:has(> td > small)) > td:first-child::after{content:"\a0";display:block;font-size:11.5px;line-height:1.3;margin-top:2px}
+.view table.lp-co > tbody > tr:not(:has(> td > small)) > td.lp-na::before{content:"";display:inline-block;font-size:13px;height:2.4em;vertical-align:middle} /* a strut in the dash: the month stays level with its figures */
 /* the long explanations (Carrier Check, rates, plan changes): two lines, then cut; the chargeback rules: one */
 .view table tbody td.what > small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.9em}
 .view table tbody td :is(.sw-tags,.rt-chips){flex-wrap:nowrap;overflow:hidden}
@@ -3577,6 +3551,17 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 #cmdkList .cmdk-item{white-space:nowrap;min-height:58px;box-sizing:border-box}
 #cmdkList .cmdk-item .cl-main{min-width:0;overflow:hidden}
 #cmdkList .cmdk-item :is(.cl-name,.cl-why){display:block;overflow:hidden;text-overflow:ellipsis}
+/* A list's row on a phone: what it is and its figure on one line, the words over the whole width, and the buttons at the
+   foot, so what is left over of the equal height stands in one place. The choice boxes come after the buttons. */
+@media(max-width:640px){
+  :is(.rv-row,.t6-row,.pq-row,.ap-row,.tc-row){grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:6px 10px}
+  :is(.rv-row,.t6-row,.pq-row,.ap-row,.tc-row)>.rd-pill{grid-column:1;grid-row:1}
+  :is(.rv-key,.t6-key,.pq-key,.ap-key,.tc-key){grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 5px;white-space:normal}
+  :is(.rv-main,.t6-main,.pq-main,.ap-main,.tc-main){grid-column:1/-1;grid-row:2}
+  :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts){grid-column:1/-1;grid-row:3}
+  :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts)>.btn{flex:1 1 auto;min-width:0;text-align:center;justify-content:center}
+  :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts)>select{order:3;flex:1 1 45%;min-width:0;width:auto}
+}
 /* phone cards: each table's cards as tall as the tallest, after the cuts */
 @media(max-width:640px){
   .view table.mcards > tbody,.view table.chk-t > tbody{display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr}
@@ -4654,7 +4639,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="grid2">
           <div class="card chart-card">
             <h3>Persistency by carrier</h3>
-            <p class="hint">Share of residual-eligible policies still paying. Higher = stickier business.</p>
+            <p class="hint">Of the policies that pay a residual, the share still paying. A carrier that pays none isn&rsquo;t here.</p>
             <div class="chart-wrap"><canvas id="retPersistChart"></canvas></div>
           </div>
           <div class="card chart-card">
@@ -7091,7 +7076,7 @@ function fitTiles(v){
 }
 if(window.ResizeObserver){
   const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return; fitText();
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); } fitTiles(v); });
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); } fitTiles(v); noteFold(v); });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }
@@ -14413,7 +14398,7 @@ function renderRetention(){
     tooltip:{callbacks:{label:c=>c.parsed.y+'%'}}},
     scales:{x:{grid:{display:false},ticks:{maxRotation:50,minRotation:0}},
       y:{beginAtZero:true,max:100,ticks:{callback:v=>v+'%'},grid:{color:GRID}}}};
-  const bc=(R.by_carrier||[]).filter(c=>(c.active+c.lapsed)>0).sort((a,b)=>b.persistency-a.persistency).slice(0,12);
+  const bc=(R.by_carrier||[]).filter(c=>c.persistency!=null).sort((a,b)=>b.persistency-a.persistency).slice(0,12);
   charts.retPersist=new Chart($('#retPersistChart'),{type:'bar',data:{labels:bc.map(c=>c.key),
     datasets:[{label:'Persistency',data:bc.map(c=>Math.round(c.persistency*100)),backgroundColor:bc.map(c=>pctColor(c.persistency))}]},options:pctOpts});
   const cbc=(R.by_carrier||[]).filter(c=>c.chargebacks<0).sort((a,b)=>a.chargebacks-b.chargebacks).slice(0,12);
@@ -16738,6 +16723,23 @@ function pageLine(el,line){
   el.replaceChildren(lead,whole,document.createTextNode(' '),b);
 }
 document.querySelectorAll('.view > .banner:not([id]),.view > .mon-lede').forEach(el=>pageLine(el,PAGE_LINE[el.parentElement.id.slice(5)]));
+// On a phone a long note shows its first lines, and "How it works" one: the rest is a tap away. Nothing is left out on paper.
+function noteFold(v){
+  const phone=matchMedia('(max-width:640px)').matches&&!matchMedia('print').matches;
+  for(const el of v.querySelectorAll('p.hint')){
+    let b=el.querySelector(':scope > .note-more'); const text=b?el._note:el.textContent, key=innerWidth+text;
+    if(b&&phone&&el._key===key) continue;
+    if(b) b.remove(); el.classList.remove('note-cut','note-one'); if(!phone||!el.offsetHeight||el.querySelector('button,input,select,.chip')) continue;
+    const c=getComputedStyle(el), lines=Math.round((el.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))/(parseFloat(c.lineHeight)||parseFloat(c.fontSize)*1.4)), one=/^How (it|the)/.test(text.trim());
+    if(lines<(one?3:5)) continue;
+    if(el._note!==text) el._open=false; el._note=text; el._key=key;
+    b=document.createElement('button'); b.type='button'; b.className='pi-more note-more'; el.append(b);
+    const say=()=>{ el.classList.toggle('note-cut',!el._open); el.classList.toggle('note-one',one&&!el._open); b.textContent=el._open?'Less':'More'; b.setAttribute('aria-expanded',String(!!el._open)); b.setAttribute('aria-label',(el._open?'Less: ':'More: ')+text.trim().split(/\s+/).slice(0,5).join(' ')); };
+    b.addEventListener('click',e=>{ e.stopPropagation(); el._open=!el._open; say(); }); say();
+    if(!el._seen){ el._seen=new MutationObserver(()=>{ if(!el.querySelector(':scope > .note-more')&&el.classList.contains('note-cut')) noteFold(v); }); el._seen.observe(el,{childList:true});   // the page wrote the note anew
+      el.addEventListener('click',e=>{ const m=el.querySelector(':scope > .note-more'); if(m&&!el._open&&!e.target.closest('a')) m.click(); }); }
+  }
+}
 // Print and CSV stand beside a page's own actions: on a phone these two keep only their signs (app styles, .act-w).
 document.querySelectorAll('.mon-acts>.btn,.fu-tools>.btn').forEach(b=>{ const t=b.lastChild, w=t&&t.nodeType===3?t.textContent.trim():''; if(w!=='CSV'&&w!=='Print / PDF'&&w!=='Add to calendar') return;
   const s=document.createElement('span'); s.className='act-w'; s.textContent=t.textContent; t.replaceWith(s); if(!b.hasAttribute('aria-label')) b.setAttribute('aria-label',w); });

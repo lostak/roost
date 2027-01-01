@@ -220,4 +220,13 @@ const act = (st, o, today) => applyAction(st, o, today || TODAY).state;
   eq([find(asked, 'L1').status, asked.followups.length], ['call', 1], 'a call they asked for comes up on its day'); ok(/call only if they asked you to\.$/.test(asked.followups[0].why), 'with the reminder');
 }
 
+// ---- a carrier that pays no renewals has no persistency (it said 0%, and "your weakest book") ----
+{
+  const S = require('../aggregate.js').buildSummary(require('../samplebook.js').recs, { convention_level: 'Gold' }), R = S.retention;
+  const none = R.by_carrier.concat(R.by_family).filter(g => g.no_residual && !g.residual), paid = R.by_carrier.filter(g => g.residual > 0);
+  ok(none.length >= 2 && none.every(g => g.persistency === null), 'annuities: no figure, not 0%');
+  ok(paid.length >= 4 && paid.every(g => Math.abs(g.persistency - g.active / (g.active + g.lapsed)) <= 0.005), 'the others: still paying, of those that paid');
+  ok(!S.forecast.persistency.weak_carriers.some(w => none.some(g => g.key === w.carrier)), 'and it is never the weakest book on Forecast');
+}
+
 console.log(`lapses: ${n} checks passed`);

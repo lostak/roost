@@ -1809,7 +1809,8 @@ function buildSummary(allRecords, config) {
     }
     return Object.values(g).map(e => ({ ...e,
       advances: round2(e.advances), residual: round2(e.residual), chargebacks: round2(e.chargebacks), net: round2(e.net),
-      persistency: (e.active + e.lapsed) ? round2(e.active / (e.active + e.lapsed)) : null,
+      // a carrier or a line that pays no renewals here (annuities) has nothing to keep paying: no figure, not 0%
+      persistency: (e.active + e.lapsed) && !(e.no_residual && Math.abs(e.residual) < 0.01) ? round2(e.active / (e.active + e.lapsed)) : null,
       avg_net: e.policies ? round2(e.net / e.policies) : 0 })).sort((a, b) => b.net - a.net);
   };
   const byCarrierRet = retGroup(p => p.carrier);
