@@ -507,6 +507,23 @@ const means = [];
   function bare2(r) { return r && { kind: r.kind, head: r.head, value: r.value, line: r.line, rows: r.rows }; }
 }
 
+// ---- 3e. who I saw, what I did, a weekday, one thing and not the other ------------------------------------------------
+{
+  const day1 = '2027-01-01', J = require('../samplebook.js').sample(day1), two = J.clients.list.slice(0, 2).map(c => c.client);   // January 1, 2027 is a Friday
+  const notes = [{ c: two[0], n: 'One', t: 'Call', x: 'hi', d: '2026-12-31', talk: true }, { c: two[1], n: 'Two', t: 'Annual review: no answer', x: '', d: '2026-12-31' }, { c: two[1], n: 'Two', t: 'Check-in: text', x: '', d: '2026-12-23', talk: true }, { c: two[0], n: 'One', t: 'Call', x: '', d: '2026-12-22', talk: true }, { c: null, n: '', t: 'Done', x: 'Order cards', d: '2026-12-31' }, { c: two[0], n: 'One', t: 'To-do', x: '', d: '2027-01-01', ahead: true }], AJ = (q, o) => A.ask(q, J, { today: day1, notes, ...o });
+  for (const [q, who] of [['who did i talk to yesterday', [two[0]]], ['who did i see last week', [two[1], two[0]]], ['which clients did i call in december', [two[0], two[1]]], ['how many people did i reach last week', [two[1], two[0]]], ['who did i call today', []]]) { const r = AJ(q); eq([r.kind, r.value, r.rows.map(x => x.client)], ['seen', who.length, who], q); }
+  eq(AJ('who did i talk to yesterday', { notes: null }).kind, 'unsure', 'without the log it is not guessed'); eq(AJ('who have i not talked to in six months').kind, 'quiet', 'who I have not is the other question');
+  { const r = AJ('what did i do yesterday'); eq([r.kind, r.value], ['did', 3]); eq(AJ('what did i do today').head, 'Nothing logged', 'a to-do still open is not done'); }
+  // weekdays: the last one of what is over, the next one of what is to come
+  const on = d => J.series.filter(s => s.date === d).reduce((t, s) => t + s.net, 0); eq([AJ('how much was my check last wednesday').value, AJ('how much did i make on wednesday').value], [on('2026-12-30'), on('2026-12-30')], 'the last Wednesday'); ok(/on Wednesday, Dec 30$/.test(AJ('how much did i make on wednesday').line)); ok(/Monday, Dec 28$/.test(AJ('how much did i make on monday').line), 'Monday before today');
+  for (const q of ['what is due monday', 'what do i have on monday', 'what do i have to do on monday']) ok(/on Monday, Jan 4/.test(AJ(q).line), `${q}: ${AJ(q).line}`); { const r = AJ('appointments on saturday'); eq([r.value, r.line], [J.todos.items.filter(t => t.appt && t.date === '2027-01-02').length, 'On Saturday, Jan 2']); } ok(/Friday, Jan 1/.test(AJ('what is due friday').line), 'today is a Friday');
+  // one thing and not the other: who has it is with that carrier, what is missing is missing altogether
+  const act = (c, fn) => c.detail.some(d => d.status === 'Yes' && fn(d)), no = (c, fam) => !c.detail.some(d => d.status !== 'No' && d.family === fam);
+  for (const [q, f] of [['which clients have humana and no part d', c => act(c, d => d.carrier === 'Humana') && no(c, 'Part D (PDP)')], ['clients with aetna med supp but no dental', c => act(c, d => d.carrier === 'Aetna' && d.family === 'Med Supp') && no(c, 'Dental / Vision')], ['clients with no aetna med supp', c => act(c, () => true) && !c.detail.some(d => d.status !== 'No' && d.carrier === 'Aetna' && d.family === 'Med Supp')], ['clients without life insurance', c => act(c, () => true) && no(c, 'Life / Final Expense')]]) { const r = AJ(q), want = J.clients.list.filter(f).length; eq([r.kind, r.value], ['without', want], q); ok(r.asks && want > 5, 'and it is taken as a question'); }
+  for (const [a, b] of [['did humana pay me right', 'did humana short me'], ['who cost me the most in chargebacks', 'who had the biggest chargebacks'], ['how big is my book', 'how many clients do i have'], ['how are my residuals trending', 'are my residuals up or down']]) { const x = AJ(a), y = AJ(b); ok(x.kind !== 'unsure', a); eq([x.kind, x.head, x.line], [y.kind, y.head, y.line], a); }
+  eq([AJ('did humana pay me right').kind, AJ('how many statements are there').value], ['under', new Set(J.series.map(s => s.date)).size], 'pay that is short, and every statement'); eq(AJ('how many statements came in in 2026').line, 'Received in 2026');
+}
+
 // ---- 4. the page ----------------------------------------------------------------------------------------------------
 const read = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : ''; };
 const js = [read('app.js'), read('index.html')].find(t => t.includes('// ================= ASK YOUR BOOK =================')), html = read('index.html');

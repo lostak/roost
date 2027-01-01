@@ -34,6 +34,7 @@
   const mk = (y, m, d) => `${y}-${p2(m)}-${p2(d)}`;
   const ms = iso => { const p = iso.split('-').map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); };
   const isoOf = t => { const d = new Date(t); return mk(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); };
+  const onDay = iso => `on ${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(ms(iso)).getUTCDay()]}, ${short(iso)}`;
   const daysApart = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
   const addDays = (iso, n) => isoOf(ms(iso) + n * DAY);
   const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
@@ -73,7 +74,7 @@
     [/ (?:both|together|combined) /, ' '], [/ (?:not counting|not including|excluding|except(?: for)?|other than|apart from|leaving out|minus) /, ' without '], [/^ (?:everything|all|total|income) without /, ' how much did i make without '],
     [/ did (my (?:\w+ ){1,3})(?:go|went) (?:up|down) /, ' $1up or down '], [/ why was ((?:\w+ ){1,2})(good|bad|low|high|slow) /, (m, a, b) => (/so $/.test(a) ? m : ` why was ${a}so ${b} `)], [/ why did i make (?:less|more|so little|so much) /, ' why was my pay so low '],
     [/ (best|worst) day (?!of|to|for)/, ' $1 check '], [/ how (?:long|many years) have i been (?:an? (?:insurance )?agent|selling(?: insurance)?|in (?:the )?(?:insurance )?business|in insurance|doing this) | how old is my (?:book|business) /, ' when was my first statement '],
-    [/ what do i have (?=(?:on )?(?:today|tomorrow|this week|next week) )(?:on )?/, ' what do i have to do '], [/ follow ?ups (?:that are |are )?due (?=today|tomorrow|this|next|by)/, ' follow ups '], [/ (?:late|past due) follow ?ups /, ' overdue follow ups '],
+    [/ what do i have (?=(?:on )?(?:today|tomorrow|this week|next week|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day) )(?:on )?/, ' what do i have to do '], [/ follow ?ups (?:that are |are )?due (?=today|tomorrow|this|next|by)/, ' follow ups '], [/ (?:late|past due) follow ?ups /, ' overdue follow ups '],
     [/ (?:saved|put away|put back) (?=(?:up )?for (?:my )?(?:taxes|tax) )/, ' set aside '], [/ tax bill /, ' tax '],
     // putting money away for later: which plan and which year is all that matters of it
     [/^(?!.* (?:who|clients?|did|have i) ).* (sep ira|sep plan|(?:solo |individual )?401 ?k|retirement (?:plan|account|savings|contribution)s?) .*$/, (m, k) => `${/ (?:when|deadline|until|too late|still) /.test(m) ? ' when' : ' how much'} ${/401/.test(k) ? 'solo 401k' : /sep/.test(k) ? 'sepira' : 'retirement plan'}${(/ (?:20\d\d|last year|this year) /.exec(m) || [''])[0].trimEnd()} `],
@@ -89,6 +90,8 @@
     [/ (?:has|have) (?:i |we )?not (?:been |i been )?(called|texted|contacted|talked to|spoken to|spoken with|heard from) /, ' have not i $1 '], [/ have (i|we) not (called|texted|contacted|talked to|spoken to|spoken with|heard from) /, ' have not $1 $2 '],
     [/ (tax(?:es)?) (?:i )?owe[ds]? /, ' $1 due '], [/ with (two|three|four|five|2|3|4|5) (?=polic)/, ' with $1 or more '], [/ do i have (?:in total|total|altogether|all together|overall) /, ' do i have '], [/ (?:clients|people) (?:who )?have not paid /, ' clients stopped paying '],
     [/ am i having a (?:good|bad|great|slow) (year|month|week) /, ' how is this $1 going '], [/ should i work on /, ' should i do '], [/ (aep|oep) (?:numbers|results) /, ' how did $1 go '], [/ needed (?=(?:for|to) )/, ' do i need '], [/ (call) first /, ' $1 '], [/ if i (?:sold|sell)(?= (?:today|now|right now|out|it) | $)/, ' if i sold my book'],
+    [/ (?:pay|paid|paying) (?:me )?(?:right|correctly|short|in full|enough|what (?:they|it) (?:owe|should)(?: me)?) /, ' shorted me '], [/ cost me (?:the )?most (?:in |with )?(?:chargebacks|clawbacks) /, ' had the biggest chargebacks '], [/^ how big is my (?:book|business)(?: of business)? /, ' how many clients do i have '],
+    [/^ how (?:are|is) (my (?:\w+ ){1,3})(?:trending|doing|looking|coming along) /, ' are $1up or down '], [/ who (?:should|can|could|do|shall) i (?:visit|see|call on|meet|drop in on|stop by)(?: with)? (?=(?:in|near|around) )/, ' who lives '], [/ how many statements (?:are there|do i have|have i (?:added|uploaded|loaded)|did i (?:add|upload|load)) /, ' how many statements of all time '],
     [/ did i (?:beat|top|pass|do better than) /, ' am i up or down from '], [/ (?:become|became) (?:a |my )?(?:client|customer) /, ' start '], [/^ (?:what )?(?:percent|percentage|share) of (?:my )?(?:clients|people|customers) (?:left|have left|i lost|have i lost|did i lose|leave|i lose) /, ' what is my lapse rate '],
     [/^ (?:what )?(?:percent|percentage|share) of (?:my )?(?:clients|people|customers) (?:stay|stayed|stay with me|stick around|i keep|do i keep|did i keep) /, ' what is my retention rate '], [/ (?:what is )?my effective tax rate /, ' what is my tax percent of profit '],
     [/ (?:biggest|largest|highest) commission (?:check |statement )?/, ' biggest check '], [/^ (?:my |the )?next (?=(?:\w+ ){0,3}(?:payday|pay ?check|check|statement|deposit|payment) $)/, ' when is my next '],
@@ -163,6 +166,8 @@
     ['quiet', /\b(?:who|which clients|which people|clients|people)? ?(?:have|has|did|do) not (?:i |we )?(?:heard? from (?:me|us)|talk(?:ed)? to|spoken (?:to|with)|call(?:ed)?|text(?:ed)?|contact(?:ed)?|reach(?:ed)? out to|been in touch(?: with)?)(?: me| us)?(?: (?:in|for)(?: (?:over|more than|the last|at least))? (?:a|an|\d{1,3}|two|three|four|six|nine|twelve|couple of) (?:days?|weeks?|months?|years?)| (?:in|for) (?:a while|a long time|ages|too long|forever)| lately| recently)?(?= )/],
     // when I last talked to somebody, and what was said (their name is in the question: aboutClient)
     ['talk', /\b(?:did|have|had|was|were) (?:i|we) (?:last |ever |even )?(?:talk(?:ed)?|sp(?:eak|oke|oken)|call(?:ed)?|text(?:ed)?|email(?:ed)?|see|seen|visit(?:ed)?|meet|met|hear|heard|contact(?:ed)?|reach(?:ed)?(?: out)?|check(?:ed)? in|been in touch|in touch)(?: (?:to|with|from|on))?(?= #)(?: # last\b)?|\blast (?:talk(?:ed)?|spoke|call(?:ed)?|contact(?:ed)?|touch|conversation|chat|visit|time (?:i|we) (?:talked|spoke|called|texted|saw|met|visited|heard))(?: (?:to|with|from|was))?(?= #)|(?<=# )(?:last (?:call|contact|touch|talk|conversation|visit))\b/],
+    ['seen', /\b(?:who|which (?:clients|people)|how many (?:clients|people)) (?:did|have|had) (?:i|we) (?:talk(?:ed)?|sp(?:eak|oke|oken)|call(?:ed)?|text(?:ed)?|see|seen|visit(?:ed)?|meet|met|contact(?:ed)?|reach(?:ed)?(?: out)?|check(?:ed)? in)(?: (?:to|with|on))?\b/],
+    ['mydid', /\bwhat (?:did|have) (?:i|we) (?:do|done|get done|got done)\b/],
     ['notes', /\b(?:notes?|what (?:did|does|do) # (?:say|said|want|wants|need|ask|tell)(?: (?:about|for))?\b|what (?:did|do) i (?:write|note|know)(?: down)?(?= (?:about|on|for) #))\b/],
     ['whatif', /\bwhat (?:happens|would happen|if)(?: if)?\b(?=.*\b(?:leaves?|left|lose|lost|drops?|goes|quits?|pulls? out)\b)|\b(?:would|could|will|do) i lose if\b/],
     ['aftertax', /\bafter (?:my |all |the )?tax(?:es)?\b/],
@@ -275,6 +280,9 @@
     if ((m = at('today'))) return days(T, T, 'today', 'day', m[0].length);
     if ((m = at('tomorrow'))) return days(addDays(T, 1), addDays(T, 1), 'tomorrow', 'day', m[0].length);
     if ((m = at('yesterday'))) return days(addDays(T, -1), addDays(T, -1), 'yesterday', 'day', m[0].length);
+    if ((m = at('(?:on |last |this |next |on next |this past |on last )?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)'))) {   // the last one, today included unless it is "last"
+      const d = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(m[1]), back = (new Date(ms(T)).getUTCDay() - d + 7) % 7 || (/last/.test(m[0]) ? 7 : 0), day = addDays(T, -back); return { ...days(day, day, onDay(day), 'day', m[0].length), wd: true };
+    }
     if ((m = at('(this|last|next) week'))) {
       const mon = addDays(T, -((new Date(ms(T)).getUTCDay() + 6) % 7)), a = addDays(mon, m[1] === 'last' ? -7 : m[1] === 'next' ? 7 : 0);
       return { ...days(a, addDays(a, 6), m[1] + ' week', 'week', m[0].length), prev: 7 };
@@ -464,12 +472,12 @@
     const Q = { C, D, has, f, P: P.list, who, several, place, notes: (opt && opt.notes) || null, asks, text: full, today, now: (opt && opt.now) || null, tax: (opt && opt.tax) || null, forms: (opt && opt.forms) || null, headline: (opt && opt.headline) || null, put: (opt && opt.put) || null, q0 };
     const asked = { P: P.list.slice(), has: [...has] }, year = +today.slice(0, 4); let r = answer(Q);
     // the first days of a year, before its first statement: "this year" has nothing yet, so the year that is over is said, as that
-    if ((r ? r.kind === 'none' : who.length === 1) && P.list.length === 1 && P.list[0].unit === 'year' && P.list[0].year === year && +C.last.slice(0, 4) === year - 1) {
+    if ((!r || r.kind === 'none') && P.list.length === 1 && P.list[0].unit === 'year' && P.list[0].year === year && +C.last.slice(0, 4) === year - 1) {
       const was = answer({ ...Q, P: [{ from: mk(year - 1, 1, 1), to: mk(year - 1, 12, 31), label: `in ${year - 1}`, unit: 'year', year: year - 1 }], has: new Set(asked.has) }); if (was && was.kind !== 'none' && was.value != null) r = { ...was, note: `No statement is in for ${year} yet, so this is ${year - 1}.` };
     }
     if (!r) return miss([]);
     // a question in few words ("aetna residuals june") counts as one too, when it names a carrier, product, client or date
-    r.asks = asks || (who.length === 1 && ['phone', 'bday', 'talk', 'notes', 'mail', 'addr', 'appt'].some(k => has.has(k))) || has.has('rival') || (place && has.size > 0) || (P.list.length > 0 && has.size > 0) || ((carriers.length > 0 || families.length > 0) && (has.has('residual') || has.has('cb') || has.has('adv') || has.has('many')));
+    r.asks = asks || (has.has('without') && families.length > 0) || (who.length === 1 && ['phone', 'bday', 'talk', 'notes', 'mail', 'addr', 'appt'].some(k => has.has(k))) || has.has('rival') || (place && has.size > 0) || (P.list.length > 0 && has.size > 0) || ((carriers.length > 0 || families.length > 0) && (has.has('residual') || has.has('cb') || has.has('adv') || has.has('many')));
     return r;
   }
   const TOWN_RE = /, ([^,]+), ([A-Z]{2}) (\d{5})(?:-\d{4})?$/;
@@ -699,7 +707,10 @@
     if (h('without')) {
       use('without', 'who', 'many', 'client', 'policy', 'have'); if (!filtered || h('pay') || h('residual')) return null;
       // "med supp but no part d": the lines before the words are what they have, the ones after are what is missing
-      const cutAt = Q.text.search(/ (?:but|and) (?:no|not) | without | with no | (?:do|does) not have | have no | has no /), before = cutAt > 0 ? Q.text.slice(0, cutAt) + ' ' : '', owned = FAMILIES.filter(x => f.families.includes(x[0]) && x[2].test(before)).map(x => x[0]), off = { carriers: f.carriers, families: f.families.filter(x => !owned.includes(x)) };
+      const cutAt = Q.text.search(/ (?:but|and) (?:no|not) | without | with no | (?:do|does) not have | have no | has no /), before = cutAt > 0 ? Q.text.slice(0, cutAt) + ' ' : '', owned = FAMILIES.filter(x => f.families.includes(x[0]) && x[2].test(before)).map(x => x[0]), said = k => new RegExp('\\b' + words(k)[0] + '\\b').test(before) || ALSO.some(([re, start]) => re.test(before) && start.test(k.toLowerCase())), from = f.carriers.filter(said), off = { carriers: f.carriers, families: f.families.filter(x => !owned.includes(x)) };
+      // "with Humana and no Part D": the carrier is what they have, the line is what they don't have from anybody
+      if (from.length) { if (from.length > 1 || f.carriers.length > 1 || !off.families.length) return null; const has1 = d => d.status === 'Yes' && d.carrier === from[0] && (!owned.length || owned.includes(d.family)), nm = l => l.map(k => FAMILIES.find(x => x[0] === k)[1]).join(' or '), l = C.list.filter(c => (c.detail || []).some(has1) && !(c.detail || []).some(d => d.status !== 'No' && off.families.includes(d.family))).sort((a, b) => b.residual - a.residual);
+        return done({ kind: 'without', value: l.length, head: count(l.length, 'client'), line: `With an active ${from[0]} ${owned.length ? nm(owned) + ' ' : ''}policy, and no ${nm(off.families)} policy from you`, rows: l.slice(0, 8).map(c => ({ l: nameOf(c.client), v: count((c.detail || []).filter(d => d.status === 'Yes').length, 'policy', 'policies'), client: c.client })), view: 'clients' }, { carrier: true, family: true }); }
       if (owned.length && f.familyName !== 'Medicare') { if (!off.families.length || f.carriers.length) return null;
         const nm = l => l.map(k => FAMILIES.find(x => x[0] === k)[1]).join(' or '), l = C.list.filter(c => { const a = (c.detail || []).filter(d => d.status === 'Yes'); return a.some(d => owned.includes(d.family)) && !(c.detail || []).some(d => d.status !== 'No' && off.families.includes(d.family)); }).sort((a, b) => b.residual - a.residual);
         return done({ kind: 'without', value: l.length, head: count(l.length, 'client'), line: `Active ${nm(owned)}, with no ${nm(off.families)} policy from you`, rows: l.slice(0, 8).map(c => ({ l: nameOf(c.client), v: count((c.detail || []).filter(d => d.status === 'Yes').length, 'policy', 'policies'), client: c.client })), view: 'clients' }, { family: true }); }
@@ -759,7 +770,7 @@
     }
     if (h('statement') && h('many')) {
       use('statement', 'many', 'have', 'pay'); if (filtered) return null; const n = nStatements(C, p);
-      return done({ kind: 'statements', value: n, head: count(n, 'statement'), line: 'Came in ' + p.label.replace(/^of all time$/, 'so far, of all time'), rows: [], note: noteOf(p), view: 'month' }, { period: true });
+      return done({ kind: 'statements', value: n, head: count(n, 'statement'), line: (p.label.startsWith('in ') ? 'Received ' : 'Came in ') + p.label.replace(/^of all time$/, 'so far, of all time'), rows: [], note: noteOf(p), view: 'month' }, { period: true });
     }
     if (h('many') && h('carrier') && !h('versus') && !h('by') && !h('client') && !h('policy') && !filtered) {
       use('many', 'carrier', 'pay', 'have', 'active', 'write'); if (h('residual') || h('cb') || h('adv')) return null; if (!nStatements(C, p)) return done(none(p), { period: true });
@@ -886,6 +897,12 @@
   const rateOf = (basis, v) => (basis === 'usd' ? (Math.abs(v % 1) < 0.005 ? '$' + N0.format(v) : money(v)) : round1(v) + '%');
   function ownPage(Q, done, use, newest, of) {
     const { C, D, has, f, today, text } = Q, h = k => has.has(k), fit = x => (!f.carriers.length || f.carriers.includes(x.carrier)) && (!f.families.length || f.families.includes(x.family)), both = { carrier: true, family: true }, who = f.carriers.length || f.families.length ? of : '';
+    if (h('seen') || h('mydid')) {   // who I was in touch with, or all I logged, in a week or on a day (the page's own list: ywBuild)
+      use('seen', 'mydid', 'client', 'who', 'what', 'have', 'last'); const q = Q.P[0]; if (!Q.notes || !q || Q.P.length > 1 || of || q.from > today) return null;
+      const l = Q.notes.filter(x => x.d && !x.ahead && inP(x.d, q) && (h('mydid') || x.talk && x.c)).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)), one = new Map(); for (const x of l) if (!one.has(x.c)) one.set(x.c, x); const when = q.label.replace(' so far', '');
+      if (h('mydid')) return done({ kind: 'did', value: l.length, head: l.length ? count(l.length, 'thing') : 'Nothing logged', line: `${l.length ? 'Logged' : 'No call, visit or note'} ${when}`, rows: l.slice(0, 8).map(x => ({ l: [x.n, x.t].filter(Boolean).join(': '), v: short(x.d), client: x.c || undefined })), note: 'Calls, visits, notes, to-dos done, drives and applications you kept here.', view: 'agenda' }, { period: true });
+      return done({ kind: 'seen', value: one.size, head: one.size ? count(one.size, 'client') : 'Nobody', line: `${one.size ? 'You were in touch with them' : 'No call or visit is logged'} ${when}`, rows: [...one.values()].slice(0, 8).map(x => ({ l: nameOf(x.c), v: `${x.t}, ${short(x.d)}`, client: x.c })), note: 'By what is logged in Call mode, on Keep in touch and on your reviews.', view: 'touch' }, { period: true });
+    }
     if (h('whatif')) {   // everybody with one carrier, or one line, gone: what they pay a year, and what could be taken back
       use('whatif', 'lapse', 'much', 'client', 'who', 'policy', 'have', 'what', 'pay'); if (Q.P.length || f.carriers.length + f.groups.length !== 1) return null; const mine = ((D.lists && D.lists.people) || []).length ? policiesOf(C).concat(soldBefore(C)).filter(x => x.status === 'Yes' && fit(x)) : [], sc = f.carriers.length ? ((D.scorecard && D.scorecard.carriers) || []).find(x => x.carrier === f.carriers[0]) : null, W = ((D.cbwatch && D.cbwatch.items) || []).filter(fit), back = round2(sum(W, x => x.at_risk));
       if (!sc || !mine.length) return null; const all = sum((D.scorecard.carriers) || [], x => x.residual_year || 0), v = round2(sc.residual_year);
@@ -1288,6 +1305,7 @@
 
   // a month or day named without a year, for things that are still to come: the next one
   function ahead(p, today) {
+    if (p && p.wd && p.to < today) { const d = addDays(p.to, 7); return { ...p, from: d, to: d, label: onDay(d) }; }   // "on Monday" of something still to come
     if (!p || p.set || p.to >= today) return p || null;
     const y = +p.from.slice(0, 4) + 1; return withYear(p, y);
   }

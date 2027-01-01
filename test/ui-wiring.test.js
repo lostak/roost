@@ -372,7 +372,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDateSrc = html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
-  const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', ['const askItems=()=>[],askTries=()=>[],telItems=()=>[],telMatches=()=>[];', fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
+  const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', ['const askItems=()=>[],askTries=()=>[],telItems=()=>[],telMatches=()=>[],ywItems=()=>[];', fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
     html.match(/let _srchIdx=null,_srchFor=null,_srchGoes=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
     one('recentClients'), one('rememberClient'), one('cmdkClientItem'), fnSrc('cmdkResults')].join('\n')
     + '; return { srchWords, srchDist, srchWord, clientSearch, cliState, srchDate, recentClients, rememberClient, cmdkResults };');
@@ -931,7 +931,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderPayCal\(\)\],\n  \['\w+',\(\)=>renderReferrals\(\)\],/.test(html), 'render() fills it');
   ok(/<button class="welchip" onclick="gotoView\('referrals'\)">Referrals<\/button>/.test(html), "Home's Dig deeper has it under Clients");
   ok(/\n  referrals:\['[^']+','[^']+'\]/.test(html), 'Search finds it');
-  ok(/<div id="cliDetailCross"><\/div>[\s\S]{0,900}?<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
+  ok(/<div id="cliDetailCross"><\/div>[\s\S]{0,1600}?<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
   ok(/openClient\(decodeURIComponent\(a\.dataset\.client\),null,'referrals'\)/.test(html) && /referrals:'referrals'/.test(html), 'a client opened from it comes back to it');
   ok(/fetch\('\/api\/referrals',\{method:'POST'/.test(html), 'changes go to /api/referrals');
   ok(/function fuUndo\(\)\{[^\n]*typeof u==='function'/.test(html), 'the toast can undo a referral change');

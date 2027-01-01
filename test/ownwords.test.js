@@ -71,6 +71,9 @@ const plain = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u0
     const miss = await type(q, 'parachute zeppelin'); eq(miss.filter(x => /wrote/.test(x)), [], at + 'nothing written: no section'); await shut(q);
     if (width !== 1280) { eq(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, at + 'nothing wider than the screen'); }
   }
+  // Ask reads them as well: when I last talked to somebody, and what was said
+  { await type(p, 'when did i last talk to kate demo'); const a = await p.evaluate(() => document.querySelector('#cmdkList .ask, #cmdkList .cmdk-item').textContent.replace(/\u00a0/g, ' ')), l = all.filter(e => e.c === 'DEMO, KATE'), t = now.touch.clients.find(c => c.client === 'DEMO, KATE'); ok(/The last time you were in touch with Kate Demo/.test(a) && /heart doctor/.test(a), a); const d = [t.last_touch, ...l.filter(e => /heart doctor/.test(e.x)).map(e => e.d)].sort().pop(); ok(a.includes(new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })), `${d}: ${a}`);
+    await type(p, 'what did carol tester say'); ok(/Her daughter said to call after lunch/.test(await p.evaluate(() => document.querySelector('#cmdkList').textContent)), 'what somebody said'); }
   eq((await type(p, 'taxes'))[0], '# Go to', 'a page by its name still comes first'); eq((await type(p, T.plainName(list[0].client)))[0], '# Clients', 'and a client by theirs'); await shut(p);
 
   // ---- a client's page lists theirs by day ----
