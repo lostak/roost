@@ -64,7 +64,7 @@ const arr = a => Array.isArray(a) ? a : [];
 function personName(s) {
   const t = String(s || '').trim();
   if (!t) return '';
-  const cap = w => w.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+  const cap = w => w.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\bMc([a-z])(?=[a-z]{2})/g, (m, b) => 'Mc' + b.toUpperCase());
   const i = t.indexOf(',');
   return i > 0 ? cap((t.slice(i + 1).trim() + ' ' + t.slice(0, i).trim()).trim()) : (t === t.toUpperCase() ? cap(t) : t);
 }

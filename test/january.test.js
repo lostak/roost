@@ -126,8 +126,10 @@ for (let i = 0; i < 400; i++) {
     // ---- January 2, every statement of last year in ----
     {
       const X = await open('2027-01-02', '2026-12-30', 390, { 2026: { net: 30000 } });
-      eq([await X.text('forecast', '#fcBandHead'), await X.text('goals', '#goalDriverTabHead'), await X.text('goals', '#goalDriverHead')], ['What 2026 paid', 'Drivers, all of 2026', 'What made up your 2026 net']);
-      ok(/^Every 2026 statement is in.*first 2027 statement\.$/.test(await X.text('forecast', '#fcBandHint'))); ok(/2026 net paid/i.test(await X.text('overview', '#kpis')), 'a year that is over isn’t "year to date"');
+      eq([await X.text('forecast', '#fcBandHead'), await X.text('goals', '#goalDriverTabHead'), await X.text('goals', '#goalDriverHead')], ['Where 2027 is heading', 'Drivers, all of 2026', 'What made up your 2026 net']);
+      { const paid = X.data.series.filter(x => x.year === 2026).reduce((t, x) => t + x.net, 0), usd0 = v => '$' + Math.round(v).toLocaleString('en-US'), plan = (await X.text('plan', '#plKpis, #view-plan .kpis')), ahead = (await X.text('forecast', '#fcBand')).match(/\$[\d,]+/)[0];
+        ok((await X.text('forecast', '#fcBandHint')).startsWith(`Every 2026 statement is in: it paid ${usd0(paid)}. This is 2027`), 'last year is said, and the year ahead is shown'); ok(plan.includes(ahead), `the year ahead (${ahead}) is the Income planner's: ${plan}`); ok((await X.text('forecast', '#fcKpis')).includes(ahead), 'and the same above'); }
+       ok(/2026 net paid/i.test(await X.text('overview', '#kpis')), 'a year that is over isn’t "year to date"');
       ok((await X.text('yearend', '#yeKpis')).includes('taken back in 2026')); ok(!/so far/.test(await X.text('yearend', '#yeEstCard .ye-chk-sum')), 'nor is its tax'); ok(/^AEP opened Oct 15, 2026/.test(await X.text('ready', '#rdYearWhen')));
       for (const v of ['cat-production', 'cat-money', 'cat-taxes', 'downline']) { const t = await X.text(v); ok(v === 'downline' && !/2026 override/i.test(t) || /in 2026/.test(t) && !/\$[\d,]+ this year/.test(t), `${v}: last year's figures aren't called this year's: ${t.slice(0, 300)}`); }
       ok(/net paid · 2026 [^a-z]*actual, the whole year/i.test(await X.text('welcome')), 'nor on Home'); ok(!/written this year, who start/.test(await X.text('value', '#aepNote')));

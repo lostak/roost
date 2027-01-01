@@ -962,11 +962,11 @@ async function openPage(browser, book, width, errors, scheme) {
           const once = new Set(q.calls.map(c => c.client)).size === q.calls.length;
           b.click(); const bg = document.getElementById('cmBg'), dial = bg && [...bg.querySelectorAll('.cm-call, .cm-num')].find(e => e.getClientRects().length), r = dial && dial.getBoundingClientRect();
           return { shown: !b.hidden, n: +b.querySelector('.cm-n').textContent, calls: q.calls.length, bad, once, open: !!bg && document.body.classList.contains('cm-on'),
-            step: bg && bg.querySelector('.cm-step').textContent, who: bg && bg.querySelector('.cm-who').textContent, first: q.calls[0].client,
+            step: bg && bg.querySelector('.cm-step').textContent, who: bg && bg.querySelector('.cm-who').textContent, first: q.calls[0].client, said: new DOMParser().parseFromString(titleize(q.calls[0].client), 'text/html').body.textContent,
             tel: bg && bg.querySelector('a.cm-call').getAttribute('href') === q.calls[0].tel, h: r ? r.height : 0, dial: dial ? dial.className + ':' + dial.textContent : '',
             ids0: q.calls[0].ids, ids1: q.calls[1] ? q.calls[1].ids : [], th0: ((DATA.touch.clients.find(c => c.client === q.calls[0].client) || {}).history || []).length }; });
         ok(cm.shown && cm.n === cm.calls && cm.calls > 1 && !cm.bad && cm.once, `${at}: Call mode counts ${cm.calls} calls, one per client, each open and not a prospect, with their own number`);
-        ok(cm.open && cm.step === `1 of ${cm.calls}` && cm.who === cm.first && cm.tel && cm.h >= 48, `${at}: it opens on ${cm.first} (${cm.step}) with a big Call button on their number`);
+        ok(cm.open && cm.step === `1 of ${cm.calls}` && cm.who === cm.said && cm.tel && cm.h >= 48, `${at}: it opens on ${cm.first} (${cm.step}) with a big Call button on their number`);
         ok(width < 500 ? /^btn cm-call:/.test(cm.dial) : /^cm-num:Call from your phone/.test(cm.dial), `${at}: ${width < 500 ? 'a touch screen gets the Call link' : 'a computer shows the number to dial from the phone (no tel: link to ask which app)'}: ${cm.dial}`);
         const st = (ids) => page.evaluate(ids => ids.map(id => { const i = fuItems().find(x => x.id === id); return i.status + ':' + (i.until || ''); }), ids);
         const tmw = await page.evaluate(() => { const t = typeof fuToday === 'function' ? fuToday() : isoToday(); return new Date(Date.parse(t + 'T00:00:00Z') + 864e5).toISOString().slice(0, 10); });
@@ -1007,10 +1007,10 @@ async function openPage(browser, book, width, errors, scheme) {
         for (const [src, view, one, two] of [['reviews', 'reviews', 'booked', 'voicemail'], ['t65', 't65', 'appt', 'noanswer']]) {
           const o = await page.evaluate(([src, view]) => { gotoView(view); const b = document.querySelector(`#view-${view} .cm-start`), q = CM_SRC[src].queue(); b.scrollIntoView(); b.click();
             const bg = document.getElementById('cmBg'), W = document.documentElement.clientWidth;
-            return { shown: !b.hidden, n: +b.querySelector('.cm-n').textContent, calls: q.calls.length, who: bg && bg.querySelector('.cm-who').textContent, first: q.calls[0] && q.calls[0].client, title: bg && bg.querySelector('.cm-top b').textContent,
+            return { shown: !b.hidden, n: +b.querySelector('.cm-n').textContent, calls: q.calls.length, who: bg && bg.querySelector('.cm-who').textContent, first: q.calls[0] && q.calls[0].client, said: q.calls[0] && new DOMParser().parseFromString(titleize(q.calls[0].client), 'text/html').body.textContent, title: bg && bg.querySelector('.cm-top b').textContent,
               tel: bg && bg.querySelector('a.cm-call').getAttribute('href') === q.calls[0].tel, out: [...bg.querySelectorAll('*')].filter(e => e.getClientRects().length).filter(e => { const r = e.getBoundingClientRect(); return r.right > W + 1 || r.left < -1; }).map(e => e.className + ':' + Math.round(e.getBoundingClientRect().right)),
               small: [...bg.querySelectorAll('button,a.btn')].filter(e => e.getClientRects().length && e.getBoundingClientRect().height < 36).map(e => e.textContent.trim()) }; }, [src, view]);
-          ok(o.shown && o.n === o.calls && o.calls >= 2 && o.who === o.first && o.tel, `${at}: ${o.title}: ${o.calls} to call, opening on ${o.first} with their number (${JSON.stringify(o)})`);
+          ok(o.shown && o.n === o.calls && o.calls >= 2 && o.who === o.said && o.tel, `${at}: ${o.title}: ${o.calls} to call, opening on ${o.first} with their number (${JSON.stringify(o)})`);
           ok(!o.out.length && !o.small.length, `${at}: ${o.title} fits the screen, with buttons big enough to tap: ${o.out} ${o.small}`);
           await page.click(`#cmBg [data-out="${one}"]`);
           {

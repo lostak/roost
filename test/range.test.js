@@ -15,10 +15,10 @@ const fnSrc = name => { const i = js.indexOf('function ' + name + '('); assert.o
 // A page with just the bar in it. kept = what the browser keeps for this tab.
 const page = kept => {
   const els = {}, el = id => els[id] ||= { id, value: '', min: '', max: '', hidden: false, textContent: '', innerHTML: '', style: {}, contains: () => false, addEventListener() {} }; let renders = 0;
-  const M = new Function('$', 'document', 'sessionStorage', 'render', ["const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let DATA=null;", block,
+  const M = new Function('$', 'document', 'sessionStorage', 'redrawViews', 'GRAPH_VIEWS', ["const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; let DATA=null;", block,
     js.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0], fnSrc('isoWeek'), fnSrc('bucketInfo'), fnSrc('markQuarterStarts'), fnSrc('fullBucketRange'), fnSrc('bucketSeries'),
     'return { load: s => { DATA = { series: s }; initRange(); }, onRangeChange, pickRange, rangePicks, inRange, bucketSeries, range: () => [RANGE_PICK, RANGE_START, RANGE_END] };'].join('\n'))(
-    el, { getElementById: id => el('#' + id), activeElement: null }, { getItem: k => kept[k] || null, setItem: (k, v) => { kept[k] = v; } }, () => renders++);
+    el, { getElementById: id => id === 'rangeOpen' ? null : el('#' + id), activeElement: null }, { getItem: k => kept[k] || null, setItem: (k, v) => { kept[k] = v; } }, () => renders++, []);
   return { M, els, renders: () => renders, dates: (a, b) => { el('#rangeFrom').value = a; el('#rangeTo').value = b; M.onRangeChange(); }, picks: () => [...el('#rangePicks').innerHTML.matchAll(/data-range="(\w+)" class="(on)?" aria-pressed="(\w+)">([^<]+)/g)].map(m => m[4] + (m[2] && m[3] === 'true' ? '*' : '')).join(' ') };
 };
 const row = (date, net) => ({ date, advances: net, residual: 0, net, chargebacks: 0, bonus: 0 });
@@ -81,6 +81,12 @@ ok(/@media print\{[\s\S]{0,200}\.appbar,#nav,#navBackdrop,#aurora,#rangeBar,/.te
       // ---------- each pick against the statements' own sums ----------
       await p.evaluate(() => gotoView('residuals')); await p.waitForTimeout(100);
       const picks = await p.evaluate(() => [...document.querySelectorAll('#rangePicks button')].map(b => b.dataset.range)); eq(picks, ['all', '12m', ...years.map(y => 'y' + y), 'dates'], at + 'the demo book\'s picks');
+      // a phone says it in one line, and opens the switches on a tap
+      const line = () => p.evaluate(() => { const b = document.getElementById('rangeOpen'), t = document.getElementById('rangeBar'); return { shown: !!b.getClientRects().length, t: b.innerText.trim(), tall: Math.round(t.getBoundingClientRect().height), picks: !!document.getElementById('rangePicks').getClientRects().length, grain: !!document.getElementById('rangeGrain').getClientRects().length, open: b.getAttribute('aria-expanded') }; });
+      const l0 = await line(), step = await p.evaluate(() => GRAIN); eq([l0.shown, l0.picks, l0.grain], phone ? [true, false, false] : [false, true, true], at + 'one line on a phone, the switches on a computer');
+      if (phone) { eq([l0.t, l0.tall, l0.open], [`Graphs: all time, by ${step}`, 40, 'false'], at + 'what the graphs show, in words');
+        await p.evaluate(y => pickRange('y' + y), Y); eq((await line()).t, `Graphs: ${Y}, by ${step}`, at + 'a year by its name'); await p.evaluate(() => pickRange('12m')); eq((await line()).t, `Graphs: last 12 months, by ${step}`, at + 'and the last 12 months'); await p.evaluate(() => pickRange('all'));
+        await p.tap('#rangeOpen'); const l1 = await line(); eq([l1.picks, l1.grain, l1.open], [true, true, 'true'], at + 'a tap opens both'); }
       for (const id of picks.slice(0, -1)) {
         const b = p.locator(`#rangePicks [data-range="${id}"]`); await (phone ? b.tap() : b.click()); await p.waitForTimeout(80);
         const got = await p.evaluate(id => { const s = DATA.series, max = s.map(r => r.date).sort().pop(), from = id === '12m' ? new Date(Date.UTC(+max.slice(0, 4), +max.slice(5, 7) - 12, 1)).toISOString().slice(0, 10) : '', want = s.filter(r => id === 'all' || (id === '12m' ? r.date >= from : r.date.startsWith(id.slice(1)))).reduce((t, r) => t + r.residual, 0);
@@ -88,12 +94,29 @@ ok(/@media print\{[\s\S]{0,200}\.appbar,#nav,#navBackdrop,#aurora,#rangeBar,/.te
         ok(got.want > 0 || id === 'y' + years[years.length - 1], at + id + ' has something to show'); eq([got.drawn, got.on], [got.want, id], at + id + ': the bars add up to those statements');
       }
       const box = await p.evaluate(() => { const q = [...document.querySelectorAll('#rangePicks button')].map(b => b.getBoundingClientRect()); return { rows: new Set(q.map(r => Math.round(r.top))).size, left: Math.min(...q.map(r => r.left)), right: Math.max(...q.map(r => r.right)), h: Math.min(...q.map(r => r.height)), cut: [...document.querySelectorAll('#rangePicks button')].some(b => b.scrollWidth > b.clientWidth + 1), bar: $('#rangeBar').offsetHeight, over: document.documentElement.scrollWidth - innerWidth }; });
-      ok(box.rows === 1 && box.left >= 0 && box.right <= w && !box.cut && box.over <= 0 && box.bar < 52 && (!phone || box.h >= 34), at + 'the picks are one line: ' + JSON.stringify(box));
+      ok(box.rows === 1 && box.left >= 0 && box.right <= w && !box.cut && box.over <= 0 && box.bar < (phone ? 140 : 52) && (!phone || box.h >= 34), at + 'the picks are one line: ' + JSON.stringify(box));
+      // ---------- week, month, quarter, year: one switch for every page ----------
+      await p.evaluate(() => pickRange('all'));
+      for (const g of ['month', 'year', 'quarter']) { const b = p.locator(`#rangeGrain [data-g="${g}"]`); await (phone ? b.tap() : b.click()); await p.waitForTimeout(120);
+        const got = await p.evaluate(g => { const sums = {}; for (const r of DATA.series) { const k = g === 'year' ? r.date.slice(0, 4) : g === 'month' ? r.date.slice(0, 7) : r.date.slice(0, 4) + 'q' + Math.ceil(+r.date.slice(5, 7) / 3); sums[k] = (sums[k] || 0) + r.residual; }
+          return { want: Object.keys(sums).sort().map(k => Math.round(sums[k] * 100)).filter(Boolean), drawn: charts.resid.data.datasets[0].data.map(x => Math.round(x * 100)).filter(Boolean), on: [...document.querySelectorAll('#rangeGrain [aria-pressed="true"]')].map(b => b.dataset.g) }; }, g);
+        eq(got.drawn, got.want, `${at}by ${g}: each bar is that ${g}'s residual`); eq(got.on, [g], at + g + ' is marked'); }
+      const gr = await p.evaluate(() => { const q = [...document.querySelectorAll('#rangeGrain button')].map(b => b.getBoundingClientRect()); return { rows: new Set(q.map(r => Math.round(r.top))).size, l: Math.min(...q.map(r => r.left)), r: Math.max(...q.map(r => r.right)), h: Math.min(...q.map(r => r.height)) }; });
+      ok(gr.rows === 1 && gr.l >= 0 && gr.r <= w && (!phone || gr.h >= 34), at + 'one line too: ' + JSON.stringify(gr));
+      // ---------- one scale on a graph, and a legend only where there are names to tell apart ----------
+      const odd = await p.evaluate(async () => { const out = []; let seen = 0;
+        for (const v of [...document.querySelectorAll('section.view')].map(x => x.id.slice(5)).filter(v => v !== 'client')) { gotoView(v); await new Promise(r => setTimeout(r, 30));
+          for (const c of document.querySelectorAll(`#view-${v} canvas`)) { const ch = Chart.getChart(c); if (!ch || !ch.scales || !ch.width) continue; seen++; const value = Object.values(ch.scales).filter(s => s.axis === (ch.options.indexAxis === 'y' ? 'x' : 'y'));
+            if (value.length > 1) out.push(`${c.id}: two scales`); if (ch.options.indexAxis === 'y' && ch.data.datasets.some(d => outlierOf(ch, d.data))) out.push(`${c.id}: a big carrier marked as a mistake`); if (/^(bar|line)$/.test(ch.config.type) && ch.data.datasets.length < 2 && ch.legend && ch.legend.options.display) out.push(`${c.id}: a legend for one name`); } }
+        const two = document.querySelectorAll('.grainSeg').length; return { out, seen, two }; });
+      eq(odd.out, [], at + 'every graph has one scale'); ok(odd.seen >= 12, at + odd.seen + ' graphs looked at'); eq(odd.two, 2, at + 'the switch stands once over the graphs, and once on Goals, which has no time range');
+      await p.evaluate(() => { gotoView('compare'); }); ok(!(await p.locator('#rangeGrain').isVisible()), at + 'Comparison has a breakdown of its own'); await p.evaluate(() => gotoView('residuals')); await p.waitForTimeout(60);
+      eq(await p.evaluate(() => [[...outlierOf(charts.resid, [10, 11, 12, 10, 11, 900])], outlierOf({ options: { indexAxis: 'y' } }, [10, 11, 12, 10, 11, 900])]), [[5], null], at + 'a spike along time is marked, a big name among names is not');
       // ---------- the keys, and a refresh ----------
       await p.evaluate(id => document.querySelector(`#rangePicks [data-range="${id}"]`).focus(), 'y' + Y); await p.keyboard.press('Enter'); await p.waitForTimeout(60);
       eq(await p.evaluate(() => [RANGE_PICK, document.activeElement.dataset.range]), ['y' + Y, 'y' + Y], at + 'with the keys, and the place is kept');
       await p.reload(); await ready(); eq(await p.evaluate(() => [RANGE_PICK, RANGE_START, RANGE_END]), ['y' + Y, Y + '-01-01', Y + '-12-31'], at + 'a refresh keeps it');
-      await p.evaluate(() => gotoView('residuals')); const d = p.locator('#rangePicks [data-range="dates"]'); await (phone ? d.tap() : d.click()); await p.fill('#rangeFrom', Y + '-04-01'); await p.fill('#rangeTo', Y + '-06-30'); await p.locator('#rangeTo').blur(); await p.waitForTimeout(80);
+      await p.evaluate(() => gotoView('residuals')); if (phone && !(await line()).picks) await p.tap('#rangeOpen'); const d = p.locator('#rangePicks [data-range="dates"]'); await (phone ? d.tap() : d.click()); await p.fill('#rangeFrom', Y + '-04-01'); await p.fill('#rangeTo', Y + '-06-30'); await p.locator('#rangeTo').blur(); await p.waitForTimeout(80);
       eq(await p.evaluate(Y => [RANGE_PICK, RANGE_START, RANGE_END, Math.round(charts.resid.data.datasets[0].data.reduce((t, x) => t + x, 0) * 100) === Math.round(DATA.series.filter(r => r.date >= Y + '-04-01' && r.date <= Y + '-06-30').reduce((t, r) => t + r.residual, 0) * 100)], Y), ['dates', Y + '-04-01', Y + '-06-30', true], at + 'dates of one\'s own');
       ok(await p.evaluate(() => { const q = [...document.querySelectorAll('#rangeDates input')].map(x => x.getBoundingClientRect()); return q.every(r => r.left >= 0 && r.right <= innerWidth && r.height >= 28) && Math.abs(q[0].top - q[1].top) < 2; }), at + 'the two dates side by side');
       eq(errors, [], at + 'no error on the page'); await ctx.close();

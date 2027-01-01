@@ -52,6 +52,12 @@ const money = s => Number(String(s).replace(/[$,]/g, ''));
       eq(await kpi(), [net0 - 1500, 1500], at + 'kept: 1,500 less'); ok(await p.locator('#expWhere').isVisible() && await p.evaluate(() => !!charts.exp && charts.exp.width > 100), at + 'now the chart is there, in full size');
       await p.fill('#exp_' + keys[0], ''); await p.fill('#exp_' + keys[1], ''); await p.evaluate(() => { [...document.querySelectorAll('#expTot button')].find(x => /Save/.test(x.textContent)).click(); });
       await p.waitForFunction(() => document.getElementById('expTotSum').textContent === 'Nothing entered'); ok(!(await p.locator('#expWhere').isVisible()), at + 'and gone with the last cost');
+      // Book Value: the lines first, the sum behind it folded with its own line; on paper it is open, and folded again after
+      await open('value'); ok(await order(['valByTypeCard', 'valBreakdown']), at + 'what each line is worth, then how it is worked out'); ok(await fits('value'), at + 'nothing is cut off');
+      const bv = await p.evaluate(() => [Math.round(DATA.value.residual_annual || 0), DATA.value.book_value.mult_low, DATA.value.book_value.mult_high]);
+      eq(await p.locator('#valSaid').textContent(), `$${bv[0].toLocaleString('en-US')} of residual a year, times ${bv[1]} to ${bv[2]}`, at + 'the line gives the sum');
+      const isOpen = () => p.evaluate(() => document.getElementById('valBreakdown').open); ok(!(await isOpen()), at + 'folded');
+      await p.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); ok(await isOpen(), at + 'open on paper'); await p.evaluate(() => window.dispatchEvent(new Event('afterprint'))); ok(!(await isOpen()), at + 'and folded again');
       eq(errors, [], at + 'no error on the page'); await ctx.close();
     }
   } finally { await browser.close(); }

@@ -195,6 +195,13 @@ for (const [what, files, re] of [['code', ['app.js', 'index.html'], /\/\/ ==== t
   actual.sources['grow in dollars CSS'] = sha(css).slice(0, 32);
 }
 
+// How the graphs behave: one switch, one scale, quick to settle (test/range.test.js): the page block, the same in both.
+{
+  const js = ['app.js', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n')).map(t => (t.match(/\/\/ ================= GRAPH MANNERS =================[\s\S]*?\/\/ ================= GRAPH MANNERS end =================/) || [])[0]).find(Boolean);
+  if (!js) throw new Error('parity: the graph manners block is missing');
+  actual.sources['graph manners script'] = sha(js).slice(0, 32);
+}
+
 // A goal in one tap and what it takes (test/goalhelp.test.js): the page block and its styles, the same in both.
 {
   const files = ['app.js', 'app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));

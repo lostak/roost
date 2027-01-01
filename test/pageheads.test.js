@@ -71,19 +71,32 @@ for (const [v, t] of Object.entries(LINES)) { ok(t.length <= 90 && /[a-z]\.$/.te
         ok(a.said.length <= 110 && /[.!?]$/.test(a.said), at + `${v} opens on one sentence: ${a.said}`); if (LINES[v]) eq(a.said, LINES[v], at + v + ': its own line');
         if (a.first > 420) late.push(v + ' ' + Math.round(a.first));
         await page.evaluate(x => document.querySelector(`#view-${x} > .pi .pi-more`).click(), v); const c = await head();
-        eq([c.btn, c.exp], ['Less', 'true'], at + v + ' says it is open'); if (!/\d{4}/.test(whole[v])) eq(c.said, whole[v], at + v + ': the whole text, word for word');
+        eq([c.btn, c.exp], ['Less', 'true'], at + v + ' says it is open'); if (!/\d{4}/.test(whole[v])) eq(c.said, v === 'reviews' ? await page.evaluate(() => document.getElementById('rvLede').dataset.said.slice(DATA.reviews.season.lede.length)) : whole[v], at + v + ': the whole text, word for word');
         await page.evaluate(x => document.querySelector(`#view-${x} > .pi .pi-more`).click(), v); eq((await head()).said, a.said, at + v + ' folds again');
       }
-      // a page's own actions: on one row from 390 px, Print and CSV as signs where there are three or more, and always with a name
+      // a page's own actions: on one row from 390 px, Print and CSV as signs, and always with a name
       if (w < 641) for (const v of ['ready', 't65', 'prospects', 'touch', 'reviews', 'newclients', 'scorecard', 'referrals']) { await page.evaluate(x => gotoView(x), v); await page.waitForTimeout(40);
         const acts = await page.evaluate(x => [...document.querySelectorAll(`#view-${x} .mon-acts>.btn`)].filter(b => b.offsetWidth).map(b => { const r = b.getBoundingClientRect(); return { t: Math.round(r.top), w: r.width, r: r.right, word: b.innerText.replace(/[^\w ]/g, '').trim(), name: b.getAttribute('aria-label') || b.innerText.trim() }; }), v);
         ok(acts.length && acts.every(b => b.w >= 40 && b.r <= w && /[A-Za-z]{3}/.test(b.name)), at + v + ': its buttons fit and each has a name ' + JSON.stringify(acts));
-        const short = acts.filter(b => b.name === 'CSV' || b.name === 'Print / PDF'); ok(short.length && (w !== 640 ? short.every(b => !b.word === acts.length > 2) : true), at + v + ': Print and CSV give way only where there are more');
+        const short = acts.filter(b => b.name === 'CSV' || b.name === 'Print / PDF'); ok(short.length && (w !== 640 ? short.every(b => !b.word) : true), at + v + ': Print and CSV are signs on a phone');
         if (w === 390) eq(new Set(acts.map(b => b.t)).size, 1, at + v + ': on one row'); }
       // what is under the pointer stands still: a button or card that lifts when pointed at flickers at its own edge
       if (w > 640) { await page.evaluate(() => { gotoView('expenses'); scrollTo(0, 0); }); await page.waitForTimeout(80);
         for (const q of ['#coBox [data-bk="file"]', '#expKpis .kpi', '#coBox', '.nav a:not(.active)']) { const b = await page.locator(q).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height - 0.5); await page.waitForTimeout(350);
           eq(await page.evaluate(async x => { const e = document.querySelector(x), s = new Set(); for (let i = 0; i < 6; i++) { await new Promise(r => requestAnimationFrame(r)); const r = e.getBoundingClientRect(); s.add([r.x, r.y].map(v => Math.round(v * 10) / 10).join()); } return [...s]; }, q), [[b.x, b.y].map(v => Math.round(v * 10) / 10).join()], at + q + ' stands still under the pointer'); } }
+      // a client is called the same on every page: "Tester, Jack", never the capitals of a statement
+      // a phone's first screen: a page's controls stand in one row each, and a note changes with the day without losing its "More"
+      if (w === 390) { const rows = await page.evaluate(async () => { const tops = (v, sel) => { gotoView(v); return new Set([...document.querySelectorAll('#view-' + v + ' ' + sel)].filter(e => e.getClientRects().length).map(e => Math.round((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 8))).size; };
+          return { agenda: tops('agenda', '.mon-acts>.btn'), calls: tops('followups', '.fu-chip'), tools: tops('followups', '.fu-tools>*'), touch: tops('touch', '#tcShow button'), slides: (() => { gotoView('followups'); const f = document.getElementById('fuFilters'); return f.scrollWidth > f.clientWidth; })() }; });
+        eq(rows, { agenda: 1, calls: 1, tools: 1, touch: 1, slides: true }, at + 'one row of controls each');
+        const rv = () => page.evaluate(() => { gotoView('reviews'); renderReviews(); const l = document.getElementById('rvLede'); return [l.innerText.replace(/\s*More$/, ''), DATA.reviews.season.lede, l.querySelectorAll('.pi-more').length, l.getBoundingClientRect().height < 70]; });
+        for (let k = 0; k < 2; k++) { const [said, want, more, low] = await rv(); ok(said === want && more === 1 && low, at + `the season's line, and one More (${said})`); }
+        await page.click('#rvLede .pi-more'); ok(/due a review once a season/.test(await page.locator('#rvLede').innerText()), at + 'More opens the rest'); }
+      if (w === 1366 || w === 390) { const loud = await page.evaluate(async () => { const out = {}, seen = v => { const m = document.querySelector('.view.active').innerText.match(/\b[A-Z][A-Z'-]+, [A-Z][A-Z'-]+\b/g); if (m) out[v] = m.slice(0, 2); };
+          for (const v of [...document.querySelectorAll('section.view')].map(x => x.id.slice(5)).filter(v => v !== 'client')) { gotoView(v); await new Promise(r => setTimeout(r, 20)); seen(v); }
+          openClient(DATA.clients.list[0].client); await new Promise(r => setTimeout(r, 300)); if (!document.getElementById('cliDetailName').getClientRects().length) out.client = 'not opened'; seen('client'); return out; });
+        eq(loud, {}, at + 'names as people write them');
+        eq(await page.evaluate(() => ["O'BRIEN, PAT", 'MCDONALD, ANN', "D'ANGELO, VI", 'SMITH-JONES, AL', 'ACME LLC', "WOMEN'S PLAN"].map(x => titleize(x).replace(/&#39;/g, "'"))), ["O'Brien, Pat", 'McDonald, Ann', "D'Angelo, Vi", 'Smith-Jones, Al', 'Acme LLC', "Women's Plan"], at + 'with the capitals names have'); }
       if (w === 390) eq(late, [], at + 'the figures start in the upper half of the first screen');
       eq(errors, [], at + 'no error on the page'); await ctx.close();
     }

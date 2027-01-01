@@ -794,8 +794,8 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .t6-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 /* Income planner (plan.js): what the months ahead pay for the policies you plan to write */
-.pl-est{display:flex;gap:10px;align-items:flex-start;background:var(--gold-container);color:var(--on-gold-container);padding:11px 16px;border-radius:14px;font-size:13px;line-height:1.5;margin:0 0 16px}
-.pl-est b{white-space:nowrap}
+.pl-est{margin:-6px 0 16px;color:var(--on-surface-var);font-size:13px;line-height:1.5;max-width:82ch}
+.pl-est b{margin-right:5px}
 .pl-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start;margin-bottom:18px}
 .pl-grid>.card{margin:0}
 #plFormCard h3,#plChartCard h3{margin:0}
@@ -1346,6 +1346,7 @@ body.ys-on{overflow:hidden}
 .cm-when .wide{grid-column:1/-1}
 .cm-when select{width:100%;min-height:48px;padding:8px 12px;border-radius:14px;border:1.5px solid var(--outline-var);background:var(--surface-2,transparent);color:inherit;font:inherit;font-size:16px}
 /* a client's page, top: what to do in one row of buttons, then how things stand side by side (they were six rows of one button) */
+#cliDetailName{margin:8px 0 14px;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em;text-transform:none;color:var(--on-surface);overflow-wrap:anywhere}
 .cli-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
 .cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
 .cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
@@ -2384,6 +2385,12 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .gs-pick small,.gs-pick span{display:block;font-size:13px;line-height:1.45;color:var(--on-surface-var)}
 .gs-pick b{display:block;margin:2px 0 3px;font-family:'Space Grotesk','Inter',sans-serif;font-size:24px;font-weight:600;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
 @media (max-width:640px){ .gs-row{grid-template-columns:1fr;gap:8px} .gs-pick{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:0 10px;padding:12px 14px} .gs-pick b{grid-row:1;margin:0;font-size:21px} .gs-pick small{grid-row:1;grid-column:2} .gs-pick span{grid-column:1/-1} }
+.pa-sum>b{display:block;margin:6px 0 10px;font-family:'Space Grotesk','Inter',sans-serif;font-size:30px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.pa-sum svg{display:block;width:100%;height:14px;margin-bottom:12px;border-radius:7px}
+.pa-sum rect.pa-book{fill:var(--gold)} .pa-sum rect.pa-new{fill:var(--primary)}
+.pa-sum p{display:flex;gap:8px;align-items:baseline;margin:0 0 6px;font-size:14px} .pa-sum p b{font-variant-numeric:tabular-nums}
+.pa-sum i{flex:0 0 10px;height:10px;border-radius:3px} .pa-sum i.pa-book{background:var(--gold)} .pa-sum i.pa-new{background:var(--primary)}
+.pa-sum a{display:inline-block;margin-top:6px;font-size:14px}
 /* ==== goal help: end ==== */
 /* ==== grow in dollars: begin ==== the same in Roost and HiStak */
 .gp{list-style:none;margin:0;padding:0}
@@ -2411,13 +2418,20 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .rangebar{align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
 .rangebar .rb-lbl{font-weight:600}
 .rangebar .seg button{padding:7px 14px;font-variant-numeric:tabular-nums}
+.rangebar .rb-by{margin-left:4px}
+.rb-open{display:none} .rb-open .rb-by{margin:0}
+body:has(#view-compare.active) :is(.rb-by,#rangeGrain){display:none}   /* it has a breakdown of its own */
 .rb-dates{display:inline-flex;align-items:center;gap:6px}
 .rb-dates[hidden]{display:none}
 .rb-dates .sel{padding:5px 8px;font-size:13px}
 .rb-dates:not([hidden])+.rb-cur{display:none}
 @media(max-width:640px){
-  .rangebar{margin:0 0 14px}
+  .rangebar{margin:-6px 0 6px} .rangebar.open{margin-bottom:14px}
   .rangebar .rb-lbl,.rangebar .rb-cur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  /* a phone: what the graphs show in one line; the switches open under it */
+  .rb-open{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px 0 0;border:0;background:none;color:var(--primary);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .rb-open::after{content:'';width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s} .rangebar.open .rb-open::after{margin-top:4px;transform:rotate(225deg)}
+  .rangebar:not(.open)>:is(.seg,.rb-dates){display:none!important}
   .rangebar .seg{display:flex;flex:1 1 100%}
   .rangebar .seg button{flex:1 1 auto;padding:9px 4px;white-space:nowrap}
   .rb-dates{flex:1 1 100%}
@@ -2517,6 +2531,8 @@ body:has(#view-bonuses.active #bonusCharts:is([hidden],[style*="none"])) #rangeB
 .tablecard table:has(.emptyrow) thead{display:none}
 .emptyrow .btn{margin-left:8px;padding:5px 13px}
 @media (max-width:600px){.tabletools .searchbox{flex:1;min-width:0;width:auto}}
+.cmp-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px} .cmp-row>.btn{padding:5px 14px;font-size:13px}
+@media (max-width:640px){ .cmp-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:0 2px 2px} .cmp-row::-webkit-scrollbar{display:none} .cmp-row>*{flex:0 0 auto} .cmp-row .pickchips{flex-wrap:nowrap} .cmp-row>.btn,.cmp-row .pickchips button{min-height:36px} }
 .pickchips{display:flex;flex-wrap:wrap;gap:8px}
 .pickchips button{font-family:inherit;font-size:13px;padding:5px 12px;border-radius:16px;cursor:pointer;
   border:1px solid var(--outline-var);background:var(--surface);color:var(--on-surface-var);transition:all .12s}
@@ -3389,12 +3405,17 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .pi-more:hover{text-decoration:underline}
 .pi [hidden]{display:none}
 @media print{.pi-more{display:none}}
-.mon-head+.pi.pi.pi{margin-top:6px}
+.mon-head+.pi.pi.pi,.mon-print-head+.pi.pi.pi{margin-top:8px}
+.w-slim{display:none}
 @media (max-width:640px){
-  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])) .act-w{display:none}
+  .mon-acts .act-w,.w-wide,.fu-tools .act-w{display:none}
+  .w-slim{display:inline}
+  .fu-tools{flex:1 0 100%;flex-wrap:nowrap;gap:8px 12px} .fu-tools>.fu-csv{min-width:42px;margin-left:auto;padding:7px 10px;justify-content:center;gap:0}
+  /* the kinds of call in one row that slides, as on the Agenda */
+  .fu-filters{flex:1 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-2px;padding:0 2px 2px} .fu-filters::-webkit-scrollbar{display:none} .fu-chip{flex:0 0 auto;white-space:nowrap}
   .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])){flex:1 0 100%;gap:6px}   /* a page's own actions at the left, print and CSV at the right */
   .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn{padding:7px 10px}
-  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:has(.act-w){min-width:42px;justify-content:center;gap:0}
+  .mon-acts>.btn:has(.act-w){padding:7px 10px;min-width:42px;justify-content:center;gap:0}
   .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:not(:has(.act-w))+.btn:has(.act-w){margin-left:auto}
 }
 /* A form under its answer: folded to one line that says what is in it. */
@@ -3405,7 +3426,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .fold>summary h3{margin:0}
 .fold-said{flex:1 1 200px;min-width:0;color:var(--on-surface-var);font-size:13px;line-height:1.45}
 .fold-go{color:var(--primary);font-size:13px;font-weight:600}
-.fold-go::before{content:"Change"} .fold[open] .fold-go::before{content:"Close"}
+.fold-go::before{content:"Change"} .fold-go.see::before{content:"Show"} .fold[open] .fold-go::before{content:"Close"}
 .fold[open]>summary{margin-bottom:16px} .fold[open] .fold-said{visibility:hidden}
 /* top bar and page heads: end ==== */
 /* Between a phone and a desktop (a phone on its side, a tablet, a narrow window): the buttons with words lose them, or the
@@ -3907,9 +3928,12 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
     <div id="loading" class="loading"><div class="spinner"></div>Parsing statements&hellip;</div>
     <div class="co-strip" id="coDrive" role="status" hidden></div>
     <div class="rangebar" id="rangeBar" style="display:none" role="group" aria-label="Time range for the graphs">
+      <button type="button" class="rb-open" id="rangeOpen" aria-expanded="false" aria-controls="rangePicks rangeGrain"></button>
       <span class="rb-lbl">Graphs show</span>
       <div class="seg" id="rangePicks"></div>
       <span class="rb-dates" id="rangeDates" hidden><input type="date" id="rangeFrom" class="sel" aria-label="From"> &ndash; <input type="date" id="rangeTo" class="sel" aria-label="To"></span>
+      <span class="rb-lbl rb-by">by</span>
+      <div class="seg grainSeg" id="rangeGrain" role="group" aria-label="One step on the graphs is a"><button type="button" data-g="week">Week</button><button type="button" data-g="month">Month</button><button type="button" data-g="quarter">Quarter</button><button type="button" data-g="year">Year</button></div>
       <span class="rb-cur" id="rangeLabel"></span>
     </div>
     <div class="qbanner" id="settingsBanner" style="display:none" role="status"></div>
@@ -4136,18 +4160,12 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card">
           <div class="controls" style="margin-bottom:10px">
             <h3 style="margin:0;flex:1 1 100%">Income over time</h3>
-            <span class="lbl-inline">Timeframe</span>
-            <div class="seg grainSeg">
-              <button data-g="week">Week</button>
-              <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-              <button data-g="year">Year</button>
-            </div>
-            <span class="lbl-inline" style="margin-left:6px">Type</span>
+            <span class="lbl-inline">Type</span>
             <div class="seg" id="overviewType">
               <button data-t="bar" class="on">Bar</button><button data-t="line">Line</button><button data-t="area">Area</button>
             </div>
           </div>
-          <p class="hint">New business and residual per period (bars). Net paid is a year-to-date running total on the right axis that resets each January. Vertical gridlines mark quarter boundaries.</p>
+          <p class="hint">What came in from new business and from residual, and the net you were paid after chargebacks. Running totals: <a href="#/cumulative">Cumulative</a>.</p>
           <div class="chart-wrap"><canvas id="overviewChart"></canvas></div>
         </div>
         <div class="card" id="healthCard" style="margin-bottom:24px">
@@ -4162,7 +4180,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         </div>
         <div class="card chart-card">
           <h3>Lifetime income</h3>
-          <p class="hint">Every dollar you've been paid, accumulating across your whole history &mdash; a running total of net that never resets. Follows the timeframe above.</p>
+          <p class="hint">Every dollar you've been paid, accumulating across your whole history &mdash; a running total of net that never resets.</p>
           <div class="chart-wrap"><canvas id="lifetimeChart"></canvas></div>
         </div>
         <div class="card chart-card tablecard">
@@ -4177,20 +4195,14 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="banner">New business = up-front commissions on new applications &amp; annuities. Residual (recurring) income is excluded here — see the Residual Income tab.</div>
         <p class="note reclassNote"></p>
         <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-          <span class="lbl-inline" style="margin-left:6px">Type</span>
+          <span class="lbl-inline">Type</span>
           <div class="seg" id="nbType">
             <button data-t="bar" class="on">Bar</button><button data-t="line">Line</button><button data-t="area">Area</button>
           </div>
         </div>
         <div class="card chart-card">
           <h3>New business over time</h3>
-          <p class="hint">Advances &amp; initial commissions per period. Quarter boundaries gridlined.</p>
+          <p class="hint">Advances and first commissions, period by period.</p>
           <div class="chart-wrap"><canvas id="nbChart"></canvas></div>
         </div>
         <div class="card chart-card">
@@ -4210,17 +4222,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="banner">Residual income = recurring renewal commissions that keep paying after the initial sale. Stay on plan into a new year and the residual continues; switch plans and it stops (but a new initial is earned).</div>
         <p class="note reclassNote"></p>
         <div class="kpis" id="residKpis"></div>
-        <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-        </div>
         <div class="card chart-card">
           <h3>Residual income over time</h3>
-          <p class="hint">Recurring residual per period (bars) with a cumulative running total (line). Quarter boundaries gridlined.</p>
+          <p class="hint">The residual each period paid. Its running total, year against year: <a href="#/cumulative">Cumulative</a>.</p>
           <div class="chart-wrap"><canvas id="residChart"></canvas></div>
         </div>
         <div class="card chart-card">
@@ -4275,7 +4279,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
 
       <!-- CUMULATIVE -->
       <section class="view" id="view-cumulative">
-        <h2 class="section">Cumulative income &mdash; year overlay</h2>
+        <h2 class="section">Cumulative income</h2>
         <div class="controls">
           <span class="lbl-inline">Metric:</span>
           <div class="seg" id="cumMetric">
@@ -4294,35 +4298,24 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <!-- CARRIERS -->
       <section class="view" id="view-carriers">
         <h2 class="section">By carrier</h2>
-        <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-        </div>
-        <div class="card" style="margin-bottom:20px">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-            <span class="lbl-inline">Compare carriers</span>
-            <button id="carrierAll" class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="carrierFilter.clear();renderCarriers()">All</button>
-            <span class="hint">pick a few to compare; none selected shows all</span>
-          </div>
+        <div class="cmp-row" role="group" aria-label="Carriers to compare" title="Pick a few to compare them">
+          <span class="lbl-inline">Compare</span>
+          <button id="carrierAll" class="btn ghost" onclick="carrierFilter.clear();renderCarriers()">All</button>
           <div id="carrierPick" class="pickchips"></div>
         </div>
         <div class="card chart-card">
           <h3>Total income by carrier</h3>
-          <p class="hint">New business and residual together. Year shows a bar for each carrier; Week, Month and Quarter show them stacked over time.</p>
+          <p class="hint">New business and residual together.</p>
           <div class="chart-wrap"><canvas id="incomeCarrierChart"></canvas></div>
         </div>
         <div class="card chart-card">
           <h3>New business by carrier</h3>
-          <p class="hint">First-year commission only. Year shows a bar for each carrier; Week, Month and Quarter show them stacked over time.</p>
+          <p class="hint">First-year commission only.</p>
           <div class="chart-wrap"><canvas id="newbizCarrierChart"></canvas></div>
         </div>
         <div class="card chart-card">
           <h3>Residual income by carrier</h3>
-          <p class="hint">Residual only. Year shows a bar for each carrier; Week, Month and Quarter show them stacked over time.</p>
+          <p class="hint">Residual only.</p>
           <div class="chart-wrap"><canvas id="carrierChart"></canvas></div>
         </div>
         <div class="card chart-card tablecard">
@@ -4354,17 +4347,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <button class="btn ghost" id="dlResetBtn" style="margin-left:auto">Reset to automatic</button></div>
           <p class="hint" id="dlEditMsg" style="margin:6px 0 0"></p>
         </div>
-        <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-        </div>
         <div class="card chart-card">
           <h3>Downline override income over time</h3>
-          <p class="hint">Override income earned from your downline roster's production per period. Quarter boundaries gridlined.</p>
+          <p class="hint">What your downline's production paid you, period by period.</p>
           <div class="chart-wrap"><canvas id="dlTimeChart"></canvas></div>
         </div>
         <div class="grid2">
@@ -4399,12 +4384,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-products">
         <h2 class="section">Profit by line of business</h2>
         <div class="banner">Your production grouped into product families &mdash; they behave very differently: annuities and final expense pay big up front with little or no trail, Med Supp and Medicare Advantage build a recurring book, and each carries its own chargeback risk. This is where you see which lines actually make you money.</div>
-        <div class="card" style="margin-bottom:20px">
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-            <span class="lbl-inline">Compare product lines</span>
-            <button id="prodAll" class="btn ghost" style="padding:4px 12px;font-size:13px" onclick="productFilter.clear();renderProducts()">All</button>
-            <span class="hint">pick a few to compare; none selected shows all</span>
-          </div>
+        <div class="cmp-row" role="group" aria-label="Product lines to compare" title="Pick a few to compare them">
+          <span class="lbl-inline">Compare</span>
+          <button id="prodAll" class="btn ghost" onclick="productFilter.clear();renderProducts()">All</button>
           <div id="prodPick" class="pickchips"></div>
         </div>
         <div class="kpis" id="prodKpis"></div>
@@ -4416,19 +4398,12 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
           <div class="card chart-card">
             <h3>New business vs. residual</h3>
-            <p class="hint">How front-loaded each line is. Tall new-business bars with short residual = you keep re-earning it; tall residual = it compounds.</p>
+            <p class="hint">How front-loaded each line is. Long new-business bars with short residual = you keep re-earning it; long residual = it compounds.</p>
             <div class="chart-wrap"><canvas id="prodMixChart"></canvas></div>
           </div>
         </div>
         <div class="card chart-card">
           <h3>Product mix over time</h3>
-          <div class="controls"><span class="lbl-inline">Timeframe:</span>
-            <div class="seg grainSeg">
-              <button data-g="week">Week</button>
-              <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-              <button data-g="year">Year</button>
-            </div>
-          </div>
           <p class="hint">Income (new business + residual) by family per period, stacked.</p>
           <div class="chart-wrap"><canvas id="prodTimeChart"></canvas></div>
         </div>
@@ -4451,13 +4426,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
           <div class="card chart-card">
             <h3>Over time</h3>
-            <div class="controls"><span class="lbl-inline">Timeframe:</span>
-              <div class="seg grainSeg">
-                <button data-g="week">Week</button>
-                <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-                <button data-g="year">Year</button>
-              </div>
-            </div>
             <p class="hint">Bonus / override income per period &mdash; trips and production bonuses often cluster near year-end.</p>
             <div class="chart-wrap"><canvas id="bonusTimeChart"></canvas></div>
           </div>
@@ -4481,13 +4449,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
           <div class="card chart-card">
             <h3>Over time</h3>
-            <div class="controls"><span class="lbl-inline">Timeframe:</span>
-              <div class="seg grainSeg">
-                <button data-g="week">Week</button>
-                <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-                <button data-g="year">Year</button>
-              </div>
-            </div>
             <p class="hint">Chargebacks per period. Spikes often trail a burst of new business by a few months.</p>
             <div class="chart-wrap"><canvas id="cbTimeChart"></canvas></div>
           </div>
@@ -4506,14 +4467,14 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
 
       <!-- FOLLOW-UPS -->
       <section class="view" id="view-followups">
-        <h2 class="section">Follow-ups &mdash; who to call</h2>
+        <h2 class="section">Follow-ups</h2>
         <div class="banner">Your call list, built from your statements: new Medicare Advantage still inside the 90-day disenrollment window, fresh chargebacks with no rewrite, residual that just stopped (unless the client moved to a new plan: those are listed under the calls), annual review calls whose day has come (from <a href="#/reviews" onclick="gotoView('reviews');return false">Annual reviews</a>), next steps with your prospects (from <a href="#/prospects" onclick="gotoView('prospects');return false">Prospects</a>), and clients with an easy cross-sell. Mark a call <b>Done</b> or <b>Snooze</b> it; the list remembers, and it refreshes with every statement you add.</div>
         <div class="kpis fu-kpis" id="fuKpis"></div>
         <div class="fu-bar">
           <div class="fu-filters" id="fuFilters" role="group" aria-label="Filter follow-ups"></div>
           <div class="fu-tools">
             <button class="btn cm-start" id="cmStartBtn" data-cm="start" hidden title="Call mode: one client at a time, with a big Call button and one tap for how it went"><span aria-hidden="true">&#9742;&#65038;</span> Call mode <span class="cm-n">0</span></button>
-            <label class="fu-showdone"><input type="checkbox" id="fuShowDone" onchange="fuToggleDone()"> Show done &amp; snoozed</label>
+            <label class="fu-showdone"><input type="checkbox" id="fuShowDone" onchange="fuToggleDone()"> <span class="w-wide">Show done &amp; snoozed</span><span class="w-slim">Done &amp; snoozed</span></label>
             <button class="btn ghost fu-csv" id="fuCsvBtn" onclick="exportFollowupsCsv()" title="Download this list (as filtered) as a spreadsheet you can sort, print or hand to an assistant"><span aria-hidden="true">&#8681;</span> CSV</button>
           </div>
         </div>
@@ -4524,18 +4485,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
 
       <!-- REVIEW -->
       <section class="view" id="view-review">
-        <h2 class="section">Review &mdash; data to check</h2>
+        <h2 class="section">Review</h2>
         <div class="banner">Roost flags statements that may not have parsed cleanly and pay periods that look missing, so a wrong or absent figure doesn't quietly skew your dashboard. Nothing here changes your numbers &mdash; it's a checklist. Re-upload a flagged statement, or drop a missing one in and hit Refresh.</div>
         <div class="kpis" id="reviewKpis"></div>
-        <div class="card chart-card tablecard" style="margin-bottom:24px">
-          <h3>Organize files</h3>
-          <p class="hint">Statements are filed as <code>&lt;year&gt;/M-D-YY - Agent Name.pdf</code> from the date and holder inside each PDF, so every file shows whose book it is (and the personal vs. LLC statement of a pair stay distinct). This renames and re-files anything named wrong or dropped in by hand &mdash; including adding the agent name to files that don't have it yet. True duplicates are removed; nothing else is deleted. Preview first, then apply.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-            <button class="btn tonal" style="padding:7px 14px" onclick="organizePreview()"><span>&#128269;&#65038;</span> Preview changes</button>
-            <button class="btn" id="organizeApplyBtn" style="padding:7px 14px;display:none" onclick="organizeApply()"><span>&#10003;</span> Apply</button>
-          </div>
-          <div id="organizeResult"></div>
-        </div>
         <div class="card chart-card tablecard" id="reviewGapsCard" style="margin-bottom:24px">
           <h3>Possible missing statements</h3>
           <div id="reviewGaps"></div>
@@ -4553,6 +4505,15 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <p class="hint">Every statement on file. Added one by mistake, or the same one twice? Take it out and no figure counts it. The PDF stays where it is, and you can put it back any time.</p>
           <div id="saList"></div>
         </div>
+        <div class="card chart-card tablecard" style="margin-bottom:24px">
+          <h3>Organize files</h3>
+          <p class="hint">Statements are filed as <code>&lt;year&gt;/M-D-YY - Agent Name.pdf</code> from the date and holder inside each PDF, so every file shows whose book it is (and the personal vs. LLC statement of a pair stay distinct). This renames and re-files anything named wrong or dropped in by hand &mdash; including adding the agent name to files that don't have it yet. True duplicates are removed; nothing else is deleted. Preview first, then apply.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+            <button class="btn tonal" style="padding:7px 14px" onclick="organizePreview()"><span>&#128269;&#65038;</span> Preview changes</button>
+            <button class="btn" id="organizeApplyBtn" style="padding:7px 14px;display:none" onclick="organizeApply()"><span>&#10003;</span> Apply</button>
+          </div>
+          <div id="organizeResult"></div>
+        </div>
         <div class="card chart-card tablecard" id="bbCard" style="margin-bottom:24px">
           <h3>Keep a copy, or bring one back</h3>
           <p class="hint">One ZIP holds your statements, your photos of receipts, everything you typed in, and a workbook for each client. Keep it somewhere safe: it has client names in it. On a new computer, or if something goes wrong, bring it back here.</p>
@@ -4569,14 +4530,15 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-insights">
         <h2 class="section">AI Insights</h2>
         <div class="banner">Your book, read back to you in plain English. Anomalies are flagged automatically (no AI needed); your questions are answered from your own statements, on this device. The written summary, and a question the page can't work out, use AI if you turn it on. Optional and local by default &mdash; nothing is sent anywhere unless you set an API key and ask.</div>
-        <div class="card" id="aiSetup" style="margin-bottom:24px;border-left:4px solid var(--primary);display:none">
-          <h3 style="margin-top:0">&#128273;&#65038; Turn on AI summaries &amp; chat</h3>
-          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's kept only in Roost's own settings on your computer and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600">console.anthropic.com</a>.</p>
+        <div class="card" style="margin-bottom:24px">
+          <h3 style="margin-top:0">Ask your book anything</h3>
+          <p class="hint">Answered from your own statements, on this device. Tap one to try it.</p>
+          <div class="ask-chips" id="askTry" style="margin:0 0 14px"></div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
-            <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
+            <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
+            <button class="btn" onclick="aiAsk()">Ask</button>
           </div>
-          <p class="hint" id="aiKeyMsg" style="margin:10px 2px 0"></p>
+          <div id="aiChat" style="margin-top:16px"></div>
         </div>
         <div class="card chart-card tablecard" style="margin-bottom:24px">
           <h3>Flagged automatically</h3>
@@ -4587,21 +4549,20 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <button class="btn" id="aiSumBtn" onclick="aiSummarize()">&#10038; Summarize my book</button></div>
           <div id="aiSummary" style="margin-top:14px"></div>
         </div>
-        <div class="card">
-          <h3 style="margin-top:0">Ask your book anything</h3>
-          <p class="hint">Answered from your own statements, on this device. Tap one to try it.</p>
-          <div class="ask-chips" id="askTry" style="margin:0 0 14px"></div>
+        <div class="card" id="aiSetup" style="margin-bottom:24px;border-left:4px solid var(--primary);display:none">
+          <h3 style="margin-top:0">&#128273;&#65038; Turn on AI summaries &amp; chat</h3>
+          <p class="hint" style="margin:0 0 12px">Paste an Anthropic API key to enable the AI parts. It's kept only in Roost's own settings on your computer and used only when you click Summarize, or ask something the page can't work out itself. Everything else here works without it. Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" style="color:var(--accent-ink);font-weight:600">console.anthropic.com</a>.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <input id="aiAskInput" class="numbox" aria-label="Ask a question about your book" style="flex:1;min-width:220px" placeholder="Ask about your book&hellip;" onkeydown="if(event.key==='Enter')aiAsk()">
-            <button class="btn" onclick="aiAsk()">Ask</button>
+            <input id="aiKeyInput" data-enter="#aiKeySave" class="numbox" type="password" style="flex:1;min-width:260px" placeholder="sk-ant-..." autocomplete="off">
+            <button class="btn" id="aiKeySave" onclick="saveAiKey()">Save &amp; enable</button>
           </div>
-          <div id="aiChat" style="margin-top:16px"></div>
+          <p class="hint" id="aiKeyMsg" style="margin:10px 2px 0"></p>
         </div>
       </section>
 
       <!-- GROW -->
       <section class="view" id="view-grow">
-        <h2 class="section">Grow &mdash; your biggest opportunities</h2>
+        <h2 class="section">Grow</h2>
         <div class="banner">What is worth doing next, in dollars from your own book, biggest first. Money a carrier owes you counts whole. Money to keep counts at the rate your own policies stop or are taken back. A new sale counts what one usually pays you in its first year, times the yeses you expect: choose how many below. Each one opens the page or makes the call list to work it.</div>
         <div class="kpis" id="growKpis"></div>
         <div class="card chart-card">
@@ -4613,19 +4574,19 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
 
       <!-- FORECAST -->
       <section class="view" id="view-forecast">
-        <h2 class="section">Forecast &mdash; where your book is heading</h2>
+        <h2 class="section">Forecast</h2>
         <div class="banner">Forward-looking estimates built from your own history: how well your policies are sticking, how much of your recent business is likely to be clawed back, and where this year's income is trending. These are projections, not guarantees &mdash; use them to decide where to put your next retention call.</div>
         <div class="kpis" id="fcKpis"></div>
         <div class="grid2">
-          <div class="card chart-card tablecard">
-            <h3>How your policies stick</h3>
-            <p class="hint">Of the policies at each age, the share still paying residual. A healthy book holds its value as it ages.</p>
-            <div id="fcCurve"></div>
-          </div>
           <div class="card chart-card">
             <h3 id="fcBandHead">This year's income range</h3>
             <p class="hint" id="fcBandHint">Your projected net for the year. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.</p>
             <div id="fcBand" style="padding:10px 4px 4px"></div>
+          </div>
+          <div class="card chart-card tablecard">
+            <h3>How your policies stick</h3>
+            <p class="hint">Of the policies at each age, the share still paying residual. A healthy book holds its value as it ages.</p>
+            <div id="fcCurve"></div>
           </div>
         </div>
         <div class="card chart-card tablecard" style="margin-bottom:24px">
@@ -4793,15 +4754,15 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <h2 class="section">Book value &amp; forward cash flow</h2>
         <div class="banner">What you're building. Your in-force residual is an asset &mdash; agencies buy and sell books at a multiple of annual renewals. The cash-flow calendar shows the recurring residual you can expect over the next 12 months if the book holds, including the step-up in January when this year's new Medicare Advantage members begin paying.</div>
         <div class="kpis" id="valKpis"></div>
-        <div class="card" id="valBreakdown" style="margin-bottom:24px">
-          <h3 style="margin-top:0">How your book value is calculated</h3>
-          <div id="valBreakdownBody"></div>
-        </div>
         <div class="card chart-card tablecard" id="valByTypeCard" style="margin-bottom:24px">
           <h3 style="margin-top:0">Value by line of business</h3>
           <p class="hint">Each line of business sells at a different multiple of its annual residual &mdash; sticky Med&nbsp;Supp and Medicare Advantage renewals are worth more than thin annuity trails. Your estimate is the sum of these, not a single blanket multiple.</p>
           <div id="valByType"></div>
         </div>
+        <details class="card fold" id="valBreakdown">
+          <summary><h3>How your book value is calculated</h3><span class="fold-said" id="valSaid"></span><span class="fold-go see" aria-hidden="true"></span></summary>
+          <div id="valBreakdownBody"></div>
+        </details>
         <div class="card" id="valWhatif" style="margin-bottom:24px">
           <h3 style="margin-top:0">What-if &mdash; your book value at different figures</h3>
           <p class="hint">Drag any lever to see where your book value lands. Nothing here is saved &mdash; it's a sandbox for "what would it take?"</p>
@@ -4839,7 +4800,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <!-- PROJECTIONS -->
       <section class="view" id="view-projections">
         <h2 class="section">Projections &amp; insights</h2>
-        <div class="caveat"><b>Estimates, not guarantees.</b> These forward numbers compound your current book using the assumptions below — retained members renew as residual, new applications convert into next year's residual, and switches drop the old residual but earn a new initial. Starting points come from your own history; drag the sliders to test scenarios. Not financial advice.</div>
+        <div class="banner"><b>Estimates, not guarantees.</b> These forward numbers compound your current book using the assumptions below — retained members renew as residual, new applications convert into next year's residual, and switches drop the old residual but earn a new initial. Starting points come from your own history; drag the sliders to test scenarios. Not financial advice.</div>
         <div class="caveat" id="projMaturityNote" style="display:none"></div>
         <div class="kpis" id="projKpis"></div>
         <div class="card" style="margin-bottom:24px">
@@ -4908,7 +4869,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Income plan</b><span id="plPrintSub"></span></div>
         <p class="hint mon-lede">Put in how many policies of each kind you expect to write a month, and see what the months ahead would pay: worked out from what your own statements show each line pays, how long your clients stay and how often a carrier takes an advance back, on top of the residual your book already pays.</p>
-        <p class="pl-est" id="plEst"><b>An estimate.</b><span>Not a promise of pay: carriers change their schedules, clients leave, and bonuses aren&rsquo;t in it. The assumptions are listed at the bottom of the page.</span></p>
+        <p class="pl-est" id="plEst"><b>An estimate.</b><span>Carriers change their schedules, clients leave, and bonuses aren&rsquo;t in it.</span></p>
         <p class="pl-empty" id="plEmpty" hidden></p>
         <div class="kpis" id="plKpis"></div>
         <div class="pl-grid">
@@ -4968,8 +4929,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <button id="monNext" type="button" aria-label="Next month">&#8250;</button>
           </div>
           <div class="mon-acts">
-            <button class="btn tonal" id="monPrintBtn" onclick="printMonth()" title="Print this summary, or save it as a PDF"><span>&#9113;</span> Print / PDF</button>
             <button class="btn ghost" type="button" data-bk="payfile" title="Check these paychecks against the list of deposits from your bank (CSV, Excel, QFX or OFX)"><span aria-hidden="true">&#10003;</span> Did it arrive?</button>
+            <button class="btn tonal" id="monPrintBtn" onclick="printMonth()" title="Print this summary, or save it as a PDF"><span>&#9113;</span> Print / PDF</button>
             <button class="btn ghost" id="monCsvBtn" onclick="exportMonthCsv()" title="Download this month as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
           </div>
         </div>
@@ -5051,7 +5012,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       </section>
 
       <section class="view" id="view-taxes">
-        <div class="tax-head"><h2 class="section">Tax estimate &mdash; self-employed (1099)</h2>
+        <div class="tax-head"><h2 class="section">Tax estimate</h2>
           <button class="btn tonal" onclick="openYearEnd()"><span>&#128196;&#65038;</span> Year-end report &amp; 1099 check</button></div>
         <div class="banner">A working estimate of what you'll owe as a 1099 insurance agent: self-employment tax, federal &amp; state income tax, the 20% QBI deduction, and how much to set aside from every commission check. Adjust the inputs; everything saves to your profile. <b>Estimate only &mdash; not tax advice. Confirm with your CPA.</b></div>
         <div id="taxFollow" class="hint" role="status" aria-live="polite"></div>
@@ -6130,7 +6091,7 @@ const _ACR={LLC:1,INC:1,MAPD:1,PDP:1,HMO:1,PPO:1,POS:1,PFFS:1,SNP:1,MA:1,FE:1,IU
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 // titleize humanizes AND escapes, so every display site that uses it is XSS/markup-safe.
 function titleize(s){ if(s==null)return ''; return esc(String(s).trim().replace(/\s+/g,' ')
-  .replace(/[A-Za-z0-9&']+/g,w=>{ const u=w.toUpperCase(); return _ACR[u]?u:w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); })); }
+  .replace(/[A-Za-z0-9&']+/g,w=>{ const u=w.toUpperCase(); return _ACR[u]?u:(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).replace(/^(O'|D'|Mc)([a-z])(?=[a-z]{2})/,(m,a,b)=>a+b.toUpperCase()); })); }
 // The charts' colors were picked for a white card; on the dark one half of them were too dim to see. chartTone gives the
 // same color, lighter, while the page is dark. themeColors() fills COLORS, PALETTE and METRICS with it before a redraw.
 const DARK_TONES={'#00696e':'#1f9ea6','#c0872f':'#d39a3c','#4b607c':'#7e99c0','#7a5195':'#a97cc8','#2f6b46':'#57a879','#b3261e':'#e2675c','#bc5090':'#d673ad','#00838f':'#3bb6d6','#a1887f':'#b39b91','#546e7a':'#839eac','#8a5a00':'#a67c2c','#5c6bc0':'#8593e8','#2e7d5b':'#4fa983','#5fb8ae':'#a9e4da','#4a6364':'#829c9d','#d64545':'#f08078'};
@@ -6187,20 +6148,44 @@ function updateRangeLabel(){
   if(el) el.textContent=(fmtDate(RANGE_START)||'…')+' – '+(fmtDate(RANGE_END)||'…');
   if(box){ const all=[...rangePicks(DATA_MIN,DATA_MAX),{id:'dates',label:'Dates'}], at=box.contains(document.activeElement)&&document.activeElement.dataset.range;
     box.innerHTML=all.map(p=>`<button type="button" data-range="${p.id}" class="${p.id===RANGE_PICK?'on':''}" aria-pressed="${p.id===RANGE_PICK}">${p.label}</button>`).join(''); if(at){ const b=box.querySelector(`[data-range="${at}"]`); if(b) b.focus({preventScroll:true}); } }
-  const d=$('#rangeDates'); if(d) d.hidden=!own;
+  const d=$('#rangeDates'); if(d) d.hidden=!own; rangeSaid();
+}
+// What the graphs show, in words: the one line a phone has of the bar.
+function rangeSaid(){
+  const b=document.getElementById('rangeOpen'); if(!b) return; const p=rangePicks(DATA_MIN,DATA_MAX).find(x=>x.id===RANGE_PICK), on=document.querySelector('#rangeGrain .on');
+  const said=document.createElement('span'), by=document.createElement('span'); by.className='rb-by'; by.textContent=on?`, by ${on.textContent.toLowerCase()}`:'';
+  said.append(`Graphs: ${!p?`${fmtDate(RANGE_START)} \u2013 ${fmtDate(RANGE_END)}`:p.id==='all'?'all time':p.id==='12m'?'last 12 months':p.label}`,by); b.replaceChildren(said);
 }
 function pickRange(id){
   const p=rangePicks(DATA_MIN,DATA_MAX).find(x=>x.id===id); if(!p&&id!=='dates') return;
-  RANGE_PICK=id; if(p){ RANGE_START=p.from; RANGE_END=p.to; } updateRangeLabel(); rangeSave(); if(p&&DATA) render();
+  RANGE_PICK=id; if(p){ RANGE_START=p.from; RANGE_END=p.to; } updateRangeLabel(); rangeSave(); if(p) redrawViews(GRAPH_VIEWS);
 }
 function onRangeChange(){
   let a=$('#rangeFrom').value||DATA_MIN, b=$('#rangeTo').value||DATA_MAX; if(a&&b&&b<a) [a,b]=[b,a];
-  RANGE_PICK='dates'; RANGE_START=a; RANGE_END=b; updateRangeLabel(); rangeSave(); if(DATA) render();
+  RANGE_PICK='dates'; RANGE_START=a; RANGE_END=b; updateRangeLabel(); rangeSave(); redrawViews(GRAPH_VIEWS);
 }
 (function(){ const box=document.getElementById('rangePicks'); if(!box) return;
+  const op=document.getElementById('rangeOpen'); if(op) op.addEventListener('click',()=>{ const on=document.getElementById('rangeBar').classList.toggle('open'); op.setAttribute('aria-expanded',String(on)); });
   box.addEventListener('click',e=>{ const b=e.target.closest('[data-range]'); if(b) pickRange(b.dataset.range); });
   document.getElementById('rangeDates').addEventListener('change',onRangeChange); })();
 // ================= TIME RANGE end =================
+// ================= GRAPH MANNERS =================
+// How the graphs behave, the same in Roost and HiStak: one redraw for a pick (the page you are on first, the others behind it), quick to settle, and a
+// legend only where there are two names to tell apart.
+const GRAPH_VIEWS=['overview','newbusiness','residuals','bonuses','chargebacks','carriers','products','downline','compare'];
+function redrawViews(names){
+  if(!DATA) return; const on=document.querySelector('.view.active');
+  _viewQ=_viewQ.concat(VIEW_STEPS.filter(s=>names.includes(s[0])&&!_viewQ.includes(s)));
+  if(on) viewReady(on.id.slice(5)); if(!_viewT) _viewT=setTimeout(drainViews,0);
+}
+function syncGrainSegs(){ document.querySelectorAll('.grainSeg button').forEach(b=>{ const on=b.dataset.g===GRAIN; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); rangeSaid(); }
+function setGrain(g){ GRAIN=g; syncGrainSegs(); try{ localStorage.setItem('grain',g); }catch(e){} redrawViews([...GRAPH_VIEWS,'goals']); }
+if(window.Chart&&Chart.defaults){
+  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  Chart.defaults.animation=still?false:{duration:260,easing:'easeOutCubic'};
+  if(Chart.register) Chart.register({id:'oneName',beforeInit(c){ const t=c.config.type||((c.config.data.datasets[0]||{}).type); if(/^(bar|line)$/.test(t)&&c.config.data.datasets.length<2&&c.options.plugins&&c.options.plugins.legend) c.options.plugins.legend.display=false; }});
+}
+// ================= GRAPH MANNERS end =================
 // ---- theme (dark / light) ----
 let GRID='#e0e8e8', GRIDQ='rgba(0,0,0,.20)', GRIDBOUND='rgba(0,0,0,.30)';
 // Hover/tooltip tracks the cursor's actual position (both axes) and highlights the single
@@ -6221,7 +6206,7 @@ if(window.Chart&&Chart.Tooltip){
   Chart.defaults.plugins.tooltip.callbacks=Chart.defaults.plugins.tooltip.callbacks||{};
   Chart.defaults.plugins.tooltip.callbacks.afterLabel=function(ctx){
     try{
-      const set=outlierIndices(ctx.dataset.data); if(!set||!set.has(ctx.dataIndex)) return '';
+      const set=outlierOf(ctx.chart,ctx.dataset.data); if(!set||!set.has(ctx.dataIndex)) return '';
       const v=_numAt(ctx.dataset.data[ctx.dataIndex]); const med=set._median;
       const dir = v>=med ? 'high' : 'low';
       let mult='';
@@ -6247,6 +6232,8 @@ function outlierIndices(data){
   if(!set.size) return null;
   set._median=med; return set;
 }
+// Only along time: a carrier or a line that pays much more than the others is no mistake to look into.
+function outlierOf(chart,data){ return chart&&chart.options&&chart.options.indexAxis==='y'?null:outlierIndices(data); }
 if(window.Chart){
   Chart.register({ id:'outlierFlag',
     afterDatasetsDraw(chart){
@@ -6254,7 +6241,7 @@ if(window.Chart){
       const ctx=chart.ctx;
       chart.data.datasets.forEach((ds,di)=>{
         const meta=chart.getDatasetMeta(di); if(meta.hidden) return;
-        const set=outlierIndices(ds.data); if(!set) return;
+        const set=outlierOf(chart,ds.data); if(!set) return;
         set.forEach(i=>{
           const el=meta.data[i]; if(!el) return;
           const p=el.tooltipPosition?el.tooltipPosition():{x:el.x,y:el.y};
@@ -6860,7 +6847,7 @@ function renderYearTable(){
 
 function renderOverviewTrend(){
   if(charts.year)charts.year.destroy();
-  const buckets=bucketSeries(GRAIN), t=overviewType, ytdMode=GRAIN!=='year';
+  const buckets=bucketSeries(GRAIN), t=overviewType;
   const labels=buckets.map(b=>b.label);
   const barDefs=[{k:'advances',label:'New business',color:COLORS.nb},
     {k:'residual',label:'Residual',color:COLORS.resid}];
@@ -6870,25 +6857,11 @@ function renderOverviewTrend(){
     else{ds.type='line';ds.borderColor=dfn.color;ds.backgroundColor=t==='area'?hexA(dfn.color,.16):dfn.color;
       ds.tension=.3;ds.fill=t==='area';ds.pointRadius=2;ds.spanGaps=true;}
     return ds;});
-  if(ytdMode){
-    // net paid as a year-to-date running total that resets to zero each calendar year;
-    // the segment across a year boundary is drawn transparent so the line breaks cleanly
-    // instead of sloping back down.
-    let run=0,py=null;
-    const netYtd=buckets.map(b=>{if(b.year!==py){run=0;py=b.year;}run+=b.net;return run;});
-    datasets.push({label:'Net paid (YTD)',data:netYtd,type:'line',borderColor:COLORS.net,
-      backgroundColor:COLORS.net,tension:.15,pointRadius:2,fill:false,yAxisID:'yNet',money:true,
-      segment:{borderColor:ctx=>{const a=buckets[ctx.p0DataIndex],b=buckets[ctx.p1DataIndex];
-        return (a&&b&&a.year!==b.year)?'transparent':COLORS.net;}}});
-  }else{
-    datasets.push({label:'Net paid',data:buckets.map(b=>b.net),type:'line',borderColor:COLORS.net,
-      backgroundColor:COLORS.net,tension:.3,fill:false,pointRadius:3,money:true});
-  }
+  datasets.push({label:'Net paid',data:buckets.map(b=>b.net),type:'line',borderColor:COLORS.net,
+    backgroundColor:COLORS.net,tension:.3,fill:false,pointRadius:3,money:true});
   const opts=timeAxis(buckets,{money:true});
   // Hovering a period shows ALL series for that time (new business + residual + net paid) in one box.
   opts.interaction={mode:'index',intersect:false};
-  if(ytdMode){opts.scales.yNet={position:'right',grid:{display:false},
-    ticks:{callback:v=>axMoney(v)},title:{display:true,text:'Net paid (YTD)'}};}
   charts.year=new Chart($('#overviewChart'),{type:t==='bar'?'bar':'line',data:{labels,datasets},options:opts});
 }
 function renderLifetime(){
@@ -7172,19 +7145,27 @@ function renderReview(){
 // ================= GOAL HELP =================
 // A year without a goal: three to pick from, worked out from your own book (the Income planner's figures at the pace you write),
 // each with the new policies a month it takes. One press sets it. And what is left to write for a goal once your residual has paid.
-function goalPicks(D,saved,P){
-  const B=D&&D.plan, G=D&&D.goals; if(!P||!B||!Array.isArray(B.fams)||!G||!D.statement_count) return null;
-  const year=Number(String(B.start).slice(0,4)), years=G.years||[]; if(!years.includes(year)||(saved[year]&&Number(saved[year].net)>0)) return null;
-  if(!B.fams.some(F=>F.pace>0)) return null;
-  const S=P.paceScenario(B), paid=y=>(D.series||[]).filter(s=>s.year===y).reduce((t,s)=>t+(Number(s.net)||0),0);
-  const ytd=(D.series||[]).filter(s=>s.year===year&&String(s.date)<B.start).reduce((t,s)=>t+(Number(s.net)||0),0);
+// The year the Income planner starts in, if you go on writing as you do: what it would pay, and how much of it the book brings by itself.
+function paceAhead(D,P){
+  const B=D&&D.plan; if(!P||!B||!Array.isArray(B.fams)||!D.statement_count||!B.fams.some(F=>F.pace>0)) return null;
+  const year=Number(String(B.start).slice(0,4)), S=P.paceScenario(B), ytd=(D.series||[]).filter(s=>s.year===year&&String(s.date)<B.start).reduce((t,s)=>t+(Number(s.net)||0),0);
   const run=n=>P.project(B,Object.assign({},S,{months:12},n?{n}:{}),{goal:{year,net:1,ytd}}), R=run(), pace=R.goal.projected, mine=pace-run({}).goal.projected;
   const ms=R.months.filter(m=>m.year===year), now=ms.reduce((t,m)=>t+m.written,0)/Math.max(1,ms.length);
-  if(!(pace>=1000)||!(mine>0)||!(now>0)) return null;
+  return pace>=1000&&mine>0&&now>0?{year,now,ytd,pace,mine}:null;
+}
+function goalPicks(D,saved,P){
+  const A=paceAhead(D,P), years=((D&&D.goals)||{}).years||[]; if(!A) return null;
+  const {year,now,ytd,pace,mine}=A, paid=y=>(D.series||[]).filter(s=>s.year===y).reduce((t,s)=>t+(Number(s.net)||0),0); if(!years.includes(year)||(saved[year]&&Number(saved[year].net)>0)) return null;
   const step=pace<20000?100:1000, whole=(D.series||[]).some(s=>String(s.date)<`${year-1}-02-15`), last=whole?paid(year-1):0;   // a year you only saw the end of compares with nothing
   const pick=(k,title)=>{ const net=k===1?Math.floor(pace/step)*step:Math.ceil(pace*k/step)*step;
     return {net,title,more:k>1,month:k===1?now:now*(1+Math.max(0,net-pace)/mine),vs:last>0?Math.round((net/last-1)*100):null}; };
   return {year,now,last,ytd,pace,picks:[pick(1,'Keep your pace'),pick(1.1,'10% more'),pick(1.25,'25% more')]};
+}
+// Forecast, when a year's last statement is in: the year after it.
+function paceAheadHtml(A){
+  const w=Math.max(0,Math.min(100,(A.pace-A.mine)/A.pace*100));
+  return `<div class="pa-sum"><b>${fmt0(A.pace)}</b><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="pa-book" width="${Math.max(0,w-.4).toFixed(1)}" height="10"></rect><rect class="pa-new" x="${w.toFixed(1)}" width="${(100-w).toFixed(1)}" height="10"></rect></svg>`
+    +`<p><i class="pa-book"></i><span><b>${fmt0(A.pace-A.mine)}</b> from the policies you have</span></p><p><i class="pa-new"></i><span><b>${fmt0(A.mine)}</b> from ${goalOne(A.now)} a month</span></p><a href="#/plan" data-goal-plan>Try another pace</a></div>`;
 }
 // What a goal still needs from new policies: the residual you have goes on paying to December, the rest is to be written.
 function goalToWrite(c){
@@ -7513,15 +7494,17 @@ function renderForecast(){
   const pct=x=>x==null?'—':Math.round(x*100)+'%';
   const pb=f.projection_band||{}, pc=f.predicted_chargebacks||{}, ps=f.persistency||{};
   const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1&&Math.abs(pb.base-((DATA.projections||{}).net_ytd||0))<1;   // every statement of that year is in: nothing left to differ
-  $('#fcBandHead').textContent=fcDone?`What ${pb.year} paid`:pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
-  $('#fcBandHint').textContent=fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
+  const next=fcDone?paceAhead(DATA,window.IncomePlan):null, ahead=next&&next.year===pb.year+1?next:null;
+  $('#fcBandHead').textContent=ahead?`Where ${ahead.year} is heading`:fcDone?`What ${pb.year} paid`:pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
+  $('#fcBandHint').textContent=ahead?`Every ${pb.year} statement is in: it paid ${fmt0(pb.base)}. This is ${ahead.year} if you go on writing as in the last 12 months, as on the Income planner.`:fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
     :`Your projected net for ${pb.year||'the year'}. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.`;
   const kp=[
-    {l:'13-month persistency',v:pct(ps.m13),s:'policies still paying after a year',gold:true},
+    {l:'13-month persistency',v:pct(ps.m13),s:'policies still paying after a year'},
     {l:'Overall persistency',v:pct(ps.overall),s:'of all policies with a verdict'},
     {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_policies!=null?`~${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'} · recent sales`:`expected on recent sales · ~6 mo`),neg:true},
-    {l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?`${pb.year} is complete`:`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
+    ahead?{l:`${ahead.year} at your pace`,v:fmt0(ahead.pace),s:`${pb.year} paid ${fmt0(pb.base)}`}:{l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?`${pb.year} is complete`:`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
   ];
+  kp.unshift(Object.assign(kp.pop(),{gold:true}));   // the year's figure first
   $('#fcKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val${k.neg?' neg':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   // persistency survival curve as labelled bars
@@ -7536,7 +7519,7 @@ function renderForecast(){
   // projection band visual
   const lo=pb.low||0,hi=pb.high||0,base=pb.base||0,span=(hi-lo)||1;
   const basePos=Math.max(0,Math.min(100,((base-lo)/span)*100));
-  $('#fcBand').innerHTML=base?`<div class="fcband">
+  $('#fcBand').innerHTML=ahead?paceAheadHtml(ahead):base?`<div class="fcband">
       <div class="fcband-track"><div class="fcband-range"></div><div class="fcband-base" style="left:${basePos}%"></div></div>
       <div class="fcband-scale"><span>${fmt0(lo)}</span><span>${fmt0(hi)}</span></div>
     </div>
@@ -7567,14 +7550,9 @@ function renderResidual(){
   $('#residKpis').innerHTML=rk.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.label}</div>
     <div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join('');
   const buckets=bucketSeries(GRAIN);
-  let cum=0; const cumArr=buckets.map(b=>cum+=b.residual);
-  const opt=timeAxis(buckets,{money:true});
-  opt.scales.y1={position:'right',grid:{display:false},ticks:{callback:v=>axMoney(v)}};
-  charts.resid=new Chart($('#residChart'),{data:{labels:buckets.map(b=>b.label),datasets:[
-    {type:'bar',label:'Residual / period',data:buckets.map(b=>b.residual),backgroundColor:COLORS.resid,yAxisID:'y',money:true,order:1},
-    {type:'line',label:'Cumulative residual',data:cumArr,borderColor:COLORS.nb,backgroundColor:COLORS.nb,order:0,
-      tension:.25,pointRadius:0,yAxisID:'y1',money:true}
-  ]},options:opt});
+  charts.resid=new Chart($('#residChart'),{type:'bar',data:{labels:buckets.map(b=>b.label),datasets:[
+    {label:'Residual',data:buckets.map(b=>b.residual),backgroundColor:COLORS.resid,money:true}
+  ]},options:timeAxis(buckets,{money:true})});
   charts.mix=new Chart($('#mixChart'),{type:'bar',data:{labels:yl.map(String),datasets:[
     {label:'Residual',data:years.map(y=>y.residual),backgroundColor:COLORS.resid},
     {label:'New business',data:years.map(y=>y.advances),backgroundColor:COLORS.nb}
@@ -7650,7 +7628,7 @@ function renderCarriers(){
         rows=Object.entries(inc).map(([carrier,o])=>({carrier,val:o.v})).sort((a,b)=>b.val-a.val).slice(0,CAP||12); }
       return new Chart($(id),{type:'bar',data:{labels:rows.map(r=>r.carrier),
         datasets:[{label:lbl,data:rows.map(r=>r.val),
-          backgroundColor:rows.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,false)});
+          backgroundColor:rows.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
     }
     const g=build(field);
     if(GRAIN==='year'){
@@ -7658,7 +7636,7 @@ function renderCarriers(){
       const carriers=g.carriers.slice(0,CAP||14);
       return new Chart($(id),{type:'bar',data:{labels:carriers,
         datasets:[{label:lbl,data:carriers.map(c=>g.ctot[c]),
-          backgroundColor:carriers.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,false)});
+          backgroundColor:carriers.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
     }
     // sub-year: timeframes on the x-axis (like the overview graphs), stacked by carrier
     const carriers=g.carriers.slice(0,CAP||8);
@@ -7810,7 +7788,7 @@ function renderDownline(){
 
   $('#dlPolTable').innerHTML=thead(['Date','Client','Carrier','Product','Type','Amount','Writing agents'])
     +'<tbody>'+(dl.policies||[]).slice(0,dlLimit).map(p=>`<tr>
-      <td data-label="Date">${fmtDate(p.date)}</td><td class="mc-title mc-1">${esc(p.client)||'&mdash;'}</td><td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
+      <td data-label="Date">${fmtDate(p.date)}</td><td class="mc-title mc-1">${titleize(p.client)||'&mdash;'}</td><td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
       <td class="mc-wide" data-label="Product">${esc(p.product||'')}</td><td class="mc-r" data-label="Type">${esc(p.section)}</td>
       <td class="${cls(p.amount)} mc-r mc-2" data-label="Amount">${fmt(p.amount)}</td><td class="mc-full mc-last" data-label="Writing agents">${esc(p.agents)}</td></tr>`).join('')+'</tbody>';
   $('#dlMoreBar').innerHTML=moreBarHtml('dl',Math.min(dlLimit,(dl.policies||[]).length),(dl.policies||[]).length);
@@ -8101,7 +8079,7 @@ function renderGoals(){
   ['goalPace','goalCum','goalDriver','goalTraj'].forEach(k=>{if(charts[k]){charts[k].destroy();delete charts[k];}});
   const G=DATA.goals||{config:{},current_year:(DATA.all_years||[]).slice(-1)[0]};
   const years=G.years||DATA.all_years||[];
-  if(GOAL_YEAR==null||!years.includes(GOAL_YEAR)) GOAL_YEAR=years.includes(G.now_year)&&Number((goalsSaved()[G.now_year]||{}).net)>0?G.now_year:G.current_year;   // this year once it has a goal, also before its first statement
+  if(GOAL_YEAR==null||!years.includes(GOAL_YEAR)) GOAL_YEAR=years.includes(G.now_year)&&(Number((goalsSaved()[G.now_year]||{}).net)>0||!(Number((goalsSaved()[G.current_year]||{}).net)>0))?G.now_year:G.current_year;   // this year, also before its first statement, unless only the last one has a goal
   const sel=$('#goalYear');
   sel.innerHTML=years.map(y=>`<option value="${y}"${y===GOAL_YEAR?' selected':''}>${y}</option>`).join('');
   sel.onchange=()=>{GOAL_YEAR=Number(sel.value);renderGoals();};
@@ -9140,7 +9118,7 @@ function renderExpenses(){
   const data=[Math.max(0,trueNet),...T.rows.map(x=>x.amount)];
   const cols=[chartTone('#2e7d5b'),...T.rows.map((_,i)=>PALETTE[i%PALETTE.length])];
   foldSaid(); $('#expWhere').hidden=!(totalExp>0); if(!(totalExp>0)) return;   // one bar says nothing
-  charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,false)});
+  charts.exp=new Chart($('#expChart'),{type:'bar',data:{labels,datasets:[{label:year+' $',data,backgroundColor:cols}]},options:baropts(false,true)});
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
@@ -9149,13 +9127,14 @@ const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',
 function cliPolLine(c){ const r=c.policies-c.active-c.lapsed; return `${c.active} active · ${c.lapsed} lapsed${r>0?` · ${r} no residual`:''}`; }
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
+let _cliOpen='';   // the client whose page is open, as the statements write them
 function openClient(name,policy,from){viewReady('clients');
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
   rememberClient(c.client);
   _cliBackView=CLI_BACK[from]?from:'clients';
   $('#cliBack').innerHTML='&larr; Back to '+CLI_BACK[_cliBackView];
-  $('#cliDetailName').textContent=c.client;
+  _cliOpen=c.client; $('#cliDetailName').innerHTML=titleize(c.client);
   const cr=$('#cliReach'); if(cr) cr.innerHTML=tcClientReach(c.client);   // Call / Text, or add a number
   tdClientDraw(c.client);   // the note to know before calling, their to-dos
   lsClientDraw(c.client);   // their labels, and the call lists they're on
@@ -9414,7 +9393,7 @@ function fuItemHtml(it,compact){
     <div class="fu-ic" aria-hidden="true">${k.ic}</div>
     <div class="fu-main">
       <div class="fu-top"><span class="fu-tag">${k.tag}</span>${when?`<span class="fu-when">${when}</span>`:''}</div>
-      ${compact?'':it.kind==='prospect'?`<div class="fu-client"><a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">${esc(it.client)}</a></div>`:`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${esc(it.client)}</a></div>`}
+      ${compact?'':it.kind==='prospect'?`<div class="fu-client"><a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">${titleize(it.client)}</a></div>`:`<div class="fu-client"><a href="#/client/${esc(encodeURIComponent(it.client))}" onclick="fuOpenClient('${it.id}');return false">${titleize(it.client)}</a></div>`}
       ${meta?`<div class="fu-meta">${meta}</div>`:''}
       <div class="fu-why">${why}${it.kind==='review'?` <a href="#/reviews" class="fu-rv-a" data-id="${esc(it.rid||'')}">${it.review==='confirm'?'Open the review':'Log how it went'} &rarr;</a>`:it.kind==='prospect'?` <a href="#/prospects" class="fu-pq-a" data-id="${esc(it.pid||'')}">Open the prospect &rarr;</a>`:it.lid?` <a href="#/retention" class="fu-lp-a" data-id="${esc(it.lid)}">${it.kind==='save'?'Log how it went':'Book a save call'} &rarr;</a>`:''}</div>${fuChkHtml(it)}
     </div>
@@ -9462,7 +9441,7 @@ function fuMovedHtml(){
   return `<div class="card fu-moved"><h3>Moved, not lost <span class="fu-n">${m.length}</span></h3>
     <p class="hint">Their old policy stopped paying because they moved to a new plan, so there's no one to win back and they're not on the call list. <a href="#/switches" onclick="gotoView('switches');return false">Open Plan changes &rarr;</a></p>
     ${m.slice(0,50).map((r,i)=>`<div class="fu-mv">
-      <div class="fu-client"><a href="#/client/${esc(encodeURIComponent(r.client))}" onclick="fuOpenMoved(${i});return false">${esc(r.client)}</a></div>
+      <div class="fu-client"><a href="#/client/${esc(encodeURIComponent(r.client))}" onclick="fuOpenMoved(${i});return false">${titleize(r.client)}</a></div>
       <div class="fu-meta">${[r.carrier,r.family&&r.family!=='Other'?r.family:(r.product||'').slice(0,34),r.policy].filter(Boolean).map(esc).join(' &middot; ')}</div>
       <div class="fu-why"><b>${esc(r.note)}</b>. ${r.was==='chargeback'?'Charged back':'Last residual'} ${fmtDate(r.date)}; ${esc(r.to.policy?'policy '+r.to.policy:'the new policy')} from ${fmtDate(r.to.start)}.</div>
     </div>`).join('')}</div>`;
@@ -9910,11 +9889,11 @@ function cmCardHtml(c){
       +(S.full?`<button class="btn ghost cm-full" data-cm="full">${S.full}</button>`:'');
   return `<div class="cm-card">
     <div class="cm-tags">${K.tags.map(x=>`<span class="fu-tag">${x}</span>`).join('')}</div>
-    <h2 class="cm-who">${esc(c.client)}</h2>
+    <h2 class="cm-who">${titleize(c.client)}</h2>
     ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(c.phone_fmt)}</span></span></a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
-    ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${esc(c.client)}</p>`:''}
+    ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}
   </div>
   ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
   ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
@@ -10447,7 +10426,7 @@ function renderConvention(){
     +'<tbody>'+bf.map(f=>`<tr><td class="mc-head">${f.family}${f.ma?' <span class="hint">(MA)</span>':''}</td><td data-label="Policies">${f.policies}</td>
       <td class="mc-c" data-label="Points"><b>${num0(f.points)}</b></td><td class="mc-r" data-label="Share">${V.points?Math.round(f.points/V.points*100):0}%</td></tr>`).join('')+'</tbody>';
   $('#convPolTable').innerHTML=thead(['Issued','Client','Carrier','Product','Line','Premium','Annualized','Points','Exclude'])
-    +'<tbody>'+(V.policies||[]).slice(0,convLimit).map(p=>`<tr${p.excluded?' class="conv-excl"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${esc(p.client)||'&mdash;'}</td>
+    +'<tbody>'+(V.policies||[]).slice(0,convLimit).map(p=>`<tr${p.excluded?' class="conv-excl"':''}><td data-label="Issued">${fmtDate(p.date)}</td><td class="mc-title mc-1">${titleize(p.client)||'&mdash;'}</td>
       <td class="mc-wide mc-r" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-wide mc-last" data-label="Product">${esc(p.product||'')}</td><td data-label="Line">${esc(p.family)}</td>
       <td class="mc-c" data-label="Premium">${fmt(p.premium)}</td><td class="mc-r" data-label="Annualized">${fmt(p.annualized)}</td><td class="mc-r mc-2" data-label="Points">${p.excluded?'<span class="conv-x">excluded</span>':p.self_share===0?'<span class="hint" title="Your downline wrote it: it counts toward the combined total, not your own">downline</span>':`<b>${num0(p.points)}</b>`}</td>
       <td class="mc-r mc-last" data-label="Exclude" style="text-align:center;white-space:nowrap">${p.auto_replacement?'<span class="hint" title="Same client already had an earlier policy in this family" style="color:var(--gold)">repl&nbsp;</span>':''}<input type="checkbox" class="convExcl" data-policy="${encodeURIComponent(p.policy||'')}" data-auto="${p.auto_replacement?1:0}"${p.excluded?' checked':''} aria-label="Exclude ${esc([p.client,p.policy].filter(Boolean).join(', '))} from the count" title="Exclude (1035 replacement, family member, or ineligible)"></td></tr>`).join('')+'</tbody>';
@@ -10615,7 +10594,7 @@ function renderAudit(){
     : '<tbody><tr><td class="hint">No unusual gaps in statement cadence.</td></tr></tbody>';
   $('#audUnderTable').innerHTML=(A.underpaid&&A.underpaid.length)
     ? thead(['Client','Carrier','Product','Typical (median)','Latest','As of','Shortfall'])
-      +'<tbody>'+A.underpaid.map(u=>`<tr><td class="mc-title mc-1">${esc(u.client)}</td><td class="mc-wide mc-last" data-label="Carrier"><span class="chip" title="${esc(u.carrier)}">${esc(u.carrier)}</span></td>
+      +'<tbody>'+A.underpaid.map(u=>`<tr><td class="mc-title mc-1">${titleize(u.client)}</td><td class="mc-wide mc-last" data-label="Carrier"><span class="chip" title="${esc(u.carrier)}">${esc(u.carrier)}</span></td>
         <td class="mc-full mc-last" data-label="Product">${esc(u.product||'')}</td><td data-label="Typical (median)">${fmt(u.median)}</td><td class="mc-c" data-label="Latest">${fmt(u.latest)}</td>
         <td class="mc-r" data-label="As of">${fmtDate(u.latest_date)}</td><td class="neg mc-r mc-2" data-label="Shortfall">${fmt(-u.shortfall)}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No residual payments materially below their norm.</td></tr></tbody>';
@@ -10683,15 +10662,15 @@ function renderClients(){
   const rows=filteredClients(), q=($('#cliSearch').value||'').trim();
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
-      <td class="mc-title cl-name"><b>${esc(c.client)}</b> <span class="hint">&rsaquo;</span></td><td data-label="Policies">${c.policies}</td>
+      <td class="mc-title cl-name"><b>${titleize(c.client)}</b> <span class="hint">&rsaquo;</span></td><td data-label="Policies">${c.policies}</td>
       <td class="mc-full cl-lines${c.families.length?'':' mc-empty'}">${c.families.map(f=>`<span class="chip">${esc(f)}</span>`).join(' ')}</td>
       <td class="${cls(c.net)} mc-r cl-net" data-label="Net earned"><b>${fmt(c.net)}</b></td><td class="mc-c" data-label="Active">${c.active}</td><td class="mc-r" data-label="Lapsed">${c.lapsed}</td>
-      <td class="mc-note" data-label="Cross-sell opening">${c.cross_sell?`<span style="color:var(--primary)">${c.cross_sell}</span>`:'&mdash;'}</td></tr>`).join('')+'</tbody>';
+      <td class="mc-note" data-label="Cross-sell opening">${c.cross_sell?`<span style="color:var(--primary)">${c.cross_sell}</span>`:'<span class="hint">None open</span>'}</td></tr>`).join('')+'</tbody>';
   if($('#cliMoreBar'))$('#cliMoreBar').innerHTML=moreBarHtml('cli',Math.min(cliLimit,rows.length),rows.length);
   $('#cliHouseTable').innerHTML=thead(['Surname','People','Policies','Combined net','Members'])
     +'<tbody>'+(C.households||[]).map(h=>`<tr>
-      <td class="mc-head"><b>${h.surname}</b></td><td data-label="People">${h.clients}</td><td class="mc-c" data-label="Policies">${h.policies}</td><td class="mc-r" data-label="Combined net"><b>${fmt(h.net)}</b></td>
-      <td class="hint mc-full">${h.members.join('; ')}</td></tr>`).join('')+'</tbody>';
+      <td class="mc-head"><b>${titleize(h.surname)}</b></td><td data-label="People">${h.clients}</td><td class="mc-c" data-label="Policies">${h.policies}</td><td class="mc-r" data-label="Combined net"><b>${fmt(h.net)}</b></td>
+      <td class="hint mc-full">${h.members.map(titleize).join('; ')}</td></tr>`).join('')+'</tbody>';
 }
 
 // ================= BOOK VALUE & CASH FLOW =================
@@ -10800,6 +10779,7 @@ function renderValueBreakdown(V){
     ['Sale multiple', `${bv.mult_low}–${bv.mult_high}×`, 'Agencies buy books at a multiple of annual renewals. Clean, well-retained Medicare books trade at the higher end.'],
     ['Book value', `${fmt0(bv.low||0)} – ${fmt0(bv.high||0)}`, `Annualized residual × the multiple. Midpoint ${fmt0(bv.mid||0)}.`],
   ];
+  $('#valSaid').textContent=`${fmt0(V.residual_annual||0)} of residual a year, times ${bv.mult_low} to ${bv.mult_high}`;
   $('#valBreakdownBody').innerHTML='<div class="vbreak">'+rows.map(r=>`<div class="vbreak-row">
     <span class="vbreak-k">${r[0]}</span><span class="vbreak-v">${r[1]}</span><span class="vbreak-d">${r[2]}</span></div>`).join('')+'</div>'
     +`<p class="hint" style="margin:14px 2px 0">In short: <b>annualized residual × multiple = book value</b>. Grow the residual (write more, keep more) or earn a higher multiple (better retention, cleaner book) and the value rises with it. Use the sliders below to see by how much.</p>`;
@@ -10893,10 +10873,10 @@ function renderProducts(){
     <div class="val${k.v.length>10?' val-long':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   const fams=byNet.map(f=>f.key);
   charts.prodNet=new Chart($('#prodNetChart'),{type:'bar',data:{labels:fams,
-    datasets:[{label:'Net',data:byNet.map(f=>f.net),backgroundColor:fams.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,false)});
+    datasets:[{label:'Net',data:byNet.map(f=>f.net),backgroundColor:fams.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
   charts.prodMix=new Chart($('#prodMixChart'),{type:'bar',data:{labels:fams,datasets:[
     {label:'New business',data:byNet.map(f=>f.advances),backgroundColor:COLORS.nb},
-    {label:'Residual',data:byNet.map(f=>f.residual),backgroundColor:COLORS.resid}]},options:baropts(false,false)});
+    {label:'Residual',data:byNet.map(f=>f.residual),backgroundColor:COLORS.resid}]},options:baropts(false,true)});
   if(cs.length){
     const map={},bmap={},ftot={}; let minD=null,maxD=null;
     for(const row of cs){if(!minD||row.date<minD)minD=row.date; if(!maxD||row.date>maxD)maxD=row.date;
@@ -12561,9 +12541,9 @@ function rvRow(D,c){
   const pts=done?[]:c.points.filter(p=>p!=='First annual review with you');
   const note=c.last&&c.last.note?`<p class="rv-note">${esc(c.last.note)}</p>`:'';
   const acts=done
-    ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Details: ${esc(c.client)}">Details</button>`
-    : tcReachAny(c.client)+`<button class="btn tonal" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Log review: ${esc(c.client)}">Log review</button>`
-      +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(c.id)}" aria-label="No answer: ${esc(c.client)}">No answer</button>`;
+    ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Details: ${titleize(c.client)}">Details</button>`
+    : tcReachAny(c.client)+`<button class="btn tonal" type="button" data-act="log" data-id="${esc(c.id)}" aria-label="Log review: ${titleize(c.client)}">Log review</button>`
+      +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(c.id)}" aria-label="No answer: ${titleize(c.client)}">No answer</button>`;
   return `<li class="rv-row rv-s-${esc(c.status)}">${pill}`
     +`<div class="rv-main"><a class="rv-name" href="#/client/${esc(encodeURIComponent(c.client))}" data-client="${esc(encodeURIComponent(c.client))}">${titleize(c.client)}</a>`
     +`<span class="rv-sub">${sub.filter(Boolean).join(' &middot; ')}</span>`
@@ -12579,7 +12559,7 @@ function rvRows(D){
 function renderReviews(){
   if(!$('#view-reviews')) return;
   const D=rvData(), T=D.totals||{}, S=D.season||{};
-  if(S.lede) $('#rvLede').textContent=`${S.lede} Every client with a Medicare plan in force is due a review once a season: log what happened and the calls come back on their day.`;
+  if(S.lede) pageSay($('#rvLede'),S.lede,`${S.lede} Every client with a Medicare plan in force is due a review once a season: log what happened and the calls come back on their day.`);
   rvKpis(D); rvPace(D); rvScript(D);
   document.querySelectorAll('#rvShow button').forEach(b=>{ const on=b.dataset.k===_rvShow; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); });
   $('#rvListTitle').textContent=RV_TITLE[_rvShow]||'To do';
@@ -13001,7 +12981,7 @@ function pqQSay(msg,bad){ const m=$('#pqQuickMsg'); if(!m) return; m.textContent
 function pqCliHref(name){ return '#/client/'+esc(encodeURIComponent(name)); }
 function pqOpenClient(name){ openClient(name,null,'prospects'); }
 // "SAMPLE, IRIS M" as "Iris M Sample", for messages.
-function pqPlain(name){ const s=String(name||''); return (s.includes(',')?s.split(',').slice(1).join(' ')+' '+s.split(',')[0]:s).trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()); }
+function pqPlain(name){ const s=String(name||''); return (s.includes(',')?s.split(',').slice(1).join(' ')+' '+s.split(',')[0]:s).trim().replace(/\s+/g,' ').toLowerCase().replace(/(^|[\s'-])(\w)/g,(m,a,b)=>a+b.toUpperCase()).replace(/\bMc([a-z])(?=[a-z]{2})/g,(m,b)=>'Mc'+b.toUpperCase()); }
 function pqCli(name){ return `<a class="pq-cli" href="${pqCliHref(name)}" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
 function pqDays(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
 function pqAgo(d){ return d<=0?'today':d===1?'yesterday':`${d} days ago`; }
@@ -14437,13 +14417,13 @@ function renderRetention(){
     datasets:[{label:'Persistency',data:bc.map(c=>Math.round(c.persistency*100)),backgroundColor:bc.map(c=>pctColor(c.persistency))}]},options:pctOpts});
   const cbc=(R.by_carrier||[]).filter(c=>c.chargebacks<0).sort((a,b)=>a.chargebacks-b.chargebacks).slice(0,12);
   charts.retClaw=new Chart($('#retClawChart'),{type:'bar',data:{labels:cbc.map(c=>c.key),
-    datasets:[{label:'Clawed back',data:cbc.map(c=>c.chargebacks),backgroundColor:COLORS.cbk}]},options:baropts(false,false)});
+    datasets:[{label:'Clawed back',data:cbc.map(c=>c.chargebacks),backgroundColor:COLORS.cbk}]},options:baropts(false,true)});
 
   renderAnniversaries();
   renderLapses();
   $('#retRiskTable').innerHTML=(R.at_risk&&R.at_risk.length)
     ? thead(['Client','Carrier','Product','At risk','Written','Days ago'])
-      +'<tbody>'+R.at_risk.map(x=>`<tr><td class="mc-title mc-1">${esc(x.client)}</td><td class="mc-wide" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
+      +'<tbody>'+R.at_risk.map(x=>`<tr><td class="mc-title mc-1">${titleize(x.client)}</td><td class="mc-wide" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
         <td class="mc-wide mc-last" data-label="Product">${esc(x.product||'')}</td><td class="neg mc-r mc-2" data-label="At risk">${fmt(x.at_risk)}</td><td class="mc-r" data-label="Written">${fmtDate(x.written)}</td><td class="mc-r mc-last" data-label="Days ago">${x.days_ago}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No Medicare Advantage policies currently inside the rapid-disenrollment window.</td></tr></tbody>';
 
@@ -14457,7 +14437,7 @@ function renderRetention(){
     +'<tbody>'+(R.by_family||[]).map(retRow).join('')+'</tbody>';
   $('#retLapseTable').innerHTML=(R.lapses&&R.lapses.length)
     ? thead(['Client','Carrier','Product','Family','Chargebacks','Net so far','Last residual'])
-      +'<tbody>'+R.lapses.map(x=>`<tr><td class="mc-title mc-1">${esc(x.client)}</td><td class="mc-wide mc-3" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
+      +'<tbody>'+R.lapses.map(x=>`<tr><td class="mc-title mc-1">${titleize(x.client)}</td><td class="mc-wide mc-3" data-label="Carrier"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span></td>
         <td class="mc-full mc-last" data-label="Product">${esc(x.product||'')}</td><td class="mc-wide" data-label="Family">${esc(x.family)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(x.chargebacks)}</td>
         <td class="${cls(x.net)} mc-r mc-2" data-label="Net so far">${fmt(x.net)}</td><td class="mc-r" data-label="Last residual">${fmtDate(x.last_residual)||'&mdash;'}</td></tr>`).join('')+'</tbody>'
     : '<tbody><tr><td class="hint">No lapses or chargebacks recorded.</td></tr></tbody>';
@@ -14903,7 +14883,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // With a number on file, a phone gets Text (the message already written in) and Call on every row and on Home; a
 // computer shows the number.
 let _tcBusy=false, _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcBack=null, _tcPaste=null, _tcTplDirty=false;
-const TC_SEG={soon:'Coming up',win:'Med Supp windows',quiet:'Not in touch',all:'Everyone'};
+const TC_SEG={soon:'Coming up',win:'Med Supp<span class="w-wide"> windows</span>',quiet:'Not in touch',all:'<span class="w-wide">Everyone</span><span class="w-slim">All</span>'};
 const TC_TITLE={soon:'Coming up',win:'Med Supp windows',quiet:'Not in touch for a year',all:'Everyone'};
 const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, then any missed in the last two weeks (a belated card still counts), then the days ahead. Copy the message, send it your way, then mark how.',
   win:'Some states let a client change their Med Supp around their birthday each year with no health questions. Another agent can call them then too, so check their price first. &ldquo;Same letter&rdquo; is the same plan with another insurer; &ldquo;same or less&rdquo; is any plan with the same or fewer benefits. The state comes from the area code of their phone number; rules as of December 2026, so check with the state before you quote.',
@@ -15579,7 +15559,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 (function wireTcAny(){
   // Add a phone number on the client page: Keep in touch's form, at the number
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button.tc-cli-add'); if(!b) return; e.preventDefault();
-    gotoView('touch'); tcPick('all'); { const who=$('#cliDetailName').textContent; tcOpenForm(b.dataset.id,true,()=>openClient(who,null,_cliBackView)); } });
+    gotoView('touch'); tcPick('all'); { const who=_cliOpen; tcOpenForm(b.dataset.id,true,()=>openClient(who,null,_cliBackView)); } });
 })();
 (function wireTcHome(){
   // a line opens the list at it; the header link opens the page
@@ -15844,10 +15824,10 @@ function lpRow(D,x){
   const why=x.status==='open'||x.due_now?`<p class="lp-why-t"><b>${esc(x.reason_label)}.</b> ${esc(x.hint)}</p>`:'';
   const note=x.last&&x.last.note?`<p class="rv-note">${esc(x.last.note)}</p>`:'';
   const acts=done
-    ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Details: ${esc(x.client)}">Details</button>`
-    : tcReachAny(x.client)+`<button class="btn tonal" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="Book a save call: ${esc(x.client)}">Save call</button>`
-      +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(x.id)}" aria-label="No answer: ${esc(x.client)}">No answer</button>`
-      +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved / gone: ${esc(x.client)}">Saved / gone</button>`;
+    ? `<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Details: ${titleize(x.client)}">Details</button>`
+    : tcReachAny(x.client)+`<button class="btn tonal" type="button" data-act="call" data-id="${esc(x.id)}" aria-label="Book a save call: ${titleize(x.client)}">Save call</button>`
+      +`<button class="btn ghost" type="button" data-act="noanswer" data-id="${esc(x.id)}" aria-label="No answer: ${titleize(x.client)}">No answer</button>`
+      +`<button class="btn ghost" type="button" data-act="log" data-id="${esc(x.id)}" aria-label="Saved / gone: ${titleize(x.client)}">Saved / gone</button>`;
   return `<li class="rv-row lp-row lp-s-${esc(x.status)}">${pill}`
     +`<div class="rv-main">${lpCli(x.client)}<span class="rv-sub">${sub.join(' &middot; ')}</span>`
     +`<p class="rv-next${x.due_now?' due':''}">${when}. ${esc(x.next)}</p>${why}${note}</div>`
@@ -16119,7 +16099,7 @@ function renderPolicies(yl){
     : '';
   $('#polTable').innerHTML=thead(['Client','Carrier','Policy','Type','Product',...yl.map(String),'Total','Pmts'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7+yl.length,'policies',q,(DATA.policies||[]).length,"clearTableSearch('pol')"))+rows.slice(0,polLimit).map(p=>`<tr>
-      <td class="mc-title mc-1" style="text-align:left">${esc(p.client)||'&mdash;'}</td><td style="text-align:left" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
+      <td class="mc-title mc-1" style="text-align:left">${titleize(p.client)||'&mdash;'}</td><td style="text-align:left" data-label="Carrier"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td>
       <td class="mono mc-wide mc-last" style="text-align:left" data-label="Policy">${esc(p.policy)}</td>
       <td class="mc-wide" style="text-align:left" data-label="Type"><span class="chip clickchip" data-pf="type" data-pv="${esc(p.type||'Other')}" title="Show all ${esc(p.type||'Other')} policies">${esc(p.type||'Other')}</span></td>
       <td class="mc-full" style="text-align:left" data-label="Product"><span class="clickchip" data-pf="product" data-pv="${esc(p.product||'')}" title="Show all policies with this product" style="text-decoration:underline;text-decoration-style:dotted;cursor:pointer">${esc(p.product||'')||'&mdash;'}</span></td>
@@ -16129,9 +16109,6 @@ function renderPolicies(yl){
 }
 
 // ---- selectors / wiring ----
-function syncGrainSegs(){document.querySelectorAll('.grainSeg button').forEach(b=>b.classList.toggle('on',b.dataset.g===GRAIN));}
-function setGrain(g){GRAIN=g;syncGrainSegs();renderOverviewTrend();renderLifetime();renderNewBusiness();renderResidual();renderBonuses();renderChargebacks();renderCarriers();renderProducts();renderDownline();renderGoals();
-  try{localStorage.setItem('grain',g);}catch(e){}}
 function segPick(container,attr,cb){$(container).addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
   $(container).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
@@ -16719,14 +16696,16 @@ const PAGE_LINE={
   newbusiness:'Up-front commissions on new applications and annuities.', residuals:'Renewal commissions that keep paying after the sale.', downline:'Your downline, found from your own commissions.',
   products:'What each line of business really pays you.', bonuses:'Bonuses, overrides and adjustments, kept apart from your residual.', chargebacks:'What carriers took back when a policy ended early.',
   followups:'Who to call today, and why.', review:'Statements that may have been read wrong, and pay periods that look missing.', grow:'Ways to grow your income, the biggest first.',
-  forecast:'Where this year is heading, from your own history.', value:'What your book is worth, and what it will pay.', taxes:'What you\u2019ll owe for the year, and what to set aside.',
+  forecast:'Where this year is heading, and what sticks.', projections:'Your book carried forward. Estimates only.', value:'What your book is worth, and what it will pay.', taxes:'What you\u2019ll owe for the year, and what to set aside.',
   ready:'What you need to keep selling, and when it runs out.', scorecard:'Which carriers are good to you after the sale.', plan:'What the months ahead would pay if you write what you plan.',
-  month:'What a month\u2019s statements paid, and where it came from.', yearend:'The year\u2019s income for your CPA, checked against your 1099s.', season:'How your two Medicare selling seasons are going.',
-  check:'What each carrier should have paid you, against what it paid.', disputes:'Pay you asked a carrier about, and how it ended.', rates:'What each carrier pays you for a new policy and for a renewal.',
-  watch:'Advances a carrier could still take back, and which look at risk.', paycal:'When each carrier pays, and which one is late.', switches:'What a client\u2019s move to a new policy did to your pay.',
+  month:'What a month\u2019s statements paid, and where it came from.', yearend:'The year\u2019s income for your CPA, checked against your 1099s.', season:'How your Medicare selling seasons are going.',
+  check:'What each carrier should have paid you, against what it paid.', disputes:'Pay you asked a carrier for, and how it ended.', rates:'What each carrier pays you for a new policy and for a renewal.',
+  watch:'Advances a carrier could still take back, and which look at risk.', paycal:'When each carrier pays, and which one is late.', switches:'What a client\u2019s new policy did to your pay.',
   referrals:'Who sends you business, and who to thank.', t65:'People about to come onto Medicare.',
   prospects:'People who aren\u2019t clients yet, and your next step with each.', apps:'Applications you wrote, and whether each one was paid.', soa:'Signed Scopes of Appointment, and who still needs one.',
   agenda:'Everything with a day on it, on one list.', touch:'Birthdays, anniversaries and people you haven\u2019t called in a while.' };
+// The same for a page whose line changes with the day.
+function pageSay(el,line,whole){ if(!el||el.dataset.said===line+whole) return; el.dataset.said=line+whole; el.textContent=whole; pageLine(el,line); }
 function pageLine(el,line){
   const whole=document.createElement('span'), text=el.textContent, cut=line?null:/^[\s\S]{20,}?[.!?](?=\s)/.exec(text); el.classList.add('pi'); if(!line&&!cut) return;
   const lead=document.createElement('span'), b=document.createElement('button');
@@ -16737,8 +16716,8 @@ function pageLine(el,line){
   el.replaceChildren(lead,whole,document.createTextNode(' '),b);
 }
 document.querySelectorAll('.view > .banner:not([id]),.view > .mon-lede').forEach(el=>pageLine(el,PAGE_LINE[el.parentElement.id.slice(5)]));
-// Print and CSV stand beside a page's own actions: where a phone has no room for three, these two keep their signs (app styles, .act-w).
-document.querySelectorAll('.mon-acts>.btn').forEach(b=>{ const t=b.lastChild, w=t&&t.nodeType===3?t.textContent.trim():''; if(w!=='CSV'&&w!=='Print / PDF') return;
+// Print and CSV stand beside a page's own actions: on a phone these two keep only their signs (app styles, .act-w).
+document.querySelectorAll('.mon-acts>.btn,.fu-tools>.btn').forEach(b=>{ const t=b.lastChild, w=t&&t.nodeType===3?t.textContent.trim():''; if(w!=='CSV'&&w!=='Print / PDF'&&w!=='Add to calendar') return;
   const s=document.createElement('span'); s.className='act-w'; s.textContent=t.textContent; t.replaceWith(s); if(!b.hasAttribute('aria-label')) b.setAttribute('aria-label',w); });
 // The forms of Taxes and Expenses, folded to what is in them.
 function foldSaid(){
@@ -18948,6 +18927,7 @@ function papWrap(v){
 window.addEventListener('beforeprint',()=>{
   const v=document.querySelector('.view.active'); if(!v||!DATA) return;
   papTable(v.id.slice(5));
+  v.querySelectorAll('details.fold:not([open])').forEach(d=>{ d.open=true; d.dataset.papfold='1'; });   // paper has nothing to press
   for(let i=0;i<20;i++){ const b=[...v.querySelectorAll(PAP_MORE)].find(x=>x.offsetParent&&!x.dataset.pap); if(!b) break; b.dataset.pap='1'; b.click(); }
   const last=DATA.maturity&&DATA.maturity.last_date;
   v.dataset.paper=(last?`From your statements through ${fmtDate(last)} \u00b7 `:'')+`printed ${fmtDate(isoToday())}`;
@@ -18957,6 +18937,7 @@ window.addEventListener('beforeprint',()=>{
 });
 window.addEventListener('afterprint',()=>{
   document.querySelectorAll('.pap-wrap,.pap-grow,.pap-whole').forEach(e=>e.classList.remove('pap-wrap','pap-grow','pap-whole'));
+  document.querySelectorAll('[data-papfold]').forEach(d=>{ d.open=false; delete d.dataset.papfold; });
   document.querySelectorAll('[data-pap]').forEach(e=>{ delete e.dataset.pap; });
   if(_papDark){ _papDark=false; papTheme(document.querySelector('.view.active'),true); }
 });
