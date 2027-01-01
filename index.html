@@ -9565,7 +9565,7 @@ function openClient(name,policy,from){viewReady('clients');
   soClientDraw(c.client);   // their Scope of Appointment
   coClientDraw(c.client);   // drives to them and costs for them
   const kp=[
-    {l:'Net earned',v:fmt0(c.net),s:'all-time from this client',gold:true},
+    {l:'Net earned',v:fmt0(c.net),s:(c.detail||[]).some(d=>d.before)?'since your first statement here':'all-time from this client',gold:true},
     {l:'Policies',v:String(c.policies),s:cliPolLine(c)},
     {l:'New business',v:fmt0(c.advances),s:'initial commissions'},
     {l:'Residual',v:fmt0(c.residual),s:c.chargebacks?`${fmt0(c.chargebacks)} charged back`:'recurring'}
@@ -9988,7 +9988,7 @@ function renderClientHistory(c,pol){
     : 'No payments on your statements for this client yet.';
   // A few policies: one chip each. Many (a big household account): a picker, so a phone never scrolls sideways.
   $('#cliHistPols').innerHTML=pols.length>6
-    ? `<label class="hist-pick"><span>Show</span><select onchange="histPickSel(this)" aria-label="Show one policy"><option value="">All policies (${all.length})</option>`
+    ? `<label class="hist-pick"><span>Show</span><select onchange="histPickSel(this)" aria-label="Show one policy"><option value="">Every policy (${all.length} entries)</option>`
       +pols.map(d=>`<option value="${esc(encodeURIComponent(d.policy))}"${pol===d.policy?' selected':''}>${esc(histPolLabel(d))} (${all.filter(e=>e.p===d.policy).length})</option>`).join('')+`</select></label>`
     : pols.length>1
     ? `<button data-pol="" class="${pol?'':'on'}" aria-pressed="${!pol}">All<span class="hp-n">${all.length}</span></button>`
