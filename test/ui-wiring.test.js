@@ -1179,7 +1179,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/disputes:'Carrier disputes'/.test(js), 'Back from a client opened here says where it returns');
   ok(/const dp=dpHome\(DATA\.disputes\);\n\s*if\(dp\) cards\.push\(\{t:dp\.t, d:dp\.d, view:'disputes'/.test(js) && /WEL_MORE_NAME=\{[^}]*disputes:'Disputes'/.test(js), 'Home has a card for disputes to chase or mark paid');
   ok(/\$\{chkDisputeHtml\(i,c\)\}/.test(js) && /button\.chk-raise/.test(js) && /c\.dispute\?/.test(js), 'Carrier Check rows say Disputed, or offer Raise it (a batch miss once for the carrier)');
-  ok(/const dps=\(\(DATA\.disputes&&DATA\.disputes\.items\)\|\|\[\]\)\.filter\(i=>i\.open&&mine\(i\)\);/.test(js), "a client's page lists their open disputes");
+  ok(/DATA\.disputes\.items\)\|\|\[\]\)\.filter\(x=>x\.open&&mine\(x\)\)/.test(js), "a client's page lists their open disputes");
   const block = js.slice(js.indexOf('// ================= CARRIER DISPUTES'), js.indexOf('// ================= PAY RATES'));
   ok(!/onclick=/.test(block), 'the disputes list, panels and suggestions carry data-act (one delegated listener), no inline handlers');
   ok(/fetch\('\/api\/disputes',\{method:'POST'/.test(block) && /action:'restore',id/.test(block), 'changes POST to /api/disputes, with Undo through restore');
