@@ -286,7 +286,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 }
 .mon-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 6px}
 .mon-head h2.section{margin:0;flex:1 1 auto}
-.mon-acts{display:flex;flex-wrap:wrap;gap:8px}
+.mon-acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .mon-acts .btn{padding:7px 13px}
 .mon-lede{margin:0 0 14px}
 .mon-note{font-size:13px;line-height:1.55;margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;
@@ -328,12 +328,9 @@ table.chk-t a.chk-cli:hover,table.chk-t a.chk-pol:hover{color:var(--primary);bor
 .chk-more{margin-top:10px}
 .chk-empty{font-size:14px;line-height:1.55;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:640px){
-  #view-check .mon-head .seg{order:3;flex-basis:100%;display:flex}
-  #view-check .mon-head h2.section{flex-basis:auto}
   #chkKpis{grid-template-columns:1fr 1fr;gap:10px}
   #chkKpis .card{padding:14px}
   #chkKpis .kpi .val{font-size:22px}
-  #view-check .mon-head .seg button{flex:1 1 auto;padding:8px 6px}
   .chk-head{flex-wrap:wrap}
   #view-check .tablecard table.chk-t{min-width:0}
   table.chk-t thead{display:none}
@@ -408,7 +405,7 @@ table.chk-t td.gap.cw-calm{color:var(--on-surface)}
 .cw-row{display:grid;grid-template-columns:74px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}
 .cw-row .cw-m{color:var(--on-surface-var);font-weight:600;font-size:12.5px}
 .cw-row .cw-v{text-align:right;font-weight:650}
-.cw-row .cw-v small{display:block;font-weight:500;font-size:11px;color:var(--pos)}
+.cw-row .cw-v small{white-space:nowrap;display:block;font-weight:500;font-size:11px;color:var(--pos)}
 .cw-track{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden}
 .cw-fill{height:100%;border-radius:6px;background:var(--primary)}
 .cw-row.now .cw-fill{background:var(--amber)}
@@ -427,8 +424,6 @@ table.chk-t td.gap small .cw-by{display:block}
   #cwKpis{grid-template-columns:1fr 1fr;gap:10px}
   #cwKpis .card{padding:14px}
   #cwKpis .kpi .val{font-size:22px}
-  #cwKind{order:3;flex-basis:100%;display:flex}
-  #cwKind button{flex:1 1 auto;padding:8px 6px}
   .cw-row{grid-template-columns:62px minmax(0,1fr) 100px;gap:8px}
   .cw-row .cw-v small{white-space:nowrap}
   @supports (grid-template-columns:subgrid){#cwSched#cwSched{display:grid;grid-template-columns:minmax(62px,max-content) minmax(0,1fr) minmax(100px,max-content);column-gap:8px} .cw-row{grid-column:1/-1;grid-template-columns:subgrid}}
@@ -2484,6 +2479,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 #goalStart{margin-bottom:24px} #goalStart[hidden]{display:none}
 #goalStart h3{margin:0 0 6px} #goalStart .hint{margin:0}
 .gs-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 12px}
+.convSimAvg{border:1px solid var(--outline-var);border-radius:8px;background:var(--surface-2);color:var(--on-surface);font-variant-numeric:tabular-nums}.convSimAvg:disabled{opacity:.6}
+#goalFreshLine{margin:0 0 18px}#view-goals.g-fresh .g-paid,.cl-n{display:none}
 .gs-pick{display:block;text-align:left;padding:14px 16px;border:1px solid var(--outline-var);border-radius:14px;background:var(--surface-2);color:var(--on-surface);cursor:pointer}
 .gs-pick:hover,.gs-pick:focus-visible{border-color:var(--primary)}
 .gs-pick small,.gs-pick span{display:block;font-size:13px;line-height:1.45;color:var(--on-surface-var)}
@@ -3724,6 +3721,15 @@ body:not(.dark) .hubcard:hover .hc-arrow,body:not(.dark) .wel-change:hover .hc-a
   .kpis .kpi:last-child:nth-child(odd){grid-column:1/-1} /* a fifth tile fills its row */
   /* segmented switches wrap instead of running off the card */
   .seg{flex-wrap:wrap;max-width:100%}
+  .controls .seg button,#cmpDim button{padding:8px 7px}
+  /* a page's head: its name and its signs on one row, its tabs on the next, as wide as the page */
+  .mon-head h2.section{flex-basis:auto}
+  .mon-head .seg{order:3;flex-basis:100%;display:flex}
+  .mon-head .seg button{flex:1 1 auto;padding:8px 4px}
+  @media(max-width:379px){.seg button{font-size:12px}.mon-head .seg .chk-n{margin-left:2px!important;padding:0 4px!important}}
+  #cmpType{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  #cliTable.mcards td.cl-lines .cl-x{display:none}
+  #cliTable.mcards td.cl-lines .cl-n{display:inline-block}
   .tax-head .btn{flex:1 1 100%;justify-content:center}
   .wel-num .rng{display:block;margin:8px 0 0}
 }
@@ -5475,7 +5481,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
         </div>
         <div class="kpis" id="goalKpis"></div>
-        <div class="card chart-card tablecard" id="goalBreakdownCard" style="margin-bottom:24px">
+        <p class="hint" id="goalFreshLine" hidden></p>
+        <div class="g-paid card chart-card tablecard" id="goalBreakdownCard" style="margin-bottom:24px">
           <h3>Pace by timeframe</h3>
           <p class="hint">For the year, quarter, month and week: what you've earned against where you should be by now, the full target for the period, and how many applications that period needs at your average commission per app. (A finished year shows the final result.)</p>
           <div id="goalBreakdown"></div>
@@ -5501,7 +5508,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <p class="hint" id="goalTrajHint"></p>
           <div class="chart-wrap"><canvas id="goalTrajChart"></canvas></div>
         </div>
-        <div class="card chart-card">
+        <div class="card chart-card g-paid">
           <h3>Pace to goal</h3>
           <div class="controls"><span class="lbl-inline">Timeframe:</span>
             <div class="seg grainSeg">
@@ -5513,12 +5520,12 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <p class="hint">What each period paid, next to an even share of the goal.</p>
           <div class="chart-wrap"><canvas id="goalPaceChart"></canvas></div>
         </div>
-        <div class="card chart-card">
+        <div class="card chart-card g-paid">
           <h3>Cumulative: actual vs. required</h3>
           <p class="hint">Your running net for the year against the straight-line path to goal. Above the line = ahead of pace.</p>
           <div class="chart-wrap"><canvas id="goalCumChart"></canvas></div>
         </div>
-        <div class="grid2">
+        <div class="grid2 g-paid">
           <div class="card chart-card">
             <h3 id="goalDriverHead">What made up your net</h3>
             <p class="hint">New business and residual, less chargebacks, and the net they come to.</p>
@@ -5752,7 +5759,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-watch">
         <div class="mon-head">
           <h2 class="section">Chargeback watch</h2>
-          <div class="seg" id="cwKind" role="group" aria-label="What to show"><button data-k="trouble">Showing trouble</button><button data-k="early">3-month window</button><button data-k="all">All</button></div>
+          <div class="seg" id="cwKind" role="group" aria-label="What to show"><button data-k="trouble"><span class="w-wide">Showing trouble</span><span class="w-slim">Trouble</span></button><button data-k="early">3<span class="w-wide">-month window</span><span class="w-slim"> months</span></button><button data-k="all">All</button></div>
           <div class="mon-acts"><button class="btn ghost" id="cwCsvBtn" onclick="exportCbWatchCsv()" title="Download the policies still in a chargeback window as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div>
         </div>
         <p class="hint mon-lede" id="cwLede">An advance isn&rsquo;t yours until it&rsquo;s earned: when a policy lapses, cancels or is replaced early, the carrier takes back the part that wasn&rsquo;t. Here&rsquo;s what could still come back, when each advance is earned, and the policies showing trouble now, so you can call before the chargeback lands.</p>
@@ -6569,8 +6576,12 @@ function outlierIndices(data){
   set._median=med; return set;
 }
 // Only along time: a carrier or a line that pays much more than the others is no mistake to look into.
-function outlierOf(chart,data){ return chart&&chart.options&&chart.options.indexAxis==='y'?null:outlierIndices(data); }
+// Nor in a stack: a mark on one piece of a bar lands on the piece above it, and a line you began selling last spring is no spike.
+function outlierOf(chart,data){ const o=chart&&chart.options; return o&&(o.indexAxis==='y'||Object.values(o.scales||{}).some(s=>s&&s.stacked))?null:outlierIndices(data); }
 if(window.Chart){
+  // On a phone a list of bars is as tall as its names need: two lines a name, two bars beside it.
+  Chart.register({ id:'barRoom', beforeInit(chart){ const o=chart.config.options||{}, w=chart.canvas&&chart.canvas.parentNode; if(o.indexAxis!=='y'||innerWidth>640||!w||!w.classList.contains('chart-wrap')) return;
+    const d=chart.config.data||{}, need=(d.labels||[]).length*34+((d.datasets||[]).length>1?84:44); w.style.height=need>260?need+'px':''; } });
   Chart.register({ id:'outlierFlag',
     afterDatasetsDraw(chart){
       const t=chart.config.type; if(t!=='bar'&&t!=='line') return;
@@ -6833,7 +6844,7 @@ function nameTick(v){
 function baropts(stacked,horizontal,counts){ // counts: the axis is a number of something, not dollars
   // The value axis gets the $ formatter; the category axis keeps its labels
   // (e.g. carrier names). For horizontal bars the value axis is x, not y.
-  const valAxis={stacked:!!stacked,ticks:{callback:v=>counts?Number(v).toLocaleString():axMoney(v)},grid:{color:GRID}};
+  const valAxis={stacked:!!stacked,ticks:Object.assign({callback:v=>counts?Number(v).toLocaleString():axMoney(v)},horizontal?{maxRotation:0,maxTicksLimit:innerWidth<=640?4:6}:{}),grid:{color:GRID}};
   const catAxis={stacked:!!stacked,grid:{display:false},ticks:horizontal?{autoSkip:false,callback:nameTick}:{autoSkip:false}};
   return{responsive:true,maintainAspectRatio:false,
     indexAxis:horizontal?'y':'x',interaction:{mode:'nearest',intersect:false,axis:'xy'},
@@ -7506,7 +7517,7 @@ function paceAhead(D,P){
   const year=Number(String(B.start).slice(0,4)), S=P.paceScenario(B), ytd=(D.series||[]).filter(s=>s.year===year&&String(s.date)<B.start).reduce((t,s)=>t+(Number(s.net)||0),0);
   const run=n=>P.project(B,Object.assign({},S,{months:12},n?{n}:{}),{goal:{year,net:1,ytd}}), R=run(), pace=R.goal.projected, mine=pace-run({}).goal.projected;
   const ms=R.months.filter(m=>m.year===year), now=ms.reduce((t,m)=>t+m.written,0)/Math.max(1,ms.length);
-  return pace>=1000&&mine>0&&now>0?{year,now,ytd,pace,mine}:null;
+  return pace>=1000&&mine>0&&now>0?{year,now,ytd,pace,mine,months:ms.length}:null;
 }
 function goalPicks(D,saved,P){
   const A=paceAhead(D,P), years=((D&&D.goals)||{}).years||[]; if(!A) return null;
@@ -7522,8 +7533,27 @@ function paceAheadHtml(A){
   return `<div class="pa-sum"><b>${fmt0(A.pace)}</b><svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="pa-book" width="${Math.max(0,w-.4).toFixed(1)}" height="10"></rect><rect class="pa-new" x="${w.toFixed(1)}" width="${(100-w).toFixed(1)}" height="10"></rect></svg>`
     +`<p><i class="pa-book"></i><span><b>${fmt0(A.pace-A.mine)}</b> from the policies you have</span></p><p><i class="pa-new"></i><span><b>${fmt0(A.mine)}</b> from ${goalOne(A.now)} a month</span></p><a href="#/plan" data-goal-plan>Try another pace</a></div>`;
 }
+// A year with no statement yet: the Income planner's figure at the pace you write, the same as on Forecast. Nothing once one is in.
+function goalFresh(year){
+  const D=typeof DATA!=='undefined'?DATA:null; if(!D||(D.series||[]).some(s=>s.year===year)) return null;
+  const A=paceAhead(D,typeof window!=='undefined'&&window.IncomePlan); return A&&A.year===year?A:null;
+}
+// Its tiles, and what there is to say about a goal before the first statement.
+function goalFreshTiles(year,goal,F){
+  const over=F.pace-goal, none=`no ${year} statements yet`;
+  return [{l:'At your pace',v:fmt0(F.pace),s:goal?`${over>=0?'over by':'short by'} ${fmt0(Math.abs(over))}; ${none}`:none},
+    {l:'From your policies',v:fmt0(F.pace-F.mine),s:'if they keep paying as they do'},{l:'From new ones',v:fmt0(F.mine),s:`${goalOne(F.now)} a month, as now`}];
+}
+function goalFreshSaid(year,goal,F){
+  const over=F.pace-goal, need=Math.max(0,goal-(F.pace-F.mine))/F.mine*F.now, plan=' Try other numbers in the <a href="#/plan" data-goal-plan>Income planner</a>.';
+  return {work:[['Your book starts the year for you',`The policies you have should bring about <b>${fmt0(F.pace-F.mine)}</b> in ${year} by themselves${goal>0?`, ${Math.min(100,Math.round((F.pace-F.mine)/goal*100))}% of the goal`:''}.`],
+      ['The pace you come in with',`You write <b>${goalOne(F.now)}</b> a month. Kept up, they add about <b>${fmt0(F.mine)}</b>.`]],
+    todo:[over>=0?['Goal in reach',`At your pace ${year} comes to about <b>${fmt0(F.pace)}</b>, <b>${fmt0(over)}</b> past the goal. <b>${goalOne(need)}</b> a month would reach it.${plan}`]
+      :['A few more a month',`At your pace ${year} comes to about <b>${fmt0(F.pace)}</b>, <b>${fmt0(-over)}</b> short of the goal. It takes <b>${goalOne(need)}</b> a month in place of ${Math.round(F.now*10)/10}.${plan}`]]};
+}
 // What a goal still needs from new policies: the residual you have goes on paying to December, the rest is to be written.
 function goalToWrite(c){
+  const F=goalFresh(c.year); if(F){ const res=F.pace-F.mine, one=F.mine/(F.now*F.months), w=Math.max(0,c.goal-res); return {avg:one,left:c.goal,resLeft:res,resYear:res,write:w,apps:w/one}; }
   const P=typeof DATA!=='undefined'&&DATA&&DATA.projections, f=c.di?c.di.frac:1, avg=c.ytdEnr>0?c.ytdNew/c.ytdEnr:0;
   const year=P&&P.current_year===c.year&&P.residual_annual>0?P.residual_annual:f>0?c.ytdRes/f:0, resLeft=c.ended||(c.di&&c.di.over)?0:Math.max(0,year*(1-f));
   const left=Math.max(0,c.goal-c.ytdNet), write=Math.max(0,left-resLeft);
@@ -7538,10 +7568,94 @@ function renderGoalStart(){
     +`</div><p class="hint">It can be changed at any time. To plan it month by month: <a href="#/plan" data-goal-plan>Income planner</a></p>`;
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest&&e.target.closest('[data-goal-take],[data-goal-plan]'); if(!t) return;
+  const t=e.target.closest&&e.target.closest('[data-goal-take],[data-goal-plan],[data-goal-see]'); if(!t) return;
+  if(t.dataset.goalSee){ e.preventDefault(); goalFor(Number(t.dataset.goalSee)); return; }
   if(!t.dataset.goalTake){ e.preventDefault(); gotoView('plan'); return; }
   GOAL_YEAR=Number(t.dataset.goalYear); renderGoals(); $('#goalInput').value=t.dataset.goalTake; saveGoal(); $('#goalInput').focus({preventScroll:true});
 });
+// Trajectory to Dec 31 of the selected year (never past year-end), with scenarios.
+function renderGoalTraj(){
+  if(charts.goalTraj){charts.goalTraj.destroy();delete charts.goalTraj;}
+  const c=_goalCtx; if(!c)return;
+  const {year,goal,rows,ytdNet,ytdNew,ytdRes,ytdEnr,di,asOf,gap}=c;
+  const mode=goalTrajMode, g=goalTrajGrain;
+  const N={week:52,month:12,quarter:4}[g]||12;
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const start=Date.UTC(year,0,1), yearDays=(Date.UTC(year+1,0,1)-start)/864e5;
+  const doy=ds=>{const[y,m,d]=ds.split('-').map(Number);return (Date.UTC(y,m-1,d)-start)/864e5+1;};
+  // period labels + fraction of the year elapsed at each period's END
+  const labels=[], endFrac=[];
+  for(let i=0;i<N;i++){
+    let lab, ed;
+    if(g==='month'){lab=MON[i]+" '"+String(year).slice(2); ed=(Date.UTC(year,i+1,0)-start)/864e5+1;}
+    else if(g==='quarter'){lab='Q'+(i+1)+" '"+String(year).slice(2); ed=(Date.UTC(year,3*i+3,0)-start)/864e5+1;}
+    else {lab='W'+(i+1); ed=i===N-1?yearDays:(i+1)*7;}
+    labels.push(lab); endFrac.push(Math.min(ed/yearDays,1));
+  }
+  const pidx=ds=>{const[y,m,d]=ds.split('-').map(Number);
+    if(g==='month')return m-1;
+    if(g==='quarter')return Math.floor((m-1)/3);
+    return Math.min(Math.floor((doy(ds)-1)/7),N-1);};
+  const bNet=Array(N).fill(0), bEnr=Array(N).fill(0);
+  for(const r of rows){const i=pidx(r.date); bNet[i]+=r.net; bEnr[i]+=r.enrollments||0;}
+  const F=goalFresh(year), lastIdx=rows.length?pidx(asOf):-1;   // no statement yet: the line starts with the year
+  const cumNet=[],cumEnr=[]; let rn=0,re=0;
+  for(let i=0;i<N;i++){rn+=bNet[i];re+=bEnr[i];cumNet.push(i<=lastIdx?Math.round(rn):null);cumEnr.push(i<=lastIdx?re:null);}
+  const cumNetAt=cumNet[lastIdx]!=null?cumNet[lastIdx]:ytdNet, cumEnrAt=cumEnr[lastIdx]!=null?cumEnr[lastIdx]:ytdEnr;
+  const fNow=rows.length?Math.max(di.frac,1e-6):0;
+  const landing=goalProjected(year,ytdNet,di), P=DATA.projections, resAnnual=F?F.pace-F.mine:P&&P.current_year===year&&P.residual_annual>0?P.residual_annual:fNow>0?ytdRes/fNow:0, appsAnnual=F?F.now*F.months:goalAppsPace(ytdEnr,di,asOf);
+  const avgApp=F?F.mine/appsAnnual:ytdEnr>0?ytdNew/ytdEnr:0;   // avg new-business commission per application
+  const DASH=[6,4];
+  // forward: seed the actual value at lastIdx, then extend by an annual-rate function of the
+  // elapsed-fraction delta, so the Dec landing point is identical across week/month/quarter.
+  const fwdLine=(seed,rate)=>{const a=Array(N).fill(null); if(lastIdx>=0)a[lastIdx]=Math.round(seed);
+    for(let i=lastIdx+1;i<N;i++)a[i]=Math.round(seed+rate(endFrac[i])); return a;};
+  let datasets=[], yMoney=true, title='Goal trajectory', hint='';
+
+  if(mode==='apps'){
+    yMoney=false; title='Applications trajectory';
+    datasets=[{label:'Applications written',data:cumEnr,borderColor:COLORS.nb,backgroundColor:COLORS.nb,tension:.2,pointRadius:2,fill:false},
+      {label:'At current pace',data:fwdLine(cumEnrAt,f=>appsAnnual*(f-fNow)),borderColor:COLORS.nb,borderDash:DASH,backgroundColor:'transparent',pointRadius:0,fill:false}];
+    if(goal&&avgApp>0){
+      const appsNeed=goalToWrite(c).apps;
+      datasets.push({label:'Needed to hit goal',data:fwdLine(cumEnrAt,f=>(1-fNow>0?appsNeed*((f-fNow)/(1-fNow)):0)),borderColor:COLORS.resid,borderDash:[3,3],backgroundColor:'transparent',pointRadius:0,fill:false});
+      const perMo=appsNeed/Math.max((1-fNow)*12,0.1);
+      hint=(F?`A new policy adds about <b>${fmt0(avgApp)}</b> to ${year} by December. `:`Average <b>${fmt0(avgApp)}</b> of commission per application. `)+
+        (appsNeed>0?`With your residual still to come, about <b>${Math.ceil(appsNeed)}</b>${F?'':' more'} applications by year-end (~<b>${Math.ceil(perMo)}/mo</b>) reach the goal; you're writing ~<b>${(appsAnnual/12).toFixed(1)}/mo</b> lately.`
+        :`You've already written enough to reach the goal: what's paid, and the residual still to come, cover it.`);
+    }else hint=`Applications written this year, projected through December at your current pace.`;
+  }else{
+    let label, color=COLORS.resid, rate;
+    if(mode==='residual'){ label='Residuals only (no new business)'; color=COLORS.resid; rate=f=>resAnnual*(f-fNow);
+      hint=`If you wrote <b>no new business</b> the rest of the year and only existing residual kept paying (~<b>${fmt0(resAnnual/12)}/mo</b>), this is where you'd land by December - the floor under your goal.`; }
+    else { label='At current pace'; rate=f=>fNow<1?(landing-cumNetAt)*(f-fNow)/(1-fNow):0;
+      hint=`Your net so far, and the rest of the year the way your own seasons usually go: about <b>${fmt0(landing)}</b> by December, as on Forecast.`; }
+    datasets=[{label:'Actual',data:cumNet,borderColor:COLORS.resid,backgroundColor:COLORS.resid,tension:.2,pointRadius:2,fill:false},
+      {label,data:fwdLine(cumNetAt,rate),borderColor:color,borderDash:DASH,backgroundColor:'transparent',pointRadius:0,fill:false}];
+    if(goal){
+      datasets.push({label:'Goal',data:Array(N).fill(goal),borderColor:hexA(COLORS.nb,.9),borderDash:[2,3],backgroundColor:'transparent',pointRadius:0,fill:false});
+      datasets.push({label:'Required pace',data:endFrac.map(f=>Math.round(goal*f)),borderColor:'rgba(120,120,120,.6)',backgroundColor:'transparent',pointRadius:0,fill:false});
+    }
+  }
+  if(!rows.length){   // nothing paid yet: no line of zeros, and the same year-end as on Forecast
+    datasets=datasets.filter(d=>d.label!=='Actual'&&d.label!=='Applications written'&&(F||!/^(At current pace|Residuals only|Needed to hit)/.test(d.label)));
+    if(!F) hint=`The line starts with your first ${year} statement.`;
+    else if(mode==='pace') hint=`No ${year} statement yet. At the pace you write now, ${goalOne(F.now)} a month, ${year} comes to about <b>${fmt0(F.pace)}</b>, as on Forecast: <b>${fmt0(F.pace-F.mine)}</b> from the policies you have and <b>${fmt0(F.mine)}</b> from new ones.`;
+  }
+  if(c.ended){   // a finished year: what it came to, nothing left to project
+    datasets=datasets.filter(d=>!/^(At current pace|Residuals only|Needed to hit)/.test(d.label));
+    hint=mode==='apps'?`The <b>${ytdEnr}</b> applications you wrote in ${year}${avgApp>0?`, at an average of <b>${fmt0(avgApp)}</b> of commission each`:''}.`
+      :`What ${year} paid, statement by statement${goal?', against an even path to the goal':''}.`;
+  }
+  $('#goalTrajTitle').textContent=(mode==='apps'?'Applications trajectory':title==='Goal trajectory'?'Goal trajectory':title);
+  $('#goalTrajHint').innerHTML=hint;
+  charts.goalTraj=new Chart($('#goalTrajChart'),{type:'line',data:{labels,datasets},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false,axis:'xy'},
+      scales:{x:{grid:{color:c2=>c2.index===lastIdx?GRIDBOUND:GRID},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:13}},
+        y:{ticks:{callback:v=>yMoney?axMoney(v):Number(v).toLocaleString()},grid:{color:GRID}}},
+      plugins:{legend:{position:'bottom'},
+        tooltip:{callbacks:{label:cx=>cx.dataset.label+': '+(yMoney?fmt(cx.parsed.y):Math.round(cx.parsed.y)+' apps')}}}}});
+}
 // ================= GOAL HELP end =================
 
 // ================= GROW IN DOLLARS =================
@@ -8406,7 +8520,7 @@ function dayInfo(dateStr,year){   // the share of the year your statements cover
 const yearIsIn=year=>{ const s=(DATA&&DATA.series||[]).filter(x=>x.year===year).map(x=>x.date).sort().pop(); if(!s) return false; const d=dayInfo(s,year); return d.over&&d.frac>=.98; };   // over, and its last statements are in
 // Where the year is heading: the same figure as Forecast and Taxes (aggregate.js: your own seasons, and the year before
 // while this one is young), not this year's few weeks stretched over all of it.
-const goalProjected=(year,ytd,di)=>{ const P=DATA&&DATA.projections; return P&&P.current_year===year&&P.net_annual>0?P.net_annual:di.frac>0?ytd/di.frac:ytd; };
+const goalProjected=(year,ytd,di)=>{ const P=DATA&&DATA.projections, F=goalFresh(year); return F?F.pace:P&&P.current_year===year&&P.net_annual>0?P.net_annual:di.frac>0?ytd/di.frac:ytd; };
 // Applications a year at your pace: this year's, or the last twelve months' until a quarter of the year is in.
 const goalAppsPace=(apps,di,asOf)=>di.elapsed>=91||!(DATA&&DATA.series)?(di.frac>0?apps/di.frac:apps)
   :DATA.series.filter(r=>r.date<=asOf&&(Date.parse(asOf)-Date.parse(r.date))/864e5<364).reduce((t,r)=>t+(r.enrollments||0),0);
@@ -8462,8 +8576,11 @@ function renderGoals(){
   const _bm=Array(12).fill(0); for(const r of rows){const _mi=Number(r.date.slice(5,7))-1; if(_mi>=0&&_mi<12)_bm[_mi]+=r.net;}
   let _bi=0; for(let i=1;i<12;i++) if(_bm[i]>_bm[_bi])_bi=i;
   const bestMon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][_bi], bestNet=_bm[_bi];
+  const F=goalFresh(year); $('#view-goals').classList.toggle('g-fresh',!rows.length);
+  { const fl=$('#goalFreshLine'), y0=rows.length?0:Math.max(0,...years.filter(y=>y<year&&(DATA.series||[]).some(s=>s.year===y))); fl.hidden=!!rows.length; fl.innerHTML=rows.length?'':`Pace, drivers and the running total fill in with your first ${year} statement.${y0?` <a href="#/goals" data-goal-see="${y0}">See ${y0}</a>`:''}`; }
   let kp;
-  if(!goal){
+  if(!goal&&F) kp=[{l:'No goal set',v:'—',s:`Enter a ${year} net-paid goal above to start tracking`,gold:true},...goalFreshTiles(year,0,F)];
+  else if(!goal){
     kp=[{l:'No goal set',v:'—',s:`Enter a ${year} net-paid goal above to start tracking`,gold:true},
       {l:`${year} net so far`,v:fmt0(ytdNet),s:rows.length?`as of ${fmtDate(asOf)}`:`no ${year} statements yet`},
       {l:'New business YTD',v:fmt0(ytdNew),s:`${ytdEnr} applications`},
@@ -8482,7 +8599,7 @@ function renderGoals(){
     kp=[{l:`${year} goal (net)`,v:fmt0(goal),s:'annual net-paid target',gold:true},
       {l:'That comes to',v:fmt0(goal/12)+'/mo',s:`about ${fmt0(goal/52)} a week`},
       {l:'Your last 12 months',v:fmt0(y1),s:y1>0?(goal>=y1?`the goal is ${Math.round((goal/y1-1)*100)}% more`:`the goal is ${Math.round((1-goal/y1)*100)}% less`):'net paid'},
-      {l:'Net so far',v:'$0',s:`no ${year} statements yet`}];
+      F?goalFreshTiles(year,goal,F)[0]:{l:'Net so far',v:'$0',s:`no ${year} statements yet`}];
   }else{
     const ahead=delta>=0;
     kp=[
@@ -8542,7 +8659,6 @@ function renderGoals(){
   cgDraw();
   goalInsights({year,goal,ytdNet,ytdNew,ytdRes,ytdCB,ytdEnr,needed,delta,projected,gap,endGap,avgWk,needWk,di,asOf,ended,finalDelta,avgApp,avgWkYear,bestMon,bestNet});
 }
-// Trajectory to Dec 31 of the selected year (never past year-end), monthly, with scenarios.
 // Pace by timeframe (HiStak's goal breakdown): for this year, quarter, month and week, what you've earned against
 // where the goal says you should be by now, the full target for the period, and the applications it takes at your
 // average new-business commission per app. Below it, the applications it takes to close the rest of the year.
@@ -8590,83 +8706,6 @@ function renderGoalBreakdown(c){
     +(gap>0?(di.over&&!c.ended?goalLastIn(c):di.over?`${c.year} came in <b>${fmt0(gap)}</b> short of the goal: about <b>${Math.ceil(gapApps)}</b> more applications at that average.`:`<b>${fmt0(gap)}</b> to go to the goal. ${W.resLeft>=1?`The residual you have should bring about <b>${fmt0(Math.min(W.resLeft,W.left))}</b> of it by year-end`+(gapApps>0?'; the rest':', all of it: new policies are on top.'):'That'}`+(!(gapApps>0)?'':` takes about <b>${Math.ceil(gapApps)}</b> more application${Math.ceil(gapApps)===1?'':'s'} &mdash; roughly <b>${perWk.toFixed(1)}/week</b> over the ${weeksText(di.weeksLeft)} left (you're writing ~<b>${(appsAnnual/52).toFixed(1)}/week</b> lately).`))
       :c.ended?`${c.year} finished <b>${fmt0(-gap)}</b> past the goal.`:`You're at or past goal &mdash; each additional app (~${fmt0(avgApp)}) is upside.`)+`</div>`;
 }
-function renderGoalTraj(){
-  if(charts.goalTraj){charts.goalTraj.destroy();delete charts.goalTraj;}
-  const c=_goalCtx; if(!c)return;
-  const {year,goal,rows,ytdNet,ytdNew,ytdRes,ytdEnr,di,asOf,gap}=c;
-  const mode=goalTrajMode, g=goalTrajGrain;
-  const N={week:52,month:12,quarter:4}[g]||12;
-  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const start=Date.UTC(year,0,1), yearDays=(Date.UTC(year+1,0,1)-start)/864e5;
-  const doy=ds=>{const[y,m,d]=ds.split('-').map(Number);return (Date.UTC(y,m-1,d)-start)/864e5+1;};
-  // period labels + fraction of the year elapsed at each period's END
-  const labels=[], endFrac=[];
-  for(let i=0;i<N;i++){
-    let lab, ed;
-    if(g==='month'){lab=MON[i]+" '"+String(year).slice(2); ed=(Date.UTC(year,i+1,0)-start)/864e5+1;}
-    else if(g==='quarter'){lab='Q'+(i+1)+" '"+String(year).slice(2); ed=(Date.UTC(year,3*i+3,0)-start)/864e5+1;}
-    else {lab='W'+(i+1); ed=Math.min((i+1)*7,yearDays);}
-    labels.push(lab); endFrac.push(Math.min(ed/yearDays,1));
-  }
-  const pidx=ds=>{const[y,m,d]=ds.split('-').map(Number);
-    if(g==='month')return m-1;
-    if(g==='quarter')return Math.floor((m-1)/3);
-    return Math.min(Math.floor((doy(ds)-1)/7),N-1);};
-  const bNet=Array(N).fill(0), bEnr=Array(N).fill(0);
-  for(const r of rows){const i=pidx(r.date); bNet[i]+=r.net; bEnr[i]+=r.enrollments||0;}
-  const lastIdx=pidx(asOf);
-  const cumNet=[],cumEnr=[]; let rn=0,re=0;
-  for(let i=0;i<N;i++){rn+=bNet[i];re+=bEnr[i];cumNet.push(i<=lastIdx?Math.round(rn):null);cumEnr.push(i<=lastIdx?re:null);}
-  const cumNetAt=cumNet[lastIdx]!=null?cumNet[lastIdx]:ytdNet, cumEnrAt=cumEnr[lastIdx]!=null?cumEnr[lastIdx]:ytdEnr;
-  const fNow=Math.max(di.frac,1e-6);
-  const landing=goalProjected(year,ytdNet,di), P=DATA.projections, resAnnual=P&&P.current_year===year&&P.residual_annual>0?P.residual_annual:ytdRes/fNow, appsAnnual=goalAppsPace(ytdEnr,di,asOf);
-  const avgApp=ytdEnr>0?ytdNew/ytdEnr:0;                 // avg new-business commission per application
-  const DASH=[6,4];
-  // forward: seed the actual value at lastIdx, then extend by an annual-rate function of the
-  // elapsed-fraction delta, so the Dec landing point is identical across week/month/quarter.
-  const fwdLine=(seed,rate)=>{const a=Array(N).fill(null); a[lastIdx]=Math.round(seed);
-    for(let i=lastIdx+1;i<N;i++)a[i]=Math.round(seed+rate(endFrac[i])); return a;};
-  let datasets=[], yMoney=true, title='Goal trajectory', hint='';
-
-  if(mode==='apps'){
-    yMoney=false; title='Applications trajectory';
-    datasets=[{label:'Applications written',data:cumEnr,borderColor:COLORS.nb,backgroundColor:COLORS.nb,tension:.2,pointRadius:2,fill:false},
-      {label:'At current pace',data:fwdLine(cumEnrAt,f=>appsAnnual*(f-fNow)),borderColor:COLORS.nb,borderDash:DASH,backgroundColor:'transparent',pointRadius:0,fill:false}];
-    if(goal&&avgApp>0){
-      const appsNeed=goalToWrite(c).apps;
-      datasets.push({label:'Needed to hit goal',data:fwdLine(cumEnrAt,f=>(1-fNow>0?appsNeed*((f-fNow)/(1-fNow)):0)),borderColor:COLORS.resid,borderDash:[3,3],backgroundColor:'transparent',pointRadius:0,fill:false});
-      const perMo=appsNeed/Math.max((1-fNow)*12,0.1);
-      hint=`Average <b>${fmt0(avgApp)}</b> of commission per application. `+
-        (appsNeed>0?`With your residual still to come, about <b>${Math.ceil(appsNeed)}</b> more applications by year-end (~<b>${Math.ceil(perMo)}/mo</b>) reach the goal; you're writing ~<b>${(appsAnnual/12).toFixed(1)}/mo</b> lately.`
-        :`You've already written enough to reach the goal: what's paid, and the residual still to come, cover it.`);
-    }else hint=`Applications written this year, projected through December at your current pace.`;
-  }else{
-    let label, color=COLORS.resid, rate;
-    if(mode==='residual'){ label='Residuals only (no new business)'; color=COLORS.resid; rate=f=>resAnnual*(f-fNow);
-      hint=`If you wrote <b>no new business</b> the rest of the year and only existing residual kept paying (~<b>${fmt0(resAnnual/12)}/mo</b>), this is where you'd land by December - the floor under your goal.`; }
-    else { label='At current pace'; rate=f=>fNow<1?(landing-cumNetAt)*(f-fNow)/(1-fNow):0;
-      hint=`Your net so far, and the rest of the year the way your own seasons usually go: about <b>${fmt0(landing)}</b> by December, as on Forecast.`; }
-    datasets=[{label:'Actual',data:cumNet,borderColor:COLORS.resid,backgroundColor:COLORS.resid,tension:.2,pointRadius:2,fill:false},
-      {label,data:fwdLine(cumNetAt,rate),borderColor:color,borderDash:DASH,backgroundColor:'transparent',pointRadius:0,fill:false}];
-    if(goal){
-      datasets.push({label:'Goal',data:Array(N).fill(goal),borderColor:hexA(COLORS.nb,.9),borderDash:[2,3],backgroundColor:'transparent',pointRadius:0,fill:false});
-      datasets.push({label:'Required pace',data:endFrac.map(f=>Math.round(goal*f)),borderColor:'rgba(120,120,120,.6)',backgroundColor:'transparent',pointRadius:0,fill:false});
-    }
-  }
-  if(c.ended){   // a finished year: what it came to, nothing left to project
-    datasets=datasets.filter(d=>!/^(At current pace|Residuals only|Needed to hit)/.test(d.label));
-    hint=mode==='apps'?`The <b>${ytdEnr}</b> applications you wrote in ${year}${avgApp>0?`, at an average of <b>${fmt0(avgApp)}</b> of commission each`:''}.`
-      :`What ${year} paid, statement by statement${goal?', against an even path to the goal':''}.`;
-  }
-  $('#goalTrajTitle').textContent=(mode==='apps'?'Applications trajectory':title==='Goal trajectory'?'Goal trajectory':title);
-  $('#goalTrajHint').innerHTML=hint;
-  charts.goalTraj=new Chart($('#goalTrajChart'),{type:'line',data:{labels,datasets},
-    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false,axis:'xy'},
-      scales:{x:{grid:{color:c2=>c2.index===lastIdx?GRIDBOUND:GRID},ticks:{maxRotation:0,autoSkip:true,maxTicksLimit:13}},
-        y:{ticks:{callback:v=>yMoney?axMoney(v):Number(v).toLocaleString()},grid:{color:GRID}}},
-      plugins:{legend:{position:'bottom'},
-        tooltip:{callbacks:{label:cx=>cx.dataset.label+': '+(yMoney?fmt(cx.parsed.y):Math.round(cx.parsed.y)+' apps')}}}}});
-}
 function goalInsights(x){
   const card=(t,b,cl)=>`<div class="ins ${cl}"><div class="ins-t">${t}</div><div class="ins-b">${b}</div></div>`;
   const work=[],todo=[];
@@ -8701,6 +8740,8 @@ function goalInsights(x){
     $('#goalToDo').innerHTML=todo.join('');
     return;
   }
+  { const F=goalFresh(x.year); if(F){ const S=goalFreshSaid(x.year,x.goal,F); if(toDoTitle) toDoTitle.innerHTML='&#127919;&#65038; To hit the goal';
+    $('#goalWorking').innerHTML=S.work.map(a=>card(a[0],a[1],'good')).join(''); $('#goalToDo').innerHTML=S.todo.map(a=>card(a[0],a[1],'focus')).join(''); return; } }
   if(toDoTitle) toDoTitle.innerHTML=x.di.over?'&#127919;&#65038; To finish the year':'&#127919;&#65038; To hit the goal';
 
   // Working
@@ -11270,6 +11311,11 @@ function filteredClients(){
   return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||tel.has(c.client)||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
     +' '+(c.detail||[]).map(p=>p.policy+' '+p.product).join(' ')).toLowerCase().includes(q));
 }
+// A client's lines of business: on a phone as many as one row holds, and how many more.
+function cliLines(fams){
+  const wide=f=>String(f).length*6.6+28; let w=0, n=0; while(n<fams.length&&(w+=wide(fams[n]))<=(n===fams.length-1?300:252)) n++; n=Math.max(1,n);
+  return fams.map((f,i)=>`<span class="chip${i>=n?' cl-x':''}">${esc(f)}</span>`).join(' ')+(n<fams.length?` <span class="chip cl-n">+${fams.length-n}</span>`:'');
+}
 function renderClients(){
   const C=DATA.clients||{list:[],households:[],count:0};
   const kp=[
@@ -11287,7 +11333,7 @@ function renderClients(){
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
       <td class="mc-title cl-name"><b>${titleize(c.client)}</b> <span class="hint">&rsaquo;</span></td><td data-label="Policies">${c.policies}</td>
-      <td class="mc-full cl-lines${c.families.length?'':' mc-empty'}">${c.families.map(f=>`<span class="chip">${esc(f)}</span>`).join(' ')}</td>
+      <td class="mc-full cl-lines${c.families.length?'':' mc-empty'}">${cliLines(c.families)}</td>
       <td class="${cls(c.net)} mc-r cl-net" data-label="Net earned"><b>${fmt(c.net)}</b></td><td class="mc-c" data-label="Active">${c.active}</td><td class="mc-r" data-label="Lapsed">${c.lapsed}</td>
       <td class="mc-note" data-label="Cross-sell opening">${c.cross_sell?`<span style="color:var(--primary)">${c.cross_sell}</span>`:'<span class="hint">None open</span>'}</td></tr>`).join('')+'</tbody>';
   if($('#cliMoreBar'))$('#cliMoreBar').innerHTML=moreBarHtml('cli',Math.min(cliLimit,rows.length),rows.length);
@@ -14354,7 +14400,7 @@ function renderCbWatch(){
   ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
   const counts={trouble:trouble.count,early:K('early').count,all:all.length};
   document.querySelectorAll('#cwKind button').forEach(b=>{ b.classList.toggle('on',b.dataset.k===k);
-    b.innerHTML=`${{trouble:'Showing trouble',early:'3-month window',all:'All'}[b.dataset.k]} <span class="chk-n">${counts[b.dataset.k]||0}</span>`; });
+    b.innerHTML=`${{trouble:'<span class="w-wide">Showing trouble</span><span class="w-slim">Trouble</span>',early:'3<span class="w-wide">-month window</span><span class="w-slim"> months</span>',all:'All'}[b.dataset.k]} <span class="chk-n">${counts[b.dataset.k]||0}</span>`; });
   $('#cwCsvBtn').disabled=!rows.length;
   $('#cwListTitle').textContent={trouble:'Showing trouble',early:'In the 3-month window',all:'Every advance still in a window'}[k];
   $('#cwListHint').innerHTML=CW_HINT[k];
