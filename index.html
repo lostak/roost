@@ -15721,10 +15721,10 @@ async function tcSaveBday(){
   if(addrIn&&!a){ tcSay('An address is the street, the city, the state and the ZIP code: 12 Main St, Denver, CO 80202.',true); $('#tcAddr').focus(); return; }
   // what changed, said back: "Alice Sample’s birthday: Mar 14 and phone: (303) 555-1234."
   const said=[]; if(b!==(c.b||'')) said.push(b?`birthday: ${tcMD(b)}`:'birthday removed'); if(p!==(c.phone||'')) said.push(p?`phone: ${tcPhoneFmt(p)}`:'phone number removed');
-  if(g!==(c.goes||'')) said.push(g?`goes by ${g}`:'nickname removed'); if(q!==(A.phone||'')||w!==(A.who||'')) said.push(q?`second number: ${tcPhoneFmt(q)}${w?`, ${w}`:''}`:'second number removed');
+  if(g!==(c.goes||'')) said.push(g?`nickname: ${g}`:'nickname removed'); if(q!==(A.phone||'')||w!==(A.who||'')) said.push(q?`second number: ${tcPhoneFmt(q)}${w?`, ${w}`:''}`:'second number removed');
   if(e!==(c.email||'')) said.push(e?`email: ${e}`:'email removed'); if(a!==(c.addr||'')) said.push(a?'mailing address':'mailing address removed');
   if(!said.length) return tcCloseForm();
-  const j=await tcPost({action:'details',id:c.id,b,p,g,q,w,e,a},`${c.name}: ${said.join(', ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
+  const j=await tcPost({action:'details',id:c.id,b,p,g,q,w,e,a},`${c.name}’s ${said.length>2?said.slice(0,-1).join(', ')+' and '+said[said.length-1]:said.join(' and ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
   if(j) tcCloseForm();
 }
 async function tcClearBday(){
