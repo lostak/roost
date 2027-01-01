@@ -85,7 +85,7 @@ const sheet = f => `<div style="position:relative;width:752px;height:400px;margi
       // a payer nobody knows is asked for; the one line for an agency's 1099
       await give('#necPdf', [await print([FORM.old('SUMMIT DEMO MARKETING LLC', '4,000.00', year)])]); ok(/SUMMIT DEMO MARKETING LLC\. Whose is it\?/.test(await says()), `${at}: asked (${await says()})`); await fits('asking');
       if (process.env.SHOT) await p.locator('#ye1099Card').screenshot({ path: path.join(process.env.SHOT, `nec-ask-${w}.png`) });
-      await p.selectOption('#necSays select', { label: 'All in one 1099 (agency or FMO)' }); eq([await val('__all__'), await p.locator('#necSays select').count()], ['4000.00', 0], `${at}: put on the line picked`);
+      await p.selectOption('#necSays select', { label: 'Agency or FMO 1099' }); eq([await val('__all__'), await p.locator('#necSays select').count()], ['4000.00', 0], `${at}: put on the line picked`);
       await p.click('[data-co="necundo"]'); eq([await val('__all__'), (await kept(year)).__all__], ['', undefined], `${at}: and undone`);
       await give('#necPdf', [await print([FORM.old('SUMMIT DEMO MARKETING LLC', '4,000.00', year)])]); await p.selectOption('#necSays select', 'none'); ok(/isn’t on your \d+ statements/.test(await says()), `${at}: none of these`);
 

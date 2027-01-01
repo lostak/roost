@@ -16,7 +16,7 @@ eq(cells(T.rtRisk({ at_risk: [risk('2026-12-16', 16), risk('2026-10-04', 89), ri
 ok(/No Medicare Advantage client is in the first 90 days/.test(T.rtRisk({})), 'nobody at risk says so');
 // ---- kept and lost ----
 const g = (key, active, lapsed, persistency, chargebacks) => ({ key, policies: 59, active, lapsed, persistency, chargebacks, net: 35442.18 }), B = { by_carrier: [g('H', 51, 2, .96, -460), g('U', 28, 5, .85, 0), g('Ath', 0, 3, null, -3560)], by_family: [g('Dental', 1, 1, .5, 0)] };
-eq(cells(T.rtHold(B, 'carrier')), [['H|59 policies', '96%|51 of 53', '2', '$-460', '$35442'], ['U|59 policies', '85%|28 of 33', '5', '&ndash;', '$35442'], ['Ath|59 policies', 'pays no renewals', '3', '$-3560', '$35442']], 'the share with what it is a share of, and no 0% where nothing renews');
+eq(cells(T.rtHold(B, 'carrier')), [['H|59 policies', '96%|51 of 53', '2', '$-460', '$35442'], ['U|59 policies', '85%|28 of 33', '5', '&ndash;', '$35442'], ['Ath|59 policies', 'no renewals', '3', '$-3560', '$35442']], 'the share with what it is a share of, and no 0% where nothing renews');
 eq(cells(T.rtHold(B, 'line'))[0].slice(0, 2), ['Dental|59 policies', '50%|1 of 2'], 'the same by line'); ok(/rt-hi/.test(T.rtHold(B, 'carrier')) && /rt-mid/.test(T.rtHold(B, 'carrier')) && /rt-lo/.test(T.rtHold(B, 'line')), 'the bar: holds, slips, leaks');
 // ---- the biggest losses ----
 const lost = (loss_type, last_residual, chargebacks) => ({ client: 'Demo, B', carrier: 'H', product: 'P', family: 'Med Supp', loss_type, last_residual, chargebacks, net: 10 });
@@ -35,13 +35,13 @@ eq(cells(T.rtLost({ lapses: [lost('chargeback', null, -40), lost('rewrite', '202
     let x = await look(), start = phone ? 6 : 10, first = (len, cap) => len > cap ? start : len;
     ok(x.at.every((t, i) => !i || t >= x.at[i - 1]), `${width}px: the people to call come before the figures: ${x.at}`); eq(x.cut, [], `${width}px: every table fits its card`);
     const cap = phone ? 9 : 13, all = [R.at_risk.length, null, R.lapses.length]; eq([x.rows[0], x.rows[2]], [first(all[0], cap), first(all[2], cap)], `${width}px: a long list starts with ${start}`); ok(x.rows[1] <= Math.max(start, cap)); eq(x.rows[3], R.by_carrier.length);
-    for (const c of R.by_carrier) { const row = x.hold.find(h => h.startsWith(c.key)); ok(row && (c.persistency == null ? row.includes('pays no renewals') : row.includes(`${Math.round(100 * c.active / (c.active + c.lapsed))}% ${c.active} of ${c.active + c.lapsed}`)), `${c.key}: ${row}`); }
+    for (const c of R.by_carrier) { const row = x.hold.find(h => h.startsWith(c.key)); ok(row && (c.persistency == null ? row.includes('no renewals') : row.includes(`${Math.round(100 * c.active / (c.active + c.lapsed))}% ${c.active} of ${c.active + c.lapsed}`)), `${c.key}: ${row}`); }
     await p.locator('#rtDim button', { hasText: 'Line' }).click(); x = await look(); eq(x.hold.length, R.by_family.length, 'Line shows the lines'); ok(R.by_family.every(f => x.hold.some(h => h.startsWith(f.key))));
     if (all[2] > cap) { await p.locator('#retLapseTable + .few-more').click(); eq((await look()).rows[2], all[2], 'Show all shows all'); }
     // ---- on a phone each client takes little room, with nothing left out and nothing on top of anything else ----
     if (phone) for (const view of ['retention', 'referrals']) {
       await p.evaluate(v => gotoView(v), view); await p.waitForTimeout(400);
-      const r = await p.evaluate(v => [...document.querySelectorAll(v === 'retention' ? 'table.rt-3' : '#refTable')].map(t => { const rows = [...t.querySelectorAll('tbody tr:not(.emptyrow)')].filter(r => r.offsetHeight), bad = [];
+      const r = await p.evaluate(v => [...document.querySelectorAll(v === 'retention' ? 'table.rt-3, #retHoldTable' : '#refTable')].map(t => { const rows = [...t.querySelectorAll('tbody tr:not(.emptyrow)')].filter(r => r.offsetHeight), bad = [];
         for (const r of rows) { const c = [...r.cells].map(x => [x, x.getBoundingClientRect()]); for (const [x, b] of c) { if (!x.offsetHeight && !x.matches('.mc-empty')) bad.push('hidden ' + x.dataset.label); if (b.right > innerWidth) bad.push('off the screen ' + x.dataset.label);
           for (const [y, d] of c) if (x !== y && b.width && d.width && Math.min(b.right, d.right) - Math.max(b.left, d.left) > 1 && Math.min(b.bottom, d.bottom) - Math.max(b.top, d.top) > 1) bad.push(x.dataset.label + ' on ' + y.dataset.label); } }
         return { id: t.id, n: rows.length, tall: Math.max(...rows.map(r => r.offsetHeight)), bad }; }), view);

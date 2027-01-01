@@ -3100,14 +3100,14 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .view #cliDetailTable.tr-more .card-more{top:auto;bottom:4px} .view #cliDetailTable.tr-more tr.tr-open{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:46px}
 }
 /* Referrals on a phone: the day of the latest one beside the name, and the names beside what they are. */
-@media (max-width:640px){
+@media screen and (max-width:640px){
   .view #refTable.mcards tr:not(.emptyrow) td.mc-head{grid-column:1/3;grid-row:1} .view #refTable.mcards td[data-label=Latest]{grid-column:3;grid-row:1;text-align:right;align-self:center;white-space:nowrap} .view #refTable.mcards td[data-label=Latest]::before{display:none}
   .view #refTable.mcards td.ref-sent{display:flex;align-items:baseline;gap:8px} .view #refTable.mcards td.ref-sent::before{content:"Sent you";flex:0 0 auto;margin:0} .view #refTable.mcards td.ref-sent>.ref-sent-l{flex:1 1 0;min-width:0}
   .bt .view #refTable.mcards td:is(.mc-head,[data-label=Latest]){grid-column:1/-1!important;grid-row:auto!important;text-align:left}
 }
 /* Retention's client lists on a phone: who and how much on one line, its dates beside what it is, the policy below. Nothing
    is left out; a label stands in front of its figure instead of above it. */
-@media (max-width:640px){
+@media screen and (max-width:640px){
   .view table.rt-3.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:auto;gap:3px 12px;padding:10px 0;align-content:start}
   .view table.rt-3.mcards tr:not(.emptyrow) td{grid-column:auto;padding:0;text-align:left} .view table.rt-3.mcards tr:not(.emptyrow) td:is(.mc-r,.num){text-align:right}
   .view table.rt-3.mcards td[data-label]::before{display:inline;margin-right:6px} .view table.rt-3.mcards td.pol::before,.view #retLapseTable.rt-3 td.when::before{display:none}
@@ -3117,6 +3117,15 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .view #annTable.rt-3 td.when{grid-row:1/3} .view #annTable.rt-3 td.pol{grid-column:1/-1} .view #annTable.rt-3 td.num{grid-column:2;grid-row:4} .view #annTable.rt-3 td.topic{grid-column:1;grid-row:4}
   .view #retLapseTable.rt-3 td.num:not(.mc-2){grid-column:2;grid-row:2} .view #retLapseTable.rt-3 td.pol{grid-column:1/-1} .view #retLapseTable.rt-3 td.when{grid-column:1/-1;grid-row:4} .view #retLapseTable.rt-3 td.when small{display:inline;margin-left:8px}
   .bt .view table.rt-3.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr)} .bt .view table.rt-3.mcards tr:not(.emptyrow) td{grid-column:1!important;grid-row:auto!important;text-align:left!important} .bt .view table.rt-3.mcards td.pol small{white-space:normal}
+}
+/* What each carrier and line kept: two lines on a phone. */
+@media screen and (max-width:640px){
+  .view #retHoldTable.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr) auto auto;gap:5px 12px;padding:11px 0;align-items:baseline}
+  .view #retHoldTable.mcards tr:not(.emptyrow) td{grid-column:auto;padding:0;text-align:left;white-space:nowrap} .view #retHoldTable.mcards td[data-label]::before{display:inline;margin-right:6px} .view #retHoldTable.mcards td.rt-kept::before{display:none}
+  .view #retHoldTable.mcards td.who{grid-column:1/3!important;grid-row:1;white-space:normal} .view #retHoldTable.mcards td.who small{display:inline;margin-left:8px} .view #retHoldTable.mcards td.mc-2{grid-column:3!important;grid-row:1;text-align:right}
+  .view #retHoldTable.mcards td.rt-kept{grid-column:1!important;grid-row:2} .view #retHoldTable.mcards td[data-label=Lapsed]{grid-column:2!important;grid-row:2} .view #retHoldTable.mcards td[data-label="Clawed back"]{grid-column:3!important;grid-row:2;text-align:right}
+  @media (max-width:379px){.view #retHoldTable.mcards td.who small{display:block;margin:0}}
+  :is(.bl,.bt) .view #retHoldTable.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr)} :is(.bl,.bt) .view #retHoldTable.mcards tbody tr:not(.emptyrow) td[class]{grid-column:1!important;grid-row:auto;text-align:left!important;white-space:normal}
 }
 /* ==== client page: end ==== */
 /* getting started (the checklist on Home) */
@@ -11599,7 +11608,7 @@ function renderYe1099(Y){
   const ent=load1099()[Y.year]||{}, K=yeCheck(Y,ent);
   const val=v=>v==null?'':Number(v).toFixed(2);
   const rowHtml=r=>`<div class="ye-row${r.key===YE_ALL?' ye-all':''}" data-key="${esc(r.key)}">
-      <div class="ye-who"><b>${esc(r.label)}</b><small>Statements: <span class="ye-st">${fmt(r.statements)}</span></small></div>
+      <div class="ye-who"><b>${r.key===YE_ALL?'Agency or FMO 1099':esc(r.label)}</b><small>Statements: <span class="ye-st">${fmt(r.statements)}</span></small></div>
       <label class="ye-in"><span>1099</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="1099 amount from ${esc(r.label)}" value="${val(r.reported)}"></label>
       <div class="ye-res" aria-live="polite"></div></div>`;
   $('#ye1099List').innerHTML=`<div class="ye-row ye-hdr" aria-hidden="true"><div>Carrier</div><div>1099 says</div><div>Difference</div></div>`
@@ -14588,7 +14597,7 @@ function rtRisk(R){
 function rtHold(R,dim){
   const G=(dim==='line'?R.by_family:R.by_carrier)||[];
   if(!G.length) return '<tbody><tr class="emptyrow"><td class="hint">No policies on your statements yet.</td></tr></tbody>';
-  const kept=g=>g.persistency==null?'<small>pays no renewals</small>'
+  const kept=g=>g.persistency==null?'<small>no renewals</small>'
     :`<svg class="lp-bar rt-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="8" class="lp-bar-bg"></rect><rect x="0" y="0" width="${(g.persistency*100).toFixed(0)}" height="8" class="rt-${g.persistency>=.9?'hi':g.persistency>=.7?'mid':'lo'}"></rect></svg><b>${Math.round(g.persistency*100)}%</b> <small>${g.active} of ${g.active+g.lapsed}</small>`;
   return rtHead([dim==='line'?'Line':'Carrier','Still paying'],['Lapsed','Clawed back','Net'])+'<tbody>'+G.map(g=>`<tr><td class="who mc-title mc-1" title="${esc(g.key)}">${esc(g.key)}<small>${g.policies.toLocaleString()} polic${g.policies===1?'y':'ies'}</small></td>`
     +`<td class="rt-kept" data-label="Still paying">${kept(g)}</td><td class="num mc-c" data-label="Lapsed">${g.lapsed||'&ndash;'}</td><td class="num mc-r${g.chargebacks<0?' neg':''}" data-label="Clawed back">${g.chargebacks?fmt0(g.chargebacks):'&ndash;'}</td><td class="num mc-r mc-2" data-label="Net"><b>${fmt0(g.net)}</b></td></tr>`).join('')+'</tbody>';
