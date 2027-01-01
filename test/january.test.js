@@ -135,7 +135,7 @@ for (let i = 0; i < 400; i++) {
       ok(/net paid · 2026 [^a-z]*actual, the whole year/i.test(await X.text('welcome')), 'nor on Home'); ok(!/written this year, who start/.test(await X.text('value', '#aepNote')));
       // a carrier whose whole month is missing is named, not counted as clients who stopped
       const late = await X.p.evaluate(() => { const m = DATA.changes.months.find(x => x.key === DATA.changes.default_key); m.delta = 50; m.residual.missing_count = 0; m.residual.late_carriers = [{ carrier: 'Slow <Co>', count: 40, paid_before: 41, total: 812.4 }]; renderDigest(); renderChanges(); return [document.getElementById('digest').innerText, document.querySelector('#view-overview').textContent]; });
-      ok(late[0].includes('Residual from Slow <Co> hasn’t come in'), late[0]); ok(late[1].includes('Slow <Co> paid on 41 policies in') && late[1].includes('40 of them haven’t paid since ($812)'), 'and what to do about it');
+      ok(!late[0].includes('stopped paying'), late[0]); ok(late[1].includes('Slow <Co> paid on 41 policies in') && late[1].includes('40 of them haven’t paid since ($812)'), 'and what to do about it');
       const pc = X.data.paycal; eq(pc.current_done, true); ok(pc.carriers.every(c => c.status !== 'due' || c.kind === 'quarterly' || c.kind === 'yearly' || c.due_by > pc.as_of && c.due_by >= '2027-01-01'), 'what didn’t come in December can’t come on a December statement any more'); await X.end();
     }
     // ---- January 15, two statements into the year ----

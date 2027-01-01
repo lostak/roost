@@ -179,7 +179,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   n++;
   assert.ok(/renderDigest\(\);\s*renderChanges\(\);/.test(html), 'render() fills the What changed card'); n++;
   assert.ok(/function renderChanges\(key\)/.test(html) && /DATA\.changes/.test(html), 'renderChanges reads DATA.changes'); n++;
-  assert.ok(/onclick="openChanges\('\$\{esc\(cm\.key\)\}'\);return false;">See what changed/.test(html), 'the weekly digest links to What changed (by its address)'); n++;
+  { const dg = /function renderDigest\(\)\{[\s\S]*?\n\}/.exec(html)[0]; assert.ok(!/openChanges|cm\.net/.test(dg) && /onclick="ovWindow\(\);return false;">See who to call/.test(dg), 'the month is left to What changed right under the digest, which links to the calls instead'); n++; }
   assert.ok(/getElementById\('chgPrev'\)\.addEventListener\('click'/.test(html) && /getElementById\('chgNext'\)\.addEventListener\('click'/.test(html)
     && /getElementById\('chgMonth'\)\.addEventListener\('change'/.test(html), 'month picker and arrows are wired'); n++;
   assert.ok(/a\.chg-cli[^]*?gotoView\('clients'\);\s*openClient\(/.test(html), 'client names in What changed open the client'); n++;

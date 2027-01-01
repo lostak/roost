@@ -2578,18 +2578,17 @@ function buildSummary(allRecords, config) {
   // book lands in the B range and an excellent one reaches A — they reward good practice rather
   // than demanding perfection. The data penalty is proportional to how many statements you have.
   const dataPenalty = Math.min(100, (attention / Math.max(records.length, 1)) * 150);
-  const persistRawPct = persistencyRaw != null ? Math.round(persistencyRaw * 100) : null;
   const persistAdjPct = (retention.totals.persistency != null) ? Math.round(retention.totals.persistency * 100) : null;
   const comps = [
     { key: 'persistency', label: 'Persistency', weight: 0.30,
       score: persistForScore == null ? null : clampS((persistForScore - 0.30) / 0.55 * 100),
       benchmark: 'Typical 75–90%. 85%+ is excellent.',
-      detail: persistForScore == null ? 'Not enough policy history yet.' : `${Math.round(persistForScore * 100)}% of policies keep paying — the single biggest driver of book value.`
-        + ((persistRawPct != null && persistAdjPct != null && persistAdjPct !== persistRawPct) ? ` (${persistRawPct}% raw; ${persistAdjPct}% after adjusting for members who re-enroll each year under a new policy number.)` : ' (Medicare Advantage members who re-enroll under a new policy number can read as lapsed, so this can understate a healthy book.)') },
+      detail: persistForScore == null ? 'Not enough policy history yet.' : (forecast.persistency.m13 != null ? `${Math.round(persistForScore * 100)}% of policies still pay after 13 months` : `${Math.round(persistForScore * 100)}% of policies are still paying`)
+        + ((persistAdjPct != null && forecast.persistency.m13 != null) ? `; across the whole book ${persistAdjPct}% do, a client who only got a new policy number counted as kept.` : '.') + ' The biggest driver of book value.' },
     { key: 'chargebacks', label: 'Chargeback control', weight: 0.20,
       score: clampS((0.20 - cbBlendedRate) / 0.17 * 100),
       benchmark: 'Healthy under ~4%; ~12%+ needs attention.',
-      detail: `${round2(cbTrueRate * 100)}% by premium` + (cbCountRate != null ? `, ${round2(cbCountRate * 100)}% by applications` : '') + ` truly clawed back${cbCountRate != null ? ' (dollars weighted more than app count)' : ''} — reissued policies (rewrites) and fees excluded.` },
+      detail: `Carriers took back ${round2(cbTrueRate * 100)}% of your up-front pay` + (cbCountRate != null ? `, on ${round2(cbCountRate * 100)}% of your applications` : '') + '. Policies rewritten for the same client and fees aren’t counted.' },
     { key: 'residual', label: 'Residual stability', weight: 0.15,
       score: clampS(residualShareNow / 0.45 * 100),
       benchmark: 'Mature books 40%+; growth books run lower (that’s fine).',

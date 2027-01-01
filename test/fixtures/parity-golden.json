@@ -66,6 +66,7 @@
   "test/touch.test.js": "f7d059eaa34f0172aea8a8da07870812",
   "test/callmode.test.js": "0be3d3cef8e8a92efe5ea9f688ab4e0e",
   "test/phonerows.test.js": "1aa75cccb724a9adcc06060894722a97",
+  "test/overviewtiles.test.js": "9465b74c1acde06e542a0d808d7001dd",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/saving.test.js": "7bd49d5634b898352e18ab3511c9f4d9",
   "test/apps.test.js": "8a5e9f312e8c8d0c61eb8fd977887870",
@@ -74,7 +75,7 @@
   "test/calls.test.js": "800e6a17dac926ae77ecd5a48ef37cfe",
   "test/back.test.js": "751ee4ae8bf128226398e9ac69ec0ba0",
   "test/yearstory.test.js": "882d43e8a5102a5d8f98db30228ba20b",
-  "test/january.test.js": "27cecbc0c705e4b4e43707752c9bbb49",
+  "test/january.test.js": "ec5cac7fdd8f63c60acf51f4dcc14b4e",
   "test/readable.test.js": "11818a6b6d64a1a3cbd325f9e9ea36e4",
   "test/cutlines.test.js": "4532d4d06d01c4c0ce1358e5977e64cc",
   "test/samefigure.test.js": "47475606615b48d8d1cf11d8835b6852",
@@ -144,10 +145,10 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "a0e2ba31694207943b41f2d50db04222",
-  "test/parity.test.js": "384434cede74dbfc08823cba886c4dfe",
+  "test/parity.test.js": "7d8d6a1424b4f9d2e2925b36a09d3ff1",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
-  "row-heights CSS": "bf6f03c64475259590a095a8692e29cf",
+  "row-heights CSS": "5fbbe0f4b8e6b54dd1630e888cefb39c",
   "full text on a tap": "1303c62df23c393c44f2b213eb2bac75",
   "tables fit their card: code": "0d70e792174e60e5f7c949cecc09c8ea",
   "tables fit their card: CSS": "ad7e0a78b5759ab429cba6547eb40763",
@@ -161,6 +162,7 @@
   "page heads script": "cf524c236c1252dcbac5a002080b6c31",
   "page heads CSS": "60ff55336115b7f4ad622584b5459fea",
   "time range script": "18eeaff4788bb3ebab290021f61309fe",
+  "overview tiles": "e7f658d330cb11dab1a38e645253680c",
   "time range CSS": "a8729a64a0dfd806ce0aaa72b9fc936b",
   "grow in dollars script": "4d9180f78e8740ed1249d49bc37e2042",
   "grow in dollars CSS": "9ab6efbee47cf7fd285109b784dc7ca4",
@@ -398,7 +400,7 @@
    "digest": "64c626d179a9acf88af6bbc2772e9e12"
   },
   "health": {
-   "digest": "2af3d3b573a0c249713134cfab9179f4"
+   "digest": "c4b7983a97b0f24f2a178a1fb64be449"
   },
   "holder_view": {
    "digest": "64698a3b4267b27c66925cf91c7590f4"

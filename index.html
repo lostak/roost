@@ -2925,9 +2925,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* book health score */
 .health-wrap{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
 .health-gauge{flex:none}
-.hc-item{margin-bottom:14px}
+.hc-item{margin-bottom:4px;border-radius:10px}
 .hc-item:last-child{margin-bottom:0}
-.hc-row{display:grid;grid-template-columns:160px 1fr 38px;align-items:center;gap:10px}
+.hc-item>.hc-row{min-height:36px;cursor:pointer;list-style:none}
+.hc-item>.hc-row::after{content:"";width:7px;height:7px;border-right:2px solid var(--on-surface-var);border-bottom:2px solid var(--on-surface-var);transform:rotate(45deg) translate(-2px,-2px);justify-self:center}
+.hc-item[open]>.hc-row::after{transform:rotate(225deg) translate(-2px,-2px)}
+.hc-item>.hc-detail{padding-bottom:10px}
+.hc-row.hc-row{display:grid;grid-template-columns:160px 1fr 38px 16px;align-items:center;gap:10px}
 .hc-detail{font-size:12.5px;color:var(--on-surface-var);line-height:1.45;margin:4px 0 0 0;padding-left:0}
 .hc-lbl{color:var(--on-surface);font-weight:600;font-size:13px}
 .hc-track{height:8px;border-radius:999px;background:color-mix(in srgb,var(--on-surface) 12%,transparent);overflow:hidden}
@@ -2935,10 +2939,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .hc-val{font-family:'Space Grotesk',sans-serif;font-weight:600;text-align:right;font-size:13px}
 @media(max-width:640px){
   #valWhatif .sliders,#valGoal .sliders{grid-template-columns:1fr!important}
-  .hc-row{grid-template-columns:120px 1fr 32px;gap:8px}
+  .hc-row.hc-row{grid-template-columns:140px 1fr 30px 14px;gap:8px}
   .fcbar-row{grid-template-columns:54px 1fr 40px;gap:8px}
   .fcbar-n{display:none}
-  .health-wrap{gap:18px}
+  .health-wrap{gap:18px;justify-content:center}
 }
 /* where the data came from (phone apps only: shown when Roost Mobile / Android publish window.RoostSource) */
 .srcchip{display:inline-flex;align-items:center;gap:8px;max-width:100%;margin:0 0 14px;padding:6px 13px 6px 11px;border-radius:999px;
@@ -3536,7 +3540,7 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 /* lists of rows: every row as tall as the tallest, after the cuts; a list's header row keeps its own height */
 :is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest > .dp-sugs,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,.ap-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
 :is(#healthComps,.ins-col,#refHh) > *{margin-top:0;margin-bottom:0}
-#healthComps{row-gap:14px}
+#healthComps{row-gap:0} #healthComps:has(details[open]){grid-auto-rows:auto}
 :is(.ins-col,#refHh){row-gap:12px}
 /* the heading over a list isn't one of its rows: it keeps its own height (it stood as tall as the tallest card) */
 :is(.ins-col,.pc-group,.hist-next,.ref-cl):has(> :is(h3,h4):first-child){grid-template-rows:auto}
@@ -4127,6 +4131,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <!-- OVERVIEW -->
       <section class="view" id="view-overview">
         <h2 class="section">Overview</h2>
+        <div class="kpis" id="kpis"></div>
         <div class="card" id="digestCard" style="margin-bottom:24px;border-left:4px solid var(--primary)">
           <h3 style="margin:0 0 6px">&#128203;&#65038; This week</h3>
           <div id="digest" class="hint" style="font-size:14px;line-height:1.7"></div>
@@ -4145,7 +4150,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <div class="chg-bridge" id="chgBridge" aria-label="Change in net pay, by source"></div>
           <div class="chg-grid" id="chgLists"></div>
         </div>
-        <div class="kpis" id="kpis"></div>
         <div class="card chart-card">
           <div class="controls" style="margin-bottom:10px">
             <h3 style="margin:0;flex:1 1 100%">Income over time</h3>
@@ -6805,25 +6809,25 @@ function renderReclassNotes(){
   document.querySelectorAll('.reclassNote').forEach(e=>{e.textContent=txt;e.style.display=txt?'block':'none';});
 }
 
-function renderKpis(){
-  const d=DATA, years=d.years;
-  const cur=years[years.length-1]||{year:new Date().getFullYear(),net:0,advances:0,residual:0}, prev=years[years.length-2];
-  const totalResid=years.reduce((s,y)=>s+y.residual,0);
-  const deltaHtml=(c,p)=>{if(p==null||!p)return'';const g=(c-p)/Math.abs(p)*100;const up=g>=0;
-    return `<div class="delta ${up?'pos':'neg'}">${up?'&#9650;':'&#9660;'} ${Math.abs(g).toFixed(0)}% vs ${prev.year}${yearIsIn(cur.year)?'':' by then'}</div>`;};
-  // against last year up to the same point (three days' grace: the same week's statement), not all of it
-  const doy=ds=>{ const [y,m,dd]=ds.split('-').map(Number); return (Date.UTC(y,m-1,dd)-Date.UTC(y,0,1))/864e5; };
-  const S=d.series||[], latest=S.filter(s=>s.year===cur.year).map(s=>s.date).sort().pop();
-  const before=prev&&latest?S.filter(s=>s.year===prev.year&&doy(s.date)<=doy(latest)+3).reduce((t,s)=>t+(s.advances||0),0):0;
-  const kpis=[
-    {l:String(cur.year)<isoToday().slice(0,4)?`${cur.year} net paid`:'YTD net paid',v:fmt0(cur.net),s:`actual paid through ${fmtDate(cur.last_statement)}`,d:''},
-    {l:'Residual, all years',v:fmt0(totalResid),s:'recurring policy renewals',d:'',gold:true},
-    {l:'Bonuses & overrides',v:fmt0(d.bonuses?d.bonuses.total:0),s:'trips, bonuses, overrides — not residual',d:''},
-    {l:`${cur.year} new business`,v:fmt0(cur.advances),s:'advances & initial',d:prev?deltaHtml(cur.advances,before):''}
-  ];
-  $('#kpis').innerHTML=kpis.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
-    <div class="val">${k.v}</div>${k.d}<div class="sub">${k.s}</div></div>`).join('');
+// ================= OVERVIEW TILES =================
+// The newest year in four figures: what came in, where it came from, what was taken back, each against last year up to the
+// same point (three days' grace: the same week's statement). The same in Roost and HiStak (test/overviewtiles.test.js).
+function ovTiles(years,series,today){
+  const cur=years[years.length-1]||{year:Number(today.slice(0,4)),net:0,advances:0,residual:0,chargebacks:0}, prev=years[years.length-2];
+  const doy=ds=>{ const [y,m,d]=ds.split('-').map(Number); return (Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/864e5; };
+  const latest=series.filter(s=>s.year===cur.year).map(s=>s.date).sort().pop(), over=String(cur.year)<today.slice(0,4);
+  const before=k=>prev&&latest?series.filter(s=>s.year===prev.year&&doy(s.date)<=doy(latest)+3).reduce((t,s)=>t+(s[k]||0),0):0;
+  return [['net',over?`${cur.year} net paid`:'YTD net paid',cur.last_statement?`actual paid through ${fmtDate(cur.last_statement)}`:'no statements yet'],['advances',`${cur.year} new business`,'advances and first commissions'],
+    ['residual',`${cur.year} residual`,'renewals that keep paying'],['chargebacks',`${cur.year} chargebacks`,cur.bonus?`taken back; ${fmt0(cur.bonus)} in bonuses is kept apart`:'taken back by carriers']].map(([k,l,s])=>{
+    const v=cur[k]||0, was=before(k), pct=Math.abs(was)>=1?(Math.abs(v)-Math.abs(was))/Math.abs(was)*100:null;
+    return {k,l,s,v,was,pct:pct==null||k==='net'&&(v<0||was<0)?null:Math.round(pct),year:prev&&prev.year,then:!yearIsIn(cur.year)}; });
 }
+function renderKpis(){
+  $('#kpis').innerHTML=ovTiles(DATA.years||[],DATA.series||[],isoToday()).map(k=>{ const good=k.k==='chargebacks'?k.pct<=0:k.pct>=0;
+    return `<div class="card kpi${k.k==='residual'?' gold':''}"><div class="label">${k.l}</div><div class="val">${fmt0(k.v)}</div>`
+      +(k.pct==null?'':`<div class="delta ${good?'pos':'neg'}">${k.pct>=0?'&#9650;':'&#9660;'} ${Math.abs(k.pct)}% vs ${k.year}${k.then?' by then':''}</div>`)+`<div class="sub">${k.s}</div></div>`; }).join('');
+}
+// ================= OVERVIEW TILES end =================
 
 function renderYearTable(){
   const years=DATA.years;
@@ -7258,14 +7262,13 @@ function renderHealth(){
     <text x="75" y="96" text-anchor="middle" style="fill:var(--on-surface-var)" font-size="13">Grade ${H.grade}</text>
   </svg>`;
   const lever=(H.components||[]).find(x=>x.key===H.top_lever);
-  $('#healthLede').innerHTML=`A blended measure of what makes a book valuable: persistency, chargeback control, residual mix, carrier diversification, growth and data quality. `
-    +(lever?`Your biggest lever right now is <b>${lever.label.toLowerCase()}</b> — ${lever.detail}`:`You're strong across the board. Keep it that way.`);
+  $('#healthLede').innerHTML=`What makes a book worth more, out of 100. `+(lever?`Your biggest lever is <b>${lever.label.toLowerCase()}</b>: ${esc(lever.detail)}`:`You&rsquo;re strong across the board. Keep it that way.`);
   const sfill=s=>s>=75?'#2e9e6b':s>=50?'#c0872f':'#d4694a';
   $('#healthComps').innerHTML=(H.components||[]).map(x=>{const s=x.score;
-    return `<div class="hc-item"><div class="hc-row"><div class="hc-lbl">${x.label}</div>
+    return `<details class="hc-item fold"><summary class="hc-row"><div class="hc-lbl">${x.label}</div>
       <div class="hc-track"><div class="hc-fill" style="width:${s==null?0:s}%;background:${s==null?'transparent':sfill(s)}"></div></div>
-      <div class="hc-val">${s==null?'n/a':s}</div></div>
-      <div class="hc-detail">${esc(x.detail)}${x.benchmark?` <span style="opacity:.85">&middot; <b>Benchmark:</b> ${esc(x.benchmark)}</span>`:''}</div></div>`;}).join('');
+      <div class="hc-val">${s==null?'n/a':s}</div></summary>
+      <div class="hc-detail">${esc(x.detail)}${x.benchmark?` <span style="opacity:.85">&middot; <b>Benchmark:</b> ${esc(x.benchmark)}</span>`:''}</div></details>`;}).join('');
 }
 function renderVisitBanner(){
   const el=$('#visitBanner'); if(!el||!DATA)return;
@@ -8372,6 +8375,7 @@ function goalInsights(x){
 }
 
 // ================= THIS-WEEK DIGEST =================
+function ovWindow(){ gotoView('followups'); fuFilter('ma_window'); }
 function renderDigest(){
   const el=$('#digest'); if(!el)return;
   const ser=(DATA.series||[]); if(!ser.length){el.textContent='No statements yet.';return;}
@@ -8382,17 +8386,9 @@ function renderDigest(){
     +`${last.chargebacks?`, <span class="neg">${fmt(last.chargebacks)}</span> chargebacks`:''})`
     +`${last.enrollments?` from <b>${last.enrollments}</b> new application${last.enrollments===1?'':'s'}`:''}.`
     +`${last.merged&&last.holders?` <span class="sub">(combines ${last.holders.length} statements: ${last.holders.map(titleize).join(' + ')})</span>`:''}`);
-  const CH=DATA.changes, cm=CH&&(CH.months||[]).find(m=>m.key===CH.default_key);
-  if(cm&&Math.abs(cm.delta)>=1){
-    const miss=cm.residual&&cm.residual.missing_count, lateC=(cm.residual&&cm.residual.late_carriers)||[];
-    parts.push(`${esc(cm.label)} paid <b>${fmt0(cm.net)}</b>, <b class="${cm.delta>=0?'pos':'neg'}">${cm.delta>=0?'up':'down'} ${fmt0(Math.abs(cm.delta))}</b> on ${esc(cm.prev_label)}`
-      +(miss?`, and <b>${miss}</b> residual polic${miss===1?'y':'ies'} stopped paying`:'')
-      +(lateC.length?`. Residual from <b>${esc(lateC.map(c=>c.carrier).join(', '))}</b> hasn&rsquo;t come in`:'')
-      +`. <a href="${chgRoute(cm.key)}" onclick="openChanges('${esc(cm.key)}');return false;">See what changed &rarr;</a>`);
-  }
   const pcd=pcDigest(DATA.paycal); if(pcd) parts.push(pcd);
   const R=DATA.retention&&DATA.retention.totals;
-  if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) are in the rapid-disenrollment window &mdash; worth a retention touch. <a href="#" onclick="gotoView('retention');return false;">See Retention &rarr;</a>`);
+  if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) are in their first 90 days, when leaving takes back the whole commission. <a href="#" onclick="ovWindow();return false;">See who to call &rarr;</a>`);
   // goal pace (uses saved goal incl. on-device)
   const gy=(DATA.goals&&DATA.goals.current_year), gcfg=goalsSaved();
   const goal=gy&&gcfg[gy]&&Number(gcfg[gy].net);
@@ -8523,7 +8519,7 @@ function chgLedeHtml(m){
     why.push(`<span class="hint">${esc(C.label)} had ${C.statements} statement${C.statements===1?'':'s'} and ${esc(C.prev_label)} had ${C.prev_statements}, so a policy that pays every four weeks can land twice in one month and once in the next.</span>`);
   if(why.length) out.push(why.join(' '));
   for(const c of R.late_carriers||[]) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${esc(c.carrier)}</b> paid on ${c.paid_before} policies in ${esc(C.prev_label)}, and ${c.count===c.paid_before?'none of them has':`${c.count} of them haven&rsquo;t`} paid since (${fmt0(c.total)}). That many at once is usually the carrier&rsquo;s payment running late: ask the carrier before you call clients.</span>`);
-  if(R.missing_count) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${R.missing_count} polic${R.missing_count===1?'y':'ies'}</b> that paid residual in ${esc(C.prev_label)} ${R.missing_count===1?'has':'have'} not paid since. Worth a call to the client or the carrier.</span>`);
+  if(R.missing_count) out.push(`<span class="chg-alert">&#9888;&#65038; <b>${R.missing_count} polic${R.missing_count===1?'y':'ies'}</b> that paid residual in ${esc(C.prev_label)} ${R.missing_count===1?'has':'have'} not paid since. Ask the carrier first: a late payment looks the same as a client who left.</span>`);
   return out.map(p=>`<p>${p}</p>`).join('');
 }
 function chgBridgeHtml(m){
@@ -8542,7 +8538,7 @@ function chgBridgeHtml(m){
   return h;
 }
 function chgPanel(title,sub,rows,total,emptyText){
-  const SHOW=5;
+  const SHOW=matchMedia('(max-width:640px)').matches?3:5;
   const body=rows.length?rows.map((r,i)=>r.replace('class="chg-row"',`class="chg-row${i>=SHOW?' extra':''}"`)).join('')
     :`<div class="none">${emptyText}</div>`;
   const more=total>SHOW?`<button class="chg-more" type="button" data-more="${total>rows.length?`Show ${rows.length} of ${total}`:`Show all ${total}`}">${total>rows.length?`Show ${rows.length} of ${total}`:`Show all ${total}`}</button>`:'';
