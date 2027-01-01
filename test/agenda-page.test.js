@@ -185,7 +185,7 @@ ok(/\{ic:'[^']+',t:'Agenda',b:'[^']+',view:'agenda'\}/.test(JS), 'the tour has i
 { const on = /body:not\(((?:\[data-page=\"[a-z-]+\"\],?)+)\) #rangeBar\{display:none!important\}/.exec(CSS); ok(on && !on[1].includes('agenda'), 'no graph time range here (test/range.test.js opens every page)'); }
 ok(CSS.includes("'.ag-list > .ag-row'") || rd('test/fixtures/row-lists.js').includes("'.ag-list > .ag-row'"), 'its rows are held to one height (rows.test.js)');
 if (!HISTAK) {
-  ok(/'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')) && /agenda: __req\('agenda\.js'\)/.test(rd('mobile/build.js')), 'the phone builds bundle agenda.js');
+  ok(/'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'sameperson\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')) && /agenda: __req\('agenda\.js'\)/.test(rd('mobile/build.js')), 'the phone builds bundle agenda.js');
   ok(/"agenda\.js"/.test(rd('desktop/scripts/sync-core.js')), 'the Windows app ships it');
 }
 

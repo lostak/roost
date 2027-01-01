@@ -7558,9 +7558,9 @@ function paceAhead(D,P){
 function goalPicks(D,saved,P){
   const A=paceAhead(D,P), years=((D&&D.goals)||{}).years||[]; if(!A) return null;
   const {year,now,ytd,pace,mine}=A, paid=y=>(D.series||[]).filter(s=>s.year===y).reduce((t,s)=>t+(Number(s.net)||0),0); if(!years.includes(year)||(saved[year]&&Number(saved[year].net)>0)) return null;
-  const step=pace<20000?100:1000, whole=(D.series||[]).some(s=>String(s.date)<`${year-1}-02-15`), last=whole?paid(year-1):0;   // a year you only saw the end of compares with nothing
+  const step=pace<20000?100:1000, whole=(D.series||[]).some(s=>String(s.date)<`${year-1}-02-15`)&&(D.series||[]).some(s=>String(s.date)>`${year-1}-11-30`), last=whole?paid(year-1):0;   // a year you only saw the end of, or the start, compares with nothing
   const pick=(k,title)=>{ const net=k===1?Math.floor(pace/step)*step:Math.ceil(pace*k/step)*step;
-    return {net,title,more:k>1,month:k===1?now:now*(1+Math.max(0,net-pace)/mine),vs:last>0?Math.round((net/last-1)*100):null}; };
+    return {net,title,more:k>1,month:k===1?now:now*(1+Math.max(0,net-pace)/mine),vs:last>pace/4?Math.round((net/last-1)*100):null}; };
   return {year,now,last,ytd,pace,picks:[pick(1,'Keep your pace'),pick(1.1,'10% more'),pick(1.25,'25% more')]};
 }
 // Forecast, when a year's last statement is in: the year after it.
@@ -9002,6 +9002,7 @@ function chgLedeHtml(m){
     if(R.started_count) bits.push(`${R.started_count} polic${R.started_count===1?'y':'ies'} started paying (${chgSigned(R.started_total)})`);
     if(R.stopped_count) bits.push(`${R.stopped_count} didn't pay (${chgSigned(R.stopped_total)})`);
     if(R.changed_count) bits.push(`${R.changed_count} paid a different amount (${chgSigned(R.changed_total)})`);
+    const S=R.slow; if(S&&S.in) bits.push(`${S.in} that ${S.in===1?'pays':'pay'} every few months or once a year came in (${chgSigned(S.in_total)})`); if(S&&S.out) bits.push(`${S.out} that ${S.out===1?'pays':'pay'} every few months or once a year ${S.out===1?'wasn’t':'weren’t'} due (${chgSigned(S.out_total)})`);
     if(bits.length) why.push(`Residual ${rp.delta>=0?'up':'down'} ${fmt0(Math.abs(rp.delta))}: ${bits.join(', ')}.`);
   }
   if(C.prev_first_date&&C.prev_first_date===((DATA.series||[])[0]||{}).date&&+C.prev_first_date.slice(8)>8)
@@ -10023,7 +10024,7 @@ function histText(e,c){
       const tags=[];
       if(e.w!=null) tags.push(e.u>e.w?{c:'new',t:`up from ${fmt(e.w)}`}:{c:'warn',t:`down from ${fmt(e.w)}`});
       if(e.resumed) tags.push({c:'',t:'resumed'});
-      if(d.status==='Yes'&&d.last_residual&&e.e===d.last_residual&&!histFlagged(c,e.p)) tags.push({c:'new',t:'still paying'});
+      if(d.status==='Yes'&&d.last_residual&&e.e===d.last_residual&&!histFlagged(c,e.p)) tags.push({c:'new',t:d.every?`pays ${d.every<=120?'every three months':d.every<=240?'twice a year':'once a year'}`:'still paying'});
       return {t,tags};
     }
     case 'gap': return {t:`No residual for ${e.days} days`,s:`about ${plural(e.missed,'payment')} didn't come in`,tags:[{c:'warn',t:'gap'}]};
@@ -15379,13 +15380,15 @@ function exportAnnCsv(){
 })();
 function renderRetention(){
   const R=DATA.retention||{totals:{},by_carrier:[],by_family:[],at_risk:[],lapses:[]};
-  const t=R.totals||{}, pctP=v=>v==null?'—':Math.round(v*100)+'%';
-  const kp=[
+  const t=R.totals||{}, pctP=v=>v==null?'—':Math.round(v*100)+'%', E=t.earlier||{}, e0=E.policies||0, only=e0&&t.persistency==null;   // E: sold before the first statement here
+  const kp=only?[
+    {l:'Still paying',v:pctP(E.persistency),s:`${E.active} of ${e0} ${e0===1?'policy':'policies'} sold before your first statement`,gold:true},
+    {l:'Stopped or charged back',v:String(E.lapsed),s:'since your first statement here'}]:[
     {l:'Persistency',v:pctP(t.persistency),s:`${t.active||0} of ${(t.active||0)+(t.lapsed||0)} ${(t.active||0)+(t.lapsed||0)===1?'policy still pays':'policies still pay'} a renewal`,gold:true},
-    {l:'Lapsed policies',v:String(t.lapsed||0),s:`${t.cb_policies||0} took a chargeback`},
-    {l:'Clawed back',v:fmt0(t.clawback||0),s:'commission reversed by lapses'},
-    {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} client${t.at_risk_count===1?'':'s'} in their first 90 days`}
-  ];
+    {l:'Lapsed policies',v:String(t.lapsed||0),s:`${t.cb_policies||0} took a chargeback${E.lapsed?`, and ${E.lapsed} older ${E.lapsed===1?'policy':'policies'} left`:''}`}];
+  kp.push(
+    {l:'Clawed back',v:fmt0((t.clawback||0)+(E.clawback||0)),s:'commission reversed by lapses'},
+    {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} client${t.at_risk_count===1?'':'s'} in their first 90 days`});
   $('#retKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   renderAnniversaries();
@@ -16901,7 +16904,7 @@ function lpLetterBtns(id){ return id?`<button class="btn tonal" type="button" da
 function lpRow(D,x){
   const T=D.today, pill=x.due_now?rdPill('late',x.status==='tried'?'Call again':(x.on===T?'Call today':'Call was due')):rdPill(LP_PILL[x.status]||'todo',x.status==='open'?x.reason_tag:x.status_label);
   const sub=[esc(x.carrier),esc(x.family),esc(prodWords(x.product,x.carrier))].filter(Boolean);
-  sub.push(`written ${esc(fmtDate(x.written))}`);
+  sub.push(x.written?`written ${esc(fmtDate(x.written))}`:'sold before your first statement');
   const when=x.kind==='chargeback'?`Charged back ${esc(fmtDate(x.ended))}`:`Last paid ${esc(fmtDate(x.ended))}`;
   const done=x.status==='saved'||x.status==='gone';
   const why=x.status==='open'||x.status==='wait'||x.due_now?`<p class="lp-why-t"><b>${esc(x.reason_label)}.</b> ${esc(x.hint)}</p>`:'';

@@ -12,6 +12,7 @@ const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch } = require('./cbwatch.js');
 const { buildPayCalendar, nextStatementDates } = require('./paycal.js');
 const { buildSwitches, applyMoves, movedList } = require('./switches.js');
+const { rhythm, dueAfter } = require('./rhythm.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
 const { buildScorecard } = require('./scorecard.js');
@@ -325,7 +326,7 @@ function buildMonthChanges(records, opts) {
 
   // Book-wide lookups: first advance per policy (= an application), residual per policy per month,
   // chargeback dates per policy, and the latest client/carrier/product seen for each policy.
-  const firstAdv = {}, resByPolMonth = {}, cbDates = {}, info = {};
+  const firstAdv = {}, resByPolMonth = {}, cbDates = {}, info = {}, pace = opts.rhythm || rhythm(records);
   for (const r of sorted) for (const it of (r.items || [])) {
     if (!it.policy) continue;
     const inf = (info[it.policy] ||= { client: '', carrier: '', product: '' });
@@ -386,10 +387,15 @@ function buildMonthChanges(records, opts) {
     const curStart = cur[0].date, prevStart = prev[0].date;
     const started = [], stopped = [], moved = [];
     let startedTotal = 0, stoppedTotal = 0, changedTotal = 0;
+    // A carrier that pays by the quarter or the year (rhythm.js) is in one month and not in the next: that is its rhythm, nobody
+    // started or stopped. Counted apart, and a stop only once its next payment is past due.
+    const slow = { in: 0, in_total: 0, out: 0, out_total: 0 }, monthEnd = new Date(Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5, 7)), 0)).toISOString().slice(0, 10);
+    const onTime = p => { const e = pace.known(p), l = e && pace.pays(p).filter(x => x.d < curStart).pop(); return !!l && (ms(monthEnd) - ms(l.d)) / 864e5 <= pace.wait(p); };
     for (const p of Object.keys(rc)) {
       if (rc[p] <= 0) continue;
       if (!(rp[p] > 0)) {
         const before = Object.keys(resByPolMonth[p] || {}).some(m => m < k && resByPolMonth[p][m] > 0);
+        if (before && pace.known(p)) { slow.in++; slow.in_total += rc[p]; continue; }
         started.push(pol(p, { amount: round2(rc[p]), first_ever: !before })); startedTotal += rc[p];
       } else if (Math.abs(rc[p] - rp[p]) >= 0.005) { moved.push(pol(p, { cur: round2(rc[p]), prev: round2(rp[p]), delta: round2(rc[p] - rp[p]) })); changedTotal += rc[p] - rp[p]; }
     }
@@ -397,6 +403,7 @@ function buildMonthChanges(records, opts) {
       if (!(rp[p] > 0) || rc[p] > 0) continue;
       const later = Object.keys(resByPolMonth[p] || {}).filter(m => m > k && resByPolMonth[p][m] > 0).sort()[0] || null;
       const cb = (cbDates[p] || []).some(d => d >= prevStart);
+      if (!cb && onTime(p)) { slow.out++; slow.out_total += rp[p]; continue; }
       const status = later ? 'resumed' : cb ? 'charged_back' : partial ? 'not_yet' : 'missing';
       stopped.push(pol(p, { amount: round2(-rp[p]), status, resumed_key: later, resumed_label: later ? label(later) : null }));
       stoppedTotal += rp[p];
@@ -442,7 +449,8 @@ function buildMonthChanges(records, opts) {
         stopped: stopped.slice(0, LIST), stopped_count: stopped.length, stopped_total: round2(-stoppedTotal),
         missing_count: stopped.filter(s => s.status === 'missing').length, late_carriers: lateCarriers,
         changed: moved.slice(0, 5), changed_count: moved.length, changed_total: round2(changedTotal),
-        unattributed: round2(resDelta - (startedTotal - stoppedTotal + changedTotal)),
+        ...(slow.in || slow.out ? { slow: { in: slow.in, in_total: round2(slow.in_total), out: slow.out, out_total: round2(-slow.out_total) } } : {}),
+        unattributed: round2(resDelta - (startedTotal - stoppedTotal + changedTotal + slow.in_total - slow.out_total)),
       },
       chargebacks: cbs.slice(0, LIST), chargeback_count: cbs.length,
       new_business: nb.slice(0, 8),
@@ -1409,6 +1417,12 @@ function buildSummary(allRecords, config) {
 
   // ---- residual run-rate projection ----
   const slices = bySource(records), clockOf = clocks(records);
+  // Carriers that pay every quarter or once a year (rhythm.js): their policies count at a year's worth of their own payments for
+  // as long as they are on time; 90 days of statements hold one such payment, or none.
+  const pace = rhythm(records), slowLines = [], slowLast = new Map();
+  for (const r of records) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy && pace.every(it.policy, it.carrier, it.product)) {
+    const src = r.sheet || it.src || ''; slowLines.push({ src, date: r.date, v: num(it.payable) }); if (!(slowLast.get(it.policy) || { d: '' }).d || slowLast.get(it.policy).d < r.date) slowLast.set(it.policy, { d: r.date, src });
+  }
   let runrate = { window_days: 0, residual_in_window: 0, monthly: 0, annual: 0,
     recent_monthly: [], last_date: null };
   if (records.length) {
@@ -1421,7 +1435,7 @@ function buildSummary(allRecords, config) {
       const lastMs = dayMs(clockOf(src)), cutoff = lastMs - windowDays * 86400000;
       if (dayMs(lastDate) - lastMs > STOPPED * 86400000) continue;
       const inWin = slices.filter(x => x.src === src && dayMs(x.date) >= cutoff);
-      const resWin = inWin.reduce((s, r) => s + r.residual_total, 0);
+      const resWin = inWin.reduce((s, r) => s + r.residual_total, 0) - slowLines.reduce((s, x) => s + (x.src === src && dayMs(x.date) >= cutoff ? x.v : 0), 0);
       const firstMs = inWin.length ? Math.min(...inWin.map(x => dayMs(x.date))) : lastMs;
       // N statements pay for N pay periods, but first-to-last spans only N-1 of them: add one average period, or
       // weekly statements read ~8% high (13 weeks of pay over 12 weeks of days).
@@ -1431,6 +1445,10 @@ function buildSummary(allRecords, config) {
       const spanDays = inWin.length > 1 && rawSpan > 0 ? Math.max(14, rawSpan * inWin.length / (inWin.length - 1)) : src === '' ? MONTH_DAYS : windowDays;
       perDay += resWin / spanDays; resAll += resWin;
       if (resWin > most || src === '') { most = src === '' ? Infinity : resWin; runrate.window_days = Math.round(spanDays); }
+    }
+    for (const [pol, x] of slowLast) {
+      const last = pace.pays(pol).slice(-4), every = pace.every(pol);
+      if (last.length && dayMs(clockOf(x.src)) - dayMs(x.d) <= pace.wait(pol) * 86400000) perDay += last.reduce((s, y) => s + y.v, 0) / last.length / every;
     }
     runrate.residual_in_window = round2(resAll);
     runrate.monthly = round2(perDay * 30.437);
@@ -1504,10 +1522,10 @@ function buildSummary(allRecords, config) {
   const RET_DAYS = 91;
   const usualPay = (from, len) => {      // policy -> its average residual payment in those days
     const by = {};
-    for (const r of records) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy && inSpan(r.date, from, len, it.src)) {
+    for (const r of records) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy && inSpan(r.date, from, pace.every(it.policy) ? Math.max(len, pace.wait(it.policy)) : len, it.src)) {
       const p = (by[it.policy] ||= { sum: 0, dates: new Set() }); p.sum += it.payable; p.dates.add(r.date);
     }
-    const out = {}; for (const k in by) { const v = by[k].sum / by[k].dates.size; if (v > 0) out[k] = v; }
+    const out = {}; for (const k in by) { const e = pace.every(k), v = by[k].sum / by[k].dates.size * (e ? 365 / 12 / e : 1); if (v > 0) out[k] = v; }   // what it comes to a month
     return out;
   };
   const payingNow = usualPay(0, RET_DAYS);
@@ -1688,7 +1706,7 @@ function buildSummary(allRecords, config) {
   // ================= retention, chargebacks & product profitability =================
   // Reuse the per-policy lifecycle logic (advance -> residual -> lapse/chargeback) so the
   // "where am I losing money" views agree with the client spreadsheets.
-  const clientSummaries = buildClientSummaries(records);
+  const clientSummaries = buildClientSummaries(records, { rhythm: pace });
   const polsOf = summaries => { const pols = [];
   for (const client of Object.keys(summaries)) {
     for (const pol of Object.keys(summaries[client])) {
@@ -1702,6 +1720,8 @@ function buildSummary(allRecords, config) {
         firstResidual: p.firstResidual, residualPayments: p.residualPayments, lastChargeback: p.lastChargeback,
         lastDate: p.last, lastAmt: round2(p.lastAmt || 0),
         agents: [...(p.agents || [])].join(', ') });
+      const every = pace.every(p.policy, p.carrier, p.product), row = pols[pols.length - 1];
+      if (every) { row.every = every; if (p.lastResidual) row.missedOn = dueAfter(p.lastResidual, every); }   // a slow payer: days between payments, and the day the next was due
     }
   }
   return pols; };
@@ -1711,8 +1731,8 @@ function buildSummary(allRecords, config) {
   // A downline agent's policy isn't yours to count. One number under two spellings of a name is one policy, the newer spelling's.
   const everybody = (() => {
     const sold = new Set(pols.map(p => p.policy)), theirs = new Set(dlPolicies.map(p => p.policy)), by = new Map();
-    for (const p of polsOf(buildClientSummaries(records, { before: true }))) {
-      if (sold.has(p.policy) || theirs.has(p.policy) || !isRealPolicy(p) || !(p.residual > 0)) continue; p.before = true;
+    for (const p of polsOf(buildClientSummaries(records, { before: true, rhythm: pace }))) {
+      if (sold.has(p.policy) || theirs.has(p.policy) || !isRealPolicy(p) || !(p.residual > 0 || p.chargebacks < 0)) continue; p.before = true;
       const q = by.get(p.policy); if (!q) { by.set(p.policy, p); continue; }
       const [a, b] = q.lastResidual > p.lastResidual ? [q, p] : [p, q]; by.set(p.policy, { ...a, residual: round2(a.residual + b.residual), chargebacks: round2(a.chargebacks + b.chargebacks), net: round2(a.net + b.net), payments: a.payments + b.payments,
         residualPayments: a.residualPayments + b.residualPayments, firstResidual: a.firstResidual < b.firstResidual ? a.firstResidual : b.firstResidual });
@@ -1800,9 +1820,21 @@ function buildSummary(allRecords, config) {
   // or to a like plan that paid only renewal, moved; they didn't leave. Applied before the counts below, so
   // persistency, the rewrite split, Follow-ups, Chargeback watch, the season planner and client history all agree
   // with Plan changes (applyMoves, the same file in Roost and HiStak).
-  const switches = buildSwitches(records, latestDate, { family: productFamily });
+  const switches = buildSwitches(records, latestDate, { family: productFamily, rhythm: pace });
   applyMoves(pols, switches);
   for (const p of pols) if (p.moved && p.policy) polLoss[p.policy] = p.loss_type;
+  // Policies sold before the first statement leave too: charged back, or the residual stopped with nothing in its place. No
+  // sale of theirs is here, so they are in no persistency figure, but they are on the list of lapses to work and on Follow-ups.
+  const older = everybody.filter(p => p.before), heirs = {}, firstDay = records.reduce((a, r) => (!a || r.date < a ? r.date : a), null);
+  for (const p of everybody) if (p.status === 'Yes') (heirs[normCF(p.client) + '|' + p.carrier + '|' + p.family] ||= []).push(p);
+  for (const p of older) {
+    p.loss_type = null; if (p.status !== 'No') continue;
+    const end = p.lastResidual || p.lastChargeback, repl = findReplacement(p, end)
+      || (heirs[normCF(p.client) + '|' + p.carrier + '|' + p.family] || []).find(q => q !== p && Math.abs(isoGap(end, q.firstResidual) ?? 999) <= REWRITE_SLACK_DAYS && q.firstResidual > p.firstResidual && isoGap(firstDay, q.firstResidual) > Math.max(45, q.every || 0));   // the same plan under a new number, not one you had all along
+    p.loss_type = repl ? 'rewrite' : p.hasChargeback ? 'chargeback' : 'lapse'; if (repl) { p.rewritten_into = repl.policy; p.reenrolled = true; }
+  }
+  applyMoves(older, switches);
+  for (const p of older) if (p.policy && p.loss_type) polLoss[p.policy] = p.loss_type;
   rewriteEvents.sort((a, b) => (a.new_start < b.new_start ? 1 : -1));
   const rwFam = {};
   for (const e of rewriteEvents) {
@@ -1877,6 +1909,7 @@ function buildSummary(allRecords, config) {
       rewritten_into: p.rewritten_into || null }))
     .sort((a, b) => a.chargebacks - b.chargebacks);
   const trueLapses = pols.filter(p => p.loss_type === 'lapse').length;
+  const kept = older.filter(p => p.status === 'Yes').length, left = older.filter(p => p.loss_type === 'lapse' || p.loss_type === 'chargeback').length;
   const retention = {
     latest_date: latestDate,
     totals: { policies: pols.length, active, lapsed, no_residual: noRes,
@@ -1884,6 +1917,7 @@ function buildSummary(allRecords, config) {
       persistency_raw: persistencyRaw,
       clawback, cb_policies: cbPolicies,
       rewrites: rewrites.count, true_lapses: trueLapses,
+      earlier: { policies: kept + left, active: kept, lapsed: left, persistency: kept + left ? round2(kept / (kept + left)) : null, clawback: round2(older.reduce((s, p) => s + Math.min(0, p.chargebacks), 0)) },   // sold before the first statement
       at_risk_count: atRisk.length, at_risk_dollars: round2(atRisk.reduce((s, x) => s + x.at_risk, 0)) },
     by_carrier: byCarrierRet, by_family: byFamily,
     at_risk: atRisk.slice(0, 200), lapses: lapses.slice(0, 200),
@@ -1926,7 +1960,7 @@ function buildSummary(allRecords, config) {
     const detail = (polsByClient[c.client] || []).map(p => ({ policy: p.policy, carrier: p.carrier, product: p.product,
       family: p.family, advances: p.advances, residual: p.residual, chargebacks: p.chargebacks, net: p.net,
       status: p.status, first_written: p.firstAdvance, last_residual: p.lastResidual, payments: p.payments, agents: p.agents,
-      last_date: p.lastDate, last_amount: p.lastAmt, ...(p.before ? { before: true } : {}) }))
+      last_date: p.lastDate, last_amount: p.lastAmt, ...(p.before ? { before: true } : {}), ...(p.every ? { every: p.every } : {}) }))
       .sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
     // Latest payment: the newest statement the client is on, and what all their policies came to there.
     const lastDate = detail.reduce((d, p) => (p.last_date && p.last_date > d ? p.last_date : d), '');
@@ -1953,10 +1987,10 @@ function buildSummary(allRecords, config) {
   };
   // Follow-ups: who to call (MA still in its 90-day window, fresh chargebacks, residual that stopped, cross-sell),
   // with the done / snoozed marks saved in the profile (followups.js; the same list HiStak builds).
-  const followups = buildFollowups({ pols, clientList, latestDate, state: (config.profile || {}).followups, checkins: (config.profile || {}).newclients, today: config.today });
+  const followups = buildFollowups({ pols: everybody, clientList, latestDate, state: (config.profile || {}).followups, checkins: (config.profile || {}).newclients, today: config.today });
   // Clients whose residual stopped (or who were charged back) because they moved to a new plan: not on the call list,
   // shown under it with a note so the agent sees why (switches.js movedList).
-  followups.moved = movedList(pols, latestDate, { stopDays: RECENT_STOP_DAYS, cbDays: RECENT_CB_DAYS });
+  followups.moved = movedList(everybody, latestDate, { stopDays: RECENT_STOP_DAYS, cbDays: RECENT_CB_DAYS });
   // Annual reviews (reviews.js, the same file as HiStak's): every client with a Medicare plan in force, reviewed once a
   // season before AEP, from the log saved in the profile. The review calls that are due (a booking or a call back on
   // its day, a retry after no answer, a plan change to confirm) join the call list, after the 90-day window.
@@ -2497,7 +2531,7 @@ function buildSummary(allRecords, config) {
     if (days >= 0 && days <= 180) { windowAdv += it.payable; if (it.policy) windowPolSet.add(it.policy); }
   }
   windowAdv = round2(windowAdv);
-  const predictedCb = round2(windowAdv * cbRate);
+  const cbShare = Math.min(1, cbRate), predictedCb = round2(windowAdv * cbShare);   // no more than all of it can go back
   // Also the expected NUMBER of recent policies likely to lapse (count-based), not just dollars.
   const windowPolicies = windowPolSet.size;
   const predictedCbPolicies = (cbCountRateF != null) ? Math.round(windowPolicies * cbCountRateF) : null;
@@ -2527,7 +2561,7 @@ function buildSummary(allRecords, config) {
   }
   if (predictedCb > 0) {
     fcSuggest.push({ title: `About ${money0(predictedCb)} of recent advances may be clawed back`,
-      body: `At your historical ${round2(cbRate * 100)}% chargeback rate, that's the expected exposure on the ${money0(windowAdv)} advanced in the last 6 months. Early retention outreach on new policies is the cheapest way to cut it.` });
+      body: `At your historical ${round2(cbShare * 100)}% chargeback rate, that's the expected exposure on the ${money0(windowAdv)} advanced in the last 6 months. Early retention outreach on new policies is the cheapest way to cut it.` });
   }
   const forecast = {
     persistency: { overall: retention.totals.persistency, m13, curve: persistCurve, weak_carriers: weakCarriers },
@@ -2756,7 +2790,7 @@ function buildSummary(allRecords, config) {
   // clients really left in the last year, with the likely reason and what it cost; the agent's save log. A save call due
   // joins the call list after the review and prospect calls, and a lapse the agent has logged leaves Follow-ups' own
   // "Residual stopped" / "Chargeback" call, so it isn't there twice.
-  summary.lapses = buildLapses((config.profile || {}).lapses, pols, { today: config.today, asOf: latestDate, fu: (config.profile || {}).followups });
+  summary.lapses = buildLapses((config.profile || {}).lapses, everybody, { today: config.today, asOf: latestDate, fu: (config.profile || {}).followups });
   {
     const logged = new Set(summary.lapses.logged), listed = new Set(summary.lapses.lapses.map(x => x.id));
     followups.items = followups.items.filter(it => !((it.kind === 'lapse' || it.kind === 'chargeback') && logged.has(lapseId(it.client, it.policy))));

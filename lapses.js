@@ -48,6 +48,7 @@ const REASONS = {
   nonpay: { tag: 'Non-pay', label: 'Stopped paying the premium', hint: 'A premium plan that stopped mid-year: non-pay or a cancellation. A call inside the grace period can save it.' },
   midyear: { tag: 'Mid-year', label: 'Left mid-year', hint: 'A Medicare plan that stopped mid-year: a move, Medicaid or Extra Help, an employer or VA plan, or a Special Enrollment Period. Ask what changed.' },
   annuity: { tag: 'Surrendered', label: 'Annuity surrendered or moved', hint: 'The trail stopped: surrendered, annuitized or moved to another company. Ask where the money went.' },
+  older: { tag: 'Charged back', label: 'Charged back', hint: 'Sold before your first statement here, and taken back since. Ask what happened; if it was the plan, a better fit can be written.' },
   other: { tag: 'Stopped', label: 'Stopped paying', hint: 'Residual stopped with nothing replacing it. Ask what happened.' },
 };
 // What the agent learned (a lapse marked gone).
@@ -110,7 +111,7 @@ function annualResidual(p) {
   const n = p.residualPayments || 0;
   if (!(p.residual > 0) || !n) return 0;
   const span = p.firstResidual && p.lastResidual ? (ms(p.lastResidual) - ms(p.firstResidual)) / DAY : 0;
-  const perYear = (n > 1 && span > 0) ? Math.min(52, Math.max(1, 365 / (span / (n - 1)))) : 12;
+  const perYear = (n > 1 && span > 0) ? Math.min(52, Math.max(1, 365 / (span / (n - 1)))) : p.every ? 365 / p.every : 12;
   return round2(p.residual / n * perYear);
 }
 
@@ -210,8 +211,10 @@ function applyAction(state, o, today) {
 }
 
 // ---- reading the statements ----
-// When a policy was written: its first initial commission, else its first residual.
-const writtenOn = p => [p.firstAdvance, p.firstResidual].filter(validDate).sort()[0] || null;
+// When a policy was written: its first initial commission, else its first residual (one sold before the first statement: the
+// first time it is seen here, which says nothing about its age).
+const writtenOn = p => [p.firstAdvance, p.firstResidual, p.before ? p.lastChargeback : null].filter(validDate).sort()[0] || null;
+const RUN_OUT = 'Sold before your first statement: some plans pay renewals for a set number of years, so see on the carrier’s site if it is still active before you call.';
 // A real loss: charged back or residual stopped, with no replacement (a move or a rewrite isn't one).
 const isLoss = p => !p.moved && (p.loss_type === 'chargeback' || p.loss_type === 'lapse');
 // The day it was lost (when it shows on the statements) and the day it last paid (what the cohort marks use).
@@ -219,7 +222,8 @@ const lostOn = p => p.loss_type === 'chargeback' ? ([p.lastChargeback, p.firstAd
 const paidUntil = p => validDate(p.lastResidual) ? p.lastResidual : writtenOn(p);
 
 function likelyReason(p, together) {
-  if (p.loss_type === 'chargeback') {
+  if (p.loss_type === 'chargeback' && p.before && !together) return 'older';
+  if (p.loss_type === 'chargeback' && !p.before) {
     const w = writtenOn(p), when = lostOn(p), d = w && when ? days(w, when) : 0;
     if (!(p.residualPayments > 0) && d <= RAPID_DAYS) return 'rapid';
     if (d <= FIRST_YEAR_DAYS) return 'first_year';
@@ -229,6 +233,7 @@ function likelyReason(p, together) {
   const month = Number(String(validDate(p.lastResidual) ? p.lastResidual : lostOn(p) || '').slice(5, 7));
   if (p.family === 'Annuity') return 'annuity';
   if (p.family === 'Medicare Advantage' || p.family === 'Part D (PDP)') {
+    if (p.every && p.missedOn && p.loss_type !== 'chargeback') return p.missedOn.slice(0, 4) !== p.lastResidual.slice(0, 4) ? 'aep' : 'midyear';   // paid by the quarter or the year: between which two payments
     if (month === 11 || month === 12 || month === 1) return 'aep';
     if (p.family === 'Medicare Advantage' && month >= 2 && month <= 4) return 'oep';
     return 'midyear';
@@ -263,6 +268,7 @@ function buildLapses(state, pols, opts) {
   const months = new Map(), carriers = new Map(), lines = new Map(), all = blank('all');
   const cut = addMonths(asOf.slice(0, 7) + '-01', -(COHORT_MONTHS - 1)).slice(0, 7);
   for (const p of list) {
+    if (p.before) continue;                                     // no sale here: its age isn't known
     const w = writtenOn(p), loss = isLoss(p), until = paidUntil(p), ym = w.slice(0, 7);
     if (w > asOf) continue;
     const groups = [all, carriers.get(p.carrier || 'Unknown') || carriers.set(p.carrier || 'Unknown', blank(p.carrier || 'Unknown')).get(p.carrier || 'Unknown'),
@@ -311,21 +317,22 @@ function buildLapses(state, pols, opts) {
     if (p.moved && (lostOn(Object.assign({}, p, { loss_type: p.moved_from })) || '') >= since) out.moved++;
     if (!isLoss(p)) continue;
     const when = lostOn(p); if (!when) continue;
+    const seen = p.loss_type === 'lapse' && validDate(p.missedOn) ? p.missedOn : when;   // a carrier that pays by the quarter or the year: the day the next payment was due
     const id = policyId(p.client, p.policy), log = st.p[id] || [];
     const reason = likelyReason(p, together.has(normName(p.client)));
     const resid = annualResidual(p), clawed = round2(Math.abs(Math.min(0, p.chargebacks || 0)));
     const cur = log.length ? log[log.length - 1] : null;            // the newest entry decides (a call after "gone" reopens it)
-    const rule = leftRule(p.family, when, today);
+    const rule = leftRule(p.family, seen, today);
     const status = !cur ? (rule === 'wait' ? 'wait' : 'open') : cur.o === 'letter' ? 'wrote' : cur.o === 'saved' ? 'saved' : cur.o === 'gone' ? 'gone' : cur.o === 'call' ? 'call' : 'tried';
     const attempts = log.filter(e => e.o === 'noanswer').length;
     const on = status === 'call' ? cur.on : status === 'tried' ? addDays(cur.d, RETRY_DAYS) : status === 'wait' ? today.slice(0, 4) + '-04-01' : null;
     const due_now = !!on && on <= today;
-    const y = when.slice(0, 4);
+    const y = seen.slice(0, 4);
     if (status !== 'saved') {
       const Y = years[y] || (years[y] = { year: Number(y), policies: 0, residual_year: 0, clawed: 0 });
       Y.policies++; Y.residual_year += resid; Y.clawed += clawed;
     }
-    const recent = when >= since;
+    const recent = seen >= since;
     if (recent && status !== 'saved') {
       const R = reasonN[reason] || (reasonN[reason] = { key: reason, label: REASONS[reason].label, policies: 0, residual_year: 0, clawed: 0 });
       R.policies++; R.residual_year += resid; R.clawed += clawed;
@@ -343,8 +350,8 @@ function buildLapses(state, pols, opts) {
     else if (rule) next = RULES[rule].next;
     else next = reason === 'together' ? 'Call the family first.' : p.loss_type === 'chargeback' ? 'Call to find out what happened.' : 'Call to save it or write a new plan.';
     out.lapses.push({ id, client: p.client, policy: p.policy || '', carrier: p.carrier || '', product: p.product || '', family: p.family || '',
-      kind: p.loss_type, written: writtenOn(p), ended: when, months_paid: p.residualPayments || 0, reason, reason_label: REASONS[reason].label, reason_tag: REASONS[reason].tag,
-      rule, still, hint: rule ? [RULES[rule].why, still.length ? `You can still call about the ${andList(still)} they have with you.` : '', PORTAL].filter(Boolean).join(' ') : REASONS[reason].hint, residual_year: resid, clawed, at_stake: round2(resid + clawed), status, status_label: STATUS[status], on, due_now,
+      kind: p.loss_type, written: p.before ? null : writtenOn(p), ...(p.before ? { before: true } : {}), ended: when, months_paid: p.residualPayments || 0, reason, reason_label: REASONS[reason].label, reason_tag: REASONS[reason].tag,
+      rule, still, hint: rule ? [RULES[rule].why, still.length ? `You can still call about the ${andList(still)} they have with you.` : '', PORTAL].filter(Boolean).join(' ') : REASONS[reason].hint + (p.before && p.loss_type === 'lapse' ? ' ' + RUN_OUT : ''), residual_year: resid, clawed, at_stake: round2(resid + clawed), status, status_label: STATUS[status], on, due_now,
       attempts, next, recent,
       last: cur ? { d: cur.d, o: cur.o, label: cur.o === 'gone' && cur.r ? `Gone: ${GONE[cur.r]}` : OUTCOMES[cur.o], on: cur.on || null, r: cur.r || '', note: cur.n || '' } : null,
       history: log.map((e, i) => ({ i, d: e.d, o: e.o, label: e.o === 'gone' && e.r ? `Gone: ${GONE[e.r]}` : OUTCOMES[e.o], on: e.on || null, r: e.r || '', note: e.n || '' })).reverse(),

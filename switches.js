@@ -28,6 +28,7 @@
 const DAY = 864e5;
 const BEFORE_DAYS = 150;    // the new policy may start up to five months before the old one's last payment (AEP sales)
 const AFTER_DAYS = 183;     // ... or up to six months after it (later than that, the client lapsed and came back)
+const FIRST_ROUND = 45;     // every policy you already had shows its first payment within this long of your first statement
 const STOP_DAYS = 75;       // residual with nothing for this long has stopped (as of the newest statement)
 const CMS = new Set(['Medicare Advantage', 'Part D (PDP)']);
 const GROUP = { 'Medicare Advantage': 'Medicare health', 'Med Supp': 'Medicare health' };
@@ -93,10 +94,11 @@ function policiesFrom(records, family) {
   return out;
 }
 
-// When a policy ended, as of the newest statement: charged back, or residual that stopped. null = still on.
-function endOf(p, asOf) {
+// When a policy ended, as of the newest statement: charged back, or residual that stopped (for a carrier that pays by the
+// quarter or the year, once its next payment is well past due: rhythm.js). null = still on.
+function endOf(p, asOf, R) {
   if (p.chargebacks < 0) return p.lastChargeback;
-  if (p.lastResidual && days(p.lastResidual, asOf) > STOP_DAYS) return p.lastResidual;
+  if (p.lastResidual && days(p.lastResidual, asOf) > Math.max(STOP_DAYS, R ? R.wait(p.policy, p.carrier, p.product) : 0)) return p.lastResidual;
   return null;
 }
 
@@ -119,14 +121,15 @@ function buildSwitches(records, latestDate, opts = {}) {
   for (const p of pols) { const k = p.who + '|' + p.group; if (!byWho.has(k)) byWho.set(k, []); byWho.get(k).push(p); }
 
   const used = new Set(), items = [];
-  const olds = pols.map(p => ({ p, end: endOf(p, asOf) })).filter(x => x.end).sort((a, b) => (a.end < b.end ? -1 : a.end > b.end ? 1 : 0));
-  for (const { p, end } of olds) {
+  const olds = pols.map(p => ({ p, end: endOf(p, asOf, opts.rhythm), slow: opts.rhythm ? opts.rhythm.every(p.policy, p.carrier, p.product) : 0 })).filter(x => x.end).sort((a, b) => (a.end < b.end ? -1 : a.end > b.end ? 1 : 0));
+  for (const { p, end, slow } of olds) {
     let best = null, bestGap = Infinity;
     for (const q of byWho.get(p.who + '|' + p.group) || []) {
       if (q === p || used.has(q) || !(q.start > p.start)) continue;
-      if (!q.firstAdvance && q.start === firstStmt) continue;     // already on your first statement: not new
+      // no sale here and first seen within a payment's time of your first statement: you had it before, not a new plan
+      if (!q.firstAdvance && days(firstStmt, q.start) <= Math.max(FIRST_ROUND, opts.rhythm ? opts.rhythm.every(q.policy, q.carrier, q.product) : 0)) continue;
       const g = days(end, q.start);
-      if (g < -BEFORE_DAYS || g > AFTER_DAYS) continue;
+      if (g < -BEFORE_DAYS || g > AFTER_DAYS + slow / 2) continue;     // paid by the quarter or the year: it ended somewhere before the next payment
       if (Math.abs(g) < bestGap) { best = q; bestGap = Math.abs(g); }
     }
     if (!best) continue;

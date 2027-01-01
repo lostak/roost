@@ -50,7 +50,7 @@ function annualResidual(p) {
   if (!(p.residual > 0) || !n) return 0;
   const avg = p.residual / n;
   const span = gap(p.firstResidual, p.lastResidual);
-  const perYear = (n > 1 && span > 0) ? Math.min(52, Math.max(1, 365 / (span / (n - 1)))) : 12;
+  const perYear = (n > 1 && span > 0) ? Math.min(52, Math.max(1, 365 / (span / (n - 1)))) : p.every ? 365 / p.every : 12;
   return round2(avg * perYear);
 }
 
@@ -94,7 +94,7 @@ function buildFollowups({ pols = [], clientList = [], latestDate, state, today, 
         items.push({ ...base('chargeback', p), amount: round2(Math.abs(Math.min(0, p.chargebacks))), date: when });
     }
     if (p.loss_type === 'lapse' && !p.reenrolled && p.lastResidual) {
-      const d = since(p.lastResidual);
+      const d = since(p.missedOn || p.lastResidual);   // a carrier that pays by the quarter or the year: from the day the next one was due
       if (d != null && d <= RECENT_STOP_DAYS)
         items.push({ ...base('lapse', p), amount: annualResidual(p), date: p.lastResidual });
     }

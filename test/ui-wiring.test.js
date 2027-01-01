@@ -1103,13 +1103,13 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\n  switches:\['[^']+','[^']+'\]/.test(js), 'Search finds it');
   ok(/t:'Plan changes'[^\n]*view:'switches'\}/.test(js), 'the tour shows it');
   ok(/switches:'Plan changes'/.test(js), 'Back from a client opened here says where it returns');
-  ok(/const switches = buildSwitches\(records, latestDate, \{ family: productFamily \}\);\n  applyMoves\(pols, switches\);/.test(rd('aggregate.js'))
+  ok(/const switches = buildSwitches\(records, latestDate, \{ family: productFamily, rhythm: pace \}\);\n  applyMoves\(pols, switches\);/.test(rd('aggregate.js'))
     && /\n    switches,\n/.test(rd('aggregate.js')), 'the summary carries it, built before the loss counts so a move counts as the replacement');
   {
     const agg = rd('aggregate.js');
     ok(agg.indexOf('applyMoves(pols, switches)') < agg.indexOf('const residualStopPols') && agg.indexOf('applyMoves(pols, switches)') < agg.indexOf('const followups = buildFollowups'),
       'moves are applied before the rewrite split, persistency and Follow-ups');
-    ok(/followups\.moved = movedList\(pols, latestDate, \{ stopDays: RECENT_STOP_DAYS, cbDays: RECENT_CB_DAYS \}\);/.test(agg), 'Follow-ups carries the moved clients');
+    ok(/followups\.moved = movedList\(everybody, latestDate, \{ stopDays: RECENT_STOP_DAYS, cbDays: RECENT_CB_DAYS \}\);/.test(agg), 'Follow-ups carries the moved clients');
     ok(/\.\.\.\(p\.moved \? \{ moved: p\.moved\.note \} : \{\}\)/.test(agg), "client history's rewritten event carries the move");
     const fr = js.match(/function renderFollowups\(\)[\s\S]*?\n\}/)[0];
     ok(/\$\('#fuMoved'\)[^\n]*fuMovedHtml\(\)/.test(fr), 'Follow-ups draws Moved, not lost under the call list');
@@ -1589,7 +1589,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(!/onclick|onsubmit|onchange|oninput|style=/.test(v), 'no inline handlers or styles in the cards (delegated listeners, as in HiStak)');
   ok(/renderAnniversaries\(\);\n  renderLapses\(\);/.test(html), 'Retention draws them');
   ok(/retention:'Retention'/.test(html.slice(html.indexOf('const CLI_BACK='))) && /function lpOpenClient\(a\)\{ openClient\(decodeURIComponent\(a\.dataset\.client\),null,'retention'\); \}/.test(html), 'a client opened from Retention comes back to it');
-  ok(/summary\.lapses = buildLapses\(\(config\.profile \|\| \{\}\)\.lapses, pols, \{ today: config\.today, asOf: latestDate, fu: \(config\.profile \|\| \{\}\)\.followups \}\);/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/summary\.lapses = buildLapses\(\(config\.profile \|\| \{\}\)\.lapses, everybody, \{ today: config\.today, asOf: latestDate, fu: \(config\.profile \|\| \{\}\)\.followups \}\);/.test(read('aggregate.js')), 'the summary carries it');
   ok(/followups\.items\.splice\(cut < 0 \? followups\.items\.length : cut, 0, \.\.\.summary\.lapses\.followups\);/.test(read('aggregate.js')) && /logged\.has\(lapseId\(it\.client, it\.policy\)\)/.test(read('aggregate.js')), 'the save calls due join Follow-ups, and a logged lapse leaves its own call');
   ok(/if \(url === '\/api\/lapses' && req\.method === 'POST'\) \{\n\s*return handleLapses\(req, res\);/.test(read('server.js')) && /lapses\.applyAction\(profile\.lapses, o\)/.test(read('server.js')), 'the desktop saves it in the profile');
   ok(/'\/api\/lapses': function \(init\) \{[\s\S]*?core\.lapses\.applyAction\(profile\.lapses, o\)/.test(read('mobile/mobile-runtime.js')) && /lapses: __req\('lapses\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');
