@@ -46,8 +46,9 @@ function clocks(records) {
   return src => at[src || ''] || newest;
 }
 
-// Roll every real client policy up: client -> policy -> aggregated figures.
-function buildClientSummaries(records) {
+// Roll every real client policy up: client -> policy -> aggregated figures. o.before: the other ones instead, whose sale is on
+// no statement here (written before the first of them): only their residual is known.
+function buildClientSummaries(records, o) {
   const clock = clocks(records);
 
   const clients = {};
@@ -91,12 +92,13 @@ function buildClientSummaries(records) {
   for (const client of Object.keys(clients)) {
     for (const pol of Object.keys(clients[client])) {
       const p = clients[client][pol];
-      if (!p.hasAdvance) { delete clients[client][pol]; continue; }
+      if (!p.hasAdvance !== !!(o && o.before) || !p.hasAdvance && !p.residualPayments) { delete clients[client][pol]; continue; }
       const latest = clock(p.src), latestYear = Number(latest.slice(0, 4)) || 0;
       const active = !!(p.lastResidual && daysBetween(latest, p.lastResidual) <= RESIDUAL_ACTIVE_DAYS);
       p.residual_active = active;
       p.hasChargeback = cbByPolicy.has(p.policy);   // match by policy number, any client spelling
-      if (p.hasChargeback) {
+      if (!p.hasAdvance) p.residual_status = active && !p.hasChargeback ? 'Yes' : 'No';
+      else if (p.hasChargeback) {
         // A chargeback means the policy lapsed / was clawed back -> not active.
         p.residual_status = 'No';
       } else if (isMedAdvantage(p.product)) {

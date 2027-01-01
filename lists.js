@@ -393,7 +393,7 @@
     const by = new Map();
     for (const p of arr(pols)) {
       if (!p || !p.client) continue;
-      const c = by.get(p.client) || { lines: new Set(), car: new Set(), n: 0, first: null, last: null, starts: [] }, start = p.firstAdvance || p.firstResidual || null;
+      const c = by.get(p.client) || { lines: new Set(), car: new Set(), n: 0, first: null, last: null, starts: [] }, start = p.before ? '0000-01-01' : p.firstAdvance || p.firstResidual || null;
       if (KEY_OF[p.family]) c.lines.add(KEY_OF[p.family]); if (p.carrier) c.car.add(p.carrier); c.n++;
       if (p.firstAdvance) { c.starts.push(p); if (!c.first || p.firstAdvance < c.first) c.first = p.firstAdvance; if (!c.last || p.firstAdvance > c.last) c.last = p.firstAdvance; }
       if (start && (!c.any || start < c.any)) c.any = start;

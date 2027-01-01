@@ -1687,10 +1687,10 @@ function buildSummary(allRecords, config) {
   // Reuse the per-policy lifecycle logic (advance -> residual -> lapse/chargeback) so the
   // "where am I losing money" views agree with the client spreadsheets.
   const clientSummaries = buildClientSummaries(records);
-  const pols = [];
-  for (const client of Object.keys(clientSummaries)) {
-    for (const pol of Object.keys(clientSummaries[client])) {
-      const p = clientSummaries[client][pol];
+  const polsOf = summaries => { const pols = [];
+  for (const client of Object.keys(summaries)) {
+    for (const pol of Object.keys(summaries[client])) {
+      const p = summaries[client][pol];
       pols.push({ client, policy: p.policy, carrier: p.carrier, product: p.product,
         family: productFamily(p.product),
         advances: round2(p.advances), residual: round2(p.residual), chargebacks: round2(p.chargebacks),
@@ -1702,6 +1702,21 @@ function buildSummary(allRecords, config) {
         agents: [...(p.agents || [])].join(', ') });
     }
   }
+  return pols; };
+  const pols = polsOf(clientSummaries);
+  // Policies sold before the first statement here: no statement shows the sale, so they are in no figure about sales, losses or
+  // persistency. But whoever pays you residual is your client: on Clients, in Annual reviews, Keep in touch, Call lists, Search.
+  // A downline agent's policy isn't yours to count. One number under two spellings of a name is one policy, the newer spelling's.
+  const everybody = (() => {
+    const sold = new Set(pols.map(p => p.policy)), theirs = new Set(dlPolicies.map(p => p.policy)), by = new Map();
+    for (const p of polsOf(buildClientSummaries(records, { before: true }))) {
+      if (sold.has(p.policy) || theirs.has(p.policy) || !isRealPolicy(p) || !(p.residual > 0)) continue; p.before = true;
+      const q = by.get(p.policy); if (!q) { by.set(p.policy, p); continue; }
+      const [a, b] = q.lastResidual > p.lastResidual ? [q, p] : [p, q]; by.set(p.policy, { ...a, residual: round2(a.residual + b.residual), chargebacks: round2(a.chargebacks + b.chargebacks), net: round2(a.net + b.net), payments: a.payments + b.payments,
+        residualPayments: a.residualPayments + b.residualPayments, firstResidual: a.firstResidual < b.firstResidual ? a.firstResidual : b.firstResidual });
+    }
+    return [...pols, ...by.values()];
+  })();
   // "Now" for the book is the agency's own newest statement: a list from one company, fetched later, doesn't make everything
   // else weeks old. Only when those statements have stopped coming is it the newest of all.
   const latestDate = clocks(records)('');
@@ -1889,7 +1904,7 @@ function buildSummary(allRecords, config) {
   // Roll policies up to the client, compute what each is worth, and flag cross-sell gaps
   // (e.g. a Medicare client with no dental/vision or hospital-indemnity plan).
   const clientMap = {};
-  for (const p of pols) {
+  for (const p of everybody) {
     const c = (clientMap[p.client] ||= { client: p.client, surname: (p.client.split(',')[0] || p.client).trim().toUpperCase(),
       policies: 0, advances: 0, residual: 0, chargebacks: 0, net: 0, active: 0, lapsed: 0, fams: new Set(), carriers: new Set() });
     c.policies++; c.advances += p.advances; c.residual += p.residual; c.chargebacks += p.chargebacks; c.net += p.net;
@@ -1897,8 +1912,8 @@ function buildSummary(allRecords, config) {
     c.fams.add(p.family); if (p.carrier) c.carriers.add(p.carrier);
   }
   const polsByClient = {};
-  for (const p of pols) (polsByClient[p.client] ||= []).push(p);
-  const clientHistory = buildClientHistory(records, pols);
+  for (const p of everybody) (polsByClient[p.client] ||= []).push(p);
+  const clientHistory = buildClientHistory(records, everybody);
   const clientList = Object.values(clientMap).map(c => {
     const medicare = c.fams.has('Medicare Advantage') || c.fams.has('Med Supp') || c.fams.has('Part D (PDP)');
     const sug = [];
@@ -1908,7 +1923,7 @@ function buildSummary(allRecords, config) {
     const detail = (polsByClient[c.client] || []).map(p => ({ policy: p.policy, carrier: p.carrier, product: p.product,
       family: p.family, advances: p.advances, residual: p.residual, chargebacks: p.chargebacks, net: p.net,
       status: p.status, first_written: p.firstAdvance, last_residual: p.lastResidual, payments: p.payments, agents: p.agents,
-      last_date: p.lastDate, last_amount: p.lastAmt }))
+      last_date: p.lastDate, last_amount: p.lastAmt, ...(p.before ? { before: true } : {}) }))
       .sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
     // Latest payment: the newest statement the client is on, and what all their policies came to there.
     const lastDate = detail.reduce((d, p) => (p.last_date && p.last_date > d ? p.last_date : d), '');
@@ -1930,7 +1945,7 @@ function buildSummary(allRecords, config) {
     avg_net: clientList.length ? round2(clientList.reduce((s, c) => s + c.net, 0) / clientList.length) : 0,
     cross_sell_count: clientList.filter(c => c.cross_sell).length,
     household_count: households.length,
-    list: clientList.slice(0, 800),
+    list: clientList.slice(0, 3000),   // every one of them, short of an agency's: a client who isn't on it has no page and isn't found
     households: households.slice(0, 300),
   };
   // Follow-ups: who to call (MA still in its 90-day window, fresh chargebacks, residual that stopped, cross-sell),
@@ -1942,7 +1957,7 @@ function buildSummary(allRecords, config) {
   // Annual reviews (reviews.js, the same file as HiStak's): every client with a Medicare plan in force, reviewed once a
   // season before AEP, from the log saved in the profile. The review calls that are due (a booking or a call back on
   // its day, a retry after no answer, a plan change to confirm) join the call list, after the 90-day window.
-  const reviews = buildReviews((config.profile || {}).reviews, pols, { today: config.today, asOf: latestDate, clients: clientList,
+  const reviews = buildReviews((config.profile || {}).reviews, everybody, { today: config.today, asOf: latestDate, clients: clientList,
     fu: (config.profile || {}).followups });
   if (reviews.followups.length) {
     const cut = followups.items.findIndex(it => it.kind !== 'ma_window');
@@ -2025,11 +2040,10 @@ function buildSummary(allRecords, config) {
   const famMA = byFamily.find(f => f.key === 'Medicare Advantage');
   // What one Medicare Advantage member pays a month: the usual payment of the ones paying in the last three months.
   // Policies sold before the earliest statement here: their residual comes in, but no statement shows the sale, so they
-  // are on no client's page and in no persistency figure. The book's own figures count them (in force, value, renewals):
-  // with only this year's statements in, they can be most of the book. A downline agent's policy isn't yours to count.
-  const soldHere = new Set(pols.map(p => p.policy)), overrideOnly = new Set(dlPolicies.map(p => p.policy));
-  const paidLately = usualPay(0, 63);   // in force = paid in the last two months, as for a policy sold here (clients.js)
-  const earlier = policies.filter(p => paidLately[p.policy] && !soldHere.has(p.policy) && !overrideOnly.has(p.policy) && p.client && isRealPolicy(p));
+  // are in no persistency figure. The book's own figures count the ones in force (in force, value, renewals): with only
+  // this year's statements in, they can be most of the book. In force as on the client's page (everybody, above).
+  const beforeOn = new Set(everybody.filter(p => p.before && p.status === 'Yes').map(p => p.policy));
+  const earlier = policies.filter(p => beforeOn.has(p.policy));
   for (const p of earlier) p.before = true;   // Ask your book counts these with the rest
   const earlierPaid = earlier.map(p => ({ carrier: p.carrier, residual: p.total, residualPayments: p.payments, firstResidual: polMap[p.policy].first, lastResidual: polMap[p.policy].last }));
   const inforce = active + earlier.length, earlierMA = earlier.filter(p => p.type === 'Medicare Advantage');
@@ -2673,7 +2687,7 @@ function buildSummary(allRecords, config) {
     // AEP / OEP season planner (seasons.js); targets are saved in the profile
     seasons: buildSeasons(pols, records, latestDate, { targets: (config.profile || {}).season_targets }),
     // Referrals & households (referrals.js); who referred whom and the households are saved marks
-    referrals: buildReferrals(pols, latestDate, { state: (config.profile || {}).referrals, today: config.today }),
+    referrals: buildReferrals(everybody, latestDate, { state: (config.profile || {}).referrals, today: config.today }),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
     retention, products, value, clients, followups, audit, convention,
     statement_count: records.length,
@@ -2723,12 +2737,12 @@ function buildSummary(allRecords, config) {
   summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today, monthly: value.monthly_residual, annual: annualResidual });
   // Turning 65 (t65.js): the people about to come onto Medicare the agent keeps, each one's enrollment windows and
   // where they are now, linked to the client they came through.
-  summary.t65 = buildT65((config.profile || {}).t65, pols, { today: config.today });
+  summary.t65 = buildT65((config.profile || {}).t65, everybody, { today: config.today });
   summary.reviews = reviews;
   // Prospects (prospects.js, the same file as HiStak's): the people who aren't clients yet, from the list the agent
   // keeps; a won prospect is matched to the client once their policy is on a statement. The next steps due (and a win
   // with no policy a month on) join the call list after the 90-day window and the review calls.
-  summary.prospects = buildProspects((config.profile || {}).prospects, pols, { today: config.today, asOf: latestDate, t65: summary.t65, appts: apptDays((config.profile || {}).todos, config.today),
+  summary.prospects = buildProspects((config.profile || {}).prospects, everybody, { today: config.today, asOf: latestDate, t65: summary.t65, appts: apptDays((config.profile || {}).todos, config.today),
     referred: ((config.profile || {}).referrals || {}).by, fu: (config.profile || {}).followups });
   if (summary.prospects.followups.length) {
     const cut = followups.items.findIndex(it => it.kind !== 'ma_window' && it.kind !== 'review');
@@ -2755,7 +2769,7 @@ function buildSummary(allRecords, config) {
   }
   // Keep in touch (touch.js, the same file as HiStak's): the birthdays the agent keeps, each client's years with you from
   // the statements, and the clients not in touch for a year (an annual review that reached them counts as a touch).
-  summary.touch = buildTouch((config.profile || {}).touch, pols, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews, checkins: (config.profile || {}).newclients, lists: (config.profile || {}).lists });
+  summary.touch = buildTouch((config.profile || {}).touch, everybody, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews, checkins: (config.profile || {}).newclients, lists: (config.profile || {}).lists });
   // Applications (apps.js, the same file as HiStak's): the applications the agent logs, each matched to its first
   // commission on the statements (by the client's coded id, or a new client's name), what's waiting, what wasn't paid
   // when due or was paid short, and expected against paid by month and carrier.
@@ -2776,21 +2790,21 @@ function buildSummary(allRecords, config) {
   const today = config.today || localToday();
   // An appointment can be with a prospect or someone turning 65 too: their names and numbers, by their own ids.
   const people = {}; for (const p of [...summary.prospects.people, ...summary.t65.people]) people[p.id] = { name: p.name, phone: p.phone || '' };
-  summary.todos = buildTodos((config.profile || {}).todos, new Set(pols.map(p => p.client)), { today, people, goes: summary.touch.goes, es: summary.touch.es });
+  summary.todos = buildTodos((config.profile || {}).todos, new Set(everybody.map(p => p.client)), { today, people, goes: summary.touch.goes, es: summary.touch.es });
   // Drives and costs (costs.js, the same file as HiStak's): the log of what the work costs, with each year's miles, their
   // worth at the IRS rate of their day, and what of it is deductible. A year with a log can be picked on Expenses.
-  summary.costs = buildCosts((config.profile || {}).costs, new Set(pols.map(p => p.client)), { today });
+  summary.costs = buildCosts((config.profile || {}).costs, new Set(everybody.map(p => p.client)), { today });
   summary.expenses.years = pickYears([nowYear, ...Object.keys(summary.costs.years).map(Number)]);
   // Scope of Appointment (soa.js, the same file as HiStak's): the scopes clients and prospects signed, until when each is
   // good, and the reviews, prospects and Turning 65 appointments coming up without one.
-  summary.soa = buildSoa((config.profile || {}).soa, new Set(pols.map(p => p.client)), { today, reviews: summary.reviews, prospects: summary.prospects, t65: summary.t65 });
+  summary.soa = buildSoa((config.profile || {}).soa, new Set(everybody.map(p => p.client)), { today, reviews: summary.reviews, prospects: summary.prospects, t65: summary.t65 });
   // New clients (newclients.js, the same file as HiStak's): everyone in the first three months of a plan or about to start
   // one (the applications logged, and new policies on the statements), the check-in calls due and how each one went.
-  summary.newclients = buildNewClients((config.profile || {}).newclients, pols, { today, asOf: latestDate, apps: summary.apps, cbwatch: summary.cbwatch,
+  summary.newclients = buildNewClients((config.profile || {}).newclients, everybody, { today, asOf: latestDate, apps: summary.apps, cbwatch: summary.cbwatch,
     touch: summary.touch, touchState: (config.profile || {}).touch });
   // Call lists (lists.js, the same file as HiStak's): every client with what a rule can ask about, the agent's own lists and
   // labels, and the call backs they've promised.
-  summary.lists = buildLists((config.profile || {}).lists, pols, { today, touch: summary.touch, touchState: (config.profile || {}).touch, clientId: touchId, plainName, firstName });
+  summary.lists = buildLists((config.profile || {}).lists, everybody, { today, touch: summary.touch, touchState: (config.profile || {}).touch, clientId: touchId, plainName, firstName });
   // Agenda (agenda.js, the same file as HiStak's): every dated thing the pages above know (reviews, new clients, call lists, prospects, birthdays,
   // windows, commissions due, disputes, carrier pay, estimated tax, licenses, advances turning safe, the Medicare
   // calendar) on one list by day, the late ones first. Built last: it reads the sections above.

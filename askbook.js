@@ -374,7 +374,7 @@
   const nStatements = (C, p) => new Set(C.S.filter(s => inP(s.date, p)).map(s => s.date)).size;
   const policiesOf = C => C.pols || (C.pols = C.list.flatMap(c => (c.detail || []).map(d => ({ ...d, client: c.client }))));
   // still paying, but sold before the first statement: in force like the others, so they count with them
-  const soldBefore = C => C.before || (C.before = (C.D.policies || []).filter(p => p.before).map(p => ({ client: p.client, carrier: p.carrier, family: p.type, status: 'Yes', residual: p.total, chargebacks: 0 })));
+  const soldBefore = C => C.before || (C.before = (C.D.policies || []).filter(p => p.before && !policiesOf(C).some(x => x.policy === p.policy)).map(p => ({ client: p.client, carrier: p.carrier, family: p.type, status: 'Yes', residual: p.total, chargebacks: 0 })));
   const polMatch = (d, f) => (!f.carriers.length || f.carriers.includes(d.carrier)) && (!f.families.length || f.families.includes(d.family));
 
   function ask(text, D, opt) {
@@ -655,7 +655,7 @@
     if (h('last') && !Q.P.length && !h('many') && !h('much') && !h('statement') && !h('pay') && (h('write') || h('newcli') || h('cb') && (h('who') || h('when')) || h('client') && h('who') && !h('lapse'))) {
       use('last', 'write', 'newcli', 'cb', 'who', 'when', 'client', 'policy'); const own = policiesOf(C).filter(x => polMatch(x, f) && x.first_written);
       const l = h('cb') ? ((D.chargebacks && D.chargebacks.items) || []).filter(x => polMatch(x, f)).map(x => ({ c: x.client, d: x.date, v: money(x.amount), t: x.carrier })) : h('write') ? own.map(x => ({ c: x.client, d: x.first_written, v: short(x.first_written), t: `${x.carrier}, ${SHORT[x.family] || x.family}` }))
-        : C.list.map(c => ({ c, d: own.filter(x => x.client === c.client).map(x => x.first_written).sort()[0] })).filter(x => x.d).map(x => ({ c: x.c.client, d: x.d, v: short(x.d), t: 'new client' }));
+        : C.list.map(c => ({ c, d: (c.detail || []).some(x => x.before) ? null : own.filter(x => x.client === c.client).map(x => x.first_written).sort()[0] })).filter(x => x.d).map(x => ({ c: x.c.client, d: x.d, v: short(x.d), t: 'new client' }));
       l.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0)); if (!l.length) return null; const n = l.filter(x => x.d === l[0].d).length;
       return done({ kind: 'newest', value: l[0].d, head: h('when') ? long(l[0].d) : n > 1 && !h('cb') ? `${n} on ${short(l[0].d)}` : nameOf(l[0].c), line: h('cb') ? `Your newest chargeback: ${l[0].v}, ${l[0].t}, ${long(l[0].d)}` : h('write') ? `Your newest ${of ? of + ' ' : ''}${n > 1 ? 'policies' : 'policy'}, first paid ${long(l[0].d)}` : `Your newest ${n > 1 ? 'clients' : 'client'}, first paid ${long(l[0].d)}`, rows: l.slice(0, 8).map(x => ({ l: nameOf(x.c), v: h('write') ? `${x.t}, ${x.v}` : x.v, client: x.c })), note: newest, view: h('cb') ? 'chargebacks' : h('write') ? 'newbusiness' : 'clients' }, { carrier: true, family: true });
     }
@@ -680,7 +680,7 @@
     }
     if (h('newcli')) {
       use('newcli', 'many', 'who', 'write', 'have'); if (filtered || h('pay')) return null; if (!nStatements(C, p)) return done(none(p), { period: true });
-      const hit = C.list.map(c => ({ c, d: (c.detail || []).map(d => d.first_written).filter(Boolean).sort()[0] })).filter(x => inP(x.d, p)).sort((a, b) => (a.d < b.d ? 1 : -1));
+      const hit = C.list.filter(c => !(c.detail || []).some(x => x.before)).map(c => ({ c, d: (c.detail || []).map(d => d.first_written).filter(Boolean).sort()[0] })).filter(x => inP(x.d, p)).sort((a, b) => (a.d < b.d ? 1 : -1));
       return done({ kind: 'newclients', value: hit.length, head: count(hit.length, 'new client'), line: `First policy with you ${p.label}`, rows: hit.slice(0, 8).map(x => ({ l: nameOf(x.c.client), v: short(x.d), client: x.c.client })), note: noteOf(p), view: 'clients' }, { period: true });
     }
     if (h('lapse') && !h('cb')) {
@@ -895,7 +895,7 @@
     if (h('oldest')) {
       use('oldest', 'who', 'client', 'policy', 'have', 'active'); if (Q.P.length) return null; const l = policiesOf(C).filter(x => x.status === 'Yes' && x.first_written && fit(x)).sort((a, b) => (a.first_written < b.first_written ? -1 : a.first_written > b.first_written ? 1 : 0)); if (!l.length) return null;
       const seen = new Set(), top = l.filter(x => !seen.has(x.client) && seen.add(x.client)), same = top.filter(x => x.first_written === l[0].first_written).length;
-      return done({ kind: 'oldest', value: l[0].first_written, head: same > 1 ? count(same, 'client') : nameOf(l[0].client), line: `With you since ${long(l[0].first_written)}, the longest${who ? ' with ' + who : ''} on your statements`, rows: top.slice(0, 8).map(x => ({ l: nameOf(x.client), v: short(x.first_written) + ', ' + x.first_written.slice(0, 4), client: x.client })), note: soldBefore(C).length ? 'Some were sold before your first statement, so their day is not known.' : `Your statements start ${long(C.first)}.`, view: 'clients' }, both);
+      return done({ kind: 'oldest', value: l[0].first_written, head: same > 1 ? count(same, 'client') : nameOf(l[0].client), line: `With you since ${long(l[0].first_written)}, the longest${who ? ' with ' + who : ''} on your statements`, rows: top.slice(0, 8).map(x => ({ l: nameOf(x.client), v: short(x.first_written) + ', ' + x.first_written.slice(0, 4), client: x.client })), note: soldBefore(C).length || policiesOf(C).some(x => x.before) ? 'Some were sold before your first statement, so their day is not known.' : `Your statements start ${long(C.first)}.`, view: 'clients' }, both);
     }
     if (h('refer')) {
       use('refer', 'who', 'client', 'many', 'much', 'have', 'pay', 'best', 'newcli', 'worth'); const X = D.referrals, T = X && X.totals; if (!T || of || Q.P.length > 1 || Q.P.length && !(Q.P[0].unit === 'year' && Q.P[0].year === T.year)) return null;

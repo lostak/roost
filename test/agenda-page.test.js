@@ -168,7 +168,7 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
   eq(went('welcome'), ['home'], 'and Home is drawn again when it is opened');
   open.v = 'clients'; p.agTake({ agenda: { n: 5 } }); drawn.length = 0;
   eq([went('welcome'), went('agenda')], [['home'], ['agenda 5']], 'a change on any other page reaches both');
-  ok(/\$\('#view-'\+v\)\.classList\.add\('active'\); viewLate\(v\);/.test(JS), 'opening a page from the menu, a link or its address does that');
+  ok(/\$\('#view-'\+v\)\.classList\.add\('active'\); document\.body\.dataset\.page=v; viewLate\(v\);/.test(JS), 'opening a page from the menu, a link or its address does that');
 }
 
 // ---- wiring ----

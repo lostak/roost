@@ -72,6 +72,12 @@ const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct
     // a client with nothing coming up has no empty card
     const calm = await q.evaluate(() => (DATA.clients.list.find(c => !cnRows(c.client).length) || {}).client); if (calm) { await go(q, calm); eq(await q.evaluate(() => [document.getElementById('cliNextCard').offsetHeight, document.getElementById('cliHistNext').textContent]), [0, ''], 'nothing coming up: no card'); }
   }
+  { // drawn again while it is read (something was saved, newer data is in): same place, same button; another client starts at the top
+    const q = await open(390), two = [...list].sort((a, b) => b.policies - a.policies).slice(0, 2).map(c => c.client); await go(q, two[0]);
+    await q.evaluate(() => { window.scrollTo(0, 600); document.querySelector('#cliReach [data-pp="open"]').focus({ preventScroll: true }); applyRoute(); }); await q.waitForTimeout(300);
+    eq(await q.evaluate(() => [Math.round(scrollY), document.activeElement.dataset.pp]), [600, 'open'], 'a page drawn again keeps its place and the button in use');
+    await go(q, two[1]); eq(await q.evaluate(() => Math.round(scrollY)), 0, 'the next client starts at the top');
+  }
   // what there is gets a box, what there isn't a button
   const b = await p.evaluate(() => { const out = []; for (const id of ['cliSoa', 'cliCosts']) { const e = document.getElementById(id); out.push(e.classList.contains('none'), !!e.querySelector('button')); } return out; }); eq([b[1], b[3]], [true, true], 'a scope and a drive can always be logged here');
   await browser.close(); console.log(`clientpage: ${n} checks passed`); process.exit(0);

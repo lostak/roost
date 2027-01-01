@@ -6737,7 +6737,7 @@ function applyRoute(){
   if(!r||!DATA||!DATA.statement_count) return;
   _routing=true;
   try{
-    if(r.view==='client'&&r.arg){ gotoView('clients'); openClient(r.arg); }
+    if(r.view==='client'&&r.arg){ if(!$('#view-client').classList.contains('active')) gotoView('clients'); openClient(r.arg); }
     else if(r.view==='changes') openChanges(r.arg);
     else if(r.view==='month') openMonth(r.arg);
     else if(r.view==='yearend') openYearEnd(r.arg);
@@ -9554,7 +9554,7 @@ let _cliOpen='';   // the client whose page is open, as the statements write the
 function openClient(name,policy,from){viewReady('clients');
   const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===name);
   if(!c)return;
-  rememberClient(c.client);
+  rememberClient(c.client); const same=_cliOpen===c.client&&$('#view-client').classList.contains('active');   // drawn again where it stands (something was saved, newer data is in): it keeps its place
   _cliBackView=CLI_BACK[from]?from:'clients';
   $('#cliBack').innerHTML='&larr; Back to '+CLI_BACK[_cliBackView];
   _cliOpen=c.client; $('#cliDetailName').innerHTML=titleize(c.client);
@@ -9597,9 +9597,8 @@ function openClient(name,policy,from){viewReady('clients');
   renderClientRef(c.client);
   _hxAll=false; renderClientHistory(c,null);
   cnDraw(c.client);
-  document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
-  $('#view-client').classList.add('active'); document.body.dataset.page='client';
-  window.scrollTo(0,0);
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-client')); document.body.dataset.page='client';
+  if(!same) window.scrollTo(0,0);
   const hit=policy&&$('#cliDetailTable tr.hitrow'); if(hit&&hit.scrollIntoView) setTimeout(()=>hit.scrollIntoView({block:'nearest'}),0);
   setRoute('#/client/'+encodeURIComponent(c.client));
 }
@@ -9979,13 +9978,13 @@ function renderClientHistory(c,pol){
   const all=c.history||[], ev=histEvents(c,pol).slice().reverse();   // newest first
   const pols=(c.detail||[]).filter(d=>all.some(e=>e.p===d.policy));
   // Lede: how long they've been a client and when they last paid.
-  const since=(c.detail||[]).map(d=>d.first_written).filter(Boolean).sort()[0];
+  const old=(c.detail||[]).some(d=>d.before), since=old?null:(c.detail||[]).map(d=>d.first_written).filter(Boolean).sort()[0];
   const paying=(c.detail||[]).filter(d=>d.status==='Yes').length;
   $('#cliHistLede').innerHTML=all.length
     ? `Every payment and change on your statements, newest first. `
-      +(since?`Client since <b>${fmtDate(since)}</b>`:'')
-      +(c.last_paid?`${since?'; ':''}last paid <b>${fmtDate(c.last_paid.date)}</b> (${fmt(c.last_paid.amount)})`:'')
-      +(since||c.last_paid?'. ':'')+`${paying} of ${c.policies} ${c.policies===1?'policy':'policies'} paying.`
+      +(since?`Client since <b>${fmtDate(since)}</b>`:old?'With you from before your statements':'')
+      +(c.last_paid?`${since||old?'; ':''}last paid <b>${fmtDate(c.last_paid.date)}</b> (${fmt(c.last_paid.amount)})`:'')
+      +(since||old||c.last_paid?'. ':'')+`${paying} of ${c.policies} ${c.policies===1?'policy':'policies'} paying.`
     : 'No payments on your statements for this client yet.';
   // A few policies: one chip each. Many (a big household account): a picker, so a phone never scrolls sideways.
   $('#cliHistPols').innerHTML=pols.length>6
@@ -11356,9 +11355,9 @@ function renderClients(){
   ];
   $('#cliKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  // people whose policies were sold before the first statement: they pay residual, but there is no sale to show them by
-  const E=((DATA.value||{}).earlier)||{}, first=((DATA.series||[])[0]||{}).date, en=$('#cliEarlier'); en.hidden=!E.clients;
-  if(E.clients) en.innerHTML=`<b>${E.clients} more ${E.clients===1?'person pays':'people pay'} you residual</b> on ${E.policies===1?'a policy':'policies'} sold before your first statement here${first?` (${fmtDate(first)})`:''}. They join this list once the statement with the sale is in. <a href="#" data-earlier>Add older statements</a>`, en.querySelector('a').onclick=e=>{ e.preventDefault(); openUpload(); };
+  // clients with a policy sold before the first statement: what they paid before it isn't here
+  const E=(C.list||[]).filter(c=>(c.detail||[]).some(d=>d.before)).length, first=((DATA.series||[])[0]||{}).date, en=$('#cliEarlier'); en.hidden=!E;
+  if(E) en.innerHTML=`<b>${E} of these clients ${E===1?'has':'have'} a policy sold before your first statement here</b>${first?` (${fmtDate(first)})`:''}. What ${E===1?'it':'they'} earned you counts from there on. <a href="#" data-earlier>Add older statements</a>`, en.querySelector('a').onclick=e=>{ e.preventDefault(); openUpload(); };
   const rows=filteredClients(), q=($('#cliSearch').value||'').trim();
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
@@ -12430,7 +12429,7 @@ function bklBuild(list,mine,o){
   out.year=Math.round([...out.unpaid,...out.stopped].reduce((s,r)=>s+r.year,0)*100)/100; return out;
 }
 let BKL=null;
-function bklMine(D){ return ((D.clients||{}).list||[]).flatMap(c=>(c.detail||[]).filter(d=>d.policy).map(d=>({client:c.client,policy:d.policy,carrier:d.carrier,family:d.family,status:d.status,first:d.first_written||d.last_date||'',last:d.last_residual||d.last_date||''}))); }
+function bklMine(D){ return ((D.clients||{}).list||[]).flatMap(c=>(c.detail||[]).filter(d=>d.policy).map(d=>({client:c.client,policy:d.policy,carrier:d.carrier,family:d.family,status:d.status,first:d.first_written||(d.before?'':d.last_date)||'',last:d.last_residual||d.last_date||''}))); }
 function bklYear(D){ const o={}; for(const r of ((((D.rates||{}).cms)||{}).rows)||[]) if(r.renewal&&r.renewal.by_year&&r.renewal.by_year.length) o[r.carrier+'|'+r.family]=r.renewal.by_year[r.renewal.by_year.length-1].paid; return o; }
 function bklMem(){ try{ const m=JSON.parse(localStorage.getItem(BKL_KEY)||'{}'); return m&&typeof m==='object'&&!Array.isArray(m)?m:{}; }catch(e){ return {}; } }
 const BKL_SAY={
