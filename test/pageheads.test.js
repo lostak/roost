@@ -48,14 +48,14 @@ for (const [v, t] of Object.entries(LINES)) { ok(t.length <= 90 && /[a-z]\.$/.te
       await openMenu(); ok(await isOpen(), at + 'a tap opens it');
       const m = await page.evaluate(() => { const q = $('#abMenu').getBoundingClientRect(); return { box: [q.left, q.top, q.right, q.bottom], scrolls: $('#abMenu').scrollHeight > $('#abMenu').clientHeight ? getComputedStyle($('#abMenu')).overflowY : 'fits', rows: [...document.querySelectorAll('#abMenu .btn')].filter(b => !b.closest('.palettepop') && b.offsetWidth).map(b => ({ t: b.innerText.replace(/[^\w ]/g, '').trim(), h: b.offsetHeight, w: b.offsetWidth })) }; });
       ok(m.box[0] >= 0 && m.box[2] <= w && m.box[3] <= h && ['fits', 'auto'].includes(m.scrolls), at + 'all of it on the screen: ' + JSON.stringify(m.box));
-      for (const want of A.HISTAK ? ['Refresh', 'Export to device', 'Take the tour', 'Colors and speed', 'Dark', 'Settings', 'Sign out'] : ['Refresh', 'Export', 'Phone sync', 'Take the tour', 'Colors and speed', 'Dark']) ok(m.rows.some(r => r.t === want), at + `"${want}" is in it, by name: ${m.rows.map(r => r.t)}`);
+      for (const want of A.HISTAK ? ['Refresh', 'Export to device', 'Take the tour', 'Color theme', 'Dark', 'Settings', 'Sign out'] : ['Refresh', 'Export', 'Phone sync', 'Take the tour', 'Color theme', 'Dark']) ok(m.rows.some(r => r.t === want), at + `"${want}" is in it, by name: ${m.rows.map(r => r.t)}`);
       ok(m.rows.every(r => r.t && r.h >= 48 && r.w > 200), at + 'each a full row with its name');
       await page.keyboard.press('Escape'); await page.waitForTimeout(40); ok(!(await isOpen()), at + 'Escape closes it');
       await openMenu(); await page.touchscreen.tap(12, h - 12); await page.waitForTimeout(60); ok(!(await isOpen()), at + 'so does a tap beside it');
       await openMenu(); await page.goBack().catch(() => {}); await page.waitForTimeout(150); ok(!(await isOpen()) && await page.evaluate(() => typeof DATA !== 'undefined'), at + 'and Back, which stays on the page');
       await openMenu(); const was = await page.evaluate(() => document.body.classList.contains('dark'));
       await page.tap('#themeBtn'); await page.waitForTimeout(60); ok(await isOpen() && was !== await page.evaluate(() => document.body.classList.contains('dark')), at + 'the theme changes with the list still open');
-      await page.tap('#abMenu .btn:has-text("Colors and speed")'); await page.waitForTimeout(120);
+      await page.tap('#abMenu .btn:has-text("Color theme")'); await page.waitForTimeout(120);
       ok(await isOpen() && await page.evaluate(() => { const p = $('#palettePop').getBoundingClientRect(), m = $('#abMenu').getBoundingClientRect(); return p.height > 60 && p.left >= m.left && p.right <= m.right; }), at + 'the colours open inside it');
       await page.tap('#themeBtn'); await page.tap('#abMenu .btn:has-text("Take the tour")'); await page.waitForTimeout(150); ok(!(await isOpen()), at + 'an action closes it');
       await page.keyboard.press('Escape'); await page.waitForTimeout(60);

@@ -2375,6 +2375,26 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .chip{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--surface-3);font-size:12px}
 .mono{font-family:'Roboto Mono',monospace;font-size:12px}
 .loading{padding:60px;text-align:center;color:var(--on-surface-var)}
+/* ==== grow in dollars: begin ==== the same in Roost and HiStak */
+.gp{list-style:none;margin:0;padding:0}
+.gp-row{display:grid;grid-template-columns:minmax(0,1fr) 124px 136px;align-items:center;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--outline-var)}
+.gp-row:last-child{border-bottom:0}
+.gp-main b{font-weight:600;font-size:15px}
+.gp-main small{display:block;margin-top:3px;color:var(--on-surface-var);font-size:13px;line-height:1.45}
+.gp-bar{display:block;height:4px;margin-top:9px;border-radius:2px;background:var(--surface-3)}
+.gp-bar svg{display:block;width:100%;height:4px;color:var(--accent-3)}
+.gp-bar rect{fill:currentColor}
+.gp-row.owed .gp-bar svg{color:var(--gold)} .gp-row.keep .gp-bar svg{color:var(--accent-2)}
+.gp-amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gp-amt b{display:block;font-family:'Space Grotesk','Inter',sans-serif;font-size:20px;font-weight:600;letter-spacing:-.3px}
+.gp-amt small{color:var(--on-surface-var);font-size:12px}
+.gp-go{justify-content:center;white-space:nowrap}
+.gp-yes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px;font-size:13px;color:var(--on-surface-var)}
+@media (max-width:640px){
+  .gp-row{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:start;padding:16px 0}
+  .gp-go{grid-column:1/-1;min-height:44px}
+}
+/* grow in dollars: end ==== */
 /* ==== time range: begin ==== the same in Roost and HiStak */
 /* One line over the pages whose graphs follow it: the picks, and two dates when "Dates" is on. */
 .rangebar{align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
@@ -3697,7 +3717,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
   </div>
   <button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour"><span>&#63;</span><span class="ab-l">Take the tour</span></button>
   <div style="position:relative;display:inline-flex">
-    <button class="btn ghost" onclick="togglePalette(event)" title="Color theme" aria-label="Color theme"><span>&#9672;</span><span class="ab-l">Colors and speed</span></button>
+    <button class="btn ghost" onclick="togglePalette(event)" title="Color theme" aria-label="Color theme"><span>&#9672;</span><span class="ab-l">Color theme</span></button>
     <div class="palettepop" id="palettePop"></div>
   </div>
   <button class="btn ghost" id="themeBtn" onclick="toggleTheme()" title="Toggle dark / light" aria-label="Toggle dark or light theme"></button>
@@ -4561,16 +4581,12 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <!-- GROW -->
       <section class="view" id="view-grow">
         <h2 class="section">Grow &mdash; your biggest opportunities</h2>
-        <div class="banner">Concrete, data-grounded ways to grow income and book value, pulled from your own numbers. Start at the top &mdash; these are ordered by leverage, not effort.</div>
-        <div class="card chart-card tablecard" style="margin-bottom:24px">
-          <h3>Ways to move the needle</h3>
+        <div class="banner">What is worth doing next, in dollars from your own book, biggest first. Money a carrier owes you counts whole. Money to keep counts at the rate your own policies stop or are taken back. A new sale counts what one usually pays you in its first year, times the yeses you expect: choose how many below. Each one opens the page or makes the call list to work it.</div>
+        <div class="kpis" id="growKpis"></div>
+        <div class="card chart-card">
+          <h3>Biggest first</h3>
+          <div class="gp-yes"><span id="growYesL">New sales: yeses</span><div class="seg" id="growYes" role="group" aria-labelledby="growYesL"></div></div>
           <div id="growList"></div>
-        </div>
-        <div class="grid2">
-          <div class="card chart-card tablecard"><h3>Cross-sell: dental / vision / hearing</h3>
-            <p class="hint">Medicare clients with no DVH policy &mdash; the easiest add-on sale you have.</p><div id="growDvh"></div></div>
-          <div class="card chart-card tablecard"><h3>Cross-sell: life / final expense</h3>
-            <p class="hint">Health clients with no life or final-expense policy &mdash; a warm, household-rounding conversation.</p><div id="growFe"></div></div>
         </div>
       </section>
 
@@ -7130,19 +7146,60 @@ function renderReview(){
     :'<p class="hint">Every statement parsed cleanly. Nothing to review.</p>';
   renderStatements();
 }
-function renderGrow(){
-  const G=DATA.growth; if(!G)return;
-  const sg=G.suggestions||[];
-  $('#growList').innerHTML=sg.length?'<div class="revlist">'+sg.map((s,i)=>`<div class="revrow"><div class="revrow-ic">${i+1}</div><div style="flex:1">
-    <div class="revrow-t"><span class="chip" style="margin-right:8px">${s.area}</span>${s.title}</div><div class="revrow-s">${s.body}</div></div></div>`).join('')+'</div>'
-    :'<p class="hint">No standout plays right now — your book looks healthy across the board.</p>';
-  const cs=G.cross_sell||{};
-  const list=(arr,fam)=>{const names=(arr&&arr.clients)||[];return names.length?`<p style="margin:0 0 10px"><b>${arr.count}</b> client${arr.count===1?'':'s'} &mdash; a potential ${fam} sale each.</p>`
-    +'<div style="display:flex;flex-wrap:wrap;gap:6px">'+names.slice(0,24).map(n=>`<span class="chip">${titleize(n)}</span>`).join('')+(names.length>24?` <span class="chip">+${arr.count-24} more</span>`:'')+'</div>'
-    :'<p class="hint">No gaps here — nicely cross-sold.</p>';};
-  $('#growDvh').innerHTML=list(cs.dvh,'dental / vision');
-  $('#growFe').innerHTML=list(cs.fe,'final-expense');
+// ================= GROW IN DOLLARS =================
+// What is worth doing next, in dollars from your own book, biggest first. The same in Roost and HiStak. Three kinds: money you're
+// owed (counted whole), money to keep (counted at your own loss rate), and new sales (your own usual pay times the yeses you
+// expect). Every line says how it was counted, and its button does the work: a call list, or the page that has the names.
+const GP_YES=[[20,'1 in 20'],[10,'1 in 10'],[5,'1 in 5']], GP_KINDS={owed:['Owed to you','paid short, late or missed'],keep:['Worth keeping','at your own loss rate'],sell:['New sales','their first year']};
+let gpYes=(()=>{ try{ return +localStorage.getItem('growYes')||10; }catch(e){ return 10; } })();
+// the clients still to work: lost, and not saved, gone or moved with you
+const gpLost=D=>((D.lapses&&D.lapses.lapses)||[]).filter(l=>/^(open|call|tried)$/.test(l.status)&&l.recent!==false&&l.residual_year>0);
+// D = the page's numbers, yes = one client in how many says yes, match(rules) = how many clients fit a call list
+function gpPlays(D,yes,match){
+  const out=[], r0=n=>Math.round(n), many=(n,a,b)=>`${r0(n).toLocaleString('en-US')} ${r0(n)===1?a:b}`, $$=n=>'$'+r0(n).toLocaleString('en-US');
+  const typ=(D.referrals&&D.referrals.typical)||{}, fam=Object.fromEntries(((D.products&&D.products.by_family)||[]).map(f=>[f.key,f])), yr=Object.fromEntries((((D.value||{}).book_value||{}).by_type||[]).map(t=>[t.type,t.residual_annual])), after=k=>fam[k]&&fam[k].active>0&&yr[k]>0?yr[k]/fam[k].active:0;
+  // how sure the figure is: a pay seen once or twice is said so
+  const sold=(k,pay)=>{ const n=(fam[k]&&fam[k].policies)||0; return n===1?`The one you sold paid ${$$(pay)}`:n===2?`The two you sold paid about ${$$(pay)}`:`A new one usually pays you ${$$(pay)}`; };
+  const add=o=>{ if(o.worth==null||r0(o.worth)>=1) out.push(o); };
+  // ---- owed ----
+  const cc=(D.carrier_check||{}).total; if(cc&&cc.count&&cc.gap>0) add({id:'check',kind:'owed',worth:cc.gap,title:`${many(cc.count,'payment','payments')} a carrier missed or cut short`,why:`${$$(cc.expected)} was due on them and ${$$(cc.paid)} came.`,view:'check',go:'Carrier check'});
+  const un=((D.rates&&D.rates.under)||[]).filter(u=>u.kind==='new'&&u.gap>0), ug=un.reduce((t,u)=>t+u.gap,0); if(un.length) add({id:'rates',kind:'owed',worth:ug,title:`${many(un.length,'new policy','new policies')} paid under the usual rate`,why:'Against what the same carrier pays you on the others like it.',view:'rates',go:'Carrier rates'});
+  const ap=(D.apps&&D.apps.totals)||{}; if(ap.late&&ap.late_amt>0) add({id:'apps',kind:'owed',worth:ap.late_amt,title:`${many(ap.late,'application','applications')} not paid yet`,why:'Past the day that carrier usually pays by.',view:'apps',go:'Applications'});
+  // ---- to keep ----
+  const lost=gpLost(D), lr=lost.reduce((t,l)=>t+l.residual_year,0), lt=(D.lapses&&D.lapses.totals)||{}, told=(lt.saved||0)+(lt.gone||0), share=told>=5?lt.saved/told:1/yes;
+  if(lost.length) add({id:'lapses',kind:'keep',worth:lr*share,title:`${many(lost.length,'client who left','clients who left')} to call back`,why:`They paid ${$$(lr)} a year. ${told>=5?`You win back ${Math.round(share*100)}% of the ones you work.`:`Counted at 1 in ${yes} won back.`}`,view:'retention',go:'Save calls'});
+  const nc=(D.newclients&&D.newclients.totals)||{}, cb=(D.cbwatch&&D.cbwatch.totals)||{}; if(nc.call&&nc.risk>0&&cb.rate>0) add({id:'newclients',kind:'keep',worth:nc.risk*cb.rate/100,title:`${many(nc.call,'new client','new clients')} to check in with`,why:`${$$(nc.risk)} of commission can still be taken back, and carriers take back ${cb.rate}% of yours.`,view:'newclients',go:'New clients'});
+  const rv=(D.reviews&&D.reviews.totals)||{}, keep=D.value&&D.value.base_retention; if(rv.open&&rv.residual_open>0&&keep>0&&keep<1) add({id:'reviews',kind:'keep',worth:rv.residual_open*(1-keep),title:`${many(rv.open,'Medicare client','Medicare clients')} not reviewed yet`,why:`They pay ${$$(rv.residual_open)} a year, and ${Math.round((1-keep)*100)}% of your policies stop paying.`,view:'reviews',go:'Annual reviews'});
+  // ---- to sell: who hasn't got it, at what it usually pays you ----
+  const lines=[['dv','Dental / Vision','Medicare, no dental or vision',{has:['ma','pdp','ms'],not:['dv']},'without dental or vision',typ['Dental / Vision']],['hosp','Hospital / Supplemental','Medicare Advantage, no hospital plan',{has:['ma'],not:['hosp']},'on Medicare Advantage without a hospital plan',typ['Hospital / Supplemental']],
+    ['life','Life / Final Expense','Medicare, no life cover',{has:['ma','pdp','ms'],not:['life']},'without life cover',typ['Life / Final Expense']],['pdp','Part D (PDP)','Medicare Supplement, no Part D',{has:['ms'],not:['pdp','ma']},'with a Supplement and no Part D',fam['Part D (PDP)']&&fam['Part D (PDP)'].policies>0?fam['Part D (PDP)'].advances/fam['Part D (PDP)'].policies:0]];
+  for(const [id,line,name,rule,words,pay] of lines){ const c=match(rule); if(!c) continue; const own=pay>0, n=c/yes, next=after(line);
+    out.push({id,kind:'sell',worth:own?n*pay:null,after:own&&next?n*next:0,title:`${many(c,'client','clients')} ${words}`,why:own?`${sold(line,pay)}${next?`, then ${$$(next)} a year`:''}. Counted at 1 in ${yes}.`:'You haven\u2019t been paid for one yet, so there is no pay of your own to count with.',list:{n:name,r:rule},go:'Call list'}); }
+  const pr=(D.prospects&&D.prospects.totals)||{}, done=(pr.won||0)+(pr.lost||0), win=done>=5?pr.won/done:1/yes, med=typ['Medicare plan']||0; if(pr.open&&med>0) add({id:'prospects',kind:'sell',worth:pr.open*win*med,title:`${many(pr.open,'open prospect','open prospects')}`,why:`${done>=5?`You win ${Math.round(win*100)}% of yours`:`Counted at 1 in ${yes}`}, and a new Medicare plan usually pays you ${$$(med)}.`,view:'prospects',go:'Prospects'});
+  const t6=(D.t65&&D.t65.totals)||{}, t6n=(t6.window||0)+(t6.soon||0); if(t6n&&med>0) add({id:'t65',kind:'sell',worth:t6n*med/yes,title:`${many(t6n,'person','people')} turning 65 to talk to now`,why:`A new Medicare plan usually pays you ${$$(med)}. Counted at 1 in ${yes}.`,view:'t65',go:'Turning 65'});
+  return out.sort((a,b)=>(b.worth==null?-1:b.worth)-(a.worth==null?-1:a.worth));
 }
+const gpMatch=rule=>Lists.work({r:rule},lsData().people,lsData().today).rows.length;
+// Home's growth ideas: the first ones, in the same words
+function gpHome(n){ return gpPlays(DATA,gpYes,gpMatch).filter(p=>p.worth!=null).slice(0,n).map(p=>({t:`${fmt0(p.worth)}: ${p.title}`,d:p.why,view:'grow',ic:'&#57621;'})); }
+function renderGrow(){
+  const box=$('#growList'); if(!box||!DATA) return; const all=gpPlays(DATA,gpYes,gpMatch), sum=k=>all.filter(p=>p.kind===k).reduce((t,p)=>t+Math.round(p.worth||0),0), n=k=>all.filter(p=>p.kind===k).length;
+  $('#growKpis').innerHTML=[['Worth doing now',sum('owed')+sum('keep')+sum('sell'),all.length===1?'one thing to do':`${all.length} things to do`,1],...Object.entries(GP_KINDS).map(([k,[l,s]])=>[l,sum(k),n(k)?s:'nothing right now'])].map(([l,v,s,g])=>`<div class="card kpi${g?' gold':''}"><div class="label">${l}</div><div class="val">${fmt0(v)}</div><div class="sub">${s}</div></div>`).join('');
+  $('#growYes').innerHTML=GP_YES.map(([y,l])=>`<button type="button" data-gp-yes="${y}" class="${y===gpYes?'on':''}" aria-pressed="${y===gpYes}">${l}</button>`).join('');
+  const top=Math.max(1,...all.map(p=>p.worth||0));
+  box.innerHTML=all.length?`<ol class="gp">${all.map((p,i)=>`<li class="gp-row ${p.kind}"><div class="gp-main"><b>${esc(p.title)}</b><small>${esc(p.why)}</small><span class="gp-bar" aria-hidden="true"><svg viewBox="0 0 100 4" preserveAspectRatio="none"><rect width="${p.worth==null?0:Math.max(1,p.worth/top*100).toFixed(1)}" height="4" rx="2"/></svg></span></div><div class="gp-amt"><b>${p.worth==null?'&ndash;':fmt0(p.worth)}</b><small>${p.worth==null?'not known':p.after>=1?`then ${fmt0(p.after)} a year`:p.kind==='keep'&&p.id!=='newclients'?'a year':GP_KINDS[p.kind][0].toLowerCase()}</small></div><button type="button" class="btn ghost gp-go" data-gp="${p.id}" aria-label="${esc(p.go)}: ${esc(p.title)}">${esc(p.go)}</button></li>`).join('')}</ol>`
+    :'<p class="empty-state">Nothing stands out right now. New ideas come with your next statements.</p>';
+}
+document.addEventListener('click',e=>{
+  const y=e.target.closest('[data-gp-yes]'), g=e.target.closest('[data-gp]');
+  if(y){ gpYes=+y.dataset.gpYes; try{ localStorage.setItem('growYes',gpYes); }catch(x){} renderGrow(); const b=$(`[data-gp-yes="${gpYes}"]`); if(b) b.focus({preventScroll:true}); return; }
+  if(!g) return; const p=gpPlays(DATA,gpYes,gpMatch).find(x=>x.id===g.dataset.gp); if(!p) return;
+  if(!p.list){ gotoView(p.view); return; }
+  // the list made from it before, or a new one with its rules filled in
+  const same=JSON.stringify(p.list.r), made=lsData().lists.find(l=>JSON.stringify(l.r)===same); if(made){ gotoView('lists'); lsShowList(made.id); return; }
+  const s=(lsData().starters||[]).find(x=>JSON.stringify(x.r)===same); lsNew(s?{n:s.n,r:s.r,m:s.m}:p.list);
+});
+// ================= GROW IN DOLLARS end =================
 let _visitCur=null;
 function renderHealth(){
   const H=DATA.health, card=$('#healthCard'); if(!card)return;
@@ -8601,7 +8658,7 @@ function renderWelcome(){
   clHome();
   const V=DATA.value||{}, bv=V.book_value||{}, R=((DATA.retention||{}).totals)||{};
   const Y=(DATA.years||[]).slice(-1)[0]||{};
-  const conv=DATA.convention||{}, growth=DATA.growth||{}, audit=DATA.audit||{};
+  const conv=DATA.convention||{}, audit=DATA.audit||{};
   const mat=DATA.maturity||{tier:'established',statements:(DATA.statement_count||0),months_span:0};
   const isNew=mat.tier==='new', isBuilding=mat.tier==='building';
   const money=v=>(v==null||isNaN(v))?'—':fmt0(v);
@@ -8674,7 +8731,7 @@ function renderWelcome(){
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#57617;'});
     const cm=cmsHome(DATA.rates&&DATA.rates.cms);
     if(cm) cards.push({t:cm.t, d:cm.d, view:'rates', ic:'&#57617;'});
-    (growth.suggestions||[]).slice(0,3).forEach(s=>cards.push({t:s.title||'Opportunity', d:shortBlurb(s.body), view:'grow', ic:'&#57621;'}));
+    cards.push(...gpHome(3));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
       cards.push({t:`${ann.length} policy anniversar${ann.length===1?'y':'ies'} `+(past?'to call about':'in the next 30 days'),

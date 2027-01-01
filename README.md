@@ -114,6 +114,11 @@ your machine.
   lists the client's next policy anniversaries and anything Carrier Check flagged on their policies. Tap
   a policy (a chip, or its row in the Policies table) to see just that policy; the history downloads as
   CSV, ready for a client call or a carrier dispute.
+- **Grow, in dollars** — `#/grow`: what is worth doing next from your own book, the biggest first. What carriers owe you
+  (missed, short or late) counts whole; clients to keep count at the rate your own policies stop or are taken back; a new
+  sale counts what one usually pays you in its first year, times the yeses you expect (1 in 20, 10 or 5; your own record
+  once five are settled). Each line says how it was counted and makes the call list or opens the page with the names. Home
+  shows the first three. Same as HiStak.
 - **Time range for the graphs** — one tap above the pages whose graphs run over time: all, the last 12 months,
   one of the newest three years, or dates of your own. Empty periods show as gaps, a pick moves along with new
   statements, and a refresh keeps it. Tables, figures, goals and reports keep their own periods. Same as HiStak.

@@ -167,7 +167,7 @@ ok(PAGE.indexOf('id="welAg"') > 0 && PAGE.indexOf('id="welAg"') < PAGE.indexOf('
 ok(/\['\w+',\(\)=>renderAgenda\(\)\],/.test(JS) && /renderAgHome\(\);   \/\/ agenda: what's late and the week ahead/.test(JS), 'drawn with the other views, and on Home');
 ok(/\n  agenda:\['[^']+','[^']+'\]/.test(JS) && /label:'Add the agenda to your calendar \(\.ics\)'[^\n]*agSaveIcs\(\)/.test(JS), 'Search finds it, and saves the calendar file');
 ok(/\{ic:'[^']+',t:'Agenda',b:'[^']+',view:'agenda'\}/.test(JS), 'the tour has it');
-ok(CSS.includes('body:not(:has(.view.active canvas)) #rangeBar{display:none!important}'), 'the graph time range shows only on a page with a graph');
+{ const on = /body:not\(:has\(:is\(([^)]*)\)\.active canvas\)\) #rangeBar\{display:none!important\}/.exec(CSS); ok(on && !on[1].includes('agenda'), 'no graph time range here (test/range.test.js opens every page)'); }
 ok(CSS.includes("'.ag-list > .ag-row'") || rd('test/fixtures/row-lists.js').includes("'.ag-list > .ag-row'"), 'its rows are held to one height (rows.test.js)');
 if (!HISTAK) {
   ok(/'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(rd('mobile/build.js')) && /agenda: __req\('agenda\.js'\)/.test(rd('mobile/build.js')), 'the phone builds bundle agenda.js');

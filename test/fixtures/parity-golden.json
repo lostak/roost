@@ -52,7 +52,7 @@
   "bringback.js": "f8b50592872650d91b0869163bb4a29b",
   "test/bringback.test.js": "2957ab9e5a57bfef74c6dd5264900ce7",
   "test/sample.test.js": "358bc837509c51d00d593a85ac3c1b87",
-  "test/smallbook.test.js": "b3d3086ef2aeb95b9895e3c3726f0ea3",
+  "test/smallbook.test.js": "5df4ac0cdfd021335de4ffb89a74148f",
   "test/fresh.test.js": "c05fe5c695ae1a7fdf040011ad7560a4",
   "test/otherdevice.test.js": "f4bdf04e955bc18d077ac3d4665e6138",
   "test/steady.test.js": "460bcbe7977048d255f9c309a136f28d",
@@ -78,8 +78,9 @@
   "test/cutlines.test.js": "4532d4d06d01c4c0ce1358e5977e64cc",
   "test/samefigure.test.js": "cc716c7815ab20d71f3972d87a424b1d",
   "test/homechart.test.js": "c729d9b955b301bf02d42f7d1210dbb4",
-  "test/pageheads.test.js": "b49b2008231ad6553891954a2caa3788",
+  "test/pageheads.test.js": "7ea81a204f5b69b90863803f69fe17e6",
   "test/range.test.js": "c72023f0a798960def5a210ad3b835cf",
+  "test/grow.test.js": "aa9a7d4bc70cbda8b67e2b4a58f24e67",
   "test/toastover.test.js": "23210a2f5f0993258f0a942a0c240890",
   "test/searchwords.test.js": "5b2235131eb63c35a97d0ad77ac4446a",
   "test/fittables.test.js": "b62733cf1986f684a783228881aba85a",
@@ -111,7 +112,7 @@
   "test/taxes.test.js": "6007943a63480dd1431ba864de5226d5",
   "test/newclients.test.js": "b45cecdb3ca5161205add90a96d39eaa",
   "test/lists.test.js": "42ee09bb16158cdde64897269293bbde",
-  "test/agenda-page.test.js": "a3bf5e472fa8a50039ffc8892430317d",
+  "test/agenda-page.test.js": "6dbc1f8df30f3e1c90278039e209c33f",
   "test/money.test.js": "d011b2e6e62e59f7383636098379d773",
   "test/money-edges.test.js": "472e41ee63339d7e363b04318820897e",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
@@ -140,7 +141,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "024e50500b9ddd4626ac1a8bc8f0046d",
-  "test/parity.test.js": "9ca4bebc4346f8cabd36763dfd121993",
+  "test/parity.test.js": "181dd4025ee8b8917cc69bd29bcb5d21",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "f98f7f1cfbd22c74bf4d451e525dbc97",
@@ -158,6 +159,8 @@
   "page heads CSS": "c11647869da56c1f6af6e88e68c746ae",
   "time range script": "bbc6afa9b6034e2b59d4a6b42c33e727",
   "time range CSS": "1a91bc09c68ef9a56ab0e9f0145142d5",
+  "grow in dollars script": "c9f2a9334b1f3dea8292b6e6bf36e053",
+  "grow in dollars CSS": "1024219c3f9cfc15e206a73dc08d734b",
   "company lists script": "f1a0648dc54599cf3b6effca71d85477",
   "company lists CSS": "bfa2e15637d7f6d10986234c7f2f5a5a",
   "drives and costs script": "eb4fc6c040cfe12c5c619029e6aedf01",
@@ -387,9 +390,6 @@
   },
   "goals": {
    "digest": "64c626d179a9acf88af6bbc2772e9e12"
-  },
-  "growth": {
-   "digest": "cc34c47fef63cf8a58972373300c5cd2"
   },
   "health": {
    "digest": "2af3d3b573a0c249713134cfab9179f4"
