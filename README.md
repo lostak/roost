@@ -245,6 +245,9 @@ your machine.
   miles, with *Stop and log*), and a restart loses nothing. Only the miles are kept, never the way, and nothing
   about the place leaves the phone. `costs.js` and `DriveMeter.kt` are held to the same made-up drives
   (`test/fixtures/drive-cases.json`).
+- **The answer first, the form under it** — Taxes opens on what to pay and by when, Expenses on what you kept. What they are
+  worked out from stands below, folded to one line that says what is in it ("Single · $139,087 income · 4.4% state tax");
+  press it to change something. A figure you typed that no longer fits your statements is said above the payment.
 - **Each tax year with its own figures** — Taxes, Estimated tax, Year-End and Cash Flow use the IRS's brackets and
   standard deduction and Social Security's wage base of the year they are about (2025, 2026 and 2027 are in; a year without
   its own takes the nearest and says so). Every November the next year's go into `TAX_YEARS` in both repos;

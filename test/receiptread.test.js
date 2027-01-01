@@ -82,7 +82,8 @@ const PAPER = {
       if (touch) { await open(); await pick(await photo(['', '', ''], 0)); await done(); eq((await says()).slice(0, 2).concat((await says())[4]), ['', '', 'The receipt is with it'], `${at}: a picture with no words on it`); await shut(); }
 
       // Log it pressed while it reads: it waits for the total, then shows it instead of saving what nobody saw
-      await open(); await pick(await photo(page(cafe, us), 0)); await p.click('#coForm .td-save'); await done(); await p.waitForTimeout(100); eq((await says()).slice(0, 2), [name, sum], `${at}: Log it waits for the total and shows it`); await shut();
+      await open(); const soon = p.waitForFunction(() => { if (!(CO && CO.photo && (CO.photo.making || CO.photo.reading))) return false; document.querySelector('#coForm .td-save').click(); return true; }, null, { polling: 5 });   // from inside the page: on a busy machine a click from outside can come after it has read
+      await pick(await photo(page(cafe, us), 0)); await soon; await done(); await p.waitForTimeout(100); eq((await says()).slice(0, 2), [name, sum], `${at}: Log it waits for the total and shows it`); await shut();
       await p.evaluate(async () => { for (const x of [...coData().items]) await fetch('/api/costs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id: x.id }) }); });
       eq(errors, [], `${at}: no errors on the page`); await ctx.close();
     }
