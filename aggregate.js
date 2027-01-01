@@ -23,7 +23,7 @@ const { buildCosts, together } = require('./costs.js');
 const { buildNewClients } = require('./newclients.js');
 const { buildLists } = require('./lists.js');
 const { buildLapses, leftRule, policyId: lapseId } = require('./lapses.js');
-const { buildTouch, clientId: touchId, plainName, firstName } = require('./touch.js');
+const { buildTouch, clientId: touchId, plainName, firstName, annualResidual } = require('./touch.js');
 const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
 const { buildPlan } = require('./plan.js');
@@ -2718,7 +2718,7 @@ function buildSummary(allRecords, config) {
   summary.scorecard = buildScorecard(pols, latestDate, { check: carrierCheck, paycal: summary.paycal, cbwatch: summary.cbwatch, disputes, earlier: earlierPaid });
   // Ready to sell (ready.js): the plan year's AHIP and carrier certifications (the carriers from the book's Medicare
   // Advantage and Part D), state licenses and E&O, from the list the agent keeps.
-  summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today });
+  summary.ready = buildReady((config.profile || {}).ready, pols, { today: config.today, monthly: value.monthly_residual, annual: annualResidual });
   // Turning 65 (t65.js): the people about to come onto Medicare the agent keeps, each one's enrollment windows and
   // where they are now, linked to the client they came through.
   summary.t65 = buildT65((config.profile || {}).t65, pols, { today: config.today });

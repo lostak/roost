@@ -1319,7 +1319,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderScorecard\(\)\],\n  \['\w+',\(\)=>renderReady\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  ready:\['[^']+','[^']+'\]/.test(html) && /view:'ready'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welRdLab" hidden>Ready to sell<\/div>\n\s*<div class="card wel-rd" id="welRd" hidden><\/div>/.test(html) && /renderRdHome\(\);/.test(html), 'Home has a Ready to sell card, hidden when nothing is due');
-  ok(/summary\.ready = buildReady\(\(config\.profile \|\| \{\}\)\.ready, pols, \{ today: config\.today \}\);/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/summary\.ready = buildReady\(\(config\.profile \|\| \{\}\)\.ready, pols, \{ today: config\.today, monthly: value\.monthly_residual, annual: annualResidual \}\);/.test(read('aggregate.js')), 'the summary carries it');
   ok(/if \(url === '\/api\/ready' && req\.method === 'POST'\) \{\n\s*return handleReady\(req, res\);/.test(read('server.js')) && /ready\.applyAction\(profile\.ready, o\)/.test(read('server.js')), 'the desktop saves it in the profile');
   ok(/'\/api\/ready': function \(init\) \{[\s\S]*?core\.ready\.applyAction\(profile\.ready, o\)/.test(read('mobile/mobile-runtime.js')) && /ready: __req\('ready\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');
   ok(read('desktop/scripts/sync-core.js').includes('"ready.js"'), 'the Windows app ships ready.js');

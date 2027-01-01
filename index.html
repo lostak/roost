@@ -1550,6 +1550,20 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
   #msSheet .ms-doc{gap:.12in;font-family:Inter,Arial,sans-serif}#msSheet .ms-doc *{color:#000}#msSheet h2{font-size:18pt}#msSheet h4{font-size:10pt;border-bottom:1px solid #999;padding-bottom:2px;margin-bottom:5px}#msSheet p,#msSheet ul{font-size:10.5pt}#msSheet small{font-size:9.5pt}
   #msSheet section{break-inside:avoid}#msSheet .ms-ask li{padding-bottom:.2in}#msSheet .ms-lines{display:block}#msSheet .ms-lines i{display:block;height:.3in;border-bottom:1px solid #bbb}#msSheet .ms-plans li{padding:3px 0;border-color:#ddd}
 }
+/* the handover file: what somebody else needs to know if the agent couldn't work */
+.hd-state{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}.hd-state p{margin:0;flex:1 1 260px;font-size:14.5px;line-height:1.5}
+.hd-l h4{margin:8px 0 -4px;font-size:15px}.hd-l h4:first-child{margin-top:0}.hd-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:10px}
+.hd-car{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:6px 10px;padding:12px 0;border-top:1px solid var(--outline-var)}.hd-car b{grid-column:1/-1;font-size:14.5px}.hd-car b small{font-weight:400;color:var(--on-surface-var)}
+.hd-paper{position:sticky;top:0;max-height:min(72vh,820px);overflow:auto;padding:20px;border-radius:8px;border:1px solid var(--outline-var);background:var(--surface-1)}
+.hd-doc ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.5}.hd-doc ol li{margin-bottom:6px}.hd-gap{display:inline-block;min-width:150px;border-bottom:1px solid currentColor}.hd-doc .hd-note{white-space:pre-line}.hd-doc .hd-no{display:none}
+#hdSheet{display:none}
+@media (max-width:900px){.hd-two{grid-template-columns:minmax(0,1fr)}.hd-paper{position:static;max-height:none}}
+@page hdpage{size:auto;margin:.6in .7in}
+@media print{
+  .hd-on body>:not(#hdSheet){display:none!important}.hd-on #hdSheet{display:block;page:hdpage;color:#000}
+  #hdSheet .ms-doc{display:block;font-family:Inter,Arial,sans-serif}#hdSheet .ms-doc *{color:#000}#hdSheet h2{font-size:20pt}#hdSheet h4{font-size:11pt;border-bottom:1px solid #999;padding-bottom:2px;margin:.2in 0 6px;break-after:avoid}#hdSheet p,#hdSheet ul,#hdSheet ol{font-size:10.5pt}#hdSheet small{font-size:9.5pt}
+  #hdSheet li{break-inside:avoid}#hdSheet .ms-plans li{padding:5px 0;border-color:#ddd}#hdSheet .hd-no{display:block;margin-top:3px}#hdSheet .hd-people{columns:2;column-gap:.35in}#hdSheet .hd-clients{break-before:page}
+}
 /* ==== call lists: end ==== */
 
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
@@ -4993,6 +5007,11 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <summary><h3>How your book value is calculated</h3><span class="fold-said" id="valSaid"></span><span class="fold-go see" aria-hidden="true"></span></summary>
           <div id="valBreakdownBody"></div>
         </details>
+        <div class="card" id="hdCard" style="margin-bottom:24px">
+          <h3 style="margin-top:0">If you couldn&rsquo;t work</h3>
+          <p class="hint">A file for your family, or for the agent who would step in: what the book pays, whom to call, what to do in the first week, each carrier, and your clients. Print it and keep it with your papers.</p>
+          <div class="hd-state" id="hdState"></div>
+        </div>
         <div class="card" id="valWhatif" style="margin-bottom:24px">
           <h3 style="margin-top:0">What-if &mdash; your book value at different figures</h3>
           <p class="hint">Drag any lever to see where your book value lands. Nothing here is saved &mdash; it's a sandbox for "what would it take?"</p>
@@ -11186,6 +11205,7 @@ function renderCashflow(){
     :'<p class="hint">Add statements to see your residual run-rate and tax calendar.</p>';
 }
 function renderValue(){
+  hdCard();
   if(charts.valCash){charts.valCash.destroy();delete charts.valCash;}
   const V=DATA.value; if(!V){return;}
   const bv=V.book_value||{};
@@ -16965,7 +16985,7 @@ const SRCH_ALSO={
   yearend:['The year’s report, and your 1099s checked','tax return schedule c 1099 nec accountant cpa report'],
   expenses:['Miles, meals and other costs you can deduct','costs mileage miles drives receipts photo budget deductions write offs gas meals spending cost per lead'],
   cashflow:['What comes in and goes out, month by month','bills savings money in out month ahead budget'],
-  value:['What your book would sell for','sell my book worth sale price buyer valuation'],
+  value:['What it would sell for, your handover file','sell my book worth sale price buyer valuation hand over succession die death disabled disability emergency family successor'],
   retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept'],
   scorecard:['Which carriers keep clients and pay right','best carrier rating grade compare carriers'],
   policies:['Every policy, and what it has paid','find a policy look up policy number plans coverage'],
@@ -19516,6 +19536,87 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{ if(MS&&e.target.id==='msNotes'){ MS.notes=e.target.checked; msDraw(); $('#msNotes').focus({preventScroll:true}); } });
 window.addEventListener('keydown',e=>{ if(!MS) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); msClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('msBg'),e); } },true);
+// ---- the handover file ----
+// If the agent couldn't work: what the book pays, whom to call, what to do first, each carrier, and the clients. It's built
+// from the statements; ready.js (DATA.ready.hand) keeps what only the agent knows. Written by the agent to somebody who
+// doesn't know the business. No passwords: where they are. An agent number is a line to fill in by hand, never kept.
+let HD=null;
+const HD_WHO=[['family','Who sees to things at home','your husband, wife, a grown child'],['agent','The agent who would look after your clients','licensed in your states'],['agency','Your agency or upline','who you would call']];
+function hdData(){ return rdData().hand||{family:{},agent:{},agency:{},keys:'',notes:'',printed:null,pays:{},carriers:[],monthly:0,clients:0,policies:0,of:4,filled:0,missing:[],new_since:0}; }
+// The card on Book value: how far the file is, and whether the printed one is still right.
+function hdCard(){
+  const box=document.getElementById('hdState'); if(!box) return; const H=hdData(), d=H.printed?t6Days(H.printed,isoToday()):null;
+  const say=H.printed?`Printed ${fmtDate(H.printed)}${H.new_since?`. ${chkPlural(H.new_since,'client is','clients are')} new since then`:''}${d>365?`${H.new_since?', and it':'. It'} is over a year old: time for a new one`:''}.`:H.filled?'Not printed yet.':'The numbers are there already. What only you know takes five minutes.';
+  box.innerHTML=`<p><b>${H.filled} of ${H.of} filled in.</b> ${esc(say)}</p><button type="button" class="btn${H.filled?' tonal':''}" data-hd="open">${H.filled?'Open it':'Start it'}</button>`;
+}
+function hdOpen(){
+  hdClose(true); HD={list:true,back:document.activeElement,busy:false};
+  const bg=document.createElement('div'); bg.id='hdBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','hdTitle'); document.body.appendChild(bg); hdDraw(); $('#hdTitle').focus({preventScroll:true});
+}
+function hdClose(keep){ const bg=document.getElementById('hdBg'); if(bg) bg.remove(); const b=HD&&HD.back; HD=null; if(!keep&&b){ const to=document.contains(b)?b:document.querySelector('#hdState [data-hd]'); if(to) to.focus({preventScroll:true}); } }
+function hdDraw(){
+  const bg=document.getElementById('hdBg'), H=hdData(); if(!bg) return;
+  bg.innerHTML=`<div class="td-card lt-card"><div class="td-top"><h3 id="hdTitle" tabindex="-1">If you couldn&rsquo;t work</h3><button type="button" class="btn ghost td-close" data-hd="close" aria-label="Close">&#10005;</button></div>
+    <div class="lt-two hd-two"><form class="lt-l hd-l" id="hdForm" novalidate>
+      ${HD_WHO.map(([k,t,ph])=>`<h4>${t}</h4><div class="hd-pair"><label class="nc-f"><span>Name</span><input class="td-in" id="hd_${k}_n" type="text" maxlength="60" autocomplete="off" placeholder="${ph}" value="${esc(H[k].name||'')}"></label><label class="nc-f"><span>Phone</span><input class="td-in" id="hd_${k}_p" type="tel" maxlength="20" autocomplete="off" value="${esc(mcPhone(H[k].phone)||'')}"></label></div>`).join('')}
+      <h4>Where things are</h4>
+      <label class="nc-f"><span>Where your passwords are, not the passwords</span><input class="td-in" id="hdKeys" type="text" maxlength="300" autocomplete="off" placeholder="e.g. In the password manager; Sam can open it" value="${esc(H.keys)}"></label>
+      <label class="nc-f"><span>What else they should know</span><textarea class="td-in" id="hdNotes" rows="4" maxlength="1500" placeholder="Which bank account the pay goes to, where the contracts are, who does your taxes"></textarea></label>
+      ${H.carriers.length?`<h4>What your contracts say</h4><p class="td-hint">Whether the pay goes on, and to whom, is in each contract. Your agency or the carrier&rsquo;s agent line can tell you.</p>${H.carriers.map((c,i)=>`<div class="hd-car"><b>${esc(c.carrier)} <small>about ${fmt0(c.monthly)} a month</small></b><label class="nc-f"><span>The pay</span><select class="td-in" id="hdT${i}" aria-label="${esc(c.carrier)}: what happens to the pay"><option value="">I still have to ask</option>${Object.entries(H.pays).map(([k,v])=>`<option value="${k}"${k===c.pays?' selected':''}>${esc(v)}</option>`).join('')}</select></label><label class="nc-f"><span>Agent line</span><input class="td-in" id="hdP${i}" type="tel" maxlength="20" autocomplete="off" aria-label="${esc(c.carrier)}: its phone for agents" value="${esc(mcPhone(c.phone)||'')}"></label></div>`).join('')}`:''}
+    </form><div class="lt-r"><div class="hd-paper" id="hdPaper" tabindex="0" role="region" aria-label="The file"></div></div></div>
+    <label class="t6-check"><input type="checkbox" id="hdList"${HD.list?' checked':''}> With my clients, their phone numbers and what they have</label><p class="td-hint">Keep the printed one with your will or other papers, and tell somebody where it is. It has clients&rsquo; names and numbers on it.</p>
+    <p class="td-msg" id="hdMsg" role="alert"></p><div class="td-acts"><button type="button" class="btn ghost" data-hd="save">Save</button><button type="button" class="btn" data-hd="print">Save and print</button></div></div>`;
+  $('#hdNotes').value=H.notes; HD.was=JSON.stringify(hdRead()); hdPaper();
+}
+function hdRead(){
+  const v=id=>(document.getElementById(id)||{}).value||'', H=hdData(), who=k=>({name:v(`hd_${k}_n`),phone:v(`hd_${k}_p`)});
+  return {family:who('family'),agent:who('agent'),agency:who('agency'),keys:v('hdKeys'),notes:v('hdNotes'),carriers:H.carriers.map((c,i)=>({carrier:c.carrier,phone:v('hdP'+i),pays:v('hdT'+i)}))};
+}
+function hdRaw(H){ const who=x=>({name:x.name,phone:x.phone}); return {family:who(H.family),agent:who(H.agent),agency:who(H.agency),keys:H.keys,notes:H.notes,carriers:H.carriers.map(c=>({carrier:c.carrier,phone:c.phone,pays:c.pays}))}; }
+function hdPaper(){ const p=$('#hdPaper'); if(p) p.innerHTML=`<div class="ms-doc hd-doc">${hdDoc(hdRead(),false)}</div>`; }
+// The file itself, from what's in the form. whole: on paper, with every client; on the screen the first few of them.
+function hdDoc(F,whole){
+  const H=hdData(), V=DATA.value||{}, bv=V.book_value||{}, P=DATA.paycal||{}, me=tdData().me||{}, R=rdData(), gap='<span class="hd-gap">&nbsp;</span>', fresh=((DATA.maturity||{}).tier)==='new';
+  const ph=s=>mcPhone(String(s||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''))||String(s||'').trim(), who=x=>[x.name.trim(),ph(x.phone)].filter(Boolean).map(esc).join(', '), call=(x,or)=>x.name.trim()?esc(x.name.trim()):or;
+  const sec=(t,h,cls)=>h?`<section${cls?` class="${cls}"`:''}><h4>${t}</h4>${h}</section>`:'';
+  const pays=F.carriers.filter(c=>c.pays&&c.pays!=='stops').length, open=F.carriers.filter(c=>!c.pays).length, every=P.cadence===7&&P.weekday?`every ${P.weekday}`:P.cadence>0?`about every ${P.cadence} days`:'';
+  const money=H.monthly>0?`<p>My clients&rsquo; policies pay about <b>${fmt0(H.monthly)} a month</b>: ${chkPlural(H.policies,'policy','policies')} of ${chkPlural(H.clients,'client','clients')}, paid by ${chkPlural(H.carriers.length,'carrier','carriers')}.${every?` A statement comes ${every}.`:''}</p>${fresh||!(bv.mid>0)?'':`<p>The book itself can be sold. I put it at ${fmt0(Math.round(bv.low/1000)*1000)} to ${fmt0(Math.round(bv.high/1000)*1000)}. That is an estimate: get two offers, and have a lawyer read anything before you sign it.</p>`}`:'<p>No pay that comes every month is on my statements yet.</p>';
+  const first=[
+    `Call ${call(F.agency,'my agency')}${F.agency.phone.trim()?` at ${esc(ph(F.agency.phone))}`:''} and say what happened. Ask that my contracts stay open and the pay keeps coming while you find your way.`,
+    'Leave the bank account the pay goes into open, and keep paying for my license and my E&amp;O insurance. A carrier can stop paying when one of them ends.',
+    `Call ${call(F.agent,'another licensed agent')}${F.agent.phone.trim()?` at ${esc(ph(F.agent.phone))}`:''} about my clients. Only a licensed agent may advise them or change a plan, so send every question there.`,
+    `Ask each carrier below what it needs from you.${pays?` ${pays===1?'One of them goes':`${pays} of them go`} on paying, by my contract.`:''}${open?` For ${open===F.carriers.length?'all of them':`the other ${open}`} I haven&rsquo;t asked what happens to the pay: get the answer in writing.`:''}`,
+    'Look at the next statements. If a carrier on the list is missing from them for two months, call it.'];
+  const until=new Date(Date.parse(isoToday()+'T00:00:00Z')+30*864e5).toISOString().slice(0,10), soon=(tdData().items||[]).filter(t=>t.date&&t.date<=until&&t.name&&(!t.appt||!mtPast(t))).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0), reach=t=>{ const r=mtReach(t); return r&&r.phone_fmt||''; };
+  const dated=(R.dated||[]).filter(x=>x.expires), people=(lsData().people||[]).filter(p=>p.on).sort((a,b)=>b.y-a.y||(a.name<b.name?-1:1)), held=new Map((((DATA.clients||{}).list)||[]).map(c=>[c.client,c])), show=whole?people:people.slice(0,6);
+  const has=p=>{ const c=held.get(p.client), L=c?[...new Set((c.detail||[]).filter(x=>x.status==='Yes').map(x=>`${x.carrier} ${x.family}`))]:[]; return L.length?L.join(', '):p.c.join(', '); };
+  return `<div><h2>If ${me.name?esc(me.name):'I'} can&rsquo;t work</h2><p class="ms-sub">${fmtDate(isoToday())}. What my insurance business pays, whom to call, and what to do first.</p></div>`
+    +sec('What comes in',money)
+    +sec('Whom to call',`<ul class="ms-plans">${[['At home',F.family],['For my clients',F.agent],['My agency',F.agency]].map(([t,x])=>`<li><b>${who(x)||gap}</b><small>${t}</small></li>`).join('')}</ul>`)
+    +sec('The first week',`<ol>${first.map(x=>`<li>${x}</li>`).join('')}</ol>`)
+    +sec('Where things are',`<p>Passwords: ${F.keys.trim()?esc(F.keys.trim()):gap}</p>${F.notes.trim()?`<p class="hd-note">${esc(F.notes.trim())}</p>`:''}`)
+    +sec('Already promised, next 30 days',soon.length?`<ul class="ms-plans">${soon.slice(0,whole?40:6).map(t=>`<li><b>${esc(t.name)}${reach(t)?`, ${esc(reach(t))}`:''}</b><small>${fmtDate(t.date)}${t.time?`, ${esc(Todos.fmtTime(t.time))}`:''}: ${esc(t.appt?'an appointment':t.title)}</small></li>`).join('')}</ul>`:'')
+    +sec('The carriers',H.carriers.length?`<ul class="ms-plans">${H.carriers.map((c,i)=>{ const f=F.carriers[i]||{}; return `<li><b>${esc(c.carrier)}${(f.phone||'').trim()?`, ${esc(ph(f.phone))}`:''}</b><small>About ${fmt0(c.monthly)} a month from ${chkPlural(c.policies,'policy','policies')}. ${f.pays?`By my contract the pay ${f.pays==='stops'?'stops':f.pays==='family'?'goes on, to my family':'goes on, to an agent who takes over'}.`:'Ask whether the pay goes on, and to whom.'}</small><small class="hd-no">My agent number: ${gap}</small></li>`; }).join('')}</ul>`:'')
+    +sec('Licenses and cover',dated.length?`<ul>${dated.map(x=>`<li>${esc(x.name)}, ${x.status==='expired'?'ran out':'good until'} ${fmtDate(x.expires)}</li>`).join('')}</ul>`:'')
+    +(HD&&HD.list?sec(`My clients, the ones who pay most first`,show.length?`<ul class="ms-plans hd-people">${show.map(p=>`<li><b>${esc(p.name)}${p.p?`, ${esc(mcPhone(p.p))}`:''}</b><small>${esc(has(p))}</small></li>`).join('')}</ul>${show.length<people.length?`<p class="ms-sub">And ${people.length-show.length} more on paper.</p>`:''}`:'','hd-clients'):'');
+}
+async function hdSave(print){
+  if(!HD||HD.busy) return; const F=hdRead(), now=JSON.stringify(F), old=hdRaw(hdData()), list=HD.list, say=m=>{ const e=$('#hdMsg'); if(e) e.textContent=m; }; say('');
+  if(now!==HD.was){
+    HD.busy=true; const j=await rdPost({action:'hand',hand:F},print?'':'Your handover file is saved.',print?null:()=>rdPost({action:'hand',hand:old},'Undone.').then(hdCard),m=>say(m)); if(HD) HD.busy=false; if(!j) return; hdCard();
+    if(!HD) return; HD.was=now;
+  } else if(!print) fuToast('Nothing has changed.',null);
+  if(!print){ hdClose(); return; }
+  let box=$('#hdSheet'); if(!box){ box=document.createElement('div'); box.id='hdSheet'; document.body.appendChild(box); } HD.list=list; box.innerHTML=`<div class="ms-doc hd-doc">${hdDoc(F,true)}</div>`;
+  const done=()=>{ document.documentElement.classList.remove('hd-on'); window.removeEventListener('afterprint',done); box.innerHTML=''; }; document.documentElement.classList.add('hd-on'); window.addEventListener('afterprint',done); printPage();
+  const was=hdData().printed; await rdPost({action:'printed'},'Noted as printed today.',()=>rdPost({action:'printed',date:was||''},'Undone.').then(hdCard)); hdCard();
+}
+document.addEventListener('click',e=>{ if(e.target.id==='hdBg'){ hdAsk(); return; } const b=e.target.closest&&e.target.closest('[data-hd]'); if(!b) return; const a=b.dataset.hd; if(a==='open') hdOpen(); else if(a==='close') hdAsk(); else if(a==='save') hdSave(false); else if(a==='print') hdSave(true); });
+// Closed with something typed: saved first, so that nothing is lost; what can't be saved keeps it open and says why.
+function hdAsk(){ if(HD&&JSON.stringify(hdRead())!==HD.was) return hdSave(false); hdClose(); }
+document.addEventListener('submit',e=>{ if(e.target.id==='hdForm'){ e.preventDefault(); hdSave(false); } });
+document.addEventListener('input',e=>{ if(HD&&e.target.closest('#hdBg')){ if(e.target.id==='hdList') HD.list=e.target.checked; hdPaper(); } });
+window.addEventListener('keydown',e=>{ if(!HD) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); hdAsk(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('hdBg'),e); } },true);
 // ================= CALL LISTS end =================
 
 // ================= SCOPE OF APPOINTMENT =================

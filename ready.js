@@ -24,6 +24,10 @@
 //   license  { state, label?, expires, note? }       a state license (label: the lines, e.g. Health & Life)
 //   eo       { label?, expires, note? }              E&O cover (label: the insurer)
 //   other    { label, expires, note? }               anything else with a date
+// And h?: the handover file, what somebody else needs to know if the agent couldn't work: { f, a, u: {n?: name, p?: phone}
+//   (who at home sees to it, the agent who looks after the clients, the agency above), k?: where the passwords are (never
+//   the passwords), w?: what else to know, d?: the day it was last printed, c?: { carrier: {n: name, p?: its phone for
+//   agents, t?: what the contract says happens to the pay} } }.
 // No license or policy number is asked for or kept; the agent's own text is trimmed and length-capped.
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
 
@@ -58,6 +62,7 @@ const validDate = s => DATE_RE.test(String(s || '')) && !isNaN(ms(s)) && new Dat
 const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max).trim();
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const yearOk = y => Number.isInteger(y) && y >= 2000 && y <= 2100;
+const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const short = iso => { const p = String(iso).split('-').map(Number); return `${MONTHS[p[1] - 1]} ${p[2]}, ${p[0]}`; };
@@ -104,10 +109,66 @@ function sanitizeState(state) {
   }
   const n = Math.floor(Number(state.n));
   out.n = Math.max(top + 1, isFinite(n) && n > 0 && n < 1e6 ? n : 1);
+  const h = sanitizeHand(state.h); if (h) out.h = h;
   return out;
 }
-const isEmptyState = st => !st || !isObj(st.items) || !Object.keys(st.items).length;
+const isEmptyState = st => !st || ((!isObj(st.items) || !Object.keys(st.items).length) && !sanitizeHand(st.h));
 function need(cond, msg) { if (!cond) throw new Error(msg); }
+// ---- the handover file ----
+const HAND_WHO = { f: 'family', a: 'agent', u: 'agency' };
+const HAND_PAYS = { family: 'Goes on, to my family', agent: 'Goes on, to an agent who takes over', stops: 'Stops' };
+const HAND_CARRIERS = 60, HAND_TEXT = { k: 300, w: 1500 };
+// Ten digits, a 1 in front or not; '' for an empty one and null for anything else.
+function tenDigits(s) { const d = String(s == null ? '' : s).replace(/[^0-9]/g, ''), x = d.length === 11 && d[0] === '1' ? d.slice(1) : d; return !String(s == null ? '' : s).trim() ? '' : /^[2-9]\d{9}$/.test(x) ? x : null; }
+const longText = (s, max) => String(s == null ? '' : s).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, ' ').replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, max).trim();
+function sanitizeHand(v) {
+  if (!isObj(v)) return null;
+  const out = {};
+  for (const w of Object.keys(HAND_WHO)) {
+    if (!isObj(v[w])) continue;
+    const x = {}, n = cleanText(v[w].n, LABEL_MAX), p = tenDigits(v[w].p); if (n) x.n = n; if (p) x.p = p;
+    if (n || p) out[w] = x;
+  }
+  for (const k of Object.keys(HAND_TEXT)) { const s = longText(v[k], HAND_TEXT[k]); if (s) out[k] = s; }
+  if (validDate(v.d) && v.d >= '2000-01-01') out.d = v.d;
+  const C = {};
+  if (isObj(v.c)) for (const key of Object.keys(v.c)) {
+    const c = v.c[key]; if (!own(v.c, key) || !isObj(c) || Object.keys(C).length >= HAND_CARRIERS) continue;
+    const n = cleanText(c.n, CARRIER_MAX), id = norm(n), p = tenDigits(c.p), x = { n };
+    if (!id || own(C, id)) continue;
+    if (p) x.p = p; if (own(HAND_PAYS, String(c.t))) x.t = String(c.t);
+    if (x.p || x.t) C[id] = x;
+  }
+  if (Object.keys(C).length) out.c = C;
+  return Object.keys(out).length ? out : null;
+}
+/**
+ * The handover file as the page shows it. pols: the book's policies. opts: { today, monthly (the book's residual a month),
+ * annual (a policy's residual a year, touch.js) }. What each carrier pays is its share of the book's month, so that the
+ * carriers add up to it.
+ */
+function buildHand(h, pols, opts) {
+  opts = opts || {}; h = sanitizeHand(h) || {};
+  const annual = opts.annual || (() => 0), M = new Map(), firsts = new Map();
+  for (const p of pols || []) {
+    if (!p || !p.client) continue;
+    const f = [p.firstAdvance, p.firstResidual].filter(validDate).sort()[0]; if (f && (!firsts.has(p.client) || f < firsts.get(p.client))) firsts.set(p.client, f);
+    if (p.status !== 'Yes' || p.hasChargeback || p.loss_type) continue;
+    const k = norm(p.carrier); if (!k) continue;
+    if (!M.has(k)) M.set(k, { carrier: String(p.carrier), policies: 0, clients: new Set(), year: 0 });
+    const c = M.get(k); c.policies++; c.clients.add(p.client); c.year += annual(p) || 0;
+  }
+  const all = [...M.values()].reduce((s, c) => s + c.year, 0), month = Number(opts.monthly) > 0 ? Number(opts.monthly) : 0;
+  const carriers = [...M.entries()].map(([k, c]) => { const x = (h.c || {})[k] || {}; return { carrier: c.carrier, policies: c.policies, clients: c.clients.size, monthly: all > 0 ? round2(month * c.year / all) : 0, phone: x.p || '', pays: x.t || '' }; })
+    .sort((a, b) => b.monthly - a.monthly || b.policies - a.policies || (a.carrier < b.carrier ? -1 : 1));
+  const who = w => ({ name: (h[w] || {}).n || '', phone: (h[w] || {}).p || '' }), out = { family: who('f'), agent: who('a'), agency: who('u'), keys: h.k || '', notes: h.w || '', printed: h.d || null, pays: HAND_PAYS, carriers, monthly: month,
+    clients: new Set([...M.values()].flatMap(c => [...c.clients])).size, policies: carriers.reduce((s, c) => s + c.policies, 0) };
+  // what's filled in, and what isn't yet
+  const parts = [['family', out.family.name && out.family.phone], ['agent', out.agent.name && out.agent.phone], ['agency', out.agency.name && out.agency.phone], ['keys', out.keys], ...(carriers.length ? [['carriers', carriers.every(c => c.pays)]] : [])];
+  out.of = parts.length; out.missing = parts.filter(x => !x[1]).map(x => x[0]); out.filled = out.of - out.missing.length;
+  out.new_since = h.d ? [...firsts.values()].filter(f => f > h.d).length : 0;
+  return out;
+}
 // The year-bound entry (AHIP, a certification or a skip) for a carrier and year, if there is one.
 function findYearly(st, kind, carrier, year) {
   for (const [id, it] of Object.entries(st.items)) {
@@ -125,6 +186,9 @@ function findYearly(st, kind, carrier, year) {
  *   add      {kind: 'license'|'eo'|'other', state?, label?, expires, note?}
  *   edit     {id, state?, label?, expires?, note?, date?}  a dated entry, or the date a certification was done
  *   delete   {id}
+ *   hand     {hand: {family, agent, agency: {name, phone}, keys, notes, carriers: [{carrier, phone, pays}]}}   the handover
+ *            file as typed; a carrier that isn't named stays as it was
+ *   printed  {date?}                                       the handover file was printed (date: '' takes it back)
  *   restore  {id, item}                                    Undo: put an entry back as it was
  */
 function applyAction(state, o, today) {
@@ -163,6 +227,24 @@ function applyAction(state, o, today) {
     const id = 'r' + st.n; st.items[id] = it; st.n++;
     return { state: sanitizeState(st), id };
   }
+  if (action === 'printed') {
+    const h = st.h || {}; if (o.date === '') delete h.d; else { const d = o.date == null ? today : dateField(o.date, 'the day'); need(d <= today, 'the day can’t be in the future'); h.d = d; }
+    st.h = h; return { state: sanitizeState(st), id: null };
+  }
+  if (action === 'hand') {
+    need(isObj(o.hand), 'nothing to save');
+    const was = st.h || {}, h = {}; if (was.d) h.d = was.d;
+    const phone = (v, of) => { const p = tenDigits(v); need(p !== null, `the phone number for ${of} should have ten digits`); return p; };
+    for (const [w, k] of Object.entries(HAND_WHO)) { const x = isObj(o.hand[k]) ? o.hand[k] : {}; h[w] = { n: cleanText(x.name, LABEL_MAX), p: phone(x.phone, cleanText(x.name, LABEL_MAX) || { f: 'your family', a: 'the other agent', u: 'your agency' }[w]) }; }
+    h.k = longText(o.hand.keys, HAND_TEXT.k); h.w = longText(o.hand.notes, HAND_TEXT.w);
+    need(!/\b(pass ?word|pass ?code|pin|pwd)\b\s*(is\b|[:=])\s*\S/i.test(h.k + '\n' + h.w), 'say where the passwords are, not the passwords themselves');
+    h.c = Object.assign({}, was.c); const L = Array.isArray(o.hand.carriers) ? o.hand.carriers.slice(0, HAND_CARRIERS) : [];
+    for (const c of L) {
+      const n = cleanText(isObj(c) ? c.carrier : '', CARRIER_MAX); need(norm(n), 'say which carrier'); need(!c.pays || own(HAND_PAYS, String(c.pays)), 'pick what the contract says');
+      h.c[norm(n)] = { n, p: phone(c.phone, n), t: c.pays || '' };
+    }
+    st.h = h; return { state: sanitizeState(st), id: null };
+  }
   const id = String(o.id || '');
   need(ID_RE.test(id), 'invalid entry id');
   if (action === 'restore') {
@@ -198,7 +280,8 @@ function datedName(it) {
 function yearlyStatus(left) { return left < 0 ? 'late' : left <= SOON_DAYS ? 'due' : 'todo'; }
 
 /**
- * state: the saved list. pols: the book's policies (carrier, family, firstAdvance, status). opts: { today }.
+ * state: the saved list. pols: the book's policies (carrier, family, firstAdvance, status). opts: { today, and for the
+ * handover file monthly (the book's residual a month) and annual (a policy's residual a year) }.
  */
 function buildReady(state, pols, opts) {
   opts = opts || {};
@@ -273,6 +356,7 @@ function buildReady(state, pols, opts) {
   const nx = out.dated.find(x => x.expires && x.days >= 0);
   if (nx) t.next = { name: nx.name, expires: nx.expires, days: nx.days };
   out.home = readyHome(out);
+  out.hand = buildHand(st.h, pols, { monthly: opts.monthly, annual: opts.annual });
   return out;
 }
 
@@ -296,5 +380,5 @@ function readyHome(R) {
   return { count: out.length, rows: out.slice(0, HOME_MAX), more: Math.max(0, out.length - HOME_MAX), plan_year: R.plan_year, ready_by: R.ready_by };
 }
 
-module.exports = { buildReady, readyHome, applyAction, sanitizeState, isEmptyState, planYear, cleanText,
+module.exports = { buildReady, buildHand, sanitizeHand, HAND_PAYS, readyHome, applyAction, sanitizeState, isEmptyState, planYear, cleanText,
   KINDS, STATES, STATUS_LABEL, SOON_DAYS, MAX_ITEMS, CERT_LINES };

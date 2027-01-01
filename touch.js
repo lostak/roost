@@ -550,6 +550,6 @@ function touchHome(D) {
     pct: T.reached_pct, rows, more: Math.max(0, open.length - rows.length) };
 }
 
-module.exports = { buildTouch, touchHome, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
+module.exports = { buildTouch, touchHome, annualResidual, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
   normPhone, fmtPhone, telHref, smsHref, switchWindow, WINDOWS, SOON_DAYS,
   KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, NOTE_MAX, GOES_MAX, WHOSE_MAX, MAIL_MAX, ADDR_MAX, normMail, normAddr, mailHref, entryLabel, shortY };
