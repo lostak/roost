@@ -283,7 +283,10 @@ your machine.
   has now, their state, birthday and what happened (a move, employer cover ending, Medicaid, a plan not renewed, ten more)
   in; out come the Medicare Advantage and Part D periods and the Medigap ones with no health questions that are open
   today, coming up or just over, each with its days and when a plan applied for today would start, the birthday rules of
-  sixteen states among them. Under it, what Part B and Part D cost a month at an income, and what the next step costs.
+  sixteen states among them. Under it, what Part B and Part D cost a month at an income, and what the next step costs;
+  with the months they signed up late put in, Medicare's late penalty for Part B and Part D too (`epLate`). And the year's own numbers, the ones clients ask
+  about on the phone: the Part A, B and D deductibles, what a day in the hospital costs, the most they can pay for drugs or in a
+  Medicare Advantage plan, high deductible G, K and L, each with the year before (`mednum.js`; Ask answers "part b deductible").
   Nothing typed is kept or sent but the state. The rules and their sources are named at the top of the ENROLLMENT PERIODS
   block: **check the states every fall, and add a year to `EP_COST` every November**. `test/enrollperiods.test.js`.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
@@ -425,6 +428,27 @@ your machine.
   It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
+- **Lines that pay nothing** — on Carrier check, when a carrier ends commissions on a whole line (every policy of it stops at one
+  time while other statements go on), one tap says so. Its clients stay in your book and on your lists, marked *Pays nothing*;
+  nobody is chased, counted as lost or expected to pay, and persistency holds. An application with `0` as its expected commission
+  is never late. `nopay.js` (the same file in Roost and HiStak), settings key `no_pay`; `test/nopay.test.js`.
+- **Your contracts** — on Pay rates, type the rates of your own commission schedules once (a percent of the premium, dollars, or the
+  most CMS allows; new and renewals, another rate after some years, only some plans) and every payment of two years is held
+  against them. A carrier that paid you under your contract from the first day looks right in the usual rates; here it shows, by
+  policy and to the cent, and *Raise it* makes a dispute of it. Shared policies and a downline's are left out, and it says when a
+  statement shows too little to judge. `contract.js` (the same file in Roost and HiStak), settings key `contract`; `test/contract.test.js`.
+- **Premiums that went up** — on Retention: whose Medicare Supplement, dental or hospital plan got dearer in the last year, by how
+  much and by which carrier, with one tap to a call list (*Premium went up* is also a way to choose clients on Call lists), a line
+  on the client's page and a card on Home while it is new. Read from the premium on the statements; where they don't show it, from
+  a pay that rose with it and stayed there. A policy that stopped within half a year of an increase shows *Left after a price
+  increase* as its likely reason, the Carrier scorecard says for how many the price went up, and Ask answers "why do clients
+  leave" and "who left because of price". `premiums.js` (the same file in Roost and HiStak); `test/premiums.test.js`.
+- **Most likely to leave** — on Retention: who to call first so they stay. Every policy is followed month by month over three years,
+  and how often they ended, by line, by how long they were held, for clients with one policy, by carrier and after a price increase,
+  gives each client the chance that a policy of theirs ends within a year; the ones with the most to lose come first. Small groups
+  are pulled toward the whole, so a few endings say little. It is put to the test on your own book: the same sum with only what was
+  known a year ago, against who left since. One tap makes the call list; Ask knows it too. `keep.js` (the same file in Roost and
+  HiStak); `test/keep.test.js` holds it against made-up books whose clients leave at known rates.
 - **Your book against a carrier's own list** — on Carrier check, choose the list of clients a carrier's site gives you
   (Book of Business, Active Members; Excel or CSV) and see who it counts as yours and never paid you for, whose pay stopped
   while it still has them as active, who is ending or has ended, and whom it pays you for and doesn't list. Clients are
@@ -619,7 +643,8 @@ your machine.
   whose last residual came in November to January) or *in OEP*, *everything stopped at once* (every policy the client had
   stopping within two months: often a death, a move into care or onto Medicaid, so call the family first), *stopped
   paying the premium* (a Supplement, dental, hospital or life plan mid-year), *left mid-year*, or an *annuity
-  surrendered*; and what it cost (the residual a year it paid, and what was clawed back). **Save call** books a call for
+  surrendered*; a policy whose price went up within half a year of its last payment says *left after a price increase*, by how
+  much and when; and what it cost (the residual a year it paid, and what was clawed back). **Save call** books a call for
   a day, and it comes up on **Follow-ups** (its own *Save calls* filter) that day; **No answer** brings it back three
   days later; **Saved / gone** logs that the client stayed, or that they're gone and why (passed away, another agent,
   cost, changed plan on their own, moved away, Medicaid or Extra Help, employer or VA cover, non-pay). Once a lapse is

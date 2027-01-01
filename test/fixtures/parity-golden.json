@@ -6,53 +6,59 @@
   "onboarding": "HiStak builds the getting-started checklist per account, outside buildSummary"
  },
  "sources": {
-  "cbwatch.js": "1bb03e05836632a19c2023a2ef4533d1",
+  "cbwatch.js": "57adaea7f9fdac4ca94af25ba9e078f4",
   "datacache.js": "2d064ecf5775a5a6c9cadcb457459ad7",
   "disputes.js": "63b56028673e4d9190972a8034184db7",
   "fucheck.js": "a61696ea31dde80b325b74d5cad5cdce",
-  "lapses.js": "f5aa143e24a73abf43d34f0fd86e9666",
-  "paycal.js": "8545b8908007dc3c3357e4fb8be45f9d",
+  "lapses.js": "f7161cecc42b2ddea9286982e57bd70c",
+  "paycal.js": "a575999741271bd6cfedd8c1fe5590ba",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
-  "plan.js": "4238123fbc70267907a8416c44ac5cfb",
+  "plan.js": "b0fe6cd551b0ee5a2fca390988521236",
   "prospects.js": "d7f8e505c30455f1d5f53977406e5595",
   "cmsmax.js": "65e0b39cdd9e47c1b07138000739241f",
-  "rates.js": "11740397537c5d8a12870979a7ba4f82",
+  "rates.js": "13a6be7968ae4bcdd279165e78b8a0f9",
   "trueups.js": "e0a3fcd3cf9166ba2cc1e39f9da9db4e",
   "ready.js": "ad5ca1b2b8b026fe3e1ad9ca86a922da",
-  "referrals.js": "cffbf3bffda6dba2bfb224fba9fb0e59",
-  "reviews.js": "ac232b5ed2cc7a260461da062c7bdf51",
+  "referrals.js": "d6232a957dd8d27cc97932ae8c434d01",
+  "reviews.js": "847833ac21fdfebe6e4b7eebe4e43733",
   "safestore.js": "7edc46b8a2624621428df07d75963fe4",
-  "scorecard.js": "5e3a44becd874a00fab70807bdea5c18",
-  "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
+  "scorecard.js": "ca5d2b60e496f6d703bf2e21f718946f",
+  "seasons.js": "8f8591302c67b2d535a27bc261a535ca",
   "switches.js": "e5e68b4128420548fea6046a87dc7e62",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
-  "touch.js": "b96b8a7030a90ec9e9bfdbdbb42bd43a",
-  "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
-  "agenda.js": "83ddefa9dba256119549ec1baf68f4bf",
+  "touch.js": "77e2183da6a54146de5bdab41f56415b",
+  "apps.js": "4cd3afd47f8c6a773e90a2ddcb818b42",
+  "agenda.js": "6b7d8d92d1c82d1c75d310f351b42de8",
   "todos.js": "1d7e9f77fd871d5cf76bcc0db9998fb5",
   "card.js": "54e88d8b02e77b18963d4a484e3a1494",
-  "costs.js": "9c00e85e3607befdbe41b594f06b2be2",
+  "costs.js": "10baf453d93ad7a62759cb60c81b01f2",
   "receipts.js": "52a61051f5807eeb2b66ef97a6745973",
-  "receiptread.js": "65f15d35e938dae35c1781d467c14c78",
+  "receiptread.js": "c73592a5d6f89f710070df8d5258c3ab",
   "bankread.js": "fc6c364c934c8d768ece6c48a74a0616",
-  "leadread.js": "80da301177201ce39625b496c2adf188",
-  "sheetread.js": "ef1d41cc56d2c46c68091d13f007ea50",
+  "leadread.js": "38d4d9ad7699dece019692706efa666f",
+  "sheetread.js": "9e26e431ba43435519adb80d53d99248",
   "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
   "newclients.js": "47e88cce8dc38049678e773c3a44d03b",
-  "lists.js": "10b6df7f36c35a8d8e203f41b03fe0a0",
+  "lists.js": "f3bd49a0c9db56bf0d3e73dd87ee67bc",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "9f930c6a8bb46892807aaf8aa26d98a3",
-  "askbook.js": "90d960cbe6a53df24f18c62813b2ea46",
+  "askbook.js": "cb59e7292492b37094348399a047ec90",
   "lite.js": "4f72b0b53dc780b852860dce04b09257",
   "fresh.js": "471a3f6f61b7a11f96dbf45b6dbe0ca6",
-  "steady.js": "817c7165e5dea22e1c780db0ae834571",
+  "steady.js": "372998d9ad98cee989035693055c77c3",
   "samplebook.js": "e9f474b33132f8fcb24cc7d5b9b562db",
-  "aside.js": "65722fd7bb5acf9de7a866f68796437e",
+  "aside.js": "48e84fa392fa81e112cbb441946d26f0",
   "sameperson.js": "618afc0a2af461a9b27a744a4d1c4729",
   "rhythm.js": "4d1874522579f66110f5302157b7f3eb",
+  "firstyear.js": "cf942227e10e0da232606e13134d2fe9",
+  "nopay.js": "578eca40e88f21f480940ed88c632321",
+  "contract.js": "aa51c891047d35ed49e16db10a7c259c",
+  "premiums.js": "9c27287aec809896e8b1312316bb172f",
+  "keep.js": "45d8477489dc3a32345dd9a1948cf1bd",
+  "mednum.js": "13d41cf12dd8ba2f84c2ed6afd0b24a2",
   "test/aside.test.js": "2e30d98c642e876c0f7e314a99caea54",
-  "bringback.js": "1c32cae7da17874f5820ea671d5ca7ec",
+  "bringback.js": "a023ddf5b4d513de5663ad0da28db00f",
   "test/bringback.test.js": "2957ab9e5a57bfef74c6dd5264900ce7",
   "test/sample.test.js": "072e2ac4bbdf772b4e741dcabc5d0263",
   "test/smallbook.test.js": "6780eae2661c2e0aecce5f8ddec6808d",
@@ -62,18 +68,19 @@
   "test/contacts.test.js": "ed884fdcf889988a57cd6d3fb62188f0",
   "test/viewsteps.test.js": "d0ab9bc998fac6e48c90015b8a015a2c",
   "test/fixtures/realapp.js": "03814aab050da7e73025afffd09906b2",
+  "test/fixtures/papers.js": "52951331f8ab654dfca1ac37e726ab68",
   "test/datesshown.test.js": "c7c99d1a0169556db4cc79e62c3aa73b",
   "test/signs.test.js": "525cef80852f35b25454e0ac30277464",
   "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
-  "test/askbook.test.js": "5b511914996f6032cc1d3ed8a374fb98",
+  "test/askbook.test.js": "8006d2003499aeb23b58f5042c916417",
   "test/touch.test.js": "64d8c9abe630bf0f07ef3aa488d9f79a",
-  "test/callmode.test.js": "0be3d3cef8e8a92efe5ea9f688ab4e0e",
+  "test/callmode.test.js": "9e4a7ee6066259a39316a59b3b4d7ea8",
   "test/phonerows.test.js": "31a102914a6b960c67845189e7f729ac",
-  "test/overviewtiles.test.js": "9465b74c1acde06e542a0d808d7001dd",
-  "test/retentiontables.test.js": "a71facc7deadd1aa9aa4bdb7ba8cf0ab",
+  "test/overviewtiles.test.js": "0a9cad2ec9e1fc346bdd5a9b5d04b9c9",
+  "test/retentiontables.test.js": "7f3728504baebb2837799eec40df87e2",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/saving.test.js": "7bd49d5634b898352e18ab3511c9f4d9",
-  "test/apps.test.js": "8a5e9f312e8c8d0c61eb8fd977887870",
+  "test/apps.test.js": "b9c684c9d9e940f26c88e282d4b7cdb1",
   "test/agenda.test.js": "36ef37c45af1ce132f78a4e13a77f585",
   "test/todos.test.js": "80a61a469cae830a9f2f5993eebcd6e7",
   "test/calls.test.js": "800e6a17dac926ae77ecd5a48ef37cfe",
@@ -86,16 +93,16 @@
   "test/homechart.test.js": "c729d9b955b301bf02d42f7d1210dbb4",
   "test/pageheads.test.js": "fa5970d8851abc429e595e08ac37a18b",
   "test/clientpage.test.js": "09f3121b4da9ae89d82f9ac5c8e0349c",
-  "test/enrollperiods.test.js": "796cef013d6ad581cc40c9f546d4fe13",
+  "test/enrollperiods.test.js": "b0ae0ad47dcbe582825603fd30723611",
   "test/earlybook.test.js": "003815a0c2757a35e75ef5a5a96ac9be",
-  "test/goesby.test.js": "b03b40e5da8ace003134b4737ef33599",
-  "test/mailcards.test.js": "0d1e8367ee23cf1221cb3ebcae419a19",
+  "test/goesby.test.js": "7ad1647f733fd3f1226510fa40b5a1e5",
+  "test/mailcards.test.js": "a035a66d0fdbdda8de9a2093a1420a30",
   "test/letters.test.js": "103e761d008f0775ed0ee90f34b2d15d",
   "test/near.test.js": "8c9201e0a8bc5df6c99fb7b7c66446b3",
   "test/meetsheet.test.js": "9d95018e3ffe6ec106ada3767a5f1f7c",
   "test/handover.test.js": "937911fc498b8eece80b9d9d7e768c85",
   "test/coverage.test.js": "f4e5b653bcdffdbb684d778c349ea0fc",
-  "test/prodnames.test.js": "c3d29d5ba536017efc6538e94d25f8a5",
+  "test/prodnames.test.js": "0c09003167cff070b41a87a8161e1ed7",
   "test/spanish.test.js": "5a162fe67b1457f0b0c57f5c3f8aeb71",
   "test/range.test.js": "cc01e2cf462549dd396f86428bbf3eb1",
   "test/grow.test.js": "aa9a7d4bc70cbda8b67e2b4a58f24e67",
@@ -108,7 +115,7 @@
   "test/searchwords.test.js": "3107c24adaa447b8616621f94eeeb08e",
   "test/fittables.test.js": "ce541d786f116067a896814f96fa7c24",
   "test/sideways.test.js": "9de82a6180de13d9c310cbf691263d34",
-  "test/evenpages.test.js": "64268f7f30fb23a54279468927abf080",
+  "test/evenpages.test.js": "fef5de4ecace13e4babbbf64255fa2f7",
   "test/paper.test.js": "304371f6b386c53542b4561e4fa4cb46",
   "test/firstuse.test.js": "4f8f37178c1489b7f65eb4f472da0514",
   "test/ai.test.js": "3276be58d1935c230b86d8de24ef6d34",
@@ -121,11 +128,12 @@
   "test/receiptread.test.js": "319d1b0cef6867352ed00a5147ec5c4c",
   "test/receiptpdf.test.js": "9af1134b9aede293960cc13063712cfe",
   "test/nec1099.test.js": "9c07ee837c192def211c31a0260d5bbc",
-  "test/leadread.test.js": "4e46d2f8a9251c8951461e2c1501c798",
+  "test/leadread.test.js": "7a5c7b23ccc6bd38788f7a563ff7adcb",
   "test/sheetread.test.js": "83ad0bba072e278d54f1563a1c684131",
-  "test/fixtures/sheet-pages.js": "bb0dd53d8d0b97d61c8123cacac9a1ae",
+  "test/paperstatement.test.js": "af78c590168bdcba25f0dac62797fff7",
+  "test/fixtures/sheet-pages.js": "cf13bd1a4b1e67c9b4a94476dcaa25ee",
   "test/fixtures/near.js": "bee23a53a8bfe5d82c8f292829b577cc",
-  "test/leads.test.js": "a63c56f619e69fc225e7d8ebff483992",
+  "test/leads.test.js": "cf10e7b1ecf63fab8139616d9875f38f",
   "test/appts.test.js": "ef86dd490f70a615654d3ada014739eb",
   "test/bankread.test.js": "2ce7b65147746d21fd44d604b18e4943",
   "test/schedulec.test.js": "922ed73c9c98b75e98ba7ac345dfc7e5",
@@ -137,7 +145,14 @@
   "test/lists.test.js": "b12b80d3eb34854e0dd3c660b3754d35",
   "test/plans.test.js": "f14a354cb802a0d286e31048f1259a1d",
   "test/sameperson.test.js": "f3848b0bc5f50754a77d6995da25fcac",
+  "test/nopay.test.js": "96b1ce7c32692a17aada7db0ceff6ee0",
+  "test/contract.test.js": "c16b9d56c0fa98a96d94488b6d47abdd",
+  "test/premiums.test.js": "a58d4c4c34e7496587ad82572eda3215",
+  "test/keep.test.js": "fc3bf2740317050ee4734005425ff671",
+  "test/mednum.test.js": "9c9b7fd1e0b236f0b39a9288aa0796e5",
   "test/rhythm.test.js": "6f73a96d83867fbb31c70178f5b3f12b",
+  "test/firstyear.test.js": "131b91b45a27eb95306ada987676c191",
+  "test/ownlists.test.js": "ccaaee11b93d52242c15f682e622a76a",
   "test/ownwords.test.js": "fcf123b97ffb04bacffcde03c4f55ccb",
   "test/agenda-page.test.js": "3bed289482e19e83dae92763c90c9426",
   "test/money.test.js": "5eca736bf784aa980d3f64a5f4cc5040",
@@ -154,7 +169,7 @@
   "test/datacache.test.js": "9fddc9060b967a7a8fde0cf8a1a16fa6",
   "test/disputes.test.js": "c6f014547e0a0ab9889b4e7a4b365f8e",
   "test/lapses.test.js": "023c658ef0e9d7ef49c5d44f8d519855",
-  "test/paycal.test.js": "3ded50100b1a4ac4198552113b5ed3e6",
+  "test/paycal.test.js": "cf4fca0266ca8ebd384582dc2fc34180",
   "test/perf.test.js": "49f07c738ecb23c2484221914747ab52",
   "test/plan.test.js": "ef6949a3588ecd712c267fcbd2b0132f",
   "test/prospects.test.js": "392e63e4d3a5ad9a54854bed8ce23493",
@@ -171,15 +186,15 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "84cdad0b07ec307d7bf808d1d63d69f4",
-  "test/parity.test.js": "4aaba530ac3ab216583c997beea742e1",
+  "test/parity.test.js": "62a2164390e093f6e04f4e6768f57712",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
   "full text on a tap": "1303c62df23c393c44f2b213eb2bac75",
   "tables fit their card: code": "4bdcd7a37f784274d6f3a5236c414202",
-  "tables fit their card: CSS": "5c2a6f04db4d10a0c1df5b7621ecd3b4",
+  "tables fit their card: CSS": "1a95185c27084642211de7b9b894d9c1",
   "lite mode CSS": "3c03412db429690655f935d048a17101",
-  "call mode script": "e3707f080f2f0b66704f812d860f3ecd",
+  "call mode script": "68d62ad6bfe260c62b8b86896353ac80",
   "call mode CSS": "8d0384b3d520d95269af3f2a72de9dad",
   "to-dos script": "7ff5f1c5cc82a323e8f9c31859640d59",
   "to-dos CSS": "fad9770d04ec095f0107700a3211332d",
@@ -187,30 +202,30 @@
   "home chart CSS": "bb54eacea7e596161b91571a50f8bcc1",
   "client page script": "51c7211b4e70f2207082195153ce7272",
   "client page CSS": "9e809df3025b3de92782a0016aaaa13e",
-  "enrollment periods script": "896154e1c902f8d111d23f401d4bf02b",
-  "enrollment periods CSS": "08d9c84a4e4543ca5832e02ae1891248",
+  "enrollment periods script": "4cf4cc4585c7947e69fdaf95263c6178",
+  "enrollment periods CSS": "b9f9e034e3f1e0fdc1fd9f244af993ac",
   "page heads script": "db40fbef34d7212939120d975edfe948",
   "page heads CSS": "9a0ca403dc574acf7444e3d8e571738d",
   "time range script": "18eeaff4788bb3ebab290021f61309fe",
-  "retention tables": "10be1f865875ca372408943a272ab62b",
-  "overview tiles": "e7f658d330cb11dab1a38e645253680c",
+  "retention tables": "6b89d6448c9adc8831e6f514601602ba",
+  "overview tiles": "589f10d72b21e19e2498b743b06b005e",
   "time range CSS": "869e4d8c127b946738a891fab5028bb1",
-  "grow in dollars script": "7baef8ddf64704d4c197339c09f250e2",
+  "grow in dollars script": "aeb93eb73604119a14437b67d7e5237c",
   "grow in dollars CSS": "9ab6efbee47cf7fd285109b784dc7ca4",
   "graph manners script": "7a71fd2a4959cd60ff133925b9a1ede4",
   "goal help script": "4294d543f563c42d814ca0793a286463",
   "goal help CSS": "9744b6b7dbd74655946fb154c144057f",
-  "company lists script": "2f08c078ebba339bef9af7ada9f5b9bd",
-  "company lists CSS": "bfa2e15637d7f6d10986234c7f2f5a5a",
-  "drives and costs script": "e971309c40f209bf8664a4985155558c",
+  "company lists script": "129c65bedf5b6b908a0ac51d4ed82955",
+  "company lists CSS": "12fad2876e66834ca7d4674fccf2f776",
+  "drives and costs script": "c947ab16c78bf0f5cb2e451dac873be8",
   "drives and costs CSS": "0c2fbcd52616a5d6934a6d05646a854f",
-  "leads script": "1e297498f33f575a363ee4b773fbdbb1",
+  "leads script": "ca9039bc8cc2f70795a2beb403235d56",
   "leads CSS": "3be3894769aff4d97fdae447d9dd88aa",
-  "leads card": "f8978feb01a6999b45cc1dd747e8dbd1",
+  "leads card": "45f3553bdf6b3941678471c3150e3c9d",
   "tax figures script": "b37af8a3b7bfe589b52e0372e7a2a68f",
   "put money away script": "1976ee7c3dae7475688414c608f99f38",
   "put money away CSS": "59f87dfb315b0cab78571e409502b20b",
-  "carrier's list script": "3092b9530cd9ade71b63c4b5932256c8",
+  "carrier's list script": "a3ccb61a193b30e1f57eced2dfeece53",
   "carrier's list CSS": "f5386215f6d93c072455b7bd83a8ac89",
   "true-ups script": "1fd8ea163e56d8cb6e81dced0d32dc35",
   "true-ups CSS": "192f9ff09b8bc5feb33ad6e751a11156",
@@ -220,7 +235,7 @@
   "new clients script": "be25097cc29e784b1b0681121e9d0395",
   "new clients CSS": "fe97521baeebe865c4ba8c973f9ba87a",
   "new clients view": "edb5ff375cd0acefa344670fa9273a82",
-  "call lists script": "c52c7b8e2e7fb27ffccd7e225514e2a9",
+  "call lists script": "64647c6d2e52e3f730ebfe43ddfe133d",
   "call lists CSS": "ec47f1aa2b8f705afb88c5880d076778",
   "call lists view": "ccdb2f1028dfd8b13fd351a1cac8b275",
   "most CMS allows script": "37a7ea128d3983bf8f5cf90b681debbf",
@@ -230,16 +245,16 @@
   "steady CSS": "0d2ef12ce3127bc57a1ce42c5f38b5e4",
   "ask your book script": "207f3578cdd8564c0aacf4a27bf24f58",
   "ask your book CSS": "1e640ce40fc5cd0ef7bbc38618c8844f",
-  "your statements script": "3a221f456f25be8f653a0972de60a87c",
+  "your statements script": "749a266c907bad48cd4c062ac37061cb",
   "your statements CSS": "112d62918677b9ea462ed1a8deec79ae",
   "your words script": "c9921ed4b934a893bb6ebe9a49949b44",
   "your words CSS": "0eac5261be9eca28462517781fad04f2",
   "one person script": "1602a1bd7fd531f34eeae04e2b5fa54d",
-  "one person CSS": "ff627ddbf8996c827308ae8003a6ddd4",
+  "one person CSS": "9af0ed98c558b271e0ea698d50ee23ab",
   "bring back script": "a344f5469355207b347e4145eecbd5e4",
   "bring back CSS": "7dc6f5e12d6b13d6cda03550c863052b",
-  "search words": "df280343897314905a56a38f2b7db555",
-  "search row": "919e32595e40d31e29ad68dabedd4ba5",
+  "search words": "99439d4979bb6d8a04fb82c69ef8760f",
+  "search row": "fd0c126b3f571bff5c766d0d93b1283b",
   "search ranking": "3c805646049dfbdc7903f95bb598dc59",
   "your year script": "30757164984f7784ef45d8ef0818ccbd",
   "your year CSS": "65441c51e2d4e62fbbb23a917a2b4104",
@@ -254,12 +269,12 @@
  },
  "sections": {
   "agenda": {
-   "digest": "ca58fea443078e62e72a85aa3ca61eb2",
+   "digest": "398c27d3ef289c3f50062ad65095b9b0",
    "figures": {
-    "count": 146,
+    "count": 151,
     "late": 28,
-    "today": 14,
-    "week": 29,
+    "today": 15,
+    "week": 30,
     "tasks": 119,
     "week_tasks": 26
    }
@@ -268,7 +283,7 @@
    "digest": "44ff9d8ba6b136d34f875fe7761d2e68"
   },
   "apps": {
-   "digest": "43f8883667263fa8feed2ee4034025e7",
+   "digest": "32b492cbca4c3af94e0caaea469ce5fe",
    "figures": {
     "apps": 11,
     "live": 10,
@@ -278,6 +293,7 @@
     "cb": 0,
     "waiting": 4,
     "late": 2,
+    "none": 0,
     "out": 1,
     "chase": 3,
     "expected": 2508,
@@ -381,17 +397,20 @@
    }
   },
   "clients": {
-   "digest": "4485ef0bc40ec64e0b70e265a0461f11",
+   "digest": "6134df426dc4d25571cc8039d1ee2482",
    "figures": {
     "count": 120,
     "avg_net": 2177.34
    }
   },
+  "contract": {
+   "digest": "f13cd3b99b10389a263fe7fe1607ced0"
+  },
   "convention": {
    "digest": "fcf5aaac8c8ec180b715aab29dd5aab4"
   },
   "costs": {
-   "digest": "b0761f3ff5e1ff87ed02439cabe0abaa"
+   "digest": "4c25ff21a284be835a825cbababf2dbf"
   },
   "cumulative_by_year": {
    "digest": "5f245d9600309e801257b5a124d0b5ad"
@@ -432,10 +451,10 @@
    "digest": "74866238595966b3bb131acd37f10ef7"
   },
   "followups": {
-   "digest": "f34fde975d9f4b012978fc03342749e7"
+   "digest": "71b3dd4bcb7bd6e39f11658ade61f183"
   },
   "forecast": {
-   "digest": "0dcf74c9afc4dfd783963c6e1d7e6ebe"
+   "digest": "0d33c010e1fa7910393f167bd9803ea9"
   },
   "goals": {
    "digest": "64c626d179a9acf88af6bbc2772e9e12"
@@ -452,8 +471,11 @@
   "insights": {
    "digest": "bd0785d111cb08c90508ce6689f986ab"
   },
+  "keep": {
+   "digest": "89da1a8a503a0be01464bc241eaf5853"
+  },
   "lapses": {
-   "digest": "4895f29eef20378f099727337311f861",
+   "digest": "bd0b158fab62cc8155538faaa2f29726",
    "figures": {
     "lost": 7,
     "residual_year": 1839.44,
@@ -477,10 +499,13 @@
    "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
   },
   "lists": {
-   "digest": "42ac4e9c4b929097899335bfdf37a47d"
+   "digest": "2bebd9c9af238ae3d4f7dc6a07c0a794"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
+  },
+  "mednum": {
+   "digest": "0f4913937569ab8e8fe9dbf2e53df5a2"
   },
   "monthly": {
    "digest": "00f0c8d2439711a875f5b525b25bb02e",
@@ -544,8 +569,11 @@
     "until": "2026-12-01"
    }
   },
+  "no_pay": {
+   "digest": "a52426707ae1ad29628e787a645757b1"
+  },
   "paycal": {
-   "digest": "6d060b0a3b5075a4e042a272230fc4c9",
+   "digest": "a3977769dc5b9c1b1bdd1a0fee3a7071",
    "figures": {
     "totals": {
      "paid": 2298.9,
@@ -565,7 +593,11 @@
       "key": "2026-12",
       "label": "Dec 2026",
       "expected": 3838.45,
-      "count": 5
+      "count": 5,
+      "starting": {
+       "n": 0,
+       "amount": 0
+      }
      }
     },
     "cadence": 7,
@@ -580,7 +612,7 @@
    "digest": "4531ba8bc2c691c473d71c0b50413672"
   },
   "plan": {
-   "digest": "d2ba38662c16a61b2137b7f75dd774dc",
+   "digest": "3e98fbd2b9999358a010c0f27303990d",
    "figures": {
     "book": {
      "monthly": 4317.2,
@@ -620,8 +652,11 @@
     "total": 55593.23
    }
   },
+  "premiums": {
+   "digest": "53efdcbdc17983ccfb8e42f3ec006d7f"
+  },
   "products": {
-   "digest": "0e11c9ae589029d6c8c13d28ebf993e9"
+   "digest": "9e6ece0622a364d81206e1ec49d709c7"
   },
   "projections": {
    "digest": "19ec9cd3d7381149c9bbb69edf82a5c6"
@@ -671,7 +706,7 @@
    }
   },
   "ready": {
-   "digest": "6a8c61e7d1da1f32dcec60be7603446a",
+   "digest": "5d6185f0f9227cb2dc16e0b786dbc600",
    "figures": {
     "carriers": 3,
     "certified": 2,
@@ -738,14 +773,14 @@
    ]
   },
   "retention": {
-   "digest": "31ea15dc7b0b62df4925ed731fcc4d75",
+   "digest": "b7137c658429abbb1f415536ab015bf9",
    "figures": {
     "policies": 325,
-    "active": 209,
+    "active": 224,
     "lapsed": 19,
-    "no_residual": 84,
+    "no_residual": 69,
     "persistency": 0.92,
-    "persistency_raw": 0.87,
+    "persistency_raw": 0.88,
     "clawback": -5669,
     "cb_policies": 18,
     "rewrites": 15,
@@ -757,8 +792,8 @@
      "persistency": null,
      "clawback": 0
     },
-    "at_risk_count": 13,
-    "at_risk_dollars": 4299
+    "at_risk_count": 23,
+    "at_risk_dollars": 4649
    }
   },
   "review": {
@@ -812,7 +847,7 @@
    "digest": "f80cb0fe406b80c0f741cadcf0663556"
   },
   "scorecard": {
-   "digest": "09d729bf2f41e4d0535d878d68cc2270",
+   "digest": "2b66600d444d0b38f286285ac7ea8973",
    "figures": {
     "totals": {
      "carriers": 6,
@@ -876,7 +911,7 @@
    }
   },
   "seasons": {
-   "digest": "47947d4a8ea97d66e6a17f2e85f0b39f",
+   "digest": "b7a1fda7510f75ffae78f980ac62f2f2",
    "figures": {
     "seasons": 6
    }
@@ -1060,10 +1095,10 @@
    }
   },
   "value": {
-   "digest": "8af371b3767f8b45afd7f0a78b094e1e",
+   "digest": "0165ab8147d71d161b3bfc6c658b77a1",
    "figures": {
     "residual_annual": 46997.64,
-    "inforce_policies": 209,
+    "inforce_policies": 224,
     "book_value_mid": 138229.09
    }
   },

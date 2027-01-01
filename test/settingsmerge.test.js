@@ -104,6 +104,6 @@ ok(kept > 3000 && clash > 60, `the random days had something in them: ${kept} en
     return [...s.matchAll(/^( *)function sanitize\w+\([\s\S]*?\n\1\}/gm)].map(m => m[0].replace(/\s*\/\/.*$/gm, '')).join('\n'); });
   mark.forEach((m, i) => ok(m.length > 100 || files[i] === 'seasons', files[i] + ': found what it keeps'));
   const now = crypto.createHash('sha256').update(mark.join('\n')).digest('hex').slice(0, 16);
-  eq([M.SETTINGS_V, now], [17, '18b49e31db3b7aa4'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
+  eq([M.SETTINGS_V, now], [19, 'b0d750743e0ea033'], 'what the sections keep changed: raise SETTINGS_V in settingsmerge.js and put the new mark here');
 }
 console.log(`settingsmerge: ${n} checks passed (${days} random days, ${kept} entries, ${clash} clashes)`);

@@ -2702,9 +2702,14 @@ tr.sel td{background:var(--primary-container);color:var(--on-primary-container)}
 .dz-icon{font-size:34px;color:var(--primary);line-height:1}
 .dz-main{font-size:15px;font-weight:600;margin-top:8px}
 .dz-sub{font-size:12.5px;color:var(--on-surface-var);margin-top:6px}
-.dz-link{color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline}
+.dz-link{position:relative;color:var(--primary);font-weight:600;cursor:pointer;text-decoration:underline}
+.dz-link input{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+.dz-link:focus-within{outline:2px solid var(--primary);outline-offset:3px;border-radius:4px}
+.dz-shot::before{content:"or ";display:inline-block;white-space:pre;color:var(--on-surface-var);font-weight:400;text-decoration:none}.dz-shot{margin-left:4px}
 .upload-results{list-style:none;margin:16px 0 0;padding:0}
-@media (hover:none) and (pointer:coarse){.dz-drop{display:none}.dz-link{display:inline-block;padding:10px 6px}}
+@media (hover:none) and (pointer:coarse){.dz-drop,.dz-shot::before{display:none}.dz-sub br{display:none}
+  .dz-link{display:block;min-height:48px;box-sizing:border-box;margin:12px 0 0;padding:13px 16px;border-radius:999px;background:var(--grad-ink);color:#fff;font-size:14.5px;line-height:20px;text-decoration:none}.dz-link::first-letter{text-transform:uppercase}
+  .dz-shot{margin:10px 0 14px;background:none;color:var(--on-surface);box-shadow:inset 0 0 0 1px var(--outline)}.dz-link:focus-within{border-radius:999px}}
 .ur{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:10px;margin-bottom:7px;font-size:13px;background:var(--surface-1)}
 .ur-name{font-weight:600;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:48%}
 .ur-msg{color:var(--on-surface-var);margin-left:auto;text-align:right}
@@ -2749,6 +2754,11 @@ body.dark .qbanner{background:#3a2f14;border-color:#6b5520;color:#f3dfa8}
 .sl-who,.sl-pay{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:13.5px;overflow-wrap:anywhere}
 .sl-pay{align-items:flex-end;flex:none;font-variant-numeric:tabular-nums}
 .sl small{font-size:12px;color:var(--on-surface-var)}
+.sl-chg{display:block;margin:-3px 0;padding:3px 0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;overflow-wrap:anywhere}
+.sl-rows li.sl-can{cursor:pointer}@media (hover:hover){.sl-rows li.sl-can:hover{background:var(--surface-1)}}
+.sl-rows li.sl-edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;padding:12px 0}.sl-edit .sl-acts{grid-column:1/-1;margin-top:0}
+.sl .sl-or{color:var(--neg);font-weight:600}
+.sl-all{margin-top:10px;min-height:44px}.sl-left li{margin-bottom:6px}.sl-fix{min-height:44px;margin:4px 0}
 .sl .sl-k{padding:1px 8px;border-radius:999px;background:var(--surface-2,var(--surface-1));color:var(--on-surface)}
 .sl .k-new{background:var(--primary-container);color:var(--on-primary-container)}
 .sl .k-back{background:var(--gold-container);color:var(--on-gold-container)}
@@ -3194,7 +3204,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .ep-p p{margin:6px 0 4px;font-size:14px;line-height:1.45}.ep-p small{display:block;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
 .ep-past{margin-top:6px}
 .ep-cost+p.hint.hint{margin:12px 0 0}
-#epCostCard h3{margin-bottom:12px}
+#mnCard h3{margin-bottom:12px}.mn{columns:3 300px;column-gap:28px}.mn section{break-inside:avoid;margin-bottom:16px}.mn h4{margin:0 0 4px;font-size:14px}.mn dl{margin:0}
+.mn dl>div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--outline-var);font-size:13.5px;line-height:1.4}.mn dt{min-width:0}.mn dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.mn small{display:block;font-size:12px;color:var(--on-surface-var)}
+#epCostCard h3{margin-bottom:12px}#epCostCard .ep-form>.dp-field:nth-child(3){grid-column:auto}
 .ep-ev input[type=checkbox]{flex:0 0 auto}
 .ep-cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .ep-cost>div{padding:12px 14px;border-radius:14px;background:var(--surface-2);min-width:0}
@@ -3996,6 +4008,20 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .duo-two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo-two b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere} .duo-two small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--on-surface-var)}
 .duo-two span+span{padding-left:12px;border-left:1px solid var(--outline-var)}
 .duo-why{margin:0;font-size:13px;color:var(--on-surface-var)} .duo-acts{display:flex;gap:8px;margin-top:auto} .duo-acts .btn{flex:1;justify-content:center}
+#zpCard{margin-top:16px}
+@media (min-width:641px){.zp-one{grid-template-columns:1fr} .zp-one .duo-row{flex-direction:row;align-items:center;justify-content:space-between;gap:20px} .zp-one .duo-acts{flex:none;margin:0} .zp-one .btn{min-width:170px}}
+.pr-on{font-weight:500;font-size:12.5px;color:var(--on-surface-var);margin-left:6px;white-space:nowrap} .pr-row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)} .pr-note{margin-bottom:20px} .pr-note div+div{margin-top:4px} .kt-row .pr-can{color:var(--pos);font-weight:600}
+.kt-list{list-style:none;margin:12px 0 0;padding:0}
+.kt-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:6px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--outline-var)}
+.kt-who b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .kt-who .ref-lb{font-size:15px;text-align:left;padding-left:0;padding-right:0} .kt-row small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--on-surface-var);overflow-wrap:anywhere}
+.chk-tag.k-ok{background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}
+.kt-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px} .kt-h{margin:22px 0 0;font-size:15px} .kt-note{margin:12px 0 0}
+.kt-more{margin-top:12px} .kt-more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--primary);padding:10px 0} .kt-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media (max-width:640px){.kt-row{grid-template-columns:minmax(0,1fr) auto} .pr-row{grid-template-columns:minmax(0,1fr)} .kt-row .btn,.kt-acts .btn{min-height:44px} .kt-is{grid-column:1/-1;grid-row:2} .kt-acts .btn{flex:1;justify-content:center}}
+.zp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;margin-top:12px}
+.zp-form :is(.sel,.numbox){width:100%;min-height:44px;box-sizing:border-box}
+@media (max-width:640px){.duo-acts .btn,.duo-foot .btn{min-height:44px}}
+.zp-on+.zp-form,.zp-on+.duo-foot{margin-top:14px}
 .duo-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .cli-aka{margin:-8px 0 12px;font-size:13.5px;line-height:1.6;color:var(--on-surface-var)}
 @media print{.duo-card,.cli-aka button{display:none}}
@@ -4115,8 +4141,8 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
     <div class="dropzone" id="dropzone">
       <div class="dz-icon">&#8613;</div>
       <div class="dz-main">Add commission statements</div>
-      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf,.zip,.csv,.tsv,.xlsx,.xls,text/csv,text/comma-separated-values,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple hidden></label><br>
-        PDFs are filed by themselves. A list from any company (CSV or Excel) is shown to you first<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
+      <div class="dz-sub"><span class="dz-drop">Drop them here, or </span><label class="dz-link">browse your files<input type="file" id="fileInput" accept="application/pdf,.pdf,.zip,.csv,.tsv,.xlsx,.xls,text/csv,text/comma-separated-values,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple></label><label class="dz-link dz-shot">photograph a paper one<input type="file" id="shotInput" accept="image/*" multiple></label><br>
+        PDFs from your agency are filed by themselves. Any other company&rsquo;s PDF, list (CSV, Excel) or photo is shown to you first<span id="dzShare" hidden>. One in a mail? Open it, tap Share, then Roost</span></div>
     </div>
     <div class="sl" id="slPanel" role="group" aria-labelledby="slTitle" hidden></div>
     <ul class="upload-results" id="uploadResults"></ul>
@@ -4837,7 +4863,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <div id="reviewGaps"></div>
         </div>
         <div class="card chart-card tablecard" id="reviewNoPayCard" style="margin-bottom:24px;display:none">
-          <h3>Weeks with no paycheck <span class="hint" style="font-weight:400;font-size:13px">&mdash; statement on file, nothing missing</span></h3>
+          <h3>Statements that paid nothing <span class="hint" style="font-weight:400;font-size:13px">&mdash; on file, so nothing is missing</span></h3>
           <div id="reviewNoPay"></div>
         </div>
         <div class="card chart-card tablecard" id="reviewListCard" style="margin-bottom:24px">
@@ -4980,9 +5006,11 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         </div>
         <div class="card chart-card tablecard" id="retRiskCard">
           <h3>&#9888;&#65038; In their first 90 days</h3>
-          <p class="hint">Medicare Advantage clients who leave now take back the whole commission. Worth a short call: did the card come, are their doctors and drugs covered?</p>
+          <p class="hint">When a Medicare Advantage or Part D client leaves in the plan&rsquo;s first three months, the whole commission goes back. Worth a short call: did the card come, are their doctors and drugs covered?</p>
           <table class="mcards rt-3" id="retRiskTable"></table>
         </div>
+        <div class="card chart-card" id="kpCard" hidden></div>
+        <div class="card chart-card" id="prCard" hidden></div>
         <div class="card chart-card" id="annCard">
           <div class="ann-head">
             <h3>&#8635; Coming up: policy anniversaries</h3>
@@ -5128,7 +5156,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         </div>
         <div class="card chart-card">
           <h3>Expected residual, next 12 months</h3>
-          <p class="hint">Current residual run-rate held flat (teal), plus the January step-up as this year's new Medicare Advantage members start paying (gold). Assumes the book holds &mdash; lapses would lower it.</p>
+          <p class="hint">Current residual run-rate held flat (teal), plus the step up in January, when new Medicare Advantage and Part D plans start to renew (gold). Assumes the book holds &mdash; lapses would lower it.</p>
           <div class="chart-wrap"><canvas id="valCashChart"></canvas></div>
         </div>
         <div class="card">
@@ -5716,8 +5744,10 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <p class="hint mon-lede" id="chkLede">What each carrier should have paid you, judged from each policy&rsquo;s own history on your statements, against what it paid: residual that stopped coming, payments under a policy&rsquo;s usual, and new policies whose residual hasn&rsquo;t started after the usual wait. Check them against the carrier&rsquo;s portal (or ask your upline) before you call the client.</p>
         <p class="mon-note" id="chkNote" role="note" hidden></p>
         <div class="kpis" id="chkKpis"></div>
+        <div class="card chart-card duo-card" id="zpAsk" hidden></div>
         <div id="chkCarriers"></div>
         <div class="card" id="bklCard"></div>
+        <div class="card chart-card duo-card" id="zpCard"></div>
         <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down. Each carrier&rsquo;s rates, and new business paid under them, are on <a href="#/rates" onclick="gotoView('rates');return false">Pay rates</a>; when each carrier usually pays, and what&rsquo;s still to come this month, on the <a href="#/paycal" onclick="gotoView('paycal');return false">Pay calendar</a>.</p>
       </section>
 
@@ -5775,6 +5805,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <p class="hint mon-lede" id="rtLede">Your commission schedule with each carrier, learned from your statements: what a new policy pays and what each renewal pays, by line of business and year. See when a carrier changed its rates, and which new business came in under what that carrier pays you on the rest.</p>
         <p class="mon-note" id="rtNote" role="note" hidden></p>
         <div class="kpis" id="rtKpis"></div>
+        <div class="card chart-card" id="ktCard"></div>
         <div class="card chart-card" id="tuCard" hidden></div>
         <div class="card chart-card" id="cmsCard" hidden></div>
         <div class="card chart-card" id="rtUnderCard">
@@ -6016,9 +6047,12 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <div class="ep-form">
             <label class="dp-field"><span id="epIncomeL">Income on their tax return</span><input id="epIncome" class="numbox" type="number" inputmode="numeric" min="0" step="1000" placeholder="e.g. 95000"></label>
             <label class="dp-field"><span>How they file</span><select id="epFiling" class="sel"><option value="single">Single</option><option value="joint">Married, together</option><option value="sep">Married, separately</option></select></label>
+            <label class="dp-field"><span>Months late, Part B</span><input id="epLateB" class="numbox" type="number" inputmode="numeric" min="0" max="600" placeholder="0"></label>
+            <label class="dp-field"><span>Months late, Part D</span><input id="epLateD" class="numbox" type="number" inputmode="numeric" min="0" max="600" placeholder="0"></label>
           </div>
           <div id="epCostOut" aria-live="polite"></div>
         </div>
+        <div class="card chart-card" id="mnCard"><h3 id="mnT">What clients ask about</h3><div class="mn" id="mnOut"></div></div>
         <p class="hint mon-foot">How it works: the periods and prices are Medicare&rsquo;s for 2027, and the states&rsquo; own Medigap rules as of fall 2026. A plan decides on its own facts, and some periods are given case by case (a disaster, a plan that misled them): 1-800-MEDICARE can tell. A talk about Medicare Advantage or Part D takes a <a href="#/soa" data-go="soa">Scope of Appointment</a> first.</p>
       </section>
 
@@ -6089,10 +6123,10 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         </div>
         <div class="card chart-card" id="pqLeadCard" hidden>
           <h3>From a message or a list</h3>
-          <p class="hint">Paste a mail, a text message or rows from a spreadsheet, or pick a file or a photo of a card. It&rsquo;s read right here and nothing is sent anywhere; you check each person before they&rsquo;re added.</p>
+          <p class="hint">Paste a mail, a text message or rows from a spreadsheet, or pick a file, a PDF or a photo. It&rsquo;s read right here and nothing is sent anywhere; you check each person before they&rsquo;re added.</p>
           <textarea id="ldText" class="numbox" rows="4" autocomplete="off" spellcheck="false" aria-label="The message or the list" placeholder="Name: Ann Example&#10;Phone: (303) 555-0142"></textarea>
           <div class="ld-acts"><button class="btn tonal" type="button" data-ld="file">Pick a file</button><button class="btn tonal" type="button" data-ld="photo">Photo of a card</button><button class="btn ghost" type="button" data-ld="cancel">Cancel</button></div>
-          <input type="file" id="ldFile" accept=".csv,.txt,.tsv,text/csv,text/plain,text/comma-separated-values,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden aria-hidden="true" tabindex="-1"><input type="file" id="ldPhoto" accept="image/*" hidden aria-hidden="true" tabindex="-1">
+          <input type="file" id="ldFile" accept=".pdf,application/pdf,.csv,.txt,.tsv,text/csv,text/plain,text/comma-separated-values,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden aria-hidden="true" tabindex="-1"><input type="file" id="ldPhoto" accept="image/*" hidden aria-hidden="true" tabindex="-1">
           <p class="dp-msg" id="ldMsg" role="status"></p>
           <div id="ldOut"></div>
           <div class="ld-end" id="ldEnd" hidden><label class="dp-field"><span>Where from</span><select id="ldSrc" class="sel"></select></label><label class="dp-field"><span>First call</span><input id="ldNext" class="numbox" type="date"></label><button class="btn" type="button" id="ldAdd" data-ld="add">Add</button></div>
@@ -6355,6 +6389,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <h3>Coming up &amp; to check</h3>
           <div class="cn-list" id="cliHistNext"></div>
         </div>
+        <div id="cliDetailUp"></div>
         <div id="cliDetailCross"></div>
         <div class="card" id="cliYwCard" hidden>
           <div class="hist-head"><h3>Your calls and notes</h3><div class="mon-acts"><button type="button" class="btn ghost" id="cliYwCopy" title="Copy them as plain lines, for the client's file">Copy</button></div></div>
@@ -6484,7 +6519,10 @@ function titleWords(s){ return String(s==null?'':s).trim().replace(/\s+/g,' ')
   .replace(/[A-Za-z0-9&']+/g,w=>{ const u=w.toUpperCase(); return _ACR[u]?u:(w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).replace(/^(O'|D'|Mc)([a-z])(?=[a-z]{2})/,(m,a,b)=>a+b.toUpperCase()); }); }
 function titleize(s){ return esc(titleWords(s)); }
 // A product as people write it. Beside its carrier's name it doesn't start with that name again.
-function prodWords(s,carrier){ let t=String(s||'').trim(); const c=String(carrier||''), w=[c,c.split(' ')[0]].find(w=>w.length>3&&t.toUpperCase().startsWith(w.toUpperCase()+' ')&&!/^ of /i.test(t.slice(w.length))&&t.length-w.length>4); if(w) t=t.slice(w.length+1).trim(); return /[a-z]{2}/.test(t)?t.replace(/\s+/g,' '):titleWords(t); }
+// A company's own list gives the line and the plan, "MED ADV HUMANA GOLD PLUS": the plan says it all. No plan on it: said so.
+function prodWords(s,carrier){ let t=String(s||'').trim(); const c=String(carrier||''), l=/^(?:MED ADV|MED SUPP|PDP|DENTAL|VISION|HOSPITAL|LIFE|ANNUITY) +(?=\S)/i.exec(t), h=c.split(' ')[0].toUpperCase();
+  if(/^PRODUCT NOT SAID$/i.test(t)) return 'Plan not named'; if(l){ const r=t.slice(l[0].length).toUpperCase(); if(r.length>6&&(h.length>3&&r.startsWith(h)||/^AARP\b/.test(r))) t=t.slice(l[0].length); }
+  const w=[c,c.split(' ')[0]].find(w=>w.length>3&&t.toUpperCase().startsWith(w.toUpperCase()+' ')&&!/^ of /i.test(t.slice(w.length))&&t.length-w.length>4); if(w) t=t.slice(w.length+1).trim(); return /[a-z]{2}/.test(t)?t.replace(/\s+/g,' '):titleWords(t); }
 // The charts' colors were picked for a white card; on the dark one half of them were too dim to see. chartTone gives the
 // same color, lighter, while the page is dark. themeColors() fills COLORS, PALETTE and METRICS with it before a redraw.
 const DARK_TONES={'#00696e':'#1f9ea6','#c0872f':'#d39a3c','#4b607c':'#7e99c0','#7a5195':'#a97cc8','#2f6b46':'#57a879','#b3261e':'#e2675c','#bc5090':'#d673ad','#00838f':'#3bb6d6','#a1887f':'#b39b91','#546e7a':'#839eac','#8a5a00':'#a67c2c','#5c6bc0':'#8593e8','#2e7d5b':'#4fa983','#5fb8ae':'#a9e4da','#4a6364':'#829c9d','#d64545':'#f08078'};
@@ -7227,7 +7265,8 @@ function ovTiles(years,series,today){
   const cur=years[years.length-1]||{year:Number(today.slice(0,4)),net:0,advances:0,residual:0,chargebacks:0}, prev=years[years.length-2];
   const doy=ds=>{ const [y,m,d]=ds.split('-').map(Number); return (Date.UTC(y,m-1,d)-Date.UTC(y,0,1))/864e5; };
   const latest=series.filter(s=>s.year===cur.year).map(s=>s.date).sort().pop(), over=String(cur.year)<today.slice(0,4);
-  const before=k=>prev&&latest?series.filter(s=>s.year===prev.year&&doy(s.date)<=doy(latest)+3).reduce((t,s)=>t+(s[k]||0),0):0;
+  const whole=prev&&series.some(s=>s.date<`${prev.year}-02-15`);   // a year you only have the end of compares with nothing
+  const before=k=>whole&&latest?series.filter(s=>s.year===prev.year&&doy(s.date)<=doy(latest)+3).reduce((t,s)=>t+(s[k]||0),0):0;
   return [['net',over?`${cur.year} net paid`:'YTD net paid',cur.last_statement?`actual paid through ${fmtDate(cur.last_statement)}`:'no statements yet'],['advances',`${cur.year} new business`,'advances and first commissions'],
     ['residual',`${cur.year} residual`,'renewals that keep paying'],['chargebacks',`${cur.year} chargebacks`,cur.bonus?`taken back; ${fmt0(cur.bonus)} in bonuses is kept apart`:'taken back by carriers']].map(([k,l,s])=>{
     const v=cur[k]||0, was=before(k), pct=Math.abs(was)>=1?(Math.abs(v)-Math.abs(was))/Math.abs(was)*100:null;
@@ -7236,7 +7275,7 @@ function ovTiles(years,series,today){
 function renderKpis(){
   $('#kpis').innerHTML=ovTiles(DATA.years||[],DATA.series||[],isoToday()).map(k=>{ const good=k.k==='chargebacks'?k.pct<=0:k.pct>=0;
     return `<div class="card kpi${k.k==='residual'?' gold':''}"><div class="label">${k.l}</div><div class="val">${fmt0(k.v)}</div>`
-      +(k.pct==null?'':`<div class="delta ${good?'pos':'neg'}">${k.pct>=0?'&#9650;':'&#9660;'} ${Math.abs(k.pct)}% vs ${k.year}${k.then?' by then':''}</div>`)+`<div class="sub">${k.s}</div></div>`; }).join('');
+      +(k.pct==null?'':`<div class="delta ${good?'pos':'neg'}">${k.pct>=0?'&#9650;':'&#9660;'} ${k.pct>=1000?`${Math.round(k.pct/100+1)} times`:`${Math.abs(k.pct)}% vs`} ${k.year}${k.then?' by then':''}</div>`)+`<div class="sub">${k.s}</div></div>`; }).join('');
 }
 // ================= OVERVIEW TILES end =================
 
@@ -7357,7 +7396,7 @@ function renderChargebacks(){
   const top=c.top||[];
   const lossChip=t=>t==='rewrite'?'<span class="chip" style="background:#d6ecd9;color:#1f6b3a">Rewrite</span>':'<span class="chip">Chargeback</span>';
   $('#cbTop').innerHTML=top.length?'<table class="mcards">'+thead(['Date','Carrier','Client','Product','Amount','Type'])+'<tbody>'
-    +top.slice(0,15).map(r=>`<tr><td data-label="Date">${fmtDate(r.date)}</td><td class="mc-wide mc-r" style="text-align:left" data-label="Carrier">${esc(r.carrier)}</td><td class="mc-title mc-1" style="text-align:left">${titleize(r.client||'')||'&mdash;'}</td><td class="mc-wide" style="text-align:left" data-label="Product">${titleize(r.product||'')||'&mdash;'}</td><td class="neg mc-r mc-2" data-label="Amount">${fmt(r.amount)}</td><td class="mc-r" data-label="Type">${lossChip(r.loss_type)}</td></tr>`).join('')
+    +top.slice(0,15).map(r=>`<tr><td data-label="Date">${fmtDate(r.date)}</td><td class="mc-wide mc-r" style="text-align:left" data-label="Carrier">${esc(r.carrier)}</td><td class="mc-title mc-1" style="text-align:left">${titleize(r.client||'')||'&mdash;'}</td><td class="mc-wide" style="text-align:left" data-label="Product">${esc(prodWords(r.product,r.carrier))||'&mdash;'}</td><td class="neg mc-r mc-2" data-label="Amount">${fmt(r.amount)}</td><td class="mc-r" data-label="Type">${lossChip(r.loss_type)}</td></tr>`).join('')
     +'</tbody></table>':'<p class="hint">No chargebacks recorded yet.</p>';
   renderRewrites();
   const buckets=bucketSeries(GRAIN);
@@ -7383,7 +7422,7 @@ function renderRewrites(){
       <td data-label="Replaced">${originChip(e.origin)}</td>
       <td class="mc-title mc-1" style="text-align:left">${titleize(e.client||'')||'&mdash;'}</td>
       <td class="mc-wide mc-r" style="text-align:left" data-label="Line">${esc(e.family)}</td>
-      <td class="mc-full mc-last" style="text-align:left" data-label="From &rarr; to">${esc(titleWords(e.from_product||''))} <span class="hint">&rarr;</span> ${esc(titleWords(e.to_product||''))}</td>
+      <td class="mc-full mc-last" style="text-align:left" data-label="From &rarr; to">${esc(prodWords(e.from_product,e.from_carrier))} <span class="hint">&rarr;</span> ${esc(prodWords(e.to_product,e.to_carrier))}</td>
       <td class="mc-full mc-last" style="text-align:left" data-label="Carrier">${e.carrier_changed?`${esc(e.from_carrier)} <span class="hint">&rarr;</span> ${esc(e.to_carrier)}`:esc(e.to_carrier)}</td>
       <td class="mc-r mc-2" data-label="Offset">${e.clawed?`<span class="neg">${fmt(e.clawed)}</span> <span class="hint">&rarr;</span> `:''}${fmt0(e.new_advance)}</td>
     </tr>`).join('')+'</tbody></table>':'';
@@ -7540,10 +7579,10 @@ function renderReview(){
   const dismHtml=dism.length?`<p class="hint" style="margin-top:16px">Marked as not missing: ${dism.map(k=>{const p=String(k).split('|');return `<span class="chip" style="cursor:pointer" title="Restore this gap" onclick="restoreGap('${p[0]}','${p[1]}')">${fmtDate(p[0])} &rarr; ${fmtDate(p[1])} &times;</span>`;}).join(' ')}</p>`:'';
   const np=rv.no_pay||[];
   const reasonLabel=r=>r==='chargebacks'?'negative after chargebacks':r==='below_minimum'?'under the weekly payout minimum':'approved, not yet paid';
-  const npHtml=np.length?`<details class="nopay"><summary><b>${np.length}</b> week${np.length===1?'':'s'} issued a statement but paid nothing</summary>
+  const npHtml=np.length?`<details class="nopay"><summary><b>${np.length}</b> statement${np.length===1?'':'s'} paid nothing</summary>
     <div class="nopay-list" tabindex="0" role="region" aria-label="Statements with no payments">`+np.map(s=>`<div class="nopay-row" title="File: ${esc(s.file)}${s.holder?` · ${titleize(s.holder)}`:''}">
       <span class="npdate">${fmtDate(s.date)||'Undated'}</span><span class="neg" style="min-width:64px">${fmt0(s.net)}</span>
-      <span class="chip">${reasonLabel(s.reason)}</span><span class="npfile">${esc(s.file)}</span>
+      <span class="chip">${reasonLabel(s.reason)}</span><span class="npfile">${esc(s.sheet?`${s.sheet}’s own statement`:s.file)}</span>
     </div>`).join('')+'</div></details>':'';
   $('#reviewGaps').innerHTML=gapsHtml+dismHtml;
   $('#reviewNoPay').innerHTML=npHtml;
@@ -7552,7 +7591,7 @@ function renderReview(){
   const list=rv.statements||[];
   $('#reviewList').innerHTML=list.length?'<div class="revlist">'+list.map((s,n)=>{const hi=s.issues.some(i=>i.sev==='high');
     return `<div class="revrow"><div class="revrow-ic ${hi?'bad':''}">${hi?'&#9888;&#65038;':'&#8505;'}</div><div style="flex:1">
-      <div class="revrow-t">${fmtDate(s.date)||'Undated statement'} &mdash; paid ${fmt0(s.net)}</div>
+      <div class="revrow-t">${fmtDate(s.date)||'Undated statement'}${s.sheet?`, ${esc(s.sheet)}`:''} &mdash; paid ${fmt0(s.net)}</div>
       <div class="revrow-s">File: ${esc(s.file)}${s.holder?` &middot; ${titleize(s.holder)}`:''}</div>
       <ul class="revissues">${s.issues.map(i=>`<li>${sev(i.sev)} <span>${i.msg}</span></li>`).join('')}</ul><div class="sa-flag"><button class="btn ghost" type="button" data-sa="flag" data-i="${n}">Take this statement out</button></div>
     </div></div>`;}).join('')+'</div>'
@@ -7723,6 +7762,10 @@ const GP_YES=[[20,'1 in 20'],[10,'1 in 10'],[5,'1 in 5']], GP_KINDS={owed:['Owed
 let gpYes=(()=>{ try{ return +localStorage.getItem('growYes')||10; }catch(e){ return 10; } })();
 // the clients still to work: lost, and not saved, gone or moved with you
 const gpLost=D=>((D.lapses&&D.lapses.lapses)||[]).filter(l=>/^(open|call|tried)$/.test(l.status)&&l.recent!==false&&l.residual_year>0);
+// What was paid under the usual rate, without the lines your own contract judges: a sum is asked for in one place only.
+function gpUnder(D){ const R=D&&D.rates, K=D&&D.contract; if(!R||!K||!K.rows.length||!R.under) return R; const n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''), had=new Set(K.items.map(i=>i.policy+'|'+i.kind));
+  const under=R.under.filter(u=>!had.has(u.policy+'|'+u.kind)&&!K.rows.some(r=>!r.w&&n(r.c)===n(u.carrier)&&r.line===u.family&&r.paid[u.kind==='new'?'n':'r']!=null));
+  return under.length===R.under.length?R:{...R,under,total:{...R.total,under_count:under.length,under_gap:Math.round(under.reduce((t,u)=>t+(u.gap>0?u.gap:0),0)*100)/100}}; }
 // D = the page's numbers, yes = one client in how many says yes, match(rules) = how many clients fit a call list
 function gpPlays(D,yes,match){
   const out=[], r0=n=>Math.round(n), many=(n,a,b)=>`${r0(n).toLocaleString('en-US')} ${r0(n)===1?a:b}`, $$=n=>'$'+r0(n).toLocaleString('en-US');
@@ -7732,7 +7775,8 @@ function gpPlays(D,yes,match){
   const add=o=>{ if(o.worth==null||r0(o.worth)>=1) out.push(o); };
   // ---- owed ----
   const cc=(D.carrier_check||{}).total; if(cc&&cc.count&&cc.gap>0) add({id:'check',kind:'owed',worth:cc.gap,title:`${many(cc.count,'payment','payments')} a carrier missed or cut short`,why:`${$$(cc.expected)} was due on them and ${$$(cc.paid)} came.`,view:'check',go:'Carrier check'});
-  const un=((D.rates&&D.rates.under)||[]).filter(u=>u.kind==='new'&&u.gap>0), ug=un.reduce((t,u)=>t+u.gap,0); if(un.length) add({id:'rates',kind:'owed',worth:ug,title:`${many(un.length,'new policy','new policies')} paid under the usual rate`,why:'Against what the same carrier pays you on the others like it.',view:'rates',go:'Carrier rates'});
+  const kt=(D.contract||{}).total; if(kt&&kt.gap>0) add({id:'contract',kind:'owed',worth:kt.gap,title:`${many(kt.short,'policy','policies')} paid under your contract`,why:'Against the rates you typed from your own contracts, in two years.',view:'rates',go:'Your contracts'});
+  const un=((gpUnder(D)||{}).under||[]).filter(u=>u.kind==='new'&&u.gap>0), ug=un.reduce((t,u)=>t+u.gap,0); if(un.length) add({id:'rates',kind:'owed',worth:ug,title:`${many(un.length,'new policy','new policies')} paid under the usual rate`,why:'Against what the same carrier pays you on the others like it.',view:'rates',go:'Carrier rates'});
   const ap=(D.apps&&D.apps.totals)||{}; if(ap.late&&ap.late_amt>0) add({id:'apps',kind:'owed',worth:ap.late_amt,title:`${many(ap.late,'application','applications')} not paid yet`,why:'Past the day that carrier usually pays by.',view:'apps',go:'Applications'});
   // ---- to keep ----
   const lost=gpLost(D), lw=lost.filter(l=>l.rule).length, lr=lost.reduce((t,l)=>t+l.residual_year,0), lt=(D.lapses&&D.lapses.totals)||{}, told=(lt.saved||0)+(lt.gone||0), share=told>=5?lt.saved/told:1/yes;
@@ -7887,7 +7931,7 @@ async function saveCarrierMap(map){
 // The same block in Roost and HiStak (test/aside.test.js).
 let _saBusy=false, _saOpen=null;
 function saRow(s,i,out){ const who=s.holder&&new Set((DATA.review.all||[]).map(x=>x.holder)).size>1?titleize(s.holder)+' · ':'';   // two books: whose it is
-  return `<div class="sa-row"><span class="sa-main"><b>${fmtDate(s.date)||'No date'}</b><span class="sa-file" title="${esc(s.file)}">${who}${esc(s.file)}</span></span><span class="sa-net${s.net<0?' neg':''}">${fmt(s.net)}</span>`
+  return `<div class="sa-row"><span class="sa-main"><b>${fmtDate(s.date)||'No date'}</b><span class="sa-file" title="${esc(s.file)}">${who}${[s.sheet,s.file].filter(Boolean).map(esc).join(' · ')}</span></span><span class="sa-net${s.net<0?' neg':''}">${fmt(s.net)}</span>`
     +`<button class="btn ghost" type="button" data-sa="${out?'back':'out'}" data-i="${i}" aria-label="${out?'Put back':'Take out'} the statement of ${fmtDate(s.date)||'no date'}">${out?'Put back':'Take out'}</button></div>`; }
 function renderStatements(){
   const box=$('#saList'), rv=DATA&&DATA.review; if(!box||!rv) return;
@@ -7963,6 +8007,163 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{ if(e.target.id==='duoFind'&&DUO){ DUO.q=e.target.value; duoRows(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&DUO){ e.stopPropagation(); duoClose(); } },true);
 // ================= ONE PERSON end =================
+// ================= PAYS NOTHING =================
+// A line a carrier stopped paying on (nopay.js): Carrier check asks when every policy of it stopped at one time, and keeps what
+// was said. Its clients stay in the book, marked as paying nothing. The same block in Roost and HiStak (test/nopay.test.js).
+let _zpBusy=false, _zpForm=false;
+function zpData(){ return (DATA&&DATA.no_pay)||{ask:[],on:[],lines:{}}; }
+const zpLine=f=>({ma:'Medicare Advantage',pdp:'Part D'})[f]||zpData().lines[f]||f;
+const zpMon=ym=>`${MONTHS[+ym.slice(5,7)-1]} ${ym.slice(0,4)}`;
+// Home: the first line to ask about.
+function zpHome(N){ const a=(N&&N.ask||[])[0]; if(!a) return null;
+  return {t:`${a.carrier} ${zpLine(a.f)}: all ${a.n} stopped`,d:`Nothing since ${fmtDate(a.last)}. If the carrier ended commissions, say so once and your clients stay in your book.`}; }
+function zpDraw(){
+  const top=document.getElementById('zpAsk'), box=document.getElementById('zpCard'); if(!top||!box) return; const N=zpData(), cars=[...new Set(((DATA.clients&&DATA.clients.list)||[]).flatMap(c=>c.carriers||[]))].sort();
+  top.hidden=!N.ask.length;
+  top.innerHTML=N.ask.length?`<h3>${N.ask.length===1?'Did this carrier stop paying?':'Did these carriers stop paying?'}</h3><p class="hint">Every policy of the line stopped at one time while your other statements went on. Carriers have ended commissions on whole lines: the clients keep their plan, you are no longer paid for it.</p>
+    <ul class="duo-list${N.ask.length===1?' zp-one':''}">${N.ask.map((a,i)=>`<li class="duo-row"><div><b>${esc(a.carrier)} ${esc(zpLine(a.f))}</b><p class="duo-why">All ${chkPlural(a.n,'policy','policies')} (${chkPlural(a.clients,'client','clients')}) were last paid by ${fmtDate(a.last)}.</p></div><div class="duo-acts"><button type="button" class="btn tonal" data-zp="end" data-i="${i}">Pays nothing now</button><button type="button" class="btn ghost" data-zp="no" data-i="${i}">It should pay</button></div></li>`).join('')}</ul>`:'';
+  const t=new Date(), ym=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;
+  box.innerHTML=`<h3>Lines that pay nothing</h3><p class="hint">${N.on.length?'These clients stay in your book and on your lists. Nothing is expected, chased or counted as lost for them.':'When a carrier ends commissions on a line, say so here. Its clients stay in your book, and nobody is chased or counted as lost.'}</p>
+    ${N.on.length?`<ul class="duo-list zp-on${N.on.length===1?' zp-one':''}">${N.on.map((a,i)=>`<li class="duo-row"><div><b>${esc(a.carrier)} ${esc(zpLine(a.f))}</b><p class="duo-why">Nothing from ${zpMon(a.from)} on. ${a.n?`${chkPlural(a.n,'policy','policies')} of yours ${a.n===1?'is':'are'} on it.`:'No policy of yours has stopped on it yet.'}</p></div><div class="duo-acts"><button type="button" class="btn ghost" data-zp="off" data-i="${i}">It pays again</button></div></li>`).join('')}</ul>`:''}
+    ${_zpForm?`<form class="zp-form" id="zpForm"><label class="dp-field"><span>Carrier</span><select id="zpCar" class="sel">${cars.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label class="dp-field"><span>Line</span><select id="zpLine" class="sel">${Object.keys(N.lines).filter(f=>f!=='ann').map(f=>`<option value="${f}"${f==='pdp'?' selected':''}>${esc(zpLine(f))}</option>`).join('')}</select></label><label class="dp-field"><span>First month without pay</span><input id="zpFrom" class="numbox" type="month" value="${ym}"></label><div class="duo-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-zp="close">Cancel</button></div></form>`
+      :cars.length?`<div class="duo-foot"><button type="button" class="btn tonal" data-zp="form">Add a line</button></div>`:''}`;
+}
+async function zpSend(o,say,undo){
+  if(_zpBusy) return; _zpBusy=true;
+  try{ const r=await fetch('/api/no-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
+    _zpForm=false; await loadData(true); fuToast(say,undo||null);
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
+  finally{ _zpBusy=false; } }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-zp]'); if(!b) return; const a=b.dataset.zp, N=zpData(), x=(a==='off'?N.on:N.ask)[+b.dataset.i];
+  if(a==='form'||a==='close'){ _zpForm=a==='form'; zpDraw(); const s=document.getElementById('zpCar'); if(s) s.focus(); return; } if(!x) return;
+  const on={carrier:x.carrier,f:x.f}, name=`${x.carrier} ${zpLine(x.f)}`, back=()=>zpSend({...on,do:'ask'},'Undone.');
+  if(a==='end') zpSend({...on,do:'end',from:x.from},`${name} pays nothing from ${zpMon(x.from)}. Your clients stay.`,back);
+  else if(a==='no') zpSend({...on,do:'no'},`${name}: it won’t ask again. Raise it with the carrier.`,back);
+  else if(a==='off') zpSend({...on,do:'ask'},`${name} counts as paying again.`,()=>zpSend({...on,do:'end',from:x.from},'Undone.')); });
+document.addEventListener('submit',e=>{ if(e.target.id!=='zpForm') return; e.preventDefault(); const o={carrier:$('#zpCar').value,f:$('#zpLine').value,from:$('#zpFrom').value};
+  if(!/^20\d\d-\d\d$/.test(o.from)){ fuToast('From which month on?',null); return; }
+  zpSend({...o,do:'end'},`${o.carrier} ${zpLine(o.f)} pays nothing from ${zpMon(o.from)}.`,()=>zpSend({carrier:o.carrier,f:o.f,do:'ask'},'Undone.')); });
+// ================= PAYS NOTHING end =================
+// ================= YOUR CONTRACTS =================
+// What your own contracts say you are paid (contract.js), and every payment of two years against it. Pay rates learns what a
+// carrier pays from your statements, so one that paid under the contract from the first day looks right there. The same block in
+// Roost and HiStak (test/contract.test.js).
+let _ktBusy=false, _ktForm=null, _ktAll=false; const KT_MAX=8;
+function ktData(){ return (DATA&&DATA.contract)||{rows:[],items:[],lines:{},total:{rows:0,checked:0,short:0,gap:0,over:0,over_amount:0}}; }
+const ktLine=f=>({ma:'Medicare Advantage',pdp:'Part D'})[f]||ktData().lines[f]||f, ktFlat=f=>f==='ma'||f==='pdp', ktPct=v=>(Math.round(v*100)/100)+'%', ktUsd=v=>Math.abs(v%1)<0.005?fmt0(v):fmt(v);
+const ktSay=(k,v)=>k==='p'?ktPct(v):ktUsd(v);
+// A rate in words: what the contract says of new policies and renewals.
+function ktWords(r){ if(r.k==='m') return 'The most CMS allows';
+  const l=[]; if(r.n!=null) l.push(`${ktSay(r.k,r.n)} new`); if(r.r!=null) l.push(`${ktSay(r.k,r.r)}${r.k==='d'?' a year':''} renewals${r.y?` to year ${r.y}${r.t!=null?`, then ${ktSay(r.k,r.t)}`:''}`:''}`); return l.join(', '); }
+function ktOnly(r){ return [r.w?`only ${esc(r.w)}`:'',r.s?`${ktFlat(r.f)?'paid':'sold'} from ${MONTHS[+r.s.slice(5)-1]} ${r.s.slice(0,4)}`:''].filter(Boolean).join(', '); }
+function ktVerdict(r){
+  if(r.short) return `<span class="chk-tag k-rate">${chkPlural(r.short,'policy','policies')} under, ${fmt(r.gap)}</span>`;
+  if(!r.checked) return `<span class="chk-tag">${r.blind?'Can’t be checked':'Nothing to check yet'}</span><small>${r.blind?'Your statements show no percent or premium on these.':'No payment on it in two years.'}</small>`;
+  return `<span class="chk-tag k-ok">As your contract says</span><small>${chkPlural(r.checked,'payment','payments')}${r.blind?`; ${r.blind} more show no premium`:''}</small>`; }
+// Home: paid under the contract, and only that.
+function ktHome(K){ const T=K&&K.total; if(!T||!(T.gap>=5)) return null; const who=[...new Set(K.items.map(i=>i.carrier))];
+  return {t:`${fmt0(T.gap)} under your contract`,d:`${chkPlural(T.short,'policy','policies')} at ${who.length===1?who[0]:`${who.length} carriers`} ${T.short===1?'was':'were'} paid less than your contract says in two years.`}; }
+function ktWhy(i){ const pay=i.kind==='new'?'New policy':`${chkPlural(i.n,'renewal','renewals')}`, y=i.kind==='renewal'&&i.basis!=='p'?' a year':'';
+  return `${pay} at ${ktSay(i.basis,i.got)}${y}, ${ktSay(i.basis,i.want)}${y} in your contract${i.n>1?`. ${fmtDate(i.from)} to ${fmtDate(i.to)}`:`, paid ${fmtDate(i.to)}`}.`; }
+function ktSuggest(){ const K=ktData(), have=new Set(K.rows.map(r=>r.c.toLowerCase().replace(/[^a-z0-9]/g,'')+'|'+r.f)), by=Object.fromEntries(Object.entries(K.lines).map(([k,l])=>[l,k]));
+  return ((DATA.rates&&DATA.rates.lines)||[]).map(l=>({c:l.carrier,f:by[l.family],l})).filter(x=>x.f&&!have.has(x.c.toLowerCase().replace(/[^a-z0-9]/g,'')+'|'+x.f)).slice(0,12); }
+function ktDraw(){
+  const el=document.getElementById('ktCard'); if(!el) return; const K=ktData(), S=ktSuggest(), I=_ktAll?K.items:K.items.slice(0,KT_MAX), T=K.total;
+  el.innerHTML=`<div class="ann-head"><h3>Your contracts</h3>${T.short?`<button type="button" class="btn ghost" data-kt="csv" title="Download this list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button>`:''}</div>
+    <p class="hint">${K.rows.length?`Every payment since ${fmtDate(ktSince(K))} against the rates you typed.${T.over?` ${chkPlural(T.over,'payment','payments')} came in over them: a carrier can take that back.`:''}`:'Type the rates from your commission schedules once, and every payment is held against them. A wrong contract level shows nowhere else.'}</p>
+    ${K.rows.length?`<ul class="kt-list">${K.rows.map((r,i)=>`<li class="kt-row"><div class="kt-who"><b>${esc(r.c)} ${esc(ktLine(r.f))}</b><small>${esc(ktWords(r))}${ktOnly(r)?` &middot; ${ktOnly(r)}`:''}</small></div><div class="kt-is">${ktVerdict(r)}</div><button type="button" class="btn ghost" data-kt="edit" data-i="${i}" aria-label="Edit: ${esc(r.c)} ${esc(ktLine(r.f))}">Edit</button></li>`).join('')}</ul>`:''}
+    ${_ktForm?ktFormHtml(_ktForm):`<div class="kt-add">${S.length?`<span class="hint">Add</span>${S.map((x,i)=>`<button type="button" class="ls-chip" data-kt="from" data-i="${i}">${esc(x.c)} ${esc(ktLine(x.f))}</button>`).join('')}`:''}<button type="button" class="${S.length?'ls-chip':'btn tonal'}" data-kt="new">${S.length?'Another':'Add a rate'}</button></div>`}
+    ${I.length?`<h4 class="kt-h">Paid under your contract</h4><ul class="kt-list">${I.map((i,n)=>`<li class="kt-row"><div class="kt-who"><b><button type="button" class="ref-lb" data-kt="client" data-i="${n}">${titleize(i.client)||esc(i.policy)}</button></b><small>${esc(i.policy)} &middot; ${esc(i.carrier)} ${esc(prodWords(i.product,i.carrier)||i.family)}</small></div><div class="kt-is"><b class="neg">${fmt(i.gap)}</b><small>${esc(ktWhy(i))}</small></div><button type="button" class="btn ghost" data-kt="raise" data-i="${n}" aria-label="Raise it: ${titleize(i.client)||esc(i.policy)}">Raise it</button></li>`).join('')}</ul>${I.length<K.items.length?`<div class="duo-foot"><button type="button" class="btn ghost" data-kt="all">Show all ${K.items.length}</button></div>`:''}`:''}
+    ${K.rows.length&&(K.shared||K.unsure)?`<p class="hint kt-note">Left out: ${[K.shared?`${chkPlural(K.shared,'payment','payments')} on policies shared with another agent`:'',K.unsure?`${chkPlural(K.unsure,'payment','payments')} on policies sold before your first statement`:''].filter(Boolean).join(', ')}.</p>`:''}`;
+}
+const ktSince=K=>K.as_of?new Date(Date.parse(K.as_of+'T00:00:00Z')-K.days*864e5).toISOString().slice(0,10):'';
+// The form. x: an entry being changed (x.key), or what the statements show so far, to be put right.
+function ktFormHtml(x){ const flat=ktFlat(x.f), L=ktData().lines, more=x.w||x.y||x.s, num=(id,l,v,ph)=>`<label class="dp-field"><span>${l}</span><input id="${id}" class="numbox" type="number" inputmode="decimal" min="0" step="0.01" value="${v==null?'':v}" placeholder="${ph||''}"></label>`, k=x.k||(flat?'m':'p');
+  return `<form class="kt-form" id="ktForm"><div class="zp-form"><label class="dp-field"><span>Carrier</span><input id="ktC" class="numbox" maxlength="60" autocomplete="off" list="ktCars" value="${esc(x.c||'')}"></label><datalist id="ktCars">${[...new Set(((DATA.rates&&DATA.rates.lines)||[]).map(l=>l.carrier))].map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist>
+    <label class="dp-field"><span>Line</span><select id="ktF" class="sel">${Object.keys(L).map(f=>`<option value="${f}"${f===x.f?' selected':''}>${esc(ktLine(f))}</option>`).join('')}</select></label>
+    <label class="dp-field"><span>Your contract pays</span><select id="ktK" class="sel">${(flat?[['m','The most CMS allows'],['d','Another amount']]:[['p','% of the premium'],['d','Dollars']]).map(([v,l])=>`<option value="${v}"${v===k?' selected':''}>${l}</option>`).join('')}</select></label>
+    ${k==='m'?'':num('ktN',k==='p'?'New policy, %':'New policy, $',x.n)+num('ktR',k==='p'?'Renewals, %':'Renewals, $ a year',x.r)}</div>
+    ${k==='m'?'':`<details class="kt-more"${more?' open':''}><summary>Only some plans, or another rate later</summary><div class="zp-form"><label class="dp-field"><span>Only plans with the words</span><input id="ktW" class="numbox" maxlength="40" autocomplete="off" value="${esc(x.w||'')}" placeholder="Plan N"></label><label class="dp-field"><span>${flat?'Paid from':'Only policies sold from'}</span><input id="ktS" class="numbox" type="month" value="${esc(x.s||'')}"></label>
+      ${flat?'':`<label class="dp-field"><span>Renewals until policy year</span><input id="ktY" class="numbox" type="number" inputmode="numeric" min="2" max="30" value="${x.y||''}" placeholder="6"></label>${num('ktT',k==='p'?'After that, %':'After that, $ a year',x.t)}`}</div></details>`}
+    <div class="kt-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-kt="close">Cancel</button>${x.key?'<button class="btn ghost" type="button" data-kt="remove">Remove</button>':''}</div></form>`; }
+const ktVal=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
+function ktRead(){ const x={..._ktForm,c:ktVal('ktC'),f:ktVal('ktF'),k:ktVal('ktK')}; for(const [k,id] of [['n','ktN'],['r','ktR'],['w','ktW'],['s','ktS'],['y','ktY'],['t','ktT']]) if(document.getElementById(id)) x[k]=ktVal(id)===''?null:ktVal(id); return x; }
+function ktOpen(x){ _ktForm=x; ktDraw(); const f=document.getElementById('ktForm'); if(!f) return; f.scrollIntoView({block:'nearest'}); const i=document.getElementById(x.c?(ktVal('ktK')==='m'?'ktK':'ktN'):'ktC'); if(i) i.focus({preventScroll:true}); }
+async function ktSend(o,say,undo){
+  if(_ktBusy) return; _ktBusy=true;
+  try{ const r=await fetch('/api/contract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
+    _ktForm=null; await loadData(true); fuToast(say,undo||null);
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
+  finally{ _ktBusy=false; } }
+const ktKey=x=>{ const n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); return [n(x.c),x.f,x.k==='m'?'':n(x.w),x.k==='m'?'':x.s||''].join('|'); };   // as contract.js makes it
+const ktBody=r=>({c:r.c,f:r.f,k:r.k,n:r.n,r:r.r,w:r.w,s:r.s,y:r.y,t:r.t});
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-kt]'); if(!b) return; const a=b.dataset.kt, K=ktData(), i=+b.dataset.i;
+  if(a==='new') ktOpen({f:'ms'});
+  else if(a==='from'){ const s=ktSuggest()[i]; if(!s) return; const l=s.l, k=ktFlat(s.f)?'m':(l.new||l.renewal).basis==='usd'?'d':'p', v=(p,y)=>p&&(p.basis==='usd')===(k==='d')?(y&&k==='d'?p.annual:p.rate):null; ktOpen({c:s.c,f:s.f,k,n:v(l.new),r:v(l.renewal,true)}); }
+  else if(a==='edit'){ if(K.rows[i]) ktOpen({...K.rows[i]}); }
+  else if(a==='close'){ _ktForm=null; ktDraw(); }
+  else if(a==='remove'){ const r=K.rows.find(x=>x.key===_ktForm.key); if(r) ktSend({do:'remove',was:r.key},`${r.c} ${ktLine(r.f)}: removed.`,()=>ktSend({do:'set',...ktBody(r)},'Undone.')); }
+  else if(a==='all'){ _ktAll=true; ktDraw(); }
+  else if(a==='client'){ const x=K.items[i]; if(x) APP_TAG==='histak'?openClient(x.client,'rates',x.policy):openClient(x.client,x.policy,'rates'); }
+  else if(a==='raise'){ const x=K.items[i]; if(x){ gotoView('disputes'); dpOpenForm(null,{carrier:x.carrier,policy:x.policy,kind:'short',amount:x.gap,note:ktWhy(x)}); } }
+  else if(a==='csv') saveTextFile(`${APP_TAG}-under-contract-${K.as_of||isoToday()}.csv`,toCsv(['Carrier','Client','Policy','Product','Line of business','Paid on','Payments','From','To','Your contract','Paid at','Short'],K.items.map(x=>[x.carrier,x.client||'',x.policy,x.product||'',x.family,x.kind==='new'?'New policy':'Renewals',x.n,x.from,x.to,ktSay(x.basis,x.want),ktSay(x.basis,x.got),x.gap])),'text/csv'); });
+document.addEventListener('change',e=>{ if(e.target.id==='ktF'){ const x=ktRead(); ktOpen({...x,k:null,n:null,r:null}); } else if(e.target.id==='ktK') ktOpen({...ktRead(),n:null,r:null,t:null}); });
+document.addEventListener('submit',e=>{ if(e.target.id!=='ktForm') return; e.preventDefault(); const x=ktRead(), old=x.key&&ktData().rows.find(r=>r.key===x.key);
+  ktSend({do:'set',was:x.key,...ktBody(x)},`${x.c} ${ktLine(x.f)}: saved.`,()=>ktSend(old?{do:'set',was:ktKey(x),...ktBody(old)}:{do:'remove',was:ktKey(x)},'Undone.')); });
+// ================= YOUR CONTRACTS end =================
+// ================= PREMIUMS THAT WENT UP =================
+// A rate increase is why most Medicare Supplement clients shop around. premiums.js reads it from the statements; this is the card on
+// Retention, the line on a client's page and the card on Home. The same block in Roost and HiStak (test/premiums.test.js).
+let _prAll=false; const PR_MAX=6;
+function prData(){ return (DATA&&DATA.premiums)||{items:[],lines:[],total:{seen:0,up:0,fresh:0}}; }
+const prPct=v=>(Math.round(v*10)/10)+'%';
+function prWhat(i){ return i.basis==='premium'?`${fmt(i.from)} to ${fmt(i.to)}`:`Your pay on it rose ${prPct(i.pct)}, as it does with the premium`; }
+// Their Med Supp window (Keep in touch knows the state rules): the days they can change it with no health questions.
+function prSwitch(i){ const w=i.family==='Med Supp'&&i.client&&((DATA.touch||{}).windows||[]).find(x=>x.client===i.client); return w?`${w.open?`Until ${fmtDate(w.closes)}`:`From ${fmtDate(w.opens)}`} they can change it with no health questions`:''; }
+function prDraw(){
+  const el=document.getElementById('prCard'); if(!el) return; const P=prData(), T=P.total, up=P.lines.filter(l=>l.up), I=_prAll?P.items:P.items.slice(0,PR_MAX); el.hidden=!T.seen; if(!T.seen) return;
+  const fresh=T.fresh, r={pu:fresh?'new':'year'}, n=lsData().people.filter(p=>Lists.fits(p,r,lsData().today)).length;
+  el.innerHTML=`<div class="ann-head"><h3>Premiums that went up</h3>${T.up?`<button type="button" class="btn ghost" data-pr="csv" title="Download this list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button>`:''}</div>
+    <p class="hint">${T.up?`${chkPlural(T.up,'policy','policies')} of ${T.seen} in the last year. A higher price is why most clients look around; the one who calls first keeps them.`:`None of ${chkPlural(T.seen,'policy','policies')} went up in the last year, by your statements.`}</p>
+    ${up.length?`<div class="ann-fams">${up.slice(0,8).map(l=>`<span class="chip">${esc(l.carrier)} ${esc(l.family)}: ${l.up} of ${l.seen}, ${prPct(l.pct)}${l.up>1?' as a rule':''}</span>`).join('')}</div>`:''}
+    ${n?`<div class="kt-add"><button type="button" class="btn" data-pr="list">Call ${fresh?'the newest':'them'} (${n})</button></div>`:''}
+    ${I.length?`<ul class="kt-list">${I.map(i=>`<li class="kt-row pr-row"><div class="kt-who"><b>${i.client?annCli(i.client):esc(i.policy)}</b><small>${esc(i.carrier)} ${esc(prodWords(i.product,i.carrier)||i.family)}</small></div><div class="kt-is"><b>Up ${prPct(i.pct)} <span class="pr-on">${fmtDate(i.on)}</span></b><small>${prWhat(i)}${i.all?`. Up ${prPct(i.all.pct)} since ${fmtDate(i.all.since)}`:''}</small>${prSwitch(i)?`<small class="pr-can">${prSwitch(i)}</small>`:''}</div></li>`).join('')}</ul>${I.length<P.items.length?`<div class="duo-foot"><button type="button" class="btn ghost" data-pr="all">Show all ${P.items.length}</button></div>`:''}`:''}`;
+}
+// Home: only what is new, while a call still comes before the shopping around.
+function prHome(P){ const n=P&&P.total&&P.total.fresh; if(!n) return null; const l=P.items.slice(0,n), c=[...new Set(l.map(i=>i.carrier))];
+  return {t:`${n===1?'A premium':`${n} premiums`} just went up`,d:`${c.length===1?c[0]:`${c.length} carriers`}, ${n===1?prPct(l[0].pct):`up to ${prPct(Math.max(...l.map(i=>i.pct)))}`}. Call before they shop around.`}; }
+// On a client's page: the plans of theirs that went up within a year.
+function prClient(name){ const l=prData().items.filter(i=>i.client===name); if(!l.length) return '';
+  return `<div class="banner pr-note">${l.map(i=>`<div><b>${esc(i.carrier)} ${esc(prodWords(i.product,i.carrier)||i.family)}</b> went up ${prPct(i.pct)} by your statement of ${fmtDate(i.on)}${i.basis==='premium'?` (${prWhat(i)})`:''}.${prSwitch(i)?` ${prSwitch(i)}.`:''}</div>`).join('')}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pr]'); if(!b) return; const a=b.dataset.pr, P=prData();
+  if(a==='all'){ _prAll=true; prDraw(); }
+  else if(a==='list'){ const r={pu:P.total.fresh?'new':'year'}, s=(lsData().starters||[]).find(x=>JSON.stringify(x.r)===JSON.stringify(r)); lsNew(s?{n:s.n,r:s.r,m:s.m}:{n:'Premium went up',r}); }
+  else if(a==='csv') saveTextFile(`${APP_TAG}-premiums-up-${P.as_of||isoToday()}.csv`,toCsv(['Client','Carrier','Product','Line of business','Policy','Statement','Up %','Premium before','Premium now','Your pay a year, more'],P.items.map(i=>[i.client||'',i.carrier,i.product||'',i.family,i.policy,i.on,i.pct,i.from||'',i.to||'',i.more||''])),'text/csv'); });
+// ================= PREMIUMS THAT WENT UP end =================
+// ================= MOST LIKELY TO LEAVE =================
+// keep.js learns from this book how often policies end and for whom; this is the card on Retention: who to call first, and whether
+// the same sum a year ago was right. The same block in Roost and HiStak (test/keep.test.js).
+let _kpAll=false; const KP_MAX=6;
+function kpData(){ return (DATA&&DATA.keep)||{ready:false,first:[]}; }
+const kpOdds=c=>c>=.6?'More likely than not':`About 1 in ${Math.max(2,Math.round(1/c))}`, kpPct=(a,n)=>Math.round(a/n*100)+'%';
+function kpWhy(p){ const say={price:w=>`price went up ${fmtDate(w.d)}`,new:()=>'in the first year, when most leave',one:()=>'only one policy with you',carrier:w=>`${w.v} clients leave more often`,line:w=>`${w.v} ends more often`}, l=(p.why||[]).slice(0,2).map(w=>say[w.k](w)); if(!l.length) l.push(p.n>1?`${p.n} policies, the most to lose`:'the most to lose'); const s=l.join(', '); return s[0].toUpperCase()+s.slice(1); }
+function kpCheck(K){ const c=K.check; if(!c) return ''; const a=c.first.left/c.first.n, b=c.rest.left/c.rest.n;
+  return `Put to the test on your own book: a year ago it would have put ${c.first.n} clients first, and ${kpPct(c.first.left,c.first.n)} of them lost a policy since, against ${kpPct(c.rest.left,c.rest.n)} of the rest.${a<=b*1.2?' So far that is little better than chance; go by what you know of them.':''}`; }
+function kpDraw(){
+  const el=document.getElementById('kpCard'); if(!el) return; const K=kpData(); el.hidden=!K.ready||!K.first.length; if(el.hidden) return; const I=_kpAll?K.first:K.first.slice(0,KP_MAX), d=isoToday().slice(5), P=lsData().people, no=new Set(P.filter(p=>p.g.includes(Lists.NO_CALL)).map(p=>p.client)), n=P.filter(p=>Lists.fits(p,{lv:'all'},lsData().today)).length;
+  el.innerHTML=`<div class="ann-head"><h3>Most likely to leave</h3><button type="button" class="btn ghost" data-kp="csv" title="Download this list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+    <p class="hint">Who to call first so they stay: the chance that a policy of theirs ends within a year, learned from the ${chkPlural(K.ends,'policy','policies')} of yours that ended in three years. ${kpCheck(K)}</p>
+    ${d<'04-01'&&K.first.some(p=>p.family==='Medicare Advantage')?'<p class="hint">Until March 31, ask how a Medicare Advantage plan is working for them; talk of switching is theirs to start.</p>':''}
+    ${n?`<div class="kt-add"><button type="button" class="btn" data-kp="list">Call them (${n})</button></div>`:''}
+    <ul class="kt-list">${I.map(p=>`<li class="kt-row pr-row"><div class="kt-who"><b>${annCli(p.client)}</b><small>${esc(p.carrier)} ${esc(prodWords(p.product,p.carrier)||p.family)}</small></div><div class="kt-is"><b>${kpOdds(p.chance)} <span class="pr-on">${fmt0(p.year)} a year</span></b><small>${esc(kpWhy(p))}${no.has(p.client)?'. Do not call':''}</small></div></li>`).join('')}</ul>${I.length<K.first.length?`<div class="duo-foot"><button type="button" class="btn ghost" data-kp="all">Show all ${K.first.length}</button></div>`:''}`;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-kp]'); if(!b) return; const a=b.dataset.kp, K=kpData();
+  if(a==='all'){ _kpAll=true; kpDraw(); }
+  else if(a==='list'){ const s=(lsData().starters||[]).find(x=>x.r&&x.r.lv); lsNew(s?{n:s.n,r:s.r,m:s.m}:{n:'Most likely to leave',r:{lv:'all'}}); }
+  else if(a==='csv') saveTextFile(`${APP_TAG}-likely-to-leave-${K.as_of||isoToday()}.csv`,toCsv(['Client','Chance a policy ends within a year, %','Pays you a year','To lose on average','Policies','Carrier','Line of business','Why'],K.first.map(p=>[p.client,Math.round(p.chance*100),p.year,p.lose,p.n,p.carrier,p.family,kpWhy(p)])),'text/csv'); });
+// ================= MOST LIKELY TO LEAVE end =================
 // ================= BRING BACK =================
 // Keep a copy of everything, and bring one back: on a new computer, or after something went wrong. The copy is the export
 // ZIP, from either app. It is opened here in the page: its statements go in the way any upload does (one that is here
@@ -8627,14 +8828,15 @@ function dayInfo(dateStr,year){   // the share of the year your statements cover
   const gone=Math.max(elapsed,(Date.parse(isoToday()+'T00:00:00Z')-start)/86400000+1);
   return {yearDays,elapsed,frac:elapsed/yearDays,weeksLeft:Math.max(0,(yearDays-gone)/7),over:gone>yearDays};
 }
-const yearIsIn=year=>{ const s=(DATA&&DATA.series||[]).filter(x=>x.year===year).map(x=>x.date).sort().pop(); if(!s) return false; const d=dayInfo(s,year); return d.over&&d.frac>=.98; };   // over, and its last statements are in
+const yearAllPaid=year=>{ const P=DATA&&DATA.projections; return !!P&&P.current_year===year&&P.current_partial===false; };   // no statement is due before the year ends, by the days they come (aggregate.js moreDue)
+const yearIsIn=year=>{ const s=(DATA&&DATA.series||[]).filter(x=>x.year===year).map(x=>x.date).sort().pop(); if(!s) return false; const d=dayInfo(s,year); return d.over&&(d.frac>=.98||yearAllPaid(year)); };   // over, and its last statements are in
 // Where the year is heading: the same figure as Forecast and Taxes (aggregate.js: your own seasons, and the year before
 // while this one is young), not this year's few weeks stretched over all of it.
 const goalProjected=(year,ytd,di)=>{ const P=DATA&&DATA.projections, F=goalFresh(year); return F?F.pace:P&&P.current_year===year&&P.net_annual>0?P.net_annual:di.frac>0?ytd/di.frac:ytd; };
 // Applications a year at your pace: this year's, or the last twelve months' until a quarter of the year is in.
 const goalAppsPace=(apps,di,asOf)=>di.elapsed>=91||!(DATA&&DATA.series)?(di.frac>0?apps/di.frac:apps)
   :DATA.series.filter(r=>r.date<=asOf&&(Date.parse(asOf)-Date.parse(r.date))/864e5<364).reduce((t,r)=>t+(r.enrollments||0),0);
-const goalYearDone=(rows,di,year)=>rows.length>0&&di.over&&(di.frac>=.98||year<new Date().getFullYear()-1);   // over, and its last statements are in
+const goalYearDone=(rows,di,year)=>rows.length>0&&di.over&&(di.frac>=.98||year<new Date().getFullYear()-1||typeof yearAllPaid!=='undefined'&&yearAllPaid(year));   // over, and its last statements are in
 const yearSaid=y=>!y||String(y)===isoToday().slice(0,4)?'this year':`in ${y}`;   // in January the newest year on file is still last year's
 const weeksText=w=>{const n=Math.max(1,Math.round(w));return `${n} week${n===1?'':'s'}`;};
 async function saveGoal(){
@@ -8894,7 +9096,7 @@ function renderDigest(){
     +`${last.merged&&last.holders?` <span class="sub">(combines ${last.holders.length} statements: ${last.holders.map(titleize).join(' + ')})</span>`:''}`);
   const pcd=pcDigest(DATA.paycal); if(pcd) parts.push(pcd);
   const R=DATA.retention&&DATA.retention.totals;
-  if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> Medicare Advantage polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) are in their first 90 days, when leaving takes back the whole commission. <a href="#" onclick="ovWindow();return false;">See who to call &rarr;</a>`);
+  if(R&&R.at_risk_count) parts.push(`<b>${R.at_risk_count}</b> new Medicare polic${R.at_risk_count===1?'y':'ies'} (${fmt0(R.at_risk_dollars)}) ${R.at_risk_count===1?'is':'are'} in the plan&rsquo;s first three months, when leaving takes back the whole commission. <a href="#" onclick="ovWindow();return false;">See who to call &rarr;</a>`);
   // goal pace (uses saved goal incl. on-device)
   const gy=(DATA.goals&&DATA.goals.current_year), gcfg=goalsSaved();
   const goal=gy&&gcfg[gy]&&Number(gcfg[gy].net);
@@ -9064,6 +9266,7 @@ function chgListsHtml(m){
     return `<div class="chg-row"><div class="who">${w.who}${r.first_ever?'<span class="chg-tag new">first</span>':'<span class="chg-tag">back</span>'}<small>${w.meta}</small></div><div class="amt pos">${chgSigned(r.amount)}</div></div>`;});
   const tagFor=r=>r.status==='resumed'?`<span class="chg-tag">paid again ${esc((r.resumed_label||'').replace(/ \d{4}$/,''))}</span>`
     :r.status==='charged_back'?'<span class="chg-tag bad">charged back</span>'
+    :r.status==='no_pay'?'<span class="chg-tag">pays nothing now</span>'
     :r.status==='carrier_late'?'<span class="chg-tag warn">carrier late</span>'
     :r.status==='not_yet'?'<span class="chg-tag">not in yet</span>':'<span class="chg-tag warn">no payment since</span>';
   const stopped=(R.stopped||[]).map(r=>{const w=chgWho(r);
@@ -9252,7 +9455,7 @@ function renderWelcome(){
     const moRes=V.monthly_residual, stepUp=V.ma_step_up_monthly, newMA=(V.new_ma_this_year||0)+(V.new_ma_due||0);
     set('welSub', moRes!=null
       ? `That's <b>${money(moRes)}/mo</b> in residual that keeps paying whether or not you write another policy`
-        + ((stepUp>0&&newMA>0)?`, and it climbs about <b>${money(stepUp)}/mo</b> ${V.new_ma_due?'as':'in January, when'} ${newMA} new MA plan${newMA===1?' starts':'s start'} paying.` : '.')
+        + ((stepUp>0&&newMA>0)?`, and it climbs about <b>${money(stepUp)}/mo</b> ${V.new_ma_due?'as':'in January, when'} ${newMA} new Medicare plan${newMA===1?' starts':'s start'} to renew.` : '.')
       : '');
     const story=[];
     if(Y.net!=null) story.push(`You've been paid <b>${money(Y.net)}</b> ${String(Y.year)<isoToday().slice(0,4)?'':'so far '}in ${Y.year}.`);
@@ -9270,14 +9473,20 @@ function renderWelcome(){
     if(dp) cards.push({t:dp.t, d:dp.d, view:'disputes', ic:'&#57619;'});
     const cw=cwHome(DATA.cbwatch);
     if(cw) cards.push({t:cw.t, d:cw.d, view:'watch', ic:'&#9719;'});
+    const kt=ktHome(DATA.contract);
+    if(kt) cards.push({t:kt.t, d:kt.d, view:'rates', sec:'ktCard', ic:'&#57617;'});
+    const zp=zpHome(DATA.no_pay);
+    if(zp) cards.push({t:zp.t, d:zp.d, view:'check', ic:'&#57601;'});
     const pc=pcHome(DATA.paycal);
     if(pc) cards.push({t:pc.t, d:pc.d, view:'paycal', ic:'&#57601;'});
-    const rt=rtHome(DATA.rates);
+    const rt=rtHome(gpUnder(DATA));
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#57617;'});
     const tu=tuHome(DATA.trueups);
     if(tu) cards.push({t:tu.t, d:tu.d, view:'rates', sec:'tuCard', ic:'&#57617;'});
     const cm=cmsHome(DATA.rates&&DATA.rates.cms);
     if(cm) cards.push({t:cm.t, d:cm.d, view:'rates', ic:'&#57617;'});
+    const pr=prHome(DATA.premiums);
+    if(pr) cards.push({t:pr.t, d:pr.d, view:'retention', sec:'prCard', ic:'&#8635;'});
     cards.push(...gpHome(3));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
@@ -9293,7 +9502,7 @@ function renderWelcome(){
     // AEP / OEP under way, just closed, or about to start (after the calls and the tax payment)
     const sea=seaHome(DATA.seasons,seaTargets(),isoToday());
     if(sea) cards.splice((fu?1:0)+(taxCard?1:0),0,{t:sea.t, d:sea.d, view:'season', ic:'&#10047;'});
-    else if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} at lapse risk · ${money(Math.abs(R.at_risk_dollars||0))} residual`, d:"Haven't paid in a couple of cycles — save them before a chargeback hits.", view:'retention', ic:'!'});
+    else if(R.at_risk_count>0) cards.push({t:`${R.at_risk_count} new ${R.at_risk_count===1?'plan':'plans'} · ${money(Math.abs(R.at_risk_dollars||0))} at risk`, d:"In the first three months, when leaving takes back the whole commission. A check-in call keeps them.", view:'retention', ic:'!'});
     // keep the row to four cards: the flags first (calls to make, tax due, pay to chase, anniversaries), then as
     // many growth ideas as fit
     const isGrow=c=>c.view==='grow', flags=cards.filter(c=>!isGrow(c)), grow=cards.filter(isGrow);
@@ -9655,10 +9864,11 @@ function openClient(name,policy,from){viewReady('clients');
   ];
   $('#cliDetailKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
+  $('#cliDetailUp').innerHTML=prClient(c.client);
   $('#cliDetailCross').innerHTML=c.cross_sell
     ? `<div class="banner" style="margin-bottom:20px">&#128161;&#65038; Cross-sell opening: this client has ${c.families.join(', ')} but no <b>${c.cross_sell}</b>. An easy review conversation.</div>`
     : '';
-  const st=s=>s==='Yes'?'<span style="color:var(--pos)">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
+  const st=(s,z)=>z?'<span class="hint" title="The carrier ended commissions on this line">Pays nothing</span>':s==='Yes'?'<span style="color:var(--pos)">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
   // On a desktop, a column that says the same thing on every row (no chargebacks at all; one writing agent on
   // every policy) is left out of the table and said once above it, so the rest fits without a sideways scroll.
   // Phone cards keep every field (.d-hide only applies to desktop widths).
@@ -9674,7 +9884,7 @@ function openClient(name,policy,from){viewReady('clients');
       <td class="mono mc-title mc-1">${esc(p.policy)}</td><td class="mc-r mc-2"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-full" data-label="Product">${esc(prodWords(p.product,p.carrier))||'&mdash;'}</td>
       <td class="mc-wide" data-label="Line">${esc(p.family)}</td><td data-label="New business">${fmt(p.advances)}</td><td class="mc-c" data-label="Residual">${fmt(p.residual)}</td>
       <td class="mc-r${p.chargebacks?' neg':''}${cbC}" data-label="Chargebacks">${fmt(p.chargebacks)}</td><td class="${cls(p.net)}" data-label="Net"><b>${fmt(p.net)}</b></td>
-      <td class="mc-r" data-label="Status">${st(p.status)}</td><td class="mc-c" data-label="First written">${fmtDate(p.first_written)||'&mdash;'}</td><td class="mc-r" data-label="Last residual">${fmtDate(p.last_residual)||'&mdash;'}</td>
+      <td class="mc-r" data-label="Status">${st(p.status,p.unpaid)}</td><td class="mc-c" data-label="First written">${fmtDate(p.first_written)||'&mdash;'}</td><td class="mc-r" data-label="Last residual">${fmtDate(p.last_residual)||'&mdash;'}</td>
       <td data-label="Payments">${p.payments}</td><td class="hint mc-wide${p.agents?'':' mc-empty'}${agC}" data-label="Writing agents">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
   renderClientFollowups(c.client);
   renderClientRef(c.client);
@@ -9859,7 +10069,7 @@ function fuCount(items){
 // Why to call, as plain text (the list escapes it; the CSV uses it as is).
 function fuWhyText(it){
   const d=fmtDate(it.date);
-  if(it.kind==='ma_window') return `Written ${d}. A disenrollment before day 90 reverses the whole initial commission, so a quick check-in call protects it.`;
+  if(it.kind==='ma_window') return `Written ${d}. Leaving before ${fmtDate(it.due)} takes back the whole first commission, so a quick check-in call protects it.`;
   if(it.kind==='chargeback') return `Charged back ${d} with no replacement policy on file. ${it.rule?lpRule(it.rule).why:'Find out what happened; a rewrite earns a fresh commission.'}`;
   if(it.kind==='lapse') return `Last residual ${d}, and nothing has replaced it.${it.rule?' '+lpRule(it.rule).why:it.check&&it.check.ask==='carrier'?'':' Worth a call to save the policy or write a new one.'}`;
   if(it.kind==='review') return it.why||'An annual review call.';
@@ -10011,7 +10221,7 @@ function fuHomeCard(){
   if(!(c.urgent>0)) return null;
   const cm=cmHomeOn();   // on a phone: straight into Call mode
   return {t:`${c.urgent} client${c.urgent===1?'':'s'} to call`+(c.at_stake>0.5?` · ${fmt0(c.at_stake)} at stake`:''),
-    d:cm?'Tap to call them one at a time in Call mode.':'New MA in the 90-day window, fresh chargebacks and stopped residual: your call list.',view:'followups',ic:'&#9742;&#65038;',cm};
+    d:cm?'Tap to call them one at a time in Call mode.':'New plans in the 90-day window, fresh chargebacks and stopped residual: your call list.',view:'followups',ic:'&#9742;&#65038;',cm};
 }
 
 // ---- Client history: every payment and status change, newest first, grouped by year ----
@@ -10125,8 +10335,9 @@ document.addEventListener('click',e=>{
 //   Part B: 42 CFR 407.20 and 407.27. Medigap: 42 USC 1395ss(s): six months from Part B at 65, 63 days after a loss
 //   The states' own Medigap rules (EP_ST): the NAIC's chart of May 2026 and KFF's of October 2026, and each state's own
 //     page for DE, IN, KY, MD, OK, UT and VA. CHECK EVERY FALL: states add and change these.
-//   What Part B and D cost by income (EP_COST): the Federal Register notice and SSA's POMS HI 01101.020. ADD A YEAR EVERY NOVEMBER.
-const EP_COST={2027:{b:209.40,ded:292,single:[112000,141000,177000,212000,500000],joint:[224000,282000,354000,424000,750000],sep:[112000,388000],addB:[0,83.70,209.40,335,460.60,502.40],addD:[0,15.40,39.70,64,88.30,96.40]}};
+//   What Part B and D cost by income (EP_COST): the Federal Register notice and SSA's POMS HI 01101.020; pd: the national base
+//   premium of Part D (CMS, every July). Signing up late: medicare.gov, avoid-penalties; POMS HI 01001.010. ADD A YEAR EVERY NOVEMBER.
+const EP_COST={2027:{b:209.40,ded:292,pd:41.33,single:[112000,141000,177000,212000,500000],joint:[224000,282000,354000,424000,750000],sep:[112000,388000],addB:[0,83.70,209.40,335,460.60,502.40],addD:[0,15.40,39.70,64,88.30,96.40]}};
 // from the birthday (b), the 1st of its month (m), or so many days or months around it; ins: the same company or its affiliate
 const EP_ST={CA:{a:'b',n:60},DE:{pre:30,post:30},ID:{a:'b',n:63},IL:{a:'b',n:45,ins:1,ages:[65,75]},IN:{mon:1,same:1},KY:{a:'b',n:60,same:1},LA:{a:'b',n:63,ins:1},MD:{a:'b',n:31},NV:{a:'m',n:60},NM:{a:'m',n:60,since:'2027-01-01'},
   OK:{a:'b',n:60},OR:{pre:30,post:30},UT:{a:'b',n:60,ins:1},VA:{a:'b',n:60,same:1},WV:{a:'m',n:60,ins:1,two:1},WY:{a:'b',n:63},
@@ -10199,6 +10410,11 @@ function epCost(filing,income,year){
   L.forEach((v,i)=>{ if(last(i)?income>=v:income>v) s=i+1; }); const at=i=>filing==='sep'&&i?i+3:i, mon=i=>C.addB[at(i)]+C.addD[at(i)];
   return {year:Y,step:s,b:C.b+C.addB[at(s)],base:C.b,addB:C.addB[at(s)],addD:C.addD[at(s)],ded:C.ded,line:s?L[s-1]:null,next:s<L.length?L[s]:null,save:s?(mon(s)-mon(s-1))*12:0,more:s<L.length?(mon(s+1)-mon(s))*12:0};
 }
+// What signing up late adds a month: 10% of Part B's standard price for each full 12 months (never more for a higher income), 1% of the
+// national base premium for each month without drug cover; each to the nearest dime. The months after the first seven, to the month they signed up.
+const epDime=n=>Math.round(+(n*10).toFixed(4))/10, epMonths=v=>Math.min(600,Math.max(0,Math.floor(+v||0)));
+function epLate(bm,dm,year){ const Y=EP_COST[year]?year:Math.max(...Object.keys(EP_COST).map(Number)), C=EP_COST[Y], p=Math.floor(epMonths(bm)/12)*10, d=epMonths(dm); return {year:Y,bp:p,b:+(epDime(C.b*(1+p/100))-C.b).toFixed(2),dp:d,d:epDime(C.pd*d/100)}; }
+function epLateMonths(born,partb){ if(!epDate(born)||!epDate(partb)) return 0; const e=epM(epBday(born,+born.slice(0,4)+65))-(born.slice(8)==='01'?1:0); return Math.max(0,epM(partb)-1-(e+3)); }
 const EP_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], epSay=d=>`${EP_MON[+d.slice(5,7)-1]} ${+d.slice(8)}, ${d.slice(0,4)}`, epMonth=m=>`${EP_MON[m%12]} ${Math.floor(m/12)}`;
 const epToday=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 // The answer in a line, for one side (plans, or Medigap).
@@ -10226,19 +10442,25 @@ function epDraw(){
   document.getElementById('epWho').textContent=EP.who?`For ${EP.who}`:''; document.getElementById('epWhoBar').hidden=!EP.who;
 }
 function epCostDraw(){
-  const box=document.getElementById('epCostOut'); if(!box) return; const y=new Date().getFullYear(), v=document.getElementById('epIncome').value.trim(), inc=Math.max(0,+v||0), f=document.getElementById('epFiling').value, c=epCost(f,inc,y), two=f==='joint';
+  const box=document.getElementById('epCostOut'); if(!box) return; const y=new Date().getFullYear(), v=document.getElementById('epIncome').value.trim(), inc=Math.max(0,+v||0), f=document.getElementById('epFiling').value, c=epCost(f,inc,y), two=f==='joint', bm=document.getElementById('epLateB'), dm=document.getElementById('epLateD'), cnt=EP.ev&&'employer' in EP.ev?0:epLateMonths(document.getElementById('epBorn').value,document.getElementById('epPartB').value), t=epLate(bm.value,dm.value,y), ask=bm.value.trim()===''&&cnt>11?`By their birthday and the day Part B started they were ${cnt} months late, less any month a job covered them. Put in what is left to see what it adds.`:'';
   document.getElementById('epCostT').textContent=`What Medicare costs them in ${c.year}`; document.getElementById('epIncomeL').textContent=`${c.year-2} income (tax return)`;
   const say=!v?`Most people pay the standard ${fmt(c.base)} for Part B. Put in an income to see if theirs is more.`:c.step?`Above ${fmt0(c.line)} they pay more.${c.save?` Under it, ${two?'each would':'they’d'} pay ${fmt(c.save)} less a year.`:''} If a retirement, marriage, divorce or death has cut their income since, form SSA-44 asks Social Security to use a newer year.`:`The standard price. The next step is above ${fmt0(c.next)}, ${fmt(c.more)} a year more${two?' each':''}.`;
-  box.innerHTML=`<div class="ep-cost"><div><small>Part B a month${two?', each':''}</small><b>${fmt(c.b)}</b><span>${c.addB?`${fmt(c.addB)} of it for their income`:'the standard price'}</span></div><div><small>Added to Part D a month</small><b>${c.addD?fmt(c.addD):'Nothing'}</b><span>${c.addD?'on top of the plan’s own premium':'just the plan’s own premium'}</span></div><div><small>A year${two?', each':''}</small><b>${fmt((c.b+c.addD)*12)}</b><span>before any plan’s premium; Part B’s deductible is ${fmt0(c.ded)}</span></div></div><p class="hint">${say}</p>`;
+  box.innerHTML=`<div class="ep-cost"><div><small>Part B a month${two?', each':''}</small><b>${fmt(c.b+t.b)}</b><span>${[c.addB?`${fmt(c.addB)} of it for their income`:'',t.b?`${fmt(t.b)} ${c.addB?'':'of it '}for signing up late`:''].filter(Boolean).join(', ')||'the standard price'}</span></div><div><small>Added to Part D a month</small><b>${c.addD+t.d?fmt(c.addD+t.d):'Nothing'}</b><span>${t.d?`${c.addD?`${fmt(t.d)} of it `:''}for the months without drug cover`:c.addD?'on top of the plan’s own premium':'just the plan’s own premium'}</span></div><div><small>A year${two?', each':''}</small><b>${fmt((c.b+t.b+c.addD+t.d)*12)}</b><span>before any plan’s premium; Part B’s deductible is ${fmt0(c.ded)}</span></div></div><p class="hint">${say}</p>${ask?`<p class="hint" id="epLateAsk">${ask}</p>`:''}${t.b||t.d?`<p class="hint" id="epLateSay">${[t.b?`Part B is ${t.bp}% more for good: 10% for each full year they could have had it`:'',t.d?`${t.b?'Part D':'Part D is'} ${t.dp}% of ${fmt(EP_COST[t.year].pd)} more, for as long as they have drug cover`:''].filter(Boolean).join('. ')}. Both follow the price each year. Months covered by a job (their own or a spouse’s) don’t count, and there is nothing to pay with Extra Help (Part D) or a Medicare Savings Program (Part B).</p>`:''}`;
+}
+// Medicare's own numbers for the year (mednum.js), as a list to answer from while the client is on the phone.
+function mnDraw(){
+  const el=document.getElementById('mnOut'), M=DATA&&DATA.mednum; if(!el||!M) return; const usd=v=>v%1?fmt(v):fmt0(v); document.getElementById('mnT').textContent=`What clients ask about, ${M.year}`;
+  el.innerHTML=Object.entries(M.groups).map(([g,t])=>`<section><h4>${esc(t)}</h4><dl>${M.rows.filter(r=>r.g===g).map(r=>`<div><dt>${esc(r.l)}</dt><dd><b>${usd(r.v)}</b>${r.per?` ${esc(r.per)}`:''}${r.was?`<small>${usd(r.was)} in ${M.year-1}</small>`:''}</dd></div>`).join('')}</dl></section>`).join('');
 }
 function renderPeriods(){
+  mnDraw();
   const sel=document.getElementById('epState'); if(!sel) return;
   if(!sel.options.length){ const st=(DATA&&DATA.ready&&DATA.ready.states)||{}, mine=(DATA&&DATA.ready&&DATA.ready.dated||[]).map(x=>x.state).find(s=>st[s]); let keep=''; try{ keep=localStorage.getItem('epState')||''; }catch(e){}
     sel.innerHTML='<option value="">Pick a state</option>'+Object.entries(st).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join(''); sel.value=st[keep]?keep:mine||'';
     document.getElementById('epEvents').innerHTML=Object.entries(EP_EV).map(([k,v])=>`<div class="ep-ev"><label class="t6-check"><input type="checkbox" data-ev="${k}"> ${v[0]}</label>${v[1]?`<label class="dp-field ep-when" hidden><span>${v[1]}</span><input type="date" class="numbox" data-when="${k}"></label>`:''}</div>`).join('');
     const v=document.getElementById('view-periods');
-    v.addEventListener('input',e=>{ const t=e.target; if(t.id==='epIncome'||t.id==='epFiling'){ epCostDraw(); return; } if(t.dataset.ev){ const w=t.closest('.ep-ev').querySelector('.ep-when'); if(w) w.hidden=!t.checked; }
-      if(t.id==='epState') delete t.dataset.own; if(t.id==='epState') try{ localStorage.setItem('epState',t.value); }catch(x){} epRead(); epDraw(); });
+    v.addEventListener('input',e=>{ const t=e.target; if(['epIncome','epFiling','epLateB','epLateD'].includes(t.id)){ epCostDraw(); return; } if(t.dataset.ev){ const w=t.closest('.ep-ev').querySelector('.ep-when'); if(w) w.hidden=!t.checked; }
+      if(t.id==='epState') delete t.dataset.own; if(t.id==='epState') try{ localStorage.setItem('epState',t.value); }catch(x){} epRead(); epDraw(); epCostDraw(); });
     v.addEventListener('click',e=>{ const h=e.target.closest('#epHave button'); if(h){ EP.have=h.dataset.k; epHave(); epDraw(); return; } if(e.target.closest('#epClear')) epFor(null); }); }
   epHave(); epDraw(); epCostDraw();
 }
@@ -10249,7 +10471,7 @@ function epFor(c){
   // in force: still paying, or written in the last year and neither charged back nor due a residual yet; the newest one counts
   const year=epAdd(epToday(),-365), now=c?(c.detail||[]).filter(p=>/^Med(icare Advantage| Supp)$/.test(p.family)&&(p.status==='Yes'||p.status!=='No'&&!(p.chargebacks<0)&&p.first_written>=year)).sort((x,y)=>String(y.first_written).localeCompare(String(x.first_written)))[0]:null;
   EP={have:!c||now&&now.family==='Medicare Advantage'?'ma':now?'ms':'orig',ev:{},who:c?titleize(c.client).split(',').reverse().map(s=>s.trim()).join(' '):''};
-  renderPeriods(); for(const id of ['epBorn','epPartB','epIncome']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } });
+  renderPeriods(); for(const id of ['epBorn','epPartB','epIncome','epLateB','epLateD']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } });
   // the state they live in, when their mailing address is kept; it isn't remembered for the next person
   const st=document.getElementById('epState'), k=c&&typeof tcData==='function'?(tcData().clients||[]).find(x=>x.client===c.client):null;
   if(k&&k.lives){ if(st.dataset.own==null) st.dataset.own=st.value; st.value=[...st.options].some(o=>o.value===k.lives)?k.lives:''; }
@@ -10423,7 +10645,7 @@ function cmTally(log){
 // Why this call, in plain words (no links: the card is for calling)
 function cmWhy(it){
   const d=fmtDate(it.date);
-  if(it.kind==='ma_window') return `New Medicare Advantage written ${d}: a check-in call keeps it past day 90${it.days_left!=null?` (${it.days_left<=0?'last day':it.days_left+' day'+(it.days_left===1?'':'s')+' left'})`:''}.`;
+  if(it.kind==='ma_window') return `New ${/^Part D/.test(it.family)?'Part D plan':'Medicare Advantage'} written ${d}: a check-in call keeps it past its first three months${it.days_left!=null?` (${it.days_left<=0?'last day':it.days_left+' day'+(it.days_left===1?'':'s')+' left'})`:''}.`;
   if(it.kind==='chargeback') return `Charged back ${d} with no replacement on file. Find out what happened; a rewrite earns a fresh commission.`;
   if(it.kind==='lapse') return `Last residual ${d}, nothing has replaced it. Save the policy or write a new one.`;
   if(it.kind==='cross_sell') return `Has ${it.family||'coverage'} but no ${it.missing||'common line'}. An easy review conversation.`;
@@ -11529,20 +11751,21 @@ function renderValue(){
   const cf=V.cashflow||[];
   charts.valCash=new Chart($('#valCashChart'),{type:'bar',data:{labels:cf.map(m=>m.label),datasets:[
     {label:'Current run-rate',data:cf.map(m=>m.base),backgroundColor:COLORS.resid},
-    {label:'New MA step-up',data:cf.map(m=>m.stepup),backgroundColor:COLORS.nb}
+    {label:'New plans start to pay',data:cf.map(m=>m.stepup),backgroundColor:COLORS.nb}
   ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false,axis:'xy'},
     scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>axMoney(v)},grid:{color:GRID}}},
     plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
   const mr=V.ma_renewal, mrY=((DATA.years||[]).slice(-1)[0]||{}).year;
   if(mr){
     $('#aepNote').innerHTML=`You have <b>${mr.active_members}</b> active Medicare Advantage members`
-      +(mr.new_this_year||mr.new_due?` (${[mr.new_due?`${mr.new_due} written last year, whose first payment is due now`:'',mr.new_this_year?`${mr.new_this_year} written ${yearSaid(mrY)}, who ${mr.new_this_year===1?'starts':'start'} paying in January`:''].filter(Boolean).join('; ')})`:'')
+      +(mr.new_this_year||mr.new_due||mr.new_later?` (${[mr.new_due?`${mr.new_due} whose first renewal is due now`:'',mr.new_this_year?`${mr.new_this_year} who ${mr.new_this_year===1?'starts':'start'} to renew in January ${mrY+1}`:'',mr.new_later?`${mr.new_later} sold this fall for ${mrY+1}, who ${mr.new_later===1?'renews':'renew'} from January ${mrY+2}`:''].filter(Boolean).join('; ')})`:'')
       +`. At about <b>${fmt0(mr.per_member_annual)}</b> renewal per member and your observed <b>${Math.round(mr.retention*100)}%</b> retention, `
       +`next year's MA renewal income projects to roughly <b>${fmt0(mr.next_year_income)}</b> `
       +`(up to <b>${fmt0(mr.next_year_income_full)}</b> if everyone re-enrolls). Keeping these members is the cheapest income you'll earn all year: no new writing required.`;
   } else { const ac=$('#aepCard'); if(ac)ac.style.display='none'; }
   $('#valNote').innerHTML=`Valued at <b>${fmt0(bv.mid||0)}</b> (midpoint of ${bv.mult_low}–${bv.mult_high}× your ${fmt0(V.residual_annual||0)} annualized residual). `
-    +(V.ma_step_up_monthly>0?`Your <b>${(V.new_ma_this_year||0)+(V.new_ma_due||0)}</b> new Medicare Advantage member${(V.new_ma_this_year||0)+(V.new_ma_due||0)===1?'':'s'} not paying residual yet ${V.new_ma_due?(V.new_ma_this_year||0)+(V.new_ma_due||0)===1?'is due to start now':'are due to start now':(V.new_ma_this_year||0)+(V.new_ma_due||0)===1?'begins in January':'begin in January'}, adding about <b>${fmt0(V.ma_step_up_monthly)}/month</b> (~${fmt0(V.ma_step_up_monthly*12)}/yr) to the recurring book. `:'')
+    +(V.ma_step_up_monthly>0?(n=>`Your <b>${n}</b> new ${V.new_ma_lines||'Medicare Advantage'} ${n===1?'policy':'policies'} not paying residual yet ${V.new_ma_due?n===1?'is due to start now':'are due to start now':n===1?'begins in January':'begin in January'}, adding about <b>${fmt0(V.ma_step_up_monthly)}/month</b> (~${fmt0(V.ma_step_up_monthly*12)}/yr) to the recurring book. `)((V.new_ma_this_year||0)+(V.new_ma_due||0)):'')
+    +(V.new_ma_later?`<b>${V.new_ma_later}</b> more ${V.new_ma_later===1?'was':'were'} sold this fall for ${mrY+1}: the first year is paid up front, so ${V.new_ma_later===1?'its':'their'} residual starts in January ${mrY+2}. `:'')
     +`This is an estimate of the recurring stream only — it excludes new business you'll write and assumes current policies persist.`;
   renderValueBreakdown(V);
   const bt=(bv.by_type||[]);
@@ -12386,7 +12609,7 @@ function openCheck(carrier){viewReady('check');
   if(_chkOpen) requestAnimationFrame(()=>scrollToSection(chkSlug(_chkOpen)));
 }
 function renderCheck(){
-  const box=$('#chkCarriers'); if(!box) return;
+  const box=$('#chkCarriers'); if(!box) return; zpDraw();
   const C=chkData(), all=chkRows(C,'all'), rows=chkRows(C,_chkKind), T=C.total||{}, K=C.by_kind||{};
   const k=x=>K[x]||{count:0,gap:0};
   const note=$('#chkNote'), stale=annStale({as_of:C.as_of},isoToday());
@@ -12531,9 +12754,9 @@ function bklRow(k,r,i){
 }
 function bklHtml(){
   const mem=bklMem(), was=Object.entries(mem).filter(([c,d])=>/^\d{4}-\d\d-\d\d$/.test(d)).sort((a,b)=>a[1]<b[1]?1:-1).slice(0,4);
-  const pick=t=>`<label class="btn ${BKL?'ghost':'tonal'} bkl-file">${t}<input type="file" id="bklFile" accept=".csv,.tsv,.txt,.xlsx,.xls,.html,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>`;
+  const pick=t=>`<label class="btn ${BKL?'ghost':'tonal'} bkl-file">${t}<input type="file" id="bklFile" accept=".pdf,application/pdf,.csv,.tsv,.txt,.xlsx,.xls,.html,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>`;
   let h=`<h3>Check your book against a carrier&rsquo;s list</h3>`;
-  if(!BKL) return h+`<p class="hint">Find the clients a carrier counts as yours and never paid you for, and the ones whose pay stopped while it still has them as active. On the carrier&rsquo;s site for agents, download your list of clients (often called Book of Business or Active Members) as Excel or CSV, and choose it here. It is read on this device and nothing in it is sent or kept.</p><div class="tu-acts">${pick('Choose the list')}</div><p class="hint bkl-say" id="bklSay" role="status"></p>${was.length?`<p class="hint">Checked before: ${was.map(([c,d])=>`${esc(c)} on ${esc(fmtDate(d))}`).join(', ')}.</p>`:''}`;
+  if(!BKL) return h+`<p class="hint">Find the clients a carrier counts as yours and never paid you for, and the ones whose pay stopped while it still has them as active. On the carrier&rsquo;s site for agents, download your list of clients (often called Book of Business or Active Members) as Excel, CSV or PDF, and choose it here. It is read on this device and nothing in it is sent or kept.</p><div class="tu-acts">${pick('Choose the list')}</div><p class="hint bkl-say" id="bklSay" role="status"></p>${was.length?`<p class="hint">Checked before: ${was.map(([c,d])=>`${esc(c)} on ${esc(fmtDate(d))}`).join(', ')}.</p>`:''}`;
   const R=BKL.res, n=k=>R[k].length, all=n('unpaid')+n('stopped')+n('leaving')+n('ended')+n('absent');
   h+=`<p class="hint">${esc(BKL.name)} &middot; ${chkPlural(R.lines,'line','lines')}${R.carriers.length?` &middot; ${esc(tuAnd(R.carriers))}`:''}</p>`;
   if(BKL.ask) h+=`<label class="sl-f"><span>Which company is this list from?</span><select class="sel" id="bklCar"><option value="">Choose</option>${BKL.have.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>`;
@@ -12564,8 +12787,8 @@ async function bklFile(f){
   if(!f) return; bklSay('Reading…');
   try{
     if(f.size>3e7) throw Object.assign(new Error('This file is too big to be a list.'),{plain:true}); await ocrNeed('SheetRead','sheetread.js');
-    const o=await SheetRead.open(new Uint8Array(await f.arrayBuffer()),f.name); bklTake(f.name,o.sheets); const h=$('#bklCard h3'); if(h&&h.scrollIntoView) h.scrollIntoView({block:'nearest'});
-  }catch(e){ bklSay(e&&e.plain?(e.code==='pdf'?'This is a PDF. Download the list as Excel or CSV.':e.message):'Couldn’t read this file. Try the Excel or CSV from the carrier’s site.'); }
+    const o=/^image\//.test(f.type)||await slPdf(f)?SheetRead.laid((await slPages([f],bklSay)).pages,{people:true}):await SheetRead.open(new Uint8Array(await f.arrayBuffer()),f.name); bklTake(f.name,o.sheets); const h=$('#bklCard h3'); if(h&&h.scrollIntoView) h.scrollIntoView({block:'nearest'});
+  }catch(e){ bklSay(e&&(e.plain||/^That /.test(e.message))?e.message:'Couldn’t read this file. Try the Excel or CSV from the carrier’s site.'); }
 }
 function bklText(){
   const R=BKL.res, line=r=>`- ${titleWords(r.client||r.name)}${r.policy?`, policy ${r.policy}`:''}${r.eff?`, effective ${fmtDate(r.eff)}`:''}${r.last?`, last paid ${fmtDate(r.last)}`:''}`, p=[];
@@ -12637,7 +12860,7 @@ async function dpReload(){
 function dpPolicyOptions(){
   const c=($('#dpCarrier').value||'').trim().toUpperCase(), pols=(DATA&&DATA.policies)||[];
   const mine=c?pols.filter(p=>String(p.carrier||'').toUpperCase()===c):[];
-  $('#dpPolicyList').innerHTML=mine.slice(0,400).map(p=>`<option value="${esc(p.policy)}">${titleize(p.client)} &middot; ${esc(titleWords(p.product||p.type||''))}</option>`).join('');
+  $('#dpPolicyList').innerHTML=mine.slice(0,400).map(p=>`<option value="${esc(p.policy)}">${titleize(p.client)} &middot; ${esc(prodWords(p.product||p.type,p.carrier))}</option>`).join('');
   dpPolicyHint();
 }
 function dpPolicyFind(v){ const n=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); return n?((DATA&&DATA.policies)||[]).find(p=>String(p.policy).toUpperCase().replace(/[^A-Z0-9]/g,'')===n)||null:null; }
@@ -13689,7 +13912,7 @@ function plLineSub(F,S){
   const own=p.first!=null||p.monthly!=null;
   const bits=[];
   bits.push(adv>0?`${plMoney(first)} first year`:'no first-year pay');
-  if(mo>0) bits.push(`${plMoney(mo)} a month${F.lag&&adv>0?` from month ${F.lag+1}`:''}`);
+  if(mo>0) bits.push(`${plMoney(mo)} a month${F.jan&&adv>0?' from its second January':F.lag&&adv>0?` from month ${F.lag+1}`:''}`);
   const typ=!own&&(F.src.first==='typical'||F.src.monthly==='typical');
   return esc(bits.join(' · '))+(own?' <em>(your pay)</em>':typ?' <em>(typical)</em>':'')
     +(F.pace>0?`<br>Last 12 months: ${esc(plPerMonth(F.pace))}`:'');
@@ -14322,7 +14545,7 @@ function renderRates(){
   ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
   $('#rtCsvBtn').disabled=!(R.lines||[]).length;
   $('#rtUnderCsvBtn').disabled=!(R.under||[]).length;
-  renderTrueups(); renderCms();
+  ktDraw(); renderTrueups(); renderCms();
   // Paid under your rate (the same table as Carrier Check)
   $('#rtUnderHint').innerHTML=`New policies since ${fmtDate(since)||'&mdash;'} whose first payment came in under what the carrier pays you on its other new policies of that line that year (and renewals on policies written in the last two years paid under the carrier&rsquo;s renewal rate). Check them on the carrier&rsquo;s portal or with your upline.`;
   const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
@@ -14645,20 +14868,21 @@ function renderPayCal(){
     [`Residual in · ${curName}`,fmt0(T.paid||0),L.length?`from ${pcPlural(T.paid_count||0,'carrier','carriers')}${P.current_done?'':' so far'}`:'no residual on your statements yet',''],
     ['Still to come',fmt0(T.to_come||0),due.length?`${pcPlural(due.length,'carrier','carriers')} due${due[0].due_by?`, first by ${pcDay(due[0].due_by)}`:''}`:T.to_come>=1?'on the rest of the month’s statements':'nothing more expected this month',''],
     ['Late',late.length?pcPlural(late.length,'carrier','carriers'):'None',late.length?`about ${fmt0(T.late.usual)} a month: ${late.map(c=>esc(c.carrier)).join(', ')}`:'every carrier on its usual days',late.length?' gold':''],
-    [`Expected in ${nm.key?pcMon(nm.key):'next month'}`,fmt0(nm.expected||0),nm.count?`from ${pcPlural(nm.count,'carrier','carriers')}, at their usual month`:'no regular carrier yet',''],
+    [`Expected in ${nm.key?pcMon(nm.key):'next month'}`,fmt0(nm.expected||0),nm.count?`from ${pcPlural(nm.count,'carrier','carriers')}${(nm.starting||{}).n?`, with ${pcPlural(nm.starting.n,'plan that starts','plans that start')} to renew`:', at their usual month'}`:'no regular carrier yet',''],
   ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
   // This month: late, still to come, in, quiet, stopped
   $('#pcNowTitle').textContent=cur?`${curName} ${cur.slice(0,4)}${P.current_done?'':' so far'}`:'This month';
   $('#pcNowHint').textContent=cur?`As of your newest statement, ${fmtDate(P.as_of)}.`+(P.current_done?' That was the month’s last statement.':` ${pcPlural((P.months.find(m=>m.key===cur)||{to_come:[]}).to_come.length,'more statement is','more statements are')} due this month.`):'';
   const ck=c=>pcChecked(c.carrier)?` <a href="${chkRoute(c.carrier)}" class="pc-chk" data-carrier="${esc(encodeURIComponent(c.carrier))}">Carrier check &rarr;</a>`:'';
+  const joins=c=>c.starting?` ${pcPlural(c.starting.n,'plan starts','plans start')} to renew in ${pcMon(c.starting.key)}: about ${fmt0(c.starting.amount)} a month more.`:'';
   const grp=(title,items)=>items.length?`<div class="pc-group"><h4>${title}</h4>${items.join('')}</div>`:'';
   $('#pcNow').innerHTML=L.length?[
     grp('Late',late.map(c=>pcItem(c,'late',`${fmt0(c.usual)}<small>usual month</small>`,
       `${esc(c.when)}; ${esc(c.late_for||'not in yet')}. Last paid ${pcDay(c.last_paid.date)} (${fmt(c.last_paid.amount)}).${pcBatch(c.carrier)?' Most of its policies missed at once: likely a late carrier payment.':''}${ck(c)}`))),
     grp('Still to come',due.map(c=>pcItem(c,'due',`about ${fmt0(c.to_come||c.usual)}`,
-      `${esc(c.when)}${c.due_by?`; due by ${pcDay(c.due_by)}`:''}.${c.this_month.count?` ${fmt0(c.this_month.amount)} in so far.`:''}`))),
+      `${esc(c.when)}${c.due_by?`; due by ${pcDay(c.due_by)}`:''}.${c.this_month.count?` ${fmt0(c.this_month.amount)} in so far.`:''}${joins(c)}`))),
     grp('In',paid.map(c=>pcItem(c,'paid',`${fmt0(c.this_month.amount)}${c.to_come>=1?`<small>about ${fmt0(c.to_come)} more to come</small>`:`${c.usual?`<small>usual ${fmt0(c.usual)}</small>`:''}`}`,
-      `${esc(c.when)}; ${pcPlural(c.this_month.count,'payment','payments')}, last ${pcDay(c.last_paid.date)}.${c.next&&c.kind!=='every'?` Next around ${pcRange(c.next)}.`:''}`))),
+      `${esc(c.when)}; ${pcPlural(c.this_month.count,'payment','payments')}, last ${pcDay(c.last_paid.date)}.${c.next&&c.kind!=='every'?` Next around ${pcRange(c.next)}.`:''}${joins(c)}`))),
     grp('Not expected this month',quiet.map(c=>pcItem(c,'quiet',c.usual?`${fmt0(c.usual)}<small>usual payment</small>`:'',
       `${esc(c.when)}; last paid ${pcDay(c.last_paid.date)}${c.next&&c.kind!=='new'?`, next around ${pcRange(c.next)}`:''}.`))),
     grp('Stopped paying',gone.map(c=>pcItem(c,'gone',`<small>last ${fmt(c.last_paid.amount)}</small>`,
@@ -14672,8 +14896,9 @@ function renderPayCal(){
     +ms.map((m,i)=>`<div role="columnheader" class="${m.key===cur?'pc-cur':''}">${pcMon(m.key)}${i===0||m.key.endsWith('-01')?`<small>${m.key.slice(0,4)}</small>`:m.key===cur?'<small>now</small>':''}</div>`).join('')
     +`<div class="pc-usual" role="columnheader">Usual month</div></div>`;
   grid.innerHTML=L.length?head+L.map(c=>`<div class="pc-row" role="row"><div class="pc-name" role="rowheader"><b>${esc(c.carrier)}</b><small>${esc(c.when)}</small></div>`
-      +c.cells.map(x=>{ const lab=`${pcMon(x.key)} ${x.key.slice(0,4)}: ${x.amount?fmt(x.amount)+' ':''}${PC_STATUS[x.status]||x.status}${x.n>1?` (${x.n} payments)`:''}`;
-        const txt=x.amount?pcK(x.amount):x.status==='late'||x.status==='missed'?'&ndash;':x.status==='due'||x.status==='expected'?'&middot;':'';
+      +c.cells.map(x=>{ const soon=!x.amount&&x.status==='expected'?c.next_month:!x.amount&&x.status==='due'?c.to_come:0;
+        const lab=`${pcMon(x.key)} ${x.key.slice(0,4)}: ${x.amount?fmt(x.amount)+' ':''}${soon>=1?`about ${fmt0(soon)} `:''}${PC_STATUS[x.status]||x.status}${x.n>1?` (${x.n} payments)`:''}`;
+        const txt=x.amount?pcK(x.amount):soon>=1?pcK(soon):x.status==='late'||x.status==='missed'?'&ndash;':x.status==='due'||x.status==='expected'?'&middot;':'';
         return `<div role="cell"><span class="pc-c s-${esc(x.status)}" title="${esc(lab)}" aria-label="${esc(lab)}"><span class="pc-a">${txt}</span><span class="pc-mi">${pcMon(x.key).charAt(0)}</span></span></div>`; }).join('')
       +`<div class="pc-usual" role="cell">${c.usual?fmt0(c.usual)+'<span class="pc-per">/mo</span>':'&mdash;'}</div></div>`).join('')
     :`<p class="hint">Nothing to lay out yet: no carrier has paid residual on your statements.</p>`;
@@ -15404,12 +15629,12 @@ function renderRetention(){
     {l:'Lapsed policies',v:String(t.lapsed||0),s:`${t.cb_policies||0} took a chargeback${E.lapsed?`, and ${E.lapsed} older ${E.lapsed===1?'policy':'policies'} left`:''}`}];
   kp.push(
     {l:'Clawed back',v:fmt0((t.clawback||0)+(E.clawback||0)),s:'commission reversed by lapses'},
-    {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} client${t.at_risk_count===1?'':'s'} in their first 90 days`});
+    {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} ${t.at_risk_count===1?'policy':'policies'} in the plan’s first 90 days`});
   $('#retKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   renderAnniversaries();
   renderLapses();
-  renderRetTables();
+  renderRetTables(); prDraw(); kpDraw();
 }
 
 // ================= RETENTION TABLES =================
@@ -15417,14 +15642,13 @@ function renderRetention(){
 // (test/retentiontables.test.js). annCli(name) is a client's link, as each app writes one.
 let RT_DIM='carrier';
 function rtHead(words,nums){ return '<thead><tr>'+words.map(w=>`<th>${w}</th>`).concat(nums.map(w=>`<th class="num">${w}</th>`)).join('')+'</tr></thead>'; }
-function rtDay(iso,n){ return new Date(Date.parse(iso+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
 function rtPolicy(x){ return `<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(x.carrier)}">${esc(x.carrier)}</span><small>${esc(prodWords(x.product,x.carrier))}</small></td>`; }
-// The day the whole commission is no longer at risk: 90 days after it was paid.
+// The day the whole commission is no longer at risk: three months after the plan's start (January 1 for a fall sale).
 function rtRisk(R){
-  const A=R.at_risk||[], left=x=>90-x.days_ago;
-  if(!A.length) return '<tbody><tr class="emptyrow"><td class="hint">No Medicare Advantage client is in the first 90 days right now.</td></tr></tbody>';
+  const A=R.at_risk||[], left=x=>x.days_left;
+  if(!A.length) return '<tbody><tr class="emptyrow"><td class="hint">No Medicare Advantage or Part D plan is in its first 90 days right now.</td></tr></tbody>';
   return rtHead(['Client','Policy','Safe after'],['At risk'])+'<tbody>'+A.map(x=>`<tr><td class="who mc-title mc-1">${annCli(x.client)}<small>written ${fmtDate(x.written)}</small></td>${rtPolicy(x)}`
-    +`<td class="when mc-r" data-label="Safe after">${fmtDate(rtDay(x.written,90))}<small>${left(x)>0?`${left(x)} day${left(x)===1?'':'s'} left`:'today'}</small></td><td class="num neg mc-r mc-2" data-label="At risk">${fmt(x.at_risk)}</td></tr>`).join('')+'</tbody>';
+    +`<td class="when mc-r" data-label="Safe after">${fmtDate(x.safe_on)}<small>${left(x)>0?`${left(x)} day${left(x)===1?'':'s'} left`:'today'}</small></td><td class="num neg mc-r mc-2" data-label="At risk">${fmt(x.at_risk)}</td></tr>`).join('')+'</tbody>';
 }
 function rtHold(R,dim){
   const G=(dim==='line'?R.by_family:R.by_carrier)||[];
@@ -15483,6 +15707,12 @@ async function ldRead(){
   const R=LeadRead.read(text); mine.rows=R.leads.map(l=>Object.assign({on:null},l)); mine.private=R.private;
   ldSay(!text.trim()||mine.rows.length?'':'No name or phone number found in that.',true); ldDraw();
 }
+// A PDF: its columns as a list, or its words line by line, whichever names more people that can be called.
+async function ldPdf(file){
+  const {pages}=await slPages([file],ldSay); await ocrNeed('LeadRead','leadread.js'); const P=SheetRead.pageText(pages);
+  const best=[...P.list,P.text,P.cards].map(t=>{ const l=LeadRead.read(t).leads; return {t,n:l.filter(x=>x.name&&x.phone).length*100+l.filter(x=>x.name).length}; }).sort((a,b)=>b.n-a.n)[0];
+  if(!best.n) throw new Error('That PDF has no name or phone number that can be read.'); return best.t;
+}
 async function ldFile(file,photo){
   const mine=LD; if(!mine||!file) return; ldSay(photo?'Reading the photo…':'Reading the file…'); let text='';
   try{
@@ -15491,10 +15721,10 @@ async function ldFile(file,photo){
       clearTimeout(_ocrIdle); const c=coCanvas(img,2.2e6,3200), look=async()=>(await (await ocrLook(c))('11','up')).join('\n');
       text=await Promise.race([look(),new Promise((ok,no)=>setTimeout(no,OCR_WAIT,new Error('That took too long. Try a closer photo.')))]); _ocrIdle=setTimeout(ocrStop,6e4);
     } else {
-      if(file.size>2e6) throw new Error('That file is over 2 MB. Send it in parts.');
-      const b=new Uint8Array(await file.arrayBuffer());
-      if(b[0]===0x25&&b[1]===0x50) throw new Error('That’s a PDF. Copy its text and paste it here, or take a photo of it.');
-      if(await slBook(b)) text=await SheetRead.bookText(b);
+      const pdf=await slPdf(file); if(file.size>(pdf?3e7:2e6)) throw new Error(`That file is over ${pdf?30:2} MB. Send it in parts.`);
+      const b=pdf?[]:new Uint8Array(await file.arrayBuffer());
+      if(pdf) text=await ldPdf(file);
+      else if(await slBook(b)) text=await SheetRead.bookText(b);
       else try{ text=new TextDecoder('utf-8',{fatal:true}).decode(b); }catch(e){ text=new TextDecoder(b[0]===0xff&&b[1]===0xfe?'utf-16le':'windows-1252').decode(b); }
     }
   }catch(e){ if(LD===mine) ldSay(e.plain||/^That/.test(e.message)?e.message:'That can’t be read. Try another one.',true); return; }
@@ -15561,7 +15791,7 @@ const AP_HINT={chase:'Applications with no commission by the day it was due (as 
   paid:'Matched to a policy on your statements, with what it paid and when. A charged-back one is here too.',
   all:'Every application you&rsquo;ve logged, the newest written first.'};
 const AP_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
-const AP_RANK={late:0,short:1,cb:2,waiting:3,paid:4,out:5};
+const AP_RANK={late:0,short:1,cb:2,waiting:3,paid:4,none:5,out:6};
 function apData(){ const t=isoToday(); return (DATA&&DATA.apps)||{today:t,as_of:null,lines:{},outs:{},status_labels:{},clients:[],carriers:[],typical:{carrier:{},line:{}},items:[],months:[],
   totals:{apps:0,live:0,paid:0,paid_full:0,short:0,cb:0,waiting:0,late:0,out:0,chase:0,expected:0,paid_amt:0,gap:0,late_amt:0,short_amt:0,next_due:null,waiting_amt:0},home:null}; }
 function apSay(msg,bad){ const m=$('#apMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
@@ -15635,8 +15865,9 @@ function apWhoNote(){
 }
 function apXNote(){
   const D=apData(), t=apTypical(D,$('#apCar').value,$('#apLine').value), n=$('#apXNote'), x=$('#apX');
+  const none=x.value.trim()!==''&&Number(x.value)===0; if(none){ n.textContent='It pays no commission: nothing is expected, and it is never late.'; return; }
   x.placeholder=t?`usually ${fmt(t.amount)}`:'optional';
-  n.textContent=t?`Leave it blank to expect what ${t.carrier?esc(t.carrier):'your carriers'} usually pay${t.carrier?'s':''} you (${fmt(t.amount)}, from ${chkPlural(t.n,'policy','policies')}).`:'Optional: what you expect the first commission to be.';
+  n.textContent=t?`Leave it blank to expect what ${t.carrier?esc(t.carrier):'your carriers'} usually pay${t.carrier?'s':''} you (${fmt(t.amount)}, from ${chkPlural(t.n,'policy','policies')}). 0 if it pays none.`:'Optional: what you expect the first commission to be. 0 if it pays none.';
 }
 function apSetE(){ if(_apETouched) return; $('#apE').value=apEffective($('#apLine').value,$('#apW').value); }
 function apOpenForm(id,keep){
@@ -15666,7 +15897,7 @@ async function apSave(more){
   const car=$('#apCar').value.trim(); if(!car){ apSay('Which carrier?',true); $('#apCar').focus(); return; }
   const w=$('#apW').value; if(!w){ apSay('The day it was written must be a date.',true); $('#apW').focus(); return; }
   const xs=$('#apX').value.trim(), x=xs===''?'':Number(xs);
-  if(xs!==''&&!(x>0&&x<=1e5)){ apSay('The expected commission is an amount up to $100,000.',true); $('#apX').focus(); return; }
+  if(xs!==''&&!(x>=0&&x<=1e5)){ apSay('The expected commission is an amount up to $100,000.',true); $('#apX').focus(); return; }
   const body={action:_apEdit?'edit':'add',car,f:$('#apLine').value,w,e:$('#apE').value||'',x,note:$('#apNote').value.trim()};
   if(_apEdit) body.id=_apEdit;
   if(W.kind==='book') body.c=W.c.id; else body.nm=W.name;
@@ -15681,6 +15912,7 @@ async function apSave(more){
 function apMark(it,act,v){
   if(act==='out') return apPost({action:'out',id:it.id,why:v},v?`${it.name}: ${((apData().outs||{})[v]||'not going ahead').toLowerCase()}.`:`${it.name}: back on the list.`,apUndo(it));
   if(act==='ok') return apPost({action:'ok',id:it.id,v:!!v},v?`${it.name}: ${fmt(it.paid)} accepted as paid in full.`:`${it.name}: back to paid short.`,apUndo(it));
+  if(act==='none') return apPost({action:'none',id:it.id,v:!!v},v?`${it.name}: pays no commission. It won’t be chased.`:`${it.name}: a commission is expected again.`,apUndo(it));
   if(act==='link') return apPost({action:'link',id:it.id,lk:v},v?`${it.name}: linked to the policy.`:`${it.name}: unlinked.`,apUndo(it));
   if(act==='remove') return apPost({action:'remove',id:it.id},`${it.name}: removed.`,apUndo(it));
 }
@@ -15706,22 +15938,23 @@ function apKpis(D){
   const k=[
     {l:'To chase',v:String(T.chase||0),s:T.chase?`${fmt0(T.gap)} not paid or paid short`:'nothing overdue',gold:T.chase>0},
     {l:'Waiting',v:String(T.waiting||0),s:T.waiting?`next due ${esc(apShortD(T.next_due))}${T.waiting_amt?` &middot; ${fmt0(T.waiting_amt)} to come`:''}`:'none waiting'},
-    {l:'Paid',v:`${T.paid||0} of ${T.live||0}`,s:`${fmt0(T.paid_amt)} of ${fmt0(T.expected)} expected`},
-    {l:'Logged',v:String(T.apps||0),s:T.out?`${T.out} not going ahead`:'applications you wrote'},
+    {l:'Paid',v:`${T.paid||0} of ${(T.live||0)-(T.none||0)}`,s:`${fmt0(T.paid_amt)} of ${fmt0(T.expected)} expected`},
+    {l:'Logged',v:String(T.apps||0),s:[T.out?`${T.out} not going ahead`:'',T.none?`${T.none} ${T.none===1?'pays':'pay'} none`:''].filter(Boolean).join(' &middot; ')||'applications you wrote'},
   ];
   $('#apKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
 }
 function apPill(it){
   if(it.status==='waiting') return rdPill(it.in_days!=null&&it.in_days<=14?'soon':'todo',it.in_days!=null&&it.in_days<0?'Due':'Waiting');
-  const st={late:'late',short:'due',cb:'late',paid:'done',out:'skipped'}[it.status]||'todo';
+  const st={late:'late',short:'due',cb:'late',paid:'done',none:'skipped',out:'skipped'}[it.status]||'todo';
   return rdPill(st,(apData().status_labels||{})[it.status]||it.status);
 }
 function apLine(D,it){
   const asOf=D.as_of?apShortD(D.as_of):'';
   if(it.status==='late') return `<p class="ap-line due">Due ${esc(fmtDate(it.due))}: no commission on your statements${asOf?` (the newest is ${esc(asOf)})`:''}${it.days_late?`, ${chkPlural(it.days_late,'day','days')} late`:''}.${it.link_lost?' The policy you linked is no longer on your statements.':''}</p>`;
   if(it.status==='waiting') return `<p class="ap-line">Due by ${esc(fmtDate(it.due))}${it.in_days!=null&&it.in_days>=0?` (${it.in_days===0?'today':it.in_days===1?'tomorrow':`in ${it.in_days} days`})`:''}: not on a statement yet.${it.link_lost?' The policy you linked is no longer on your statements.':''}</p>`;
+  if(it.status==='none') return `<p class="ap-line">${it.none_from?`${esc(it.carrier)} pays nothing on this line from ${zpMon(it.none_from)} on (<a href="#/check" data-go="check">Carrier check</a>).`:'Pays no commission. Your client all the same.'}</p>`;
   if(it.status==='out') return `<p class="ap-line">${esc(it.out_label||'Not going ahead')}.</p>`;
-  const what=`${fmt(it.paid)} on ${esc(fmtDate(it.paid_on))}${it.product?` (${titleize(it.product)})`:''}`;
+  const what=`${fmt(it.paid)} on ${esc(fmtDate(it.paid_on))}${it.product?` (${esc(prodWords(it.product,it.carrier))})`:''}`;
   if(it.status==='short') return `<p class="ap-line due">Paid ${what}: ${fmt(it.gap)} under the ${fmt(it.expected)} ${it.expected_from==='you'?'you expected':'this carrier usually pays you'}.</p>`
     +(it.before?'<p class="ap-note">They had this line before: a change from one plan to another often pays the renewal rate, about half.</p>':'');
   if(it.status==='cb') return `<p class="ap-line due">Paid ${what}, then charged back (${fmt(it.chargeback)}).</p>`;
@@ -15739,13 +15972,15 @@ function apRow(D,it){
   const sub=[`${esc(it.carrier)} ${esc(it.line)}`,`written ${esc(apShortD(it.written))}`,`takes effect ${esc(fmtDate(it.effective))}`];
   if(it.typed_carrier&&it.carrier!==it.typed_carrier&&!apSameCar(it.carrier,it.typed_carrier)) sub[0]+=` (typed as ${esc(it.typed_carrier)})`;
   if(it.new_client&&!it.in_book) sub.push('new client');
-  const keyL=it.status==='paid'||it.status==='cb'?'Paid':it.status==='short'?'Short':it.status==='late'?'Not paid':'Expected';
+  const keyL=it.status==='paid'||it.status==='cb'?'Paid':it.status==='short'?'Short':it.status==='late'?'Not paid':it.status==='none'?'Commission':'Expected';
   const keyV=it.status==='paid'||it.status==='cb'?fmt(it.paid):it.status==='short'||it.status==='late'?(it.gap?fmt(it.gap):'&ndash;'):it.expected?fmt(it.expected):'&ndash;';
   const keyS=it.status==='late'||it.status==='waiting'?`due ${esc(apShortD(it.due))}`:it.expected?`of ${fmt(it.expected)}`:'';
   const nm=esc(it.name), acts=[];
+  if(it.status==='none'&&!it.none_from) acts.push(`<button class="btn ghost" type="button" data-act="unnone" data-id="${esc(it.id)}" aria-label="It should pay: ${nm}">It should pay</button>`);
   if(it.status==='late'||it.status==='short') acts.push(`<button class="btn tonal" type="button" data-act="raise" data-id="${esc(it.id)}" aria-label="Ask the carrier about ${nm}">Ask the carrier</button>`);
   if(it.status==='short') acts.push(`<button class="btn ghost" type="button" data-act="ok" data-id="${esc(it.id)}" aria-label="Paid in full: ${nm}">Paid in full</button>`);
   if(it.status==='paid'&&it.ok) acts.push(`<button class="btn ghost" type="button" data-act="unok" data-id="${esc(it.id)}" aria-label="Not paid in full: ${nm}">Not paid in full</button>`);
+  if(it.status==='late') acts.push(`<button class="btn ghost" type="button" data-act="none" data-id="${esc(it.id)}" aria-label="Pays none: ${nm}">Pays none</button>`);
   if(it.status==='late'||it.status==='waiting') acts.push(apLinkSelect(it));
   if(it.matched_by==='hand') acts.push(`<button class="btn ghost" type="button" data-act="unlink" data-id="${esc(it.id)}" aria-label="Unlink the policy: ${nm}">Unlink</button>`);
   if(it.status==='out') acts.push(`<button class="btn ghost" type="button" data-act="back" data-id="${esc(it.id)}" aria-label="Back on the list: ${nm}">Back on the list</button>`);
@@ -15760,7 +15995,7 @@ function apRow(D,it){
 function apMonthsHtml(D){
   const M=D.months||[];
   if(!M.length) return '<tbody><tr><td class="hint">Log an application and each month it takes effect shows here, carrier by carrier.</td></tr></tbody>';
-  const cnt=r=>[r.late?`${r.late} not paid`:'',r.short?`${r.short} short`:'',r.waiting?`${r.waiting} waiting`:'',r.cb?`${r.cb} charged back`:''].filter(Boolean).join(', ')||'all paid';
+  const cnt=r=>[r.late?`${r.late} not paid`:'',r.short?`${r.short} short`:'',r.waiting?`${r.waiting} waiting`:'',r.cb?`${r.cb} charged back`:'',r.none?`${r.none} ${r.none===1?'pays':'pay'} none`:''].filter(Boolean).join(', ')||'all paid';
   const row=(r,cls,title)=>`<tr class="${cls}"><td class="mc-title mc-1 ap-mt-who">${title}</td><td class="num mc-r" data-label="Apps">${r.apps}</td><td class="num mc-r" data-label="Apps paid">${r.paid_n}</td>`
     +`<td class="mc-wide ap-mt-st" data-label="Still open">${esc(cnt(r))}</td><td class="num mc-r" data-label="Expected">${fmt(r.expected)}${r.unknown?`<span class="ap-mt-unk">+${r.unknown} with no figure</span>`:''}</td>`
     +`<td class="num mc-r" data-label="Paid">${fmt(r.paid)}</td><td class="num mc-r mc-2${r.gap?' neg':''}" data-label="Short">${r.gap?fmt(-r.gap):'&ndash;'}</td></tr>`;
@@ -15834,6 +16069,7 @@ function apClick(e){
   if(act==='raise') return apRaise(it);
   if(act==='ok') return apMark(it,'ok',true);
   if(act==='unok') return apMark(it,'ok',false);
+  if(act==='none'||act==='unnone') return apMark(it,'none',act==='none');
   if(act==='unlink') return apMark(it,'link','');
   if(act==='back') return apMark(it,'out','');
   if(act==='remove') return apMark(it,'remove');
@@ -15868,7 +16104,7 @@ function renderApHome(){
   v.addEventListener('input',e=>{
     if(e.target.id==='apFind'){ _apQ=e.target.value; _apAll=false; renderApps(); return; }
     if(e.target.id==='apWho'){ apWhoNote(); return; }
-    if(e.target.id==='apCar'){ apXNote(); return; }
+    if(e.target.id==='apCar'||e.target.id==='apX'){ apXNote(); return; }
   });
   const f=document.getElementById('apForm'); if(f) f.addEventListener('submit',e=>{ e.preventDefault(); apSave(false); });
 })();
@@ -17304,7 +17540,8 @@ function uploadRow(name,cls,msg){
   li.append(n,m); $('#uploadResults').appendChild(li); return li;
 }
 // ================= COMPANY LISTS =================
-// A commission list from any company's own site (CSV or a spreadsheet), read here by sheetread.js. What each column is gets
+// A commission list from any company: a CSV or a spreadsheet from its site, a PDF, a scan or a photo of a paper statement,
+// all read on this device by sheetread.js. What each column is gets
 // guessed, shown on a few of its lines and remembered for the next one; only what's then added goes to the statements, as a
 // PDF made from it. The same block in Roost and HiStak.
 const SL_FIELD={amount:'Paid to you',client:'Client',last:'Last name',first:'First name',policy:'Policy number',product:'Plan',carrier:'Company',kind:'Type of payment',paid:'Pay date',effective:'Effective date',premium:'Premium',rate:'Commission rate'};
@@ -17318,19 +17555,76 @@ function slHash(s){ let h=5381; for(let i=0;i<s.length;i++) h=(h*33^s.charCodeAt
 // Any other list here (leads, a bank's charges, contacts) may come as a spreadsheet too: it's read as the CSV it could have been.
 async function slBook(b){ if(!(b[0]===0x50&&b[1]===0x4b||b[0]===0xd0&&b[1]===0xcf)) return false; await ocrNeed('SheetRead','sheetread.js'); return SheetRead.isBook(b); }
 // Resolves to how many statements were added from it.
+const slShow=(name,sheets,paper,doubt)=>new Promise(done=>{ SL={name,sheets,paper:paper||'',doubt:doubt||[],at:0,done}; slSheet(0); });
 async function slOpen(file){
   const li=uploadRow(file.name,'pending','Reading…'), msg=li.querySelector('.ur-msg');
   try{
     await ocrNeed('SheetRead','sheetread.js'); if(file.size>3e7) throw Object.assign(new Error('This file is too big to be a list.'),{plain:true});
     const o=await SheetRead.open(new Uint8Array(await file.arrayBuffer()),file.name);
     li.remove();
-    return await new Promise(done=>{ SL={name:file.name,sheets:o.sheets,at:0,done}; slSheet(0); });
+    return await slShow(file.name,o.sheets);
   }catch(e){ li.className='ur err'; msg.textContent=e&&e.plain?e.message:'Couldn’t read this file. Try the CSV from the company’s site.'; return 0; }
+}
+// The words on a PDF's pages where they stand, and of a scan or a photo what the reader makes of it. say: how far it is.
+const SL_PAGES=200, SL_SCANS=12, slPdf=async f=>/^%PDF-/m.test(await f.slice(0,1024).text());
+// A photo of a page shows the table around it too: only the paper that has print on it goes to the reader, as large as it can be.
+const SL_PIX=8e6;
+function slNear(img){
+  const q=Math.min(1,700/Math.max(img.width,img.height)), s=document.createElement('canvas'), w=s.width=Math.max(1,Math.round(img.width*q)), h=s.height=Math.max(1,Math.round(img.height*q)); s.getContext('2d').drawImage(img,0,0,w,h); const d=s.getContext('2d').getImageData(0,0,w,h).data, L=(x,y)=>{ const i=(y*w+x)*4; return d[i]*.3+d[i+1]*.59+d[i+2]*.11; }, hist=new Uint32Array(256); for(let y=0;y<h;y++) for(let x=0;x<w;x++) hist[L(x,y)|0]++;
+  // paper is the light part: the cut between light and dark that parts the two best
+  let n=0, sum=0, total=w*h, all=0, cut=128, top=-1; for(let i=0;i<256;i++) all+=i*hist[i]; for(let i=0;i<256;i++){ n+=hist[i]; sum+=i*hist[i]; if(!n||n===total) continue; const a=sum/n, b=(all-sum)/(total-n), v=n*(total-n)*(a-b)**2; if(v>top){ top=v; cut=i; } }
+  const run=(len,at)=>{ const on=[]; for(let i=0;i<len;i++) on.push(at(i)>.35); let best=[0,len-1], most=0, from=-1, gap=0, end=0; for(let i=0;i<=len;i++){ if(on[i]){ if(from<0) from=i; gap=0; end=i; } else if(from>=0&&(++gap>len*.03||i===len)){ if(end-from>most){ most=end-from; best=[from,end]; } from=-1; } } return best; };
+  const light=(x,y)=>L(x,y)>cut?1:0, [y0,y1]=run(h,y=>{ let k=0; for(let x=0;x<w;x++) k+=light(x,y); return k/w; }), [x0,x1]=run(w,x=>{ let k=0; for(let y=y0;y<=y1;y++) k+=light(x,y); return k/(y1-y0+1); }), W=(x1-x0+1)/w, H=(y1-y0+1)/h;
+  if(W*H>.94||W<.3||H<.3) return coCanvas(img,SL_PIX,4200);   // all of it is paper, or no paper to be found
+  const c=document.createElement('canvas'), sw=img.width*W, sh=img.height*H, k=Math.min(1,Math.sqrt(SL_PIX/(sw*sh)),4200/Math.max(sw,sh)); c.width=Math.round(sw*k); c.height=Math.round(sh*k); const g=c.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(img,img.width*x0/w,img.height*y0/h,sw,sh,0,0,c.width,c.height); if(img.close) img.close(); return c;
+}
+async function slLook(c,say,way){   // one picture of a page: its words, held the way most of them can be read
+  clearTimeout(_ocrIdle); const look=await ocrLook(c), at=async(w,m)=>{ const r=await Promise.race([look(m||'6',w,true),new Promise((ok,no)=>setTimeout(no,OCR_WAIT,Object.assign(new Error('That took too long. Try a closer photo.'),{plain:true})))]); return {...r,photo:true,way:w}; }, sure=r=>r.words.filter(w=>w.c>70&&/[A-Za-z0-9]{3}/.test(w.t)).length, good=r=>sure(r)>11&&sure(r)>r.words.length*.45;
+  // print on its side or on its head reads as letters too, but hardly any of them for sure
+  let best=await at(way||'up'); if(!good(best)) for(const w of ['right','left','over','up']){ if(w===best.way) continue; const r=await at(w); if(sure(r)>sure(best)) best=r; if(good(best)) break; }
+  best={...best,...ReceiptRead.twice(best,await at(best.way,'11'))};   // as one block first, then word by word: what one way misses the other finds
+  clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); return best;
+}
+async function slPages(files,say){
+  const out=[]; await Promise.all([ocrNeed('SheetRead','sheetread.js'),ocrNeed('ReceiptRead','receiptread.js')]); let scans=0, way='';
+  for(const f of files){
+    if(f.size>3e7) throw Object.assign(new Error('This file is too big to read.'),{plain:true});
+    if(await slPdf(f)) await coPdfOpen(f,async doc=>{
+      const n=Math.min(SL_PAGES,doc.numPages);
+      for(let i=1;i<=n;i++){
+        const g=await doc.getPage(i), v=g.getViewport({scale:1}), items=[], from=g.streamTextContent({includeMarkedContent:true}).getReader(); for(;;){ const {done,value}=await from.read(); if(done) break; items.push(...value.items); }
+        const p=SheetRead.pageOf(items,v.transform); if(p.words.length>7||scans>=SL_SCANS){ out.push(p); continue; }
+        scans++; say(`Reading page ${i} of ${n}…`); const r=await slLook(await coPdfDraw(g,coPdfView(g,5e6)),say,way); way=r.way; out.push(r);
+      }
+    });
+    else{ let img; try{ img=await createImageBitmap(f,{imageOrientation:'from-image'}); }catch(e){ throw Object.assign(new Error('That picture can’t be read. Try another one.'),{plain:true}); } say(files.length>1?`Reading photo ${out.length+1} of ${files.length}…`:'Reading the photo…'); scans++; out.push(await slLook(slNear(img),say,'')); }
+  }
+  const doubt=[]; for(const p of out) for(const w of p.words) if(w.d){ const a=SheetRead.moneyOf(w.t.replace(/,(?=\d\d\D*$)/,'.')), b=SheetRead.moneyOf(w.d.replace(/,(?=\d\d\D*$)/,'.')); if(a!=null&&b!=null&&a!==b) doubt.push([a,b]); }
+  return {pages:out,scans,doubt};
+}
+// A PDF the server didn't know, or photos of a paper statement: what is on it is shown first, like a list. null: no payments on it.
+async function slPaper(files,li,sure){
+  const msg=li.querySelector('.ur-msg'), was=[li.className,msg.textContent], name=files.length>1?files.length+' photos':files[0].name; li.className='ur pending'; msg.textContent='Reading…';
+  try{
+    const {pages,scans,doubt}=await slPages(files,t=>{ msg.textContent=t; }); let o;
+    try{ o=SheetRead.laid(pages); }catch(e){ if(sure) throw e; o=SheetRead.laid(pages,{people:true}); }
+    const g=SheetRead.guess(o.sheets[0].rows,{name}); if(!g.sure&&(!sure||g.map.amount==null)&&!(g.map.amount==null&&(g.map.client!=null||g.map.last!=null)&&g.map.policy!=null)) throw new Error('none');
+    li.remove(); return await slShow(name,o.sheets,scans?'photo':'pdf',doubt);
+  }catch(e){ li.className=was[0]; msg.textContent=sure?(e&&!/^No list/.test(e.message)&&(e.plain||/^That /.test(e.message))?e.message:files.some(f=>!/pdf/i.test(f.type))?'No payments could be read on it. Take it from straight above, in good light, with all four edges of the page in view.':'That can’t be read. Try another one.'):was[1]; return null; }
+}
+// Files that are a statement for sure: photos of a paper one, or what was taken for a receipt.
+function slTake(f){ const li=uploadRow(f.length>1?f.length+' photos':f[0].name||'Photo','pending','Reading…'); return slPaper(f,li,true).then(n=>{ if(n) loadData(true); }); }
+// Pictures: a statement on paper, page by page, or receipts. Only the person knows, so both are offered.
+function slPhotos(files){
+  const rows=files.map(f=>{ const li=uploadRow(f.name,'err','A picture. What is it?'); return li; }), b=document.createElement('button'); b.type='button'; b.className='btn ghost'; b.textContent=files.length>1?`These ${files.length} are one statement: read them`:'It’s a statement: read it';
+  b.addEventListener('click',async()=>{ b.remove(); rows.slice(1).forEach(r=>r.remove()); const n=await slPaper(files,rows[0],true); if(n) loadData(true); });
+  rows[0].appendChild(b); files.forEach((f,i)=>coOffer(rows[i],f)); return rows[0];
 }
 function slSheet(i){
   const rows=SL.sheets[i].rows, g=SheetRead.guess(rows,{name:SL.name,sheet:SL.sheets[i].name}), key=slHash(SheetRead.layout(g.labels)), was=slMem()[key], H=(DATA&&DATA.holders_available)||[];
-  SL.at=i; SL.rows=rows; SL.g=g; SL.key=key;
-  SL.set={head:g.head,map:{...g.map},paid:g.paid||'',carrier:g.carrier||'',line:'',kind:'auto',order:g.order||'first',holder:H.length?H[0]:''};
+  if(SL.paper==='photo') SheetRead.settle(rows,g,(DATA&&DATA.policies)||[]);
+  SL.at=i; SL.rows=rows; SL.g=g; SL.key=key; SL.edit=-1;
+  SL.set={head:g.head,map:{...g.map},paid:g.paid||'',carrier:g.carrier||'',line:'',kind:'auto',order:g.order||'first',holder:H.length?H[0]:'',doubt:SL.doubt};
   if(was&&was.map){ const ok=Object.fromEntries(Object.entries(was.map).filter(([f,c])=>SL_FIELD[f]&&Number.isInteger(c)&&c<g.labels.length)); SL.set.map=ok; for(const f of ['carrier','line','kind','order','holder']) if(typeof was[f]==='string'&&(f!=='carrier'||!g.carrier)&&(f!=='holder'||H.includes(was[f]))) SL.set[f]=was[f]; }
   SL.cols=!was&&!g.sure; slDraw(); const t=$('#slTitle'); if(t) t.focus({preventScroll:true});
 }
@@ -17341,7 +17635,7 @@ function slTwice(res,from){
 }
 function slDraw(){
   const S=SL.set, P=$('#slPanel'), R=SL.res=SheetRead.build(SL.rows,S), st=R.statements, items=st.flatMap(s=>s.items), many=SL.sheets.length>1, H=(DATA&&DATA.holders_available)||[], has=f=>S.map[f]!=null&&S.map[f]>=0;
-  const kindOf=i=>i.product==='MISC'?'extra':i.section, seen=new Set(), show=items.filter(i=>{ const k=kindOf(i); return seen.has(k)?false:seen.add(k); }); for(const i of items) if(show.length<5&&!show.includes(i)) show.push(i);
+  const kindOf=i=>i.product==='MISC'?'extra':i.section, seen=new Set(), snap=SL.paper==='photo', every=snap||SL.every, show=every?items.slice():items.filter(i=>{ const k=kindOf(i); return seen.has(k)?false:seen.add(k); }); if(!every) for(const i of items) if(show.length<5&&!show.includes(i)) show.push(i);
   const twice=st.length?slTwice(R,st[0].sheet):null, need=!has('amount')?'Which column is the money paid to you? Choose it under Columns.':!has('paid')&&!S.paid?'When was this paid? Type the day.':!has('carrier')&&!S.carrier.trim()?'Which company is this from?':!items.length?'No line in this list has an amount.':'';
   const opt=(v,t,on)=>`<option value="${esc(v)}"${String(v)===String(on)?' selected':''}>${esc(t)}</option>`, col=(f)=>`<label class="sl-f"><span>${SL_FIELD[f]}</span><select class="sel" data-sl-col="${f}">${opt(-1,'Not in this list',has(f)?S.map[f]:-1)}${SL.g.labels.map((l,i)=>SL.g.secret.includes(i)?'':opt(i,l||'Column '+(i+1),has(f)?S.map[f]:-1)).join('')}</select></label>`;
   const when=!st.length?'':st.length===1?`paid ${slDay(st[0].date)}`:`on ${st.length} pay dates, ${slDay(st[0].date)} to ${slDay(st[st.length-1].date)}`, off=R.own==null?null:Math.round((R.own-R.total)*100)/100;
@@ -17349,9 +17643,10 @@ function slDraw(){
   const keep=document.activeElement&&P.contains(document.activeElement)?(document.activeElement.id||document.activeElement.dataset.slCol||''):'', cols=P.querySelector('.sl-cols'); if(cols) SL.cols=cols.open;
   P.hidden=false; $('#uploadModal').classList.add('has-sl');
   P.innerHTML=`<h4 id="slTitle" tabindex="-1">${esc(SL.name)}</h4>
-    ${many?`<label class="sl-f"><span>Sheet</span><select class="sel" id="slSheet">${SL.sheets.map((s,i)=>opt(i,s.name||'List '+(i+1),SL.at)).join('')}</select></label>`:''}
+    ${many?`<label class="sl-f"><span>${SL.paper?'Part of it':'Sheet'}</span><select class="sel" id="slSheet">${SL.sheets.map((s,i)=>opt(i,s.name||'List '+(i+1),SL.at)).join('')}</select></label>`:''}
     <div class="sl-sum" role="status"><b>${fmt(R.total)}</b> <span>${items.length} ${items.length===1?'line':'lines'}${when?', '+when:''}</span></div>
-    ${off==null?'':Math.abs(off)<.01?'<p class="sl-good">&#10003; That is the list’s own total.</p>':`<p class="sl-warn">The list’s own total is ${fmt(R.own)}, ${fmt(Math.abs(off))} ${off>0?'more':'less'} than its lines.</p>`}
+    ${off==null?'':Math.abs(off)<.01?`<p class="sl-good">&#10003; That is the ${SL.paper?'statement':'list'}’s own total.</p>`:`<p class="sl-warn">The ${SL.paper?'statement':'list'}’s own total is ${fmt(R.own)}, ${fmt(Math.abs(off))} ${off>0?'more':'less'} than its lines.</p>`}
+    ${SL.paper==='photo'&&items.length&&!(off!=null&&Math.abs(off)<.01)?`<p class="sl-note">Read from a picture, and ${off==null?'no total on it to check against':'not every amount came out right'}. Compare these with the paper. Tap a line to change it.</p>`:''}
     <div class="sl-set">
       ${has('carrier')?'':`<label class="sl-f"><span>Company</span><input class="numbox" id="slCarrier" list="slCompanies" maxlength="60" autocomplete="off" value="${esc(S.carrier)}"><datalist id="slCompanies">${SheetRead.COMPANIES.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>`}
       ${has('paid')?'':`<label class="sl-f"><span>Paid on</span><input class="numbox" type="date" id="slPaid" value="${esc(S.paid)}"></label>`}
@@ -17361,14 +17656,31 @@ function slDraw(){
       ${R.ask.name?`<label class="sl-f"><span>Names are written</span><select class="sel" id="slOrder">${opt('first','First name first',S.order)}${opt('last','Last name first',S.order)}</select></label>`:''}
     </div>
     ${R.ask.back?`<p class="sl-note">${R.ask.back===1?'One chargeback is':R.ask.back+' chargebacks are'} written without a minus in this list. ${R.ask.back===1?'It is':'They are'} taken off here.</p>`:''}
-    ${show.length?`<ul class="sl-rows" aria-label="How its lines read">${show.map(i=>{ const k=SL_KIND[kindOf(i)]; return `<li><span class="sl-who"><b>${esc(i.client||'No client')}</b><small>${esc([i.carrier,i.product==='MISC'||i.product==='PRODUCT NOT SAID'?'':prodWords(i.product,i.carrier),i.policy].filter(Boolean).join(' · '))}</small></span><span class="sl-pay"><b>${fmt(i.payable)}</b><small class="sl-k k-${k[1]}">${k[0]}</small></span></li>`; }).join('')}</ul>${items.length>show.length?`<p class="sl-note">And ${items.length-show.length} more.</p>`:''}`:''}
+    ${show.length?`<ul class="sl-rows" aria-label="How its lines read">${show.map(i=>{ const k=SL_KIND[kindOf(i)], at=R.where.get(i); return at===SL.edit?slEditHtml(at):`<li${SL.paper?` class="sl-can" data-sl-at="${at}"`:''}><span class="sl-who">${SL.paper?`<button type="button" class="sl-chg" aria-label="${esc(`Change the line of ${i.client||'no client'}, ${fmt(i.payable)}`)}">${esc(i.client||'No client')}</button>`:`<b>${esc(i.client||'No client')}</b>`}<small>${esc([i.carrier,i.product==='MISC'||i.product==='PRODUCT NOT SAID'?'':prodWords(i.product,i.carrier),i.policy].filter(Boolean).join(' · '))}</small></span><span class="sl-pay"><b>${fmt(i.payable)}</b><small class="sl-k k-${k[1]}">${k[0]}</small>${R.unsure.has(at)?`<small class="sl-or">or ${fmt(R.unsure.get(at))}?</small>`:''}</span></li>`; }).join('')}</ul>${items.length>show.length?`<button type="button" class="btn ghost sl-all" id="slAll">Show all ${items.length} lines</button>`:''}`:''}
     <details class="sl-cols"${SL.cols?' open':''}><summary>Columns</summary><div class="sl-set">${Object.keys(SL_FIELD).map(col).join('')}</div></details>
-    ${lost.length?`<details class="sl-left"><summary>${lost.length} ${lost.length===1?'line':'lines'} left out</summary><ul>${lost.slice(0,40).map(l=>`<li>Line ${l.line}: ${esc(l.why)}. <small>${esc(l.text)}</small></li>`).join('')}</ul></details>`:''}
+    ${lost.length?`<details class="sl-left"${snap||lost.some(l=>l.line-1===SL.edit)?' open':''}><summary>${lost.length} ${lost.length===1?'line':'lines'} left out</summary><ul>${lost.slice(0,40).map(l=>`<li>${SL.paper?'':`Line ${l.line}: `}${esc(SL.paper?l.why.charAt(0).toUpperCase()+l.why.slice(1):l.why)}. <small>${esc(l.text)}</small>${!SL.paper||l.why!=='no amount'||!has('amount')?'':l.line-1===SL.edit?`<ul class="sl-rows">${slEditHtml(SL.edit)}</ul>`:` <button type="button" class="btn ghost sl-fix" data-sl-at="${l.line-1}">Type its amount</button>`}</li>`).join('')}</ul></details>`:''}
     ${twice?`<p class="sl-warn">${twice.both} of these ${twice.of} policies are already paid on your other statements. If it is the same money, adding this list counts it twice.</p>`:''}
     <p class="sl-need" id="slNeed"${need?'':' hidden'}>${need}</p>${!has('amount')&&(has('client')||has('last'))?'<p class="sl-note">A list of your clients, with no pay in it? <button type="button" class="btn ghost" id="slBk">Check your book against it</button></p>':''}
     <div class="sl-acts"><button type="button" class="btn" id="slAdd"${need?' disabled':''}>${twice?'Add it anyway':'Add '+(st.length>1?st.length+' statements':'it')}</button><button type="button" class="btn ghost" id="slNo">Not now</button></div>`;
   if(keep){ const el=document.getElementById(keep)||P.querySelector(`[data-sl-col="${keep}"]`); if(el) el.focus({preventScroll:true}); }
 }
+// A line read from paper, put right by hand: who, the policy, the amount, or not a payment at all.
+function slEditHtml(at){
+  const r=SL.rows[at]||[], M=SL.set.map, v=f=>M[f]!=null&&M[f]>=0&&r[M[f]]!=null?String(r[M[f]]):'', who=M.last!=null&&M.last>=0?[v('last'),v('first')].filter(Boolean).join(', '):v('client'), f=(id,t,x,more)=>`<label class="sl-f"><span>${t}</span><input class="numbox" id="${id}" autocomplete="off" value="${esc(x)}"${more||''}></label>`;
+  return `<li class="sl-edit">${f('slEdWho','Client',who,' maxlength="80"')}${f('slEdPol','Policy number',v('policy'),' maxlength="40" autocapitalize="characters" spellcheck="false"')}${f('slEdAmt','Paid to you',v('amount'),' maxlength="16" placeholder="-25.00 if it was taken back"')}<div class="sl-acts"><button type="button" class="btn" id="slEdOk">Done</button><button type="button" class="btn ghost" id="slEdOut">Leave it out</button></div></li>`;
+}
+function slEdit(at){ SL.edit=at; slDraw(); const i=$('#slEdAmt'); if(i){ i.focus({preventScroll:true}); i.select(); const li=i.closest('.sl-edit'); if(li&&li.scrollIntoView) li.scrollIntoView({block:'nearest'}); } }
+function slEdited(out){
+  const at=SL.edit, M=SL.set.map, r=SL.rows[at]; if(!r) return; const say=(f,v)=>{ if(M[f]!=null&&M[f]>=0) r[M[f]]=v; };
+  if(out) r.fill(''); else{
+    const a=SheetRead.moneyOf($('#slEdAmt').value); if(a==null){ const i=$('#slEdAmt'); i.setAttribute('aria-invalid','true'); i.focus(); return; }
+    const w=$('#slEdWho').value.trim(); if(M.last!=null&&M.last>=0){ const [l,...rest]=w.split(','); say('last',l.trim()); say('first',rest.join(',').trim()); } else say('client',w); say('policy',$('#slEdPol').value.trim()); say('amount',a);
+  }
+  slFocus(at,()=>{ SL.edit=-1; slDraw(); });
+}
+// Esc and the phone's Back leave the line that is open first, then the window.
+function slEditOff(){ if(!SL||SL.edit<0||!$('#slPanel .sl-edit')) return false; slFocus(SL.edit,()=>{ SL.edit=-1; slDraw(); }); return true; }
+function slFocus(at,then){ then(); const b=$(`#slPanel [data-sl-at="${at}"]`)||$('#slTitle'); if(b) (b.querySelector('.sl-chg')||b).focus({preventScroll:true}); }
 function slClose(n){ const d=SL&&SL.done; SL=null; const P=$('#slPanel'); if(P){ P.hidden=true; P.innerHTML=''; } $('#uploadModal').classList.remove('has-sl'); if(d) d(n||0); }
 async function slAdd(){
   const L=SL, S=L.set, b=$('#slAdd'); b.disabled=true; let filed=0, bad=0;
@@ -17384,7 +17696,8 @@ async function slAdd(){
 }
 (function(){
   const P=document.getElementById('slPanel'); if(!P) return;
-  P.addEventListener('click',e=>{ if(!SL) return; if(e.target.closest('#slAdd')) slAdd(); else if(e.target.closest('#slBk')){ const L=SL; slClose(0); closeUpload(); gotoView('check'); try{ bklTake(L.name,L.sheets); }catch(x){ bklSay(x.message); } const c=document.getElementById('bklCard'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); } else if(e.target.closest('#slNo')){ uploadRow(SL.name,'dup','Not added'); slClose(0); } });
+  P.addEventListener('keydown',e=>{ if(!SL||!e.target.closest('.sl-edit')) return; if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); slEdited(); } });
+  P.addEventListener('click',e=>{ if(!SL) return; const ln=e.target.closest('[data-sl-at]'); if(ln) slEdit(Number(ln.dataset.slAt)); else if(e.target.closest('#slEdOk')) slEdited(); else if(e.target.closest('#slEdOut')) slEdited(true); else if(e.target.closest('#slAll')){ SL.every=true; slDraw(); $('#slTitle').focus({preventScroll:true}); } else if(e.target.closest('#slAdd')) slAdd(); else if(e.target.closest('#slBk')){ const L=SL; slClose(0); closeUpload(); gotoView('check'); try{ bklTake(L.name,L.sheets); }catch(x){ bklSay(x.message); } const c=document.getElementById('bklCard'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); } else if(e.target.closest('#slNo')){ uploadRow(SL.name,'dup','Not added'); slClose(0); } });
   P.addEventListener('change',e=>{ const t=e.target; if(!SL) return; const S=SL.set;
     if(t.id==='slSheet') return slSheet(Number(t.value));
     if(t.dataset.slCol){ const c=Number(t.value); if(c<0) delete S.map[t.dataset.slCol]; else S.map[t.dataset.slCol]=c; }
@@ -17401,11 +17714,11 @@ async function slShared(file){
 }
 // ================= COMPANY LISTS end =================
 async function uploadFiles(files){
-  let filed=0;
+  let filed=0; const pics=[];
   for(const f of files){
     if(/\.zip$/i.test(f.name)){ await bbOpen(f); continue; }   // a copy of everything
     if(!/\.pdf$/i.test(f.name) && slIs(f)){ filed+=await slOpen(f); continue; }   // a list from a company's own site
-    if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ const pic=/^image\//.test(f.type), row=uploadRow(f.name,'err',pic?'A picture, not a statement':'Not a PDF, CSV or Excel file'); if(pic) coOffer(row,f); continue; }
+    if(!/\.pdf$/i.test(f.name) && f.type!=='application/pdf'){ if(/^image\//.test(f.type)) pics.push(f); else uploadRow(f.name,'err','Not a PDF, CSV or Excel file'); continue; }
     const li=uploadRow(f.name,'pending','Uploading…');
     const msg=li.querySelector('.ur-msg');
     try{
@@ -17415,15 +17728,17 @@ async function uploadFiles(files){
       const lowConf=j.status==='filed'&&j.quality&&j.quality.confidence!=='high';
       li.className='ur '+(lowConf?'dup':j.status==='filed'?'ok':j.status==='duplicate'?'dup':'err');
       msg.textContent=(j.message||j.status)+(lowConf?'  ⚠ parsed with '+j.quality.confidence+' confidence — review it':'');
-      if(j.status==='filed')filed++; else if(j.status==='error') coOffer(li,f);
+      if(j.status==='filed')filed++; else if(j.status==='error'){ const n=r.status===422?await slPaper([f],li):null; if(n==null) coOffer(li,f); else filed+=n; }
     }catch(e){ li.className='ur err'; msg.textContent='Upload failed'; }
   }
+  if(pics.length) slPhotos(pics);
   if(filed) loadData(true); // refresh dashboard when something new was added
 }
 (function(){
   const dz=$('#dropzone'), inp=$('#fileInput');
   if(!dz) return;
   inp.addEventListener('change',()=>{ if(inp.files.length)uploadFiles([...inp.files]); inp.value=''; });
+  const cam=$('#shotInput'); if(cam) cam.addEventListener('change',()=>{ const f=[...cam.files]; cam.value=''; if(f.length) slTake(f); });
   ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag');}));
   ['dragleave','dragend'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag');}));
   dz.addEventListener('drop',e=>{ e.preventDefault();dz.classList.remove('drag');
@@ -17614,7 +17929,7 @@ const SRCH_ALSO={
   check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount book of business active members carrier list'],
   disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier payment dispute raise complain'],
   apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
-  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv true-up trueup true up second half initial'],
+  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum my contracts contract level underpaid fmv true-up trueup true up second half initial'],
   watch:['Advances a carrier could still take back','clawback charged back at risk take back'],
   newbusiness:['Advances on what you wrote','advances sales first year enrollments written'],
   residuals:['What pays every month','renewals recurring passive monthly income'],
@@ -17628,7 +17943,7 @@ const SRCH_ALSO={
   expenses:['Miles, meals and other costs you can deduct','costs mileage miles drives receipts photo budget deductions write offs gas meals spending cost per lead'],
   cashflow:['What comes in and goes out, month by month','bills savings money in out month ahead budget'],
   value:['What it would sell for, your handover file','sell my book worth sale price buyer valuation hand over succession die death disabled disability emergency family successor'],
-  retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept'],
+  retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept premium went up rate increase price shop around most likely to leave at risk'],
   scorecard:['Which carriers keep clients and pay right','best carrier rating grade compare carriers'],
   policies:['Every policy, and what it has paid','find a policy look up policy number plans coverage'],
   audit:['Do the statements add up?','reconcile reconciliation ytd duplicate missing weeks wrong total mistakes'],
@@ -17650,7 +17965,7 @@ const SRCH_ALSO={
   touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email add birthday rule medigap switch med supp window guaranteed issue'],
   referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you referred who live together lives with two clients one household'],
   t65:['Medicare windows, who to call, Medigap','aging in new to medicare part b 65'],
-  periods:['Who can change plans now, and what Part B costs','enrollment periods can they change plans sep special enrollment iep icep gep aep oep trial right guaranteed issue birthday rule irmaa part b premium cost moved lost coverage'],
+  periods:['Who can change plans now, and what Part B costs','enrollment periods can they change plans sep special enrollment iep icep gep aep oep trial right guaranteed issue birthday rule irmaa part b premium cost late enrollment penalty deductible hospital out of pocket drug cap moop high deductible moved lost coverage'],
   prospects:['Not clients yet, next steps, win rate','leads pipeline potential lead sources cost per lead closing'],
   soa:['Who has signed one, and who needs one','soa signature form compliance permission to contact cms'],
   switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
@@ -17837,7 +18152,7 @@ function cmdkRowHtml(x,i){
   if(x.type.indexOf('ask')===0) return askItemHtml(x,{cls:sel?' sel':'',attrs:`id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}"`});
   if(x.type==='client'){
     const c=x.c, st=cliState(c), lp=c.last_paid, ref=DATA&&DATA.retention&&DATA.retention.latest_date;
-    const p=x.pol, why=x.tel?'Phone '+esc(x.tel)+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):''):p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+titleize(p.product):'')
+    const p=x.pol, why=x.tel?'Phone '+esc(x.tel)+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):''):p?(x.by==='policy'?'Policy '+esc(p.policy)+' · ':'')+esc(p.carrier||'')+(p.product?' · '+esc(prodWords(p.product,p.carrier)):'')
       :c.policies+' polic'+(c.policies===1?'y':'ies')+((c.carriers||[]).length?' · '+(c.carriers||[]).slice(0,3).map(esc).join(', '):'');
     return `<div class="cmdk-item cmdk-cli${sel?' sel':''}" id="cmdk-opt-${i}" role="option" aria-selected="${sel}" data-i="${i}">
       <span class="ic">&#9787;&#65038;</span><span class="cl-main"><span class="cl-name">${titleize(c.client)}</span><span class="cl-why">${why}</span></span>
@@ -18019,7 +18334,7 @@ if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, watc
   { open: ()=>layerOpen('#cmdkOv'), close: ()=>closeCmdk() },
   { open: ()=>layerOpen('#tourModal'), close: endTour },
   { open: ()=>layerOpen('#contactModal'), close: closeContact },
-  { open: ()=>layerOpen('#uploadModal'), close: closeUpload },
+  { open: ()=>layerOpen('#uploadModal'), close: ()=>slEditOff()||closeUpload() },
   { menu: true, open: ()=>layerOpen('#phoneSyncPop'), close: ()=>document.getElementById('phoneSyncPop').classList.remove('open') },
   { menu: true, open: ()=>layerOpen('#palettePop'), close: ()=>document.getElementById('palettePop').classList.remove('open') },
   { menu: true, open: ()=>layerOpen('#abMenu'), close: ()=>abMenu(false) },
@@ -18825,7 +19140,7 @@ function coSync(){
 function coShotHtml(r){
   const p=CO.photo;
   if(!p) return '<button type="button" class="btn ghost" data-co="shot">Photo of the receipt</button><button type="button" class="btn ghost" data-co="pdf">Its PDF</button><input type="file" id="coFile" accept="image/*" hidden aria-hidden="true" tabindex="-1"><input type="file" id="coPdf" accept="application/pdf,.pdf" hidden aria-hidden="true" tabindex="-1">';
-  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img${p.pdf?' class="is-page"':''} src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="${p.nec?'tonec">Check it':'unshot">Take off'}</button>`;
+  return `${p.url?`<button type="button" class="co-thumb" data-co="look" aria-label="See the receipt"><img${p.pdf?' class="is-page"':''} src="${p.url}" alt=""></button>`:''}<span>${esc(p.url?coShotNote(p,r):p.no||'Getting the receipt…')}</span><button type="button" class="btn ghost" data-co="${p.nec?'tonec">Check it':p.pay?'topay">Add it':'unshot">Take off'}</button>`;
 }
 function coShotDraw(r){
   const b=document.getElementById('coShot'); if(!b) return;
@@ -18912,22 +19227,23 @@ async function ocrLook(c){
   const turn=(g,w,h,back)=>{ const t=new Uint8Array(g.length); for(let y=0;y<h;y++) for(let x=0;x<w;x++) t[back?(w-1-x)*h+y:x*h+h-1-y]=g[y*w+x]; return pgm(t,h,w); };
   const w=c.width, h=c.height, d=c.getContext('2d').getImageData(0,0,w,h).data, g=new Uint8Array(w*h);
   for(let i=0;i<g.length;i++) g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
-  const e=ReceiptRead.even(g,w,h), pics={up:pgm(e,w,h)};
-  return async(mode,way)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); return ReceiptRead.fromBlocks((await W.recognize(pics[way]=pics[way]||turn(e,w,h,way==='left'),{},{text:false,blocks:true})).data.blocks); };
+  const e=ReceiptRead.even(g,w,h), pics={up:pgm(e,w,h)}; let bare=null;
+  return async(mode,way,raw)=>{ await W.setParameters({tessedit_pageseg_mode:mode}); const k=way+(raw?'t':''), E=()=>raw?bare=bare||ReceiptRead.unrule(e,w,h):e; const B=(await W.recognize(pics[k]=pics[k]||(way==='up'?pgm(E(),w,h):way==='over'?pgm(E().slice().reverse(),w,h):turn(E(),w,h,way==='left')),{},{text:false,blocks:true})).data.blocks; return raw?ReceiptRead.wordsOf(B):ReceiptRead.fromBlocks(B); };
 }
 async function ocrRead(c){
-  let nec=false; const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>{ const L=await lines(mode,way); nec=nec||ReceiptRead.nec(L).form==='NEC'; return ReceiptRead.read(L,today); };
+  let nec=false, pay=false; const lines=await ocrLook(c), today=isoToday(), look=async(mode,way)=>{ const L=await lines(mode,way); nec=nec||ReceiptRead.nec(L).form==='NEC'; pay=pay||ReceiptRead.pays(L); return ReceiptRead.read(L,today); };
   let way='up', R=await look('4',way);
   if(R.amount==null&&!R.date) for(const w of ['right','left']){ const r=await look('4',w); if(r.amount!=null||r.date){ R=r; way=w; break; } }   // held sideways
-  for(const mode of ['6','11']) if(!nec&&(R.amount==null||!R.date)) R=ReceiptRead.fill(R,await look(mode,way));   // read as one block, then as loose words
+  for(const mode of ['6','11']) if(!nec&&!pay&&(R.amount==null||!R.date)) R=ReceiptRead.fill(R,await look(mode,way));   // read as one block, then as loose words
   if(nec) R.nec=true;   // a tax form, not a receipt
+  else if(pay) R.pay=true;   // a commission statement
   return R;
 }
 function coShotRead(mine,p,c){
-  clearTimeout(_ocrIdle); const said=p.pdf&&p.pdf.rows.length?ReceiptRead.read(p.pdf.rows,isoToday()):null; if(said) said.nec=ReceiptRead.nec(p.pdf.rows).form==='NEC';   // a scan in a PDF has no words of its own: read like a photo
-  p.reading=Promise.race([said&&(said.amount!=null||said.nec)?Promise.resolve(said):ocrRead(c).then(R=>said?ReceiptRead.fill(said,R):R).catch(()=>said),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
+  clearTimeout(_ocrIdle); const said=p.pdf&&p.pdf.rows.length?ReceiptRead.read(p.pdf.rows,isoToday()):null; if(said){ said.nec=ReceiptRead.nec(p.pdf.rows).form==='NEC'; said.pay=!said.nec&&ReceiptRead.pays(p.pdf.rows); }   // a scan in a PDF has no words of its own: read like a photo
+  p.reading=Promise.race([said&&(said.amount!=null||said.nec||said.pay)?Promise.resolve(said):ocrRead(c).then(R=>said?ReceiptRead.fill(said,R):R).catch(()=>said),new Promise(ok=>setTimeout(ok,OCR_WAIT,null))]).then(R=>{
     p.reading=null; clearTimeout(_ocrIdle); _ocrIdle=setTimeout(ocrStop,6e4); if(CO!==mine||mine.photo!==p) return;
-    if(R&&R.nec){ p.nec=true; coSync(); return; }
+    if(R&&(R.nec||R.pay)){ p[R.nec?'nec':'pay']=true; coSync(); return; }
     p.got=R&&(R.amount!=null||R.text)?R:null; const i=document.getElementById('coIn');
     if(p.got&&!mine.item&&!mine.typed.trim()) i.value=mine.typed=p.words=R.text||'Receipt';
     coSync(); if(!mine.typed.trim()) i.focus({preventScroll:true});
@@ -18942,7 +19258,7 @@ function coShotSays(r){
   return r;
 }
 function coShotNote(p,r){
-  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(p.nec) return 'That’s a 1099, not a cost.'; if(!G||G.amount==null||!r) return p.pdf&&p.pdf.pages>2?`The first 2 of its ${p.pdf.pages} pages are with it`:'The receipt is with it';
+  const G=p.got; if(p.reading) return 'Reading the receipt…'; if(p.nec) return 'That’s a 1099, not a cost.'; if(p.pay) return 'That’s a commission statement, not a cost.'; if(!G||G.amount==null||!r) return p.pdf&&p.pdf.pages>2?`The first 2 of its ${p.pdf.pages} pages are with it`:'The receipt is with it';
   if(G.cur!=='USD') return `The receipt says ${G.amount.toFixed(2)} ${G.cur}. ${r.amount?'Logged in dollars.':'What was it in dollars?'}`;
   return r.amount===G.amount?`Read from the ${p.pdf?'PDF':'photo'}. Is it right?`:`The receipt says ${fmt(G.amount)}`;
 }
@@ -19442,6 +19758,7 @@ document.addEventListener('click',e=>{
   else if(a==='necshot'||a==='necpdf') document.getElementById(a==='necpdf'?'necPdf':'necShot').click();
   else if(a==='necundo') necUndo();
   else if(a==='tonec'){ const f=CO&&CO.photo&&CO.photo.file; coClose(); if(f) necFrom([f]); }
+  else if(a==='topay'){ const f=CO&&CO.photo&&CO.photo.file; coClose(); if(f){ openUpload(); slTake([f]); } }
   else if(a==='need'){ _coNeed=!_coNeed; _coShow=CO_SHOW; coDraw(); }
   else if(a==='auto'){ _coAuto=!_coAuto; coDraw(); const g=document.querySelector('#coBox [data-co="auto"]'); if(g) g.focus({preventScroll:true}); }
   else if(a==='stop') coDriveStop();
@@ -19763,13 +20080,15 @@ function lsGroup(id,title,html,sub){ return `<div class="ls-g"><span id="lsG${id
 // The plans to choose from: of the carriers and lines chosen, the 16 with the most clients, and whichever are chosen already.
 function lsPlanPick(D,r){ const l=(D.plans||[]).filter(x=>(!r.car||!r.car.length||r.car.some(c=>x.k.startsWith(c+': ')))&&(!r.has||!r.has.length||r.has.includes(x.l))).slice(0,16).map(x=>x.k); return l.concat((r.pl||[]).filter(k=>!l.includes(k))); }
 function lsRulesHtml(){
-  const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS};
+  const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS,pu:Lists.PRICED,lv:Lists.LEAVING};
   const D=lsData(), r=LSE.r, has=(f,v)=>(r[f]||[]).includes(v), lines=f=>Lists.LINE_KEYS.map(k=>lsChip(f,k,Lists.LINES[k][0],has(f,k))).join('');
   const one=f=>(LS_ORDER[f]||Object.keys(CH[f])).map(k=>lsChip(f,k,CH[f][k],f==='st'?(r.st||'on')===k:r[f]===k)).join(''), off=r.st==='off';
   const month=(f,t)=>`<label class="nc-f"><span>${t}</span><select id="ls_${f}" data-lsm="${f}"><option value="">Any month</option>${Lists.MONTHS.map((m,i)=>`<option value="${i+1}"${r[f]===i+1?' selected':''}>${m}</option>`).join('')}</select></label>`;
   const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.pl?1:0)+(r.tw?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
   return lsGroup('st','Clients',one('st'))+lsGroup('has',off?'They had':'They have',lines('has'),'any of these')+lsGroup('not',off?'They never had':'They don&rsquo;t have',lines('not'))
     +lsGroup('q','Not in touch for',Lists.QUIET.map(q=>lsChip('q',q,q===12?'A year':q===24?'2 years':`${q} months`,r.q===q)).join(''))
+    +(D.people.some(p=>p.lv)||r.lv?lsGroup('lv','Most likely to leave',one('lv')):'')
+    +(D.people.some(p=>p.pu)||r.pu?lsGroup('pu','Premium went up',one('pu')):'')
     +`<details class="ls-more"${LSE.more||more?' open':''}><summary>More ways to choose${more?` <i>${more}</i>`:''}</summary>`
     +(D.carriers.length?lsGroup('car','Carrier',D.carriers.map(c=>lsChip('car',c,c,has('car',c))).join(''),'any of these'):'')
     +((D.plans||[]).length||r.pl?lsGroup('pl','On the plan',lsPlanPick(D,r).map(k=>lsChip('pl',k,Lists.planName(k),has('pl',k))).join(''),'any of these'):'')
@@ -20189,7 +20508,7 @@ function msParts(W){
 }
 function msDoc(W){
   const t=W.t, p=W.p, k=W.k, A=t&&t.appt, r=W.q&&!p?{phone_fmt:W.q.phone_fmt}:null, place=A?mtPlace(A.how,A.where||(A.how==='home'&&p&&p.a||'')):'', who=[p&&p.p?Lists.fmtPhone(p.p):r&&r.phone_fmt||'',k&&k.alt?`${k.alt.who||'second number'} ${k.alt.phone_fmt}`:'',k&&k.email||'',p&&p.a&&!place.includes(p.a)?p.a:''].filter(Boolean), sub=[k&&k.goes?`goes by ${k.goes}`:'',p&&p.b?`birthday ${tcMD(p.b)}`:'',p&&p.s?`with you since ${fmtDate(p.s)}`:'',p&&p.u?`last in touch ${fmtDate(p.u)}`:''].filter(Boolean);
-  const part=s=>`<section><h4>${esc(s.h)}</h4>${s.plans?`<ul class="ms-plans">${s.plans.map(x=>`<li><b>${esc(histPolLabel({family:x.family,carrier:x.carrier,product:x.product}))}</b><small>${[x.product?titleize(x.product):'',x.policy?`no. ${esc(x.policy)}`:'',x.first_written?`since ${esc(fmtDate(x.first_written))}`:''].filter(Boolean).join(' &middot; ')}</small></li>`).join('')}</ul>`:`<ul class="${s.ask?'ms-ask':''}">${s.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}</section>`;
+  const part=s=>`<section><h4>${esc(s.h)}</h4>${s.plans?`<ul class="ms-plans">${s.plans.map(x=>`<li><b>${esc(histPolLabel({family:x.family,carrier:x.carrier,product:x.product}))}</b><small>${[x.product?esc(prodWords(x.product,x.carrier)):'',x.policy?`no. ${esc(x.policy)}`:'',x.first_written?`since ${esc(fmtDate(x.first_written))}`:''].filter(Boolean).join(' &middot; ')}</small></li>`).join('')}</ul>`:`<ul class="${s.ask?'ms-ask':''}">${s.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`}</section>`;
   return `<header><h2>${esc(W.name)}</h2>${t?`<p class="ms-when"><b>${esc(fmtDate(t.date))}${t.time?`, ${esc(Todos.fmtTime(t.time))}`:''}</b>${place?` &middot; ${esc(place)}`:''}</p>`:''}<p>${who.map(esc).join(' &middot; ')}</p><p class="ms-sub">${esc(sub.join(' · '))}</p></header>${msParts(W).map(part).join('')}<section class="ms-lines"><h4>Notes and next step</h4>${'<i></i>'.repeat(7)}</section>`;
 }
 function msOpen(o){
@@ -20260,7 +20579,7 @@ function cvPage(p){
   const rows=(H.length*2+calls.length+(dates.length+1)*2)*(g==='es'?1.12:1)+(m.name?0:-1), size=rows<=15?' cv-l':rows<=CV_ROWS?'':' cv-s';
   return `<div class="cv-page${size}" lang="${g}"><h2>${esc(w.t)}</h2><p class="cv-sub">${esc(p.name)} &middot; ${esc(cvDate(isoToday(),g))}</p>
     <div class="cv-me">${m.name?`<b>${esc(m.name)}${m.phone?`, ${esc(mcPhone(m.phone))}`:''}</b><span>${[m.org,m.email,m.web].filter(Boolean).map(esc).join(' &middot; ')}</span>`:'<b>&nbsp;</b>'}</div>
-    <h4>${esc(w.have)}</h4><ul class="cv-have">${H.slice(0,7).map(x=>`<li><b>${esc(x.carrier)}: ${esc(w.l[x.family]||titleize(x.product||x.family))}</b><span>${x.product?esc(titleWords(x.product)):''}</span></li>`).join('')}</ul>
+    <h4>${esc(w.have)}</h4><ul class="cv-have">${H.slice(0,7).map(x=>`<li><b>${esc(x.carrier)}: ${esc(w.l[x.family]||esc(prodWords(x.product||x.family,x.carrier)))}</b><span>${x.product?esc(prodWords(x.product,x.carrier)):''}</span></li>`).join('')}</ul>
     <h4>${esc(w.call)}</h4>${li(calls)}${dates.length?`<h4>${esc(w.dates)}</h4>${li(dates)}`:''}<h4>${esc(w.safe)}</h4>${li(ma||ms||pd?w.sm:w.s)}</div>`;
 }
 function cvWho(){ return CV.to.map(lsPerson).filter(p=>p&&p.on&&cvHave(p).some(h=>h.on)); }
@@ -20275,7 +20594,7 @@ function cvDraw(){
   bg.innerHTML=`<div class="td-card lt-card"><div class="td-top"><h3 id="cvTitle" tabindex="-1">${one?`For ${esc(p.name)}`:'A page for each of them'}</h3><button type="button" class="btn ghost td-close" data-cv="close" aria-label="Close">&#10005;</button></div>
     <div class="cv-two"><div class="lt-l"><p class="lt-n">What they have through you, when to call you, and the dates that matter, in large letters. Nothing about your pay.</p>
       <div class="ls-chips" role="group" aria-label="Language">${one?'':chip('','By their label')}${chip('en','English')}${chip('es','Espa&ntilde;ol')}</div>${one?'':`<p class="td-hint">${es&&!CV.lang?`${es} of them ${es===1?'has':'have'} a label that says Spanish.`:'Who has the label Spanish gets theirs in Spanish.'}${n<CV.to.length?` ${CV.to.length-n} without a policy in force ${CV.to.length-n===1?'is':'are'} left out.`:''}</p>`}
-      ${one?`<div class="cv-pick" role="group" aria-label="What goes on the page">${cvHave(p).map(h=>`<label class="t6-check"><input type="checkbox" data-pol="${esc(h.x.policy)}"${h.on?' checked':''}><span>${esc(histPolLabel({family:h.x.family,carrier:h.x.carrier,product:h.x.product}))}<small>${[h.x.product?esc(titleWords(h.x.product)):'',h.x.first_written?`since ${esc(fmtDate(h.x.first_written))}`:''].filter(Boolean).join(', ')}</small></span></label>`).join('')}</div><p class="td-hint">Untick what they don&rsquo;t have any more.</p>`:''}
+      ${one?`<div class="cv-pick" role="group" aria-label="What goes on the page">${cvHave(p).map(h=>`<label class="t6-check"><input type="checkbox" data-pol="${esc(h.x.policy)}"${h.on?' checked':''}><span>${esc(histPolLabel({family:h.x.family,carrier:h.x.carrier,product:h.x.product}))}<small>${[h.x.product?esc(prodWords(h.x.product,h.x.carrier)):'',h.x.first_written?`since ${esc(fmtDate(h.x.first_written))}`:''].filter(Boolean).join(', ')}</small></span></label>`).join('')}</div><p class="td-hint">Untick what they don&rsquo;t have any more.</p>`:''}
       ${m.name&&m.phone?'':'<button type="button" class="btn tonal wide" data-cv="me">Put your name and phone number on it</button>'}</div>
     <div class="lt-r"><div class="lt-paper" id="cvPaper">${p&&n?cvPage(p):''}</div><div class="lt-nav">${n>1?`<button type="button" class="btn ghost" data-cv="prev" aria-label="The one before">&#8249;</button><span aria-live="polite">${CV.i+1} of ${n}</span><button type="button" class="btn ghost" data-cv="next" aria-label="The next one">&#8250;</button>`:''}</div></div></div>
     <p class="td-err" id="cvErr" role="alert" hidden></p><div class="td-acts"><button type="button" class="btn" data-cv="print"${n?'':' disabled'}>Print ${one||n<2?'the page':`${n} pages`}</button></div></div>`;

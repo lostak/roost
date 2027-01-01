@@ -4,6 +4,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+globalThis.prodWords = s => s || '';   // a plan's name as people say it is checked in prodnames.test.js; here it is passed on as it is
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
 let n = 0;
@@ -712,7 +713,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   delete store.roostFollowups; D.followups.state = {};
   eq(F.fuWhen(F.fuItems()[0]), '3 days left', 'the 90-day window counts down');
   const rows = F.followupsCsvRows(F.fuItems());
-  ok(rows[0][0] === '90-day window' && rows[0][6] === 100 && rows[0][7] === 'Initial commission at risk' && rows[0][9] === '2026-11-30' && rows[0][10] === 3 && /reverses the whole initial commission/.test(rows[0][13]), 'CSV: a window row');
+  ok(rows[0][0] === '90-day window' && rows[0][6] === 100 && rows[0][7] === 'Initial commission at risk' && rows[0][9] === '2026-11-30' && rows[0][10] === 3 && /takes back the whole first commission/.test(rows[0][13]), 'CSV: a window row');
   ok(rows[3][6] === null && rows[3][11] === 'Med Supp' && rows[3][12] === 'Dental/Vision' && !/<b>/.test(rows[3][13]), 'CSV: a cross-sell row, plain text');
   ok(rows[0][16] === '' && rows[0].length === 17, 'CSV: the Carrier Check column is empty when Carrier Check doesn\'t flag the policy');
   D.followups.items[2].check = { text: 'Carrier Check: Missed. Check with Humana first.' };
@@ -895,7 +896,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/gotoView\('rates'\)" role="button"/.test(html), 'the Money overview has a card for it');
   ok(/\n  rates:\['[^']+','[^']+'\]/.test(html), 'Search finds it');
   ok(/href="#\/rates" onclick="gotoView\('rates'\);return false">Pay rates<\/a>/.test(html), 'Carrier Check points to it');
-  ok(/const rt=rtHome\(DATA\.rates\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
+  ok(/const rt=rtHome\(gpUnder\(DATA\)\);\n\s*if\(rt\) cards\.push\(\{t:rt\.t, d:rt\.d, view:'rates'/.test(html), 'Home flags pay under the rate or a cut');
   ok(/'seasons\.js', 'rates\.js', 'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'sameperson\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle rates.js');
   ok(read('desktop/scripts/sync-core.js').includes('"rates.js"'), 'the Windows app ships rates.js');
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'rates'\)/.test(html) && /rates:'Pay rates'/.test(html) && /function cliGoBack\(\)\{ gotoView\(CLI_BACK\[_cliBackView\]\?_cliBackView:'clients'\); \}/.test(html), 'a client opened from Pay rates comes back to it');
@@ -1053,7 +1054,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const pc=pcHome\(DATA\.paycal\);\n\s*if\(pc\) cards\.push\(\{t:pc\.t, d:pc\.d, view:'paycal'/.test(html) && /paycal:'Pay calendar'/.test(html), 'Home flags a late carrier');
   ok(/const pcd=pcDigest\(DATA\.paycal\); if\(pcd\) parts\.push\(pcd\);/.test(html), 'the Overview digest has a line for this month\'s residual');
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
-  ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
+  ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\),\s*ended: offLine, starting: waiting/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
   ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'sameperson\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
@@ -1503,7 +1504,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderReviews\(\)\],\n  \['\w+',\(\)=>renderPlan\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  plan:\['[^']+','[^']+'\]/.test(html) && /view:'plan'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/onclick="gotoView\('plan'\)" role="button"/.test(html), 'the Analysis overview links it');
-  ok(/summary\.plan = buildPlan\(records, latestDate, \{ family: productFamily, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
+  ok(/summary\.plan = buildPlan\(records, latestDate, \{ family: productFamily, residualFrom: starts\.due, ended, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
   ok(/if \(url === '\/api\/plan' && req\.method === 'POST'\) \{\n\s*return handlePlan\(req, res\);/.test(read('server.js')) && /plan\.applyAction\(profile\.plan, o\)/.test(read('server.js')), 'the desktop saves plans in the profile');
   ok(/'\/api\/plan': function \(init\) \{[\s\S]*?core\.plan\.applyAction\(profile\.plan, o\)/.test(read('mobile/mobile-runtime.js')) && /plan: __req\('plan\.js'\)/.test(read('mobile/build.js')), 'the phones save them too');
   ok(read('desktop/scripts/sync-core.js').includes('"plan.js"'), 'the Windows app ships plan.js');
@@ -1589,7 +1590,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(!/onclick|onsubmit|onchange|oninput|style=/.test(v), 'no inline handlers or styles in the cards (delegated listeners, as in HiStak)');
   ok(/renderAnniversaries\(\);\n  renderLapses\(\);/.test(html), 'Retention draws them');
   ok(/retention:'Retention'/.test(html.slice(html.indexOf('const CLI_BACK='))) && /function lpOpenClient\(a\)\{ openClient\(decodeURIComponent\(a\.dataset\.client\),null,'retention'\); \}/.test(html), 'a client opened from Retention comes back to it');
-  ok(/summary\.lapses = buildLapses\(\(config\.profile \|\| \{\}\)\.lapses, everybody, \{ today: config\.today, asOf: latestDate, fu: \(config\.profile \|\| \{\}\)\.followups \}\);/.test(read('aggregate.js')), 'the summary carries it');
+  ok(/summary\.lapses = buildLapses\(\(config\.profile \|\| \{\}\)\.lapses, everybody, \{ today: config\.today, asOf: latestDate, fu: \(config\.profile \|\| \{\}\)\.followups, risen: premiums\.before\(/.test(read('aggregate.js')), 'the summary carries it');
   ok(/followups\.items\.splice\(cut < 0 \? followups\.items\.length : cut, 0, \.\.\.summary\.lapses\.followups\);/.test(read('aggregate.js')) && /logged\.has\(lapseId\(it\.client, it\.policy\)\)/.test(read('aggregate.js')), 'the save calls due join Follow-ups, and a logged lapse leaves its own call');
   ok(/if \(url === '\/api\/lapses' && req\.method === 'POST'\) \{\n\s*return handleLapses\(req, res\);/.test(read('server.js')) && /lapses\.applyAction\(profile\.lapses, o\)/.test(read('server.js')), 'the desktop saves it in the profile');
   ok(/'\/api\/lapses': function \(init\) \{[\s\S]*?core\.lapses\.applyAction\(profile\.lapses, o\)/.test(read('mobile/mobile-runtime.js')) && /lapses: __req\('lapses\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');

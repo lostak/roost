@@ -138,7 +138,7 @@ function put(f, k, v) {
   v = clean(v, 600); if (!v) return;
   if (k === 'private') { f.private = true; return; }
   if (k === 'phone') { const p = phones(v); (f.phone = f.phone || []).push(...(p.length ? p.map(x => x.d) : [v])); return; }
-  if (k === 'note') { (f.note = f.note || []).push(v); return; }
+  if (k === 'note') { if (/^(?:none|no|n\/?a|-+)\.?$/i.test(v.trim())) return; (f.note = f.note || []).push(v); return; }
   if (!f[k]) f[k] = v;
 }
 
@@ -199,11 +199,18 @@ function words(lines, text) {
   return [{ name: pick, phone: withPhone.flatMap(l => phones(l)).map(x => x.d), email: (text.match(/[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i) || [''])[0], line: text, note: more && (name || !alone.length) ? [said] : [], words: true }];
 }
 
+// Cards one under the other, a blank line between them: each starts with a name on a line of its own and has a number.
+function cards(t) {
+  const B = t.split(/\n[ \t]*\n\s*/).map(b => b.trim()).filter(Boolean), one = b => { const L = b.split('\n').map(l => clean(l, 600)); return phones(b).length && isName(L[0].replace(TITLES, '').trim()) ? words(L, b) : []; };
+  const home = b => { const L = b.split('\n').map(l => l.trim()), i = L.findIndex(l => /^\d+[A-Z]? +[A-Z]/i.test(l) && !phones(l).length); return i < 0 ? '' : /\b\d{5}(?:-\d{4})?$/.test(L[i]) || !/\b\d{5}(?:-\d{4})?$/.test(L[i + 1] || '') ? L[i] : L[i].replace(/,$/, '') + ', ' + L[i + 1]; };
+  const all = B.map(b => one(b).map(x => ({ ...x, street: home(b) }))).filter(l => l.length === 1 && l[0].name && l[0].phone.length).map(l => l[0]); return all.length > 1 && (all.length > 2 || all.length === B.length) && all.length >= B.filter(b => phones(b).length).length * .6 ? all : null;
+}
+
 function read(text) {
   const t = String(text == null ? '' : text).replace(/^\ufeff/, '').replace(/\r\n?/g, '\n').slice(0, 1e6); let found = list(t);
   if (!found) {
     const flat = t.replace(INNER, (m, at) => means((t.slice(0, at).match(/[^\s:,;|]+$/) || [''])[0] + ' ' + (t.slice(at + m.length).match(/^[^:]*/) || [''])[0]) ? m : '\n').split('\n').map(l => l.replace(/^\s+|\s+$/g, ''));
-    const F = form(flat); found = F.some(f => (f.name || f.first || f.last) && (f.phone || F.length > 1 || f.email) || f.phone && Object.keys(f).length > 2) ? F : words(t.split('\n').map(l => clean(l, 600)), t);
+    const F = form(flat); found = F.some(f => (f.name || f.first || f.last) && (f.phone || F.length > 1 || f.email) || f.phone && Object.keys(f).length > 2) ? F : cards(t) || words(t.split('\n').map(l => clean(l, 600)), t);
   }
   let priv = false; const leads = [], had = new Set();
   for (const f of found) {

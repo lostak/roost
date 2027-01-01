@@ -20,8 +20,9 @@ eq(Math.round(T[1].v + T[2].v + T[3].v), T[0].v, 'the three parts add up to the 
 // ---- part of a year: last year only up to the same week ----
 const P = S.slice(0, 5); T = tiles(false)([yr(2025, P), yr(2026, P)], P, '2026-06-10');
 eq(T.map(t => [t.v, t.was, t.pct]), [[490, 140, 250], [400, 100, 300], [120, 50, 140], [-30, -10, 200]], 'up to June 5 against January 10: July 4 and December 26 came later'); eq([T[0].l, T[0].then], ['YTD net paid', true]);
-const G = [st('2025-06-08', 80, 0, 0), st('2025-06-09', 1, 0, 0), st('2026-06-05', 40, 0, 0)]; eq(tiles(false)([yr(2025, G), yr(2026, G)], G, '2026-06-10')[1].was, 80, 'the same week counts (three days), the next one not');
+const G = [st('2025-01-03', 0, 0, 0), st('2025-06-08', 80, 0, 0), st('2025-06-09', 1, 0, 0), st('2026-06-05', 40, 0, 0)]; eq(tiles(false)([yr(2025, G), yr(2026, G)], G, '2026-06-10')[1].was, 80, 'the same week counts (three days), the next one not');
 // ---- nothing to hold it against ----
+T = tiles(true)([yr(2025, S.slice(1)), yr(2026, S)], S.slice(1), '2027-01-01'); ok(T.every(t => t.pct === null), 'a last year whose start is on no statement here compares with nothing');
 T = tiles(false)([yr(2026, P)], P, '2026-06-10'); ok(T.every(t => t.pct === null), 'a first year has no arrow');
 const N = [st('2025-01-10', 0, 10, -50), st('2026-01-09', 10, 10, 0)]; T = tiles(true)([yr(2025, N), yr(2026, N, 75)], N, '2027-01-01'); eq(T.map(t => t.pct), [null, null, 0, -100], 'no percentage of a loss or of nothing'); ok(T[3].s.includes('$75 in bonuses'), 'a bonus is named, it is not in the net');
 eq(tiles(false)([], [], '2026-06-10').map(t => t.v), [0, 0, 0, 0], 'no statements yet');

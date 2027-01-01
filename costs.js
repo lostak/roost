@@ -478,7 +478,7 @@
       .map(x => timeOf(x.id, st.items[x.id], x.d)).sort((a, b) => -byDay(a, b));
     const years = [...new Set(items.map(x => Number(x.d.slice(0, 4))).concat(Object.keys(Object.assign({}, st.o, st.h)).map(Number)))].sort((a, b) => b - a);
     const clients = {}; for (const x of items.concat(repeats)) if (x.c && by.has(x.c)) clients[x.c] = by.get(x.c);
-    const out = { today, items, clients, years: {} }; if (repeats.length) out.repeats = repeats;
+    const out = { today, items, clients, years: {}, mile: RATES.slice(-3).map(x => ({ from: x[0], cents: x[1] })), mile_to: RATES_TO }; if (repeats.length) out.repeats = repeats;
     for (const y of years) out.years[y] = yearOf(items, y, (st.o || {})[y], (st.h || {})[y]);
     return out;
   }

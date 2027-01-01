@@ -50,6 +50,7 @@ jobs:
       - run: node test/nec1099.test.js   # a 1099, from a photo or a PDF, on its carrier's line
       - run: node test/leads.test.js   # a lead's mail, a list or a photo of a card on Prospects, and Call mode on them
       - run: node test/sheetread.test.js   # a company's own commission list, from the file to the dollars on the pages
+      - run: node test/paperstatement.test.js   # a statement from any company as a PDF or a photo, read on the page and compared with what was printed
       - run: node test/appts.test.js   # appointments: the typed line, the text to confirm, how it went, and where else they show
       - run: node test/bankread.test.js   # a bank's own list of charges read into the log of costs, phone and desktop size
       - run: node test/schedulec.test.js   # the year by the lines of Schedule C, and the ZIP for the tax preparer
@@ -77,7 +78,14 @@ jobs:
       - run: node test/near.test.js   # where clients live: who is nearby, lists by town, a move
       - run: node test/plans.test.js   # everybody on a plan that stopped, as a call list, and the dates that count
       - run: node test/sameperson.test.js   # one client under two spellings: suggested, put together, apart again, and every figure the same
+      - run: node test/nopay.test.js   # lines a carrier stopped paying on
+      - run: node test/contract.test.js   # every payment against the rates of your own contracts
+      - run: node test/premiums.test.js   # whose premium went up, read from the statements
+      - run: node test/keep.test.js   # who is most likely to leave, learned from the book and held against known rates
+      - run: node test/mednum.test.js   # Medicare's numbers of the year, tied together and answered
       - run: node test/rhythm.test.js   # how often a carrier pays (month, quarter, year), and policies sold before the first statement that leave
+      - run: node test/firstyear.test.js   # when a Medicare plan starts to renew: a fall sale is a year later
+      - run: node test/ownlists.test.js   # a book made only of companies' own statements, its figures worked out line by line
       - run: node test/ownwords.test.js   # Search finds what the agent wrote; a client's calls and notes by day
       - run: node test/meetsheet.test.js   # the sheet to take to a meeting, and appointments as a calendar file
       - run: node test/handover.test.js   # the handover file: who to call, each carrier, every client, and its numbers

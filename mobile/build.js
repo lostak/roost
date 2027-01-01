@@ -39,7 +39,7 @@ def('fs', `const no = () => { throw new Error('No file system in Roost Mobile');
 module.exports = { readFileSync: no, writeFileSync: no, mkdirSync: no, existsSync: () => false, readdirSync: () => [], statSync: no };`);
 def('path', `module.exports = { join: (...a) => a.join('/'), resolve: (...a) => a.join('/'), dirname: p => String(p).replace(/\\/[^/]*$/, ''), basename: p => String(p).split('/').pop() };`);
 def('https', `module.exports = { request() { throw new Error('No direct network in Roost Mobile'); } };`);
-for (const f of ['settingsmerge.js', 'pdftext.js', 'sheetread.js', 'parser.js', 'xlsxlite.js', 'ziplite.js', 'cmsmax.js', 'rhythm.js', 'clients.js', 'followups.js', 'seasons.js', 'rates.js', 'referrals.js', 'cbwatch.js', 'paycal.js', 'switches.js', 'fucheck.js', 'disputes.js', 'trueups.js', 'scorecard.js', 'ready.js', 't65.js', 'reviews.js', 'plan.js', 'prospects.js', 'lapses.js', 'touch.js', 'apps.js', 'todos.js', 'costs.js', 'soa.js', 'newclients.js', 'lists.js', 'agenda.js', 'aside.js', 'sameperson.js', 'bringback.js', 'aggregate.js', 'samplebook.js']) def(f, src(f));
+for (const f of ['settingsmerge.js', 'pdftext.js', 'sheetread.js', 'parser.js', 'xlsxlite.js', 'ziplite.js', 'cmsmax.js', 'rhythm.js', 'firstyear.js', 'nopay.js', 'contract.js', 'premiums.js', 'keep.js', 'mednum.js', 'clients.js', 'followups.js', 'seasons.js', 'rates.js', 'referrals.js', 'cbwatch.js', 'paycal.js', 'switches.js', 'fucheck.js', 'disputes.js', 'trueups.js', 'scorecard.js', 'ready.js', 't65.js', 'reviews.js', 'plan.js', 'prospects.js', 'lapses.js', 'touch.js', 'apps.js', 'todos.js', 'costs.js', 'soa.js', 'newclients.js', 'lists.js', 'agenda.js', 'aside.js', 'sameperson.js', 'bringback.js', 'aggregate.js', 'samplebook.js']) def(f, src(f));
 def('ai.js', src('ai.js') + '\nmodule.exports.SYSTEM_SUMMARY = SYSTEM_SUMMARY; module.exports.SYSTEM_ASK = SYSTEM_ASK;\n');
 
 // parsePdfBuffer + buildWorkbook come straight out of server.js so they stay in step with Roost.
@@ -50,18 +50,14 @@ const grab = name => {
   const j = server.indexOf('\n}\n', i);
   return server.slice(i, j + 3);
 };
+// What those functions use, read from server.js itself: a module named there can't be forgotten here.
+const bits = ['parsePdfBuffer', 'buildWorkbook', 'buildExportZip'].map(grab).join('\n');
+const args = new Set((bits.match(/^function \w+\(.*\) \{/gm) || []).join(' ').match(/\w+/g));   // an argument of their own, not the module of that name
+const needs = (server.match(/^const .+ = require\('\.\/[^']+'\);/gm) || []).filter(l => l.slice(6, l.indexOf(' = require')).match(/\w+/g).some(n => new RegExp('(?<![.\\w])' + n + '[.(]').test(bits) && !args.has(n)));
+for (const l of needs) { const f = /require\('\.\/([^']+)'\)/.exec(l)[1]; if (!mods.some(m => m.includes(`__def('${f}'`) || m.includes(`__def("${f}"`))) throw new Error(`mobile/build.js: ${f} is used by the phone's export and isn't in the list of modules`); }
 def('server-bits.js', `
-const { extractText, extractPages } = require('./pdftext.js');
-const { buildXlsx } = require('./xlsxlite.js');
-const { parseStatement, parseStatementNew, isNewFormat } = require('./parser.js');
-const sheetread = require('./sheetread.js');
-const { buildSummary, prepareRecords } = require('./aggregate.js');
-const { buildClientSummaries, clientWorkbook, sanitize } = require('./clients.js');
-const { buildZip } = require('./ziplite.js');
-const bringback = require('./bringback.js');
-${grab('parsePdfBuffer')}
-${grab('buildWorkbook')}
-${grab('buildExportZip')}
+${needs.join('\n')}
+${bits}
 module.exports = { parsePdfBuffer, buildWorkbook, buildExportZip };`);
 
 const bundle = `(function (global) {
@@ -81,7 +77,7 @@ __Buffer = __req('buffer').Buffer;
 global.RoostBuffer = __Buffer;
 var A = __req('aggregate.js'), S = __req('server-bits.js');
 global.RoostCore = { sample: () => __req('samplebook.js').sample(), buildSummary: A.buildSummary, prepareRecords: A.prepareRecords, onboardingState: A.onboardingState,
-  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'), seasons: __req('seasons.js'), referrals: __req('referrals.js'), disputes: __req('disputes.js'), ready: __req('ready.js'), t65: __req('t65.js'), reviews: __req('reviews.js'), plan: __req('plan.js'), prospects: __req('prospects.js'), lapses: __req('lapses.js'), touch: __req('touch.js'), apps: __req('apps.js'), todos: __req('todos.js'), costs: __req('costs.js'), soa: __req('soa.js'), trueups: __req('trueups.js'), newclients: __req('newclients.js'), lists: __req('lists.js'), agenda: __req('agenda.js'), aside: __req('aside.js'), sameperson: __req('sameperson.js'), bringback: __req('bringback.js'),
+  parsePdfBuffer: S.parsePdfBuffer, buildWorkbook: S.buildWorkbook, buildExportZip: S.buildExportZip, ai: __req('ai.js'), followups: __req('followups.js'), seasons: __req('seasons.js'), referrals: __req('referrals.js'), disputes: __req('disputes.js'), ready: __req('ready.js'), t65: __req('t65.js'), reviews: __req('reviews.js'), plan: __req('plan.js'), prospects: __req('prospects.js'), lapses: __req('lapses.js'), touch: __req('touch.js'), apps: __req('apps.js'), todos: __req('todos.js'), costs: __req('costs.js'), soa: __req('soa.js'), trueups: __req('trueups.js'), newclients: __req('newclients.js'), lists: __req('lists.js'), agenda: __req('agenda.js'), aside: __req('aside.js'), sameperson: __req('sameperson.js'), nopay: __req('nopay.js'), contract: __req('contract.js'), bringback: __req('bringback.js'),
   settingsmerge: __req('settingsmerge.js'), assessQuality: __req('parser.js').assessQuality };
 })(window);`;
 
@@ -163,8 +159,8 @@ rep("    {type:'action',label:'Phone sync: save a one-time copy',ic:'&#8645;',ru
 rep("    {type:'action',label:'Phone sync: set auto-save location',ic:'&#8645;',run:()=>choosePhoneSyncDir()},\n", '', 'palette phone folder');
 
 // Wording that only fits the laptop.
-rep('PDFs are filed by themselves. A list from any company (CSV or Excel) is shown to you first',
-  'PDFs are read right here, and only the numbers are saved. A list from any company (CSV or Excel) is shown to you first', 'upload hint');
+rep('PDFs from your agency are filed by themselves. Any other',
+  'PDFs from your agency are read right here, and only the numbers are saved. Any other', 'upload hint');
 rep('or drop PDFs into your Statements folder and click Refresh',
   'or tap <a href="#" onclick="RM.syncNow();return false" style="color:var(--accent);font-weight:600">Sync</a> to bring over everything Roost has on your laptop', 'first-run hint');
 rep('Optional and local by default &mdash; nothing is sent anywhere unless you set an API key and ask.',

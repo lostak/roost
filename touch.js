@@ -395,7 +395,7 @@ const windowMsg = (first, w, es) => es ? `Hola, ${first}. ${w.open ? `Hasta el $
 // In force: not charged back or lost, and paying residual (or written lately and waiting for it), as reviews.js.
 function inForce(p, t0) {
   if (p.hasChargeback || p.loss_type) return false;
-  if (p.status === 'Yes') return true;
+  if (p.status === 'Yes' || p.unpaid) return true;
   if (p.status !== 'No Residual') return false;
   return p.family === 'Annuity' || (!!p.firstAdvance && t0 - ms(p.firstAdvance) <= 456 * DAY);
 }

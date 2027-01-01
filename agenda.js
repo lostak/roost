@@ -190,7 +190,7 @@ function buildAgenda(summary, opts) {
     if (f.status !== 'open' || !f.due) continue;
     const who = personName(f.client), fid = `f${f.kind}|${f.client || ''}|${f.policy || ''}|${f.review || ''}`;   // not f.id: the apps hash it differently
     if (f.kind === 'ma_window')
-      add('followup', fid, f.due, false, `${who}’s Medicare Advantage passes 90 days`, `${f.carrier || ''}${f.amount ? ': the ' + money(f.amount) + ' advance is past rapid disenrollment' : ''}`.replace(/^: /, ''));
+      add('followup', fid, f.due, false, `${who}’s ${/^Part D/.test(f.family || '') ? 'Part D plan' : 'Medicare Advantage'} passes 90 days`, `${f.carrier || ''}${f.amount ? ': the ' + money(f.amount) + ' advance is past rapid disenrollment' : ''}`.replace(/^: /, ''));
     else if (f.kind === 'review' && f.review === 'confirm')
       add('followup', fid, f.due, true, `Check ${who}’s plan change went through`, f.why || '');
     else if (f.kind === 'save')

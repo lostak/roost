@@ -124,13 +124,15 @@ function whenText(kind, wins, cadence) {
 /**
  * records: parsed statements (dated, non-pending ones are used; MA initials already moved to new business).
  * asOf: the newest statement's date. opts.statements: every statement date on file (including no-pay ones);
- * opts.missing: dates the statement cadence says are missing (the Review page's gaps, minus dismissed ones).
+ * opts.missing: dates the statement cadence says are missing (the Review page's gaps, minus dismissed ones);
+ * opts.ended: policy numbers whose carrier ended commissions on the line (nopay.js): no longer in what is usual.
+ * opts.starting: plans that haven't renewed yet, [{ carrier, from: the January theirs begins, amount: a month's usual pay }].
  */
 function buildPayCalendar(records, asOf, opts) {
   opts = opts || {};
   const empty = { as_of: asOf && DATE_RE.test(asOf) ? asOf : null, current: null, cadence: null, weekday: null, months: [],
     next_statements: [], carriers: [], totals: { paid: 0, expected: 0, to_come: 0, late: { count: 0, usual: 0 },
-      due: { count: 0, usual: 0 }, stopped: 0, next_month: { key: null, expected: 0, count: 0 } } };
+      due: { count: 0, usual: 0 }, stopped: 0, next_month: { key: null, expected: 0, count: 0, starting: { n: 0, amount: 0 } } } };
   if (!empty.as_of) return empty;
   const T = ms(asOf), cur = mkey(asOf), recs = (records || []).filter(r => r && r.date && DATE_RE.test(r.date) && !r.pending && r.date <= asOf);
   if (!recs.length) return empty;
@@ -154,15 +156,20 @@ function buildPayCalendar(records, asOf, opts) {
     to_come: nextStatements.filter(d => mkey(d) === key), before: key < first }));
 
   // ---- residual by carrier: per statement date, the dates it paid on, the policies
-  const byC = {};
+  const byC = {}, off = new Set(opts.ended || []);
   for (const r of recs) for (const it of (r.items || [])) {
     if (it.section !== 'commission' || it.product === 'MISC') continue;
     const amt = Number(it.payable) || 0; if (!amt) continue;
     const name = String(it.carrier || '').trim() || 'Unrecognized carrier';
-    const c = (byC[name] ||= { byDate: {}, pols: {} });
+    const c = (byC[name] ||= { byDate: {}, pols: {}, off: {} });
     c.byDate[r.date] = (c.byDate[r.date] || 0) + amt;
+    if (off.has(it.policy)) c.off[mkey(r.date)] = (c.off[mkey(r.date)] || 0) + amt;
     if (it.policy && amt > 0 && !(c.pols[it.policy] > r.date)) c.pols[it.policy] = r.date;
   }
+  // Plans whose first year is over pay from January on: what a carrier usually pays says nothing of them yet. The ones that
+  // begin with the month asked about, or the month before it and still not in.
+  const begin = (key, carrier) => { const l = (opts.starting || []).filter(x => x && x.amount > 0 && DATE_RE.test(x.from) && mkey(x.from) <= key && mkey(x.from) >= addMonths(key, -1) && (carrier == null || (String(x.carrier || '').trim() || 'Unrecognized carrier') === carrier));
+    return { n: l.length, amount: round2(l.reduce((s, x) => s + x.amount, 0)) }; };
   const stmtAfter = d => sd.filter(x => x > d).length;
   const carriers = [];
   for (const [carrier, c] of Object.entries(byC)) {
@@ -174,12 +181,14 @@ function buildPayCalendar(records, asOf, opts) {
     // a month's negative adjustments still count against it
     for (const [d, a] of Object.entries(c.byDate)) if (a <= 0.005) { const k = mkey(d); monthAmt[k] = (monthAmt[k] || 0) + a; }
     const finished = Object.keys(monthN).filter(k => k < cur && k > mkey(dates[0])).sort().slice(-RECENT);
-    const usual = round2(median((finished.length ? finished : Object.keys(monthN).filter(k => k < cur).slice(-RECENT)).map(k => monthAmt[k])));
+    const usual = round2(median((finished.length ? finished : Object.keys(monthN).filter(k => k < cur).slice(-RECENT)).map(k => monthAmt[k] - (c.off[k] || 0)).filter((v, i, l) => v > 0.005 || l.every(x => x <= 0.005))) || 0);
     const last = dates[dates.length - 1], firstKey = mkey(dates[0]);
     const sinceLast = (T - ms(last)) / DAY;
     const regular = kind === 'every' || kind === 'twice' || kind === 'monthly';
     // stopped: nothing for three of its usual cycles (at least 75 days), so every policy with it has ended or moved
-    const stopped = kind !== 'new' && sinceLast > Math.max(75, (rh.gap || 30) * 3);
+    // it ended commissions on all it last paid you on: nothing is late, nothing more comes
+    const lately = Object.keys(c.pols).filter(p => ms(last) - ms(c.pols[p]) <= 45 * DAY), ended = off.size > 0 && lately.length > 0 && lately.every(p => off.has(p));
+    const stopped = ended || (kind !== 'new' && sinceLast > Math.max(75, (rh.gap || 30) * 3));
     let status = 'paid', dueBy = null, next = null, lateFor = null;
     const paidNow = round2(monthAmt[cur] || 0), nNow = monthN[cur] || 0;
     if (stopped) status = 'stopped';
@@ -230,14 +239,16 @@ function buildPayCalendar(records, asOf, opts) {
     const recentPols = Object.values(c.pols).filter(d => ms(d) >= T - 120 * DAY).length;
     // what's still to come this month: the rest of a usual month (a carrier on every statement keeps paying until the
     // month is over; a monthly one once its payment is in is done); a quarterly or yearly one that's due, all of it
+    const startNow = nNow && kind !== 'every' ? { n: 0, amount: 0 } : begin(cur, carrier), startNext = begin(addMonths(cur, 1), carrier);
     const toCome = stopped || kind === 'new' ? 0
-      : kind === 'every' ? (curDone ? 0 : round2(Math.max(0, usual - paidNow)))
-      : regular ? (status === 'due' || status === 'late' ? round2(Math.max(0, usual - paidNow)) : 0)
+      : kind === 'every' ? (curDone ? 0 : round2(Math.max(0, usual + startNow.amount - paidNow)))
+      : regular ? (status === 'due' || status === 'late' ? round2(Math.max(0, usual + startNow.amount - paidNow)) : 0)
       : (status === 'due' || status === 'late' ? usual : 0);
     carriers.push({ carrier, kind, when: whenText(kind, wins, cadence), windows: wins, usual, gap: rh.gap ? Math.round(rh.gap) : null,
-      policies: recentPols, first_paid: dates[0], last_paid: { date: last, amount: round2(c.byDate[last]) },
+      ...(ended ? { ended: true } : {}), policies: recentPols, first_paid: dates[0], last_paid: { date: last, amount: round2(c.byDate[last]) },
       status, due_by: dueBy, late_for: lateFor, next, this_month: { amount: paidNow, count: nNow }, to_come: toCome,
-      next_month: stopped ? 0 : (cells[cells.length - 1].status === 'expected' ? usual : 0), cells });
+      starting: startNow.n && toCome > 0 ? { ...startNow, key: cur } : startNext.n ? { ...startNext, key: addMonths(cur, 1) } : null,
+      next_month: stopped ? 0 : (cells[cells.length - 1].status === 'expected' ? round2(usual + startNext.amount) : 0), cells });
   }
   const rank = s => STATUS.indexOf(s);
   carriers.sort((a, b) => rank(a.status) - rank(b.status) || b.usual - a.usual || a.carrier.localeCompare(b.carrier));
@@ -245,7 +256,8 @@ function buildPayCalendar(records, asOf, opts) {
   const act = carriers.filter(c => c.status !== 'stopped');
   const sum = (L, f) => round2(L.reduce((s, c) => s + f(c), 0));
   const late = act.filter(c => c.status === 'late'), due = act.filter(c => c.status === 'due');
-  const nextKey = addMonths(cur, 1);
+  const nextKey = addMonths(cur, 1), fresh = begin(nextKey), known = new Set(act.filter(c => c.next_month > 0).map(c => c.carrier));
+  const fromNew = (opts.starting || []).filter(x => x && !known.has(String(x.carrier || '').trim())), alone = round2(fromNew.filter(x => x.amount > 0 && mkey(x.from) <= nextKey && mkey(x.from) >= cur).reduce((s, x) => s + x.amount, 0));   // a carrier that has paid no residual yet
   return {
     as_of: asOf, current: cur, current_label: monthLabel(cur), current_done: curDone, cadence, weekday,
     months, next_statements: nextStatements,
@@ -258,7 +270,7 @@ function buildPayCalendar(records, asOf, opts) {
       due: { count: due.length, usual: sum(due, c => c.usual) },
       paid_count: act.filter(c => c.this_month.count > 0).length,
       stopped: carriers.length - act.length,
-      next_month: { key: nextKey, label: monthLabel(nextKey), expected: sum(act, c => c.next_month), count: act.filter(c => c.next_month > 0).length },
+      next_month: { key: nextKey, label: monthLabel(nextKey), expected: round2(sum(act, c => c.next_month) + alone), count: act.filter(c => c.next_month > 0).length, starting: fresh },
     },
   };
 }

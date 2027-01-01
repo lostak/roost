@@ -57,12 +57,13 @@ function gradeOf(score) { for (const [min, g] of GRADES) if (score >= min) retur
 
 // The marks, each { score (0-100, or null when there's too little to go on), value (short), text (a sentence) }.
 function markStay(c) {
-  const decided = c.active + c.lost;
+  const held = c.active + c.unpaid, decided = held + c.lost;
   const moved = c.moved ? ` ${plural(c.moved, 'client', 'clients')} moved to a new plan (not counted as lost).` : '';
   if (decided < MIN_DECIDED) return { score: null, value: '—', text: `Too few policies to tell yet (${decided} paying or ended).${moved}`.trim() };
-  const p = c.active / decided;
-  return { score: clamp((p - 0.5) / 0.4 * 100), value: pct(c.active, decided) + '%',
-    text: `${c.active} of ${plural(decided, 'policy', 'policies')} still paying residual; ${c.lost} lost.${moved}` };
+  const p = held / decided;
+  return { score: clamp((p - 0.5) / 0.4 * 100), value: pct(held, decided) + '%',
+    text: c.unpaid ? `${held} of ${plural(decided, 'policy', 'policies')} stayed; ${c.lost} lost. ${c.unpaid === held ? 'They pay' : `${c.unpaid} of them ${c.unpaid === 1 ? 'pays' : 'pay'}`} you nothing any more: the carrier ended commissions.${moved}`
+      : `${c.active} of ${plural(decided, 'policy', 'policies')} still paying residual; ${c.lost} lost.${moved}` };
 }
 function markKeep(c) {
   if (c.matured < MIN_MATURED) return { score: null, value: '—', text: `Too few advances past ${MATURE_DAYS} days to tell yet (${c.matured}).` };
@@ -86,7 +87,7 @@ function markRight(c, chk) {
     text: `${plural(n, 'payment', 'payments')} to chase on Carrier Check (${what}), ${usd(chk.gap)} short${chk.batch ? ': most of its residual missed at once, more likely a late carrier payment' : ''}.` };
 }
 function markTime(pc) {
-  if (!pc || pc.kind === 'new' || pc.status === 'stopped') return { score: null, value: '—', text: pc && pc.status === 'stopped' ? 'Stopped paying residual: every policy with it ended or moved.' : 'Not enough residual history to learn its rhythm yet.' };
+  if (!pc || pc.kind === 'new' || pc.status === 'stopped') return { score: null, value: '—', text: pc && pc.status === 'stopped' ? pc.ended ? 'Stopped paying residual: it ended commissions.' : 'Stopped paying residual: every policy with it ended or moved.' : 'Not enough residual history to learn its rhythm yet.' };
   const cells = Array.isArray(pc.cells) ? pc.cells : [];
   const count = s => cells.filter(x => x && x.status === s).length;
   const missed = count('missed'), moved = count('moved'), low = count('low'), late = pc.status === 'late';
@@ -133,13 +134,14 @@ function buildScorecard(pols, asOf, opts) {
   for (const p of (pols || [])) {
     if (!p) continue;
     const name = String(p.carrier || '').trim() || 'Other', k = norm(name) || 'OTHER';
-    const c = C.get(k) || { carrier: name, key: k, policies: 0, active: 0, lost: 0, moved: 0, fam: {}, residual_year: 0,
+    const c = C.get(k) || { carrier: name, key: k, policies: 0, active: 0, unpaid: 0, lost: 0, moved: 0, fam: {}, residual_year: 0,
       matured: 0, advanced: 0, clawed: 0, charged_back: 0, moved_back: 0, written_12: 0, written_prev: 0, adv_12: 0 };
     C.set(k, c);
     c.policies++;
     const f = p.family || 'Other'; c.fam[f] = (c.fam[f] || 0) + 1;
     const moved = !!(p.moved || p.reenrolled || p.loss_type === 'rewrite');
     if (p.status === 'Yes') { c.active++; c.residual_year += annualResidual(p); }
+    else if (p.unpaid) c.unpaid++;   // the carrier ended commissions on that line: the client stayed
     else if (moved) c.moved++;
     else if (p.loss_type === 'lapse' || p.loss_type === 'chargeback' || p.status === 'No') c.lost++;
     const adv = num(p.advances);
@@ -163,13 +165,15 @@ function buildScorecard(pols, asOf, opts) {
     const scored = DIMS.map(([k]) => k).filter(k => marks[k].score != null);
     const wsum = scored.reduce((s, k) => s + WEIGHTS[k], 0);
     const score = wsum ? Math.round(scored.reduce((s, k) => s + marks[k].score * WEIGHTS[k], 0) / wsum) : null;
-    const graded = c.policies >= MIN_POLICIES && scored.length >= 2 && (marks.stay.score != null || marks.keep.score != null);
+    const none = c.unpaid > 0 && !c.active;   // it pays nothing on any policy any more: no grade for what it was
+    const graded = !none && c.policies >= MIN_POLICIES && scored.length >= 2 && (marks.stay.score != null || marks.keep.score != null);
     const grade = graded ? gradeOf(score) : null;
     const low = scored.filter(k => marks[k].score < 50);
-    const verdict = !graded ? 'new' : (grade === 'C' || grade === 'D' || low.length) ? 'watch' : grade === 'A' ? 'strong' : 'fine';
+    const verdict = none ? 'watch' : !graded ? 'new' : (grade === 'C' || grade === 'D' || low.length) ? 'watch' : grade === 'A' ? 'strong' : 'fine';
     const share = resTotal > 0 ? c.residual_year / resTotal : 0;
     // The two best and two worst marks, in words; concentration and trouble on top.
     const notes = [];
+    if (c.unpaid) notes.unshift({ tone: 'bad', text: `Ended commissions: ${plural(c.unpaid, 'policy pays', 'policies pay')} you nothing any more. The ${c.unpaid === 1 ? 'client' : 'clients'} stayed.` });
     if (share >= 0.5 && (C.size > 1 || resElsewhere > 0)) notes.push({ tone: 'warn', text: `${Math.round(share * 100)}% of your residual comes from ${c.carrier}: a rate cut or a bad year there moves your whole income.` });
     if (W && W.likely) notes.push({ tone: 'bad', text: `${plural(W.likely, 'advance', 'advances')} likely to be charged back (Chargeback watch).` });
     if (P && P.status === 'late') notes.push({ tone: 'bad', text: `Residual late this month${P.late_for ? `: ${P.late_for}` : ''}.` });
@@ -181,7 +185,7 @@ function buildScorecard(pols, asOf, opts) {
     // A carrier to watch: the main reason is its weakest mark (the one that put it on the list); on a tie, the one
     // that weighs more, then the first in the list.
     const weakest = scored.reduce((w, k) => (w == null || marks[k].score < marks[w].score || (marks[k].score === marks[w].score && WEIGHTS[k] > WEIGHTS[w]) ? k : w), null);
-    const reason = verdict === 'watch' && weakest ? { key: weakest, label: DIMS.find(d => d[0] === weakest)[1], value: marks[weakest].value, score: marks[weakest].score, text: marks[weakest].text } : null;
+    const reason = none ? { key: 'pays', label: 'Pays', value: 'nothing now', score: 0, text: notes[0].text } : verdict === 'watch' && weakest ? { key: weakest, label: DIMS.find(d => d[0] === weakest)[1], value: marks[weakest].value, score: marks[weakest].score, text: marks[weakest].text } : null;
     out.carriers.push({
       carrier: c.carrier, grade, score: graded ? score : null, verdict, verdict_label: VERDICTS[verdict], reason,
       policies: c.policies, active: c.active, lost: c.lost, moved: c.moved,
@@ -213,11 +217,22 @@ function buildScorecard(pols, asOf, opts) {
   return out;
 }
 
+// A carrier's note on its prices (premiums.js, lapses.js), on the line where most went up: no mark, since a price is no fault of the pay.
+function priceNotes(S, premiums, lapses) {
+  const left = ((lapses && lapses.lapses) || []).filter(x => x.recent && x.reason === 'price');
+  for (const c of (S && S.carriers) || []) {
+    const L = ((premiums && premiums.lines) || []).filter(l => l.seen >= MIN_POLICIES && norm(l.carrier) === norm(c.carrier)), l = L.sort((a, b) => b.up / b.seen - a.up / a.seen || b.seen - a.seen)[0]; if (!l) continue;
+    const gone = left.filter(x => norm(x.carrier) === norm(c.carrier) && x.family === l.family).length, ten = l.up * 2 >= l.seen && num(l.pct) >= 10;
+    c.notes.push({ tone: !l.up && !gone ? 'good' : ten || gone ? 'warn' : 'info', text: (l.up ? `${l.family}: the price went up for ${l.up} of ${l.seen} in the last year, by ${l.up > 1 ? 'about ' : ''}${l.pct}%.` : `${l.family}: no price went up in the last year, on ${plural(l.seen, 'policy', 'policies')}.`) + (gone ? ` ${gone}${l.up ? ' more' : ''} left after an increase.` : '') });
+  }
+  return S;
+}
+
 // Home's "Carriers to watch" card: the carriers marked Watch, weakest grade first (the one most of your residual
 // rides on first when two are level), each with its main reason; null when none is marked Watch.
 const HOME_MAX = 4;
 function scorecardHome(S) {
-  const watch = ((S && S.carriers) || []).filter(c => c && c.verdict === 'watch');
+  const watch = ((S && S.carriers) || []).filter(c => c && c.verdict === 'watch' && !(c.reason && c.reason.key === 'pays'));   // you know a carrier pays nothing now
   if (!watch.length) return null;
   const rows = watch.slice().sort((a, b) => num(a.score) - num(b.score) || b.residual_year - a.residual_year || (a.carrier < b.carrier ? -1 : 1))
     .map(c => ({ carrier: c.carrier, grade: c.grade, score: c.score, reason: c.reason, residual_year: c.residual_year, share: c.share, at_risk: c.at_risk, likely: c.likely }));
@@ -226,4 +241,4 @@ function scorecardHome(S) {
     graded: num(S.totals && S.totals.graded) };
 }
 
-module.exports = { buildScorecard, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };
+module.exports = { buildScorecard, priceNotes, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };

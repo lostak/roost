@@ -1,7 +1,7 @@
 'use strict';
 // Follow-ups: the agent's call list, built from what the statements already say.
 //
-//   ma_window   New Medicare Advantage inside the ~90-day rapid-disenrollment window. A drop here
+//   ma_window   New Medicare Advantage or Part D in the plan's first three months (cbwatch.js). A drop here
 //               reverses the whole initial commission, so a check-in call protects real money.
 //   chargeback  A recent chargeback with no replacement policy found (a true loss, not a rewrite).
 //               Worth finding out what happened; a rewrite earns a fresh commission.
@@ -15,8 +15,8 @@
 // builds run this file in the browser).
 
 const { checkedIn } = require('./newclients.js');
+const { rapidEnd } = require('./cbwatch.js');
 
-const MA_WINDOW_DAYS = 90;      // rapid-disenrollment window after the initial commission
 const RECENT_CB_DAYS = 120;     // chargebacks newer than this are still worth a call
 const RECENT_STOP_DAYS = 180;   // residual that stopped within ~6 months of the latest statement
 const MAX_ITEMS = 400;
@@ -81,11 +81,12 @@ function buildFollowups({ pols = [], clientList = [], latestDate, state, today, 
 
   for (const p of pols) {
     if (!p.client) continue;
-    if (p.family === 'Medicare Advantage' && p.advances > 0 && !p.hasChargeback) {
-      const d = gap(p.firstAdvance, asOfNow);
-      if (d != null && d >= 0 && d <= MA_WINDOW_DAYS && !checkedIn(checkins, p.client, today))   // reached lately on New clients: not twice
+    const until = p.advances > 0 && !p.hasChargeback ? rapidEnd(p.family, p.firstAdvance) : null;   // three months from the plan's start: for a fall sale, from January 1
+    if (until) {
+      const left = gap(asOfNow, until);
+      if (left != null && left >= 0 && p.firstAdvance <= asOfNow && !checkedIn(checkins, p.client, today))   // reached lately on New clients: not twice
         items.push({ ...base('ma_window', p), amount: round2(p.advances), date: p.firstAdvance,
-          due: addDays(p.firstAdvance, MA_WINDOW_DAYS), days_left: MA_WINDOW_DAYS - d });
+          due: until, days_left: left });
     }
     if (p.loss_type === 'chargeback') {
       const when = p.lastChargeback || p.firstAdvance;
@@ -181,4 +182,4 @@ function sanitizeState(state) {
 }
 
 module.exports = { buildFollowups, applyAction, countFollowups, statusOf, annualResidual, fuId, sanitizeState,
-  MA_WINDOW_DAYS, RECENT_CB_DAYS, RECENT_STOP_DAYS, KIND_ORDER };
+  RECENT_CB_DAYS, RECENT_STOP_DAYS, KIND_ORDER };

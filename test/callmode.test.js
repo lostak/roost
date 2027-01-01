@@ -161,9 +161,9 @@ eq(Object.keys(B.CM_SRC), ['followups', 'reviews', 't65', 'newclients', 'prospec
 ok(Object.values(B.CM_SRC).every(s => s.outs.every(o => B.CM_OUT[o]) && s.outs[s.outs.length - 1] === 'skip'), 'every list\'s outcomes exist, Skip last');
 
 // ---- why ----
-eq(B.cmWhy(items[0]), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past day 90 (30 days left).');
-eq(B.cmWhy(Object.assign({}, items[0], { days_left: 1 })), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past day 90 (1 day left).');
-eq(B.cmWhy(Object.assign({}, items[0], { days_left: 0 })), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past day 90 (last day).');
+eq(B.cmWhy(items[0]), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past its first three months (30 days left).');
+eq(B.cmWhy(Object.assign({}, items[0], { days_left: 1 })), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past its first three months (1 day left).');
+eq(B.cmWhy(Object.assign({}, items[0], { days_left: 0 })), 'New Medicare Advantage written D2026-11-02: a check-in call keeps it past its first three months (last day).');
 eq(B.cmWhy(items[1]), 'Charged back D2026-11-02 with no replacement on file. Find out what happened; a rewrite earns a fresh commission.');
 eq(B.cmWhy(items[2]), 'Last residual D2026-11-02, nothing has replaced it. Save the policy or write a new one.');
 eq(B.cmWhy(items[3]), 'Has Medicare but no dental. An easy review conversation.');

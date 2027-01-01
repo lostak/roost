@@ -51,19 +51,10 @@ const fullYear = d => { const md = String(d).slice(5); return md >= '10-15' || m
 const perYear = cad => (cad <= 10 ? 52 : cad <= 20 ? 26 : cad <= 45 ? 12 : cad <= 120 ? 4 : cad <= 220 ? 2 : 1);
 const every = cad => (cad <= 10 ? 'a week' : cad <= 20 ? 'every two weeks' : cad <= 45 ? 'a month' : cad <= 120 ? 'a quarter' : cad <= 220 ? 'every six months' : 'a year');
 
-// records: dated statements (pending left out); asOf: the newest statement's date.
-// opts.family(product) -> line of business; opts.skip: Set of policies Carrier Check already flags;
-// opts.days: how far back to look for payments under the schedule (default 120).
-function buildRates(records, asOf, opts) {
-  opts = opts || {};
-  const famOf = typeof opts.family === 'function' ? opts.family : () => 'Other';
-  const skip = opts.skip instanceof Set ? opts.skip : new Set(opts.skip || []);
-  const DAYS = opts.days || 120;
-  const out = { as_of: asOf || null, days: DAYS, years: [], lines: [], changes: [], under: [], cms: buildCms([], {}, null),
-    total: { lines: 0, carriers: 0, under_count: 0, under_gap: 0, changes: 0, cuts: 0, raises: 0, new_checked: 0, new_on_rate: 0 } };
-  if (!asOf || asOf === '0000-00-00') return out;
+/** Every payment as a sample: what a policy was paid on a statement, with its percent or premium. { samples, first: policy -> its
+ *  sale, res: policy -> its residual by date, cadOf: policy -> the days between its payments }. contract.js reads them too. */
+function readSamples(records, asOf, famOf) {
   const T = ms(asOf);
-
   // One sample per policy per statement: the payments added up, the rate from the biggest line.
   const first = {};   // policy -> its first statement with an advance (new business)
   const res = {};     // policy -> { date -> sample } (residual)
@@ -104,6 +95,23 @@ function buildRates(records, asOf, opts) {
     s.year = rateYear(s.date, s.family, s.kind);
     s.rate_pct = pctOf(s); s.shown = !!s.pct;
   }
+  return { samples, first, res, cadOf };
+}
+
+// records: dated statements (pending left out); asOf: the newest statement's date.
+// opts.family(product) -> line of business; opts.skip: Set of policies Carrier Check already flags;
+// opts.days: how far back to look for payments under the schedule (default 120).
+function buildRates(records, asOf, opts) {
+  opts = opts || {};
+  const famOf = typeof opts.family === 'function' ? opts.family : () => 'Other';
+  const skip = opts.skip instanceof Set ? opts.skip : new Set(opts.skip || []);
+  const DAYS = opts.days || 120;
+  const out = { as_of: asOf || null, days: DAYS, years: [], lines: [], changes: [], under: [], cms: buildCms([], {}, null),
+    total: { lines: 0, carriers: 0, under_count: 0, under_gap: 0, changes: 0, cuts: 0, raises: 0, new_checked: 0, new_on_rate: 0 } };
+  if (!asOf || asOf === '0000-00-00') return out;
+  const T = ms(asOf);
+
+  const { samples, first, res, cadOf } = readSamples(records, asOf, famOf);
 
   // Medicare Advantage and Part D against the most CMS allows (cmsmax.js)
   out.cms = buildCms(samples.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), cadOf, asOf);
@@ -240,4 +248,4 @@ function buildRates(records, asOf, opts) {
   return out;
 }
 
-module.exports = { buildRates, rateYear, rateText, FLAT };
+module.exports = { buildRates, readSamples, rateYear, rateText, FLAT };

@@ -363,7 +363,8 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   res('B1', 'ELEVEN, BO', MS, 'Mutual of Omaha', 32, 72, 25, () => ({ comm_pct: 20, premium: 1500 }));
   res('B1', 'ELEVEN, BO', MS, 'Mutual of Omaha', 76, 76, 15, () => ({ comm_pct: 12, premium: 1500 }));
   for (const [p, c] of [['M1', 'MA, ONE'], ['M2', 'MA, TWO'], ['M3', 'MA, THREE']]) { adv(p, c, MA, 'Humana', 0, 400); res(p, c, MA, 'Humana', 14, 76, 20); }
-  adv('M4', 'MA, FOUR', MA, 'Humana', 56, 400);                                    // written Oct 2025: residual due by mid-Feb
+  adv('M4', 'MA, FOUR', MA, 'Humana', 53, 400);                                    // written Oct 8, 2025: residual due by mid-Feb
+  adv('M5', 'MA, FIVE', MA, 'Humana', 57, 400);                                    // written in the fall enrollment: its first year is 2026, nothing due before 2027
   for (const [p, c] of [['H1', 'HUM, A'], ['H2', 'HUM, B'], ['H3', 'HUM, C'], ['H4', 'HUM, D']]) res(p, c, MA, 'Humana', 2, 66, 20);   // all stop at once
   const recs = weeks.map((items, w) => mk(dateOf(w), items));
   const asOf = dateOf(W - 1);
