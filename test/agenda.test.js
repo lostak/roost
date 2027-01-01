@@ -113,7 +113,7 @@ eq(titles(G), [
   'Wellcare residual due',
   'Ruth Specimen: sign up by today for cover from the 1st', 'June Fiction’s Initial Enrollment Period closes',
   // Jan 1: Vera's window, advances turning safe, OEP
-  'Vera Mock’s Special Enrollment Period opens', '$85 of advances stop being at risk', 'OEP opens: Medicare Advantage members can switch once until Mar 31',
+  'Vera Mock’s Special Enrollment Period opens', '$85 of advances stop being at risk', 'OEP opens: one Medicare Advantage switch until Mar 31',
   'Humana residual expected',
   'Q4 2026 estimated tax due',
   'Texas license (Health & Life) expires',
@@ -238,7 +238,7 @@ eq([G.home.late, G.home.week, G.home.more], [6, 5, G.home.count - 4], 'Home: 6 l
   ok(carol.includes('BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Annual review with Carol Mock\r\nTRIGGER:-PT15H\r\nEND:VALARM'), 'a to-do: a reminder at 9 AM the day before');
   const oep = ev.find(e => e.includes('SUMMARY:OEP opens'));
   ok(!oep.includes('VALARM'), 'a dated day: no reminder');
-  ok(oep.replace(/\r\n /g, '').includes('SUMMARY:OEP opens: Medicare Advantage members can switch once until Mar 31\r\n'), 'the summary (unfolded)');
+  ok(oep.replace(/\r\n /g, '').includes('SUMMARY:OEP opens: one Medicare Advantage switch until Mar 31\r\n'), 'the summary (unfolded)');
   ok(ev.find(e => e.includes('Chase')) === undefined, 'the late dispute isn’t in the file');
   const wc2 = ev.map(e => e.replace(/\r\n /g, '')).find(e => e.includes('SUMMARY:Wellcare residual due'));
   ok(wc2.includes('DESCRIPTION:Usually $263\\, once a month\\, usually the 24th–30th.\\nPay in Roost.\r\n') && wc2.includes('CATEGORIES:Pay\r\n'), 'commas escaped, the detail and where it lives');

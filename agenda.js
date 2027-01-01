@@ -43,7 +43,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The Medicare year, the same every year (CMS): month-day, what happens, whether it is a day to act on.
 const SEASON = [
-  ['01-01', 'OEP opens: Medicare Advantage members can switch once until Mar 31', 'New plan year starts; AEP sales take effect.'],
+  ['01-01', 'OEP opens: one Medicare Advantage switch until Mar 31', 'New plan year starts; AEP sales take effect.'],
   ['03-31', 'OEP closes today', 'Last day a Medicare Advantage member can switch plans or go back to Original Medicare.'],
   ['09-30', 'ANOCs are in: members have their Annual Notice of Change', 'Plans for next year are known: good week to book annual reviews.'],
   ['10-01', 'Marketing for next year’s plans may start', 'Certifications and AHIP should be done by today.'],

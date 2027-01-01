@@ -32,7 +32,7 @@ const S = require('../samplebook.js'), { buildSummary } = require('../aggregate.
     for (const [at, o] of [['a laptop', { viewport: { width: 1280, height: 850 } }], ['a phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]]) {
       const ctx = await browser.newContext(Object.assign({ reducedMotion: 'reduce', timezoneId: 'America/Denver', serviceWorkers: 'block' }, o)); await ctx.addCookies(A.cookieFor());
       let old = false; const saves = [], errors = [];
-      await ctx.route('**/api/**', r => { const q = r.request(), u = new URL(q.url()); if (q.method() !== 'GET') { saves.push(q.method() + ' ' + u.pathname); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }); }
+      await ctx.route('**/api/**', r => { const q = r.request(), u = new URL(q.url()); if (q.method() !== 'GET' && !(u.pathname === '/api/ai' && u.search === '?sample=1')) { saves.push(q.method() + ' ' + u.pathname); return r.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }); }
         return u.pathname === '/api/data' && (old || !u.searchParams.has('sample')) ? r.fulfill({ contentType: 'application/json', body: JSON.stringify(none) }) : r.continue(); });
       const page = async () => { const p = await ctx.newPage(); p.setDefaultTimeout(30000); p.on('pageerror', e => errors.push(String(e))); await p.goto(A.HOME); await loaded(p); return p; };
       const loaded = async p => { await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && document.getElementById('content').offsetWidth); await p.waitForTimeout(250); };
@@ -50,6 +50,9 @@ const S = require('../samplebook.js'), { buildSummary } = require('../aggregate.
       eq(said.out.map(x => x[0]), [409, 409, 409, 409], `${at}: a save is turned down`); ok(said.out.every(x => /sample numbers, so nothing is saved/.test(x[1])), `${at}: and says why`); ok(said.back === 'x' && said.len, `${at}: the page still finds what it keeps`);
       await p.evaluate(() => { gotoView('goals'); }); await p.evaluate(() => { const i = document.querySelector('#view-goals input[type=number], #view-goals input'); if (i) i.value = '123456'; try { saveGoal(); } catch (e) { /* asks first */ } }); await p.waitForTimeout(300);
       await p.evaluate(() => { applyTheme('light'); }); await p.evaluate(() => loadData(true)); ok(await p.evaluate(() => DATA.sample), `${at}: Refresh stays in the sample`);
+      // what the app finds by itself is the sample's too, and nothing of it goes to an AI
+      const finds = require('../ai.js').anomalies(real).map(x => x.title || x.text || ''); await p.evaluate(() => loadInsights()); await p.waitForFunction(k => document.querySelectorAll('#aiAnoms .revrow').length === k, finds.length);
+      ok(finds.length > 0 && !/Nothing unusual/.test(await p.locator('#aiAnoms').innerText()), `${at}: AI Insights shows the ${finds.length} things worth a look in the sample`); eq(await p.evaluate(async () => (await fetch('/api/ai', { method: 'POST', body: JSON.stringify({ mode: 'summary' }) })).status), 409, `${at}: no summary is asked for`);
       const files = []; p.on('download', d => files.push(d.suggestedFilename())); await p.evaluate(() => { const a = document.querySelector('a[href^="/api/export"]'); if (a) a.click(); }); await p.waitForTimeout(400); eq(files, [], `${at}: Export doesn't hand over an empty file as if it were the sample`);
       eq(saves, [], `${at}: nothing was sent`);
       // another tab is the agent's own; so is this one after "Use my own statements", which goes straight to adding them

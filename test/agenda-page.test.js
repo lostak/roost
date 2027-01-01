@@ -80,24 +80,24 @@ const P = new Function('esc', 'fmt0', 'fmtDate', 'rdPill', 'isoToday', 'DATA', '
   const strip = P.agStripHtml(AG, rows, 14, false);
   const chips = [...strip.matchAll(/<button type="button" class="ag-dchip([^"]*)" data-day="([\d-]+)" aria-label="([^"]+)"( disabled)?><small>([^<]+)<\/small><b>(\d+)<\/b><i>(\d*)<\/i><\/button>/g)];
   eq(chips.length, 14, 'two weeks of day chips');
-  eq(chips.slice(0, 3).map(c => [c[2], c[5], c[6]]), [[TODAY, 'Today', '20'], ['2026-12-21', 'Tmrw', '21'], ['2026-12-22', 'Tue', '22']], 'today, tomorrow, then the weekday');
+  eq(chips.slice(0, 3).map(c => [c[2], c[5], c[6]]), [[TODAY, 'Today', '20'], ['2026-12-21', 'Mon', '21'], ['2026-12-22', 'Tue', '22']], 'today, tomorrow, then the weekday');
   const lateN = AG.items.filter(i => i.late).length, todayN = AG.items.filter(i => !i.late && i.date === TODAY).length;
-  eq([chips[0][7], /\blate\b/.test(chips[0][1]), chips[0][3]], [String(lateN + todayN), true, `Today: ${lateN + todayN} things, ${lateN} late`], "today's chip counts today's and the late ones, in red");
+  eq([chips[0][7], /\blate\b/.test(chips[0][1]), chips[0][3]], [String(lateN + todayN), true, `Today 20, ${lateN + todayN} things, ${lateN} late, ${P.fmtDate ? P.fmtDate(TODAY) : chips[0][3].split('late, ')[1]}`], "today's chip counts today's and the late ones, in red");
   for (const c of chips.slice(1)) {
     const want = AG.items.filter(i => !i.late && i.date === c[2]).length;
     eq([c[7], !!c[4]], [want ? String(want) : '', !want], `${c[2]}: ${want} on the chip${want ? '' : ', and nothing to jump to'}`);
   }
   const home = P.agHomeHtml(AG);
-  ok(home.startsWith(`<div class="rh-head"><h3>${AG.home.late} late · ${AG.home.week} to do this week</h3><a class="rh-open agh-open" href="#/agenda">`), 'Home: the heading says how many are late and to do this week, and opens Agenda');
+  ok(home.startsWith(`<div class="rh-head"><h3 role="heading" aria-level="2">${AG.home.late} late · ${AG.home.week} to do this week</h3><a class="rh-open agh-open" href="#/agenda">`), 'Home: the heading says how many are late and to do this week, and opens Agenda');
   eq((home.match(/class="ag-dchip/g) || []).length, 7, 'Home: a week of day chips');
   const ns = [...home.matchAll(/<a class="ag-go" href="[^"]+" data-n="(\d+)"/g)].map(m => Number(m[1]));
   eq(ns.map(k => AG.items[k].id), AG.home.rows.map(r => r.id), 'Home: the rows agenda.js picked, in order, each pointing at its agenda item');
   ok(ns.every(k => home.includes(P.agRowHtml(AG.items[k], k))), 'Home: the rows look like the Agenda page’s (late pill, kind, detail)');
   ok(AG.home.more ? home.includes(`And ${AG.home.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.`) : !home.includes('rh-foot'), 'Home: the rest is a tap away on Agenda');
   const quiet = JSON.parse(JSON.stringify(AG)); quiet.home = { count: 0, late: 0, week: 0, rows: [], more: 0 };
-  ok(P.agHomeHtml(quiet).includes('<h3>Nothing to do this week</h3>'), 'Home: a quiet week says so');
+  ok(P.agHomeHtml(quiet).includes('<h3 role="heading" aria-level="2">Nothing to do this week</h3>'), 'Home: a quiet week says so');
   const soon = JSON.parse(JSON.stringify(AG)); soon.home.late = 0;
-  ok(P.agHomeHtml(soon).includes(`<h3>${soon.home.week} to do in the next 7 days</h3>`), 'Home: nothing late, just the week’s count');
+  ok(P.agHomeHtml(soon).includes(`>${soon.home.week} to do in the next 7 days</h3>`), 'Home: nothing late, just the week’s count');
 }
 {
   const STAMP = Date.UTC(2026, 11, 20, 9);

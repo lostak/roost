@@ -1365,7 +1365,7 @@ body.ys-on{overflow:hidden}
 .cms-top{display:flex;align-items:baseline;gap:8px;min-width:0;font-size:13px;color:var(--on-surface-var);white-space:nowrap}
 .cms-top b{font-size:15px;font-weight:650;color:var(--on-surface);overflow:hidden;text-overflow:ellipsis}
 .cms-top span{margin-left:auto}
-.cms-part{display:grid;grid-template-columns:92px minmax(0,1fr) 72px 40px;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cms-part{display:grid;grid-template-columns:88px 98px minmax(20px,1fr) 40px;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cms-k{color:var(--on-surface-var)}
 .cms-v{overflow:hidden;text-overflow:ellipsis}
 .cms-part.none .cms-v{grid-column:2/-1;color:var(--on-surface-var)}
@@ -2532,7 +2532,7 @@ body:has(#view-compare.active) :is(.rb-by,#rangeGrain){display:none}   /* it has
   /* a phone: what the graphs show in one line; the switches open under it */
   .rb-open{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 4px 0 0;border:0;background:none;color:var(--primary);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
   .rb-open::after{content:'';width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s} .rangebar.open .rb-open::after{margin-top:4px;transform:rotate(225deg)}
-  .rangebar:not(.open)>:is(.seg,.rb-dates){display:none!important}
+  .rangebar:not(.open) :is(.seg,.rb-dates){display:none!important}
   .rangebar .seg{display:flex;flex:1 1 100%}
   .rangebar .seg button{flex:1 1 auto;padding:9px 4px;white-space:nowrap}
   .rb-dates{flex:1 1 100%}
@@ -3958,6 +3958,25 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   .view table.mcards.c2.c0 td:not(#_){grid-column:1/-1;text-align:left!important;white-space:normal}
   .view table.mcards.c2.c1 td.mc-title:not(:only-child),.view table.mcards.c2.c1 td.mc-2{grid-column:1/-1;text-align:left!important}
 }
+/* A name and its switch stay on one line (a lone "by" stood at the end of the row). On a phone the switch has a row of its own. */
+.pair{display:contents}
+@media (min-width:641px){.pair{display:inline-flex;align-items:center;gap:8px;max-width:100%}}
+@media (max-width:640px){.ag-txt b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.2}}   /* two lines and the one below fit the row's height */
+/* A tablet, or half a window: every card uses its width, and nothing stops in the middle of a word at an edge. */
+@media screen and (min-width:641px){
+  .view #cliTable.fit2 .cl-x,.view #cbCarrier table.fit2 td:nth-child(3) .hint{display:none} .view #cliTable.fit2 .cl-n{display:inline-block}
+  .view table.fit td.what small{min-width:0;max-width:none}
+  .view .rt-t.fit2 .rt-chk{font-size:11px} .view .rt-t.fit2 td.rt-c .rt-v{font-size:14.5px} .view .rt-t.fit2 td.rt-c .rt-u{font-size:11.5px;margin-left:2px}
+}
+@media screen and (min-width:641px) and (max-width:1180px){
+  .view .rt-t.fit2 td.rt-c .rt-u{letter-spacing:-.2px;margin-left:0}
+  .view #cliTable.fit2 .cl-lines .chip:not(:first-child),.cl-lines .cl-n.cl-n{display:none} .view #cliTable.fit2 .cl-lines .chip.cl-1{display:inline-block}
+  .view #polTable.fit2 tr>:nth-child(n+6):nth-last-child(n+4){display:none}   /* the newest year and the total; the years before are on the client's page and in the CSV */
+  .est-row{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr) 150px} .est-res{grid-column:1/-1;padding-top:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px} .est-res small,.est-mark{margin-top:0}
+  .dp-main,.dp-side{flex-basis:100%} .dp-side{flex-direction:row;align-items:baseline;gap:4px 8px} .dp-side .dp-amt-l{margin-right:auto;text-align:left}
+  .pc-scroll{direction:rtl} .pc-grid{direction:ltr} .pc-row>.pc-name{position:sticky;left:0;z-index:1} .card:has(>.pc-scroll) :is(.pc-scroll,.pc-grid,.pc-row,.pc-name){background:inherit}   /* wider than the card: it starts at the newest month, and the carrier's name stays in sight */
+}
+#cliTable .cl-1{display:none}
 #fitProbe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font:20px monospace}
 @media screen and (max-width:350px){ .view .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .view .est-row .est-in{grid-column:1/-1} }
 /* bigger phone text: what stood side by side goes under each other once it no longer fits, and nothing pushes the page wider */
@@ -4228,8 +4247,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <span class="rb-lbl">Graphs show</span>
       <div class="seg" id="rangePicks"></div>
       <span class="rb-dates" id="rangeDates" hidden><input type="date" id="rangeFrom" class="sel" aria-label="From"> &ndash; <input type="date" id="rangeTo" class="sel" aria-label="To"></span>
-      <span class="rb-lbl rb-by">by</span>
-      <div class="seg grainSeg" id="rangeGrain" role="group" aria-label="One step on the graphs is a"><button type="button" data-g="week">Week</button><button type="button" data-g="month">Month</button><button type="button" data-g="quarter">Quarter</button><button type="button" data-g="year">Year</button></div>
+      <div class="pair"><span class="rb-lbl rb-by">by</span>
+      <div class="seg grainSeg" id="rangeGrain" role="group" aria-label="One step on the graphs is a"><button type="button" data-g="week">Week</button><button type="button" data-g="month">Month</button><button type="button" data-g="quarter">Quarter</button><button type="button" data-g="year">Year</button></div></div>
       <span class="rb-cur" id="rangeLabel"></span>
     </div>
     <div class="qbanner" id="settingsBanner" style="display:none" role="status"></div>
@@ -5492,18 +5511,18 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card">
           <h3 id="goalTrajTitle">Goal trajectory</h3>
           <div class="controls" style="flex-wrap:wrap;gap:10px 18px">
-            <span class="lbl-inline">Scenario:</span>
+            <div class="pair"><span class="lbl-inline">Scenario:</span>
             <div class="seg" id="goalTrajMode">
               <button data-t="pace" class="on">Current pace</button>
               <button data-t="residual">Residuals only</button>
               <button data-t="apps">Applications</button>
-            </div>
-            <span class="lbl-inline">Timescale:</span>
+            </div></div>
+            <div class="pair"><span class="lbl-inline">Timescale:</span>
             <div class="seg" id="goalTrajGrain">
               <button data-t="week">Week</button>
               <button data-t="month" class="on">Month</button>
               <button data-t="quarter">Quarter</button>
-            </div>
+            </div></div>
           </div>
           <p class="hint" id="goalTrajHint"></p>
           <div class="chart-wrap"><canvas id="goalTrajChart"></canvas></div>
@@ -5808,7 +5827,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <h3>Month by month</h3>
           <p class="hint">Each carrier&rsquo;s residual for the last twelve months, this month and next. A month the carrier usually pays in with nothing from it is <b>missed</b>; one that came in the month after is <b>moved</b>; well under its usual month is <b>low</b>.</p>
           <div class="pc-legend" id="pcLegend"></div>
-          <div class="pc-scroll"><div class="pc-grid" id="pcGrid" role="table" aria-label="Residual by carrier and month"></div></div>
+          <div class="pc-scroll" tabindex="0" role="group" aria-label="Month by month, by carrier"><div class="pc-grid" id="pcGrid" role="table" aria-label="Residual by carrier and month"></div></div>
         </div>
         <div class="card chart-card" id="pcStmtCard">
           <h3>Statements</h3>
@@ -6391,6 +6410,7 @@ const SAMPLE=(()=>{
       const u=new URL(typeof what==='string'?what:what.url||String(what),location.href), way=String(o&&o.method||what.method||'GET').toUpperCase();
       if(!/^\/api\//.test(u.pathname)) return send(what,o);
       if(u.pathname==='/api/logout'){ try{ tab.removeItem(FLAG); }catch(e){} return send(what,o); }
+      if(u.pathname==='/api/ai'&&/"mode":"anomalies"/.test(o&&o.body||'')) return send('/api/ai?sample=1',o);   // worked out here, from the sample; nothing goes to an AI
       if(way!=='GET'||u.searchParams.has('apply')) return no();
       return send(u.pathname==='/api/data'?'/api/data?sample=1':what,o);
     };
@@ -7393,7 +7413,7 @@ function fitTable(t){
   const rows=[...t.tBodies[0].rows].filter(r=>r.cells.length===t.tHead.rows[0].cells.length).slice(0,40), cols=[];
   [...t.tHead.rows[0].cells].slice(0,14).forEach((h,i)=>{
     const cells=rows.map(r=>r.cells[i]), said=cells.map(c=>c.innerText.trim()).filter(Boolean);
-    if(!said.length||cells.some(c=>c.querySelector('button,input,select,svg,canvas,.sw-tags,.rt-chips'))) return;
+    if(!said.length||cells.some(c=>c.querySelector('button,input,select,svg,canvas,.sw-tags,.rt-chips,.cl-1'))) return;
     if(said.filter(s=>FIT_FIGURE.test(s)||FIT_DAY.test(s)).length>said.length/2) return;   // figures, and days: "Aug 5, 2…" says nothing
     const w=h.offsetWidth, head=document.createRange(); head.selectNodeContents(h);
     const head_w=Math.ceil(head.getBoundingClientRect().width)+14; if(w>Math.max(FIT_LEAST,head_w)) cols.push({i:i+1,w,head_w});
@@ -9536,7 +9556,7 @@ function openClient(name,policy,from){viewReady('clients');
   _cliBackView=CLI_BACK[from]?from:'clients';
   $('#cliBack').innerHTML='&larr; Back to '+CLI_BACK[_cliBackView];
   _cliOpen=c.client; $('#cliDetailName').innerHTML=titleize(c.client);
-  const cr=$('#cliReach'); if(cr) cr.innerHTML=tcClientReach(c.client);   // Call / Text, or add a number
+  const cr=$('#cliReach'); if(cr){ const a=document.activeElement, pp=cr.contains(a)&&a.dataset.pp; cr.innerHTML=tcClientReach(c.client); const b=pp&&cr.querySelector(`[data-pp="${pp}"]`); if(b) b.focus({preventScroll:true}); }   // Call / Text, or add a number
   tdClientDraw(c.client);   // the note to know before calling, their to-dos
   lsClientDraw(c.client);   // their labels, and the call lists they're on
   ncClientDraw(c.client);   // their first 90 days
@@ -11253,7 +11273,7 @@ function renderAudit(){
   ];
   $('#audKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  $('#audReconTable').innerHTML=thead(['Year','Summed net','Printed YTD','Difference',''])
+  $('#audReconTable').innerHTML=thead(['Year','Summed net','Printed YTD','Difference','<span class="sr-only">Why</span>'])
     +'<tbody>'+(A.reconciliation||[]).map(r=>`<tr class="rowlink" data-year="${r.year}"><td class="mc-title mc-1"><b>${r.year}</b></td><td data-label="Summed net">${fmt(r.summed_net)}</td>
       <td class="mc-c" data-label="Printed YTD">${ytdOn(r)?fmt(r.printed_ytd):'not printed'}</td><td class="${ytdOn(r)?cls(r.diff):''} mc-r mc-2" data-label="Difference">${ytdOn(r)?fmt(r.diff):'&mdash;'}</td><td class="hint mc-r">explain &rsaquo;</td></tr>`).join('')+'</tbody>';
   $('#audDropTable').innerHTML=(A.ytd_drops&&A.ytd_drops.length)
@@ -11322,7 +11342,7 @@ function filteredClients(){
 // A client's lines of business: on a phone as many as one row holds, and how many more.
 function cliLines(fams){
   const wide=f=>String(f).length*6.6+28; let w=0, n=0; while(n<fams.length&&(w+=wide(fams[n]))<=(n===fams.length-1?300:252)) n++; n=Math.max(1,n);
-  return fams.map((f,i)=>`<span class="chip${i>=n?' cl-x':''}">${esc(f)}</span>`).join(' ')+(n<fams.length?` <span class="chip cl-n">+${fams.length-n}</span>`:'');
+  return fams.map((f,i)=>`<span class="chip${i>=n?' cl-x':''}">${esc(f)}</span>`).join(' ')+(n<fams.length?` <span class="chip cl-n">+${fams.length-n}</span>`:'')+(fams.length>1?` <span class="chip cl-1">+${fams.length-1}</span>`:'');
 }
 function renderClients(){
   const C=DATA.clients||{list:[],households:[],count:0};
@@ -16590,8 +16610,8 @@ function agStripHtml(D,rows,days,home){
   const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], out=[];
   for(let k=0;k<days;k++){
     const d=new Date(Date.parse(today+'T00:00:00Z')+k*864e5), iso=d.toISOString().slice(0,10), n=(cnt[iso]||0)+(k===0?late:0);
-    const lab=k===0?'Today':k===1?'Tmrw':WD[d.getUTCDay()];
-    const name=`${k===0?'Today':k===1?'Tomorrow':WD[d.getUTCDay()]+' '+fmtDate(iso)}: ${n?n+(n===1?' thing':' things'):'nothing'}${k===0&&late?', '+late+' late':''}`;
+    const lab=k===0?'Today':WD[d.getUTCDay()];
+    const name=`${lab} ${d.getUTCDate()}, ${n?n+(n===1?' thing':' things'):'nothing'}${k===0&&late?', '+late+' late':''}, ${k===0?'':k===1?'tomorrow, ':''}${fmtDate(iso)}`;   // begins with what is on the chip, for who calls it by voice
     out.push(`<button type="button" class="ag-dchip${k===0?' today':''}${n?' has':''}${k===0&&late?' late':''}" data-day="${iso}" aria-label="${esc(name)}"${n||home?'':' disabled'}><small>${lab}</small><b>${d.getUTCDate()}</b><i>${n||''}</i></button>`);
   }
   return out.join('');
@@ -16725,7 +16745,7 @@ function agHomeHtml(D){
   const H=D.home, all=D.items||[], rows=agRows(D).filter(i=>i.late||i.days<7);
   const top=H.late?`${H.late} late · ${H.week} to do this week`:H.week?`${H.week} to do in the next 7 days`:'Nothing to do this week';
   const items=H.rows.map(r=>all.find(i=>i.id===r.id)).filter(Boolean);
-  return `<div class="rh-head"><h3>${esc(top)}</h3><a class="rh-open agh-open" href="#/agenda">Agenda <span aria-hidden="true">&rarr;</span></a></div>`
+  return `<div class="rh-head"><h3 role="heading" aria-level="2">${esc(top)}</h3><a class="rh-open agh-open" href="#/agenda">Agenda <span aria-hidden="true">&rarr;</span></a></div>`
     +`<div class="ag-strip" role="group" aria-label="The next seven days">${agStripHtml(D,rows,7,true)}</div>`
     +`<ul class="ag-list">${items.map(i=>agRowHtml(i,all.indexOf(i))).join('')}</ul>`
     +(H.more?`<p class="rh-foot">And ${H.more} more on <a class="agh-open" href="#/agenda">Agenda</a>.</p>`:'')
@@ -20023,7 +20043,7 @@ function cvOpen(to,back){
   cvClose(true); CV={to,i:0,lang:null,pick:{},back:back||document.activeElement}; if(!CV.to.map(lsPerson).some(p=>p&&p.on)){ CV=null; fuToast('No one here has a policy in force with you.',null); return; }
   const bg=document.createElement('div'); bg.id='cvBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','cvTitle'); document.body.appendChild(bg); cvDraw(); $('#cvTitle').focus({preventScroll:true});
 }
-function cvClose(keep){ const bg=document.getElementById('cvBg'); if(bg) bg.remove(); let b=CV&&CV.back; CV=null; if(b&&!document.contains(b)) b=document.querySelector('.view.active [data-pp="open"]'); if(!keep&&b&&b.focus) b.focus({preventScroll:true}); }
+function cvClose(keep){ const bg=document.getElementById('cvBg'); if(bg) bg.remove(); let b=CV&&CV.back; CV=null; if(b&&(b===document.body||!document.contains(b))) b=document.querySelector('.view.active [data-pp="open"]'); if(!keep&&b&&b.focus) b.focus({preventScroll:true}); }
 function cvDraw(){
   const bg=document.getElementById('cvBg'); if(!bg||!CV) return; const one=CV.to.length===1, R=cvWho(), n=R.length, p=one?lsPerson(CV.to[0]):R[CV.i=Math.max(0,Math.min(CV.i,n-1))], m=tdData().me||{}, card=bg.querySelector('.td-card'), y=card?card.scrollTop:0, es=CV.to.map(lsPerson).filter(q=>q&&/es/.test(cvLang(q))).length, g=CV.lang||(one?cvLang(p):'');
   const chip=(k,t)=>`<button type="button" class="ls-chip${g===k?' on':''}" data-cv="lang" data-k="${k}" aria-pressed="${g===k}">${t}</button>`;
@@ -20055,7 +20075,7 @@ function ppOpen(cid){
   bg.innerHTML=`<div class="td-card"><div class="td-top"><h3 id="ppTitle" tabindex="-1">On paper: ${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-pp="close" aria-label="Close">&#10005;</button></div><ul class="pp-list">${[['letter','A letter','To mail: the address shows in the envelope’s window'],['me','Meeting sheet, for you','What they have, what to see to first, what to ask'],...(p.on?[['them','Their coverage, for them','What they have and when to call you, in large letters, English or Spanish']]:[])].map(([k,t,s])=>`<li><button type="button" class="btn ghost" data-pp="${k}">${t}<small>${s}</small></button></li>`).join('')}</ul></div>`;
   document.body.appendChild(bg); $('#ppTitle').focus({preventScroll:true});
 }
-function ppClose(keep){ const bg=document.getElementById('ppBg'); if(bg) bg.remove(); const b=PP&&PP.back; PP=null; if(!keep&&b&&document.contains(b)) b.focus({preventScroll:true}); }
+function ppClose(keep){ const bg=document.getElementById('ppBg'); if(bg) bg.remove(); let b=PP&&PP.back; PP=null; if(!b||b===document.body||!document.contains(b)) b=document.querySelector('.view.active [data-pp="open"]'); if(!keep&&b) b.focus({preventScroll:true}); }
 document.addEventListener('click',e=>{ if(e.target.id==='ppBg'){ ppClose(); return; } const b=e.target.closest&&e.target.closest('[data-pp]'); if(!b) return; const a=b.dataset.pp; if(a==='open'){ ppOpen(b.dataset.id); return; } if(!PP) return; const id=PP.cid; ppClose(); if(a==='letter') ltOpen({to:[{cid:id}],k:'checkin'}); else if(a==='me') msOpen({cid:id}); else if(a==='them') cvOpen([id]); });
 window.addEventListener('keydown',e=>{ if(!PP) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); ppClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('ppBg'),e); } },true);
 // ---- the handover file ----

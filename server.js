@@ -1712,7 +1712,7 @@ const server = http.createServer((req, res) => {
         let o = {}; try { o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'); } catch {}
         try {
           const cfg = loadConfig(); ai.setKey(cfg.ai_key);
-          const summary = buildSummary(loadStatements(), cfg);
+          const summary = o.mode === 'anomalies' && /[?&]sample=/.test(req.url) ? JSON.parse(sampleBody()) : buildSummary(loadStatements(), cfg);
           if (o.mode === 'anomalies') return sendJson(res, 200, { configured: ai.isConfigured(), anomalies: ai.anomalies(summary) });
           if (o.mode === 'ask') return sendJson(res, 200, await ai.ask(summary, o.question));
           return sendJson(res, 200, await ai.summary(summary));

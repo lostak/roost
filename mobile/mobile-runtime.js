@@ -414,9 +414,9 @@
       });
     },
     '/api/ai-key': async function () { return { status: 'ok', configured: !!(await sampleFn()) }; },
-    '/api/ai': async function (init) {
-      var o = body(init); await RM.readyP;
-      var s = summaryFor(null), A = core.ai, anoms = A.anomalies(s);
+    '/api/ai': async function (init, qs) {
+      var o = body(init), made = o.mode === 'anomalies' && qs && qs.has('sample'); if (!made) await RM.readyP;
+      var s = made ? core.sample() : summaryFor(null), A = core.ai, anoms = A.anomalies(s);
       if (o.mode === 'anomalies') return { configured: !!(await sampleFn()), anomalies: anoms };
       if (o.mode === 'ask') return askClaude(A.SYSTEM_ASK, 'My book:\n\n' + A.bookFacts(s) + '\n\nMy question: ' + String(o.question || '').slice(0, 500));
       var r = await askClaude(A.SYSTEM_SUMMARY, 'Here is my book:\n\n' + A.bookFacts(s) +
