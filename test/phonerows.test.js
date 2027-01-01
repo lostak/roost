@@ -28,12 +28,22 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       const rows = await p.evaluate(k => [...document.querySelectorAll(`.view.active .${k}-row`)].filter(e => e.offsetHeight).slice(0, 12).map(row => {
         const R = row.getBoundingClientRect(), c = getComputedStyle(row), at = s => { const e = row.querySelector(':scope > ' + s); return e && e.offsetHeight ? e.getBoundingClientRect() : null; };
         const pill = at('.rd-pill'), key = at(`.${k}-key`), main = at(`.${k}-main`), acts = at(`.${k}-acts`), foot = R.bottom - parseFloat(c.paddingBottom);
-        const A = row.querySelector(`:scope > .${k}-acts`), sel = A ? [...A.querySelectorAll(':scope > select')].map(e => e.getBoundingClientRect()) : [], btn = A ? [...A.querySelectorAll(':scope > .btn')].map(e => e.getBoundingClientRect()) : [];
+        const A = row.querySelector(`:scope > .${k}-acts`), sel = A ? [...A.querySelectorAll(':scope > select')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect()) : [], btn = A ? [...A.querySelectorAll(':scope > .btn')].filter(e => e.offsetHeight).map(e => e.getBoundingClientRect()) : [];
         return { said: row.textContent.trim().slice(0, 40), wide: main.width / row.clientWidth, line: !pill || !key || (key.top < pill.bottom && key.left >= pill.right), above: (!key || key.bottom <= main.top + 1) && (!pill || pill.bottom <= main.top + 1),
           foot: !acts || Math.abs(acts.bottom - foot) <= 1.5, choices: sel.every(s => btn.every(b => b.bottom <= s.top + 1 || b.top >= s.bottom - 1)), inside: [pill, key, main, acts, ...sel, ...btn].every(r => !r || (r.left >= R.left - 1 && r.right <= R.right + 1)) };
       }), k);
       ok(rows.length >= 2, `${width}px ${view}: rows to look at`);
       for (const r of rows) eq([r.wide > 0.98, r.line, r.above, r.foot, r.choices, r.inside], [true, true, true, true, true, true], `${width}px ${view}, "${r.said}": words over the whole width, the figure beside the label above them, the buttons at the foot, choices on their own line, nothing outside`);
+    }
+    // ---- a row is one line of buttons; its "⋯" opens the rest of it and leaves the others where they are ----
+    for (const [view, list, most] of [['reviews', '#rvList > li', 215], ['t65', '#t6List > li', 290], ['prospects', '#pqList > li', 225], ['touch', '#tcList > li', 180], ['followups', '#fuList > .fu-item', 200], ['disputes', '#dpList > .dp-item', 380]]) {
+      await go(p, view); const look = i => p.evaluate(([s, i]) => { const L = [...document.querySelectorAll(s)], r = L[i], a = r.querySelector('[class$="-acts"]'), on = [...a.querySelectorAll('.btn,select')].filter(e => e.offsetHeight), m = a.querySelector('.row-more');
+        return { heights: L.map(e => e.offsetHeight), lines: new Set(on.map(e => Math.round((e.getBoundingClientRect().top + e.getBoundingClientRect().bottom) / 20))).size, on: on.length, all: [...a.querySelectorAll('.btn,select')].length, more: m && [m.textContent, m.getAttribute('aria-expanded'), m.getAttribute('aria-label'), m.offsetWidth >= 44, m.offsetHeight >= 32], cut: [...r.querySelectorAll('p,span,div')].some(e => getComputedStyle(e).webkitLineClamp !== 'none'), text: r.textContent }; }, [list, i]);
+      const rows = (await look(0)).heights.length, at = []; for (let i = 0; i < rows; i++) { const x = await look(i); eq(x.lines, 1, `${width}px ${view} ${i}: one line of buttons`); if (x.more) at.push(i); ok(x.all === x.on || x.more, `${view} ${i}: what doesn't fit is behind the dots`); }
+      const shut = await look(at[0]); ok(shut.heights[0] <= most, `${width}px ${view}: a row is at most ${most}px (${shut.heights[0]})`); eq([shut.more[0], shut.more[1], /^More: \S/.test(shut.more[2]), shut.more[3], shut.more[4]], ['⋯', 'false', true, true, true], `${view}: a button that names the row`);
+      await p.locator(list).nth(at[0]).locator('.row-more').click(); const wide = await look(at[0]); eq([wide.on, wide.cut, wide.more[1], wide.text], [wide.all, false, 'true', shut.text], `${view}: open, every button and the whole text`); eq(wide.heights.filter((h, i) => i !== at[0]), shut.heights.filter((h, i) => i !== at[0]), `${view}: the other rows stay as they are`);
+      await p.locator(list).nth(at[0]).locator('.row-more').click(); eq((await look(at[0])).heights, shut.heights, `${view}: and closed again`);
+      await p.emulateMedia({ media: 'print' }); const paper = await p.evaluate(s => [...document.querySelectorAll(s)].every(r => ![...r.querySelectorAll('p,span,div')].some(e => e.offsetHeight && getComputedStyle(e).webkitLineClamp !== 'none')) && ![...document.querySelectorAll('.row-more')].some(e => e.offsetHeight), list); ok(paper, `${view}: on paper the whole text, no dots`); await p.emulateMedia({ media: null });
     }
     // ---- long notes ----
     await go(p, 't65');
@@ -69,6 +79,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
   }
   const d = await open(1280); await go(d, 't65');
   await go(d, 'retention'); eq(await d.evaluate(() => [...document.querySelectorAll('.view.active table.few')].filter(t => !/^(ann|retRisk|retLapse)Table$/.test(t.id)).length), 0, 'a computer shows the tables whole, but for three long lists'); await go(d, 't65');
+  eq(await d.evaluate(() => document.querySelectorAll('.row-more,.act-x').length), 0, 'a computer has every button in its row');
   eq(await d.evaluate(() => [document.querySelectorAll('.note-more').length, document.querySelector('.view.active .mon-foot').clientHeight > 40]), [0, true], 'a computer shows the notes whole');
   await browser.close(); console.log(`phonerows: ${n} checks passed`); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

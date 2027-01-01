@@ -132,7 +132,7 @@ for (let i = 0; i < 400; i++) {
        ok(/2026 net paid/i.test(await X.text('overview', '#kpis')), 'a year that is over isn’t "year to date"');
       ok((await X.text('yearend', '#yeKpis')).includes('taken back in 2026')); ok(!/so far/.test(await X.text('yearend', '#yeEstCard .ye-chk-sum')), 'nor is its tax'); ok(/^AEP opened Oct 15, 2026/.test(await X.text('ready', '#rdYearWhen')));
       for (const v of ['cat-production', 'cat-money', 'cat-taxes', 'downline']) { const t = await X.text(v); ok(v === 'downline' && !/2026 override/i.test(t) || /in 2026/.test(t) && !/\$[\d,]+ this year/.test(t), `${v}: last year's figures aren't called this year's: ${t.slice(0, 300)}`); }
-      ok(/net paid · 2026 [^a-z]*actual, the whole year/i.test(await X.text('welcome')), 'nor on Home'); ok(!/written this year, who start/.test(await X.text('value', '#aepNote')));
+      ok(/You've been paid \$[\d,]+ in 2026\./.test(await X.text('welcome')), 'nor on Home'); ok(!/written this year, who start/.test(await X.text('value', '#aepNote')));
       // a carrier whose whole month is missing is named, not counted as clients who stopped
       const late = await X.p.evaluate(() => { const m = DATA.changes.months.find(x => x.key === DATA.changes.default_key); m.delta = 50; m.residual.missing_count = 0; m.residual.late_carriers = [{ carrier: 'Slow <Co>', count: 40, paid_before: 41, total: 812.4 }]; renderDigest(); renderChanges(); return [document.getElementById('digest').innerText, document.querySelector('#view-overview').textContent]; });
       ok(!late[0].includes('stopped paying'), late[0]); ok(late[1].includes('Slow <Co> paid on 41 policies in') && late[1].includes('40 of them haven’t paid since ($812)'), 'and what to do about it');

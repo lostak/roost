@@ -3602,6 +3602,23 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
   :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts)>.btn{flex:1 1 auto;min-width:0;text-align:center;justify-content:center}
   :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts)>select{order:3;flex:1 1 45%;min-width:0;max-width:none;width:auto}
 }
+/* One line of buttons and two lines of text to a row; "⋯" opens the rest (rowFold). */
+.row-more{display:none}
+@media screen and (max-width:640px){
+  .row-more{display:inline-flex;align-items:center;justify-content:center;flex:0 0 44px!important;min-width:44px;padding-inline:0!important;font-weight:800;letter-spacing:.5px}
+  .row-one:not(.row-open) .act-x{display:none!important}
+  .row-one:not(.row-open) :is(.rv-sub,.t6-sub,.pq-sub,.ap-sub,.tc-sub,.rv-next,.t6-next,.pq-next,.ap-line,.fu-why,.dp-meta,.dp-note){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .row-one:not(.row-open) .rv-points{display:none}
+  .row-one:not(.row-open) .lp-why-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+  .row-one .tc-reach.tc-reach{flex:1 1 auto;width:auto} .row-one .tc-reach .btn{flex:1 1 auto;justify-content:center}
+  .row-one :is(.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts,.fu-acts,.dp-acts) .btn{min-height:36px;padding-inline:11px}
+  .fu-item{position:relative}
+  .fu-side.fu-side{flex:1 1 100%;padding-left:0}
+  .fu-side .fu-amt{position:absolute;top:10px;right:13px;font-size:16px}
+  .fu-side .fu-amt-l{position:absolute;top:31px;right:13px;max-width:40%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .fu-item:has(.fu-amt) .fu-top{padding-right:74px} .fu-item:has(.fu-amt-l) .fu-client{padding-right:96px}
+  .fu-side .fu-acts{flex:1 1 100%;justify-content:stretch} .fu-side .fu-acts > :is(.btn,.tc-reach){flex:1 1 auto;justify-content:center} .fu-side .fu-acts .tc-reach .btn{flex:1 1 auto;justify-content:center}
+}
 @media(max-width:640px){.view table.few > tbody > tr:nth-child(n+7):not(.tot){display:none}}
 .few-more{display:block;margin:10px auto 4px}
 @media print{.view table.few > tbody > tr:nth-child(n+7):not(.tot){display:revert} .few-more{display:none}}
@@ -7125,7 +7142,7 @@ function fitTiles(v){
 }
 if(window.ResizeObserver){
   const seen=new WeakSet(), look=new ResizeObserver(()=>{ const v=document.querySelector('.view.active'); if(!v) return; fitText();
-    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); fewCards(t); } fitTiles(v); noteFold(v); });
+    for(const t of v.querySelectorAll('table')){ if(!seen.has(t)){ seen.add(t); look.observe(t); } wordsLeft(t); fitTable(t); fitCards(t); fewCards(t); } fitTiles(v); noteFold(v); rowFold(v); });
   const start=()=>document.querySelectorAll('.view').forEach(v=>look.observe(v));
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 }
@@ -16807,6 +16824,28 @@ function noteFold(v){
     b.addEventListener('click',e=>{ e.stopPropagation(); el._open=!el._open; say(); }); say();
     if(!el._seen){ el._seen=new MutationObserver(()=>{ if(!el.querySelector(':scope > .note-more')&&el.classList.contains('note-cut')){ el.style.paddingRight=''; noteFold(v); } }); el._seen.observe(el,{childList:true});   // the page wrote the note anew
       el.addEventListener('click',e=>{ const m=el.querySelector(':scope > .note-more'); if(m&&!el._open&&!e.target.closest('a')) m.click(); }); }
+  }
+}
+// A list's row on a phone: who it is, what's next and one line of buttons, so three or four people stand on the screen; "⋯"
+// opens the rest of that row (every button, the whole text) and the others stay as they are. Everything is there on paper.
+const ROWS='.rv-row,.t6-row,.pq-row,.ap-row,.tc-row,.fu-item,.dp-item', ROW_ACTS='.rv-acts,.t6-acts,.pq-acts,.ap-acts,.tc-acts,.fu-acts,.dp-acts', ROW_TEXT='.lp-why-t,.rv-sub,.t6-sub,.pq-sub,.ap-sub,.tc-sub,.rv-next,.t6-next,.pq-next,.ap-line,.fu-why,.dp-meta,.dp-note';
+function rowFold(v){
+  const phone=matchMedia('(max-width:640px)').matches&&!matchMedia('print').matches;
+  for(const r of v.querySelectorAll(ROWS)){
+    const acts=r.querySelector(ROW_ACTS); let b=acts&&acts.querySelector(':scope > .row-more'); if(!acts||!r.offsetHeight) continue;
+    if(b&&phone&&r._w===innerWidth) continue;
+    if(b) b.remove(); acts.querySelectorAll('.act-x').forEach(e=>e.classList.remove('act-x')); r.classList.remove('row-one','row-open'); if(!phone) continue;
+    r._w=innerWidth; r.classList.add('row-one');
+    const kids=[...acts.children].filter(e=>e.offsetHeight);
+    b=document.createElement('button'); b.type='button'; b.className='btn ghost row-more'; b.textContent='⋯'; acts.append(b);
+    const high=()=>Math.max(...kids.map(e=>e.offsetHeight),b.offsetHeight), lines=()=>acts.offsetHeight>high()*1.5;
+    kids.filter(e=>e.matches('select')&&kids.length>1).forEach(e=>e.classList.add('act-x'));
+    for(let i=kids.length-1;i>0&&lines();i--) kids[i].classList.add('act-x');
+    const cut=[...r.querySelectorAll(ROW_TEXT)].some(e=>e.scrollHeight>e.clientHeight+2)||r.querySelector('.rv-points > li');
+    if(!cut&&!acts.querySelector('.act-x')){ b.remove(); r.classList.remove('row-one'); continue; }
+    const who=r.querySelector('.rv-name,.t6-name,.pq-name,.ap-name,.tc-name,.fu-client,.dp-title'); b.setAttribute('aria-label','More: '+(who?who.textContent.trim():'this row')); b.setAttribute('aria-expanded','false');
+    b.addEventListener('click',e=>{ e.stopPropagation(); const list=r.parentElement, open=!r.classList.contains('row-open'); list.style.gridAutoRows=`minmax(${Math.min(...[...list.children].filter(x=>x.offsetHeight&&x!==r).map(x=>x.offsetHeight),r.offsetHeight)}px,auto)`;
+      r.classList.toggle('row-open',open); b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',(open?'Less: ':'More: ')+(who?who.textContent.trim():'this row')); if(!open&&!list.querySelector('.row-open')) list.style.gridAutoRows=''; });
   }
 }
 // Print and CSV stand beside a page's own actions: on a phone these two keep only their signs (app styles, .act-w).
