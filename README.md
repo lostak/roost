@@ -269,6 +269,13 @@ your machine.
   taken as they stand in the file, a scan inside it is read like a photo, and its first two pages are the picture that is
   kept. Shared from a mail or the phone's pictures (Share, then Roost) it opens a new cost by itself, and one dropped
   where statements go is offered as a cost. `test/receiptpdf.test.js`.
+- **Can they change plans?** — Clients › Enrollment Periods, `#/periods`, or the button on a client's page. What somebody
+  has now, their state, birthday and what happened (a move, employer cover ending, Medicaid, a plan not renewed, ten more)
+  in; out come the Medicare Advantage and Part D periods and the Medigap ones with no health questions that are open
+  today, coming up or just over, each with its days and when a plan applied for today would start, the birthday rules of
+  sixteen states among them. Under it, what Part B and Part D cost a month at an income, and what the next step costs.
+  Nothing typed is kept or sent but the state. The rules and their sources are named at the top of the ENROLLMENT PERIODS
+  block: **check the states every fall, and add a year to `EP_COST` every November**. `test/enrollperiods.test.js`.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who
@@ -515,7 +522,12 @@ your machine.
   *Not in touch* lists the clients with no touch for a year, the most residual first: a logged touch, an annual review
   that reached them or a new policy each count. *Med Supp windows*
   lists clients whose state lets them change a Med Supp around their birthday with no health questions (16 states, read off
-  the area code of their number): open now or within 60 days, with a message ready. The three messages (birthday, anniversary, check-in) are yours to word,
+  the area code of their number): open now or within 60 days, with a message ready. A client can also have the **name they go by** (every message greets Robert as Bob, and Search finds him by it) and a
+  **second number** with whose it is (*daughter Ann*), on their page, on the call card and in Search's "who's calling". An **email** opens in your own mail app
+  with the same message and a subject written in, and **Labels** prints the addresses of the list on screen on Avery 5160 (30 to a
+  sheet). A contacts file (Google, iPhone, Outlook, a CRM's CSV) fills in emails and addresses along with birthdays and numbers; an
+  address also says which state somebody lives in, for the Med Supp windows and *Can they change plans?*
+  The three messages (birthday, anniversary, check-in) are yours to word,
   with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
   Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists
   the week's birthdays and anniversaries (today's first) and any missed; a line opens the list at it; hidden when there

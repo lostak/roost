@@ -1134,7 +1134,7 @@ body.cm-on{overflow:hidden}
   .cm{width:min(860px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 20px;align-content:start;padding:8px 18px 10px}
   .cm>*{grid-column:2} .cm>.cm-top{grid-column:1/-1} .cm>.cm-card{grid-column:1;grid-row:2/span 5} .cm>.cm-end{grid-column:1/-1;grid-row:auto}
   .cm-foot{min-height:0} .cm-foot:not(:has(button)){display:none}
-  .cm-tags,.cm-who{order:-2} .cm-dial,.cm-via{order:-1} .cm-dial{margin:4px 0}   /* the number to call right under the name: what to say can be long */
+  .cm-tags,.cm-who,.cm-goes{order:-2} .cm-dial,.cm-via{order:-1} .cm-dial{margin:4px 0}   /* the number to call right under the name: what to say can be long */
 }
 .cg-line{margin:8px 0;font-size:14.5px;line-height:1.5}
 #callsCard .cg-acts + .hint{margin-top:10px}
@@ -1319,17 +1319,6 @@ body.ys-on{overflow:hidden}
 /* a client's page, top: what to do in one row of buttons, then how things stand side by side (they were six rows of one button) */
 #cliDetailName{margin:8px 0 14px;font-size:26px;line-height:1.2;font-weight:650;letter-spacing:-.01em;text-transform:none;color:var(--on-surface);overflow-wrap:anywhere}
 .lp-left{flex:1 0 100%;margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--on-surface-var);max-width:82ch} .lp-left .btn{margin:6px 0 0;display:inline-flex}
-.cli-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}
-.cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
-.cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
-.cli-bar .btn{min-height:44px}
-.cli-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:0 0 20px}
-.cli-facts > div{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px 10px 16px;border:1px solid var(--outline-var);border-radius:16px;background:var(--surface-1)}
-.cli-facts > div:empty{display:none}
-.cli-facts :is(.nc-line,.so-line,.co-cli > span){flex:1 1 0;min-width:0;font-size:13px;line-height:1.4;color:var(--on-surface-var)}
-.cli-facts b{display:block;font-size:14px;color:var(--on-surface)}
-.cli-facts .btn{flex:0 0 auto;min-height:44px}
-.cli-facts .co-cli{flex:1 1 0;flex-wrap:nowrap;gap:10px;margin:0;min-width:0}
 .ag-k-todo,.ag-k-appt{--ag-c:var(--primary)}
 .ag-row.ag-k-todo{display:flex;align-items:center}
 .ag-row.ag-k-todo .ag-go{flex:1;min-width:0}
@@ -1779,7 +1768,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-row.tc-done .tc-name,.tc-row.tc-done .tc-key b{color:var(--on-surface-var)}
 /* reaching a client: on a phone, Text (message written in) and Call; on a computer, the number */
 .tc-reach{display:inline-flex;align-items:center;gap:6px 8px;min-width:0}
-.tc-reach a.btn{display:none}
+.tc-reach a.btn{display:none} .tc-reach a.tc-mail{display:inline-flex}
 .tc-num{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--on-surface-var);white-space:nowrap;padding:0 4px}
 #tcPhone{width:100%}
 .tch-row{display:flex;align-items:center;gap:8px}
@@ -1789,6 +1778,22 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-note{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--on-surface);overflow-wrap:anywhere}
 .tc-note span{color:var(--on-surface-var)}
 .tc-cli-reach .tc-note{flex-basis:100%}
+.tc-know{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}.tc-know i{font-style:normal}.tc-know .ref-lb{min-height:32px}
+.tc-know i{overflow-wrap:anywhere}
+/* address labels: Avery 5160, 30 to a letter sheet, three across; nothing else of the page prints with them */
+#tcLabelSheet{display:none}
+@page tclabels{size:8.5in 11in;margin:0}
+@media print{
+  .tc-labels-on body>:not(#tcLabelSheet){display:none!important}
+  .tc-labels-on #tcLabelSheet{display:block;page:tclabels}
+  .tc-sheet{box-sizing:border-box;width:8.5in;height:10.99in;padding:.5in .1875in 0;display:grid;grid-template-columns:repeat(3,2.625in);grid-auto-rows:1in;column-gap:.125in;align-content:start;break-after:page;overflow:hidden}
+  .tc-sheet:last-child{break-after:auto}
+  .tc-label{box-sizing:border-box;padding:0 .15in;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font:10.5pt/1.3 Inter,Arial,sans-serif;color:#000;overflow-wrap:anywhere}
+  .tc-label b{font-weight:600}
+}
+.cm-goes{margin:2px 0 0;font-size:15px;color:var(--on-surface-var)}
+.tc-alt{font-weight:600;color:var(--primary)}.tc-alt-n{display:none}
+@media (hover:hover) and (pointer:fine){.tc-alt{display:none}.tc-alt-n{display:inline}}
 /* Call / Text on the other pages and the client page */
 .tc-cli-reach{margin:-4px 0 16px}
 .fu-acts:has(.tc-any){flex-wrap:wrap}
@@ -2100,7 +2105,7 @@ table.sc-t td.sc-tn{white-space:nowrap}
 @media(min-width:641px){table.ref-t th,table.ref-t td{text-align:left}table.ref-t th.num,table.ref-t td.num{text-align:right}}
 table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
 @media(min-width:641px){table.ref-t td:last-child{white-space:nowrap}}
-.ref-cl{margin-bottom:20px}
+.ref-cl{margin-bottom:24px}
 .ref-cl h3{margin:0 0 8px}
 .ref-cl-row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:6px 0;font-size:14px;border-bottom:1px solid var(--outline-var)}
 .ref-cl-row:last-child{border-bottom:none}
@@ -2142,7 +2147,9 @@ table.ref-t td.ref-sent{max-width:380px;line-height:1.5}
   .ref-acts{width:100%}
   .ref-acts .btn{flex:1 1 0}
   .ref-mem{grid-template-columns:1fr}
-  .ref-cl-k{flex-basis:100%}
+  .ref-cl-k{flex:0 0 78px}   /* the label beside what it says; "not noted" is said by the button */
+  .ref-cl-k+span:not(.hint){flex:1 1 0;min-width:0} .ref-cl-row:has(.ref-cl-acts) .hint{display:none}
+  .bt .ref-cl-k{flex-basis:100%}
   .ref-cl-acts{margin-left:0}
   table.ref-t td.ref-sent{max-width:none}
 }
@@ -2961,6 +2968,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 /* book health score */
 .health-wrap{display:flex;gap:30px;align-items:center;flex-wrap:wrap}
 .health-gauge{flex:none}
+#healthCard.early .health-gauge{display:none} #healthCard.early #healthLede{margin:0!important}
 .hc-item{margin-bottom:4px;border-radius:10px}
 .hc-item:last-child{margin-bottom:0}
 .hc-item>.hc-row{min-height:36px;cursor:pointer;list-style:none}
@@ -3035,24 +3043,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   border:1px solid var(--outline-var);background:transparent;color:var(--on-surface);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist-pols button.on{background:var(--primary);border-color:var(--primary);color:var(--primary-c)}
 .hist-pols button .hp-n{opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
-.hist-next{margin:0 0 16px;padding:8px 12px;border-left:3px solid var(--amber);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--amber) 9%,transparent)}
-.hist-next h4{margin:2px 0 4px;font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--on-surface-var)}
-.hist-next .hn{font-size:13px;line-height:1.5;padding:4px 0}
-.hist-next .hn b{font-weight:600}
-.hist-next .hn small{display:block;color:var(--on-surface-var);font-size:12px}
-.hist-next a{color:var(--primary);font-weight:600;text-decoration:none}
-.hist-next a:hover{text-decoration:underline}
-.hist-yr{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;font-size:13px;color:var(--on-surface-var);margin:14px 0 2px;padding-left:2px}
-.hist-yr:first-child{margin-top:0}
-#cliHist .hist-yr{align-self:end}
-#cliHist{grid-template-rows:auto}
 #view-client > .card{margin-bottom:24px}
 #view-client > .card:last-child{margin-bottom:0}
 #view-client > .card > h3{margin:0 0 12px;font-size:17px}
 .hist-list{position:relative}
 .hist-row{display:grid;grid-template-columns:150px 14px minmax(0,1fr) auto;gap:4px 12px;align-items:start;padding:8px 0;font-size:13.5px;position:relative}
 .hist-row::before{content:'';position:absolute;left:calc(150px + 12px + 5px);top:0;bottom:0;width:2px;background:var(--outline-var);opacity:.55}
-.hist-yr+.hist-row::before{top:14px}
+.hist-row:first-child::before{top:14px}
 .hist-row.last::before{bottom:calc(100% - 14px)}
 .hist-when{color:var(--on-surface-var);font-size:12.5px;font-variant-numeric:tabular-nums;padding-top:1px}
 .hist-dot{width:12px;height:12px;border-radius:50%;margin-top:3px;background:var(--surface);border:2px solid var(--outline);position:relative;z-index:1;box-sizing:border-box}
@@ -3066,19 +3063,133 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .hist-what small{display:block;color:var(--on-surface-var);font-size:12px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist-what a{color:var(--primary);text-decoration:none;font-weight:600;cursor:pointer}
 .hist-amt{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap;text-align:right}
+.hist-pick{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--on-surface-var);max-width:100%}
+.hist-pick select{font:inherit;font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid var(--outline-var);background:var(--surface-1);color:var(--on-surface);max-width:100%;min-width:0}
 .hist-empty{font-size:13px;color:var(--on-surface-var);padding:6px 0}
 @media(max-width:640px){
-  .hist-row{grid-template-columns:14px minmax(0,1fr) auto;gap:2px 10px}
-  .hist-row::before{left:6px}
-  .hist-when{grid-column:2/-1;grid-row:1;padding:0}
-  .hist-dot{grid-column:1;grid-row:1}
-  .hist-what{grid-column:2;grid-row:2}
-  .hist-amt{grid-column:3;grid-row:2}
-  .hist-what small{white-space:normal}
+  .hist-pick,.hist-pick select{width:100%}
   .hist-pols{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .hist-pols::-webkit-scrollbar{display:none}
   .hist-pols button{flex:none}
 }
+/* ==== enrollment periods: begin ==== */
+.ep-form{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 14px}
+.ep-form :is(.numbox,.sel){width:100%;min-height:44px;box-sizing:border-box}
+.ep-in{margin-bottom:16px}
+.ep-what{margin-top:14px}
+.ep-what>summary,.ep-past>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;color:var(--primary);list-style:none}
+.ep-what>summary::-webkit-details-marker,.ep-past>summary::-webkit-details-marker{display:none}
+.ep-what>summary::before,.ep-past>summary::before{content:'+';font-size:18px;line-height:1;width:12px;text-align:center}
+.ep-what[open]>summary::before,.ep-past[open]>summary::before{content:'\2212'}
+.ep-what .hint{margin:0}
+.ep-events{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:2px 22px;align-items:start}
+.ep-ev .t6-check{min-height:44px}
+.ep-ev .ep-when{margin:0 0 10px 26px}.ep-ev .ep-when[hidden]{display:none}
+.ep-ev .numbox{min-height:44px;max-width:220px;box-sizing:border-box}
+.ep-who{display:flex;align-items:center;gap:12px;margin:0 0 12px;font-size:16px}.ep-who[hidden]{display:none}
+.ep-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin-bottom:16px}
+.ep-side{margin:0}
+.ep-side h4{margin:18px 0 0;font-size:13px;font-weight:600;color:var(--on-surface-var)}
+.ep-ans{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:10px 0 6px;padding:12px 16px;border-radius:14px;background:var(--surface-2)}
+.ep-ans b{font-size:24px;font-weight:700;line-height:1.2}.ep-ans span{font-size:14px}
+.ep-ans.yes{background:color-mix(in srgb,var(--pos) 16%,var(--surface-2))}
+.ep-tip{margin:8px 0 0}
+.ep-list{list-style:none;margin:0;padding:0}
+.ep-p{padding:14px 0;border-bottom:1px solid var(--outline-var)}.ep-p:last-child{border-bottom:0}
+.ep-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.ep-top b{font-size:15px;min-width:0}
+.ep-open .ep-pill{background:color-mix(in srgb,var(--pos) 22%,transparent)}
+.ep-days{margin-top:2px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.ep-p p{margin:6px 0 4px;font-size:14px;line-height:1.45}.ep-p small{display:block;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
+.ep-past{margin-top:6px}
+.ep-cost+p.hint.hint{margin:12px 0 0}
+#epCostCard h3{margin-bottom:12px}
+.ep-ev input[type=checkbox]{flex:0 0 auto}
+.ep-cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.ep-cost>div{padding:12px 14px;border-radius:14px;background:var(--surface-2);min-width:0}
+.ep-cost small,.ep-cost span{display:block;font-size:12.5px;line-height:1.4;color:var(--on-surface-var)}.ep-cost b{display:block;margin:2px 0;font-size:20px;font-variant-numeric:tabular-nums}
+@media (max-width:900px){.ep-out{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){
+  .ep-form{grid-template-columns:repeat(2,minmax(0,1fr))}.ep-form>.dp-field:nth-child(3){grid-column:1/-1}
+  #epHave{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .ep-events{grid-template-columns:minmax(0,1fr)}
+  .ep-cost{grid-template-columns:minmax(0,1fr);gap:8px}.ep-cost>div{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline}.ep-cost span{grid-column:1/-1}
+  .bl .ep-form{grid-template-columns:minmax(0,1fr)}
+}
+@media print{.ep-in,#epClear,#epCostCard .ep-form{display:none!important}}
+/* ==== enrollment periods: end ==== */
+/* ==== client page: begin (test/clientpage.test.js; the same in both apps) ==== */
+.cli-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 20px}
+.cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
+.cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
+.cli-bar .btn{min-height:44px}
+#cliMore{display:none;min-width:44px;padding:0;justify-content:center;font-weight:800;letter-spacing:.5px;order:1}
+.cli-bar > .cli-f:not(:empty,.none){display:flex;order:3;flex:1 1 250px;align-items:center;gap:10px;min-width:0;min-height:66px;box-sizing:border-box;padding:10px 12px 10px 16px;border:1px solid var(--outline-var);border-radius:16px;background:var(--surface-1)}
+.cli-bar:has(> .cli-f:not(:empty,.none))::after{content:'';order:2;flex:1 0 100%;height:0}
+.cli-f.none :is(.so-line,.co-cli > span){display:none} .cli-f.none .co-cli{display:contents}
+.cli-f:not(.none) :is(.nc-line,.so-line,.co-cli > span){flex:1 1 0;min-width:0;font-size:13px;line-height:1.4;color:var(--on-surface-var)}
+.cli-f:not(.none) b{display:block;font-size:14px;color:var(--on-surface)}
+.cli-f .btn{flex:0 0 auto} .cli-f:not(.none) .co-cli{display:flex;flex:1 1 0;flex-wrap:nowrap;align-items:center;gap:10px;margin:0;min-width:0}
+.cn-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.cn{border:1px solid var(--outline-var);border-left:4px solid var(--outline);border-radius:12px;background:var(--surface-1);min-width:0}
+.cn.cn-due{border-left-color:var(--neg)} .cn.cn-cb{border-left-color:var(--amber)} .cn.cn-ann{border-left-color:var(--primary)}
+.cn summary{display:flex;align-items:center;gap:12px;min-height:60px;box-sizing:border-box;padding:8px 12px;cursor:pointer;list-style:none;border-radius:10px}
+.cn summary::-webkit-details-marker{display:none}
+.cn summary::after{content:'';flex:0 0 auto;width:7px;height:7px;margin:-4px 2px 0 0;border:solid var(--on-surface-var);border-width:0 2px 2px 0;transform:rotate(45deg)} .cn[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+.cn summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.cn-w{flex:1 1 0;min-width:0} .cn-a{flex:0 0 auto;text-align:right;font-variant-numeric:tabular-nums}
+.cn summary :is(b,small){display:block;line-height:1.4} .cn summary b{font-size:14px;font-weight:600} .cn summary small{font-size:12px;color:var(--on-surface-var)}
+.cn-w :is(b,small){overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .cn-a.neg b{color:var(--neg)}
+.cn-d{padding:0 12px 12px;font-size:13px;line-height:1.5;color:var(--on-surface-var)} .cn-d p{margin:0 0 8px} .cn-d .btn{min-height:40px}
+.hist-row.yr:not(:first-child){border-top:1px solid var(--outline-var)}
+.hist-when b,.hist-d b{font-family:'Space Grotesk','Inter',sans-serif;font-weight:600;color:var(--on-surface)} .hist-when b{display:block}
+.hist-d{display:none}
+.hist-all{display:flex;justify-content:center;margin:12px 0 0} .hist-all .btn{min-height:44px}
+.bl .cn-w :is(b,small){white-space:normal} .bt .cn summary{flex-wrap:wrap} .bt .cn-w{flex:1 1 100%} .bt .cn-a{text-align:left;flex:1 1 0}
+@media (max-width:640px){
+  #cliMore{display:inline-flex}
+  .cli-bar:not(.open) :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){display:none}
+  .cli-bar :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){order:2}
+  .cn-list{grid-template-columns:minmax(0,1fr);gap:8px}
+  .hist-row{grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;padding:7px 0;align-content:start} .hist-x{display:none} .bl .hist-what > small{-webkit-line-clamp:none} .hist-row::before{left:6px}
+  .hist-when{display:none} .hist-what{display:contents} .hist-d{display:inline}
+  .hist-dot{grid-column:1;grid-row:1} .hist-what > b{grid-column:2;grid-row:1} .hist-what > small{grid-column:2;grid-row:2;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2} .hist-what:not(:has(.hist-tags)) > small{grid-column:2/4} .hist-n{display:none}
+  .hist-amt{grid-column:3;grid-row:1} .hist-tags{grid-column:3;grid-row:2;display:flex;flex-direction:column;align-items:flex-end;gap:3px;margin-top:3px}
+  .hist-tags .chg-tag{margin:0}
+  #cliDetailTable.tr-more tr:not(.tr-open){display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 0}
+  .view #cliDetailTable.tr-more tr:not(.tr-open) td{flex:0 0 auto;order:1;text-align:left!important} .view #cliDetailTable.tr-more tr:not(.tr-open) td::before{display:none}
+  .view #cliDetailTable.tr-more tr:not(.tr-open) td[data-label=Line]{flex:1 1 calc(100% - 92px);min-width:0;order:0;font-weight:600} .view #cliDetailTable.tr-more tr:not(.tr-open) td[data-label=Net]{order:0;min-width:82px;text-align:right!important}
+  .view #cliDetailTable.tr-more tr:not(.tr-open) td[data-label=Status]{padding-right:44px}
+  .view #cliDetailTable.tr-more .card-more{top:auto;bottom:4px} .view #cliDetailTable.tr-more tr.tr-open{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:46px}
+}
+/* Referrals on a phone: the day of the latest one beside the name, and the names beside what they are. */
+@media screen and (max-width:640px){
+  .view #refTable.mcards tr:not(.emptyrow) td.mc-head{grid-column:1/3;grid-row:1} .view #refTable.mcards td[data-label=Latest]{grid-column:3;grid-row:1;text-align:right;align-self:center;white-space:nowrap} .view #refTable.mcards td[data-label=Latest]::before{display:none}
+  .view #refTable.mcards td.ref-sent{display:flex;align-items:baseline;gap:8px} .view #refTable.mcards td.ref-sent::before{content:"Sent you";flex:0 0 auto;margin:0} .view #refTable.mcards td.ref-sent>.ref-sent-l{flex:1 1 0;min-width:0}
+  .bt .view #refTable.mcards td:is(.mc-head,[data-label=Latest]){grid-column:1/-1!important;grid-row:auto!important;text-align:left}
+}
+/* Retention's client lists on a phone: who and how much on one line, its dates beside what it is, the policy below. Nothing
+   is left out; a label stands in front of its figure instead of above it. */
+@media screen and (max-width:640px){
+  .view table.rt-3.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:auto;gap:3px 12px;padding:10px 0;align-content:start}
+  .view table.rt-3.mcards tr:not(.emptyrow) td{grid-column:auto;padding:0;text-align:left} .view table.rt-3.mcards tr:not(.emptyrow) td:is(.mc-r,.num){text-align:right}
+  .view table.rt-3.mcards td[data-label]::before{display:inline;margin-right:6px} .view table.rt-3.mcards td.pol::before,.view #retLapseTable.rt-3 td.when::before{display:none}
+  .view table.rt-3.mcards td.who{grid-column:1;grid-row:1/3} .view table.rt-3.mcards td.mc-2{grid-column:2;grid-row:1}
+  .view table.rt-3.mcards td.pol{display:flex;align-items:center;gap:8px;grid-column:1;grid-row:3;min-width:0} .view table.rt-3.mcards td.pol small{flex:1 1 0;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .view #retRiskTable.rt-3 td.when{grid-column:2;grid-row:2/4} .view #retRiskTable.rt-3 td.pol{grid-column:1/-1;grid-row:4}
+  .view #annTable.rt-3 td.when{grid-row:1/3} .view #annTable.rt-3 td.pol{grid-column:1/-1} .view #annTable.rt-3 td.num{grid-column:2;grid-row:4} .view #annTable.rt-3 td.topic{grid-column:1;grid-row:4}
+  .view #retLapseTable.rt-3 td.num:not(.mc-2){grid-column:2;grid-row:2} .view #retLapseTable.rt-3 td.pol{grid-column:1/-1} .view #retLapseTable.rt-3 td.when{grid-column:1/-1;grid-row:4} .view #retLapseTable.rt-3 td.when small{display:inline;margin-left:8px}
+  .bt .view table.rt-3.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr)} .bt .view table.rt-3.mcards tr:not(.emptyrow) td{grid-column:1!important;grid-row:auto!important;text-align:left!important} .bt .view table.rt-3.mcards td.pol small{white-space:normal}
+}
+/* What each carrier and line kept: two lines on a phone. */
+@media screen and (max-width:640px){
+  .view #retHoldTable.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr) auto auto;gap:5px 12px;padding:11px 0;align-items:baseline}
+  .view #retHoldTable.mcards tr:not(.emptyrow) td{grid-column:auto;padding:0;text-align:left;white-space:nowrap} .view #retHoldTable.mcards td[data-label]::before{display:inline;margin-right:6px} .view #retHoldTable.mcards td.rt-kept::before{display:none}
+  .view #retHoldTable.mcards td.who{grid-column:1/3!important;grid-row:1;white-space:normal} .view #retHoldTable.mcards td.who small{display:inline;margin-left:8px} .view #retHoldTable.mcards td.mc-2{grid-column:3!important;grid-row:1;text-align:right}
+  .view #retHoldTable.mcards td.rt-kept{grid-column:1!important;grid-row:2} .view #retHoldTable.mcards td[data-label=Lapsed]{grid-column:2!important;grid-row:2} .view #retHoldTable.mcards td[data-label="Clawed back"]{grid-column:3!important;grid-row:2;text-align:right}
+  @media (max-width:379px){.view #retHoldTable.mcards td.who small{display:block;margin:0}}
+  :is(.bl,.bt) .view #retHoldTable.mcards tbody tr:not(.emptyrow){grid-template-columns:minmax(0,1fr)} :is(.bl,.bt) .view #retHoldTable.mcards tbody tr:not(.emptyrow) td[class]{grid-column:1!important;grid-row:auto;text-align:left!important;white-space:normal}
+}
+/* ==== client page: end ==== */
 /* getting started (the checklist on Home) */
 .card.onb{margin:0 0 18px;padding:18px 20px 8px}
 .onb-head{display:flex;align-items:center;gap:14px}
@@ -3579,12 +3690,12 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .view table tbody td > .pq-rate{display:flex}
 .view table.rt-t tbody td.rt-who:not(:has(.rt-chk))::after{content:"\a0";display:block;font-size:12px;margin-top:4px;line-height:normal}
 /* lists of rows: every row as tall as the tallest, after the cuts; a list's header row keeps its own height */
-:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest > .dp-sugs,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,.ap-list,#swFlows,.vbreak,.hist-list,.hist-next,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
+:is(.onb-list,.rh-list,.sch-list,#healthComps,.fu-list,.pc-group,#pcStmts,.dp-list:not(:has(.dp-panel)),#dpSuggest > .dp-sugs,.cw-sched,.est-list,.ins-col,.ye-chk,.rv-list,.revlist,.pl-lines,.ref-list,#refHh,.t6-list,.pq-list,.tc-list,.ap-list,#swFlows,.vbreak,.hist-list,.ref-cl,.rd-list){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;align-content:start}
 :is(#healthComps,.ins-col,#refHh) > *{margin-top:0;margin-bottom:0}
 #healthComps{row-gap:0} #healthComps:has(details[open]){grid-auto-rows:auto}
 :is(.ins-col,#refHh){row-gap:12px}
 /* the heading over a list isn't one of its rows: it keeps its own height (it stood as tall as the tallest card) */
-:is(.ins-col,.pc-group,.hist-next,.ref-cl):has(> :is(h3,h4):first-child){grid-template-rows:auto}
+:is(.ins-col,.pc-group,.ref-cl):has(> :is(h3,h4):first-child){grid-template-rows:auto}
 .ins-col > div:has(> .ins + .ins){display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:1fr;row-gap:12px}
 .ins-col > div > .ins{margin-bottom:0}
 @media(min-width:641px){.ye-chk:has(> .ye-hdr){grid-template-rows:auto}}
@@ -4004,6 +4115,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
     <a data-view="referrals"><span class="ic">&#9741;</span><span class="lbl">Referrals</span></a>
     <a data-view="t65" title="Turning 65: enrollment windows"><span class="ic">&#9788;</span><span class="lbl">Turning 65</span></a>
     <a data-view="prospects" title="Prospects: the people who aren't clients yet"><span class="ic">&#57606;</span><span class="lbl">Prospects</span></a>
+    <a data-view="periods" title="Can they change plans? The enrollment periods open today"><span class="ic">&#9684;</span><span class="lbl">Enrollment Periods</span></a>
     <a data-view="soa" title="Scope of Appointment: who has signed one, and who needs one"><span class="ic">&#57604;</span><span class="lbl">Scope of Appt</span></a>
     <a data-view="switches"><span class="ic">&#8644;</span><span class="lbl">Plan Changes</span></a>
     <a href="#" onclick="openContact();return false;" style="margin-top:8px;border-top:1px solid var(--glass-brd);padding-top:12px"><span class="ic">&#9993;&#65038;</span><span class="lbl">Contact / feedback</span></a>
@@ -4137,6 +4249,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <button class="welchip" onclick="gotoView('touch')">Keep in touch</button>
             <button class="welchip" onclick="gotoView('lists')">Call lists</button>
             <button class="welchip" onclick="gotoView('newclients')">New clients</button>
+            <button class="welchip" onclick="gotoView('periods')">Enrollment periods</button>
             <button class="welchip" onclick="gotoView('soa')">Scope of Appointment</button>
             <button class="welchip" onclick="gotoView('prospects')">Prospects</button>
             <button class="welchip" onclick="gotoView('referrals')">Referrals</button>
@@ -4726,7 +4839,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card tablecard" id="retRiskCard">
           <h3>&#9888;&#65038; In their first 90 days</h3>
           <p class="hint">Medicare Advantage clients who leave now take back the whole commission. Worth a short call: did the card come, are their doctors and drugs covered?</p>
-          <table class="mcards" id="retRiskTable"></table>
+          <table class="mcards rt-3" id="retRiskTable"></table>
         </div>
         <div class="card chart-card" id="annCard">
           <div class="ann-head">
@@ -4737,7 +4850,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <p class="hint" id="annHint">Med Supp premiums usually go up on the policy anniversary, annuity rates renew, and life coverage is due a review. A call before the date keeps the client. Medicare Advantage and Part D renew in January (AEP), so they aren't listed.</p>
           <p class="ann-stale" id="annStale" role="note" hidden></p>
           <div class="ann-fams" id="annFams"></div>
-          <div class="tablecard"><table class="mcards" id="annTable"></table></div>
+          <div class="tablecard"><table class="mcards rt-3" id="annTable"></table></div>
         </div>
         <div class="grid2 lp-grid">
           <div class="card chart-card" id="lpCohortCard">
@@ -4766,7 +4879,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card tablecard">
           <h3>Biggest losses</h3>
           <p class="hint">Every policy that was charged back or stopped paying, the most taken back first.</p>
-          <table class="mcards" id="retLapseTable"></table>
+          <table class="mcards rt-3" id="retLapseTable"></table>
         </div>
       </section>
 
@@ -4831,6 +4944,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-value">
         <h2 class="section">Book value &amp; forward cash flow</h2>
         <div class="banner">What you're building. Your in-force residual is an asset &mdash; agencies buy and sell books at a multiple of annual renewals. The cash-flow calendar shows the recurring residual you can expect over the next 12 months if the book holds, including the step-up in January when this year's new Medicare Advantage members begin paying.</div>
+        <div class="caveat" id="valMaturityNote" style="display:none"></div>
         <div class="kpis" id="valKpis"></div>
         <div class="card chart-card tablecard" id="valByTypeCard" style="margin-bottom:24px">
           <h3 style="margin-top:0">Value by line of business</h3>
@@ -4930,8 +5044,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <h3>Projection detail</h3>
           <table class="mcards" id="projTable"></table>
         </div>
-        <h2 class="section" style="margin-top:28px">What's working &amp; where to focus</h2>
-        <div class="ins-grid">
+        <h2 class="section" id="insHead" style="margin-top:28px">What's working &amp; where to focus</h2>
+        <div class="ins-grid" id="insGrid">
           <div class="ins-col"><h3>&#9989;&#65038; Working</h3><div id="insWorking"></div></div>
           <div class="ins-col"><h3>&#9888;&#65038; Watch</h3><div id="insWatch"></div></div>
           <div class="ins-col"><h3>&#127919;&#65038; Focus</h3><div id="insFocus"></div></div>
@@ -5727,6 +5841,34 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <p class="hint mon-foot">How it works: Medicare can start on the 1st of the month someone turns 65 (the month before, if their birthday is on the 1st). Their Initial Enrollment Period is seven months: the three months before that month, the month itself and the three after. Signed up in the months before, cover starts on the 1st of that month; signed up later in the window, on the 1st of the month after. Medicare Advantage and Part D are chosen in the same window. Medigap open enrollment runs six months from the month Part B starts: any Medigap plan, with no health questions. Someone still working on an employer&rsquo;s cover can put Part B off; their windows then follow Part B (Medicare Advantage or Part D up to two months after the employer cover ends). Someone who joins Medicare Advantage when they first get Medicare has a year to change their mind and take a Medigap plan with no health questions. After that, the next chance is the Annual Enrollment Period, October 15 to December 7, and a Medigap plan may ask health questions; some states give more Medigap rights, which this doesn&rsquo;t know. A person is due a call when they&rsquo;re in or near their window and no call is logged for 30 days. Nothing here checks with Medicare or Social Security: it&rsquo;s your own list, saved with your settings, with only a name and the month and year someone was born &mdash; no Medicare number, no full date of birth. Who they came through is on <a href="#/referrals" onclick="gotoView('referrals');return false">Referrals</a>; the season&rsquo;s targets on <a href="#/season" onclick="gotoView('season');return false">AEP &amp; OEP</a>.</p>
       </section>
 
+      <!-- ENROLLMENT PERIODS (the same view in Roost and HiStak) -->
+      <section class="view" id="view-periods">
+        <div class="mon-head">
+          <h2 class="section">Can they change plans?</h2>
+          <div class="seg" id="epHave" role="group" aria-label="What they have now"><button type="button" data-k="ma">Medicare Advantage</button><button type="button" data-k="ms">Medigap</button><button type="button" data-k="orig">Original only</button><button type="button" data-k="none">No Part B yet</button></div>
+        </div>
+        <p class="hint mon-lede">Put in what somebody has now and what happened, and see which enrollment periods are open today, until when, and when a new plan would start. What you type isn&rsquo;t kept.</p>
+        <div class="ep-who" id="epWhoBar" hidden><b id="epWho"></b><button type="button" class="btn ghost" id="epClear">Somebody else</button></div>
+        <div class="card chart-card ep-in">
+          <div class="ep-form">
+            <label class="dp-field"><span>State</span><select id="epState" class="sel"></select></label>
+            <label class="dp-field"><span>Birthday</span><input id="epBorn" class="numbox" type="date" min="1900-01-01" max="2100-12-31"></label>
+            <label class="dp-field"><span>Part B started, if not at 65</span><input id="epPartB" class="numbox" type="date" min="1966-01-01" max="2100-12-31"></label>
+          </div>
+          <details class="ep-what" id="epWhat"><summary>Did something happen? <span class="hint" id="epEvN"></span></summary><div class="ep-events" id="epEvents"></div></details>
+        </div>
+        <div class="ep-out" id="epOut" aria-live="polite"></div>
+        <div class="card chart-card" id="epCostCard">
+          <h3 id="epCostT">What Medicare costs them</h3>
+          <div class="ep-form">
+            <label class="dp-field"><span id="epIncomeL">Income on their tax return</span><input id="epIncome" class="numbox" type="number" inputmode="numeric" min="0" step="1000" placeholder="e.g. 95000"></label>
+            <label class="dp-field"><span>How they file</span><select id="epFiling" class="sel"><option value="single">Single</option><option value="joint">Married, together</option><option value="sep">Married, separately</option></select></label>
+          </div>
+          <div id="epCostOut" aria-live="polite"></div>
+        </div>
+        <p class="hint mon-foot">How it works: the periods and prices are Medicare&rsquo;s for 2027, and the states&rsquo; own Medigap rules as of fall 2026. A plan decides on its own facts, and some periods are given case by case (a disaster, a plan that misled them): 1-800-MEDICARE can tell. A talk about Medicare Advantage or Part D takes a <a href="#/soa" data-go="soa">Scope of Appointment</a> first.</p>
+      </section>
+
       <!-- ANNUAL REVIEWS (reviews.js; the same view as HiStak's) -->
       <section class="view" id="view-reviews">
         <div class="mon-head">
@@ -5961,7 +6103,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="mon-head">
           <h2 class="section">Keep in touch</h2>
           <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="win" aria-pressed="false" hidden>Med Supp windows</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
-          <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcLabelBtn" type="button" data-act="labels" title="Address labels for the cards of this list: Avery 5160, 30 to a sheet">Labels</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
         <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays and numbers are yours to add (from your contacts, or a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
@@ -5969,7 +6111,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card" id="tcPasteCard" hidden>
           <h3>Add birthdays and phone numbers</h3>
           <div class="tc-src"><button class="btn tonal" type="button" id="tcCtBtn" data-act="contacts" hidden>Fill in from my contacts</button><label class="btn ghost tc-file"><input type="file" id="tcCtFile" accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/comma-separated-values,text/plain,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"> Contacts file</label>
-            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.<span id="tcCtPick" hidden> Your browser shows your contacts to pick from; a contacts file checks everyone at once, birthdays too.</span></p></div>
+            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.<span id="tcCtPick" hidden> Your browser shows your contacts to pick from; a contacts file checks everyone at once, birthdays and addresses too.</span></p></div>
           <p class="hint">Or paste a list, one client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
           <form id="tcPasteForm" novalidate>
             <label class="dp-field dp-wide"><span>Names, birthdays and phone numbers</span><textarea id="tcPasteIn" class="numbox tc-paste" rows="6" maxlength="200000" autocomplete="off" placeholder="Sample, Alice    03/14/1951    (303) 555-0123"></textarea></label>
@@ -5982,10 +6124,15 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
         </div>
         <div class="card chart-card" id="tcFormCard" hidden>
-          <h3 id="tcFormTitle">Birthday and phone</h3>
+          <h3 id="tcFormTitle">What to know</h3>
           <form class="dp-form" id="tcForm" novalidate>
             <div class="dp-field"><span id="tcBdayL">Birthday (month and day)</span><div class="tc-pair"><select id="tcMonth" class="sel" aria-label="Month of the birthday"></select><select id="tcDay" class="sel" aria-label="Day of the birthday"></select></div></div>
             <label class="dp-field"><span>Phone (to call or text them)</span><input id="tcPhone" class="numbox" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="(303) 555-0123"></label>
+            <label class="dp-field"><span>Goes by (messages greet them with it)</span><input id="tcGoes" class="numbox" type="text" autocomplete="off" maxlength="24" placeholder="Bob"></label>
+            <label class="dp-field"><span>Second number</span><input id="tcAlt" class="numbox" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="(303) 555-0199"></label>
+            <label class="dp-field"><span>Whose it is</span><input id="tcWhose" class="numbox" type="text" autocomplete="off" maxlength="30" placeholder="daughter Ann"></label>
+            <label class="dp-field"><span>Email</span><input id="tcMail" class="numbox" type="email" inputmode="email" autocomplete="off" maxlength="80" placeholder="bob@example.com"></label>
+            <label class="dp-field dp-wide"><span>Mailing address (for cards and labels)</span><input id="tcAddr" class="numbox" type="text" autocomplete="off" maxlength="160" placeholder="12 Main St, Denver, CO 80202"></label>
             <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="tcMsg" role="status"></p><button class="btn ghost" id="tcDelBtn" type="button" data-act="clear-bday" hidden>Remove birthday</button></div>
           </form>
         </div>
@@ -6042,27 +6189,30 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <section class="view" id="view-client">
         <a class="backlink" id="cliBack" onclick="cliGoBack()">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
-        <div class="cli-bar"><div id="cliReach"></div><div id="cliTodos"></div><div id="cliLs"></div></div>
-        <div class="cli-facts"><div id="cliNc"></div><div id="cliSoa"></div><div id="cliCosts"></div></div>
+        <div class="cli-bar"><div id="cliReach"></div><div id="cliTodos"></div><div id="cliLs"></div><button type="button" class="btn ghost" id="cliMore" aria-expanded="false" aria-label="More actions">&#8943;</button><div id="cliNc" class="cli-f"></div><div id="cliSoa" class="cli-f"></div><div id="cliCosts" class="cli-f"></div></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
-        <div id="cliDetailCross"></div>
-        <div id="cliDetailRef"></div>
         <div class="card" id="cliDetailFuCard" style="display:none">
           <h3>Follow-ups for this client</h3>
           <div class="fu-list" id="cliDetailFu"></div>
         </div>
-        <div class="card tablecard">
-          <h3>Policies</h3>
-          <p class="hint d-only" id="cliDetailNote" style="margin-top:0;display:none"></p>
-          <table class="mcards" id="cliDetailTable"></table>
+        <div class="card" id="cliNextCard" hidden>
+          <h3>Coming up &amp; to check</h3>
+          <div class="cn-list" id="cliHistNext"></div>
         </div>
+        <div id="cliDetailCross"></div>
+        <div class="card tablecard">
+          <div class="hist-head"><h3>Policies</h3><div class="mon-acts"><button type="button" class="btn ghost" id="cliWhen" title="Which enrollment periods are open for them today">Can they change plans?</button></div></div>
+          <p class="hint d-only" id="cliDetailNote" style="margin-top:0;display:none"></p>
+          <table class="mcards tr-more" id="cliDetailTable" data-fold="Product,New business,Residual,Chargebacks,First written,Last residual,Payments,Writing agents"></table>
+        </div>
+        <div id="cliDetailRef"></div>
         <div class="card" id="cliHistCard">
           <div class="hist-head"><h3>History</h3>
             <div class="mon-acts"><button class="btn ghost" id="cliHistCsvBtn" onclick="exportClientHistoryCsv()" title="Download this client's history as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button></div></div>
           <p class="hint hist-lede" id="cliHistLede"></p>
           <div class="hist-pols" id="cliHistPols" role="group" aria-label="Show one policy"></div>
-          <div id="cliHistNext"></div>
           <div class="hist-list" id="cliHist"></div>
+          <div class="hist-all" id="cliHistMore" hidden><button type="button" class="btn ghost" id="cliHistAll"></button></div>
         </div>
       </section>
 
@@ -6837,6 +6987,7 @@ const VIEW_STEPS=[
   ['scorecard',()=>renderScorecard()],
   ['ready',()=>renderReady()],
   ['t65',()=>renderT65()],
+  ['periods',()=>renderPeriods()],
   ['reviews',()=>renderReviews()],
   ['plan',()=>renderPlan()],
   ['prospects',()=>renderProspects()],
@@ -6919,7 +7070,7 @@ function renderYearTable(){
   $('#yearTable').innerHTML=thead(['Year','Statements','New business','Residual','Bonuses','Chargebacks','Net paid','Avg / stmt'])
     + '<tbody>'+years.map(y=>`<tr><td class="mc-title mc-1">${y.year}</td><td data-label="Statements">${y.statements}</td>
       <td class="mc-3" data-label="New business">${fmt(y.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(y.residual)}</td><td class="mc-r mc-3" data-label="Bonuses">${fmt(y.bonus||0)}</td>
-      <td class="neg mc-c" data-label="Chargebacks">${fmt(y.chargebacks)}</td><td class="${cls(y.net)} mc-r mc-2" data-label="Net paid">${fmt(y.net)}</td>
+      <td class="mc-c${y.chargebacks?' neg':''}" data-label="Chargebacks">${fmt(y.chargebacks)}</td><td class="${cls(y.net)} mc-r mc-2" data-label="Net paid">${fmt(y.net)}</td>
       <td class="mc-r" data-label="Avg / stmt">${fmt(y.avg_per_statement)}</td></tr>`).join('')+'</tbody>';
 }
 
@@ -6945,6 +7096,7 @@ function renderOverviewTrend(){
 function renderLifetime(){
   if(charts.lifetime)charts.lifetime.destroy();
   const buckets=bucketSeries(GRAIN);
+  $('#lifetimeChart').closest('.card').style.display=buckets.length<2?'none':''; if(buckets.length<2) return;   // one dot is no line
   let run=0; const cum=buckets.map(b=>{run+=b.net;return Math.round(run*100)/100;});
   charts.lifetime=new Chart($('#lifetimeChart'),{type:'line',data:{labels:buckets.map(b=>b.label),
     datasets:[{label:'Lifetime net (cumulative)',data:cum,borderColor:COLORS.net,backgroundColor:hexA(COLORS.net,.16),
@@ -7336,7 +7488,8 @@ document.addEventListener('click',e=>{
 let _visitCur=null;
 function renderHealth(){
   const H=DATA.health, card=$('#healthCard'); if(!card)return;
-  if(!H||H.score==null){card.style.display='none';return;} card.style.display='';
+  const mat=DATA.maturity||{}, early=mat.tier==='new'&&mat.statements>0; card.style.display=!H||H.score==null&&!early?'none':''; if(card.style.display) return;
+  card.classList.toggle('early',early); if(early){ $('#healthGauge').innerHTML=$('#healthComps').innerHTML=''; $('#healthLede').textContent=`Your score comes with three months of statements: ${mat.statements} so far. A new book always looks perfect, so a grade now would only flatter you. Add older statements to see it today.`; return; }
   const sc=H.score;
   const col=sc>=85?'#2e9e6b':sc>=70?'#3aa0d0':sc>=55?'#c0872f':'#d4694a';
   const r=56,c=2*Math.PI*r,off=c*(1-sc/100);
@@ -7582,16 +7735,17 @@ function renderForecast(){
   const f=DATA.forecast; if(!f)return;
   const pct=x=>x==null?'—':Math.round(x*100)+'%';
   const pb=f.projection_band||{}, pc=f.predicted_chargebacks||{}, ps=f.persistency||{};
+  const mat=DATA.maturity||{}, early=mat.tier==='new', late=mat.first_date&&mat.first_date>`${pb.year}-02-15`?mat.first_date:null;   // late: the year's first months aren't in the book
   const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1&&Math.abs(pb.base-((DATA.projections||{}).net_ytd||0))<1;   // every statement of that year is in: nothing left to differ
   const next=fcDone?paceAhead(DATA,window.IncomePlan):null, ahead=next&&next.year===pb.year+1?next:null;
-  $('#fcBandHead').textContent=ahead?`Where ${ahead.year} is heading`:fcDone?`What ${pb.year} paid`:pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
-  $('#fcBandHint').textContent=ahead?`Every ${pb.year} statement is in: it paid ${fmt0(pb.base)}. This is ${ahead.year} if you go on writing as in the last 12 months, as on the Income planner.`:fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
+  $('#fcBandHead').textContent=ahead?`Where ${ahead.year} is heading`:fcDone?(late?`What your ${pb.year} statements paid`:`What ${pb.year} paid`):pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
+  $('#fcBandHint').textContent=ahead?`Every ${pb.year} statement is in: it paid ${fmt0(pb.base)}. This is ${ahead.year} if you go on writing as in the last 12 months, as on the Income planner.`:fcDone&&late?`Your statements start on ${fmtDate(late)}, so this isn't all of ${pb.year}. Add the older ones for the whole year.`:fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
     :`Your projected net for ${pb.year||'the year'}. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.`;
   const kp=[
     {l:'13-month persistency',v:pct(ps.m13),s:'policies still paying after a year'},
-    {l:'Overall persistency',v:pct(ps.overall),s:'of all policies with a verdict'},
-    {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_policies!=null?`~${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'} · recent sales`:`expected on recent sales · ~6 mo`),neg:true},
-    ahead?{l:`${ahead.year} at your pace`,v:fmt0(ahead.pace),s:`${pb.year} paid ${fmt0(pb.base)}`}:{l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?`${pb.year} is complete`:`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
+    {l:'Overall persistency',v:early?'—':pct(ps.overall),s:early?'after three months of statements':'of all policies with a verdict'},
+    {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_policies!=null?`~${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'} · recent sales`:`expected on recent sales · ~6 mo`),neg:pc.next_window>0},
+    ahead?{l:`${ahead.year} at your pace`,v:fmt0(ahead.pace),s:`${pb.year} paid ${fmt0(pb.base)}`}:{l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?(late?`from ${fmtDate(late)} on`:`${pb.year} is complete`):`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
   ];
   kp.unshift(Object.assign(kp.pop(),{gold:true}));   // the year's figure first
   $('#fcKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
@@ -7608,23 +7762,23 @@ function renderForecast(){
   // projection band visual
   const lo=pb.low||0,hi=pb.high||0,base=pb.base||0,span=(hi-lo)||1;
   const basePos=Math.max(0,Math.min(100,((base-lo)/span)*100));
-  $('#fcBand').innerHTML=ahead?paceAheadHtml(ahead):base?`<div class="fcband">
+  $('#fcBand').innerHTML=ahead?paceAheadHtml(ahead):base?`${hi-lo<1?'':`<div class="fcband">
       <div class="fcband-track"><div class="fcband-range"></div><div class="fcband-base" style="left:${basePos}%"></div></div>
       <div class="fcband-scale"><span>${fmt0(lo)}</span><span>${fmt0(hi)}</span></div>
-    </div>
+    </div>`}
     <div style="text-align:center;margin-top:14px"><div style="font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:600">${fmt0(base)}</div>
-    <div class="hint">${hi-lo<1?`what ${pb.year} paid: it's all in`:`most likely · ±${pb.spread_pct||0}%, from how much your statements differ`}</div></div>`
+    <div class="hint">${hi-lo<1?(late?`paid since ${fmtDate(late)}`:`what ${pb.year} paid: it's all in`):`most likely · ±${pb.spread_pct||0}%, from how much your statements differ`}</div></div>`
     :'<p class="hint">Need a few statements this year to project a range.</p>';
   // weak carriers
   const wk=ps.weak_carriers||[];
   $('#fcWeak').innerHTML=wk.length?'<table class="mcards">'+thead(['Carrier','Persistency','Lapsed','Policies','Residual at stake'])+'<tbody>'
     +wk.map(w=>`<tr><td class="mc-title mc-1" style="text-align:left">${esc(w.carrier)}</td><td data-label="Persistency">${pct(w.persistency)}</td><td class="neg mc-c" data-label="Lapsed">${w.lapsed}</td><td class="mc-r" data-label="Policies">${w.policies}</td><td class="mc-r mc-2" data-label="Residual at stake">${fmt0(w.residual)}</td></tr>`).join('')
-    +'</tbody></table>':'<p class="hint">No carrier has enough lapses to flag — your book is holding well.</p>';
+    +'</tbody></table>':`<p class="hint">${early?'Too early to tell: nobody who just bought can have left yet.':'No carrier has enough lapses to flag — your book is holding well.'}</p>`;
   // suggestions
   const sg=f.suggestions||[];
   $('#fcSuggest').innerHTML=sg.length?'<div class="revlist">'+sg.map(s=>`<div class="revrow"><div class="revrow-ic">&#9733;</div><div style="flex:1">
     <div class="revrow-t">${s.title}</div><div class="revrow-s">${s.body}</div></div></div>`).join('')+'</div>'
-    :'<p class="hint">No standout actions right now — your book looks healthy.</p>';
+    :`<p class="hint">${early?'Ideas come once there are three months of statements to go by.':'No standout actions right now — your book looks healthy.'}</p>`;
 }
 function renderResidual(){
   if(charts.resid)charts.resid.destroy();
@@ -7863,7 +8017,7 @@ function renderDownline(){
     +'<tbody>'+(dl.agents||[]).map(a=>`<tr>
       <td class="mc-title mc-1">${esc(a.name)}</td><td class="mc-last" data-label="Since">${a.since?fmtDate(a.since):''}</td>
       ${yl.map(y=>`<td data-label="${y}">${fmt(a[String(y)]||0)}</td>`).join('')}
-      <td class="mc-3" data-label="New business">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="neg mc-r mc-3" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
+      <td class="mc-3" data-label="New business">${fmt(a.advances)}</td><td class="mc-c mc-3" data-label="Residual">${fmt(a.residual)}</td><td class="mc-r mc-3${a.chargebacks?' neg':''}" data-label="Chargebacks">${fmt(a.chargebacks)}</td>
       <td class="mc-r mc-2" data-label="Total"><b>${fmt(a.total)}</b></td><td class="mc-last" data-label="Lines">${a.count}</td></tr>`).join('')+'</tbody>';
 
   const coAgents=(dl.agents||[]).filter(a=>a.cw_count).sort((a,b)=>Math.abs(b.cw_total)-Math.abs(a.cw_total));
@@ -7871,7 +8025,7 @@ function renderDownline(){
     ? thead(['Writing agent','New business','Residual','Chargebacks','Co-written net','Lines'])
       +'<tbody>'+coAgents.map(a=>`<tr>
         <td class="mc-title mc-1">${esc(a.name)}</td><td data-label="New business">${fmt(a.cw_advances)}</td><td class="mc-c" data-label="Residual">${fmt(a.cw_residual)}</td>
-        <td class="neg mc-r" data-label="Chargebacks">${fmt(a.cw_chargebacks)}</td><td class="mc-r mc-2" data-label="Co-written net"><b>${fmt(a.cw_total)}</b></td><td data-label="Lines">${a.cw_count}</td></tr>`).join('')
+        <td class="mc-r${a.cw_chargebacks?' neg':''}" data-label="Chargebacks">${fmt(a.cw_chargebacks)}</td><td class="mc-r mc-2" data-label="Co-written net"><b>${fmt(a.cw_total)}</b></td><td data-label="Lines">${a.cw_count}</td></tr>`).join('')
       +'</tbody>'
     : '<tbody><tr><td class="hint">No co-written production — every downline policy was pure override.</td></tr></tbody>';
 
@@ -8926,6 +9080,10 @@ function applyMaturityNotes(){
     : tier==="building"
     ? `<b>Still firming up.</b> These rest on only a few months of history, so read them as a rough trajectory, not a forecast.`
     : "");
+  show("valMaturityNote", tier==="new"
+    ? `<b>Early days.</b> This goes by ${n} statement${n===1?"":"s"}. Carriers that pay every quarter or once a year may not be in it yet, so treat it as a first look, not a price.`
+    : "");
+  for(const x of ['insHead','insGrid']){ const e=document.getElementById(x); if(e) e.style.display=tier==="new"?'none':''; }   // nothing to say yet about what works
   show("retMaturityNote", tier==="new"
     ? `<b>Too early to read.</b> Persistency needs full renewal cycles to mean anything; with ${n} statement${n===1?"":"s"} it fills in over your first year.`
     : tier==="building"
@@ -8968,6 +9126,7 @@ const TOUR_STEPS=[
   {ic:'&#57606;',t:'Prospects',b:'The people who aren&rsquo;t clients yet &mdash; a referral, someone turning 65, a seminar, an inbound call &mdash; with where each came from, where they stand (new, contacted, appointment, application sent, won or lost and why) and the day of your next step, which comes up on Home and in Follow-ups. A win is matched to the client once their policy is on a statement, and you see your win rate and days to close by source and by month. Under <b>Clients</b> in the menu.',view:'prospects'},
   {ic:'&#57609;',t:'Call lists',b:'Make your own: Medicare clients with no dental, everyone not heard from in a year, anyone you labelled. See how many fit, write the text to send, and work through them in Call mode. Under <b>Clients</b> in the menu.',view:'lists'},
   {ic:'&#9737;',t:'New clients',b:'Everyone you just wrote, with the check-in calls of their first 90 days: who to call, by when, what to ask, and one tap for how it went. Under <b>Clients</b> in the menu.',view:'newclients'},
+  {ic:'&#9684;',t:'Can they change plans?',b:'Put in what somebody has now and what happened (a move, lost cover, a birthday in a state with its own Medigap rule) and see which enrollment periods are open today, until when, and when a new plan would start. And what Part B costs them at their income. Under <b>Clients</b> in the menu, or from a client&rsquo;s page.',view:'periods'},
   {ic:'&#57604;',t:'Scope of Appointment',b:'Log each scope when it&rsquo;s signed: until when it&rsquo;s good (12 months), what it covers, and who is coming up for a review or a first talk without one. Under <b>Clients</b> in the menu.',view:'soa'},
   {ic:'&#10138;',t:'Income planner',b:'Put in how many policies of each kind you expect to write a month and see what the next 12 or 24 months would pay: from what your own statements show each line pays, how long your clients stay and how often an advance is taken back, on top of the residual your book already pays. How far it gets you toward the year&rsquo;s goal, and how many more a month would close the gap. Save plans to compare. An estimate, with its assumptions listed. Under <b>Analysis</b> in the menu.',view:'plan'},
   {ic:'&#9719;',t:'Chargeback watch',b:'What a carrier could still take back if a policy lapses early: each advance until it&rsquo;s earned, the policies showing trouble (residual stopped, replaced, or flagged by Carrier Check), and how much is earned month by month. Under <b>Money &rsaquo; Pay</b>.',view:'watch'},
@@ -9250,7 +9409,8 @@ function openClient(name,policy,from){viewReady('clients');
       <td data-label="Payments">${p.payments}</td><td class="hint mc-wide${p.agents?'':' mc-empty'}${agC}" data-label="Writing agents">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
   renderClientFollowups(c.client);
   renderClientRef(c.client);
-  renderClientHistory(c,null);
+  _hxAll=false; renderClientHistory(c,null);
+  cnDraw(c.client);
   document.querySelectorAll('.view').forEach(s=>s.classList.remove('active'));
   $('#view-client').classList.add('active');
   window.scrollTo(0,0);
@@ -9620,7 +9780,7 @@ function histText(e,c){
     case 'rewritten':{ const to=histPolicy(c,e.to);   // e.moved: a move found on Plan changes (switches.js), e.g. MA to a Med Supp
       return e.moved?{t:`Moved to ${histPolLabel(to)}`,to:e.to,tags:[{c:'new',t:'not lost'}]}:{t:`Rewritten as ${histPolLabel(to)}`,to:e.to}; }
     case 'waiting':{ const [y,m]=String(e.from||'').split('-').map(Number);
-      return {t:`Medicare Advantage residual starts in ${['January','February','March','April','May','June','July','August','September','October','November','December'][(m||1)-1]} ${y||''}`.trim()}; }
+      return {t:`Residual starts in ${['January','February','March','April','May','June','July','August','September','October','November','December'][(m||1)-1]} ${y||''}`.trim()}; }
   }
   return {t:HIST_LABEL[e.k]||e.k};
 }
@@ -9641,49 +9801,36 @@ function renderClientHistory(c,pol){
       +(c.last_paid?`${since?'; ':''}last paid <b>${fmtDate(c.last_paid.date)}</b> (${fmt(c.last_paid.amount)})`:'')
       +(since||c.last_paid?'. ':'')+`${paying} of ${c.policies} ${c.policies===1?'policy':'policies'} paying.`
     : 'No payments on your statements for this client yet.';
-  $('#cliHistPols').innerHTML=pols.length>1
+  // A few policies: one chip each. Many (a big household account): a picker, so a phone never scrolls sideways.
+  $('#cliHistPols').innerHTML=pols.length>6
+    ? `<label class="hist-pick"><span>Show</span><select onchange="histPickSel(this)" aria-label="Show one policy"><option value="">All policies (${all.length})</option>`
+      +pols.map(d=>`<option value="${esc(encodeURIComponent(d.policy))}"${pol===d.policy?' selected':''}>${esc(histPolLabel(d))} (${all.filter(e=>e.p===d.policy).length})</option>`).join('')+`</select></label>`
+    : pols.length>1
     ? `<button data-pol="" class="${pol?'':'on'}" aria-pressed="${!pol}">All<span class="hp-n">${all.length}</span></button>`
       +pols.map(d=>{ const n=all.filter(e=>e.p===d.policy).length;
         return `<button data-pol="${esc(encodeURIComponent(d.policy))}" class="${pol===d.policy?'on':''}" aria-pressed="${pol===d.policy}" title="${esc(d.product||'')}">${esc(histPolLabel(d))}<span class="hp-n">${n}</span></button>`; }).join('')
     : '';
   document.querySelectorAll('#cliDetailTable tbody tr[data-pol]').forEach(tr=>tr.classList.toggle('histon',!!pol&&decodeURIComponent(tr.dataset.pol)===pol));
-  // Coming up & to check: anniversaries ahead, and what Carrier Check flagged on these policies.
-  const mine=x=>x.client===c.client&&(!pol||x.policy===pol);
-  const A=DATA.retention&&DATA.retention.anniversaries;
-  const ann=annRows(A,400,isoToday()).filter(mine);
-  const chk=histChecks(c).filter(mine);
-  const cw=((DATA.cbwatch&&DATA.cbwatch.items)||[]).filter(mine);
-  const KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
-  const dps=((DATA.disputes&&DATA.disputes.items)||[]).filter(i=>i.open&&mine(i));
-  $('#cliHistNext').innerHTML=(ann.length||chk.length||cw.length||dps.length)
-    ? `<div class="hist-next"><h4>Coming up &amp; to check</h4>`
-      +dps.map(i=>`<div class="hn"><b>Disputed with ${esc(i.carrier)}</b> &middot; ${esc(histPolLabel(i))}${i.amount?` &middot; ${fmt(i.amount)} asked for`:''}`
-        +`<small>${esc(i.kind_label)}: raised ${fmtDate(i.raised)}${i.ref?`, case ${esc(i.ref)}`:''}. ${i.looks_paid?'Your statements say it looks paid.':i.chase?'Due a chase.':i.status==='waiting'?`The carrier is fixing it: check ${fmtDate(i.next)}.`:`Next chase ${fmtDate(i.next)}.`} <a href="#/disputes" class="hist-dp">Disputes &rarr;</a></small></div>`).join('')
-      +cw.map(i=>`<div class="hn">${cwClientLine(i)} &middot; ${esc(histPolLabel(i))}<small>${esc(i.why)} <a href="#/watch" class="hist-cw">Chargeback watch &rarr;</a></small></div>`).join('')
-      +chk.map(i=>`<div class="hn"><b>${KIND[i.kind]||'To check'}</b> &middot; ${esc(histPolLabel(i))}`
-        +(i.gap?` &middot; <span class="neg">${fmt(i.gap)} short</span>`:'')
-        +`<small>${esc(i.why||'')} <a href="${chkRoute(i.carrier)}" class="hist-chk" data-carrier="${esc(encodeURIComponent(i.carrier))}">Carrier check &rarr;</a></small></div>`).join('')
-      +ann.map(a=>`<div class="hn"><b>${ordinal(a.year)} anniversary ${fmtDate(a.date)}</b> (${annWhen(a.days_away)}) &middot; ${esc(histPolLabel(a))}<small>${esc(a.topic)}: ${esc(a.why)}</small></div>`).join('')
-      +`</div>`
-    : '';
-  // The timeline, grouped by the year each event ends in.
-  let html='', yr=null;
-  ev.forEach((e,i)=>{
+  // The timeline: the year stands at the first event of each (the year an event ends in). A long one starts with the newest.
+  let html='', yr=null; const shown=_hxAll||ev.length<=HX_MAX+2?ev:ev.slice(0,HX_MAX);
+  shown.forEach((e,i)=>{
     const end=e.e||e.d, y=Number(String(end).slice(0,4));
-    if(y!==yr){ html+=`<div class="hist-yr">${y}</div>`; yr=y; }
-    const T=histText(e,c), d=histPolicy(c,e.p), nextYr=ev[i+1]?Number(String(ev[i+1].e||ev[i+1].d).slice(0,4)):null;
+    const first=y!==yr; yr=y;
+    const T=histText(e,c), d=histPolicy(c,e.p);
     const when=e.e&&e.e!==e.d?`${histDay(e.d,y)} &ndash; ${histDay(e.e,y)}`:histDay(e.d,y);
     const tags=(T.tags||[]).map(g=>`<span class="chg-tag ${g.c}">${esc(g.t)}</span>`).join('');
     const title=T.to&&(c.detail||[]).some(x=>x.policy===T.to)
       ? esc(T.t).replace(esc(histPolLabel(histPolicy(c,T.to))),`<a class="hist-to" data-pol="${esc(encodeURIComponent(T.to))}">${esc(histPolLabel(histPolicy(c,T.to)))}</a>`)
-      : esc(T.t);
-    html+=`<div class="hist-row k-${e.k}${nextYr!==y?' last':''}" data-pol="${esc(encodeURIComponent(e.p))}"><div class="hist-when">${when}</div><div class="hist-dot"></div>`
-      +`<div class="hist-what"><b>${title}</b>${tags}<small>${T.s?esc(T.s)+' &middot; ':''}${esc(histPolLabel(d))}</small></div>`
+      : esc(T.t).replace(/^Residual: (?=\d)/,'<span class="hist-x">$&</span>');
+    html+=`<div class="hist-row k-${e.k}${first?' yr':''}${i===shown.length-1?' last':''}" data-pol="${esc(encodeURIComponent(e.p))}"><div class="hist-when">${first?`<b>${y}</b>`:''}${when}</div><div class="hist-dot"></div>`
+      +`<div class="hist-what"><b>${title}</b>${tags?`<span class="hist-tags">${tags}</span>`:''}<small><span class="hist-d">${first?`<b>${y}</b> `:''}${when}${d.policy?` &middot; ${esc(d.policy)}`:''} &middot; </span>${T.s?esc(T.s)+' &middot; ':''}${esc(histPolLabel({...d,policy:''}))}${d.policy?`<span class="hist-n"> &middot; ${esc(d.policy)}</span>`:''}</small></div>`
       +`<div class="hist-amt ${e.a!=null?cls(e.a):''}">${e.a!=null?(e.a>0?'+':'')+fmt(e.a):''}</div></div>`;
   });
   $('#cliHist').innerHTML=html||'<div class="hist-empty">Nothing on your statements yet.</div>';
+  const more=$('#cliHistMore'); more.hidden=shown.length===ev.length; $('#cliHistAll').textContent=`Show all ${ev.length}`;
   $('#cliHistCsvBtn').disabled=!ev.length;
 }
+function histPickSel(el){ _hist.pol=el&&el.value?decodeURIComponent(el.value):null; renderClientHistory(); }
 function exportClientHistoryCsv(){
   const c=_hist.c; if(!c) return;
   const rows=histEvents(c,_hist.pol).map(e=>{ const d=histPolicy(c,e.p), T=histText(e,c);
@@ -9697,14 +9844,203 @@ document.addEventListener('click',e=>{
   if(b){ _hist.pol=decodeURIComponent(b.dataset.pol)||null; renderClientHistory(); return; }
   const to=e.target.closest('#cliHist a.hist-to');
   if(to){ e.preventDefault(); _hist.pol=decodeURIComponent(to.dataset.pol); renderClientHistory(); return; }
-  const ck=e.target.closest('#cliHistNext a.hist-chk');
-  if(ck){ e.preventDefault(); openCheck(decodeURIComponent(ck.dataset.carrier)); return; }
-  if(e.target.closest('#cliHistNext a.hist-cw')){ e.preventDefault(); gotoView('watch'); return; }
-  if(e.target.closest('#cliHistNext a.hist-dp')){ e.preventDefault(); gotoView('disputes'); return; }
   const tr=e.target.closest('#cliDetailTable tbody tr[data-pol]');
   if(tr){ const p=decodeURIComponent(tr.dataset.pol); _hist.pol=_hist.pol===p?null:p; renderClientHistory();
     if(_hist.pol) scrollToSection('cliHistCard'); }
 });
+
+// ================= ENROLLMENT PERIODS =================
+// Can this person change plans now? Their situation in, the enrollment periods that are open, coming or over out, each
+// with its days. Nothing typed here is kept or sent anywhere, but the state. Rules for 2027, read Jan 1 2027:
+//   Medicare Advantage and Part D: 42 CFR 422.62 and 423.38; CMS enrollment guidance for 2027, section 30;
+//     medicare.gov/special-enrollment-periods
+//   Part B: 42 CFR 407.20 and 407.27. Medigap: 42 USC 1395ss(s): six months from Part B at 65, 63 days after a loss
+//   The states' own Medigap rules (EP_ST): the NAIC's chart of May 2026 and KFF's of October 2026, and each state's own
+//     page for DE, IN, KY, MD, OK, UT and VA. CHECK EVERY FALL: states add and change these.
+//   What Part B and D cost by income (EP_COST): the Federal Register notice and SSA's POMS HI 01101.020. ADD A YEAR EVERY NOVEMBER.
+const EP_COST={2027:{b:209.40,ded:292,single:[112000,141000,177000,212000,500000],joint:[224000,282000,354000,424000,750000],sep:[112000,388000],addB:[0,83.70,209.40,335,460.60,502.40],addD:[0,15.40,39.70,64,88.30,96.40]}};
+// from the birthday (b), the 1st of its month (m), or so many days or months around it; ins: the same company or its affiliate
+const EP_ST={CA:{a:'b',n:60},DE:{pre:30,post:30},ID:{a:'b',n:63},IL:{a:'b',n:45,ins:1,ages:[65,75]},IN:{mon:1,same:1},KY:{a:'b',n:60,same:1},LA:{a:'b',n:63,ins:1},MD:{a:'b',n:31},NV:{a:'m',n:60},NM:{a:'m',n:60,since:'2027-01-01'},
+  OK:{a:'b',n:60},OR:{pre:30,post:30},UT:{a:'b',n:60,ins:1},VA:{a:'b',n:60,same:1},WV:{a:'m',n:60,ins:1,two:1},WY:{a:'b',n:63},
+  NY:{all:1},CT:{all:1},MA:{all:1},ME:{any:'the same or fewer benefits, with no gap of more than 90 days since their first Medigap plan'},WA:{any:'any of plans B to N (from Plan A, only another Plan A), with no gap of more than 90 days'},MO:{anniv:1}};
+const EP_EV={moved:['Moved, or is about to','The day of the move'],employer:['Employer or union cover is ending','Its last day'],medicaid:['Has Medicaid or Extra Help'],lostaid:['Lost Medicaid or Extra Help','The day it ended, or they were told if that was later'],
+  ended:['Their plan is ending or leaving the area','The plan’s last day'],drug:['Lost drug cover as good as Medicare’s','The day it ended, or they were told if that was later'],ma65:['Joined Medicare Advantage when they turned 65','The day that plan started'],
+  msma:['Gave up a Medigap plan for their first Medicare Advantage plan','The day that plan started'],mslost:['Their Medigap company ended their cover','Its last day'],star5:['A 5-star plan is sold where they live'],csnp:['A chronic-condition plan (C-SNP) would take them'],
+  facility:['In a nursing home or the like, or just left','The day they left (empty: still there)',1],back:['Back in the country, or released from custody','That day']};
+const epDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'')&&!isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+const epAdd=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10), epDays=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
+const epM=d=>+d.slice(0,4)*12+ +d.slice(5,7)-1, epFirst=m=>`${Math.floor(m/12)}-${String(m%12+1).padStart(2,'0')}-01`, epLast=m=>epAdd(epFirst(m+1),-1);
+// The same day so many months away; the last of a shorter month.
+const epMon=(d,n)=>{ const l=epLast(epM(d)+n), x=l.slice(0,8)+d.slice(8); return x>l?l:x; };
+const epBday=(born,y)=>{ const x=`${y}-${born.slice(5)}`; return epDate(x)?x:`${y}-03-01`; };
+// The next (or present) run of a period that comes back every year: fn(year) gives its [first, last] day.
+function epYearly(today,fn){ for(let y=+today.slice(0,4)-1;;y++){ const r=fn(y); if(r[1]>=today) return r; } }
+// q: {have:'ma'|'ms'|'orig'|'none', born, partb, state, ev:{key:day or true}}. Each period: {k,g:'plan'|'gap',name,from,to,can,when,note}.
+function epPeriods(q,today){
+  const out=[], ev=q.ev||{}, have=q.have, none=have==='none', ma=have==='ma', put=(g,k,name,from,to,can,o)=>out.push({g,k,name,from:from||null,to:to||null,can,...o}), born=epDate(q.born)?q.born:'', day=k=>epDate(ev[k])?ev[k]:null;
+  const next=epFirst(epM(today)+1), after=k=>day(k)&&day(k)>today?epFirst(epM(day(k))+1):next, gi='Plans A, B, D, G, K or L (C and F instead of D and G if they could have Medicare before 2020), no health questions.';
+  const e=born?epM(born)+780-(born.slice(8)==='01'?1:0):null, b=/^\d{4}-\d{2}/.test(q.partb||'')?epM(q.partb):e, wait=b!=null&&e!=null&&b>e;
+  // ---- new to Medicare ----
+  if(e!=null&&!wait) put('plan','iep','Initial Enrollment Period',epFirst(e-3),epLast(e+3),none?'Sign up for Parts A and B, and join any Medicare Advantage or Part D plan.':'Join any Medicare Advantage or Part D plan.',{when:today<epFirst(e)?epFirst(e):next,note:`Three months before the month Medicare starts (${epMonth(e)}) to three months after.`});
+  if(wait){ put('plan','icep','First choice after Part B',epFirst(b-3),epLast(Math.max(b+2,e+3)),'Join any Medicare Advantage plan, with or without drug cover.',{when:today<epFirst(b)?epFirst(b):next,note:`Part B starts ${epMonth(b)}: three months before to two months after that month.`}); }
+  if(none&&e!=null&&today>epLast(e+3)){
+    if(ev.employer) put('plan','bsep','Part B after work',null,day('employer')?epLast(epM(day('employer'))+8):null,'Sign up for Part B with no late penalty. That opens their first choice of a Medicare Advantage plan.',{when:next,note:'Any time while covered by their own or a spouse’s job, and for eight months after the job or its cover ends, whichever is first. COBRA and retiree cover don’t count.'});
+    const r=epYearly(today,y=>[`${y}-01-01`,`${y}-03-31`]); put('plan','gep','General Enrollment Period',r[0],r[1],'Sign up for Part B. From then until two months into Part B they can join a Medicare Advantage or Part D plan.',{when:next,note:'For someone who let their first chance go by. Part B starts the month after they sign up, with a late penalty.'}); }
+  if(!none){
+    const a=epYearly(today,y=>[`${y}-10-15`,`${y}-12-07`]); put('plan','aep','Annual Enrollment Period',a[0],a[1],'Join, switch or drop any Medicare Advantage or Part D plan.',{when:`${+a[1].slice(0,4)+1}-01-01`,note:'Everyone on Medicare, every fall. The last choice made is the one that counts.'});
+    if(ma){ const r=epYearly(today,y=>[`${y}-01-01`,`${y}-03-31`]); put('plan','oep','Medicare Advantage Open Enrollment',r[0],r[1],'Switch to another Medicare Advantage plan, or go back to Original Medicare and add a Part D plan. Once.',{when:next,note:'Only for somebody in Medicare Advantage on January 1. You may answer when they ask; you may not write or call to bring it up.'});
+      if(b!=null&&epLast(b+2)>=today&&b%12>0) put('plan','oepnew','Open Enrollment for new members',epFirst(b),epLast(b+2),'Switch Medicare Advantage plans, or go back to Original Medicare. Once.',{when:next,note:'The first three months with both Part A and Part B.'}); } }
+  // ---- what happened ----
+  if(ev.employer&&!none) put('plan','employer','Leaving employer or union cover',null,day('employer')?epLast(epM(day('employer'))+2):null,ma?'Switch Medicare Advantage or Part D plans, or go back to Original Medicare.':'Join a Medicare Advantage or Part D plan.',{when:after('employer'),note:'Until two full months after the month that cover ends. COBRA counts too.'});
+  if(day('moved')&&!none){ const m=epM(day('moved')); put('plan','moved','Moved',epFirst(m-1),epLast(m+2),ma?'Switch to a plan sold in the new place, or go back to Original Medicare if the old plan isn’t there.':'Join or switch plans, if the move brings new ones.',{when:after('moved'),note:'From the month before the move (if the plan was told) to two full months after the month of the move.'}); }
+  if(ev.medicaid&&!none) put('plan','lis','Medicaid or Extra Help',null,null,'Join or switch a stand-alone Part D plan, which also takes them out of Medicare Advantage. With full Medicaid: also a plan that joins the two (integrated D-SNP).',{when:next,note:'Once a month, for as long as they have it. It isn’t a way into any other Medicare Advantage plan.'});
+  if(day('lostaid')&&!none) put('plan','lostaid','Lost Medicaid or Extra Help',day('lostaid'),epLast(epM(day('lostaid'))+3),'Join, switch or drop a Medicare Advantage or Part D plan. Once.',{when:next,note:'Three full months after the change, or the notice of it if that came later.'});
+  if(day('ended')&&!none){ const d=day('ended'), y=+d.slice(0,4), eoy=d.slice(5)==='12-31'; put('plan','ended','Their plan is ending',eoy?`${y}-12-08`:epFirst(epM(d)-2),eoy?epLast((y+1)*12+1):epLast(epM(d)+1),'Join another Medicare Advantage or Part D plan.',{when:eoy&&today<=d?`${y+1}-01-01`:after('ended'),note:eoy?'A plan not renewed for the new year: December 8 to the end of February.':'From two months before the plan’s last month to one month after. Two months after if Medicare ended the contract.'}); }
+  if(day('drug')&&!none) put('plan','drug','Lost drug cover',day('drug'),epLast(epM(day('drug'))+2),'Join a Part D plan, or a Medicare Advantage plan with drug cover.',{when:after('drug'),note:'Two full months after the loss, or the notice of it if that came later. Not when it ended because a premium wasn’t paid.'});
+  for(const k of ['ma65','msma']) if(day(k)&&ma){ const m=epM(day(k)); put('plan',k,k==='ma65'?'First year on Medicare Advantage':'Trial year after Medigap',epFirst(m),epLast(m+11),'Go back to Original Medicare, and add a Part D plan.',{when:next,note:'Twelve months from the day that plan started.'});
+    put('gap',k+'g','Trial right',epFirst(m),epLast(m+11),k==='ma65'?'Any Medigap plan sold in their state, no health questions.':'The Medigap plan they had, if the company still sells it. If not: '+gi,{note:'Apply from 60 days before the Medicare Advantage plan ends to 63 days after. It has to end within those twelve months.'}); }
+  if(ev.star5&&!none){ const r=epYearly(today,y=>[`${y}-12-08`,`${y+1}-11-30`]); put('plan','star5','5-star plan',r[0],r[1],'Join a plan with five stars. Once.',{when:today.slice(5)>='12-08'?`${+today.slice(0,4)+1}-01-01`:next,note:'Look up the stars on medicare.gov: they change every October.'}); }
+  if(ev.csnp&&!none) put('plan','csnp','Chronic-condition plan',null,null,'Join a special needs plan for a condition they have.',{when:next,note:'Any time until they join one. The plan checks with their doctor.'});
+  if(ev.facility&&!none) put('plan','facility','Nursing home',null,day('facility')?epLast(epM(day('facility'))+2):null,'Join, switch or drop a Medicare Advantage or Part D plan, as often as they need.',{when:next,note:'While they live there, and two full months after the month they leave.'});
+  if(day('back')&&!none) put('plan','back','Back in the country, or released',day('back'),epLast(epM(day('back'))+2),'Join a Medicare Advantage or Part D plan.',{when:after('back'),note:'Two full months after that month.'});
+  // ---- Medigap with no health questions ----
+  const m65=b!=null&&e!=null?Math.max(b,e):null; if(m65!=null) put('gap','mgoep','Medigap Open Enrollment',epFirst(m65),epLast(m65+5),'Any Medigap plan sold in their state, no health questions.',{note:`Six months from the first month they are 65 and have Part B (${epMonth(m65)}). It comes once.${ma?' Their Medicare Advantage plan has to end first.':''}`});
+  if(day('employer')&&!none) put('gap','giemp','After employer cover',null,epAdd(day('employer'),63),gi,{note:'When the cover that ended paid after Medicare (retiree, union or COBRA). 63 days from its end, or from the notice if that came later.'});
+  if(day('ended')&&ma) put('gap','giend','Their plan is ending',epAdd(day('ended'),-60),epAdd(day('ended'),63),gi,{note:'From 60 days before the plan’s last day to 63 days after, if they go back to Original Medicare.'});
+  if(day('moved')&&ma){ const l=epLast(epM(day('moved'))); put('gap','gimove','Moved out of the plan’s area',epAdd(l,-60),epAdd(l,63),gi,{note:`63 days after the old plan ends; counted here from ${epSay(l)}, the end of the month they move.`}); }
+  if(day('mslost')) put('gap','gilost','Their Medigap company ended it',null,epAdd(day('mslost'),63),gi,{note:'Through no fault of theirs: the company went under, or broke the rules. 63 days.'});
+  const S=EP_ST[q.state], n=q.stateName||q.state, like=s=>s.same?'The same plan letter from another company':s.ins?'A plan with the same or fewer benefits from their own company or its affiliate':'A plan with the same or fewer benefits, from any company';
+  if(S&&!none){
+    if(S.all) put('gap','st',`${n}: all year`,null,null,'Any Medigap plan, no health questions.',{note:ma?'The Medigap plan is there all year; leaving Medicare Advantage needs one of the periods above.':'State rule.'});
+    else if(have==='ms'){
+      if(S.any) put('gap','st',`${n}: all year`,null,null,'Switch Medigap plans with no health questions.',{note:`To ${S.any}.`});
+      else if(S.anniv) out.push({g:'gap',k:'st',name:`${n}: plan anniversary`,ask:1,from:null,to:null,can:'The same plan letter from another company, no health questions.',note:'From 30 days before to 30 days after the day their policy started. Look for that day on the policy.'});
+      else if(born){ const run=y=>{ const d=epBday(born,y); return S.pre?[epAdd(d,-S.pre),epAdd(d,S.post)]:S.mon?[epMon(d,-1),epMon(d,1)]:(s=>[s,epAdd(s,S.n-1)])(S.a==='m'?d.slice(0,8)+'01':d); };
+        let r=epYearly(today,run); if(S.since&&r[0]<S.since) r=[S.since>r[0]?S.since:r[0],r[1]];
+        const age=+r[0].slice(0,4)-+born.slice(0,4); if(!S.ages||age>=S.ages[0]&&age<=S.ages[1]) put('gap','st',`${n}: birthday rule`,r[0],r[1],like(S)+', no health questions.',{note:'Every year around their birthday.'+(S.two?' In this state every second year.':'')+(S.ages?` From ${S.ages[0]} to ${S.ages[1]}.`:'')}); }
+      else out.push({g:'gap',k:'st',name:`${n}: birthday rule`,ask:1,from:null,to:null,can:like(S)+', no health questions.',note:'Put in their birthday for the days.'}); } }
+  if(q.state==='RI'&&(ma||have==='ms')||q.state==='DE'&&ma){ const r=epYearly(today,y=>[`${y}-10-15`,`${y}-12-07`]), o=q.state==='DE'&&today.slice(5)<='03-31'; put('gap','st2',`${n}: open enrollment`,o?today.slice(0,4)+'-01-01':r[0],o?today.slice(0,4)+'-03-31':r[1],'Any Medigap plan sold in the state; they can’t be turned down.',{note:q.state==='DE'?'For somebody leaving Medicare Advantage, also January 1 to March 31. The company may ask health questions and charge more.':'For somebody in Medicare Advantage or with a Medigap plan, with no gap of more than 90 days.'}); }
+  if(q.state==='MN'&&!none&&born){ const r=epYearly(today,y=>[`${y}-10-15`,`${y}-12-07`]), age=Math.floor((epM(r[0])-epM(born))/12); if(age>=65&&age<=70) put('gap','st2',`${n}: open enrollment`,r[0],r[1],'Any Medigap plan sold in the state; they can’t be turned down.',{note:'Once, between 65 and 70. It may cost more than the standard price.'}); }
+  for(let i=out.length;i--;) if(out[i].to&&out[i].to<epAdd(today,-365)) out.splice(i,1);   // over for a year: no help any more
+  for(const p of out) p.st=p.ask?'ask':p.from&&p.from>today?'next':p.to&&p.to<today?'past':'open';
+  const at={open:0,ask:1,next:2,past:3}, end=p=>p.st==='next'?p.from:p.to||'9999'; return out.sort((x,y)=>at[x.st]-at[y.st]||(x.st==='past'?end(y).localeCompare(end(x)):end(x).localeCompare(end(y))));
+}
+// What Part B and Part D cost a month at an income: {year, b, d, add, step, line (the income this step starts above), less}.
+function epCost(filing,income,year){
+  const Y=EP_COST[year]?year:Math.max(...Object.keys(EP_COST).map(Number)), C=EP_COST[Y], L=C[filing], last=i=>i===L.length-1; let s=0;
+  L.forEach((v,i)=>{ if(last(i)?income>=v:income>v) s=i+1; }); const at=i=>filing==='sep'&&i?i+3:i, mon=i=>C.addB[at(i)]+C.addD[at(i)];
+  return {year:Y,step:s,b:C.b+C.addB[at(s)],base:C.b,addB:C.addB[at(s)],addD:C.addD[at(s)],ded:C.ded,line:s?L[s-1]:null,next:s<L.length?L[s]:null,save:s?(mon(s)-mon(s-1))*12:0,more:s<L.length?(mon(s+1)-mon(s))*12:0};
+}
+const EP_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], epSay=d=>`${EP_MON[+d.slice(5,7)-1]} ${+d.slice(8)}, ${d.slice(0,4)}`, epMonth=m=>`${EP_MON[m%12]} ${Math.floor(m/12)}`;
+const epToday=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+// The answer in a line, for one side (plans, or Medigap).
+function epAnswer(list,g,today,q){
+  const L=list.filter(p=>p.g===g), open=L.filter(p=>p.st==='open'), by=open.filter(p=>p.to).map(p=>p.to).sort()[0], nx=L.find(p=>p.st==='next');
+  if(open.length) return {yes:true,head:'Yes',sub:by?`${open.some(p=>!p.to)||open.length>1?'The first to close: ':'Until '}${epSay(by)}, ${by===today?'today':epDays(today,by)===1?'tomorrow':`${epDays(today,by)} days left`}`:'Any time'};
+  if(g==='gap'&&q&&!q.born) return {yes:false,head:'Not sure yet',sub:`Their birthday decides${q.have==='ms'&&!q.state?', and their state':''}`};
+  if(nx) return {yes:false,head:'Not now',sub:`Next: ${nx.name}, from ${epSay(nx.from)}`};
+  if(L.some(p=>p.st==='ask')) return {yes:false,head:'Maybe',sub:'It depends on a day to look up below'};
+  return {yes:false,head:'Not now',sub:g==='gap'?'No period with no health questions. They can apply any time and answer them':'No period from what is filled in'};
+}
+let EP={have:'ma',ev:{},who:''};
+function epRow(p,today){
+  const days=p.st==='ask'?'':p.from&&p.to?`${epSay(p.from)} to ${epSay(p.to)}`:p.to?`Until ${epSay(p.to)}`:p.from?`From ${epSay(p.from)}`:'Any time';
+  const n=p.st==='open'?(p.to?(d=>d===0?'Last day':d===1?'1 day left':`${d} days left`)(epDays(today,p.to)):'Open'):p.st==='next'?(d=>d===1?'Tomorrow':`In ${d} days`)(epDays(today,p.from)):p.st==='ask'?'Look it up':'Over';
+  return `<li class="ep-p ep-${p.st}" data-k="${esc(p.k)}"><div class="ep-top"><b>${esc(p.name)}</b><span class="rd-pill ep-pill">${n}</span></div>${days?`<div class="ep-days">${days}</div>`:''}<p>${esc(p.can)}</p><small>${p.st==='open'&&p.when?`Applied for today, it starts ${epSay(p.when)}. `:''}${esc(p.note||'')}</small></li>`;
+}
+function epDraw(){
+  const box=document.getElementById('epOut'); if(!box) return;
+  const today=epToday(), sel=document.getElementById('epState'), q={...EP,state:sel.value,stateName:sel.value?sel.selectedOptions[0].textContent:'',born:document.getElementById('epBorn').value,partb:document.getElementById('epPartB').value}, L=epPeriods(q,today);
+  const side=(g,title)=>{ const X=L.filter(p=>p.g===g), a=epAnswer(L,g,today,q), now=X.filter(p=>p.st==='open'||p.st==='ask'), nx=X.filter(p=>p.st==='next'), past=X.filter(p=>p.st==='past');
+    const tip=EP.have==='none'?(q.born?'':'Put in their birthday: their first chance counts from the month they turn 65.'):g!=='gap'?'':q.born&&!q.state?'Pick their state: some have rules of their own.':'';
+    return `<section class="card chart-card ep-side" data-g="${g}"><h3>${title}</h3><div class="ep-ans${a.yes?' yes':''}"><b>${a.head}</b><span>${a.sub}</span></div>${tip?`<p class="hint ep-tip">${tip}</p>`:''}${now.length?`<ul class="ep-list">${now.map(p=>epRow(p,today)).join('')}</ul>`:''}${nx.length?`<h4>Coming up</h4><ul class="ep-list">${nx.map(p=>epRow(p,today)).join('')}</ul>`:''}${past.length?`<details class="ep-past"><summary>Over (${past.length})</summary><ul class="ep-list">${past.map(p=>epRow(p,today)).join('')}</ul></details>`:''}</section>`; };
+  box.innerHTML=side('plan','Medicare Advantage and Part D')+side('gap','Medigap, no health questions');
+  document.getElementById('epWho').textContent=EP.who?`For ${EP.who}`:''; document.getElementById('epWhoBar').hidden=!EP.who;
+}
+function epCostDraw(){
+  const box=document.getElementById('epCostOut'); if(!box) return; const y=new Date().getFullYear(), v=document.getElementById('epIncome').value.trim(), inc=Math.max(0,+v||0), f=document.getElementById('epFiling').value, c=epCost(f,inc,y), two=f==='joint';
+  document.getElementById('epCostT').textContent=`What Medicare costs them in ${c.year}`; document.getElementById('epIncomeL').textContent=`${c.year-2} income (tax return)`;
+  const say=!v?`Most people pay the standard ${fmt(c.base)} for Part B. Put in an income to see if theirs is more.`:c.step?`Above ${fmt0(c.line)} they pay more.${c.save?` Under it, ${two?'each would':'they’d'} pay ${fmt(c.save)} less a year.`:''} If a retirement, marriage, divorce or death has cut their income since, form SSA-44 asks Social Security to use a newer year.`:`The standard price. The next step is above ${fmt0(c.next)}, ${fmt(c.more)} a year more${two?' each':''}.`;
+  box.innerHTML=`<div class="ep-cost"><div><small>Part B a month${two?', each':''}</small><b>${fmt(c.b)}</b><span>${c.addB?`${fmt(c.addB)} of it for their income`:'the standard price'}</span></div><div><small>Added to Part D a month</small><b>${c.addD?fmt(c.addD):'Nothing'}</b><span>${c.addD?'on top of the plan’s own premium':'just the plan’s own premium'}</span></div><div><small>A year${two?', each':''}</small><b>${fmt((c.b+c.addD)*12)}</b><span>before any plan’s premium; Part B’s deductible is ${fmt0(c.ded)}</span></div></div><p class="hint">${say}</p>`;
+}
+function renderPeriods(){
+  const sel=document.getElementById('epState'); if(!sel) return;
+  if(!sel.options.length){ const st=(DATA&&DATA.ready&&DATA.ready.states)||{}, mine=(DATA&&DATA.ready&&DATA.ready.dated||[]).map(x=>x.state).find(s=>st[s]); let keep=''; try{ keep=localStorage.getItem('epState')||''; }catch(e){}
+    sel.innerHTML='<option value="">Pick a state</option>'+Object.entries(st).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join(''); sel.value=st[keep]?keep:mine||'';
+    document.getElementById('epEvents').innerHTML=Object.entries(EP_EV).map(([k,v])=>`<div class="ep-ev"><label class="t6-check"><input type="checkbox" data-ev="${k}"> ${v[0]}</label>${v[1]?`<label class="dp-field ep-when" hidden><span>${v[1]}</span><input type="date" class="numbox" data-when="${k}"></label>`:''}</div>`).join('');
+    const v=document.getElementById('view-periods');
+    v.addEventListener('input',e=>{ const t=e.target; if(t.id==='epIncome'||t.id==='epFiling'){ epCostDraw(); return; } if(t.dataset.ev){ const w=t.closest('.ep-ev').querySelector('.ep-when'); if(w) w.hidden=!t.checked; }
+      if(t.id==='epState') delete t.dataset.own; if(t.id==='epState') try{ localStorage.setItem('epState',t.value); }catch(x){} epRead(); epDraw(); });
+    v.addEventListener('click',e=>{ const h=e.target.closest('#epHave button'); if(h){ EP.have=h.dataset.k; epHave(); epDraw(); return; } if(e.target.closest('#epClear')) epFor(null); }); }
+  epHave(); epDraw(); epCostDraw();
+}
+function epRead(){ EP.ev={}; document.querySelectorAll('#epEvents [data-ev]').forEach(c=>{ if(!c.checked) return; const d=document.querySelector(`#epEvents [data-when="${c.dataset.ev}"]`); EP.ev[c.dataset.ev]=d&&d.value?d.value:true; }); document.getElementById('epEvN').textContent=Object.keys(EP.ev).length?`${Object.keys(EP.ev).length} picked`:''; }
+function epHave(){ document.querySelectorAll('#epHave button').forEach(b=>{ const on=b.dataset.k===EP.have; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); }); }
+// Start again for a client (what they have now is read off their policies), or for nobody in particular.
+function epFor(c){
+  // in force: still paying, or written in the last year and neither charged back nor due a residual yet; the newest one counts
+  const year=epAdd(epToday(),-365), now=c?(c.detail||[]).filter(p=>/^Med(icare Advantage| Supp)$/.test(p.family)&&(p.status==='Yes'||p.status!=='No'&&!(p.chargebacks<0)&&p.first_written>=year)).sort((x,y)=>String(y.first_written).localeCompare(String(x.first_written)))[0]:null;
+  EP={have:!c||now&&now.family==='Medicare Advantage'?'ma':now?'ms':'orig',ev:{},who:c?titleize(c.client).split(',').reverse().map(s=>s.trim()).join(' '):''};
+  renderPeriods(); for(const id of ['epBorn','epPartB','epIncome']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } });
+  // the state they live in, when their mailing address is kept; it isn't remembered for the next person
+  const st=document.getElementById('epState'), k=c&&typeof tcData==='function'?(tcData().clients||[]).find(x=>x.client===c.client):null;
+  if(k&&k.lives){ if(st.dataset.own==null) st.dataset.own=st.value; st.value=[...st.options].some(o=>o.value===k.lives)?k.lives:''; }
+  else if(st.dataset.own!=null){ st.value=st.dataset.own; delete st.dataset.own; }
+  epRead(); epDraw(); epCostDraw();
+}
+// From a client's page: the same page, for them.
+document.addEventListener('click',e=>{ if(!e.target.closest('#cliWhen')) return; const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===_cliOpen); gotoView('periods'); epFor(c||null); });
+// ================= ENROLLMENT PERIODS end =================
+// ================= CLIENT PAGE =================
+// What a client's page is about before its records (the same block in Roost and HiStak; the parity golden holds it).
+// "Coming up & to check", above the policies: one line each, a tap shows the rest. What needs doing comes first (a
+// dispute, a policy about to be charged back, a residual that didn't come in), then the chargeback windows still open,
+// added up on one line, then the policy anniversaries in the order they come.
+const CN_KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
+const CN_GO={disputes:'Disputes',watch:'Chargeback watch',check:'Carrier check'};
+// [{k: kind, t: title, w: which policy, a: figure, s: what the figure is, neg, d: [lines of detail], go, carrier}]
+function cnRows(name){
+  const mine=x=>x.client===name, money=n=>fmt(n), out=[];
+  for(const i of ((DATA.disputes&&DATA.disputes.items)||[]).filter(x=>x.open&&mine(x)))
+    out.push({k:'due',t:`Disputed with ${i.carrier}`,w:histPolLabel(i),a:i.amount?money(i.amount):'',s:i.amount?'asked for':'',go:'disputes',
+      d:[`${i.kind_label}: raised ${fmtDate(i.raised)}${i.ref?`, case ${i.ref}`:''}. ${i.looks_paid?'Your statements say it looks paid.':i.chase?'Due a chase.':i.status==='waiting'?`The carrier is fixing it: check ${fmtDate(i.next)}.`:`Next chase ${fmtDate(i.next)}.`}`]});
+  const cw=((DATA.cbwatch&&DATA.cbwatch.items)||[]).filter(mine);
+  for(const i of cw.filter(cwTrouble)) out.push({k:'due',t:i.kind==='likely'?'May be charged back':'Chargeback window',w:histPolLabel(i),a:money(i.at_risk),s:`until ${fmtDate(i.safe_on)}`,neg:true,go:'watch',d:[i.why]});
+  for(const i of ((DATA.carrier_check&&DATA.carrier_check.carriers)||[]).flatMap(k=>k.items||[]).filter(mine))
+    out.push({k:'due',t:CN_KIND[i.kind]||'To check',w:histPolLabel(i),a:i.gap?money(i.gap):'',s:i.gap?'short':'',neg:!!i.gap,go:'check',carrier:i.carrier,d:[i.why||'']});
+  const open=cw.filter(i=>!cwTrouble(i)).sort((a,b)=>a.safe_on<b.safe_on?-1:a.safe_on>b.safe_on?1:b.at_risk-a.at_risk), last=open[open.length-1];
+  if(open.length) out.push({k:'cb',t:'Chargeback window',go:'watch',a:money(open.reduce((s,i)=>s+Math.round(i.at_risk*100),0)/100),s:open.length===1?`until ${fmtDate(last.safe_on)}`:'could come back',
+    w:open.length===1?histPolLabel(last):`${open.length} policies, to ${fmtDate(last.safe_on)}`,
+    d:open.length===1?[`${money(last.at_risk)} could come back until ${fmtDate(last.safe_on)}. ${last.why}`]:open.map(i=>`${histPolLabel(i)}: ${money(i.at_risk)} until ${fmtDate(i.safe_on)}. ${i.why}`)});
+  for(const a of annRows(DATA.retention&&DATA.retention.anniversaries,400,isoToday()).filter(mine))
+    out.push({k:'ann',t:`${ordinal(a.year)} anniversary`,w:histPolLabel(a),a:fmtDate(a.date),s:annWhen(a.days_away),d:[`${a.topic}: ${a.why}`]});
+  return out;
+}
+function cnHtml(r){
+  return `<details class="cn cn-${r.k}"><summary><span class="cn-w"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></span>`
+    +`<span class="cn-a${r.neg?' neg':''}"><b>${esc(r.a)}</b><small>${esc(r.s)}</small></span></summary>`
+    +`<div class="cn-d">${r.d.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}`
+    +`${r.go?`<button type="button" class="btn ghost" data-cn="${r.go}"${r.carrier?` data-carrier="${esc(r.carrier)}"`:''}>${CN_GO[r.go]} <span aria-hidden="true">&rarr;</span></button>`:''}</div></details>`;
+}
+function cnDraw(name){
+  const box=$('#cliHistNext'), card=$('#cliNextCard'); if(!box||!card) return; const rows=cnRows(name);
+  box.innerHTML=rows.map(cnHtml).join(''); card.hidden=!rows.length;
+  // the cross-sell line says the same as the follow-up above it: once is enough
+  const x=$('#cliDetailCross'); if(x) x.hidden=fuItems().some(i=>i.client===name&&i.kind==='cross_sell'&&i.status==='open');
+  const bar=document.querySelector('.cli-bar'); if(bar) cliBarOpen(bar,false);
+}
+// The buttons of the page: on a phone the ones used now and then wait behind "⋯".
+function cliBarOpen(bar,open){ bar.classList.toggle('open',open); const b=$('#cliMore'); if(b){ b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',open?'Fewer actions':'More actions'); } }
+// The history starts with the newest ten on a phone, twenty on a computer.
+const HX_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;
+let _hxAll=false;
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('#cliMore,#cliHistAll,[data-cn]'); if(!t) return;
+  if(t.id==='cliMore') return cliBarOpen(t.closest('.cli-bar'),!t.closest('.cli-bar').classList.contains('open'));
+  if(t.id==='cliHistAll'){ _hxAll=true; renderClientHistory(); const next=document.querySelectorAll('#cliHist .hist-row')[HX_MAX]; if(next){ next.tabIndex=-1; next.focus({preventScroll:true}); } return; }
+  if(t.dataset.cn==='check') openCheck(t.dataset.carrier); else gotoView(t.dataset.cn);
+});
+// ================= CLIENT PAGE end =================
 
 // ================= CALL MODE =================
 // Call mode (phone first): work a call list one person at a time. Five lists use it: the open follow-ups, the annual
@@ -9959,6 +10295,9 @@ function cmClose(){
 }
 // a day `n` days after `t` (YYYY-MM-DD)
 function cmDay(t,n){ return new Date(Date.parse(t+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
+// The second number kept for a client (Keep in touch), and whose it is: under the first one
+function cmAltHtml(c,out){ const r=out?null:tcReachOf(c.client), a=r&&r.alt; if(!a) return '';
+  return `<p class="cm-via">${a.who?`Or ${esc(a.who)}`:'Or the second number'}: <a class="tc-alt" href="${esc(a.tel)}">${esc(a.phone_fmt)}</a><b class="tc-alt-n">${esc(a.phone_fmt)}</b></p>`; }
 function cmCardHtml(c){
   const S=CM.src, K=S.card(c), t=isoToday(), out=!!c.t6||!!c.pq||!!(c.nc&&!c.nc.client);   // out: not on the statements yet
   const outs=CM.ask
@@ -9968,11 +10307,11 @@ function cmCardHtml(c){
       +(S.full?`<button class="btn ghost cm-full" data-cm="full">${S.full}</button>`:'');
   return `<div class="cm-card">
     <div class="cm-tags">${K.tags.map(x=>`<span class="fu-tag">${x}</span>`).join('')}</div>
-    <h2 class="cm-who">${titleize(c.client)}</h2>
+    <h2 class="cm-who">${titleize(c.client)}</h2>${!out&&(tcReachOf(c.client)||{}).goes?`<p class="cm-goes">goes by ${esc(tcReachOf(c.client).goes)}</p>`:''}
     ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(c.phone_fmt)}</span></span></a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
-    ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}
+    ${cmAltHtml(c,out)}${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}
   </div>
   ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
   ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
@@ -10973,7 +11312,7 @@ function renderProducts(){
   const pctP=v=>v==null?'—':Math.round(v*100)+'%';
   $('#prodTable').innerHTML=thead(['Product family','Policies','New business','Residual','Chargebacks','Net','Avg net/policy','Persistency'])
     +'<tbody>'+byNet.map(f=>`<tr><td class="mc-title mc-1">${f.key}</td><td class="mc-3" data-label="Policies">${f.policies}</td><td data-label="New business">${fmt(f.advances)}</td><td class="mc-c" data-label="Residual">${fmt(f.residual)}</td>
-      <td class="neg mc-r" data-label="Chargebacks">${fmt(f.chargebacks)}</td><td class="mc-r mc-2" data-label="Net"><b>${fmt(f.net)}</b></td><td class="mc-c mc-3" data-label="Avg net/policy">${fmt(f.avg_net)}</td>
+      <td class="mc-r${f.chargebacks?' neg':''}" data-label="Chargebacks">${fmt(f.chargebacks)}</td><td class="mc-r mc-2" data-label="Net"><b>${fmt(f.net)}</b></td><td class="mc-c mc-3" data-label="Avg net/policy">${fmt(f.avg_net)}</td>
       <td class="mc-r mc-3" data-label="Persistency">${f.residual>0?pctP(f.persistency):'—'}</td></tr>`).join('')+'</tbody>';
 }
 
@@ -11521,7 +11860,7 @@ function renderYe1099(Y){
   const ent=load1099()[Y.year]||{}, K=yeCheck(Y,ent);
   const val=v=>v==null?'':Number(v).toFixed(2);
   const rowHtml=r=>`<div class="ye-row${r.key===YE_ALL?' ye-all':''}" data-key="${esc(r.key)}">
-      <div class="ye-who"><b>${esc(r.label)}</b><small>Statements: <span class="ye-st">${fmt(r.statements)}</span></small></div>
+      <div class="ye-who"><b>${r.key===YE_ALL?'Agency or FMO 1099':esc(r.label)}</b><small>Statements: <span class="ye-st">${fmt(r.statements)}</span></small></div>
       <label class="ye-in"><span>1099</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="$0.00" aria-label="1099 amount from ${esc(r.label)}" value="${val(r.reported)}"></label>
       <div class="ye-res" aria-live="polite"></div></div>`;
   $('#ye1099List').innerHTML=`<div class="ye-row ye-hdr" aria-hidden="true"><div>Carrier</div><div>1099 says</div><div>Difference</div></div>`
@@ -13588,7 +13927,6 @@ function cwHome(W){
   return {t:`${chkPlural(n,'advance','advances')} may be charged back`,
     d:`${fmt0(amt)} still unearned on ${n===1?'it':'them'}: ${L&&C?`${L} stopped or replaced, ${C} flagged by Carrier Check`:L?'residual stopped or the policy was replaced':'residual missed or not started'}. A call now may save it.`};
 }
-function cwClientLine(i){ return `<b>${i.kind==='likely'?'May be charged back':'In the chargeback window'}</b> &middot; <span class="${cwTrouble(i)?'neg':''}">${fmt(i.at_risk)} could come back</span> until ${fmtDate(i.safe_on)}`; }
 function cwShowAll(){ _cwAll=true; renderCbWatch(); }
 function exportCbWatchCsv(){
   const W=cwData(), rows=cwRows(W,cwKindNow(W)); if(!rows.length) return;
@@ -13885,7 +14223,7 @@ function swWho(i,known){ return known.has(i.client)
 // households you've noted with each member's lines and the gaps between them; same-name clients written close
 // together as possible households. Each change goes to POST /api/referrals (applied by referrals.js and saved
 // with your settings), then the referrals are reloaded.
-const REF_SHOW={ask:8,pairs:5};
+const REF_SHOW=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?{ask:5,pairs:3}:{ask:8,pairs:5};   // what each list starts with
 const REF_LINE={'Medicare plan':'Medicare','Dental / Vision':'Dental / vision','Hospital / Supplemental':'Hospital','Life / Final Expense':'Life'};
 let _refShow={ask:REF_SHOW.ask,pairs:REF_SHOW.pairs}, _refBusy=false;
 function refData(){ return (DATA&&DATA.referrals)||{totals:{},clients:[],sources:[],referrers:[],referred:[],thank:[],ask:[],asked:[],households:[],suggestions:[],by_client:{},typical:{}}; }
@@ -13962,6 +14300,8 @@ function refStart(mode,id){
 function refMore(k){ const R=refData(); const n=k==='ask'?R.ask.length:R.suggestions.length;
   _refShow[k]=_refShow[k]>=n?REF_SHOW[k]:n; renderReferrals(); }
 function refLines(lines){ return (lines||[]).length?lines.map(l=>`<span class="chip ref-line">${esc(REF_LINE[l]||l)}</span>`).join(''):'<span class="hint">nothing in force</span>'; }
+// Why to ask this client, in a line. That they referred somebody before is said beside the name already.
+function refWhy(a){ const w=a.referred_before?a.why.replace(/^has referred \d+ before, /,''):a.why; return w.charAt(0).toUpperCase()+w.slice(1); }
 function renderReferrals(){
   renderRefHome();   // Home's card reads the same data
   const box=$('#refKpis'); if(!box) return;
@@ -13988,7 +14328,7 @@ function renderReferrals(){
   const ask=R.ask||[], nAsk=Math.min(ask.length,_refShow.ask);
   $('#refAsk').innerHTML=ask.length
     ? '<div class="ref-list">'+ask.slice(0,nAsk).map(a=>`<div class="ref-row"><div class="ref-main"><div class="ref-name">${refCli(a.client)}${a.referred_before?` <span class="ref-tag">referred ${a.referred_before}</span>`:''}</div>`
-        +`<small>${esc(a.why.charAt(0).toUpperCase()+a.why.slice(1))} &middot; ${fmt0(a.net)} earned</small></div>`
+        +`<small>${esc(refWhy(a))} &middot; ${fmt0(a.net)} earned</small></div>`
         +`<div class="ref-acts"><button class="btn ghost" type="button" onclick="pqFromReferral('${a.id}')" title="They gave you a name: add it to Prospects">+ Prospect</button><button class="btn ghost" type="button" onclick="refAct('asked','${a.id}')">Asked</button></div></div>`).join('')+'</div>'
       +((R.asked||[]).length?`<p class="hint ref-asked">Asked lately: ${R.asked.slice(0,6).map(a=>`${refCli(a.client)} (${refAgo(a.asked)}) <button class="ref-lb" type="button" onclick="refAct('unask','${a.id}')" aria-label="undo: ${titleize(a.client)} goes back on the list">undo</button>`).join(' &middot; ')}${R.asked.length>6?` and ${R.asked.length-6} more`:''}</p>`:'')
     : `<p class="hint ref-none">No one to ask yet: clients show here after six months with you, with a policy in force and no recent chargeback.</p>`;
@@ -14458,7 +14798,7 @@ function renderAnniversaries(){
       +'<tbody>'+rows.map(r=>`<tr${r.days_away<0?' class="ann-past"':''}><td class="when mc-r mc-2">${fmtDate(r.date)}<small>${annWhen(r.days_away)}</small></td>`
         +`<td class="who mc-title mc-1">${known.has(r.client)?annCli(r.client):titleize(r.client)}<small>${esc(r.family)} &middot; ${ordinal(r.year)} year</small></td>`
         +`<td class="pol mc-wide" data-label="Policy"><span class="chip" title="${esc(r.carrier)}">${esc(r.carrier)}</span><small>${esc(r.product||'')}</small></td>`
-        +`<td class="num mc-r" data-label="Residual, 12 mo">${r.residual_12m?fmt(r.residual_12m):'&mdash;'}</td>`
+        +`<td class="num mc-r${r.residual_12m?'':' mc-empty'}" data-label="Residual, 12 mo">${r.residual_12m?fmt(r.residual_12m):'&mdash;'}</td>`
         +`<td class="topic mc-full" title="${esc(r.why)}">${esc(r.topic)}</td></tr>`).join('')+'</tbody>'
     : `<tbody><tr class="emptyrow"><td colspan="5">No policy anniversaries ${stale?`since ${fmtDate(A.as_of)} or `:''}in the next ${ANN_DAYS} days.${ANN_DAYS<90?' <button class="btn tonal" onclick="document.querySelector(\'#annDays button[data-d=&quot;90&quot;]\').click()">Look 90 days ahead</button>':''}</td></tr></tbody>`;
 }
@@ -14509,7 +14849,7 @@ function rtRisk(R){
 function rtHold(R,dim){
   const G=(dim==='line'?R.by_family:R.by_carrier)||[];
   if(!G.length) return '<tbody><tr class="emptyrow"><td class="hint">No policies on your statements yet.</td></tr></tbody>';
-  const kept=g=>g.persistency==null?'<small>pays no renewals</small>'
+  const kept=g=>g.persistency==null?'<small>no renewals</small>'
     :`<svg class="lp-bar rt-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="8" class="lp-bar-bg"></rect><rect x="0" y="0" width="${(g.persistency*100).toFixed(0)}" height="8" class="rt-${g.persistency>=.9?'hi':g.persistency>=.7?'mid':'lo'}"></rect></svg><b>${Math.round(g.persistency*100)}%</b> <small>${g.active} of ${g.active+g.lapsed}</small>`;
   return rtHead([dim==='line'?'Line':'Carrier','Still paying'],['Lapsed','Clawed back','Net'])+'<tbody>'+G.map(g=>`<tr><td class="who mc-title mc-1" title="${esc(g.key)}">${esc(g.key)}<small>${g.policies.toLocaleString()} polic${g.policies===1?'y':'ies'}</small></td>`
     +`<td class="rt-kept" data-label="Still paying">${kept(g)}</td><td class="num mc-c" data-label="Lapsed">${g.lapsed||'&ndash;'}</td><td class="num mc-r${g.chargebacks<0?' neg':''}" data-label="Clawed back">${g.chargebacks?fmt0(g.chargebacks):'&ndash;'}</td><td class="num mc-r mc-2" data-label="Net"><b>${fmt0(g.net)}</b></td></tr>`).join('')+'</tbody>';
@@ -15006,7 +15346,7 @@ function tcFill(tpl,ctx){
   }).replace(/ +([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();
 }
 // A client's record as saved, for Undo.
-function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; const t=(c.history||[]).slice().reverse().map(e=>Object.assign({d:e.d,k:e.k,v:e.v},e.y?{y:e.y}:{},e.n?{n:e.n}:{})); if(t.length) o.t=t; return o; }
+function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; if(c.goes) o.g=c.goes; if(c.alt){ o.q=c.alt.phone; if(c.alt.who) o.w=c.alt.who; } if(c.email) o.e=c.email; if(c.addr) o.a=c.addr; const t=(c.history||[]).slice().reverse().map(e=>Object.assign({d:e.d,k:e.k,v:e.v},e.y?{y:e.y}:{},e.n?{n:e.n}:{})); if(t.length) o.t=t; return o; }
 
 // ---- phone numbers: a US number as its 10 digits, as touch.js keeps it (normPhone), and shown as (303) 555-1234 ----
 function tcPhoneDigits(s){
@@ -15015,22 +15355,34 @@ function tcPhoneDigits(s){
   let d=t.replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1);
   return /^[2-9]\d{2}[2-9]\d{6}$/.test(d)?d:null;
 }
+// An email address and a US mailing address, as touch.js keeps them (normMail, normAddr): '' when it isn't one. An address
+// is the street, the city, the state and the ZIP code, on one line or several.
+function tcMailOk(v){ const s=String(v||'').trim().replace(/^mailto:/i,''); return s.length<=80&&/^[^\s@<>,;:"()\\]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s)?s:''; }
+const TC_POSTAL=' AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA VI WA WV WI WY GU AS MP AA AE AP ';
+function tcAddrOk(v){
+  const s=String(v||'').replace(/[\r\n|]+/g,', ').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().replace(/(\s*,)+\s*/g,', ').replace(/[, ]*(USA|U\.S\.A\.|United States( of America)?)\.?$/i,'').replace(/^[, ]+|[, ]+$/g,'');
+  const m=/^(.+), ([^,]*\p{L}[^,]*?),? +([A-Za-z]{2})\.?,? +(\d{5})(?:-?(\d{4}))?$/u.exec(s); if(!m||!TC_POSTAL.includes(` ${m[3].toUpperCase()} `)) return '';
+  const t=`${m[1]}, ${m[2]}, ${m[3].toUpperCase()} ${m[4]}${m[5]?'-'+m[5]:''}`; return t.length<=140?t:'';
+}
 function tcPhoneFmt(d){ return /^\d{10}$/.test(String(d||''))?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:''; }
 // A row's way to reach the client: on a phone, Text (the message written in) and Call; on a computer, the number. With
 // no number on file, Add phone (the birthday form, at the number).
 function tcReach(x,cid,nm,what){
-  if(!x.tel) return `<span class="tc-reach"><button class="btn ghost" type="button" data-act="phone" data-id="${esc(cid)}" aria-label="Add phone number: ${nm}">Add phone</button></span>`;
+  const mail=x.mail?`<a class="btn ${x.tel?'ghost':'tonal'} tc-mail" href="${esc(x.mail)}" aria-label="Email ${nm} the ${esc(what)} message">Email</a>`:'';
+  if(!x.tel) return `<span class="tc-reach">${mail}<button class="btn ghost" type="button" data-act="phone" data-id="${esc(cid)}" aria-label="Add phone number: ${nm}">Add phone</button></span>`;
   return `<span class="tc-reach"><a class="btn tc-txt" href="${esc(x.sms)}" aria-label="Text ${nm} the ${esc(what)} message">Text</a>`
-    +`<a class="btn tonal tc-call" href="${esc(x.tel)}" aria-label="Call ${nm}, ${esc(x.phone_fmt)}">Call</a><span class="tc-num">${esc(x.phone_fmt)}</span></span>`;
+    +`<a class="btn tonal tc-call" href="${esc(x.tel)}" aria-label="Call ${nm}, ${esc(x.phone_fmt)}">Call</a>${mail}<span class="tc-num">${esc(x.phone_fmt)}</span></span>`;
 }
 
 // ---- Call / Text from any page: the number kept here, by the client's name (DATA.touch.reach: any client on the
 // statements, a lapsed one too). Follow-ups, Annual reviews, Retention and the client page use it.
 function tcReachOf(name){ const R=tcData().reach||{}; return Object.prototype.hasOwnProperty.call(R,name)?R[name]:null; }
-function tcReachAny(name){
-  const r=tcReachOf(name); if(!r) return '';
+// Email a client whose address is kept: their own mail app opens, nothing written in
+function tcMailBtn(name){ const M=tcData().mail||{}, e=Object.prototype.hasOwnProperty.call(M,name)?M[name]:''; return e?`<a class="btn ghost tc-mail" href="mailto:${esc(encodeURIComponent(e).replace(/%40/g,'@'))}" aria-label="Email ${titleize(name)}">Email</a>`:''; }
+function tcReachAny(name,mail){   // mail: the Email button beside them too (their own page); elsewhere only without a number
+  const r=tcReachOf(name); if(!r){ const m=tcMailBtn(name); return m?`<span class="tc-reach tc-any">${m}</span>`:''; }
   const nm=titleize(name);
-  return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}, ${esc(r.phone_fmt)}">Call</a><span class="tc-num">${esc(r.phone_fmt)}</span></span>`;
+  return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}, ${esc(r.phone_fmt)}">Call</a>${mail||''}<span class="tc-num">${esc(r.phone_fmt)}</span></span>`;
 }
 // ---- Who's calling: a phone number typed or pasted into Search finds the client it belongs to ----
 // "303 555 0142", "+1 (303) 555-0142", or its last digits (four or more); '' when it isn't one
@@ -15039,7 +15391,7 @@ function telDigits(q){ const s=String(q||'').trim(); if(!/^\+?[\d\s().\-\u2010-\
 function telMatches(q){
   const d=telDigits(q); if(!d) return [];
   const how=p=>p===d?3:p.endsWith(d)?2:p.startsWith(d)?1:0;
-  return Object.entries(tcData().reach||{}).map(([client,r])=>({client,s:how(r.phone||''),fmt:r.phone_fmt})).filter(x=>x.s).sort((a,b)=>b.s-a.s||(a.client<b.client?-1:1));
+  return Object.entries(tcData().reach||{}).map(([client,r])=>{ const s=how(r.phone||''), a=r.alt?how(r.alt.phone):0; return a>s?{client,s:a,fmt:`${r.alt.phone_fmt}${r.alt.who?`, ${r.alt.who}`:''}`}:{client,s,fmt:r.phone_fmt}; }).filter(x=>x.s).sort((a,b)=>b.s-a.s||(a.client<b.client?-1:1));
 }
 // What Search shows for one: who it is, or for a whole number nobody has, a to-do to call it back
 function telItems(q,list){
@@ -15052,10 +15404,15 @@ function telItems(q,list){
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
   const c=(tcData().clients||[]).find(x=>x.client===name);
-  const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'';
-  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}${c?tcNoteHtml(c):''}${rule}</div>`;
-  if(rule) return `<div class="tc-cli-reach">${rule}</div>`;
-  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${tcNoteHtml(c)}</div>`:'';
+  const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'', mail=left&&left.rule!=='write'?'':tcMailBtn(name);
+  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name,mail)}${c?tcKnowHtml(c)+tcNoteHtml(c):''}${rule}</div>`;
+  if(rule) return `<div class="tc-cli-reach">${mail}${rule}</div>`;
+  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${mail}${tcKnowHtml(c)}${tcNoteHtml(c)}</div>`:'';
+}
+// what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
+function tcKnowHtml(c){
+  const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:'',esc(c.email||''),esc(c.addr||'')].filter(Boolean);
+  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button></p>`;
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
 function tcNoteHtml(c){
@@ -15140,7 +15497,7 @@ function tcParseList(text,D){
 }
 const TC_PV={add:'New',change:'Changes',same:'Already on file',none:'No client by that name',many:'More than one client',nodate:'No birthday or number read',dup:'Listed again below'};
 // What a pasted list saves: "2 birthdays and 1 phone number".
-function tcPvWhat(P){ return [P.bdays?chkPlural(P.bdays,'birthday','birthdays'):'',P.phones?chkPlural(P.phones,'phone number','phone numbers'):''].filter(Boolean).join(' and '); }
+function tcPvWhat(P){ const l=[P.bdays?chkPlural(P.bdays,'birthday','birthdays'):'',P.phones?chkPlural(P.phones,'phone number','phone numbers'):'',P.mails?chkPlural(P.mails,'email','emails'):'',P.addrs?chkPlural(P.addrs,'address','addresses'):''].filter(Boolean); return l.length>2?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l.join(' and '); }
 // A preview line's birthday and number columns ("Mar 14", "(303) 555-1234"), and what it was.
 function tcPvWas(r){
   const w=[]; if(r.b&&r.prev&&r.prev!==r.b) w.push(tcMD(r.prev)); if(r.p&&r.prevP&&r.prevP!==r.p) w.push(tcPhoneFmt(r.prevP));
@@ -15182,8 +15539,8 @@ async function tcSavePaste(){
   const P=_tcPaste; if(!P) return;
   const keep=P.rows.filter(r=>(r.st==='add'||r.st==='change')&&!r.off); if(!keep.length) return;
   // only what a line has is sent (a line with a number alone keeps the birthday on file); Undo puts each back
-  const one=(r,b,p)=>{ const x={id:r.cid}; if(r.b) x.b=b; if(r.p) x.p=p; return x; };
-  const list=keep.map(r=>one(r,r.b,r.p)), undo=keep.map(r=>one(r,r.prev||'',r.prevP||''));
+  const one=(r,b,p)=>{ const x={id:r.cid}; if(r.b) x.b=b; if(r.p) x.p=p; return x; }, more=(r,f)=>Object.fromEntries(['e','a'].filter(k=>r[k]).map(k=>[k,f(r[k])]));
+  const list=keep.map(r=>({...one(r,r.b,r.p),...more(r,v=>v)})), undo=keep.map(r=>({...one(r,r.prev||'',r.prevP||''),...more(r,()=>'')}));
   const j=await tcPost({action:'birthdays',list},`${tcPvWhat(P)} saved.`.replace(/^./,c=>c.toUpperCase()),()=>tcPost({action:'birthdays',list:undo},'Undone.'),m=>tcPasteSay(m,true));
   if(j) tcClosePaste();
 }
@@ -15195,10 +15552,11 @@ function ctBday(s){
   if(x) return tcMDok(+x[1],+x[2])?x[1]+'-'+x[2]:null;
   return tcParseDate(t).b;
 }
-// A person as the sources give them -> {name, tels:[10 digits, a mobile first], b:'MM-DD' or null}.
-function ctPerson(name,tels,b){
+// A person as the sources give them -> {name, tels:[10 digits, a mobile first], b:'MM-DD' or null, e?: email, a?: mailing address}.
+function ctPerson(name,tels,b,mails,addrs){
   const t=(tels||[]).map(x=>({d:tcPhoneDigits(x.t),m:!!x.m})).filter(x=>x.d).sort((a,c)=>c.m-a.m).map(x=>x.d);
-  return {name:tcTidyName(name||''),tels:[...new Set(t)],b:b?ctBday(b):null};
+  const e=(mails||[]).map(tcMailOk).find(Boolean), a=(addrs||[]).map(tcAddrOk).find(Boolean);
+  return {name:tcTidyName(name||''),tels:[...new Set(t)],b:b?ctBday(b):null,...(e?{e}:{}),...(a?{a}:{})};
 }
 function ctQp(s){ // quoted-printable, as older Android phones write it, in UTF-8
   const by=[]; const t=s.replace(/=\r?\n/g,'');
@@ -15211,15 +15569,17 @@ function ctVcf(text){
   for(const l of lines){
     const i=l.indexOf(':'); if(i<0) continue;
     const head=l.slice(0,i).toUpperCase().split(';'), k=head[0].replace(/^[^.]*\./,''); let v=l.slice(i+1);
-    if(k==='BEGIN'){ c={fn:'',n:'',tels:[],b:''}; continue; }
+    if(k==='BEGIN'){ c={fn:'',n:'',tels:[],b:'',e:[],a:[]}; continue; }
     if(!c) continue;
-    if(k==='END'){ out.push(ctPerson(c.fn||c.n,c.tels,c.b)); c=null; continue; }
+    if(k==='END'){ out.push(ctPerson(c.fn||c.n,c.tels,c.b,c.e,c.a)); c=null; continue; }
     if(head.some(h=>h.includes('QUOTED-PRINTABLE'))) v=ctQp(v);
     const un=x=>x.replace(/\\n/gi,' ').replace(/\\(.)/g,'$1').trim();
     if(k==='FN') c.fn=un(v);
     else if(k==='N'){ const p=v.split(/(?<!\\);/).map(un); c.n=[p[1],p[2],p[0]].filter(Boolean).join(' '); }
     else if(k==='TEL') c.tels.push({t:un(v).replace(/^tel:/i,''),m:/CELL|MOBILE|IPHONE/.test(head.slice(1).join(';'))});
     else if(k==='BDAY') c.b=un(v);
+    else if(k==='EMAIL') c.e.push(un(v));
+    else if(k==='ADR'){ const p=v.split(/(?<!\\);/).map(un); c.a.push([[p[2],p[1],p[0]].filter(Boolean).join(', '),p[3],`${p[4]||''} ${p[5]||''}`].join(', ')); }   // box; extra; street; city; state; ZIP
   }
   return out;
 }
@@ -15235,16 +15595,26 @@ function ctCells(text){
   if(v||r.length){ r.push(v); rows.push(r); }
   return rows;
 }
+// The mailing address in a spreadsheet's columns: one column with all of it, or the street, city, state and ZIP apart
+// (Google's "Address 1 - Street", Outlook's "Home Street", a CRM's "Address, City, State, Zip"). null when there is none.
+function ctAdrCols(H){
+  const at=re=>H.findIndex(h=>re.test(h)), pre='(?:address \\d+ - |home |mailing |primary |residential |client )?', c=n=>at(new RegExp(`^${pre}(?:${n})$`));
+  const st=c('street(?: address)?|address(?: line)?[ _]?1?|address1'), st2=c('(?:street|address)(?: line)?[ _]?2|address2|extended address|apt|unit|suite'), city=c('city|town'), state=c('state|region|state\\/province|province|st'), zip=c('zip|zip[ _]?code|postal[ _]?code|zip\\/postal code'), whole=at(/^address \d+ - formatted$|^(?:full |mailing |home )?address$/);
+  const apart=st>=0&&city>=0&&state>=0&&zip>=0; if(!apart&&whole<0) return null;
+  const z=v=>{ const d=String(v||'').trim(); return /^\d{3,4}$/.test(d)?d.padStart(5,'0'):d; };   // a spreadsheet drops the 0 of 02134
+  return r=>[apart&&r[st]?`${[r[st],st2>=0?r[st2]:''].map(x=>String(x||'').trim()).filter(Boolean).join(', ')}, ${r[city]||''}, ${r[state]||''} ${z(r[zip])}`:'',whole>=0?r[whole]||'':''];
+}
 // A spreadsheet of contacts, by its column names; null when it isn't one (then it's read as a pasted list).
 function ctCsv(text){
   const rows=ctCells(String(text)), H=(rows[0]||[]).map(h=>h.trim().toLowerCase()), at=re=>H.findIndex(h=>re.test(h));
   const full=at(/^(full |display |client |file as)?name$|^(client|contact|file as|member)$/), gi=at(/^(first|given)[ _]?name$/), mi=at(/^(middle|additional)[ _]?name$/), fa=at(/^(last|family)[ _]?name$|^surname$/);
-  const tel=H.map((h,i)=>/phone|mobile|cell|^tel/.test(h)&&!/type|label|ext|fax|pager|telex|tty/.test(h)?i:-1).filter(i=>i>=0), bd=at(/birth|^dob$|^bday$/);
-  if(rows.length<2||(full<0&&(gi<0||fa<0))||(!tel.length&&bd<0)) return null;
+  const tel=H.map((h,i)=>/phone|mobile|cell|^tel/.test(h)&&!/type|label|ext|fax|pager|telex|tty/.test(h)?i:-1).filter(i=>i>=0), bd=at(/birth|^dob$|^bday$/), ml=H.map((h,i)=>/e-?mail/.test(h)&&!/type|label|opt|consent/.test(h)?i:-1).filter(i=>i>=0);
+  const adr=ctAdrCols(H);
+  if(rows.length<2||(full<0&&(gi<0||fa<0))||(!tel.length&&bd<0&&!ml.length&&!adr)) return null;
   const kind=i=>{ const x=/^(phone \d+)/.exec(H[i]), k=x?H.findIndex(h=>h.startsWith(x[1])&&/type|label/.test(h)):-1; return r=>/mobile|cell/.test(H[i])||(k>=0&&/mobile|cell/i.test(r[k]||'')); };
   const mob=tel.map(kind);
   return rows.slice(1).map(r=>ctPerson([gi,mi,fa].map(i=>i<0?'':r[i]||'').join(' ').trim()||(full<0?'':r[full]),
-    tel.flatMap((i,k)=>String(r[i]||'').split(':::').map(t=>({t:t.trim(),m:mob[k](r)}))),bd<0?'':r[bd])).filter(p=>p.name);
+    tel.flatMap((i,k)=>String(r[i]||'').split(':::').map(t=>({t:t.trim(),m:mob[k](r)}))),bd<0?'':r[bd],ml.flatMap(i=>String(r[i]||'').split(':::')),adr?adr(r):[])).filter(p=>p.name);
 }
 function ctRead(text){ return /BEGIN:VCARD/i.test(text)?ctVcf(text):ctCsv(text); }
 // The clients found among them, one row each: what would be added (add), what is there already (same), another number
@@ -15252,7 +15622,7 @@ function ctRead(text){ return /BEGIN:VCARD/i.test(text)?ctVcf(text):ctCsv(text);
 function ctRows(people,D){
   const ix=tcIndex(D.clients), by=new Map(); let none=0, many=0;
   for(const p of people){
-    if(!p.tels.length&&!p.b) continue;
+    if(!p.tels.length&&!p.b&&!p.e&&!p.a) continue;
     const f=tcFind(ix,p.name); if(!f.length){ none++; continue; }
     if(f.length>1){ many++; continue; }
     if(!by.has(f[0].id)) by.set(f[0].id,{c:f[0],ps:[]}); by.get(f[0].id).ps.push(p);
@@ -15260,10 +15630,11 @@ function ctRows(people,D){
   const rows=[];
   for(const {c,ps} of by.values()){
     const W=ps.filter(p=>p.tels.length), tels=W.length?W[0].tels.filter(t=>W.every(p=>p.tels.includes(t))):[], bs=[...new Set(ps.map(p=>p.b).filter(Boolean))];
-    const r={line:ps[0].name,name:ps[0].name,client:c.client,cid:c.id,prev:c.b||null,prevP:c.phone||null,b:null,p:null,st:'same'};
+    const r={line:ps[0].name,name:ps[0].name,client:c.client,cid:c.id,prev:c.b||null,prevP:c.phone||null,b:null,p:null,e:'',a:'',st:'same'};
+    for(const [k,on] of [['e',c.email],['a',c.addr]]){ const v=[...new Set(ps.map(x=>x[k]).filter(Boolean))]; if(!on&&v.length===1) r[k]=v[0]; }   // two that differ: left out
     if(!c.b&&bs.length===1) r.b=bs[0];
     if(!c.phone&&tels.length) r.p=tels[0];
-    if(r.b||r.p) r.st='add';
+    if(r.b||r.p||r.e||r.a) r.st='add';
     else if(!c.phone&&W.length||!c.b&&bs.length>1) r.st='many';
     else if(c.phone&&W.length&&!W.some(p=>p.tels.includes(c.phone))){ r.st='kept'; }
     rows.push(r);
@@ -15272,7 +15643,7 @@ function ctRows(people,D){
   const n=st=>rows.filter(r=>r.st===st).length;
   return ctCount({ct:true,rows,none,add:n('add'),change:0,same:n('same'),kept:n('kept'),many:n('many')+many});
 }
-function ctCount(P){ const on=P.rows.filter(r=>r.st==='add'&&!r.off); P.bdays=on.filter(r=>r.b).length; P.phones=on.filter(r=>r.p).length; return P; }
+function ctCount(P){ const on=P.rows.filter(r=>r.st==='add'&&!r.off); P.bdays=on.filter(r=>r.b).length; P.phones=on.filter(r=>r.p).length; P.mails=on.filter(r=>r.e).length; P.addrs=on.filter(r=>r.a).length; return P; }
 function ctHtml(P){
   const bits=[P.add?`<b>${P.add}</b> ${P.add===1?'client':'clients'} to fill in. Untick anyone who only has the same name.`:'Nothing new for your clients in there.'], more=[];
   if(P.same) more.push(`${P.same} already on file`);
@@ -15281,7 +15652,7 @@ function ctHtml(P){
   if(P.none) more.push(`${P.none} ${P.none===1?'contact':'contacts'} not a client`);
   const o={add:0,kept:1,many:2,same:3};
   return {sum:bits.join('')+(more.length?` ${more.join(', ')}.`.replace(/^ ./,x=>x.toUpperCase()):''),
-    list:P.rows.slice().sort((a,b)=>o[a.st]-o[b.st]).slice(0,600).map(r=>`<li><span title="${esc(r.name)}">${esc(r.name)}</span><span class="tc-pv-cli">${titleize(r.client)}</span><b>${[r.b?tcMD(r.b):'',r.p?esc(tcPhoneFmt(r.p)):''].filter(Boolean).join(' &middot; ')||'&ndash;'}</b><span class="tc-pv-st">`
+    list:P.rows.slice().sort((a,b)=>o[a.st]-o[b.st]).slice(0,600).map(r=>`<li><span title="${esc(r.name)}">${esc(r.name)}</span><span class="tc-pv-cli">${titleize(r.client)}</span><b>${[r.b?tcMD(r.b):'',r.p?esc(tcPhoneFmt(r.p)):'',r.e?'email':'',r.a?'address':''].filter(Boolean).join(' &middot; ')||'&ndash;'}</b><span class="tc-pv-st">`
       +(r.st==='add'?`<label class="ct-on"><input type="checkbox" data-ct="${esc(r.cid)}"${r.off?'':' checked'} aria-label="Save for ${titleize(r.client)}"> Save</label>`:esc({same:'Already on file',kept:'Another number on file',many:'More than one person'}[r.st]))+`</span></li>`).join('')};
 }
 function ctShow(people){
@@ -15293,8 +15664,8 @@ function ctSaveBtn(){ const P=ctCount(_tcPaste), sv=$('#tcPvSave'), w=tcPvWhat(P
 // Straight from the contacts: Roost for Android reads them itself (__contacts), Chrome on a phone has you pick them one by one.
 function ctCan(){ return typeof window.__contacts==='function'||!!(navigator.contacts&&navigator.contacts.select&&window.isSecureContext); }
 async function ctPick(){
-  if(typeof window.__contacts==='function') return (await window.__contacts()).map(x=>ctPerson(x.name,x.tels,x.b));
-  return (await navigator.contacts.select(['name','tel'],{multiple:true})).map(x=>ctPerson((x.name||[])[0],(x.tel||[]).map(t=>({t})),''));
+  if(typeof window.__contacts==='function') return (await window.__contacts()).map(x=>ctPerson(x.name,x.tels,x.b,x.e,x.a));
+  return (await navigator.contacts.select(['name','tel','email'],{multiple:true})).map(x=>ctPerson((x.name||[])[0],(x.tel||[]).map(t=>({t})),'',x.email||[]));
 }
 async function ctFromContacts(){
   tcPasteSay('Reading your contacts…');
@@ -15323,28 +15694,37 @@ function tcFillDays(){
 }
 // Add birthday opens at this month; Add phone at the number (and no birthday, unless one is on file).
 // back: where to go once it's saved or cancelled (a call list, New clients, the client page), else you stay on Keep in touch
-function tcOpenForm(id,atPhone,back){
+function tcOpenForm(id,atPhone,back,at){
   const D=tcData(), c=tcClient(D,id); if(!c) return;
   _tcEdit=c.id; _tcBack=back||null;
   const mo=$('#tcMonth'); mo.innerHTML='<option value="">No birthday</option>'+TC_MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
   mo.value=c.b?c.b.slice(0,2):atPhone?'':String(new Date().getMonth()+1).padStart(2,'0');
   $('#tcDay').value=''; tcFillDays(); if(c.b) $('#tcDay').value=c.b.slice(3);
   const ph=$('#tcPhone'); ph.value=c.phone_fmt||'';
-  $('#tcFormTitle').textContent=`Birthday and phone: ${c.name}`;
+  $('#tcGoes').value=c.goes||''; $('#tcAlt').value=c.alt?c.alt.phone_fmt:''; $('#tcWhose').value=c.alt?c.alt.who:''; $('#tcMail').value=c.email||''; $('#tcAddr').value=c.addr||'';
+  $('#tcFormTitle').textContent=`What to know: ${c.name}`;
   $('#tcDelBtn').hidden=!c.b; tcSay('');
   const card=$('#tcFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>{ (atPhone?ph:mo).focus(); },30);
+  setTimeout(()=>{ (at?$('#tcGoes'):atPhone?ph:mo).focus(); },30);
 }
 function tcCloseForm(){ _tcEdit=null; const c=$('#tcFormCard'), back=_tcBack; _tcBack=null; if(c) c.hidden=true; tcSay(''); if(back) back(); }
 async function tcSaveBday(){
   const D=tcData(), c=tcClient(D,_tcEdit); if(!c) return tcCloseForm();
   const m=$('#tcMonth').value, b=m?`${m}-${$('#tcDay').value}`:'', typed=$('#tcPhone').value.trim(), p=typed?tcPhoneDigits(typed):'';
   if(p===null){ tcSay('A phone number is 10 digits, with the area code.',true); $('#tcPhone').focus(); return; }
+  const g=$('#tcGoes').value.replace(/\s+/g,' ').trim(), altIn=$('#tcAlt').value.trim(), q=altIn?tcPhoneDigits(altIn):'', w=q?$('#tcWhose').value.replace(/\s+/g,' ').trim():'', A=c.alt||{};
+  if(g&&!/^\p{L}[\p{L}\p{M}'’. -]*$/u.test(g)){ tcSay('The name they go by is letters only.',true); $('#tcGoes').focus(); return; }
+  if(q===null||(q&&q===p)){ tcSay(q===null?'A phone number is 10 digits, with the area code.':'The second number is the same as the first.',true); $('#tcAlt').focus(); return; }
+  const mailIn=$('#tcMail').value.trim(), e=mailIn?tcMailOk(mailIn):'', addrIn=$('#tcAddr').value.trim(), a=addrIn?tcAddrOk(addrIn):'';
+  if(mailIn&&!e){ tcSay('That isn\u2019t an email address.',true); $('#tcMail').focus(); return; }
+  if(addrIn&&!a){ tcSay('An address is the street, the city, the state and the ZIP code: 12 Main St, Denver, CO 80202.',true); $('#tcAddr').focus(); return; }
   // what changed, said back: "Alice Sample’s birthday: Mar 14 and phone: (303) 555-1234."
   const said=[]; if(b!==(c.b||'')) said.push(b?`birthday: ${tcMD(b)}`:'birthday removed'); if(p!==(c.phone||'')) said.push(p?`phone: ${tcPhoneFmt(p)}`:'phone number removed');
+  if(g!==(c.goes||'')) said.push(g?`nickname: ${g}`:'nickname removed'); if(q!==(A.phone||'')||w!==(A.who||'')) said.push(q?`second number: ${tcPhoneFmt(q)}${w?`, ${w}`:''}`:'second number removed');
+  if(e!==(c.email||'')) said.push(e?`email: ${e}`:'email removed'); if(a!==(c.addr||'')) said.push(a?'mailing address':'mailing address removed');
   if(!said.length) return tcCloseForm();
-  const j=await tcPost({action:'birthday',id:c.id,b,p},`${c.name}’s ${said.join(' and ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
+  const j=await tcPost({action:'details',id:c.id,b,p,g,q,w,e,a},`${c.name}’s ${said.length>2?said.slice(0,-1).join(', ')+' and '+said[said.length-1]:said.join(' and ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
   if(j) tcCloseForm();
 }
 async function tcClearBday(){
@@ -15565,9 +15945,26 @@ function touchCsvRows(D){
       o.done?o.done.d:'',o.done&&o.status==='done'?o.done.label:'',(o.lines||[]).join(', '),o.msg])};
   if(_tcShow==='win') return {head:['Client','Phone','State','Opens','Closes','Insurer','Plan','Note','Residual a year','Message'],
     rows:rows.map(w=>[w.client,w.phone_fmt||'',w.state,w.opens,w.closes,w.own?'Their own':'Any',w.letter?'Same letter':'Same or fewer benefits',w.note,w.residual_year,w.msg])};
-  return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message'],
+  return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message','Goes by','Second number','Whose it is','Email','Mailing address'],
     rows:rows.map(c=>[c.client,c.phone_fmt||'',c.b?tcMD(c.b):'',c.since||'',c.years!=null?c.years:'',c.last_touch||'',TC_HOW[c.last_how]||'',c.quiet_days!=null?c.quiet_days:'',c.quiet?'Yes':'',
-      c.residual_year,(c.lines||[]).join(', '),c.msg_checkin])};
+      c.residual_year,(c.lines||[]).join(', '),c.msg_checkin,c.goes||'',c.alt?c.alt.phone_fmt:'',c.alt?c.alt.who:'',c.email||'',c.addr||''])};
+}
+// Labels for the cards of the list on screen: Avery 5160 (and 8160, 18660), 30 to a sheet of letter paper. One a client;
+// those without an address are left out, and said.
+function tcLabelRows(D){
+  const ids=[...new Set(tcRows(D).filter(x=>!x.status||x.status==='open').map(x=>x.cid||x.id))], all=ids.map(id=>tcClient(D,id)).filter(Boolean), on=all.filter(c=>c.addr);
+  return {all:all.length,rows:on.map(c=>{ const i=c.addr.lastIndexOf(',',c.addr.lastIndexOf(',')-1); return {name:c.name,street:c.addr.slice(0,i),town:c.addr.slice(i+1).trim()}; })};
+}
+function tcLabels(){
+  const L=tcLabelRows(tcData()), miss=L.all-L.rows.length;
+  if(!L.rows.length){ fuToast('Nobody in this list has a mailing address yet. Add them one at a time, or from a contacts file under Birthdays & phones.',null); return; }
+  let box=$('#tcLabelSheet'); if(!box){ box=document.createElement('div'); box.id='tcLabelSheet'; document.body.appendChild(box); }
+  const sheets=[]; for(let i=0;i<L.rows.length;i+=30) sheets.push(L.rows.slice(i,i+30));
+  box.innerHTML=sheets.map(s=>`<div class="tc-sheet">${s.map(r=>`<div class="tc-label"><b>${esc(r.name)}</b><span>${esc(r.street)}</span><span>${esc(r.town)}</span></div>`).join('')}</div>`).join('');
+  const done=()=>{ document.documentElement.classList.remove('tc-labels-on'); window.removeEventListener('afterprint',done); };
+  document.documentElement.classList.add('tc-labels-on'); window.addEventListener('afterprint',done);
+  printPage();
+  fuToast(`${chkPlural(L.rows.length,'label','labels')}, 30 to a sheet (Avery 5160). Print at 100%, no scaling.${miss?` ${miss} without an address left out.`:''}`,null);
 }
 function exportTouchCsv(){
   const D=tcData(), x=touchCsvRows(D); if(!x.rows.length) return;
@@ -15579,7 +15976,7 @@ function tcClick(e){
   const sb=e.target.closest('#tcShow button[data-k]'); if(sb){ tcPick(sb.dataset.k); return; }
   // Text or Call on a row: the phone opens it, and the touch is logged here (a birthday or anniversary marked texted or
   // called; a client, a check-in), with Undo in the toast for one you didn't send
-  const ln=e.target.closest('.tc-row a.tc-txt, .tc-row a.tc-call'); if(ln){ tcAutoLog(ln.closest('.tc-row').dataset.id,ln.classList.contains('tc-txt')?'text':'call'); return; }
+  const ln=e.target.closest('.tc-row a.tc-txt, .tc-row a.tc-call, .tc-row a.tc-mail'); if(ln){ tcAutoLog(ln.closest('.tc-row').dataset.id,ln.classList.contains('tc-txt')?'text':ln.classList.contains('tc-mail')?'email':'call'); return; }
   const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
   const act=b.dataset.act, D=tcData();
   if(act==='paste') return tcOpenPaste();
@@ -15588,6 +15985,7 @@ function tcClick(e){
   if(act==='save-paste') return tcSavePaste();
   if(act==='print') return printPage();
   if(act==='csv') return exportTouchCsv();
+  if(act==='labels') return tcLabels();
   if(act==='more'){ _tcAll=true; renderTouch(); return; }
   if(act==='clearq'){ _tcQ=''; renderTouch(); return; }
   if(act==='cancel') return tcCloseForm();
@@ -15647,7 +16045,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 (function wireTcAny(){
   // Add a phone number on the client page: Keep in touch's form, at the number
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button.tc-cli-add'); if(!b) return; e.preventDefault();
-    gotoView('touch'); tcPick('all'); { const who=_cliOpen; tcOpenForm(b.dataset.id,true,()=>openClient(who,null,_cliBackView)); } });
+    gotoView('touch'); tcPick('all'); { const who=_cliOpen; tcOpenForm(b.dataset.id,true,()=>openClient(who,null,_cliBackView),b.dataset.at); } });
 })();
 (function wireTcHome(){
   // a line opens the list at it; the header link opens the page
@@ -16557,6 +16955,7 @@ const SRCH_ALSO={
   touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email add birthday rule medigap switch med supp window guaranteed issue'],
   referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you referred who live together lives with two clients one household'],
   t65:['Medicare windows, who to call, Medigap','aging in new to medicare part b 65'],
+  periods:['Who can change plans now, and what Part B costs','enrollment periods can they change plans sep special enrollment iep icep gep aep oep trial right guaranteed issue birthday rule irmaa part b premium cost moved lost coverage'],
   prospects:['Not clients yet, next steps, win rate','leads pipeline potential lead sources cost per lead closing'],
   soa:['Who has signed one, and who needs one','soa signature form compliance permission to contact cms'],
   switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
@@ -16662,11 +17061,12 @@ function srchBest(q,words){ let b=0; for(const t of words){ const s=srchWord(q,t
 function srchLabel(qw,label){ const w=srchWords(label); let s=0; for(const q of qw){ const b=srchBest(q,w); if(!b)return 0; s+=b; } return qw.length?s/qw.length:0; }
 // Searchable words for each client, built once per data load: name, then per policy its number
 // (also squashed, so "H-123 456" is found as "h123456"), carrier, product and line of business.
-let _srchIdx=null,_srchFor=null;
+let _srchIdx=null,_srchFor=null,_srchGoes=null;
 function srchIndex(list){
-  if(_srchFor===list&&_srchIdx) return _srchIdx;
-  _srchFor=list;
-  _srchIdx=(list||[]).map(c=>({c,name:srchWords(c.client),
+  const goes=(typeof DATA!=='undefined'&&DATA&&DATA.touch&&DATA.touch.goes)||null;   // "bob" finds Robert
+  if(_srchFor===list&&_srchIdx&&_srchGoes===goes) return _srchIdx;
+  _srchFor=list; _srchGoes=goes;
+  _srchIdx=(list||[]).map(c=>({c,name:srchWords(c.client).concat(goes&&goes[c.client]?srchWords(goes[c.client]):[]),
     pols:(c.detail||[]).map(p=>{ const num=srchWords(p.policy), sq=String(p.policy||'').toLowerCase().replace(/[^a-z0-9]/g,'');
       return {p,num:sq&&num.indexOf(sq)<0?num.concat(sq):num,car:srchWords(p.carrier),prod:srchWords(p.product).concat(srchWords(p.family))}; })}));
   return _srchIdx;
@@ -16832,7 +17232,7 @@ const PAGE_LINE={
   month:'What a month\u2019s statements paid, and where it came from.', yearend:'The year\u2019s income for your CPA, checked against your 1099s.', season:'How your Medicare selling seasons are going.',
   check:'What each carrier should have paid you, against what it paid.', disputes:'Pay you asked a carrier for, and how it ended.', rates:'What each carrier pays you for a new policy and for a renewal.',
   watch:'Advances a carrier could still take back, and which look at risk.', paycal:'When each carrier pays, and which one is late.', switches:'What a client\u2019s new policy did to your pay.',
-  referrals:'Who sends you business, and who to thank.', t65:'People about to come onto Medicare.',
+  referrals:'Who sends you business, and who to thank.', t65:'People about to come onto Medicare.', periods:'Which enrollment periods are open for somebody today, and until when.',
   prospects:'People who aren\u2019t clients yet, and your next step with each.', apps:'Applications you wrote, and whether each one was paid.', soa:'Signed Scopes of Appointment, and who still needs one.',
   agenda:'Everything with a day on it, on one list.', touch:'Birthdays, anniversaries and people you haven\u2019t called in a while.' };
 // The same for a page whose line changes with the day.
@@ -18309,6 +18709,7 @@ function coClientDraw(name){
   if(name!==undefined) _coClient=name;
   const b=document.getElementById('cliCosts'); if(!b) return; if(!_coClient){ b.innerHTML=''; return; }
   const cid=Todos.clientId(_coClient), all=coData().items.filter(x=>x.c===cid&&x.g!=='gas'), mi=all.reduce((s,x)=>s+(x.m||0),0), spent=all.reduce((s,x)=>s+(x.a||0),0), n=all.filter(Costs.isDrive).length;
+  b.classList.toggle('none',!all.length);
   b.innerHTML=`<div class="co-cli"><span><b>Drives and costs</b> ${all.length?[n?`${n} drive${n===1?'':'s'}, ${esc(Costs.fmtMiles(mi))}`:'',spent?fmt(spent):''].filter(Boolean).join(' &middot; '):'none logged'}</span><button type="button" class="btn ghost" data-co="new" data-cid="${cid}">+ Drive or cost</button></div>`;
 }
 document.addEventListener('click',e=>{
@@ -18873,8 +19274,9 @@ function soClientDraw(name){
   if(name!==undefined) _soClient=name;
   const b=$('#cliSoa'); if(!b) return; if(!_soClient){ b.innerHTML=''; return; }
   const m=soData().clients, c=Object.prototype.hasOwnProperty.call(m,_soClient)?m[_soClient]:null, id=Todos.clientId(_soClient);
+  b.classList.toggle('none',!c);   // none on file: one button among the others, not a box
   b.innerHTML=`<span class="so-line"><b>Scope of Appointment</b> ${c?`${c.status==='out'?'ran out':'good through'} ${fmtDate(c.through)} &middot; ${esc(c.products_label)}`:'none on file'}</span>`
-    +(c?`<button type="button" class="btn ghost" data-so="open" data-id="${esc(c.id)}">Open</button>`:'')+`<button type="button" class="btn ghost" data-so="new" data-cid="${id}">Log ${c?'a new one':'one'}</button>`;
+    +(c?`<button type="button" class="btn ghost" data-so="open" data-id="${esc(c.id)}">Open</button>`:'')+`<button type="button" class="btn ghost" data-so="new" data-cid="${id}" title="Scope of Appointment">${c?'Log a new one':'+ Scope'}</button>`;
 }
 // Call mode's card: a scope to have before the plan talk, when this call is coming up without one (once scopes are logged).
 function soCallHtml(c){
@@ -19113,7 +19515,7 @@ function papWrap(v){
 window.addEventListener('beforeprint',()=>{
   const v=document.querySelector('.view.active'); if(!v||!DATA) return;
   papTable(v.id.slice(5));
-  v.querySelectorAll('details.fold:not([open])').forEach(d=>{ d.open=true; d.dataset.papfold='1'; });   // paper has nothing to press
+  v.querySelectorAll('details:is(.fold,.cn):not([open])').forEach(d=>{ d.open=true; d.dataset.papfold='1'; });   // paper has nothing to press
   for(let i=0;i<20;i++){ const b=[...v.querySelectorAll(PAP_MORE)].find(x=>x.offsetParent&&!x.dataset.pap); if(!b) break; b.dataset.pap='1'; b.click(); }
   const last=DATA.maturity&&DATA.maturity.last_date;
   v.dataset.paper=(last?`From your statements through ${fmtDate(last)} \u00b7 `:'')+`printed ${fmtDate(isoToday())}`;

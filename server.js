@@ -410,7 +410,7 @@ function buildWorkbook(summary) {
       { header: 'Weight', key: 'weight', width: 10 },
       { header: 'Notes', key: 'notes', width: 80 },
     ], rows: (() => { const H = summary.health || {};
-      return [{ driver: 'OVERALL SCORE', score: (H.score != null ? H.score : ''), status: 'Grade ' + (H.grade || ''), weight: '', notes: 'Blended book health' }]
+      return [{ driver: 'OVERALL SCORE', score: (H.score != null ? H.score : ''), status: H.grade ? 'Grade ' + H.grade : 'After three months of statements', weight: '', notes: 'Blended book health' }]
         .concat((H.components || []).map(c => ({ driver: c.label, score: (c.score == null ? 'n/a' : c.score),
           status: c.status || '', weight: Math.round((c.weight || 0) * 100) + '%', notes: c.detail || '' }))); })() },
     { name: 'Chargebacks by Carrier', columns: [

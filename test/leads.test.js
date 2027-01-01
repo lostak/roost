@@ -61,7 +61,7 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       await p.fill('#ldText', 'See you at nine tomorrow.'); await p.waitForFunction(() => /No name or phone number/.test(document.getElementById('ldMsg').textContent)); ok(true, `${at}: nothing in it`); await p.click('[data-ld="cancel"]');
 
       // the number in the form, in Find and in Search
-      if (await p.isVisible('.pq-row .row-more')) await p.click('.pq-row .row-more'); await p.click('.pq-row [data-act="edit"]'); ok(/\(303\) 555-01\d\d/.test(await p.inputValue('#pqPhone')), `${at}: the number is in the form`); await p.click('#pqForm [data-act="cancel"]');
+      if (p.viewportSize().width <= 640) await p.click('.pq-row .row-more'); await p.click('.pq-row [data-act="edit"]'); ok(/\(303\) 555-01\d\d/.test(await p.inputValue('#pqPhone')), `${at}: the number is in the form`); await p.click('#pqForm [data-act="cancel"]');
       await p.fill('#pqFind', '555-0166'); eq(await p.$$eval('.pq-row .pq-name', l => l.map(x => x.textContent)), ['Tara Q. Placeholder'], `${at}: found by the number`); await p.fill('#pqFind', '');
       eq(await p.evaluate(() => telItems('303 555 0142', []).map(x => x.label || x.sec)), ['Phone number', 'Mary Sample'], `${at}: who's calling`);
 

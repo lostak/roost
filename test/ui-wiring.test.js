@@ -373,7 +373,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDateSrc = html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
   const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', ['const askItems=()=>[],askTries=()=>[],telItems=()=>[],telMatches=()=>[];', fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
-    html.match(/let _srchIdx=null,_srchFor=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
+    html.match(/let _srchIdx=null,_srchFor=null,_srchGoes=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
     one('recentClients'), one('rememberClient'), one('cmdkClientItem'), fnSrc('cmdkResults')].join('\n')
     + '; return { srchWords, srchDist, srchWord, clientSearch, cliState, srchDate, recentClients, rememberClient, cmdkResults };');
   const pol = (policy, carrier, product, family) => ({ policy, carrier, product, family });
@@ -448,7 +448,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/function openClient\(name,policy,from\)\{[\s\S]*?renderClientHistory\(c,null\);/.test(html), 'opening a client fills the history, all policies'); n++;
   assert.ok(/<tr data-pol="\$\{esc\(encodeURIComponent\(p\.policy\)\)\}"/.test(html), 'each policy row knows its policy'); n++;
   assert.ok(/closest\('#cliDetailTable tbody tr\[data-pol\]'\)[\s\S]*?_hist\.pol=_hist\.pol===p\?null:p; renderClientHistory\(\);[\s\S]*?scrollToSection\('cliHistCard'\)/.test(html), 'a policy row shows that policy\'s history (again: all of them)'); n++;
-  assert.ok(/closest\('#cliHistNext a\.hist-chk'\)[\s\S]*?openCheck\(/.test(html), 'a flagged policy links to its carrier in Carrier check'); n++;
+  assert.ok(/if\(t\.dataset\.cn==='check'\) openCheck\(t\.dataset\.carrier\)/.test(html), 'a flagged policy links to its carrier in Carrier check'); n++;
   assert.ok(/onclick="exportClientHistoryCsv\(\)"/.test(html) && /function exportClientHistoryCsv\(\)\{[\s\S]*?toCsv\(\['Date','Through','Policy'[\s\S]*?saveTextFile\(/.test(html), 'history downloads as CSV'); n++;
 
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
@@ -479,7 +479,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(g.t === 'No residual for 84 days' && g.s === "about 2 payments didn't come in", 'a gap: how long, how many'); n++;
   assert.strictEqual(M.histText({ k: 'stopped', p: 'A1', d: '2026-03-01' }, c).t, 'Residual stopped: nothing since Mar 1, 2026', 'stopped: since when'); n++;
   assert.strictEqual(M.histText({ k: 'rewritten', p: 'A1', d: '2026-03-01', to: 'A2' }, c).t, 'Rewritten as Humana · Humana MAPD · A2', 'rewritten: into what'); n++;
-  assert.strictEqual(M.histText({ k: 'waiting', p: 'A2', d: '2026-10-01', from: '2027-01' }, c).t, 'Medicare Advantage residual starts in January 2027', 'MA: when residual starts'); n++;
+  assert.strictEqual(M.histText({ k: 'waiting', p: 'A2', d: '2026-10-01', from: '2027-01' }, c).t, 'Residual starts in January 2027', 'MA: when residual starts'); n++;
 }
 
 // Year-end report + 1099 check: the year by quarter and carrier, each carrier's 1099 against its statements.
@@ -931,7 +931,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderPayCal\(\)\],\n  \['\w+',\(\)=>renderReferrals\(\)\],/.test(html), 'render() fills it');
   ok(/<button class="welchip" onclick="gotoView\('referrals'\)">Referrals<\/button>/.test(html), "Home's Dig deeper has it under Clients");
   ok(/\n  referrals:\['[^']+','[^']+'\]/.test(html), 'Search finds it');
-  ok(/<div id="cliDetailCross"><\/div>\n\s*<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
+  ok(/<div id="cliDetailCross"><\/div>[\s\S]{0,900}?<div id="cliDetailRef"><\/div>/.test(html) && /renderClientRef\(c\.client\);/.test(html), "a client's page shows who referred them and their household");
   ok(/openClient\(decodeURIComponent\(a\.dataset\.client\),null,'referrals'\)/.test(html) && /referrals:'referrals'/.test(html), 'a client opened from it comes back to it');
   ok(/fetch\('\/api\/referrals',\{method:'POST'/.test(html), 'changes go to /api/referrals');
   ok(/function fuUndo\(\)\{[^\n]*typeof u==='function'/.test(html), 'the toast can undo a referral change');
@@ -1022,15 +1022,14 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // Home card and the client line, rendered
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US'), fmt = v => '$' + v.toFixed(2);
-  const M = new Function('chkPlural', 'fmt0', 'fmt', 'fmtDate', [html.match(/function cwTrouble\(i\)\{[^\n]*\}/)[0], one('cwHome'), html.match(/function cwClientLine\(i\)\{[^\n]*\}/)[0],
-    html.match(/function cwRows\(W,k\)\{[^\n]*\}/)[0]].join('\n') + '; return { cwHome, cwClientLine, cwRows };')(
+  const M = new Function('chkPlural', 'fmt0', 'fmt', 'fmtDate', [html.match(/function cwTrouble\(i\)\{[^\n]*\}/)[0], one('cwHome'),
+    html.match(/function cwRows\(W,k\)\{[^\n]*\}/)[0]].join('\n') + '; return { cwHome, cwRows };')(
     (k, a, b) => k + ' ' + (k === 1 ? a : b), fmt0, fmt, d => d);
   eq(M.cwHome({ totals: { likely: { count: 0, at_risk: 0 }, check: { count: 0, at_risk: 0 } } }), null, 'nothing showing trouble: no Home card');
   eq(M.cwHome({ totals: { likely: { count: 2, at_risk: 300 }, check: { count: 1, at_risk: 50.4 } } }),
     { t: '3 advances may be charged back', d: '$350 still unearned on them: 2 stopped or replaced, 1 flagged by Carrier Check. A call now may save it.' }, 'the Home card');
   eq(M.cwHome({ totals: { likely: { count: 1, at_risk: 120 }, check: { count: 0, at_risk: 0 } } }).d,
     '$120 still unearned on it: residual stopped or the policy was replaced. A call now may save it.', 'one likely chargeback');
-  ok(M.cwClientLine({ kind: 'likely', at_risk: 42.5, safe_on: '2027-01-01' }) === '<b>May be charged back</b> &middot; <span class="neg">$42.50 could come back</span> until 2027-01-01', 'the client line');
   const W = { items: [{ kind: 'likely' }, { kind: 'early' }, { kind: 'check' }, { kind: 'paying' }] };
   eq([M.cwRows(W, 'trouble').length, M.cwRows(W, 'early').length, M.cwRows(W, 'all').length], [2, 1, 4], 'the filter: trouble, the 3-month window, all');
   for (const f of ['cbwatch.js', 'test/cbwatch.test.js']) {
@@ -1095,7 +1094,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   const rd = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const page = html, js = html;
-  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65"[^\n]*<\/a>\n\s*<a data-view="prospects"[^\n]*<\/a>\n\s*<a data-view="soa"[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Clients, after Referrals, Turning 65, Prospects and Scope of Appointment');
+  ok(/<a data-view="referrals">[^\n]*<\/a>\n\s*<a data-view="t65"[^\n]*<\/a>\n\s*<a data-view="prospects"[^\n]*<\/a>\n\s*<a data-view="periods"[^\n]*<\/a>\n\s*<a data-view="soa"[^\n]*<\/a>\n\s*<a data-view="switches"><span class="ic">[^<]*<\/span><span class="lbl">Plan Changes<\/span><\/a>/.test(page), 'Plan Changes is a view under Clients, after Referrals, Turning 65, Prospects, Enrollment Periods and Scope of Appointment');
   const v = page.slice(page.indexOf('id="view-switches"'), page.indexOf('<!-- REFERRALS & HOUSEHOLDS'));
   for (const id of ['swYear', 'swCsvBtn', 'swNote', 'swKpis', 'swListCard', 'swListTitle', 'swKind', 'swListHint', 'swTable', 'swMore', 'swFlows', 'swCarriers'])
     ok(v.includes(`id="${id}"`), `the Plan changes view has #${id}`);
@@ -1180,7 +1179,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/disputes:'Carrier disputes'/.test(js), 'Back from a client opened here says where it returns');
   ok(/const dp=dpHome\(DATA\.disputes\);\n\s*if\(dp\) cards\.push\(\{t:dp\.t, d:dp\.d, view:'disputes'/.test(js) && /WEL_MORE_NAME=\{[^}]*disputes:'Disputes'/.test(js), 'Home has a card for disputes to chase or mark paid');
   ok(/\$\{chkDisputeHtml\(i,c\)\}/.test(js) && /button\.chk-raise/.test(js) && /c\.dispute\?/.test(js), 'Carrier Check rows say Disputed, or offer Raise it (a batch miss once for the carrier)');
-  ok(/const dps=\(\(DATA\.disputes&&DATA\.disputes\.items\)\|\|\[\]\)\.filter\(i=>i\.open&&mine\(i\)\);/.test(js), "a client's page lists their open disputes");
+  ok(/DATA\.disputes\.items\)\|\|\[\]\)\.filter\(x=>x\.open&&mine\(x\)\)/.test(js), "a client's page lists their open disputes");
   const block = js.slice(js.indexOf('// ================= CARRIER DISPUTES'), js.indexOf('// ================= PAY RATES'));
   ok(!/onclick=/.test(block), 'the disputes list, panels and suggestions carry data-act (one delegated listener), no inline handlers');
   ok(/fetch\('\/api\/disputes',\{method:'POST'/.test(block) && /action:'restore',id/.test(block), 'changes POST to /api/disputes, with Undo through restore');
@@ -1228,7 +1227,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const tops = [...nav.matchAll(/<div class="navsec">([^<]+)<\/div>|<div class="navgroup" data-group="([a-z]+)">|\n    <a data-view="([a-z0-9-]+)"/g)]
     .map(m => m[1] ? '#' + m[1] : m[2] ? '[' + m[2] + ']' : m[3]);
   assert.deepStrictEqual(tops, ['welcome', 'overview', 'review', 'followups', 'agenda', '#Money', '[money]', '[production]', '[taxes]', '#Book', '[book]', '[outlook]', '[analysis]',
-    '#Clients', 'clients', 'lists', 'newclients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'soa', 'switches'], 'the menu: five daily links (Agenda after Follow-ups), then Money, Book and Clients'); n++;
+    '#Clients', 'clients', 'lists', 'newclients', 'reviews', 'touch', 'referrals', 't65', 'prospects', 'periods', 'soa', 'switches'], 'the menu: five daily links (Agenda after Follow-ups), then Money, Book and Clients'); n++;
   const group = g => { const i = nav.indexOf(`data-group="${g}"`); const b = nav.slice(i, nav.indexOf('</div>\n    </div>', i));
     return { label: (b.match(/<span class="lbl">([^<]+)<\/span><span class="arrow">/) || [])[1], views: [...b.matchAll(/<a data-view="([a-z-]+)"/g)].map(m => m[1]) }; };
   const want = {
@@ -1429,7 +1428,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
     'rvHist', 'rvPaceCard', 'rvProgress', 'rvPace', 'rvMonths', 'rvScriptCard', 'rvOpener', 'rvScriptList', 'rvListCard', 'rvFind', 'rvList', 'rvMoreBar'].every(id => v.includes(`id="${id}"`)), 'the view has its filter, summary, form, season, script and list');
   ok(/<h2 class="section">Annual reviews<\/h2>/.test(v) && /no health details/.test(v) && /coded id rather than their name/.test(v), 'a heading, and the page says what it keeps (no health details in the note)');
   ok(!/onclick|onsubmit|onchange|style=/.test(v), 'no inline handlers or styles in the view (delegated listeners, as in HiStak)');
-  ok(/\['\w+',\(\)=>renderT65\(\)\],\n  \['\w+',\(\)=>renderReviews\(\)\],/.test(html), 'the view is drawn with the rest');
+  ok(/\['\w+',\(\)=>renderT65\(\)\],\n  \['\w+',\(\)=>renderPeriods\(\)\],\n  \['\w+',\(\)=>renderReviews\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  reviews:\['[^']+','[^']+'\]/.test(html) && /view:'reviews'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/<div class="wel-sectlab" id="welRvLab" hidden>Annual reviews<\/div>\n\s*<div class="card wel-rv" id="welRv" hidden><\/div>/.test(html) && /renderRvHome\(\);   \/\/ annual reviews/.test(html), 'Home has an Annual reviews card, hidden when there is nothing to show');
   ok(/reviews:'Annual reviews'/.test(html) && /openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'reviews'\)/.test(html), 'a client opened from Annual reviews comes back to it');
@@ -1737,7 +1736,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(RA.tcReachAny('SAMPLE, ALICE'), '<span class="tc-reach tc-any"><a class="btn tc-txt" href="sms:+13035550123" aria-label="Text SAMPLE, ALICE">Text</a><a class="btn tonal tc-call" href="tel:+13035550123" aria-label="Call SAMPLE, ALICE, (303) 555-0123">Call</a><span class="tc-num">(303) 555-0123</span></span>',
     'Call / Text for a client with a number (the number itself on a computer)');
   eq([RA.tcReachAny('NONUM, NED'), RA.tcReachAny('toString'), RA.tcReachAny('')], ['', '', ''], 'no number, or a name that is no client: nothing');
-  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button></div>'
+  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button><p class="tc-note tc-know"><button class="ref-lb tc-cli-add" type="button" data-id="aaaaaaaaaaa9" data-at="goes">Birthday, nickname, email, address</button></p></div>'
     && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
   // somebody who left a Medicare plan: the page says what may be done, and never offers Text or Call on the lists
   const RL = require('../lapses.js').RULES, left = (rule, o) => ({ lapses: { rules: RL, lapses: [Object.assign({ id: 'aaaaaaaaaaa7', client: 'GONE, GUS', rule, status: rule === 'wait' ? 'wait' : 'open', still: [] }, o)] } });

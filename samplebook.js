@@ -353,6 +353,8 @@ const DEMO_TOUCH = (() => {
     add(c, i, `${String((i * 7) % 12 + 1).padStart(2, '0')}-${String((i * 11) % 28 + 1).padStart(2, '0')}`);
   });
   if (list.length) act({ action: 'birthdays', list });
+  const dave = people.find(c => c.client === 'DEMO, DAVID');   // goes by another name, and his daughter takes the calls about bills
+  if (dave) act({ action: 'details', id: dave.id, g: 'Dave', q: '3035550198', w: 'daughter Ann' });
   if (people[4]) act({ action: 'log', id: people[4].id, kind: 'birthday', via: 'card', y: Number(ago(4).slice(0, 4)), date: ago(6) });
   const ann = T.upcoming.find(o => o.kind === 'anniv' && o.in <= 0);
   if (ann) act({ action: 'log', id: ann.cid, kind: 'anniv', via: 'card', y: ann.y, date: today });

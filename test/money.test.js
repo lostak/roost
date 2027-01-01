@@ -86,9 +86,9 @@ const S = buildSummary(BOOK(), { today: '2026-01-20' });
   // 3,000 / 91.5 x 365 = 11,967.21 a year (about 1,000 a month: 3,000 / 91.5 x 30.437 = 997.93)
   const M = buildSummary(['2025-10-01', '2025-11-01', '2025-12-01'].map(d => mk(d, [item('commission', 'M1', 'SAMPLE, ANN', ...MS, 1000)])), {}).runrate;
   eq([M.window_days, M.annual, M.monthly], [92, 11967.21, 997.93], 'monthly statements: about 1,000 a month');
-  // one statement alone: no cadence to read, so it counts as 90 days of pay
+  // one statement alone: no cadence to read, so it counts as a month of pay, as most carriers pay it (the scorecard says the same)
   const O = buildSummary([mk('2025-10-01', [item('commission', 'O1', 'SAMPLE, ANN', ...MS, 900)])], {}).runrate;
-  eq([O.window_days, O.annual], [90, 3650], 'one statement: 900 over 90 days');
+  eq([O.window_days, O.annual], [30, 10800], 'one statement: 900 a month, 10,800 a year');
 }
 
 // ---- chargebacks ----
