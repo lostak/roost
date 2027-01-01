@@ -217,6 +217,17 @@ function buildScorecard(pols, asOf, opts) {
   return out;
 }
 
+// A carrier's note on its prices (premiums.js, lapses.js), on the line where most went up: no mark, since a price is no fault of the pay.
+function priceNotes(S, premiums, lapses) {
+  const left = ((lapses && lapses.lapses) || []).filter(x => x.recent && x.reason === 'price');
+  for (const c of (S && S.carriers) || []) {
+    const L = ((premiums && premiums.lines) || []).filter(l => l.seen >= MIN_POLICIES && norm(l.carrier) === norm(c.carrier)), l = L.sort((a, b) => b.up / b.seen - a.up / a.seen || b.seen - a.seen)[0]; if (!l) continue;
+    const gone = left.filter(x => norm(x.carrier) === norm(c.carrier) && x.family === l.family).length, ten = l.up * 2 >= l.seen && num(l.pct) >= 10;
+    c.notes.push({ tone: !l.up && !gone ? 'good' : ten || gone ? 'warn' : 'info', text: (l.up ? `${l.family}: the price went up for ${l.up} of ${l.seen} in the last year, by ${l.up > 1 ? 'about ' : ''}${l.pct}%.` : `${l.family}: no price went up in the last year, on ${plural(l.seen, 'policy', 'policies')}.`) + (gone ? ` ${gone}${l.up ? ' more' : ''} left after an increase.` : '') });
+  }
+  return S;
+}
+
 // Home's "Carriers to watch" card: the carriers marked Watch, weakest grade first (the one most of your residual
 // rides on first when two are level), each with its main reason; null when none is marked Watch.
 const HOME_MAX = 4;
@@ -230,4 +241,4 @@ function scorecardHome(S) {
     graded: num(S.totals && S.totals.graded) };
 }
 
-module.exports = { buildScorecard, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };
+module.exports = { buildScorecard, priceNotes, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };

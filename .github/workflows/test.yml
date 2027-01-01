@@ -80,6 +80,9 @@ jobs:
       - run: node test/sameperson.test.js   # one client under two spellings: suggested, put together, apart again, and every figure the same
       - run: node test/nopay.test.js   # lines a carrier stopped paying on
       - run: node test/contract.test.js   # every payment against the rates of your own contracts
+      - run: node test/premiums.test.js   # whose premium went up, read from the statements
+      - run: node test/keep.test.js   # who is most likely to leave, learned from the book and held against known rates
+      - run: node test/mednum.test.js   # Medicare's numbers of the year, tied together and answered
       - run: node test/rhythm.test.js   # how often a carrier pays (month, quarter, year), and policies sold before the first statement that leave
       - run: node test/firstyear.test.js   # when a Medicare plan starts to renew: a fall sale is a year later
       - run: node test/ownlists.test.js   # a book made only of companies' own statements, its figures worked out line by line

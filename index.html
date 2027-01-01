@@ -3204,7 +3204,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .ep-p p{margin:6px 0 4px;font-size:14px;line-height:1.45}.ep-p small{display:block;font-size:12.5px;line-height:1.45;color:var(--on-surface-var)}
 .ep-past{margin-top:6px}
 .ep-cost+p.hint.hint{margin:12px 0 0}
-#epCostCard h3{margin-bottom:12px}
+#mnCard h3{margin-bottom:12px}.mn{columns:3 300px;column-gap:28px}.mn section{break-inside:avoid;margin-bottom:16px}.mn h4{margin:0 0 4px;font-size:14px}.mn dl{margin:0}
+.mn dl>div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--outline-var);font-size:13.5px;line-height:1.4}.mn dt{min-width:0}.mn dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.mn small{display:block;font-size:12px;color:var(--on-surface-var)}
+#epCostCard h3{margin-bottom:12px}#epCostCard .ep-form>.dp-field:nth-child(3){grid-column:auto}
 .ep-ev input[type=checkbox]{flex:0 0 auto}
 .ep-cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .ep-cost>div{padding:12px 14px;border-radius:14px;background:var(--surface-2);min-width:0}
@@ -4008,13 +4010,14 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .duo-why{margin:0;font-size:13px;color:var(--on-surface-var)} .duo-acts{display:flex;gap:8px;margin-top:auto} .duo-acts .btn{flex:1;justify-content:center}
 #zpCard{margin-top:16px}
 @media (min-width:641px){.zp-one{grid-template-columns:1fr} .zp-one .duo-row{flex-direction:row;align-items:center;justify-content:space-between;gap:20px} .zp-one .duo-acts{flex:none;margin:0} .zp-one .btn{min-width:170px}}
+.pr-on{font-weight:500;font-size:12.5px;color:var(--on-surface-var);margin-left:6px;white-space:nowrap} .pr-row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)} .pr-note{margin-bottom:20px} .pr-note div+div{margin-top:4px} .kt-row .pr-can{color:var(--pos);font-weight:600}
 .kt-list{list-style:none;margin:12px 0 0;padding:0}
 .kt-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:6px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--outline-var)}
 .kt-who b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .kt-who .ref-lb{font-size:15px;text-align:left;padding-left:0;padding-right:0} .kt-row small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--on-surface-var);overflow-wrap:anywhere}
 .chk-tag.k-ok{background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}
 .kt-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px} .kt-h{margin:22px 0 0;font-size:15px} .kt-note{margin:12px 0 0}
 .kt-more{margin-top:12px} .kt-more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--primary);padding:10px 0} .kt-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-@media (max-width:640px){.kt-row{grid-template-columns:minmax(0,1fr) auto} .kt-row .btn,.kt-acts .btn{min-height:44px} .kt-is{grid-column:1/-1;grid-row:2} .kt-acts .btn{flex:1;justify-content:center}}
+@media (max-width:640px){.kt-row{grid-template-columns:minmax(0,1fr) auto} .pr-row{grid-template-columns:minmax(0,1fr)} .kt-row .btn,.kt-acts .btn{min-height:44px} .kt-is{grid-column:1/-1;grid-row:2} .kt-acts .btn{flex:1;justify-content:center}}
 .zp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;margin-top:12px}
 .zp-form :is(.sel,.numbox){width:100%;min-height:44px;box-sizing:border-box}
 @media (max-width:640px){.duo-acts .btn,.duo-foot .btn{min-height:44px}}
@@ -5006,6 +5009,8 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <p class="hint">When a Medicare Advantage or Part D client leaves in the plan&rsquo;s first three months, the whole commission goes back. Worth a short call: did the card come, are their doctors and drugs covered?</p>
           <table class="mcards rt-3" id="retRiskTable"></table>
         </div>
+        <div class="card chart-card" id="kpCard" hidden></div>
+        <div class="card chart-card" id="prCard" hidden></div>
         <div class="card chart-card" id="annCard">
           <div class="ann-head">
             <h3>&#8635; Coming up: policy anniversaries</h3>
@@ -6042,9 +6047,12 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <div class="ep-form">
             <label class="dp-field"><span id="epIncomeL">Income on their tax return</span><input id="epIncome" class="numbox" type="number" inputmode="numeric" min="0" step="1000" placeholder="e.g. 95000"></label>
             <label class="dp-field"><span>How they file</span><select id="epFiling" class="sel"><option value="single">Single</option><option value="joint">Married, together</option><option value="sep">Married, separately</option></select></label>
+            <label class="dp-field"><span>Months late, Part B</span><input id="epLateB" class="numbox" type="number" inputmode="numeric" min="0" max="600" placeholder="0"></label>
+            <label class="dp-field"><span>Months late, Part D</span><input id="epLateD" class="numbox" type="number" inputmode="numeric" min="0" max="600" placeholder="0"></label>
           </div>
           <div id="epCostOut" aria-live="polite"></div>
         </div>
+        <div class="card chart-card" id="mnCard"><h3 id="mnT">What clients ask about</h3><div class="mn" id="mnOut"></div></div>
         <p class="hint mon-foot">How it works: the periods and prices are Medicare&rsquo;s for 2027, and the states&rsquo; own Medigap rules as of fall 2026. A plan decides on its own facts, and some periods are given case by case (a disaster, a plan that misled them): 1-800-MEDICARE can tell. A talk about Medicare Advantage or Part D takes a <a href="#/soa" data-go="soa">Scope of Appointment</a> first.</p>
       </section>
 
@@ -6381,6 +6389,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <h3>Coming up &amp; to check</h3>
           <div class="cn-list" id="cliHistNext"></div>
         </div>
+        <div id="cliDetailUp"></div>
         <div id="cliDetailCross"></div>
         <div class="card" id="cliYwCard" hidden>
           <div class="hist-head"><h3>Your calls and notes</h3><div class="mon-acts"><button type="button" class="btn ghost" id="cliYwCopy" title="Copy them as plain lines, for the client's file">Copy</button></div></div>
@@ -8104,6 +8113,57 @@ document.addEventListener('change',e=>{ if(e.target.id==='ktF'){ const x=ktRead(
 document.addEventListener('submit',e=>{ if(e.target.id!=='ktForm') return; e.preventDefault(); const x=ktRead(), old=x.key&&ktData().rows.find(r=>r.key===x.key);
   ktSend({do:'set',was:x.key,...ktBody(x)},`${x.c} ${ktLine(x.f)}: saved.`,()=>ktSend(old?{do:'set',was:ktKey(x),...ktBody(old)}:{do:'remove',was:ktKey(x)},'Undone.')); });
 // ================= YOUR CONTRACTS end =================
+// ================= PREMIUMS THAT WENT UP =================
+// A rate increase is why most Medicare Supplement clients shop around. premiums.js reads it from the statements; this is the card on
+// Retention, the line on a client's page and the card on Home. The same block in Roost and HiStak (test/premiums.test.js).
+let _prAll=false; const PR_MAX=6;
+function prData(){ return (DATA&&DATA.premiums)||{items:[],lines:[],total:{seen:0,up:0,fresh:0}}; }
+const prPct=v=>(Math.round(v*10)/10)+'%';
+function prWhat(i){ return i.basis==='premium'?`${fmt(i.from)} to ${fmt(i.to)}`:`Your pay on it rose ${prPct(i.pct)}, as it does with the premium`; }
+// Their Med Supp window (Keep in touch knows the state rules): the days they can change it with no health questions.
+function prSwitch(i){ const w=i.family==='Med Supp'&&i.client&&((DATA.touch||{}).windows||[]).find(x=>x.client===i.client); return w?`${w.open?`Until ${fmtDate(w.closes)}`:`From ${fmtDate(w.opens)}`} they can change it with no health questions`:''; }
+function prDraw(){
+  const el=document.getElementById('prCard'); if(!el) return; const P=prData(), T=P.total, up=P.lines.filter(l=>l.up), I=_prAll?P.items:P.items.slice(0,PR_MAX); el.hidden=!T.seen; if(!T.seen) return;
+  const fresh=T.fresh, r={pu:fresh?'new':'year'}, n=lsData().people.filter(p=>Lists.fits(p,r,lsData().today)).length;
+  el.innerHTML=`<div class="ann-head"><h3>Premiums that went up</h3>${T.up?`<button type="button" class="btn ghost" data-pr="csv" title="Download this list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button>`:''}</div>
+    <p class="hint">${T.up?`${chkPlural(T.up,'policy','policies')} of ${T.seen} in the last year. A higher price is why most clients look around; the one who calls first keeps them.`:`None of ${chkPlural(T.seen,'policy','policies')} went up in the last year, by your statements.`}</p>
+    ${up.length?`<div class="ann-fams">${up.slice(0,8).map(l=>`<span class="chip">${esc(l.carrier)} ${esc(l.family)}: ${l.up} of ${l.seen}, ${prPct(l.pct)}${l.up>1?' as a rule':''}</span>`).join('')}</div>`:''}
+    ${n?`<div class="kt-add"><button type="button" class="btn" data-pr="list">Call ${fresh?'the newest':'them'} (${n})</button></div>`:''}
+    ${I.length?`<ul class="kt-list">${I.map(i=>`<li class="kt-row pr-row"><div class="kt-who"><b>${i.client?annCli(i.client):esc(i.policy)}</b><small>${esc(i.carrier)} ${esc(prodWords(i.product,i.carrier)||i.family)}</small></div><div class="kt-is"><b>Up ${prPct(i.pct)} <span class="pr-on">${fmtDate(i.on)}</span></b><small>${prWhat(i)}${i.all?`. Up ${prPct(i.all.pct)} since ${fmtDate(i.all.since)}`:''}</small>${prSwitch(i)?`<small class="pr-can">${prSwitch(i)}</small>`:''}</div></li>`).join('')}</ul>${I.length<P.items.length?`<div class="duo-foot"><button type="button" class="btn ghost" data-pr="all">Show all ${P.items.length}</button></div>`:''}`:''}`;
+}
+// Home: only what is new, while a call still comes before the shopping around.
+function prHome(P){ const n=P&&P.total&&P.total.fresh; if(!n) return null; const l=P.items.slice(0,n), c=[...new Set(l.map(i=>i.carrier))];
+  return {t:`${n===1?'A premium':`${n} premiums`} just went up`,d:`${c.length===1?c[0]:`${c.length} carriers`}, ${n===1?prPct(l[0].pct):`up to ${prPct(Math.max(...l.map(i=>i.pct)))}`}. Call before they shop around.`}; }
+// On a client's page: the plans of theirs that went up within a year.
+function prClient(name){ const l=prData().items.filter(i=>i.client===name); if(!l.length) return '';
+  return `<div class="banner pr-note">${l.map(i=>`<div><b>${esc(i.carrier)} ${esc(prodWords(i.product,i.carrier)||i.family)}</b> went up ${prPct(i.pct)} by your statement of ${fmtDate(i.on)}${i.basis==='premium'?` (${prWhat(i)})`:''}.${prSwitch(i)?` ${prSwitch(i)}.`:''}</div>`).join('')}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pr]'); if(!b) return; const a=b.dataset.pr, P=prData();
+  if(a==='all'){ _prAll=true; prDraw(); }
+  else if(a==='list'){ const r={pu:P.total.fresh?'new':'year'}, s=(lsData().starters||[]).find(x=>JSON.stringify(x.r)===JSON.stringify(r)); lsNew(s?{n:s.n,r:s.r,m:s.m}:{n:'Premium went up',r}); }
+  else if(a==='csv') saveTextFile(`${APP_TAG}-premiums-up-${P.as_of||isoToday()}.csv`,toCsv(['Client','Carrier','Product','Line of business','Policy','Statement','Up %','Premium before','Premium now','Your pay a year, more'],P.items.map(i=>[i.client||'',i.carrier,i.product||'',i.family,i.policy,i.on,i.pct,i.from||'',i.to||'',i.more||''])),'text/csv'); });
+// ================= PREMIUMS THAT WENT UP end =================
+// ================= MOST LIKELY TO LEAVE =================
+// keep.js learns from this book how often policies end and for whom; this is the card on Retention: who to call first, and whether
+// the same sum a year ago was right. The same block in Roost and HiStak (test/keep.test.js).
+let _kpAll=false; const KP_MAX=6;
+function kpData(){ return (DATA&&DATA.keep)||{ready:false,first:[]}; }
+const kpOdds=c=>c>=.6?'More likely than not':`About 1 in ${Math.max(2,Math.round(1/c))}`, kpPct=(a,n)=>Math.round(a/n*100)+'%';
+function kpWhy(p){ const say={price:w=>`price went up ${fmtDate(w.d)}`,new:()=>'in the first year, when most leave',one:()=>'only one policy with you',carrier:w=>`${w.v} clients leave more often`,line:w=>`${w.v} ends more often`}, l=(p.why||[]).slice(0,2).map(w=>say[w.k](w)); if(!l.length) l.push(p.n>1?`${p.n} policies, the most to lose`:'the most to lose'); const s=l.join(', '); return s[0].toUpperCase()+s.slice(1); }
+function kpCheck(K){ const c=K.check; if(!c) return ''; const a=c.first.left/c.first.n, b=c.rest.left/c.rest.n;
+  return `Put to the test on your own book: a year ago it would have put ${c.first.n} clients first, and ${kpPct(c.first.left,c.first.n)} of them lost a policy since, against ${kpPct(c.rest.left,c.rest.n)} of the rest.${a<=b*1.2?' So far that is little better than chance; go by what you know of them.':''}`; }
+function kpDraw(){
+  const el=document.getElementById('kpCard'); if(!el) return; const K=kpData(); el.hidden=!K.ready||!K.first.length; if(el.hidden) return; const I=_kpAll?K.first:K.first.slice(0,KP_MAX), d=isoToday().slice(5), P=lsData().people, no=new Set(P.filter(p=>p.g.includes(Lists.NO_CALL)).map(p=>p.client)), n=P.filter(p=>Lists.fits(p,{lv:'all'},lsData().today)).length;
+  el.innerHTML=`<div class="ann-head"><h3>Most likely to leave</h3><button type="button" class="btn ghost" data-kp="csv" title="Download this list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+    <p class="hint">Who to call first so they stay: the chance that a policy of theirs ends within a year, learned from the ${chkPlural(K.ends,'policy','policies')} of yours that ended in three years. ${kpCheck(K)}</p>
+    ${d<'04-01'&&K.first.some(p=>p.family==='Medicare Advantage')?'<p class="hint">Until March 31, ask how a Medicare Advantage plan is working for them; talk of switching is theirs to start.</p>':''}
+    ${n?`<div class="kt-add"><button type="button" class="btn" data-kp="list">Call them (${n})</button></div>`:''}
+    <ul class="kt-list">${I.map(p=>`<li class="kt-row pr-row"><div class="kt-who"><b>${annCli(p.client)}</b><small>${esc(p.carrier)} ${esc(prodWords(p.product,p.carrier)||p.family)}</small></div><div class="kt-is"><b>${kpOdds(p.chance)} <span class="pr-on">${fmt0(p.year)} a year</span></b><small>${esc(kpWhy(p))}${no.has(p.client)?'. Do not call':''}</small></div></li>`).join('')}</ul>${I.length<K.first.length?`<div class="duo-foot"><button type="button" class="btn ghost" data-kp="all">Show all ${K.first.length}</button></div>`:''}`;
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-kp]'); if(!b) return; const a=b.dataset.kp, K=kpData();
+  if(a==='all'){ _kpAll=true; kpDraw(); }
+  else if(a==='list'){ const s=(lsData().starters||[]).find(x=>x.r&&x.r.lv); lsNew(s?{n:s.n,r:s.r,m:s.m}:{n:'Most likely to leave',r:{lv:'all'}}); }
+  else if(a==='csv') saveTextFile(`${APP_TAG}-likely-to-leave-${K.as_of||isoToday()}.csv`,toCsv(['Client','Chance a policy ends within a year, %','Pays you a year','To lose on average','Policies','Carrier','Line of business','Why'],K.first.map(p=>[p.client,Math.round(p.chance*100),p.year,p.lose,p.n,p.carrier,p.family,kpWhy(p)])),'text/csv'); });
+// ================= MOST LIKELY TO LEAVE end =================
 // ================= BRING BACK =================
 // Keep a copy of everything, and bring one back: on a new computer, or after something went wrong. The copy is the export
 // ZIP, from either app. It is opened here in the page: its statements go in the way any upload does (one that is here
@@ -9425,6 +9485,8 @@ function renderWelcome(){
     if(tu) cards.push({t:tu.t, d:tu.d, view:'rates', sec:'tuCard', ic:'&#57617;'});
     const cm=cmsHome(DATA.rates&&DATA.rates.cms);
     if(cm) cards.push({t:cm.t, d:cm.d, view:'rates', ic:'&#57617;'});
+    const pr=prHome(DATA.premiums);
+    if(pr) cards.push({t:pr.t, d:pr.d, view:'retention', sec:'prCard', ic:'&#8635;'});
     cards.push(...gpHome(3));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
@@ -9802,6 +9864,7 @@ function openClient(name,policy,from){viewReady('clients');
   ];
   $('#cliDetailKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
+  $('#cliDetailUp').innerHTML=prClient(c.client);
   $('#cliDetailCross').innerHTML=c.cross_sell
     ? `<div class="banner" style="margin-bottom:20px">&#128161;&#65038; Cross-sell opening: this client has ${c.families.join(', ')} but no <b>${c.cross_sell}</b>. An easy review conversation.</div>`
     : '';
@@ -10272,8 +10335,9 @@ document.addEventListener('click',e=>{
 //   Part B: 42 CFR 407.20 and 407.27. Medigap: 42 USC 1395ss(s): six months from Part B at 65, 63 days after a loss
 //   The states' own Medigap rules (EP_ST): the NAIC's chart of May 2026 and KFF's of October 2026, and each state's own
 //     page for DE, IN, KY, MD, OK, UT and VA. CHECK EVERY FALL: states add and change these.
-//   What Part B and D cost by income (EP_COST): the Federal Register notice and SSA's POMS HI 01101.020. ADD A YEAR EVERY NOVEMBER.
-const EP_COST={2027:{b:209.40,ded:292,single:[112000,141000,177000,212000,500000],joint:[224000,282000,354000,424000,750000],sep:[112000,388000],addB:[0,83.70,209.40,335,460.60,502.40],addD:[0,15.40,39.70,64,88.30,96.40]}};
+//   What Part B and D cost by income (EP_COST): the Federal Register notice and SSA's POMS HI 01101.020; pd: the national base
+//   premium of Part D (CMS, every July). Signing up late: medicare.gov, avoid-penalties; POMS HI 01001.010. ADD A YEAR EVERY NOVEMBER.
+const EP_COST={2027:{b:209.40,ded:292,pd:41.33,single:[112000,141000,177000,212000,500000],joint:[224000,282000,354000,424000,750000],sep:[112000,388000],addB:[0,83.70,209.40,335,460.60,502.40],addD:[0,15.40,39.70,64,88.30,96.40]}};
 // from the birthday (b), the 1st of its month (m), or so many days or months around it; ins: the same company or its affiliate
 const EP_ST={CA:{a:'b',n:60},DE:{pre:30,post:30},ID:{a:'b',n:63},IL:{a:'b',n:45,ins:1,ages:[65,75]},IN:{mon:1,same:1},KY:{a:'b',n:60,same:1},LA:{a:'b',n:63,ins:1},MD:{a:'b',n:31},NV:{a:'m',n:60},NM:{a:'m',n:60,since:'2027-01-01'},
   OK:{a:'b',n:60},OR:{pre:30,post:30},UT:{a:'b',n:60,ins:1},VA:{a:'b',n:60,same:1},WV:{a:'m',n:60,ins:1,two:1},WY:{a:'b',n:63},
@@ -10346,6 +10410,11 @@ function epCost(filing,income,year){
   L.forEach((v,i)=>{ if(last(i)?income>=v:income>v) s=i+1; }); const at=i=>filing==='sep'&&i?i+3:i, mon=i=>C.addB[at(i)]+C.addD[at(i)];
   return {year:Y,step:s,b:C.b+C.addB[at(s)],base:C.b,addB:C.addB[at(s)],addD:C.addD[at(s)],ded:C.ded,line:s?L[s-1]:null,next:s<L.length?L[s]:null,save:s?(mon(s)-mon(s-1))*12:0,more:s<L.length?(mon(s+1)-mon(s))*12:0};
 }
+// What signing up late adds a month: 10% of Part B's standard price for each full 12 months (never more for a higher income), 1% of the
+// national base premium for each month without drug cover; each to the nearest dime. The months after the first seven, to the month they signed up.
+const epDime=n=>Math.round(+(n*10).toFixed(4))/10, epMonths=v=>Math.min(600,Math.max(0,Math.floor(+v||0)));
+function epLate(bm,dm,year){ const Y=EP_COST[year]?year:Math.max(...Object.keys(EP_COST).map(Number)), C=EP_COST[Y], p=Math.floor(epMonths(bm)/12)*10, d=epMonths(dm); return {year:Y,bp:p,b:+(epDime(C.b*(1+p/100))-C.b).toFixed(2),dp:d,d:epDime(C.pd*d/100)}; }
+function epLateMonths(born,partb){ if(!epDate(born)||!epDate(partb)) return 0; const e=epM(epBday(born,+born.slice(0,4)+65))-(born.slice(8)==='01'?1:0); return Math.max(0,epM(partb)-1-(e+3)); }
 const EP_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], epSay=d=>`${EP_MON[+d.slice(5,7)-1]} ${+d.slice(8)}, ${d.slice(0,4)}`, epMonth=m=>`${EP_MON[m%12]} ${Math.floor(m/12)}`;
 const epToday=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 // The answer in a line, for one side (plans, or Medigap).
@@ -10373,19 +10442,25 @@ function epDraw(){
   document.getElementById('epWho').textContent=EP.who?`For ${EP.who}`:''; document.getElementById('epWhoBar').hidden=!EP.who;
 }
 function epCostDraw(){
-  const box=document.getElementById('epCostOut'); if(!box) return; const y=new Date().getFullYear(), v=document.getElementById('epIncome').value.trim(), inc=Math.max(0,+v||0), f=document.getElementById('epFiling').value, c=epCost(f,inc,y), two=f==='joint';
+  const box=document.getElementById('epCostOut'); if(!box) return; const y=new Date().getFullYear(), v=document.getElementById('epIncome').value.trim(), inc=Math.max(0,+v||0), f=document.getElementById('epFiling').value, c=epCost(f,inc,y), two=f==='joint', bm=document.getElementById('epLateB'), dm=document.getElementById('epLateD'), cnt=EP.ev&&'employer' in EP.ev?0:epLateMonths(document.getElementById('epBorn').value,document.getElementById('epPartB').value), t=epLate(bm.value,dm.value,y), ask=bm.value.trim()===''&&cnt>11?`By their birthday and the day Part B started they were ${cnt} months late, less any month a job covered them. Put in what is left to see what it adds.`:'';
   document.getElementById('epCostT').textContent=`What Medicare costs them in ${c.year}`; document.getElementById('epIncomeL').textContent=`${c.year-2} income (tax return)`;
   const say=!v?`Most people pay the standard ${fmt(c.base)} for Part B. Put in an income to see if theirs is more.`:c.step?`Above ${fmt0(c.line)} they pay more.${c.save?` Under it, ${two?'each would':'they’d'} pay ${fmt(c.save)} less a year.`:''} If a retirement, marriage, divorce or death has cut their income since, form SSA-44 asks Social Security to use a newer year.`:`The standard price. The next step is above ${fmt0(c.next)}, ${fmt(c.more)} a year more${two?' each':''}.`;
-  box.innerHTML=`<div class="ep-cost"><div><small>Part B a month${two?', each':''}</small><b>${fmt(c.b)}</b><span>${c.addB?`${fmt(c.addB)} of it for their income`:'the standard price'}</span></div><div><small>Added to Part D a month</small><b>${c.addD?fmt(c.addD):'Nothing'}</b><span>${c.addD?'on top of the plan’s own premium':'just the plan’s own premium'}</span></div><div><small>A year${two?', each':''}</small><b>${fmt((c.b+c.addD)*12)}</b><span>before any plan’s premium; Part B’s deductible is ${fmt0(c.ded)}</span></div></div><p class="hint">${say}</p>`;
+  box.innerHTML=`<div class="ep-cost"><div><small>Part B a month${two?', each':''}</small><b>${fmt(c.b+t.b)}</b><span>${[c.addB?`${fmt(c.addB)} of it for their income`:'',t.b?`${fmt(t.b)} ${c.addB?'':'of it '}for signing up late`:''].filter(Boolean).join(', ')||'the standard price'}</span></div><div><small>Added to Part D a month</small><b>${c.addD+t.d?fmt(c.addD+t.d):'Nothing'}</b><span>${t.d?`${c.addD?`${fmt(t.d)} of it `:''}for the months without drug cover`:c.addD?'on top of the plan’s own premium':'just the plan’s own premium'}</span></div><div><small>A year${two?', each':''}</small><b>${fmt((c.b+t.b+c.addD+t.d)*12)}</b><span>before any plan’s premium; Part B’s deductible is ${fmt0(c.ded)}</span></div></div><p class="hint">${say}</p>${ask?`<p class="hint" id="epLateAsk">${ask}</p>`:''}${t.b||t.d?`<p class="hint" id="epLateSay">${[t.b?`Part B is ${t.bp}% more for good: 10% for each full year they could have had it`:'',t.d?`${t.b?'Part D':'Part D is'} ${t.dp}% of ${fmt(EP_COST[t.year].pd)} more, for as long as they have drug cover`:''].filter(Boolean).join('. ')}. Both follow the price each year. Months covered by a job (their own or a spouse’s) don’t count, and there is nothing to pay with Extra Help (Part D) or a Medicare Savings Program (Part B).</p>`:''}`;
+}
+// Medicare's own numbers for the year (mednum.js), as a list to answer from while the client is on the phone.
+function mnDraw(){
+  const el=document.getElementById('mnOut'), M=DATA&&DATA.mednum; if(!el||!M) return; const usd=v=>v%1?fmt(v):fmt0(v); document.getElementById('mnT').textContent=`What clients ask about, ${M.year}`;
+  el.innerHTML=Object.entries(M.groups).map(([g,t])=>`<section><h4>${esc(t)}</h4><dl>${M.rows.filter(r=>r.g===g).map(r=>`<div><dt>${esc(r.l)}</dt><dd><b>${usd(r.v)}</b>${r.per?` ${esc(r.per)}`:''}${r.was?`<small>${usd(r.was)} in ${M.year-1}</small>`:''}</dd></div>`).join('')}</dl></section>`).join('');
 }
 function renderPeriods(){
+  mnDraw();
   const sel=document.getElementById('epState'); if(!sel) return;
   if(!sel.options.length){ const st=(DATA&&DATA.ready&&DATA.ready.states)||{}, mine=(DATA&&DATA.ready&&DATA.ready.dated||[]).map(x=>x.state).find(s=>st[s]); let keep=''; try{ keep=localStorage.getItem('epState')||''; }catch(e){}
     sel.innerHTML='<option value="">Pick a state</option>'+Object.entries(st).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join(''); sel.value=st[keep]?keep:mine||'';
     document.getElementById('epEvents').innerHTML=Object.entries(EP_EV).map(([k,v])=>`<div class="ep-ev"><label class="t6-check"><input type="checkbox" data-ev="${k}"> ${v[0]}</label>${v[1]?`<label class="dp-field ep-when" hidden><span>${v[1]}</span><input type="date" class="numbox" data-when="${k}"></label>`:''}</div>`).join('');
     const v=document.getElementById('view-periods');
-    v.addEventListener('input',e=>{ const t=e.target; if(t.id==='epIncome'||t.id==='epFiling'){ epCostDraw(); return; } if(t.dataset.ev){ const w=t.closest('.ep-ev').querySelector('.ep-when'); if(w) w.hidden=!t.checked; }
-      if(t.id==='epState') delete t.dataset.own; if(t.id==='epState') try{ localStorage.setItem('epState',t.value); }catch(x){} epRead(); epDraw(); });
+    v.addEventListener('input',e=>{ const t=e.target; if(['epIncome','epFiling','epLateB','epLateD'].includes(t.id)){ epCostDraw(); return; } if(t.dataset.ev){ const w=t.closest('.ep-ev').querySelector('.ep-when'); if(w) w.hidden=!t.checked; }
+      if(t.id==='epState') delete t.dataset.own; if(t.id==='epState') try{ localStorage.setItem('epState',t.value); }catch(x){} epRead(); epDraw(); epCostDraw(); });
     v.addEventListener('click',e=>{ const h=e.target.closest('#epHave button'); if(h){ EP.have=h.dataset.k; epHave(); epDraw(); return; } if(e.target.closest('#epClear')) epFor(null); }); }
   epHave(); epDraw(); epCostDraw();
 }
@@ -10396,7 +10471,7 @@ function epFor(c){
   // in force: still paying, or written in the last year and neither charged back nor due a residual yet; the newest one counts
   const year=epAdd(epToday(),-365), now=c?(c.detail||[]).filter(p=>/^Med(icare Advantage| Supp)$/.test(p.family)&&(p.status==='Yes'||p.status!=='No'&&!(p.chargebacks<0)&&p.first_written>=year)).sort((x,y)=>String(y.first_written).localeCompare(String(x.first_written)))[0]:null;
   EP={have:!c||now&&now.family==='Medicare Advantage'?'ma':now?'ms':'orig',ev:{},who:c?titleize(c.client).split(',').reverse().map(s=>s.trim()).join(' '):''};
-  renderPeriods(); for(const id of ['epBorn','epPartB','epIncome']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } });
+  renderPeriods(); for(const id of ['epBorn','epPartB','epIncome','epLateB','epLateD']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } });
   // the state they live in, when their mailing address is kept; it isn't remembered for the next person
   const st=document.getElementById('epState'), k=c&&typeof tcData==='function'?(tcData().clients||[]).find(x=>x.client===c.client):null;
   if(k&&k.lives){ if(st.dataset.own==null) st.dataset.own=st.value; st.value=[...st.options].some(o=>o.value===k.lives)?k.lives:''; }
@@ -15559,7 +15634,7 @@ function renderRetention(){
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   renderAnniversaries();
   renderLapses();
-  renderRetTables();
+  renderRetTables(); prDraw(); kpDraw();
 }
 
 // ================= RETENTION TABLES =================
@@ -17868,7 +17943,7 @@ const SRCH_ALSO={
   expenses:['Miles, meals and other costs you can deduct','costs mileage miles drives receipts photo budget deductions write offs gas meals spending cost per lead'],
   cashflow:['What comes in and goes out, month by month','bills savings money in out month ahead budget'],
   value:['What it would sell for, your handover file','sell my book worth sale price buyer valuation hand over succession die death disabled disability emergency family successor'],
-  retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept'],
+  retention:['Who stays, who left, anniversaries','lapses lapsed lost clients cancelled canceled left disenrolled persistency anniversaries kept premium went up rate increase price shop around most likely to leave at risk'],
   scorecard:['Which carriers keep clients and pay right','best carrier rating grade compare carriers'],
   policies:['Every policy, and what it has paid','find a policy look up policy number plans coverage'],
   audit:['Do the statements add up?','reconcile reconciliation ytd duplicate missing weeks wrong total mistakes'],
@@ -17890,7 +17965,7 @@ const SRCH_ALSO={
   touch:['Birthdays, years with you, check-ins','birthday cards anniversary thank you texts text messages email add birthday rule medigap switch med supp window guaranteed issue'],
   referrals:['Who to thank, who to ask, households','households family spouse recommendations thank you referred who live together lives with two clients one household'],
   t65:['Medicare windows, who to call, Medigap','aging in new to medicare part b 65'],
-  periods:['Who can change plans now, and what Part B costs','enrollment periods can they change plans sep special enrollment iep icep gep aep oep trial right guaranteed issue birthday rule irmaa part b premium cost moved lost coverage'],
+  periods:['Who can change plans now, and what Part B costs','enrollment periods can they change plans sep special enrollment iep icep gep aep oep trial right guaranteed issue birthday rule irmaa part b premium cost late enrollment penalty deductible hospital out of pocket drug cap moop high deductible moved lost coverage'],
   prospects:['Not clients yet, next steps, win rate','leads pipeline potential lead sources cost per lead closing'],
   soa:['Who has signed one, and who needs one','soa signature form compliance permission to contact cms'],
   switches:['Who switched, and what it did to your pay','moved plans changed carrier replaced rapid disenrollment'],
@@ -20005,13 +20080,15 @@ function lsGroup(id,title,html,sub){ return `<div class="ls-g"><span id="lsG${id
 // The plans to choose from: of the carriers and lines chosen, the 16 with the most clients, and whichever are chosen already.
 function lsPlanPick(D,r){ const l=(D.plans||[]).filter(x=>(!r.car||!r.car.length||r.car.some(c=>x.k.startsWith(c+': ')))&&(!r.has||!r.has.length||r.has.includes(x.l))).slice(0,16).map(x=>x.k); return l.concat((r.pl||[]).filter(k=>!l.includes(k))); }
 function lsRulesHtml(){
-  const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS};
+  const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS,pu:Lists.PRICED,lv:Lists.LEAVING};
   const D=lsData(), r=LSE.r, has=(f,v)=>(r[f]||[]).includes(v), lines=f=>Lists.LINE_KEYS.map(k=>lsChip(f,k,Lists.LINES[k][0],has(f,k))).join('');
   const one=f=>(LS_ORDER[f]||Object.keys(CH[f])).map(k=>lsChip(f,k,CH[f][k],f==='st'?(r.st||'on')===k:r[f]===k)).join(''), off=r.st==='off';
   const month=(f,t)=>`<label class="nc-f"><span>${t}</span><select id="ls_${f}" data-lsm="${f}"><option value="">Any month</option>${Lists.MONTHS.map((m,i)=>`<option value="${i+1}"${r[f]===i+1?' selected':''}>${m}</option>`).join('')}</select></label>`;
   const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.pl?1:0)+(r.tw?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
   return lsGroup('st','Clients',one('st'))+lsGroup('has',off?'They had':'They have',lines('has'),'any of these')+lsGroup('not',off?'They never had':'They don&rsquo;t have',lines('not'))
     +lsGroup('q','Not in touch for',Lists.QUIET.map(q=>lsChip('q',q,q===12?'A year':q===24?'2 years':`${q} months`,r.q===q)).join(''))
+    +(D.people.some(p=>p.lv)||r.lv?lsGroup('lv','Most likely to leave',one('lv')):'')
+    +(D.people.some(p=>p.pu)||r.pu?lsGroup('pu','Premium went up',one('pu')):'')
     +`<details class="ls-more"${LSE.more||more?' open':''}><summary>More ways to choose${more?` <i>${more}</i>`:''}</summary>`
     +(D.carriers.length?lsGroup('car','Carrier',D.carriers.map(c=>lsChip('car',c,c,has('car',c))).join(''),'any of these'):'')
     +((D.plans||[]).length||r.pl?lsGroup('pl','On the plan',lsPlanPick(D,r).map(k=>lsChip('pl',k,Lists.planName(k),has('pl',k))).join(''),'any of these'):'')

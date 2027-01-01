@@ -12,7 +12,7 @@
 // likely reason read from the statements: inside the 90-day window, in the first year, at AEP or in OEP (the old plan
 // stops paying at the year's end), everything they had stopping at once (often a death, a move into care or onto
 // Medicaid), a premium that stopped (non-pay), a mid-year Medicare change (a move, Medicaid / Extra Help, an employer
-// plan), an annuity surrendered. What it cost: the residual a year each was paying and what was clawed back, by the
+// plan), a price that went up shortly before (premiums.js), an annuity surrendered. What it cost: the residual a year each was paying and what was clawed back, by the
 // year it was lost.
 //
 // The agent works the list: a save call booked for a day, no answer, saved, or gone with the real reason. A save call
@@ -45,6 +45,7 @@ const REASONS = {
   aep: { tag: 'AEP switch', label: 'Changed plan at AEP', hint: 'The old plan stopped paying at the end of the year: they changed plan at AEP, not through you. Ask who helped them, and if the new plan fits.' },
   oep: { tag: 'OEP switch', label: 'Changed plan in OEP', hint: 'Stopped early in the year: a switch in OEP (Jan 1 to Mar 31). Ask what the new plan does better.' },
   together: { tag: 'All at once', label: 'Everything stopped at once', hint: 'Every policy they had with you stopped within two months: often a death, a move into care or onto Medicaid. Call the family gently before anything else.' },
+  price: { tag: 'Price went up', label: 'Left after a price increase', hint: 'The price went up in their last months. Ask what they pay now: another company may cost less for the same coverage.' },
   nonpay: { tag: 'Non-pay', label: 'Stopped paying the premium', hint: 'A premium plan that stopped mid-year: non-pay or a cancellation. A call inside the grace period can save it.' },
   midyear: { tag: 'Mid-year', label: 'Left mid-year', hint: 'A Medicare plan that stopped mid-year: a move, Medicaid or Extra Help, an employer or VA plan, or a Special Enrollment Period. Ask what changed.' },
   annuity: { tag: 'Surrendered', label: 'Annuity surrendered or moved', hint: 'The trail stopped: surrendered, annuitized or moved to another company. Ask where the money went.' },
@@ -221,7 +222,7 @@ const isLoss = p => !p.moved && (p.loss_type === 'chargeback' || p.loss_type ===
 const lostOn = p => p.loss_type === 'chargeback' ? ([p.lastChargeback, p.firstAdvance].find(validDate) || null) : (validDate(p.lastResidual) ? p.lastResidual : null);
 const paidUntil = p => validDate(p.lastResidual) ? p.lastResidual : writtenOn(p);
 
-function likelyReason(p, together) {
+function likelyReason(p, together, risen) {
   if (p.loss_type === 'chargeback' && p.before && !together) return 'older';
   if (p.loss_type === 'chargeback' && !p.before) {
     const w = writtenOn(p), when = lostOn(p), d = w && when ? days(w, when) : 0;
@@ -229,6 +230,7 @@ function likelyReason(p, together) {
     if (d <= FIRST_YEAR_DAYS) return 'first_year';
   }
   if (together) return 'together';
+  if (risen) return 'price';
   // when it last paid (a chargeback past the first year: when it was charged back, if it never paid residual)
   const month = Number(String(validDate(p.lastResidual) ? p.lastResidual : lostOn(p) || '').slice(5, 7));
   if (p.family === 'Annuity') return 'annuity';
@@ -244,7 +246,7 @@ function likelyReason(p, together) {
 
 /**
  * state: the saved log. pols: the book's policies (aggregate's lifecycle rows, after Plan changes' applyMoves).
- * opts: { today, asOf (the newest statement), fu (the Follow-ups marks, to show a save call done or snoozed there) }.
+ * opts: { today, asOf (the newest statement), risen (policy -> { d, p }: its price went up by p% shortly before it stopped; premiums.js), fu (the Follow-ups marks, to show a save call done or snoozed there) }.
  */
 function buildLapses(state, pols, opts) {
   opts = opts || {};
@@ -319,7 +321,7 @@ function buildLapses(state, pols, opts) {
     const when = lostOn(p); if (!when) continue;
     const seen = p.loss_type === 'lapse' && validDate(p.missedOn) ? p.missedOn : when;   // a carrier that pays by the quarter or the year: the day the next payment was due
     const id = policyId(p.client, p.policy), log = st.p[id] || [];
-    const reason = likelyReason(p, together.has(normName(p.client)));
+    const up = opts.risen && Object.prototype.hasOwnProperty.call(opts.risen, p.policy) ? opts.risen[p.policy] : null, reason = likelyReason(p, together.has(normName(p.client)), up);
     const resid = annualResidual(p), clawed = round2(Math.abs(Math.min(0, p.chargebacks || 0)));
     const cur = log.length ? log[log.length - 1] : null;            // the newest entry decides (a call after "gone" reopens it)
     const rule = leftRule(p.family, seen, today);
@@ -351,7 +353,7 @@ function buildLapses(state, pols, opts) {
     else next = reason === 'together' ? 'Call the family first.' : p.loss_type === 'chargeback' ? 'Call to find out what happened.' : 'Call to save it or write a new plan.';
     out.lapses.push({ id, client: p.client, policy: p.policy || '', carrier: p.carrier || '', product: p.product || '', family: p.family || '',
       kind: p.loss_type, written: p.before ? null : writtenOn(p), ...(p.before ? { before: true } : {}), ended: when, months_paid: p.residualPayments || 0, reason, reason_label: REASONS[reason].label, reason_tag: REASONS[reason].tag,
-      rule, still, hint: rule ? [RULES[rule].why, still.length ? `You can still call about the ${andList(still)} they have with you.` : '', PORTAL].filter(Boolean).join(' ') : REASONS[reason].hint + (p.before && p.loss_type === 'lapse' ? ' ' + RUN_OUT : ''), residual_year: resid, clawed, at_stake: round2(resid + clawed), status, status_label: STATUS[status], on, due_now,
+      rule, still, hint: rule ? [RULES[rule].why, still.length ? `You can still call about the ${andList(still)} they have with you.` : '', PORTAL].filter(Boolean).join(' ') : (reason === 'price' ? REASONS.price.hint.replace('went up in their last months', `went up ${up.p}% around ${short(up.d)}`) : REASONS[reason].hint) + (p.before && p.loss_type === 'lapse' ? ' ' + RUN_OUT : ''), ...(up ? { up } : {}), residual_year: resid, clawed, at_stake: round2(resid + clawed), status, status_label: STATUS[status], on, due_now,
       attempts, next, recent,
       last: cur ? { d: cur.d, o: cur.o, label: cur.o === 'gone' && cur.r ? `Gone: ${GONE[cur.r]}` : OUTCOMES[cur.o], on: cur.on || null, r: cur.r || '', note: cur.n || '' } : null,
       history: log.map((e, i) => ({ i, d: e.d, o: e.o, label: e.o === 'gone' && e.r ? `Gone: ${GONE[e.r]}` : OUTCOMES[e.o], on: e.on || null, r: e.r || '', note: e.n || '' })).reverse(),
@@ -406,5 +408,5 @@ function saveFollowups(R, fu, today) {
   }).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) || (a.client < b.client ? -1 : 1));
 }
 
-module.exports = { buildLapses, leftRule, RULES, PLAN_LINES, saveFollowups, applyAction, sanitizeState, isEmptyState, policyId, likelyReason, annualResidual, addMonths,
+module.exports = { buildLapses, leftRule, RULES, PLAN_LINES, saveFollowups, applyAction, sanitizeState, isEmptyState, policyId, likelyReason, annualResidual, writtenOn, isLoss, lostOn, paidUntil, addMonths,
   REASONS, GONE, OUTCOMES, STATUS, MARKS, COHORT_MONTHS, WORK_DAYS, RAPID_DAYS, FIRST_YEAR_DAYS, TOGETHER_DAYS, RETRY_DAYS, MIN_RATED, MAX_POLICIES, MAX_LOG, NOTE_MAX };

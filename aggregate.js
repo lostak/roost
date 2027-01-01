@@ -9,6 +9,9 @@ const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
 const { buildRates, readSamples } = require('./rates.js');
+const premiums = require('./premiums.js');
+const mednum = require('./mednum.js');
+const whoLeaves = require('./keep.js'), lapseDays = require('./lapses.js');
 const { buildTrueups, withoutHalves } = require('./trueups.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch, rapidEnd } = require('./cbwatch.js');
@@ -18,7 +21,7 @@ const { rhythm, dueAfter } = require('./rhythm.js');
 const { firstYear } = require('./firstyear.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
-const { buildScorecard } = require('./scorecard.js');
+const { buildScorecard, priceNotes } = require('./scorecard.js');
 const { buildReady } = require('./ready.js');
 const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
@@ -2818,7 +2821,8 @@ function buildSummary(allRecords, config) {
   // clients really left in the last year, with the likely reason and what it cost; the agent's save log. A save call due
   // joins the call list after the review and prospect calls, and a lapse the agent has logged leaves Follow-ups' own
   // "Residual stopped" / "Chargeback" call, so it isn't there twice.
-  summary.lapses = buildLapses((config.profile || {}).lapses, everybody, { today: config.today, asOf: latestDate, fu: (config.profile || {}).followups });
+  const paid = readSamples(records, latestDate, productFamily);   // every payment, once for lapses, contracts and premiums
+  summary.lapses = buildLapses((config.profile || {}).lapses, everybody, { today: config.today, asOf: latestDate, fu: (config.profile || {}).followups, risen: premiums.before(paid.samples, new Set(everybody.filter(p => p.loss_type).map(p => p.policy)), paid.cadOf) });
   {
     const logged = new Set(summary.lapses.logged), listed = new Set(summary.lapses.lapses.map(x => x.id));
     followups.items = followups.items.filter(it => !((it.kind === 'lapse' || it.kind === 'chargeback') && logged.has(lapseId(it.client, it.policy))));
@@ -2839,9 +2843,13 @@ function buildSummary(allRecords, config) {
   summary.no_pay = nopay.build(everybody, config, latestDate);
   // The rates of the agent's own contracts, and every payment against them (contract.js). A policy shared with another agent, or
   // written by one below, is paid at another rate than the contract's: left out.
-  { const on = contract.list(config).length, S = on ? readSamples(records, latestDate, productFamily) : null, below = new Set(((downline && downline.agents) || []).map(a => normName(a.name))), skip = new Set();
+  { const on = contract.list(config).length, S = paid, below = new Set(((downline && downline.agents) || []).map(a => normName(a.name))), skip = new Set();
     if (on) for (const r of records) for (const it of (r.items || [])) if (it.policy && it.agents && (it.agents.length > 1 || it.agents.some(a => below.has(normName(a.name))))) skip.add(it.policy);
-    summary.contract = contract.build(on ? S.samples : [], config, { asOf: latestDate, skip, region: summary.rates.cms.region, cad: on ? S.cadOf : {}, sold: on ? Object.fromEntries(Object.values(S.first).map(s => [s.policy, s.date])) : {} }); }
+    summary.contract = contract.build(on ? S.samples : [], config, { asOf: latestDate, skip, region: summary.rates.cms.region, cad: on ? S.cadOf : {}, sold: on ? Object.fromEntries(Object.values(S.first).map(s => [s.policy, s.date])) : {} });
+    summary.premiums = premiums.build(S.samples, { asOf: latestDate, active: new Set(everybody.filter(p => p.status === 'Yes').map(p => p.policy)), cad: S.cadOf }); priceNotes(summary.scorecard, summary.premiums, summary.lapses); }
+  summary.mednum = mednum.numbers(+String(config.today || latestDate || '').slice(0, 4));   // what clients ask: the deductibles and limits of the year
+  // Who to call first so they stay (keep.js): learned from how long this book's own policies lasted.
+  summary.keep = whoLeaves.build(everybody.map(p => { const held = p.status !== 'No' && !p.moved && !p.loss_type, gone = lapseDays.isLoss(p); return { client: p.client, policy: p.policy, carrier: p.carrier, family: p.family, product: p.product, on: lapseDays.writtenOn(p), ...(held ? {} : { off: (gone ? lapseDays.lostOn(p) : lapseDays.paidUntil(p)) || p.lastDate, left: gone }), ...(p.before ? { before: true } : {}), year: held ? lapseDays.annualResidual(p) : 0 }; }), { asOf: latestDate, rises: premiums.rises(paid.samples, paid.cadOf) });
   // Two spellings that may be one person, to ask about on Clients (sameperson.js)
   summary.same = { ask: sameperson.suggest(everybody, config, (config.profile || {}).touch, records), joined: joinedNames };
   // Applications (apps.js, the same file as HiStak's): the applications the agent logs, each matched to its first
@@ -2878,7 +2886,7 @@ function buildSummary(allRecords, config) {
     touch: summary.touch, touchState: (config.profile || {}).touch });
   // Call lists (lists.js, the same file as HiStak's): every client with what a rule can ask about, the agent's own lists and
   // labels, and the call backs they've promised.
-  summary.lists = buildLists((config.profile || {}).lists, everybody, { today, touch: summary.touch, touchState: (config.profile || {}).touch, clientId: touchId, plainName, firstName });
+  summary.lists = buildLists((config.profile || {}).lists, everybody, { today, risen: summary.premiums.by, leave: summary.keep.by, touch: summary.touch, touchState: (config.profile || {}).touch, clientId: touchId, plainName, firstName });
   // Agenda (agenda.js, the same file as HiStak's): every dated thing the pages above know (reviews, new clients, call lists, prospects, birthdays,
   // windows, commissions due, disputes, carrier pay, estimated tax, licenses, advances turning safe, the Medicare
   // calendar) on one list by day, the late ones first. Built last: it reads the sections above.

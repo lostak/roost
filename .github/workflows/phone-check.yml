@@ -17,6 +17,10 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
+      - name: Every name the check uses is within its reach
+        run: |
+          mkdir -p /tmp/lint && cd /tmp/lint && npm init -y >/dev/null && npm install --no-audit --no-fund eslint@10 >/dev/null
+          NODE_PATH=/tmp/lint/node_modules node "$GITHUB_WORKSPACE/qa/names.js"
       - name: Build the page
         run: |
           mkdir -p mobile/vendor && cd mobile/vendor
@@ -55,7 +59,8 @@ jobs:
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -dns-server 8.8.8.8,1.1.1.1
-          script: node qa/phone-check.js
+          # the action waits for ever for what a closed emulator leaves running: half a minute after the check, that is stopped
+          script: node qa/phone-check.js; rc=$?; (sleep 30; pkill -9 -f 'qemu-system|netsimd|crashpad_handler') >/dev/null 2>&1 & exit $rc
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: phone-check, path: qa/out }
