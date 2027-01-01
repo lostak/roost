@@ -866,7 +866,7 @@ async function openPage(browser, book, width, errors, scheme) {
         await until(id => (DATA.touch.clients.find(c => c.id === id) || {}).b === '02-29', bd.id);
         const bd2 = await page.evaluate(id => ({ b: DATA.touch.clients.find(c => c.id === id).b, card: document.getElementById('tcFormCard').hidden, toast: document.getElementById('fuToastMsg').textContent,
           btn: document.querySelector(`#tcList .tc-row[data-id="${id}"] button[data-act="bday"]`).textContent }), bd.id);
-        ok(bd.open && /^Birthday and phone: /.test(bd.title) && bd.days === 29 && bd2.b === '02-29' && bd2.card && /birthday: Feb 29\.$/.test(bd2.toast) && bd2.btn === 'Birthday',
+        ok(bd.open && /^What to know: /.test(bd.title) && bd.days === 29 && bd2.b === '02-29' && bd2.card && /birthday: Feb 29\.$/.test(bd2.toast) && bd2.btn === 'Birthday',
           `${at}: Add birthday on Everyone saves Feb 29 (${bd2.toast})`);
         await page.evaluate(() => { if (typeof _fuUndo === 'function') _fuUndo(); });
         await until(id => !(DATA.touch.clients.find(c => c.id === id) || {}).b, bd.id);

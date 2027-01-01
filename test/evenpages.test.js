@@ -100,7 +100,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     for (const [at, p, rows] of [['1280 px', laptop, 1], ['390 px', phone, 1]]) {
       const c = await p.evaluate(async () => {
         const who = DATA.clients.list.find(x => x.policies > 5 && (DATA.followups.items || []).some(i => i.client === x.client)), r = e => e.getBoundingClientRect(), tops = l => new Set(l.map(e => Math.round(r(e).top))).size; openClient(who.client); await new Promise(q => setTimeout(q, 120));
-        const V = document.querySelector('#view-client'), acts = [...V.querySelectorAll('.cli-bar button')].filter(e => e.offsetWidth && !e.closest('.cli-f:not(.none)')), facts = [...V.querySelectorAll('.cli-f:not(.none)')].filter(e => e.offsetWidth), cards = [...V.querySelectorAll(':scope > .card,#cliDetailRef > .card')].filter(e => e.offsetWidth);
+        const V = document.querySelector('#view-client'), acts = [...V.querySelectorAll('.cli-bar button:not(.tc-know button)')].filter(e => e.offsetWidth && !e.closest('.cli-f:not(.none)')), facts = [...V.querySelectorAll('.cli-f:not(.none)')].filter(e => e.offsetWidth), cards = [...V.querySelectorAll(':scope > .card,#cliDetailRef > .card')].filter(e => e.offsetWidth);
         return { bar: tops(acts), n: acts.length, facts: facts.length, tall: Math.max(...facts.map(e => r(e).height)), same: new Set(facts.map(e => Math.round(r(e).height))).size, gaps: cards.slice(1).map((e, i) => Math.round(r(e).top - r(cards[i]).bottom)), red: [...V.querySelectorAll('.neg')].filter(e => /^\$0(\.00)?$/.test(e.textContent.trim())).length,
           fu: [...V.querySelectorAll('.fu-acts')].every(a => tops([...a.children]) === 1), first: Math.round(r(V.querySelector('.kpi')).top - r(V).top) };
       });
