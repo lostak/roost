@@ -2411,6 +2411,8 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .rangebar{align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
 .rangebar .rb-lbl{font-weight:600}
 .rangebar .seg button{padding:7px 14px;font-variant-numeric:tabular-nums}
+.rangebar .rb-by{margin-left:4px}
+body:has(#view-compare.active) :is(.rb-by,#rangeGrain){display:none}   /* it has a breakdown of its own */
 .rb-dates{display:inline-flex;align-items:center;gap:6px}
 .rb-dates[hidden]{display:none}
 .rb-dates .sel{padding:5px 8px;font-size:13px}
@@ -3910,6 +3912,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <span class="rb-lbl">Graphs show</span>
       <div class="seg" id="rangePicks"></div>
       <span class="rb-dates" id="rangeDates" hidden><input type="date" id="rangeFrom" class="sel" aria-label="From"> &ndash; <input type="date" id="rangeTo" class="sel" aria-label="To"></span>
+      <span class="rb-lbl rb-by">by</span>
+      <div class="seg grainSeg" id="rangeGrain" role="group" aria-label="One step on the graphs is a"><button type="button" data-g="week">Week</button><button type="button" data-g="month">Month</button><button type="button" data-g="quarter">Quarter</button><button type="button" data-g="year">Year</button></div>
       <span class="rb-cur" id="rangeLabel"></span>
     </div>
     <div class="qbanner" id="settingsBanner" style="display:none" role="status"></div>
@@ -4136,18 +4140,12 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card">
           <div class="controls" style="margin-bottom:10px">
             <h3 style="margin:0;flex:1 1 100%">Income over time</h3>
-            <span class="lbl-inline">Timeframe</span>
-            <div class="seg grainSeg">
-              <button data-g="week">Week</button>
-              <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-              <button data-g="year">Year</button>
-            </div>
-            <span class="lbl-inline" style="margin-left:6px">Type</span>
+            <span class="lbl-inline">Type</span>
             <div class="seg" id="overviewType">
               <button data-t="bar" class="on">Bar</button><button data-t="line">Line</button><button data-t="area">Area</button>
             </div>
           </div>
-          <p class="hint">New business and residual per period (bars). Net paid is a year-to-date running total on the right axis that resets each January. Vertical gridlines mark quarter boundaries.</p>
+          <p class="hint">What came in from new business and from residual, and the net you were paid after chargebacks. Running totals: <a href="#/cumulative">Cumulative</a>.</p>
           <div class="chart-wrap"><canvas id="overviewChart"></canvas></div>
         </div>
         <div class="card" id="healthCard" style="margin-bottom:24px">
@@ -4162,7 +4160,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         </div>
         <div class="card chart-card">
           <h3>Lifetime income</h3>
-          <p class="hint">Every dollar you've been paid, accumulating across your whole history &mdash; a running total of net that never resets. Follows the timeframe above.</p>
+          <p class="hint">Every dollar you've been paid, accumulating across your whole history &mdash; a running total of net that never resets.</p>
           <div class="chart-wrap"><canvas id="lifetimeChart"></canvas></div>
         </div>
         <div class="card chart-card tablecard">
@@ -4177,20 +4175,14 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="banner">New business = up-front commissions on new applications &amp; annuities. Residual (recurring) income is excluded here — see the Residual Income tab.</div>
         <p class="note reclassNote"></p>
         <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-          <span class="lbl-inline" style="margin-left:6px">Type</span>
+          <span class="lbl-inline">Type</span>
           <div class="seg" id="nbType">
             <button data-t="bar" class="on">Bar</button><button data-t="line">Line</button><button data-t="area">Area</button>
           </div>
         </div>
         <div class="card chart-card">
           <h3>New business over time</h3>
-          <p class="hint">Advances &amp; initial commissions per period. Quarter boundaries gridlined.</p>
+          <p class="hint">Advances and first commissions, period by period.</p>
           <div class="chart-wrap"><canvas id="nbChart"></canvas></div>
         </div>
         <div class="card chart-card">
@@ -4210,17 +4202,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="banner">Residual income = recurring renewal commissions that keep paying after the initial sale. Stay on plan into a new year and the residual continues; switch plans and it stops (but a new initial is earned).</div>
         <p class="note reclassNote"></p>
         <div class="kpis" id="residKpis"></div>
-        <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-        </div>
         <div class="card chart-card">
           <h3>Residual income over time</h3>
-          <p class="hint">Recurring residual per period (bars) with a cumulative running total (line). Quarter boundaries gridlined.</p>
+          <p class="hint">The residual each period paid. Its running total, year against year: <a href="#/cumulative">Cumulative</a>.</p>
           <div class="chart-wrap"><canvas id="residChart"></canvas></div>
         </div>
         <div class="card chart-card">
@@ -4294,14 +4278,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
       <!-- CARRIERS -->
       <section class="view" id="view-carriers">
         <h2 class="section">By carrier</h2>
-        <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-        </div>
         <div class="card" style="margin-bottom:20px">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
             <span class="lbl-inline">Compare carriers</span>
@@ -4354,17 +4330,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <button class="btn ghost" id="dlResetBtn" style="margin-left:auto">Reset to automatic</button></div>
           <p class="hint" id="dlEditMsg" style="margin:6px 0 0"></p>
         </div>
-        <div class="controls">
-          <span class="lbl-inline">Timeframe</span>
-          <div class="seg grainSeg">
-            <button data-g="week">Week</button>
-            <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-            <button data-g="year">Year</button>
-          </div>
-        </div>
         <div class="card chart-card">
           <h3>Downline override income over time</h3>
-          <p class="hint">Override income earned from your downline roster's production per period. Quarter boundaries gridlined.</p>
+          <p class="hint">What your downline's production paid you, period by period.</p>
           <div class="chart-wrap"><canvas id="dlTimeChart"></canvas></div>
         </div>
         <div class="grid2">
@@ -4422,13 +4390,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         </div>
         <div class="card chart-card">
           <h3>Product mix over time</h3>
-          <div class="controls"><span class="lbl-inline">Timeframe:</span>
-            <div class="seg grainSeg">
-              <button data-g="week">Week</button>
-              <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-              <button data-g="year">Year</button>
-            </div>
-          </div>
           <p class="hint">Income (new business + residual) by family per period, stacked.</p>
           <div class="chart-wrap"><canvas id="prodTimeChart"></canvas></div>
         </div>
@@ -4451,13 +4412,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
           <div class="card chart-card">
             <h3>Over time</h3>
-            <div class="controls"><span class="lbl-inline">Timeframe:</span>
-              <div class="seg grainSeg">
-                <button data-g="week">Week</button>
-                <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-                <button data-g="year">Year</button>
-              </div>
-            </div>
             <p class="hint">Bonus / override income per period &mdash; trips and production bonuses often cluster near year-end.</p>
             <div class="chart-wrap"><canvas id="bonusTimeChart"></canvas></div>
           </div>
@@ -4481,13 +4435,6 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           </div>
           <div class="card chart-card">
             <h3>Over time</h3>
-            <div class="controls"><span class="lbl-inline">Timeframe:</span>
-              <div class="seg grainSeg">
-                <button data-g="week">Week</button>
-                <button data-g="month">Month</button><button data-g="quarter" class="on">Quarter</button>
-                <button data-g="year">Year</button>
-              </div>
-            </div>
             <p class="hint">Chargebacks per period. Spikes often trail a burst of new business by a few months.</p>
             <div class="chart-wrap"><canvas id="cbTimeChart"></canvas></div>
           </div>
@@ -6191,16 +6138,33 @@ function updateRangeLabel(){
 }
 function pickRange(id){
   const p=rangePicks(DATA_MIN,DATA_MAX).find(x=>x.id===id); if(!p&&id!=='dates') return;
-  RANGE_PICK=id; if(p){ RANGE_START=p.from; RANGE_END=p.to; } updateRangeLabel(); rangeSave(); if(p&&DATA) render();
+  RANGE_PICK=id; if(p){ RANGE_START=p.from; RANGE_END=p.to; } updateRangeLabel(); rangeSave(); if(p) redrawViews(GRAPH_VIEWS);
 }
 function onRangeChange(){
   let a=$('#rangeFrom').value||DATA_MIN, b=$('#rangeTo').value||DATA_MAX; if(a&&b&&b<a) [a,b]=[b,a];
-  RANGE_PICK='dates'; RANGE_START=a; RANGE_END=b; updateRangeLabel(); rangeSave(); if(DATA) render();
+  RANGE_PICK='dates'; RANGE_START=a; RANGE_END=b; updateRangeLabel(); rangeSave(); redrawViews(GRAPH_VIEWS);
 }
 (function(){ const box=document.getElementById('rangePicks'); if(!box) return;
   box.addEventListener('click',e=>{ const b=e.target.closest('[data-range]'); if(b) pickRange(b.dataset.range); });
   document.getElementById('rangeDates').addEventListener('change',onRangeChange); })();
 // ================= TIME RANGE end =================
+// ================= GRAPH MANNERS =================
+// How the graphs behave, the same in Roost and HiStak: one redraw for a pick (the page you are on first, the others behind it), quick to settle, and a
+// legend only where there are two names to tell apart.
+const GRAPH_VIEWS=['overview','newbusiness','residuals','bonuses','chargebacks','carriers','products','downline','compare'];
+function redrawViews(names){
+  if(!DATA) return; const on=document.querySelector('.view.active');
+  _viewQ=_viewQ.concat(VIEW_STEPS.filter(s=>names.includes(s[0])&&!_viewQ.includes(s)));
+  if(on) viewReady(on.id.slice(5)); if(!_viewT) _viewT=setTimeout(drainViews,0);
+}
+function syncGrainSegs(){ document.querySelectorAll('.grainSeg button').forEach(b=>{ const on=b.dataset.g===GRAIN; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); }); }
+function setGrain(g){ GRAIN=g; syncGrainSegs(); try{ localStorage.setItem('grain',g); }catch(e){} redrawViews([...GRAPH_VIEWS,'goals']); }
+if(window.Chart&&Chart.defaults){
+  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  Chart.defaults.animation=still?false:{duration:260,easing:'easeOutCubic'};
+  if(Chart.register) Chart.register({id:'oneName',beforeInit(c){ const t=c.config.type||((c.config.data.datasets[0]||{}).type); if(/^(bar|line)$/.test(t)&&c.config.data.datasets.length<2&&c.options.plugins&&c.options.plugins.legend) c.options.plugins.legend.display=false; }});
+}
+// ================= GRAPH MANNERS end =================
 // ---- theme (dark / light) ----
 let GRID='#e0e8e8', GRIDQ='rgba(0,0,0,.20)', GRIDBOUND='rgba(0,0,0,.30)';
 // Hover/tooltip tracks the cursor's actual position (both axes) and highlights the single
@@ -6860,7 +6824,7 @@ function renderYearTable(){
 
 function renderOverviewTrend(){
   if(charts.year)charts.year.destroy();
-  const buckets=bucketSeries(GRAIN), t=overviewType, ytdMode=GRAIN!=='year';
+  const buckets=bucketSeries(GRAIN), t=overviewType;
   const labels=buckets.map(b=>b.label);
   const barDefs=[{k:'advances',label:'New business',color:COLORS.nb},
     {k:'residual',label:'Residual',color:COLORS.resid}];
@@ -6870,25 +6834,11 @@ function renderOverviewTrend(){
     else{ds.type='line';ds.borderColor=dfn.color;ds.backgroundColor=t==='area'?hexA(dfn.color,.16):dfn.color;
       ds.tension=.3;ds.fill=t==='area';ds.pointRadius=2;ds.spanGaps=true;}
     return ds;});
-  if(ytdMode){
-    // net paid as a year-to-date running total that resets to zero each calendar year;
-    // the segment across a year boundary is drawn transparent so the line breaks cleanly
-    // instead of sloping back down.
-    let run=0,py=null;
-    const netYtd=buckets.map(b=>{if(b.year!==py){run=0;py=b.year;}run+=b.net;return run;});
-    datasets.push({label:'Net paid (YTD)',data:netYtd,type:'line',borderColor:COLORS.net,
-      backgroundColor:COLORS.net,tension:.15,pointRadius:2,fill:false,yAxisID:'yNet',money:true,
-      segment:{borderColor:ctx=>{const a=buckets[ctx.p0DataIndex],b=buckets[ctx.p1DataIndex];
-        return (a&&b&&a.year!==b.year)?'transparent':COLORS.net;}}});
-  }else{
-    datasets.push({label:'Net paid',data:buckets.map(b=>b.net),type:'line',borderColor:COLORS.net,
-      backgroundColor:COLORS.net,tension:.3,fill:false,pointRadius:3,money:true});
-  }
+  datasets.push({label:'Net paid',data:buckets.map(b=>b.net),type:'line',borderColor:COLORS.net,
+    backgroundColor:COLORS.net,tension:.3,fill:false,pointRadius:3,money:true});
   const opts=timeAxis(buckets,{money:true});
   // Hovering a period shows ALL series for that time (new business + residual + net paid) in one box.
   opts.interaction={mode:'index',intersect:false};
-  if(ytdMode){opts.scales.yNet={position:'right',grid:{display:false},
-    ticks:{callback:v=>axMoney(v)},title:{display:true,text:'Net paid (YTD)'}};}
   charts.year=new Chart($('#overviewChart'),{type:t==='bar'?'bar':'line',data:{labels,datasets},options:opts});
 }
 function renderLifetime(){
@@ -7567,14 +7517,9 @@ function renderResidual(){
   $('#residKpis').innerHTML=rk.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.label}</div>
     <div class="val">${k.val}</div><div class="sub">${k.sub}</div></div>`).join('');
   const buckets=bucketSeries(GRAIN);
-  let cum=0; const cumArr=buckets.map(b=>cum+=b.residual);
-  const opt=timeAxis(buckets,{money:true});
-  opt.scales.y1={position:'right',grid:{display:false},ticks:{callback:v=>axMoney(v)}};
-  charts.resid=new Chart($('#residChart'),{data:{labels:buckets.map(b=>b.label),datasets:[
-    {type:'bar',label:'Residual / period',data:buckets.map(b=>b.residual),backgroundColor:COLORS.resid,yAxisID:'y',money:true,order:1},
-    {type:'line',label:'Cumulative residual',data:cumArr,borderColor:COLORS.nb,backgroundColor:COLORS.nb,order:0,
-      tension:.25,pointRadius:0,yAxisID:'y1',money:true}
-  ]},options:opt});
+  charts.resid=new Chart($('#residChart'),{type:'bar',data:{labels:buckets.map(b=>b.label),datasets:[
+    {label:'Residual',data:buckets.map(b=>b.residual),backgroundColor:COLORS.resid,money:true}
+  ]},options:timeAxis(buckets,{money:true})});
   charts.mix=new Chart($('#mixChart'),{type:'bar',data:{labels:yl.map(String),datasets:[
     {label:'Residual',data:years.map(y=>y.residual),backgroundColor:COLORS.resid},
     {label:'New business',data:years.map(y=>y.advances),backgroundColor:COLORS.nb}
@@ -16129,9 +16074,6 @@ function renderPolicies(yl){
 }
 
 // ---- selectors / wiring ----
-function syncGrainSegs(){document.querySelectorAll('.grainSeg button').forEach(b=>b.classList.toggle('on',b.dataset.g===GRAIN));}
-function setGrain(g){GRAIN=g;syncGrainSegs();renderOverviewTrend();renderLifetime();renderNewBusiness();renderResidual();renderBonuses();renderChargebacks();renderCarriers();renderProducts();renderDownline();renderGoals();
-  try{localStorage.setItem('grain',g);}catch(e){}}
 function segPick(container,attr,cb){$(container).addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
   $(container).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));

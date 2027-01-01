@@ -67,8 +67,6 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     const big = await pages[5].evaluate(() => { const m = document.querySelector('.main').getBoundingClientRect(), n = document.querySelector('#nav').getBoundingClientRect(); return { left: Math.round(m.left - n.right), right: Math.round(document.documentElement.clientWidth - m.right), wide: Math.round(m.width) }; });
     ok(Math.abs(big.left - big.right) <= 1 && big.wide === 1440, `1920 px: the page is in the middle (${JSON.stringify(big)})`);
 
-    // Residuals: the running total is drawn over the bars, not behind them
-    eq(await laptop.evaluate(() => { gotoView('residuals'); const D = charts.resid.data.datasets, z = t => D.find(d => d.type === t).order; return z('line') < z('bar'); }), true, 'the running total is in front of the bars');
     // one series in many colors: no color of its own to explain; two series: both are explained
     const legend = await laptop.evaluate(async () => { gotoView('products'); await new Promise(r => setTimeout(r, 60)); return [charts.prodNet, charts.prodMix].map(c => c.legend.legendItems.map(i => i.text)); });
     eq(legend, [[], ['New business', 'Residual']], 'a legend only where a color means something');
