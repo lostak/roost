@@ -19,11 +19,11 @@ const TODAY = '2026-12-26';   // a Saturday
 const NAMES = ['SAMPLE, ALICE M', 'EXAMPLE, BO', 'SMITH, ALICE', 'DEMO, CARL'], id = T.clientId, clients = NAMES.map(name => ({ id: id(name), name }));
 const [ALICE, BO, ALICE2, CARL] = NAMES.map(id);
 
-// ---- the IRS rate of the day (irs.gov/tax-professionals/standard-mileage-rates, read Dec 26 2026) ----
-for (const [d, cents] of [['2020-06-01', 57.5], ['2021-12-31', 56], ['2022-06-30', 58.5], ['2022-07-01', 62.5], ['2023-05-05', 65.5], ['2024-12-31', 67], ['2025-01-01', 70], ['2026-06-30', 72.5], ['2026-07-01', 76], ['2026-12-31', 76]])
+// ---- the IRS rate of the day (irs.gov/tax-professionals/standard-mileage-rates, read Dec 26 2026; 2027: Notice 2027-2) ----
+for (const [d, cents] of [['2020-06-01', 57.5], ['2021-12-31', 56], ['2022-06-30', 58.5], ['2022-07-01', 62.5], ['2023-05-05', 65.5], ['2024-12-31', 67], ['2025-01-01', 70], ['2026-06-30', 72.5], ['2026-07-01', 76], ['2026-12-31', 76], ['2027-01-01', 76.5], ['2027-12-31', 76.5]])
   eq(C.rateFor(d), { cents, sure: true }, `${d}: ${cents} cents`);
-eq([C.rateFor('2027-01-01'), C.rateFor('2019-12-31').sure], [{ cents: 76, sure: false }, false], 'a year with no rate yet: the last one, and it says it isn\'t sure');
-for (const [d, m, want] of [['2026-07-01', 68, 51.68], ['2026-06-30', 68, 49.30], ['2026-06-30', 0.1, 0.07], ['2026-06-30', 30.2, 21.9], ['2026-06-30', 1.8, 1.31], ['2026-05-04', 20, 14.5], ['2022-01-05', 33.3, 19.48], ['2026-12-01', 23.4, 17.78], ['2025-03-03', 1234.5, 864.15]])
+eq([C.rateFor('2028-01-01'), C.rateFor('2019-12-31').sure], [{ cents: 76.5, sure: false }, false], 'a year with no rate yet: the last one, and it says it isn\'t sure');
+for (const [d, m, want] of [['2026-07-01', 68, 51.68], ['2026-06-30', 68, 49.30], ['2026-06-30', 0.1, 0.07], ['2026-06-30', 30.2, 21.9], ['2026-06-30', 1.8, 1.31], ['2026-05-04', 20, 14.5], ['2022-01-05', 33.3, 19.48], ['2026-12-01', 23.4, 17.78], ['2025-03-03', 1234.5, 864.15], ['2027-01-04', 68, 52.02], ['2027-01-04', 0.1, 0.08], ['2027-02-01', 33.3, 25.47]])
   eq(C.worth({ d, m }), want, `${m} miles on ${d} are worth ${want}`);
 
 // ---- what a line is read as ----

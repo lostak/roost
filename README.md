@@ -197,7 +197,7 @@ your machine.
 - **Drives and costs in one line** — Expenses, `#/expenses` (also Home, Search, a client's page, and *Log a drive or cost* under a long press on
   Roost's Android icon). Type it the way
   you'd text it: "34 miles to Alice Sample and back", "41,200 to 41,234 to the bank", "lunch with Bo 38.50", "Facebook
-  ads $120 yesterday". Miles count at the IRS standard rate of their day (76¢ from July 1, 2026, 72.5¢ before it; a drive
+  ads $120 yesterday". Miles count at the IRS standard rate of their day (76.5¢ in 2027, 76¢ from July 1, 2026; a drive
   you've made before fills in its miles), a business meal counts half on taxes, and gas and repairs are kept but not
   added, because the rate per mile already holds them. The year's log adds to what you typed as totals, and Taxes,
   Estimated tax and Year-End read both. It marks a cost of $75 or more (and any hotel) with no receipt, works out the

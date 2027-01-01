@@ -36,8 +36,8 @@
   const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, ID_RE = /^k[1-9]\d{0,5}$/, TIME_RE = /^(k[1-9]\d{0,5})(?:@(\d{4}-\d{2}-\d{2}))?$/, EVERY_RE = /^(?:[1-9]|1[0-2])[wmy]$/, CID_RE = /^[a-f0-9]{12}$/, PHOTO_RE = /^[a-f0-9]{16}$/;
   // The IRS standard rate for business miles, cents a mile, from that day on. The last one holds until the next is known.
   const RATES = [['2020-01-01', 57.5], ['2021-01-01', 56], ['2022-01-01', 58.5], ['2022-07-01', 62.5], ['2023-01-01', 65.5], ['2024-01-01', 67],
-    ['2025-01-01', 70], ['2026-01-01', 72.5], ['2026-07-01', 76]];
-  const RATES_TO = '2026-12-31';   // the last day the IRS has published a rate for
+    ['2025-01-01', 70], ['2026-01-01', 72.5], ['2026-07-01', 76], ['2027-01-01', 76.5]];
+  const RATES_TO = '2027-12-31';   // the last day the IRS has published a rate for
   // [key, name, share of it that's deductible, the words that mean it]. The first six are the Expenses page's own kinds.
   const KINDS = [
     ['leads', 'Leads', 1, /\b(?:leads?|lead vendor|live transfers?|benepath|shared list)\b/i],

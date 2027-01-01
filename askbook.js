@@ -945,18 +945,19 @@
     }
     if (h('goal')) {
       use('goal', 'reach', 'project', 'much', 'versus', 'need', 'pay', 'month', 'year', 'late', 'have', 'days'); if (h('by') || h('avg') || h('week') || h('month') || / policies | apps? | sales? /.test(text)) { use('by', 'avg', 'week', 'write', 'policy', 'many'); } else if (h('days')) return null; if (!yearP || filtered || h('days')) return null;
-      const G = (D.goals && D.goals.config) || {}, gy = p ? p.year : (D.goals && D.goals.current_year) || curY, goal = +(G[gy] || {}).net || 0, got = amount(C, 'net', inYear(gy), all), pr = D.projections || {};
+      const G = (D.goals && D.goals.config) || {}, gy = p ? p.year : +(G[ty] || {}).net > 0 ? ty : (D.goals && D.goals.current_year) || curY, goal = +(G[gy] || {}).net || 0, got = amount(C, 'net', inYear(gy), all), pr = D.projections || {};
       if (!goal) return done({ kind: 'goal', value: null, head: 'No goal set', line: `Set one for ${gy} on Goals and ask again`, rows: rows(['Take-home pay so far', money(got)]), view: 'goals' }, ok);
-      const left = round2(goal - got), over = gy < ty, end = !over && pr.current_year === gy && pr.net_annual > 0 ? pr.net_annual : null, pct = round0(got / goal * 100);
+      const left = round2(goal - got), over = gy < ty, end = !over && pr.current_year === gy && pr.net_annual > 0 ? pr.net_annual : null, pct = round0(got / goal * 100), fresh = gy === ty && !C.S.some(x => inP(x.date, inYear(gy)));   // fresh: this year, before its first statement
       const R = rows(['Goal', money(goal)], ['So far', `${money(got)}, ${pct}%`], left > 0 ? [over ? 'Short by' : 'To go', money(left)] : ['Over it by', money(-left)], end && left > 0 ? ['Heading for', about(end)] : null), base = { kind: 'goal', rows: R, note: `Your newest statement is ${long(C.last)}.`, view: 'goals' };
       if (left <= 0) return done({ ...base, value: left, head: 'Goal met', line: `${money(got)} against a goal of ${money(goal)} for ${gy}` }, ok);
-      if (over) return done({ ...base, value: left, head: `${pct}% of it`, line: `${money(got)} against a goal of ${money(goal)} for ${gy}` }, ok);
+      const track = /\b(?:on (?:track|pace)|ahead|behind|going to|will i|project)/.test(text);
+      if (over && (track || h('reach') || h('versus') || h('much') || h('week') || h('month') || h('many'))) return done({ ...base, value: left, head: `${pct}% of it`, line: `${money(got)} against a goal of ${money(goal)} for ${gy}` }, ok);
       if (h('week') || h('month') || h('many') && (h('write') || h('policy'))) {   // what it takes from here, the same pace Goals says
-        const wks = Math.max(0, (ms(mk(gy + 1, 1, 1)) - ms(today) - DAY) / (7 * DAY)); const per = left / Math.max(1, wks), y1 = C.S.filter(x => inP(x.date, inYear(gy))), n = sum(y1, x => x.enrollments || 0), each = n ? sum(y1, x => x.advances || 0) / n : 0;
-        if (h('week') || h('month')) return done({ ...base, value: round2(per), head: `${money(per)} a week`, line: `To reach your ${gy} goal of ${money(goal)}`, rows: R.concat(rows(['Weeks left', N0.format(Math.max(1, Math.round(wks)))])) }, ok);
+        const wks = Math.max(0, (ms(mk(gy + 1, 1, 1)) - ms(today) - DAY) / (7 * DAY)); const per = fresh ? goal / 52 : left / Math.max(1, wks), y1 = C.S.filter(x => inP(x.date, inYear(gy))), n = sum(y1, x => x.enrollments || 0), each = n ? sum(y1, x => x.advances || 0) / n : 0;
+        if (h('week') || h('month')) return done({ ...base, value: round2(per), head: `${money(per)} a week`, line: `To reach your ${gy} goal of ${money(goal)}`, rows: fresh ? R : R.concat(rows(['Weeks left', N0.format(Math.max(1, Math.round(wks)))])) }, ok);
         if (!(each > 0)) return null; const need = Math.ceil(left / each); return done({ ...base, value: need, head: count(need, 'application'), line: `At ${money(each)} of new business each, to reach your ${gy} goal of ${money(goal)}`, rows: R, note: 'If nothing but new business filled the gap. ' + base.note }, ok);
       }
-      if (/\b(?:on (?:track|pace)|ahead|behind|going to|will i|project)/.test(text)) { if (!end) return null; return done({ ...base, value: round2(end - goal), head: end >= goal ? 'Yes, on track' : 'Not at this pace', line: `Heading for ${about(end).toLowerCase()} against a goal of ${money(goal)} for ${gy}` }, ok); }
+      if (track) { if (fresh) return done({ ...base, value: null, head: 'Too early to say', line: `Your first ${gy} statement isn\u2019t in yet. The goal is ${money(goal)}` }, ok); if (!end) return null; return done({ ...base, value: round2(end - goal), head: end >= goal ? 'Yes, on track' : 'Not at this pace', line: `Heading for ${about(end).toLowerCase()} against a goal of ${money(goal)} for ${gy}` }, ok); }
       if (h('reach') || h('versus') || h('much')) return done({ ...base, value: left, head: `${money(left)} to go`, line: `To reach your ${gy} goal of ${money(goal)}` }, ok);
       return done({ ...base, value: goal, head: money(goal), line: `Your goal for ${gy}, in take-home pay` }, ok);
     }

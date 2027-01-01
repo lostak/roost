@@ -95,6 +95,7 @@ for (let i = 0; i < 400; i++) {
       // a goal set there ticks its step off
       await go('goal'); eq([await where(), await p.locator('#goalYear').inputValue()], ['view-goals', '2027']); await p.locator('#goalInput').fill('64000'); await p.evaluate(() => saveGoal()); await home();
       ok(!(await rows()).includes('goal') && /Goal for 2027/.test(await p.locator('#welCl .cl-foot').innerText()), 'done'); eq(await p.locator('#welCl .cl-top b').textContent(), '1 of 5 done');
+      eq(await p.evaluate(() => { GOAL_YEAR = null; renderGoals(); const a = askNow('what is my goal'); return [document.getElementById('goalYear').value, a.value]; }), ['2027', 64000], 'and from then on it is the goal: Goals opens on it and Ask says it');
       // the payment marked paid
       await go('tax'); await p.waitForTimeout(300); eq(await where(), 'view-yearend'); await p.locator('#yeEstCard .est-row[data-n="4"] .est-mark').click(); await home(); ok(!(await rows()).includes('tax'), 'the payment too');
       // not needed: gone, back with Undo, gone again on every device, and back when asked
