@@ -269,7 +269,7 @@ function buildNewClients(state, pols, opts) {
   opts = opts || {};
   const today = validDate(opts.today) ? opts.today : todayISO(), st = sanitizeState(state);
   const risk = new Map(arr((opts.cbwatch || {}).items).filter(i => i && i.policy).map(i => [i.policy, round2(i.at_risk || 0)]));
-  const reach = (opts.touch || {}).reach || {}, tc = isObj(opts.touchState) && isObj(opts.touchState.c) ? opts.touchState.c : {};
+  const reach = (opts.touch || {}).reach || {}, goes = (opts.touch || {}).goes || {}, tc = isObj(opts.touchState) && isObj(opts.touchState.c) ? opts.touchState.c : {};
   const { people: P, first } = plansOf(arr(pols), arr((opts.apps || {}).items), risk);
   const people = [], ended = [];
   for (const p of P.values()) {
@@ -323,7 +323,7 @@ function buildNewClients(state, pols, opts) {
     const askFor = step || (cur ? cur.key : sched.length ? sched[0].key : 'first');
     const ask = []; for (const x of lines) for (const q of (ASK[x.f] || ASK.oth)[askFor] || (x === main ? [] : ASK[x.f].first || [])) if (!ask.includes(fill(q)) && ask.length < 7) ask.push(fill(q));
     const phone = p.client && own(reach, p.client) ? null : pick('p'), known = p.client && own(reach, p.client) ? reach[p.client] : null;
-    const digits = known ? known.phone : phone, msg = fillTemplate(fill(TEXT[askFor]), { first: firstName(p.client || p.name), name: p.name });
+    const digits = known ? known.phone : phone, msg = fillTemplate(fill(TEXT[askFor]), { first: (p.client && own(goes, p.client) && goes[p.client]) || firstName(p.client || p.name), name: p.name });
     const row = { id: p.id, name: p.name, client: p.client, is_new: !(before && before < addDays(main.written || start, -120)),
       plans: now.map(x => ({ line: x.line, carrier: x.carrier, start: x.start, about: x.about, paid: x.paid, amount: x.amount })),
       line: main.line, carrier: main.carrier, start, about: main.about, set: !!main.set, written: main.written, end: main.end, in_days: days(today, start),

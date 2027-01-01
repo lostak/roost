@@ -1134,7 +1134,7 @@ body.cm-on{overflow:hidden}
   .cm{width:min(860px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 20px;align-content:start;padding:8px 18px 10px}
   .cm>*{grid-column:2} .cm>.cm-top{grid-column:1/-1} .cm>.cm-card{grid-column:1;grid-row:2/span 5} .cm>.cm-end{grid-column:1/-1;grid-row:auto}
   .cm-foot{min-height:0} .cm-foot:not(:has(button)){display:none}
-  .cm-tags,.cm-who{order:-2} .cm-dial,.cm-via{order:-1} .cm-dial{margin:4px 0}   /* the number to call right under the name: what to say can be long */
+  .cm-tags,.cm-who,.cm-goes{order:-2} .cm-dial,.cm-via{order:-1} .cm-dial{margin:4px 0}   /* the number to call right under the name: what to say can be long */
 }
 .cg-line{margin:8px 0;font-size:14.5px;line-height:1.5}
 #callsCard .cg-acts + .hint{margin-top:10px}
@@ -1778,6 +1778,10 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-note{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--on-surface);overflow-wrap:anywhere}
 .tc-note span{color:var(--on-surface-var)}
 .tc-cli-reach .tc-note{flex-basis:100%}
+.tc-know{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}.tc-know i{font-style:normal}.tc-know .ref-lb{min-height:32px}
+.cm-goes{margin:2px 0 0;font-size:15px;color:var(--on-surface-var)}
+.tc-alt{font-weight:600;color:var(--primary)}.tc-alt-n{display:none}
+@media (hover:hover) and (pointer:fine){.tc-alt{display:none}.tc-alt-n{display:inline}}
 /* Call / Text on the other pages and the client page */
 .tc-cli-reach{margin:-4px 0 16px}
 .fu-acts:has(.tc-any){flex-wrap:wrap}
@@ -6112,6 +6116,9 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
           <form class="dp-form" id="tcForm" novalidate>
             <div class="dp-field"><span id="tcBdayL">Birthday (month and day)</span><div class="tc-pair"><select id="tcMonth" class="sel" aria-label="Month of the birthday"></select><select id="tcDay" class="sel" aria-label="Day of the birthday"></select></div></div>
             <label class="dp-field"><span>Phone (to call or text them)</span><input id="tcPhone" class="numbox" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="(303) 555-0123"></label>
+            <label class="dp-field"><span>Goes by (messages greet them with it)</span><input id="tcGoes" class="numbox" type="text" autocomplete="off" maxlength="24" placeholder="Bob"></label>
+            <label class="dp-field"><span>Second number</span><input id="tcAlt" class="numbox" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="(303) 555-0199"></label>
+            <label class="dp-field"><span>Whose it is</span><input id="tcWhose" class="numbox" type="text" autocomplete="off" maxlength="30" placeholder="daughter Ann"></label>
             <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="tcMsg" role="status"></p><button class="btn ghost" id="tcDelBtn" type="button" data-act="clear-bday" hidden>Remove birthday</button></div>
           </form>
         </div>
@@ -10269,6 +10276,9 @@ function cmClose(){
 }
 // a day `n` days after `t` (YYYY-MM-DD)
 function cmDay(t,n){ return new Date(Date.parse(t+'T00:00:00Z')+n*864e5).toISOString().slice(0,10); }
+// The second number kept for a client (Keep in touch), and whose it is: under the first one
+function cmAltHtml(c,out){ const r=out?null:tcReachOf(c.client), a=r&&r.alt; if(!a) return '';
+  return `<p class="cm-via">${a.who?`Or ${esc(a.who)}`:'Or the second number'}: <a class="tc-alt" href="${esc(a.tel)}">${esc(a.phone_fmt)}</a><b class="tc-alt-n">${esc(a.phone_fmt)}</b></p>`; }
 function cmCardHtml(c){
   const S=CM.src, K=S.card(c), t=isoToday(), out=!!c.t6||!!c.pq||!!(c.nc&&!c.nc.client);   // out: not on the statements yet
   const outs=CM.ask
@@ -10278,11 +10288,11 @@ function cmCardHtml(c){
       +(S.full?`<button class="btn ghost cm-full" data-cm="full">${S.full}</button>`:'');
   return `<div class="cm-card">
     <div class="cm-tags">${K.tags.map(x=>`<span class="fu-tag">${x}</span>`).join('')}</div>
-    <h2 class="cm-who">${titleize(c.client)}</h2>
+    <h2 class="cm-who">${titleize(c.client)}</h2>${!out&&(tcReachOf(c.client)||{}).goes?`<p class="cm-goes">goes by ${esc(tcReachOf(c.client).goes)}</p>`:''}
     ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(c.phone_fmt)}</span></span></a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
-    ${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}
+    ${cmAltHtml(c,out)}${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}
   </div>
   ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
   ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
@@ -15317,7 +15327,7 @@ function tcFill(tpl,ctx){
   }).replace(/ +([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();
 }
 // A client's record as saved, for Undo.
-function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; const t=(c.history||[]).slice().reverse().map(e=>Object.assign({d:e.d,k:e.k,v:e.v},e.y?{y:e.y}:{},e.n?{n:e.n}:{})); if(t.length) o.t=t; return o; }
+function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; if(c.goes) o.g=c.goes; if(c.alt){ o.q=c.alt.phone; if(c.alt.who) o.w=c.alt.who; } const t=(c.history||[]).slice().reverse().map(e=>Object.assign({d:e.d,k:e.k,v:e.v},e.y?{y:e.y}:{},e.n?{n:e.n}:{})); if(t.length) o.t=t; return o; }
 
 // ---- phone numbers: a US number as its 10 digits, as touch.js keeps it (normPhone), and shown as (303) 555-1234 ----
 function tcPhoneDigits(s){
@@ -15350,7 +15360,7 @@ function telDigits(q){ const s=String(q||'').trim(); if(!/^\+?[\d\s().\-\u2010-\
 function telMatches(q){
   const d=telDigits(q); if(!d) return [];
   const how=p=>p===d?3:p.endsWith(d)?2:p.startsWith(d)?1:0;
-  return Object.entries(tcData().reach||{}).map(([client,r])=>({client,s:how(r.phone||''),fmt:r.phone_fmt})).filter(x=>x.s).sort((a,b)=>b.s-a.s||(a.client<b.client?-1:1));
+  return Object.entries(tcData().reach||{}).map(([client,r])=>{ const s=how(r.phone||''), a=r.alt?how(r.alt.phone):0; return a>s?{client,s:a,fmt:`${r.alt.phone_fmt}${r.alt.who?`, ${r.alt.who}`:''}`}:{client,s,fmt:r.phone_fmt}; }).filter(x=>x.s).sort((a,b)=>b.s-a.s||(a.client<b.client?-1:1));
 }
 // What Search shows for one: who it is, or for a whole number nobody has, a to-do to call it back
 function telItems(q,list){
@@ -15364,9 +15374,14 @@ function telItems(q,list){
 function tcClientReach(name){
   const c=(tcData().clients||[]).find(x=>x.client===name);
   const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'';
-  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}${c?tcNoteHtml(c):''}${rule}</div>`;
+  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}${c?tcKnowHtml(c)+tcNoteHtml(c):''}${rule}</div>`;
   if(rule) return `<div class="tc-cli-reach">${rule}</div>`;
-  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${tcNoteHtml(c)}</div>`:'';
+  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${tcKnowHtml(c)}${tcNoteHtml(c)}</div>`:'';
+}
+// what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
+function tcKnowHtml(c){
+  const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:''].filter(Boolean);
+  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, second number'}</button></p>`;
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
 function tcNoteHtml(c){
@@ -15634,28 +15649,33 @@ function tcFillDays(){
 }
 // Add birthday opens at this month; Add phone at the number (and no birthday, unless one is on file).
 // back: where to go once it's saved or cancelled (a call list, New clients, the client page), else you stay on Keep in touch
-function tcOpenForm(id,atPhone,back){
+function tcOpenForm(id,atPhone,back,at){
   const D=tcData(), c=tcClient(D,id); if(!c) return;
   _tcEdit=c.id; _tcBack=back||null;
   const mo=$('#tcMonth'); mo.innerHTML='<option value="">No birthday</option>'+TC_MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
   mo.value=c.b?c.b.slice(0,2):atPhone?'':String(new Date().getMonth()+1).padStart(2,'0');
   $('#tcDay').value=''; tcFillDays(); if(c.b) $('#tcDay').value=c.b.slice(3);
   const ph=$('#tcPhone'); ph.value=c.phone_fmt||'';
-  $('#tcFormTitle').textContent=`Birthday and phone: ${c.name}`;
+  $('#tcGoes').value=c.goes||''; $('#tcAlt').value=c.alt?c.alt.phone_fmt:''; $('#tcWhose').value=c.alt?c.alt.who:'';
+  $('#tcFormTitle').textContent=`What to know: ${c.name}`;
   $('#tcDelBtn').hidden=!c.b; tcSay('');
   const card=$('#tcFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>{ (atPhone?ph:mo).focus(); },30);
+  setTimeout(()=>{ (at?$('#tcGoes'):atPhone?ph:mo).focus(); },30);
 }
 function tcCloseForm(){ _tcEdit=null; const c=$('#tcFormCard'), back=_tcBack; _tcBack=null; if(c) c.hidden=true; tcSay(''); if(back) back(); }
 async function tcSaveBday(){
   const D=tcData(), c=tcClient(D,_tcEdit); if(!c) return tcCloseForm();
   const m=$('#tcMonth').value, b=m?`${m}-${$('#tcDay').value}`:'', typed=$('#tcPhone').value.trim(), p=typed?tcPhoneDigits(typed):'';
   if(p===null){ tcSay('A phone number is 10 digits, with the area code.',true); $('#tcPhone').focus(); return; }
+  const g=$('#tcGoes').value.replace(/\s+/g,' ').trim(), altIn=$('#tcAlt').value.trim(), q=altIn?tcPhoneDigits(altIn):'', w=q?$('#tcWhose').value.replace(/\s+/g,' ').trim():'', A=c.alt||{};
+  if(g&&!/^\p{L}[\p{L}\p{M}'’. -]*$/u.test(g)){ tcSay('The name they go by is letters only.',true); $('#tcGoes').focus(); return; }
+  if(q===null||(q&&q===p)){ tcSay(q===null?'A phone number is 10 digits, with the area code.':'The second number is the same as the first.',true); $('#tcAlt').focus(); return; }
   // what changed, said back: "Alice Sample’s birthday: Mar 14 and phone: (303) 555-1234."
   const said=[]; if(b!==(c.b||'')) said.push(b?`birthday: ${tcMD(b)}`:'birthday removed'); if(p!==(c.phone||'')) said.push(p?`phone: ${tcPhoneFmt(p)}`:'phone number removed');
+  if(g!==(c.goes||'')) said.push(g?`goes by ${g}`:'nickname removed'); if(q!==(A.phone||'')||w!==(A.who||'')) said.push(q?`second number: ${tcPhoneFmt(q)}${w?`, ${w}`:''}`:'second number removed');
   if(!said.length) return tcCloseForm();
-  const j=await tcPost({action:'birthday',id:c.id,b,p},`${c.name}’s ${said.join(' and ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
+  const j=await tcPost({action:'details',id:c.id,b,p,g,q,w},`${c.name}: ${said.join(', ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
   if(j) tcCloseForm();
 }
 async function tcClearBday(){
@@ -15876,9 +15896,9 @@ function touchCsvRows(D){
       o.done?o.done.d:'',o.done&&o.status==='done'?o.done.label:'',(o.lines||[]).join(', '),o.msg])};
   if(_tcShow==='win') return {head:['Client','Phone','State','Opens','Closes','Insurer','Plan','Note','Residual a year','Message'],
     rows:rows.map(w=>[w.client,w.phone_fmt||'',w.state,w.opens,w.closes,w.own?'Their own':'Any',w.letter?'Same letter':'Same or fewer benefits',w.note,w.residual_year,w.msg])};
-  return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message'],
+  return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message','Goes by','Second number','Whose it is'],
     rows:rows.map(c=>[c.client,c.phone_fmt||'',c.b?tcMD(c.b):'',c.since||'',c.years!=null?c.years:'',c.last_touch||'',TC_HOW[c.last_how]||'',c.quiet_days!=null?c.quiet_days:'',c.quiet?'Yes':'',
-      c.residual_year,(c.lines||[]).join(', '),c.msg_checkin])};
+      c.residual_year,(c.lines||[]).join(', '),c.msg_checkin,c.goes||'',c.alt?c.alt.phone_fmt:'',c.alt?c.alt.who:''])};
 }
 function exportTouchCsv(){
   const D=tcData(), x=touchCsvRows(D); if(!x.rows.length) return;
@@ -15958,7 +15978,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 (function wireTcAny(){
   // Add a phone number on the client page: Keep in touch's form, at the number
   document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('button.tc-cli-add'); if(!b) return; e.preventDefault();
-    gotoView('touch'); tcPick('all'); { const who=_cliOpen; tcOpenForm(b.dataset.id,true,()=>openClient(who,null,_cliBackView)); } });
+    gotoView('touch'); tcPick('all'); { const who=_cliOpen; tcOpenForm(b.dataset.id,true,()=>openClient(who,null,_cliBackView),b.dataset.at); } });
 })();
 (function wireTcHome(){
   // a line opens the list at it; the header link opens the page
@@ -16974,11 +16994,12 @@ function srchBest(q,words){ let b=0; for(const t of words){ const s=srchWord(q,t
 function srchLabel(qw,label){ const w=srchWords(label); let s=0; for(const q of qw){ const b=srchBest(q,w); if(!b)return 0; s+=b; } return qw.length?s/qw.length:0; }
 // Searchable words for each client, built once per data load: name, then per policy its number
 // (also squashed, so "H-123 456" is found as "h123456"), carrier, product and line of business.
-let _srchIdx=null,_srchFor=null;
+let _srchIdx=null,_srchFor=null,_srchGoes=null;
 function srchIndex(list){
-  if(_srchFor===list&&_srchIdx) return _srchIdx;
-  _srchFor=list;
-  _srchIdx=(list||[]).map(c=>({c,name:srchWords(c.client),
+  const goes=(typeof DATA!=='undefined'&&DATA&&DATA.touch&&DATA.touch.goes)||null;   // "bob" finds Robert
+  if(_srchFor===list&&_srchIdx&&_srchGoes===goes) return _srchIdx;
+  _srchFor=list; _srchGoes=goes;
+  _srchIdx=(list||[]).map(c=>({c,name:srchWords(c.client).concat(goes&&goes[c.client]?srchWords(goes[c.client]):[]),
     pols:(c.detail||[]).map(p=>{ const num=srchWords(p.policy), sq=String(p.policy||'').toLowerCase().replace(/[^a-z0-9]/g,'');
       return {p,num:sq&&num.indexOf(sq)<0?num.concat(sq):num,car:srchWords(p.carrier),prod:srchWords(p.product).concat(srchWords(p.family))}; })}));
   return _srchIdx;

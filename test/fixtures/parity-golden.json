@@ -25,7 +25,7 @@
   "seasons.js": "bddea1932760a296f2d901b2af25e6e3",
   "switches.js": "41a6ddb8acb5fe8d90bb44bd26de40f5",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
-  "touch.js": "64256a90ad38b587e0f5d263b62f6490",
+  "touch.js": "5eb9bab04c4d925a064b90a7e1019580",
   "apps.js": "e1a04d1009fc950a4a514d5daabbe452",
   "agenda.js": "8e61dbf9692436c95341a3a92f5c8ba7",
   "todos.js": "e56b8796ce89a16b2832d0888c7b9329",
@@ -37,7 +37,7 @@
   "leadread.js": "80da301177201ce39625b496c2adf188",
   "sheetread.js": "ef1d41cc56d2c46c68091d13f007ea50",
   "soa.js": "df4473050033a7f16c8ede56cbe0d9c9",
-  "newclients.js": "cf13cb3aad63b675750c3430c190e5bf",
+  "newclients.js": "5131587d552c8b2698d966687da506dc",
   "lists.js": "2adb717191a852b4abb0ca4575fc0d4a",
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
@@ -46,7 +46,7 @@
   "lite.js": "4f72b0b53dc780b852860dce04b09257",
   "fresh.js": "471a3f6f61b7a11f96dbf45b6dbe0ca6",
   "steady.js": "2d5ce9fba868d3dd8b872b2b2f74d2a7",
-  "samplebook.js": "09965d3e5170726fd3a66ea844f91e4e",
+  "samplebook.js": "e9f474b33132f8fcb24cc7d5b9b562db",
   "aside.js": "65722fd7bb5acf9de7a866f68796437e",
   "test/aside.test.js": "2e30d98c642e876c0f7e314a99caea54",
   "bringback.js": "f8b50592872650d91b0869163bb4a29b",
@@ -85,6 +85,7 @@
   "test/clientpage.test.js": "c177ae60e3da1320b551fb2cf50c9103",
   "test/enrollperiods.test.js": "796cef013d6ad581cc40c9f546d4fe13",
   "test/earlybook.test.js": "b12a70f33d583887d6864e89f7b42033",
+  "test/goesby.test.js": "da755445d31b0482f5cde63071b9d145",
   "test/range.test.js": "cee4a4143b48ff3b94b5672f4f823237",
   "test/grow.test.js": "aa9a7d4bc70cbda8b67e2b4a58f24e67",
   "test/answerfirst.test.js": "d73f20fb6f61199d5946dc394871f013",
@@ -149,7 +150,7 @@
   "test/switches.test.js": "3f0f1b65df53137cd99122b341639c2e",
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "a0e2ba31694207943b41f2d50db04222",
-  "test/parity.test.js": "a28016f94e485262572f901416549028",
+  "test/parity.test.js": "2b476383aa3223f8e7ba71f223045fe1",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
@@ -157,8 +158,8 @@
   "tables fit their card: code": "bb283dbadb232ee20ff0c29048153298",
   "tables fit their card: CSS": "ad7e0a78b5759ab429cba6547eb40763",
   "lite mode CSS": "3c03412db429690655f935d048a17101",
-  "call mode script": "79329a0bf01cfaa6c3f694d8374baacf",
-  "call mode CSS": "306e167634c77d6385176ef886cba37f",
+  "call mode script": "02c64436ab97d85d4a1f27177f120734",
+  "call mode CSS": "8d0384b3d520d95269af3f2a72de9dad",
   "to-dos script": "a20d3d36a706c40afd5c2925cffe030c",
   "to-dos CSS": "d976f757e2b8920f82e6714742c16041",
   "home chart script": "c655fbfa563d5b25c46b977714a2d304",
@@ -445,7 +446,7 @@
    "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
   },
   "lists": {
-   "digest": "39455bd239dc8eb68731dfc1c9672ea6"
+   "digest": "71aad69cc8f7ff0284957d66b73ffffb"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
@@ -491,7 +492,7 @@
    ]
   },
   "newclients": {
-   "digest": "6cbdbe1cbad5265caf102a036e32d4b7",
+   "digest": "aec5d427a183f55e44a1692aefda42ec",
    "figures": {
     "people": 39,
     "started": 28,
@@ -969,7 +970,7 @@
    }
   },
   "touch": {
-   "digest": "6946156cc207f5c2385d0743c2bc0671",
+   "digest": "cdfd46ae00adfcf67dfcbe131de80fe1",
    "figures": {
     "clients": 115,
     "with_birthday": 93,

@@ -522,7 +522,9 @@ your machine.
   *Not in touch* lists the clients with no touch for a year, the most residual first: a logged touch, an annual review
   that reached them or a new policy each count. *Med Supp windows*
   lists clients whose state lets them change a Med Supp around their birthday with no health questions (16 states, read off
-  the area code of their number): open now or within 60 days, with a message ready. The three messages (birthday, anniversary, check-in) are yours to word,
+  the area code of their number): open now or within 60 days, with a message ready. A client can also have the **name they go by** (every message greets Robert as Bob, and Search finds him by it) and a
+  **second number** with whose it is (*daughter Ann*), on their page, on the call card and in Search's "who's calling".
+  The three messages (birthday, anniversary, check-in) are yours to word,
   with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
   Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists
   the week's birthdays and anniversaries (today's first) and any missed; a line opens the list at it; hidden when there

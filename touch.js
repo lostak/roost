@@ -21,7 +21,10 @@
 // Med Supp windows: some states let a client with a Medicare Supplement change it around their birthday each year with no
 // health questions. Another agent can call them then too, so the clients whose window is open, or opens soon, are listed.
 //
-// Saved state: { c: { <client id>: { b?: 'MM-DD', p?: '3035551234', t?: [ { d: 'YYYY-MM-DD', k: kind, v: via, y?: year } ] } },
+// The name they go by (Bob for Robert) is the one every message greets them with, and a second number can be kept with
+// whose it is ("daughter Ann"), beside their own.
+//
+// Saved state: { c: { <client id>: { b?: 'MM-DD', p?: '3035551234', g?: 'Bob', q?: '3035550199', w?: 'daughter Ann', t?: [ { d: 'YYYY-MM-DD', k: kind, v: via, y?: year } ] } },
 //   tpl?: { birthday?, anniv?, checkin? } }. A client is a short opaque id (the same hash of the name as reviews.js),
 // so no name sits in the saved state; only a template that differs from the default is kept.
 // Pure functions, no I/O, no Node modules (Roost's phone builds run this file in the browser).
@@ -33,6 +36,7 @@ const BEHIND_DAYS = 14;           // a birthday or anniversary missed stays on t
 const WEEK_DAYS = 7;
 const QUIET_DAYS = 365;           // no touch for longer than this: due a check-in
 const MAX_CLIENTS = 5000, MAX_LOG = 24, TPL_MAX = 600, BULK_MAX = 3000, HOME_MAX = 4;
+const GOES_MAX = 24, WHOSE_MAX = 30;
 const NOTE_MAX = 140;   // a touch's note (what was said on a call): one short line
 const ID_RE = /^[a-f0-9]{12}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -134,6 +138,7 @@ const telHref = p => (PHONE_RE.test(String(p || '')) ? `tel:+1${p}` : '');
 // A text with the message written in: "sms:+1...?&body=" opens it ready to send on Android and on an iPhone alike.
 const smsHref = (p, body) => (PHONE_RE.test(String(p || '')) ? `sms:+1${p}` + (body ? `?&body=${encodeURIComponent(body)}` : '') : '');
 // What a row needs to call or text a client: null with no number on file.
+const other = r => (r && r.q ? { phone: r.q, phone_fmt: fmtPhone(r.q), tel: telHref(r.q), who: r.w || '' } : null);   // the second number, and whose it is
 const reach = (p, body) => (PHONE_RE.test(String(p || '')) ? { phone: p, phone_fmt: fmtPhone(p), tel: telHref(p), sms: smsHref(p, body) } : null);
 
 // ---- saved state ----
@@ -159,8 +164,10 @@ function sanitizeRecord(r) {
   const o = {};
   if (validMD(r.b)) o.b = String(r.b);
   if (typeof r.p === 'string' && PHONE_RE.test(r.p)) o.p = r.p;
+  const g = goesIn(r.g); if (g) o.g = g;
+  if (typeof r.q === 'string' && PHONE_RE.test(r.q) && r.q !== o.p) { o.q = r.q; const w = typeof r.w === 'string' ? cleanText(r.w, WHOSE_MAX) : ''; if (w) o.w = w; }
   const t = sanitizeLog(r.t); if (t.length) o.t = t;
-  return o.b || o.p || o.t ? o : null;
+  return kept(o) ? o : null;
 }
 const lastDate = r => (r.t && r.t.length ? r.t[r.t.length - 1].d : '');
 function sanitizeState(state) {
@@ -172,7 +179,7 @@ function sanitizeState(state) {
     const r = sanitizeRecord(state.c[k]); if (r) keep.push([k, r]);
   }
   // thousands of clients over the years: keep the ones with a birthday or a number, then the ones touched most lately
-  if (keep.length > MAX_CLIENTS) keep.sort((a, b) => (!!(b[1].b || b[1].p) - !!(a[1].b || a[1].p)) || (lastDate(b[1]) < lastDate(a[1]) ? -1 : 1)).splice(MAX_CLIENTS);
+  if (keep.length > MAX_CLIENTS) keep.sort((a, b) => (!!(b[1].b || b[1].p || b[1].g || b[1].q) - !!(a[1].b || a[1].p || a[1].g || a[1].q)) || (lastDate(b[1]) < lastDate(a[1]) ? -1 : 1)).splice(MAX_CLIENTS);
   for (const [k, r] of keep) out.c[k] = r;
   if (isObj(state.tpl)) {
     const tpl = {};
@@ -187,7 +194,9 @@ function sanitizeState(state) {
 }
 const isEmptyState = st => !st || ((!isObj(st.c) || !Object.keys(st.c).length) && (!isObj(st.tpl) || !Object.keys(st.tpl).length));
 function need(cond, msg) { if (!cond) throw new Error(msg); }
-const kept = r => !!(r.b || r.p || (r.t && r.t.length));
+const kept = r => !!(r.b || r.p || r.g || r.q || (r.t && r.t.length));
+// What they go by: a short name, letters first ("Bob", "Mary Jo", "J.R."); anything else is nothing.
+const goesIn = v => { const s = typeof v === 'string' ? cleanText(v, GOES_MAX) : ''; return /^\p{L}[\p{L}\p{M}'’. -]*$/u.test(s) ? s : ''; };
 // A phone field from the page: '' clears it; anything else must be a US number.
 function phoneIn(v) {
   const s = String(v == null ? '' : v).trim();
@@ -205,7 +214,8 @@ function resolveId(o, msg) {
 /**
  * Apply one change from the agent (returns { state, id?, n?, entry? } with a new, tidied state; throws on bad input).
  *   birthday   {client | id, b, p?}    set a client's birthday ('MM-DD'), or clear it (b: ''); with p, their phone too
- *   details    {client | id, b?, p?}   a client's birthday and phone number: only the ones sent change ('' clears)
+ *   details    {client | id, b?, p?, g?, q?, w?}   a client's birthday, phone number, the name they go by, a second number
+ *              and whose it is: only the ones sent change ('' clears; without the second number, whose it is goes too)
  *   birthdays  {list: [{client | id, b?, p?}]}   many at once (a pasted list, or its Undo: '' clears; a line with
  *              neither clears the birthday); returns n, how many clients changed
  *   log        {client | id, kind, via, y?, date?, note?}   a touch: kind birthday | anniv (with y, the occasion's year; a
@@ -263,12 +273,18 @@ function applyAction(state, o, today) {
   }
   if (action === 'birthday' || action === 'details') {
     const hasB = action === 'birthday' || o.b != null, hasP = o.p != null;
-    need(hasB || hasP, 'nothing to change');
-    const b = String(o.b == null ? '' : o.b), p = hasP ? phoneIn(o.p) : null;
+    const more = action === 'details' ? ['g', 'q', 'w'].filter(k => o[k] != null) : [];
+    need(hasB || hasP || more.length, 'nothing to change');
+    const b = String(o.b == null ? '' : o.b), p = hasP ? phoneIn(o.p) : null, q = more.includes('q') ? phoneIn(o.q) : null, g = more.includes('g') ? goesIn(o.g) : null;
     need(!hasB || b === '' || validMD(b), 'a birthday is a month and a day');
+    need(g !== '' || String(o.g).trim() === '', 'the name they go by is letters only');
     const r = st.c[id] || {};
     if (hasB) { if (b) r.b = b; else delete r.b; }
     if (hasP) { if (p) r.p = p; else delete r.p; }
+    if (g != null) { if (g) r.g = g; else delete r.g; }
+    if (q != null) { if (q) r.q = q; else { delete r.q; delete r.w; } }
+    if (more.includes('w')) { const w = cleanText(o.w, WHOSE_MAX); if (w && r.q) r.w = w; else delete r.w; }
+    need(!r.q || r.q !== r.p, 'the second number is the same as the first');
     if (kept(r)) { room(id); st.c[id] = r; } else delete st.c[id];
     return { state: sanitizeState(st), id };
   }
@@ -378,10 +394,10 @@ function buildTouch(state, pols, opts) {
     by.set(p.client, c);
   }
   const out = { today, as_of: asOf, kinds: KINDS, vias: VIAS, done_labels: DONE, templates: tpl, default_templates: DEFAULT_TPL,
-    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], windows: [], months: [], totals: null, home: null, reach: {} };
+    ahead_days: AHEAD_DAYS, behind_days: BEHIND_DAYS, quiet_days: QUIET_DAYS, clients: [], upcoming: [], windows: [], months: [], totals: null, home: null, reach: {}, goes: {} };
   // every client on the statements with a number kept (in force or not: a lapse's save call too), by name, for Call and
   // Text on the other pages (Follow-ups, Annual reviews, Retention, the client page); a plain text there, no message
-  for (const c of by.values()) { const r = st.c[clientId(c.client)]; if (r && r.p) out.reach[c.client] = reach(r.p, ''); }
+  for (const c of by.values()) { const r = st.c[clientId(c.client)]; if (r && r.p) out.reach[c.client] = Object.assign(reach(r.p, ''), r.q ? { alt: other(r) } : {}, r.g ? { goes: r.g } : {}); if (r && r.g) out.goes[c.client] = r.g; }
   const viaYear = {};
   for (const k of Object.keys(VIAS)) if (k !== 'skip') viaYear[k] = 0;
   let touchesYear = 0;
@@ -405,12 +421,12 @@ function buildTouch(state, pols, opts) {
     for (const e of log) if (e.v !== 'skip' && e.d > yearAgo) { touchesYear++; viaYear[e.v]++; }
     // in touch within the year; with no touch at all, a client who came before your statements is due one
     const quiet = !last || last <= yearAgo;
-    const first = firstName(c.client), name = plainName(c.client);
+    const first = rec.g || firstName(c.client), name = plainName(c.client);
     let bNext = null;
     if (rec.b) { bNext = onYear(rec.b, Y); if (bNext < today) bNext = onYear(rec.b, Y + 1); }
     const C = { id, client: c.client, first, name, lines: LINE_ORDER.filter(f => c.fams.has(f)).concat([...c.fams].filter(f => !LINE_ORDER.includes(f)).sort()),
       carriers: [...c.carriers].sort(), policies: c.active, residual_year: round2(c.residual_year), since, years: since ? years : null,
-      b: rec.b || null, phone: rec.p || null, phone_fmt: rec.p ? fmtPhone(rec.p) : null, birthday_next: bNext, last_touch: last, last_how: lastHow, last_note: note, quiet, quiet_days: last ? days(last, today) : null,
+      b: rec.b || null, phone: rec.p || null, phone_fmt: rec.p ? fmtPhone(rec.p) : null, goes: rec.g || null, alt: other(rec), birthday_next: bNext, last_touch: last, last_how: lastHow, last_note: note, quiet, quiet_days: last ? days(last, today) : null,
       touches_year: log.filter(e => e.v !== 'skip' && e.d > yearAgo).length,
       history: log.map((e, i) => ({ i, d: e.d, k: e.k, v: e.v, y: e.y || null, n: e.n || null, label: entryLabel(e) })).reverse(),
       msg_checkin: fillTemplate(tpl.checkin, { first, name, years: since ? years : 0, since }) };
@@ -492,4 +508,4 @@ function touchHome(D) {
 
 module.exports = { buildTouch, touchHome, applyAction, sanitizeState, isEmptyState, clientId, firstName, plainName, fillTemplate, validMD, onYear,
   normPhone, fmtPhone, telHref, smsHref, switchWindow, WINDOWS, SOON_DAYS,
-  KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, NOTE_MAX, entryLabel, shortY };
+  KINDS, VIAS, DONE, DEFAULT_TPL, TPL_KINDS, AHEAD_DAYS, BEHIND_DAYS, QUIET_DAYS, MAX_CLIENTS, MAX_LOG, TPL_MAX, BULK_MAX, NOTE_MAX, GOES_MAX, WHOSE_MAX, entryLabel, shortY };

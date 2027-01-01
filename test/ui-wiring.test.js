@@ -373,7 +373,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDateSrc = html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
   const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', ['const askItems=()=>[],askTries=()=>[],telItems=()=>[],telMatches=()=>[];', fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
-    html.match(/let _srchIdx=null,_srchFor=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
+    html.match(/let _srchIdx=null,_srchFor=null,_srchGoes=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
     one('recentClients'), one('rememberClient'), one('cmdkClientItem'), fnSrc('cmdkResults')].join('\n')
     + '; return { srchWords, srchDist, srchWord, clientSearch, cliState, srchDate, recentClients, rememberClient, cmdkResults };');
   const pol = (policy, carrier, product, family) => ({ policy, carrier, product, family });
@@ -1736,7 +1736,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(RA.tcReachAny('SAMPLE, ALICE'), '<span class="tc-reach tc-any"><a class="btn tc-txt" href="sms:+13035550123" aria-label="Text SAMPLE, ALICE">Text</a><a class="btn tonal tc-call" href="tel:+13035550123" aria-label="Call SAMPLE, ALICE, (303) 555-0123">Call</a><span class="tc-num">(303) 555-0123</span></span>',
     'Call / Text for a client with a number (the number itself on a computer)');
   eq([RA.tcReachAny('NONUM, NED'), RA.tcReachAny('toString'), RA.tcReachAny('')], ['', '', ''], 'no number, or a name that is no client: nothing');
-  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button></div>'
+  ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button><p class="tc-note tc-know"><button class="ref-lb tc-cli-add" type="button" data-id="aaaaaaaaaaa9" data-at="goes">Birthday, nickname, second number</button></p></div>'
     && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
   // somebody who left a Medicare plan: the page says what may be done, and never offers Text or Call on the lists
   const RL = require('../lapses.js').RULES, left = (rule, o) => ({ lapses: { rules: RL, lapses: [Object.assign({ id: 'aaaaaaaaaaa7', client: 'GONE, GUS', rule, status: rule === 'wait' ? 'wait' : 'open', still: [] }, o)] } });
