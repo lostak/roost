@@ -80,6 +80,10 @@ for (const [v, t] of Object.entries(LINES)) { ok(t.length <= 90 && /[a-z]\.$/.te
         ok(acts.length && acts.every(b => b.w >= 40 && b.r <= w && /[A-Za-z]{3}/.test(b.name)), at + v + ': its buttons fit and each has a name ' + JSON.stringify(acts));
         const short = acts.filter(b => b.name === 'CSV' || b.name === 'Print / PDF'); ok(short.length && (w !== 640 ? short.every(b => !b.word === acts.length > 2) : true), at + v + ': Print and CSV give way only where there are more');
         if (w === 390) eq(new Set(acts.map(b => b.t)).size, 1, at + v + ': on one row'); }
+      // what is under the pointer stands still: a button or card that lifts when pointed at flickers at its own edge
+      if (w > 640) { await page.evaluate(() => { gotoView('expenses'); scrollTo(0, 0); }); await page.waitForTimeout(80);
+        for (const q of ['#coBox [data-bk="file"]', '#expKpis .kpi', '#coBox', '.nav a:not(.active)']) { const b = await page.locator(q).first().boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height - 0.5); await page.waitForTimeout(350);
+          eq(await page.evaluate(async x => { const e = document.querySelector(x), s = new Set(); for (let i = 0; i < 6; i++) { await new Promise(r => requestAnimationFrame(r)); const r = e.getBoundingClientRect(); s.add([r.x, r.y].map(v => Math.round(v * 10) / 10).join()); } return [...s]; }, q), [[b.x, b.y].map(v => Math.round(v * 10) / 10).join()], at + q + ' stands still under the pointer'); } }
       if (w === 390) eq(late, [], at + 'the figures start in the upper half of the first screen');
       eq(errors, [], at + 'no error on the page'); await ctx.close();
     }

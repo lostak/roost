@@ -812,16 +812,16 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/ytdEnr=sum\('enrollments'\);/.test(html) && !/sum\('applications'\)|r\.applications/.test(html), 'applications come from the series\' enrollments (they read 0 before)');
   ok(/<table class="mcards">'\+thead\(\['Timeframe','Earned so far','On pace by now','Full target','Status','Apps \/ period'\]\)/.test(html), 'a table that becomes cards on a phone');
   const fnSrc = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{[\\s\\S]*?\\n\\}'))[0];
-  const M = new Function('MONTHS', fnSrc('goalBreakdownRows') + '; return goalBreakdownRows;')(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
+  const M = new Function('MONTHS', fnSrc('goalToWrite') + fnSrc('goalBreakdownRows') + '; return goalBreakdownRows;')(['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']);
   // $1,000 a week through Wed Nov 18, 2026 (47 statements), 100 apps for $50,000 of new business; goal $52,000
   const rows = []; for (let t = Date.UTC(2026, 0, 7); t <= Date.UTC(2026, 10, 18); t += 7 * 864e5) rows.push({ date: new Date(t).toISOString().slice(0, 10), net: 1000 });
-  const R = M({ year: 2026, goal: 52000, rows, ytdNew: 50000, ytdEnr: 100, asOf: '2026-11-18' });
+  const R = M({ year: 2026, goal: 52000, rows, ytdNew: 50000, ytdRes: 0, ytdEnr: 100, asOf: '2026-11-18' });
   eq(R.map(r => r.t + ' ' + r.label).join(), 'year 2026,quarter Q4 2026,month Nov 2026,week of 11/16', 'year, quarter, month and the week (from Monday)');
   ok(R[0].earned === rows.length * 1000 && R[0].target === 52000 && Math.abs(R[0].onPace - 52000 * 322 / 365) < 0.01, 'year: earned, full target, on pace by today\'s share of the year');
   ok(R[1].earned === 7000 && R[1].target === 13000 && R[2].earned === 3000 && Math.abs(R[2].onPace - 52000 / 12 * 18 / 30) < 0.01, 'quarter and month: only what fell in them');
   ok(R[3].earned === 1000 && Math.abs(R[3].frac - 3 / 7) < 1e-9 && R[3].delta > 0, 'week: Monday to Sunday, ahead after a $1,000 Wednesday');
   eq(R.map(r => r.apps).join(), '104,26,9,2', 'apps per period at $500 an app (rounded up)');
-  ok(M({ year: 2026, goal: 52000, rows, ytdNew: 0, ytdEnr: 0, asOf: '2026-11-18' }).every(r => r.apps === null), 'no apps yet: no per-app figure');
+  ok(M({ year: 2026, goal: 52000, rows, ytdNew: 0, ytdRes: 0, ytdEnr: 0, asOf: '2026-11-18' }).every(r => r.apps === null), 'no apps yet: no per-app figure');
   // the share of the year is what the statements cover; the weeks left run on today's date
   const left = (stmt, today) => { const d = new Function('isoToday', fnSrc('dayInfo') + '; return dayInfo;')(() => today)(stmt, 2026); return [d.elapsed, Math.round(d.weeksLeft * 7), d.over].join(); };
   eq(left('2026-11-18', '2026-12-24'), '322,7,false', 'a week is left on Dec 24, not six since the last statement');

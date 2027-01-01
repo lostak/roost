@@ -649,6 +649,9 @@ your machine.
   exact due date with what's still to pay on it (or ✓ if marked paid), payments past your statements at a
   quarter of the year's tax at your pace so far, and starts the tax reserve from the months of set-aside
   already banked toward the next payment, not $0. The same as HiStak's tax calendar.
+- **This year's goal in one tap** — a year without a goal opens Goals on three, worked out from your own book as the Income
+  planner does: what your pace brings, 10% more and 25% more, each with the new policies a month it takes and how it
+  compares with last year. The applications (and calls) a goal still takes are counted after the residual you already have.
 - **What your calls come to** — on Goals, from the calls you save in Call mode: this week against a weekly goal you set, the last
   8 weeks, how many people you reach, how many of those become appointments, how many calls it takes to write a policy and what a
   call is worth in first pay (your own statements since the first call), the calls a week the year's goal takes at that rate, and

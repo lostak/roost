@@ -475,6 +475,11 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     if (saved) { adb('pull', at, got); const b = fs.readFileSync(got).toString('utf8'); ok(b.includes(`1 Summary ${year}.html`) && b.includes(`2 Income ${year}.csv`) && b.includes(net), `the summary and the income are in it, net profit ${net}`); fs.unlinkSync(got); sh(`rm -f ${at}`); } }
   await page.evaluate(() => { gotoView('taxes'); document.getElementById('taxFigures').scrollIntoView({ block: 'center' }); }); await wait(900); shot('y-T-taxes');
   { const t = await page.evaluate(() => [Number(document.getElementById('taxYear').value), document.getElementById('taxFigures').innerText]); ok(t[1].startsWith(`Figures are the IRS's own for ${t[0]}: `), `the taxes are worked out with their own year's figures (${t[1].slice(0, 60)})`); }
+  // Taxes opens on what to pay; the form under it is one line, and a tap opens it
+  await page.evaluate(() => { gotoView('taxes'); window.scrollTo(0, 0); }); await wait(900); shot('y-T2-taxes-top');
+  { const t = await page.evaluate(() => { const b = document.getElementById('taxEstNext').getBoundingClientRect(); return { top: b.top, H: innerHeight, line: document.getElementById('taxInSum').innerText, form: document.getElementById('taxIncome').checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) && document.getElementById('taxIn').open }; });
+    ok(t.top < t.H * 0.6 && / income · .* state tax$/.test(t.line) && !t.form, `Taxes opens on what to pay, the form is one line (${JSON.stringify(t)})`);
+    await page.evaluate(() => document.getElementById('taxIn').scrollIntoView({ block: 'start' })); await page.evaluate(() => window.scrollBy(0, -140)); await wait(600); await tap('#taxIn>summary'); ok(await until(() => page.evaluate(() => document.getElementById('taxIn').open && document.getElementById('taxIncome').getBoundingClientRect().height > 30), 6000), 'a tap opens the form'); shot('y-T3-taxes-form'); }
   // every page as this phone draws it: nothing wider than the screen, no heading with empty space under it
   { const bad = await page.evaluate(async () => { const out = [];
       for (const v of [...document.querySelectorAll('section.view')].map(x => x.id.slice(5)).filter(v => v !== 'client')) {
