@@ -42,7 +42,7 @@ const SHARED = ['cbwatch.js', 'datacache.js', 'disputes.js', 'fucheck.js', 'laps
   'test/touch.test.js', 'test/callmode.test.js', 'test/phonerows.test.js', 'test/overviewtiles.test.js', 'test/retentiontables.test.js', 'test/navpins.test.js', 'test/saving.test.js', 'test/apps.test.js', 'test/agenda.test.js', 'test/todos.test.js', 'test/calls.test.js', 'test/back.test.js', 'test/yearstory.test.js', 'test/january.test.js', 'test/readable.test.js', 'test/cutlines.test.js', 'test/samefigure.test.js', 'test/homechart.test.js', 'test/pageheads.test.js', 'test/clientpage.test.js', 'test/enrollperiods.test.js', 'test/earlybook.test.js', 'test/goesby.test.js', 'test/mailcards.test.js', 'test/letters.test.js', 'test/near.test.js', 'test/meetsheet.test.js', 'test/handover.test.js', 'test/coverage.test.js', 'test/prodnames.test.js', 'test/spanish.test.js', 'test/range.test.js', 'test/grow.test.js', 'test/answerfirst.test.js', 'test/goalhelp.test.js', 'test/toastover.test.js', 'test/searchwords.test.js', 'test/fittables.test.js', 'test/sideways.test.js', 'test/evenpages.test.js', 'test/paper.test.js', 'test/firstuse.test.js', 'test/ai.test.js', 'test/soa.test.js', 'test/costs.test.js', 'test/sources.test.js', 'test/card.test.js', 'test/costsrepeat.test.js', 'test/receipts.test.js', 'test/receiptread.test.js', 'test/receiptpdf.test.js', 'test/nec1099.test.js', 'test/leadread.test.js', 'test/sheetread.test.js', 'test/fixtures/sheet-pages.js', 'test/fixtures/near.js', 'test/leads.test.js', 'test/appts.test.js', 'test/bankread.test.js', 'test/schedulec.test.js', 'test/fixtures/receipt-cases.json', 'test/fixtures/port.js', 'test/fixtures/took.js', 'test/taxes.test.js', 'test/newclients.test.js', 'test/lists.test.js', 'test/agenda-page.test.js', 'test/money.test.js', 'test/money-edges.test.js', 'test/hotkeys.test.js', 'test/fixtures/row-lists.js', 'test/convention.test.js', 'test/phoneparity.js', 'test/devicewords.mjs', 'test/fixtures/big-book.js', 'test/fixtures/clock-shift.js', 'test/fixtures/statements.js',
   // the feature tests that were already the same file in both repos (parity re-check, Dec 20 2026): pinned so they can't drift
   'test/cbwatch.test.js', 'test/datacache.test.js', 'test/disputes.test.js', 'test/lapses.test.js', 'test/paycal.test.js', 'test/perf.test.js', 'test/plan.test.js',
-  'test/prospects.test.js', 'test/rates.test.js', 'test/cmsmax.test.js', 'test/trueups.test.js', 'test/ready.test.js', 'test/referrals.test.js', 'test/reviews.test.js', 'test/safestore.test.js', 'test/scorecard.test.js', 'test/switches.test.js',
+  'test/prospects.test.js', 'test/rates.test.js', 'test/cmsmax.test.js', 'test/trueups.test.js', 'test/booklist.test.js', 'test/ready.test.js', 'test/referrals.test.js', 'test/reviews.test.js', 'test/safestore.test.js', 'test/scorecard.test.js', 'test/switches.test.js',
   'test/t65.test.js', 'test/year-turn.test.js', 'test/parity.test.js', 'test/fixtures/localhttp.js', 'test/localhttp.test.js'];
 
 // The test ledger: every test/*.test.js in either repo, sorted into one of four lists, so a test added to one repo only
@@ -273,6 +273,16 @@ for (const [what, files, re] of [['code', ['app.js', 'index.html'], /\/\/ ==== t
   actual.sources['tax figures script'] = sha(js).slice(0, 32);
 }
 
+// A carrier's own list of clients (test/booklist.test.js): the page block and its styles, the same in both.
+{
+  const files = ['app.js', 'app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));
+  for (const [what, re] of [['script', /\/\/ ================= BOOK AGAINST A CARRIER'S LIST =================[\s\S]*?\/\/ ================= BOOK AGAINST A CARRIER'S LIST end =================/],
+    ['CSS', /\/\* ==== book against a carrier's list: begin[\s\S]*?list: end ==== \*\//]]) {
+    const t = files.map(f => (f.match(re) || [])[0]).find(Boolean);
+    if (!t) throw new Error("parity: the carrier's list " + what + ' is missing');
+    actual.sources["carrier's list " + what] = sha(t).slice(0, 32);
+  }
+}
 // True-ups (test/trueups.test.js): the page block and its styles, the same in both.
 {
   const files = ['app.js', 'app.css', 'index.html'].map(f => path.join(ROOT, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n'));

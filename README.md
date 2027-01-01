@@ -425,6 +425,12 @@ your machine.
   It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
+- **Your book against a carrier's own list** — on Carrier check, choose the list of clients a carrier's site gives you
+  (Book of Business, Active Members; Excel or CSV) and see who it counts as yours and never paid you for, whose pay stopped
+  while it still has them as active, who is ending or has ended, and whom it pays you for and doesn't list. Clients are
+  matched by number, then by name and kind of plan. Each one opens a dispute filled in, or all of them are copied for an
+  email; phones and birthdays on the list can be kept. It is read on the device, and nothing in it is sent or kept
+  (`test/booklist.test.js`, the same in Roost and HiStak). A list dropped on Upload offers it too.
 - **Medicare pay against the most CMS allows** — on Pay rates, what each carrier pays you on Medicare Advantage and Part D
   beside the most CMS lets it pay for that plan year (2021 to 2027 are in; $725 new and $363 a renewal for 2027 in most
   states, and the California, New Jersey, Connecticut, Pennsylvania, DC and Puerto Rico amounts when your pay matches

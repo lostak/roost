@@ -1578,6 +1578,11 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 }
 /* ==== call lists: end ==== */
 
+/* ==== book against a carrier's list: begin (the same in Roost and HiStak) ==== */
+#bklCard{margin-top:16px}.bkl-file{position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.bkl-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.bkl-file:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+#bklCard .tu-v small{font-weight:500;color:var(--on-surface-var)}.bkl-acts{margin-top:18px}.bkl-say:empty{display:none}#bklCard .sl-f{margin:12px 0;max-width:360px}#bklCard .btn[data-bkl=all]{min-height:44px}
+@media(min-width:641px){#bklCard .tu-say{min-height:0}}
+/* ==== book against a carrier's list: end ==== */
 /* ==== true-ups: begin (trueups.js; the same in Roost and HiStak) ==== */
 .tu-sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0 4px}
 .tu-sum div{display:flex;flex-direction:column}.tu-sum b{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}.tu-sum small{color:var(--on-surface-var)}
@@ -5649,6 +5654,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <p class="mon-note" id="chkNote" role="note" hidden></p>
         <div class="kpis" id="chkKpis"></div>
         <div id="chkCarriers"></div>
+        <div class="card" id="bklCard"></div>
         <p class="hint mon-foot" id="chkFoot">How the amounts are worked out: a missed residual is the policy&rsquo;s recent usual payment for each payment that&rsquo;s due (up to three; longer than that it shows on Retention as lapsed). A short payment is measured against the policy&rsquo;s own usual. A new policy&rsquo;s first residual is estimated from how this carrier&rsquo;s residual compares with its advance on your other policies of the same kind. Policies that were charged back or replaced by a newer one are left out, and so are drops on a policy anniversary, when renewal rates step down. Each carrier&rsquo;s rates, and new business paid under them, are on <a href="#/rates" onclick="gotoView('rates');return false">Pay rates</a>; when each carrier usually pays, and what&rsquo;s still to come this month, on the <a href="#/paycal" onclick="gotoView('paycal');return false">Pay calendar</a>.</p>
       </section>
 
@@ -12171,6 +12177,139 @@ function chkDisputeHtml(i,c){
   });
 })();
 
+// ================= BOOK AGAINST A CARRIER'S LIST =================
+// A carrier's own list of your clients (its site calls it Book of Business, or Active Members) against the statements:
+// clients it counts as yours and never paid you for, pay that stopped on a policy it still has as active, policies that end
+// soon or ended there, and clients it pays you for that aren't on its list. The file is read on this device by sheetread.js
+// and nothing of it is sent or kept, only the day of the check by carrier. The same block in Roost and HiStak.
+const BKL_SUFFIX=new Set(['JR','SR','II','III','IV','V','MD','PHD']), BKL_KEY='bookChecks', BKL_MAX=8;
+const BKL_ENDED=/\b(?:in-?active|not active|terminat\w*|termed|term|cancel\w*|dis-?enroll\w*|lapse\w*|declin\w*|withdr\w*|void\w*|denied|reject\w*|ended|closed|deceased|surrender\w*|former|expired)\b/i, BKL_PENDING=/\b(?:pending|submitted|in process|processing|received|future)\b/i;
+// "SAMPLE, JANE Q" and "Jane Sample Jr" are one person here: the last name, and the first word of the first name
+function bklWho(name){
+  const [a,b]=String(name||'').toUpperCase().split(','), w=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’'`.]/g,'').replace(/[^A-Z]+/g,' ').trim().split(' ').filter(x=>x&&!BKL_SUFFIX.has(x));
+  return {l:w(a).join(''),f:w(b)[0]||''};
+}
+const bklSame=(a,b)=>!!a.l&&!!a.f&&a.l===b.l&&(a.f===b.f||Math.min(a.f.length,b.f.length)>=3&&(a.f.startsWith(b.f)||b.f.startsWith(a.f)));
+const bklId=s=>String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^0+/,'');
+/** The list's lines as people: {name, policy, product, line, carrier, eff, end, st: on | off | soon}. g: SheetRead.guess's answer. */
+function bklRows(rows,g,o){
+  const S=o.read, L=g.labels.map(l=>String(l||'').replace(/[_/]/g,' ').toLowerCase().trim()), body=rows.slice(g.head+1).filter(r=>r.filter(c=>c!=='').length>1), M=g.map;
+  const days=j=>{ const v=body.map(r=>r[j]).filter(c=>c!==''&&c!=null); return v.length>0&&v.filter(c=>S.dayOf(c)).length/v.length>=.6; };
+  const stCol=L.findIndex(l=>/\bstatus\b/.test(l)&&!/agent|broker|commission|payment|marital|medicaid|lis\b|aor\b/.test(l)), endCol=L.findIndex((l,j)=>/\b(?:term\w*|end|ending|cancel\w*|dis-?enroll\w*|lapse|expir\w*)\b/.test(l)&&!/\breason\b|\blong\b/.test(l)&&days(j));
+  const at=(r,f)=>M[f]==null||M[f]<0?'':r[M[f]], full=Object.fromEntries(S.LINES||[]), far=String(Number(o.today.slice(0,4))+3);
+  return body.map(r=>{
+    const name=S.nameOf(M.last!=null?[at(r,'last'),at(r,'first')].filter(x=>x!=='').join(', '):at(r,'client'),o.order||g.order), product=String(at(r,'product')||'').trim(), st=stCol<0?'':String(r[stCol]||''), e=endCol<0?null:S.dayOf(r[endCol]), end=e&&e.slice(0,4)<far?e:null, eff=S.dayOf(at(r,'effective'));
+    return {name,policy:String(at(r,'policy')||'').trim(),product,line:full[S.lineOf(product)]||'',carrier:S.companyOf(at(r,'carrier'))||o.carrier||'',eff,end,st:end?(end<=o.today?'off':'on'):BKL_ENDED.test(st)?'off':eff&&eff>o.today||BKL_PENDING.test(st)&&!/\bactive\b/i.test(st)?'soon':'on'};
+  }).filter(r=>r.name&&/[A-Z]/.test(r.name)&&!/^(?:GRAND )?TOTAL/.test(r.name));
+}
+/**
+ * list: bklRows. mine: [{client, policy, carrier, family, status: Yes | No | No Residual, first, last}] (the policies on the
+ * statements). o: {today, year: {line: dollars a renewal year usually pays, by carrier + '|' + line}}. Each group is a list of
+ * {name or client, policy, carrier, line, ...}; fine and fresh are counts.
+ */
+function bklBuild(list,mine,o){
+  const out={carriers:[],lines:0,fine:0,fresh:0,unpaid:[],stopped:[],leaving:[],ended:[],absent:[],part:null}, ago=n=>new Date(Date.parse(o.today)-n*864e5).toISOString().slice(0,10), young=ago(60), P=mine.map(p=>({...p,who:bklWho(p.client),id:bklId(p.policy),rows:[]}));
+  out.lines=list.length; out.carriers=[...new Set(list.map(r=>r.carrier).filter(Boolean))].sort(); const C=new Map(out.carriers.map(c=>[c,P.filter(p=>p.carrier===c)])), seen=new Map();
+  for(const r of list){
+    const who=bklWho(r.name), id=bklId(r.policy), of=C.get(r.carrier)||[]; let hit=id.length>=4?of.filter(p=>p.id===id):[];
+    if(!hit.length){ const n=of.filter(p=>bklSame(p.who,who)); hit=r.line?n.filter(p=>p.family===r.line):n; }
+    hit.forEach(p=>p.rows.push(r)); const k=[r.carrier,who.l,who.f,r.line].join('|'), g=seen.get(k)||seen.set(k,{rows:[],hit:new Set()}).get(k); g.rows.push(r); hit.forEach(p=>g.hit.add(p));
+  }
+  for(const g of seen.values()){
+    const on=g.rows.filter(r=>r.st==='on').sort((a,b)=>(a.eff||'')<(b.eff||'')?1:-1)[0], hit=[...g.hit]; if(!on){ if(g.rows.some(r=>r.st==='soon')) out.fresh++; continue; }
+    const y=(o.year||{})[on.carrier+'|'+on.line]||0;
+    if(!hit.length){ if(on.eff&&on.eff>young) out.fresh++; else out.unpaid.push({...on,year:y}); continue; }
+    const pays=hit.find(p=>p.status==='Yes'||p.status==='No Residual'&&(!/^(?:Medicare Advantage|Part D|Med Supp)/.test(p.family)||p.first>ago(400)));
+    if(!pays){ const p=hit.slice().sort((a,b)=>(a.last<b.last?1:-1))[0]; out.stopped.push({...on,client:p.client,policy:p.policy,line:p.family,last:p.last,year:y}); }
+    else if(on.end) out.leaving.push({...on,client:pays.client,policy:pays.policy,line:pays.family}); else out.fine++;
+  }
+  for(const [c,l] of C){
+    const live=l.filter(p=>p.status==='Yes'), on=live.filter(p=>p.rows.length);
+    for(const p of on) if(p.rows.every(r=>r.st==='off')&&!live.some(q=>q!==p&&q.client===p.client&&q.family===p.family&&q.rows.some(r=>r.st!=='off'))){ const e=p.rows.map(r=>r.end).filter(Boolean).sort().pop()||null; out.ended.push({client:p.client,policy:p.policy,carrier:c,line:p.family,end:e,last:p.last}); }
+    // not on it at all: only for the kinds of policy this list covers, and only when it has most of them
+    const kinds=new Set(on.map(p=>p.family)), of=live.filter(p=>kinds.has(p.family)), off=of.filter(p=>!p.rows.length&&p.last>=ago(75));
+    if(off.length&&on.length>=of.length*.5&&on.length>=3) for(const p of off) out.absent.push({client:p.client,policy:p.policy,carrier:c,line:p.family,last:p.last}); else if(off.length) out.part={carrier:c,on:on.length,of:of.length};
+  }
+  const by=(f,d)=>(a,b)=>(f(a)<f(b)?-1:f(a)>f(b)?1:0)*(d||1)||((a.client||a.name)<(b.client||b.name)?-1:1);
+  out.unpaid.sort(by(r=>r.eff||'')); out.stopped.sort(by(r=>r.last||'',-1)); out.leaving.sort(by(r=>r.end)); out.ended.sort(by(r=>r.end||'',-1)); out.absent.sort(by(r=>r.last||'',-1));
+  out.year=Math.round([...out.unpaid,...out.stopped].reduce((s,r)=>s+r.year,0)*100)/100; return out;
+}
+let BKL=null;
+function bklMine(D){ return ((D.clients||{}).list||[]).flatMap(c=>(c.detail||[]).filter(d=>d.policy).map(d=>({client:c.client,policy:d.policy,carrier:d.carrier,family:d.family,status:d.status,first:d.first_written||d.last_date||'',last:d.last_residual||d.last_date||''}))); }
+function bklYear(D){ const o={}; for(const r of ((((D.rates||{}).cms)||{}).rows)||[]) if(r.renewal&&r.renewal.by_year&&r.renewal.by_year.length) o[r.carrier+'|'+r.family]=r.renewal.by_year[r.renewal.by_year.length-1].paid; return o; }
+function bklMem(){ try{ const m=JSON.parse(localStorage.getItem(BKL_KEY)||'{}'); return m&&typeof m==='object'&&!Array.isArray(m)?m:{}; }catch(e){ return {}; } }
+const BKL_SAY={
+  unpaid:['Never paid','On its list as yours, and on none of your statements. Ask why: a sale credited to somebody else, or a payment that was missed.'],
+  stopped:['Active there, pay stopped','It still counts these as active, and your pay for them stopped.'],
+  leaving:['Ending soon','It has an end date for these.'],
+  ended:['Ended there','Your statements still counted these as paying. Pay runs a little behind, so it may stop next, or be taken back.'],
+  absent:['Paid, but not on its list','It pays you for these and doesn’t list them. They may have left, or somebody else may be on file as their agent.'],
+};
+function bklRow(k,r,i){
+  const known=r.client&&((DATA.clients||{}).list||[]).some(c=>c.client===r.client), day=d=>esc(fmtDate(d)), what={unpaid:r.eff?`since ${day(r.eff)}`:'no start date given',stopped:r.last?`last paid ${day(r.last)}`:'',leaving:`ends ${day(r.end)}`,ended:`${r.end?`ended ${day(r.end)}, `:''}last paid ${day(r.last)}`,absent:`last paid ${day(r.last)}`}[k];
+  const ask=k==='unpaid'||k==='stopped'||k==='absent';
+  return `<li class="tu-row"><div class="tu-top"><b>${known?pqCli(r.client):titleize(r.client||r.name)}</b><span class="tu-v">${r.year?`${fmt0(r.year)}<small>/yr</small>`:''}</span></div><small class="tu-say">${[r.product?esc(prodWords(r.product,r.carrier)):esc(r.line||r.carrier),what,r.policy?`no.&nbsp;${esc(r.policy)}`:''].filter(Boolean).join(' &middot; ')}</small>${ask?`<div class="tu-acts"><button type="button" class="btn ${k==='unpaid'?'tonal':'ghost'}" data-bkl="ask" data-k="${k}" data-i="${i}">Ask ${esc(r.carrier||'the carrier')}</button></div>`:''}</li>`;
+}
+function bklHtml(){
+  const mem=bklMem(), was=Object.entries(mem).filter(([c,d])=>/^\d{4}-\d\d-\d\d$/.test(d)).sort((a,b)=>a[1]<b[1]?1:-1).slice(0,4);
+  const pick=t=>`<label class="btn ${BKL?'ghost':'tonal'} bkl-file">${t}<input type="file" id="bklFile" accept=".csv,.tsv,.txt,.xlsx,.xls,.html,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>`;
+  let h=`<h3>Check your book against a carrier&rsquo;s list</h3>`;
+  if(!BKL) return h+`<p class="hint">Find the clients a carrier counts as yours and never paid you for, and the ones whose pay stopped while it still has them as active. On the carrier&rsquo;s site for agents, download your list of clients (often called Book of Business or Active Members) as Excel or CSV, and choose it here. It is read on this device and nothing in it is sent or kept.</p><div class="tu-acts">${pick('Choose the list')}</div><p class="hint bkl-say" id="bklSay" role="status"></p>${was.length?`<p class="hint">Checked before: ${was.map(([c,d])=>`${esc(c)} on ${esc(fmtDate(d))}`).join(', ')}.</p>`:''}`;
+  const R=BKL.res, n=k=>R[k].length, all=n('unpaid')+n('stopped')+n('leaving')+n('ended')+n('absent');
+  h+=`<p class="hint">${esc(BKL.name)} &middot; ${chkPlural(R.lines,'line','lines')}${R.carriers.length?` &middot; ${esc(tuAnd(R.carriers))}`:''}</p>`;
+  if(BKL.ask) h+=`<label class="sl-f"><span>Which company is this list from?</span><select class="sel" id="bklCar"><option value="">Choose</option>${BKL.have.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label>`;
+  else{
+    h+=`<div class="tu-sum">${[['late','Never paid',n('unpaid')],['ask','Pay stopped',n('stopped')],['in','As it should be',R.fine],['wait','Too new to be paid',R.fresh]].filter(x=>x[2]||x[0]==='late').map(x=>`<div class="${x[2]?x[0]:''}"><b>${x[2]}</b><small>${x[1]}</small></div>`).join('')}</div>`;
+    if(R.year) h+=`<p>About <b>${fmt0(R.year)}</b> a year at what ${R.carriers.length===1?esc(R.carriers[0])+' pays':'these carriers pay'} you on a renewal, if all of them are yours.</p>`;
+    if(!all) h+=`<p class="hint">${R.fine||R.fresh?'Everybody on it is paid as they should be.':'Nobody on it is on your statements yet.'}</p>`;
+    for(const k of Object.keys(BKL_SAY)) if(n(k)){ const more=BKL.all[k]; h+=`<h4 class="tu-h ${k==='unpaid'?'late':''}">${BKL_SAY[k][0]} <span>${n(k)}</span></h4><p class="hint">${BKL_SAY[k][1]}</p><ul class="tu-list">${(more?R[k]:R[k].slice(0,BKL_MAX)).map((r,i)=>bklRow(k,r,i)).join('')}</ul>${n(k)>BKL_MAX&&!more?`<button type="button" class="btn ghost" data-bkl="all" data-k="${k}">Show all ${n(k)}</button>`:''}`; }
+    if(R.part) h+=`<p class="hint">Only ${R.part.on} of the ${R.part.of} ${esc(R.part.carrier)} policies that pay you are on this list, so it isn&rsquo;t all of them. The ones that aren&rsquo;t on it are left out here.</p>`;
+  }
+  const fill=BKL.fill?`<button type="button" class="btn ghost" data-bkl="fill">Fill in phones and birthdays</button>`:'';
+  return h+`<div class="tu-acts bkl-acts">${!BKL.ask&&(n('unpaid')||n('stopped'))?'<button type="button" class="btn tonal" data-bkl="copy">Copy them for an email</button>':''}${!BKL.ask&&all?'<button type="button" class="btn ghost" data-bkl="csv">CSV</button>':''}${fill}${pick('Another list')}<button type="button" class="btn ghost" data-bkl="close">Close</button></div><p class="hint bkl-say" id="bklSay" role="status"></p>`;
+}
+function bklDraw(){ const el=$('#bklCard'); if(el) el.innerHTML=bklHtml(); }
+function bklSay(t){ const el=$('#bklSay'); if(el) el.textContent=t||''; }
+/** The sheets of an opened file: the one with the most people on it. Throws a plain message when there are none. */
+function bklTake(name,sheets){
+  const S=SheetRead, seen=sheets.map(s=>({s,g:S.guess(s.rows,{name,sheet:s.name})})).filter(x=>x.g.map.client!=null||x.g.map.last!=null).map(x=>({...x,list:bklRows(x.s.rows,x.g,{read:S,today:isoToday(),carrier:x.g.carrier})})).sort((a,b)=>b.list.length-a.list.length)[0];
+  if(!seen||!seen.list.length) throw Object.assign(new Error('No column with the clients’ names was found in this list. Keep the line with the column names, and try again.'),{plain:true});
+  const have=[...new Set(bklMine(DATA).map(p=>p.carrier).filter(Boolean))].sort(); BKL={name,list:seen.list,have,all:{},ask:seen.list.every(r=>!r.carrier),fill:null}; const c=seen.s.rows.slice(seen.g.head), p=ctCsv(toCsv(c[0],c.slice(1))); if(p&&ctRows(p,tcData()).add) BKL.fill=p; bklRun();   // phones, birthdays and addresses on it that aren't on file
+}
+function bklRun(){
+  BKL.res=bklBuild(BKL.list,bklMine(DATA),{today:isoToday(),year:bklYear(DATA)});
+  if(!BKL.ask) try{ const m=bklMem(); for(const c of BKL.res.carriers.slice(0,10)) m[c]=isoToday(); const k=Object.keys(m).sort((a,b)=>m[a]<m[b]?-1:1); while(k.length>30) delete m[k.shift()]; localStorage.setItem(BKL_KEY,JSON.stringify(m)); }catch(e){}
+  bklDraw();
+}
+async function bklFile(f){
+  if(!f) return; bklSay('Reading…');
+  try{
+    if(f.size>3e7) throw Object.assign(new Error('This file is too big to be a list.'),{plain:true}); await ocrNeed('SheetRead','sheetread.js');
+    const o=await SheetRead.open(new Uint8Array(await f.arrayBuffer()),f.name); bklTake(f.name,o.sheets); const h=$('#bklCard h3'); if(h&&h.scrollIntoView) h.scrollIntoView({block:'nearest'});
+  }catch(e){ bklSay(e&&e.plain?(e.code==='pdf'?'This is a PDF. Download the list as Excel or CSV.':e.message):'Couldn’t read this file. Try the Excel or CSV from the carrier’s site.'); }
+}
+function bklText(){
+  const R=BKL.res, line=r=>`- ${titleWords(r.client||r.name)}${r.policy?`, policy ${r.policy}`:''}${r.eff?`, effective ${fmtDate(r.eff)}`:''}${r.last?`, last paid ${fmtDate(r.last)}`:''}`, p=[];
+  if(R.unpaid.length) p.push(`These clients are active on my list with you, and I have not been paid for them. Please tell me when they were paid and to whom, or pay what is due:\n${R.unpaid.map(line).join('\n')}`);
+  if(R.stopped.length) p.push(`These are active on my list with you, and my commission for them stopped. Please tell me why, or pay what is due:\n${R.stopped.map(line).join('\n')}`);
+  return p.join('\n\n');
+}
+function bklCsvRows(R){ return Object.keys(BKL_SAY).flatMap(k=>R[k].map(r=>[BKL_SAY[k][0],titleWords(r.client||r.name),r.policy,r.carrier,r.line||r.product||'',r.eff||'',r.end||'',r.last||'',r.year||''])); }
+(function(){
+  const el=document.getElementById('bklCard'); if(!el) return; bklDraw();
+  el.addEventListener('change',e=>{ if(e.target.id==='bklFile'){ const f=e.target.files&&e.target.files[0]; e.target.value=''; bklFile(f); } else if(e.target.id==='bklCar'&&e.target.value){ BKL.list.forEach(r=>{ r.carrier=e.target.value; }); BKL.ask=false; bklRun(); } });
+  el.addEventListener('click',async e=>{
+    const b=e.target.closest('[data-bkl]'); if(!b||!BKL) return; const k=b.dataset.bkl;
+    if(k==='all'){ BKL.all[b.dataset.k]=true; bklDraw(); }
+    else if(k==='close'){ BKL=null; bklDraw(); }
+    else if(k==='ask'){ const r=BKL.res[b.dataset.k][+b.dataset.i]; gotoView('disputes'); dpOpenForm(null,{carrier:r.carrier,policy:r.policy,kind:b.dataset.k==='unpaid'?'advance':'missed',note:{unpaid:`Active on my client list with them${r.eff?` since ${fmtDate(r.eff)}`:''}, and never paid.`,stopped:'Still active on my client list with them, and the pay stopped.',absent:'Paid until now, and not on my client list with them. Who is the agent on file?'}[b.dataset.k]}); }
+    else if(k==='copy'){ try{ await navigator.clipboard.writeText(bklText()); fuToast('Copied. Paste it into an email to the carrier.',null); }catch(x){ bklSay('Couldn’t copy it. Use the CSV.'); } }
+    else if(k==='csv') saveTextFile(`book-check-${isoToday()}.csv`,toCsv(['What','Client','Policy','Carrier','Line of business','Effective','Ends','Last paid','A year, about'],bklCsvRows(BKL.res)),'text/csv');
+    else if(k==='fill'){ const p=BKL.fill; gotoView('touch'); tcOpenPaste(); ctShow(p); }
+  });
+})();
+// ================= BOOK AGAINST A CARRIER'S LIST end =================
+
 // ================= CARRIER DISPUTES =================
 // DATA.disputes comes from disputes.js (buildDisputes, the same file in Roost and HiStak): what you've raised with a
 // carrier (short, late or missing pay; a chargeback to reverse), each dispute on a policy checked against the later
@@ -16944,7 +17083,7 @@ function slDraw(){
     <details class="sl-cols"${SL.cols?' open':''}><summary>Columns</summary><div class="sl-set">${Object.keys(SL_FIELD).map(col).join('')}</div></details>
     ${lost.length?`<details class="sl-left"><summary>${lost.length} ${lost.length===1?'line':'lines'} left out</summary><ul>${lost.slice(0,40).map(l=>`<li>Line ${l.line}: ${esc(l.why)}. <small>${esc(l.text)}</small></li>`).join('')}</ul></details>`:''}
     ${twice?`<p class="sl-warn">${twice.both} of these ${twice.of} policies are already paid on your other statements. If it is the same money, adding this list counts it twice.</p>`:''}
-    <p class="sl-need" id="slNeed"${need?'':' hidden'}>${need}</p>
+    <p class="sl-need" id="slNeed"${need?'':' hidden'}>${need}</p>${!has('amount')&&(has('client')||has('last'))?'<p class="sl-note">A list of your clients, with no pay in it? <button type="button" class="btn ghost" id="slBk">Check your book against it</button></p>':''}
     <div class="sl-acts"><button type="button" class="btn" id="slAdd"${need?' disabled':''}>${twice?'Add it anyway':'Add '+(st.length>1?st.length+' statements':'it')}</button><button type="button" class="btn ghost" id="slNo">Not now</button></div>`;
   if(keep){ const el=document.getElementById(keep)||P.querySelector(`[data-sl-col="${keep}"]`); if(el) el.focus({preventScroll:true}); }
 }
@@ -16963,7 +17102,7 @@ async function slAdd(){
 }
 (function(){
   const P=document.getElementById('slPanel'); if(!P) return;
-  P.addEventListener('click',e=>{ if(!SL) return; if(e.target.closest('#slAdd')) slAdd(); else if(e.target.closest('#slNo')){ uploadRow(SL.name,'dup','Not added'); slClose(0); } });
+  P.addEventListener('click',e=>{ if(!SL) return; if(e.target.closest('#slAdd')) slAdd(); else if(e.target.closest('#slBk')){ const L=SL; slClose(0); closeUpload(); gotoView('check'); try{ bklTake(L.name,L.sheets); }catch(x){ bklSay(x.message); } const c=document.getElementById('bklCard'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'start'}); } else if(e.target.closest('#slNo')){ uploadRow(SL.name,'dup','Not added'); slClose(0); } });
   P.addEventListener('change',e=>{ const t=e.target; if(!SL) return; const S=SL.set;
     if(t.id==='slSheet') return slSheet(Number(t.value));
     if(t.dataset.slCol){ const c=Number(t.value); if(c<0) delete S.map[t.dataset.slCol]; else S.map[t.dataset.slCol]=c; }
@@ -17083,7 +17222,7 @@ const SRCH_ALSO={
   followups:['Clients to call back, and why','reminders notes call back callbacks tasks things to do undo call log outcome mark done snooze'],
   agenda:['Everything dated, day by day','calendar schedule reminders due dates planner appointments today tomorrow week'],
   paycal:['When each carrier pays, and who’s late','payday paycheck deposits when do i get paid late missing next statement'],
-  check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount'],
+  check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount book of business active members carrier list compare reconcile client list'],
   disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier payment dispute raise complain'],
   apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
   rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv true-up trueup true up second half initial'],
