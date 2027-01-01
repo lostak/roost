@@ -373,7 +373,7 @@ function agendaRows(live, today) {
   for (const [k, g] of groups) {
     const [by, step] = k.split('|');
     if (g.length > GROUP_MAX) rows.push({ ref: `g${step}`, date: by, task: true, title: `Last day for ${g.length} new-client calls: ${STEPS[step].toLowerCase()}`, detail: `Start ${short(g.reduce((m, r) => (r.due < m ? r.due : m), g[0].due))}.` });
-    else for (const r of g) rows.push({ ref: `${step}${r.id}`, date: by, task: true, title: `Check in with ${r.name}`, detail: `New client: ${STEPS[step].toLowerCase()}. ${r.carrier} ${r.line}.`.replace('  ', ' '), src: r.id });
+    else for (const r of g) rows.push({ ref: `${step}${r.id}`, date: by, task: true, title: `Check in with ${r.name}`, detail: `New client: ${STEPS[step].toLowerCase()}. ${r.carrier} ${r.line}.`.replace('  ', ' '), src: r.id, who: r.name });
   }
   for (const [d, g] of starts) rows.push({ ref: 's', date: d, task: false, title: g.length === 1 ? `${g[0].name}’s new plan starts` : `${g.length} new clients’ plans start`,
     detail: g.length === 1 ? `${g[0].carrier} ${g[0].line}.`.trim() : g.slice(0, 3).map(r => r.name).join(', ') + (g.length > 3 ? ` and ${g.length - 3} more.` : '.') });

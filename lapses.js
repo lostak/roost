@@ -53,8 +53,24 @@ const REASONS = {
 // What the agent learned (a lapse marked gone).
 const GONE = { died: 'Passed away', agent: 'Went with another agent', cost: 'Cost', plan: 'Changed plan on their own', moved: 'Moved away',
   medicaid: 'Medicaid or Extra Help', employer: 'Employer or VA cover', nonpay: 'Didn’t pay the premium', other: 'Something else' };
-const OUTCOMES = { call: 'Save call booked', noanswer: 'No answer', saved: 'Saved', gone: 'Gone' };
-const STATUS = { open: 'To work', call: 'Call booked', tried: 'No answer yet', saved: 'Saved', gone: 'Gone' };
+const OUTCOMES = { call: 'Save call booked', noanswer: 'No answer', letter: 'Letter sent', saved: 'Saved', gone: 'Gone' };
+const STATUS = { open: 'To work', wait: 'Waiting for April 1', call: 'Call booked', tried: 'No answer yet', wrote: 'Letter sent', saved: 'Saved', gone: 'Gone' };
+
+// Who may be called. Somebody who left a Medicare Advantage or Part D plan is a former enrollee: a call, a text or a
+// voicemail to them counts as unsolicited unless they asked for it (42 CFR 422.2264 and 423.2264, (a)(2)(iv)); mail is
+// allowed. And from January 1 to March 31 nobody who picked a new plan at AEP (from October 15) may be contacted at all
+// unless they come first (42 CFR 422.2263(b)(7)(ii)(D)). '' : call as usual; 'write'; 'wait' until April 1.
+const PLAN_LINES = ['Medicare Advantage', 'Part D (PDP)'];
+const RULES = {
+  write: { tag: 'Write, don’t call', why: 'They left a Medicare plan. Medicare allows no call, text or voicemail about it unless they ask for one; a letter is fine.', next: 'Send a letter, and call only if they ask you to.' },
+  wait: { tag: 'Wait until April 1', why: 'They changed their Medicare plan at AEP. Until March 31 Medicare allows no call, text or letter unless they get in touch first.', next: 'Leave them be until April 1, unless they get in touch.' },
+};
+const PORTAL = 'If the carrier’s site still shows the plan active, they never left: call, and chase the missing pay.';
+function leftRule(family, ended, today) {
+  if (!PLAN_LINES.includes(family) || !DATE_RE.test(String(today || ''))) return '';
+  return today.slice(5) <= '03-31' && String(ended || '') >= `${Number(today.slice(0, 4)) - 1}-10-15` ? 'wait' : 'write';
+}
+const andList = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '';
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const round0 = n => { const f = n - Math.floor(n); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+n.toPrecision(15)) : Math.round(n)) + 0; };   // to a whole number: half rounds up (23 of 40 is 57.5%, which a double can hold as 57.4999...: 58), never -0
@@ -133,7 +149,7 @@ function need(cond, msg) { if (!cond) throw new Error(msg); }
 /**
  * Apply one change from the agent (returns { state, id, entry? } with a new, tidied state; throws on bad input).
  *   log      {id | client + policy, outcome, date?, on?, reason?, note?}
- *            outcome: call (a save call booked, with `on`, its day) | noanswer | saved | gone (reason: one of GONE).
+ *            outcome: call (a save call booked, with `on`, its day) | noanswer | letter | saved | gone (reason: one of GONE).
  *            date: when (today if none).
  *   remove   {id, i}          take one entry off a policy's log (by its place in the log)
  *   restore  {id, log}        Undo: put a policy's log back as it was (an empty log removes it)
@@ -274,7 +290,7 @@ function buildLapses(state, pols, opts) {
   cohorts.weak_line = weakest(cohorts.by_line);
 
   // ---- the lapses ----
-  const out = { today, as_of: asOf, reasons: REASONS, gone_reasons: GONE, outcomes: OUTCOMES, status_labels: STATUS, cohorts,
+  const out = { today, as_of: asOf, reasons: REASONS, rules: RULES, gone_reasons: GONE, outcomes: OUTCOMES, status_labels: STATUS, cohorts,
     lapses: [], by_reason: [], by_year: [], moved: 0, totals: null, followups: [], logged: [] };
   const since = addDays(asOf, -WORK_DAYS);
   const reasonN = {}, years = {};
@@ -286,9 +302,10 @@ function buildLapses(state, pols, opts) {
     const reason = likelyReason(p, together.has(normName(p.client)));
     const resid = annualResidual(p), clawed = round2(Math.abs(Math.min(0, p.chargebacks || 0)));
     const cur = log.length ? log[log.length - 1] : null;            // the newest entry decides (a call after "gone" reopens it)
-    const status = !cur ? 'open' : cur.o === 'saved' ? 'saved' : cur.o === 'gone' ? 'gone' : cur.o === 'call' ? 'call' : 'tried';
+    const rule = leftRule(p.family, when, today);
+    const status = !cur ? (rule === 'wait' ? 'wait' : 'open') : cur.o === 'letter' ? 'wrote' : cur.o === 'saved' ? 'saved' : cur.o === 'gone' ? 'gone' : cur.o === 'call' ? 'call' : 'tried';
     const attempts = log.filter(e => e.o === 'noanswer').length;
-    const on = status === 'call' ? cur.on : status === 'tried' ? addDays(cur.d, RETRY_DAYS) : null;
+    const on = status === 'call' ? cur.on : status === 'tried' ? addDays(cur.d, RETRY_DAYS) : status === 'wait' ? today.slice(0, 4) + '-04-01' : null;
     const due_now = !!on && on <= today;
     const y = when.slice(0, 4);
     if (status !== 'saved') {
@@ -302,22 +319,26 @@ function buildLapses(state, pols, opts) {
     }
     if (!recent && !log.length) continue;
     if (log.length) out.logged.push(id);
+    // what they still have with you: a call about that is a call to a client
+    const still = [...new Set((byClient.get(normName(p.client)) || []).filter(q => !q.loss_type && !q.moved && q.family).map(q => q.family))].sort();
     let next;
     if (status === 'saved') next = `Saved ${short(cur.d)}${cur.n ? ` (${cur.n})` : ''}.`;
     else if (status === 'gone') next = `Gone${cur.r ? `: ${GONE[cur.r].toLowerCase()}` : ''} (${short(cur.d)}).`;
     else if (status === 'call') next = on < today ? `The save call was due ${short(on)}.` : on === today ? 'Save call today.' : `Save call ${short(on)}.`;
     else if (status === 'tried') next = `No answer ${attempts === 1 ? 'once' : attempts + ' times'}, last ${short(cur.d)}. ` + (attempts >= 3 ? 'Try a letter, or the family.' : due_now ? 'Call again now.' : `Call again from ${short(on)}.`);
+    else if (status === 'wrote') next = `Letter sent ${short(cur.d)}. The next step is theirs.`;
+    else if (rule) next = RULES[rule].next;
     else next = reason === 'together' ? 'Call the family first.' : p.loss_type === 'chargeback' ? 'Call to find out what happened.' : 'Call to save it or write a new plan.';
     out.lapses.push({ id, client: p.client, policy: p.policy || '', carrier: p.carrier || '', product: p.product || '', family: p.family || '',
       kind: p.loss_type, written: writtenOn(p), ended: when, months_paid: p.residualPayments || 0, reason, reason_label: REASONS[reason].label, reason_tag: REASONS[reason].tag,
-      hint: REASONS[reason].hint, residual_year: resid, clawed, at_stake: round2(resid + clawed), status, status_label: STATUS[status], on, due_now,
+      rule, still, hint: rule ? [RULES[rule].why, still.length ? `You can still call about the ${andList(still)} they have with you.` : '', PORTAL].filter(Boolean).join(' ') : REASONS[reason].hint, residual_year: resid, clawed, at_stake: round2(resid + clawed), status, status_label: STATUS[status], on, due_now,
       attempts, next, recent,
       last: cur ? { d: cur.d, o: cur.o, label: cur.o === 'gone' && cur.r ? `Gone: ${GONE[cur.r]}` : OUTCOMES[cur.o], on: cur.on || null, r: cur.r || '', note: cur.n || '' } : null,
       history: log.map((e, i) => ({ i, d: e.d, o: e.o, label: e.o === 'gone' && e.r ? `Gone: ${GONE[e.r]}` : OUTCOMES[e.o], on: e.on || null, r: e.r || '', note: e.n || '' })).reverse(),
       log });
   }
   // the order to work through: due now, to work (newest first, most at stake), booked, tried, then done
-  const rank = x => x.due_now ? 0 : x.status === 'open' ? 1 : x.status === 'call' ? 2 : x.status === 'tried' ? 3 : 4;
+  const rank = x => x.due_now ? 0 : x.status === 'open' ? 1 : x.status === 'call' ? 2 : x.status === 'tried' ? 3 : x.status === 'wait' || x.status === 'wrote' ? 3.5 : 4;
   out.lapses.sort((a, b) => rank(a) - rank(b)
     || (rank(a) === 1 ? (a.ended < b.ended ? 1 : a.ended > b.ended ? -1 : 0) : 0)
     || ((rank(a) === 0 || rank(a) === 2 || rank(a) === 3) ? ((a.on || '') < (b.on || '') ? -1 : (a.on || '') > (b.on || '') ? 1 : 0) : 0)
@@ -329,7 +350,7 @@ function buildLapses(state, pols, opts) {
     .sort((a, b) => b.year - a.year).slice(0, 4);
 
   const L = out.lapses.filter(x => x.recent);
-  const T = { lost: 0, residual_year: 0, clawed: 0, open: 0, due_now: 0, call: 0, tried: 0, saved: 0, gone: 0, saved_residual: 0, moved: out.moved,
+  const T = { lost: 0, residual_year: 0, clawed: 0, open: 0, wait: 0, due_now: 0, call: 0, tried: 0, wrote: 0, saved: 0, gone: 0, saved_residual: 0, moved: out.moved,
     persist_12: cohorts.all.marks[2].pct, persist_12_n: cohorts.all.marks[2].n, persist_3: cohorts.all.marks[0].pct };
   for (const x of L) {
     T[x.status]++; if (x.due_now) T.due_now++;
@@ -353,8 +374,9 @@ function saveFollowups(R, fu, today) {
     const sub = x.status === 'call' ? 'call' : 'retry';
     const why = sub === 'call' ? `Save call booked for ${short(x.on)}: ${x.reason_label.toLowerCase()}, ${x.kind === 'chargeback' ? 'charged back' : 'last paid'} ${short(x.ended)}.${x.last && x.last.note ? ` (${x.last.note})` : ''}`
       : `No answer to the save call ${x.attempts === 1 ? 'once' : x.attempts + ' times'}, last ${short(x.last.d)}.${x.attempts >= 3 ? ' Try a letter, or the family.' : ' Call again.'}`;
+    const asked = x.rule ? ' They left a Medicare plan, so call only if they asked you to.' : '';
     items.push({ kind: 'save', lid: x.id, id: hash12(`save|${sub}|${x.id}|${x.on}`), client: x.client, policy: x.policy, carrier: x.carrier,
-      product: x.product, family: x.family, amount: x.residual_year || x.clawed || null, save: sub, date: x.on, due: x.on, why });
+      product: x.product, family: x.family, amount: x.residual_year || x.clawed || null, save: sub, date: x.on, due: x.on, why: why + asked });
   }
   const marks = isObj(fu) ? fu : {};
   return items.map(it => {
@@ -364,5 +386,5 @@ function saveFollowups(R, fu, today) {
   }).sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) || (a.client < b.client ? -1 : 1));
 }
 
-module.exports = { buildLapses, saveFollowups, applyAction, sanitizeState, isEmptyState, policyId, likelyReason, annualResidual, addMonths,
+module.exports = { buildLapses, leftRule, RULES, PLAN_LINES, saveFollowups, applyAction, sanitizeState, isEmptyState, policyId, likelyReason, annualResidual, addMonths,
   REASONS, GONE, OUTCOMES, STATUS, MARKS, COHORT_MONTHS, WORK_DAYS, RAPID_DAYS, FIRST_YEAR_DAYS, TOGETHER_DAYS, RETRY_DAYS, MIN_RATED, MAX_POLICIES, MAX_LOG, NOTE_MAX };

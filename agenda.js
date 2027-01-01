@@ -167,7 +167,7 @@ function buildAgenda(summary, opts) {
       add('review', 'r' + c.id, c.retry_on, true, `Try ${who} again for their review`, c.next || '', { src: c.id });
   }
   // New clients (newclients.js): the check-in calls of their first 90 days, and the days new plans start.
-  for (const r of arr((S.newclients || {}).agenda)) add('newclient', r.ref, r.date, r.task, r.title, r.detail, r.src ? { src: r.src } : null);
+  for (const r of arr((S.newclients || {}).agenda)) add('newclient', r.ref, r.date, r.task, r.title, r.detail, r.src ? { src: r.src, ...(r.who ? { who: r.who } : {}) } : null);
   // Call lists (lists.js): someone who asked to be called back, on their day.
   for (const r of arr((S.lists || {}).agenda)) add('list', r.ref, r.date, true, r.title, r.detail, { src: r.src });
   // Prospects: the next step on its day.
@@ -180,7 +180,7 @@ function buildAgenda(summary, opts) {
     if (u.status !== 'open') continue;
     const who = u.name || personName(u.client);
     const title = u.kind === 'birthday' ? `${who}’s birthday` : `${who}: ${u.years === 1 ? 'a year' : (u.years || 0) + ' years'} with you`;
-    add('touch', 't' + u.id, u.date, true, title, u.kind === 'birthday' ? 'Send a card or call.' + (u.win ? ` ${u.win.state} lets them change their Med Supp until ${fmtDate(u.win.closes)}.` : '') : 'A thank-you note keeps clients and brings referrals.', { src: u.id });
+    add('touch', 't' + u.id, u.date, true, title, u.kind === 'birthday' ? 'Send a card or call.' + (u.win ? ` ${u.win.state} lets them change their Med Supp until ${fmtDate(u.win.closes)}.` : '') : 'A thank-you note keeps clients and brings referrals.', { src: u.id, who, bday: u.kind === 'birthday' });
   }
   // Follow-ups with a day of their own: the end of a new Medicare Advantage plan's rapid-disenrollment window (a dated
   // day: after it the advance is safe), a save call, a plan change to confirm. Reviews and prospects come from their own

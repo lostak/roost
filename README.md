@@ -573,7 +573,9 @@ your machine.
   still paying 3, 6 and 12 months later, the same by carrier and by line, coloured from green to red, counting only the
   policies that old (a dash when none are), with the carrier and line that hold worst. **Why clients left**: the last 12
   months by reason, and what lapses cost by the year they were lost. Saved in your profile (each policy by a coded id, not
-  the client's name or the policy number), on the desktop and the phones. `lapses.js` is the same file in HiStak.
+  the client's name or the policy number), on the desktop and the phones. `lapses.js` is the same file in HiStak. Somebody who left a
+  Medicare Advantage or Part D plan gets a letter to copy instead of Text and Call, and nothing from January 1 to March 31
+  after a plan change at AEP, unless they ask (42 CFR 422.2263, 422.2264 and 423.2264; `leftRule`).
 - **Income planner: what the months ahead pay for what you plan to write** — under Analysis (`#/plan`), put in how many
   new policies of each kind you expect to write a month (Medicare Advantage, Part D, Medicare Supplement, dental / vision,
   hospital, life / final expense, annuity; `+` / `−` or type, half a policy a month is fine), how many times as many

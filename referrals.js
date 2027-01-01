@@ -34,6 +34,9 @@ const MEDICARE_PLAN = new Set(['Medicare Advantage', 'Med Supp', 'Part D (PDP)']
 const GAP_LINES = ['Medicare plan', 'Dental / Vision', 'Hospital / Supplemental', 'Life / Final Expense'];
 const SECTIONS = ['by', 'thanked', 'asked', 'hh', 'no_pair'];
 
+const { leftRule } = require('./lapses.js');
+// Everything they had was a Medicare plan they left: the rule about calling them (lapses.js); any other cover, no rule.
+const leftBy = rules => rules.length && rules.every(Boolean) ? { rule: rules.includes('wait') ? 'wait' : 'write' } : {};
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const addDays = (iso, d) => new Date(ms(iso) + d * DAY).toISOString().slice(0, 10);
@@ -176,7 +179,7 @@ function buildReferrals(pols, asOf, opts) {
   for (const p of pols) {
     const id = clientId(p.client);
     const c = (C[id] ||= { id, client: p.client, surname: surnameOf(p.client), first: null, policies: 0, active: 0, net: 0,
-      residual_annual: 0, lines: new Set(), ever: new Set(), lost: 0, last_cb: null });
+      residual_annual: 0, lines: new Set(), ever: new Set(), lost: 0, last_cb: null, rules: [] });
     c.policies++;
     c.net += Number(p.net != null ? p.net : (p.advances || 0) + (p.residual || 0) + (p.chargebacks || 0)) || 0;
     const d = [p.firstAdvance, p.firstResidual].filter(Boolean).sort()[0];
@@ -184,7 +187,7 @@ function buildReferrals(pols, asOf, opts) {
     const ln = lineOf(p.family);
     if (ln) c.ever.add(ln);
     if (inForce(p, t0)) { c.active++; c.residual_annual += annualResidual(p); if (ln) c.lines.add(ln); }
-    else if (p.loss_type === 'lapse' || p.loss_type === 'chargeback') c.lost++;
+    else if (p.loss_type === 'lapse' || p.loss_type === 'chargeback') { c.lost++; c.rules.push(leftRule(p.family, p.loss_type === 'chargeback' ? p.lastChargeback : p.lastResidual, today)); }
     if (p.hasChargeback && p.lastChargeback && (!c.last_cb || p.lastChargeback > c.last_cb)) c.last_cb = p.lastChargeback;
   }
   const clients = Object.values(C);
@@ -257,7 +260,7 @@ function buildReferrals(pols, asOf, opts) {
     mem.sort((a, b) => String(a.first || '').localeCompare(String(b.first || '')) || a.client.localeCompare(b.client));
     const gaps = [], lost = [];
     for (const m of mem) {
-      if (!m.active) { if (m.lost && mem.some(o => o !== m && o.active)) lost.push({ id: m.id, client: m.client, lines: [...m.ever] }); continue; }
+      if (!m.active) { if (m.lost && mem.some(o => o !== m && o.active)) lost.push({ id: m.id, client: m.client, lines: [...m.ever], ...leftBy(m.rules) }); continue; }
       for (const ln of GAP_LINES) {
         if (m.lines.has(ln)) continue;
         const has = mem.filter(o => o !== m && o.lines.has(ln));
@@ -354,7 +357,7 @@ function buildHome(o, max) {
       m.worth = round2(m.worth + (g.typical || 0));
     }
     cover.push(...Object.values(mine));
-    for (const l of h.lost) winback.push({ kind: 'winback', key: 'c:' + l.id, household: h.id, id: l.id, client: l.client, lines: l.lines,
+    for (const l of h.lost) if (!l.rule) winback.push({ kind: 'winback', key: 'c:' + l.id, household: h.id, id: l.id, client: l.client, lines: l.lines,
       has: h.members.filter(m => m.id !== l.id && m.active).map(m => m.client), worth: 0 });
   }
   cover.sort((a, b) => b.worth - a.worth || b.lines.length - a.lines.length || a.client.localeCompare(b.client));

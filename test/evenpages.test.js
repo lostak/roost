@@ -32,7 +32,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       for (const a of cards) {
         const under = cards.filter(b => b !== a && b.r.top >= a.r.top + 4 && b.r.left < a.r.right - 4 && b.r.right > a.r.left + 4).sort((x, y) => x.r.top - y.r.top)[0]; if (!under) continue;
         const gap = Math.round(under.r.top - a.r.bottom), at = `${v}: ${gap} px between ${name(a.e)} and ${name(under.e)}`;
-        if (gap < 9) out.near.push(at); else if (gap > 34 && !lines.some(q => q.top >= a.r.bottom - 1 && q.bottom <= under.r.top + 1)) out.far.push(at);
+        if (gap < 9) { if (a.e.parentElement !== under.e.parentElement || !a.e.parentElement.matches('.wel-rows')) out.near.push(at); }   /* Home's lines are one card */ else if (gap > 34 && !lines.some(q => q.top >= a.r.bottom - 1 && q.bottom <= under.r.top + 1)) out.far.push(at);
       }
       for (const t of V.querySelectorAll('.card table')) { if (!t.offsetWidth) continue; const k = t.closest('.card'), end = k.getBoundingClientRect().right - parseFloat(getComputedStyle(k).paddingRight), by = Math.round(t.getBoundingClientRect().right - end); if (by > 1) out.past.push(`${v}: ${t.id || name(k)} by ${by} px`); }
       for (const s of V.querySelectorAll('select')) { if (!s.offsetWidth || !s.selectedOptions[0]) continue; out.selects++; const cs = getComputedStyle(s); pen.font = cs.font;

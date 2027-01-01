@@ -63,7 +63,7 @@ ok(Math.abs(s.insights.stats.chargeback_rate - 0.129) < 0.005,
   'sync: insights chargeback rate uses policy clawbacks only (fee excluded)');
 // Book Health's chargeback component scores off TRUE chargebacks (rewrites excluded).
 const cbComp = s.health.components.find(c => c.key === 'chargebacks');
-ok(cbComp && /rewrites.*excluded|excluded/.test(cbComp.detail),
+ok(cbComp && /rewritten for the same client and fees aren’t counted/.test(cbComp.detail),
   'sync: Book Health chargeback control is based on true chargebacks (rewrites/fees excluded)');
 
 // ---- no-pay weeks counted, not flagged missing ---------------------------

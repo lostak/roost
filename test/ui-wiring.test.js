@@ -179,7 +179,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   n++;
   assert.ok(/renderDigest\(\);\s*renderChanges\(\);/.test(html), 'render() fills the What changed card'); n++;
   assert.ok(/function renderChanges\(key\)/.test(html) && /DATA\.changes/.test(html), 'renderChanges reads DATA.changes'); n++;
-  assert.ok(/onclick="openChanges\('\$\{esc\(cm\.key\)\}'\);return false;">See what changed/.test(html), 'the weekly digest links to What changed (by its address)'); n++;
+  { const dg = /function renderDigest\(\)\{[\s\S]*?\n\}/.exec(html)[0]; assert.ok(!/openChanges|cm\.net/.test(dg) && /onclick="ovWindow\(\);return false;">See who to call/.test(dg), 'the month is left to What changed right under the digest, which links to the calls instead'); n++; }
   assert.ok(/getElementById\('chgPrev'\)\.addEventListener\('click'/.test(html) && /getElementById\('chgNext'\)\.addEventListener\('click'/.test(html)
     && /getElementById\('chgMonth'\)\.addEventListener\('change'/.test(html), 'month picker and arrows are wired'); n++;
   assert.ok(/a\.chg-cli[^]*?gotoView\('clients'\);\s*openClient\(/.test(html), 'client names in What changed open the client'); n++;
@@ -981,7 +981,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(require('../docs/demo-data.js').summary().referrals.home.calls.map(c => [c.kind, c.kind === 'thank' ? c.by.name : c.client]), [['thank', 'FICTION, NOAH'], ['gap', 'EXAMPLE, MAYA'], ['ask', 'TESTER, OLIVE']],
     'the demo book: a referrer to thank, a household member to cover, a client to ask');
   const h = M.refHomeHtml(H);
-  ok(h.includes('<h3>Worth a call</h3>') && (h.match(/class="rh-row"/g) || []).length === 3 && h.includes('<a class="rh-open" href="#/referrals">'), 'three calls and a link to Referrals');
+  ok(/<h3>\d+ [a-z ]+<\/h3>/.test(h) && (h.match(/class="rh-row"/g) || []).length === 3 && h.includes('<a class="rh-open" href="#/referrals">'), 'three calls and a link to Referrals');
   ok(/Top source: <a class="ref-cli"[^>]*>FICTION, NOAH<\/a>, 4 clients, \$10,265 earned/.test(h), 'the top source');
   ok(/rh-tag thank">Thank<\/span><span class="rh-who"><a class="ref-cli"[^>]*>FICTION, NOAH<\/a><\/span><\/div><small>Sent you <a[^>]*>SPECIMEN, MAYA<\/a> and <a[^>]*>EXAMPLE, GRACE<\/a> &middot; \$3,462 so far/.test(h), 'a thank-you names who they sent');
   ok(/No hospital or life with you; EXAMPLE, DAVID has them &middot; usually \$820 up front/.test(h), 'a household gap says what it usually pays');
@@ -1582,7 +1582,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const ok = (c, m) => { assert.ok(c, m); n++; };
   const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\r\n/g, '\n');
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-  const v = html.slice(html.indexOf('<!-- LAPSES (lapses.js'), html.indexOf('<div class="grid2">', html.indexOf('id="lpWhyCard"')));
+  const v = html.slice(html.indexOf('<!-- LAPSES (lapses.js'), html.indexOf('id="annCard"')) + html.slice(html.indexOf('id="lpCohortCard"'), html.indexOf('<!-- READY TO SELL'));
   ok(['lpListCard', 'lpListTitle', 'lpShow', 'lpPrintBtn', 'lpCsvBtn', 'lpSum', 'lpListHint', 'lpFormCard', 'lpFormTitle', 'lpFormSub', 'lpForm', 'lpOutcome', 'lpDate', 'lpOnF', 'lpOn', 'lpReasonF', 'lpReason', 'lpNoteIn', 'lpMsg',
     'lpHistH', 'lpHist', 'lpList', 'lpMoreBar', 'lpCohortCard', 'lpDim', 'lpCohortHint', 'lpCohort', 'lpWeak', 'lpWhyCard', 'lpWhy', 'lpYears'].every(id => v.includes(`id="${id}"`)), 'Retention has the lapses, the form, the cohort table and why clients left');
   ok(/<h2 class="section">Retention &amp; chargebacks<\/h2>\n\s*<div class="mon-print-head" aria-hidden="true"><b>Retention: lapses and persistency<\/b><span id="lpPrintSub"><\/span><\/div>/.test(html), 'a printed Retention page says what it is');
@@ -1602,7 +1602,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const start = html.indexOf('let _lpBusy=false'), end = html.indexOf('function renderLapses(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
-  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => ''; ${html.slice(start, end)}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
+  const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn, lpLetter };`)(
     esc, fmtDate, v => '$' + Math.round(v).toLocaleString('en-US'), (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-15', {}, s => esc(s), (st, l) => `<span class="rd-pill p-${st}">${esc(l)}</span>`);
   const D = { today: '2026-12-15' };
   const x = { id: 'abcdef012345', client: 'SAMPLE, <ALICE>', policy: 'P1', carrier: 'Carrier A', product: 'MA plan', family: 'Medicare Advantage', kind: 'lapse', written: '2025-01-10', ended: '2026-12-01',
@@ -1612,6 +1612,14 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(row.includes('<span class="rd-pill p-todo">AEP switch</span>') && row.includes('<a class="rv-name lp-cli" href="#/client/SAMPLE%2C%20%3CALICE%3E" data-client="SAMPLE%2C%20%3CALICE%3E">SAMPLE, &lt;ALICE></a>')
     && row.includes('Last paid Dec 1, 2026. Call to save it or write a new plan.') && row.includes('<b>Changed plan at AEP.</b> Ask who helped them.') && row.includes('<b>$240</b><small>residual a year</small>'), 'a lapse to work: its reason as the pill, the client linked, when it stopped, what to ask, what it paid');
   ok(row.includes('data-act="call" data-id="abcdef012345"') && row.includes('data-act="noanswer"') && row.includes('data-act="log"') && !/onclick|style=/.test(row), 'Save call, No answer and Saved / gone, by data-act');
+  // who left a Medicare plan may be written to, not called: no Text, Call, Save call or No answer on the row until they ask
+  const wr = R.lpRow(D, Object.assign({}, x, { rule: 'write' })), wt = R.lpRow(D, Object.assign({}, x, { rule: 'wait', status: 'wait', status_label: 'Waiting for April 1' })), sent = R.lpRow(D, Object.assign({}, x, { rule: 'write', status: 'wrote', status_label: 'Letter sent' }));
+  ok(row.includes('class="reach"') && ![wr, wt, sent].some(h => /class="reach"|data-act="noanswer"|>Save call</.test(h)) && [wr, wt, sent].every(h => h.includes('>They asked for a call</button>') && h.includes('>Saved / gone</button>')), 'left a Medicare plan: no Text or Call, only the call they ask for');
+  ok(JSON.stringify([wr, wt, sent].map(h => [h.includes('data-letter="abcdef012345">Copy letter<'), h.includes('data-act="letter"')])) === '[[true,true],[false,false],[false,false]]', 'the letter when one may be sent, not before April 1 and not twice');
+  const booked = R.lpRow(D, Object.assign({}, x, { rule: 'write', status: 'call', status_label: 'Call booked', on: '2026-12-15', due_now: true }));
+  ok(booked.includes('class="reach"') && booked.includes('data-act="noanswer"'), 'a call they asked for, on its day: Text and Call');
+  const letter = R.lpLetter({ client: 'Sample, Alice', carrier: 'Aetna' });
+  ok(letter.startsWith('Dear Alice,\n\nI see that your Aetna plan with me has ended.') && /If you would rather not hear from me again/.test(letter) && !/enroll|switch|premium|benefit|compare|save|new plan|better|Medicare|April|free/i.test(letter), 'the letter: a kind word and a way out, nothing about plans or enrolling');
   const due = R.lpRow(D, Object.assign({}, x, { status: 'call', status_label: 'Call booked', on: '2026-12-15', due_now: true, next: 'Save call today.', kind: 'chargeback', residual_year: 0, clawed: 300, last: { note: 'After <lunch>' } }));
   ok(due.includes('<span class="rd-pill p-late">Call today</span>') && due.includes('<p class="rv-next due">Charged back Dec 1, 2026. Save call today.</p>') && due.includes('<b>$300</b><small>clawed back</small>') && due.includes('<p class="rv-note">After &lt;lunch></p>'), 'a save call due: red, today, what was clawed back, the note');
   const gone = R.lpRow(D, Object.assign({}, x, { status: 'gone', status_label: 'Gone', next: 'Gone: cost (Dec 2, 2026).' }));
@@ -1725,13 +1733,21 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // Call / Text on the other pages: by name, from DATA.touch.reach (a lapsed client too); the client page offers to add one
   const DT = { touch: { clients: [{ id: 'aaaaaaaaaaa9', client: 'NONUM, NED' }], reach: { 'SAMPLE, ALICE': { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123' } } } };
   const RA = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'cliKey', 'cliLink', 'cliOf', '$', 'fuToast', 'openClient',
-    `${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
+    `const lpData = () => DATA.lapses || {}; ${JS.slice(JS.indexOf('function lpRule(k)'), JS.indexOf('function lpLetter(x)'))}; ${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
   eq(RA.tcReachAny('SAMPLE, ALICE'), '<span class="tc-reach tc-any"><a class="btn tc-txt" href="sms:+13035550123" aria-label="Text SAMPLE, ALICE">Text</a><a class="btn tonal tc-call" href="tel:+13035550123" aria-label="Call SAMPLE, ALICE, (303) 555-0123">Call</a><span class="tc-num">(303) 555-0123</span></span>',
     'Call / Text for a client with a number (the number itself on a computer)');
   eq([RA.tcReachAny('NONUM, NED'), RA.tcReachAny('toString'), RA.tcReachAny('')], ['', '', ''], 'no number, or a name that is no client: nothing');
   ok(RA.tcClientReach('SAMPLE, ALICE').includes('tc-call') && RA.tcClientReach('NONUM, NED') === '<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="aaaaaaaaaaa9">Add a phone number</button></div>'
     && RA.tcClientReach('GONE, GUS') === '', 'the client page: Call / Text, or Add a phone number for a client in force, or nothing');
-  ok(/const acts=\(open&&it\.kind!=='prospect'&&!compact\?tcReachAny\(it\.client\):''\)\+\(open/.test(JS), 'Follow-ups: Call / Text on each open one (not a prospect)');
+  // somebody who left a Medicare plan: the page says what may be done, and never offers Text or Call on the lists
+  const RL = require('../lapses.js').RULES, left = (rule, o) => ({ lapses: { rules: RL, lapses: [Object.assign({ id: 'aaaaaaaaaaa7', client: 'GONE, GUS', rule, status: rule === 'wait' ? 'wait' : 'open', still: [] }, o)] } });
+  Object.assign(DT, left('wait'));
+  ok(RA.tcClientReach('GONE, GUS').includes(RL.wait.tag) && RA.tcClientReach('GONE, GUS').includes('April 1') && !/data-letter/.test(RA.tcClientReach('GONE, GUS')), 'left at AEP, in January: no contact before April 1, no letter yet');
+  Object.assign(DT, left('write'));
+  ok(RA.tcClientReach('GONE, GUS').includes(RL.write.tag) && /data-letter="aaaaaaaaaaa7">Copy letter</.test(RA.tcClientReach('GONE, GUS')), 'later: the letter to copy');
+  Object.assign(DT, left('write', { still: ['Dental / Vision'] })); eq(RA.tcClientReach('GONE, GUS'), '', 'still with you for another line: a client like any other');
+  Object.assign(DT, left('write', { status: 'wrote' })); eq(RA.tcClientReach('GONE, GUS'), '', 'written to: nothing more to do'); delete DT.lapses;
+  ok(/const acts=\(!open\?'':it\.rule\?lpLetterBtns\(it\.lid\):it\.kind!=='prospect'&&!compact\?tcReachAny\(it\.client\):''\)\+\(open/.test(JS), 'Follow-ups: Call / Text on each open one (not a prospect, and not somebody who may only be written to)');
   ok(/: tcReachAny\(c\.client\)\+`<button class="btn tonal" type="button" data-act="log"/.test(JS) && /: tcReachAny\(x\.client\)\+`<button class="btn tonal" type="button" data-act="call"/.test(JS), 'Annual reviews and Retention: Call / Text before Log review / Save call');
   ok(/const cr=\$\('#cliReach'\); if\(cr\) cr\.innerHTML=tcClientReach\(c\.client\);/.test(JS) && /id="cliDetailName"[^\n]*<\/h2>\n\s*<div class="cli-bar"><div id="cliReach"><\/div>/.test(PAGE), 'the client page shows it under the name');
   eq(R.tcRaw(c), { b: '03-14', t: [{ d: '2024-03-14', k: 'birthday', v: 'card', y: 2024 }, { d: '2025-06-01', k: 'checkin', v: 'call' }] }, 'Undo puts back the record as saved (oldest touch first)');

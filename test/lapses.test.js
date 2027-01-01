@@ -158,7 +158,7 @@ const act = (st, o, today) => applyAction(st, o, today || TODAY).state;
   eq(sanitizeState({ p: { nothex: [{ d: TODAY, o: 'saved' }], [id]: [{ d: 'x', o: 'saved' }, { d: TODAY, o: 'gone', r: 'bogus' }, { d: TODAY, o: 'call' }] } }),
     { p: { [id]: [{ d: TODAY, o: 'gone' }] } }, 'saved state is tidied: bad ids, dates, reasons and calls without a day dropped');
   eq(sanitizeState('junk'), { p: {} }, 'junk is an empty state');
-  eq(Object.keys(OUTCOMES), ['call', 'noanswer', 'saved', 'gone'], 'four things to log');
+  eq(Object.keys(OUTCOMES), ['call', 'noanswer', 'letter', 'saved', 'gone'], 'five things to log');
 }
 
 // ---- working the list, and Follow-ups ----
@@ -194,6 +194,39 @@ const act = (st, o, today) => applyAction(st, o, today || TODAY).state;
   eq([snz.status, snz.until], ['snoozed', '2026-12-29'], '... or snoozed');
   ok(!('log' in R1), 'the raw log isn’t sent to the page');
   ok(!JSON.stringify(st).includes('RAPID') && !JSON.stringify(st).includes('R1'), 'no name or policy number in the saved state');
+}
+
+// ---- who may be called (42 CFR 422.2263(b)(7)(ii)(D), 422.2264 and 423.2264 (a)(2)(iv)) ----
+{
+  const { leftRule, RULES } = L, MA = 'Medicare Advantage', PDP = 'Part D (PDP)';
+  eq([[MA, '2026-12-09', '2027-01-01'], [PDP, '2026-10-15', '2027-03-31'], [MA, '2027-02-01', '2027-03-31']].map(a => leftRule(...a)), ['wait', 'wait', 'wait'], 'left at AEP or since: no contact from January 1 to March 31');
+  eq([[MA, '2026-12-09', '2027-04-01'], [MA, '2026-10-14', '2027-01-01'], [PDP, '2026-07-01', '2026-12-31'], [MA, '2026-11-20', '2026-12-15']].map(a => leftRule(...a)), ['write', 'write', 'write', 'write'], 'any other time, or left before AEP: a letter, not a call');
+  eq(['Med Supp', 'Dental / Vision', 'Hospital / Supplemental', 'Life / Final Expense', 'Annuity', '', undefined].map(f => leftRule(f, '2026-12-09', '2027-01-01')), ['', '', '', '', '', '', ''], 'every other line: call as usual');
+  eq(leftRule(MA, '2026-12-09', undefined), '', 'no day, no rule'); ok(Object.values(RULES).every(r => r.tag && r.why && r.next), 'each rule is said in words');
+
+  const left = [...POLS, pol('LATE, LIV', 'L1', MA, 'Carrier A', '2025-01-05', '2025-02-01', '2026-12-02', lapse()), pol('LATE, LIV', 'L2', 'Dental / Vision', 'Carrier C', '2025-01-05', '2025-02-01', '2026-12-02')];
+  const on = (today, st) => buildLapses(st || null, left, { today, asOf: '2026-12-16', fu: {} }), id = idOf('LATE, LIV', 'L1');
+  const jan = find(on('2027-01-04'), 'L1'), apr = find(on('2027-04-01'), 'L1');
+  eq([jan.status, jan.rule, jan.on, jan.due_now, jan.still], ['wait', 'wait', '2027-04-01', false, ['Dental / Vision']], 'in January: waiting for April 1, with what they still have with you');
+  ok(jan.hint.startsWith(RULES.wait.why) && jan.hint.includes('You can still call about the Dental / Vision they have with you.') && jan.next === RULES.wait.next, 'and it says so');
+  eq([apr.status, apr.rule, apr.next], ['open', 'write', RULES.write.next], 'on April 1: on the list again, for a letter');
+  eq([on('2027-01-04').totals.wait, on('2027-04-01').totals.wait], [2, 0], 'counted, with the one charged back on October 20');
+  eq(['N1', 'F1', 'Y1'].map(k => find(on('2027-01-04'), k).rule), ['', '', ''], 'a dental plan, a Med Supp and an annuity: a call is fine');
+  ok(find(on('2027-01-04'), 'N1').hint === L.REASONS.nonpay.hint, 'with the same words as before');
+  // a letter sent waits for them; a call they asked for is a call
+  const wrote = on('2027-04-06', act(null, { action: 'log', id, outcome: 'letter', date: '2026-12-20' }, '2026-12-20')), w = find(wrote, 'L1');
+  eq([w.status, w.due_now, w.next, wrote.followups.length, wrote.totals.wrote], ['wrote', false, 'Letter sent Dec 20, 2026. The next step is theirs.', 0, 1], 'a letter sent: nothing due');
+  const asked = on('2027-01-20', { p: { [id]: [{ d: '2027-01-11', o: 'call', on: '2027-01-20' }] } });
+  eq([find(asked, 'L1').status, asked.followups.length], ['call', 1], 'a call they asked for comes up on its day'); ok(/call only if they asked you to\.$/.test(asked.followups[0].why), 'with the reminder');
+}
+
+// ---- a carrier that pays no renewals has no persistency (it said 0%, and "your weakest book") ----
+{
+  const S = require('../aggregate.js').buildSummary(require('../samplebook.js').recs, { convention_level: 'Gold' }), R = S.retention;
+  const none = R.by_carrier.concat(R.by_family).filter(g => g.no_residual && !g.residual), paid = R.by_carrier.filter(g => g.residual > 0);
+  ok(none.length >= 2 && none.every(g => g.persistency === null), 'annuities: no figure, not 0%');
+  ok(paid.length >= 4 && paid.every(g => Math.abs(g.persistency - g.active / (g.active + g.lapsed)) <= 0.005), 'the others: still paying, of those that paid');
+  ok(!S.forecast.persistency.weak_carriers.some(w => none.some(g => g.key === w.carrier)), 'and it is never the weakest book on Forecast');
 }
 
 console.log(`lapses: ${n} checks passed`);

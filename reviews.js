@@ -101,7 +101,7 @@ function seasonOf(today) {
     anoc: `The ANOCs are out: your clients know what changes in ${P}. AEP opens Oct 15.`,
     aep: `AEP is on until Dec 7: a change made now starts Jan 1.`,
     after: `AEP closed Dec 7. A Medicare Advantage member can still switch once from Jan 1 to Mar 31 (OEP).`,
-    oep: `OEP until Mar 31: a Medicare Advantage member can switch plans once, or go back to Original Medicare.`,
+    oep: `OEP until Mar 31: a Medicare Advantage member can switch plans once, if they ask. Don’t bring it up yourself.`,
     off: `The ${P} review season is nearly over. Reviews for ${P + 1} plans start July 1.`,
   }[S.phase];
   return S;
@@ -288,7 +288,7 @@ function buildReviews(state, pols, opts) {
     else if (status === 'tried') next = `No answer ${attempts === 1 ? 'once' : attempts + ' times'}, last ${short(last.d)}. ` + (attempts >= 3 ? 'Try a text or a letter.' : due_now ? 'Call again now.' : `Call again from ${short(retryOn)}.`);
     else next = S.phase === 'early' || S.phase === 'anoc' ? 'Book their review before AEP opens Oct 15.'
       : S.phase === 'aep' ? 'Review before Dec 7, while a change can still start Jan 1.'
-      : (S.phase === 'after' || S.phase === 'oep') && c.fams.has('Medicare Advantage') ? 'Medicare Advantage: a change is still possible until Mar 31 (OEP).'
+      : (S.phase === 'after' || S.phase === 'oep') && c.fams.has('Medicare Advantage') ? 'Medicare Advantage: a change is possible until Mar 31 (OEP), if they ask for one.'
       : 'Review their cover for the year ahead.';
     out.clients.push({ id, client: c.client, kind, lines, carriers: [...c.carriers].sort(), policies: c.policies, residual_year: round2(c.residual_year),
       since: c.since, first_review: first, points, status, status_label: STATUS[status], on, due_now, overdue: dueOn && dueOn < today ? days(dueOn, today) : 0,

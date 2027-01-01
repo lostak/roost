@@ -79,7 +79,7 @@ const pols = [
   P({ client: 'TESTER, EVE', policy: 'E2', family: 'Hospital / Supplemental', product: 'AETNA HOSPITAL', advances: 180, firstAdvance: '2024-03-01', residual: 300, residualPayments: 20, firstResidual: '2024-04-01', lastResidual: '2026-06-20' }),
   P({ client: 'TESTER, EVE', policy: 'E3', family: 'Life / Final Expense', product: 'AETNA FINAL EXPENSE', advances: 640, firstAdvance: '2024-05-01' }),
   // Fay: Eve's sister by name only, written far apart; her policy ended
-  P({ client: 'TESTER, FAY', policy: 'F1', firstAdvance: '2025-06-01', status: 'No', loss_type: 'lapse', residual: 100, residualPayments: 4, firstResidual: '2025-07-01', lastResidual: '2025-10-01' }),
+  P({ client: 'TESTER, FAY', policy: 'F1', family: 'Med Supp', firstAdvance: '2025-06-01', status: 'No', loss_type: 'lapse', residual: 100, residualPayments: 4, firstResidual: '2025-07-01', lastResidual: '2025-10-01' }),
 ];
 const asOf = '2026-07-01';
 const F = clientId('TESTER, FAY');

@@ -54,6 +54,7 @@ eq(q.calls[0].amount, 412.6, 'the amounts added up, to the cent (412.50 + 0.10, 
 eq([q.calls[0].tel, q.calls[0].phone_fmt, q.calls[0].sms], [reach['ADAMS, AL'].tel, '(303) 555-0101', reach['ADAMS, AL'].sms], 'their own number');
 eq([q.calls[1].amount, q.calls[1].sms], [220.1, ''], 'no Text link when there is no sms');
 eq(q.no_phone, 2, 'Diaz and Evans have no number (Diaz counted once)');
+eq(B.cmQueue([it('w1', 'ADAMS, AL', 'lapse', { rule: 'write' }), it('w2', 'EVANS, EVE', 'chargeback', { rule: 'write' }), it('b2', 'BAKER, BO', 'lapse')], c => reach[c] || null), { calls: [{ client: 'BAKER, BO', ids: ['b2'], kinds: ['lapse'], items: [it('b2', 'BAKER, BO', 'lapse')], amount: 0, phone_fmt: '(720) 555-0102', tel: 'tel:+17205550102', sms: '' }], no_phone: 0 }, 'somebody who left a Medicare plan is written to, not called');
 eq(B.cmQueue([], () => null), { calls: [], no_phone: 0 });
 eq(B.cmQueue(null, () => null), { calls: [], no_phone: 0 });
 eq(B.cmQueue([it('x', 'ADAMS, AL', 'lapse')], () => ({ phone_fmt: '', tel: '' })).calls.length, 0, 'a reach with no tel is no number');

@@ -22,7 +22,7 @@ const { buildSoa } = require('./soa.js');
 const { buildCosts, together } = require('./costs.js');
 const { buildNewClients } = require('./newclients.js');
 const { buildLists } = require('./lists.js');
-const { buildLapses, policyId: lapseId } = require('./lapses.js');
+const { buildLapses, leftRule, policyId: lapseId } = require('./lapses.js');
 const { buildTouch, clientId: touchId, plainName, firstName } = require('./touch.js');
 const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
@@ -1809,7 +1809,8 @@ function buildSummary(allRecords, config) {
     }
     return Object.values(g).map(e => ({ ...e,
       advances: round2(e.advances), residual: round2(e.residual), chargebacks: round2(e.chargebacks), net: round2(e.net),
-      persistency: (e.active + e.lapsed) ? round2(e.active / (e.active + e.lapsed)) : null,
+      // a carrier or a line that pays no renewals here (annuities) has nothing to keep paying: no figure, not 0%
+      persistency: (e.active + e.lapsed) && !(e.no_residual && Math.abs(e.residual) < 0.01) ? round2(e.active / (e.active + e.lapsed)) : null,
       avg_net: e.policies ? round2(e.net / e.policies) : 0 })).sort((a, b) => b.net - a.net);
   };
   const byCarrierRet = retGroup(p => p.carrier);
@@ -2577,18 +2578,17 @@ function buildSummary(allRecords, config) {
   // book lands in the B range and an excellent one reaches A — they reward good practice rather
   // than demanding perfection. The data penalty is proportional to how many statements you have.
   const dataPenalty = Math.min(100, (attention / Math.max(records.length, 1)) * 150);
-  const persistRawPct = persistencyRaw != null ? Math.round(persistencyRaw * 100) : null;
   const persistAdjPct = (retention.totals.persistency != null) ? Math.round(retention.totals.persistency * 100) : null;
   const comps = [
     { key: 'persistency', label: 'Persistency', weight: 0.30,
       score: persistForScore == null ? null : clampS((persistForScore - 0.30) / 0.55 * 100),
       benchmark: 'Typical 75–90%. 85%+ is excellent.',
-      detail: persistForScore == null ? 'Not enough policy history yet.' : `${Math.round(persistForScore * 100)}% of policies keep paying — the single biggest driver of book value.`
-        + ((persistRawPct != null && persistAdjPct != null && persistAdjPct !== persistRawPct) ? ` (${persistRawPct}% raw; ${persistAdjPct}% after adjusting for members who re-enroll each year under a new policy number.)` : ' (Medicare Advantage members who re-enroll under a new policy number can read as lapsed, so this can understate a healthy book.)') },
+      detail: persistForScore == null ? 'Not enough policy history yet.' : (forecast.persistency.m13 != null ? `${Math.round(persistForScore * 100)}% of policies still pay after 13 months` : `${Math.round(persistForScore * 100)}% of policies are still paying`)
+        + ((persistAdjPct != null && forecast.persistency.m13 != null) ? `; across the whole book ${persistAdjPct}% do, a client who only got a new policy number counted as kept.` : '.') + ' The biggest driver of book value.' },
     { key: 'chargebacks', label: 'Chargeback control', weight: 0.20,
       score: clampS((0.20 - cbBlendedRate) / 0.17 * 100),
       benchmark: 'Healthy under ~4%; ~12%+ needs attention.',
-      detail: `${round2(cbTrueRate * 100)}% by premium` + (cbCountRate != null ? `, ${round2(cbCountRate * 100)}% by applications` : '') + ` truly clawed back${cbCountRate != null ? ' (dollars weighted more than app count)' : ''} — reissued policies (rewrites) and fees excluded.` },
+      detail: `Carriers took back ${round2(cbTrueRate * 100)}% of your up-front pay` + (cbCountRate != null ? `, on ${round2(cbCountRate * 100)}% of your applications` : '') + '. Policies rewritten for the same client and fees aren’t counted.' },
     { key: 'residual', label: 'Residual stability', weight: 0.15,
       score: clampS(residualShareNow / 0.45 * 100),
       benchmark: 'Mature books 40%+; growth books run lower (that’s fine).',
@@ -2735,6 +2735,10 @@ function buildSummary(allRecords, config) {
     followups.items = followups.items.filter(it => !((it.kind === 'lapse' || it.kind === 'chargeback') && logged.has(lapseId(it.client, it.policy))));
     // the rest link to the lapse on Retention, to book a save call
     for (const it of followups.items) if ((it.kind === 'lapse' || it.kind === 'chargeback') && listed.has(lapseId(it.client, it.policy))) it.lid = lapseId(it.client, it.policy);
+    // somebody who left a Medicare plan may not be called about it: written to, or left alone until April 1 (then they are
+    // not on the list at all). A residual the carrier may only be late with is no sign that anyone left.
+    for (const it of followups.items) if ((it.kind === 'lapse' || it.kind === 'chargeback') && !(it.check && it.check.ask === 'carrier')) { const rule = leftRule(it.family, it.date, followups.today); if (rule) it.rule = rule; }
+    followups.items = followups.items.filter(it => it.rule !== 'wait');
     const cut = followups.items.findIndex(it => it.kind !== 'ma_window' && it.kind !== 'review' && it.kind !== 'prospect');
     followups.items.splice(cut < 0 ? followups.items.length : cut, 0, ...summary.lapses.followups);
     followups.counts = countFollowups(followups.items, followups.today);

@@ -26,11 +26,11 @@ const fnSrc = name => { const i = html.indexOf('function ' + name + '('); assert
 
 // 1. Every wide table is a phone-card table.
 const ids = ['annTable', 'yearTable', 'cmpTable', 'nbCarrierTable', 'carrierTable', 'dlAgentTable', 'dlCoTable', 'dlPolTable', 'prodTable',
-  'retRiskTable', 'retCarrierTable', 'retFamilyTable', 'retLapseTable', 'projTable', 'convPolTable', 'convFamTable', 'goalDriverTable',
+  'retRiskTable', 'retHoldTable', 'retLapseTable', 'projTable', 'convPolTable', 'convFamTable', 'goalDriverTable',
   'audReconTable', 'audDropTable', 'audUnderTable', 'cliTable', 'cliHouseTable', 'cliDetailTable', 'polTable'];
-for (const id of ids) { assert.ok(html.includes(`<table class="mcards" id="${id}">`), `#${id} is a phone-card table`); n++; }
+for (const id of ids) { assert.ok(new RegExp(`<table class="mcards[^"]*" id="${id}"[^>]*>`).test(html), `#${id} is a phone-card table`); n++; }
 for (const fn of ['renderCashflow', 'renderChargebacks', 'renderRewrites', 'renderCarrierTeach', 'renderForecast', 'renderValue']) {
-  assert.ok(/<table class="mcards">/.test(fnSrc(fn)), `${fn} builds a phone-card table`); n++;
+  assert.ok(/<table class="mcards[^"]*">/.test(fnSrc(fn)), `${fn} builds a phone-card table`); n++;
 }
 
 // 2. Cells are labelled on phones; empty lines drop out.
@@ -40,7 +40,7 @@ labelled(cf, ['Residual', 'Bank for taxes', 'Tax payment due', 'Reserve'], 'cash
 labelled(rc, ['Policies', 'Net earned', 'Active', 'Lapsed', 'Cross-sell opening', 'People', 'Combined net'], 'clients');
 labelled(oc, ['Product', 'Line', 'New business', 'Residual', 'Chargebacks', 'Net', 'Status', 'First written', 'Last residual', 'Payments', 'Writing agents'], 'client policies');
 labelled(fnSrc('renderPolicies'), ['Carrier', 'Policy', 'Type', 'Product', '${y}', 'Total', 'Payments'], 'policies');
-labelled(fnSrc('renderRetention'), ['Carrier', 'Product', 'At risk', 'Policies', 'Persistency', 'Net', 'Net so far'], 'retention');
+labelled(fnSrc('rtPolicy') + fnSrc('rtRisk') + fnSrc('rtHold') + fnSrc('rtLost'), ['Policy', 'Safe after', 'At risk', 'Still paying', 'Lapsed', 'Clawed back', 'Net', 'What happened', 'Net so far'], 'retention');
 labelled(fnSrc('renderChargebacks'), ['Charged back', 'By dollars', 'By applications', 'Date', 'Carrier', 'Amount', 'Type'], 'chargebacks');
 const tbl = oc.slice(oc.indexOf("$('#cliDetailTable').innerHTML"), oc.indexOf("</tr>`).join('')", oc.indexOf("$('#cliDetailTable').innerHTML")));
 const cells = (tbl.match(/<td[^>]*>/g) || []).length, lab = (tbl.match(/<td[^>]*data-label=/g) || []).length;

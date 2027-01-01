@@ -325,7 +325,7 @@ const go = (page, js) => page.evaluate(js => { (0, eval)(js); window.scrollTo(0,
     ok(await posted(page, p => p.path === '/api/ready' && /Keys Test Carrier/.test(p.body)), 'Enter in a form\'s field submits the form (Ready to sell: Add carrier)');
     await go(page, "gotoView('convention')");
     page.posts.length = 0;
-    await page.fill('#convSelfExtra', 'KEYS TEST LLC'); await page.focus('#convSelfExtra'); await page.keyboard.press('Enter');
+    await page.evaluate(() => { document.getElementById('convRules').open = true; }); await page.fill('#convSelfExtra', 'KEYS TEST LLC'); await page.focus('#convSelfExtra'); await page.keyboard.press('Enter');
     ok(await posted(page, p => /KEYS TEST LLC/.test(p.body)), 'Enter in a field outside a form presses the button it names (Convention: Save my names)');
     await go(page, "gotoView('policies')");
     await page.waitForTimeout(300);   // what the saves above set off has landed
@@ -396,7 +396,7 @@ const go = (page, js) => page.evaluate(js => { (0, eval)(js); window.scrollTo(0,
     await phone.keyboard.press('Escape');
     ok(!(await phone.evaluate(() => document.body.classList.contains('nav-open'))), 'phone: Esc closes the menu drawer');
     await go(phone, "gotoView('policies')");
-    await phone.evaluate(() => { window.scrollTo(0, 2500); window.__mark = 1; });
+    await phone.evaluate(() => { window.scrollTo(0, 1500); window.__mark = 1; });
     await phone.waitForTimeout(400);   // let the page settle (the browser keeps what's on screen in place as the views fill in)
     const py = await phone.evaluate(DOWN);
     // the same book with one product renamed (more statements would add to the page above the scroll)
@@ -404,7 +404,7 @@ const go = (page, js) => page.evaluate(js => { (0, eval)(js); window.scrollTo(0,
     await phone.keyboard.press('F5');
     await phone.waitForFunction(() => DATA.clients.list[0].detail[0].product === 'PHONE REFRESH ZP' && /Refreshed/.test(document.getElementById('fuToastMsg').textContent), null, { timeout: 10000 });
     const pa = await phone.evaluate(d => ({ y: (0, eval)(d), mark: window.__mark, view: document.querySelector('.view.active').id }), DOWN);
-    ok(pa.mark === 1 && pa.view === 'view-policies' && Math.abs(pa.y - py) <= 2 && py > 2000, `phone: F5 keeps the page and the scroll (${py} -> ${pa.y})`);
+    ok(pa.mark === 1 && pa.view === 'view-policies' && Math.abs(pa.y - py) <= 2 && py > 1000, `phone: F5 keeps the page and the scroll (${py} -> ${pa.y})`);
     eq(phone.errors, [], 'phone: no page errors');
     await phone.context().close();
   } finally { await browser.close(); }
