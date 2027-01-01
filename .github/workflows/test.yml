@@ -61,6 +61,7 @@ jobs:
       - run: node test/cutlines.test.js   # a line cut short is read whole by a tap or the mouse
       - run: node test/samefigure.test.js   # a figure is the same on every page that shows it
       - run: node test/homechart.test.js   # Home's residual chart against the statements
+      - run: node test/pageheads.test.js   # the phone's top bar, and the line each page opens with
       - run: node test/fittables.test.js   # every table fits its card on a laptop, and only words are cut
       - run: node test/sideways.test.js   # a tablet or a phone held sideways: a menu with names, Call mode all in view
       - run: node test/evenpages.test.js   # the same spacing on every page, whole choices in choice boxes, notes smaller than figures

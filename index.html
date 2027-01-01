@@ -2199,7 +2199,7 @@ table.sea-t tr.tot td{font-weight:700;border-top:2px solid var(--outline);border
 .chg-sum{font-size:13px;font-weight:600;color:var(--primary);text-decoration:none;white-space:nowrap;padding:6px 4px}
 .chg-sum:hover{text-decoration:underline}
 @media(max-width:640px){
-  .mon-head h2.section{flex-basis:100%}
+  .mon-head h2.section{flex:1 1 auto}
   .mon-acts{margin-left:auto}
   #view-month .tablecard table.mon-t{min-width:0}
 }
@@ -2376,7 +2376,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--outline-var);border-bottom:n
 .chip{display:inline-block;padding:2px 10px;border-radius:8px;background:var(--surface-3);font-size:12px}
 .mono{font-family:'Roboto Mono',monospace;font-size:12px}
 .loading{padding:60px;text-align:center;color:var(--on-surface-var)}
-/* global graph time range (same as HiStak's #rangeBar) */
+/* global graph time range (#rangeBar; the same in Roost and HiStak) */
 .rangebar{align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;font-size:13px;color:var(--on-surface-var)}
 .rangebar .rb-lbl{font-size:12.5px;font-weight:600}
 .rangebar .sel{padding:5px 8px;font-size:13px}
@@ -3322,25 +3322,50 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   :where(.tablecard table:not(.mcards,.chk-t)) :is(th,td){padding-left:7px;padding-right:7px} /* a small table reaches the card's edge, not past it */
   #taxTable td,#monSumTable td,#monSumTable th{white-space:normal}
 }
-/* Phone top bar: two tidy rows. Row 1 is menu, logo, the book picker (when there is more than one book) and
-   Upload, the primary action; row 2 is Search and the secondary actions as icon buttons spread edge to edge.
-   The button words and the Ctrl K hint are dropped; each icon keeps its title and aria-label. These rules sit
-   after the overhaul's .cmdk-trigger{display:inline-flex}. Same layout as HiStak. */
+/* ==== top bar and page heads: begin ==== the same in Roost and HiStak */
+/* On a phone the bar is one row: menu, name, Search, Upload, and the rest under one button, each with its name. */
+#abMore{display:none}
+.ab-dots{width:20px;height:20px;background:radial-gradient(circle,currentColor 1.9px,transparent 2.4px) 0 0/33.34% 100%}
+.ab-menu{display:contents}
+.ab-l{display:none}
 @media (max-width:640px){
-  .appbar{flex-wrap:wrap;justify-content:space-between;column-gap:6px;row-gap:0;padding:8px 12px 9px}
-  .appbar>*{order:3}
-  .appbar>#navToggle,.appbar>.brand,.appbar>#holderWrap{order:0}
-  .appbar>.ab-main{order:1}
-  .appbar::after{content:"";order:2;flex:0 0 100%;height:8px}
+  .appbar{flex-wrap:wrap;gap:8px 6px;padding:8px 12px}
   .appbar>.brand{margin-right:auto}
-  .appbar .cmdk-trigger kbd{display:none}
-  .appbar .cmdk-trigger{padding:7px 11px;min-width:38px;justify-content:center;gap:0}
-  .appbar .btlabel{display:none}
-  .appbar .btn{padding:7px 11px;min-width:38px;justify-content:center;white-space:nowrap}
-  .appbar .holderbtn{padding:7px 12px;max-width:100%}
-  .appbar>#holderWrap{flex:1 1 0;min-width:0;justify-content:flex-end}
-  #holderWrap .holderbtn{min-width:0}
+  .appbar .btn,.appbar .cmdk-trigger{padding:7px 11px;min-width:40px;min-height:40px;justify-content:center;gap:0;white-space:nowrap}
+  .appbar .cmdk-trigger{display:inline-flex;border-radius:20px}
+  .appbar .cmdk-trigger kbd,.appbar .cmdk-trigger .btlabel{display:none}
+  .appbar .ab-main{gap:6px}
+  .appbar>#holderWrap{order:9;flex:1 0 100%;min-width:0}
+  #holderWrap .holderbtn{min-width:0;max-width:100%;padding:7px 12px}
+  .appbar>#abMore{display:inline-flex}
+  .appbar>.ab-menu{display:none;position:absolute;z-index:70;top:calc(100% + 6px);right:10px;width:min(290px,calc(100vw - 20px));max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow-y:auto;overscroll-behavior:contain;
+    padding:8px;border:1px solid var(--outline-var);border-radius:20px;background:var(--surface);box-shadow:0 18px 44px rgba(0,0,0,.28)}
+  .appbar>.ab-menu.open{display:block;animation:abIn .16s ease-out}
+  .ab-menu>div{display:block!important}
+  .ab-menu .btn:not(.palettepop *){display:flex;width:100%;min-height:48px;justify-content:flex-start;gap:14px;padding:8px 14px;border:0;border-radius:14px;background:none;box-shadow:none;color:var(--on-surface);font-size:15px;font-weight:500;text-align:left}
+  .ab-menu .btn:not(.palettepop *):active{background:var(--surface-2,var(--surface-1))}
+  .ab-menu .btn:not(.palettepop *)>span:first-child{width:22px;text-align:center;font-size:17px;color:var(--primary)}
+  .ab-menu .btlabel,.ab-menu .ab-l{display:inline}
+  .ab-menu .palettepop{position:static;width:auto;margin:2px 4px 8px;translate:none!important;box-shadow:none;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 }
+@media (max-width:360px){ .appbar{gap:6px 5px;padding:8px} .appbar>.brand{font-size:16px;gap:6px} .appbar>.brand .mark{width:20px} .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px} }   /* the smallest phones */
+@keyframes abIn{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.appbar>.ab-menu.open{animation:none}}
+/* What a page is for: one line, the rest on request, so a page opens on its figures. */
+.pi.pi.pi{display:block;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--on-surface-var);font-size:14px;line-height:1.5;max-width:82ch;margin:-4px 0 14px}
+.pi-more{display:inline-block;margin:-8px 0;padding:8px 8px 8px 0;border:0;background:none;color:var(--primary);font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pi-more:hover{text-decoration:underline}
+.pi [hidden]{display:none}
+@media print{.pi-more{display:none}}
+.mon-head+.pi.pi.pi{margin-top:6px}
+@media (max-width:640px){
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])) .act-w{display:none}
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden])){flex:1 0 100%;gap:6px}   /* a page's own actions at the left, print and CSV at the right */
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn{padding:7px 10px}
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:has(.act-w){min-width:42px;justify-content:center;gap:0}
+  .mon-acts:has(>.btn:not([hidden])~.btn:not([hidden])~.btn:not([hidden]))>.btn:not(:has(.act-w))+.btn:has(.act-w){margin-left:auto}
+}
+/* top bar and page heads: end ==== */
 /* Between a phone and a desktop (a phone on its side, a tablet, a narrow window): the buttons with words lose them, or the
    bar is wider than the screen and the whole page slides sideways (test/yearstory.test.js holds both apps to it) */
 @media (min-width:641px) and (max-width:1180px){
@@ -3359,10 +3384,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   .appbar.has-books .btn:not(.ab-main):not(#refreshBtn) .btlabel,.appbar.has-books .cmdk-trigger kbd{display:none}
 }
 @media (max-width:1279px){.appbar.has-books #meta{display:none}}
-@media (max-width:360px){
-  .appbar{column-gap:4px}
-  .appbar .btn,.appbar .cmdk-trigger{padding:7px 9px;min-width:34px}
-}
 /* ---- quality pass (Dec 2026; same rules in HiStak's app.css) ---------------------------------------------
    Text on the brand gradient: a scrim keeps white text at 4.5:1 or better at the gradient's brightest stop,
    in every accent theme (the bare gradient was as low as 1.4:1 in dark mode). */
@@ -3661,21 +3682,24 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
   </h1>
   <button class="cmdk-trigger" onclick="openCmdk()" title="Search clients, policies &amp; views" aria-label="Search clients, policies and views"><span>&#9906;</span><span class="btlabel"> Search</span><kbd id="cmdkKbd">&#8984;K</kbd></button>
   <button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upload</button>
+  <div class="holderdd" id="holderWrap" style="display:none">
+    <button type="button" class="holderbtn" id="holderBtn" onclick="toggleHolderMenu(event)" aria-haspopup="listbox" aria-expanded="false" title="Which book to show (personal, LLC, or both combined)"><span class="hlbl" id="holderBtnLabel">All books combined</span><span class="holdercar"></span></button>
+    <div class="holdermenu" id="holderMenu" role="listbox"></div>
+  </div>
+  <button class="btn ghost" id="abMore" type="button" aria-label="More" title="More" aria-expanded="false" aria-controls="abMenu"><span class="ab-dots" aria-hidden="true"></span></button>
+  <div class="ab-menu" id="abMenu">
   <button class="btn tonal" id="refreshBtn" onclick="refreshNow()" title="Refresh (F5)" aria-label="Refresh" aria-keyshortcuts="F5 Control+R"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>
   <a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></a>
   <div id="phoneSyncWrap" style="position:relative;display:inline-flex">
     <button class="btn tonal" id="phoneSyncBtn" onclick="togglePhoneSync(event)" title="Phone sync: set where Roost auto-saves your phone file, or save a one-time copy" aria-label="Phone sync"><span>&#8645;</span><span class="btlabel"> Phone sync</span></button>
     <div class="palettepop phonepop" id="phoneSyncPop"></div>
   </div>
-  <button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour">&#63;</button>
+  <button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour"><span>&#63;</span><span class="ab-l">Take the tour</span></button>
   <div style="position:relative;display:inline-flex">
-    <button class="btn ghost" onclick="togglePalette(event)" title="Color theme" aria-label="Color theme">&#9672;</button>
+    <button class="btn ghost" onclick="togglePalette(event)" title="Color theme" aria-label="Color theme"><span>&#9672;</span><span class="ab-l">Colors and speed</span></button>
     <div class="palettepop" id="palettePop"></div>
   </div>
   <button class="btn ghost" id="themeBtn" onclick="toggleTheme()" title="Toggle dark / light" aria-label="Toggle dark or light theme"></button>
-  <div class="holderdd" id="holderWrap" style="display:none">
-    <button type="button" class="holderbtn" id="holderBtn" onclick="toggleHolderMenu(event)" aria-haspopup="listbox" aria-expanded="false" title="Which book to show (personal, LLC, or both combined)"><span class="hlbl" id="holderBtnLabel">All books combined</span><span class="holdercar"></span></button>
-    <div class="holdermenu" id="holderMenu" role="listbox"></div>
   </div>
   <!-- Developer mode has no header button: it's reachable only via the command palette (Cmd/Ctrl-K → "dev"). -->
   <div class="meta" id="meta"></div>
@@ -16541,13 +16565,54 @@ function pageSearch(){
   if(box&&box.offsetParent!==null){ box.focus(); box.select(); } else openCmdk();
 }
 const layerOpen=(sel,cls)=>{ const el=document.querySelector(sel); return !!el&&el.classList.contains(cls||'open'); };
-if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, watch: '.modal-overlay,#settingsOverlay,#phoneSyncPop,#palettePop,#holderWrap', layers: [
+// ================= TOP BAR AND PAGE HEADS =================
+// The same in Roost and HiStak. On a phone the bar's other buttons are under one (#abMore), each with its name.
+function abMenu(on){
+  const m=$('#abMenu'), b=$('#abMore'); if(!m||!b) return; const open=on==null?!m.classList.contains('open'):!!on; if(open===m.classList.contains('open')) return;
+  m.classList.toggle('open',open); b.setAttribute('aria-expanded',String(open)); if(!open){ m.querySelectorAll('.palettepop.open').forEach(p=>p.classList.remove('open')); if(m.contains(document.activeElement)) b.focus({preventScroll:true}); }
+}
+(function(){
+  const m=document.getElementById('abMenu'), b=document.getElementById('abMore'); if(!m||!b) return;
+  b.addEventListener('click',()=>abMenu());
+  document.addEventListener('click',e=>{ if(m.classList.contains('open')&&!e.target.closest('#abMenu,#abMore')) abMenu(false); });
+  // an action closes it; the colours and the theme stay open to be tried
+  m.addEventListener('click',e=>{ const t=e.target.closest('button,a'); if(t&&!t.closest('.palettepop')&&!(t.nextElementSibling&&t.nextElementSibling.matches('.palettepop'))&&t.id!=='themeBtn') abMenu(false); });
+})();
+// What each page is for, in a line; its whole text is one tap away. A page not named here shows its text's first sentence.
+const PAGE_LINE={
+  newbusiness:'Up-front commissions on new applications and annuities.', residuals:'Renewal commissions that keep paying after the sale.', downline:'Your downline, found from your own commissions.',
+  products:'What each line of business really pays you.', bonuses:'Bonuses, overrides and adjustments, kept apart from your residual.', chargebacks:'What carriers took back when a policy ended early.',
+  followups:'Who to call today, and why.', review:'Statements that may have been read wrong, and pay periods that look missing.', grow:'Ways to grow your income, the biggest first.',
+  forecast:'Where this year is heading, from your own history.', value:'What your book is worth, and what it will pay.', taxes:'What you\u2019ll owe for the year, and what to set aside.',
+  ready:'What you need to keep selling, and when it runs out.', scorecard:'Which carriers are good to you after the sale.', plan:'What the months ahead would pay if you write what you plan.',
+  month:'What a month\u2019s statements paid, and where it came from.', yearend:'The year\u2019s income for your CPA, checked against your 1099s.', season:'How your two Medicare selling seasons are going.',
+  check:'What each carrier should have paid you, against what it paid.', disputes:'Pay you asked a carrier about, and how it ended.', rates:'What each carrier pays you for a new policy and for a renewal.',
+  watch:'Advances a carrier could still take back, and which look at risk.', paycal:'When each carrier pays, and which one is late.', switches:'What a client\u2019s move to a new policy did to your pay.',
+  referrals:'Who sends you business, and who to thank.', t65:'People about to come onto Medicare.',
+  prospects:'People who aren\u2019t clients yet, and your next step with each.', apps:'Applications you wrote, and whether each one was paid.', soa:'Signed Scopes of Appointment, and who still needs one.',
+  agenda:'Everything with a day on it, on one list.', touch:'Birthdays, anniversaries and people you haven\u2019t called in a while.' };
+function pageLine(el,line){
+  const whole=document.createElement('span'), text=el.textContent, cut=line?null:/^[\s\S]{20,}?[.!?](?=\s)/.exec(text); el.classList.add('pi'); if(!line&&!cut) return;
+  const lead=document.createElement('span'), b=document.createElement('button');
+  if(line){ lead.textContent=line; whole.append(...el.childNodes); }
+  else { const r=document.createRange(), w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT); let n, at=0; while((n=w.nextNode())&&at+n.length<cut[0].length) at+=n.length; if(!n) return; r.setStart(n,cut[0].length-at); r.setEnd(el,el.childNodes.length); whole.append(r.extractContents()); lead.append(...el.childNodes); }
+  whole.hidden=true; b.type='button'; b.className='pi-more'; b.textContent='More'; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-label','More about this page');
+  b.addEventListener('click',()=>{ const on=whole.hidden; whole.hidden=!on; if(line) lead.hidden=on; b.textContent=on?'Less':'More'; b.setAttribute('aria-expanded',String(on)); b.setAttribute('aria-label',on?'Less about this page':'More about this page'); });
+  el.replaceChildren(lead,whole,document.createTextNode(' '),b);
+}
+document.querySelectorAll('.view > .banner:not([id]),.view > .mon-lede').forEach(el=>pageLine(el,PAGE_LINE[el.parentElement.id.slice(5)]));
+// Print and CSV stand beside a page's own actions: where a phone has no room for three, these two keep their signs (app styles, .act-w).
+document.querySelectorAll('.mon-acts>.btn').forEach(b=>{ const t=b.lastChild, w=t&&t.nodeType===3?t.textContent.trim():''; if(w!=='CSV'&&w!=='Print / PDF') return;
+  const s=document.createElement('span'); s.className='act-w'; s.textContent=t.textContent; t.replaceWith(s); if(!b.hasAttribute('aria-label')) b.setAttribute('aria-label',w); });
+// ================= TOP BAR AND PAGE HEADS end =================
+if(window.Hotkeys) Hotkeys.init({ refresh: refreshData, search: pageSearch, watch: '.modal-overlay,#settingsOverlay,#phoneSyncPop,#palettePop,#holderWrap,#abMenu', layers: [
   { open: ()=>layerOpen('#cmdkOv'), close: ()=>closeCmdk() },
   { open: ()=>layerOpen('#tourModal'), close: endTour },
   { open: ()=>layerOpen('#contactModal'), close: closeContact },
   { open: ()=>layerOpen('#uploadModal'), close: closeUpload },
   { menu: true, open: ()=>layerOpen('#phoneSyncPop'), close: ()=>document.getElementById('phoneSyncPop').classList.remove('open') },
   { menu: true, open: ()=>layerOpen('#palettePop'), close: ()=>document.getElementById('palettePop').classList.remove('open') },
+  { menu: true, open: ()=>layerOpen('#abMenu'), close: ()=>abMenu(false) },
   { menu: true, open: ()=>layerOpen('#holderWrap'), close: closeHolderMenu },
   { menu: true, open: ()=>document.body.classList.contains('nav-open'), close: toggleNav },
 ]});

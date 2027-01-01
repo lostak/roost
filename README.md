@@ -126,7 +126,8 @@ your machine.
 - **Fits a phone and a laptop** — on a phone every wide table (Clients, a client's policies, Policies,
   Cash Flow, Retention, Chargebacks, Downline, Convention, Audit, the Overview years...) shows each row as a
   small card: the name and headline number on top, then labelled values three across, so nothing scrolls
-  sideways. The phone top bar is two tidy rows (Upload on the first, the rest as icons). On a 1280px laptop
+  sideways. The phone top bar is one row: menu, Search, Upload, and **⋯** for the rest,
+  each with its name. A page opens on its figures: one line says what it is for, and **More** opens the whole text. On a 1280px laptop
   the same tables fit their card: long carrier names are cut with the full name on hover, product-line chips
   wrap, and a client's page says "All written by ..." once above the table instead of repeating it on every
   row. Same layout as HiStak.
