@@ -9,7 +9,7 @@
   var Buffer = window.RoostBuffer;
   var COL = 'stmts', CFG_DOC = 'settings/roost-config', SYNC_DOC = 'settings/laptop-sync', FEEDBACK = 'feedback';
   var DRIVE = 'Google Drive', SYNC_NAME = 'roost-sync.json.gz';
-  var CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside'];
+  var CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside', 'same_people'];
   var REC_KEYS = ['file', 'holder', 'date', 'year', 'pending', 'paid', 'no_pay_reason', 'pay_period_net', 'advances_total', 'residual_total',
     'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text', 'sheet'];
 
@@ -379,6 +379,13 @@
           else if (list.indexOf(key) < 0) list.push(key);
         }
         cfg.dismissed_gaps = list.slice(0, 1000); return { status: 'ok', dismissed_gaps: cfg.dismissed_gaps };
+      });
+    },
+    '/api/same-person': function (init) {   // two spellings, one person (sameperson.js)
+      var o = body(init), all = Array.isArray(o && o.all) ? o.all.slice(0, 40) : [o];
+      return saveCfg(function (cfg) {
+        var r = {}; try { all.forEach(function (x) { r = core.sameperson.change(sortedRecs(), cfg, x); }); } catch (e) { return { _status: 400, status: 'error', message: e.message }; }
+        return { status: 'ok', same_people: r.same_people };
       });
     },
     '/api/set-aside': function (init) {   // a statement out of every figure, or back (aside.js)

@@ -3979,6 +3979,17 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 }
 #cliTable .cl-1{display:none}
 .ls-info{margin:0 0 12px;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.5;background:color-mix(in srgb,var(--primary) 9%,transparent)} .ls-info .btn{min-height:0;padding:2px 8px;margin-left:2px}
+/* ==== one person: begin (the same in Roost and HiStak) ==== */
+.duo-card h3 small{display:inline-block;margin-left:6px;font-size:13px;font-weight:600;color:var(--on-surface-var)}
+.duo-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));grid-auto-rows:1fr;gap:12px}
+.duo-row{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--outline-var);border-radius:16px}
+.duo-two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .duo-two b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere} .duo-two small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:var(--on-surface-var)}
+.duo-two span+span{padding-left:12px;border-left:1px solid var(--outline-var)}
+.duo-why{margin:0;font-size:13px;color:var(--on-surface-var)} .duo-acts{display:flex;gap:8px;margin-top:auto} .duo-acts .btn{flex:1;justify-content:center}
+.duo-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cli-aka{margin:-8px 0 12px;font-size:13.5px;line-height:1.6;color:var(--on-surface-var)}
+@media print{.duo-card,.cli-aka button{display:none}}
+/* ==== one person: end ==== */
 #fitProbe{position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font:20px monospace}
 @media screen and (max-width:350px){ .view .est-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .view .est-row .est-in{grid-column:1/-1} }
 /* bigger phone text: what stood side by side goes under each other once it no longer fits, and nothing pushes the page wider */
@@ -6303,6 +6314,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <div class="banner">Your book by person, not by policy. See who's worth the most, who has room for another product (a Medicare client with no dental or hospital plan is an easy conversation), and which clients are likely the same household.</div>
         <div class="kpis kpis-2up" id="cliKpis"></div>
         <p class="hint" id="cliEarlier" hidden></p>
+        <div id="cliSame"></div>
         <div class="tabletools">
           <input class="searchbox" id="cliSearch" type="search" placeholder="Name, policy #, carrier&hellip;" aria-label="Search clients" aria-keyshortcuts="/">
           <button class="btn ghost" id="cliCsvBtn" onclick="exportTableCsv('cli')" title="Download the clients shown as a spreadsheet (CSV)"><span>&#8681;</span> CSV</button>
@@ -6322,6 +6334,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
       <section class="view" id="view-client">
         <a class="backlink" id="cliBack" onclick="cliGoBack()">&larr; Back to clients</a>
         <h2 class="section" id="cliDetailName" style="margin-top:8px"></h2>
+        <p class="cli-aka" id="cliAka"></p>
         <div class="cli-bar"><div id="cliReach"></div><div id="cliTodos"></div><div id="cliLs"></div><button type="button" class="btn ghost" id="cliMore" aria-expanded="false" aria-label="More actions">&#8943;</button><div id="cliNc" class="cli-f"></div><div id="cliSoa" class="cli-f"></div><div id="cliCosts" class="cli-f"></div></div>
         <div class="kpis kpis-2up" id="cliDetailKpis"></div>
         <div class="card" id="cliDetailFuCard" style="display:none">
@@ -7882,6 +7895,59 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
   const rv=DATA&&DATA.review||{}, back=b.dataset.sa==='back', s=(b.dataset.sa==='flag'?rv.statements:back?rv.set_aside:rv.all||[])[+b.dataset.i]; if(s) saSend(s,back); });
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('sa-year')&&_saOpen) d.open?_saOpen.add(d.dataset.y):_saOpen.delete(d.dataset.y); },true);
 // ================= YOUR STATEMENTS end =================
+// ================= ONE PERSON =================
+// One client under two spellings (sameperson.js finds them and keeps the answers): a card on Clients asks, a tap puts them
+// together, and the client's page says which spellings are in it. Any two can be put together from a client's page.
+// The same block in Roost and HiStak (test/sameperson.test.js).
+let _duoBusy=false, _duoAll=false, DUO=null;
+function duoData(){ return (DATA&&DATA.same)||{ask:[],joined:[]}; }
+const DUO_MAX=4, duoCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function duoHas(l){ return l.length?esc(l.map(x=>x.replace('Medicare Advantage','MA').replace(' (PDP)','')).join(', ')):'only payments'; }
+function duoDraw(){
+  const box=document.getElementById('cliSame'); if(!box) return; const A=duoData().ask, n=A.length, num=A.filter(x=>x.number).length, l=_duoAll?A:A.slice(0,DUO_MAX);
+  box.innerHTML=!n?'':`<div class="card chart-card duo-card"><h3>${n===1?'Is this one person?':`One person or two? <small>${n}</small>`}</h3><p class="hint">The same client can be on your statements under two spellings. Put together, they have one page with all of their policies, payments and notes.</p>
+    <ul class="duo-list">${l.map((x,i)=>`<li class="duo-row"><div class="duo-two"><span><b>${titleize(x.to)}</b><small>${duoHas(x.to_has)}</small></span><span><b>${titleize(x.from)}</b><small>${duoHas(x.from_has)}</small></span></div><p class="duo-why">${esc(duoCap(x.why.join(', ')))}</p><div class="duo-acts"><button type="button" class="btn tonal" data-duo="same" data-i="${i}">Same person</button><button type="button" class="btn ghost" data-duo="no" data-i="${i}">Two people</button></div></li>`).join('')}</ul>
+    ${num>1||l.length<n?`<div class="duo-foot">${num>1?`<button type="button" class="btn tonal" data-duo="nums">Put together the ${num} that share a policy number</button>`:''}${l.length<n?`<button type="button" class="btn ghost" data-duo="all">Show all ${n}</button>`:''}</div>`:''}</div>`;
+}
+function duoClientDraw(c){
+  const el=document.getElementById('cliAka'); if(!el) return; const l=c.aka||[];
+  el.innerHTML=(l.length?`Also written ${l.map((a,i)=>`<b>${titleize(a.name)}</b> <button type="button" class="ref-lb" data-duo="apart" data-i="${i}">Separate</button>`).join(', ')} `:'')+`<button type="button" class="ref-lb" data-duo="pick">${l.length?'Another spelling':'On here under another spelling?'}</button>`;
+}
+async function duoSend(o,say,undo){
+  if(_duoBusy) return null; _duoBusy=true;
+  try{ const r=await fetch('/api/same-person',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return null; }
+    await loadData(true); if($('#view-client').classList.contains('active')){ if((DATA.clients.list||[]).some(c=>c.client===_cliOpen)) openClient(_cliOpen,null,_cliBackView); else gotoView('clients'); }   // the page that is open, with what it has now
+    fuToast(say,undo||null); return j;
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); return null; }
+  finally{ _duoBusy=false; } }
+const duoJoin=(a,b,to)=>duoSend({a,b,do:'same'},`One person now: ${titleWords(to)}.`,()=>duoSend({a,do:'apart'},'Two pages again. Notes that moved stayed.'));
+// any client, put together with the one whose page is open
+function duoPick(name){
+  duoClose(true); DUO={name,q:'',back:document.activeElement}; const bg=document.createElement('div'); bg.id='duoBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','duoTitle');
+  bg.innerHTML=`<div class="td-card"><div class="td-top"><h3 id="duoTitle" tabindex="-1">Another spelling of ${titleize(name)}</h3><button type="button" class="btn ghost td-close" data-duo="close" aria-label="Close">&#10005;</button></div><p class="td-hint">Pick the other one. Its policies, payments and notes come to this page. You can separate them again.</p><input id="duoFind" class="td-in" type="search" autocomplete="off" placeholder="Find a client" aria-label="Find a client"><ul class="nc-list" id="duoRows"></ul></div>`;
+  document.body.appendChild(bg); duoRows(); $('#duoTitle').focus({preventScroll:true});
+}
+function duoRows(){
+  const all=((DATA.clients||{}).list||[]).filter(c=>c.client!==DUO.name), last=DUO.name.split(',')[0].toUpperCase(), q=DUO.q.trim();
+  const l=q?clientSearch(all,q,8).map(x=>x.c):all.filter(c=>c.client.split(',')[0].toUpperCase()===last).slice(0,8); DUO.l=l;
+  $('#duoRows').innerHTML=l.length?l.map((c,i)=>`<li class="nc-row"><button type="button" class="nc-open" data-duo="take" data-i="${i}"><span class="nc-main"><b>${titleize(c.client)}</b><small>${esc((c.carriers||[]).join(', '))}${c.policies?` &middot; ${chkPlural(c.policies,'policy','policies')}`:''}</small></span></button></li>`).join(''):`<li class="nc-none">${q?'No one by that name.':'Nobody else has this last name. Type a name.'}</li>`;
+}
+function duoClose(keep){ const bg=document.getElementById('duoBg'); if(bg) bg.remove(); const b=DUO&&DUO.back; DUO=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+document.addEventListener('click',e=>{
+  if(e.target.id==='duoBg') return duoClose(); const b=e.target.closest&&e.target.closest('[data-duo]'); if(!b) return; const a=b.dataset.duo, i=+b.dataset.i, x=duoData().ask[i];
+  if(a==='same'&&x) duoJoin(x.a,x.b,x.to);
+  else if(a==='no'&&x) duoSend({a:x.a,b:x.b,do:'no'},'Two people. It won’t ask again.',()=>duoSend({a:x.a,b:x.b,do:'ask'},'Undone.'));
+  else if(a==='nums'){ const l=duoData().ask.filter(y=>y.number); duoSend({all:l.map(y=>({a:y.a,b:y.b,do:'same'}))},`${l.length} put together.`,()=>duoSend({all:l.map(y=>({a:y.a,do:'apart'}))},'Undone. Notes that moved stayed.')); }
+  else if(a==='all'){ _duoAll=true; duoDraw(); }
+  else if(a==='pick') duoPick(_cliOpen);
+  else if(a==='close') duoClose();
+  else if(a==='take'&&DUO){ const c=DUO.l[i], me=(DATA.clients.list||[]).find(y=>y.client===DUO.name); duoClose(true); if(c&&me) duoJoin(c.id,me.id,me.client); }
+  else if(a==='apart'){ const c=((DATA.clients||{}).list||[]).find(y=>y.client===_cliOpen), k=c&&(c.aka||[])[i]; if(k) duoSend({a:k.id,do:'apart'},`${titleWords(k.name)} has a page again. Notes that moved stayed here.`,()=>duoSend({a:k.id,b:c.id,do:'same'},'One person again.')); }
+});
+document.addEventListener('input',e=>{ if(e.target.id==='duoFind'&&DUO){ DUO.q=e.target.value; duoRows(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&DUO){ e.stopPropagation(); duoClose(); } },true);
+// ================= ONE PERSON end =================
 // ================= BRING BACK =================
 // Keep a copy of everything, and bring one back: on a new computer, or after something went wrong. The copy is the export
 // ZIP, from either app. It is opened here in the page: its statements go in the way any upload does (one that is here
@@ -9558,7 +9624,7 @@ function openClient(name,policy,from){viewReady('clients');
   rememberClient(c.client); const same=_cliOpen===c.client&&$('#view-client').classList.contains('active');   // drawn again where it stands (something was saved, newer data is in): it keeps its place
   _cliBackView=CLI_BACK[from]?from:'clients';
   $('#cliBack').innerHTML='&larr; Back to '+CLI_BACK[_cliBackView];
-  _cliOpen=c.client; $('#cliDetailName').innerHTML=titleize(c.client);
+  _cliOpen=c.client; $('#cliDetailName').innerHTML=titleize(c.client); duoClientDraw(c);
   const cr=$('#cliReach'); if(cr){ const a=document.activeElement, pp=cr.contains(a)&&a.dataset.pp; cr.innerHTML=tcClientReach(c.client); const b=pp&&cr.querySelector(`[data-pp="${pp}"]`); if(b) b.focus({preventScroll:true}); }   // Call / Text, or add a number
   tdClientDraw(c.client);   // the note to know before calling, their to-dos
   lsClientDraw(c.client);   // their labels, and the call lists they're on
@@ -11338,7 +11404,7 @@ document.addEventListener('click',e=>{
 function filteredClients(){
   const q=(($('#cliSearch')||{}).value||'').trim().toLowerCase();
   const tel=new Set(telMatches(q).map(m=>m.client));
-  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||tel.has(c.client)||(c.client+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
+  return ((DATA.clients&&DATA.clients.list)||[]).filter(c=>!q||tel.has(c.client)||(c.client+' '+(c.aka||[]).map(a=>a.name).join(' ')+' '+(c.families||[]).join(' ')+' '+(c.carriers||[]).join(' ')
     +' '+(c.detail||[]).map(p=>p.policy+' '+p.product).join(' ')).toLowerCase().includes(q));
 }
 // A client's lines of business: on a phone as many as one row holds, and how many more.
@@ -11359,6 +11425,7 @@ function renderClients(){
   // clients with a policy sold before the first statement: what they paid before it isn't here
   const E=(C.list||[]).filter(c=>(c.detail||[]).some(d=>d.before)).length, first=((DATA.series||[])[0]||{}).date, en=$('#cliEarlier'); en.hidden=!E;
   if(E) en.innerHTML=`<b>${E} of these clients ${E===1?'has':'have'} a policy sold before your first statement here</b>${first?` (${fmtDate(first)})`:''}. What ${E===1?'it':'they'} earned you counts from there on. <a href="#" data-earlier>Add older statements</a>`, en.querySelector('a').onclick=e=>{ e.preventDefault(); openUpload(); };
+  duoDraw();
   const rows=filteredClients(), q=($('#cliSearch').value||'').trim();
   $('#cliTable').innerHTML=thead(['Client','Policies','Lines of business','Net earned','Active','Lapsed','Cross-sell'])
     +'<tbody>'+(rows.length?'':emptyRowHtml(7,'clients',q,(C.list||[]).length,"clearTableSearch('cli')"))+rows.slice(0,cliLimit).map(c=>`<tr class="rowlink" data-client="${encodeURIComponent(c.client)}">
@@ -17570,7 +17637,7 @@ function srchIndex(list){
   if(_srchFor===list&&_srchIdx&&_srchGoes===goes) return _srchIdx;
   _srchFor=list; _srchGoes=goes;
   const live=new Map(((typeof DATA!=='undefined'&&DATA&&DATA.touch&&DATA.touch.clients)||[]).filter(c=>c.addr).map(c=>[c.client,srchWords(c.addr.split(',').slice(-2).join(' ')).concat(srchWords(c.addr.split(',')[0]))]));   // "boulder", "80301" and "12 oak st" find who lives there
-  _srchIdx=(list||[]).map(c=>({c,at:live.get(c.client)||[],name:srchWords(c.client).concat(goes&&goes[c.client]?srchWords(goes[c.client]):[]),
+  _srchIdx=(list||[]).map(c=>({c,at:live.get(c.client)||[],name:srchWords(c.client).concat(...(c.aka||[]).map(a=>srchWords(a.name)),goes&&goes[c.client]?srchWords(goes[c.client]):[]),
     pols:(c.detail||[]).map(p=>{ const num=srchWords(p.policy), sq=String(p.policy||'').toLowerCase().replace(/[^a-z0-9]/g,'');
       return {p,num:sq&&num.indexOf(sq)<0?num.concat(sq):num,car:srchWords(p.carrier),prod:srchWords(p.product).concat(srchWords(p.family))}; })}));
   return _srchIdx;

@@ -8,7 +8,7 @@ const SECTIONS = ['apps', 'costs', 'disputes', 'followups', 'lapses', 'lists', '
 const TIDY = { apps: require('./apps.js'), costs: require('./costs.js'), disputes: require('./disputes.js'), followups: require('./followups.js'), lapses: require('./lapses.js'), lists: require('./lists.js'),
   newclients: require('./newclients.js'), plan: require('./plan.js'), prospects: require('./prospects.js'), ready: require('./ready.js'), referrals: require('./referrals.js'), reviews: require('./reviews.js'),
   soa: require('./soa.js'), t65: require('./t65.js'), todos: require('./todos.js'), touch: require('./touch.js'), trueups: require('./trueups.js') };
-const LISTS = ['carrier_map', 'downline_include', 'downline_exclude', 'dismissed_gaps', 'set_aside'], BOXES = ['goals', 'expenses', 'downline_parents'], BESIDE = ['season_targets', 'onboarding'];
+const LISTS = ['carrier_map', 'downline_include', 'downline_exclude', 'dismissed_gaps', 'set_aside', 'same_people'], BOXES = ['goals', 'expenses', 'downline_parents'], BESIDE = ['season_targets', 'onboarding'];
 
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const refuse = m => { const e = new Error(m); e.plain = true; throw e; };

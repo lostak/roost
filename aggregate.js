@@ -1,6 +1,7 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const aside = require('./aside.js');
+const sameperson = require('./sameperson.js');   // one client under two spellings
 const { buildClientSummaries, clocks, STOPPED } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
@@ -983,7 +984,8 @@ function buildSummary(allRecords, config) {
   config = config || {};
   // Work on deep-ish clones so this module never mutates the server's parse cache.
   const { kept: countedRecords, out: takenOut } = aside.split(allRecords, config);   // taken out by hand on the Review page: in no figure
-  const cloned = countedRecords.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
+  const { records: oneName, joined: joinedNames } = sameperson.apply(countedRecords, config);
+  const cloned = oneName.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
 
   // "Teach the carrier": the user can map a keyword to a carrier name for lines that fell to
   // "Other". Applied here, before anything downstream, so every view uses the corrected carrier.
@@ -1914,6 +1916,7 @@ function buildSummary(allRecords, config) {
   const polsByClient = {};
   for (const p of everybody) (polsByClient[p.client] ||= []).push(p);
   const clientHistory = buildClientHistory(records, everybody);
+  const akaOf = new Map(); for (const j of joinedNames) { if (!akaOf.has(j.to)) akaOf.set(j.to, []); akaOf.get(j.to).push({ id: j.a, name: j.from }); }   // other spellings joined into this one
   const clientList = Object.values(clientMap).map(c => {
     const medicare = c.fams.has('Medicare Advantage') || c.fams.has('Med Supp') || c.fams.has('Part D (PDP)');
     const sug = [];
@@ -1929,10 +1932,10 @@ function buildSummary(allRecords, config) {
     const lastDate = detail.reduce((d, p) => (p.last_date && p.last_date > d ? p.last_date : d), '');
     const last_paid = lastDate ? { date: lastDate,
       amount: round2(detail.reduce((s, p) => s + (p.last_date === lastDate ? p.last_amount : 0), 0)) } : null;
-    return { client: c.client, surname: c.surname, policies: c.policies, families: [...c.fams], carriers: [...c.carriers],
+    return { client: c.client, id: touchId(c.client), surname: c.surname, policies: c.policies, families: [...c.fams], carriers: [...c.carriers],
       advances: round2(c.advances), residual: round2(c.residual), chargebacks: round2(c.chargebacks), net: round2(c.net),
       active: c.active, lapsed: c.lapsed, cross_sell: sug.join(', '), last_paid, detail,
-      history: clientHistory[c.client] || [] };
+      history: clientHistory[c.client] || [], ...(akaOf.has(c.client) ? { aka: akaOf.get(c.client) } : {}) };
   }).sort((a, b) => b.net - a.net);
   const hh = {};
   for (const c of clientList) { const h = (hh[c.surname] ||= { surname: c.surname, members: [], net: 0, policies: 0 });
@@ -2770,6 +2773,8 @@ function buildSummary(allRecords, config) {
   // Keep in touch (touch.js, the same file as HiStak's): the birthdays the agent keeps, each client's years with you from
   // the statements, and the clients not in touch for a year (an annual review that reached them counts as a touch).
   summary.touch = buildTouch((config.profile || {}).touch, everybody, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews, checkins: (config.profile || {}).newclients, lists: (config.profile || {}).lists });
+  // Two spellings that may be one person, to ask about on Clients (sameperson.js)
+  summary.same = { ask: sameperson.suggest(everybody, config, (config.profile || {}).touch, records), joined: joinedNames };
   // Applications (apps.js, the same file as HiStak's): the applications the agent logs, each matched to its first
   // commission on the statements (by the client's coded id, or a new client's name), what's waiting, what wasn't paid
   // when due or was paid short, and expected against paid by month and carrier.
@@ -2826,7 +2831,7 @@ function onboardingState(s) {
 // that need "new business" to include Medicare Advantage initials.
 function prepareRecords(allRecords, config) {
   config = config || {};
-  const cloned = aside.split(allRecords, config).kept.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
+  const cloned = sameperson.apply(aside.split(allRecords, config).kept, config).records.map(r => ({ ...r, items: (r.items || []).map(it => ({ ...it })) }));
   const records = mergeByPeriod(cloned.filter(r => !r.pending));
   reclassifyMA(records, config.ma_reclass);
   classifyBonuses(records);
