@@ -22,7 +22,7 @@ function split(records, config) {
   if (!taken.size) return { kept: records, out: [] };
   return { kept: records.filter(r => !taken.has(r)), out: [...taken].sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1)) };
 }
-const say = r => ({ file: r.file, date: r.date || null, net: cents(r.pay_period_net) / 100, holder: r.holder || null });
+const say = r => ({ file: r.file, date: r.date || null, net: cents(r.pay_period_net) / 100, holder: r.holder || null, ...(r.sheet ? { sheet: r.sheet } : {}) });
 
 // Was this very statement taken out? Said when somebody uploads it again.
 const holds = (config, r) => list(config).some(e => same(r, e));

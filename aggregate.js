@@ -1,6 +1,7 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const aside = require('./aside.js');
+const nopay = require('./nopay.js');   // lines a carrier stopped paying on
 const sameperson = require('./sameperson.js');   // one client under two spellings
 const { buildClientSummaries, clocks, STOPPED } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
@@ -9,10 +10,11 @@ const { buildSeasons } = require('./seasons.js');
 const { buildRates } = require('./rates.js');
 const { buildTrueups, withoutHalves } = require('./trueups.js');
 const { buildReferrals } = require('./referrals.js');
-const { buildCbWatch } = require('./cbwatch.js');
+const { buildCbWatch, rapidEnd } = require('./cbwatch.js');
 const { buildPayCalendar, nextStatementDates } = require('./paycal.js');
 const { buildSwitches, applyMoves, movedList } = require('./switches.js');
 const { rhythm, dueAfter } = require('./rhythm.js');
+const { firstYear } = require('./firstyear.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
 const { buildScorecard } = require('./scorecard.js');
@@ -314,7 +316,7 @@ function nextStatementDue(sorted) {
 
 function buildMonthChanges(records, opts) {
   opts = opts || {};
-  const KEEP = opts.months || 13, LIST = opts.list || 25;
+  const KEEP = opts.months || 13, LIST = opts.list || 25, off = new Set(opts.ended || []);   // policies whose carrier ended commissions on the line
   const sorted = reached(records.filter(r => r && r.date)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const out = { latest_key: null, default_key: null, months: [] };
   if (!sorted.length) return out;
@@ -404,7 +406,7 @@ function buildMonthChanges(records, opts) {
       const later = Object.keys(resByPolMonth[p] || {}).filter(m => m > k && resByPolMonth[p][m] > 0).sort()[0] || null;
       const cb = (cbDates[p] || []).some(d => d >= prevStart);
       if (!cb && onTime(p)) { slow.out++; slow.out_total += rp[p]; continue; }
-      const status = later ? 'resumed' : cb ? 'charged_back' : partial ? 'not_yet' : 'missing';
+      const status = later ? 'resumed' : cb ? 'charged_back' : off.has(p) ? 'no_pay' : partial ? 'not_yet' : 'missing';
       stopped.push(pol(p, { amount: round2(-rp[p]), status, resumed_key: later, resumed_label: later ? label(later) : null }));
       stoppedTotal += rp[p];
     }
@@ -686,7 +688,7 @@ function buildAnniversaries(pols, records, asOf, opts) {
     const start = p.firstAdvance;
     if (!start) continue;
     // in force: still paying residual, or an up-front-only policy still inside its first two years
-    const inForce = p.status === 'Yes' || (p.status === 'No Residual' && t0 - ms(start) <= 730 * DAY);
+    const inForce = p.status === 'Yes' || p.unpaid || (p.status === 'No Residual' && t0 - ms(start) <= 730 * DAY);
     if (!inForce) continue;
     const [y, m, d] = start.split('-').map(Number);
     let yr = Number(asOf.slice(0, 4)) - y, next;
@@ -711,8 +713,8 @@ function buildAnniversaries(pols, records, asOf, opts) {
 //  - short:       the latest residual came in well under the policy's own usual payment
 //  - rate:        ...and the commission rate on it fell, on about the same premium
 //  - not_started: a policy paid its up-front commission, but its residual hasn't started after the
-//                 wait this carrier and line of business usually takes in your book (Medicare
-//                 Advantage residual starts the January after it's written: due by mid-February)
+//                 wait this carrier and line of business usually takes in your book (Medicare Advantage and
+//                 Part D start the January after the plan's first year: firstyear.js)
 // Left out: policies that were charged back (Chargebacks has them), policies replaced by a newer one
 // for the same client and line (a rewrite or re-enrollment, not missing money), drops that land on a
 // policy anniversary (renewal rates step down), a drop the premium explains (the client's premium
@@ -813,6 +815,7 @@ function buildCarrierCheck(records, pols, asOf, opts) {
     if (missed <= MAXC) (payingNow[p.carrier || 'Other'] ||= new Set()).add(pol);
     if (!missed || missed > MAXC) continue;
     if (chargedBack(pol, new Date(ms(last.date) - 45 * DAY).toISOString().slice(0, 10)) || replaced(pol, p.client, p.family, last.date)) continue;
+    if (opts.ended && nopay.unpaid(opts.ended(p.carrier, p.family), last.date, null, 62)) continue;   // the carrier pays nothing on this line any more
     const per = median(p.pays.slice(-3).map(x => x.amt));
     add('missed', pol, { client: p.client, carrier: p.carrier || 'Other', product: p.product, family: p.family,
       last_paid: last.date, due: new Date(due).toISOString().slice(0, 10), missed, usual: round2(per),
@@ -843,18 +846,21 @@ function buildCarrierCheck(records, pols, asOf, opts) {
   }
 
   // not_started: up-front commission paid, residual hasn't started after the usual wait
-  const maPaying = (lag['*|Medicare Advantage'] || []).length;
+  const F = opts.firstYear || firstYear(records, productFamily);
   for (const [pol, a] of Object.entries(firstAdv)) {
     if (P[pol]) continue;
     const to = clock(a.src), T = ms(to), fam = productFamily(a.product), carrier = a.carrier || 'Other';
     if (chargedBack(pol) || replaced(pol, a.client, fam, a.date)) continue;
     const L = lagFor(carrier, fam);
     let due, cad, why;
-    if (fam === 'Medicare Advantage') {
-      if (maPaying < 3) continue;                 // this book doesn't get MA residual (or too little to know)
-      due = Date.UTC(Number(a.date.slice(0, 4)) + 1, 0, 1);
+    const from = F.due(carrier, a.product, a.date), end = opts.ended && opts.ended(carrier, fam);
+    if (end && (from || to) >= end) continue;                // the carrier pays nothing on this line any more
+    if (from && !(fam !== 'Medicare Advantage' && L && F.early(carrier, fam))) {
+      if ((lag['*|' + fam] || []).length < 3) continue;   // this book doesn't get residual on that line (or too little to know)
+      due = ms(from);
       cad = L ? Math.round(median(L.map(x => x.cad))) : 30;
-      why = `Written ${day(a.date)}. Medicare Advantage residual starts the January after it's written; none by ${day(to)}.`;
+      const y = Number(from.slice(0, 4)), line = fam === 'Medicare Advantage' ? fam : 'Part D';
+      why = `Written ${day(a.date)}. ${y - Number(a.date.slice(0, 4)) > 1 ? `The plan's first year is ${y - 1}, so ${line} residual starts in January ${y}` : `${line} residual starts the January after it's written`}; none by ${day(to)}.`;
     } else {
       if (!L) continue;                           // no history of this line paying residual: nothing to expect
       const days = L.map(x => x.days).sort((x, y) => x - y), typ = Math.round(median(days));
@@ -969,8 +975,8 @@ function buildClientHistory(records, pols) {
     if (p.loss_type === 'rewrite' && p.rewritten_into) ev.push({ k: 'rewritten', p: p.policy, d: p.lastResidual || lastLine || p.firstAdvance, to: p.rewritten_into,
       ...(p.moved ? { moved: p.moved.note } : {}) });
     else if (!p.hasChargeback && p.status === 'No' && p.lastResidual) ev.push({ k: 'stopped', p: p.policy, d: p.lastResidual });
-    else if (p.status === 'Yes' && !pays.length && p.family === 'Medicare Advantage' && p.firstAdvance)
-      ev.push({ k: 'waiting', p: p.policy, d: p.firstAdvance, from: `${Number(p.firstAdvance.slice(0, 4)) + 1}-01` });
+    else if (p.status === 'Yes' && !pays.length && p.residualFrom)
+      ev.push({ k: 'waiting', p: p.policy, d: p.firstAdvance, from: p.residualFrom.slice(0, 7) });
     (out[p.client] ||= []).push(...ev);
   }
   for (const c of Object.keys(out)) {
@@ -1419,6 +1425,8 @@ function buildSummary(allRecords, config) {
   const slices = bySource(records), clockOf = clocks(records);
   // Carriers that pay every quarter or once a year (rhythm.js): their policies count at a year's worth of their own payments for
   // as long as they are on time; 90 days of statements hold one such payment, or none.
+  const ended = nopay.endsFor(config);
+  const starts = firstYear(records, productFamily);   // when a Medicare Advantage or Part D plan starts to pay residual
   const pace = rhythm(records), slowLines = [], slowLast = new Map();
   for (const r of records) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy && pace.every(it.policy, it.carrier, it.product)) {
     const src = r.sheet || it.src || ''; slowLines.push({ src, date: r.date, v: num(it.payable) }); if (!(slowLast.get(it.policy) || { d: '' }).d || slowLast.get(it.policy).d < r.date) slowLast.set(it.policy, { d: r.date, src });
@@ -1471,7 +1479,14 @@ function buildSummary(allRecords, config) {
   const isoMs = d => Date.parse(d + 'T00:00:00Z'), DAYMS = 86400000, iso = t => new Date(t).toISOString().slice(0, 10);
   const dayNo = d => Math.round((isoMs(d) - Date.UTC(Number(d.slice(0, 4)), 0, 1)) / DAYMS) + 1;
   const curThrough = lastISO ? dayNo(lastISO) : 365;
-  const curPartial = curThrough < 359;            // statements still to come this year (weekly ones run to its last week)
+  // Statements still to come this year: weekly ones run to its last week, and a monthly one that came on December 15 was the
+  // year's last. The agency's own statements and each company's lists by the days theirs usually come; one that has stopped
+  // isn't waited for, and with fewer than four of them nobody can say.
+  const moreDue = () => { const by = new Map(); const see = (k, d) => (by.get(k) || by.set(k, new Set()).get(k)).add(d);
+    for (const r of records) { if (!r.sheet) see('', r.date); if (r.sheet || r.lists) for (const it of r.items || []) if (it.src || r.sheet) see(it.src || r.sheet, r.date); }   // lists of one day are one record (clocks in clients.js)
+    return [...by.values()].some(s => { const l = [...s].sort(), gaps = l.slice(-9).map((d, i, a) => i ? (isoMs(d) - isoMs(a[i - 1])) / DAYMS : 0).slice(1); if (l.length < 4) return true;
+      const every = Math.max(1, Math.round(median(gaps))), last = l[l.length - 1]; return (isoMs(newestISO) - isoMs(last)) / DAYMS <= 2 * every + 15 && nextStatementDates(l, every, 1)[0].slice(0, 4) === String(curYear); }); };
+  const curPartial = curThrough < 359 && moreDue();
   // Everything below that compares "now" with "a year ago" uses the same span of days a year apart (52 weeks, so weekly
   // statements line up), never the calendar year: on the first statement of January a calendar year is one week long.
   const histDays = lastISO ? Math.round((isoMs(lastISO) - isoMs(firstISO)) / DAYMS) + 1 : 0;
@@ -1531,7 +1546,9 @@ function buildSummary(allRecords, config) {
   const payingNow = usualPay(0, RET_DAYS);
   let retCount = null, retDollar = null;
   if (histDays >= 364 + RET_DAYS) {
-    const then = usualPay(364, RET_DAYS), ks = Object.keys(then);
+    const then = usualPay(364, RET_DAYS), at = {};   // a line its carrier stopped paying on says nothing of how the rest holds
+    for (const r of records) for (const it of (r.items || [])) if (then[it.policy]) at[it.policy] = it;
+    const ks = Object.keys(then).filter(k => payingNow[k] || !ended(at[k].carrier, productFamily(at[k].product)));
     if (ks.length) {
       retCount = round2(ks.filter(k => payingNow[k]).length / ks.length);
       retDollar = round2(ks.reduce((a, k) => a + (payingNow[k] || 0), 0) / ks.reduce((a, k) => a + then[k], 0));
@@ -1569,13 +1586,13 @@ function buildSummary(allRecords, config) {
   // observed renewal-to-initial ratio: for policies that have BOTH an up-front
   // initial (advance) and recurring residual, how much a year of residual is worth
   // relative to the initial that created it. Median across matched policies.
-  const initByPol = {}, residByPol = {}, famOf = {}, wrote = {}, famNew = {}, carNew = {};
+  const initByPol = {}, residByPol = {}, famOf = {}, soldAs = {}, wrote = {}, famNew = {}, carNew = {};
   for (const r of records) {
     for (const it of r.items) {
       if (!it.policy) continue;
       if (it.section === 'advances') {
         initByPol[it.policy] = (initByPol[it.policy] || 0) + it.payable;
-        const fam = famOf[it.policy] = productFamily(it.product);
+        const fam = famOf[it.policy] = productFamily(it.product); soldAs[it.policy] = it;
         if (!wrote[it.policy] || r.date < wrote[it.policy]) wrote[it.policy] = r.date;
         if (inSpan(r.date, 0, 364, it.src)) {
           famNew[fam] = (famNew[fam] || 0) + it.payable;
@@ -1592,7 +1609,8 @@ function buildSummary(allRecords, config) {
   const renewalRatios = [], famRatios = {}, famNever = {};
   for (const pol in initByPol) {
     const I = initByPol[pol], rp = residByPol[pol], fam = famOf[pol];
-    if (I > 0 && !rp && ago(wrote[pol]) > (fam === 'Medicare Advantage' ? 430 : 270)) famNever[fam] = (famNever[fam] || 0) + 1;
+    const from = starts.due(soldAs[pol].carrier, soldAs[pol].product, wrote[pol]);
+    if (I > 0 && !rp && (from ? ago(from) > 65 : ago(wrote[pol]) > 270)) famNever[fam] = (famNever[fam] || 0) + 1;
     if (!rp || I <= 0 || rp.count < 1) continue;
     const annualResid = (rp.sum / rp.count) * 12;   // avg monthly residual annualized
     const ratio = annualResid / I;
@@ -1706,7 +1724,7 @@ function buildSummary(allRecords, config) {
   // ================= retention, chargebacks & product profitability =================
   // Reuse the per-policy lifecycle logic (advance -> residual -> lapse/chargeback) so the
   // "where am I losing money" views agree with the client spreadsheets.
-  const clientSummaries = buildClientSummaries(records, { rhythm: pace });
+  const clientSummaries = buildClientSummaries(records, { rhythm: pace, firstYear: starts, ended });
   const polsOf = summaries => { const pols = [];
   for (const client of Object.keys(summaries)) {
     for (const pol of Object.keys(summaries[client])) {
@@ -1721,6 +1739,8 @@ function buildSummary(allRecords, config) {
         lastDate: p.last, lastAmt: round2(p.lastAmt || 0),
         agents: [...(p.agents || [])].join(', ') });
       const every = pace.every(p.policy, p.carrier, p.product), row = pols[pols.length - 1];
+      if (p.unpaid) row.unpaid = true;   // the carrier ended commissions on this line: still the client's plan
+      else if (p.residual_from) row.residualFrom = p.residual_from;   // a Medicare Advantage or Part D plan: the January its residual is due
       if (every) { row.every = every; if (p.lastResidual) row.missedOn = dueAfter(p.lastResidual, every); }   // a slow payer: days between payments, and the day the next was due
     }
   }
@@ -1731,7 +1751,7 @@ function buildSummary(allRecords, config) {
   // A downline agent's policy isn't yours to count. One number under two spellings of a name is one policy, the newer spelling's.
   const everybody = (() => {
     const sold = new Set(pols.map(p => p.policy)), theirs = new Set(dlPolicies.map(p => p.policy)), by = new Map();
-    for (const p of polsOf(buildClientSummaries(records, { before: true, rhythm: pace }))) {
+    for (const p of polsOf(buildClientSummaries(records, { before: true, rhythm: pace, firstYear: starts, ended }))) {
       if (sold.has(p.policy) || theirs.has(p.policy) || !isRealPolicy(p) || !(p.residual > 0 || p.chargebacks < 0)) continue; p.before = true;
       const q = by.get(p.policy); if (!q) { by.set(p.policy, p); continue; }
       const [a, b] = q.lastResidual > p.lastResidual ? [q, p] : [p, q]; by.set(p.policy, { ...a, residual: round2(a.residual + b.residual), chargebacks: round2(a.chargebacks + b.chargebacks), net: round2(a.net + b.net), payments: a.payments + b.payments,
@@ -1862,30 +1882,31 @@ function buildSummary(allRecords, config) {
     const g = {};
     for (const p of pols) {
       const k = keyFn(p) || 'Unknown';
-      const e = (g[k] ||= { key: k, policies: 0, active: 0, lapsed: 0, no_residual: 0,
+      const e = (g[k] ||= { key: k, policies: 0, active: 0, lapsed: 0, no_residual: 0, unpaid: 0,
         advances: 0, residual: 0, chargebacks: 0, net: 0, cb_policies: 0 });
       e.policies++; e.advances += p.advances; e.residual += p.residual; e.chargebacks += p.chargebacks; e.net += p.net;
       // A re-enrolled (superseded) old policy number counts toward neither active nor lapsed.
       if (p.reenrolled) { /* switch, not a lapse */ }
-      else if (p.status === 'Yes') e.active++; else if (p.status === 'No') e.lapsed++; else e.no_residual++;
+      else if (p.status === 'Yes') e.active++; else if (p.status === 'No') e.lapsed++; else { e.no_residual++; if (p.unpaid) e.unpaid++; }
       if (p.hasChargeback) e.cb_policies++;
     }
     return Object.values(g).map(e => ({ ...e,
       advances: round2(e.advances), residual: round2(e.residual), chargebacks: round2(e.chargebacks), net: round2(e.net),
       // a carrier or a line that pays no renewals here (annuities) has nothing to keep paying: no figure, not 0%
-      persistency: (e.active + e.lapsed) && !(e.no_residual && Math.abs(e.residual) < 0.01) ? round2(e.active / (e.active + e.lapsed)) : null,
+      persistency: (e.active + e.unpaid + e.lapsed) && !(e.no_residual && Math.abs(e.residual) < 0.01) ? round2((e.active + e.unpaid) / (e.active + e.unpaid + e.lapsed)) : null,
       avg_net: e.policies ? round2(e.net / e.policies) : 0 })).sort((a, b) => b.net - a.net);
   };
   const byCarrierRet = retGroup(p => p.carrier);
   const byFamily = retGroup(p => p.family);
-  const active = pols.filter(p => p.status === 'Yes').length;
+  const offLine = [...pols, ...older].filter(p => p.unpaid || (p.status !== 'Yes' && p.lastResidual && ended(p.carrier, p.family))).map(p => p.policy);   // on a line its carrier pays nothing on
+  const active = pols.filter(p => p.status === 'Yes').length, unpaidN = pols.filter(p => p.unpaid).length, held = active + unpaidN;   // the ones whose carrier ended commissions stayed
   const lapsed = pols.filter(p => p.status === 'No' && !p.reenrolled).length;
   // Raw persistency counts EVERY stopped policy number as lapsed (including MA/Med Supp
   // members who re-enrolled under a new number). The adjusted figure excludes those
   // re-enrollments. Showing both tells the user how much of a "low" number is churn vs. a
   // bookkeeping artifact of annual re-enrollment.
   const lapsedRaw = pols.filter(p => p.status === 'No').length;
-  const persistencyRaw = (active + lapsedRaw) ? round2(active / (active + lapsedRaw)) : null;
+  const persistencyRaw = (held + lapsedRaw) ? round2(held / (held + lapsedRaw)) : null;
   const noRes = pols.filter(p => p.status === 'No Residual').length;
   const clawback = round2(pols.reduce((s, p) => s + Math.min(0, p.chargebacks), 0)); // total money clawed back
   const cbPolicies = pols.filter(p => p.hasChargeback).length;
@@ -1895,10 +1916,10 @@ function buildSummary(allRecords, config) {
   const nowYear = Number(nowISO.slice(0, 4));
   const pickYears = more => [...new Set([...allYears, ...more])].sort((x, y) => x - y);
   const sinceToday = d => d ? Math.round((Date.parse(nowISO + 'T00:00:00Z') - Date.parse(d + 'T00:00:00Z')) / 86400000) : null;
-  const atRisk = pols.filter(p => p.family === 'Medicare Advantage' && p.advances > 0 && !p.hasChargeback
-      && sinceToday(p.firstAdvance) != null && sinceToday(p.firstAdvance) <= 90)
+  const rapid = p => rapidEnd(p.family, p.firstAdvance);
+  const atRisk = pols.filter(p => p.advances > 0 && !p.hasChargeback && p.firstAdvance && rapid(p) && rapid(p) >= nowISO)
     .map(p => ({ client: p.client, policy: p.policy, carrier: p.carrier, product: p.product,
-      at_risk: p.advances, written: p.firstAdvance, days_ago: sinceToday(p.firstAdvance) }))
+      at_risk: p.advances, written: p.firstAdvance, days_ago: sinceToday(p.firstAdvance), safe_on: rapid(p), days_left: -sinceToday(rapid(p)) }))
     .sort((a, b) => b.at_risk - a.at_risk);
   const lapses = pols.filter(p => p.hasChargeback || p.status === 'No')
     .map(p => ({ client: p.client, policy: p.policy, carrier: p.carrier, product: p.product, family: p.family,
@@ -1909,11 +1930,11 @@ function buildSummary(allRecords, config) {
       rewritten_into: p.rewritten_into || null }))
     .sort((a, b) => a.chargebacks - b.chargebacks);
   const trueLapses = pols.filter(p => p.loss_type === 'lapse').length;
-  const kept = older.filter(p => p.status === 'Yes').length, left = older.filter(p => p.loss_type === 'lapse' || p.loss_type === 'chargeback').length;
+  const kept = older.filter(p => p.status === 'Yes' || p.unpaid).length, left = older.filter(p => p.loss_type === 'lapse' || p.loss_type === 'chargeback').length;
   const retention = {
     latest_date: latestDate,
-    totals: { policies: pols.length, active, lapsed, no_residual: noRes,
-      persistency: (active + lapsed) ? round2(active / (active + lapsed)) : null,
+    totals: { policies: pols.length, active, lapsed, no_residual: noRes, ...(unpaidN ? { unpaid: unpaidN } : {}),
+      persistency: (held + lapsed) ? round2(held / (held + lapsed)) : null,
       persistency_raw: persistencyRaw,
       clawback, cb_policies: cbPolicies,
       rewrites: rewrites.count, true_lapses: trueLapses,
@@ -1944,7 +1965,7 @@ function buildSummary(allRecords, config) {
     const c = (clientMap[p.client] ||= { client: p.client, surname: (p.client.split(',')[0] || p.client).trim().toUpperCase(),
       policies: 0, advances: 0, residual: 0, chargebacks: 0, net: 0, active: 0, lapsed: 0, fams: new Set(), carriers: new Set() });
     c.policies++; c.advances += p.advances; c.residual += p.residual; c.chargebacks += p.chargebacks; c.net += p.net;
-    if (p.status === 'Yes') c.active++; else if (p.status === 'No') c.lapsed++;
+    if (p.status === 'Yes' || p.unpaid) c.active++; else if (p.status === 'No') c.lapsed++;
     c.fams.add(p.family); if (p.carrier) c.carriers.add(p.carrier);
   }
   const polsByClient = {};
@@ -1960,7 +1981,7 @@ function buildSummary(allRecords, config) {
     const detail = (polsByClient[c.client] || []).map(p => ({ policy: p.policy, carrier: p.carrier, product: p.product,
       family: p.family, advances: p.advances, residual: p.residual, chargebacks: p.chargebacks, net: p.net,
       status: p.status, first_written: p.firstAdvance, last_residual: p.lastResidual, payments: p.payments, agents: p.agents,
-      last_date: p.lastDate, last_amount: p.lastAmt, ...(p.before ? { before: true } : {}), ...(p.every ? { every: p.every } : {}) }))
+      last_date: p.lastDate, last_amount: p.lastAmt, ...(p.before ? { before: true } : {}), ...(p.unpaid ? { unpaid: true } : {}), ...(p.every ? { every: p.every } : {}) }))
       .sort((a, b) => Math.abs(b.net) - Math.abs(a.net));
     // Latest payment: the newest statement the client is on, and what all their policies came to there.
     const lastDate = detail.reduce((d, p) => (p.last_date && p.last_date > d ? p.last_date : d), '');
@@ -2084,19 +2105,21 @@ function buildSummary(allRecords, config) {
   for (const p of earlier) p.before = true;   // Ask your book counts these with the rest
   const earlierPaid = earlier.map(p => ({ carrier: p.carrier, residual: p.total, residualPayments: p.payments, firstResidual: polMap[p.policy].first, lastResidual: polMap[p.policy].last }));
   const inforce = active + earlier.length, earlierMA = earlier.filter(p => p.type === 'Medicare Advantage');
-  const maPay = pols.filter(p => p.family === 'Medicare Advantage' && payingNow[p.policy]).concat(earlierMA).map(p => payingNow[p.policy]);
-  const matureMAMonthly = maPay.length ? maPay.reduce((x, y) => x + y, 0) / maPay.length : 0;
-  // New members whose residual hasn't started (one already paying is in the run-rate): this year's start next January,
-  // last year's are due now.
-  const maNotYet = pols.filter(p => p.family === 'Medicare Advantage' && p.status === 'Yes' && p.advances > 0 && !p.residualPayments && p.firstAdvance);
-  const newMAThisYear = maNotYet.filter(p => p.firstAdvance.slice(0, 4) === String(curYear)).length;
-  const newMADue = maNotYet.length - newMAThisYear;
-  const maStepUp = round2(maNotYet.length * matureMAMonthly);
+  const paysOf = fam => { const l = pols.filter(p => p.family === fam).concat(earlier.filter(p => p.type === fam)).filter(p => payingNow[p.policy]).map(p => payingNow[p.policy]); return l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0; };
+  const matureMAMonthly = paysOf('Medicare Advantage');
+  // New members whose residual hasn't started (one already paying is in the run-rate), by the January theirs is due: the last
+  // sales' are due now, this year's start next January, and this fall's the January after that (firstyear.js).
+  const notYet = pols.filter(p => p.status === 'Yes' && p.advances > 0 && !p.residualPayments && p.residualFrom);
+  const waiting = ['Medicare Advantage', 'Part D (PDP)'].map(fam => ({ fam, pay: paysOf(fam), l: notYet.filter(p => p.family === fam).map(p => p.residualFrom), who: notYet.filter(p => p.family === fam) })).filter(w => w.l.length && (w.pay > 0 || w.fam === 'Medicare Advantage'));
+  const nextJan = `${curYear + 1}-01-01`, count = (ws, f) => ws.reduce((s, w) => s + w.l.filter(f).length, 0), MAw = waiting.filter(w => w.fam === 'Medicare Advantage');
+  const isNext = d => d === nextJan, isDue = d => d < nextJan, isLater = d => d > nextJan;
+  const stepBy = d => waiting.reduce((s, w) => s + w.pay * w.l.filter(x => x <= d).length, 0);
+  const maStepUp = round2(stepBy(nextJan));
   const [ly, lm] = (latestDate || (curYear + '-01-01')).split('-').map(Number);
   const cashflow = [];
   for (let i = 1; i <= 12; i++) {
     const mIdx = (lm - 1) + i, y = ly + Math.floor(mIdx / 12), mo = ((mIdx % 12) + 12) % 12;
-    const stepup = (newMADue + (y > ly ? newMAThisYear : 0)) * matureMAMonthly;   // last year's new MA members are due now, this year's next January
+    const stepup = stepBy(`${y}-${String(mo + 1).padStart(2, '0')}-28`);
     cashflow.push({ label: MONTHS[mo] + " '" + String(y).slice(2), year: y, month: mo + 1,
       base: monthlyResidual, stepup: round2(stepup), amount: round2(monthlyResidual + stepup) });
   }
@@ -2133,8 +2156,10 @@ function buildSummary(allRecords, config) {
     inforce_policies: inforce,
     earlier: { policies: earlier.length, clients: new Set(earlier.map(p => p.client).filter(c => !clientSummaries[c])).size },   // sold before the first statement
     monthly_residual: monthlyResidual,
-    new_ma_this_year: newMAThisYear,
-    new_ma_due: newMADue,                                // written last year, first payment due any day
+    new_ma_this_year: count(waiting, isNext),            // start next January
+    new_ma_due: count(waiting, isDue),                   // first payment due any day
+    new_ma_later: count(waiting, isLater),               // sold this fall for next year: they start the January after it
+    new_ma_lines: waiting.map(w => w.fam === 'Medicare Advantage' ? w.fam : 'Part D').join(' and ') || 'Medicare Advantage',
     ma_step_up_monthly: maStepUp,
     // Grounding figures for the what-if sliders and goal advisor:
     avg_residual_per_policy: inforce ? round2(residualAnnual / inforce) : 0,  // annual residual a typical active policy adds
@@ -2147,17 +2172,18 @@ function buildSummary(allRecords, config) {
   // AEP re-enrollment forecast: next year's Medicare Advantage renewal income. Every active
   // MA member (including this year's new enrollments, who begin paying in January) renews at
   // roughly their per-member annual residual, discounted by the retention rate.
-  const activeMA = (famMA ? famMA.active : 0) + earlierMA.length;
+  const activeMA = (famMA ? famMA.active : 0) + earlierMA.length, laterMA = count(MAw, isLater), renewing = Math.max(0, activeMA - laterMA);   // a member still in the first year then has nothing to renew
   const perMemberAnnual = round2(matureMAMonthly * 12);
   const maRetention = (famMA && famMA.persistency != null) ? famMA.persistency : 0.85;
   value.ma_renewal = {
     active_members: activeMA,
-    new_this_year: newMAThisYear,
-    new_due: newMADue,
+    new_this_year: count(MAw, isNext),
+    new_due: count(MAw, isDue),
+    new_later: laterMA,
     per_member_annual: perMemberAnnual,
     retention: maRetention,
-    next_year_income: round2(activeMA * perMemberAnnual * maRetention),
-    next_year_income_full: round2(activeMA * perMemberAnnual),  // if every member renews
+    next_year_income: round2(renewing * perMemberAnnual * maRetention),
+    next_year_income_full: round2(renewing * perMemberAnnual),  // if every member renews
   };
 
   // ================= convention (ASB incentive-trip) qualification =================
@@ -2507,16 +2533,16 @@ function buildSummary(allRecords, config) {
   // ---- forward-looking forecast: persistency, predicted chargebacks, projection band ----
   // Everything here is an estimate from the agent's own history — labelled as such in the UI.
   const monthsAgo = d => { const g = daysAgo(d); return g == null ? null : g / 30.44; };
-  const aged = pols.filter(p => p.firstAdvance && !p.reenrolled && (p.status === 'Yes' || p.status === 'No'));
+  const aged = pols.filter(p => p.firstAdvance && !p.reenrolled && (p.status === 'Yes' || p.status === 'No' || p.unpaid)), holds = p => p.status === 'Yes' || !!p.unpaid;
   // Survival curve: of policies now at each age, how many are still paying.
   const ageDefs = [['0–3 mo', 0, 3], ['3–6 mo', 3, 6], ['6–12 mo', 6, 12], ['1–2 yr', 12, 24], ['2 yr +', 24, 1e4]];
   const persistCurve = ageDefs.map(([label, lo, hi]) => {
     const g = aged.filter(p => { const m = monthsAgo(p.firstAdvance); return m != null && m >= lo && m < hi; });
-    const act = g.filter(p => p.status === 'Yes').length;
+    const act = g.filter(holds).length;
     return { label, policies: g.length, persistency: g.length ? round2(act / g.length) : null };
   });
   const old13 = aged.filter(p => { const m = monthsAgo(p.firstAdvance); return m != null && m >= 13; });
-  const m13 = old13.length ? round2(old13.filter(p => p.status === 'Yes').length / old13.length) : null;
+  const m13 = old13.length ? round2(old13.filter(holds).length / old13.length) : null;
   const weakCarriers = retention.by_carrier.filter(c => (c.active + c.lapsed) >= 4 && c.persistency != null)
     .sort((a, b) => a.persistency - b.persistency).slice(0, 5)
     .map(c => ({ carrier: c.key, persistency: c.persistency, policies: c.active + c.lapsed, lapsed: c.lapsed, residual: c.residual }));
@@ -2580,7 +2606,7 @@ function buildSummary(allRecords, config) {
   const reviewItems = [];
   for (const r of cloned.filter(x => !x.pending && keep(x))) {
     const issues = reviewFlags(r);
-    if (issues.length) reviewItems.push({ file: r.file, holder: r.holder || null, date: r.date, net: num(r.pay_period_net), issues });
+    if (issues.length) reviewItems.push({ file: r.file, holder: r.holder || null, sheet: r.sheet || null, date: r.date, net: num(r.pay_period_net), issues });
   }
   // Missing-week gaps come from the one shared cadence analysis above (also used by the
   // Audit tab) — pending/no-pay weeks count as coverage, cross-year gaps are caught, and
@@ -2594,7 +2620,7 @@ function buildSummary(allRecords, config) {
   // uploaded and accounted for — surfaced so the user can see the period is
   // covered and why it was $0, rather than wondering about a missing check.
   const noPay = cloned.filter(r => keep(r) && r.date && r.paid === false)
-    .map(r => ({ file: r.file, holder: r.holder || null, date: r.date,
+    .map(r => ({ file: r.file, holder: r.holder || null, sheet: r.sheet || null, date: r.date,
       net: num(r.pay_period_net), reason: r.no_pay_reason || 'pending' }))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
   const review = {
@@ -2695,7 +2721,7 @@ function buildSummary(allRecords, config) {
     tier: (_matMonths >= 12 && _matN >= 10) ? 'established' : early ? 'new' : 'building',
   };
   const ownRecs = ownStatements(records).map(r => (r.lists && !r.sheet ? { ...r, items: r.items.filter(it => !it.src) } : r));
-  const carrierCheck = buildCarrierCheck(records, pols, latestDate);
+  const carrierCheck = buildCarrierCheck(records, pols, latestDate, { firstYear: starts, ended });
   // A follow-up on a policy Carrier Check also flags says so (fucheck.js): the residual may be the carrier's late
   // payment, not the client leaving.
   linkCarrierCheck(followups.items, carrierCheck);
@@ -2715,7 +2741,8 @@ function buildSummary(allRecords, config) {
     // Chargeback watch (cbwatch.js): advances still inside the chargeback window, and the policies showing trouble
     cbwatch: buildCbWatch(pols, latestDate, { check: carrierCheck }),
     // Pay calendar (paycal.js): when each carrier pays residual, what's in this month, what's still to come, what's late
-    paycal: buildPayCalendar(ownRecs, ownRecs.reduce((a, r) => (r.date > a ? r.date : a), '0000-00-00'), { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []) }),
+    paycal: buildPayCalendar(ownRecs, ownRecs.reduce((a, r) => (r.date > a ? r.date : a), '0000-00-00'), { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []),
+      ended: offLine, starting: waiting.filter(w => w.pay > 0).flatMap(w => w.who.map(p => ({ carrier: p.carrier, from: p.residualFrom, amount: w.pay }))) }),
     // Plan changes (switches.js): a client's move to a new policy, and what it did to your pay
     switches,
     // Pay rates (rates.js): each carrier's schedule learned from the statements, changes, payments under it
@@ -2733,7 +2760,7 @@ function buildSummary(allRecords, config) {
     new_by_carrier: newByCarrier,
     carrier_series: carrierSeries,
     policies, monthly,
-    changes: buildMonthChanges(records),
+    changes: buildMonthChanges(records, { ended: offLine }),
     ledger: buildMonthLedger(records, pendingRecs),
     tax_years: buildTaxYears(records),
     cumulative_by_year: cumulativeByYear,
@@ -2807,12 +2834,14 @@ function buildSummary(allRecords, config) {
   // Keep in touch (touch.js, the same file as HiStak's): the birthdays the agent keeps, each client's years with you from
   // the statements, and the clients not in touch for a year (an annual review that reached them counts as a touch).
   summary.touch = buildTouch((config.profile || {}).touch, everybody, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews, checkins: (config.profile || {}).newclients, lists: (config.profile || {}).lists });
+  // Lines a carrier stopped paying on: what the agent said, and what the statements look like (nopay.js)
+  summary.no_pay = nopay.build(everybody, config, latestDate);
   // Two spellings that may be one person, to ask about on Clients (sameperson.js)
   summary.same = { ask: sameperson.suggest(everybody, config, (config.profile || {}).touch, records), joined: joinedNames };
   // Applications (apps.js, the same file as HiStak's): the applications the agent logs, each matched to its first
   // commission on the statements (by the client's coded id, or a new client's name), what's waiting, what wasn't paid
   // when due or was paid short, and expected against paid by month and carrier.
-  summary.apps = buildApps((config.profile || {}).apps, pols, { today: config.today, asOf: latestDate });
+  summary.apps = buildApps((config.profile || {}).apps, pols, { today: config.today, asOf: latestDate, ended });
   // True-ups (trueups.js, the same file as HiStak's): new Medicare Advantage plans paid at half the first-year amount, whose
   // first plan it was (the agent's answer), and whether the other half came.
   const begun = {}; for (const i of summary.apps.items) if (i.policy && i.effective_typed) begun[i.policy] = i.effective;
@@ -2822,7 +2851,7 @@ function buildSummary(allRecords, config) {
   // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
   // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was
   // rewritten isn't a loss.
-  summary.plan = buildPlan(records, latestDate, { family: productFamily, today: config.today, state: (config.profile || {}).plan,
+  summary.plan = buildPlan(records, latestDate, { family: productFamily, residualFrom: starts.due, ended, today: config.today, state: (config.profile || {}).plan,
     moved: new Set(pols.filter(p => p.loss_type === 'rewrite' && p.policy).map(p => p.policy)) });
   // To-dos (todos.js, the same file as HiStak's): the agent's own list, each for a client by a coded id or for no one, and
   // the note to know before calling a client.

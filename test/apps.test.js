@@ -158,11 +158,11 @@ const AS_OF = '2026-12-10', TODAY = '2026-12-18';
   const M = D.months.map(m => [m.month, m.future, m.carriers.map(c => [c.carrier, c.apps, c.paid_n, c.waiting, c.late, c.short, c.cb, c.expected, c.paid, c.gap]), m.totals]);
   eq(M, [
     ['2027-01', true, [['Humana', 3, 3, 0, 0, 2, 0, 1020, 820, 210], ['Wellcare', 1, 1, 0, 0, 0, 1, 35.5, 35, 0]],
-      { apps: 4, paid_n: 4, waiting: 0, late: 0, short: 2, cb: 1, unknown: 0, expected: 1055.5, paid: 855, gap: 210 }],
+      { apps: 4, paid_n: 4, waiting: 0, late: 0, short: 2, cb: 1, none: 0, unknown: 0, expected: 1055.5, paid: 855, gap: 210 }],
     ['2026-12', false, [['Aetna', 2, 2, 0, 0, 0, 0, 470, 460, 0], ['CVS Health', 1, 0, 1, 0, 0, 0, 235, 0, 0], ['Mutual of Omaha', 1, 1, 0, 0, 0, 0, 235, 41.5, 0]],
-      { apps: 4, paid_n: 3, waiting: 1, late: 0, short: 0, cb: 0, unknown: 0, expected: 940, paid: 501.5, gap: 0 }],
+      { apps: 4, paid_n: 3, waiting: 1, late: 0, short: 0, cb: 0, none: 0, unknown: 0, expected: 940, paid: 501.5, gap: 0 }],
     ['2026-10', false, [['Humana', 2, 0, 1, 1, 0, 0, 620, 0, 310], ['Aetna', 1, 0, 0, 1, 0, 0, 235, 0, 235]],
-      { apps: 3, paid_n: 0, waiting: 1, late: 2, short: 0, cb: 0, unknown: 0, expected: 855, paid: 0, gap: 545 }],
+      { apps: 3, paid_n: 0, waiting: 1, late: 2, short: 0, cb: 0, none: 0, unknown: 0, expected: 855, paid: 0, gap: 545 }],
   ], 'expected against paid by month and carrier (Ola, withdrawn, left out): what to ask each carrier about');
   eq(pick(D.totals, ['apps', 'live', 'paid', 'paid_full', 'short', 'cb', 'waiting', 'late', 'out', 'chase', 'expected', 'paid_amt', 'gap', 'late_amt', 'short_amt', 'next_due']),
     { apps: 12, live: 11, paid: 7, paid_full: 4, short: 2, cb: 1, waiting: 2, late: 2, out: 1, chase: 4, expected: 2850.5, paid_amt: 1356.5, gap: 755, late_amt: 545, short_amt: 210, next_due: '2026-12-11' },

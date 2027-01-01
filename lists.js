@@ -77,8 +77,10 @@
   const KEEP_CAPS = /^(AARP|HMO|PPO|PDP|SNP|DSNP|CSNP|ISNP|POS|PFFS|MSA|MA|MAPD|HD|GI|USA|II|III|IV|[A-Z]|\d\w*)$/;
   const planKey = (carrier, product) => (carrier && product ? cleanText(`${String(carrier).replace(/:/g, ' ')}: ${product}`, 80) : '');
   function planName(k) {
-    const i = k.indexOf(': '), c = k.slice(0, i), all = k.slice(i + 2), head = c.split(' ')[0], rest = all.toUpperCase().startsWith(head.toUpperCase() + ' ') && all.length - head.length > 4 ? all.slice(head.length + 1) : all;
-    return c + ' ' + (/[a-z]{2}/.test(rest) ? rest : rest.split(' ').map(w => (KEEP_CAPS.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(' ')).replace(/\bMedadvantage\b/g, 'MedAdvantage');
+    const i = k.indexOf(': '), c = k.slice(0, i), head = c.split(' ')[0], said = k.slice(i + 2), line = /^(?:MED ADV|MED SUPP|PDP|DENTAL|VISION|HOSPITAL|LIFE|ANNUITY) +(?=\S)/i.exec(said);
+    // a company's own list gives the line and the plan ("MED ADV HUMANA GOLD PLUS"): the plan says it all
+    const plan = line ? said.slice(line[0].length) : said, up = plan.toUpperCase(), all = line && plan.length > 6 && (head.length > 3 && up.startsWith(head.toUpperCase()) || /^AARP\b/.test(up)) ? plan : said, rest = all.toUpperCase().startsWith(head.toUpperCase() + ' ') && all.length - head.length > 4 ? all.slice(head.length + 1) : all;
+    return c + ' ' + (/[a-z]{2}/.test(rest) ? rest : rest.split(' ').map(w => (KEEP_CAPS.test(w.replace(/[()]/g, '')) ? w : w.charAt(0) + w.slice(1).toLowerCase())).join(' ')).replace(/\bMedadvantage\b/g, 'MedAdvantage');
   }
   // When a plan stops on December 31: from October the news is out, from December 8 to the end of February its members can
   // still join another (42 CFR 422.62(b)(1)), and a Medicare Advantage member can buy Medigap with no health questions until

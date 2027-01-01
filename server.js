@@ -53,6 +53,7 @@ const soa = require('./soa.js');
 const trueups = require('./trueups.js');
 const costs = require('./costs.js');
 const aside = require('./aside.js');
+const nopay = require('./nopay.js');
 const sameperson = require('./sameperson.js');
 const bringback = require('./bringback.js');
 const receipts = require('./receipts.js');
@@ -305,7 +306,7 @@ function loadStatements() {
 function buildExportZip(records, cfg, stamp, photosOf, pdfs) {   // photosOf(costs): the photos of receipts this device has; pdfs: [{ name, data }]
   if (!stamp) { const d = new Date(); stamp = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }   // the day here, not in UTC
   const summary = buildSummary(records, cfg), entries = [{ name: `commissions-${stamp}.xlsx`, data: buildWorkbook(summary) }];
-  const clients = buildClientSummaries(prepareRecords(records, cfg));
+  const clients = buildClientSummaries(prepareRecords(records, cfg), { ended: nopay.endsFor(cfg) });
   const used = new Set(); let clientCount = 0, policyCount = 0;
   for (const [client, policies] of Object.entries(clients)) {
     const safe = sanitize(client);
@@ -808,6 +809,21 @@ function handleSamePerson(req, res) {
       const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), recs = loadStatements(), all = Array.isArray(o && o.all) ? o.all.slice(0, 40) : [o];
       let r = {}; for (const x of all) r = sameperson.change(recs, cfg, x);
       saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', ...r });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
+// A line a carrier stopped paying on: ended, not ended, or the answer taken back (nopay.js).
+function handleNoPay(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e4) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), r = nopay.change(cfg, o); saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', ...r });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1624,6 +1640,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/same-person' && req.method === 'POST') {
       return handleSamePerson(req, res);
+    }
+    if (url === '/api/no-pay' && req.method === 'POST') {
+      return handleNoPay(req, res);
     }
     if (url === '/api/bring-back' && req.method === 'POST') {
       return handleBringBack(req, res);

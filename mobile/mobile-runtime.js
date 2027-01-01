@@ -9,7 +9,7 @@
   var Buffer = window.RoostBuffer;
   var COL = 'stmts', CFG_DOC = 'settings/roost-config', SYNC_DOC = 'settings/laptop-sync', FEEDBACK = 'feedback';
   var DRIVE = 'Google Drive', SYNC_NAME = 'roost-sync.json.gz';
-  var CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside', 'same_people'];
+  var CFG_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside', 'same_people', 'no_pay'];
   var REC_KEYS = ['file', 'holder', 'date', 'year', 'pending', 'paid', 'no_pay_reason', 'pay_period_net', 'advances_total', 'residual_total',
     'chargebacks_total', 'pending_total', 'ytd_advances', 'ytd_commission', 'ytd_chargebacks', 'ytd_total', 'items', 'no_text', 'sheet'];
 
@@ -387,6 +387,10 @@
         var r = {}; try { all.forEach(function (x) { r = core.sameperson.change(sortedRecs(), cfg, x); }); } catch (e) { return { _status: 400, status: 'error', message: e.message }; }
         return { status: 'ok', same_people: r.same_people };
       });
+    },
+    '/api/no-pay': function (init) {   // a line a carrier stopped paying on (nopay.js)
+      var o = body(init);
+      return saveCfg(function (cfg) { try { var r = core.nopay.change(cfg, o); return { status: 'ok', no_pay: r.no_pay }; } catch (e) { return { _status: 400, status: 'error', message: e.message }; } });
     },
     '/api/set-aside': function (init) {   // a statement out of every figure, or back (aside.js)
       var o = body(init);

@@ -60,7 +60,7 @@ const lineOf = fam => (MEDICARE_PLAN.has(fam) ? 'Medicare plan' : GAP_LINES.incl
 // In force: not charged back or lost, and paying residual (or an annuity, or written lately and waiting for it).
 function inForce(p, t0) {
   if (p.hasChargeback || p.loss_type) return false;
-  if (p.status === 'Yes') return true;
+  if (p.status === 'Yes' || p.unpaid) return true;
   if (p.status !== 'No Residual') return false;
   // an annuity often pays no trail at all; anything else written lately is waiting for its residual to start
   return p.family === 'Annuity' || (!!p.firstAdvance && t0 - ms(p.firstAdvance) <= 456 * DAY);

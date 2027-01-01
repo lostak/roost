@@ -92,7 +92,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
 
     // Follow-ups: the row that also has a Carrier Check note is as tall as the rest (they all are), and only a little taller for it
     for (const [at, p, most] of [['1280 px', laptop, 150], ['390 px', phone, 260]]) {
-      const f = await p.evaluate(async () => { gotoView('followups'); await new Promise(r => setTimeout(r, 60)); const rows = [...document.querySelectorAll('#fuList .fu-item')], note = document.querySelector('#fuList .fu-chk'), a = note.querySelector('a').getBoundingClientRect(), k = note.getBoundingClientRect(); return { tall: [...new Set(rows.map(r => Math.round(r.offsetHeight)))], link: a.right <= k.right + 1 && a.width > 60, first: note.querySelector('.fu-chk-t').textContent.slice(0, 11) }; });
+      const f = await p.evaluate(async () => { gotoView('followups'); fuFilter('lapse'); await new Promise(r => setTimeout(r, 60)); const rows = [...document.querySelectorAll('#fuList .fu-item')], note = document.querySelector('#fuList .fu-chk'), a = note.querySelector('a').getBoundingClientRect(), k = note.getBoundingClientRect(); return { tall: [...new Set(rows.map(r => Math.round(r.offsetHeight)))], link: a.right <= k.right + 1 && a.width > 60, first: note.querySelector('.fu-chk-t').textContent.slice(0, 11) }; });
       ok(f.tall.length === 1 && f.tall[0] <= most, `${at}: rows of one height, none stretched by the note: ${JSON.stringify(f)}`); ok(f.link && f.first === 'Check with ', `${at}: what to do comes first, and the link is all there`);
     }
 

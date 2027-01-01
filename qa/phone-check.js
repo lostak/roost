@@ -97,7 +97,7 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
     // a phone's row keeps its other buttons behind its "⋯", which a slow test phone draws a moment after the row: opened first, as a person would
     await page.evaluate(q => { const e = document.querySelector(q), r = e && !e.getClientRects().length && e.closest('.row-one:not(.row-open)'), m = r && r.querySelector('.row-more'); if (m) m.click(); }, sel);
     await page.waitForFunction(q => { const e = document.querySelector(q); return !!e && e.getClientRects().length > 0; }, sel, { timeout: 30000, polling: 300 });
-    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || at && !e.contains(at) && !at.contains(e)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo, or the tap is Undo's
+    await page.evaluate(q => { const e = document.querySelector(q), b = e.getBoundingClientRect(); const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); if (b.top < 70 || b.bottom > innerHeight - 10 || !e.contains(at)) e.scrollIntoView({ block: 'center' }); }, sel);   // also from under the note with Undo (or the tap is Undo's), and from below a window's edge (or the tap is beside the window, and closes it)
     await wait(300);
     const r = await page.evaluate(q => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; }, sel); sh(`input tap ${Math.round(r[0] * v.d)} ${Math.round(top + r[1] * v.d)}`); await wait(700); };
 

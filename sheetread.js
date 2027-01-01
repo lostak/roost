@@ -151,7 +151,22 @@
   const isBook = b => b.length > 3 && (b[0] === 0x50 && b[1] === 0x4b || b[0] === 0xd0 && b[1] === 0xcf);
   async function bookText(bytes) {
     const o = await open(bytes, ''), size = s => s.rows.reduce((n, r) => n + r.filter(c => c !== '').length, 0), s = o.sheets.slice().sort((a, b) => size(b) - size(a))[0];
-    return s.rows.filter(r => r.some(c => c !== '')).map(r => r.map(c => { const t = String(c).replace(/\r?\n/g, ' '); return /[",]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(',')).join('\r\n');
+    return said(s.rows);
+  }
+  const said = rows => rows.filter(r => r.some(c => c !== '')).map(r => r.map(c => { const t = String(c).replace(/\r?\n/g, ' '); return /[",]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(',')).join('\r\n');
+  // The same for pages (a PDF): what stands in columns as a list, and everything on them line by line. The reader of people
+  // (leadread.js) takes the one that says more.
+  function pageText(pages) {
+    const list = []; for (const people of ['phones', true]) try { list.push(...laid(pages, { people }).sheets.map(s => said(s.rows))); } catch (e) { /* no columns */ }
+    const P = pages.slice(0, 200).map(p => linesOf(p, true)), at = l => l.text + '@' + Math.round(l.y / (l.H * 2)), seen = new Map(); for (const L of P) for (const k of new Set(L.map(at))) seen.set(k, (seen.get(k) || 0) + 1);
+    const own = l => !/^page \d+(?: of \d+)?$/i.test(l.text) && (/:/.test(l.text) || seen.get(at(l)) < 2);   // not what stands on every page
+    // cards, side by side or under each other: each place on the page where many lines begin, read down; a wider gap ends a card
+    const cards = P.map(all => { const L = all.filter(own), F = L.flatMap(l => l.f.map(f => ({ t: f.t, x: f.x0, y: l.y, H: l.H }))), starts = [];
+      for (const f of F.slice().sort((a, b) => a.x - b.x)) { const s = starts[starts.length - 1]; if (s && f.x - s.x < f.H) s.n++; else starts.push({ x: f.x, n: 1 }); }
+      const cols = starts.filter(s => s.n > 1 && s.n >= L.length * .2); if (!cols.length) return ''; const of = f => cols.reduce((m, c, i) => (c.x <= f.x + f.H ? i : m), 0);
+      return cols.map((c, i) => { const lines = []; for (const f of F.filter(f => of(f) === i)) { const p = lines[lines.length - 1]; if (p && Math.abs(p.y - f.y) < f.H * .5) p.t += ' ' + f.t; else lines.push({ ...f }); }
+        const gaps = lines.slice(1).map((l, k) => l.y - lines[k].y), usual = gaps.length ? gaps.slice().sort((a, b) => a - b)[Math.floor(gaps.length * .3)] : 0; return lines.map((l, k) => (k && gaps[k - 1] > usual * 1.35 ? '\n' : '') + l.t).join('\n'); }).join('\n\n'); }).join('\n\n');
+    return { list, cards, text: P.map(L => L.filter(own).map(l => l.text).join('\n')).join('\n\n') };
   }
 
   // ---- what a column is ----
@@ -369,6 +384,8 @@
     return { words: out.filter(w => !w.twin) };
   }
   const broad = c => (/[iljtfrI.,:;'|!()\[\] \/-]/.test(c) ? .31 : /[mwMW@%]/.test(c) ? .86 : /[A-Z&#]/.test(c) ? .68 : .55);   // how wide a letter is, near enough
+  const TEL = /(?:^|\D)\(?\d{3}\)?[-. ]{0,2}\d{3}[-. ]?\d{4}(?!\d)/;
+  // people: a list of clients, where a row is known by a day or a number; 'phones': of people to call, by their number
   function linesOf(page, people) {
     // some fonts give every space twice: two are then one, and no gap between columns
     const P0 = page.words || [], two = P0.filter(w => /\S {2}\S/.test(w.t)).length; if (two > 3 && P0.filter(w => /\S (?:\S| {2,})/.test(w.t)).length < two * .1) page = { ...page, words: P0.map(w => ({ ...w, t: String(w.t).replace(/ {2}/g, ' ') })) };
@@ -399,14 +416,15 @@
       }
       // print on paper stands wider than a reader's boxes say: "Insured" and "Name" are one heading, not two
       if (page.photo) for (let i = 0; i + 1 < f.length; i++) { const a = f[i], b = f[i + 1]; const gap = b.x0 - a.x1; if (gap < H * 1.5 && wordy(a) && wordy(b) && rank(a.t + ' ' + b.t) < 60 && (gap < H * 1.25 || !(rank(a.t) < 60 && rank(b.t) < 60 && means(a.t)[0] !== means(b.t)[0]))) { f.splice(i, 2, { t: a.t + ' ' + b.t, x0: a.x0, x1: b.x1, p: [...a.p, ...b.p] }); i--; } }
-      const g = f.filter(x => x.t !== '-'); return { y: l.y, H, f: g, text: g.map(x => x.t).join(' '), cents: g.some(x => CENTS.test(x.t) || people && (DAY.test(x.t) || /^[A-Z]{0,4}-?\d{5,}[A-Z0-9-]*$/i.test(x.t))) };
+      const g = f.filter(x => x.t !== '-'); return { y: l.y, H, f: g, text: g.map(x => x.t).join(' '), cents: people === 'phones' ? g.some(x => TEL.test(x.t)) : g.some(x => CENTS.test(x.t) || people && (DAY.test(x.t) || /^[A-Z]{0,4}-?\d{5,}[A-Z0-9-]*$/i.test(x.t))) };
     }).filter(l => l.f.length);
   }
   const wordy = f => !ownCell(f.t) && !/\d{3}/.test(f.t) && f.t.length <= 45 && /[a-z#%$]/i.test(f.t);
   const rank = t => { const m = means(t); return m ? m[1] : 999; };
   // a whole line of names can come as one piece: taken apart when nearly all of its words are names of columns
   const apart = l => { if (l.apart) return l.apart; const f = l.f.flatMap(x => { if (x.p.length < 3 || !wordy({ ...x, t: x.p[0].t }) || /\d{3}/.test(x.t)) return [x]; const S = segments(x.p, () => 0), known = S.filter(q => rank(q.t) < 60); return known.reduce((n, q) => n + q.p.length, 0) >= x.p.length * .6 && new Set(known.map(q => means(q.t)[0])).size > 1 ? S : [x]; }); return (l.apart = f.length > l.f.length ? { ...l, f } : l); };
-  const namesCols = l0 => { const l = apart(l0); if (l.f.length < 2 || l.f.filter(wordy).length < l.f.length * .8) return 0; const k = new Set(l.f.map(f => (means(f.t) || [''])[0]).filter(Boolean)); return k.size >= 2 && ['amount', 'policy', 'client', 'last', 'premium'].some(x => k.has(x)) ? k.size : 0; };
+  let folk = false; const FOLK = /^(?:(?:primary|home|cell|mobile|best|daytime|evening|contact|main)? ?(?:phone|telephone|tel|cell|mobile)(?: ?(?:number|no\.?|#|\d))?|(?:home|street|mailing|full)? ?address(?: ?(?:line)? ?\d)?|street|city|town|zip(?: ?code)?|e-?mail(?: address)?|notes?|comments?|interest(?:ed in)?|product interest)$/i;   // columns of a list of people
+  const namesCols = l0 => { const l = apart(l0); if (l.f.length < 2 || l.f.filter(wordy).length < l.f.length * .8) return 0; const k = new Set(l.f.map(f => (means(f.t) || [''])[0]).filter(Boolean)); if (folk) for (const f of l.f) if (FOLK.test(f.t)) k.add(f.t); return k.size >= 2 && ['amount', 'policy', 'client', 'last', 'premium'].some(x => k.has(x)) ? k.size : 0; };
   // A column's name from the words on up to three lines: of what stands above, on and under its line, the part that is a name.
   const say = l => l.slice().sort((a, b) => a.x0 - b.x0).map(w => w.t).join(' ');
   function named(c) { const u = say(c.up), d = say(c.down), m = say(c.p); c.t = [join(join(u, m), d), join(u, m), join(m, d), m].filter(Boolean).sort((a, b) => Math.min(rank(a), 60) - Math.min(rank(b), 60) || b.length - a.length)[0] || join(u, d); const all = [...c.p, ...c.up, ...c.down]; c.x0 = Math.min(...all.map(w => w.x0)); c.x1 = Math.max(...all.map(w => w.x1)); return c; }
@@ -463,7 +481,7 @@
   }
   const headingSays = t => { const s = t.replace(/\s*\(?\bcont(?:inued|'d|\.)?\)?\s*$/i, ''), d = DATED.exec(s), day = d && SAYPAY.test(s) ? dayOf(d[1]) : null, kind = kindOf(s, 1, ''); return { kind: kind ? s : '', line: lineOf(s) ? s : '', carrier: companyOf(s, true), day, any: !!(kind || lineOf(s) || companyOf(s, true) || day || SUM.test(s) || /:\s*$/.test(s)) }; };
   function laid(pages, o) {
-    const people = !!(o && o.people), P = pages.slice(0, 200).map(p => linesOf(p, people)), tables = new Map(), out = [], note = (l, above) => { const c = [l.text]; for (const f of l.f) { if (!dayOf(f.t) && !DATED.test(f.t)) continue; const up = above && above.f.find(a => across(a, f) > 0); if (up && SAYPAY.test(up.t)) c.push(up.t + ' ' + f.t); } return c; };
+    const people = folk = (o && o.people) || false, P = pages.slice(0, 200).map(p => linesOf(p, people)), tables = new Map(), out = [], note = (l, above) => { const c = [l.text]; for (const f of l.f) { if (!dayOf(f.t) && !DATED.test(f.t)) continue; const up = above && above.f.find(a => across(a, f) > 0); if (up && SAYPAY.test(up.t)) c.push(up.t + ' ' + f.t); } return c; };
     // what stands at the same place on two pages is the page's own, not a line of the list
     const same = l => l.text.replace(/\d+/g, '0'), seen = new Map(); P.forEach((L, p) => L.forEach(l => { if (l.cents) return; const k = same(l) + '@' + Math.round(l.y / (l.H * 2)); (seen.get(k) || seen.set(k, new Set()).get(k)).add(p); }));
     const page = l => !l.cents && (seen.get(same(l) + '@' + Math.round(l.y / (l.H * 2))) || { size: 0 }).size > 1;
@@ -474,7 +492,7 @@
       for (let i = 0; i < L.length; i++) {
         const l = L[i], h = heads.get(i);
         if (h) { const key = layout(h.cols.map(c => c.t)); T = tables.get(key); if (!T) { T = { cols: h.cols, body: [], title: i && !L[i - 1].cents ? L[i - 1].text : '', p }; tables.set(key, T); } dx = T.cols.length === h.cols.length ? mid(h.cols.map((c, k) => c.x0 - T.cols[k].x0)) : 0; T.fresh = true; i = h.to; continue; }
-        const says = headingSays(l.text); if (says.day && !l.cents) dates.push(says.day); const pair = note(l, L[i - 1]);
+        const says = people === 'phones' ? {} : headingSays(l.text); if (says.day && !l.cents) dates.push(says.day); const pair = note(l, L[i - 1]);
         if (!T) { before.push(pair); continue; }
         if (page(l) && out(l)) { if (says.day || says.carrier) before.push(pair); if (says.day) T.body.push({ ...l, dx, p, says: { day: says.day }, head: true }); continue; }
         T.body.push({ ...l, dx, p, says });
@@ -482,7 +500,7 @@
     });
     for (const T of tables.values()) {
       const real = T.body.filter(l => l.cents && l.f.length > 1); if (!real.length) continue;
-      T.cols = splitNames(T.cols, real); const cuts = cutsOf(T.cols, real), edge = cuts.map(c => c.x); let named = 0;
+      const cutBy = people === 'phones' ? T.body : real; T.cols = splitNames(T.cols, cutBy); const cuts = cutsOf(T.cols, cutBy), edge = cuts.map(c => c.x); let named = 0;
       T.labels = [T.cols[0].t]; for (const c of cuts) T.labels.push(c.blank ? '' : T.cols[++named].t);   // a column nobody named has no name here either
       // the name stands over the middle of its column and its words at the side: the column without a name beside an empty one is that one
       for (let c = 0; c < T.labels.length; c++) { if (T.labels[c]) continue; const full = k => real.filter(l => l.f.some(f => { const x = (f.x0 + f.x1) / 2 - l.dx; return x > (k ? edge[k - 1] : -Infinity) && x < (k < edge.length ? edge[k] : Infinity); })).length / real.length, to = [c + 1, c - 1].find(k => T.labels[k] && full(k) < .1); if (to == null) continue; edge.splice(Math.min(c, to), 1); T.labels.splice(c, 1); c--; }
@@ -507,7 +525,7 @@
         const side = l.cents ? { d1: Infinity, d2: Infinity } : sideOf(i), nx = side.nx && !SUM.test(side.nx.text) ? side.nx : null, d1 = last && last.l.p === l.p ? side.d1 : Infinity, d2 = nx ? side.d2 : Infinity, far = 3, to = nx && cellsOf(nx), empty = nx && to.every((c, j) => !r[j] || !c), font = nx && l.f[0].p[0].font, alike = empty || nx && (font ? nx.f.some(f => f.p[0].font === font) : l.f.some(f => f.x0 - l.dx > edge[0]));
         if (!l.cents && !spans && n >= Math.max(3, Math.ceil(N * .5)) && (pol >= 0 ? /\d{3}/.test(r[pol]) : d1 === Infinity && d2 === Infinity)) { rows.push(last = row(l, r)); return; }
         const left = l.f[0].x0 - l.dx < (edge[0] == null ? Infinity : edge[0]);
-        if (!l.cents && l.says.any && !(d2 < far && empty && !spans && (!font || nx.f.some(f => f.p[0].font === font))) && (spans || n <= 2 && left && headingSays(l.f[0].t).any)) { const s = l.says; if (s.day) sec.day = s.day; if (!SUM.test(l.text)) { if (s.carrier && !(s.kind || s.line)) sec = { ...sec, carrier: s.carrier, kind: '', line: '' }; else { if (s.carrier) sec.carrier = s.carrier; if (s.kind) sec.kind = s.kind; if (s.line) sec.line = s.line; } } rows.push(row(l, [l.text])); last = null; return; }
+        if (!l.cents && l.says.any && !(d2 < far && empty && !spans && (!font || nx.f.some(f => f.p[0].font === font))) && (spans || n <= 2 && left && people !== 'phones' && headingSays(l.f[0].t).any)) { const s = l.says; if (s.day) sec.day = s.day; if (!SUM.test(l.text)) { if (s.carrier && !(s.kind || s.line)) sec = { ...sec, carrier: s.carrier, kind: '', line: '' }; else { if (s.carrier) sec.carrier = s.carrier; if (s.kind) sec.kind = s.kind; if (s.line) sec.line = s.line; } } rows.push(row(l, [l.text])); last = null; return; }
         if (spans || l.cents) { rows.push(row(l, [l.text])); return; }
         // the rest of a name or a plan that didn't fit on its line
         if (d2 < far && alike && (d2 < d1 || !last || empty && d2 < d1 * 1.03 && last && r.some((c, j) => c && last.r[j]))) wait.push({ nx, r }); else if (d1 < far) r.forEach((c, j) => { if (c) last.r[j] = join(last.r[j], c); }); else rows.push(row(l, [l.text]));
@@ -584,5 +602,5 @@
   }
   // the layout's name for remembering what each column was: the same company's next list has the same columns
   const layout = labels => labels.map(letters).filter(Boolean).join('|').slice(0, 1500);
-  return { open, laid, pageOf, settle, isBook, bookText, guess, build, pdf, take, means, dayOf, moneyOf, companyOf, lineOf, nameOf, layout, kindOf, FIELDS, LINES, COMPANIES: COMPANIES.map(c => c[1]) };
+  return { open, laid, pageOf, settle, isBook, bookText, pageText, guess, build, pdf, take, means, dayOf, moneyOf, companyOf, lineOf, nameOf, layout, kindOf, FIELDS, LINES, COMPANIES: COMPANIES.map(c => c[1]) };
 });

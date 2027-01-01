@@ -425,6 +425,10 @@ your machine.
   It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
+- **Lines that pay nothing** — on Carrier check, when a carrier ends commissions on a whole line (every policy of it stops at one
+  time while other statements go on), one tap says so. Its clients stay in your book and on your lists, marked *Pays nothing*;
+  nobody is chased, counted as lost or expected to pay, and persistency holds. An application with `0` as its expected commission
+  is never late. `nopay.js` (the same file in Roost and HiStak), settings key `no_pay`; `test/nopay.test.js`.
 - **Your book against a carrier's own list** — on Carrier check, choose the list of clients a carrier's site gives you
   (Book of Business, Active Members; Excel or CSV) and see who it counts as yours and never paid you for, whose pay stopped
   while it still has them as active, who is ending or has ended, and whom it pays you for and doesn't list. Clients are

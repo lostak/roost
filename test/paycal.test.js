@@ -152,6 +152,22 @@ eq(buildPayCalendar(neg, AS_OF).carriers[0].this_month.amount, 130, 'an adjustme
 const blank = book(AS_OF, { '': () => 10 });
 eq(buildPayCalendar(blank, AS_OF).carriers[0].carrier, 'Unrecognized carrier', 'a line with no carrier is grouped as unrecognized');
 
+// ---- plans whose first year is over: paid from January on, by what their carrier and line usually pay
+{
+  const on = { 'Every Co': (nth, d) => 50, 'Once Co': nth => nth === 2 ? 100 : 0 };
+  const start = [{ carrier: 'Every Co', from: '2027-01-01', amount: 20 }, { carrier: 'Every Co', from: '2027-01-01', amount: 20 }, { carrier: 'Once Co', from: '2027-01-01', amount: 30 }, { carrier: 'Once Co', from: '2028-01-01', amount: 99 }, { carrier: 'Brand New', from: '2027-01-01', amount: 15 }, { carrier: 'Every Co', from: 'soon', amount: 7 }];
+  const plain = buildPayCalendar(book('2026-12-30', on), '2026-12-30'), X = buildPayCalendar(book('2026-12-30', on), '2026-12-30', { starting: start }), by = (p, c) => p.carriers.find(x => x.carrier === c);
+  eq([plain.totals.next_month.starting, by(plain, 'Every Co').starting], [{ n: 0, amount: 0 }, null], 'none starts: as before');
+  eq([X.totals.next_month.starting, by(X, 'Every Co').starting, by(X, 'Once Co').starting], [{ n: 4, amount: 85 }, { n: 2, amount: 40, key: '2027-01' }, { n: 1, amount: 30, key: '2027-01' }], 'January: who begins, by carrier; not the one of a year later');
+  eq([by(X, 'Every Co').next_month - by(plain, 'Every Co').next_month, by(X, 'Once Co').next_month - by(plain, 'Once Co').next_month, Math.round((X.totals.next_month.expected - plain.totals.next_month.expected) * 100) / 100], [40, 30, 85], 'on top of the usual month, and a carrier that has paid none yet is in the total');
+  eq([X.totals.to_come, by(X, 'Every Co').usual, by(X, 'Every Co').status], [plain.totals.to_come, by(plain, 'Every Co').usual, by(plain, 'Every Co').status], 'December itself is as it was');
+  eq(buildPayCalendar(book('2026-11-25', on), '2026-11-25', { starting: start }).totals.next_month.starting.n, 0, 'in November next month is December: nothing yet');
+  // January's first statement is in, without Once Co
+  const J = buildPayCalendar(book('2027-01-06', on), '2027-01-06', { starting: start }), J0 = buildPayCalendar(book('2027-01-06', on), '2027-01-06');
+  eq([by(J, 'Once Co').to_come - by(J0, 'Once Co').to_come, by(J, 'Once Co').starting], [30, { n: 1, amount: 30, key: '2027-01' }], 'still to come in January: the usual and what begins');
+  eq(by(J, 'Every Co').to_come - by(J0, 'Every Co').to_come, 40, 'a carrier that pays on every statement: the ones not in yet are still to come');
+}
+
 // ---- helpers
 eq([addMonths('2026-11', 1), addMonths('2026-12', 1), addMonths('2026-01', -1), addMonths('2026-11', -12)], ['2026-12', '2027-01', '2025-12', '2025-11'], 'months roll over the year');
 eq(rhythmOf(['2026-01-01', '2026-02-01'], 4.3, '2026-03-01').kind, 'new', 'two dates are not a rhythm');

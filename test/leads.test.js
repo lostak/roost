@@ -16,7 +16,14 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
   try {
     const desk = await browser.newPage({ viewport: { width: 1200, height: 700 } });
     await desk.setContent('<body style="margin:0;background:#574a40"><div style="margin:70px 150px;padding:50px 60px;width:760px;height:430px;background:#fcfbf7;font:34px Arial;transform:rotate(1.2deg)"><b style="font-size:46px">Tara Q. Placeholder</b><br><br>Owner<br>Example Bakery LLC<br><br>(303) 555-0166<br>tara@example.com</div>');
-    const card = await desk.screenshot({ type: 'jpeg', quality: 82 }); await desk.close();
+    const card = await desk.screenshot({ type: 'jpeg', quality: 82 });
+    // lists of leads as PDFs, each set another way; made-up people, 555-01xx numbers
+    const WHO = [['Ann Example', '(303) 555-0101', '12 Oak St, Denver, CO 80202', 'Wants a Medicare Supplement quote'], ['Bob Q. Sample', '(303) 555-0102', '9 Pine Ave, Aurora, CO 80010', 'Call after 5 pm'], ['Maria Placeholder-Test', '(303) 555-0103', '100 Long Street Name Blvd, Golden, CO 80401', 'Has questions about dental'], ['Lee Tester', '(303) 555-0104', '4 Elm Ct, Boulder, CO 80301', 'none']];
+    const PDFS = { columns: `<h2>Lead order 88123</h2><p>Delivered Jan 2, 2027 - 4 leads</p><table border="1" style="border-collapse:collapse;font:12px Arial"><tr><th>Name<th>Phone<th>Address<th>Notes</tr>${WHO.map(r => '<tr>' + r.map(c => `<td style="max-width:150px;padding:4px">${c}`).join('')).join('')}</table>`,
+      'a card a page': WHO.map(r => `<div style="break-after:page;font:15px Arial"><h2>Response card</h2><p>Name: ${r[0]}</p><p>Phone: ${r[1]}</p><p>Address: ${r[2]}</p><p>Comments: ${r[3]}</p></div>`).join(''),
+      'cards side by side': `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;font:13px Arial">${WHO.map(r => `<div style="border:1px solid #888;padding:10px"><b>${r[0]}</b><br>${r[2]}<br>Phone: ${r[1]}</div>`).join('')}</div>`,
+      'a name and a number a line': '<h1>My leads</h1>' + WHO.map(r => `<p style="font:14px Georgia">${r[0]} ${r[1]}</p>`).join('') };
+    for (const k in PDFS) { await desk.setContent(PDFS[k]); PDFS[k] = await desk.pdf(); } await desk.close();
     for (const [w, h, touch] of [[360, 740, true], [1360, 900, false]]) {
       const at = `${w}px`, ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }); await ctx.addCookies(cookieFor());
       const p = await ctx.newPage(), errors = [], out = []; p.on('pageerror', e => errors.push(String(e))); p.setDefaultTimeout(60000);
@@ -56,6 +63,10 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
         eq((await rows())[0].slice(0, 3), [true, 'Tara Q. Placeholder', '(303) 555-0166'], `${at}: a photo of a card (${await p.inputValue('#ldText')})`); }
       else { await p.evaluate(() => ldTake('Tara Q. Placeholder 303-555-0166')); await p.waitForFunction(() => document.querySelectorAll('.ld-row').length === 1); }   // shared to the app
       await p.click('#ldAdd'); await p.waitForFunction(() => pqData().people.length === 2);
+      // PDFs, read on the device
+      out.length = 0; for (const k in PDFS) { await p.click('[data-ld="open"]'); await p.setInputFiles('#ldFile', { name: 'leads.pdf', mimeType: 'application/pdf', buffer: PDFS[k] }); await p.waitForFunction(() => document.querySelectorAll('.ld-row').length === 4 || /can’t|no name/.test(document.getElementById('ldMsg').textContent));
+        eq((await rows()).map(r => r.slice(0, 3)).sort((a, b) => (a[2] < b[2] ? -1 : 1)), WHO.map(r => [true, r[0], r[1]]), `${at}: a PDF, ${k}`); ok((await rows()).every(r => k === 'a name and a number a line' ? r[3] === '' || r[3].trim() === '' : /, CO 80\d{3}$/.test(r[3])), `${at}: with what stands beside them (${k}: ${JSON.stringify((await rows()).map(r => r[3]))} ${await p.inputValue('#ldText')})`); await p.click('[data-ld="cancel"]'); }
+      eq(out.filter(u => !/^(?:blob|data)/.test(u)), [], `${at}: and nothing was sent`);
       // what it can't read is said
       await p.click('[data-ld="open"]'); await p.setInputFiles('#ldFile', { name: 'leads.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from([0x50, 0x4b, 3, 4, 0, 0]) }); await p.waitForFunction(() => /spreadsheet is damaged/.test(document.getElementById('ldMsg').textContent)); ok(true, `${at}: a damaged Excel file`);
       await p.fill('#ldText', 'See you at nine tomorrow.'); await p.waitForFunction(() => /No name or phone number/.test(document.getElementById('ldMsg').textContent)); ok(true, `${at}: nothing in it`); await p.click('[data-ld="cancel"]');

@@ -63,6 +63,8 @@ function windowOf(family, written) {
   if (rule === 'annuity') return { rule, start, planStart: start, full: start + ANNUITY_FULL_DAYS * DAY, end: start + YEAR_DAYS * DAY };
   return { rule, start, planStart: start, full: start, end: start + YEAR_DAYS * DAY };
 }
+/** The day the "all of it" stretch of a Medicare Advantage or Part D plan ends (three months from its start); null for the other lines. */
+function rapidEnd(family, written) { return CMS.has(family) && DATE_RE.test(written || '') ? iso(windowOf(family, written).full) : null; }
 /** The share of the advance a carrier could still take back at time t (0..1). */
 function unearnedAt(w, t) {
   if (t >= w.end) return 0;
@@ -179,4 +181,4 @@ function buildCbWatch(pols, asOf, opts) {
   return out;
 }
 
-module.exports = { buildCbWatch, windowOf, unearnedAt, planYear, RULES, KINDS, RAPID_DAYS, MIN_HISTORY };
+module.exports = { buildCbWatch, windowOf, rapidEnd, unearnedAt, planYear, RULES, KINDS, RAPID_DAYS, MIN_HISTORY };

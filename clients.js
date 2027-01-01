@@ -14,9 +14,10 @@ const fs = require('fs');
 const path = require('path');
 const { buildXlsx } = require('./xlsxlite.js');
 const { rhythm } = require('./rhythm.js');
+const { firstYear } = require('./firstyear.js');
+const { unpaid } = require('./nopay.js');
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
-const isMedAdvantage = product => /MED\s?ADV/i.test(product || ''); // Humana/UHC/etc. MedAdvantage
 // House/accounting "clients" that aren't real people (interest on chargebacks, bonuses,
 // overrides, adjustments) — skip these, same rule the downline logic uses.
 const HOUSE_RE = /\b(INTEREST|BONUS|OVERRIDE|ADJUSTMENT|EARNINGS|COMPENSATION|1099|TRIP|AWARD|CONTEST|EAPP|VBE)\b/i;
@@ -50,6 +51,8 @@ function clocks(records) {
 // no statement here (written before the first of them): only their residual is known.
 function buildClientSummaries(records, o) {
   const clock = clocks(records), R = (o && o.rhythm) || rhythm(records);
+  const E = (o && o.ended) || (() => null), family = require('./aggregate.js').productFamily;   // lines a carrier stopped paying on (nopay.js)
+  const F = (o && o.firstYear) || firstYear(records, require('./aggregate.js').productFamily);   // asked for here: aggregate.js needs this file first
 
   const clients = {};
   const cbByPolicy = new Set(); // policy numbers with a chargeback, tracked globally by
@@ -93,24 +96,26 @@ function buildClientSummaries(records, o) {
     for (const pol of Object.keys(clients[client])) {
       const p = clients[client][pol];
       if (!p.hasAdvance !== !!(o && o.before) || !p.hasAdvance && !p.residualPayments && !(p.chargebacks < 0)) { delete clients[client][pol]; continue; }
-      const latest = clock(p.src), latestYear = Number(latest.slice(0, 4)) || 0;
-      const wait = R.wait(p.policy, p.carrier, p.product), active = !!(p.lastResidual && daysBetween(latest, p.lastResidual) <= wait);
+      const latest = clock(p.src);
+      const wait = R.wait(p.policy, p.carrier, p.product), end = E(p.carrier, family(p.product));
+      const active = !!(p.lastResidual && daysBetween(latest, p.lastResidual) <= wait) && !(end && latest >= end && p.lastResidual < end);   // from that month on it is known that nothing comes
       p.residual_active = active;
       p.hasChargeback = cbByPolicy.has(p.policy);   // match by policy number, any client spelling
-      if (!p.hasAdvance) p.residual_status = active && !p.hasChargeback ? 'Yes' : 'No';
+      const due = p.hasAdvance && p.firstAdvance ? F.due(p.carrier, p.product, p.firstAdvance) : null;
+      if (!p.hasChargeback && !active && unpaid(end, p.lastResidual, due, wait)) { p.residual_status = 'No Residual'; p.unpaid = true; }   // the client has the plan, the carrier pays nothing on it any more
+      else if (!p.hasAdvance) p.residual_status = active && !p.hasChargeback ? 'Yes' : 'No';
       else if (p.hasChargeback) {
         // A chargeback means the policy lapsed / was clawed back -> not active.
         p.residual_status = 'No';
-      } else if (isMedAdvantage(p.product)) {
-        // MA residuals only begin the January AFTER enrollment. A policy still in its
-        // enrollment year hasn't started paying yet, so it's on track (Yes), not dropped.
-        // The first January payment comes on the carrier's own day, so a policy that has never paid residual gets the
-        // same time from Jan 1 as any other: the year's first statement doesn't turn last year's sales into lapses.
-        const writeYear = p.firstAdvance ? Number(p.firstAdvance.slice(0, 4)) : latestYear;
-        const starting = !p.lastResidual && daysBetween(latest, `${writeYear + 1}-01-01`) <= wait;
-        p.residual_status = (latestYear <= writeYear || active || starting) ? 'Yes' : 'No';
       } else {
-        p.residual_status = !p.lastResidual ? 'No Residual' : (active ? 'Yes' : 'No');
+        // Medicare Advantage and Part D pay residual from the January after the plan's first year (firstyear.js). Until then
+        // a policy is on track (Yes), not dropped. The first January payment comes on the carrier's own day, so a policy that
+        // has never paid residual gets the same time from that Jan 1 as any other: the year's first statement doesn't turn
+        // the last sales into lapses. After it a Medicare Advantage one is gone; of Part D, which not every carrier renews,
+        // the statements can only say that no residual came.
+        const starting = !!due && !p.lastResidual && daysBetween(latest, due) <= wait;
+        if (due) p.residual_from = due;
+        p.residual_status = active || starting || (due && latest < due && F.ma(p.product)) ? 'Yes' : p.lastResidual || F.ma(p.product) ? 'No' : 'No Residual';
       }
     }
     if (!Object.keys(clients[client]).length) delete clients[client];

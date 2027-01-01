@@ -44,6 +44,8 @@
     { k: 'life', family: 'Life / Final Expense', label: 'Life / final expense', short: 'Life' },
     { k: 'ann', family: 'Annuity', label: 'Annuity', short: 'Annuity' },
   ];
+  // Policies of a line the plans' names don't tell: their residual is in the book, but nobody plans to write "other".
+  const REST = { k: 'other', family: 'Other', label: 'Other lines', short: 'Other' };
   const BY_FAMILY = {}; for (const f of FAMS) BY_FAMILY[f.family] = f;
   const KEYS = FAMS.map(f => f.k);
   // Typical figures for a line the book can't speak for yet (a new agent, a line not sold before). Round numbers in
@@ -59,6 +61,7 @@
     hs: { adv: 0, first: 0, monthly: 8, lag: 0, keep: 0.8, cb: 0.05, cbFrac: 1, cbLag: 3 },
     life: { adv: 1, first: 500, monthly: 3, lag: 9, keep: 0.85, cb: 0.15, cbFrac: 0.8, cbLag: 5 },
     ann: { adv: 1, first: 2500, monthly: 0, lag: 12, keep: 0.95, cb: 0.02, cbFrac: 1, cbLag: 6 },
+    other: { adv: 0, first: 0, monthly: 0, lag: 0, keep: 0.85, cb: 0, cbFrac: 1, cbLag: 3 },
   };
 
   const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
@@ -86,7 +89,8 @@
   // ---- the book's figures ----------------------------------------------------------------------------------------
   // records: dated statements (pending ones left out); asOf: the newest statement's date.
   // opts.family(product) -> line of business; opts.today; opts.moved: policies that moved to a new plan or were
-  // rewritten (aggregate's loss_type 'rewrite'), so their stop or chargeback isn't a loss; opts.state: saved scenarios.
+  // rewritten (aggregate's loss_type 'rewrite'), so their stop or chargeback isn't a loss; opts.state: saved scenarios;
+  // opts.residualFrom(carrier, product, first pay) -> the January a Medicare Advantage or Part D plan starts to renew (firstyear.js).
   function buildPlan(records, asOf, opts) {
     opts = opts || {};
     const famOf = typeof opts.family === 'function' ? opts.family : () => 'Other';
@@ -94,7 +98,7 @@
     const today = validDate(opts.today) ? opts.today : todayISO();
     const startIdx = ymIdx(today.slice(0, 7)) + 1;                  // the plan starts next month
     const out = { as_of: asOf && asOf !== '0000-00-00' ? asOf : null, today, start: idxYm(startIdx), book_start: null,
-      fams: [], book: { monthly: 0, in_force: 0, pipeline: 0 }, pace: { n: {}, months: 0, total: 0 }, has_book: false,
+      fams: [], rest: null, book: { monthly: 0, in_force: 0, pipeline: 0 }, pace: { n: {}, months: 0, total: 0 }, has_book: false,
       scenarios: sanitizeState(opts.state).s, typical: TYPICAL, max_scenarios: MAX_SCEN };
 
     // One row per policy: its line, what it was paid and when.
@@ -110,6 +114,7 @@
         if (!pay) continue;
         const p = (pol[it.policy] ||= { policy: it.policy, product: '', adv: 0, firstAdv: null, cb: 0, firstCb: null, res: {}, start: r.date });
         if (it.product) p.product = it.product;
+        if (it.carrier) p.carrier = it.carrier;
         if (r.date < p.start) p.start = r.date;
         if (it.section === 'advances' && pay > 0) { p.adv += pay; if (!p.firstAdv || r.date < p.firstAdv) p.firstAdv = r.date; }
         else if (it.section === 'commission' && pay > 0) p.res[r.date] = (p.res[r.date] || 0) + pay;
@@ -117,14 +122,16 @@
       }
     }
     out.book_start = first;
-    const fams = {};
+    const fams = { [REST.k]: { pols: [] } };
     for (const f of FAMS) fams[f.k] = { pols: [] };
     for (const p of Object.values(pol)) {
-      const f = BY_FAMILY[famOf(p.product)];
-      if (!f) continue;
+      const f = BY_FAMILY[famOf(p.product)] || REST;
       const dates = Object.keys(p.res).sort();
       p.resDates = dates; p.firstRes = dates[0] || null; p.lastRes = dates[dates.length - 1] || null;
       p.moved = moved.has(p.policy);
+      p.renews = f.flat && p.firstAdv && opts.residualFrom ? opts.residualFrom(p.carrier, p.product, p.firstAdv) : null;
+      if (opts.ended && !p.firstRes && p.renews && opts.ended(p.carrier, famOf(p.product)) && p.renews >= opts.ended(p.carrier, famOf(p.product))) p.never = true;   // the carrier ended commissions on that line
+      const end = opts.ended && p.lastRes ? opts.ended(p.carrier, famOf(p.product)) : null; if (end && Math.abs(ms(end) - ms(p.lastRes)) <= 62 * DAY) p.off = true;   // no one left
       fams[f.k].pols.push(p);
     }
     if (!out.as_of || !first) { out.fams = FAMS.map(f => famFigures(f, [], null, null, startIdx)); return out; }
@@ -141,6 +148,10 @@
       out.pace.n[f.k] = F.pace; out.pace.total += F.recent;
       out.book.monthly += F.book_monthly; out.book.in_force += F.in_force; out.book.pipeline += F.pipeline.reduce((s, x) => s + x.n, 0);
     }
+    if (fams[REST.k].pols.length) {
+      const F = out.rest = famFigures(REST, fams[REST.k].pols, out.as_of, { newFrom, paceFrom, paceMonths }, startIdx);
+      out.book.monthly += F.book_monthly; out.book.in_force += F.in_force; out.book.pipeline += F.pipeline.reduce((s, x) => s + x.n, 0);
+    }
     out.book.monthly = round2(out.book.monthly);
     out.pace.total_month = round1(out.pace.total / paceMonths);
     return out;
@@ -149,7 +160,7 @@
   // One line's figures. ctx is null for an empty book (every figure typical).
   function famFigures(f, pols, asOf, ctx, startIdx) {
     const ty = TYPICAL[f.k];
-    const F = { k: f.k, family: f.family, label: f.label, short: f.short, flat: !!f.flat, policies: pols.length,
+    const F = { k: f.k, family: f.family, label: f.label, short: f.short, flat: !!f.flat, jan: !!f.flat, policies: pols.length,
       recent: 0, pace: 0, adv: ty.adv, first: ty.first, monthly: ty.monthly, lag: ty.lag, keep: ty.keep,
       cb: ty.cb, cb_frac: ty.cbFrac, cb_lag: ty.cbLag, n: {}, src: {}, aep_paid: 0, book_monthly: 0, in_force: 0, pipeline: [] };
     for (const k of ['first', 'monthly', 'lag', 'keep', 'cb']) F.src[k] = 'typical';
@@ -196,6 +207,8 @@
 
     // months from the first pay to the first residual (new business only: an older policy's start isn't its sale)
     const lags = fresh.filter(p => p.firstAdv && p.firstRes && p.firstRes >= p.firstAdv).map(p => monthsBetween(p.firstAdv, p.firstRes));
+    // Medicare Advantage and Part D renew from the January after the plan's first year, unless the statements show another way
+    if (F.jan && lags.length >= MIN_N) F.jan = fresh.filter(p => p.firstAdv && p.firstRes && p.firstRes >= p.firstAdv && p.firstRes.slice(5, 7) <= '02').length > lags.length / 2;
     if (lags.length >= MIN_N) { F.lag = clamp(Math.round(median(lags)), 0, 15); F.src.lag = 'book'; F.n.lag = lags.length; }
     else if (fresh.length >= MIN_N && !fresh.some(p => p.adv > 0)) { F.lag = 0; F.src.lag = 'book'; F.n.lag = fresh.length; }
 
@@ -206,7 +219,7 @@
       if (!p.firstRes) continue;
       const live = inForce(p);
       exposure += Math.max(0.5, monthsBetween(p.firstRes, live ? asOf : p.lastRes));
-      if (!live && !p.moved) stops++;
+      if (!live && !p.moved && !p.off) stops++;
     }
     if (exposure >= MIN_EXPOSURE && pols.filter(p => p.firstRes).length >= MIN_N) {
       const h = stops / exposure;
@@ -226,15 +239,15 @@
     }
 
     // the book in force: each policy's residual a month (its own rate, else the line's), and the policies sold
-    // but not paying residual yet (they start at the line's lag after their first pay)
+    // but not paying residual yet (they start at the line's lag after their first pay, or when their plan renews)
     const asOfIdx = ymIdx(asOf.slice(0, 7));
     for (const p of pols) {
       if (p.firstRes && inForce(p)) {
         const r = rate(p);
         F.book_monthly += r != null && r > 0 ? r : (p.resDates.length === 1 && cadence(p) <= 45 ? p.res[p.firstRes] : F.monthly);
         F.in_force++;
-      } else if (!p.firstRes && p.adv > 0 && !(p.cb < 0) && F.monthly > 0) {
-        const at = ymIdx(p.firstAdv.slice(0, 7)) + F.lag;
+      } else if (!p.firstRes && !p.never && p.adv > 0 && !(p.cb < 0) && F.monthly > 0) {
+        const at = p.renews ? ymIdx(p.renews.slice(0, 7)) : ymIdx(p.firstAdv.slice(0, 7)) + F.lag;
         if (at < asOfIdx - 2) continue;                            // overdue by months: not counted on
         const when = Math.max(at, startIdx);
         const row = F.pipeline.find(x => x.at === idxYm(when));
@@ -260,7 +273,7 @@
     for (let j = 0; j < H; j++) { const ym = idxYm(start + j);
       rows.push({ ym, label: ymLabel(ym), year: Number(ym.slice(0, 4)), book: 0, first: 0, renew: 0, cb: 0, written: 0, total: 0, cum: 0 }); }
     const byFam = [];
-    for (const F of (base && base.fams) || []) {
+    for (const F of ((base && base.fams) || []).concat((base && base.rest) || [])) {
       const fig = figuresFor(F, S);
       const n = S.n[F.k] || 0;
       const keepM = Math.pow(clamp(fig.keep, 0.01, 1), 1 / 12);
@@ -287,7 +300,8 @@
           if (payAt < H) { rows[payAt].first += firstPay; fam.first += firstPay; }
           const cbAt = payAt + fig.cbLag;
           if (cbAt < H) { const c = firstPay * fig.cb * fig.cbFrac; rows[cbAt].cb -= c; fam.cb -= c; }
-          for (let j = payAt + fig.lag; j < H; j++) {
+          const from = F.jan ? w + (12 - cm) + (aepMonth ? 12 : 0) : payAt + fig.lag;   // the January after the plan's first year
+          for (let j = from; j < H; j++) {
             const v = cnt * (1 - fig.cb) * fig.monthly * Math.pow(keepM, j - payAt);
             rows[j].renew += v; fam.renew += v;
           }
@@ -332,8 +346,8 @@
     const days = new Date(Date.UTC(Math.floor(at / 12), cm + 1, 0)).getUTCDate();
     const left = asOfIdx > at ? 0 : asOfIdx < at ? 1 : (days - Number(base.as_of.slice(8, 10))) / days;
     let t = 0;
-    for (const F of base.fams || []) {
-      const pace = F.pace || 0, pays = !F.flat ? pace : cm === 0 ? Math.max(0, 3 * pace - (F.aep_paid || 0)) : cm >= 10 ? 0 : pace;
+    for (const F of (base.fams || []).concat(base.rest || [])) {
+      const pace = F === base.rest ? 0 : F.pace || 0, pays = !F.flat ? pace : cm === 0 ? Math.max(0, 3 * pace - (F.aep_paid || 0)) : cm >= 10 ? 0 : pace;
       t += F.book_monthly * Math.pow(clamp(F.keep, 0.01, 1), Math.max(0, at - asOfIdx) / 12) + pays * F.adv * F.first - pace * F.adv * F.first * F.cb * F.cb_frac;
     }
     return { ym, left: Math.round(left * 1000) / 1000, total: round2(Math.max(0, t * left)) };
@@ -384,7 +398,7 @@
       const from = (k, mine) => (mine ? ' (your figure)' : F.src[k] === 'book' ? '' : ' (typical; not enough of your own yet)');
       const bits = [];
       bits.push(fig.adv > 0 ? `${usd0(fig.first)} first-year pay a policy${fig.adv < 1 ? ` on ${pct0(fig.adv)} of them` : ''}${from('first', p.first != null)}` : `no first-year pay${from('first', p.first != null)}`);
-      if (fig.monthly > 0) bits.push(`${usd0(fig.monthly)} a month residual${fig.lag ? `, starting ${plural(fig.lag, 'month', 'months')} after the first pay` : ' from the first month'}${from('monthly', p.monthly != null)}`);
+      if (fig.monthly > 0) bits.push(`${usd0(fig.monthly)} a month residual${F.jan ? ', starting the January after its first year' : fig.lag ? `, starting ${plural(fig.lag, 'month', 'months')} after the first pay` : ' from the first month'}${from('monthly', p.monthly != null)}`);
       if (fig.monthly > 0) bits.push(`${pct0(fig.keep)} still paying a year on${from('keep')}`);
       if (fig.adv > 0) bits.push(`${pct0(fig.cb)} charged back${fig.cb > 0 ? `, ${fig.cbFrac < 1 ? pct0(fig.cbFrac) + ' of the first-year pay' : 'the first-year pay'} about ${plural(Math.max(1, fig.cbLag), 'month', 'months')} on` : ''}${from('cb')}`);
       out.push({ k: F.k, label: F.label, text: bits.join('; ') + '.' });

@@ -4,6 +4,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+globalThis.prodWords = s => s || '';   // a plan's name as people say it is checked in prodnames.test.js; here it is passed on as it is
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').replace(/\r\n/g, '\n');   // Windows checkouts use CRLF
 let n = 0;
@@ -712,7 +713,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   delete store.roostFollowups; D.followups.state = {};
   eq(F.fuWhen(F.fuItems()[0]), '3 days left', 'the 90-day window counts down');
   const rows = F.followupsCsvRows(F.fuItems());
-  ok(rows[0][0] === '90-day window' && rows[0][6] === 100 && rows[0][7] === 'Initial commission at risk' && rows[0][9] === '2026-11-30' && rows[0][10] === 3 && /reverses the whole initial commission/.test(rows[0][13]), 'CSV: a window row');
+  ok(rows[0][0] === '90-day window' && rows[0][6] === 100 && rows[0][7] === 'Initial commission at risk' && rows[0][9] === '2026-11-30' && rows[0][10] === 3 && /takes back the whole first commission/.test(rows[0][13]), 'CSV: a window row');
   ok(rows[3][6] === null && rows[3][11] === 'Med Supp' && rows[3][12] === 'Dental/Vision' && !/<b>/.test(rows[3][13]), 'CSV: a cross-sell row, plain text');
   ok(rows[0][16] === '' && rows[0].length === 17, 'CSV: the Carrier Check column is empty when Carrier Check doesn\'t flag the policy');
   D.followups.items[2].check = { text: 'Carrier Check: Missed. Check with Humana first.' };
@@ -1053,7 +1054,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const pc=pcHome\(DATA\.paycal\);\n\s*if\(pc\) cards\.push\(\{t:pc\.t, d:pc\.d, view:'paycal'/.test(html) && /paycal:'Pay calendar'/.test(html), 'Home flags a late carrier');
   ok(/const pcd=pcDigest\(DATA\.paycal\); if\(pcd\) parts\.push\(pcd\);/.test(html), 'the Overview digest has a line for this month\'s residual');
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
-  ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\) \}\)/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
+  ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\),\s*ended: offLine, starting: waiting/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
   ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'sameperson\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered
@@ -1503,7 +1504,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderReviews\(\)\],\n  \['\w+',\(\)=>renderPlan\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  plan:\['[^']+','[^']+'\]/.test(html) && /view:'plan'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/onclick="gotoView\('plan'\)" role="button"/.test(html), 'the Analysis overview links it');
-  ok(/summary\.plan = buildPlan\(records, latestDate, \{ family: productFamily, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
+  ok(/summary\.plan = buildPlan\(records, latestDate, \{ family: productFamily, residualFrom: starts\.due, ended, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
   ok(/if \(url === '\/api\/plan' && req\.method === 'POST'\) \{\n\s*return handlePlan\(req, res\);/.test(read('server.js')) && /plan\.applyAction\(profile\.plan, o\)/.test(read('server.js')), 'the desktop saves plans in the profile');
   ok(/'\/api\/plan': function \(init\) \{[\s\S]*?core\.plan\.applyAction\(profile\.plan, o\)/.test(read('mobile/mobile-runtime.js')) && /plan: __req\('plan\.js'\)/.test(read('mobile/build.js')), 'the phones save them too');
   ok(read('desktop/scripts/sync-core.js').includes('"plan.js"'), 'the Windows app ships plan.js');

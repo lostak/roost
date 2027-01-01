@@ -14,6 +14,8 @@
 //   cb        paid, then charged back
 //   waiting   no commission yet, and not due: due 45 days after it takes effect (at least 30 after it was written)
 //   late      no commission by the due day, as of the newest statement
+//   none      it pays no commission: the agent said so (0 as the expected commission), or its carrier ended commissions on the
+//             line (nopay.js) before it takes effect; nothing is expected and it is never late
 //   out       the agent marked it not going ahead (withdrawn, declined, not issued, logged twice)
 // A client already on the statements is matched by a coded id; a new client by the words of their name, in any order
 // (initials left out), as Prospects matches a win. When the carrier's name on the statement differs from the one typed,
@@ -23,7 +25,7 @@
 // shortfall (not paid when due, or paid short): what to ask each carrier (or the FMO) about.
 //
 // Saved state: { n: next number, a: { a1: { c?: client id, nm?: a new client's name, car: carrier, f: line,
-//   w: written, e?: takes effect, x?: expected, out?: reason, ok?: 1, lk?: policy key, note? } } }.
+//   w: written, e?: takes effect, x?: expected, z?: 1 (pays none), out?: reason, ok?: 1, lk?: policy key, note? } } }.
 // A client on the statements is a short opaque id (the same hash of the name as reviews.js and touch.js) and a policy
 // a short opaque key (the same as disputes.js), so neither a book client's name nor a policy number sits in the state;
 // a new client's name is kept as typed (as Prospects keeps it), trimmed and length-capped.
@@ -47,7 +49,7 @@ const LINES = { ma: 'Medicare Advantage', pdp: 'Part D (PDP)', ms: 'Med Supp', d
 const LINE_KEY = Object.fromEntries(Object.entries(LINES).map(([k, v]) => [v, k]));
 const OUTS = { withdrawn: 'Withdrawn by the client', declined: 'Declined by the carrier', not_issued: 'Not issued', duplicate: 'Logged twice',
   other: 'Not going ahead' };
-const STATUS = { late: 'Not paid', short: 'Paid short', cb: 'Charged back', waiting: 'Waiting', paid: 'Paid', out: 'Not going ahead' };
+const STATUS = { late: 'Not paid', short: 'Paid short', cb: 'Charged back', waiting: 'Waiting', paid: 'Paid', none: 'Pays none', out: 'Not going ahead' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
@@ -130,6 +132,7 @@ function sanitizeRecord(r) {
   if (validDate(r.e) && r.e >= addDays(r.w, -62) && r.e <= addDays(r.w, 400)) o.e = r.e;
   const x = Number(r.x);
   if (r.x != null && r.x !== '' && isFinite(x) && x > 0 && x <= 1e5) o.x = round2(x);
+  else if (r.z === 1 || r.z === true) o.z = 1;
   if (own(OUTS, String(r.out))) o.out = String(r.out);
   if (r.ok === 1 || r.ok === true) o.ok = 1;
   if (KEY_RE.test(String(r.lk || ''))) o.lk = String(r.lk);
@@ -173,8 +176,8 @@ function readFields(o, today, prev) {
     need(o.e >= addDays(o.w, -62) && o.e <= addDays(o.w, 400), 'it takes effect within a year of being written');
     if (o.e !== defaultEffective(r.f, r.w)) r.e = o.e;
   }
-  delete r.x;
-  if (o.x != null && o.x !== '') { const x = Number(o.x); need(isFinite(x) && x > 0 && x <= 1e5, 'the expected commission is an amount up to $100,000'); r.x = round2(x); }
+  delete r.x; delete r.z;
+  if (o.x != null && o.x !== '') { const x = Number(o.x); need(isFinite(x) && x >= 0 && x <= 1e5, 'the expected commission is an amount up to $100,000'); if (round2(x) > 0) r.x = round2(x); else r.z = 1; }
   delete r.note;
   const note = cleanText(o.note, NOTE_MAX); if (note) r.note = note;
   return r;
@@ -186,6 +189,7 @@ function readFields(o, today, prev) {
  *   edit      {id, the same fields}         a lost match by hand (lk) is kept; a "Paid in full" is not (it was for the old figures)
  *   out       {id, why}                     not going ahead (why: a key of OUTS), or back on the list (why: '')
  *   ok        {id, v}                       paid in full (v true): a short payment accepted as right; or not (v false)
+ *   none      {id, v}                       it pays no commission (v true), or it should pay (v false)
  *   link      {id, lk}                      matched by hand to a policy (its key), or not (lk: '')
  *   remove    {id}
  *   restore   {id, rec}                     Undo: put an application back as it was (rec null removes it)
@@ -224,6 +228,8 @@ function applyAction(state, o, today) {
     if (why) r.out = why; else delete r.out;
   } else if (action === 'ok') {
     if (o.v === true || o.v === 1) r.ok = 1; else delete r.ok;
+  } else if (action === 'none') {
+    if (o.v === true || o.v === 1) { r.z = 1; delete r.x; } else delete r.z;
   } else if (action === 'link') {
     const lk = String(o.lk == null ? '' : o.lk);
     need(lk === '' || KEY_RE.test(lk), 'pick the policy');
@@ -270,13 +276,14 @@ const typicalFor = (T, carrier, f) => (T.carrier[carrier] && T.carrier[carrier][
 
 /**
  * state: the saved log. pols: the book's policies (aggregate's lifecycle rows). opts: { today, asOf (the newest
- * statement: an application is late only once its due day is on or before it) }.
+ * statement: an application is late only once its due day is on or before it),
+ * ended: (carrier, family) -> the first day a line pays nothing (nopay.js), or null }.
  */
 function buildApps(state, pols, opts) {
   opts = opts || {};
   const today = validDate(opts.today) ? opts.today : todayISO();
   const asOf = validDate(opts.asOf) ? opts.asOf : null;
-  const st = sanitizeState(state);
+  const st = sanitizeState(state), ended = typeof opts.ended === 'function' ? opts.ended : () => null;
   pols = (pols || []).filter(p => p && p.client && p.policy);
 
   // the book's clients (the picker) and carriers, most policies first
@@ -332,12 +339,13 @@ function buildApps(state, pols, opts) {
     const e = r.e || defaultEffective(r.f, r.w), due = dueDate(r.w, e);
     const m = match.get(id), p = m ? m.p : null;
     const carrier = canon(p ? p.carrier : r.car), typ = typicalFor(T, carrier, r.f);
-    const expected = r.x != null ? r.x : typ ? typ.amount : null;
+    const end = ended(carrier, LINES[r.f]), none = !p && !r.out && (!!r.z || (r.x == null && !!end && e >= end));   // a policy that paid after all is paid
+    const expected = none ? null : r.x != null ? r.x : typ ? typ.amount : null;
     const book = r.c ? cli.get(r.c) : null;
     const it = { id, cid: r.c || (p ? clientId(p.client) : null), client: book ? book.client : p ? p.client : null, name: book ? book.name : p ? plainName(p.client) : r.nm,
       new_client: !r.c, in_book: !!(book || p), carrier, typed_carrier: r.car, f: r.f, line: LINES[r.f], written: r.w, effective: e,
-      effective_typed: !!r.e, due, expected, expected_from: r.x != null ? 'you' : typ ? typ.from : null, typical: typ ? typ.amount : null, typical_n: typ ? typ.n : 0,
-      x: r.x != null ? r.x : null, status: '', paid: 0, paid_on: null, product: null, policy: null, policy_key: null, matched_by: m ? m.by : null, linked: !!r.lk,
+      effective_typed: !!r.e, due, expected, expected_from: none ? null : r.x != null ? 'you' : typ ? typ.from : null, typical: typ ? typ.amount : null, typical_n: typ ? typ.n : 0,
+      x: r.x != null ? r.x : r.z ? 0 : null, none_from: none && !r.z ? end : null, status: '', paid: 0, paid_on: null, product: null, policy: null, policy_key: null, matched_by: m ? m.by : null, linked: !!r.lk,
       link_lost: !!(r.lk && !m), gap: 0, out: r.out || null, out_label: r.out ? OUTS[r.out] : null, ok: !!r.ok, note: r.note || '', days_late: 0, in_days: null,
       chargeback: 0, maybe: [], before: false, raw: r };
     if (r.out) it.status = 'out';
@@ -350,7 +358,8 @@ function buildApps(state, pols, opts) {
       // a Medicare Advantage or Part D client who had the same line before: a like-plan change often pays the renewal rate
       if (it.status === 'short' && (r.f === 'ma' || r.f === 'pdp')) it.before = candidatesFor(r).some(q => q !== p && LINE_KEY[q.family] === r.f && firstPay(q) && firstPay(q) < r.w);
     } else {
-      if (asOf && due <= asOf) { it.status = 'late'; it.gap = expected > 0 ? expected : 0; it.days_late = days(due, asOf); }
+      if (none) it.status = 'none';
+      else if (asOf && due <= asOf) { it.status = 'late'; it.gap = expected > 0 ? expected : 0; it.days_late = days(due, asOf); }
       else { it.status = 'waiting'; it.in_days = days(today, due); }
       // the same client's new policies no other application has: one may be this one under another carrier's name or line
       const from = addDays(r.w, -EARLY_DAYS);
@@ -370,14 +379,14 @@ function buildApps(state, pols, opts) {
     const ym = it.effective.slice(0, 7);
     if (!mon.has(ym)) mon.set(ym, new Map());
     const cm = mon.get(ym), k = normCar(it.carrier);
-    const c = cm.get(k) || { carrier: it.carrier, apps: 0, paid_n: 0, waiting: 0, late: 0, short: 0, cb: 0, expected: 0, unknown: 0, paid: 0, gap: 0 };
+    const c = cm.get(k) || { carrier: it.carrier, apps: 0, paid_n: 0, waiting: 0, late: 0, short: 0, cb: 0, none: 0, expected: 0, unknown: 0, paid: 0, gap: 0 };
     c.apps++;
     if (it.status === 'paid' || it.status === 'short' || it.status === 'cb') c.paid_n++;
     if (it.status === 'waiting') c.waiting++;
     if (it.status === 'late') c.late++;
     if (it.status === 'short') c.short++;
     if (it.status === 'cb') c.cb++;
-    if (it.expected > 0) c.expected += it.expected; else c.unknown++;
+    if (it.status === 'none') c.none++; else if (it.expected > 0) c.expected += it.expected; else c.unknown++;
     c.paid += it.paid; c.gap += it.gap;
     cm.set(k, c);
   }
@@ -385,7 +394,7 @@ function buildApps(state, pols, opts) {
   const months = [...mon.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, MONTHS_MAX).map(([ym, cm]) => {
     const rows = [...cm.values()].map(c => Object.assign(c, { expected: round2(c.expected), paid: round2(c.paid), gap: round2(c.gap) }))
       .sort((a, b) => b.gap - a.gap || b.apps - a.apps || (a.carrier < b.carrier ? -1 : a.carrier > b.carrier ? 1 : 0));
-    const tot = { apps: 0, paid_n: 0, waiting: 0, late: 0, short: 0, cb: 0, unknown: 0 };
+    const tot = { apps: 0, paid_n: 0, waiting: 0, late: 0, short: 0, cb: 0, none: 0, unknown: 0 };
     for (const r of rows) for (const k of Object.keys(tot)) tot[k] += r[k];
     return { month: ym, label: monthLabel(ym), future: ym > today.slice(0, 7), carriers: rows,
       totals: Object.assign(tot, { expected: sum(rows, 'expected'), paid: sum(rows, 'paid'), gap: sum(rows, 'gap') }) };
@@ -393,7 +402,7 @@ function buildApps(state, pols, opts) {
 
   const live = items.filter(i => i.status !== 'out'), n = s => items.filter(i => i.status === s).length;
   const totals = { apps: items.length, live: live.length, paid: n('paid') + n('short') + n('cb'), paid_full: n('paid'), short: n('short'), cb: n('cb'),
-    waiting: n('waiting'), late: n('late'), out: n('out'), chase: n('late') + n('short'),
+    waiting: n('waiting'), late: n('late'), none: n('none'), out: n('out'), chase: n('late') + n('short'),
     expected: round2(live.reduce((s, i) => s + (i.expected > 0 ? i.expected : 0), 0)), paid_amt: round2(live.reduce((s, i) => s + i.paid, 0)),
     gap: round2(live.reduce((s, i) => s + i.gap, 0)), late_amt: round2(items.filter(i => i.status === 'late').reduce((s, i) => s + i.gap, 0)),
     short_amt: round2(items.filter(i => i.status === 'short').reduce((s, i) => s + i.gap, 0)),
@@ -419,7 +428,7 @@ function appsHome(D) {
     expected: i.expected, paid: i.paid }));
   const bits = [late.length ? `${plural(late.length, 'application', 'applications')} not paid` : '', short.length ? `${short.length} paid short` : ''].filter(Boolean);
   const title = late.length && short.length ? `${bits[0]}, ${bits[1]}` : late.length ? bits[0] : `${plural(short.length, 'application', 'applications')} paid short`;
-  return { title, gap: T.gap, paid: T.paid, live: T.live, waiting: T.waiting, rows, more: Math.max(0, all.length - rows.length) };
+  return { title, gap: T.gap, paid: T.paid, live: T.live - T.none, waiting: T.waiting, rows, more: Math.max(0, all.length - rows.length) };
 }
 
 module.exports = { buildApps, appsHome, applyAction, sanitizeState, isEmptyState, clientId, policyKey, plainName, nameToks, sameName, sameCarrier,

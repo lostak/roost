@@ -556,4 +556,11 @@ for (const v of uniq(means)) ok(views.has(v), 'a word opens a page in the menu: 
 eq(U.askMiss({ words: ['zebra'] }), 'I don\'t know what "zebra" means here. Try one of these:', 'says the word it missed');
 ok(/const known=askNow\(q\); if\(known&&known\.kind!=='unsure'\)\{ askReply\([^\n]*return; \}/.test(js) && js.indexOf('const known=askNow(q)') < js.indexOf("fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'ask'"), 'Insights answers from the page before anything is sent');
 
+// what a carrier will pay: its month under way, and its January with the plans that start to renew (Pay calendar's own figures)
+{ const { movedTo } = require('../samplebook.js'), { buildSummary } = require('../aggregate.js');
+  for (const [day, mon, when] of [['2026-12-24', 'january', 'next'], ['2027-01-02', 'january', 'next'], ['2026-12-24', 'december', 'now']]) { const m = movedTo(day), S = buildSummary(m.recs || m, { today: day }); let began = 0;
+    for (const c of S.paycal.carriers.filter(x => x.next_month > 0 || x.this_month.amount > 0)) { const say = `what will ${c.carrier.toLowerCase()} pay me in ${mon}`, r = A.ask(say, S, { today: day }); ok(r && r.kind === 'expect', `answered on ${day}: ${say} (${r && r.kind})`);
+      const want = when === 'now' ? c.this_month.amount + c.to_come : c.next_month; ok(Math.abs(r.value - want) < .01, `${say}: ${want}, got ${r.value}`);
+      ok(Math.abs(r.rows.reduce((t, x) => t + Number(x.v.replace(/[$,]/g, '')), 0) - (r.rows.length ? want : 0)) < .02, 'its parts add up'); if (when === 'next' && c.starting) { began++; ok(r.rows.some(x => x.l === 'Plans that start to renew'), 'and says what begins'); } }
+    if (when === 'next') { ok(began > 1, 'some begin'); const all = A.ask('how much will i make in january', S, { today: day }), jan = S.value.cashflow.find(x => x.month === 1); eq(all.value, jan.amount, 'the whole book\'s January: the year ahead\'s own'); ok(all.rows.some(x => x.l === 'Plans that start to renew'), 'with what begins'); } } }
 console.log(`askbook: ${n} checks passed`);
