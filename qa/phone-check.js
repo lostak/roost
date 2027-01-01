@@ -104,6 +104,12 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   const sb = await page.evaluate(() => { const b = document.querySelector('#sampleBar button').getBoundingClientRect(), s = document.getElementById('sampleBar').getBoundingClientRect(); return { left: s.left, right: s.right, W: innerWidth, h: b.height, recs: RM.recs.length, over: document.documentElement.scrollWidth - innerWidth }; });
   ok(sb.left >= 0 && sb.right <= sb.W && sb.h >= 24 && sb.over <= 1 && sb.recs === 0, `the bar that says so fits, and nothing went into the phone's own book (${JSON.stringify(sb)})`);
   await page.evaluate(() => gotoView('overview')); await wait(2000); shot('04-sample-overview');
+  // long pages start short: ten of a list, a row's words over its whole width, a long note folded; each a tap from whole
+  await page.evaluate(() => { gotoView('touch'); scrollTo(0, 0); }); await wait(1200); shot('04b-sample-list');
+  const few = await page.evaluate(() => { const r = [...document.querySelectorAll('#tcList > .tc-row')], f = r[0], m = f.querySelector('.tc-main').getBoundingClientRect(), k = f.querySelector('.tc-key').getBoundingClientRect(), e = document.querySelector('#view-touch .mon-foot'), b = e.querySelector('.note-more'); return { rows: r.length, more: document.getElementById('tcMoreBtn').textContent, wide: m.width / f.clientWidth, above: k.bottom <= m.top + 1, note: e.clientHeight, said: b && b.textContent }; });
+  ok(few.rows === 10 && /^Show all \d+$/.test(few.more) && few.wide > .98 && few.above && few.said === 'More' && few.note < 40, `Keep in touch starts with ten, its words over the whole width and its explanation in a line (${JSON.stringify(few)})`);
+  await tap('#tcMoreBtn'); ok(await until(() => page.evaluate(() => document.querySelectorAll('#tcList > .tc-row').length > 20), 8000), 'Show all shows all of them');
+  await tap('#view-touch .mon-foot .note-more'); ok(await until(() => page.evaluate(() => document.querySelector('#view-touch .mon-foot').clientHeight > 120), 5000), 'More opens the whole explanation'); shot('04c-sample-note');
   await tap('#sampleBar button');
   ok(await until(() => page.evaluate(() => !!DATA && !DATA.sample && !DATA.statement_count && !document.getElementById('sampleBar') && document.getElementById('uploadModal').classList.contains('open')), 60000), 'Use my own statements leaves them and opens Add statements'); await wait(700); shot('05-own-statements');
   // "the desktop" is Roost's own server on this computer (qa/desktop.js), with the demo book, reached as over Tailscale
