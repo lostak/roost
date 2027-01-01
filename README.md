@@ -269,6 +269,13 @@ your machine.
   taken as they stand in the file, a scan inside it is read like a photo, and its first two pages are the picture that is
   kept. Shared from a mail or the phone's pictures (Share, then Roost) it opens a new cost by itself, and one dropped
   where statements go is offered as a cost. `test/receiptpdf.test.js`.
+- **Can they change plans?** — Clients › Enrollment Periods, `#/periods`, or the button on a client's page. What somebody
+  has now, their state, birthday and what happened (a move, employer cover ending, Medicaid, a plan not renewed, ten more)
+  in; out come the Medicare Advantage and Part D periods and the Medigap ones with no health questions that are open
+  today, coming up or just over, each with its days and when a plan applied for today would start, the birthday rules of
+  sixteen states among them. Under it, what Part B and Part D cost a month at an income, and what the next step costs.
+  Nothing typed is kept or sent but the state. The rules and their sources are named at the top of the ENROLLMENT PERIODS
+  block: **check the states every fall, and add a year to `EP_COST` every November**. `test/enrollperiods.test.js`.
 - **Scope of Appointment log** — Clients › Scope of Appt, `#/soa`. Log each scope when it's signed (from the page, a
   client's page or the coming-up list): what it covers, how it was signed, the plan year if it names one, where the form
   is kept. It shows until when each is good (12 months from the day signed, or the end of the plan year it names), who
