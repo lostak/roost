@@ -54,6 +54,7 @@ const trueups = require('./trueups.js');
 const costs = require('./costs.js');
 const aside = require('./aside.js');
 const nopay = require('./nopay.js');
+const contract = require('./contract.js');
 const sameperson = require('./sameperson.js');
 const bringback = require('./bringback.js');
 const receipts = require('./receipts.js');
@@ -824,6 +825,21 @@ function handleNoPay(req, res) {
   req.on('end', () => {
     try {
       const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), r = nopay.change(cfg, o); saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', ...r });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
+// A rate of the agent's own contract, set or removed (contract.js).
+function handleContract(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e4) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), r = contract.change(cfg, o); saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', ...r });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1643,6 +1659,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/no-pay' && req.method === 'POST') {
       return handleNoPay(req, res);
+    }
+    if (url === '/api/contract' && req.method === 'POST') {
+      return handleContract(req, res);
     }
     if (url === '/api/bring-back' && req.method === 'POST') {
       return handleBringBack(req, res);

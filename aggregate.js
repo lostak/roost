@@ -2,12 +2,13 @@
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const aside = require('./aside.js');
 const nopay = require('./nopay.js');   // lines a carrier stopped paying on
+const contract = require('./contract.js');   // the rates of the agent's own contracts
 const sameperson = require('./sameperson.js');   // one client under two spellings
 const { buildClientSummaries, clocks, STOPPED } = require('./clients.js');
 const { assessQuality } = require('./parser.js');
 const { buildFollowups, countFollowups, RECENT_STOP_DAYS, RECENT_CB_DAYS } = require('./followups.js');
 const { buildSeasons } = require('./seasons.js');
-const { buildRates } = require('./rates.js');
+const { buildRates, readSamples } = require('./rates.js');
 const { buildTrueups, withoutHalves } = require('./trueups.js');
 const { buildReferrals } = require('./referrals.js');
 const { buildCbWatch, rapidEnd } = require('./cbwatch.js');
@@ -2836,6 +2837,11 @@ function buildSummary(allRecords, config) {
   summary.touch = buildTouch((config.profile || {}).touch, everybody, { today: config.today, asOf: latestDate, reviews: (config.profile || {}).reviews, checkins: (config.profile || {}).newclients, lists: (config.profile || {}).lists });
   // Lines a carrier stopped paying on: what the agent said, and what the statements look like (nopay.js)
   summary.no_pay = nopay.build(everybody, config, latestDate);
+  // The rates of the agent's own contracts, and every payment against them (contract.js). A policy shared with another agent, or
+  // written by one below, is paid at another rate than the contract's: left out.
+  { const on = contract.list(config).length, S = on ? readSamples(records, latestDate, productFamily) : null, below = new Set(((downline && downline.agents) || []).map(a => normName(a.name))), skip = new Set();
+    if (on) for (const r of records) for (const it of (r.items || [])) if (it.policy && it.agents && (it.agents.length > 1 || it.agents.some(a => below.has(normName(a.name))))) skip.add(it.policy);
+    summary.contract = contract.build(on ? S.samples : [], config, { asOf: latestDate, skip, region: summary.rates.cms.region, cad: on ? S.cadOf : {}, sold: on ? Object.fromEntries(Object.values(S.first).map(s => [s.policy, s.date])) : {} }); }
   // Two spellings that may be one person, to ask about on Clients (sameperson.js)
   summary.same = { ask: sameperson.suggest(everybody, config, (config.profile || {}).touch, records), joined: joinedNames };
   // Applications (apps.js, the same file as HiStak's): the applications the agent logs, each matched to its first

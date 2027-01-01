@@ -4008,6 +4008,13 @@ html.lite .srcchip.busy .dot{animation:srcpulse 1s ease-in-out infinite alternat
 .duo-why{margin:0;font-size:13px;color:var(--on-surface-var)} .duo-acts{display:flex;gap:8px;margin-top:auto} .duo-acts .btn{flex:1;justify-content:center}
 #zpCard{margin-top:16px}
 @media (min-width:641px){.zp-one{grid-template-columns:1fr} .zp-one .duo-row{flex-direction:row;align-items:center;justify-content:space-between;gap:20px} .zp-one .duo-acts{flex:none;margin:0} .zp-one .btn{min-width:170px}}
+.kt-list{list-style:none;margin:12px 0 0;padding:0}
+.kt-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:6px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--outline-var)}
+.kt-who b{display:block;font-size:15px;line-height:1.35;overflow-wrap:anywhere} .kt-who .ref-lb{font-size:15px;text-align:left;padding-left:0;padding-right:0} .kt-row small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--on-surface-var);overflow-wrap:anywhere}
+.chk-tag.k-ok{background:color-mix(in srgb,var(--pos) 16%,transparent);color:var(--pos)}
+.kt-add{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px} .kt-h{margin:22px 0 0;font-size:15px} .kt-note{margin:12px 0 0}
+.kt-more{margin-top:12px} .kt-more summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--primary);padding:10px 0} .kt-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media (max-width:640px){.kt-row{grid-template-columns:minmax(0,1fr) auto} .kt-row .btn,.kt-acts .btn{min-height:44px} .kt-is{grid-column:1/-1;grid-row:2} .kt-acts .btn{flex:1;justify-content:center}}
 .zp-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end;margin-top:12px}
 .zp-form :is(.sel,.numbox){width:100%;min-height:44px;box-sizing:border-box}
 @media (max-width:640px){.duo-acts .btn,.duo-foot .btn{min-height:44px}}
@@ -5793,6 +5800,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <p class="hint mon-lede" id="rtLede">Your commission schedule with each carrier, learned from your statements: what a new policy pays and what each renewal pays, by line of business and year. See when a carrier changed its rates, and which new business came in under what that carrier pays you on the rest.</p>
         <p class="mon-note" id="rtNote" role="note" hidden></p>
         <div class="kpis" id="rtKpis"></div>
+        <div class="card chart-card" id="ktCard"></div>
         <div class="card chart-card" id="tuCard" hidden></div>
         <div class="card chart-card" id="cmsCard" hidden></div>
         <div class="card chart-card" id="rtUnderCard">
@@ -7745,6 +7753,10 @@ const GP_YES=[[20,'1 in 20'],[10,'1 in 10'],[5,'1 in 5']], GP_KINDS={owed:['Owed
 let gpYes=(()=>{ try{ return +localStorage.getItem('growYes')||10; }catch(e){ return 10; } })();
 // the clients still to work: lost, and not saved, gone or moved with you
 const gpLost=D=>((D.lapses&&D.lapses.lapses)||[]).filter(l=>/^(open|call|tried)$/.test(l.status)&&l.recent!==false&&l.residual_year>0);
+// What was paid under the usual rate, without the lines your own contract judges: a sum is asked for in one place only.
+function gpUnder(D){ const R=D&&D.rates, K=D&&D.contract; if(!R||!K||!K.rows.length||!R.under) return R; const n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''), had=new Set(K.items.map(i=>i.policy+'|'+i.kind));
+  const under=R.under.filter(u=>!had.has(u.policy+'|'+u.kind)&&!K.rows.some(r=>!r.w&&n(r.c)===n(u.carrier)&&r.line===u.family&&r.paid[u.kind==='new'?'n':'r']!=null));
+  return under.length===R.under.length?R:{...R,under,total:{...R.total,under_count:under.length,under_gap:Math.round(under.reduce((t,u)=>t+(u.gap>0?u.gap:0),0)*100)/100}}; }
 // D = the page's numbers, yes = one client in how many says yes, match(rules) = how many clients fit a call list
 function gpPlays(D,yes,match){
   const out=[], r0=n=>Math.round(n), many=(n,a,b)=>`${r0(n).toLocaleString('en-US')} ${r0(n)===1?a:b}`, $$=n=>'$'+r0(n).toLocaleString('en-US');
@@ -7754,7 +7766,8 @@ function gpPlays(D,yes,match){
   const add=o=>{ if(o.worth==null||r0(o.worth)>=1) out.push(o); };
   // ---- owed ----
   const cc=(D.carrier_check||{}).total; if(cc&&cc.count&&cc.gap>0) add({id:'check',kind:'owed',worth:cc.gap,title:`${many(cc.count,'payment','payments')} a carrier missed or cut short`,why:`${$$(cc.expected)} was due on them and ${$$(cc.paid)} came.`,view:'check',go:'Carrier check'});
-  const un=((D.rates&&D.rates.under)||[]).filter(u=>u.kind==='new'&&u.gap>0), ug=un.reduce((t,u)=>t+u.gap,0); if(un.length) add({id:'rates',kind:'owed',worth:ug,title:`${many(un.length,'new policy','new policies')} paid under the usual rate`,why:'Against what the same carrier pays you on the others like it.',view:'rates',go:'Carrier rates'});
+  const kt=(D.contract||{}).total; if(kt&&kt.gap>0) add({id:'contract',kind:'owed',worth:kt.gap,title:`${many(kt.short,'policy','policies')} paid under your contract`,why:'Against the rates you typed from your own contracts, in two years.',view:'rates',go:'Your contracts'});
+  const un=((gpUnder(D)||{}).under||[]).filter(u=>u.kind==='new'&&u.gap>0), ug=un.reduce((t,u)=>t+u.gap,0); if(un.length) add({id:'rates',kind:'owed',worth:ug,title:`${many(un.length,'new policy','new policies')} paid under the usual rate`,why:'Against what the same carrier pays you on the others like it.',view:'rates',go:'Carrier rates'});
   const ap=(D.apps&&D.apps.totals)||{}; if(ap.late&&ap.late_amt>0) add({id:'apps',kind:'owed',worth:ap.late_amt,title:`${many(ap.late,'application','applications')} not paid yet`,why:'Past the day that carrier usually pays by.',view:'apps',go:'Applications'});
   // ---- to keep ----
   const lost=gpLost(D), lw=lost.filter(l=>l.rule).length, lr=lost.reduce((t,l)=>t+l.residual_year,0), lt=(D.lapses&&D.lapses.totals)||{}, told=(lt.saved||0)+(lt.gone||0), share=told>=5?lt.saved/told:1/yes;
@@ -8023,6 +8036,74 @@ document.addEventListener('submit',e=>{ if(e.target.id!=='zpForm') return; e.pre
   if(!/^20\d\d-\d\d$/.test(o.from)){ fuToast('From which month on?',null); return; }
   zpSend({...o,do:'end'},`${o.carrier} ${zpLine(o.f)} pays nothing from ${zpMon(o.from)}.`,()=>zpSend({carrier:o.carrier,f:o.f,do:'ask'},'Undone.')); });
 // ================= PAYS NOTHING end =================
+// ================= YOUR CONTRACTS =================
+// What your own contracts say you are paid (contract.js), and every payment of two years against it. Pay rates learns what a
+// carrier pays from your statements, so one that paid under the contract from the first day looks right there. The same block in
+// Roost and HiStak (test/contract.test.js).
+let _ktBusy=false, _ktForm=null, _ktAll=false; const KT_MAX=8;
+function ktData(){ return (DATA&&DATA.contract)||{rows:[],items:[],lines:{},total:{rows:0,checked:0,short:0,gap:0,over:0,over_amount:0}}; }
+const ktLine=f=>({ma:'Medicare Advantage',pdp:'Part D'})[f]||ktData().lines[f]||f, ktFlat=f=>f==='ma'||f==='pdp', ktPct=v=>(Math.round(v*100)/100)+'%', ktUsd=v=>Math.abs(v%1)<0.005?fmt0(v):fmt(v);
+const ktSay=(k,v)=>k==='p'?ktPct(v):ktUsd(v);
+// A rate in words: what the contract says of new policies and renewals.
+function ktWords(r){ if(r.k==='m') return 'The most CMS allows';
+  const l=[]; if(r.n!=null) l.push(`${ktSay(r.k,r.n)} new`); if(r.r!=null) l.push(`${ktSay(r.k,r.r)}${r.k==='d'?' a year':''} renewals${r.y?` to year ${r.y}${r.t!=null?`, then ${ktSay(r.k,r.t)}`:''}`:''}`); return l.join(', '); }
+function ktOnly(r){ return [r.w?`only ${esc(r.w)}`:'',r.s?`${ktFlat(r.f)?'paid':'sold'} from ${MONTHS[+r.s.slice(5)-1]} ${r.s.slice(0,4)}`:''].filter(Boolean).join(', '); }
+function ktVerdict(r){
+  if(r.short) return `<span class="chk-tag k-rate">${chkPlural(r.short,'policy','policies')} under, ${fmt(r.gap)}</span>`;
+  if(!r.checked) return `<span class="chk-tag">${r.blind?'Can’t be checked':'Nothing to check yet'}</span><small>${r.blind?'Your statements show no percent or premium on these.':'No payment on it in two years.'}</small>`;
+  return `<span class="chk-tag k-ok">As your contract says</span><small>${chkPlural(r.checked,'payment','payments')}${r.blind?`; ${r.blind} more show no premium`:''}</small>`; }
+// Home: paid under the contract, and only that.
+function ktHome(K){ const T=K&&K.total; if(!T||!(T.gap>=5)) return null; const who=[...new Set(K.items.map(i=>i.carrier))];
+  return {t:`${fmt0(T.gap)} under your contract`,d:`${chkPlural(T.short,'policy','policies')} at ${who.length===1?who[0]:`${who.length} carriers`} ${T.short===1?'was':'were'} paid less than your contract says in two years.`}; }
+function ktWhy(i){ const pay=i.kind==='new'?'New policy':`${chkPlural(i.n,'renewal','renewals')}`, y=i.kind==='renewal'&&i.basis!=='p'?' a year':'';
+  return `${pay} at ${ktSay(i.basis,i.got)}${y}, ${ktSay(i.basis,i.want)}${y} in your contract${i.n>1?`. ${fmtDate(i.from)} to ${fmtDate(i.to)}`:`, paid ${fmtDate(i.to)}`}.`; }
+function ktSuggest(){ const K=ktData(), have=new Set(K.rows.map(r=>r.c.toLowerCase().replace(/[^a-z0-9]/g,'')+'|'+r.f)), by=Object.fromEntries(Object.entries(K.lines).map(([k,l])=>[l,k]));
+  return ((DATA.rates&&DATA.rates.lines)||[]).map(l=>({c:l.carrier,f:by[l.family],l})).filter(x=>x.f&&!have.has(x.c.toLowerCase().replace(/[^a-z0-9]/g,'')+'|'+x.f)).slice(0,12); }
+function ktDraw(){
+  const el=document.getElementById('ktCard'); if(!el) return; const K=ktData(), S=ktSuggest(), I=_ktAll?K.items:K.items.slice(0,KT_MAX), T=K.total;
+  el.innerHTML=`<div class="ann-head"><h3>Your contracts</h3>${T.short?`<button type="button" class="btn ghost" data-kt="csv" title="Download this list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button>`:''}</div>
+    <p class="hint">${K.rows.length?`Every payment since ${fmtDate(ktSince(K))} against the rates you typed.${T.over?` ${chkPlural(T.over,'payment','payments')} came in over them: a carrier can take that back.`:''}`:'Type the rates from your commission schedules once, and every payment is held against them. A wrong contract level shows nowhere else.'}</p>
+    ${K.rows.length?`<ul class="kt-list">${K.rows.map((r,i)=>`<li class="kt-row"><div class="kt-who"><b>${esc(r.c)} ${esc(ktLine(r.f))}</b><small>${esc(ktWords(r))}${ktOnly(r)?` &middot; ${ktOnly(r)}`:''}</small></div><div class="kt-is">${ktVerdict(r)}</div><button type="button" class="btn ghost" data-kt="edit" data-i="${i}" aria-label="Edit: ${esc(r.c)} ${esc(ktLine(r.f))}">Edit</button></li>`).join('')}</ul>`:''}
+    ${_ktForm?ktFormHtml(_ktForm):`<div class="kt-add">${S.length?`<span class="hint">Add</span>${S.map((x,i)=>`<button type="button" class="ls-chip" data-kt="from" data-i="${i}">${esc(x.c)} ${esc(ktLine(x.f))}</button>`).join('')}`:''}<button type="button" class="${S.length?'ls-chip':'btn tonal'}" data-kt="new">${S.length?'Another':'Add a rate'}</button></div>`}
+    ${I.length?`<h4 class="kt-h">Paid under your contract</h4><ul class="kt-list">${I.map((i,n)=>`<li class="kt-row"><div class="kt-who"><b><button type="button" class="ref-lb" data-kt="client" data-i="${n}">${titleize(i.client)||esc(i.policy)}</button></b><small>${esc(i.policy)} &middot; ${esc(i.carrier)} ${esc(prodWords(i.product,i.carrier)||i.family)}</small></div><div class="kt-is"><b class="neg">${fmt(i.gap)}</b><small>${esc(ktWhy(i))}</small></div><button type="button" class="btn ghost" data-kt="raise" data-i="${n}" aria-label="Raise it: ${titleize(i.client)||esc(i.policy)}">Raise it</button></li>`).join('')}</ul>${I.length<K.items.length?`<div class="duo-foot"><button type="button" class="btn ghost" data-kt="all">Show all ${K.items.length}</button></div>`:''}`:''}
+    ${K.rows.length&&(K.shared||K.unsure)?`<p class="hint kt-note">Left out: ${[K.shared?`${chkPlural(K.shared,'payment','payments')} on policies shared with another agent`:'',K.unsure?`${chkPlural(K.unsure,'payment','payments')} on policies sold before your first statement`:''].filter(Boolean).join(', ')}.</p>`:''}`;
+}
+const ktSince=K=>K.as_of?new Date(Date.parse(K.as_of+'T00:00:00Z')-K.days*864e5).toISOString().slice(0,10):'';
+// The form. x: an entry being changed (x.key), or what the statements show so far, to be put right.
+function ktFormHtml(x){ const flat=ktFlat(x.f), L=ktData().lines, more=x.w||x.y||x.s, num=(id,l,v,ph)=>`<label class="dp-field"><span>${l}</span><input id="${id}" class="numbox" type="number" inputmode="decimal" min="0" step="0.01" value="${v==null?'':v}" placeholder="${ph||''}"></label>`, k=x.k||(flat?'m':'p');
+  return `<form class="kt-form" id="ktForm"><div class="zp-form"><label class="dp-field"><span>Carrier</span><input id="ktC" class="numbox" maxlength="60" autocomplete="off" list="ktCars" value="${esc(x.c||'')}"></label><datalist id="ktCars">${[...new Set(((DATA.rates&&DATA.rates.lines)||[]).map(l=>l.carrier))].map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist>
+    <label class="dp-field"><span>Line</span><select id="ktF" class="sel">${Object.keys(L).map(f=>`<option value="${f}"${f===x.f?' selected':''}>${esc(ktLine(f))}</option>`).join('')}</select></label>
+    <label class="dp-field"><span>Your contract pays</span><select id="ktK" class="sel">${(flat?[['m','The most CMS allows'],['d','Another amount']]:[['p','% of the premium'],['d','Dollars']]).map(([v,l])=>`<option value="${v}"${v===k?' selected':''}>${l}</option>`).join('')}</select></label>
+    ${k==='m'?'':num('ktN',k==='p'?'New policy, %':'New policy, $',x.n)+num('ktR',k==='p'?'Renewals, %':'Renewals, $ a year',x.r)}</div>
+    ${k==='m'?'':`<details class="kt-more"${more?' open':''}><summary>Only some plans, or another rate later</summary><div class="zp-form"><label class="dp-field"><span>Only plans with the words</span><input id="ktW" class="numbox" maxlength="40" autocomplete="off" value="${esc(x.w||'')}" placeholder="Plan N"></label><label class="dp-field"><span>${flat?'Paid from':'Only policies sold from'}</span><input id="ktS" class="numbox" type="month" value="${esc(x.s||'')}"></label>
+      ${flat?'':`<label class="dp-field"><span>Renewals until policy year</span><input id="ktY" class="numbox" type="number" inputmode="numeric" min="2" max="30" value="${x.y||''}" placeholder="6"></label>${num('ktT',k==='p'?'After that, %':'After that, $ a year',x.t)}`}</div></details>`}
+    <div class="kt-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-kt="close">Cancel</button>${x.key?'<button class="btn ghost" type="button" data-kt="remove">Remove</button>':''}</div></form>`; }
+const ktVal=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
+function ktRead(){ const x={..._ktForm,c:ktVal('ktC'),f:ktVal('ktF'),k:ktVal('ktK')}; for(const [k,id] of [['n','ktN'],['r','ktR'],['w','ktW'],['s','ktS'],['y','ktY'],['t','ktT']]) if(document.getElementById(id)) x[k]=ktVal(id)===''?null:ktVal(id); return x; }
+function ktOpen(x){ _ktForm=x; ktDraw(); const f=document.getElementById('ktForm'); if(!f) return; f.scrollIntoView({block:'nearest'}); const i=document.getElementById(x.c?(ktVal('ktK')==='m'?'ktK':'ktN'):'ktC'); if(i) i.focus({preventScroll:true}); }
+async function ktSend(o,say,undo){
+  if(_ktBusy) return; _ktBusy=true;
+  try{ const r=await fetch('/api/contract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
+    _ktForm=null; await loadData(true); fuToast(say,undo||null);
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
+  finally{ _ktBusy=false; } }
+const ktKey=x=>{ const n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); return [n(x.c),x.f,x.k==='m'?'':n(x.w),x.k==='m'?'':x.s||''].join('|'); };   // as contract.js makes it
+const ktBody=r=>({c:r.c,f:r.f,k:r.k,n:r.n,r:r.r,w:r.w,s:r.s,y:r.y,t:r.t});
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-kt]'); if(!b) return; const a=b.dataset.kt, K=ktData(), i=+b.dataset.i;
+  if(a==='new') ktOpen({f:'ms'});
+  else if(a==='from'){ const s=ktSuggest()[i]; if(!s) return; const l=s.l, k=ktFlat(s.f)?'m':(l.new||l.renewal).basis==='usd'?'d':'p', v=(p,y)=>p&&(p.basis==='usd')===(k==='d')?(y&&k==='d'?p.annual:p.rate):null; ktOpen({c:s.c,f:s.f,k,n:v(l.new),r:v(l.renewal,true)}); }
+  else if(a==='edit'){ if(K.rows[i]) ktOpen({...K.rows[i]}); }
+  else if(a==='close'){ _ktForm=null; ktDraw(); }
+  else if(a==='remove'){ const r=K.rows.find(x=>x.key===_ktForm.key); if(r) ktSend({do:'remove',was:r.key},`${r.c} ${ktLine(r.f)}: removed.`,()=>ktSend({do:'set',...ktBody(r)},'Undone.')); }
+  else if(a==='all'){ _ktAll=true; ktDraw(); }
+  else if(a==='client'){ const x=K.items[i]; if(x) APP_TAG==='histak'?openClient(x.client,'rates',x.policy):openClient(x.client,x.policy,'rates'); }
+  else if(a==='raise'){ const x=K.items[i]; if(x){ gotoView('disputes'); dpOpenForm(null,{carrier:x.carrier,policy:x.policy,kind:'short',amount:x.gap,note:ktWhy(x)}); } }
+  else if(a==='csv') saveTextFile(`${APP_TAG}-under-contract-${K.as_of||isoToday()}.csv`,toCsv(['Carrier','Client','Policy','Product','Line of business','Paid on','Payments','From','To','Your contract','Paid at','Short'],K.items.map(x=>[x.carrier,x.client||'',x.policy,x.product||'',x.family,x.kind==='new'?'New policy':'Renewals',x.n,x.from,x.to,ktSay(x.basis,x.want),ktSay(x.basis,x.got),x.gap])),'text/csv'); });
+document.addEventListener('change',e=>{ if(e.target.id==='ktF'){ const x=ktRead(); ktOpen({...x,k:null,n:null,r:null}); } else if(e.target.id==='ktK') ktOpen({...ktRead(),n:null,r:null,t:null}); });
+document.addEventListener('submit',e=>{ if(e.target.id!=='ktForm') return; e.preventDefault(); const x=ktRead(), old=x.key&&ktData().rows.find(r=>r.key===x.key);
+  ktSend({do:'set',was:x.key,...ktBody(x)},`${x.c} ${ktLine(x.f)}: saved.`,()=>ktSend(old?{do:'set',was:ktKey(x),...ktBody(old)}:{do:'remove',was:ktKey(x)},'Undone.')); });
+// ================= YOUR CONTRACTS end =================
 // ================= BRING BACK =================
 // Keep a copy of everything, and bring one back: on a new computer, or after something went wrong. The copy is the export
 // ZIP, from either app. It is opened here in the page: its statements go in the way any upload does (one that is here
@@ -9332,11 +9413,13 @@ function renderWelcome(){
     if(dp) cards.push({t:dp.t, d:dp.d, view:'disputes', ic:'&#57619;'});
     const cw=cwHome(DATA.cbwatch);
     if(cw) cards.push({t:cw.t, d:cw.d, view:'watch', ic:'&#9719;'});
+    const kt=ktHome(DATA.contract);
+    if(kt) cards.push({t:kt.t, d:kt.d, view:'rates', sec:'ktCard', ic:'&#57617;'});
     const zp=zpHome(DATA.no_pay);
     if(zp) cards.push({t:zp.t, d:zp.d, view:'check', ic:'&#57601;'});
     const pc=pcHome(DATA.paycal);
     if(pc) cards.push({t:pc.t, d:pc.d, view:'paycal', ic:'&#57601;'});
-    const rt=rtHome(DATA.rates);
+    const rt=rtHome(gpUnder(DATA));
     if(rt) cards.push({t:rt.t, d:rt.d, view:'rates', ic:'&#57617;'});
     const tu=tuHome(DATA.trueups);
     if(tu) cards.push({t:tu.t, d:tu.d, view:'rates', sec:'tuCard', ic:'&#57617;'});
@@ -14387,7 +14470,7 @@ function renderRates(){
   ].map(x=>`<div class="card kpi${x[3]}"><div class="label">${x[0]}</div><div class="val">${x[1]}</div><div class="sub">${x[2]}</div></div>`).join('');
   $('#rtCsvBtn').disabled=!(R.lines||[]).length;
   $('#rtUnderCsvBtn').disabled=!(R.under||[]).length;
-  renderTrueups(); renderCms();
+  ktDraw(); renderTrueups(); renderCms();
   // Paid under your rate (the same table as Carrier Check)
   $('#rtUnderHint').innerHTML=`New policies since ${fmtDate(since)||'&mdash;'} whose first payment came in under what the carrier pays you on its other new policies of that line that year (and renewals on policies written in the last two years paid under the carrier&rsquo;s renewal rate). Check them on the carrier&rsquo;s portal or with your upline.`;
   const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
@@ -17771,7 +17854,7 @@ const SRCH_ALSO={
   check:['What a carrier still owes you','missing pay unpaid underpaid short owed not paid wrong amount book of business active members carrier list'],
   disputes:['Log one, chase it, see what came back','missing pay unpaid underpaid owed wrong amount appeal letter email carrier payment dispute raise complain'],
   apps:['Every one you wrote, and whether it paid','submitted pending enrollments sales pipeline not paid yet'],
-  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum contract level fmv true-up trueup true up second half initial'],
+  rates:['Each carrier’s schedule and rate changes','rate commission schedule percent cms max maximum my contracts contract level underpaid fmv true-up trueup true up second half initial'],
   watch:['Advances a carrier could still take back','clawback charged back at risk take back'],
   newbusiness:['Advances on what you wrote','advances sales first year enrollments written'],
   residuals:['What pays every month','renewals recurring passive monthly income'],

@@ -17,7 +17,7 @@
 // so): a phone that doesn't know the field would drop it, and the desktop would take that for "removed on the phone".
 const SETTINGS_V = 18;
 // The settings the phone holds too: all the numbers use and everything typed in. No paths, no keys, no AI key.
-const SYNC_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside', 'same_people', 'no_pay'];
+const SYNC_KEYS = ['carrier_map', 'ma_reclass', 'downline_include', 'downline_exclude', 'downline_parents', 'goals', 'expenses', 'profile', 'dismissed_gaps', 'set_aside', 'same_people', 'no_pay', 'contract'];
 
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);

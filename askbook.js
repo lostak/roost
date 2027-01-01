@@ -213,6 +213,7 @@
     ['many', /\b(?:how many|number of|count of|count)\b/],
     ['tenure', /\bhow long\b|\bsince when\b/],
     ['much', /\b(?:how much|how big|what amount)\b/],
+    ['mycontract', /\b(?:what |as |like )?(?:less than |under |below |by |to |against |short of |right by )?(?:my |the |our )?(?:contract(?:ed)?|commission) (?:says?|pays?|levels?|schedules?|rates? says?)\b|\b(?:less than |under |below |by |to |against |short of )?(?:my |the |our )contracts?(?: says?| rates?)?\b/],
     ['nopay', /\b(?:pays?|paying|paid) (?:me )?(?:nothing|zero|no (?:commissions?|residuals?|money))\b|\b(?:do|does) not pay (?:me )?(?:any |a )?(?:commissions?|residuals?)\b|\b(?:ended|stopped|dropped|cut) (?:my |the |all |paying )?(?:commissions?)\b|\bnon ?commissionable\b/],
     ['without', /\b(?:do|does|did) not (?:currently )?have(?: any| a| an)?\b|\bwithout(?: any| a| an)?\b|\bwith no\b|\bhave no\b|\bhas no\b|\b(?:but|and) (?:no|not)(?: a| an| any)?\b|\b(?:is|are) missing\b/],
     ['newcli', /\bnew (?:clients?|customers?|people)\b/],
@@ -954,6 +955,17 @@
       if (h('when')) { const e = mk(K.year + 1, 1, 31), wd = new Date(ms(e)).getUTCDay(), by = addDays(e, wd === 6 ? 2 : wd === 0 ? 1 : 0); return done({ ...base, kind: 'forms', value: by, head: 'By ' + long(by), line: `Carriers have to send your 1099s for ${K.year} by then`, rows: left.slice(0, 8).map(amt), note: 'Type or photograph each one on Year-End.' }, { period: true, carrier: true }); }
       if (h('many')) return done({ ...base, kind: 'forms', value: l.length, head: count(l.length, 'carrier'), line: `Paid you in ${K.year}. By your statements their 1099s should say:`, rows: l.slice(0, 8).map(amt) }, { period: true, carrier: true });
       const v = round2(sum(l, x => x.statements)); return done({ ...base, kind: 'forms', value: v, head: money(v), line: `What ${f.carriers.length ? f.carrierName + '’s 1099' : 'your 1099s'} for ${K.year} should ${f.carriers.length ? 'say' : 'add up to'}, by your statements`, rows: f.carriers.length ? [] : l.slice(0, 8).map(amt) }, { period: true, carrier: true });
+    }
+    // the rates of the agent's own contracts, and what was paid under them (contract.js)
+    if (h('mycontract')) {
+      use('mycontract', 'who', 'which', 'what', 'carrier', 'policy', 'client', 'many', 'much', 'pay', 'residual', 'late', 'rate', 'product'); const K = D.contract; if (!K || Q.P.length) return null;
+      const l = K.rows.filter(x => fit({ carrier: x.c, family: x.line })), keys = new Set(l.map(x => x.key)), I = K.items.filter(x => keys.has(x.key)), base = { view: 'rates', note: 'Typed on Pay rates, under Your contracts.' }, say = x => `${x.c} ${x.line}${x.w ? ', ' + x.w : ''}`, amt = (x, v) => (x.k === 'p' ? `${round2(v)}%` : money(v));
+      const words = x => (x.k === 'm' ? 'the most CMS allows' : [x.n != null ? `${amt(x, x.n)} new` : '', x.r != null ? `${amt(x, x.r)}${x.k === 'd' ? ' a year' : ''} renewals${x.y ? ` to year ${x.y}${x.t != null ? `, then ${amt(x, x.t)}` : ''}` : ''}` : ''].filter(Boolean).join(', '));
+      if (!l.length) return done({ ...base, kind: 'contract', value: null, head: 'None typed yet', line: `Type the rates of your ${of ? of + ' ' : ''}contract on Pay rates, and every payment is held against them`, note: '' }, both);
+      const gap = round2(sum(I, x => x.gap)), seen = sum(l, x => x.checked), rates = l.slice(0, 8).map(x => ({ l: say(x), v: words(x) }));
+      if (!h('pay') && !h('late') && !h('who') && !/ (?:under|less|below|short|right|against) /.test(text)) return done({ ...base, kind: 'contract', value: l.length, head: l.length === 1 ? words(l[0]).replace(/^t/, 'T') : count(l.length, 'rate'), line: l.length === 1 ? `Your contract for ${say(l[0])}` : 'What your contracts say you are paid', rows: l.length === 1 ? [] : rates }, both);
+      if (!seen) return done({ ...base, kind: 'contract', value: null, head: 'Can’t tell', line: 'Your statements show no payment that can be held against it', rows: rates }, both);
+      return done({ ...base, kind: 'contract', value: gap, head: I.length ? `No, ${money(gap)} under` : 'Yes', line: I.length ? `${count(I.length, 'policy was', 'policies were')} paid less than your ${of ? of + ' ' : ''}contract says, in two years` : `${count(seen, 'payment')} in two years, none under your ${of ? of + ' ' : ''}contract`, rows: I.slice(0, 8).map(x => ({ l: `${x.client ? nameOf(x.client) : x.policy}, ${x.carrier}`, v: money(x.gap), ...(x.client ? { client: x.client } : {}) })) }, both);
     }
     // lines a carrier stopped paying on (nopay.js)
     if (h('nopay')) {

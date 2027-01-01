@@ -429,6 +429,11 @@ your machine.
   time while other statements go on), one tap says so. Its clients stay in your book and on your lists, marked *Pays nothing*;
   nobody is chased, counted as lost or expected to pay, and persistency holds. An application with `0` as its expected commission
   is never late. `nopay.js` (the same file in Roost and HiStak), settings key `no_pay`; `test/nopay.test.js`.
+- **Your contracts** — on Pay rates, type the rates of your own commission schedules once (a percent of the premium, dollars, or the
+  most CMS allows; new and renewals, another rate after some years, only some plans) and every payment of two years is held
+  against them. A carrier that paid you under your contract from the first day looks right in the usual rates; here it shows, by
+  policy and to the cent, and *Raise it* makes a dispute of it. Shared policies and a downline's are left out, and it says when a
+  statement shows too little to judge. `contract.js` (the same file in Roost and HiStak), settings key `contract`; `test/contract.test.js`.
 - **Your book against a carrier's own list** — on Carrier check, choose the list of clients a carrier's site gives you
   (Book of Business, Active Members; Excel or CSV) and see who it counts as yours and never paid you for, whose pay stopped
   while it still has them as active, who is ending or has ended, and whom it pays you for and doesn't list. Clients are
