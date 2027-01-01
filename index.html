@@ -1768,7 +1768,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-row.tc-done .tc-name,.tc-row.tc-done .tc-key b{color:var(--on-surface-var)}
 /* reaching a client: on a phone, Text (message written in) and Call; on a computer, the number */
 .tc-reach{display:inline-flex;align-items:center;gap:6px 8px;min-width:0}
-.tc-reach a.btn{display:none}
+.tc-reach a.btn{display:none} .tc-reach a.tc-mail{display:inline-flex}
 .tc-num{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--on-surface-var);white-space:nowrap;padding:0 4px}
 #tcPhone{width:100%}
 .tch-row{display:flex;align-items:center;gap:8px}
@@ -1779,6 +1779,18 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tc-note span{color:var(--on-surface-var)}
 .tc-cli-reach .tc-note{flex-basis:100%}
 .tc-know{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px}.tc-know i{font-style:normal}.tc-know .ref-lb{min-height:32px}
+.tc-know i{overflow-wrap:anywhere}
+/* address labels: Avery 5160, 30 to a letter sheet, three across; nothing else of the page prints with them */
+#tcLabelSheet{display:none}
+@page tclabels{size:8.5in 11in;margin:0}
+@media print{
+  .tc-labels-on body>:not(#tcLabelSheet){display:none!important}
+  .tc-labels-on #tcLabelSheet{display:block;page:tclabels}
+  .tc-sheet{box-sizing:border-box;width:8.5in;height:10.99in;padding:.5in .1875in 0;display:grid;grid-template-columns:repeat(3,2.625in);grid-auto-rows:1in;column-gap:.125in;align-content:start;break-after:page;overflow:hidden}
+  .tc-sheet:last-child{break-after:auto}
+  .tc-label{box-sizing:border-box;padding:0 .15in;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font:10.5pt/1.3 Inter,Arial,sans-serif;color:#000;overflow-wrap:anywhere}
+  .tc-label b{font-weight:600}
+}
 .cm-goes{margin:2px 0 0;font-size:15px;color:var(--on-surface-var)}
 .tc-alt{font-weight:600;color:var(--primary)}.tc-alt-n{display:none}
 @media (hover:hover) and (pointer:fine){.tc-alt{display:none}.tc-alt-n{display:inline}}
@@ -6091,7 +6103,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="mon-head">
           <h2 class="section">Keep in touch</h2>
           <div class="seg" id="tcShow" role="group" aria-label="Which list to show"><button type="button" data-k="soon" class="on" aria-pressed="true">Coming up</button><button type="button" data-k="win" aria-pressed="false" hidden>Med Supp windows</button><button type="button" data-k="quiet" aria-pressed="false">Not in touch</button><button type="button" data-k="all" aria-pressed="false">Everyone</button></div>
-          <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
+          <div class="mon-acts"><button class="btn tonal" id="tcPasteBtn" type="button" data-act="paste"><span aria-hidden="true">+</span> Birthdays &amp; phones</button><button class="btn ghost" id="tcLabelBtn" type="button" data-act="labels" title="Address labels for the cards of this list: Avery 5160, 30 to a sheet">Labels</button><button class="btn ghost" id="tcPrintBtn" type="button" data-act="print" title="Print the list, or save it as a PDF"><span aria-hidden="true">&#9113;</span> Print / PDF</button><button class="btn ghost" id="tcCsvBtn" type="button" data-act="csv" title="Download the list as a spreadsheet (CSV)"><span aria-hidden="true">&#8681;</span> CSV</button></div>
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Keep in touch</b><span id="tcPrintSub"></span></div>
         <p class="hint mon-lede">The small things that keep clients with you for years: a card on their birthday, a thank-you on the day they became your client, and a call to anyone you haven&rsquo;t been in touch with for a year. Birthdays and numbers are yours to add (from your contacts, or a list from your CRM or a carrier&rsquo;s book of business); the years with you come from your statements. Each message is ready to copy.</p>
@@ -6099,7 +6111,7 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
         <div class="card chart-card" id="tcPasteCard" hidden>
           <h3>Add birthdays and phone numbers</h3>
           <div class="tc-src"><button class="btn tonal" type="button" id="tcCtBtn" data-act="contacts" hidden>Fill in from my contacts</button><label class="btn ghost tc-file"><input type="file" id="tcCtFile" accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/comma-separated-values,text/plain,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"> Contacts file</label>
-            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.<span id="tcCtPick" hidden> Your browser shows your contacts to pick from; a contacts file checks everyone at once, birthdays too.</span></p></div>
+            <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.<span id="tcCtPick" hidden> Your browser shows your contacts to pick from; a contacts file checks everyone at once, birthdays and addresses too.</span></p></div>
           <p class="hint">Or paste a list, one client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
           <form id="tcPasteForm" novalidate>
             <label class="dp-field dp-wide"><span>Names, birthdays and phone numbers</span><textarea id="tcPasteIn" class="numbox tc-paste" rows="6" maxlength="200000" autocomplete="off" placeholder="Sample, Alice    03/14/1951    (303) 555-0123"></textarea></label>
@@ -6119,6 +6131,8 @@ body:has(.td-bg,.cm-bg,.ys-bg) .fu-toast{top:calc(12px + env(safe-area-inset-top
             <label class="dp-field"><span>Goes by (messages greet them with it)</span><input id="tcGoes" class="numbox" type="text" autocomplete="off" maxlength="24" placeholder="Bob"></label>
             <label class="dp-field"><span>Second number</span><input id="tcAlt" class="numbox" type="tel" inputmode="tel" autocomplete="off" maxlength="30" placeholder="(303) 555-0199"></label>
             <label class="dp-field"><span>Whose it is</span><input id="tcWhose" class="numbox" type="text" autocomplete="off" maxlength="30" placeholder="daughter Ann"></label>
+            <label class="dp-field"><span>Email</span><input id="tcMail" class="numbox" type="email" inputmode="email" autocomplete="off" maxlength="80" placeholder="bob@example.com"></label>
+            <label class="dp-field dp-wide"><span>Mailing address (for cards and labels)</span><input id="tcAddr" class="numbox" type="text" autocomplete="off" maxlength="160" placeholder="12 Main St, Denver, CO 80202"></label>
             <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-act="cancel">Cancel</button><p class="dp-msg" id="tcMsg" role="status"></p><button class="btn ghost" id="tcDelBtn" type="button" data-act="clear-bday" hidden>Remove birthday</button></div>
           </form>
         </div>
@@ -9956,7 +9970,7 @@ function renderPeriods(){
     document.getElementById('epEvents').innerHTML=Object.entries(EP_EV).map(([k,v])=>`<div class="ep-ev"><label class="t6-check"><input type="checkbox" data-ev="${k}"> ${v[0]}</label>${v[1]?`<label class="dp-field ep-when" hidden><span>${v[1]}</span><input type="date" class="numbox" data-when="${k}"></label>`:''}</div>`).join('');
     const v=document.getElementById('view-periods');
     v.addEventListener('input',e=>{ const t=e.target; if(t.id==='epIncome'||t.id==='epFiling'){ epCostDraw(); return; } if(t.dataset.ev){ const w=t.closest('.ep-ev').querySelector('.ep-when'); if(w) w.hidden=!t.checked; }
-      if(t.id==='epState') try{ localStorage.setItem('epState',t.value); }catch(x){} epRead(); epDraw(); });
+      if(t.id==='epState') delete t.dataset.own; if(t.id==='epState') try{ localStorage.setItem('epState',t.value); }catch(x){} epRead(); epDraw(); });
     v.addEventListener('click',e=>{ const h=e.target.closest('#epHave button'); if(h){ EP.have=h.dataset.k; epHave(); epDraw(); return; } if(e.target.closest('#epClear')) epFor(null); }); }
   epHave(); epDraw(); epCostDraw();
 }
@@ -9967,7 +9981,12 @@ function epFor(c){
   // in force: still paying, or written in the last year and neither charged back nor due a residual yet; the newest one counts
   const year=epAdd(epToday(),-365), now=c?(c.detail||[]).filter(p=>/^Med(icare Advantage| Supp)$/.test(p.family)&&(p.status==='Yes'||p.status!=='No'&&!(p.chargebacks<0)&&p.first_written>=year)).sort((x,y)=>String(y.first_written).localeCompare(String(x.first_written)))[0]:null;
   EP={have:!c||now&&now.family==='Medicare Advantage'?'ma':now?'ms':'orig',ev:{},who:c?titleize(c.client).split(',').reverse().map(s=>s.trim()).join(' '):''};
-  renderPeriods(); for(const id of ['epBorn','epPartB','epIncome']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } }); epRead(); epDraw(); epCostDraw();
+  renderPeriods(); for(const id of ['epBorn','epPartB','epIncome']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } });
+  // the state they live in, when their mailing address is kept; it isn't remembered for the next person
+  const st=document.getElementById('epState'), k=c&&typeof tcData==='function'?(tcData().clients||[]).find(x=>x.client===c.client):null;
+  if(k&&k.lives){ if(st.dataset.own==null) st.dataset.own=st.value; st.value=[...st.options].some(o=>o.value===k.lives)?k.lives:''; }
+  else if(st.dataset.own!=null){ st.value=st.dataset.own; delete st.dataset.own; }
+  epRead(); epDraw(); epCostDraw();
 }
 // From a client's page: the same page, for them.
 document.addEventListener('click',e=>{ if(!e.target.closest('#cliWhen')) return; const c=(DATA.clients&&DATA.clients.list||[]).find(x=>x.client===_cliOpen); gotoView('periods'); epFor(c||null); });
@@ -15327,7 +15346,7 @@ function tcFill(tpl,ctx){
   }).replace(/ +([,.!?])/g,'$1').replace(/\s{2,}/g,' ').trim();
 }
 // A client's record as saved, for Undo.
-function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; if(c.goes) o.g=c.goes; if(c.alt){ o.q=c.alt.phone; if(c.alt.who) o.w=c.alt.who; } const t=(c.history||[]).slice().reverse().map(e=>Object.assign({d:e.d,k:e.k,v:e.v},e.y?{y:e.y}:{},e.n?{n:e.n}:{})); if(t.length) o.t=t; return o; }
+function tcRaw(c){ const o={}; if(c.b) o.b=c.b; if(c.phone) o.p=c.phone; if(c.goes) o.g=c.goes; if(c.alt){ o.q=c.alt.phone; if(c.alt.who) o.w=c.alt.who; } if(c.email) o.e=c.email; if(c.addr) o.a=c.addr; const t=(c.history||[]).slice().reverse().map(e=>Object.assign({d:e.d,k:e.k,v:e.v},e.y?{y:e.y}:{},e.n?{n:e.n}:{})); if(t.length) o.t=t; return o; }
 
 // ---- phone numbers: a US number as its 10 digits, as touch.js keeps it (normPhone), and shown as (303) 555-1234 ----
 function tcPhoneDigits(s){
@@ -15336,22 +15355,34 @@ function tcPhoneDigits(s){
   let d=t.replace(/\D/g,''); if(d.length===11&&d[0]==='1') d=d.slice(1);
   return /^[2-9]\d{2}[2-9]\d{6}$/.test(d)?d:null;
 }
+// An email address and a US mailing address, as touch.js keeps them (normMail, normAddr): '' when it isn't one. An address
+// is the street, the city, the state and the ZIP code, on one line or several.
+function tcMailOk(v){ const s=String(v||'').trim().replace(/^mailto:/i,''); return s.length<=80&&/^[^\s@<>,;:"()\\]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(s)?s:''; }
+const TC_POSTAL=' AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA VI WA WV WI WY GU AS MP AA AE AP ';
+function tcAddrOk(v){
+  const s=String(v||'').replace(/[\r\n|]+/g,', ').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().replace(/(\s*,)+\s*/g,', ').replace(/[, ]*(USA|U\.S\.A\.|United States( of America)?)\.?$/i,'').replace(/^[, ]+|[, ]+$/g,'');
+  const m=/^(.+), ([^,]*\p{L}[^,]*?),? +([A-Za-z]{2})\.?,? +(\d{5})(?:-?(\d{4}))?$/u.exec(s); if(!m||!TC_POSTAL.includes(` ${m[3].toUpperCase()} `)) return '';
+  const t=`${m[1]}, ${m[2]}, ${m[3].toUpperCase()} ${m[4]}${m[5]?'-'+m[5]:''}`; return t.length<=140?t:'';
+}
 function tcPhoneFmt(d){ return /^\d{10}$/.test(String(d||''))?`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`:''; }
 // A row's way to reach the client: on a phone, Text (the message written in) and Call; on a computer, the number. With
 // no number on file, Add phone (the birthday form, at the number).
 function tcReach(x,cid,nm,what){
-  if(!x.tel) return `<span class="tc-reach"><button class="btn ghost" type="button" data-act="phone" data-id="${esc(cid)}" aria-label="Add phone number: ${nm}">Add phone</button></span>`;
+  const mail=x.mail?`<a class="btn ${x.tel?'ghost':'tonal'} tc-mail" href="${esc(x.mail)}" aria-label="Email ${nm} the ${esc(what)} message">Email</a>`:'';
+  if(!x.tel) return `<span class="tc-reach">${mail}<button class="btn ghost" type="button" data-act="phone" data-id="${esc(cid)}" aria-label="Add phone number: ${nm}">Add phone</button></span>`;
   return `<span class="tc-reach"><a class="btn tc-txt" href="${esc(x.sms)}" aria-label="Text ${nm} the ${esc(what)} message">Text</a>`
-    +`<a class="btn tonal tc-call" href="${esc(x.tel)}" aria-label="Call ${nm}, ${esc(x.phone_fmt)}">Call</a><span class="tc-num">${esc(x.phone_fmt)}</span></span>`;
+    +`<a class="btn tonal tc-call" href="${esc(x.tel)}" aria-label="Call ${nm}, ${esc(x.phone_fmt)}">Call</a>${mail}<span class="tc-num">${esc(x.phone_fmt)}</span></span>`;
 }
 
 // ---- Call / Text from any page: the number kept here, by the client's name (DATA.touch.reach: any client on the
 // statements, a lapsed one too). Follow-ups, Annual reviews, Retention and the client page use it.
 function tcReachOf(name){ const R=tcData().reach||{}; return Object.prototype.hasOwnProperty.call(R,name)?R[name]:null; }
-function tcReachAny(name){
-  const r=tcReachOf(name); if(!r) return '';
+// Email a client whose address is kept: their own mail app opens, nothing written in
+function tcMailBtn(name){ const M=tcData().mail||{}, e=Object.prototype.hasOwnProperty.call(M,name)?M[name]:''; return e?`<a class="btn ghost tc-mail" href="mailto:${esc(encodeURIComponent(e).replace(/%40/g,'@'))}" aria-label="Email ${titleize(name)}">Email</a>`:''; }
+function tcReachAny(name,mail){   // mail: the Email button beside them too (their own page); elsewhere only without a number
+  const r=tcReachOf(name); if(!r){ const m=tcMailBtn(name); return m?`<span class="tc-reach tc-any">${m}</span>`:''; }
   const nm=titleize(name);
-  return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}, ${esc(r.phone_fmt)}">Call</a><span class="tc-num">${esc(r.phone_fmt)}</span></span>`;
+  return `<span class="tc-reach tc-any"><a class="btn tc-txt" href="${esc(r.sms)}" aria-label="Text ${nm}">Text</a><a class="btn tonal tc-call" href="${esc(r.tel)}" aria-label="Call ${nm}, ${esc(r.phone_fmt)}">Call</a>${mail||''}<span class="tc-num">${esc(r.phone_fmt)}</span></span>`;
 }
 // ---- Who's calling: a phone number typed or pasted into Search finds the client it belongs to ----
 // "303 555 0142", "+1 (303) 555-0142", or its last digits (four or more); '' when it isn't one
@@ -15373,15 +15404,15 @@ function telItems(q,list){
 // The client page: their number with Call and Text; with none, a client in force can add one (Keep in touch's form)
 function tcClientReach(name){
   const c=(tcData().clients||[]).find(x=>x.client===name);
-  const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'';
-  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name)}${c?tcKnowHtml(c)+tcNoteHtml(c):''}${rule}</div>`;
-  if(rule) return `<div class="tc-cli-reach">${rule}</div>`;
-  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${tcKnowHtml(c)}${tcNoteHtml(c)}</div>`:'';
+  const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'', mail=left&&left.rule!=='write'?'':tcMailBtn(name);
+  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name,mail)}${c?tcKnowHtml(c)+tcNoteHtml(c):''}${rule}</div>`;
+  if(rule) return `<div class="tc-cli-reach">${mail}${rule}</div>`;
+  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${mail}${tcKnowHtml(c)}${tcNoteHtml(c)}</div>`:'';
 }
 // what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
 function tcKnowHtml(c){
-  const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:''].filter(Boolean);
-  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, second number'}</button></p>`;
+  const bits=[c.goes?`Goes by <b>${esc(c.goes)}</b>`:'',c.b?`Birthday ${tcMD(c.b)}`:'',c.alt?`${c.alt.who?esc(c.alt.who[0].toUpperCase()+c.alt.who.slice(1)):'Second number'} <a class="tc-alt" href="${esc(c.alt.tel)}">${esc(c.alt.phone_fmt)}</a><b class="tc-alt-n">${esc(c.alt.phone_fmt)}</b>`:'',esc(c.email||''),esc(c.addr||'')].filter(Boolean);
+  return `<p class="tc-note tc-know">${bits.map(x=>`<i>${x}</i>`).join('')}<button class="ref-lb tc-cli-add" type="button" data-id="${esc(c.id)}" data-at="goes">${bits.length?'Change':'Birthday, nickname, email, address'}</button></p>`;
 }
 // the newest note on a touch (what was said on a call), on the client's row and their page: "Dec 1, call: “Wants a dental quote”"
 function tcNoteHtml(c){
@@ -15466,7 +15497,7 @@ function tcParseList(text,D){
 }
 const TC_PV={add:'New',change:'Changes',same:'Already on file',none:'No client by that name',many:'More than one client',nodate:'No birthday or number read',dup:'Listed again below'};
 // What a pasted list saves: "2 birthdays and 1 phone number".
-function tcPvWhat(P){ return [P.bdays?chkPlural(P.bdays,'birthday','birthdays'):'',P.phones?chkPlural(P.phones,'phone number','phone numbers'):''].filter(Boolean).join(' and '); }
+function tcPvWhat(P){ const l=[P.bdays?chkPlural(P.bdays,'birthday','birthdays'):'',P.phones?chkPlural(P.phones,'phone number','phone numbers'):'',P.mails?chkPlural(P.mails,'email','emails'):'',P.addrs?chkPlural(P.addrs,'address','addresses'):''].filter(Boolean); return l.length>2?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l.join(' and '); }
 // A preview line's birthday and number columns ("Mar 14", "(303) 555-1234"), and what it was.
 function tcPvWas(r){
   const w=[]; if(r.b&&r.prev&&r.prev!==r.b) w.push(tcMD(r.prev)); if(r.p&&r.prevP&&r.prevP!==r.p) w.push(tcPhoneFmt(r.prevP));
@@ -15508,8 +15539,8 @@ async function tcSavePaste(){
   const P=_tcPaste; if(!P) return;
   const keep=P.rows.filter(r=>(r.st==='add'||r.st==='change')&&!r.off); if(!keep.length) return;
   // only what a line has is sent (a line with a number alone keeps the birthday on file); Undo puts each back
-  const one=(r,b,p)=>{ const x={id:r.cid}; if(r.b) x.b=b; if(r.p) x.p=p; return x; };
-  const list=keep.map(r=>one(r,r.b,r.p)), undo=keep.map(r=>one(r,r.prev||'',r.prevP||''));
+  const one=(r,b,p)=>{ const x={id:r.cid}; if(r.b) x.b=b; if(r.p) x.p=p; return x; }, more=(r,f)=>Object.fromEntries(['e','a'].filter(k=>r[k]).map(k=>[k,f(r[k])]));
+  const list=keep.map(r=>({...one(r,r.b,r.p),...more(r,v=>v)})), undo=keep.map(r=>({...one(r,r.prev||'',r.prevP||''),...more(r,()=>'')}));
   const j=await tcPost({action:'birthdays',list},`${tcPvWhat(P)} saved.`.replace(/^./,c=>c.toUpperCase()),()=>tcPost({action:'birthdays',list:undo},'Undone.'),m=>tcPasteSay(m,true));
   if(j) tcClosePaste();
 }
@@ -15521,10 +15552,11 @@ function ctBday(s){
   if(x) return tcMDok(+x[1],+x[2])?x[1]+'-'+x[2]:null;
   return tcParseDate(t).b;
 }
-// A person as the sources give them -> {name, tels:[10 digits, a mobile first], b:'MM-DD' or null}.
-function ctPerson(name,tels,b){
+// A person as the sources give them -> {name, tels:[10 digits, a mobile first], b:'MM-DD' or null, e?: email, a?: mailing address}.
+function ctPerson(name,tels,b,mails,addrs){
   const t=(tels||[]).map(x=>({d:tcPhoneDigits(x.t),m:!!x.m})).filter(x=>x.d).sort((a,c)=>c.m-a.m).map(x=>x.d);
-  return {name:tcTidyName(name||''),tels:[...new Set(t)],b:b?ctBday(b):null};
+  const e=(mails||[]).map(tcMailOk).find(Boolean), a=(addrs||[]).map(tcAddrOk).find(Boolean);
+  return {name:tcTidyName(name||''),tels:[...new Set(t)],b:b?ctBday(b):null,...(e?{e}:{}),...(a?{a}:{})};
 }
 function ctQp(s){ // quoted-printable, as older Android phones write it, in UTF-8
   const by=[]; const t=s.replace(/=\r?\n/g,'');
@@ -15537,15 +15569,17 @@ function ctVcf(text){
   for(const l of lines){
     const i=l.indexOf(':'); if(i<0) continue;
     const head=l.slice(0,i).toUpperCase().split(';'), k=head[0].replace(/^[^.]*\./,''); let v=l.slice(i+1);
-    if(k==='BEGIN'){ c={fn:'',n:'',tels:[],b:''}; continue; }
+    if(k==='BEGIN'){ c={fn:'',n:'',tels:[],b:'',e:[],a:[]}; continue; }
     if(!c) continue;
-    if(k==='END'){ out.push(ctPerson(c.fn||c.n,c.tels,c.b)); c=null; continue; }
+    if(k==='END'){ out.push(ctPerson(c.fn||c.n,c.tels,c.b,c.e,c.a)); c=null; continue; }
     if(head.some(h=>h.includes('QUOTED-PRINTABLE'))) v=ctQp(v);
     const un=x=>x.replace(/\\n/gi,' ').replace(/\\(.)/g,'$1').trim();
     if(k==='FN') c.fn=un(v);
     else if(k==='N'){ const p=v.split(/(?<!\\);/).map(un); c.n=[p[1],p[2],p[0]].filter(Boolean).join(' '); }
     else if(k==='TEL') c.tels.push({t:un(v).replace(/^tel:/i,''),m:/CELL|MOBILE|IPHONE/.test(head.slice(1).join(';'))});
     else if(k==='BDAY') c.b=un(v);
+    else if(k==='EMAIL') c.e.push(un(v));
+    else if(k==='ADR'){ const p=v.split(/(?<!\\);/).map(un); c.a.push([[p[2],p[1],p[0]].filter(Boolean).join(', '),p[3],`${p[4]||''} ${p[5]||''}`].join(', ')); }   // box; extra; street; city; state; ZIP
   }
   return out;
 }
@@ -15561,16 +15595,26 @@ function ctCells(text){
   if(v||r.length){ r.push(v); rows.push(r); }
   return rows;
 }
+// The mailing address in a spreadsheet's columns: one column with all of it, or the street, city, state and ZIP apart
+// (Google's "Address 1 - Street", Outlook's "Home Street", a CRM's "Address, City, State, Zip"). null when there is none.
+function ctAdrCols(H){
+  const at=re=>H.findIndex(h=>re.test(h)), pre='(?:address \\d+ - |home |mailing |primary |residential |client )?', c=n=>at(new RegExp(`^${pre}(?:${n})$`));
+  const st=c('street(?: address)?|address(?: line)?[ _]?1?|address1'), st2=c('(?:street|address)(?: line)?[ _]?2|address2|extended address|apt|unit|suite'), city=c('city|town'), state=c('state|region|state\\/province|province|st'), zip=c('zip|zip[ _]?code|postal[ _]?code|zip\\/postal code'), whole=at(/^address \d+ - formatted$|^(?:full |mailing |home )?address$/);
+  const apart=st>=0&&city>=0&&state>=0&&zip>=0; if(!apart&&whole<0) return null;
+  const z=v=>{ const d=String(v||'').trim(); return /^\d{3,4}$/.test(d)?d.padStart(5,'0'):d; };   // a spreadsheet drops the 0 of 02134
+  return r=>[apart&&r[st]?`${[r[st],st2>=0?r[st2]:''].map(x=>String(x||'').trim()).filter(Boolean).join(', ')}, ${r[city]||''}, ${r[state]||''} ${z(r[zip])}`:'',whole>=0?r[whole]||'':''];
+}
 // A spreadsheet of contacts, by its column names; null when it isn't one (then it's read as a pasted list).
 function ctCsv(text){
   const rows=ctCells(String(text)), H=(rows[0]||[]).map(h=>h.trim().toLowerCase()), at=re=>H.findIndex(h=>re.test(h));
   const full=at(/^(full |display |client |file as)?name$|^(client|contact|file as|member)$/), gi=at(/^(first|given)[ _]?name$/), mi=at(/^(middle|additional)[ _]?name$/), fa=at(/^(last|family)[ _]?name$|^surname$/);
-  const tel=H.map((h,i)=>/phone|mobile|cell|^tel/.test(h)&&!/type|label|ext|fax|pager|telex|tty/.test(h)?i:-1).filter(i=>i>=0), bd=at(/birth|^dob$|^bday$/);
-  if(rows.length<2||(full<0&&(gi<0||fa<0))||(!tel.length&&bd<0)) return null;
+  const tel=H.map((h,i)=>/phone|mobile|cell|^tel/.test(h)&&!/type|label|ext|fax|pager|telex|tty/.test(h)?i:-1).filter(i=>i>=0), bd=at(/birth|^dob$|^bday$/), ml=H.map((h,i)=>/e-?mail/.test(h)&&!/type|label|opt|consent/.test(h)?i:-1).filter(i=>i>=0);
+  const adr=ctAdrCols(H);
+  if(rows.length<2||(full<0&&(gi<0||fa<0))||(!tel.length&&bd<0&&!ml.length&&!adr)) return null;
   const kind=i=>{ const x=/^(phone \d+)/.exec(H[i]), k=x?H.findIndex(h=>h.startsWith(x[1])&&/type|label/.test(h)):-1; return r=>/mobile|cell/.test(H[i])||(k>=0&&/mobile|cell/i.test(r[k]||'')); };
   const mob=tel.map(kind);
   return rows.slice(1).map(r=>ctPerson([gi,mi,fa].map(i=>i<0?'':r[i]||'').join(' ').trim()||(full<0?'':r[full]),
-    tel.flatMap((i,k)=>String(r[i]||'').split(':::').map(t=>({t:t.trim(),m:mob[k](r)}))),bd<0?'':r[bd])).filter(p=>p.name);
+    tel.flatMap((i,k)=>String(r[i]||'').split(':::').map(t=>({t:t.trim(),m:mob[k](r)}))),bd<0?'':r[bd],ml.flatMap(i=>String(r[i]||'').split(':::')),adr?adr(r):[])).filter(p=>p.name);
 }
 function ctRead(text){ return /BEGIN:VCARD/i.test(text)?ctVcf(text):ctCsv(text); }
 // The clients found among them, one row each: what would be added (add), what is there already (same), another number
@@ -15578,7 +15622,7 @@ function ctRead(text){ return /BEGIN:VCARD/i.test(text)?ctVcf(text):ctCsv(text);
 function ctRows(people,D){
   const ix=tcIndex(D.clients), by=new Map(); let none=0, many=0;
   for(const p of people){
-    if(!p.tels.length&&!p.b) continue;
+    if(!p.tels.length&&!p.b&&!p.e&&!p.a) continue;
     const f=tcFind(ix,p.name); if(!f.length){ none++; continue; }
     if(f.length>1){ many++; continue; }
     if(!by.has(f[0].id)) by.set(f[0].id,{c:f[0],ps:[]}); by.get(f[0].id).ps.push(p);
@@ -15586,10 +15630,11 @@ function ctRows(people,D){
   const rows=[];
   for(const {c,ps} of by.values()){
     const W=ps.filter(p=>p.tels.length), tels=W.length?W[0].tels.filter(t=>W.every(p=>p.tels.includes(t))):[], bs=[...new Set(ps.map(p=>p.b).filter(Boolean))];
-    const r={line:ps[0].name,name:ps[0].name,client:c.client,cid:c.id,prev:c.b||null,prevP:c.phone||null,b:null,p:null,st:'same'};
+    const r={line:ps[0].name,name:ps[0].name,client:c.client,cid:c.id,prev:c.b||null,prevP:c.phone||null,b:null,p:null,e:'',a:'',st:'same'};
+    for(const [k,on] of [['e',c.email],['a',c.addr]]){ const v=[...new Set(ps.map(x=>x[k]).filter(Boolean))]; if(!on&&v.length===1) r[k]=v[0]; }   // two that differ: left out
     if(!c.b&&bs.length===1) r.b=bs[0];
     if(!c.phone&&tels.length) r.p=tels[0];
-    if(r.b||r.p) r.st='add';
+    if(r.b||r.p||r.e||r.a) r.st='add';
     else if(!c.phone&&W.length||!c.b&&bs.length>1) r.st='many';
     else if(c.phone&&W.length&&!W.some(p=>p.tels.includes(c.phone))){ r.st='kept'; }
     rows.push(r);
@@ -15598,7 +15643,7 @@ function ctRows(people,D){
   const n=st=>rows.filter(r=>r.st===st).length;
   return ctCount({ct:true,rows,none,add:n('add'),change:0,same:n('same'),kept:n('kept'),many:n('many')+many});
 }
-function ctCount(P){ const on=P.rows.filter(r=>r.st==='add'&&!r.off); P.bdays=on.filter(r=>r.b).length; P.phones=on.filter(r=>r.p).length; return P; }
+function ctCount(P){ const on=P.rows.filter(r=>r.st==='add'&&!r.off); P.bdays=on.filter(r=>r.b).length; P.phones=on.filter(r=>r.p).length; P.mails=on.filter(r=>r.e).length; P.addrs=on.filter(r=>r.a).length; return P; }
 function ctHtml(P){
   const bits=[P.add?`<b>${P.add}</b> ${P.add===1?'client':'clients'} to fill in. Untick anyone who only has the same name.`:'Nothing new for your clients in there.'], more=[];
   if(P.same) more.push(`${P.same} already on file`);
@@ -15607,7 +15652,7 @@ function ctHtml(P){
   if(P.none) more.push(`${P.none} ${P.none===1?'contact':'contacts'} not a client`);
   const o={add:0,kept:1,many:2,same:3};
   return {sum:bits.join('')+(more.length?` ${more.join(', ')}.`.replace(/^ ./,x=>x.toUpperCase()):''),
-    list:P.rows.slice().sort((a,b)=>o[a.st]-o[b.st]).slice(0,600).map(r=>`<li><span title="${esc(r.name)}">${esc(r.name)}</span><span class="tc-pv-cli">${titleize(r.client)}</span><b>${[r.b?tcMD(r.b):'',r.p?esc(tcPhoneFmt(r.p)):''].filter(Boolean).join(' &middot; ')||'&ndash;'}</b><span class="tc-pv-st">`
+    list:P.rows.slice().sort((a,b)=>o[a.st]-o[b.st]).slice(0,600).map(r=>`<li><span title="${esc(r.name)}">${esc(r.name)}</span><span class="tc-pv-cli">${titleize(r.client)}</span><b>${[r.b?tcMD(r.b):'',r.p?esc(tcPhoneFmt(r.p)):'',r.e?'email':'',r.a?'address':''].filter(Boolean).join(' &middot; ')||'&ndash;'}</b><span class="tc-pv-st">`
       +(r.st==='add'?`<label class="ct-on"><input type="checkbox" data-ct="${esc(r.cid)}"${r.off?'':' checked'} aria-label="Save for ${titleize(r.client)}"> Save</label>`:esc({same:'Already on file',kept:'Another number on file',many:'More than one person'}[r.st]))+`</span></li>`).join('')};
 }
 function ctShow(people){
@@ -15619,8 +15664,8 @@ function ctSaveBtn(){ const P=ctCount(_tcPaste), sv=$('#tcPvSave'), w=tcPvWhat(P
 // Straight from the contacts: Roost for Android reads them itself (__contacts), Chrome on a phone has you pick them one by one.
 function ctCan(){ return typeof window.__contacts==='function'||!!(navigator.contacts&&navigator.contacts.select&&window.isSecureContext); }
 async function ctPick(){
-  if(typeof window.__contacts==='function') return (await window.__contacts()).map(x=>ctPerson(x.name,x.tels,x.b));
-  return (await navigator.contacts.select(['name','tel'],{multiple:true})).map(x=>ctPerson((x.name||[])[0],(x.tel||[]).map(t=>({t})),''));
+  if(typeof window.__contacts==='function') return (await window.__contacts()).map(x=>ctPerson(x.name,x.tels,x.b,x.e,x.a));
+  return (await navigator.contacts.select(['name','tel','email'],{multiple:true})).map(x=>ctPerson((x.name||[])[0],(x.tel||[]).map(t=>({t})),'',x.email||[]));
 }
 async function ctFromContacts(){
   tcPasteSay('Reading your contacts…');
@@ -15656,7 +15701,7 @@ function tcOpenForm(id,atPhone,back,at){
   mo.value=c.b?c.b.slice(0,2):atPhone?'':String(new Date().getMonth()+1).padStart(2,'0');
   $('#tcDay').value=''; tcFillDays(); if(c.b) $('#tcDay').value=c.b.slice(3);
   const ph=$('#tcPhone'); ph.value=c.phone_fmt||'';
-  $('#tcGoes').value=c.goes||''; $('#tcAlt').value=c.alt?c.alt.phone_fmt:''; $('#tcWhose').value=c.alt?c.alt.who:'';
+  $('#tcGoes').value=c.goes||''; $('#tcAlt').value=c.alt?c.alt.phone_fmt:''; $('#tcWhose').value=c.alt?c.alt.who:''; $('#tcMail').value=c.email||''; $('#tcAddr').value=c.addr||'';
   $('#tcFormTitle').textContent=`What to know: ${c.name}`;
   $('#tcDelBtn').hidden=!c.b; tcSay('');
   const card=$('#tcFormCard'); card.hidden=false;
@@ -15671,11 +15716,15 @@ async function tcSaveBday(){
   const g=$('#tcGoes').value.replace(/\s+/g,' ').trim(), altIn=$('#tcAlt').value.trim(), q=altIn?tcPhoneDigits(altIn):'', w=q?$('#tcWhose').value.replace(/\s+/g,' ').trim():'', A=c.alt||{};
   if(g&&!/^\p{L}[\p{L}\p{M}'’. -]*$/u.test(g)){ tcSay('The name they go by is letters only.',true); $('#tcGoes').focus(); return; }
   if(q===null||(q&&q===p)){ tcSay(q===null?'A phone number is 10 digits, with the area code.':'The second number is the same as the first.',true); $('#tcAlt').focus(); return; }
+  const mailIn=$('#tcMail').value.trim(), e=mailIn?tcMailOk(mailIn):'', addrIn=$('#tcAddr').value.trim(), a=addrIn?tcAddrOk(addrIn):'';
+  if(mailIn&&!e){ tcSay('That isn\u2019t an email address.',true); $('#tcMail').focus(); return; }
+  if(addrIn&&!a){ tcSay('An address is the street, the city, the state and the ZIP code: 12 Main St, Denver, CO 80202.',true); $('#tcAddr').focus(); return; }
   // what changed, said back: "Alice Sample’s birthday: Mar 14 and phone: (303) 555-1234."
   const said=[]; if(b!==(c.b||'')) said.push(b?`birthday: ${tcMD(b)}`:'birthday removed'); if(p!==(c.phone||'')) said.push(p?`phone: ${tcPhoneFmt(p)}`:'phone number removed');
   if(g!==(c.goes||'')) said.push(g?`goes by ${g}`:'nickname removed'); if(q!==(A.phone||'')||w!==(A.who||'')) said.push(q?`second number: ${tcPhoneFmt(q)}${w?`, ${w}`:''}`:'second number removed');
+  if(e!==(c.email||'')) said.push(e?`email: ${e}`:'email removed'); if(a!==(c.addr||'')) said.push(a?'mailing address':'mailing address removed');
   if(!said.length) return tcCloseForm();
-  const j=await tcPost({action:'details',id:c.id,b,p,g,q,w},`${c.name}: ${said.join(', ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
+  const j=await tcPost({action:'details',id:c.id,b,p,g,q,w,e,a},`${c.name}: ${said.join(', ')}.`,()=>tcPost({action:'restore',id:c.id,rec:tcRaw(c)},'Undone.'),m=>tcSay(m,true));
   if(j) tcCloseForm();
 }
 async function tcClearBday(){
@@ -15896,9 +15945,26 @@ function touchCsvRows(D){
       o.done?o.done.d:'',o.done&&o.status==='done'?o.done.label:'',(o.lines||[]).join(', '),o.msg])};
   if(_tcShow==='win') return {head:['Client','Phone','State','Opens','Closes','Insurer','Plan','Note','Residual a year','Message'],
     rows:rows.map(w=>[w.client,w.phone_fmt||'',w.state,w.opens,w.closes,w.own?'Their own':'Any',w.letter?'Same letter':'Same or fewer benefits',w.note,w.residual_year,w.msg])};
-  return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message','Goes by','Second number','Whose it is'],
+  return {head:['Client','Phone','Birthday','Client since','Years with you','Last in touch','How','Days since','Not in touch','Residual a year','Lines','Check-in message','Goes by','Second number','Whose it is','Email','Mailing address'],
     rows:rows.map(c=>[c.client,c.phone_fmt||'',c.b?tcMD(c.b):'',c.since||'',c.years!=null?c.years:'',c.last_touch||'',TC_HOW[c.last_how]||'',c.quiet_days!=null?c.quiet_days:'',c.quiet?'Yes':'',
-      c.residual_year,(c.lines||[]).join(', '),c.msg_checkin,c.goes||'',c.alt?c.alt.phone_fmt:'',c.alt?c.alt.who:''])};
+      c.residual_year,(c.lines||[]).join(', '),c.msg_checkin,c.goes||'',c.alt?c.alt.phone_fmt:'',c.alt?c.alt.who:'',c.email||'',c.addr||''])};
+}
+// Labels for the cards of the list on screen: Avery 5160 (and 8160, 18660), 30 to a sheet of letter paper. One a client;
+// those without an address are left out, and said.
+function tcLabelRows(D){
+  const ids=[...new Set(tcRows(D).filter(x=>!x.status||x.status==='open').map(x=>x.cid||x.id))], all=ids.map(id=>tcClient(D,id)).filter(Boolean), on=all.filter(c=>c.addr);
+  return {all:all.length,rows:on.map(c=>{ const i=c.addr.lastIndexOf(',',c.addr.lastIndexOf(',')-1); return {name:c.name,street:c.addr.slice(0,i),town:c.addr.slice(i+1).trim()}; })};
+}
+function tcLabels(){
+  const L=tcLabelRows(tcData()), miss=L.all-L.rows.length;
+  if(!L.rows.length){ fuToast('Nobody in this list has a mailing address yet. Add them one at a time, or from a contacts file under Birthdays & phones.',null); return; }
+  let box=$('#tcLabelSheet'); if(!box){ box=document.createElement('div'); box.id='tcLabelSheet'; document.body.appendChild(box); }
+  const sheets=[]; for(let i=0;i<L.rows.length;i+=30) sheets.push(L.rows.slice(i,i+30));
+  box.innerHTML=sheets.map(s=>`<div class="tc-sheet">${s.map(r=>`<div class="tc-label"><b>${esc(r.name)}</b><span>${esc(r.street)}</span><span>${esc(r.town)}</span></div>`).join('')}</div>`).join('');
+  const done=()=>{ document.documentElement.classList.remove('tc-labels-on'); window.removeEventListener('afterprint',done); };
+  document.documentElement.classList.add('tc-labels-on'); window.addEventListener('afterprint',done);
+  printPage();
+  fuToast(`${chkPlural(L.rows.length,'label','labels')}, 30 to a sheet (Avery 5160). Print at 100%, no scaling.${miss?` ${miss} without an address left out.`:''}`,null);
 }
 function exportTouchCsv(){
   const D=tcData(), x=touchCsvRows(D); if(!x.rows.length) return;
@@ -15910,7 +15976,7 @@ function tcClick(e){
   const sb=e.target.closest('#tcShow button[data-k]'); if(sb){ tcPick(sb.dataset.k); return; }
   // Text or Call on a row: the phone opens it, and the touch is logged here (a birthday or anniversary marked texted or
   // called; a client, a check-in), with Undo in the toast for one you didn't send
-  const ln=e.target.closest('.tc-row a.tc-txt, .tc-row a.tc-call'); if(ln){ tcAutoLog(ln.closest('.tc-row').dataset.id,ln.classList.contains('tc-txt')?'text':'call'); return; }
+  const ln=e.target.closest('.tc-row a.tc-txt, .tc-row a.tc-call, .tc-row a.tc-mail'); if(ln){ tcAutoLog(ln.closest('.tc-row').dataset.id,ln.classList.contains('tc-txt')?'text':ln.classList.contains('tc-mail')?'email':'call'); return; }
   const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
   const act=b.dataset.act, D=tcData();
   if(act==='paste') return tcOpenPaste();
@@ -15919,6 +15985,7 @@ function tcClick(e){
   if(act==='save-paste') return tcSavePaste();
   if(act==='print') return printPage();
   if(act==='csv') return exportTouchCsv();
+  if(act==='labels') return tcLabels();
   if(act==='more'){ _tcAll=true; renderTouch(); return; }
   if(act==='clearq'){ _tcQ=''; renderTouch(); return; }
   if(act==='cancel') return tcCloseForm();

@@ -523,7 +523,10 @@ your machine.
   that reached them or a new policy each count. *Med Supp windows*
   lists clients whose state lets them change a Med Supp around their birthday with no health questions (16 states, read off
   the area code of their number): open now or within 60 days, with a message ready. A client can also have the **name they go by** (every message greets Robert as Bob, and Search finds him by it) and a
-  **second number** with whose it is (*daughter Ann*), on their page, on the call card and in Search's "who's calling".
+  **second number** with whose it is (*daughter Ann*), on their page, on the call card and in Search's "who's calling". An **email** opens in your own mail app
+  with the same message and a subject written in, and **Labels** prints the addresses of the list on screen on Avery 5160 (30 to a
+  sheet). A contacts file (Google, iPhone, Outlook, a CRM's CSV) fills in emails and addresses along with birthdays and numbers; an
+  address also says which state somebody lives in, for the Med Supp windows and *Can they change plans?*
   The three messages (birthday, anniversary, check-in) are yours to word,
   with `{first}`, `{name}`, `{years}` and `{since}` filled in and an example as you type. The year ahead month by month,
   Find, Undo on every change, CSV and Print / PDF (the list as a call sheet). **On Home**, a *Keep in touch* card lists

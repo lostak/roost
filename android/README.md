@@ -22,7 +22,7 @@ turns out to be no statement has a button that does.
 ## Phone numbers from the contacts
 
 Keep in touch, "Birthdays & phones", "Fill in from my contacts": Android asks once (READ_CONTACTS, for nothing else), the
-app hands names, numbers and birthdays to the page (`PhoneContacts.kt`), and the page matches them to the clients. Only
+app hands names, numbers, birthdays, emails and addresses to the page (`PhoneContacts.kt`), and the page matches them to the clients. Only
 what's saved for a client is kept; everyone else is counted and forgotten. `test/contacts.test.js`, `PhoneContactsTest.kt`.
 
 ## Your day on the home screen

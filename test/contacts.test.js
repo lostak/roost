@@ -74,7 +74,7 @@ eq(ctRows([ctPerson('Dana Diaz', [{ t: '303-555-0114' }, { t: '303-555-0115' }],
       await p.evaluate(w => { delete window.__contacts; window.asked = null; Object.defineProperty(navigator, 'contacts', { configurable: true, value: { select: async (f, o) => { window.asked = [f, o]; return [{ name: [w[1].name], tel: ['(303) 555-0151'] }]; } } }); }, who);
       await p.click('#tcPasteBtn');
       eq(await p.evaluate(() => { const a = document.getElementById('tcPasteIn').getBoundingClientRect(), b = document.querySelector('#tcPasteForm .dp-form-acts').getBoundingClientRect(); return [document.getElementById('tcCtBtn').hidden, document.getElementById('tcCtPick').hidden, b.top - a.bottom >= 8]; }), [false, false, true], 'the browser\'s own list is offered, with what it can\'t do');
-      await p.click('#tcCtBtn'); await p.waitForSelector('#tcPvList input'); eq(await p.evaluate(() => window.asked), [['name', 'tel'], { multiple: true }], 'it asks for names and numbers only');
+      await p.click('#tcCtBtn'); await p.waitForSelector('#tcPvList input'); eq(await p.evaluate(() => window.asked), [['name', 'tel', 'email'], { multiple: true }], 'it asks for names, numbers and emails only');
       await p.click('#tcPvSave'); await p.waitForSelector('#tcPasteCard[hidden]', { state: 'attached' }); eq((await told())[1], [1, '3035550151', ''], 'the one picked is saved');
       // Who's calling: that number typed or pasted into Search, whole or its last digits, in any shape
       const find = async q => { await p.evaluate(() => openCmdk()); await p.fill('#cmdkInput', q); return p.evaluate(() => [...document.querySelectorAll('#cmdkList .cmdk-item')].map(e => e.innerText.replace(/\s+/g, ' '))); };
