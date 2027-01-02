@@ -96,8 +96,8 @@ function policiesFrom(records, family) {
 
 // When a policy ended, as of the newest statement: charged back, or residual that stopped (for a carrier that pays by the
 // quarter or the year, once its next payment is well past due: rhythm.js). null = still on.
-function endOf(p, asOf, R) {
-  if (p.chargebacks < 0) return p.lastChargeback;
+function endOf(p, asOf, R, parts) {
+  if (p.chargebacks < 0 && !(parts && parts.has(p.policy))) return p.lastChargeback;
   if (p.lastResidual && days(p.lastResidual, asOf) > Math.max(STOP_DAYS, R ? R.wait(p.policy, p.carrier, p.product) : 0)) return p.lastResidual;
   return null;
 }
@@ -121,7 +121,7 @@ function buildSwitches(records, latestDate, opts = {}) {
   for (const p of pols) { const k = p.who + '|' + p.group; if (!byWho.has(k)) byWho.set(k, []); byWho.get(k).push(p); }
 
   const used = new Set(), items = [];
-  const olds = pols.map(p => ({ p, end: endOf(p, asOf, opts.rhythm), slow: opts.rhythm ? opts.rhythm.every(p.policy, p.carrier, p.product) : 0 })).filter(x => x.end).sort((a, b) => (a.end < b.end ? -1 : a.end > b.end ? 1 : 0));
+  const olds = pols.map(p => ({ p, end: endOf(p, asOf, opts.rhythm, opts.parts), slow: opts.rhythm ? opts.rhythm.every(p.policy, p.carrier, p.product) : 0 })).filter(x => x.end).sort((a, b) => (a.end < b.end ? -1 : a.end > b.end ? 1 : 0));
   for (const { p, end, slow } of olds) {
     let best = null, bestGap = Infinity;
     for (const q of byWho.get(p.who + '|' + p.group) || []) {

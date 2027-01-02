@@ -16,6 +16,7 @@ const { buildXlsx } = require('./xlsxlite.js');
 const { rhythm } = require('./rhythm.js');
 const { firstYear } = require('./firstyear.js');
 const { unpaid } = require('./nopay.js');
+const { partsBack } = require('./cbwatch.js');
 
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
 // House/accounting "clients" that aren't real people (interest on chargebacks, bonuses,
@@ -54,6 +55,7 @@ function buildClientSummaries(records, o) {
   const E = (o && o.ended) || (() => null), family = require('./aggregate.js').productFamily;   // lines a carrier stopped paying on (nopay.js)
   const F = (o && o.firstYear) || firstYear(records, require('./aggregate.js').productFamily);   // asked for here: aggregate.js needs this file first
 
+  const parts = (o && o.parts) || partsBack(records, family);   // chargebacks that didn't end the policy (cbwatch.js)
   const clients = {};
   const cbByPolicy = new Set(); // policy numbers with a chargeback, tracked globally by
                                 // number so a differently-spelled client name still matches
@@ -100,7 +102,8 @@ function buildClientSummaries(records, o) {
       const wait = R.wait(p.policy, p.carrier, p.product), end = E(p.carrier, family(p.product));
       const active = !!(p.lastResidual && daysBetween(latest, p.lastResidual) <= wait) && !(end && latest >= end && p.lastResidual < end);   // from that month on it is known that nothing comes
       p.residual_active = active;
-      p.hasChargeback = cbByPolicy.has(p.policy);   // match by policy number, any client spelling
+      p.part = parts.get(p.policy) || null;
+      p.hasChargeback = !p.part && cbByPolicy.has(p.policy);   // match by policy number, any client spelling
       const due = p.hasAdvance && p.firstAdvance ? F.due(p.carrier, p.product, p.firstAdvance) : null;
       if (!p.hasChargeback && !active && unpaid(end, p.lastResidual, due, wait)) { p.residual_status = 'No Residual'; p.unpaid = true; }   // the client has the plan, the carrier pays nothing on it any more
       else if (!p.hasAdvance) p.residual_status = active && !p.hasChargeback ? 'Yes' : 'No';

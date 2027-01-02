@@ -85,7 +85,7 @@ function buildFollowups({ pols = [], clientList = [], latestDate, state, today, 
     if (until) {
       const left = gap(asOfNow, until);
       if (left != null && left >= 0 && p.firstAdvance <= asOfNow && !checkedIn(checkins, p.client, today))   // reached lately on New clients: not twice
-        items.push({ ...base('ma_window', p), amount: round2(p.advances), date: p.firstAdvance,
+        items.push({ ...base('ma_window', p), amount: round2(p.advances + (p.part ? p.chargebacks : 0)), date: p.firstAdvance,
           due: until, days_left: left });
     }
     if (p.loss_type === 'chargeback') {

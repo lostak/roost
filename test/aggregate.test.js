@@ -32,11 +32,11 @@ const mk = (date, items, opts = {}) => {
 const recs = [
   mk('2026-01-07', [item('advances', 'P1', 'TEST, ALICE', 'ATHENE PERF ELITE 10', 'Athene', 500, 1000)]),
   mk('2026-01-14', [item('commission', 'P1', 'TEST, ALICE', 'ATHENE PERF ELITE 10', 'Athene', 20)]),
-  mk('2026-01-21', [item('advances', 'Q9', 'OTHER, BOB', 'HUMANA MEDADVANTAGE', 'Humana', 300)]),
+  mk('2026-01-21', [item('advances', 'Q9', 'OTHER, BOB', 'HUMANA MED SUPP PLAN G', 'Humana', 300)]),
   mk('2026-01-28', [item('commission', 'P1', 'TEST, ALICE', 'ATHENE PERF ELITE 10', 'Athene', 20)], { pending: true }),
   mk('2026-02-04', [item('chargebacks', 'P1', 'TEST, ALICE', 'ATHENE PERF ELITE 10', 'Athene', -100),
                     item('advances', 'P2', 'TEST, ALICE', 'ATHENE PERF ELITE 15', 'Athene', 600, 1200)]),
-  mk('2026-02-11', [item('chargebacks', 'Q9', 'OTHER, BOB', 'HUMANA MEDADVANTAGE', 'Humana', -80),
+  mk('2026-02-11', [item('chargebacks', 'Q9', 'OTHER, BOB', 'HUMANA MED SUPP PLAN G', 'Humana', -80),
                     item('chargebacks', '', '', 'Office Expense Fee 25/350', 'Fees', -25)]),
 ];
 const s = buildSummary(recs, {});

@@ -38,6 +38,9 @@ const MON = 30.4375 * DAY;
 const ENOUGH = 60;             // policy-months seen before what's still to come is estimated at all
 const PULL = 15;               // a line's month is read as if this many more policies had gone the whole book's way
 const LATE_DAYS = 60;          // a chargeback can arrive this long after the window
+const PART_MOST = 0.7;         // more than this share taken back early is the sale itself, not a part of it
+const PART_LATE = 30;          // the statement it is on can come this long after the three months
+const AGAIN_DAYS = 25;         // one payment this long after a chargeback is not a leftover of the month before
 const KINDS = ['likely', 'check', 'early', 'waiting', 'paying'];
 const CMS = new Set(['Medicare Advantage', 'Part D (PDP)']);
 const RULES = {
@@ -72,6 +75,41 @@ function windowOf(family, written) {
 }
 /** The day the "all of it" stretch of a Medicare Advantage or Part D plan ends (three months from its start); null for the other lines. */
 function rapidEnd(family, written) { return CMS.has(family) && DATE_RE.test(written || '') ? iso(windowOf(family, written).full) : null; }
+/**
+ * Chargebacks that did not end the policy: policy number -> { amount, on, kind }.
+ *   before  Medicare Advantage or Part D: only a part went back, and early. A member who leaves in the first three months
+ *           takes all of it along, so a part means the carrier trued the sale down to what it pays on somebody who had
+ *           a plan like it before. The client is still there.
+ *   paid    the carrier has paid on the policy again since (twice, or once a good while after).
+ * Later on a part is what a member who left takes back, so without a payment since it stays a chargeback. Somebody with a
+ * newer plan in its place has moved on: that one counts.
+ * family: product -> line of business.
+ */
+function partsBack(records, family) {
+  const P = new Map(), newest = new Map(), who = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  for (const r of records || []) {
+    if (!r || r.pending || !DATE_RE.test(r.date || '')) continue;
+    for (const i of r.items || []) {
+      const v = Number(i && i.payable) || 0, s = i && i.section; if (!i || !i.policy || i.product === 'MISC' || !v) continue;
+      const back = s === 'chargebacks' && v < 0; if (!back && !((s === 'advances' || s === 'commission') && v > 0)) continue;
+      const p = P.get(i.policy) || P.set(i.policy, { back: [], paid: [], adv: 0, first: null }).get(i.policy);
+      p.client = i.client || p.client; p.product = i.product || p.product; (back ? p.back : p.paid).push({ d: r.date, v });
+      if (s === 'advances') { p.adv += v; if (!p.first || r.date < p.first) p.first = r.date; }
+    }
+  }
+  // who has a newer plan that takes the place of this one: Medicare Advantage makes way for another or a Med Supp, Part D for another or Medicare Advantage
+  for (const p of P.values()) if (p.paid.length && p.client) { const k = who(p.client) + '|' + family(p.product), d = p.paid.reduce((a, x) => (!a || x.d < a ? x.d : a), ''); if (!newest.has(k) || newest.get(k) < d) newest.set(k, d); }
+  const moved = (p, fam) => ['Medicare Advantage', fam === 'Medicare Advantage' ? 'Med Supp' : fam].some(f => newest.get(who(p.client) + '|' + f) > p.first);
+  const out = new Map();
+  for (const [policy, p] of P) {
+    if (!p.back.length) continue;
+    const on = p.back.reduce((a, x) => (x.d > a ? x.d : a), ''), amount = round2(-p.back.reduce((a, x) => a + x.v, 0)), since = new Set(p.paid.filter(x => x.d > on).map(x => x.d));
+    const again = since.size > 1 || [...since].some(d => ms(d) - ms(on) >= AGAIN_DAYS * DAY), fam = family(p.product);
+    const before = p.adv > 0 && CMS.has(fam) && amount <= p.adv * PART_MOST && ms(on) <= windowOf(fam, p.first).full + PART_LATE * DAY && (again || !moved(p, fam));
+    if (before || again) out.set(policy, { amount, on, kind: before ? 'before' : 'paid' });
+  }
+  return out;
+}
 /** The share of the advance a carrier could still take back at time t (0..1). */
 function unearnedAt(w, t) {
   if (t >= w.end) return 0;
@@ -133,7 +171,7 @@ function buildCbWatch(pols, asOf, opts) {
     if (p.hasChargeback || !p.client) continue;
     const fam = p.family || 'Other', w = windowOf(fam, p.firstAdvance), share = unearnedAt(w, T);
     if (share <= 0) continue;
-    const advance = round2(Number(p.advances)), atRisk = round2(advance * share);
+    const advance = round2(Number(p.advances) + (p.part ? Number(p.chargebacks) : 0)), atRisk = round2(advance * share);
     if (atRisk < 0.01) continue;
     const replaced = p.status === 'No' && (p.loss_type === 'rewrite' || !!p.reenrolled);
     const stopped = p.status === 'No' && !replaced && !!p.lastResidual;
@@ -200,4 +238,4 @@ function buildCbWatch(pols, asOf, opts) {
   return out;
 }
 
-module.exports = { buildCbWatch, windowOf, rapidEnd, unearnedAt, planYear, RULES, KINDS, RAPID_DAYS, MIN_HISTORY };
+module.exports = { buildCbWatch, partsBack, windowOf, rapidEnd, unearnedAt, planYear, RULES, KINDS, RAPID_DAYS, MIN_HISTORY };

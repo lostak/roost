@@ -3725,6 +3725,37 @@ body.hm input:is([inputmode=decimal],[type=number]):not(:focus){-webkit-text-sec
 body.hm .appbar #hmBtn{background:var(--primary);color:var(--primary-c)}
 body.hm :is(#abMore,#rmGear)::after{content:'';position:absolute;width:9px;height:9px;margin:-20px 0 0 22px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--surface)}
 /* ==== amounts out of sight: end ==== */
+/* ==== on this page: begin ==== the same in Roost and HiStak */
+#pmBtn{position:fixed;z-index:54;border:0;cursor:pointer;color:var(--on-surface);font:inherit;-webkit-tap-highlight-color:transparent}
+#pmBtn[hidden],#pmBox[hidden]{display:none}
+#pmBox{position:fixed;z-index:56;box-sizing:border-box;display:flex;flex-direction:column;background:var(--surface);color:var(--on-surface);border:1px solid var(--outline-var);border-radius:18px;box-shadow:0 18px 50px rgba(10,16,16,.28);padding:12px 8px 8px;animation:pmin .16s ease-out}
+@keyframes pmin{from{opacity:0;transform:translateY(6px)}}
+.pm-h{font-size:12.5px;color:var(--on-surface-var);padding:0 12px 6px;font-weight:600}
+#pmList{list-style:none;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;position:relative}
+#pmList button{position:relative;display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;font-size:14px;line-height:1.3;padding:8px 12px 8px 30px;border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+#pmList button::before{content:'';position:absolute;left:13px;top:0;bottom:0;width:2px;background:var(--outline-var)}
+#pmList li:first-child button::before{top:50%} #pmList li:last-child button::before{bottom:50%}
+#pmList button.was::before{background:var(--primary)}
+#pmList button::after{content:'';position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--outline)}
+#pmList button.was::after,#pmList button[aria-current]::after{background:var(--primary);box-shadow:none}
+#pmList button[aria-current]{font-weight:700} #pmList button[aria-current]::after{transform:scale(1.5)}
+#pmList button:hover,#pmList button:focus-visible{background:color-mix(in srgb,var(--primary) 12%,transparent)}
+@media (min-width:641px){
+  #pmBtn{right:0;top:50%;transform:translateY(-50%);width:26px;padding:10px 5px 10px 0;background:none;border-radius:12px 0 0 12px} .pm-pill{display:none}
+  .pm-ticks{display:flex;flex-direction:column;align-items:flex-end;gap:7px} .pm-ticks i{display:block;width:10px;height:3px;border-radius:2px;background:var(--outline);opacity:.6;transition:width .18s,background-color .18s,opacity .18s}
+  .pm-ticks i.on{width:18px;background:var(--primary);opacity:1} #pmBtn:hover .pm-ticks i,#pmBtn[aria-expanded=true] .pm-ticks i{opacity:1}
+  #pmBox{right:28px;top:50%;transform:translateY(-50%);width:290px;max-height:min(76vh,640px)} @keyframes pmin{from{opacity:0;transform:translate(6px,-50%)}}
+}
+@media (max-width:640px){
+  #pmBtn{left:16px;bottom:16px;height:46px;max-width:calc(100vw - 94px);padding:0 18px 0 14px;border-radius:23px;background:var(--surface);border:1px solid var(--outline-var);box-shadow:0 6px 22px rgba(10,16,16,.22)} .pm-ticks{display:none}
+  .pm-pill{display:flex;align-items:center;gap:9px;min-width:0} .pm-pill svg{flex:none;stroke:var(--primary);fill:none;stroke-width:2;stroke-linecap:round} .pm-pill circle{fill:var(--primary);stroke:none} .pm-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:14px}
+  #pmBox{left:12px;right:12px;bottom:72px;max-height:min(66vh,560px)} #pmList button{font-size:15px;min-height:44px}
+  body.pm-type #pmBtn{display:none}
+}
+@media (prefers-reduced-motion:reduce){#pmBox{animation:none}.pm-ticks i{transition:none}}
+@media (forced-colors:active){.pm-ticks i{background:CanvasText}.pm-ticks i.on{background:Highlight}}
+@media print{#pmBtn,#pmBox{display:none!important}}
+/* ==== on this page: end ==== */
 /* ==== top bar and page heads: begin ==== the same in Roost and HiStak */
 /* On a phone the bar is one row: menu, name, Search, Upload, and the rest under one button, each with its name. */
 #abMore{display:none}
@@ -4950,6 +4981,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <h2 class="section">Chargebacks &amp; clawbacks</h2>
         <div class="banner">When a policy lapses or cancels early, the carrier claws back part of the advance it already paid you. This shows how much is coming back, which carriers and product lines it's concentrated in, and your clawback rate against everything advanced &mdash; a high or rising rate is an early warning on persistency.</div>
         <div class="kpis" id="cbKpis"></div>
+        <p class="hint" id="cbPart" hidden></p>
         <div class="grid2">
           <div class="card chart-card tablecard">
             <h3>By carrier</h3>
@@ -7591,6 +7623,8 @@ function renderChargebacks(){
   ];
   $('#cbKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}${k.t?' kpi-jump':''}"${k.t?` onclick="scrollToSection('${k.t}')" title="Jump to details" role="button" tabindex="0"`:''}><div class="label">${k.l}</div>
     <div class="val${k.neg&&!k.gold?' neg':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
+  const pt=c.parts||{}, pe=$('#cbPart'); pe.hidden=!(pt.policies>0);
+  if(pt.policies>0) pe.innerHTML=`The other <b>${fmt0(-pt.amount)}</b>, on ${pt.policies} ${pt.policies===1?'policy, was':'policies, was'} only part of the commission or was paid again later. Those clients stayed, so they don’t count as lost here.`;
   const car=c.by_carrier||[];
   const overRate=car.some(r=>(r.rate!=null&&r.rate>100)||(r.count_rate!=null&&r.count_rate>100));
   $('#cbCarrier').innerHTML=car.length?'<table class="mcards">'+thead(['Carrier','Charged back','By dollars','By applications'])+'<tbody>'
@@ -7607,7 +7641,7 @@ function renderChargebacks(){
     +fam.map(r=>`<tr><td style="text-align:left">${esc(r.family)}</td><td class="neg">${fmt(r.amount)}</td><td>${r.count}</td></tr>`).join('')
     +'</tbody></table>':'<p class="hint">No chargebacks recorded yet.</p>';
   const top=c.top||[];
-  const lossChip=t=>t==='rewrite'?'<span class="chip" style="background:#d6ecd9;color:#1f6b3a">Rewrite</span>':'<span class="chip">Chargeback</span>';
+  const lossChip=t=>t==='rewrite'?'<span class="chip" style="background:#d6ecd9;color:#1f6b3a">Rewrite</span>':t==='part'?'<span class="chip">Client stayed</span>':'<span class="chip">Chargeback</span>';
   $('#cbTop').innerHTML=top.length?'<table class="mcards">'+thead(['Date','Carrier','Client','Product','Amount','Type'])+'<tbody>'
     +top.slice(0,15).map(r=>`<tr><td data-label="Date">${fmtDate(r.date)}</td><td class="mc-wide mc-r" style="text-align:left" data-label="Carrier">${esc(r.carrier)}</td><td class="mc-title mc-1" style="text-align:left">${titleize(r.client||'')||'&mdash;'}</td><td class="mc-wide" style="text-align:left" data-label="Product">${esc(prodWords(r.product,r.carrier))||'&mdash;'}</td><td class="neg mc-r mc-2" data-label="Amount">${fmt(r.amount)}</td><td class="mc-r" data-label="Type">${lossChip(r.loss_type)}</td></tr>`).join('')
     +'</tbody></table>':'<p class="hint">No chargebacks recorded yet.</p>';
@@ -8373,6 +8407,59 @@ document.addEventListener('mouseover',hmTitle,true);
 try{ if(localStorage.getItem('roostHide')==='1'||localStorage.getItem('histakHide')==='1') hmSet(true,true); }catch(e){}
 hmPaint();
 // ================= AMOUNTS OUT OF SIGHT end =================
+// ================= ON THIS PAGE =================
+// A long page in one look: a mark for each of its parts at the right edge of a computer, and on a phone a button that names the part you
+// are in. Either opens the list of parts; one press goes there. Read off the page itself (the cards and their headings), so a new card is on
+// it by itself and one that is not shown is not.
+const PM_MIN=4, PM_LONG=2.2; let pmParts=[], pmAt=-1, pmRaf=0, pmIdle=0, pmHov=0, pmSize=null, pmOn=null, pmKeep=null;
+const pmView=()=>document.querySelector('.view.active');
+const pmTitle=h=>h.textContent.replace(/\s+/g,' ').trim().replace(/^[^\p{L}\p{N}$“"]+/u,'');
+function pmFind(){
+  const v=pmView(); if(!v||v.offsetHeight<innerHeight*PM_LONG) return [];
+  const l=[]; for(const c of v.querySelectorAll('.card')){ if(!c.offsetHeight||c.parentElement.closest('.card')) continue; const p=c.previousElementSibling, h=c.querySelector('h3')||(p&&p.matches('.wel-sectlab')?p:null); if(!h||!h.offsetHeight) continue; const t=pmTitle(h); if(t&&!l.some(x=>x.t===t)) l.push({c,h,t,s:c.contains(h)?c:h}); }
+  for(const x of l){ const r=x.s.getBoundingClientRect(); x.y=Math.round(r.top+scrollY); x.x=r.left; }   // in the order the eye meets them, whatever order they stand in the page
+  return l.length>=PM_MIN?l.sort((a,b)=>Math.abs(a.y-b.y)>4?a.y-b.y:a.x-b.x):[];
+}
+// Which part is read: the last one whose top is above the upper third, and the last part once the page is at its end.
+function pmWhere(){ if(pmKeep){ const i=pmParts.findIndex(x=>x.h===pmKeep.h); if(i>=0&&Math.abs(scrollY-pmKeep.y)<=8) return i; }   // the one just gone to, until you scroll on
+  const y=headerOffset()+innerHeight*.28; let at=-1; if(pmParts.some(x=>!x.c.isConnected)) pmSoon(); pmParts.forEach((x,i)=>{ const r=x.s.getBoundingClientRect(); if(r.height&&r.top<=y&&(at<0||r.top>=pmParts[at].s.getBoundingClientRect().top)) at=i; }); return at; }
+function pmDraw(){
+  const b=$('#pmBtn'), open=!$('#pmBox').hidden; b.hidden=!pmParts.length; document.body.classList.toggle('pm-on',!!pmParts.length); if(!pmParts.length) return pmShut();
+  b.querySelector('.pm-ticks').innerHTML=pmParts.map(()=>'<i></i>').join(''); $('#pmList').innerHTML=pmParts.map((x,i)=>`<li><button type="button" data-pm="${i}">${esc(x.t)}</button></li>`).join(''); pmAt=-2; pmMark(); if(open) pmSee();
+}
+function pmMark(){
+  const at=pmWhere(); if(at===pmAt) return; pmAt=at; const b=$('#pmBtn'), t=at<0?'On this page':pmParts[at].t; b.querySelector('.pm-n').textContent=t; b.setAttribute('aria-label',at<0?'On this page':`On this page: ${t}`);
+  b.querySelectorAll('.pm-ticks i').forEach((x,i)=>x.classList.toggle('on',i===at)); document.querySelectorAll('#pmList button').forEach((x,i)=>{ x.classList.toggle('was',i<at); if(i===at) x.setAttribute('aria-current','true'); else x.removeAttribute('aria-current'); });
+}
+function pmSee(){ const x=$('#pmList [aria-current]'), l=$('#pmList'); if(x) l.scrollTop=x.offsetTop-l.clientHeight/2; }
+function pmLook(){ const l=pmFind(); if(l.length===pmParts.length&&l.every((x,i)=>x.c===pmParts[i].c&&x.t===pmParts[i].t)) return pmParts.length&&pmMark(); pmParts=l; pmDraw(); }
+function pmSoon(){ clearTimeout(pmIdle); pmIdle=setTimeout(pmLook,120); }
+function pmOpen(focus){ if(!pmParts.length) return; $('#pmBox').hidden=false; $('#pmBtn').setAttribute('aria-expanded','true'); pmSee(); if(focus) ($('#pmList [aria-current]')||$('#pmList button')).focus({preventScroll:true}); }
+function pmShut(back){ const x=$('#pmBox'); if(x.hidden) return; const had=x.contains(document.activeElement); x.hidden=true; $('#pmBtn').setAttribute('aria-expanded','false'); if(back&&had) $('#pmBtn').focus({preventScroll:true}); }
+function pmGo(i){
+  let x=pmParts[i]; if(!x) return; if(!x.h.isConnected){ const t=x.t; pmLook(); x=pmParts.find(k=>k.t===t); if(!x) return; }   // the page was drawn again in the meantime
+  pmShut(); const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const to=Math.round(Math.min(document.documentElement.scrollHeight-innerHeight,Math.max(0,x.s.getBoundingClientRect().top+scrollY-headerOffset()))); pmKeep={h:x.h,y:to}; window.scrollTo({top:to,behavior:still?'auto':'smooth'}); pmMark(); x.h.tabIndex=-1; x.h.focus({preventScroll:true}); x.c.classList.remove('jump-flash'); void x.c.offsetWidth; x.c.classList.add('jump-flash'); setTimeout(()=>x.c.classList.remove('jump-flash'),1300);
+}
+(()=>{
+  const b=document.createElement('button'), x=document.createElement('nav'); b.type='button'; b.id='pmBtn'; b.hidden=true; b.setAttribute('aria-expanded','false'); b.setAttribute('aria-controls','pmBox'); b.innerHTML='<span class="pm-ticks" aria-hidden="true"></span><span class="pm-pill"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><span class="pm-n"></span></span>';
+  x.id='pmBox'; x.hidden=true; x.setAttribute('aria-label','On this page'); x.innerHTML='<b class="pm-h">On this page</b><ol id="pmList"></ol>'; const top=document.getElementById('toTop'); top.before(b,x);
+  const fine=()=>matchMedia('(hover:hover) and (pointer:fine)').matches, off=()=>{ clearTimeout(pmHov); pmHov=setTimeout(()=>{ if(!x.contains(document.activeElement)) pmShut(); },260); };
+  b.addEventListener('click',e=>{ clearTimeout(pmHov); if(!x.hidden&&!(fine()&&e.detail>0)) pmShut(true); else pmOpen(e.detail===0); });
+  for(const k of [b,x]){ k.addEventListener('mouseenter',()=>{ if(!fine()) return; clearTimeout(pmHov); pmHov=setTimeout(()=>pmOpen(),k===b&&x.hidden?90:0); }); k.addEventListener('mouseleave',()=>{ if(fine()) off(); }); }
+  x.addEventListener('click',e=>{ const k=e.target.closest('[data-pm]'); if(k) pmGo(+k.dataset.pm); });
+  x.addEventListener('keydown',e=>{ const l=[...x.querySelectorAll('button')], i=l.indexOf(document.activeElement), to={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:l.length-1}[e.key]; if(to==null) return; e.preventDefault(); const k=l[Math.min(l.length-1,Math.max(0,to))]; k.focus(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!x.hidden){ e.stopPropagation(); pmShut(true); } },true);
+  document.addEventListener('pointerdown',e=>{ if(!x.hidden&&!x.contains(e.target)&&!b.contains(e.target)) pmShut(); });
+  x.addEventListener('focusout',e=>{ if(e.relatedTarget&&!x.contains(e.relatedTarget)&&e.relatedTarget!==b) pmShut(); });
+  addEventListener('scroll',()=>{ if(pmRaf||!pmParts.length) return; pmRaf=requestAnimationFrame(()=>{ pmRaf=0; pmMark(); }); },{passive:true}); addEventListener('resize',pmSoon,{passive:true});
+  // out of the way while you type, and back only after the tap on Save has landed: coming back sooner it would take that tap itself
+  let typing=0; const box=t=>t&&t.matches&&t.matches('input:not([type=checkbox],[type=radio],[type=range],[type=button]),textarea,select');
+  document.addEventListener('focusin',e=>{ if(box(e.target)){ clearTimeout(typing); document.body.classList.add('pm-type'); } }); document.addEventListener('focusout',e=>{ if(box(e.target)){ clearTimeout(typing); typing=setTimeout(()=>{ if(!box(document.activeElement)) document.body.classList.remove('pm-type'); },700); } });
+  pmSize=new ResizeObserver(pmSoon); const follow=()=>{ const v=pmView(); if(v===pmOn) return; if(pmOn) pmSize.unobserve(pmOn); pmOn=v; pmParts=[]; pmShut(); pmDraw(); if(v) pmSize.observe(v); };
+  new MutationObserver(follow).observe(document.body,{attributes:true,attributeFilter:['data-page']}); follow();
+})();
+// ================= ON THIS PAGE end =================
 // ================= YOUR BOOK, MONTH BY MONTH =================
 // How many policies and clients were in force at the end of each month, and under it what joined and what left (growth.js). The two
 // graphs share their months: one bar stands under its point. The same block in Roost and HiStak (test/growth.test.js).
@@ -10693,7 +10780,8 @@ function histText(e,c){
       return {t,tags};
     }
     case 'gap': return {t:`No residual for ${e.days} days`,s:`about ${plural(e.missed,'payment')} didn't come in`,tags:[{c:'warn',t:'gap'}]};
-    case 'chargeback': return {t:'Charged back',tags:[{c:'bad',t:'clawback'}]};
+    case 'chargeback': if(e.part) return {t:e.part==='before'?'Part of the commission taken back':'Taken back, and paid again since',tags:[{c:'new',t:'still your client'}]};
+      return {t:'Charged back',tags:[{c:'bad',t:'clawback'}]};
     case 'stopped': return {t:`Residual stopped: nothing since ${fmtDate(e.d)}`,tags:[{c:'bad',t:'lapsed'}]};
     case 'rewritten':{ const to=histPolicy(c,e.to);   // e.moved: a move found on Plan changes (switches.js), e.g. MA to a Med Supp
       return e.moved?{t:`Moved to ${histPolLabel(to)}`,to:e.to,tags:[{c:'new',t:'not lost'}]}:{t:`Rewritten as ${histPolLabel(to)}`,to:e.to}; }
@@ -10913,7 +11001,7 @@ function epHave(){ document.querySelectorAll('#epHave button').forEach(b=>{ cons
 // Start again for a client (what they have now is read off their policies), or for nobody in particular.
 function epFor(c){
   // in force: still paying, or written in the last year and neither charged back nor due a residual yet; the newest one counts
-  const year=epAdd(epToday(),-365), now=c?(c.detail||[]).filter(p=>/^Med(icare Advantage| Supp)$/.test(p.family)&&(p.status==='Yes'||p.status!=='No'&&!(p.chargebacks<0)&&p.first_written>=year)).sort((x,y)=>String(y.first_written).localeCompare(String(x.first_written)))[0]:null;
+  const year=epAdd(epToday(),-365), now=c?(c.detail||[]).filter(p=>/^Med(icare Advantage| Supp)$/.test(p.family)&&(p.status==='Yes'||p.status!=='No'&&(!(p.chargebacks<0)||p.part)&&p.first_written>=year)).sort((x,y)=>String(y.first_written).localeCompare(String(x.first_written)))[0]:null;
   EP={have:!c||now&&now.family==='Medicare Advantage'?'ma':now?'ms':'orig',ev:{},who:c?titleize(c.client).split(',').reverse().map(s=>s.trim()).join(' '):''};
   renderPeriods(); for(const id of ['epBorn','epPartB','epIncome','epLateB','epLateD']) document.getElementById(id).value=''; document.querySelectorAll('#epEvents input').forEach(i=>{ if(i.type==='checkbox') i.checked=false; else { i.value=''; i.closest('.ep-when').hidden=true; } });
   // the state they live in, when their mailing address is kept; it isn't remembered for the next person
@@ -18477,6 +18565,8 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','What if a carrier pays less?','Ask Search “what if Humana cuts commissions by half”, what you make per client or an hour, or what dental for every client would bring.','','.cmdk-trigger'],
+  ['2027-01-02','A long page, at a glance','The marks at the right edge, or the button at the bottom on a phone, list every part of a long page and go there in one press.','retention','#pmBtn'],
   ['2027-01-02','Plans that pay no commission','Sold one? Log the application and type 0 as the pay. From its first day that client is on Clients, reviews and birthdays, and the plan they had before is not a loss.','apps','#apAddBtn'],
   ['2027-01-02','A page for them to fill in','Medicines, doctors and pharmacy on one large-print page, English or Spanish, to mail or hand over before you meet: on a client, under “On paper”. Nothing of it is kept.','clients','#cliSearch'],
   ['2027-01-02','Two questions in one','Ask Search for two things at once: “who has a birthday next week and no dental”, or “new clients this year without life”. Also “how many med supp vs mapd”.','','.cmdk-trigger'],
@@ -18503,6 +18593,7 @@ const NEWS=[
   ['2027-01-02','The 2028 convention trip','On February 1 Convention starts to count the 2028 trip by itself. What your 2027 trip came to stays beside it, to hold against ASB’s own list.','convention','#convKpis'],
   ['2027-01-02','Premium you placed','What your clients pay a year for what you sold, line by line and against the year before. Or ask “how much annuity premium did I write this year”.','newbusiness','#ppCard'],
   ['2027-01-02','Reach a book value','Say what your book should be worth and by when. Book Value tells you how many policies a month that takes.','value','#goalVal'],
+  ['2027-01-02','Half a commission taken back','When a carrier takes back only part of a first commission, or pays again after it did, the client now counts as still yours.','chargebacks','#cbKpis'],
   ['2027-01-02','What the next 12 months pay','Cash Flow now goes policy by policy: when each one starts to pay, and how many clients usually leave.','cashflow','#view-cashflow .card'],
   ['2027-01-01','Statements from any company','A PDF, a spreadsheet or a photo of one. A carrier it has never seen is read too.','','.ab-main'],
   ['2027-01-01','Your own contract rates','Type in what your contracts pay once, and every payment is held against them.','rates','#ktCard'],
@@ -21314,7 +21405,7 @@ function msWho(o){
 }
 function msPlans(c){
   const year=cmDay(isoToday(),-456);
-  return (c&&c.detail||[]).filter(p=>p.status==='Yes'||(p.status==='No Residual'&&!(p.chargebacks<0)&&(p.family==='Annuity'||String(p.first_written||'')>=year))).sort((a,b)=>String(b.first_written).localeCompare(String(a.first_written)));
+  return (c&&c.detail||[]).filter(p=>p.status==='Yes'||(p.status==='No Residual'&&(!(p.chargebacks<0)||p.part)&&(p.family==='Annuity'||String(p.first_written||'')>=year))).sort((a,b)=>String(b.first_written).localeCompare(String(a.first_written)));
 }
 // [{h: heading, l: [lines of text], ask: true for the ones with room to write}]
 function msParts(W){

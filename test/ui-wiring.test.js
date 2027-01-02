@@ -1104,7 +1104,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\n  switches:\['[^']+','[^']+'\]/.test(js), 'Search finds it');
   ok(/t:'Plan changes'[^\n]*view:'switches'\}/.test(js), 'the tour shows it');
   ok(/switches:'Plan changes'/.test(js), 'Back from a client opened here says where it returns');
-  ok(/const switches = buildSwitches\(records, latestDate, \{ family: productFamily, rhythm: pace \}\);\n  applyMoves\(pols, switches\);/.test(rd('aggregate.js'))
+  ok(/const switches = buildSwitches\(records, latestDate, \{ parts, family: productFamily, rhythm: pace \}\);\n  applyMoves\(pols, switches\);/.test(rd('aggregate.js'))
     && /\n    switches,\n/.test(rd('aggregate.js')), 'the summary carries it, built before the loss counts so a move counts as the replacement');
   {
     const agg = rd('aggregate.js');
@@ -1504,7 +1504,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderReviews\(\)\],\n  \['\w+',\(\)=>renderPlan\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  plan:\['[^']+','[^']+'\]/.test(html) && /view:'plan'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/onclick="gotoView\('plan'\)" role="button"/.test(html), 'the Analysis overview links it');
-  ok(/const plan = buildPlan\(records, latestDate, \{ family: productFamily, residualFrom: starts\.due, ended, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
+  ok(/const plan = buildPlan\(records, latestDate, \{ parts, family: productFamily, residualFrom: starts\.due, ended, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
   ok(/if \(url === '\/api\/plan' && req\.method === 'POST'\) \{\n\s*return handlePlan\(req, res\);/.test(read('server.js')) && /plan\.applyAction\(profile\.plan, o\)/.test(read('server.js')), 'the desktop saves plans in the profile');
   ok(/'\/api\/plan': function \(init\) \{[\s\S]*?core\.plan\.applyAction\(profile\.plan, o\)/.test(read('mobile/mobile-runtime.js')) && /plan: __req\('plan\.js'\)/.test(read('mobile/build.js')), 'the phones save them too');
   ok(read('desktop/scripts/sync-core.js').includes('"plan.js"'), 'the Windows app ships plan.js');
