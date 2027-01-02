@@ -83,6 +83,8 @@
     [/^ (?:how much|how) did (?:my )?(?:clients? |med ?supp |supplement )*(?:premiums?|rates?) (?:go up|increase|change|rise) $/, ' which med supp clients got a rate increase '],
     [/^ (?:my )?(?:data )?(?:back ?ups?|back up)(?: my)?(?: data| files?| book)? $/, ' how do i back up my data '], [/^ (?:my )?(?:lost|former|ex|past) (?:clients|customers) $/, ' lapsed clients '], [/^ (?:how many |number of )?(?:of )?(?:my )?(?:clients|customers|people)(?: do i have| are there)?(?: by| per| in each| in every| for each) (state|city|town|zip|zip code)s? $/, ' what $1s are my clients in '], [/^ (?:what|which) (?:state|city|town) (?:does|is) (.+?) (?:live|living)(?: in)? $/, ' where does $1 live '],
     [/^ (?:my )?((?:(?:humana|aetna|unitedhealthcare|united healthcare|united|uhc|wellcare|cigna|healthspring|mutual of omaha|mutual|omaha|anthem|blue cross|blue shield|bcbs|devoted|centene|kaiser|molina|silverscript|athene|aarp|med ?supp?|medicare supplement|supplement|medigap|medicare advantage|ma|mapd|part d|pdp|drug plan|dental(?: and vision)?|vision|hospital(?: indemnity)?|life|final expense)(?= ) ?)+) ?policies $/, ' how many active $1 policies do i have '],
+    [/^ what (?:do|must|can|should|will|am) i (?:need to |have to |got to |supposed to |going to )?(?:do|be doing|work on) (today|tomorrow|this week|now|right now) $/, ' what should i do $1 '], [/^ (?:when is (?:my |the )?)?next (?:irs |estimated )?tax (?:deadline|due date|date|day) $/, ' when is my next tax payment '], [/^ (?:my )?(?:spouses|husbands and wives|married (?:clients|couples)) $/, ' which clients are couples '],
+    [/^ (?:is|are) (?:my |the |all my )?(?:data|book|statements|figures|numbers|everything)(?: all)? (?:up to date|current|complete|in)(?: now)? $|^ (?:do|did) i (?:need to |have to )?(?:add|upload)(?: (?:any|more|all|all my|my|the))* statements?(?: yet)? $|^ how (?:far behind|up to date) (?:am i|is my (?:data|book)) $/, ' am i missing any statements '],
     [/^ (?:my )?(best|worst|biggest) (aep|oep)(?: ever| so far| season)? $/, ' what was my $1 $2 '], [/^ (?:my )?(?:year to date|ytd|this year so far|so far this year)(?: (?:income|pay|total|earnings|net))? $/, ' how much have i made this year '],
     [/^ when (?:is|are) (?:the |my )?next (?:policy )?anniversar(?:y|ies) $/, ' next anniversaries '],
     // January: the 1099s, the tax payment, what the accountant wants
@@ -2074,7 +2076,7 @@
       if (h('tenure')) { const L = D.lapses && D.lapses.totals; if (!L) return null; if (L.persist_12 == null) return done({ kind: 'retain', value: null, head: 'Not known yet', line: 'It takes policies more than a year old to say', view: 'retention' }); return done({ kind: 'retain', value: L.persist_12, head: L.persist_12 + '%', line: 'Of your policies were still paying after a year', rows: L.persist_3 == null ? [] : [{ l: 'After 3 months', v: L.persist_3 + '%' }], note: `Of ${count(L.persist_12_n, 'policy', 'policies')} old enough to tell.`, view: 'retention' }); }
       if (f.carriers.length === 1 && !f.families.length) { const c = ((D.scorecard && D.scorecard.carriers) || []).find(x => x.carrier === f.carriers[0]), s = c && c.marks && c.marks.stay; if (!s) return null; if (!/\d/.test(s.value || '')) return done({ kind: 'retain', value: null, head: 'Not known yet', line: `Too few ${c.carrier} policies are old enough to tell`, view: 'scorecard' }, { carrier: true }); const sv = gone ? 100 - parseFloat(s.value) + '%' : s.value; return done({ kind: 'retain', value: sv, head: sv, line: `Of your ${c.carrier} policies ${gone ? 'ended' : 'stayed'}`, rows: [{ l: 'Active', v: N0.format(c.active) }, { l: 'Lost', v: N0.format(c.lost) }], note: gone ? '' : s.text || '', view: 'scorecard' }, { carrier: true }); }
       const t = D.retention && D.retention.totals; if (!t || t.persistency == null) return null;
-      return done({ kind: 'retain', value: gone ? round2(1 - t.persistency) : t.persistency, head: (gone ? 100 - round0(t.persistency * 100) : round0(t.persistency * 100)) + '%', line: gone ? 'Of the policies that paid residuals have lapsed' : 'Of the policies that pay residuals are still paying', rows: [{ l: 'Active', v: N0.format(t.active) }, { l: 'Lapsed', v: N0.format(t.lapsed) }], note: '', view: 'retention' });
+      return done({ kind: 'retain', value: gone ? round2(1 - t.persistency) : t.persistency, head: (gone ? 100 - round0(t.persistency * 100) : round0(t.persistency * 100)) + '%', line: gone ? 'Of the policies that paid residuals have lapsed' : 'Of the policies that pay residuals are still paying', rows: [{ l: 'Active', v: N0.format(t.active) }, { l: 'Lapsed', v: N0.format(t.lapsed - (t.once || 0)) }], note: '', view: 'retention' });
     }
 
     // ---- when ----
@@ -2090,7 +2092,7 @@
       if (!h('statement') && !h('pay') && !lastP) return null;
       use('when', 'statement', 'pay', 'next', 'last'); if (h('residual')) return null;
       if (lastP || h('last')) return done({ kind: 'when', value: C.last, head: long(C.last), line: 'Your newest statement', rows: [{ l: 'Take-home pay', v: money(amount(C, 'net', { from: C.last, to: C.last }, { carriers: [], families: [] })) }], note: '', view: 'month' }, { period: true });
-      const nx = ((D.paycal && D.paycal.next_statements) || []).find(d => d >= today); if (!nx) return null;
+      const nx = ((D.paycal && D.paycal.next_statements) || []).find(d => d >= today) || (behind(D, today) || {}).next; if (!nx) return null;
       return done({ kind: 'when', value: nx, head: short(nx), line: 'Your next statement, going by the days they usually come', rows: [], note: newest, view: 'paycal' });
     }
     if (h('last') && h('pay') && f.carriers.length === 1 && !h('best') && !h('worst')) {
@@ -2619,12 +2621,13 @@
         if (!l.length) return done({ ...base, value: null, head: 'None added yet', line: `Add your ${what} with its date on Ready to Sell and ask again` });
         const n = l.find(x => x.expires && x.expires >= today) || l[0]; return done({ ...base, value: h('when') || h('expire') ? n.expires : l.length, head: (h('when') || h('expire')) && n.expires ? long(n.expires) : count(l.length, 'date') + ' kept', line: (h('when') || h('expire')) ? `${n.name} ${n.expires && n.expires < today ? 'expired' : 'expires'} then` : 'Licenses and covers with the day they run out', rows: l.slice(0, top).map(x => ({ l: x.name, v: x.expires ? long(x.expires) : say(x.status) })) });
       }
-      if (/ ahip /.test(text) && !f.carriers.length) return done({ ...base, value: X.ahip.status, head: X.ahip.status === 'done' ? `Done${X.ahip.done ? ', ' + long(X.ahip.done) : ''}` : 'Not marked done', line: `AHIP for ${yr} plans${X.ahip.status === 'late' ? `, needed by ${long(X.ready_by)}` : ''}`, rows: rows(['Carriers certified', `${X.totals.certified} of ${X.totals.carriers - X.totals.skipped}`]) });
+      if (/ ahip /.test(text) && !f.carriers.length) return done({ ...base, value: X.ahip.status, head: X.ahip.status === 'done' ? `Done${X.ahip.done ? ', ' + long(X.ahip.done) : ''}` : X.ahip.status === 'none' ? 'Not needed' : 'Not marked done', line: `AHIP for ${yr} plans${X.ahip.status === 'late' ? `, needed by ${long(X.ready_by)}` : ''}`, rows: rows(['Carriers certified', `${X.totals.certified} of ${X.totals.carriers - X.totals.skipped}`]) });
       const l = X.carriers.filter(c => !f.carriers.length || f.carriers.includes(c.carrier)); if (f.carriers.length === 1) return done({ ...base, value: l.length ? l[0].status : null, head: l.length ? (l[0].status === 'done' ? 'Yes' : l[0].status === 'skipped' ? 'Not selling it' : 'Not marked done') : 'Not on the list', line: `${f.carrierName}, certified for ${yr}`, rows: l.length && l[0].done ? rows(['Done', long(l[0].done)]) : [] }, { carrier: true });
       if (f.carriers.length) return null; return done({ ...base, value: X.totals.certified, head: `${X.totals.certified} of ${X.totals.carriers - X.totals.skipped}`, line: `Carriers marked certified for ${yr}`, rows: l.map(c => ({ l: c.carrier, v: say(c.status) })) });
     }
     if (h('gone')) {
       use('gone', 'many', 'have', 'statement'); const l = D.review && D.review.gaps; if (!l || Q.P.length || filtered) return null;
+      { const B = behind(D, today); if (B) return done({ kind: 'gaps', value: l.length + 1, head: B.n ? `About ${count(B.n, 'statement')}` : `Since ${long(B.since)}`, line: B.n ? `Should be out since your newest one, ${long(B.since)}` : 'No statement has been added since', rows: l.slice(0, top).map(g => ({ l: `Between ${span(g.after, g.before).replace(' to ', ' and ')}`, v: count(g.days, 'day') })), note: 'Every figure here stops at your newest statement.', view: 'review' }); }
       return done({ kind: 'gaps', value: l.length, head: l.length ? count(l.length, 'gap') : 'None missing', line: l.length ? 'Longer than usual between two statements' : 'Your statements come at an even pace, with no gap', rows: l.slice(0, top).map(g => ({ l: `Between ${span(g.after, g.before).replace(' to ', ' and ')}`, v: count(g.days, 'day') })), note: `${count(nStatements(C, { from: '0000-01-01', to: '9999-12-31' }), 'statement')}, ${span(C.first, C.last)}.`, view: 'review' });
     }
     if (h('single')) {
@@ -2659,6 +2662,15 @@
   }
 
   // ---- the agent's own work: what it cost, the miles, the prospects and the appointments ----
+  /**
+   * Statements the agent hasn't added for a while: { since (the newest on file), days, n (about how many should be out by now, going
+   * by the days between them; 0 when that isn't known), next (the day the next one usually comes) }, or null when the book is up to date.
+   */
+  function behind(D, today) {
+    const P = (D && D.paycal) || {}, since = P.as_of; if (!since || !(since < today)) return null;
+    const d = Math.round((ms(today) - ms(since)) / DAY), c = P.cadence || 0, n = c ? Math.floor((d - 2) / c) : 0; if (d < 21 || (c ? n < 2 : d < 45)) return null;
+    return { since, days: d, n, next: c ? addDays(since, c * (Math.floor(d / c) + 1)) : null };
+  }
   const listsOf = () => (typeof module === 'object' && module.exports ? require('./lists.js') : typeof window !== 'undefined' && window.Lists) || null;
   const todosOf = () => (typeof module === 'object' && module.exports ? require('./todos.js') : typeof window !== 'undefined' && window.Todos) || null;
   const costsOf = () => (typeof module === 'object' && module.exports ? require('./costs.js') : typeof window !== 'undefined' && window.Costs) || null;
@@ -2900,5 +2912,5 @@
   }
   const askOne = ask, askTwo = (text, D, opt) => { const a = askOne(text, D, opt); return a && a.kind !== 'unsure' ? a : (D && D.series && (shareAsk(text, D, opt) || bothAsk(text, D, opt))) || a; };
 
-  return { ask: askTwo, follow, examples, norm, HOWTO, howTo, howtos, periods: (t, today, last) => periods(norm(t), { today, last: last || today }).list };
+  return { ask: askTwo, behind, follow, examples, norm, HOWTO, howTo, howtos, periods: (t, today, last) => periods(norm(t), { today, last: last || today }).list };
 });

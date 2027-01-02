@@ -1636,7 +1636,9 @@ function buildSummary(allRecords, config) {
     let w = 0, sum = 0; for (const fam in famNew) if (famNew[fam] > 0) { w += famNew[fam]; sum += famNew[fam] * lineRatio(fam); }
     renewalObs = round2(w > 0 ? sum / w : median(renewalRatios));
   }
-  const renewalDefault = clamp(renewalObs, 0.1, 1.0) ?? 0.5;
+  // a book of nothing but lines that pay once (an annuity agent's) has no renewals ahead: none, not the usual half
+  if (renewalObs == null) { const sold = Object.keys(famNew).filter(f => famNew[f] > 0); if (sold.length && sold.every(f => f === 'Annuity' || famNever[f] >= 3)) renewalObs = 0; }
+  const renewalDefault = renewalObs === 0 ? 0 : clamp(renewalObs, 0.1, 1.0) ?? 0.5;
   // Of the residual a year's new policies bring, the share that starts all at once in January (Medicare Advantage and
   // Part D sold in the fall); the rest starts through the year. The projection's years are worked out from it.
   let janNew = 0, allNew = 0;
@@ -1916,34 +1918,37 @@ function buildSummary(allRecords, config) {
     events: rewriteEvents.slice(0, 200),
   };
 
+  // An annuity that pays once and was charged back is a loss, but no measure of who keeps paying: the ones that were kept pay nothing either,
+  // so counting only those charged back made an annuity agent's persistency 0%.
+  const payOnce = p => p.family === 'Annuity' && !(p.residual > 0);
   const retGroup = keyFn => {
     const g = {};
     for (const p of pols) {
       const k = keyFn(p) || 'Unknown';
       const e = (g[k] ||= { key: k, policies: 0, active: 0, lapsed: 0, no_residual: 0, unpaid: 0,
-        advances: 0, residual: 0, chargebacks: 0, net: 0, cb_policies: 0 });
+        advances: 0, residual: 0, chargebacks: 0, net: 0, cb_policies: 0, once: 0 });
       e.policies++; e.advances += p.advances; e.residual += p.residual; e.chargebacks += p.chargebacks; e.net += p.net;
       // A re-enrolled (superseded) old policy number counts toward neither active nor lapsed.
       if (p.reenrolled) { /* switch, not a lapse */ }
-      else if (p.status === 'Yes') e.active++; else if (p.status === 'No') e.lapsed++; else { e.no_residual++; if (p.unpaid) e.unpaid++; }
+      else if (p.status === 'Yes') e.active++; else if (p.status === 'No') { e.lapsed++; if (payOnce(p)) e.once++; } else { e.no_residual++; if (p.unpaid) e.unpaid++; }
       if (p.hasChargeback) e.cb_policies++;
     }
     return Object.values(g).map(e => ({ ...e,
       advances: round2(e.advances), residual: round2(e.residual), chargebacks: round2(e.chargebacks), net: round2(e.net),
       // a carrier or a line that pays no renewals here (annuities) has nothing to keep paying: no figure, not 0%
-      persistency: (e.active + e.unpaid + e.lapsed) && !(e.no_residual && Math.abs(e.residual) < 0.01) ? round2((e.active + e.unpaid) / (e.active + e.unpaid + e.lapsed)) : null,
+      persistency: (e.active + e.unpaid + e.lapsed - e.once) && !(e.no_residual && Math.abs(e.residual) < 0.01) ? round2((e.active + e.unpaid) / (e.active + e.unpaid + e.lapsed - e.once)) : null,
       avg_net: e.policies ? round2(e.net / e.policies) : 0 })).sort((a, b) => b.net - a.net);
   };
   const byCarrierRet = retGroup(p => p.carrier);
   const byFamily = retGroup(p => p.family);
   const offLine = [...pols, ...older].filter(p => p.unpaid || (p.status !== 'Yes' && p.lastResidual && ended(p.carrier, p.family))).map(p => p.policy);   // on a line its carrier pays nothing on
   const active = pols.filter(p => p.status === 'Yes').length, unpaidN = pols.filter(p => p.unpaid).length, held = active + unpaidN;   // the ones whose carrier ended commissions stayed
-  const lapsed = pols.filter(p => p.status === 'No' && !p.reenrolled).length;
+  const lapsed = pols.filter(p => p.status === 'No' && !p.reenrolled).length, lapsedOnce = pols.filter(p => p.status === 'No' && !p.reenrolled && payOnce(p)).length, ended1 = lapsed - lapsedOnce;   // ended1: those that could have gone on paying
   // Raw persistency counts EVERY stopped policy number as lapsed (including MA/Med Supp
   // members who re-enrolled under a new number). The adjusted figure excludes those
   // re-enrollments. Showing both tells the user how much of a "low" number is churn vs. a
   // bookkeeping artifact of annual re-enrollment.
-  const lapsedRaw = pols.filter(p => p.status === 'No').length;
+  const lapsedRaw = pols.filter(p => p.status === 'No' && !payOnce(p)).length;
   const persistencyRaw = (held + lapsedRaw) ? round2(held / (held + lapsedRaw)) : null;
   const noRes = pols.filter(p => p.status === 'No Residual').length;
   const clawback = round2(pols.reduce((s, p) => s + Math.min(0, p.chargebacks), 0)); // total money clawed back
@@ -1971,8 +1976,8 @@ function buildSummary(allRecords, config) {
   const kept = older.filter(p => p.status === 'Yes' || p.unpaid).length, left = older.filter(p => p.loss_type === 'lapse' || p.loss_type === 'chargeback').length;
   const retention = {
     latest_date: latestDate,
-    totals: { policies: pols.length, active, lapsed, no_residual: noRes, ...(unpaidN ? { unpaid: unpaidN } : {}),
-      persistency: (held + lapsed) ? round2(held / (held + lapsed)) : null,
+    totals: { policies: pols.length, active, lapsed, no_residual: noRes, ...(lapsedOnce ? { once: lapsedOnce } : {}), ...(unpaidN ? { unpaid: unpaidN } : {}),
+      persistency: (held + ended1) ? round2(held / (held + ended1)) : null,
       persistency_raw: persistencyRaw,
       clawback, cb_policies: cbPolicies,
       rewrites: rewrites.count, true_lapses: trueLapses,
@@ -2194,7 +2199,7 @@ function buildSummary(allRecords, config) {
     ma_step_up_monthly: maStepUp,
     // Grounding figures for the what-if sliders and goal advisor:
     avg_residual_per_policy: inforce ? round2(residualAnnual / inforce) : 0,  // annual residual a typical active policy adds
-    base_retention: held + lapsed ? round2(held / (held + lapsed + pols.filter(p => p.to_zero).length)) : null,   // observed persistency (null if unknown); a plan left for one that pays nothing counts as gone: this is about the money
+    base_retention: held + ended1 ? round2(held / (held + ended1 + pols.filter(p => p.to_zero).length)) : null,   // observed persistency (null if unknown); a plan left for one that pays nothing counts as gone: this is about the money
     book_value: ownMultiple({ mult_low: blend(vLow) || DEF_MULT[0], mult_mid: blend(vMid) || DEF_MULT[1], mult_high: blend(vHigh) || DEF_MULT[2],
       low: vLow, mid: vMid, high: vHigh, by_type: valueByType, blended_mult: blend(vMid) || DEF_MULT[1] }, residualAnnual, ((config.profile || {}).tax || {}).bookx),
     cashflow,
@@ -2594,7 +2599,7 @@ function buildSummary(allRecords, config) {
   // ---- forward-looking forecast: persistency, predicted chargebacks, projection band ----
   // Everything here is an estimate from the agent's own history — labelled as such in the UI.
   const monthsAgo = d => { const g = daysAgo(d); return g == null ? null : g / 30.44; };
-  const aged = pols.filter(p => p.firstAdvance && (!p.reenrolled || p.to_zero) && (p.status === 'Yes' || p.status === 'No' || p.unpaid)), holds = p => p.status === 'Yes' || !!p.unpaid;
+  const aged = pols.filter(p => p.firstAdvance && !payOnce(p) && (!p.reenrolled || p.to_zero) && (p.status === 'Yes' || p.status === 'No' || p.unpaid)), holds = p => p.status === 'Yes' || !!p.unpaid;
   // Survival curve: of policies now at each age, how many are still paying.
   const ageDefs = [['0–3 mo', 0, 3], ['3–6 mo', 3, 6], ['6–12 mo', 6, 12], ['1–2 yr', 12, 24], ['2 yr +', 24, 1e4]];
   const persistCurve = ageDefs.map(([label, lo, hi]) => {
@@ -2643,7 +2648,7 @@ function buildSummary(allRecords, config) {
   }
   const forecast = {
     persistency: { overall: retention.totals.persistency, m13, curve: persistCurve, weak_carriers: weakCarriers },
-    predicted_chargebacks: { next_window: predictedCb, window_advances: windowAdv, next_window_policies: cbwatch.totals.learned ? Math.max(Math.round(cbwatch.totals.count), predictedCb > 0 ? 1 : 0) : null, window_policies: cbwatch.totals.policies },
+    predicted_chargebacks: { next_window: predictedCb, window_advances: windowAdv, next_window_policies: cbwatch.totals.learned ? Math.max(Math.round(cbwatch.totals.count), predictedCb > 0 ? 1 : 0) : null, next_window_part: cbwatch.totals.learned && predictedCb > 0 && cbwatch.totals.count < 0.5, window_policies: cbwatch.totals.policies },
     projection_band: { base, low, high, spread_pct: base ? Math.round((high - low) / 2 / Math.abs(base) * 100) : 0, year: projections.current_year },
     suggestions: fcSuggest,
   };
