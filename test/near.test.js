@@ -22,7 +22,8 @@ const rule = L.sanitizeRules({ tw: ['Boulder, CO', 'Boulder, CO', 'nowhere', 7, 
   for (const width of [1280, 390]) {
     const phone = width < 600, w = `${width}px: `, ctx = await b.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, timezoneId: 'America/Denver', serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addCookies(H.cookieFor()); const p = await ctx.newPage();
     p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); }); await p.clock.setFixedTime(new Date('2027-01-05T18:00:00Z'));
-    const cfg = S.sampleConfig(), now = () => buildSummary(recs, cfg, { today: '2027-01-05' }), D0 = now(), mods = { touch: T, lists: L, todos: O }, C = D0.touch.clients, ma = C.filter(c => c.lines.includes('Medicare Advantage')), A = ma[0], rest = C.filter(c => c !== A).slice(0, 5);
+    const cfg = S.sampleConfig(); for (const x of Object.values(cfg.touch.c)) delete x.a;   // the sample's own addresses out: this test gives its own
+    const now = () => buildSummary(recs, cfg, { today: '2027-01-05' }), D0 = now(), mods = { touch: T, lists: L, todos: O }, C = D0.touch.clients, ma = C.filter(c => c.lines.includes('Medicare Advantage')), A = ma[0], rest = C.filter(c => c !== A).slice(0, 5);
     const addr = (c, a) => { cfg.touch = cfg.profile.touch = T.applyAction(cfg.touch, { action: 'details', id: c.id, a }, '2027-01-05').state; };
     addr(A, '12 Oak St, Boulder, CO 80301'); addr(rest[0], '14 Oak St, Boulder, CO 80301'); addr(rest[1], '3 Pine St, Boulder, CO 80304'); addr(rest[2], '9 Elm St, Denver, CO 80202');
     await p.route('**/api/data*', x => x.fulfill({ contentType: 'application/json', body: JSON.stringify(now()) }));

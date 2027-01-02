@@ -693,6 +693,24 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .rd-acts .rd-date{width:150px;padding:6px 8px;font-size:13px}
 .rd-empty{padding:12px 0 4px;font-size:13.5px;line-height:1.55;color:var(--on-surface-var)}
 .rd-empty b{color:var(--on-surface)}
+/* ==== your states: begin (the same in Roost and HiStak) ==== */
+.lmx-body{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:8px 28px;align-items:start;margin-top:10px}
+.lmx-map{display:block;width:100%;max-width:560px;height:auto}
+.lmx-map rect{fill:var(--surface-2);stroke:none}
+.lmx-map text{font:600 11px system-ui,sans-serif;fill:var(--on-surface-var);text-anchor:middle}
+.lmx-map .n{font-weight:800;font-size:11px;fill:var(--on-surface)}
+.lmx-map .has{cursor:pointer}
+.lmx-map .has text{fill:var(--on-surface)}
+.lmx-map .ok rect{fill:color-mix(in srgb,var(--primary) 24%,var(--surface));stroke:var(--primary);stroke-width:1.5}
+.lmx-map .soon rect{fill:color-mix(in srgb,var(--gold) 30%,var(--surface));stroke:var(--gold);stroke-width:1.5}
+.lmx-map .no rect{fill:color-mix(in srgb,var(--neg) 18%,var(--surface));stroke:var(--neg);stroke-width:1.5;stroke-dasharray:4 2.5}
+.lmx-list{margin-top:0}
+.lmx-list .rd-what a{color:inherit}
+.lmx-on{background:color-mix(in srgb,var(--primary) 12%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--primary) 12%,transparent);border-radius:6px}
+#lmxCard{margin-bottom:18px}
+#lmxCard[hidden]{display:none}
+@media (max-width:900px){.lmx-body{grid-template-columns:minmax(0,1fr)}}
+/* ==== your states: end ==== */
 .rd-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--outline-var)}
 .rd-add-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var);font-weight:500;flex:0 1 320px;min-width:0}
 .rd-add-f .numbox{width:100%}
@@ -5288,6 +5306,12 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <p class="hint">Soonest first. When you renew one, put in the new date and it comes up again two months before that.</p>
           <ul class="rd-list" id="rdDated"></ul>
         </div>
+        <div class="card chart-card" id="lmxCard" hidden>
+          <h3>Your states</h3>
+          <p class="hint" id="lmxHint"></p>
+          <div class="lmx-body"><div id="lmxMap"></div><ul class="rd-list lmx-list" id="lmxList"></ul></div>
+          <p class="hint mon-foot" id="lmxFoot"></p>
+        </div>
         <div class="card chart-card" id="rdCeCard" hidden>
           <h3>Continuing education</h3>
           <p class="hint" id="rdCeHint"></p>
@@ -5668,7 +5692,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <div class="kpis kpis-2up" id="cfKpis2"></div>
         <div class="card chart-card tablecard">
           <h3>The next 12 months</h3>
-          <p class="hint">What your book pays without a new sale, with some clients leaving as they usually do. "Bank for taxes" is a steady monthly set-aside, a twelfth of the year's tax as Taxes figures it; the reserve builds up and draws down as payments come due. Payments past your statements are a quarter of that year's tax.</p>
+          <p class="hint">What your book pays without a new sale, with some clients leaving as they usually do. "Bank for taxes" is a steady monthly set-aside, a twelfth of the year's tax as Taxes figures it; the reserve builds up and draws down as payments come due. A payment still ahead is what brings you up to its share of the year's tax, so the four come to that tax.</p>
           <div id="cfTable2"></div>
         </div>
         <div class="card" id="psCard">
@@ -7662,7 +7686,7 @@ function renderChargebacks(){
       +`<td class="mc-wide" data-label="By dollars"${over?' title="Clawback reverses advances from an earlier period, outside this range."':''}>${r.rate!=null?r.rate.toFixed(1)+'%'+(over?' <span style="color:var(--on-surface-var)">&dagger;</span>':''):'&mdash;'} <span class="hint">of ${fmt0(r.advanced)}</span></td>`
       +`<td class="mc-r" data-label="By applications"${overC?' title="Policies clawed back were written before this range."':''}>${r.count_rate!=null?r.count_rate.toFixed(1)+'%'+(overC?' <span style="color:var(--on-surface-var)">&dagger;</span>':''):'&mdash;'} <span class="hint">${r.cb_policies||0}/${r.written||0}</span></td></tr>`;}).join('')
     +'</tbody></table>'
-    +'<p class="hint" style="margin-top:10px"><b>By dollars</b> = clawback ÷ premium advanced (skewed by a few big cases). <b>By applications</b> = how many of the policies you wrote with that carrier came back — the cleaner persistency signal.'
+    +'<p class="hint" style="margin-top:10px"><b>By dollars</b> = clawback ÷ commission advanced (skewed by a few big cases). <b>By applications</b> = how many of the policies you wrote with that carrier came back — the cleaner persistency signal.'
     +(overRate?' A rate over 100% (&dagger;) means the clawed-back business was written before the range shown.':'')+'</p>'
     :'<p class="hint">No chargebacks recorded yet &mdash; nothing has been clawed back.</p>';
   const fam=c.by_family||[];
@@ -7891,7 +7915,9 @@ function goalPicks(D,saved,P){
   const step=pace<20000?100:1000, whole=(D.series||[]).some(s=>String(s.date)<`${year-1}-02-15`)&&(D.series||[]).some(s=>String(s.date)>`${year-1}-11-30`), last=whole?paid(year-1):0;   // a year you only saw the end of, or the start, compares with nothing
   const pick=(k,title)=>{ const net=k===1?Math.floor(pace/step)*step:Math.ceil(pace*k/step)*step;
     return {net,title,more:k>1,month:k===1?now:now*(1+Math.max(0,net-pace)/more),vs:last>pace/4?Math.round((net/last-1)*100):null}; };
-  return {year,now,last,ytd,pace,picks:[pick(1,'Keep your pace'),pick(1.1,'10% more'),pick(1.25,'25% more')]};
+  // late in a year a tenth more would take ten times the sales: then it is counted in sales, not in dollars
+  const first=pick(1,'Keep your pace'), up=[pick(1.1,'10% more'),pick(1.25,'25% more')], sales=(k,title)=>{ const net=Math.floor((pace+more*(k-1))/step)*step; return {net,title,more:true,month:now*k,vs:last>pace/4?Math.round((net/last-1)*100):null}; };
+  return {year,now,last,ytd,pace,picks:[first].concat(up[1].month<=now*3?up:[sales(1.5,'Half again as many'),sales(2,'Twice as many')].filter(x=>x.net>first.net))};
 }
 // Forecast, when a year's last statement is in: the year after it.
 function paceAheadHtml(A){
@@ -12399,19 +12425,22 @@ function estYearTax(P){
   const r=P&&P.rows.filter(x=>x.target!=null).pop(); return r?Math.round(r.target*4/r.n):0;
 }
 // Every payment for the tax years from..to: from the plan where the app has the year's statements (what's still to
-// pay, or what you paid), else a quarter of the year's tax at the latest pace. Each: {year, n, label, covers, due,
+// pay, or what you paid), else its share of the year's tax at the latest pace. Each: {year, n, label, covers, due,
 // amount, paid, st, plan} where st is the plan's (ahead / due / short / missed / paid / zero) or 'later'.
 function estSchedule(from,to,today){
   today=today||isoToday();
   const YS=yeYears(), plans={}; for(const Y of YS) plans[Y.year]=estPlanFor(Y,today);
-  const latest=YS.length?plans[YS[YS.length-1].year]:null, pace=Math.round(estYearTax(latest)/4);
+  const latest=YS.length?plans[YS[YS.length-1].year]:null, year=estYearTax(latest), pace=Math.round(year/4);
   const out=[];
-  for(let y=from;y<=to;y++) for(let n=1;n<=4;n++){
-    const P=plans[y], r=P&&P.rows.find(x=>x.n===n);
+  // a year that is under way: a payment ahead brings what is paid by then to its share of the year's tax, so the four come to
+  // that tax and not to more when a busy first quarter asked for more than a fourth
+  for(let y=from;y<=to;y++){ const P=plans[y]; let sum=P?Math.max(P.owed,P.paid):0;
+   for(let n=1;n<=4;n++){
+    const r=P&&P.rows.find(x=>x.n===n);
     const base={year:y,n,label:`${['1st','2nd','3rd','4th'][n-1]} payment`,covers:EST_COVERS[n-1],due:r?r.due:estDueDate(y,n)};
-    if(!r||r.st==='ahead') out.push(Object.assign(base,{amount:pace,paid:r?r.paid:null,st:r?'ahead':'later',plan:false}));
+    if(!r||r.st==='ahead'){ const due=r&&P===latest?Math.max(0,Math.round(year*n/4-sum)):pace; sum+=due; out.push(Object.assign(base,{amount:due,paid:r?r.paid:null,st:r?'ahead':'later',plan:false})); }
     else out.push(Object.assign(base,{amount:r.st==='paid'||r.st==='zero'?0:r.left,paid:r.paid,st:r.st,plan:true,catchup:r.st==='short'?0:r.catchup||0}));
-  }
+  }}
   return out;
 }
 // ================= CASH FLOW end =================
@@ -13946,7 +13975,7 @@ function renderReady(){
   const D=R.dated||[];
   $('#rdDated').innerHTML=D.length?D.map(rdDatedRow).join('')
     :`<li class="rd-empty"><b>No licenses or cover yet.</b> Add your state licenses and your E&amp;O policy with the date each expires. Each one comes up here, and on Home, two months before it&rsquo;s due.</li>`;
-  rdCeDraw(R); $('#rdCsvBtn').disabled=false;
+  lmxDraw(); rdCeDraw(R); $('#rdCsvBtn').disabled=false;
   const sel=$('#rdState'); if(sel&&!sel.options.length) sel.innerHTML='<option value="">Pick a state</option>'+Object.entries(R.states||{}).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
 }
 // ---- continuing education: what each license still asks for, and the courses taken (ready.js counts them) ----
@@ -13960,6 +13989,33 @@ function rdCourseRow(R,c){
   const to=(R.dated||[]).filter(x=>(c.counts||[]).includes(x.id)).map(x=>x.state), any=(R.dated||[]).some(x=>x.ce);
   return `<li class="rd-row">${rdPill('ok',rdH(c.hours))}<div class="rd-what"><b>${esc(c.label)}</b><small>${fmtDate(c.done)}${c.eth?` &middot; ${c.eth===c.hours?'ethics':`${c.eth} in ethics`}`:''}${any?to.length?` &middot; counts for ${scList(to)}`:' &middot; outside the days of every license':''}</small></div><div class="rd-acts"><button class="btn ghost" type="button" data-act="cedel" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.label)}">Delete</button></div></li>`;
 }
+// ---- YOUR STATES: where the clients live, next to where a license is held (lists.js states) ----
+const LMX_AT={AK:[0,0],ME:[10,0],VT:[9,1],NH:[10,1],WA:[0,2],ID:[1,2],MT:[2,2],ND:[3,2],MN:[4,2],IL:[5,2],WI:[6,2],MI:[7,2],NY:[8,2],RI:[9,2],MA:[10,2],
+  OR:[0,3],NV:[1,3],WY:[2,3],SD:[3,3],IA:[4,3],IN:[5,3],OH:[6,3],PA:[7,3],NJ:[8,3],CT:[9,3],CA:[0,4],UT:[1,4],CO:[2,4],NE:[3,4],MO:[4,4],KY:[5,4],WV:[6,4],VA:[7,4],MD:[8,4],DE:[9,4],
+  AZ:[1,5],NM:[2,5],KS:[3,5],AR:[4,5],TN:[5,5],NC:[6,5],SC:[7,5],DC:[8,5],OK:[3,6],LA:[4,6],MS:[5,6],AL:[6,6],GA:[7,6],HI:[0,7],TX:[3,7],FL:[8,7],PR:[10,7]};
+function lmxData(){ return Lists.states(lsData().people,rdData().dated,isoToday()); }
+function lmxKind(r){ return !r?'':!r.ok?(r.n?'no':'off'):r.soon?'soon':'ok'; }
+function lmxDraw(){
+  const card=$('#lmxCard'); if(!card) return;
+  const S=lmxData(), N=rdData().states||{}, nm=st=>N[st]||st, show=S.rows.filter(r=>r.n||r.ok), lic=S.rows.some(r=>r.lic);
+  card.hidden=!show.length; if(card.hidden) return;
+  const miss=S.missing.reduce((a,r)=>a+r.n,0), by=Object.fromEntries(S.rows.map(r=>[r.st,r]));
+  $('#lmxHint').innerHTML=!S.addr?'The states you hold a license for. Save your clients&rsquo; mailing addresses on Keep in Touch, and each state shows how many of them live there.'
+    :miss&&lic?`<b>${chkPlural(miss,'client lives','clients live')} where you have no license saved.</b> You need one in the state the client lives in to sell them a plan, and the carrier&rsquo;s appointment there.`
+    :miss?'Where your clients live. Add your licenses above, and the states without one stand out.':'Every client whose address you saved lives in a state you hold a license for.';
+  $('#lmxMap').innerHTML=`<svg class="lmx-map" viewBox="0 0 330 240" role="img" aria-label="${esc(`A map of your states: a license in ${S.held}${miss?`, and ${chkPlural(miss,'client','clients')} in ${chkPlural(S.missing.length,'state','states')} without one`:''}. The list beside it has every state.`)}">${Object.entries(LMX_AT).map(([st,[x,y]])=>{ const r=by[st], k=lmxKind(r), on=r&&(r.n||r.ok);
+    return `<g class="${k}${on?' has':''}"${on?` data-lmx="${st}"`:''} transform="translate(${x*30+1} ${y*30+1})"><title>${esc(nm(st))}${on?`: ${r.n?chkPlural(r.n,'client','clients')+', ':''}${lmxSay(r)}`:''}</title><rect width="28" height="28" rx="6"/><text x="14" y="${r&&r.n?12:18}">${st}</text>${r&&r.n?`<text class="n" x="14" y="24">${r.n}</text>`:''}</g>`; }).join('')}</svg>`;
+  $('#lmxList').innerHTML=show.map(r=>{ const k=lmxKind(r), P=r.people, few=P.slice(0,k==='no'?6:3), more=P.length-few.length;
+    return `<li class="rd-row" id="lmx-${r.st}">${rdPill(k==='no'?(r.lic?'expired':lic?'late':'nodate'):k,k==='no'?(r.lic?'Expired':'No license'):k==='soon'?'Renew soon':'Licensed')}<div class="rd-what"><b>${esc(nm(r.st))}${r.n?`, ${chkPlural(r.n,'client','clients')}`:''}</b><small>${[r.lic?lmxSay(r)[0].toUpperCase()+lmxSay(r).slice(1):'',few.length?few.map(p=>annCli(p.client).replace(/>[^<]*</,()=>'>'+esc(p.name)+'<')).join(', ')+(more?` and ${more} more`:''):''].filter(Boolean).join(' &middot; ')}</small></div><div class="rd-acts">${k==='no'?`<button type="button" class="btn tonal" data-lmx-add="${r.st}">${r.lic?'Renewed it':'Add license'}</button>`:''}</div></li>`; }).join('');
+  $('#lmxFoot').innerHTML=S.addr&&S.addr<S.on?`From the mailing addresses you saved: ${S.addr} of ${S.on} active clients have one.`:''; $('#lmxFoot').hidden=!$('#lmxFoot').innerHTML;
+}
+function lmxSay(r){ return !r.lic?'no license saved':!r.lic.expires?'license with no date kept':r.ok?`license until ${fmtDate(r.lic.expires)}`:`license ended ${fmtDate(r.lic.expires)}`; }
+document.addEventListener('click',e=>{
+  const g=e.target.closest&&e.target.closest('[data-lmx]'), b=e.target.closest&&e.target.closest('[data-lmx-add]');
+  if(g){ const li=$('#lmx-'+g.dataset.lmx); if(!li) return; for(const x of document.querySelectorAll('.lmx-on')) x.classList.remove('lmx-on'); li.classList.add('lmx-on'); li.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); }
+  else if(b){ const st=b.dataset.lmxAdd, had=(rdData().dated||[]).filter(x=>x.kind==='license'&&x.state===st).sort((x,y)=>(x.expires||'')<(y.expires||'')?1:-1)[0]; rdOpenForm(had?had.id:null); if(!had) $('#rdState').value=st; $('#rdExpires').focus(); }
+});
+// ---- end YOUR STATES ----
 function rdCeDraw(R){
   const card=$('#rdCeCard'); if(!card) return; const L=(R.dated||[]).filter(x=>x.kind==='license'), C=R.courses||[];
   card.hidden=!L.length&&!C.length; if(card.hidden) return;
@@ -16144,15 +16200,16 @@ function swDraw(s,prev,soldThen){
   const today=isoToday(), open=s.end>=today, W=s.start<=today?swWork(s,s.end):null; card.hidden=!W||!(W.people+W.appts+W.soa>0); if(card.hidden){ $('#swBody').innerHTML=''; return; }
   const same=prev?lbAdd(prev.start,seaDays(s.start,today)):'', B=prev?swWork(prev,open&&same<prev.end?same:prev.end):null, had=B&&B.people+B.appts>0; if(B&&soldThen!=null) B.sold=soldThen;
   const n=(k,one,many)=>`${k.toLocaleString('en-US')} ${k===1?one:many}`, rows=[['People in touch with','people',W.calls?`${n(W.calls,'call','calls')}, ${W.reached} picked up`:W.reviews?n(W.reviews,'annual review','annual reviews'):''],['Appointments kept','appts',''],['Scopes signed','soa',''],['Policies sold','sold','on your statements']].filter(r=>W[r[1]]||had&&B[r[1]]), line=had&&rows.every(r=>B[r[1]]);   // the outline needs every step of it
+  const thin=W.sold>=8&&Math.max(W.people,W.appts,W.soa)<W.sold/4;   // hardly any of the work was logged: the shape would say nothing
   const top=Math.max(1,...rows.map(r=>Math.max(W[r[1]],line?B[r[1]]:0))), half=v=>+(v/top*50).toFixed(1), ratio=v=>v.toFixed(1).replace(/\.0$/,''), shape=(X,i,c)=>{ const a=half(X[rows[i][1]]), b=half(X[(rows[i+1]||rows[i])[1]]); return a||b?`<polygon class="${c}" points="${50-a},0 ${50+a},0 ${50+b},100 ${50-b},100"/>`:''; };
   const each=W.sold?s.commission/W.sold:0, cost=W.spent+W.drove, best=swBest(s);
-  const facts=[best&&best.n>1?['Best week',`${best.n} policies`,`from ${seaD(best.from)}`]:null, each>0?['A policy brought',fmt0(each),'up front']:null,
-    W.sold&&W.people>=W.sold?['People for each policy',ratio(W.people/W.sold),had&&B.sold&&B.people>=B.sold?`${ratio(B.people/B.sold)} in ${prev.label}`:'']:null,
+  const facts=[best&&best.n>1?['Best week',`${best.n} policies`,`paid in the week of ${seaD(best.from)}`]:null, each>0?['A policy brought',fmt0(each),'up front']:null,
+    !thin&&W.sold&&W.people>=W.sold?['People for each policy',ratio(W.people/W.sold),had&&B.sold&&B.people>=B.sold?`${ratio(B.people/B.sold)} in ${prev.label}`:'']:null,
     cost>0?['It cost you',fmt0(cost),[W.spent>0?`${fmt0(W.spent)} spent`:'',W.drives?`${n(W.drives,'drive','drives')}, ${Math.round(W.miles).toLocaleString('en-US')} miles`:''].filter(Boolean).join(', ')]:null].filter(Boolean);
   $('#swTitle').textContent=`What ${s.label} ${open?'takes':'took'}`;
-  $('#swHint').textContent=`From the people to the policies, by what you logged on each page${line?`. The outline is ${prev.label}${open&&same<prev.end?' by the same day':''}`:''}.`;
-  $('#swBody').innerHTML=`<ol class="sw-steps">${rows.map(([l,k,x],i)=>`<li><span class="sw-l">${l}${x?`<small>${esc(x)}</small>`:''}</span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${shape(W,i,'sw-now')}${line?shape(B,i,'sw-then'):''}</svg>`
-    +`<span class="sw-v"><b>${W[k].toLocaleString('en-US')}</b>${had&&B[k]?`<small>${B[k].toLocaleString('en-US')} in ${esc(prev.label)}</small>`:''}</span></li>`).join('')}</ol>`
+  $('#swHint').textContent=thin?`${n(Math.max(W.people,W.appts,W.soa),'person or visit is','people or visits are')} logged beside ${n(W.sold,'policy','policies')} sold. Log calls, visits, reviews and scopes on their pages, and this shows what a season takes.`:`From the people to the policies, by what you logged on each page${line?`. The outline is ${prev.label}${open&&same<prev.end?' by the same day':''}`:''}.`;
+  $('#swBody').innerHTML=(thin?'':`<ol class="sw-steps">${rows.map(([l,k,x],i)=>`<li><span class="sw-l">${l}${x?`<small>${esc(x)}</small>`:''}</span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${shape(W,i,'sw-now')}${line?shape(B,i,'sw-then'):''}</svg>`
+    +`<span class="sw-v"><b>${W[k].toLocaleString('en-US')}</b>${had&&B[k]?`<small>${B[k].toLocaleString('en-US')} in ${esc(prev.label)}</small>`:''}</span></li>`).join('')}</ol>`)
     +(facts.length?`<dl class="sw-facts">${facts.map(([l,v,x])=>`<div><dt>${l}</dt><dd><b>${v}</b>${x?`<small>${esc(x)}</small>`:''}</dd></div>`).join('')}</dl>`:'');
 }
 // ================= WHAT A SEASON TOOK end =================
@@ -16387,7 +16444,7 @@ function renderRetention(){
     {l:'Persistency',v:pctP(t.persistency),s:`${t.active||0} of ${(t.active||0)+(t.lapsed||0)} ${(t.active||0)+(t.lapsed||0)===1?'policy still pays':'policies still pay'} a renewal`,gold:true},
     {l:'Lapsed policies',v:String(t.lapsed||0),s:`${t.cb_policies||0} took a chargeback${E.lapsed?`, and ${E.lapsed} older ${E.lapsed===1?'policy':'policies'} left`:''}`}];
   kp.push(
-    {l:'Clawed back',v:fmt0((t.clawback||0)+(E.clawback||0)),s:'commission reversed by lapses'},
+    {l:'Clawed back',v:fmt0((t.clawback||0)+(E.clawback||0)),s:(k=>k>=.5&&k<Math.abs((t.clawback||0)+(E.clawback||0))-.5?`${fmt0(k)} of it on clients who left`:'commission taken back when a policy ended')(Math.abs(((DATA.chargebacks||{}).true_chargebacks||{}).amount||0))},
     {l:'At risk now',v:fmt0(t.at_risk_dollars||0),s:`${t.at_risk_count||0} ${t.at_risk_count===1?'policy':'policies'} in the plan’s first 90 days`});
   $('#retKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
@@ -18628,6 +18685,8 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','Where may you sell?','Ready to Sell has a map of your states: who lives where, and the clients in a state you have no license for. Or ask “am I licensed in Arizona”.','ready','#lmxCard'],
+  ['2027-01-02','Before you call a client','Ask “what should I talk about with” and a name, “what is open for” them, when their rate goes up, or whether they signed a scope and had their review.','','.cmdk-trigger'],
   ['2027-01-02','What does a sale take?','Ask “what percent of my appointments turn into a sale”, “how many people do I need to talk to for one sale”, “what did AEP cost me” or “what was my best AEP”.','','.cmdk-trigger'],
   ['2027-01-02','What a season took','Under AEP & OEP: the people, appointments and scopes behind your policies, last year’s as an outline, and what each policy brought. Appointments now stay for 18 months.','season','#swCard'],
   ['2027-01-02','Questions for a new year','Ask “when will my AEP business pay”, “who left in AEP”, “which scopes need follow up” or “how many policies a month for $5,000 a month in residuals”.','','.cmdk-trigger'],
@@ -18741,8 +18800,8 @@ function askHtml(a,rows){
     (a.note?`<span class="ask-note">${esc(a.note)}</span>`:''); }
 function askMiss(a){ const w=(a&&a.words)||[]; return (w.length?'I don\'t know what "'+w.join(' ')+'" means here.':'I can\'t answer that one from your statements.')+' Try one of these:'; }
 // Search: the answer and its clients on top, a few questions to try when nothing is typed or nothing fits.
-function askItems(q){
-  const a=askNow(q); if(!a||a.kind==='unsure'||!a.asks){ const l=window.AskBook?AskBook.howtos(q,s=>!!document.querySelector(s))||[]:[];   // "help", "how do I add": what it can show, a tap away
+function askItems(q,any){   // any: also what answers a few words that are no question ("med supp clients", "kate demo policies")
+  const a=askNow(q); if(!a||a.kind==='unsure'||!a.asks&&!any){ const l=window.AskBook?AskBook.howtos(q,s=>!!document.querySelector(s))||[]:[];   // "help", "how do I add": what it can show, a tap away
     return l.length?[{sec:'How do I …'}].concat(l.map(h=>({type:'action',label:h.head,what:h.line,ic:'?',fill:'How do I: '+h.head}))):[]; }
   return [{sec:'Answer'},{type:'ask',a,run:()=>askOpen(a)}].concat(a.rows.filter(r=>r.client).slice(0,8).map(r=>({type:'askrow',r,run:()=>cmdkOpenClient(r.client)}))); }
 // Something to add, said in a line ("call Alice Friday at 2", "lunch 24.50", "34 miles to Bo and back"): quickadd.js says what
@@ -19116,7 +19175,8 @@ function cmdkResults(q){
     const go=cmds.filter(x=>x.type==='view'||x.type==='action'), tries=askTries(3), adds=DATA&&typeof QuickAdd!=='undefined'?QuickAdd.examples(rec.length?rec[0].c.client:list.length?list[0].client:'').slice(0,2).map(t=>({type:'askq',label:t,fill:t,ic:'+'})):[];
     return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(tries.length?[{sec:'Ask'}].concat(tries):[]).concat(adds.length?[{sec:'Add something'}].concat(adds):[]).concat(rec.length||tries.length||adds.length?[{sec:'Go to'}]:[]).concat(go);
   }
-  const cli=clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
+  const about=/^\s*(?:(?:add|write|leave|make|put|new|log)\s+)?(?:an?\s+|the\s+)?(?:(?:note|call|visit|review)\s+(?:to|for|on|about|with|from)|(?:call|text|open|show|find|go\s+to))\s+(\S.*)$/i.exec(q);   // "add a note to Kate Demo": it is done on their page
+  const named=about?clientSearch(list,about[1],3).filter(x=>x.score>=.85):[], cli=named.length?named:clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
   const kw=qw.filter(w=>!/^(a|an|the|my|to|how|do|does|can|i|in|of|for|is|are|on|where|what|and|me|it|with)$/.test(w));   // "how do i change my password"
   const ks=' '+kw.join(' ')+' ';   // a name counts most, then other words for it said whole ("log out"), then what is said after the colon
   const go=cmds.map(x=>{ const full=Math.max(srchLabel(qw,x.label),kw.length?.98*srchLabel(kw,x.label):0), i=x.type==='action'?x.label.indexOf(':'):-1, also=x.also&&kw.length?srchLabel(kw,x.label+' '+x.also):0;
@@ -19126,7 +19186,8 @@ function cmdkResults(q){
   const A=cli.length?[{sec:'Clients'}].concat(cli.map(cmdkClientItem)):[];
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
   // what the agent wrote: after the clients, before the pages when it fits better than they do
-  const own=ywItems(q), ns=own.length>1?own[1].s:0, asked=telItems(q,list).concat(askItems(q)), sure=ns>=.85;
+  const own=ywItems(q), ns=own.length>1?own[1].s:0, few=qw.length>1&&(named.length?/^\s*(?:call|text)\s/i.test(q):Math.max(gs,cs)<.85), late=few&&!named.length&&ns>=.9&&!/\b(?:clients|customers|people|policies)\s*$/i.test(q), asked=telItems(q,list).concat(late?[]:askItems(q,few)), sure=ns>=.85;
+  if(late) own.push(...askItems(q,true));   // your own words first, then the answer
   const add=doItems(q), found=gs>cs?(sure&&gs<.9?own.concat(B,A):B.concat(A,own)):sure&&cs<.6?own.concat(A,B):A.concat(own,B);
   return add.length&&(add[1].sure||Math.max(gs,cs)<.85)?add.concat(asked,found):asked.concat(found,add);
 }
@@ -21441,6 +21502,7 @@ function mvAsk(cid,was,now){
     ${goes?`<p class="td-hint">${p.l.includes('ma')?'A Medicare Advantage':'A Part D'} plan goes by where they live, and the new place may not have it. After a move this month they can change until <b>${until}</b>.</p>`:''}
     ${ms?`<p class="td-hint">A Medicare Supplement moves with them. Its price can change${a.st!==b.st?', and the yearly time to switch without health questions is now the new state&rsquo;s':''}. Tell the carrier the new address.</p>`:''}
     ${goes||ms?'':'<p class="td-hint">Tell their carrier the new address, so that bills and cards arrive.</p>'}
+    ${a.st!==b.st&&(rdData().dated||[]).some(x=>x.kind==='license')&&!Lists.states([],rdData().dated,isoToday()).rows.some(r=>r.st===b.st&&r.ok)?`<p class="td-hint">You have no ${esc((rdData().states||{})[b.st]||b.st)} license saved, and you need one there to sell them a plan.</p>`:''}
     <div class="mt-acts">${goes||ms?'<button type="button" class="btn wide" data-nr="periods">See what they can change</button>':''}<button type="button" class="btn ${goes||ms?'tonal':''} wide" data-nr="todo">Put it on my to-dos</button><button type="button" class="btn ghost wide" data-nr="close">Only a correction</button></div></div>`;
   document.body.appendChild(bg); $('#mvTitle').focus({preventScroll:true});
 }

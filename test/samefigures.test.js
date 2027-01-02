@@ -1,0 +1,27 @@
+'use strict';
+// One figure, one answer: what two pages both say is the same on both. In the real page, on the sample book, at the start, in the
+// middle and at the end of a year. And the four tax payments of a year come to that year's tax, on Cash Flow as on Taxes, whatever
+// the first months brought. The same in Roost and HiStak.
+const assert = require('assert'); let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
+const { buildSummary } = require('../aggregate.js'), S = require('../samplebook.js');
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; console.log('samefigures: skipped (no browser)'); process.exit(0); }
+  const H = require('./fixtures/realapp.js'); await H.start(); const br = await chromium.launch(), errs = []; let over = 0, ahead = 0;
+  for (const DAY of ['2027-01-08', '2027-02-20', '2027-04-20', '2027-08-02', '2027-12-20']) {
+    const ctx = await br.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/Denver', serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addCookies(H.cookieFor()); const p = await ctx.newPage(); p.on('pageerror', x => errs.push(x.message)); await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); }); await p.clock.setFixedTime(new Date(DAY + 'T18:00:00Z'));
+    const body = JSON.stringify(buildSummary(S.movedTo(DAY).filter(r => !r.pending), { ...S.sampleConfig(), today: DAY }, { today: DAY })); await p.route('**/api/data*', x => x.fulfill({ contentType: 'application/json', body })); await p.goto(H.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
+    const r = await p.evaluate(() => { gotoView('cashflow'); const t = isoToday(), Y = yeYears().slice(-1)[0], P = estPlanFor(Y, t), year = estYearTax(P); return { year, y: Y.year, owed: P.owed, done: P.rows.filter(x => x.st !== 'ahead').length, rows: estSchedule(Y.year, Y.year + 1, t).map(x => [x.year, x.n, x.st, x.amount]), low: (document.querySelector('.cf-low') || {}).textContent || '' }; });
+    eq(r.y, 2027, DAY); ok(r.year > 20000, `${DAY}: a year's tax`); const mine = r.rows.filter(x => x[0] === r.y), to = mine.filter(x => x[2] === 'ahead'), sum = to.reduce((s, x) => s + x[3], 0); ahead += to.length; eq(mine.length, 4); eq(to.length, 4 - r.done);
+    ok(Math.abs(r.owed + sum - (to.length ? Math.max(r.year, r.owed) : r.owed)) <= 2, `${DAY}: ${r.owed} so far and ${sum} ahead are the year's ${r.year}`); ok(to.every(x => x[3] >= 0), DAY); if (r.owed > r.year * r.done / 4 + 100) over++;
+    ok(r.rows.filter(x => x[0] === r.y + 1).every(x => x[2] === 'later' && Math.abs(x[3] - r.year / 4) <= 1), `${DAY}: a year not begun is in four equal parts`);
+    if (DAY === '2027-01-08') ok(!/leaves you short/.test(r.low), 'a twelfth a month covers them, by the year: ' + r.low);
+    // what two pages both say
+    const q = await p.evaluate(() => { const kpi = (v, l) => { gotoView(v); const a = document.querySelector('.view.active'), c = [...a.querySelectorAll('.kpi')].find(x => x.querySelector('.label') && x.querySelector('.label').textContent.trim().toLowerCase().startsWith(l.toLowerCase())); return c ? { v: c.querySelector('.val').textContent.trim(), s: (c.querySelector('.sub') || { textContent: '' }).textContent.trim() } : null; };
+      return { residual: [kpi('value', 'Annualized residual'), kpi('residuals', 'Residual a year'), kpi('projections', 'Residual now')].map(x => x && x.v), net: [kpi('goals', `${new Date().getFullYear()} net so far`), kpi('overview', 'YTD net paid')].map(x => x && x.v), pace: [kpi('forecast', 'Projected net'), kpi('plan', String(new Date().getFullYear()))].filter(Boolean).map(x => x.v), cb: [kpi('forecast', 'Predicted chargebacks'), kpi('watch', 'Likely chargebacks')].map(x => x && x.v),
+        flow: [kpi('value', 'Next 12 mo residual'), kpi('cashflow', 'Residual, next 12 mo')].map(x => x && x.v), months: (gotoView('plan'), DATA.value.cashflow.map(c => { const l = `${MONTHS[c.month - 1]} ${c.year}`, row = [...document.querySelectorAll('.view.active table tr')].find(r => r.cells[0].textContent.trim() === l && r.cells.length > 5); return row ? [l, c.amount, +row.cells[2].textContent.replace(/[^\d.]/g, '')] : null; }).filter(Boolean)), back: [kpi('chargebacks', 'Total charged back'), kpi('retention', 'Clawed back')].map(x => x && x.v), gone: [kpi('chargebacks', 'True chargebacks').v, kpi('retention', 'Clawed back').s], tax: [kpi('cashflow', 'Est. annual tax').v, '$' + Math.round(estYearTax(estPlanFor(yeYears().slice(-1)[0], isoToday()))).toLocaleString('en-US')] }; });
+    for (const k of ['residual', 'net', 'pace', 'cb', 'back', 'tax']) ok(q[k].every(v => v && v === q[k][0]), `${DAY}: ${k}: ${q[k].join(' | ')}`); eq(q.flow[0], q.flow[1], `${DAY}: the next twelve months`); ok(q.months.length >= 11 && q.months.every(m => Math.abs(m[1] - m[2]) < 4), `${DAY}: what the book pays in a month, on Cash Flow and the Income Planner: ${JSON.stringify(q.months)}`);
+    eq(q.gone[1], `${q.gone[0].replace('-', '')} of it on clients who left`, DAY);
+    await ctx.close();
+  }
+  ok(over >= 1 && ahead >= 6, `a first quarter that asked for more than a fourth: ${over}, payments ahead: ${ahead}`); eq(errs, []); await br.close(); console.log(`samefigures: ${n} checks passed`); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

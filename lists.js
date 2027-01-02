@@ -293,6 +293,22 @@
     return out.sort((a, b) => b.zip - a.zip || cmp(a.p.u || '', b.p.u || '') || b.p.y - a.p.y || cmp(a.p.name, b.p.name));
   }
 
+  /**
+   * The states that matter to an agent: where the clients in force live (by the addresses kept) and where a license is held.
+   * people: [{ on, a, name, client, y }]; dated: ready.js's licenses [{ kind: 'license', state, expires, status }].
+   * { rows: [{ st, n, people, lic, ok, soon }], on, addr, held, missing }: lic is the license that runs longest, ok: it is good
+   * today (no date kept counts as good). Those with clients and no good license first, then by how many live there.
+   */
+  function states(people, dated, today) {
+    const M = new Map(), row = st => { if (!M.has(st)) M.set(st, { st, n: 0, people: [], lic: null, ok: false, soon: false }); return M.get(st); }, end = x => x.expires || '9999-12-31';
+    const on = people.filter(p => p.on && !p.x && !(p.g || []).includes(PASSED)); let addr = 0;   // one who asked for no calls still lives somewhere
+    for (const p of on) { const w = placeOf(p.a); if (w) { addr++; const r = row(w.st); r.n++; r.people.push(p); } }
+    for (const x of dated || []) if (x.kind === 'license' && x.state) { const r = row(x.state); if (!r.lic || end(x) > end(r.lic)) r.lic = x; }
+    for (const r of M.values()) { r.ok = !!r.lic && end(r.lic) >= today; r.soon = r.ok && r.lic.status === 'soon'; r.people.sort((a, b) => (b.y || 0) - (a.y || 0) || cmp(a.name, b.name)); }
+    const rows = [...M.values()].sort((a, b) => (b.n > 0 && !b.ok) - (a.n > 0 && !a.ok) || b.n - a.n || cmp(a.st, b.st));
+    return { rows, on: on.length, addr, held: rows.filter(r => r.ok).length, missing: rows.filter(r => r.n && !r.ok) };
+  }
+
   // ---- who fits ----
   /**
    * Does this person fit these rules? p: { on (a policy in force), l: [line keys], c: [carriers], k: [plans], n: policies, s: since, u: last
@@ -501,6 +517,6 @@
     return out;
   }
 
-  return { passedAway, silent, PASSED, buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, planKey, planName, planSeason, PLAN_MSG, placeOf, near, work, say, describe, askedOnly, fillMsg, readyEs, spanish, fillLetter, letterOf, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
+  return { passedAway, silent, PASSED, buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, planKey, planName, planSeason, PLAN_MSG, placeOf, near, states, work, say, describe, askedOnly, fillMsg, readyEs, spanish, fillLetter, letterOf, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
     LINES, LINE_KEYS, STATUS, QUIET, PRICED, LEAVING, CHARGES, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, DEFAULT_ES, NO_CALL, MONTHS, LETTERS, LETTER_MAX, LETTER_LINES, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
 });
