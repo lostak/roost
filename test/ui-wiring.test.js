@@ -364,7 +364,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/function cmdkRun\(i\)\{[\s\S]*?closeCmdk\(\(\)=>\{/.test(html), 'picking a result drops the search history entry first, then goes'); n++;
   assert.ok(/function cmdkOpenClient\(name,policy\)\{\n  const was=_routing; _routing=true; try\{ gotoView\('clients'\); \} finally\{ _routing=was; \}\n  openClient\(name,policy\);/.test(html), 'a client result opens the client page, one Back step from where you were'); n++;
   assert.ok(/function openClient\(name,policy,from\)\{[\s\S]*?rememberClient\(c\.client\);[\s\S]*?class="hitrow"/.test(html), 'the client page marks the policy that matched, and remembers the client for next time'); n++;
-  assert.ok(/const cli=clientSearch\(list,q,8\)/.test(html), 'the palette shows the top 8 clients'); n++;
+  assert.ok(/cli=named\.length\?named:clientSearch\(list,q,8\)/.test(html), 'the palette shows the top 8 clients'); n++;
   assert.ok(!/\.slice\(0,300\)\.map\(c=>\(\{\s*type:'client'/.test(html), 'the old name-only client list is gone'); n++;
 
   const one = name => html.match(new RegExp('function ' + name + '\\([^)]*\\)\\{.*\\}'))[0];

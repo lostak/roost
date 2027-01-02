@@ -32,6 +32,9 @@ const book = { statement_count: 9, goals: { years: [2026, 2027] }, plan: { start
 const g = at(book).goalPicks(book, {}, fake);
 eq([g.year, g.now, g.ytd, g.pace, g.last], [2027, 4, 2000, 57000, 50000], 'the planner\'s year, with what January already paid');
 eq(g.picks.map(p => [p.net, Math.round(p.month * 100) / 100, p.vs]), [[57000, 4, 14], [63000, 4.55, 26], [72000, 5.36, 44]], 'pace, a tenth and a quarter more: 6,000 more is 6,000 / 44,000 of the four a month');
+// November: with little of the year left a tenth more in dollars takes many times the sales, so the steps are in sales: 4 a month bring 4,000 in the month left
+{ const late = { ...fake, project: (B, S, o) => ({ months: Array.from({ length: 12 }, (_, i) => ({ year: i < 1 ? 2027 : 2028, written: S.n.ma || 0 })), goal: { projected: o.goal.ytd + 55000 + 1000 * (S.n.ma || 0) } }) }, l = at(book).goalPicks(book, {}, late); eq(l.picks.map(p => [p.title, p.net, p.month]), [['Keep your pace', 61000, 4], ['Half again as many', 63000, 6], ['Twice as many', 65000, 8]], 'half again as many and twice as many');
+  ok(l.picks.every(p => p.month <= 3 * l.now), 'nobody is asked for a hundred a month'); }
 eq([at(book).goalPicks(book, { 2027: { net: 1 } }, fake), at(book).goalPicks(book, { 2026: { net: 1 } }, fake).year], [null, 2027], 'a goal set: nothing to pick; last year\'s goal is not this year\'s');
 eq(at(book).goalPicks({ ...book, series: book.series.slice(1) }, {}, fake).picks.map(p => p.vs), [null, null, null], 'a year on file only from June is not compared with');
 for (const [o, m] of [[{ plan: { start: '2027-02', fams: [{ k: 'ma', pace: 0 }] } }, 'nothing written lately'], [{ plan: null }, 'no planner'], [{ statement_count: 0 }, 'an empty book'], [{ goals: { years: [2026] } }, 'a year that cannot be set yet']]) eq(at(book).goalPicks({ ...book, ...o }, {}, fake), null, m);

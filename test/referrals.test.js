@@ -100,6 +100,8 @@ eq(out.sources, ['Dr. Lee'], 'typed sources, for the picker');
 // who to ask: in force, with you six months, no chargeback in a year; Eve (three lines, longest) first
 eq(out.ask.map(a => a.client), ['TESTER, EVE', 'SAMPLE, ANN', 'SAMPLE, BEN'], 'who to ask, best first (Cy too new, Dee charged back, Fay ended)');
 ok(/with you 2 years, 3 policies in force/.test(out.ask[0].why), 'why to ask: ' + out.ask[0].why);
+{ const ann = (c, n) => P({ client: c, policy: n, family: 'Annuity', carrier: 'Athene', product: 'PERF ELITE 10', advances: 2000, firstAdvance: '2024-06-01' }), more = pols.concat(ann('TESTER, EVE', 'E8'), ann('TESTER, EVE', 'E9'), ann('SAMPLE, ANN', 'A9')), why = buildReferrals(more, asOf, { state: marks, today: '2026-07-02' }).ask.map(a => a.why); // an annuity pays once: named apart
+  ok(why.some(x => /, 3 policies in force and 2 annuities/.test(x)), why.join(' | ')); ok(why.some(x => /, 2 policies in force and 1 annuity(?!\w)/.test(x)), why.join(' | ')); }
 ok(/has referred 1 before/.test(out.ask[1].why), 'a past referrer says so');
 // households: Ben lacks Ann's dental; Fay's policy ended while Eve's are in force
 const hA = out.households.find(h => h.members.some(m => m.client === 'SAMPLE, ANN'));

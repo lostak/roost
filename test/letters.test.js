@@ -41,7 +41,8 @@ eq(O.applyAction(null, { action: 'me', name: 'Jane Agent', phone: '3035550100', 
   for (const width of [1280, 390]) {
     const phone = width < 600, w = `${width}px: `, ctx = await b.newContext({ viewport: { width, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, timezoneId: 'America/Denver', serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addCookies(H.cookieFor()); const p = await ctx.newPage(), sent = [];
     p.on('pageerror', e => errs.push(e.message)); await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); window.print = () => { window.__printed = document.querySelectorAll('#ltSheet .lt-page').length; window.__pages = [...document.querySelectorAll('#ltSheet .lt-to')].map(e => e.children.length); }; }); await p.clock.setFixedTime(new Date('2027-01-01T18:00:00Z'));
-    const cfg = S.sampleConfig(), now = () => buildSummary(recs, cfg), D0 = now(), mods = { touch: T, lists: L, lapses: P, todos: O };
+    const cfg = S.sampleConfig(); for (const x of Object.values(cfg.touch.c)) delete x.a;   // the sample's own addresses out: this test gives its own
+    const now = () => buildSummary(recs, cfg), D0 = now(), mods = { touch: T, lists: L, lapses: P, todos: O };
     const addr = (pid, a) => { cfg.touch = cfg.profile.touch = T.applyAction(cfg.touch, { action: 'details', id: pid, a }, '2027-01-01').state; };
     D0.touch.clients.slice(0, 12).forEach((c, i) => { if (i % 3 !== 1) addr(c.id, `${i + 11} Main St, Apt 4, Denver, CO 80202`); });
     await p.route('**/api/data*', x => x.fulfill({ contentType: 'application/json', body: JSON.stringify(now()) }));

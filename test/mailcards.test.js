@@ -31,7 +31,8 @@ const W = build({ b: '01-08', a: '12 Main St, Boise, ID 83702' }).windows[0]; eq
   for (const width of [1280, 390]) {
     const phone = width < 600, ctx = await b.newContext({ viewport: { width, height: 900 }, isMobile: phone, hasTouch: phone, timezoneId: 'America/Denver', serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addCookies(H.cookieFor()); const p = await ctx.newPage(), errs = [], sent = []; p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); window.print = () => { window.__printed = (window.__printed || 0) + 1; }; }); await p.clock.setFixedTime(new Date('2027-01-01T18:00:00Z'));
-    const cfg = S.sampleConfig(), now = () => buildSummary(recs, cfg); await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(now()) }));
+    const cfg = S.sampleConfig(); for (const x of Object.values(cfg.touch.c)) delete x.a;   // the sample's own addresses out: this test gives its own
+    const now = () => buildSummary(recs, cfg); await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(now()) }));
     await p.route('**/api/touch', r => { const o = JSON.parse(r.request().postData()); sent.push(o); cfg.touch = cfg.profile.touch = T.applyAction(cfg.touch, o).state; r.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: 'ok' }) }); });
     await p.goto(H.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
     eq(await p.evaluate(([A, M]) => [A.map(tcAddrOk), M.map(tcMailOk)], [ADDR.map(x => x[0]), MAIL.map(x => x[0])]), [ADDR.map(x => x[1]), MAIL.map(x => x[1])], `${width}px: the page reads them as the server does`);

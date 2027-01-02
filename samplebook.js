@@ -198,6 +198,7 @@ const DEMO_READY = (() => {
     { action: 'done', kind: 'cert', carrier: 'UnitedHealthcare', year: 2027, date: '2026-08-04' },
     { action: 'add', kind: 'license', state: 'TX', label: 'Health & Life', expires: '2027-01-31', hours: 24, eth: 3 },
     { action: 'course', label: 'Annuity best interest', date: '2026-04-16', hours: 4 }, { action: 'course', label: 'Medicare update', date: '2026-08-20', hours: 8 }, { action: 'course', label: 'Ethics for agents', date: '2026-11-05', hours: 2, eth: 2 },
+    { action: 'add', kind: 'license', state: 'CO', label: 'Health & Life', expires: '2028-08-31' },
     { action: 'add', kind: 'license', state: 'OK', label: 'Health & Life', expires: '2028-05-31' },
     { action: 'add', kind: 'eo', label: 'Sample Mutual', expires: '2027-04-30' },
   ]) st = applyAction(st, o, '2026-11-20').state;
@@ -355,6 +356,9 @@ const DEMO_TOUCH = (() => {
     add(c, i, `${String((i * 7) % 12 + 1).padStart(2, '0')}-${String((i * 11) % 28 + 1).padStart(2, '0')}`);
   });
   if (list.length) act({ action: 'birthdays', list });
+  // made-up mailing addresses: most near home, a few in the other states with a license, three where there is none
+  const TOWNS = ['Denver, CO 80202', 'Aurora, CO 80012', 'Boulder, CO 80301', 'Denver, CO 80210', 'Austin, TX 78701', 'Lakewood, CO 80226', 'Phoenix, AZ 85004', 'Boulder, CO 80301', 'Pueblo, CO 81003', 'Tulsa, OK 74103', 'Denver, CO 80202', 'Dallas, TX 75201', 'Aurora, CO 80012', 'Mesa, AZ 85201', 'Fort Collins, CO 80521', 'Wichita, KS 67202', 'Denver, CO 80202', 'Dallas, TX 75201', 'Lakewood, CO 80226', 'Boulder, CO 80302'];
+  people.filter((c, i) => i > 4 && i % 7 && i % 3 === 0).slice(0, TOWNS.length).forEach((c, i) => act({ action: 'details', id: c.id, a: `${100 + i * 7} Example St, ${TOWNS[i]}` }));
   const dave = people.find(c => c.client === 'DEMO, DAVID');   // goes by another name, and his daughter takes the calls about bills
   if (dave) act({ action: 'details', id: dave.id, g: 'Dave', q: '3035550198', w: 'daughter Ann' });
   if (people[4]) act({ action: 'log', id: people[4].id, kind: 'birthday', via: 'card', y: Number(ago(4).slice(0, 4)), date: ago(6) });
