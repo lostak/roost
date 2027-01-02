@@ -83,6 +83,9 @@ jobs:
       - run: node test/nopay.test.js   # lines a carrier stopped paying on
       - run: node test/zeroplan.test.js   # plans that came without a commission: the client stays, the old plan isn't lost
       - run: node test/partback.test.js   # a part of a commission taken back: the client is not lost
+      - run: node test/newyear.test.js   # Ask: the questions of the first weeks of a year
+      - run: node test/seasonwork.test.js   # what a season took
+      - run: node test/seasonask.test.js   # the work behind a season, asked
       - run: node test/onthispage.test.js   # the parts of a long page, one press away
       - run: node test/annuity.test.js   # when an annuity's withdrawal charges end
       - run: node test/runningtotals.test.js   # Cumulative in words, every figure again from the statements
