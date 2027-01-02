@@ -76,5 +76,41 @@ function change(cfg, o) {
   if (l.length) cfg.no_pay = l; else delete cfg.no_pay;
   return { no_pay: l.length };
 }
-const NoPay = { list, endsFor, unpaid, ask, build, change, LINES, LINE_KEY };
+// ---- Plans that never pay: for 2027 carriers ended first-year commissions on hundreds of Medicare Advantage plans, one plan at a time, and a
+// statement never shows a sale that pays nothing. The client would read as gone: their old plan stops, and nothing comes in its place. But the
+// agent logged the application as one that pays none (apps.js), so from the day it takes effect that is a plan of theirs, and the old one moved.
+const MED = { ma: 'mapd', ms: 'orig', pdp: 'orig' };   // a Medicare Advantage plan, or a Supplement and a drug plan: not both
+const NEAR = 150;             // days between the old plan's last payment and the new plan's first day
+const nameFor = t => { const w = clean(t).replace(/[.,]+/g, ' ').trim().split(/\s+/), jr = w.length > 2 && /^(?:jr|sr|ii|iii|iv)$/i.test(w[w.length - 1]) ? ' ' + w.pop() : ''; return (w.length > 1 ? `${w[w.length - 1]}${jr}, ${w.slice(0, -1).join(' ')}` : w[0] || '').toUpperCase(); };
+/** items: the applications (apps.js buildApps); pols: every policy of the book; today. Returns policies shaped like aggregate.js's own, `zero: true`. */
+function sold(items, pols, today) {
+  const by = new Map(), live = new Map();
+  for (const p of pols || []) if (p.status === 'Yes' && LINE_KEY[p.family]) { const k = p.client + '|' + LINE_KEY[p.family], d = p.firstAdvance || p.firstResidual || ''; if (!live.has(k) || live.get(k) < d) live.set(k, d); }
+  for (const it of items || []) {
+    if (it.status !== 'none' || it.f === 'ann' || !it.effective || it.effective > today) continue;
+    const client = it.client || nameFor(it.name); if (!client) continue;
+    const was = by.get(client) || []; by.set(client, was.concat({ it, client })); }
+  const out = [];
+  for (const [client, l] of by) {
+    l.sort((a, b) => (a.it.effective < b.it.effective ? 1 : a.it.effective > b.it.effective ? -1 : 0)); const has = new Set(), med = l.find(x => MED[x.it.f]);
+    for (const { it } of l) {
+      if (has.has(it.f) || MED[it.f] && MED[it.f] !== MED[med.it.f]) continue; has.add(it.f);   // the newest of each line; the plan before it is over
+      const later = Object.keys(LINES).some(f => (f === it.f || MED[it.f] && MED[f]) && (live.get(client + '|' + f) || '') > it.effective && (f === it.f || MED[f] !== MED[it.f])); if (later) continue;   // a plan sold since then that pays
+      const line = LINES[it.f]; out.push({ client, policy: `App ${it.id.slice(1)}`, carrier: it.carrier, product: line, family: line, advances: 0, residual: 0, chargebacks: 0, net: 0, status: 'No Residual', unpaid: true, zero: true, before: true, begins: it.effective, written: it.written || null,
+        hasChargeback: false, firstAdvance: null, lastResidual: null, payments: 0, firstResidual: null, residualPayments: 0, lastChargeback: null, lastDate: null, lastAmt: 0, agents: '' });
+    }
+  }
+  return out;
+}
+/** The old plans those took the place of, shaped like Plan changes' own items (switches.js applyMoves). */
+function moves(zero, pols) {
+  const items = [];
+  for (const z of zero) for (const p of pols || []) {
+    if (p.zero || p.client !== z.client || (p.loss_type !== 'lapse' && p.loss_type !== 'chargeback')) continue;
+    const a = LINE_KEY[p.family], b = LINE_KEY[z.family], end = p.lastResidual || p.lastChargeback; if (!end || !(a === b || MED[a] && MED[b] && MED[a] !== MED[b]) || Math.abs(days(end, z.begins)) > NEAR) continue;
+    items.push({ date: z.begins, ended: end, carrier_changed: norm(p.carrier) !== norm(z.carrier), from: { policy: p.policy, carrier: p.carrier, product: p.product, family: p.family }, to: { policy: z.policy, carrier: z.carrier, product: z.product, family: z.family } });
+  }
+  return { items };
+}
+const NoPay = { list, endsFor, unpaid, sold, moves, ask, build, change, LINES, LINE_KEY };
 if (typeof module !== 'undefined' && module.exports) module.exports = NoPay; else globalThis.NoPay = NoPay;

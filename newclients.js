@@ -260,7 +260,7 @@ function plansOf(pols, apps, risk) {
   }
   // a client from before: any policy of theirs that had paid well before the first of these plans was written
   const first = new Map();
-  for (const p of pols) { const d = p && p.client && (p.before ? '0000-01-01' : p.firstAdvance || p.firstResidual); if (d && (!first.has(p.client) || d < first.get(p.client))) first.set(p.client, d); }
+  for (const p of pols) { const d = p && p.client && (p.zero ? p.begins : p.before ? '0000-01-01' : p.firstAdvance || p.firstResidual); if (d && (!first.has(p.client) || d < first.get(p.client))) first.set(p.client, d); }
   return { people, first };
 }
 
