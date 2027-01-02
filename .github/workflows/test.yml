@@ -89,6 +89,11 @@ jobs:
       - run: node test/ownlists.test.js   # a book made only of companies' own statements, its figures worked out line by line
       - run: node test/lookback.test.js   # Agenda, Done: a week looked back on, every number against its own log
       - run: node test/ownwords.test.js   # Search finds what the agent wrote; a client's calls and notes by day
+      - run: node test/happened.test.js   # what to do when a client's life changes: the days that count, the to-dos, asked and on the page
+      - run: node test/passed.test.js   # nobody who passed away is suggested for a call, a birthday, a review or a sale
+      - run: node test/contactsout.test.js   # clients into the phone's contacts
+      - run: node test/ce.test.js   # continuing education hours
+      - run: node test/theirtime.test.js   # what time it is where a client lives
       - run: node test/placed.test.js   # premium placed: the card and Ask, one figure
       - run: node test/convtrips.test.js   # the convention trip when its window closes
       - run: node test/news.test.js   # What's new: what an update brought, and where it is

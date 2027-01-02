@@ -7,7 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
-const { buildCms, cmsMax, CMS_MAX, LAST_YEAR } = require('../cmsmax.js');
+const { buildCms, ENDING, cmsMax, CMS_MAX, LAST_YEAR } = require('../cmsmax.js');
 const { buildRates } = require('../rates.js');
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; };
@@ -124,6 +124,11 @@ eq(buildCms([{ policy: 'A', carrier: 'C', family: MA, kind: 'new', date: '2030-1
   ok(dec.includes('For 2027 in most states: $725 for a new Medicare Advantage member and $363 a renewal year; $130 and $65 for Part D.'), 'the amounts for the year ahead');
   ok(dec.includes('2027 raise on your renewals: about $72 a year') && dec.includes('A&amp;B Co Medicare Advantage: $48') && dec.includes('3 members at $16 more a year each') && dec.includes('Good Co Part D: $24'), 'the raise, by carrier: 3 x 16 and 3 x 8');
   ok(!dec.includes('Still at last year'), 'no check in December');
+  // the limits CMS proposes to end from 2028: a year of the renewals paid under them, by hand, from the day it was published until summer
+  { const c = B.cms('2026-12-20'), want = Math.round((3 * 28.92 * 12 + 3 * 4.75 * 12) * 100) / 100; eq(c.ending, { year: 2028, members: 6, annual: want }, 'six members, a year of each');
+    ok(dec.includes('CMS proposes to end these limits from 2028') && dec.includes(`${usd(want, 0)} a year of your renewals, from 6 members,`) && dec.includes('Nothing is decided yet, and 2027 pays as it stands.'), 'and the card says so');
+    for (const [d, on] of [['2026-11-24', false], ['2026-11-25', true], ['2027-06-30', true], ['2027-07-01', false], ['2028-02-20', false]]) eq(!!buildCms([], {}, d).ending || d >= ENDING.since && d < ENDING.until, on, d);
+    eq([B.cms('2026-11-20').ending, B.cms('2027-07-10').ending, buildCms([], {}, '2026-12-20').ending], [undefined, undefined, undefined], 'not before it was published, not after the decision is due, not without renewals'); }
   ok(feb.includes('Still at last year&rsquo;s amount: $48') && feb.includes('3 renewals still at the 2026 amount') && feb.includes('$347.04 a year each; $363.04 for 2027'), 'the check in February');
   eq(page.cmsHome(B.cms('2026-12-20')), null, 'Home: nothing in December');
   eq(page.cmsHome(B.cms('2027-02-20')), { t: 'A&B Co still paying last year’s Medicare amount', d: '3 payments at the 2026 rate, about $48 a year short. Ask when the raise will come through.' }, 'Home in February');

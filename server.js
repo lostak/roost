@@ -1188,11 +1188,11 @@ function handleTodos(req, res) {
       const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
       const cfg = loadConfig();
       const profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
-      const { state, id, copy, next } = todos.applyAction(profile.todos, o);
+      const { state, id, ids, copy, next } = todos.applyAction(profile.todos, o);
       if (todos.isEmptyState(state)) delete profile.todos; else profile.todos = state;
       cfg.profile = profile;
       saveConfig(cfg);
-      return sendJson(res, 200, { status: 'ok', id, copy: copy || null, next: next || null });
+      return sendJson(res, 200, { status: 'ok', id, copy: copy || null, next: next || null, ...(ids ? { ids } : {}) });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
     }
@@ -1624,6 +1624,14 @@ const server = http.createServer((req, res) => {
     if (url === '/quickadd.js') {   // something to add, said in a line in Search: the same file as HiStak's
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'quickadd.js')));
+    }
+    if (url === '/theirtime.js') {   // what time it is where a client lives, before they are called: the same file as HiStak's
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'theirtime.js')));
+    }
+    if (url === '/happened.js') {   // what to do when a client's life changes: the same file as HiStak's
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'happened.js')));
     }
     if (url === '/lite.js') {   // lite mode on slow computers (lite.js): the same file as HiStak's
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });

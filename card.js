@@ -77,5 +77,23 @@
     m.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x]) { let w = 1; while (r[x + w]) w++; d += `M${x + 4} ${y + 4}h${w}v1h-${w}z`; x += w; } });
     return `<svg viewBox="0 0 ${n} ${n}" role="img" aria-label="${String(label || 'QR code').replace(/[&<>"]/g, '')}" shape-rendering="crispEdges"><rect width="${n}" height="${n}" fill="#fff"></rect><path d="${d}" fill="#000"></path></svg>`;
   }
-  return { vcard, qr, svg };
+
+  // ---- clients for the phone's own contacts, so that it says who is calling ----
+  const fold = l => { const out = []; let c = '', n = 0; for (const ch of l) { const k = new TextEncoder().encode(ch).length; if (n + k > 74) { out.push(c); c = ' '; n = 1; } c += ch; n += k; } return out.concat(c).join('\r\n'); };   // at most 75 bytes a line (RFC 2426)
+  /** c: { id, name, goes, phone, alt, whose, email, addr } as Keep in touch has them: one card, no word about their plans. */
+  function person(c) {
+    const w = String(c.name || '').trim().split(/\s+/), tail = w.length > 2 && /^(?:jr|sr|ii|iii|iv)\.?$/i.test(w[w.length - 1]) ? 2 : 1, last = w.length > 1 ? w.slice(-tail).join(' ') : '', first = w.length > 1 ? w.slice(0, -tail).join(' ') : w[0];
+    const a = /^(.*), ([^,]+), ([A-Z]{2}) (\d{5}(?:-\d{4})?)$/.exec(String(c.addr || ''));
+    return ['BEGIN:VCARD', 'VERSION:3.0', `N:${esc(last)};${esc(first)};;;`, `FN:${esc(c.name)}`, c.goes ? `NICKNAME:${esc(c.goes)}` : '', `TEL;TYPE=CELL:+1${c.phone}`, c.alt ? `TEL;TYPE=HOME:+1${c.alt}` : '',
+      c.alt && c.whose ? `NOTE:${esc(`The second number: ${c.whose}`)}` : '', c.email ? `EMAIL;TYPE=INTERNET:${esc(c.email)}` : '', a ? `ADR;TYPE=HOME:;;${esc(a[1])};${esc(a[2])};${a[3]};${a[4]};` : '', 'CATEGORIES:Clients', 'END:VCARD'].filter(Boolean).map(fold).join('\r\n');
+  }
+  // what is kept of a card already handed over: a short number that changes when anything in it does
+  function mark(text) { let h = 5381; for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0; return h.toString(36); }
+  /** Everybody with a phone number. had: { id: mark } of the ones handed over before. Gives { all, fresh, marks }, each a list of cards. */
+  function people(list, had) {
+    const L = (list || []).filter(c => c && /^\d{10}$/.test(String(c.phone || '')) && String(c.name || '').trim()).map(c => { const text = person(c); return { id: c.id, text, mark: mark(text) }; }), H = had || {};
+    return { all: L, fresh: L.filter(x => H[x.id] !== x.mark), marks: Object.fromEntries(L.map(x => [x.id, x.mark])) };
+  }
+
+  return { vcard, qr, svg, person, people, mark };
 });

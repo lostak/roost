@@ -21,7 +21,11 @@
 //   ahip     { year, done }                          AHIP for a plan year, done on a date
 //   cert     { carrier, year, done? }                a carrier's certification for a plan year (done, or still to do)
 //   skip     { carrier, year }                       not selling this carrier in that plan year
-//   license  { state, label?, expires, note? }       a state license (label: the lines, e.g. Health & Life)
+//   license  { state, label?, expires, note?, hours?, eth?, from? }   a state license (label: the lines, e.g. Health & Life);
+//            hours: the continuing education the state asks for by the day it expires, eth: how many of them ethics,
+//            from: the day courses count from (the two years before it expires when left out)
+//   course   { label, done, hours, eth? }            a continuing education course taken, counted toward every license whose
+//            days it falls in
 //   eo       { label?, expires, note? }              E&O cover (label: the insurer)
 //   other    { label, expires, note? }               anything else with a date
 // And h?: the handover file, what somebody else needs to know if the agent couldn't work: { f, a, u: {n?: name, p?: phone}
@@ -38,10 +42,11 @@ const READY_BY = '10-01';       // marketing opens: certified by this day of the
 const AEP_START = '10-15';
 const OPENS_MONTH = 7;          // from July, the plan year being certified for is next year's
 const BOOK_DAYS = 730;          // a carrier written with in the last two years needs certifying again
+const CE_HOME_DAYS = 120;       // continuing education still missing this many days before the license expires is on Home
 const MAX_ITEMS = 200, LABEL_MAX = 60, CARRIER_MAX = 60, NOTE_MAX = 200, HOME_MAX = 4;
 const ID_RE = /^r[0-9]{1,6}$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const KINDS = { ahip: 'AHIP', cert: 'Carrier certification', skip: 'Not selling', license: 'State license', eo: 'E&O insurance', other: 'Other' };
+const KINDS = { ahip: 'AHIP', cert: 'Carrier certification', skip: 'Not selling', license: 'State license', eo: 'E&O insurance', other: 'Other', course: 'CE course' };
 const DATED = ['license', 'eo', 'other'];
 const CERT_LINES = ['Medicare Advantage', 'Part D (PDP)'];   // the lines a yearly certification covers
 const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware',
@@ -63,6 +68,7 @@ const cleanText = (s, max) => String(s == null ? '' : s).replace(/[\u0000-\u001f
 const norm = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const yearOk = y => Number.isInteger(y) && y >= 2000 && y <= 2100;
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
+const hoursOf = v => { const n = round2(Number(v)); return v != null && v !== '' && isFinite(n) && n > 0 && n <= 200 ? n : null; };   // 1.5 hours; null: not a number of hours
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const short = iso => { const p = String(iso).split('-').map(Number); return `${MONTHS[p[1] - 1]} ${p[2]}, ${p[0]}`; };
@@ -86,12 +92,19 @@ function sanitizeItem(v) {
     out.year = year;
     if (kind === 'ahip' && !done) return null;
     if (done && kind !== 'skip') out.done = done;
+  } else if (kind === 'course') {
+    const label = cleanText(v.label, LABEL_MAX), hours = hoursOf(v.hours), eth = hoursOf(v.eth); if (!done || !hours) return null;
+    out.label = label || 'CE course'; out.done = done; out.hours = hours; if (eth) out.eth = Math.min(eth, hours);
   } else {
     if (kind === 'license') { const st = String(v.state || '').toUpperCase(); if (!own(STATES, st)) return null; out.state = st; }
     const label = cleanText(v.label, LABEL_MAX);
     if (kind === 'other' && !label) return null;
     if (label) out.label = label;
     if (expires) out.expires = expires;
+    if (kind === 'license') {
+      const hours = hoursOf(v.hours), eth = hoursOf(v.eth), from = validDate(v.from) && v.from >= '2000-01-01' && (!expires || v.from < expires) ? v.from : null;
+      if (hours) { out.hours = hours; if (eth) out.eth = Math.min(eth, hours); if (from) out.from = from; }
+    }
   }
   const note = cleanText(v.note, NOTE_MAX); if (note) out.note = note;
   return out;
@@ -114,6 +127,7 @@ function sanitizeState(state) {
 }
 const isEmptyState = st => !st || ((!isObj(st.items) || !Object.keys(st.items).length) && !sanitizeHand(st.h));
 function need(cond, msg) { if (!cond) throw new Error(msg); }
+function dateField(v, what) { need(validDate(v) && v >= '2000-01-01', `${what} must be a date`); return v; }
 // ---- the handover file ----
 const HAND_WHO = { f: 'family', a: 'agent', u: 'agency' };
 const HAND_PAYS = { family: 'Goes on, to my family', agent: 'Goes on, to an agent who takes over', stops: 'Stops' };
@@ -184,6 +198,8 @@ function findYearly(st, kind, carrier, year) {
  *   skip     {carrier, year}                               not selling this carrier that year
  *   todo     {carrier, year}                               a carrier to certify (added by hand), or undo a skip / a done
  *   add      {kind: 'license'|'eo'|'other', state?, label?, expires, note?}
+ *            a license also: hours?, eth?, from? (the continuing education it needs; '' takes it off)
+ *   course   {label?, date, hours, eth?}                   a continuing education course taken
  *   edit     {id, state?, label?, expires?, note?, date?}  a dated entry, or the date a certification was done
  *   delete   {id}
  *   hand     {hand: {family, agent, agency: {name, phone}, keys, notes, carriers: [{carrier, phone, pays}]}}   the handover
@@ -197,7 +213,6 @@ function applyAction(state, o, today) {
   o = isObj(o) ? o : {};
   const action = String(o.action || '');
   const room = () => need(Object.keys(st.items).length < MAX_ITEMS, `at most ${MAX_ITEMS} entries: delete some old ones first`);
-  const dateField = (v, what) => { need(validDate(v) && v >= '2000-01-01', `${what} must be a date`); return v; };
   if (action === 'done' || action === 'skip' || action === 'todo') {
     const kind = action === 'done' ? String(o.kind || '') : 'cert';
     need(kind === 'ahip' || kind === 'cert', 'say what was done');
@@ -223,8 +238,16 @@ function applyAction(state, o, today) {
     const label = cleanText(o.label, LABEL_MAX); if (label) it.label = label;
     need(kind !== 'other' || label, 'say what it is');
     it.expires = dateField(o.expires, 'the expiry');
+    if (kind === 'license') ceNeed(it, o);
     const note = cleanText(o.note, NOTE_MAX); if (note) it.note = note;
     const id = 'r' + st.n; st.items[id] = it; st.n++;
+    return { state: sanitizeState(st), id };
+  }
+  if (action === 'course') {
+    room();
+    const d = o.date == null || o.date === '' ? today : dateField(o.date, 'the day'); need(d <= today, 'the day can’t be in the future');
+    const hours = hoursOf(o.hours); need(hours, 'put in the hours, such as 3'); const e = ceHours(o.eth, 'the ethics hours'); need(!e || e <= hours, 'the ethics hours can’t be more than the course’s');
+    const id = 'r' + st.n; st.items[id] = Object.assign({ kind: 'course', label: cleanText(o.label, LABEL_MAX) || 'CE course', done: d, hours }, e ? { eth: e } : {}); st.n++;
     return { state: sanitizeState(st), id };
   }
   if (action === 'printed') {
@@ -260,7 +283,10 @@ function applyAction(state, o, today) {
   if (DATED.includes(it.kind)) {
     if (own(o, 'state') && it.kind === 'license') { const s = String(o.state || '').toUpperCase(); need(own(STATES, s), 'pick the state'); it.state = s; }
     if (own(o, 'label')) { const l = cleanText(o.label, LABEL_MAX); need(it.kind !== 'other' || l, 'say what it is'); if (l) it.label = l; else delete it.label; }
+    const was = it.expires;
     if (own(o, 'expires')) it.expires = dateField(o.expires, 'the expiry');
+    // renewed, and the day courses count from left as it was: they count from the day after the old one expired
+    if (it.kind === 'license') { const renewed = it.from && was && days(was, it.expires) >= 180 && (!own(o, 'from') || o.from === it.from); if (renewed) it.from = new Date(ms(was) + DAY).toISOString().slice(0, 10); ceNeed(it, renewed ? Object.assign({}, o, { from: it.from }) : o); }
   } else if (own(o, 'date')) {
     need(it.kind !== 'skip', 'a carrier you’re not selling has no date');
     const d = dateField(o.date, 'the date done'); need(d <= today, 'the date done can’t be in the future'); it.done = d;
@@ -268,6 +294,26 @@ function applyAction(state, o, today) {
   if (own(o, 'note')) { const n = cleanText(o.note, NOTE_MAX); if (n) it.note = n; else delete it.note; }
   return { state: sanitizeState(st), id };
 }
+
+// The hours typed for a license: '' takes them off; the ethics among them; the day courses count from.
+function ceHours(v, what) { if (v == null || v === '') return 0; const n = hoursOf(v); need(n || Number(v) === 0, `${what} should be a number, such as 24`); return n || 0; }
+function ceNeed(it, o) {
+  if (own(o, 'hours')) { const n = ceHours(o.hours, 'the CE hours'); if (n) it.hours = n; else { delete it.hours; delete it.eth; delete it.from; } }
+  if (own(o, 'eth')) { const e = ceHours(o.eth, 'the ethics hours'); need(!e || (it.hours && e <= it.hours), 'the ethics hours are part of the hours, not more'); if (e) it.eth = e; else delete it.eth; }
+  if (own(o, 'from')) { if (o.from == null || o.from === '') delete it.from; else { const d = dateField(o.from, 'the day courses count from'); need(!it.expires || d < it.expires, 'the day courses count from is before the license expires'); it.from = d; } }
+}
+// The day after the one two years before: the day a license renewed every two years started (Feb 29: from Mar 1).
+function twoYears(iso) { const y = Number(iso.slice(0, 4)) - 2, md = iso.slice(4), d = validDate(y + md) ? y + md : `${y}-02-28`; return new Date(ms(d) + DAY).toISOString().slice(0, 10); }
+// A license's continuing education: what it asks for, what the courses taken in its days come to, and what is left. Ethics
+// hours count toward the total too, so what is left is the larger of the two. null: no hours put in.
+function ceOf(it, courses) {
+  if (!it.hours || !it.expires) return null;
+  const from = it.from || twoYears(it.expires), mine = courses.filter(c => c.done >= from && c.done <= it.expires);
+  const done = round2(mine.reduce((s, c) => s + c.hours, 0)), eth_done = round2(mine.reduce((s, c) => s + (c.eth || 0), 0)), eth = it.eth || 0;
+  const eth_left = round2(Math.max(0, eth - eth_done)), left = round2(Math.max(0, it.hours - done, eth_left));
+  return { hours: it.hours, eth, from, from_set: !!it.from, done, eth_done, left, eth_left, met: left === 0, courses: mine.length };
+}
+const hoursText = (n, e) => `${n} CE ${n === 1 ? 'hour' : 'hours'} to go${e ? (e >= n ? (n === 1 ? ', in ethics' : ', all in ethics') : `, ${e} of them ethics`) : ''}`;
 
 // A dated entry's name: "Texas license (Health & Life)", "E&O insurance (Acme Mutual)", or what the agent typed.
 function datedName(it) {
@@ -289,7 +335,7 @@ function buildReady(state, pols, opts) {
   const st = sanitizeState(state);
   const PY = planYear(today), left = days(today, PY.ready_by);
   const out = { today, plan_year: PY.year, ready_by: PY.ready_by, aep_start: PY.aep_start, days_left: left,
-    soon_days: SOON_DAYS, kinds: KINDS, states: STATES, status_label: STATUS_LABEL, ahip: null, carriers: [], dated: [],
+    soon_days: SOON_DAYS, kinds: KINDS, states: STATES, status_label: STATUS_LABEL, ahip: null, carriers: [], dated: [], courses: [],
     totals: { carriers: 0, certified: 0, skipped: 0, to_do: 0, dated: 0, soon: 0, expired: 0, ready: false, next: null }, home: null };
   const entries = Object.entries(st.items);
 
@@ -334,14 +380,17 @@ function buildReady(state, pols, opts) {
   const srank = { late: 0, due: 1, todo: 2, done: 3, skipped: 4 };
   out.carriers.sort((a, b) => srank[a.status] - srank[b.status] || b.policies - a.policies || (a.carrier.toUpperCase() < b.carrier.toUpperCase() ? -1 : 1));
 
+  // Continuing education: the courses taken, the newest first
+  out.courses = entries.filter(([, it]) => it.kind === 'course').map(([id, it]) => ({ id, label: it.label, done: it.done, hours: it.hours, eth: it.eth || 0 })).sort((a, b) => (a.done < b.done ? 1 : a.done > b.done ? -1 : Number(b.id.slice(1)) - Number(a.id.slice(1))));
   // Licenses, E&O and the rest, soonest first
   for (const [id, it] of entries) {
     if (!DATED.includes(it.kind)) continue;
     const d = it.expires ? days(today, it.expires) : null;
     const status = d == null ? 'nodate' : d < 0 ? 'expired' : d <= SOON_DAYS ? 'soon' : 'ok';
     out.dated.push({ id, kind: it.kind, kind_label: KINDS[it.kind], name: datedName(it), state: it.state || '', label: it.label || '',
-      expires: it.expires || null, days: d, status, note: it.note || '' });
+      expires: it.expires || null, days: d, status, note: it.note || '', ce: it.kind === 'license' ? ceOf(it, out.courses) : null });
   }
+  for (const c of out.courses) c.counts = out.dated.filter(x => x.ce && c.done >= x.ce.from && c.done <= x.expires).map(x => x.id);
   out.dated.sort((a, b) => (a.expires ? 0 : 1) - (b.expires ? 0 : 1) || (a.expires < b.expires ? -1 : a.expires > b.expires ? 1 : 0) || (a.name < b.name ? -1 : 1));
 
   const t = out.totals;
@@ -373,12 +422,13 @@ function readyHome(R) {
   if (showYearly) for (const y of yearly) rows.push({ rank: y.status === 'late' ? 1 : 3, tone: y.status === 'late' ? 'bad' : 'warn', tag: y.status === 'late' ? 'Past due' : 'To do', what: y.what,
     text: y.status === 'late' ? `Not marked done; ${R.plan_year} plans needed it by ${short(R.ready_by)}.` : `Due by ${short(R.ready_by)} (${until(R.days_left)}), before AEP opens ${short(R.aep_start)}.`,
     kind: y.kind, carrier: y.carrier || '' });
-  for (const x of R.dated) if (x.status === 'soon') rows.push({ rank: 2, tone: 'warn', tag: 'Renew', what: x.name, text: `Expires ${short(x.expires)}, ${until(x.days)}.`, id: x.id });
+  for (const x of R.dated) if (x.status === 'soon') rows.push({ rank: 2, tone: 'warn', tag: 'Renew', what: x.name, text: `Expires ${short(x.expires)}, ${until(x.days)}.${x.ce && !x.ce.met ? ` ${hoursText(x.ce.left, x.ce.eth_left)}.` : ''}`, id: x.id });
+  for (const x of R.dated) if (x.status === 'ok' && x.ce && !x.ce.met && x.days <= CE_HOME_DAYS) rows.push({ rank: 4, tone: 'warn', tag: 'CE', what: x.name, text: `${hoursText(x.ce.left, x.ce.eth_left)}, by ${short(x.expires)}.`, id: x.id });
   if (!rows.length) return null;
   rows.sort((a, b) => a.rank - b.rank);
   const out = rows.map(r => { const o = Object.assign({}, r); delete o.rank; return o; });
   return { count: out.length, rows: out.slice(0, HOME_MAX), more: Math.max(0, out.length - HOME_MAX), plan_year: R.plan_year, ready_by: R.ready_by };
 }
 
-module.exports = { buildReady, buildHand, sanitizeHand, HAND_PAYS, readyHome, applyAction, sanitizeState, isEmptyState, planYear, cleanText,
+module.exports = { hoursText, CE_HOME_DAYS, buildReady, buildHand, sanitizeHand, HAND_PAYS, readyHome, applyAction, sanitizeState, isEmptyState, planYear, cleanText,
   KINDS, STATES, STATUS_LABEL, SOON_DAYS, MAX_ITEMS, CERT_LINES };

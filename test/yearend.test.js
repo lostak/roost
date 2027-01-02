@@ -169,7 +169,7 @@ const fmt0 = v => (v < 0 ? '-' : '') + '$' + Math.round(Math.abs(v)).toLocaleStr
     { st: 'due', label: '2nd payment', covers: 'Apr–May', due: '2026-06-15', income: 800, suggested: 200, paid: null }, { st: 'ahead', label: '3rd payment', covers: 'Jun–Aug', due: '2026-09-15', income: 0, suggested: 0, paid: null }] }).filter(r => r[0] === 'Estimated tax');
   deq(tax.map(r => [r[1], r[7], r[10]]), [['1st payment (Jan-Mar, due 2026-04-15)', 1234.5, 'Earned 1234.50 · suggested 310 · paid 300.00'], ['2nd payment (Apr-May, due 2026-06-15)', 800, 'Earned 800.00 · suggested 200 · not marked paid']], 'CSV: estimated tax rows, exact');
   ok(rows.concat(tax).every(r => !/[–—]/.test(r[1])), 'CSV: no long dash in a label');
-  ok(fnSrc('saveTextFile').includes("(mime==='text/calendar'?'':'\\ufeff')+text"), 'CSV: starts with the mark Excel needs to read accents (a calendar file has none)');
+  ok(fnSrc('saveTextFile').includes("(/^text\\/(?:calendar|vcard)$/.test(mime)?'':'\\ufeff')+text"), 'CSV: starts with the mark Excel needs to read accents (a calendar file has none)');
   const csv = M.toCsv(['a', 'b'], [['=HYPERLINK("x")', -12.5], ['+1', 'a,"b"']]);
   ok(csv.includes(`"'=HYPERLINK(""x"")"`) && csv.includes(',-12.5\r\n') && csv.includes("'+1") && csv.includes('"a,""b"""'), 'CSV: formulas defused, numbers kept, quoting right');
 }

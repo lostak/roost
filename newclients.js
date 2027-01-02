@@ -281,7 +281,9 @@ function buildNewClients(state, pols, opts) {
   const reach = (opts.touch || {}).reach || {}, goes = (opts.touch || {}).goes || {}, tc = isObj(opts.touchState) && isObj(opts.touchState.c) ? opts.touchState.c : {};
   const { people: P, first } = plansOf(arr(pols), arr((opts.apps || {}).items), risk);
   const people = [], ended = [];
+  const passed = new Set(arr(pols).filter(p => p && p.passed).map(p => p.client));
   for (const p of P.values()) {
+    if (passed.has(p.client)) continue;   // passed away: nobody to check in with
     if (p.client) p.ids.add(nameId(p.client));
     const recs = [...p.ids].filter(k => k && own(st.c, k)).map(k => [k, st.c[k]]);
     const pick = k => { const r = recs.find(x => x[1][k]); return r ? r[1][k] : null; };

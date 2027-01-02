@@ -249,7 +249,7 @@ function buildAgenda(summary, opts) {
   const rd = S.ready || {};
   for (const d of arr(rd.dated)) {
     if (!d.expires) continue;
-    add('ready', 'x' + d.id, d.expires, true, `${d.name} expires`, d.note ? `Renew it. ${d.note}` : 'Renew it.');
+    add('ready', 'x' + d.id, d.expires, true, `${d.name} expires`, `Renew it.${d.ce && !d.ce.met ? ` ${d.ce.left} CE ${d.ce.left === 1 ? 'hour' : 'hours'} to go.` : ''}${d.note ? ` ${d.note}` : ''}`);
   }
   if (rd.ready_by && rd.totals) {
     const left = Number(rd.totals.todo || 0) + Number(rd.totals.due || 0) + Number(rd.totals.late || 0);

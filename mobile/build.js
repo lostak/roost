@@ -106,6 +106,9 @@ rep('<script src="hotkeys.js"></script>', '<script>\n' + src('hotkeys.js').repla
 // Questions in plain words (askbook.js, the same file as HiStak's): inlined the same way.
 rep('<script src="askbook.js"></script>', '<script>\n' + src('askbook.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'askbook.js inline');
 rep('<script src="quickadd.js"></script>', '<script>\n' + src('quickadd.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'quickadd.js inline');
+rep('<script src="theirtime.js"></script>', '<script>\n' + src('theirtime.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'theirtime.js inline');
+// What to do when a client's life changes (happened.js, the same file as HiStak's).
+rep('<script src="happened.js"></script>', '<script>\n' + src('happened.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'happened.js inline');
 // Lite mode on slow computers (lite.js, the same file as HiStak's): inlined the same way.
 rep('<script src="lite.js"></script>', '<script>\n' + src('lite.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'lite.js inline');
 // The page's update check (fresh.js): it asks the server which build it would send. The phone build has no server

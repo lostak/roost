@@ -173,7 +173,7 @@ eq(C(' padded '), '" padded "', 'leading or trailing spaces are kept, quoted');
 eq(C(-250), '-250', 'real numbers stay numbers (a negative amount is not escaped)');
 eq(C(null) + C(undefined) + C(NaN), '', 'empty values are blank');
 eq(C('Humana'), 'Humana', 'plain text is untouched');
-ok(/new TextEncoder\(\)\.encode\(\(mime==='text\/calendar'\?'':'\\ufeff'\)\+text\)/.test(fnSrc('saveTextFile')), 'a CSV is saved with a UTF-8 BOM so Excel reads accents');
+ok(fnSrc('saveTextFile').includes(String.raw`new TextEncoder().encode((/^text\/(?:calendar|vcard)$/.test(mime)?'':'\ufeff')+text)`), 'a CSV is saved with a UTF-8 BOM so Excel reads accents');
 
 const parseCsv = t => { // tiny RFC 4180 reader for the checks below
   const rows = []; let row = [], cell = '', q = false;

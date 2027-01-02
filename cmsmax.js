@@ -49,6 +49,9 @@ function fullRate(v) {
 
 // samples: one per policy per statement, from rates.js: { policy, client, carrier, family, kind: 'new'|'renewal', date, year, amt }
 // cadOf:   policy -> days between its renewal payments. asOf: the newest statement's date.
+// CMS-4214-P2 (Nov 25, 2026) proposes to end the limits from 2028. Comments until January 19, 2027; the final rule usually comes in
+// spring: put its outcome here and in askbook.js (P28). Statements newer than `until` say nothing about it anymore.
+const ENDING = { year: 2028, since: '2026-11-25', until: '2027-07-01' };
 function buildCms(samples, cadOf, asOf) {
   const out = { as_of: asOf || null, plan_year: null, last_year: LAST_YEAR, region: 'us', region_label: REGIONS.us, caps: null, next: null,
     rows: [], raise: null, old: { count: 0, gap: 0, items: [] }, total: { rows: 0, full: 0, part: 0 } };
@@ -139,9 +142,12 @@ function buildCms(samples, cadOf, asOf) {
   out.old.count = out.old.items.reduce((s, i) => s + i.count, 0);
   out.old.gap = round2(out.old.items.reduce((s, i) => s + i.gap, 0));
   out.rows.sort((a, b) => b.members - a.members || a.carrier.localeCompare(b.carrier) || a.family.localeCompare(b.family));
+  // what rides on the limits CMS proposes to end: a year of renewals of the members paying now
+  if (asOf >= ENDING.since && asOf < ENDING.until) { const live = out.rows.filter(r => r.members && r.renewal), sum = f => live.reduce((s, r) => s + f(r), 0);
+    if (live.length) out.ending = { year: ENDING.year, members: sum(r => r.members), annual: round2(sum(r => r.members * r.renewal.paid)) }; }
   const parts = out.rows.flatMap(r => [r.new, r.renewal]).filter(Boolean);
   out.total = { rows: out.rows.length, full: parts.filter(p => p.share >= 98).length, part: parts.filter(p => p.share < 98).length };
   return out;
 }
 
-module.exports = { buildCms, cmsMax, CMS_MAX, REGIONS, LAST_YEAR };
+module.exports = { ENDING, buildCms, cmsMax, CMS_MAX, REGIONS, LAST_YEAR };

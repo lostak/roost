@@ -764,7 +764,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const fmt0 = v => '$' + Math.round(v).toLocaleString('en-US');
   const tx = html.slice(html.indexOf('id="view-taxes"'), html.indexOf('<!-- CASH FLOW -->'));
   ok(/id="taxIcs" onclick="downloadTaxCalendar\(\)"[^>]*>[^<]*<span[^>]*>&#43;<\/span> Add due dates to my calendar/.test(tx), 'Taxes: "Add due dates to my calendar"');
-  ok(/new TextEncoder\(\)\.encode\(\(mime==='text\/calendar'\?'':'\\ufeff'\)\+text\)/.test(html), 'the calendar file has no byte-order mark');
+  ok(html.includes(String.raw`new TextEncoder().encode((/^text\/(?:calendar|vcard)$/.test(mime)?'':'\ufeff')+text)`), 'a calendar or contacts file has no byte-order mark');
   ok(/const taxCard=clHas\('tax'\)\?null:taxDueCard\(\); if\(taxCard\) cards\.splice\(fu\?1:0,0,taxCard\);/.test(html) && /taxDueCard\(\)\|\|\{t:'Estimate your taxes'/.test(html), 'Home shows the payment due within a month (a new book too)');
   ok(/const keep=flags\.slice\(0,4\)\.concat\(grow\.slice\(0,Math\.max\(0,4-flags\.length\)\)\);/.test(html), 'Home keeps every flag (calls, tax due, pay to chase, anniversaries) before growth ideas');
   ok(/renderCashflow\(\); renderWelcome\(\);   \/\/ the tax column and Home's reminder follow what's marked paid/.test(html), 'marking a payment paid updates Cash Flow and Home');
@@ -1733,7 +1733,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   // Call / Text on the other pages: by name, from DATA.touch.reach (a lapsed client too); the client page offers to add one
   const DT = { touch: { clients: [{ id: 'aaaaaaaaaaa9', client: 'NONUM, NED' }], reach: { 'SAMPLE, ALICE': { phone: '3035550123', phone_fmt: '(303) 555-0123', tel: 'tel:+13035550123', sms: 'sms:+13035550123' } } } };
   const RA = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'cliKey', 'cliLink', 'cliOf', '$', 'fuToast', 'openClient',
-    `const nrBtn = () => '', lpData = () => DATA.lapses || {}; ${JS.slice(JS.indexOf('function lpRule(k)'), JS.indexOf('function lpRow(D,x)'))}; ${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
+    `const nrBtn = () => '', ttHtml = () => '', lpData = () => DATA.lapses || {}; ${JS.slice(JS.indexOf('function lpRule(k)'), JS.indexOf('function lpRow(D,x)'))}; ${src}; return { tcReachAny, tcClientReach };`)(esc, () => '', (k, a, b) => k + ' ' + (k === 1 ? a : b), () => '2026-12-18', DT, s => esc(s), () => '', x => '$' + x, TESTKEY, TESTLINK, () => null, () => null, () => {}, () => {});
   eq(RA.tcReachAny('SAMPLE, ALICE'), '<span class="tc-reach tc-any"><a class="btn tc-txt" href="sms:+13035550123" aria-label="Text SAMPLE, ALICE">Text</a><a class="btn tonal tc-call" href="tel:+13035550123" aria-label="Call SAMPLE, ALICE, (303) 555-0123">Call</a><span class="tc-num">(303) 555-0123</span></span>',
     'Call / Text for a client with a number (the number itself on a computer)');
   eq([RA.tcReachAny('NONUM, NED'), RA.tcReachAny('toString'), RA.tcReachAny('')], ['', '', ''], 'no number, or a name that is no client: nothing');
