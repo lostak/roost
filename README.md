@@ -442,6 +442,11 @@ your machine.
 - **Add from Search**: type what there is to do, "call Alice Friday at 2", "lunch 24.50", "34 miles to Bo and back", "note Alice: prefers
   mornings", "new lead Jane Doe 303-555-0142", and its own form opens filled in; nothing is saved before Save. A question or a name
   stays a search. `quickadd.js`, the same file in both apps; `test/quickadd.test.js`.
+- **Continuing education**: the hours a license needs, the courses taken, and what is left (ethics apart), on Ready to sell, on
+  Home from four months before and in Ask. `ready.js`; `test/ce.test.js`.
+- **What time it is where they live**: Call mode, a client's page, a call list and a new client's check-in say when it is too
+  early or too late to call there (sales calls go from 8 AM to 9 PM on the clock of the person called), from the ZIP code of
+  their address or else the area code. Nothing is looked up online. `theirtime.js`; `test/theirtime.test.js`.
 - **Lines that pay nothing** — on Carrier check, when a carrier ends commissions on a whole line (every policy of it stops at one
   time while other statements go on), one tap says so. Its clients stay in your book and on your lists, marked *Pays nothing*;
   nobody is chased, counted as lost or expected to pay, and persistency holds. An application with `0` as its expected commission

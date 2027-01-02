@@ -33,6 +33,8 @@
   const ID_RE = /^[a-f0-9]{12}$/, LIST_RE = /^l[a-z0-9]{6,12}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const NO_CALL = 'Do not call';
+  // Left out of more than the calls: no birthday, no review, no list and no opening anywhere (passedAway below marks their policies).
+  const PASSED = 'Passed away';
   // The lines a rule can name, and how they read in a sentence.
   const LINES = { ma: ['Medicare Advantage', 'Medicare Advantage'], pdp: ['Part D (PDP)', 'Part D'], ms: ['Med Supp', 'Medicare Supplement'], dv: ['Dental / Vision', 'dental or vision'],
     hosp: ['Hospital / Supplemental', 'hospital or supplemental'], life: ['Life / Final Expense', 'life or final expense'], ann: ['Annuity', 'an annuity'] };
@@ -122,7 +124,8 @@
 
   // ---- the saved state, tidied ----
   // A label in the agent's words; the app's own is one spelling however it's typed.
-  function cleanLabel(s) { const t = cleanText(s, LABEL_MAX).replace(/,/g, ''); return t.toLowerCase() === NO_CALL.toLowerCase() ? NO_CALL : t; }
+  function cleanLabel(s) { const t = cleanText(s, LABEL_MAX).replace(/,/g, ''); return [NO_CALL, PASSED].find(x => x.toLowerCase() === t.toLowerCase()) || t; }
+  const silent = p => !!p.x || p.g.includes(NO_CALL) || p.g.includes(PASSED);
   function labelList(l, max) {
     const out = [];
     for (const x of arr(l)) { const t = typeof x === 'string' ? cleanLabel(x) : ''; if (t && !out.some(y => y.toLowerCase() === t.toLowerCase())) out.push(t); }
@@ -146,7 +149,7 @@
     if (month(r.bm)) o.bm = r.bm; if (month(r.pm)) o.pm = r.pm;
     if (own(POLICIES, String(r.n))) o.n = r.n;
     if (own(PHONE, String(r.ph))) o.ph = r.ph;
-    const lab = labelList(r.lab, 8).filter(x => x !== NO_CALL), nolab = labelList(r.nolab, 8).filter(x => x !== NO_CALL && !lab.includes(x));
+    const lab = labelList(r.lab, 8).filter(x => x !== NO_CALL && x !== PASSED), nolab = labelList(r.nolab, 8).filter(x => x !== NO_CALL && x !== PASSED && !lab.includes(x));
     if (lab.length) o.lab = lab; if (nolab.length) o.nolab = nolab;
     return o;
   }
@@ -284,7 +287,7 @@
   /** The clients in force who live near this one: [{ p, zip: in the same ZIP code }], those first, the longest not in touch first. */
   function near(people, p) {
     const w = placeOf(p.a), out = []; if (!w) return out;
-    for (const x of people) { if (x.id === p.id || !x.on || x.g.includes(NO_CALL)) continue; const v = placeOf(x.a); if (v && (v.zip === w.zip || v.town.toLowerCase() === w.town.toLowerCase())) out.push({ p: x, zip: v.zip === w.zip }); }
+    for (const x of people) { if (x.id === p.id || !x.on || silent(x)) continue; const v = placeOf(x.a); if (v && (v.zip === w.zip || v.town.toLowerCase() === w.town.toLowerCase())) out.push({ p: x, zip: v.zip === w.zip }); }
     return out.sort((a, b) => b.zip - a.zip || cmp(a.p.u || '', b.p.u || '') || b.p.y - a.p.y || cmp(a.p.name, b.p.name));
   }
 
@@ -296,7 +299,7 @@
    */
   function fits(p, r, today) {
     const st = r.st || 'on', any = (want, got) => want.some(x => got.includes(x));
-    if (p.g.includes(NO_CALL) || (st === 'on' && !p.on) || (st === 'off' && p.on)) return false;
+    if (silent(p) || (st === 'on' && !p.on) || (st === 'off' && p.on)) return false;
     if (r.has && !any(r.has, p.l)) return false;
     if (r.not && any(r.not, p.l)) return false;
     if (r.car && !any(r.car, p.c)) return false;
@@ -356,7 +359,7 @@
       let status = 'call', due = null;
       if (e) {
         if (DONE.includes(e.o) || (e.o === 'lt' && askedOnly(p))) status = 'done';
-        else if (p.g.includes(NO_CALL)) continue;
+        else if (silent(p)) continue;
         else { due = e.o === 'cb' ? e.on : addDays(e.d, WAIT[e.o]); status = due <= today ? 'call' : 'wait'; }
       }
       rows.push({ p, status, due, last: e, log, tries: log.filter(x => own(WAIT, x.o)).length, back: !!e && e.o === 'cb' });
@@ -434,7 +437,7 @@
     for (const p of arr(pols)) {
       if (!p || !p.client) continue;
       const c = by.get(p.client) || { lines: new Set(), car: new Set(), n: 0, first: null, last: null, starts: [], all: [] }, start = p.before ? '0000-01-01' : p.firstAdvance || p.firstResidual || null;
-      if (KEY_OF[p.family]) c.lines.add(KEY_OF[p.family]); if (p.carrier) c.car.add(p.carrier); c.n++; c.all.push({ p, d: start || '' });
+      if (KEY_OF[p.family]) c.lines.add(KEY_OF[p.family]); if (p.carrier) c.car.add(p.carrier); c.n++; c.all.push({ p, d: start || '' }); if (p.passed) c.x = true;
       if (p.firstAdvance) { c.starts.push(p); if (!c.first || p.firstAdvance < c.first) c.first = p.firstAdvance; if (!c.last || p.firstAdvance > c.last) c.last = p.firstAdvance; }
       if (start && (!c.any || start < c.any)) c.any = start;
       by.set(p.client, c);
@@ -460,7 +463,7 @@
       people.push({ ...(spanish(G[id]) ? { es: true } : {}), id, client, name: k ? k.name : opts.plainName(client), f: k ? k.first : (typeof rec.g === 'string' && rec.g) || opts.firstName(client), on: !!k,
         l: k ? LINE_KEYS.filter(x => k.lines.includes(LINES[x][0])) : LINE_KEYS.filter(x => c.lines.has(x)), c: k ? k.carriers : [...c.car].sort(), n: k ? k.policies : c.n, k: plansOf(c, !!k),
         y: k ? k.residual_year : 0, s: k ? k.since : c.first && c.first <= c.any ? c.first : null, u: u || null, pm: months(c, !!k),
-        b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, a: (k ? k.addr : typeof rec.a === 'string' ? rec.a : null) || null, g: own(G, id) ? G[id] : [], ...(own(risen, client) ? { pu: risen[client] } : {}), ...(own(leave, client) ? { lv: leave[client] } : {}) });
+        b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, a: (k ? k.addr : typeof rec.a === 'string' ? rec.a : null) || null, g: own(G, id) ? G[id] : [], ...(c.x ? { x: 1 } : {}), ...(own(risen, client) ? { pu: risen[client] } : {}), ...(own(leave, client) ? { lv: leave[client] } : {}) });
     }
     people.sort((a, b) => cmp(a.name, b.name));
     const count = {}; for (const p of people) for (const g of p.g) count[g] = (count[g] || 0) + 1;
@@ -469,16 +472,29 @@
     const tn = new Map(); for (const p of people) { const w = p.on && placeOf(p.a); if (!w) continue; const k = w.town.toLowerCase(), t = tn.get(k) || { t: w.town, n: 0 }; t.n++; tn.set(k, t); }
     const towns = [...tn.values()].sort((a, b) => b.n - a.n || cmp(a.t, b.t));
     // the plans, the most clients first: { k, n, l: the line }
-    const pn = {}; for (const p of people) if (p.on && !p.g.includes(NO_CALL)) for (const k of p.k) pn[k] = (pn[k] || 0) + 1;
+    const pn = {}; for (const p of people) if (p.on && !silent(p)) for (const k of p.k) pn[k] = (pn[k] || 0) + 1;
     const plans = Object.keys(pn).map(k => ({ k, n: pn[k], l: lineOfPlan[k] || '' })).sort((a, b) => b.n - a.n || cmp(a.k, b.k));
     const agenda = [];
     for (const l of st.l) for (const r of work(l, people, today).rows)
       if (r.back && r.status !== 'done') agenda.push({ ref: `${l.id}${r.p.id}`, date: r.due, title: `Call ${r.p.name} back`, detail: r.last.n ? `${l.n}: ${r.last.n}` : l.n, src: `${l.id}:${r.p.id}` });
-    return { today, people, lists: st.l, labels, towns, plans, agenda, letters: st.w || {}, no_call: people.filter(p => p.g.includes(NO_CALL)).map(p => p.client),
+    return { today, people, lists: st.l, labels, towns, plans, agenda, letters: st.w || {}, no_call: people.filter(silent).map(p => p.client),
       starters: STARTERS.filter(s => inWindow(s.w, today)).map(s => Object.assign({ count: people.filter(p => fits(p, s.r, today)).length }, s)).filter(s => s.count > 0),
       carriers: uniq(people.flatMap(p => p.c)).sort() };
   }
 
-  return { buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, planKey, planName, planSeason, PLAN_MSG, placeOf, near, work, say, describe, askedOnly, fillMsg, readyEs, spanish, fillLetter, letterOf, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
+  /**
+   * The clients who have passed away: labelled so, or a policy of theirs marked so on Retention (lapses.js, its newest entry).
+   * The money they paid and still pay stays everywhere; nobody is asked to call, write to or congratulate them.
+   */
+  function passedAway(state, lapses, pols, clientId, policyId) {
+    const G = isObj(state) && isObj(state.g) ? state.g : {}, L = isObj(lapses) && isObj(lapses.p) ? lapses.p : {}, out = new Set(), seen = new Map();
+    for (const p of pols || []) { if (!p || !p.client || out.has(p.client)) continue;
+      if (!seen.has(p.client)) { const id = clientId(p.client); seen.set(p.client, own(G, id) && arr(G[id]).includes(PASSED)); }
+      const id = p.policy ? policyId(p.client, p.policy) : '', log = id && own(L, id) ? arr(L[id]) : [], e = log[log.length - 1];
+      if (seen.get(p.client) || (e && e.o === 'gone' && e.r === 'died')) out.add(p.client); }
+    return out;
+  }
+
+  return { passedAway, silent, PASSED, buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, planKey, planName, planSeason, PLAN_MSG, placeOf, near, work, say, describe, askedOnly, fillMsg, readyEs, spanish, fillLetter, letterOf, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
     LINES, LINE_KEYS, STATUS, QUIET, PRICED, LEAVING, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, DEFAULT_ES, NO_CALL, MONTHS, LETTERS, LETTER_MAX, LETTER_LINES, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
 });

@@ -263,7 +263,7 @@
         var profile = (cfg.profile && typeof cfg.profile === 'object') ? cfg.profile : {};
         var r = core.todos.applyAction(profile.todos, o);
         if (core.todos.isEmptyState(r.state)) delete profile.todos; else profile.todos = r.state;
-        cfg.profile = profile; return { status: 'ok', id: r.id, copy: r.copy || null, next: r.next || null };
+        cfg.profile = profile; var out = { status: 'ok', id: r.id, copy: r.copy || null, next: r.next || null }; if (r.ids) out.ids = r.ids; return out;
       });
     },
     '/api/costs': function (init) {

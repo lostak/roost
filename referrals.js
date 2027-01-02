@@ -59,7 +59,7 @@ const lineOf = fam => (MEDICARE_PLAN.has(fam) ? 'Medicare plan' : GAP_LINES.incl
 
 // In force: not charged back or lost, and paying residual (or an annuity, or written lately and waiting for it).
 function inForce(p, t0) {
-  if (p.hasChargeback || p.loss_type) return false;
+  if (p.hasChargeback || p.loss_type || p.passed) return false;   // passed: whose client has passed away (lists.js passedAway)
   if (p.status === 'Yes' || p.unpaid) return true;
   if (p.status !== 'No Residual') return false;
   // an annuity often pays no trail at all; anything else written lately is waiting for its residual to start
@@ -185,10 +185,11 @@ function buildReferrals(pols, asOf, opts) {
     const d = [p.firstAdvance, p.firstResidual].filter(Boolean).sort()[0];
     if (d && (!c.first || d < c.first)) c.first = d;
     if (p.before) c.older = true;
+    if (p.passed) c.passed = true;
     const ln = lineOf(p.family);
     if (ln) c.ever.add(ln);
     if (inForce(p, t0)) { c.active++; c.residual_annual += annualResidual(p); if (ln) c.lines.add(ln); }
-    else if (p.loss_type === 'lapse' || p.loss_type === 'chargeback') { c.lost++; c.rules.push(leftRule(p.family, p.loss_type === 'chargeback' ? p.lastChargeback : p.lastResidual, today)); }
+    else if (!p.passed && (p.loss_type === 'lapse' || p.loss_type === 'chargeback')) { c.lost++; c.rules.push(leftRule(p.family, p.loss_type === 'chargeback' ? p.lastChargeback : p.lastResidual, today)); }
     if (p.hasChargeback && p.lastChargeback && (!c.last_cb || p.lastChargeback > c.last_cb)) c.last_cb = p.lastChargeback;
   }
   const clients = Object.values(C);
@@ -229,7 +230,7 @@ function buildReferrals(pols, asOf, opts) {
     referred: g.referred.sort(newestFirst) }))
     .sort((a, b) => b.net - a.net || b.count - a.count || a.name.localeCompare(b.name));
   const thankFrom = asOf ? addDays(asOf, -THANK_DAYS) : '0000-00-00';
-  const thank = referred.filter(r => !r.thanked && r.first && r.first >= thankFrom);
+  const thank = referred.filter(r => !C[r.id].passed && !(r.by.id && C[r.by.id].passed) && !r.thanked && r.first && r.first >= thankFrom);
 
   // ---- who to ask for a referral ----
   const sent = {};
@@ -277,7 +278,7 @@ function buildReferrals(pols, asOf, opts) {
 
   // possible households: same last name, first policies written within 30 days, not linked or dismissed
   const bySurname = {};
-  for (const c of clients) if (c.surname && c.first) (bySurname[c.surname] ||= []).push(c);
+  for (const c of clients) if (c.surname && c.first && !c.passed) (bySurname[c.surname] ||= []).push(c);
   const pairs = [];
   for (const list of Object.values(bySurname)) {
     if (list.length < 2) continue;

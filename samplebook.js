@@ -195,10 +195,11 @@ const DEMO_READY = (() => {
     { action: 'done', kind: 'ahip', year: 2027, date: '2026-07-14' },
     { action: 'done', kind: 'cert', carrier: 'Humana', year: 2027, date: '2026-07-21' },
     { action: 'done', kind: 'cert', carrier: 'UnitedHealthcare', year: 2027, date: '2026-08-04' },
-    { action: 'add', kind: 'license', state: 'TX', label: 'Health & Life', expires: '2027-01-31', note: '24 CE hours, 3 of them ethics' },
+    { action: 'add', kind: 'license', state: 'TX', label: 'Health & Life', expires: '2027-01-31', hours: 24, eth: 3 },
+    { action: 'course', label: 'Annuity best interest', date: '2026-04-16', hours: 4 }, { action: 'course', label: 'Medicare update', date: '2026-08-20', hours: 8 }, { action: 'course', label: 'Ethics for agents', date: '2026-11-05', hours: 2, eth: 2 },
     { action: 'add', kind: 'license', state: 'OK', label: 'Health & Life', expires: '2028-05-31' },
     { action: 'add', kind: 'eo', label: 'Sample Mutual', expires: '2027-04-30' },
-  ]) st = applyAction(st, o, '2026-08-10').state;
+  ]) st = applyAction(st, o, '2026-11-20').state;
   return st;
 })();
 // Made-up Turning 65 list, set around today so every stage shows: people in their window (one who must sign up by

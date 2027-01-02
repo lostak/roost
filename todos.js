@@ -41,6 +41,7 @@
 
   const DAY = 864e5;
   const TEXT_MAX = 160, NOTE_MAX = 300;
+  const ALL_MAX = 12;               // to-dos added in one go
   const MAX_OPEN = 500, MAX_DONE = 200, DONE_DAYS = 90, MAX_NOTES = 5000, MAX_AHEAD_YEARS = 10;
   const HOME_DONE = 20;             // done ones the page is given to look back at
   const ID_RE = /^[a-f0-9]{12}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/, REP_RE = /^([1-9]\d?)([dwmy])$/;
@@ -594,6 +595,21 @@
       st.i.unshift(it);
       return { state: sanitizeState(st, today), id: it.id };
     }
+    // several at once, for one client (happened.js): saved together, and taken back together
+    if (action === 'addall') {
+      need(Array.isArray(o.items) && o.items.length && o.items.length <= ALL_MAX && o.items.every(isObj), `pick up to ${ALL_MAX} to-dos`); need(ID_RE.test(String(o.cid)), 'pick the client'); const ids = [];
+      for (const x of o.items) {
+        need(typeof x.text === 'string', 'say what to do'); const it = { t: cleanText(x.text, TEXT_MAX), c: String(o.cid) }; need(it.t, 'say what to do'); setDate(it, x.date);
+        if (st.i.some(y => !y.x && y.t === it.t && y.c === it.c)) continue;   // on the list already
+        need(st.i.filter(y => !y.x).length < MAX_OPEN, `at most ${MAX_OPEN} to-dos at a time`);
+        it.id = freshId(`${it.t}|${it.d}||${it.c}|${st.i.length}`); st.i.unshift(it); ids.push(it.id);
+      }
+      need(ids.length, 'these are on your list already'); return { state: sanitizeState(st, today), id: ids[0], ids };
+    }
+    if (action === 'dropall') {
+      need(Array.isArray(o.ids) && o.ids.length && o.ids.length <= ALL_MAX && o.ids.every(x => ID_RE.test(String(x))), 'nothing to take back');
+      st.i = st.i.filter(x => !o.ids.includes(x.id)); return { state: sanitizeState(st, today), id: String(o.ids[0]) };
+    }
     const id = String(o.id || ''); need(ID_RE.test(id), 'no such to-do');
     const at = st.i.findIndex(x => x.id === id);
     if (action === 'restore') {
@@ -716,5 +732,5 @@
   }
 
   return { medicareWords, parseQuick, callStats, lookBack, weekOf, CALLS, CALL_DAYS, CALL_GOAL_MAX, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
-    TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS };
+    TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS, ALL_MAX };
 });

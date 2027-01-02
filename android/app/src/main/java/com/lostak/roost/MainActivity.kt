@@ -503,6 +503,7 @@ class MainActivity : AppCompatActivity() {
                 name.endsWith(".xlsx") -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 name.endsWith(".csv") -> "text/csv"
                 name.endsWith(".ics") -> "text/calendar"
+                name.endsWith(".vcf") -> "text/x-vcard"
                 name.endsWith(".png") -> "image/png"
                 name.endsWith(".zip") -> "application/zip"
                 else -> "application/octet-stream"
@@ -514,8 +515,8 @@ class MainActivity : AppCompatActivity() {
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: throw Exception("couldn't create the file")
             contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: throw Exception("couldn't write the file")
-            // "Add to calendar": hand the file to the calendar app, which asks before it adds anything
-            if (mime == "text/calendar") runOnUiThread {
+            // "Add to calendar", "Save to my contacts": hand the file to the calendar or contacts app, which asks before it adds anything
+            if (mime == "text/calendar" || mime == "text/x-vcard") runOnUiThread {
                 try { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) } catch (_: Exception) {}
             }
             "ok"

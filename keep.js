@@ -63,7 +63,7 @@ function check(X, T) {
 }
 
 /**
- * pols: { client, policy, carrier, family, product, on, off?, left?, before?, year: residual a year } for every policy, moved
+ * pols: { client, policy, carrier, family, product, on, off?, left?, before?, passed?, year: residual a year } for every policy, moved
  * ones with `off` and no `left`. opts.asOf: the newest statement; opts.rises: policy -> the days its price went up.
  */
 function build(pols, opts) {
@@ -75,6 +75,7 @@ function build(pols, opts) {
   const pay = {}; for (const x of X) if (heldAt(x, now) && x.p.year > 0) (pay[x.f] ||= []).push(x.p.year); const usual = f => { const a = (pay[f] || []).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : 0; };
   const L = at(M, X, now).filter(c => c.chance > 0); out.base = L.length ? round2(L.reduce((s, c) => s + c.chance, 0) / L.length) : null;
   for (const c of L) {
+    if (c.l.some(x => x.p.passed)) continue;   // passed away: nobody to keep
     const y = c.l.map(x => x.p.year > 0 ? x.p.year : usual(x.f)), lose = c.h.reduce((s, h, i) => s + y[i] * (1 - Math.exp(-h)), 0), i = c.h.indexOf(Math.max(...c.h)), x = c.l[i], why = [], b = band(age(x, now)), cell = x.f + '|' + b;
     const up = x.up.filter(u => u <= now && now - u < AFTER * DAY).pop(); if (up) why.push({ k: 'price', d: iso(up) });
     if (b === 0 && own(M.cell, cell) && M.cell[cell] > M.line[x.f] * 1.1) why.push({ k: 'new' });

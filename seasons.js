@@ -81,7 +81,7 @@ function sanitizeTargets(o) {
 }
 
 function inForce(p, t0) {
-  if (!MEDICARE.has(p.family) || p.hasChargeback || p.loss_type) return false;
+  if (!MEDICARE.has(p.family) || p.hasChargeback || p.loss_type || p.passed) return false;
   if (p.status === 'Yes' || p.unpaid) return true;
   // Medicare Advantage written lately waits for January before its residual starts
   return p.status === 'No Residual' && !!p.firstAdvance && t0 - ms(p.firstAdvance) <= 456 * DAY;

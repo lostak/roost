@@ -15,6 +15,8 @@
 <script src="hotkeys.js"></script>
 <script src="askbook.js"></script>
 <script src="quickadd.js"></script>
+<script src="theirtime.js"></script>
+<script src="happened.js"></script>
 <script src="lite.js"></script>
 <script src="fresh.js"></script>
 <script src="steady.js"></script>
@@ -694,6 +696,11 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .rd-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--outline-var)}
 .rd-add-f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--on-surface-var);font-weight:500;flex:0 1 320px;min-width:0}
 .rd-add-f .numbox{width:100%}
+.rd-add-s{flex:0 1 130px}
+.rd-ce{display:block;width:100%;height:8px;margin-top:6px;border:0;border-radius:99px;overflow:hidden;appearance:none;-webkit-appearance:none;background:var(--surface-3)}
+.rd-ce::-webkit-progress-bar{background:var(--surface-3)} .rd-ce::-webkit-progress-value{background:var(--primary);border-radius:99px} .rd-ce::-moz-progress-bar{background:var(--primary)}
+#rdCourses:empty{display:none}
+#rdCeForm .numbox{height:40px;box-sizing:border-box}
 .kpi .val.rd-kv{overflow-wrap:anywhere}
 #view-ready .mon-foot a{color:var(--primary);font-weight:600}
 /* Home: ready to sell */
@@ -709,7 +716,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
   .rd-row{grid-template-columns:minmax(0,1fr);gap:6px}
   .rd-acts{justify-content:flex-start}
   .rd-acts .rd-date{flex:1 1 140px;width:auto}
-  .rd-add-f{flex-basis:100%}
+  .rd-add-f{flex-basis:100%} .rd-add-s{flex:1 1 44%}
   .rdh-go{grid-template-columns:minmax(0,1fr);row-gap:5px}
 }
 /* Turning 65 (t65.js): the people about to come onto Medicare and their enrollment windows */
@@ -1131,7 +1138,7 @@ body.cm-on{overflow:hidden}
   .cm{width:min(860px,100%);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 20px;align-content:start;padding:8px 18px 10px}
   .cm>*{grid-column:2} .cm>.cm-top{grid-column:1/-1} .cm>.cm-card{grid-column:1;grid-row:2/span 5} .cm>.cm-end{grid-column:1/-1;grid-row:auto}
   .cm-foot{min-height:0} .cm-foot:not(:has(button)){display:none}
-  .cm-tags,.cm-who,.cm-goes{order:-2} .cm-dial,.cm-via{order:-1} .cm-dial{margin:4px 0}   /* the number to call right under the name: what to say can be long */
+  .cm-tags,.cm-who,.cm-goes{order:-2} .cm-dial,.cm-via,.cm-card .tt{order:-1} .cm-dial{margin:4px 0}   /* the number to call right under the name: what to say can be long */
 }
 .cg-line{margin:8px 0;font-size:14.5px;line-height:1.5}
 #callsCard .cg-acts + .hint{margin-top:10px}
@@ -1338,6 +1345,28 @@ body.ys-on{overflow:hidden}
 .mw-set .t6-check{margin:10px 0 12px}.mw-two{grid-template-columns:1fr 1fr;align-items:end}.mw-card{margin-top:14px;border-top:1px solid var(--outline-var);padding-top:12px}.mw-card .btn{min-height:44px}
 .me-form input{height:48px;width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--outline-var);background:var(--surface-2);color:var(--on-surface);font:inherit;font-size:16px}
 /* ==== to-dos: end ==== */
+/* ==== something happened: begin (happened.js; the same in Roost and HiStak) ==== */
+.hp-card{width:min(560px,100%)}
+.hp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:8px}
+.hp-pick{min-height:56px;padding:10px 14px;border:1px solid var(--outline-var);border-radius:16px;background:transparent;color:inherit;font:inherit;font-size:14.5px;line-height:1.3;text-align:left;cursor:pointer}
+.hp-wide{grid-column:1/-1}
+.hp-pick:hover,.hp-pick:focus-visible{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 9%,transparent)}
+.hp-days{display:flex;flex-direction:column;gap:12px}
+.hp-day{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:baseline;font-size:13.5px}
+.hp-until{font-variant-numeric:tabular-nums}
+.hp-bar{grid-column:1/-1;width:100%;height:8px;border-radius:4px;overflow:hidden}
+.hp-bar .t{fill:color-mix(in srgb,var(--on-surface) 10%,transparent)}.hp-bar .w{fill:var(--primary)}.hp-bar .n{fill:var(--on-surface)}
+.hp-over .hp-bar .w{fill:color-mix(in srgb,var(--on-surface) 32%,transparent)}.hp-over .hp-until{color:var(--on-surface-var);text-decoration:line-through}
+.hp-left{grid-column:1/-1;color:var(--on-surface-var);font-size:12.5px}
+.hp-know{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.45}
+.hp-todo{margin:0;padding:0;border:0;min-width:0;display:flex;flex-direction:column}
+.hp-todo legend{padding:0 0 4px;font-size:12.5px;color:var(--on-surface-var)}
+.hp-do{display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:8px 0;border-top:1px solid var(--outline-var);font-size:14px;line-height:1.4;cursor:pointer}
+.hp-do input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--primary)}
+.hp-do span{min-width:0;overflow-wrap:anywhere}.hp-do small{display:block;color:var(--on-surface-var);font-size:12.5px}
+.hp-mark{border:1px solid var(--outline-var);border-radius:14px;padding:10px 12px}
+@media (max-width:380px){.hp-grid{grid-template-columns:minmax(0,1fr)}}
+/* ==== something happened: end ==== */
 /* ==== ask your book: begin (askbook.js; the same in Roost and HiStak) ==== */
 .cmdk-item.ask-card{flex-direction:column;align-items:stretch;gap:0;padding:14px;margin-bottom:4px;border:1px solid var(--glass-brd);background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .ask-card .ask-head,.ask-card .ask-line,.ask-card .ask-l,.ask-card .ask-v,.ask-card .ask-note,.ask-card .ask-go{white-space:normal;overflow:visible}
@@ -1382,6 +1411,7 @@ body.ys-on{overflow:hidden}
 p.hint.cms-foot{margin-top:12px}
 .cms-note{margin:12px 0;padding:12px 14px;border-radius:14px;font-size:14px}
 .cms-note.good{background:color-mix(in srgb,var(--pos) 12%,transparent)}
+.cms-note.soon{background:color-mix(in srgb,var(--primary) 10%,transparent)}
 .cms-note.bad{background:color-mix(in srgb,var(--neg) 12%,transparent)}
 .cms-note>b{font-size:15.5px}
 .cms-note p{margin:4px 0 0;color:var(--on-surface-var);font-size:13px;line-height:1.45}
@@ -1529,6 +1559,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .lt-sign{margin-top:calc(.24*var(--in));break-inside:avoid}.lt-sign i{display:block;height:calc(.5*var(--in))}.lt-sign span{display:block}
 #ltSheet{display:none}
 @media (max-width:640px){#tcLabelBtn{display:none}}
+.tc-vc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px} .tc-vc[hidden]{display:none}
 @media (max-width:760px){.lt-two{grid-template-columns:minmax(0,1fr)}.lt-acts .btn{flex:1 1 40%}}
 @page ltpage{size:8.5in 11in;margin:0}
 @media print{
@@ -1883,6 +1914,8 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
   .tc-label{box-sizing:border-box;padding:0 .15in;display:flex;flex-direction:column;justify-content:center;overflow:hidden;font:10.5pt/1.3 Inter,Arial,sans-serif;color:#000;overflow-wrap:anywhere}
   .tc-label b{font-weight:600}
 }
+.tt{margin:0;font-size:13.5px;line-height:1.45;color:var(--on-surface-var)} .tt[hidden]{display:none}
+.tt[data-s=early],.tt[data-s=late]{color:var(--amber);font-weight:600}
 .cm-goes{margin:2px 0 0;font-size:15px;color:var(--on-surface-var)}
 .tc-alt{font-weight:600;color:var(--primary)}.tc-alt-n{display:none}
 @media (hover:hover) and (pointer:fine){.tc-alt{display:none}.tc-alt-n{display:inline}}
@@ -3276,6 +3309,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
 .cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
 .cli-bar .btn{min-height:44px}
+@media (min-width:641px) and (max-width:1440px){.cli-bar .btn{padding-inline:14px}}   /* eight of them in one row on a laptop */
 #cliMore{display:none;min-width:44px;padding:0;justify-content:center;font-weight:800;letter-spacing:.5px;order:1}
 .cli-bar > .cli-f:not(:empty,.none){display:flex;order:3;flex:1 1 250px;align-items:center;gap:10px;min-width:0;min-height:66px;box-sizing:border-box;padding:10px 12px 10px 16px;border:1px solid var(--outline-var);border-radius:16px;background:var(--surface-1)}
 .cli-bar:has(> .cli-f:not(:empty,.none))::after{content:'';order:2;flex:1 0 100%;height:0}
@@ -3311,8 +3345,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .bl .cn-w :is(b,small){white-space:normal} .bt .cn summary{flex-wrap:wrap} .bt .cn-w{flex:1 1 100%} .bt .cn-a{text-align:left;flex:1 1 0}
 @media (max-width:640px){
   #cliMore{display:inline-flex}
-  .cli-bar:not(.open) :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){display:none}
-  .cli-bar :is([data-td=meeting],[data-td=note],[data-ls=labels],.cli-f.none .btn){order:2}
+  .cli-bar:not(.open) :is([data-td=meeting],[data-td=note],[data-hp=open],[data-ls=labels],.cli-f.none .btn){display:none}
+  .cli-bar :is([data-td=meeting],[data-td=note],[data-hp=open],[data-ls=labels],.cli-f.none .btn){order:2}
   .cn-list{grid-template-columns:minmax(0,1fr);gap:8px}
   .hist-row{grid-template-columns:14px minmax(0,1fr) auto;gap:0 10px;padding:7px 0;align-content:start} .hist-x{display:none} .bl .hist-what > small{-webkit-line-clamp:none} .hist-row::before{left:6px}
   .hist-when{display:none} .hist-what{display:contents} .hist-d{display:inline}
@@ -5131,7 +5165,10 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
             <label class="dp-field" id="rdStateF"><span>State</span><select id="rdState" class="sel"></select></label>
             <label class="dp-field"><span id="rdLabelL">Lines (optional)</span><input id="rdLabel" class="numbox" maxlength="60" autocomplete="off"></label>
             <label class="dp-field"><span>Expires</span><input id="rdExpires" class="numbox" type="date"></label>
-            <label class="dp-field dp-wide"><span>Note</span><input id="rdNoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="CE hours, the renewal fee, who to call"></label>
+            <label class="dp-field rd-lic"><span>CE hours it needs</span><input id="rdHours" class="numbox" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="e.g. 24"></label>
+            <label class="dp-field rd-lic"><span>Of them ethics</span><input id="rdEth" class="numbox" inputmode="decimal" maxlength="6" autocomplete="off" placeholder="e.g. 3"></label>
+            <label class="dp-field rd-lic"><span>Courses count from</span><input id="rdFrom" class="numbox" type="date"></label>
+            <label class="dp-field dp-wide"><span>Note</span><input id="rdNoteIn" class="numbox" maxlength="200" autocomplete="off" placeholder="The renewal fee, who to call"></label>
             <div class="dp-form-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" onclick="rdCloseForm()">Cancel</button><p class="dp-msg" id="rdMsg" role="status"></p></div>
           </form>
         </div>
@@ -5148,6 +5185,20 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <h3>Licenses &amp; cover</h3>
           <p class="hint">Soonest first. When you renew one, put in the new date and it comes up again two months before that.</p>
           <ul class="rd-list" id="rdDated"></ul>
+        </div>
+        <div class="card chart-card" id="rdCeCard" hidden>
+          <h3>Continuing education</h3>
+          <p class="hint" id="rdCeHint"></p>
+          <ul class="rd-list" id="rdCe"></ul>
+          <form class="rd-add" id="rdCeForm" novalidate>
+            <label class="rd-add-f"><span>Course</span><input id="rdCeName" class="numbox" maxlength="60" autocomplete="off" placeholder="e.g. Annuity basics"></label>
+            <label class="rd-add-f rd-add-s"><span>Day</span><input id="rdCeDay" class="numbox" type="date"></label>
+            <label class="rd-add-f rd-add-s"><span>Hours</span><input id="rdCeHours" class="numbox" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+            <label class="rd-add-f rd-add-s"><span>Of them ethics</span><input id="rdCeEth" class="numbox" inputmode="decimal" maxlength="6" autocomplete="off"></label>
+            <button class="btn tonal" type="submit">Add course</button>
+            <p class="dp-msg" id="rdCeMsg" role="status"></p>
+          </form>
+          <ul class="rd-list" id="rdCourses"></ul>
         </div>
         <p class="hint mon-foot">How it works: the plan year is the one you certify for now: from July, next year&rsquo;s (most carriers open certification in the summer); before July, this year&rsquo;s, the one you sell through OEP and the special enrollment periods. AHIP and the carriers&rsquo; courses are due by October 1, when marketing for the year opens; AEP starts October 15. The carriers listed are the ones you wrote Medicare Advantage or Part D with in the last two years (or that still pay you on it), those you certified for last year, and any you add. A license or cover is due soon within 60 days of its date. Nothing here checks with a carrier or a state: it&rsquo;s your own list, saved with your settings, with no license or policy numbers. AHIP is an independent training program; your carriers&rsquo; portals have their own deadlines. What each carrier does for you after the sale is on the <a href="#/scorecard" onclick="gotoView('scorecard');return false">Scorecard</a>; the season&rsquo;s targets on <a href="#/season" onclick="gotoView('season');return false">AEP &amp; OEP</a>.</p>
       </section>
@@ -6363,6 +6414,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <h3>Add birthdays and phone numbers</h3>
           <div class="tc-src"><button class="btn tonal" type="button" id="tcCtBtn" data-act="contacts" hidden>Fill in from my contacts</button><label class="btn ghost tc-file"><input type="file" id="tcCtFile" accept=".vcf,.csv,.txt,text/vcard,text/x-vcard,text/csv,text/comma-separated-values,text/plain,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"> Contacts file</label>
             <p class="hint">Names in your contacts are matched to your clients right here, and only what you save for a client is kept. A contacts file is a .vcf or .csv from Google Contacts, an iPhone, Outlook or your CRM.<span id="tcCtPick" hidden> Your browser shows your contacts to pick from; a contacts file checks everyone at once, birthdays and addresses too.</span></p></div>
+          <p class="hint tc-vc" id="tcVc" hidden><span id="tcVcSay"></span> <button class="btn ghost" type="button" id="tcVcBtn" data-act="vcnew"></button> <button class="ref-lb" type="button" id="tcVcAll" data-act="vcall" hidden></button></p>
           <p class="hint">Or paste a list, one client a line: their name, birthday and phone number in any order, like <i>Sample, Alice 3/14/1951 (303) 555-0123</i> or <i>Alice Sample, March 14</i>, or columns copied from a spreadsheet. A line can have a birthday, a number or both. Names are matched to the clients on your statements (in any order, initials left out). Only the month and day are kept: a year is dropped.</p>
           <form id="tcPasteForm" novalidate>
             <label class="dp-field dp-wide"><span>Names, birthdays and phone numbers</span><textarea id="tcPasteIn" class="numbox tc-paste" rows="6" maxlength="200000" autocomplete="off" placeholder="Sample, Alice    03/14/1951    (303) 555-0123"></textarea></label>
@@ -10658,6 +10710,76 @@ document.addEventListener('click',e=>{
 });
 // ================= CLIENT PAGE end =================
 
+// ===== THEIR TIME =====
+// What time it is where somebody lives, by their name before they are called (theirtime.js): shown where their clock is another
+// than this one, or where it is too early or too late there. By the ZIP code of a client's address, else by the phone number.
+// The line stays true while it is on screen: looked at again every 20 seconds.
+let _ttOf=null,_ttAddr=new Map();
+function ttKey(name,tel){
+  const l=tcData().clients||[]; if(_ttOf!==l){ _ttOf=l; _ttAddr=new Map(l.filter(c=>c.addr).map(c=>[c.client,c.addr])); }
+  return TheirTime.zones({addr:_ttAddr.get(name)||'',phone:tel});
+}
+function ttLook(key){ const r=TheirTime.look(key,new Date()); return r&&r.state!=='same'?r:null; }
+function ttHtml(name,tel){ const k=ttKey(name,tel); if(!k) return ''; const r=ttLook(k); return `<p class="tt" data-tt="${k}" data-s="${r?r.state:'same'}"${r?'':' hidden'}>${r?r.line:''}</p>`; }
+function ttTick(){ document.querySelectorAll('.tt[data-tt]').forEach(el=>{ const r=ttLook(el.dataset.tt), s=r?r.line:''; if(el.textContent!==s) el.textContent=s; el.dataset.s=r?r.state:'same'; el.hidden=!r; }); }
+setInterval(ttTick,20000);
+// ===== THEIR TIME end =====
+// ===== SOMETHING HAPPENED =====
+// A client moves, loses the coverage from work, gets a "no" from the plan, dies: what counts from that day, what is good to
+// know, and the steps, which become to-dos (happened.js). Opened on a client's page or from Search. What happened is not saved.
+let HP=null;
+function hpLines(name){ const c=((DATA.clients||{}).list||[]).find(x=>x.client===name); if(!c) return []; const l=(c.detail||[]).filter(p=>p.status!=='No').map(p=>p.family).filter(Boolean); return [...new Set(l.length?l:c.families||[])]; }
+const hpPlan=()=>Happened.plan(HP.key,HP.day,hpLines(HP.client),isoToday());
+const hpSay=t=>t.replace(/\{c\}/g,HP.name);
+function hpOpen(client,key){
+  hpClose(); HP={client,name:Todos.plainName(client),cid:Todos.clientId(client),key:null,day:isoToday(),off:new Set(),mark:true,back:document.activeElement};
+  const bg=document.createElement('div'); bg.id='hpBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','hpTitle');
+  bg.innerHTML='<form class="td-card hp-card" id="hpForm" novalidate autocomplete="off"></form>'; document.body.appendChild(bg);
+  if(key&&Happened.byKey(key)) HP.key=key; hpDraw(); $('#hpTitle').focus({preventScroll:true});
+}
+// Somebody was marked passed away, or that was taken back: nearly every page names them, so all of it is drawn again.
+function hpMoved(d){ const of=x=>((x&&x.clients||{}).list||[]).filter(c=>c.passed).map(c=>c.client).sort().join('|'); return !!d&&!!DATA&&of(d)!==of(DATA); }
+function hpClose(){ const bg=document.getElementById('hpBg'); if(bg) bg.remove(); const b=HP&&HP.back; HP=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
+function hpTop(title){ return `<div class="td-top"><h3 id="hpTitle" tabindex="-1">${esc(title)}</h3><button type="button" class="btn ghost td-close" data-hp="close" aria-label="Close">&#10005;</button></div>`; }
+// Each chance to act as a line on one calendar: when it opens, when it is over, and today.
+function hpBars(P){
+  if(!P.days.length) return ''; const day=d=>Date.parse(d+'T00:00:00Z')/864e5, now=day(isoToday()), from=Math.min(now,...P.days.map(x=>day(x.from||isoToday())))-3, to=Math.max(now,...P.days.map(x=>day(x.to)))+3, at=d=>(d-from)/(to-from)*100;
+  const left=x=>x.state==='over'?'Over':x.state==='ahead'?`Opens ${fmtDate(x.from)}`:x.left===0?'Last day today':chkPlural(x.left,'day left','days left');
+  return `<div class="hp-days">${P.days.map(x=>{ const a=at(x.from?day(x.from):now), b=at(day(x.to)); return `<div class="hp-day hp-${x.state}"><span class="hp-what">${esc(x.label)}</span><b class="hp-until">until ${fmtDate(x.to)}</b><svg class="hp-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect class="t" width="100" height="8"/><rect class="w" x="${a.toFixed(2)}" width="${Math.max(1,b-a).toFixed(2)}" height="8"/><rect class="n" x="${at(now).toFixed(2)}" width="0.9" height="8"/></svg><span class="hp-left">${esc(left(x))}</span></div>`; }).join('')}</div>`; }
+function hpDraw(){
+  const f=$('#hpForm'); if(!f||!HP) return;
+  if(!HP.key){ f.innerHTML=hpTop(`What happened with ${HP.name}?`)+`<div class="hp-grid">${Happened.EVENTS.map(e=>`<button type="button" class="hp-pick${e.last?' hp-wide':''}" data-hp="pick" data-k="${e.k}">${esc(e.label)}</button>`).join('')}</div><p class="td-hint">It shows the days that count and the steps. What you pick here is not saved.</p>`; return; }
+  const P=hpPlan(), died=HP.key==='died', n=P.todo.filter((t,i)=>!HP.off.has(i)).length, marked=lsHas(HP.client,Lists.PASSED);
+  f.innerHTML=hpTop(`${P.label}: ${HP.name}`)
+    +`<label class="nc-f"><span>${esc(P.ask)}</span><input type="date" class="td-in" id="hpDay" value="${esc(HP.day)}"></label>`
+    +hpBars(P)+`<ul class="hp-know">${P.know.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`
+    +(died?(marked?'<p class="td-hint">They are left out of every call, birthday, review and list already.</p>':`<label class="hp-do hp-mark"><input type="checkbox" id="hpMark"${HP.mark?' checked':''}><span>Leave them out of every call, birthday, review and list<small>What they paid stays in your numbers. The label &ldquo;${esc(Lists.PASSED)}&rdquo; on their page undoes it.</small></span></label>`):'')
+    +`<fieldset class="hp-todo"><legend>To-dos to add</legend>${P.todo.map((t,i)=>`<label class="hp-do"><input type="checkbox" data-hp-i="${i}"${HP.off.has(i)?'':' checked'}><span>${esc(hpSay(t.t))}<small>${t.d===isoToday()?'Today':fmtDate(t.d)}</small></span></label>`).join('')}</fieldset>`
+    +`<p class="td-err" id="hpErr" role="alert" hidden></p><p class="td-hint">${died?'Only the to-dos and that label are saved, not the day.':`What happened is not saved, only the to-dos.${P.days.length?` The days are Medicare&rsquo;s as of ${esc(Happened.AS_OF)}; check the letter and the plan before you rely on one.`:''}`}</p>`
+    +`<div class="td-acts"><button type="button" class="btn ghost" data-hp="back">Something else</button><button type="submit" class="btn td-save" id="hpSave"${n||died&&HP.mark&&!marked?'':' disabled'}>${hpSaveText(n,died&&HP.mark&&!marked)}</button></div>`;
+}
+const hpSaveText=(n,mark)=>n?`Add ${chkPlural(n,'to-do','to-dos')}${mark?' and leave them out':''}`:mark?'Leave them out':'Nothing picked';
+function lsHas(client,label){ const p=lsData().people.find(x=>x.client===client); return !!p&&(p.g.includes(label)||label===Lists.PASSED&&!!p.x); }
+function hpCount(){ const P=hpPlan(), n=P.todo.filter((t,i)=>!HP.off.has(i)).length, mark=HP.key==='died'&&HP.mark&&!lsHas(HP.client,Lists.PASSED), b=$('#hpSave'); b.textContent=hpSaveText(n,mark); b.disabled=!n&&!mark; }
+async function hpSave(){
+  if(!HP) return; const X=HP, P=hpPlan(), items=P.todo.filter((t,i)=>!X.off.has(i)).map(t=>({text:t.t,date:t.d})), p=lsData().people.find(x=>x.client===X.client), mark=X.key==='died'&&X.mark&&p&&!lsHas(X.client,Lists.PASSED), say=m=>{ const e=$('#hpErr'); if(e){ e.textContent=m; e.hidden=false; } else fuToast(m,null); };
+  if(!items.length&&!mark) return; let j=null;
+  const undoMark=()=>lsPost({action:'labels',c:p.id,g:p.g},'Undone.');
+  if(mark&&!await lsPost({action:'labels',c:p.id,g:[...p.g,Lists.PASSED]},items.length?'':`${X.name} is left out of every call, birthday, review and list.`,undoMark,say)) return;
+  if(items.length){ j=await tdPost({action:'addall',cid:X.cid,items},j=>`${chkPlural((j.ids||[]).length,'to-do is','to-dos are')} on your Agenda.`,async j=>{ await tdPost({action:'dropall',ids:j.ids},mark?'':'Undone.'); if(mark) await undoMark(); },say); if(!j) return; }
+  if(HP===X) hpClose(); if(_cliOpen===X.client&&$('#view-client').classList.contains('active')) openClient(X.client,null,_cliBackView);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-hp]'); if(!b){ if(e.target.id==='hpBg') hpClose(); return; }
+  const a=b.dataset.hp; if(a==='open'){ if(_cliOpen) hpOpen(_cliOpen); } else if(a==='close') hpClose(); else if(a==='pick'){ HP.key=b.dataset.k; HP.off.clear(); hpDraw(); $('#hpTitle').focus({preventScroll:true}); } else if(a==='back'){ HP.key=null; hpDraw(); $('#hpTitle').focus({preventScroll:true}); }
+});
+document.addEventListener('change',e=>{ if(!HP) return; const t=e.target;
+  if(t.id==='hpDay'){ if(/^20\d\d-\d\d-\d\d$/.test(t.value)){ HP.day=t.value; hpDraw(); const i=$('#hpDay'); if(i) i.focus({preventScroll:true}); } }
+  else if(t.id==='hpMark'){ HP.mark=t.checked; hpCount(); }
+  else if(t.dataset&&t.dataset.hpI!==undefined){ const i=+t.dataset.hpI; if(t.checked) HP.off.delete(i); else HP.off.add(i); hpCount(); } });
+document.addEventListener('submit',e=>{ if(e.target.id==='hpForm'){ e.preventDefault(); hpSave(); } });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&HP){ e.preventDefault(); hpClose(); } });
+// ===== SOMETHING HAPPENED end =====
 // ================= CALL MODE =================
 // Call mode (phone first): work a call list one person at a time. Five lists use it: the open follow-ups, the annual
 // reviews to do now, the people turning 65 who are due a call, new clients due a check-in, and the agent's own call
@@ -10927,7 +11049,7 @@ function cmCardHtml(c){
     ${out?'':tdCallHtml(c.client)}${soCallHtml(c)}<p class="cm-why">${esc(K.why)}</p>${K.more.length?`<ul class="cm-more">${K.more.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
     ${c.amount>0?`<div class="cm-amt"><b>${fmt0(c.amount)}</b> ${K.amt}</div>`:''}
     <div class="cm-dial"><a class="btn cm-call" href="${esc(c.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(c.phone_fmt)}</span></span></a>${c.sms?`<a class="btn tonal cm-txt" href="${esc(c.sms)}">Text</a>`:''}<div class="cm-num"><span>Call from your phone</span><b>${esc(c.phone_fmt)}</b></div></div>
-    ${cmAltHtml(c,out)}${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}${mwCallHtml(c)}
+    ${ttHtml(out?'':c.client,c.tel)}${cmAltHtml(c,out)}${c.via?`<p class="cm-via">${titleize(c.via)}&rsquo;s number: ask for ${titleize(c.client)}</p>`:''}${mwCallHtml(c)}
   </div>
   ${out?'':`<button type="button" class="btn ghost cm-full" data-td="new" data-cid="${Todos.clientId(c.client)}">+ To-do from this call</button>`}
   ${S.note?`<label class="cm-note"><span>${S.note}</span><input id="cmNote" type="text" maxlength="140" autocomplete="off" placeholder="What was said (optional)" value="${esc(CM.note)}"></label>`:''}
@@ -13390,42 +13512,70 @@ function renderReady(){
   const D=R.dated||[];
   $('#rdDated').innerHTML=D.length?D.map(rdDatedRow).join('')
     :`<li class="rd-empty"><b>No licenses or cover yet.</b> Add your state licenses and your E&amp;O policy with the date each expires. Each one comes up here, and on Home, two months before it&rsquo;s due.</li>`;
-  $('#rdCsvBtn').disabled=false;
+  rdCeDraw(R); $('#rdCsvBtn').disabled=false;
   const sel=$('#rdState'); if(sel&&!sel.options.length) sel.innerHTML='<option value="">Pick a state</option>'+Object.entries(R.states||{}).map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('');
 }
+// ---- continuing education: what each license still asks for, and the courses taken (ready.js counts them) ----
+const rdH=n=>`${n} ${n===1?'hour':'hours'}`;
+function rdCeRow(x){
+  const C=x.ce; if(!C) return `<li class="rd-row">${rdPill('nodate','Not set')}<div class="rd-what"><b>${esc(x.name)}</b><small>How many hours does it ask for? It is on the renewal notice, or on your state&rsquo;s site.</small></div><div class="rd-acts"><button class="btn tonal" type="button" data-act="ce" data-id="${esc(x.id)}">Set the hours</button></div></li>`;
+  const late=x.days<0, say=C.met?`All ${C.hours} done${C.eth?`, ${C.eth} of them ethics`:''}`:`${C.done} of ${rdH(C.hours)}${C.eth?`, ${C.eth_done} of ${C.eth} in ethics`:''}`;
+  return `<li class="rd-row">${rdPill(C.met?'done':late?'late':x.days<=120?'due':'todo',C.met?'Done':`${C.left} to go`)}<div class="rd-what"><b>${esc(x.name)}</b><small>${say} &middot; courses from ${fmtDate(C.from)} to ${fmtDate(x.expires)}</small><progress class="rd-ce" max="${C.hours}" value="${Math.min(C.hours,C.hours-C.left)}" aria-label="${esc(x.name)}: ${C.met?'all hours done':`${C.left} hours to go`}"></progress></div><div class="rd-acts"><button class="btn ghost" type="button" data-act="ce" data-id="${esc(x.id)}">Change</button></div></li>`;
+}
+function rdCourseRow(R,c){
+  const to=(R.dated||[]).filter(x=>(c.counts||[]).includes(x.id)).map(x=>x.state), any=(R.dated||[]).some(x=>x.ce);
+  return `<li class="rd-row">${rdPill('ok',rdH(c.hours))}<div class="rd-what"><b>${esc(c.label)}</b><small>${fmtDate(c.done)}${c.eth?` &middot; ${c.eth===c.hours?'ethics':`${c.eth} in ethics`}`:''}${any?to.length?` &middot; counts for ${scList(to)}`:' &middot; outside the days of every license':''}</small></div><div class="rd-acts"><button class="btn ghost" type="button" data-act="cedel" data-id="${esc(c.id)}" aria-label="Delete ${esc(c.label)}">Delete</button></div></li>`;
+}
+function rdCeDraw(R){
+  const card=$('#rdCeCard'); if(!card) return; const L=(R.dated||[]).filter(x=>x.kind==='license'), C=R.courses||[];
+  card.hidden=!L.length&&!C.length; if(card.hidden) return;
+  $('#rdCeHint').textContent='Each course counts toward every license whose days it falls in. A state where you don’t live usually goes by your home state’s hours: leave that one without.';
+  const set=L.filter(x=>x.ce), show=set.length?set:L.slice(0,1); $('#rdCe').innerHTML=show.map(rdCeRow).join('');
+  $('#rdCourses').innerHTML=C.map(c=>rdCourseRow(R,c)).join('');
+  const t=isoToday(), d=$('#rdCeDay'); d.max=t; if(!d.value) d.value=t;
+}
+function rdCeSay(m,bad){ const e=$('#rdCeMsg'); e.textContent=m||''; e.classList.toggle('neg',!!bad); }
+async function rdCeSave(){
+  const h=$('#rdCeHours').value.trim(), e=$('#rdCeEth').value.trim(), n=$('#rdCeName').value.trim();
+  if(!(Number(h)>0)){ rdCeSay('Put in the hours, such as 3.',true); $('#rdCeHours').focus(); return; }
+  const j=await rdPost({action:'course',label:n,date:$('#rdCeDay').value,hours:h,eth:e},`${n||'The course'} is counted.`,x=>rdPost({action:'delete',id:x.id},'Undone.'),m=>rdCeSay(m,true));
+  if(j){ rdCeSay(''); for(const i of ['#rdCeName','#rdCeHours','#rdCeEth']) $(i).value=''; $('#rdCeName').focus(); }
+}
+(f=>{ if(f) f.addEventListener('submit',e=>{ e.preventDefault(); rdCeSave(); }); })(document.getElementById('rdCeForm'));
 // The form for a license, E&O or anything else with a date: new, or edit / renew one.
 function rdKindChange(){
   const k=$('#rdKind').value;
-  $('#rdStateF').hidden=k!=='license';
+  $('#rdStateF').hidden=k!=='license'; document.querySelectorAll('#rdForm .rd-lic').forEach(x=>{ x.hidden=k!=='license'; });
   $('#rdLabelL').textContent=k==='license'?'Lines (optional)':k==='eo'?'Insurer (optional)':'What it is';
   $('#rdLabel').placeholder=k==='license'?'e.g. Health & Life':k==='eo'?'e.g. the insurer':'e.g. Annuity training';
 }
-function rdOpenForm(id){
+function rdOpenForm(id,at){
   const R=rdData(), x=id?(R.dated||[]).find(d=>d.id===id):null;
   _rdEdit=x?x.id:null;
   renderReady();
   $('#rdFormTitle').textContent=x?`Renew or edit: ${x.name}`:'Add a license or cover';
   $('#rdKind').value=x?x.kind:'license'; $('#rdKind').disabled=!!x;
-  $('#rdState').value=x?x.state:''; $('#rdLabel').value=x?x.label:''; $('#rdExpires').value=x&&x.expires?x.expires:''; $('#rdNoteIn').value=x?x.note:'';
+  $('#rdState').value=x?x.state:''; $('#rdLabel').value=x?x.label:''; $('#rdExpires').value=x&&x.expires?x.expires:''; $('#rdNoteIn').value=x?x.note:''; { const C=x&&x.ce; $('#rdHours').value=C?C.hours:''; $('#rdEth').value=C&&C.eth?C.eth:''; $('#rdFrom').value=C&&C.from_set?C.from:''; }
   rdKindChange(); rdSay('');
   const card=$('#rdFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  focusSoon($(x?'#rdExpires':'#rdKind'));
+  focusSoon($(at||(x?'#rdExpires':'#rdKind')));
 }
 function rdCloseForm(){ _rdEdit=null; $('#rdFormCard').hidden=true; rdSay(''); }
 async function rdSave(){
-  const k=$('#rdKind').value, body={state:$('#rdState').value,label:$('#rdLabel').value.trim(),expires:$('#rdExpires').value,note:$('#rdNoteIn').value.trim()};
+  const k=$('#rdKind').value, body={state:$('#rdState').value,label:$('#rdLabel').value.trim(),expires:$('#rdExpires').value,note:$('#rdNoteIn').value.trim(),hours:$('#rdHours').value.trim(),eth:$('#rdEth').value.trim(),from:$('#rdFrom').value};
   if(k==='license'&&!body.state){ rdSay('Pick the state.',true); return; }
   if(k==='other'&&!body.label){ rdSay('Say what it is.',true); return; }
   if(!body.expires){ rdSay('Put in the date it expires.',true); return; }
-  if(k!=='license') delete body.state;
+  if(k!=='license') for(const f of ['state','hours','eth','from']) delete body[f];
+  else if(!body.hours&&(body.eth||body.from)){ rdSay('Put in the CE hours too.',true); return; }
   const R=rdData(), was=_rdEdit?(R.dated||[]).find(d=>d.id===_rdEdit):null;
   const j=await rdPost(_rdEdit?Object.assign({action:'edit',id:_rdEdit},body):Object.assign({action:'add',kind:k},body),
     _rdEdit?'Saved.':'Added.', was?()=>rdPost({action:'restore',id:was.id,item:rdRaw(was)},'Undone.'):null, m=>rdSay(m,true));
   if(j) rdCloseForm();
 }
 // A dated entry as saved, for Undo.
-function rdRaw(x){ const o={kind:x.kind}; if(x.state)o.state=x.state; if(x.label)o.label=x.label; if(x.expires)o.expires=x.expires; if(x.note)o.note=x.note; return o; }
+function rdRaw(x){ const o={kind:x.kind}; if(x.state)o.state=x.state; if(x.label)o.label=x.label; if(x.expires)o.expires=x.expires; if(x.note)o.note=x.note; if(x.ce){ o.hours=x.ce.hours; if(x.ce.eth)o.eth=x.ce.eth; if(x.ce.from_set)o.from=x.ce.from; } return o; }
 async function rdPost(body,msg,undo,say){
   if(!await myTurn('ready',body)) return null; say=say||(m=>fuToast(m,null));
   try{
@@ -13455,7 +13605,8 @@ function readyCsvRows(R){
   const L=R.status_label||{}, A=R.ahip||{};
   return [['AHIP','AHIP',R.plan_year,L[A.status]||A.status,A.done||'','',R.ready_by,''],
     ...(R.carriers||[]).map(c=>['Carrier certification',c.carrier,R.plan_year,L[c.status]||c.status,c.done||'','',R.ready_by,(c.lines||[]).map(l=>`${l.line} ${l.n}`).join('; ')]),
-    ...(R.dated||[]).map(x=>[x.kind_label,x.name,'',L[x.status]||x.status,'',x.expires||'',x.days==null?'':x.days,x.note||''])];
+    ...(R.dated||[]).map(x=>[x.kind_label,x.name,'',L[x.status]||x.status,'',x.expires||'',x.days==null?'':x.days,[x.ce?`CE: ${x.ce.done} of ${x.ce.hours} hours`:'',x.note||''].filter(Boolean).join('; ')]),
+    ...(R.courses||[]).map(c=>['CE course',c.label,'','Done',c.done,'','',`${c.hours} hours${c.eth?`, ${c.eth} in ethics`:''}`])];
 }
 function exportReadyCsv(){
   const R=rdData();
@@ -13473,6 +13624,9 @@ function rdClick(e){
     return rdPost({action:'todo',carrier,year:R.plan_year},`${carrier} is back on the to-do list.`,undo); }
   if(act==='undo'){ const A=R.ahip||{}; return rdPost({action:'delete',id},`AHIP ${R.plan_year} back on the to-do list.`,()=>rdPost({action:'done',kind:'ahip',year:R.plan_year,date:A.done},'Undone.')); }
   if(act==='edit') return rdOpenForm(id);
+  if(act==='ce') return rdOpenForm(id,'#rdHours');
+  if(act==='cedel'){ const c=(R.courses||[]).find(x=>x.id===id); if(!c) return; const item={kind:'course',label:c.label,done:c.done,hours:c.hours}; if(c.eth) item.eth=c.eth;
+    return rdPost({action:'delete',id},`${c.label} deleted.`,()=>rdPost({action:'restore',id,item},'Undone.')); }
   if(act==='delete'){ const x=(R.dated||[]).find(d=>d.id===id); if(!x) return;
     return rdPost({action:'delete',id},`${x.name} deleted.`,()=>rdPost({action:'restore',id,item:rdRaw(x)},'Undone.')); }
 }
@@ -14758,6 +14912,7 @@ function cmsCard(C){
   if(old.items.length) h+=`<div class="cms-note bad"><b>Still at last year&rsquo;s amount: ${cmsUsd(old.gap)}</b><p>The raise starts in January. Some carriers catch up in February or March; if yours hasn&rsquo;t said so, ask.</p><ul>${old.items.slice(0,8).map(cmsOldRow).join('')}</ul>${old.items.length>8?`<p>and ${old.items.length-8} more</p>`:''}</div>`;
   if(R) h+=`<div class="cms-note good"><b>${R.year} raise on your renewals: about ${fmt0(R.annual)} a year</b><p>From January, on the ${chkPlural(R.count,'member','members')} paying now, if each carrier keeps paying you the same share.</p>`
     +`<ul>${R.rows.slice(0,6).map(r=>`<li><b>${esc(r.carrier)} ${esc(cmsLine(r.family))}: ${fmt0(r.annual)}</b><small>${chkPlural(r.count,'member','members')} at ${cmsUsd(r.each)} more a year each</small></li>`).join('')}</ul></div>`;
+  if(C.ending) h+=`<div class="cms-note soon"><b>CMS proposes to end these limits from ${C.ending.year}</b><p>Carriers would set the pay themselves. ${fmt0(C.ending.annual)} a year of your renewals, from ${chkPlural(C.ending.members,'member','members')}, are paid under them today. Nothing is decided yet, and ${C.ending.year-1} pays as it stands.</p></div>`;
   h+=`<ul class="cms-list">${rows.map(r=>`<li class="cms-row"><div class="cms-top"><b>${esc(r.carrier)}</b><span>${esc(cmsLine(r.family))}</span></div>`
     +cmsPart('New',r.new)+cmsPart('Renewal',r.renewal)+`<small class="cms-t"><span>${esc(cmsTrend(r))}</span><em>${r.members?chkPlural(r.members,'member','members'):''}</em></small></li>`).join('')}</ul>`;
   h+=`<p class="hint cms-foot">New is a full year&rsquo;s member (sold October 15 to January 31); renewals are a year of payments. &ldquo;Over&rdquo; means a bonus or another payment came in with it.</p>`;
@@ -16355,7 +16510,7 @@ function telItems(q,list){
 function tcClientReach(name){
   const c=(tcData().clients||[]).find(x=>x.client===name);
   const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'', mail=left&&left.rule!=='write'?'':tcMailBtn(name);
-  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name,mail)}${c?tcKnowHtml(c)+tcNoteHtml(c):''}${rule}</div>`;
+  if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name,mail)}${ttHtml(name,tcReachOf(name).tel)}${c?tcKnowHtml(c)+tcNoteHtml(c):''}${rule}</div>`;
   if(rule) return `<div class="tc-cli-reach">${mail}${rule}</div>`;
   return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${mail}${tcKnowHtml(c)}${tcNoteHtml(c)}</div>`:'';
 }
@@ -16470,9 +16625,28 @@ function tcPreviewHtml(P){
 }
 function tcOpenPaste(){
   _tcPaste=null; const card=$('#tcPasteCard'); if(!card) return;
-  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay(''); $('#tcCtBtn').hidden=!ctCan(); $('#tcCtPick').hidden=!ctCan()||typeof window.__contacts==='function'; $('#tcCtFile').value=''; card.classList.remove('ct-found');
+  card.hidden=false; $('#tcPreview').hidden=true; tcPasteSay(''); $('#tcCtBtn').hidden=!ctCan(); $('#tcCtPick').hidden=!ctCan()||typeof window.__contacts==='function'; $('#tcCtFile').value=''; card.classList.remove('ct-found'); vcDraw();
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
   setTimeout(()=>{ const t=ctCan()?$('#tcCtBtn'):$('#tcPasteIn'); if(t) t.focus(); },30);
+}
+// ---- the other way round: clients into the phone's own contacts, so that it says who is calling (card.js writes the file) ----
+// Kept on this device: who was handed over before, as a short mark, so that the next file has only the new and changed ones.
+const vcKey=()=>`${APP_TAG}.contactsSent`;
+function vcHad(){ try{ return JSON.parse(localStorage.getItem(vcKey())||'{}')||{}; }catch(e){ return {}; } }
+function vcList(){ return (tcData().clients||[]).filter(c=>c.phone).map(c=>({id:c.id,name:Todos.plainName(c.client),goes:c.goes||'',phone:c.phone,alt:c.alt?c.alt.phone:'',whose:c.alt?c.alt.who||'':'',email:c.email||'',addr:c.addr||''})); }
+async function vcDraw(){
+  const box=$('#tcVc'); if(!box) return; const L=vcList(); box.hidden=!L.length; if(!L.length) return;
+  try{ await ocrNeed('MyCard','card.js'); }catch(e){ box.hidden=true; return; }
+  const had=vcHad(), P=MyCard.people(L,had), before=P.all.length-P.fresh.length, some=before>0&&P.fresh.length>0;
+  $('#tcVcSay').textContent=before&&!P.fresh.length?`Everybody with a number (${P.all.length}) is in the contacts file you saved here.`:'With your clients in your phone’s contacts, it says who is calling.';
+  const b=$('#tcVcBtn'), a=$('#tcVcAll'); b.hidden=!P.fresh.length; b.textContent=some?`Save the ${P.fresh.length} new or changed to my contacts`:`Save ${chkPlural(P.fresh.length,'client','clients')} to my contacts`; a.hidden=!before; a.textContent=`All ${P.all.length} again`;
+}
+async function vcSave(all){
+  try{ await ocrNeed('MyCard','card.js'); }catch(e){ fuToast('That didn’t load. Try again.',null); return; }
+  const P=MyCard.people(vcList(),vcHad()), L=all?P.all:P.fresh; if(!L.length) return;
+  await saveTextFile(`${APP_TAG}-clients-${isoToday()}.vcf`,L.map(x=>x.text).join('\r\n')+'\r\n','text/vcard');
+  try{ localStorage.setItem(vcKey(),JSON.stringify(P.marks)); }catch(e){}
+  fuToast(`${chkPlural(L.length,'client','clients')} in a contacts file. ${matchMedia('(pointer:coarse)').matches?`Open it, and your contacts app adds ${L.length===1?'them':'them all'}.`:'Import it where your phone keeps its contacts, such as contacts.google.com.'}`,null); vcDraw();
 }
 function tcClosePaste(){ _tcPaste=null; const c=$('#tcPasteCard'); if(c) c.hidden=true; const t=$('#tcPasteIn'); if(t) t.value=''; tcPasteSay(''); }
 function tcCheckPaste(){
@@ -16942,6 +17116,7 @@ function tcClick(e){
   const act=b.dataset.act, D=tcData();
   if(act==='paste') return tcOpenPaste();
   if(act==='contacts') return ctFromContacts();
+  if(act==='vcnew'||act==='vcall') return vcSave(act==='vcall');
   if(act==='cancel-paste') return tcClosePaste();
   if(act==='save-paste') return tcSavePaste();
   if(act==='print') return printPage();
@@ -17508,6 +17683,7 @@ async function lpPost(body,msg,undo,say){
 async function lpReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(hpMoved(d)) return refreshData(true);
   agTake(d);
   if(d&&DATA&&d.lapses){ DATA.lapses=d.lapses; if(d.followups) DATA.followups=d.followups; }
   renderLapses(); renderFollowups();
@@ -17610,7 +17786,7 @@ async function saveImageFile(name,dataUrl){
   const a=document.createElement('a'); a.href=dataUrl; a.download=name; document.body.appendChild(a); a.click(); a.remove();
 }
 async function saveTextFile(name,text,mime){
-  return saveBytesFile(name,new TextEncoder().encode((mime==='text/calendar'?'':'\ufeff')+text),mime);   // BOM: Excel then reads accented names correctly (not for a calendar file)
+  return saveBytesFile(name,new TextEncoder().encode((/^text\/(?:calendar|vcard)$/.test(mime)?'':'\ufeff')+text),mime);   // BOM: Excel then reads accented names correctly (not for a calendar file)
 }
 async function saveBytesFile(name,bytes,mime){
   // Roost Mobile and the Android app save through the host's downloads capability.
@@ -17973,6 +18149,11 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','The commission cap may end','Medicare proposes no limits from 2028. Pay Rates shows how much of your renewals rides on them, and Search answers “is the commission cap going away”.','rates','#cmsCard'],
+  ['2027-01-02','When a client’s life changes','A move, a no from the plan, a lost card: on their page, Life event shows the days that count and adds the to-dos.','clients','#cliSearch'],
+  ['2027-01-02','Your phone says who is calling','Save your clients to your phone’s contacts in one file. The next time it has only the new and changed ones.','touch','#tcPasteBtn'],
+  ['2027-01-02','Your CE hours, counted','Put in the hours your license needs and the courses you take. Ready to sell says what is left, and Home reminds you four months before.','ready','#rdNewBtn'],
+  ['2027-01-02','What time it is where they live','Call mode and a client’s page say when it is too early or too late to call there, from their ZIP or area code. Ask “can I call Alice now”.','','.cmdk-trigger'],
   ['2027-01-02','What the app can do for you','Type “help” in Search, or “how do I add a birthday”. Show me opens the page and rings the button.','','.cmdk-trigger'],
   ['2027-01-02','What Medicare lets you do','Ask in Search whether you may call during OEP, how late you may call or whether a lead may be texted. The gift limit went up to $21 on December 29.','','.cmdk-trigger'],
   ['2027-01-02','Living off your residuals','Ask “can I quit my job” or “when will my residuals be 8,000 a month”. It is worked out month by month from your own book.','','.cmdk-trigger'],
@@ -18014,7 +18195,7 @@ window.addEventListener('keydown',e=>{ if(!NW) return; if(e.key==='Escape'){ e.p
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return askFirst(DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,ahead:askAhead,plan:window.IncomePlan,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed')}):null); }
+function askNow(q){ return askFirst(DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,when:c=>TheirTime.look(ttKey(c,(tcReachOf(c)||{}).tel),new Date()),ahead:askAhead,plan:window.IncomePlan,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed')}):null); }
 // Before the first statement the pages are not there yet: how to do something says that first, and points at the way in.
 function askFirst(a){ return a&&a.kind==='howto'&&a.view&&DATA&&!DATA.statement_count?Object.assign({},a,/data-bb/.test(a.at)?{line:'Used it before? Bring your copy back here, and everything in it is there again. Once you have statements, Review saves one.',view:'',at:'.bb-new [data-bb]'}:{note:'This opens once your first statement is in. Sample numbers let you look around before that.',view:'',at:'.ab-main'}):a; }
 // the year after the last one with statements, as Projections shows it with the sliders as they stand
@@ -18045,8 +18226,8 @@ function howShow(a){
     if(/^(BUTTON|A)$/.test(el.tagName)) el.focus({preventScroll:true});
     const off=()=>{ el.classList.remove('how-ring'); el.removeEventListener('click',off); }; el.addEventListener('click',off); setTimeout(off,7000); };
   setTimeout(look,60); }
-function askGoText(a){ const w=askWhere(a); return a.kind==='howto'?(a.at?'Show me':''):w?'Open '+w:''; }
-function askOpen(a){ if(a.kind==='howto'){ if(a.at) howShow(a); } else if(a.client) cmdkOpenClient(a.client); else if(a.week) lbShow(a.week); else if(askWhere(a)) gotoView(a.view); }
+function askGoText(a){ const w=askWhere(a); if(a.happened&&a.client) return 'The days and to-dos'; return a.kind==='howto'?(a.at?'Show me':''):w?'Open '+w:''; }
+function askOpen(a){ if(a.kind==='howto'){ if(a.at) howShow(a); } else if(a.client){ cmdkOpenClient(a.client); if(a.happened) hpOpen(a.client,a.happened); } else if(a.week) lbShow(a.week); else if(askWhere(a)) gotoView(a.view); }
 // The answer itself. rows: which of its lines to show here (Search lists the clients under it, to tap).
 function askHtml(a,rows){
   return `<span class="ask-head">${esc(a.head)}</span><span class="ask-line">${esc(a.line)}</span>`+
@@ -18964,9 +19145,9 @@ function tdClose(){
   const b=TD&&TD.back; TD=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true});
 }
 // One change saved, then the lists that show it drawn again. Returns the answer, or null (said why in the box or a toast).
-async function tdPost(body,msg,undo){
+async function tdPost(body,msg,undo,tell){
   if(!await myTurn('todos',body)) return null;
-  const say=m=>{ if(MC) mcErr(m); else if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); };
+  const say=tell||(m=>{ if(MC) mcErr(m); else if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); });
   try{
     const r=await fetch('/api/todos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -19019,7 +19200,7 @@ function tdClientHtml(name){
   const note=tdNoteOf(name), items=(tdData().items||[]).filter(t=>t.client===name), nm=Todos.clientId(name);   // a coded id: no name in the page's attributes
   return (note?`<p class="td-note"><b>Good to know</b> ${esc(note)}</p>`:'')
     +(items.length?`<ul class="td-list">${items.map(tdRowHtml).join('')}</ul>`:'')
-    +`<div class="td-btns"><button type="button" class="btn tonal" data-td="new" data-cid="${nm}">+ To-do</button><button type="button" class="btn tonal" data-td="meeting" data-cid="${nm}">+ Appointment</button><button type="button" class="btn ghost" data-td="note" data-cid="${nm}">${note?'Change the note':'Add a note'}</button></div>`;
+    +`<div class="td-btns"><button type="button" class="btn tonal" data-td="new" data-cid="${nm}">+ To-do</button><button type="button" class="btn tonal" data-td="meeting" data-cid="${nm}">+ Appointment</button><button type="button" class="btn ghost" data-td="note" data-cid="${nm}">${note?'Change the note':'Add a note'}</button><button type="button" class="btn ghost" data-hp="open">Life event</button></div>`;
 }
 function tdClientDraw(name){
   if(name!==undefined) _tdClient=name;
@@ -20193,7 +20374,7 @@ function ncOpen(id){
     <ul class="nc-steps">${r.steps.map(s=>`<li><b>${esc(s.label)}</b>${esc(ncStepText(r,s))}</li>`).join('')}</ul>
     ${r.status==='help'?`<p class="nc-help"><b>Needs help</b> ${esc(r.note||'Look at this again')} &middot; ${r.call?'now':fmtDate(r.due)}</p>`:''}
     ${can?`<div class="nc-ask"><b>${r.status==='next'?`Next call, from ${fmtDate(r.due).replace(/, \d{4}$/,'')}`:'Ask about'}</b><ul>${r.ask.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:`<p class="td-hint">${esc(r.text)}.</p>`}
-    ${r.tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(r.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(r.phone_fmt)}</span></span></a><a class="btn tonal cm-txt" href="${esc(r.sms)}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(r.phone_fmt)}</b></div></div>`
+    ${r.tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(r.tel)}"><span aria-hidden="true">&#9742;&#65038;</span> <span>Call <span>${esc(r.phone_fmt)}</span></span></a><a class="btn tonal cm-txt" href="${esc(r.sms)}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(r.phone_fmt)}</b></div></div>${ttHtml(r.client||'',r.tel)}`
       :r.client?`<button type="button" class="btn tonal" data-nc="tcphone">Add a phone number</button>`
       :`<div class="nc-pair"><label class="nc-f"><span>Phone</span><input id="ncPhone" class="td-in" type="tel" autocomplete="off" maxlength="24" placeholder="(303) 555-0123"></label><button type="button" class="btn tonal" data-nc="phone">Save</button></div>`}
     ${can?`<label class="nc-f"><span>Note (optional, no health details)</span><input id="ncNote" class="td-in" type="text" maxlength="140" autocomplete="off" placeholder="What was said"></label>
@@ -20334,7 +20515,7 @@ function lsHomeHtml(D){
     +(lsPlanFirst(D)?'':lsPlansHtml(D))
     +((D.towns||[]).length?`<div class="card chart-card"><h3>Towns</h3><p class="hint">Where your clients live, from their mailing addresses. One of them makes a list: a round of visits, an invitation.</p><div class="ls-chips">${D.towns.slice(0,_lsTowns?999:12).map(t=>`<button type="button" class="ls-chip" data-ls="bytown" data-k="${D.towns.indexOf(t)}">${esc(t.t)} <i>${t.n}</i></button>`).join('')}${D.towns.length>12&&!_lsTowns?`<button type="button" class="btn ghost" data-ls="towns">All ${D.towns.length}</button>`:''}</div></div>`:'')
     +`<div class="card chart-card"><h3>Labels</h3><p class="hint">Your own words on a client, set on their card or their page. A list can use them.${D.no_call.length?` ${chkPlural(D.no_call.length,'client is','clients are')} on Do not call, left out of every list here and of Call mode.`:''}</p>`
-    +(D.labels.length?`<div class="ls-chips">${D.labels.map((g,k)=>g.g===Lists.NO_CALL?`<span class="ls-chip no">${esc(g.g)} <i>${g.n}</i></span>`:`<button type="button" class="ls-chip" data-ls="bylabel" data-k="${k}">${esc(g.g)} <i>${g.n}</i></button>`).join('')}</div>`:'<p class="ls-none">None yet. Try &ldquo;VIP&rdquo;, &ldquo;Spanish speaker&rdquo; or &ldquo;Do not call&rdquo;.</p>')+`</div>`;
+    +(D.labels.length?`<div class="ls-chips">${D.labels.map((g,k)=>g.g===Lists.NO_CALL||g.g===Lists.PASSED?`<span class="ls-chip no">${esc(g.g)} <i>${g.n}</i></span>`:`<button type="button" class="ls-chip" data-ls="bylabel" data-k="${k}">${esc(g.g)} <i>${g.n}</i></button>`).join('')}</div>`:'<p class="ls-none">None yet. Try &ldquo;VIP&rdquo;, &ldquo;Spanish speaker&rdquo; or &ldquo;Do not call&rdquo;.</p>')+`</div>`;
 }
 // ---- one list ----
 function lsRowHtml(r,l,t){
@@ -20380,7 +20561,7 @@ function lsRulesHtml(){
   const D=lsData(), r=LSE.r, has=(f,v)=>(r[f]||[]).includes(v), lines=f=>Lists.LINE_KEYS.map(k=>lsChip(f,k,Lists.LINES[k][0],has(f,k))).join('');
   const one=f=>(LS_ORDER[f]||Object.keys(CH[f])).map(k=>lsChip(f,k,CH[f][k],f==='st'?(r.st||'on')===k:r[f]===k)).join(''), off=r.st==='off';
   const month=(f,t)=>`<label class="nc-f"><span>${t}</span><select id="ls_${f}" data-lsm="${f}"><option value="">Any month</option>${Lists.MONTHS.map((m,i)=>`<option value="${i+1}"${r[f]===i+1?' selected':''}>${m}</option>`).join('')}</select></label>`;
-  const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.pl?1:0)+(r.tw?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
+  const tags=D.labels.filter(g=>g.g!==Lists.NO_CALL&&g.g!==Lists.PASSED), more=(r.lab?r.lab.length:0)+(r.nolab?r.nolab.length:0)+(r.car?1:0)+(r.pl?1:0)+(r.tw?1:0)+(r.yr?1:0)+(r.n?1:0)+(r.ph?1:0)+(r.bm?1:0)+(r.pm?1:0);
   return lsGroup('st','Clients',one('st'))+lsGroup('has',off?'They had':'They have',lines('has'),'any of these')+lsGroup('not',off?'They never had':'They don&rsquo;t have',lines('not'))
     +lsGroup('q','Not in touch for',Lists.QUIET.map(q=>lsChip('q',q,q===12?'A year':q===24?'2 years':`${q} months`,r.q===q)).join(''))
     +(D.people.some(p=>p.lv)||r.lv?lsGroup('lv','Most likely to leave',one('lv')):'')
@@ -20452,7 +20633,7 @@ function lsOpen(cid){
     <p class="nc-sub">${esc(p.l.map(k=>Lists.LINES[k][0]).join(', ')||'No policy in force')}${p.on?'':' (left)'}<br>${esc(fact.join(' · '))}</p>
     ${Lists.askedOnly(p)?'<p class="ls-warn"><b>They left a Medicare Advantage or Part D plan.</b> Call only if they asked you to.</p>':''}
     ${r.last?`<p class="td-hint"><b>${esc(Lists.say(r,D.today))}</b></p>`:''}
-    ${tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(Lists.fmtPhone(p.p))}</a><a class="btn tonal cm-txt" data-ls="text" href="${esc(Lists.smsOf(l,p))}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(Lists.fmtPhone(p.p))}</b></div></div>`
+    ${tel?`<div class="cm-dial"><a class="btn cm-call" href="${esc(tel)}"><span aria-hidden="true">&#9742;&#65038;</span> Call ${esc(Lists.fmtPhone(p.p))}</a><a class="btn tonal cm-txt" data-ls="text" href="${esc(Lists.smsOf(l,p))}">Text</a><div class="cm-num"><span>Call from your phone</span><b>${esc(Lists.fmtPhone(p.p))}</b></div></div>${ttHtml(p.client,tel)}`
       :p.on?'<button type="button" class="btn tonal" data-ls="phone">Add a phone number</button>':'<p class="td-hint">No phone number kept.</p>'}
     <div class="nc-ask ls-msg"><b>The text</b><p id="lsText">${esc(Lists.fillMsg(l,p))}</p><button type="button" class="btn ghost" data-ls="copy">Copy</button></div>
     <label class="nc-f"><span>Note (optional, no health details)</span><input id="lsNote" class="td-in" type="text" maxlength="${Lists.NOTE_MAX}" autocomplete="off" placeholder="What was said"></label>
@@ -20483,6 +20664,7 @@ async function lsPost(body,msg,undo,say){
 async function lsReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
+  if(hpMoved(d)) return refreshData(true);
   if(d.touch){ DATA.touch=d.touch; renderTouch(); }
   agTake(d);
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -20506,13 +20688,13 @@ function lsLabels(cid){
     <div class="td-top"><h3 id="lsTitle" tabindex="-1">Labels for ${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-ls="close" aria-label="Close">&#10005;</button></div>
     <div class="ls-chips" id="lsLabs" role="group" aria-label="Labels"></div>
     <label class="nc-f"><span>A new label (no health details)</span><input id="lsLabIn" class="td-in" type="text" maxlength="${Lists.LABEL_MAX}" placeholder="VIP, Spanish speaker" enterkeyhint="done"></label>
-    <p class="td-hint">Do not call leaves them out of every call list you make and of Call mode. With Spanish in a label, the ready-made texts, emails and letters are written to them in Spanish.</p>
+    <p class="td-hint">Do not call leaves them out of every call list you make and of Call mode, and Passed away out of birthdays, reviews and follow-ups too. With Spanish in a label, the ready-made texts, emails and letters are written to them in Spanish.</p>
     <p class="td-err" id="lsErr" role="alert" hidden></p>
     <div class="td-acts"><button type="submit" class="btn td-save">Save</button></div></form>`;
   document.body.appendChild(bg); lsLabSync(); $('#lsTitle').focus({preventScroll:true});
 }
 function lsLabSync(){
-  const all=[...new Set([Lists.NO_CALL,...LSG.g,...lsData().labels.map(x=>x.g)])]; LSG.all=all;
+  const all=[...new Set([Lists.NO_CALL,Lists.PASSED,...LSG.g,...lsData().labels.map(x=>x.g)])]; LSG.all=all;
   $('#lsLabs').innerHTML=all.map((g,k)=>{ const on=LSG.g.includes(g); return `<button type="button" class="ls-chip${on?' on':''}" data-ls="lab" data-k="${k}" aria-pressed="${on}">${esc(g)}</button>`; }).join('');
 }
 function lsLabAdd(){ const i=$('#lsLabIn'), v=i.value.trim(); if(!v) return; const k=LSG.all.find(x=>x.toLowerCase()===v.toLowerCase())||v; if(!LSG.g.includes(k)) LSG.g.push(k); i.value=''; lsLabSync(); }

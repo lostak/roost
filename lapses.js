@@ -323,7 +323,8 @@ function buildLapses(state, pols, opts) {
     const id = policyId(p.client, p.policy), log = st.p[id] || [];
     const up = opts.risen && Object.prototype.hasOwnProperty.call(opts.risen, p.policy) ? opts.risen[p.policy] : null, reason = likelyReason(p, together.has(normName(p.client)), up);
     const resid = annualResidual(p), clawed = round2(Math.abs(Math.min(0, p.chargebacks || 0)));
-    const cur = log.length ? log[log.length - 1] : null;            // the newest entry decides (a call after "gone" reopens it)
+    // the newest entry decides (a call after "gone" reopens it)
+    const last = log.length ? log[log.length - 1] : null, cur = p.passed && !(last && last.o === 'gone') ? { d: when, o: 'gone', r: 'died' } : last;   // a client marked passed away: nobody to win back
     const rule = leftRule(p.family, seen, today);
     const status = !cur ? (rule === 'wait' ? 'wait' : 'open') : cur.o === 'letter' ? 'wrote' : cur.o === 'saved' ? 'saved' : cur.o === 'gone' ? 'gone' : cur.o === 'call' ? 'call' : 'tried';
     const attempts = log.filter(e => e.o === 'noanswer').length;
@@ -342,7 +343,7 @@ function buildLapses(state, pols, opts) {
     if (!recent && !log.length) continue;
     if (log.length) out.logged.push(id);
     // what they still have with you: a call about that is a call to a client
-    const still = [...new Set((byClient.get(normName(p.client)) || []).filter(q => !q.loss_type && !q.moved && q.family).map(q => q.family))].sort();
+    const still = p.passed ? [] : [...new Set((byClient.get(normName(p.client)) || []).filter(q => !q.loss_type && !q.moved && q.family).map(q => q.family))].sort();
     let next;
     if (status === 'saved') next = `Saved ${short(cur.d)}${cur.n ? ` (${cur.n})` : ''}.`;
     else if (status === 'gone') next = `Gone${cur.r ? `: ${GONE[cur.r].toLowerCase()}` : ''} (${short(cur.d)}).`;

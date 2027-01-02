@@ -84,7 +84,7 @@ const S = {
     { carrier: 'Gone Co', status: 'stopped', usual: 10, next: { from: '2026-12-23', to: '2026-12-23' } },
   ] },
   ready: { plan_year: 2028, ready_by: '2027-10-01', totals: { todo: 2, due: 0, late: 0 },
-    dated: [{ id: 'r4', name: 'Texas license (Health & Life)', expires: '2027-01-31', note: '24 CE hours' }, { id: 'r6', name: 'E&O insurance (Sample Mutual)', expires: '2027-04-30' }] },
+    dated: [{ id: 'r4', name: 'Texas license (Health & Life)', expires: '2027-01-31', note: 'Ask about the fee', ce: { met: false, left: 10 } }, { id: 'r6', name: 'E&O insurance (Sample Mutual)', expires: '2027-04-30' }] },
   cbwatch: { items: [
     { safe_on: '2027-01-01', at_risk: 42.67 }, { safe_on: '2027-01-01', at_risk: 42.67 }, { safe_on: '2026-12-24', at_risk: 100.005 },
     { safe_on: '2026-12-19', at_risk: 50 }, { safe_on: '2027-06-01', at_risk: 70 }, { safe_on: '2027-01-01', at_risk: 0 },
@@ -146,7 +146,7 @@ const wc = find(G, 'Wellcare residual due');
 eq([wc.date, wc.task, wc.days, wc.detail], ['2026-12-30', false, 10, 'Usually $263, once a month, usually the 24th–30th.'], 'a carrier due: its due-by day');
 eq(find(G, 'Ruth Specimen: sign up by today for cover from the 1st').task, true, 'the sign-up-by day is a to-do');
 eq(find(G, 'June Fiction’s Initial Enrollment Period closes').task, false, 'a window closing is a day to know');
-eq(find(G, 'Texas license (Health & Life) expires').detail, 'Renew it. 24 CE hours', 'a license to renew, with its note');
+eq(find(G, 'Texas license (Health & Life) expires').detail, 'Renew it. 10 CE hours to go. Ask about the fee', 'a license to renew, with the hours still missing and its note');
 eq(find(G, 'Q4 2026 estimated tax due').detail, 'Form 1040-ES for Sep–Dec income, and your state’s. Mark it paid on Taxes.', 'estimated tax, with the months it covers');
 
 // totals and Home
