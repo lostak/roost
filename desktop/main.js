@@ -9,9 +9,11 @@ const fs = require("node:fs");
 const os = require("node:os");
 const net = require("node:net");
 const path = require("node:path");
+const { care, uncovered } = require("./care");   // the window never stays black
 
 const APP_ID = app.isPackaged ? "com.lostak.roost.desktop" : "com.lostak.roost.dev";
 app.setAppUserModelId(APP_ID); // must match build.appId so notifications and taskbar pins line up
+uncovered(app); // the window is drawn though Windows thinks another one covers it (care.js)
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
 
@@ -107,7 +109,7 @@ async function startServer() {
   child.stderr?.on("data", (b) => log.write(b));
   child.on("exit", (code) => {
     if (server !== child) return; // stopped on purpose (restart, folder change, quit)
-    server = null;
+    server = null; page = null;
     if (quitting) return;
     dialog.showMessageBox(win, { type: "error", title: "Roost", message: "Roost's background server stopped.", detail: `Exit code ${code}. Details are in ${logPath()}`, buttons: ["Restart Roost", "Quit"] })
       .then((r) => (r.response === 0 ? restartServer() : app.quit()));
@@ -128,7 +130,11 @@ async function restartServer() {
 }
 
 // ---------- window ----------
-let win = null, tray = null;
+let win = null, tray = null, winCare = null;
+// What the window shows: the page that waits until the server has answered, then Roost itself.
+let page = null;
+const loadPage = (w) => (page ? w.loadURL(page) : w.loadFile(path.join(__dirname, "renderer", "loading.html")));
+const careLog = (t) => { try { const f = path.join(app.getPath("userData"), "care.log"); const big = fs.existsSync(f) && fs.statSync(f).size > 2e5; fs[big ? "writeFileSync" : "appendFileSync"](f, `${new Date().toISOString()} ${t}\n`); } catch {} };
 const origin = () => `http://127.0.0.1:${port}`;
 function createWindow() {
   win = new BrowserWindow({
@@ -150,8 +156,10 @@ function createWindow() {
     shell.openExternal(url); return { action: "deny" };
   });
   win.webContents.on("will-navigate", (e, url) => { if (!(port && url.startsWith(origin())) && !url.startsWith("file:")) { e.preventDefault(); shell.openExternal(url); } });
-  win.on("closed", () => { win = null; });
-  win.loadFile(path.join(__dirname, "renderer", "loading.html"));
+  win.on("closed", () => { win = null; winCare = null; });
+  const w = win;
+  winCare = care(w, { load: () => loadPage(w), log: careLog });
+  winCare.go();
 }
 // Lite start (lite.js): on a slow PC a Roost started hidden at sign-in waits in the tray; opening it starts it.
 const lite = require("./lite");
@@ -172,7 +180,8 @@ async function loadRoost() {
   refreshTrayMenu();
   try {
     const url = await startServer();
-    if (win) await win.loadURL(url);
+    page = url;
+    if (winCare) winCare.go();
   } catch (e) {
     const r = await dialog.showMessageBox(win, { type: "error", title: "Roost", message: "Roost couldn't start.", detail: String(e.message || e), buttons: ["Try again", "Change Roost folder…", "Quit"] });
     if (r.response === 0) return restartServer();
@@ -185,7 +194,8 @@ async function changeFolder() {
   if (!started) { started = true; startedHidden = false; createWindow(); }
   if (!d || d === dataDir) return;
   dataDir = d; settings.set({ ...settings.get(), dataDir });
-  if (win) win.loadFile(path.join(__dirname, "renderer", "loading.html"));
+  page = null;
+  if (winCare) winCare.go();
   await restartServer();
 }
 

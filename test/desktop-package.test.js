@@ -16,7 +16,7 @@ test('after sync-core: every file Roost for Windows loads is packaged, the core 
   execFileSync(process.execPath, [path.join(DESK, 'scripts', 'sync-core.js')], { stdio: 'ignore' });
   const { problems, reached } = check.checkSource(DESK);
   assert.deepStrictEqual(problems, []);
-  for (const f of ['boot.js', 'rescue.js', 'main.js', 'selfupdate.js', 'lite.js', 'menu.js', 'preload.js', 'core/server.js', 'core/parser.js', 'core/hotkeys.js', 'core/datacache.js', 'renderer/loading.html', 'build/tray.png'])
+  for (const f of ['boot.js', 'rescue.js', 'main.js', 'care.js', 'selfupdate.js', 'lite.js', 'menu.js', 'preload.js', 'core/server.js', 'core/parser.js', 'core/hotkeys.js', 'core/datacache.js', 'renderer/loading.html', 'build/tray.png'])
     assert.ok(reached.includes(f), `${f} is followed`);
 });
 

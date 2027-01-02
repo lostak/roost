@@ -241,4 +241,16 @@ function scorecardHome(S) {
     graded: num(S.totals && S.totals.graded) };
 }
 
-module.exports = { buildScorecard, priceNotes, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };
+// What each carrier's clients (or each line of business: key 'family') pay you a year and its share of all of it, biggest first: one
+// figure for every page that says how much of your residual rides on one carrier, or what a line of it is worth.
+function residualShares(policies, earlier, key) {
+  const of = key || 'carrier';
+  const by = new Map();
+  const add = (p, a) => { if (!(a > 0)) return; const name = String(p[of] || '').trim() || 'Other', k = norm(name) || 'OTHER', c = by.get(k) || { [of]: name, year: 0 }; c.year += a; by.set(k, c); };
+  for (const p of (policies || [])) if (p.status === 'Yes') add(p, annualResidual(p));
+  for (const p of (earlier || [])) add(p, annualResidual(p));
+  const all = [...by.values()].reduce((s, c) => s + c.year, 0);
+  return [...by.values()].map(c => ({ [of]: c[of], year: round2(c.year), share: all > 0 ? c.year / all : 0 })).sort((a, b) => b.year - a.year);
+}
+
+module.exports = { buildScorecard, residualShares, priceNotes, scorecardHome, annualResidual, gradeOf, WEIGHTS, DIMS, VERDICTS, MIN_POLICIES };

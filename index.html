@@ -1634,7 +1634,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .tu-top{display:flex;align-items:baseline;gap:10px;min-width:0}.tu-top b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tu-top a{color:inherit;text-decoration:none}.tu-top a:hover{text-decoration:underline}.tu-v{margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
 .tu-say{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.8em;line-height:1.4;color:var(--on-surface-var)}
 .tu-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tu-acts .btn,#tuCard .btn[data-tu=all]{min-height:44px}
-.tu-more{margin-top:12px}.tu-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--primary)}
+.tu-more{margin-top:12px}.tu-more>summary::before{content:'\25B8';width:18px;transition:transform .15s}.tu-more[open]>summary::before{transform:translateX(-4px) rotate(90deg)}.tu-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--primary)}
 .tu-off .btn{min-height:44px}p.hint.tu-foot{margin-top:14px}
 /* ==== true-ups: end ==== */
 /* ==== scope of appointment: begin (soa.js; the same in Roost and HiStak) ==== */
@@ -2016,7 +2016,9 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .anu-list{margin-top:14px}.anu-p{display:block;width:100%;height:8px;margin:2px 0 10px;accent-color:var(--primary)}
 .anu-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}.anu-form .numbox{width:100%;box-sizing:border-box;min-height:44px}.cn-d .anu-form .btn{min-height:44px}.anu-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
 /* Cash Flow: a steady paycheck */
-#psCard{margin-top:24px}.bt .anu-top{grid-template-columns:minmax(0,1fr)}.ps-say{margin:14px 0 0;font-size:15px;line-height:1.5}.ps-over{margin:6px 0 0}.ps-form{margin-top:14px}.ps-chart{height:240px;margin-top:16px}.ps-more{margin-top:12px}#psCard .ps-more table{width:100%;min-width:0}#psCard .ps-more th{white-space:normal}@media(min-width:641px){#psCard .ps-more :is(th,td):last-child{text-align:right}}@media(min-width:641px){#psCard .ps-more :is(th,td){padding-left:6px;padding-right:6px}}.ps-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--primary)}.ps-from{margin:12px 0 0}
+/* Your book, month by month (Book): two graphs over the same months */
+#bgCard{margin:24px 0 0}.bg-head{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:6px}.bg-head h3{margin:0}.bg-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}.bg-of{min-width:0}.bg-of select{max-width:100%}.bg-in{height:240px;margin-top:16px}.bg-move{height:200px;margin-top:4px}.bg-from{margin:12px 0 0!important}#bgCard .ps-more table{width:100%;min-width:0}@media(min-width:641px){#bgCard .ps-more :is(th,td):last-child{text-align:right}}
+#psCard{margin-top:24px}.bt .anu-top{grid-template-columns:minmax(0,1fr)}.ps-say{margin:14px 0 0;font-size:15px;line-height:1.5}.ps-over{margin:6px 0 0}.ps-form{margin-top:14px}.ps-chart{height:240px;margin-top:16px}.ps-more{margin-top:12px}#psCard .ps-more table{width:100%;min-width:0}#psCard .ps-more th{white-space:normal}@media(min-width:641px){#psCard .ps-more :is(th,td):last-child{text-align:right}}@media(min-width:641px){#psCard .ps-more :is(th,td){padding-left:6px;padding-right:6px}}.ps-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--primary)}.ps-more>summary::before{content:'\25B8';width:18px;transition:transform .15s}.ps-more[open]>summary::before{transform:translateX(-4px) rotate(90deg)}.ps-from{margin:12px 0 0}
 /* Agenda, Done: a week looked back on. Its eight weeks are the chart and the way to another one */
 .ag-back :is(#agAppts,#agKpis,#agStrip,#agKinds,#agBody,#agMoreBar){display:none}
 .lb-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.lb-top h3{margin:0 auto 0 0}
@@ -2116,8 +2118,8 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .lp-grid{margin-bottom:18px}
 .lp-grid .card{min-width:0}
 /* ==== retention tables: begin (the same in Roost and HiStak) ==== */
-#view-retention a.ann-cli{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
-#view-retention a.ann-cli:hover{color:var(--primary);border-bottom-color:var(--primary)}
+:is(#view-retention,#ptCard) a.ann-cli{color:inherit;text-decoration:none;border-bottom:1px dotted var(--outline);font-weight:600}
+:is(#view-retention,#ptCard) a.ann-cli:hover{color:var(--primary);border-bottom-color:var(--primary)}
 #view-retention td.who,#view-retention td.when{white-space:nowrap}
 #view-retention td.who small,#view-retention td.when small,#view-retention td.pol small{display:block;font-size:11.5px;font-weight:400;color:var(--on-surface-var)}
 .lp-col{display:flex;flex-direction:column;gap:18px;min-width:0}
@@ -2527,6 +2529,10 @@ th:last-child,td:last-child{text-align:left}
 th:first-child,td:first-child{text-align:left}
 /* A last column of figures lines up on the right like the ones before it; one of words starts at its left edge (above) */
 @media (min-width:641px){th.nlast,th.num:last-child,td.num:last-child:not(:first-child),table:has(thead th.nlast) td:last-child:not(:first-child){text-align:right}}
+@media screen and (max-width:640px){
+  /* a table that stays a table on a phone: its figures end at one edge too */
+  table:not(.mcards):has(thead th.nlast) :is(th,td):last-child:not(:first-child){text-align:right}
+}
 thead th{color:var(--on-surface-var);font-weight:500;cursor:pointer;user-select:none;white-space:nowrap}
 thead th:hover{color:var(--primary)}
 tbody tr:hover{background:var(--surface-2)}
@@ -4564,6 +4570,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <h2 class="section">Book &mdash; overview</h2>
         <p class="hint" style="margin:-4px 0 0">What your book is worth, what&rsquo;s sticking, and every policy behind it.</p>
         <div class="kpis" id="hubKpis-book" style="margin-top:18px"></div>
+        <div class="card" id="bgCard" hidden></div>
         <div class="hubgrid">
           <div class="hubcard" onclick="gotoView('value')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9878;&#65038;</span><span class="hc-t">Book Value</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">What your in-force book is worth.</div></div>
           <div class="hubcard" onclick="gotoView('retention')" role="button" tabindex="0"><div class="hc-top"><span class="hc-ic">&#9851;&#65038;</span><span class="hc-t">Retention</span><span class="hc-arrow">&rarr;</span></div><div class="hc-d">Persistency and what's lapsing.</div></div>
@@ -5880,6 +5887,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <p class="mon-note" id="chkNote" role="note" hidden></p>
         <div class="kpis" id="chkKpis"></div>
         <div class="card chart-card duo-card" id="zpAsk" hidden></div>
+        <div class="card chart-card" id="ptCard" hidden></div>
         <div id="chkCarriers"></div>
         <div class="card" id="bklCard"></div>
         <div class="card chart-card duo-card" id="zpCard"></div>
@@ -7334,6 +7342,7 @@ const VIEW_STEPS=[
   ['carriers',()=>renderCarriers()],
   ['products',()=>renderProducts()],
   ['retention',()=>renderRetention()],
+  ['cat-book',()=>bgDraw()],
   ['value',()=>renderValue()],
   ['downline',()=>renderDownline()],
   ['compare',()=>buildMetricChips()],
@@ -8280,6 +8289,60 @@ document.addEventListener('submit',e=>{ if(e.target.id!=='zpForm') return; e.pre
   if(!/^20\d\d-\d\d$/.test(o.from)){ fuToast('From which month on?',null); return; }
   zpSend({...o,do:'end'},`${o.carrier} ${zpLine(o.f)} pays nothing from ${zpMon(o.from)}.`,()=>zpSend({carrier:o.carrier,f:o.f,do:'ask'},'Undone.')); });
 // ================= PAYS NOTHING end =================
+// ================= YOUR BOOK, MONTH BY MONTH =================
+// How many policies and clients were in force at the end of each month, and under it what joined and what left (growth.js). The two
+// graphs share their months: one bar stands under its point. The same block in Roost and HiStak (test/growth.test.js).
+const BG_MAX=36;
+function bgWords(G,of){ const M=G.months, n=M.length, Y=G.year, A=Y?{to:Y.from,policies:Y.was}:M[0], d=M[n-1].policies-A.policies, one=Math.abs(d)===1?'policy':'policies';
+  return d?`Your ${of?of+' ':''}book ${d>0?'grew':'shrank'} by ${Math.abs(d).toLocaleString()} ${one} since ${fmtDate(A.to)}, when it held ${A.policies.toLocaleString()}.`:`Your ${of?of+' ':''}book holds as many policies as on ${fmtDate(A.to)}.`; }
+// One line of business or one carrier of it ("lines:Med Supp"), in the shape of the whole
+let _bgOf='', _bgAs='n';   // _bgAs: n policies, $ what they pay
+function bgPick(G,key){ const i=String(key||'').indexOf(':'), x=i>0&&((G[key.slice(0,i)]||{})[key.slice(i+1)]); if(!x) return G;
+  const M=G.months.map((r,q)=>({ym:r.ym,to:r.to,policies:x.p[q],clients:x.c[q],joined:x.j[q],lost:x.l[q],moved:x.m[q],pays:x.y[q]})), n=M.length, t=k=>M.slice(-12).reduce((a,r)=>a+r[k],0);
+  return {months:M,year:n>12?{from:M[n-13].to,policies:M[n-1].policies,clients:M[n-1].clients,was:M[n-13].policies,had:M[n-13].clients,joined:t('joined'),lost:t('lost'),moved:t('moved')}:null,lines:G.lines,carriers:G.carriers}; }
+function bgPicks(G){ const o=(k,l)=>Object.keys(G[k]||{}).length>1?`<optgroup label="${l}">${Object.keys(G[k]).map(x=>`<option value="${esc(k+':'+x)}"${_bgOf===k+':'+x?' selected':''}>${esc(x)}</option>`).join('')}</optgroup>`:'', a=o('lines','Line of business'), b=o('carriers','Carrier');
+  return a||b?`<label class="bg-of"><span class="sr-only">Which policies</span><select id="bgOf" class="sel"><option value="">All policies</option>${a}${b}</select></label>`:''; }
+// What the book could sell for at each month end: what each line paid a year then, times what the line sells for now (Book Value)
+function bgWorth(whole,G,i){ const V=((DATA.value||{}).book_value)||{}, by=Object.fromEntries((V.by_type||[]).map(t=>[t.type,t.mult_mid])), all=V.blended_mult||2.5;
+  if(G!==whole) return Math.round(G.months[i].pays*(_bgOf.startsWith('lines:')&&by[_bgOf.slice(6)]||all)); if(i===whole.months.length-1&&V.mid) return Math.round(V.mid);
+  return Math.round(Object.entries(whole.lines||{}).reduce((t,[k,x])=>t+x.y[i]*(by[k]||all),0)); }
+document.addEventListener('click',e=>{ const b=e.target.closest('#bgAs button'); if(!b||b.dataset.as===_bgAs) return; _bgAs=b.dataset.as; const open=!!$('#bgCard details[open]'); bgDraw(); if(open) $('#bgCard details').open=true; $(`#bgAs [data-as="${_bgAs}"]`).focus(); });
+document.addEventListener('change',e=>{ if(e.target.id!=='bgOf') return; _bgOf=e.target.value; const open=!!$('#bgCard details[open]'); bgDraw(); if(open) $('#bgCard details').open=true; $('#bgOf').focus(); });
+function bgDraw(){
+  const el=$('#bgCard'); if(!el) return; for(const k of ['bgIn','bgMove']) if(charts[k]){ charts[k].destroy(); delete charts[k]; }
+  const whole=(DATA&&DATA.growth)||{months:[]}, G=bgPick(whole,_bgOf), all=G.months||[], n=all.length; if(G===whole) _bgOf=''; el.hidden=n<3; if(el.hidden){ el.innerHTML=''; return; }
+  const L=all.slice(-BG_MAX), now=all[n-1], since=G.year?'in 12 months':'so far', T=k=>G.year?G.year[k]:all.reduce((t,r)=>t+r[k],0), left=T('lost')+T('moved'), moved=T('moved');
+  const label=r=>bucketInfo(r.ym+'-01','month').label, num=v=>Math.abs(v).toLocaleString(), pay=_bgAs==='$', was=G.year?all[n-13]:all[0], signed=v=>(v>0?'+':v<0?'\u2212':'')+fmt0(Math.abs(v)), name=_bgOf.slice(_bgOf.indexOf(':')+1), worth=pay?[bgWorth(whole,G,n-1),bgWorth(whole,G,all.indexOf(was))]:[], grew=i=>i?all[i].pays-all[i-1].pays:0;
+  const tile=(b,s)=>`<li><b>${b}</b><small>${s}</small></li>`, seg=(k,t)=>`<button type="button" data-as="${k}" class="${_bgAs===k?'on':''}" aria-pressed="${_bgAs===k}">${t}</button>`;
+  el.innerHTML=`<div class="bg-head"><h3>Month by month</h3><div class="bg-pick"><div class="seg" id="bgAs" role="group" aria-label="What the graph shows">${seg('n','Policies')}${seg('$','Residual')}</div>${bgPicks(whole)}</div></div>
+    <p class="hint">${pay?`Your ${name?name+' ':''}book pays ${fmt0(now.pays)} a year in residuals. On ${fmtDate(was.to)} it was ${fmt0(was.pays)}.`:bgWords(G,name)}</p>
+    <ul class="anu-top">${pay?tile(fmt0(now.pays),'residual a year')+tile(signed(now.pays-was.pays)||'$0',`a year, against ${G.year?'12 months ago':'the beginning'}`)+tile(fmt0(worth[0]),`what it could sell for, ${fmt0(worth[1])} then`)
+      :tile(num(now.policies),`policies in force, ${num(now.clients)} ${now.clients===1?'client':'clients'}`)+tile((T('joined')?'+':'')+num(T('joined')),`joined ${since}`)+tile((left?'&minus;':'')+num(left),`left ${since}${moved?`, ${num(moved)} for another plan with you`:''}`)}</ul>
+    <div class="chart-wrap bg-in"><canvas id="bgInChart" role="img" aria-label="${pay?'Residual a year at the end of each month':'Policies and clients in force at the end of each month'}"></canvas></div>
+    <div class="chart-wrap bg-move"><canvas id="bgMoveChart" role="img" aria-label="${pay?'How much more or less residual a year than the month before':'Policies that joined and left each month'}"></canvas></div>
+    <details class="ps-more"><summary>Every month</summary><table class="mcards">${thead(pay?['Month','Residual a year','Change','Could sell for']:['Month','Joined','Left','In force'])}<tbody>${L.slice().reverse().map(r=>{ const i=all.indexOf(r);
+      return `<tr><td class="mc-head">${label(r)}</td>`+(pay?`<td data-label="A year">${fmt0(r.pays)}</td><td class="mc-c" data-label="Change">${i?signed(grew(i))||'$0':'&mdash;'}</td><td class="mc-r" data-label="Sells for">${fmt0(bgWorth(whole,G,i))}</td>`:`<td data-label="Joined">${i?num(r.joined):'&mdash;'}</td><td class="mc-c" data-label="Left">${i?num(r.lost+r.moved):'&mdash;'}</td><td class="mc-r" data-label="In force">${num(r.policies)}</td>`)+'</tr>'; }).join('')}</tbody></table></details>
+    <p class="hint bg-from">${pay?'By the statements of the time: the 90 days before, brought to a year. What it could sell for uses today\u2019s multiples from <a href="#/value">Book Value</a>.':'A policy joins once its residual begins, a Medicare Advantage or Part D plan once it is sold. It leaves after its last residual, or when its commission is taken back. One that pays once, like an annuity, is not counted.'}</p>`;
+  const axis=s=>{ s.width=pay?64:46; }, tick=v=>pay?axMoney(v):num(v), opt=legend=>({responsive:true,maintainAspectRatio:false,layout:{padding:{top:10,right:4}},interaction:{mode:'index',intersect:false},
+    scales:{x:{offset:true,stacked:!legend,grid:{display:false},ticks:{display:!legend,autoSkip:true,maxRotation:0,autoSkipPadding:12}},y:{stacked:!legend,beginAtZero:true,afterFit:axis,grid:{color:GRID},ticks:{precision:0,maxTicksLimit:legend?6:5,callback:tick}}},
+    plugins:{legend:{display:!pay,position:legend?'top':'bottom'},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${pay?(legend?fmt0(c.parsed.y):signed(c.parsed.y)||'$0'):num(c.parsed.y)}`}}}}), M=L.map(label), dot=L.length>18?0:3, line=(label,data,c,fill)=>({label,data,borderColor:c,backgroundColor:fill?hexA(c,.14):c,fill:!!fill,borderWidth:2,tension:.25,pointRadius:dot,pointHitRadius:12}), bar=(label,data,c)=>({label,data,backgroundColor:c,borderRadius:3});
+  charts.bgIn=new Chart($('#bgInChart'),{type:'line',data:{labels:M,datasets:pay?[line('Residual a year',L.map(r=>r.pays),COLORS.resid,true)]
+    :[line('Policies in force',L.map(r=>r.policies),COLORS.nb,true),line('Clients',L.map(r=>r.clients),COLORS.resid)]},options:opt(true)});
+  const up=L.map(r=>grew(all.indexOf(r)));
+  charts.bgMove=new Chart($('#bgMoveChart'),{type:'bar',data:{labels:M,datasets:pay?[bar('Against the month before',up,up.map(v=>v<0?COLORS.cbk:COLORS.net))]
+    :[bar('Joined',L.map(r=>r.joined),COLORS.net),bar('Lost',L.map(r=>-r.lost),COLORS.cbk),bar('Replaced by another plan',L.map(r=>-r.moved),chartTone('#8a9696'))]},options:opt(false)});
+}
+// ================= YOUR BOOK, MONTH BY MONTH end =================
+// ================= PAID TWICE =================
+// An up-front commission that came twice within weeks (paidtwice.js): a carrier takes that back once it notices. Asked on Carrier
+// check, never said as a fact. The same block in Roost and HiStak (test/paidtwice.test.js).
+function ptData(){ const d=typeof DATA!=='undefined'&&DATA&&DATA.paidtwice; return d&&Array.isArray(d.items)?d:{items:[],total:0}; }
+function ptDraw(){
+  const el=document.getElementById('ptCard'); if(!el) return; const T=ptData(), I=T.items, one=I.length===1; el.hidden=!I.length; if(el.hidden){ el.innerHTML=''; return; }
+  el.innerHTML=`<h3>${one?'Was this paid twice?':'Were these paid twice?'}</h3><p class="hint">The same up-front commission came on two statements, and nothing was taken back since. A carrier takes it back once it notices, so keep ${one?'':'the '}${fmt(T.total)} aside until you know.</p>
+    <ul class="kt-list">${I.map(x=>`<li class="kt-row pr-row"><div class="kt-who"><b>${x.client?annCli(x.client):esc(x.policy)}</b><small>${esc(x.carrier)} ${esc(prodWords(x.product,x.carrier)||x.family)}, policy ${esc(x.policy)}</small></div><div class="kt-is"><b>${fmt(x.amount)}</b><small>${fmtDate(x.first)} and ${fmtDate(x.second)}</small></div></li>`).join('')}</ul>`;
+}
+// ================= PAID TWICE end =================
 // ================= YOUR CONTRACTS =================
 // What your own contracts say you are paid (contract.js), and every payment of two years against it. Pay rates learns what a
 // carrier pays from your statements, so one that paid under the contract from the first day looks right there. The same block in
@@ -13034,7 +13097,7 @@ function openCheck(carrier){viewReady('check');
   if(_chkOpen) requestAnimationFrame(()=>scrollToSection(chkSlug(_chkOpen)));
 }
 function renderCheck(){
-  const box=$('#chkCarriers'); if(!box) return; zpDraw();
+  const box=$('#chkCarriers'); if(!box) return; zpDraw(); ptDraw();
   const C=chkData(), all=chkRows(C,'all'), rows=chkRows(C,_chkKind), T=C.total||{}, K=C.by_kind||{};
   const k=x=>K[x]||{count:0,gap:0};
   const note=$('#chkNote'), stale=annStale({as_of:C.as_of},isoToday());
@@ -13089,6 +13152,7 @@ function chkDisputeHtml(i,c){
 (function wireCheck(){
   const box=document.getElementById('chkCarriers'); if(!box) return;
   segPick('#chkKind','k',v=>{ _chkKind=v||'all'; renderCheck(); });
+  document.getElementById('ptCard').addEventListener('click',e=>{ const a=e.target.closest('a.ann-cli'); if(a){ e.preventDefault(); openClient(decodeURIComponent(a.dataset.client),null,'check'); } });
   box.addEventListener('click',e=>{
     const raise=e.target.closest('button.chk-raise');
     if(raise){ gotoView('disputes'); dpOpenForm(null,{carrier:raise.dataset.carrier,policy:raise.dataset.policy,kind:raise.dataset.kind,amount:Number(raise.dataset.gap)||null,note:raise.dataset.note||''}); return; }
@@ -14137,7 +14201,7 @@ function rvPace(D){
   $('#rvPace').innerHTML=pace+(T.checks_avg!=null?` Reviews covered ${T.checks_avg} of ${(D.checks||[]).length} on the call script, on average.`:'');
   const M=D.months||[], top=Math.max(1,...M.map(m=>m.reviews));
   $('#rvMonths').innerHTML=M.map((m,i)=>{ const h=m.reviews?Math.max(1,Math.round(m.reviews/top*10)):0;
-    return `<div class="t6-m${m.now?' now':''}${m.aep?' rv-aep':''}${m.future?' rv-fut':''}" title="${esc(`${m.label} ${m.year}: ${m.reviews} reviewed`)}"><span class="t6-m-bar"><i class="t6-h${h}"></i></span><b class="${m.reviews?'':'zero'}">${m.reviews}</b><small class="${i===0||m.label==='Jan'?'yr':''}">${m.label}${i===0||m.label==='Jan'?' '+String(m.year).slice(2):''}</small></div>`; }).join('');
+    return `<div class="t6-m${m.now?' now':''}${m.aep?' rv-aep':''}${m.future?' rv-fut':''}" title="${esc(`${m.label} ${m.year}: ${m.reviews} reviewed`)}"><span class="t6-m-bar"><i class="t6-h${h}"></i></span><b class="${m.reviews?'':'zero'}">${m.reviews}</b><small class="${i===0||m.label==='Jan'?'yr':''}">${m.label}${i===0||m.label==='Jan'?` &rsquo;${String(m.year).slice(2)}`:''}</small></div>`; }).join('');
 }
 function rvScript(D){
   $('#rvOpener').textContent=`“${D.script||''}”`;
@@ -17194,7 +17258,7 @@ function tcMonthsHtml(D){
   const h=v=>v?Math.max(1,Math.round(v/top*10)):0;
   return M.map((m,i)=>`<div class="tc-m${m.now?' now':''}" title="${esc(`${TC_MONTHS[Number(m.month.slice(5))-1]} ${m.year}: ${chkPlural(m.birthdays,'birthday','birthdays')}, ${chkPlural(m.anniv,'client anniversary','client anniversaries')}`)}">`
     +`<b class="${m.birthdays+m.anniv?'':'zero'}">${m.birthdays+m.anniv}</b><span class="tc-m-bar" aria-hidden="true"><i class="b h${h(m.birthdays)}"></i><i class="a h${h(m.anniv)}"></i></span>`
-    +`<small class="${i===0||m.label==='Jan'?'yr':''}">${esc(m.label)}${i===0?` &rsquo;${String(m.year).slice(2)}`:''}</small></div>`).join('');
+    +`<small class="${i===0||m.label==='Jan'?'yr':''}">${esc(m.label)}${i===0||m.label==='Jan'?` &rsquo;${String(m.year).slice(2)}`:''}</small></div>`).join('');
 }
 function tcYearSum(D){
   const M=D.months||[], T=D.totals||{};
@@ -18320,6 +18384,9 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','Sum it up for me','Ask Search “summary of 2026”, “recap of last month”, “how is Aetna doing” or “tell me about my Med Supp business”. One answer has pay, sales, clients and what to chase.','','.cmdk-trigger'],
+  ['2027-01-02','Your book, month by month','Book draws how many policies and clients you had at the end of each month, what joined and what left, for all of it or one carrier. Or what it paid a year.','cat-book','#bgCard'],
+  ['2027-01-02','A commission that came twice','Carrier Check asks when the same up-front commission came on two statements within weeks. A carrier takes it back once it notices.','check','#chkKpis'],
   ['2027-01-02','One color for each carrier','A carrier keeps its color on every chart of By carrier, and a line of business on Products, in colors that stay apart for a colorblind eye.','carriers','#incomeCarrierChart'],
   ['2027-01-02','Ask on from an answer','After an answer in Search or on AI Insights, ask just what changes: “and Aetna?”, “what about last year?”, “and for Med Supp in March?”','','.cmdk-trigger'],
   ['2027-01-02','A steady paycheck','Cash Flow works out what you can pay yourself every month, and what has to be in the account so the lean months are covered.','cashflow','#psCard'],
@@ -18372,7 +18439,7 @@ window.addEventListener('keydown',e=>{ if(!NW) return; if(e.key==='Escape'){ e.p
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ if(!DATA||!window.AskBook) return askFirst(null); const o={today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,when:c=>TheirTime.look(ttKey(c,(tcReachOf(c)||{}).tel),new Date()),whenIn:n=>TheirTime.inState(n,new Date()),ahead:askAhead,plan:window.IncomePlan,paycheck:psNow,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed')};
+function askNow(q){ if(!DATA||!window.AskBook) return askFirst(null); const o={today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,when:c=>TheirTime.look(ttKey(c,(tcReachOf(c)||{}).tel),new Date()),whenIn:n=>TheirTime.inState(n,new Date()),ahead:askAhead,plan:window.IncomePlan,paycheck:psNow,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed'),plays:()=>gpPlays(DATA,gpYes,gpMatch)};
   const f=askLean(q,o); if(f) return f; const a=AskBook.ask(q,DATA,o); if(a&&a.asks&&a.kind!=='unsure'&&a.kind!=='howto') _askOn={q,base:q,next:''}; return askFirst(a); }
 // "and Aetna?", "what about last year?": leans on the question answered before it. While it is being typed that stays the same one;
 // another question like it goes on from this answer.

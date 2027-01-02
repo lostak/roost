@@ -2,6 +2,8 @@
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const aside = require('./aside.js');
 const annuity = require('./annuity.js');
+const growth = require('./growth.js');   // the book at each month end, what joined and what left
+const paidtwice = require('./paidtwice.js');   // an up-front commission that looks paid twice
 const nopay = require('./nopay.js');   // lines a carrier stopped paying on
 const contract = require('./contract.js');   // the rates of the agent's own contracts
 const sameperson = require('./sameperson.js');   // one client under two spellings
@@ -22,7 +24,7 @@ const { rhythm, dueAfter } = require('./rhythm.js');
 const { firstYear } = require('./firstyear.js');
 const { linkCarrierCheck } = require('./fucheck.js');
 const { buildDisputes, linkDisputes } = require('./disputes.js');
-const { buildScorecard, priceNotes } = require('./scorecard.js');
+const { buildScorecard, priceNotes, residualShares } = require('./scorecard.js');
 const { buildReady } = require('./ready.js');
 const { buildT65 } = require('./t65.js');
 const { buildReviews } = require('./reviews.js');
@@ -1433,23 +1435,26 @@ function buildSummary(allRecords, config) {
   // as long as they are on time; 90 days of statements hold one such payment, or none.
   const ended = nopay.endsFor(config);
   const starts = firstYear(records, productFamily);   // when a Medicare Advantage or Part D plan starts to pay residual
-  const pace = rhythm(records), slowLines = [], slowLast = new Map();
+  const pace = rhythm(records), slowLines = [];
   for (const r of records) for (const it of (r.items || [])) if (it.section === 'commission' && it.policy && pace.every(it.policy, it.carrier, it.product)) {
-    const src = r.sheet || it.src || ''; slowLines.push({ src, date: r.date, v: num(it.payable) }); if (!(slowLast.get(it.policy) || { d: '' }).d || slowLast.get(it.policy).d < r.date) slowLast.set(it.policy, { d: r.date, src });
+    const src = r.sheet || it.src || ''; slowLines.push({ src, date: r.date, v: num(it.payable), policy: it.policy });
   }
-  let runrate = { window_days: 0, residual_in_window: 0, monthly: 0, annual: 0,
-    recent_monthly: [], last_date: null };
-  if (records.length) {
-    const lastDate = records.reduce((a, r) => (r.date > a ? r.date : a), ''), dayMs = d => Date.parse(d + 'T00:00:00Z');
+  // What the book pays a year by the statements up to a day, or up to the newest: the same sum for both (growth.js draws the days before)
+  const rateAt = upto => {
+    const runrate = { window_days: 0, residual_in_window: 0, monthly: 0, annual: 0, recent_monthly: [], last_date: null }, SL = upto ? slices.filter(x => x.date <= upto) : slices, slow = upto ? slowLines.filter(x => x.date <= upto) : slowLines;
+    const lastDate = SL.reduce((a, r) => (r.date > a ? r.date : a), ''), newest = new Map(), slowLast = new Map(); if (!lastDate) return runrate;
+    if (upto) for (const x of SL) if (!(newest.get(x.src) >= x.date)) newest.set(x.src, x.date); const clockAt = src => (upto ? newest.get(src) || lastDate : clockOf(src));
+    for (const x of slow) if (!slowLast.has(x.policy) || slowLast.get(x.policy).d < x.date) slowLast.set(x.policy, { d: x.date, src: x.src });
+    const dayMs = d => Date.parse(d + 'T00:00:00Z');
     runrate.last_date = lastDate;
     const windowDays = 90, MONTH_DAYS = 365 / 12;
     // each source over its own last 90 days; one that stopped long before the newest of all has ended
     let perDay = 0, resAll = 0, most = -1;
-    for (const src of new Set(slices.map(x => x.src))) {
-      const lastMs = dayMs(clockOf(src)), cutoff = lastMs - windowDays * 86400000;
+    for (const src of new Set(SL.map(x => x.src))) {
+      const lastMs = dayMs(clockAt(src)), cutoff = lastMs - windowDays * 86400000;
       if (dayMs(lastDate) - lastMs > STOPPED * 86400000) continue;
-      const inWin = slices.filter(x => x.src === src && dayMs(x.date) >= cutoff);
-      const resWin = inWin.reduce((s, r) => s + r.residual_total, 0) - slowLines.reduce((s, x) => s + (x.src === src && dayMs(x.date) >= cutoff ? x.v : 0), 0);
+      const inWin = SL.filter(x => x.src === src && dayMs(x.date) >= cutoff);
+      const resWin = inWin.reduce((s, r) => s + r.residual_total, 0) - slow.reduce((s, x) => s + (x.src === src && dayMs(x.date) >= cutoff ? x.v : 0), 0);
       const firstMs = inWin.length ? Math.min(...inWin.map(x => dayMs(x.date))) : lastMs;
       // N statements pay for N pay periods, but first-to-last spans only N-1 of them: add one average period, or
       // weekly statements read ~8% high (13 weeks of pay over 12 weeks of days).
@@ -1461,14 +1466,16 @@ function buildSummary(allRecords, config) {
       if (resWin > most || src === '') { most = src === '' ? Infinity : resWin; runrate.window_days = Math.round(spanDays); }
     }
     for (const [pol, x] of slowLast) {
-      const last = pace.pays(pol).slice(-4), every = pace.every(pol);
-      if (last.length && dayMs(clockOf(x.src)) - dayMs(x.d) <= pace.wait(pol) * 86400000) perDay += last.reduce((s, y) => s + y.v, 0) / last.length / every;
+      const last = pace.pays(pol).filter(y => !upto || y.d <= upto).slice(-4), every = pace.every(pol);
+      if (last.length && dayMs(clockAt(x.src)) - dayMs(x.d) <= pace.wait(pol) * 86400000) perDay += last.reduce((s, y) => s + y.v, 0) / last.length / every;
     }
     runrate.residual_in_window = round2(resAll);
     runrate.monthly = round2(perDay * 30.437);
     runrate.annual = round2(perDay * 365);
-    runrate.recent_monthly = monthly.slice(-6).map(m => ({ label: m.label, residual: m.residual }));
-  }
+    return runrate;
+  };
+  const runrate = rateAt();
+  if (records.length) runrate.recent_monthly = monthly.slice(-6).map(m => ({ label: m.label, residual: m.residual }));
 
   const latestPending = pendingRecs.length
     ? pendingRecs.reduce((a, b) => (a.date > b.date ? a : b)) : null;
@@ -1667,9 +1674,7 @@ function buildSummary(allRecords, config) {
   // ---------------- INSIGHTS ----------------
   const residualByCarrier = carrierTable(carrierResidual);
   const newByCarrier = carrierTable(carrierNew);
-  const totResid = residualByCarrier.reduce((s, c) => s + c.total, 0) || 1;
   const top3Resid = residualByCarrier.slice(0, 3);
-  const concentration = round2(top3Resid.reduce((s, c) => s + c.total, 0) / totResid);
   const byCarrierPol = {};
   for (const p of policies) { const c = (byCarrierPol[p.carrier] ||= { resid: 0, count: 0, pmts: 0 });
     c.resid += p.total; c.count++; c.pmts += p.payments; }
@@ -1697,8 +1702,8 @@ function buildSummary(allRecords, config) {
   // a book that was just starting a year ago has no yearly rate: "growing +2195%/yr" says nothing
   working.push({ title: `Recurring book ${bookGrowth == null || bookGrowth >= 9 ? 'is building' : (bookGrowth >= 1 ? `pays ${(1 + bookGrowth).toFixed(1).replace(/\.0$/, '')} times what it did a year ago` : bookGrowth >= 0 ? 'growing ' + pct(bookGrowth) + '/yr' : 'down ' + pct(bookGrowth))}`,
     body: `Annualized residual pace is ${money0(residualAnnual)} — ${Math.round(residualShareNow * 100)}% of your current earning pace. This is the passive income that keeps paying even without new sales.` });
-  if (top3Resid[0]) working.push({ title: `${top3Resid[0].carrier} is your residual anchor`,
-    body: `${top3Resid[0].carrier} is ${Math.round(top3Resid[0].total / totResid * 100)}% of recurring residual (${money0(top3Resid[0].total)}). Retention here has the biggest dollar impact on your book.` });
+  // what each carrier pays a year is known once every policy's standing is: these two are written then (anchorSaid)
+  const anchorAt = working.length;
   if (bestYield) working.push({ title: `Best residual yield: ${bestYield.carrier}`,
     body: `${money0(bestYield.yield)} of residual per policy across ${bestYield.count} policies — your highest recurring value per enrollment.` });
   if (momentum != null && momentum >= 0) working.push({ title: `Residual momentum ${pct(momentum)} last quarter`,
@@ -1706,8 +1711,6 @@ function buildSummary(allRecords, config) {
   if (persistPct > 0) working.push({ title: `${Math.round(persistPct * 100)}% of policies are multi-year`,
     body: `${multiYear} of ${policies.length} polic${policies.length === 1 ? "y has" : "ies have"} 12+ residual payments, averaging ${avgPmts} payments each — a sticky base.` });
 
-  if (concentration >= 0.6) watch.push({ title: `Concentration: top 3 carriers = ${Math.round(concentration * 100)}% of residual`,
-    body: `A large share of recurring income rides on a few carriers. Losing one book would hit hard — spreading new enrollments reduces the risk.` });
   if (chargebackRate >= 0.15) watch.push({ title: `Chargeback drag ${Math.round(chargebackRate * 100)}% of new business`,
     body: `Clawbacks are eroding roughly ${Math.round(chargebackRate * 100)}% of advance commissions — early lapses and rapid disenrollments. Improving first-90-day retention lifts net pay directly.` });
   if (retCount != null && retCount < 0.8) watch.push({ title: `Residual persistence ~${Math.round(retCount * 100)}%`,
@@ -1732,7 +1735,7 @@ function buildSummary(allRecords, config) {
   if (early) working.length = watch.length = focus.length = 0;
   const insights = { working, watch, focus,
     stats: { residual_annual: residualAnnual, residual_share: residualShareNow, book_growth: bookGrowth,
-      concentration, persistence_pct: persistPct, avg_payments: avgPmts, aep_share: aepShare,
+      concentration: 0, persistence_pct: persistPct, avg_payments: avgPmts, aep_share: aepShare,
       chargeback_rate: chargebackRate, retention_count: retCount, momentum } };
 
   // ================= retention, chargebacks & product profitability =================
@@ -2133,7 +2136,7 @@ function buildSummary(allRecords, config) {
   const beforeOn = new Set(everybody.filter(p => p.before && p.status === 'Yes').map(p => p.policy));
   const earlier = policies.filter(p => beforeOn.has(p.policy));
   for (const p of earlier) p.before = true;   // Ask your book counts these with the rest
-  const earlierPaid = earlier.map(p => ({ carrier: p.carrier, residual: p.total, residualPayments: p.payments, firstResidual: polMap[p.policy].first, lastResidual: polMap[p.policy].last }));
+  const earlierPaid = earlier.map(p => ({ carrier: p.carrier, family: p.type, residual: p.total, residualPayments: p.payments, firstResidual: polMap[p.policy].first, lastResidual: polMap[p.policy].last }));
   const inforce = active + earlier.length, earlierMA = earlier.filter(p => p.type === 'Medicare Advantage');
   const paysOf = fam => { const l = pols.filter(p => p.family === fam).concat(earlier.filter(p => p.type === fam)).filter(p => payingNow[p.policy]).map(p => payingNow[p.policy]); return l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0; };
   const matureMAMonthly = paysOf('Medicare Advantage');
@@ -2156,7 +2159,7 @@ function buildSummary(allRecords, config) {
   // Book value by line of business. A blanket 2–3x of annual residual over-/under-states
   // the number because lines sell very differently: sticky Med Supp and MA renewals carry a
   // higher multiple than thin annuity trails or Part D. We split the annual residual by each
-  // family's share of recurring residual and apply a per-line multiple, then sum.
+  // family's share of what the book pays a year and apply a per-line multiple, then sum.
   const FAMILY_MULT = {
     'Medicare Advantage': [2.0, 2.75, 3.5],
     'Med Supp':           [2.75, 3.5, 4.0],
@@ -2168,14 +2171,10 @@ function buildSummary(allRecords, config) {
     'Other':              [1.5, 2.0, 2.5],
   };
   const DEF_MULT = [2, 2.5, 3];
-  const residByFam = {};
-  for (const p of policies) residByFam[p.type] = (residByFam[p.type] || 0) + p.total;
-  const totFamResid = Object.values(residByFam).reduce((s, v) => s + Math.max(0, v), 0);
-  const valueByType = Object.entries(residByFam).map(([key, residual]) => ({ key, residual })).map(f => {
-    const share = totFamResid > 0 ? Math.max(0, f.residual) / totFamResid : 0;
-    const annual = round2(residualAnnual * share);
-    const m = FAMILY_MULT[f.key] || DEF_MULT;
-    return { type: f.key, residual_annual: annual, mult_low: m[0], mult_mid: m[1], mult_high: m[2],
+  const valueByType = residualShares(pols, earlierPaid, 'family').map(f => {   // by what each line pays a year, not by what it has paid since the beginning
+    const annual = round2(residualAnnual * f.share);
+    const m = FAMILY_MULT[f.family] || DEF_MULT;
+    return { type: f.family, residual_annual: annual, mult_low: m[0], mult_mid: m[1], mult_high: m[2],
       low: round2(annual * m[0]), mid: round2(annual * m[1]), high: round2(annual * m[2]) };
   }).filter(t => t.residual_annual > 0).sort((a, b) => b.mid - a.mid);
   const sumV = k => round2(valueByType.reduce((s, t) => s + t[k], 0));
@@ -2689,12 +2688,17 @@ function buildSummary(allRecords, config) {
 
   // ---- book health score: one glanceable 0–100 from the drivers that make a book valuable ----
   const clampS = n => isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null;
-  const carrRes = (retention.by_carrier || []).map(c => Math.max(0, c.residual || 0));
-  const totRes = carrRes.reduce((a, b) => a + b, 0);
-  const shares = totRes > 0 ? carrRes.map(r => r / totRes) : [];
-  const topShare = shares.length ? Math.max(...shares) : 0;
-  const topCarrier = (totRes > 0 && (retention.by_carrier || []).length)
-    ? retention.by_carrier.slice().sort((a, b) => (b.residual || 0) - (a.residual || 0))[0].key : null;
+  // Each carrier's share of what the book pays a year, as the scorecard has it (not of all it ever paid).
+  const shares = residualShares(pols, earlierPaid), totRes = shares.reduce((s, c) => s + c.year, 0);
+  const topShare = shares.length ? shares[0].share : 0, topCarrier = shares.length ? shares[0].carrier : null;
+  anchorSaid: {
+    const top3 = insights.stats.concentration = round2(shares.slice(0, 3).reduce((s, c) => s + c.share, 0));
+    if (!shares.length || early) break anchorSaid;
+    insights.working.splice(anchorAt, 0, { title: `${topCarrier} is your residual anchor`,
+      body: `${topCarrier} is ${Math.round(topShare * 100)}% of the residual your book pays (${money0(shares[0].year)} a year). Retention here has the biggest dollar impact on your book.` });
+    if (shares.length > 3 && top3 >= 0.6) insights.watch.unshift({ title: `Concentration: top 3 carriers = ${Math.round(top3 * 100)}% of residual`,
+      body: `A large share of recurring income rides on a few carriers. Losing one book would hit hard — spreading new enrollments reduces the risk.` });
+  }
   const persistForScore = (forecast.persistency.m13 != null) ? forecast.persistency.m13 : (retention.totals.persistency != null ? retention.totals.persistency : null);
   // First FINITE growth figure (guard against NaN, which passes a != null check and renders "NaN%").
   const yoy = [projections.observed && projections.observed.net_growth, bookGrowth]
@@ -2892,6 +2896,9 @@ function buildSummary(allRecords, config) {
   summary.mednum = mednum.numbers(+(config.today || localToday()).slice(0, 4));   // what clients ask: the deductibles and limits of the year
   // Who to call first so they stay (keep.js): learned from how long this book's own policies lasted.
   summary.keep = whoLeaves.build(everybody.map(p => { const held = p.status !== 'No' && !p.moved && !p.loss_type, gone = lapseDays.isLoss(p); return { client: p.client, policy: p.policy, carrier: p.carrier, family: p.family, product: p.product, on: lapseDays.writtenOn(p), ...(held ? {} : { off: (gone ? lapseDays.lostOn(p) : lapseDays.paidUntil(p)) || p.lastDate, left: gone }), ...(p.before ? { before: true } : {}), ...(p.passed ? { passed: true } : {}), year: held ? lapseDays.annualResidual(p) : 0 }; }), { asOf: latestDate, rises: premiums.rises(paid.samples, paid.cadOf) });
+  summary.growth = growth.build(everybody.map(p => ({ client: p.client, carrier: p.carrier, family: p.family, status: p.status, unpaid: p.unpaid, first_written: p.firstAdvance, last_residual: p.lastResidual, gone: p.status === 'No' ? p.lastChargeback : null, moved: p.loss_type === 'rewrite', from: p.firstResidual, year: lapseDays.annualResidual(p) })),
+    { pays: d => (d >= latestDate ? summary.value.residual_annual : rateAt(d).annual), first: records.map(r => r.date).sort()[0], last: latestDate, lag: Object.fromEntries((plan.fams || []).map(x => [x.family, Math.round((x.lag || 0) * 30.44)])) });
+  summary.paidtwice = paidtwice.build(records, { asOf: latestDate, family: productFamily });
   // When each annuity's withdrawal charges end (annuity.js), with what the client paid in where a statement says it.
   { const sole = it => num(it.premium); summary.annuities = annuity.build(everybody, config, { today: config.today || localToday(), paid: Object.fromEntries(Object.entries(convFirst).map(([k, d]) => [k, sole(d)])) }); }
   // Two spellings that may be one person, to ask about on Clients (sameperson.js)
