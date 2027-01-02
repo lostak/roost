@@ -230,7 +230,15 @@
     window.__roostDue = function (id) { var t = tdItem(remOf('id', String(id)).src); if (t) tdDue(t); return !!t; };
   }
 
+  // Roost behind the phone's own lock (AppLock.kt)
+  function lockUi() {
+    var box = document.getElementById('rmLockBox'), c = document.getElementById('rmLock'), h = document.getElementById('rmLockHint'); if (!box || !B.lockState) return;
+    var say = function (st) { c.checked = st === 'on'; c.disabled = st === 'no';
+      h.textContent = st === 'no' ? 'This phone has no PIN or fingerprint yet. Set one in Android\u2019s settings first.' : 'It asks again after a minute away. Android does the asking, Roost keeps nothing of it.'; };
+    box.hidden = false; say(B.lockState()); c.onchange = function () { nativeAsync('lockSet', c.checked).then(say); };
+  }
   function widgetUi() {
+    lockUi();
     if (!B.widgetState) return;
     var st = B.widgetState(), box = document.getElementById('rmWidget'), acts = document.querySelector('#view-agenda .mon-acts'), btn = document.getElementById('agWidBtn');
     if (!btn && acts) { btn = document.createElement('button'); btn.type = 'button'; btn.id = 'agWidBtn'; btn.className = 'btn tonal'; btn.textContent = 'Put on home screen'; btn.onclick = function () { B.addWidget(); }; acts.appendChild(btn); }

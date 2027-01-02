@@ -59,9 +59,9 @@ function anomalies(s) {
   }
   const cb = s.chargebacks || {};
   const lost = lostShare(cb);
-  if (lost != null && lost > 5) out.push({ severity: 'high', text: `Clients who left early cost you ${lost}% of everything you were advanced. That is above a comfortable range, so an early check-in call would help.` });
+  if (lost != null && lost > 5) out.push({ severity: 'high', text: `Clients who left early cost you ${lost}% of everything you were advanced, more than $1 in every $20. A check-in call in the first months would help.` });
   const m13 = (s.forecast && s.forecast.persistency || {}).m13;
-  if (m13 != null && m13 < 0.8) out.push({ severity: 'high', text: `13-month persistency is ${pct(m13)} — below the ~85% a healthy Medicare book holds. Retention is your highest-leverage fix.` });
+  if (m13 != null && m13 < 0.8) out.push({ severity: 'high', text: `${100 - Math.round(m13 * 100)} of every 100 policies end within 13 months. Keeping them is worth the most: start with Retention.` });
   const gaps = (s.review && s.review.counts || {}).gaps || 0;
   if (gaps > 0) out.push({ severity: 'medium', text: `${gaps} gap${gaps === 1 ? '' : 's'} in your statement cadence suggest about ${(s.review.counts.missing_est || 0)} missing statement${s.review.counts.missing_est === 1 ? '' : 's'}. Add them so your totals are complete.` });
   const ar = (s.retention && s.retention.totals || {});

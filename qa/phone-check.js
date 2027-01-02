@@ -340,6 +340,22 @@ const calm = async () => { for (let i = 0; i < 5; i++) { const w = (sh('dumpsys 
   sh('settings put system font_scale 1.0'); await wait(6000); await calm(); await came('and back again,');
   await page.evaluate(() => { gotoView('agenda'); }); await wait(500);
 
+  // Roost behind the phone's own lock (AppLock.kt): turned on with the PIN, open after a short look elsewhere, shut after a new start, and off again
+  const seen = rx => nodes().some(k => rx.test(k.text)), lk = () => page.evaluate(() => { const c = document.getElementById('rmLock'); return [document.getElementById('rmLockBox').hidden, c.checked, c.disabled, document.getElementById('rmLockHint').textContent]; });
+  // Android's own PIN screen is protected: its words can't be read and its picture is black, so it is known by its window
+  const focus = () => (sh('dumpsys window').match(/mCurrentFocus=[^\n]*/g) || []).join(' '), asks = () => /BiometricPrompt|ConfirmDeviceCredential|ConfirmLockPassword/.test(focus());
+  const pin = async () => { await until(asks, 15000); await wait(800); sh('input text 2468'); await wait(600); sh('input keyevent KEYCODE_ENTER'); await wait(2500); };
+  await page.evaluate(() => RM.openSync()); await wait(800); ok((b => !b[0] && !b[1] && b[2] && /settings first/.test(b[3]))(await lk()), 'a phone without a PIN: the lock says to set one first'); await page.evaluate(() => RM.closeSync());
+  sh('locksettings set-pin 2468'); await wait(1500); sh('input keyevent KEYCODE_HOME'); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(1500); await calm(); await again(new Error('Target closed')); await page.evaluate(() => { location.reload(); }); await wait(4000); await again(new Error('Target closed')); await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && window.RM); await wait(1500);
+  await page.evaluate(() => { RM.openSync(); document.getElementById('rmLockBox').scrollIntoView({ block: 'center' }); }); await wait(900); shot('v-1-lock-setting'); ok(!(await lk())[2], 'with a PIN it can be turned on');
+  await tap('#rmLock'); await wait(2500); shot('v-2-asks'); ok(await until(asks, 15000), `turning it on asks for the PIN (${focus().slice(0, 120)})`); await pin(); ok(await until(async () => (await lk())[1], 10000), 'on, once the phone said yes'); ok(!seen(/Roost is locked/), 'and Roost stays open');
+  await page.evaluate(() => { RM.closeSync(); gotoView('agenda'); }); sh('input keyevent KEYCODE_HOME'); await wait(4000); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(2500); ok(!asks() && !seen(/Roost is locked/), 'a short look elsewhere: still open');
+  sh(`am force-stop ${PKG}`); await wait(1500); sh(`am start -W -n ${PKG}/.MainActivity`); await wait(6000); await calm(); shot('v-3-shut'); ok(await until(asks, 15000), `a new start asks for the PIN (${focus().slice(0, 120)})`);
+  sh('input keyevent KEYCODE_BACK'); await wait(1500); sh('input keyevent KEYCODE_BACK'); await wait(2000); if (!front().includes(PKG)) { sh(`am start -W -n ${PKG}/.MainActivity`); await wait(3000); sh('input keyevent KEYCODE_BACK'); await wait(2000); }
+  shot('v-4-cover'); { const t = nodes().map(k => k.text); ok(t.includes('Roost is locked') && t.includes('Unlock'), `without it the cover stays (${t.filter(Boolean).slice(0, 6).join(', ')})`); }
+  await tapText(/^Unlock$/, 8000); await wait(2500); await pin(); ok(await until(() => !seen(/Roost is locked/), 10000), 'the PIN opens it'); await again(new Error('Target closed')); await ready(() => typeof DATA !== 'undefined' && DATA && DATA.clients && window.RM); shot('v-5-open');
+  await page.evaluate(() => { RM.openSync(); document.getElementById('rmLockBox').scrollIntoView({ block: 'center' }); }); await wait(900); await tap('#rmLock'); ok(await until(async () => !(await lk())[1], 8000), 'off again'); await page.evaluate(() => RM.closeSync()); sh('locksettings clear --old 2468'); await wait(1500);
+
   // Print / PDF
   await page.evaluate(() => gotoView('agenda')); await wait(500); await tap('#agPrintBtn');
   ok(await until(() => /printspooler/.test(front()), 20000), `Print opens Android's print screen (${front().slice(0, 120)})`);

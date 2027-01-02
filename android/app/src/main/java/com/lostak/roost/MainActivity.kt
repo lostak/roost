@@ -64,6 +64,8 @@ class MainActivity : AppCompatActivity() {
     private val origin = "https://appassets.androidplatform.net"
     private val PAGE = "page"   // the page's own address (#/clients), kept by Android with the closed screen
     private val WANTED = "wanted"
+    private lateinit var lock: AppLock
+    private val windows = mutableSetOf<Dialog>()   // what the page opened over itself (a report): out of sight with it
     private var gone = false      // the page's process is gone (PageLost): this page can't be used any more, the next screen has a new one
     private var inSight = false
 
@@ -127,6 +129,7 @@ class MainActivity : AppCompatActivity() {
         web = WebView(this)
         frame = android.widget.FrameLayout(this).apply { addView(web) }
         setContentView(frame)
+        lock = AppLock(this, frame, web) { shut -> for (d in windows) if (shut) d.hide() else d.show() }
         paintBars(prefs.getInt("barColor", android.graphics.Color.WHITE), prefs.getBoolean("barDark", false))   // as last time, so a dark Roost doesn't open white
         // Android 15 draws apps edge to edge (under the status and navigation bars). Pad the page so
         // nothing sits under them, and lift it above the keyboard when it's open.
@@ -174,6 +177,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 child.webChromeClient = object : WebChromeClient() { override fun onCloseWindow(w: WebView) { dlg.dismiss() } }
                 dlg.setContentView(child, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+                windows += dlg; dlg.setOnDismissListener { windows -= dlg }
                 dlg.show()
                 (resultMsg.obj as WebView.WebViewTransport).webView = child
                 resultMsg.sendToTarget()
@@ -183,7 +187,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             // something open on the page holds a history entry, so Back closes it first (hotkeys.js). At the start Roost only steps
             // aside, as other apps do: opening it again finds the page as it was, with nothing to load
-            override fun handleOnBackPressed() { if (!gone && web.canGoBack()) web.goBack() else if (!moveTaskToBack(true)) finish() }
+            override fun handleOnBackPressed() { if (!lock.shut && !gone && web.canGoBack()) web.goBack() else if (!moveTaskToBack(true)) finish() }
         })
         wanted = savedInstanceState?.getString(WANTED)
         if (savedInstanceState == null) { wanted = intent?.getStringExtra(DayWidget.OPEN); takeStatements(intent) }
@@ -217,7 +221,7 @@ class MainActivity : AppCompatActivity() {
         wanted = intent.getStringExtra(DayWidget.OPEN) ?: return
         js("window.__roostOpen && window.__roostOpen()")
     }
-    override fun onStart() { super.onStart(); Updater.shown(this); Reminders.shown(this) }
+    override fun onStart() { super.onStart(); lock.start(); Updater.shown(this); Reminders.shown(this) }
     /** A to-do's time has come while Roost is on screen: the page says so. [otherwise] when there's no page to say it yet. */
     fun due(id: String, otherwise: () -> Unit) = runOnUiThread {
         if (isDestroyed || gone) otherwise() else web.evaluateJavascript("window.__roostDue&&__roostDue(${JSONObject.quote(id)})?1:0") { if (it != "1") otherwise() }
@@ -292,15 +296,16 @@ class MainActivity : AppCompatActivity() {
         return "away"
     }
     /** The page goes with its screen: a rebuilt screen (a new text size, say) left the old page running unseen beside the new one. */
-    override fun onDestroy() { frame.removeView(web); web.destroy(); super.onDestroy() }
-    override fun onPause() { inSight = false; super.onPause() }
-    override fun onStop() { Reminders.hidden(this); Updater.hidden(this); super.onStop() }
+    override fun onDestroy() { lock.gone(); frame.removeView(web); web.destroy(); super.onDestroy() }
+    override fun onPause() { inSight = false; lock.pause(); super.onPause() }
+    override fun onStop() { lock.stop(); Reminders.hidden(this); Updater.hidden(this); super.onStop() }
 
     private var firstLoad = true
     private var lastAutoSync = 0L
     override fun onResume() {
         super.onResume()
         inSight = true
+        lock.resume()
         if (gone) { frame.post { if (!isDestroyed) recreate() }; return }
         if (!firstLoad && System.currentTimeMillis() - lastAutoSync > 30 * 60_000) autoSync()
     }
@@ -427,6 +432,9 @@ class MainActivity : AppCompatActivity() {
         /** Android asks "Add to home screen?" and puts it there. */
         @JavascriptInterface fun addWidget(): Boolean = AppWidgetManager.getInstance(this@MainActivity).requestPinAppWidget(ComponentName(this@MainActivity, DayWidget::class.java), null, null)
         /** The to-dos with a time to remind of, "[]" when reminders are off (Reminders.kt). */
+        /** Roost behind the phone's own lock (AppLock): "no", "off" or "on". */
+        @JavascriptInterface fun lockState(): String = lock.state()
+        @JavascriptInterface fun lockSet(cb: String, on: Boolean) = runOnUiThread { lock.set(on) { done(cb, it) } }
         @JavascriptInterface fun reminders(list: String) = Reminders.take(this@MainActivity, list)
         @JavascriptInterface fun remindLater(id: String, minutes: Int) = Reminders.nap(this@MainActivity, id, minutes)
         @JavascriptInterface fun remindAllowed(): Boolean = Reminders.allowed(this@MainActivity)

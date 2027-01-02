@@ -84,7 +84,7 @@ function look(what) {
 
     // the top bar on every laptop: its buttons on one line each, nothing past the edge, with one book and with two
     { const p = await open(1280, 800);
-      for (const books of [[], ['Demo Agent', 'Demo Agency Llc']]) for (const w of [1181, 1280, 1366, 1439, 1440, 1535, 1536, 1600, 1760, 1920]) { await p.setViewportSize({ width: w, height: 800 }); n++;
+      for (const books of [[], ['Demo Agent', 'Demo Agency Llc']]) for (const w of [1181, 1280, 1366, 1439, 1440, 1535, 1536, 1600, 1700, 1760, 1840, 1920]) { await p.setViewportSize({ width: w, height: 800 }); n++;
         const r = await p.evaluate(books => { renderHolderSel({ holders_available: books }); const bar = document.querySelector('.appbar'), chip = document.getElementById('userChip'); if (chip) chip.textContent = 'demo.agent@example.com';
           const lines = e => { const t = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), y = []; for (let x; (x = t.nextNode());) { if (!x.data.trim() || !x.parentElement.offsetParent) continue; const g = document.createRange(); g.selectNodeContents(x); y.push(...[...g.getClientRects()].map(q => (q.top + q.bottom) / 2)); } return y.length ? Math.max(...y) - Math.min(...y) : 0; };
           return { wrapped: [...bar.querySelectorAll('.btn,.cmdk-trigger,.holderbtn')].filter(e => e.offsetParent && lines(e) > 9).map(e => e.innerText.trim().replace(/\s+/g, ' ')), slide: document.documentElement.scrollWidth - innerWidth, high: bar.offsetHeight, picker: !!document.getElementById('holderWrap').offsetParent }; }, books);

@@ -40,6 +40,7 @@ const PHONE_HOMES = {
   'Phone sync': '#rmSyncBtn',                                // the laptop makes the phone file; the phone reads it with Sync
   'Take the tour': '#rmSyncModal button[onclick*="startTour"]',
   'Color theme': '#rmAccBtn',
+  'Hide amounts': '#rmSyncModal [data-hm]',
   'Toggle dark or light theme': '#rmSyncModal button[onclick="toggleTheme()"]',
 };
 // Search actions the phone leaves out on purpose.
@@ -94,7 +95,7 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
         fetchDesktopSync: id => cb(id, JSON.stringify({ name: 'roost-sync.json.gz', modified: '2026-12-01T15:00:00Z', host: 'desktop' })),
         readDesktopSync: () => b64, syncFileInfo: () => 'null', readSyncFile: () => '', clearSyncFile: () => {}, pickSyncFile: id => cb(id, 'null'),
         bars: (c, d) => { (window.__bars = window.__bars || []).push([c, d]); }, print: t => { (window.__prints = window.__prints || []).push(t); return 'ok'; },
-        widget: t => { (window.__widget = window.__widget || []).push(JSON.parse(t)); }, widgetState: () => window.__widSt || 'can', addWidget: () => { window.__added = (window.__added || 0) + 1; return true; },
+        widget: t => { (window.__widget = window.__widget || []).push(JSON.parse(t)); }, lockState: () => window.__lock || 'no', lockSet: (cb, on) => { window.__asked = on; if (!window.__say) { window.__lock = on ? 'on' : 'off'; } setTimeout(() => window.__roostCb(cb, window.__lock), 20); }, widgetState: () => window.__widSt || 'can', addWidget: () => { window.__added = (window.__added || 0) + 1; return true; },
         reminders: t => { (window.__rem = window.__rem || []).push(JSON.parse(t)); }, remindLater: (id, m) => { window.__nap = [id, m]; }, remindAllowed: () => true, remindAsk: id => cb(id, 'ok'), remindSettings: () => {},
         keepReceipt: (b, used) => { window.__pic = b; window.__used = used; return '0123456789abcdef'; }, readReceipt: id => (window.__pic && id === '0123456789abcdef' ? window.__pic : null), waitingReceipts: () => (window.__pic ? 1 : 0),
         fetchReceipt: (id, p) => cb(id, 'away'), sendReceipts: id => cb(id, JSON.stringify({ sent: 0, waiting: 1, error: 'off' })),
@@ -183,6 +184,12 @@ const syncB64 = zlib.gzipSync(JSON.stringify({ v: 1, made: '2026-12-01T15:00:00Z
       const call = t && t.querySelector('a.btn'), href = call && call.getAttribute('href'); if (t) t.querySelector('[data-td="nap"]').click(); return { ids: l.every(x => DATA.agenda.items.some(i => i.id === x.id)), tel: [a.tel, b.tel], said, box, href, nap: window.__nap, same: !!window.__nap && window.__nap[0] === a.id, gone: window.__roostDue('none') }; });
     ok(rem.ids && rem.said === true && rem.gone === false && /^Call .* 3:10 PM/.test(rem.box), 'at its time the page says it: ' + JSON.stringify(rem)); ok(/3035550144$/.test(rem.tel[0]) && rem.tel[1] === '' && rem.href === rem.tel[0], 'with the number to call: ' + rem.tel); ok(rem.same && rem.nap[1] === 10, 'In 10 min reaches the phone');
     // more than one book: the picker fits the phone's top bar
+    { // the phone's own lock: only where the phone has one, and the tick says what the phone answered, not what was pressed
+      const at = async (lock, no) => phone.evaluate(async ([lock, no]) => { window.__lock = lock; window.__say = no; window.__roostOpen && window.dispatchEvent(new Event('load')); await new Promise(r => setTimeout(r, 450)); const c = document.getElementById('rmLock'), was = [document.getElementById('rmLockBox').hidden, c.checked, c.disabled, document.getElementById('rmLockHint').textContent.slice(0, 20)]; RM.openSync(); if (!c.disabled) { c.click(); await new Promise(r => setTimeout(r, 80)); } RM.closeSync(); return [...was, c.checked]; }, [lock, no]);
+      eq(await at('no'), [false, false, true, 'This phone has no PI', false], 'a phone without a lock'); eq(await at('off'), [false, false, false, 'It asks again after ', true], 'on'); eq(await at('on'), [false, true, false, 'It asks again after ', false], 'off'); eq(await at('off', true), [false, false, false, 'It asks again after ', false], 'the phone said no: it stays off'); }
+    { // the eye, under the gear: amounts covered, the gear wears a dot, and back
+      await phone.evaluate(() => RM.openSync()); await phone.click('#rmSyncModal [data-hm]'); const on = await phone.evaluate(() => [hmOn, hmAt.size > 50, document.querySelector('#rmSyncModal [data-hm]').textContent, getComputedStyle(document.getElementById('rmGear'), '::after').content !== 'none', document.documentElement.scrollWidth - innerWidth]); eq(on, [true, true, 'Show amounts', true, 0], 'amounts out of sight on the phone');
+      await phone.evaluate(() => RM.openSync()); await phone.click('#rmSyncModal [data-hm]'); eq(await phone.evaluate(() => [hmOn, CSS.highlights.has('hm'), document.querySelector('#rmSyncModal [data-hm]').textContent]), [false, false, 'Hide amounts'], 'and back'); }
     for (const w of [360, 412]) { await phone.setViewportSize({ width: w, height: 800 }); const bar = await phone.evaluate(() => { const was = DATA.holders_available; DATA.holders_available = ['Alex Agent', 'Alex Agent Insurance Services LLC']; renderHolderSel(DATA);
       const W = innerWidth, r = [...document.querySelectorAll('.appbar>*')].filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect()), out = { ok: r.every(x => x.left >= 0 && x.right <= W && x.width >= 30), book: document.getElementById('holderBtn').offsetWidth, all: document.documentElement.scrollWidth <= W }; DATA.holders_available = was; renderHolderSel(DATA); return out; });
       ok(bar.ok && bar.all && bar.book > w * 0.8, `${w}px: ${JSON.stringify(bar)}`); }

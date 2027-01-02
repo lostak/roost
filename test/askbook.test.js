@@ -1166,4 +1166,12 @@ for (const day of ['2027-01-04', '2026-08-18']) {
   eq(at('how is my med supp business doing').kind, 'versus'); eq(at('how am i doing').kind !== 'recap', true); eq(at('did my check come in').kind, 'when'); eq(at('how close am i to my goal').kind, 'goal');
 }
 
+// What is usual across the country: only the lines somebody has counted, each with who did
+{
+  const J = require('../samplebook.js').sample('2027-01-04'), at = (q, d) => A.ask(q, d || J, { today: '2027-01-04' }) || {}, U = J.usual.filter(r => r.how !== 'few'), ms = U.find(r => r.line === 'Med Supp'); ok(U.length === 3 && ms, 'three lines to compare');
+  for (const q of ['what is a good persistency', 'is my persistency good', 'is my retention normal', 'how do i compare to other agents', 'how does my book compare to the industry', 'am i above average', 'how many clients usually leave a year', 'what is the average lapse rate']) { const a = at(q); eq([a.kind, a.value, a.rows.map(r => r.v), a.view], ['usual', U.map(r => r.how), U.map(r => `you ${r.rate}%, country ${Math.round(r.usual)}%`), 'retention'], q); ok(U.every(r => a.note.includes(r.who)), 'who counted it'); }
+  const one = at('is my persistency good for med supp'); eq([one.kind, one.rows.map(r => r.v)], ['usual', [`${ms.left} of ${ms.had}, ${ms.rate}%`, `${Math.round(ms.usual)}%`]]); eq(at('what is the average retention for hospital plans').head, 'Not known yet'); eq(at('is my persistency good', { ...J, usual: [] }).head, 'Not known yet');
+  eq(at('what is my persistency').kind, 'retain'); eq(at('what is my average commission per policy').kind !== 'usual', true); ok(at('is my commission good').kind !== 'usual', 'a commission is no persistency');
+}
+
 console.log(`askbook: ${n} checks passed`);

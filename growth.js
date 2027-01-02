@@ -57,5 +57,28 @@ function build(pols, opts) {
   return out;
 }
 
-const api = { build, active, MOST };
+// What is usual across the country: of a hundred people, how many leave in a year, as far as somebody has counted it and published it.
+// same: a move to another plan of the same company counts as leaving; dead: so does a death. Looked up Jan 2, 2027.
+const USUAL = {
+  'Medicare Advantage': { rate: 13.2, same: false, dead: false, what: 'left the company’s Medicare Advantage contract within a year', who: 'JAMA Health Forum, people not on Medicaid, 2011 to 2020', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10457718' },
+  'Med Supp': { rate: 11, same: false, dead: true, what: 'of supplement policies ended in a year, deaths counted', who: 'Gen Re survey of the companies, 2024; from 4% to 21% between them', url: 'https://www.genre.com/content/dam/generalreinsuranceprogram/documents/surveylhmedsupp25-en.pdf' },
+  'Part D (PDP)': { rate: 21, same: true, dead: false, what: 'changed their drug plan at open enrollment', who: 'KFF, people without Extra Help, for 2020', url: 'https://www.kff.org/medicare/issue-brief/medicare-beneficiaries-rarely-change-their-coverage-during-open-enrollment/' },
+};
+const FEW = 10;   // fewer policies than this say nothing about a rate
+/**
+ * Your clients next to the country: of the policies in the book a year before the newest statement, how many have left since. pols: as for
+ * build, and into: the carrier of the plan that took its place, passed: the client died. -> [{ line, had, left, rate, usual, how, what, who, url }] with rates in %,
+ * how: "better", "same" (chance alone makes this much of a difference), "worse" or "few". [] with less than a year of statements.
+ */
+function usual(pols, opts) {
+  const o = opts || {}; if (!DATE_RE.test(o.first || '') || !DATE_RE.test(o.last || '')) return [];
+  const then = `${+o.last.slice(0, 4) - 1}${o.last.slice(4) === '-02-29' ? '-02-28' : o.last.slice(4)}`; if (then < o.first) return [];
+  return Object.entries(USUAL).map(([line, u]) => {
+    const was = (pols || []).filter(x => x && x.client && x.family === line && active(x, then, o.lag)), left = was.filter(x => !live(x) && !(x.passed && !u.dead) && !(x.moved && x.into === x.carrier && !u.same)).length;
+    const rate = was.length ? left / was.length * 100 : 0, by = 1.28 * Math.sqrt(u.rate * (100 - u.rate) / (was.length || 1));
+    return { line, had: was.length, left, rate: Math.round(rate), usual: u.rate, how: was.length < FEW ? 'few' : Math.abs(rate - u.rate) <= by ? 'same' : rate < u.rate ? 'better' : 'worse', what: u.what, who: u.who, url: u.url };
+  }).filter(r => r.had > 0);
+}
+
+const api = { build, active, usual, USUAL, FEW, MOST };
 if (typeof module !== 'undefined') module.exports = api;

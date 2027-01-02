@@ -600,6 +600,14 @@
     return { n: R.n, own: R.own, none: e.none, pace: e.pace, need: target <= e.none ? 0 : each > 0 ? round2((target - e.none) / each) : null, when: at ? at.ym : null, by: e.ym };
   }
 
-  return { buildPlan, project, paceScenario, yearEnd, runRates, reach, lineYear, sanitizeScenario, sanitizeState, isEmptyState, applyAction,
+  // What the book could sell for at a multiple of the agent's own (an offer they had): one figure for every line, in place of the usual
+  // ranges, which are kept beside it. Nothing typed gives the usual ranges back.
+  function ownMultiple(value, annual, times) {
+    const base = (value && value.usual) || value, x = round2(Number(times) || 0); if (!base || !(x > 0) || !(annual > 0)) return base;
+    const at = a => { const v = round2(a * x); return { low: v, mid: v, high: v, mult_low: x, mult_mid: x, mult_high: x }; };
+    return Object.assign({}, base, at(annual), { by_type: (base.by_type || []).map(t => Object.assign({}, t, at(t.residual_annual))), blended_mult: x, own: x, usual: base });
+  }
+
+  return { ownMultiple, buildPlan, project, paceScenario, yearEnd, runRates, reach, lineYear, sanitizeScenario, sanitizeState, isEmptyState, applyAction,
     FAMS, KEYS, TYPICAL, HORIZONS, MAX_SCEN, ymLabel };
 });
