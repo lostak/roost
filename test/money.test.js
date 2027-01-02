@@ -96,11 +96,15 @@ const S = buildSummary(BOOK(), { today: '2026-01-20' });
   const c = S.chargebacks;
   // -150 on P1; advances 3,220 + 320 = 3,540: 150 / 3,540 = 4.24%; 1 of 5 policies written = 20%
   eq([c.total, c.count, c.total_advances, c.rate_vs_advances, c.policies_written, c.policies_charged_back, c.count_rate],
-    [-150, 1, 3540, 4.24, 5, 1, 20], 'chargebacks: total, rate against advances, count rate');
-  // Humana advanced 300 + 320 = 620: 150 / 620 = 24.19%; 1 of its 2 policies = 50%
-  eq(c.by_carrier.map(x => [x.carrier, x.amount, x.advanced, x.rate, x.written, x.count_rate]), [['Humana', -150, 620, 24.19, 2, 50]], 'by carrier');
+    [-150, 1, 3540, 4.24, 5, 0, 0], 'chargebacks: total, rate against advances; half of it back within three months is a correction, not a client lost');
+  eq([c.parts, c.true_chargebacks.policies], [{ amount: -150, policies: 1 }, 0], 'it stands apart');
+  // all 300 of it back: 300 / 3,540 = 8.47%, 300 / 620 = 48.39%; 1 of 5 policies written = 20%
+  const all = buildSummary(BOOK().map(r => ({ ...r, items: r.items.map(i => (i.section === 'chargebacks' ? { ...i, payable: -300 } : i)) })), {}).chargebacks;
+  eq([all.total, all.rate_vs_advances, all.policies_charged_back, all.count_rate, all.by_carrier[0].rate, all.by_carrier[0].count_rate, all.top[0].loss_type], [-300, 8.47, 1, 20, 48.39, 50, 'chargeback'], 'all of it back: a client lost');
+  // Humana advanced 300 + 320 = 620: 150 / 620 = 24.19%; neither of its 2 policies ended
+  eq(c.by_carrier.map(x => [x.carrier, x.amount, x.advanced, x.rate, x.written, x.count_rate]), [['Humana', -150, 620, 24.19, 2, 0]], 'by carrier');
   eq(c.by_year, { 2025: -150, 2026: 0 }, 'by year');
-  eq(c.top.map(t => [t.date, t.policy, t.amount, t.loss_type]), [['2025-04-02', 'P1', -150, 'chargeback']], 'the chargeback itself');
+  eq(c.top.map(t => [t.date, t.policy, t.amount, t.loss_type]), [['2025-04-02', 'P1', -150, 'part']], 'the chargeback itself');
 }
 
 // ---- Year-End: quarters, estimated-tax periods, the 1099 check's year edges ----

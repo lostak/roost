@@ -6,25 +6,25 @@
   "onboarding": "HiStak builds the getting-started checklist per account, outside buildSummary"
  },
  "sources": {
-  "cbwatch.js": "9efe3444971c6bf4d635bcea41d51d6a",
+  "cbwatch.js": "88d13a8437047a4cc696683929f6704f",
   "datacache.js": "2d064ecf5775a5a6c9cadcb457459ad7",
   "disputes.js": "63b56028673e4d9190972a8034184db7",
   "fucheck.js": "a61696ea31dde80b325b74d5cad5cdce",
   "lapses.js": "05ade3bfb09ec07fb1ca9682103189f5",
   "paycal.js": "8e33d03cb5f041a41afba08d2d5c8fc3",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
-  "plan.js": "0c9a431f6e6ff8f1e10bf626b810462c",
+  "plan.js": "2c66e4a6b81f0dc7af61a072ee5462e7",
   "prospects.js": "b05143f317341aa5aa4efec27783ce83",
   "cmsmax.js": "d0a2bea5f1f2fdbddac6884a8c777276",
   "rates.js": "13a6be7968ae4bcdd279165e78b8a0f9",
-  "trueups.js": "e0a3fcd3cf9166ba2cc1e39f9da9db4e",
+  "trueups.js": "0377ef579bc3443160687d70a5a69046",
   "ready.js": "b93448109c439f32ebadfd76ce283845",
   "referrals.js": "8fdeff6d3c4fd541eb2ed5dc59fb6e11",
   "reviews.js": "091cbaceb5ad3bef52e54bf95f7dca08",
   "safestore.js": "7edc46b8a2624621428df07d75963fe4",
   "scorecard.js": "b0703d4b6f35461764ea46c286fa29e3",
   "seasons.js": "096107568ab5527b4067e57f80f8db3b",
-  "switches.js": "e5e68b4128420548fea6046a87dc7e62",
+  "switches.js": "446c18ff3658fed5276df6cbd8386914",
   "t65.js": "33382db521ef650414c0c9c552d1ecf7",
   "touch.js": "f1e09bc5451fec01eae3857b7c51613b",
   "apps.js": "4cd3afd47f8c6a773e90a2ddcb818b42",
@@ -43,14 +43,14 @@
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "9f930c6a8bb46892807aaf8aa26d98a3",
-  "askbook.js": "2df65f9a64cc2d48b371a8423bc175f7",
+  "askbook.js": "a2cfc572352a81aa52e5cfbe30a8a2ed",
   "quickadd.js": "5dfe8313a79e11df49a9b39fb079a240",
   "theirtime.js": "3e75165707232e01ff640fe8dea458ed",
   "happened.js": "ef60669e0e7c108f4a038e93e6d48483",
   "lite.js": "4f72b0b53dc780b852860dce04b09257",
   "fresh.js": "471a3f6f61b7a11f96dbf45b6dbe0ca6",
   "steady.js": "4817cb534448dce1b5aa08457f7ce6db",
-  "samplebook.js": "ffc484523cfc6adf558fe249ff3703ad",
+  "samplebook.js": "d8d57bd4c8fa1f586d524a81a6f3470c",
   "aside.js": "48e84fa392fa81e112cbb441946d26f0",
   "annuity.js": "4d1420eb5ad25525da212ad958220e5e",
   "paidtwice.js": "cba04fdc41241a4cfaa3931e246110ff",
@@ -67,7 +67,7 @@
   "bringback.js": "30aa46b0e6cad9a4fe989c39161f7104",
   "test/bringback.test.js": "2957ab9e5a57bfef74c6dd5264900ce7",
   "test/sample.test.js": "072e2ac4bbdf772b4e741dcabc5d0263",
-  "test/smallbook.test.js": "6780eae2661c2e0aecce5f8ddec6808d",
+  "test/smallbook.test.js": "a24350200da7861ea58e07a8f63e48f7",
   "test/fresh.test.js": "c05fe5c695ae1a7fdf040011ad7560a4",
   "test/otherdevice.test.js": "e2c7b927c6144bf863cff183a5d14d8a",
   "test/steady.test.js": "1de42e860431573df616fd79257e2ed4",
@@ -80,9 +80,10 @@
   "test/datesshown.test.js": "c7c99d1a0169556db4cc79e62c3aa73b",
   "test/signs.test.js": "525cef80852f35b25454e0ac30277464",
   "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
-  "test/askbook.test.js": "77f2437af56af91a67982a3a2b85ccc3",
+  "test/askbook.test.js": "1be95c93fb8154fd037c0d47d64a8a48",
   "test/follow.test.js": "7bb37858f534fd8d96db0ad2fd2fa65d",
   "test/asktwo.test.js": "57aa5f870da09cb5c15c6731efa799a4",
+  "test/askmore.test.js": "523573a5d40b5f00ac51665cbcb20b6c",
   "test/quickadd.test.js": "f778d41b0efc02b0274be32d9bc83f68",
   "test/touch.test.js": "64d8c9abe630bf0f07ef3aa488d9f79a",
   "test/callmode.test.js": "9e4a7ee6066259a39316a59b3b4d7ea8",
@@ -158,6 +159,8 @@
   "test/sameperson.test.js": "f3848b0bc5f50754a77d6995da25fcac",
   "test/nopay.test.js": "96b1ce7c32692a17aada7db0ceff6ee0",
   "test/zeroplan.test.js": "9488d2be9e4998b214b7dedea9fcdc17",
+  "test/partback.test.js": "12c9e21fc11b6db77deeadbe743aaf58",
+  "test/onthispage.test.js": "6ea7d9b4b4be5c0cf7e6c60aed389c26",
   "test/annuity.test.js": "d8b78a2ecf87c93b3b0ad5e9cd4fc826",
   "test/runningtotals.test.js": "8fdce799e629e6461b67a721c5760aab",
   "test/growth.test.js": "e4ae8f37197bb4d32224065e3f9dfce5",
@@ -165,7 +168,7 @@
   "test/paidtwice.test.js": "5b9bbd35683bd82085c272a76cf4fb9e",
   "test/huenames.test.js": "31d51131befd7ef77c1283830f54bddb",
   "test/paycheck.test.js": "b1ba270a445330b20b1ca477acf73edb",
-  "test/ownmultiple.test.js": "73d02226b9d09aa53200eb683af0d457",
+  "test/ownmultiple.test.js": "d662c59b0e02e336284e5ea694340c79",
   "test/contract.test.js": "c16b9d56c0fa98a96d94488b6d47abdd",
   "test/premiums.test.js": "a58d4c4c34e7496587ad82572eda3215",
   "test/keep.test.js": "fc3bf2740317050ee4734005425ff671",
@@ -186,7 +189,7 @@
   "test/booktarget.test.js": "29e214e1d621a095513c5b2423663b64",
   "test/agenda-page.test.js": "3bed289482e19e83dae92763c90c9426",
   "test/lookback.test.js": "c83aa91cea3abf6b05c447d746d30247",
-  "test/money.test.js": "5eca736bf784aa980d3f64a5f4cc5040",
+  "test/money.test.js": "ba4e32b5c4e36bd63c94b28204e52c44",
   "test/money-edges.test.js": "6ea61572ec7ae53af2417668edd8deb3",
   "test/hotkeys.test.js": "94700a8c21223ef058a3b9a36737b822",
   "test/fixtures/row-lists.js": "2f6a73c80cbd76681827bf1478ae64f8",
@@ -218,7 +221,7 @@
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "6532f837b25294bc1336ceac1450e443",
   "test/known-future.test.js": "f06929fbc7257fc3a1cf8c0f4c2a8a03",
-  "test/parity.test.js": "fc21f296fa5d4d450da05a21de09ec49",
+  "test/parity.test.js": "7386876353451019e1fba2702bf6dc76",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
@@ -239,10 +242,12 @@
   "home chart CSS": "bb54eacea7e596161b91571a50f8bcc1",
   "client page script": "b952af6e691ea296b431f88e6311b7dc",
   "client page CSS": "8d078a7934020b251f52014b95eb42f6",
-  "enrollment periods script": "4cf4cc4585c7947e69fdaf95263c6178",
+  "enrollment periods script": "2b108b1469fb944d0a2927aa1197a62e",
   "enrollment periods CSS": "f1f6d523cdf00f772918d237a5769405",
   "page heads script": "db40fbef34d7212939120d975edfe948",
   "page heads CSS": "040d7c0bc9978240e3d363c57d6b607e",
+  "on this page script": "3af32d1dcf0c228bf1797a3e8635c123",
+  "on this page CSS": "311cee5f5a617a21ba8705a0e749b71b",
   "your own multiple script": "84e0ad94c952e88c66015a748ecf1429",
   "next to the country script": "d6deaf87fbd6b4338991bf513e882480",
   "next to the country CSS": "4887b6842968e5a0829a0062b9f92f06",
@@ -278,7 +283,7 @@
   "new clients script": "6fc49112d3f4724e7ca3dc562ee70d27",
   "new clients CSS": "fe97521baeebe865c4ba8c973f9ba87a",
   "new clients view": "edb5ff375cd0acefa344670fa9273a82",
-  "call lists script": "378c1aeb5b6b96443140ee97a6672788",
+  "call lists script": "37ba999933b232648cf1f27c419bfb4d",
   "call lists CSS": "88a3bcfc8b9e0c109c6dcee3f0c5daec",
   "call lists view": "ccdb2f1028dfd8b13fd351a1cac8b275",
   "most CMS allows script": "2854efafc41bdbeebf7d289a72bf7570",
@@ -298,7 +303,7 @@
   "cash flow script": "ca1a954ce978104d57b982ff8024656d",
   "premium placed script": "e76221cdf42d6c98afb77b8569e3c961",
   "two trips script": "17236f134c863890e41303244c8d677b",
-  "what is new script": "ef6ff291e47391110a56da1c7c1d2ceb",
+  "what is new script": "1ee3c61ef7fc20478b3484bb5b2294bc",
   "taking turns script": "96d8cd174b3053be52b044afdc0889e5",
   "bring back script": "a344f5469355207b347e4145eecbd5e4",
   "bring back CSS": "7dc6f5e12d6b13d6cda03550c863052b",
@@ -318,7 +323,7 @@
  },
  "sections": {
   "agenda": {
-   "digest": "185c9a7c172db6fb6baaaefbdd92d12b",
+   "digest": "bac6ede567109782e7db86670af919c3",
    "figures": {
     "count": 151,
     "late": 28,
@@ -368,27 +373,27 @@
    }
   },
   "audit": {
-   "digest": "58967e385c8df98d9283eb94ff647c94"
+   "digest": "38d75de5f12f189181508d8068298303"
   },
   "bonuses": {
    "digest": "8c5c8624d23a32d3cc24b8885a51afba"
   },
   "book_split": {
-   "digest": "f015d3692dd5cad0468541d1c3c4ca51"
+   "digest": "fc37da2d079c65525c3364a48cad866a"
   },
   "carrier_check": {
-   "digest": "0ffda4d3fabcd4cda0533e21979b8dbf",
+   "digest": "0cd7f002d63480640a41e10dd49053ca",
    "figures": {
     "total": {
-     "expected": 878.24,
+     "expected": 858.99,
      "paid": 25.64,
-     "gap": 852.6,
-     "count": 32
+     "gap": 833.35,
+     "count": 31
     },
     "by_kind": {
      "missed": {
-      "count": 29,
-      "gap": 792.41
+      "count": 28,
+      "gap": 773.16
      },
      "short": {
       "count": 1,
@@ -409,18 +414,18 @@
    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5"
   },
   "carrier_series": {
-   "digest": "56b85ff3dc21ddfbcf03bafb134c0ce0"
+   "digest": "44a94e0e6c528fbcaa77a4c28cfaa89a"
   },
   "carriers_unknown": {
    "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5"
   },
   "cbwatch": {
-   "digest": "bb5d4ba2013730c91584fb66b536317d",
+   "digest": "cd829b3b24f6814af350ba5f4818651f",
    "figures": {
     "policies": 172,
     "advanced": 100552,
     "at_risk": 63356.37,
-    "expected": 1402.6,
+    "expected": 1399.49,
     "safe_30": 7342.32,
     "safe_90": 23858.62,
     "rate": 4,
@@ -445,14 +450,14 @@
      "at_risk": 6346.83
     },
     "learned": true,
-    "count": 5.69
+    "count": 5.68
    }
   },
   "changes": {
-   "digest": "1aeefc051eb17e4970ac83a09fac7da6"
+   "digest": "801c2d7622c0babd7b9fb214163e1a4d"
   },
   "chargebacks": {
-   "digest": "72f31aa2b535436b9d466d74be6fe66b",
+   "digest": "18fd2781d16fa5a329c048ded4ba4410",
    "figures": {
     "total": -5669,
     "count": 20,
@@ -461,26 +466,26 @@
    }
   },
   "clients": {
-   "digest": "e55dc95f1f1cbe0c4b863037097e5160",
+   "digest": "d25b75b23bfd70ae7f417fda133b01b4",
    "figures": {
     "count": 120,
-    "avg_net": 2177.34
+    "avg_net": 2158.48
    }
   },
   "contract": {
    "digest": "f13cd3b99b10389a263fe7fe1607ced0"
   },
   "convention": {
-   "digest": "06c333c7b24f6181ce4247f2f881a231"
+   "digest": "073c4b9890ab4fb11a86eddc8dc62e08"
   },
   "costs": {
    "digest": "4c25ff21a284be835a825cbababf2dbf"
   },
   "cumulative_by_year": {
-   "digest": "5f245d9600309e801257b5a124d0b5ad"
+   "digest": "15cd3495e6a85984b1efbcec67f4c3b1"
   },
   "disputes": {
-   "digest": "e484a324350eced5a5e7db76741ecaa9",
+   "digest": "dd61b5012bebb02b7ed2fc887a7bf948",
    "figures": {
     "count": 9,
     "open": 3,
@@ -502,32 +507,32 @@
    }
   },
   "downline": {
-   "digest": "cfe4ff8effddcf7228228b45537af371",
+   "digest": "5147923a29245176fe8995e11432548b",
    "figures": {
     "advances": 26607,
-    "residual": 6218.42,
+    "residual": 5672.41,
     "chargebacks": -1715,
-    "net": 31110.42,
-    "count": 359
+    "net": 30564.41,
+    "count": 331
    }
   },
   "expenses": {
    "digest": "74866238595966b3bb131acd37f10ef7"
   },
   "followups": {
-   "digest": "71b3dd4bcb7bd6e39f11658ade61f183"
+   "digest": "25dabecadcf94c0eb12cbd77a96f1452"
   },
   "forecast": {
-   "digest": "0f9cb3bb5e22aca011668067dceb4621"
+   "digest": "9fcf67626b78e2a8180ba886dcbab0fb"
   },
   "goals": {
    "digest": "64c626d179a9acf88af6bbc2772e9e12"
   },
   "growth": {
-   "digest": "7cf411ebb7162df6441af42246eeab9e"
+   "digest": "2ae4bd9228666518e5a8d72c494bebbf"
   },
   "health": {
-   "digest": "f123ac148c7f17cb87845a3801874887"
+   "digest": "8b3cd7cfb7c970bfa92c74f961271515"
   },
   "holder_view": {
    "digest": "64698a3b4267b27c66925cf91c7590f4"
@@ -536,16 +541,16 @@
    "digest": "27061526d6050b98efb9b9831d968442"
   },
   "insights": {
-   "digest": "31d14d944235cbcd8e5da72e1ffa724f"
+   "digest": "94aa6094c5823e4916354d9f5fc04073"
   },
   "keep": {
-   "digest": "89da1a8a503a0be01464bc241eaf5853"
+   "digest": "9d27253167ef2f06ce7fc104f530a12f"
   },
   "lapses": {
-   "digest": "bd0b158fab62cc8155538faaa2f29726",
+   "digest": "d47e828c72023165b97f074ba190eef3",
    "figures": {
     "lost": 7,
-    "residual_year": 1839.44,
+    "residual_year": 1820.1,
     "clawed": 682,
     "open": 3,
     "wait": 0,
@@ -557,16 +562,16 @@
     "gone": 1,
     "saved_residual": 0,
     "moved": 2,
-    "persist_12": 94,
+    "persist_12": 93,
     "persist_12_n": 158,
-    "persist_3": 99
+    "persist_3": 98
    }
   },
   "ledger": {
-   "digest": "1796ca909a051ed60ef9c0e8b922cf3e"
+   "digest": "1e94aa1bb36d7323d2a8d9fc2e5ce39d"
   },
   "lists": {
-   "digest": "650e689fa5d1b5bd6345c032d6cf7963"
+   "digest": "acc5a5bf9321226d90924fda31bebe2a"
   },
   "maturity": {
    "digest": "fded26ec33b55087ec0d2ffe4e76fb5f"
@@ -575,13 +580,13 @@
    "digest": "0f4913937569ab8e8fe9dbf2e53df5a2"
   },
   "monthly": {
-   "digest": "00f0c8d2439711a875f5b525b25bb02e",
+   "digest": "39dacfbdd11e281edc5525b5b547d9c6",
    "figures": {
     "months": 26,
-    "net": 261280.23,
+    "net": 259017.88,
     "last": [
      "2026-11",
-     12897.9
+     12780.81
     ]
    }
   },
@@ -615,7 +620,7 @@
    ]
   },
   "newclients": {
-   "digest": "3f24558788bb422002c065b929d52b7d",
+   "digest": "3593508f128510eb9df507464a4a95c7",
    "figures": {
     "people": 39,
     "started": 28,
@@ -626,7 +631,7 @@
     "tried": 0,
     "no_phone": 4,
     "risk": 28053.67,
-    "expected": 792.6,
+    "expected": 791.12,
     "reached": 3,
     "aside": 0,
     "past": 57,
@@ -644,26 +649,26 @@
    "digest": "4bf7c8639bc34bbbae5aef4aba3c724f"
   },
   "paycal": {
-   "digest": "ff9300b2b3ca54a90a3a4e72f8800ecc",
+   "digest": "f0d74018bb2537bee2a0e0d8b8761582",
    "figures": {
     "totals": {
-     "paid": 2298.9,
-     "expected": 3647.41,
-     "to_come": 1348.51,
+     "paid": 2181.81,
+     "expected": 3469.06,
+     "to_come": 1287.25,
      "late": {
       "count": 1,
-      "usual": 731.64
+      "usual": 664.3
      },
      "due": {
       "count": 1,
-      "usual": 263.47
+      "usual": 256.97
      },
      "paid_count": 3,
      "stopped": 0,
      "next_month": {
       "key": "2026-12",
       "label": "Dec 2026",
-      "expected": 4499.22,
+      "expected": 4289.51,
       "count": 5,
       "starting": {
        "n": 0,
@@ -686,33 +691,33 @@
    "digest": "deedccd4b8ec57f97a09cd2d1f5926ea"
   },
   "plan": {
-   "digest": "f577157e36339adadc849f52abe50da3",
+   "digest": "c3f1fe40af3d1077b390dec682651040",
    "figures": {
     "book": {
-     "monthly": 4317.2,
-     "in_force": 219,
+     "monthly": 4116.42,
+     "in_force": 209,
      "pipeline": 34
     },
     "scenarios": [
      [
       "Steady year",
-      162325.31,
-      162325.31,
+      159056.61,
+      159056.61,
       {
-       "book": 57917.56,
+       "book": 54760.57,
        "first": 94164.34,
-       "renew": 11811.95,
+       "renew": 11700.24,
        "cb": -1568.54
       }
      ],
      [
       "Big AEP",
-      470193.72,
-      212465.06,
+      461610.55,
+      209176.66,
       {
-       "book": 114035.78,
+       "book": 106610.73,
        "first": 282183.34,
-       "renew": 79222.73,
+       "renew": 78064.61,
        "cb": -5248.13
       }
      ]
@@ -720,20 +725,20 @@
    }
   },
   "policies": {
-   "digest": "a857209292d64b697c71001b60149841",
+   "digest": "719cb729062cb8067d9ddaf3a36effe7",
    "figures": {
     "count": 233,
-    "total": 55593.23
+    "total": 53330.88
    }
   },
   "premiums": {
    "digest": "53efdcbdc17983ccfb8e42f3ec006d7f"
   },
   "products": {
-   "digest": "9e6ece0622a364d81206e1ec49d709c7"
+   "digest": "d46a19363e1e22e2c70539554097561f"
   },
   "projections": {
-   "digest": "217cadd2695971d74be9c22c3eff5f2c"
+   "digest": "18ef3d1badee22becc53bc1ff9136daf"
   },
   "prospects": {
    "digest": "03096156d77790166f25138f85924ee3",
@@ -764,7 +769,7 @@
    }
   },
   "rates": {
-   "digest": "d08bf5c860e2d93a55f7fe46e20d8ff4",
+   "digest": "6a952cdc3f84820b5978182f2ca62591",
    "figures": {
     "total": {
      "lines": 9,
@@ -780,7 +785,7 @@
    }
   },
   "ready": {
-   "digest": "1670d16aafcde7c0b0f20e4ef476035e",
+   "digest": "5bb201bf9e37112c55b1dbd9dfc7c34f",
    "figures": {
     "carriers": 3,
     "certified": 2,
@@ -801,7 +806,7 @@
    "digest": "fbb4d32783487a30e1d7694afecc6e0e"
   },
   "referrals": {
-   "digest": "d6906e9f4793f495092910e0dd8a5701",
+   "digest": "eb43f7f6dd85c5ecbf78ab216eaf17d7",
    "figures": {
     "clients": 120,
     "referred": 10,
@@ -822,42 +827,42 @@
    }
   },
   "residual_by_carrier": {
-   "digest": "93843248c321bae040f2983fdfc08897",
+   "digest": "38617d4d5aa10d305943170fef6ea272",
    "figures": [
     [
      "Humana",
-     17334.18
+     16439.18
     ],
     [
      "UnitedHealthcare",
-     12620.96
+     12179.34
     ],
     [
      "Aetna",
-     12185.1
+     11925.52
     ],
     [
      "Mutual of Omaha",
-     9850.69
+     9282.04
     ],
     [
      "Wellcare",
-     3602.3
+     3504.8
     ]
    ]
   },
   "retention": {
-   "digest": "b7137c658429abbb1f415536ab015bf9",
+   "digest": "0aa59c6ba22eb29d0335cb82ae04bba9",
    "figures": {
     "policies": 325,
-    "active": 224,
-    "lapsed": 19,
+    "active": 226,
+    "lapsed": 18,
     "no_residual": 69,
-    "persistency": 0.92,
+    "persistency": 0.93,
     "persistency_raw": 0.88,
     "clawback": -5669,
-    "cb_policies": 18,
-    "rewrites": 15,
+    "cb_policies": 16,
+    "rewrites": 13,
     "true_lapses": 7,
     "earlier": {
      "policies": 0,
@@ -871,10 +876,10 @@
    }
   },
   "review": {
-   "digest": "fa15b88d9d13536aec790d0368f57134"
+   "digest": "cb11edf1429094956027f7d7aacca0a1"
   },
   "reviews": {
-   "digest": "bd9b180f342a80082562e765c62c60c2",
+   "digest": "411df78327f641bcb14dbe784b643484",
    "figures": {
     "clients": 107,
     "reviewed": 67,
@@ -887,8 +892,8 @@
     "due_now": 3,
     "open": 40,
     "pct": 63,
-    "residual": 50615.99,
-    "residual_open": 18771.11,
+    "residual": 51236.23,
+    "residual_open": 18962.34,
     "by_outcome": {
      "kept": 58,
      "changed": 5,
@@ -904,24 +909,24 @@
     "days_left": 6,
     "weeks_left": 1,
     "per_week": 40,
-    "first": 54
+    "first": 53
    }
   },
   "rewrites": {
-   "digest": "119671bed70923e5e9f11137ff0583ea"
+   "digest": "100ef8613ca36f71ff6efde2df7731b8"
   },
   "runrate": {
-   "digest": "478fd29dbe23c749cd869d676b216d9e",
+   "digest": "01a967522b2bb3fb19de9a058dc8e163",
    "figures": {
-    "monthly": 3919.09,
-    "annual": 46997.64
+    "monthly": 3712.88,
+    "annual": 44524.75
    }
   },
   "same": {
    "digest": "f80cb0fe406b80c0f741cadcf0663556"
   },
   "scorecard": {
-   "digest": "1832e94ad77b71d1298f5a2c50857d8c",
+   "digest": "5a083fa2f91c4dfdfc8a88523ef41ec0",
    "figures": {
     "totals": {
      "carriers": 6,
@@ -930,7 +935,7 @@
      "fine": 0,
      "watch": 1,
      "new": 1,
-     "residual_year": 50615.99,
+     "residual_year": 51236.23,
      "at_risk": 63356.37,
      "written_12": 167,
      "best": {
@@ -940,8 +945,8 @@
      },
      "top": {
       "carrier": "Humana",
-      "share": 29.79,
-      "residual_year": 15077.62
+      "share": 29.99,
+      "residual_year": 15364.41
      }
     },
     "carriers": [
@@ -985,16 +990,16 @@
    }
   },
   "seasons": {
-   "digest": "4cf436521c164ad7a6dbd46ff44810ae",
+   "digest": "7f26918da484a47a9f7dd82b9e06c1c7",
    "figures": {
     "seasons": 6
    }
   },
   "series": {
-   "digest": "6e48c595d6a4984da5581ee0c643f21f"
+   "digest": "756efe4346efe991ec81b498ba156c1e"
   },
   "soa": {
-   "digest": "c405cbf0acf997563a462c8295cb21a5",
+   "digest": "21cd9cf3dc6c8e3202423c6516293ca0",
    "figures": {
     "on_file": 8,
     "people": 7,
@@ -1009,26 +1014,26 @@
    "figures": 112
   },
   "switches": {
-   "digest": "dd01e4bbe51fc9d3c1cf7f2d32821f39",
+   "digest": "74a12d7c76f59afa1675423c678579fb",
    "figures": {
-    "count": 11,
+    "count": 10,
     "carrier_changed": 6,
-    "advance": 3351,
-    "clawed": -757,
-    "upfront": 2594,
-    "before": 2778.23,
-    "after": 2904.51,
-    "yearly": 126.28,
-    "known": 9,
+    "advance": 3031,
+    "clawed": -620,
+    "upfront": 2411,
+    "before": 2463.94,
+    "after": 2581.6,
+    "yearly": 117.66,
+    "known": 8,
     "waiting": 2,
     "flags": {
-     "like_new": 6,
+     "like_new": 5,
      "renewal": 0,
-     "clawed": 6,
+     "clawed": 5,
      "twice": 2,
      "waiting": 2
     },
-    "like_new_advance": 1993
+    "like_new_advance": 1673
    }
   },
   "t65": {
@@ -1056,7 +1061,7 @@
    "digest": "46b68ac1696c3870d537f376868d9402"
   },
   "tax_years": {
-   "digest": "05b510633e3d368d6f152fb0060bcd28",
+   "digest": "352033f751fd0d5e2876dc8b2db2836b",
    "figures": [
     [
      2024,
@@ -1076,12 +1081,12 @@
     ],
     [
      2025,
-     113340.15,
+     112880.48,
      [
       24994.62,
-      17896.82,
-      21048.33,
-      49400.38
+      17766.07,
+      20915.08,
+      49204.71
      ],
      [
       "2025-04-15",
@@ -1092,12 +1097,12 @@
     ],
     [
      2026,
-     116860.16,
+     115057.48,
      [
-      32377.52,
-      21390.04,
-      33538.02,
-      29554.58
+      32098.42,
+      20868.01,
+      32843.57,
+      29247.48
      ],
      [
       "2026-04-15",
@@ -1120,7 +1125,7 @@
    }
   },
   "touch": {
-   "digest": "3650b21168c1378b3c90afde32db839d",
+   "digest": "c6aacbfe6efd3023d1772bb8706ae30b",
    "figures": {
     "clients": 115,
     "with_birthday": 93,
@@ -1128,9 +1133,9 @@
     "with_email": 0,
     "with_addr": 0,
     "known_since": 115,
-    "reached": 103,
-    "quiet": 12,
-    "reached_pct": 90,
+    "reached": 102,
+    "quiet": 13,
+    "reached_pct": 89,
     "today": 1,
     "week": 6,
     "week_birthdays": 5,
@@ -1148,7 +1153,7 @@
      "letter": 0,
      "visit": 0
     },
-    "residual_quiet": 2796.42
+    "residual_quiet": 3375.42
    }
   },
   "trips": {
@@ -1169,18 +1174,18 @@
    }
   },
   "usual": {
-   "digest": "09792f0462cc919679b2a00af4bd8629"
+   "digest": "f78990fd9963fb000232ac0b6174e06e"
   },
   "value": {
-   "digest": "d35dafcd40609f65770bcacbf6a3e42c",
+   "digest": "0f7c08356cbd5b008493680ddcce5e43",
    "figures": {
-    "residual_annual": 46997.64,
-    "inforce_policies": 224,
-    "book_value_mid": 82922.57
+    "residual_annual": 44524.75,
+    "inforce_policies": 226,
+    "book_value_mid": 78740.32
    }
   },
   "years": {
-   "digest": "86f0ee095947bbf7cbdc42955e188c95",
+   "digest": "710d5a8462350f6c976b0dd241af7480",
    "figures": [
     [
      2024,
@@ -1195,19 +1200,19 @@
      2025,
      53,
      99341,
-     17498.15,
+     17038.48,
      -3499,
      0,
-     113340.15
+     112880.48
     ],
     [
      2026,
      46,
      81222,
-     37808.16,
+     36005.48,
      -2170,
      0,
-     116860.16
+     115057.48
     ]
    ]
   }

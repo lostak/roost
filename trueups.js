@@ -123,7 +123,7 @@ function buildTrueups(state, records, pols, opts) {
     const came = more >= (byMonth - first.v) * 0.7 && more >= first.v * 0.4 && later.length > 0; if (came) proven.add(car);
     (seen[car] = seen[car] || { carrier: car, n: 0, half: r.half }).n++;
     if (first.d < from || p.hasChargeback || p.loss_type) continue;
-    const before = mine.filter(x => x.client === p.client && x.policy !== policy && began(x) && began(x) < first.d), book = before.some(x => x.family === FAMILY) ? 'o' : before.length ? 'd' : '';
+    const before = mine.filter(x => x.client === p.client && x.policy !== policy && began(x) && began(x) < first.d), book = before.some(x => x.family === FAMILY) || (p.part && p.part.kind === 'before') ? 'o' : before.length ? 'd' : '';
     const id = policyKey(policy), a = st.p[id] || book, paid = round2(first.v + more), due = {}; for (const k of Object.keys(ANSWERS)) due[k] = round2(Math.max(0, dueFor(k, r.full, start, car) - paid));
     items.push({ half: r.half, d: dueDay(start, first.d), id, policy, client: p.client, carrier: car, product: p.product, start, about: !g, months: left(start), paid, first: round2(first.v), paid_on: first.d, came: came ? round2(more) : 0, came_on: came ? later[later.length - 1].d : null,
       a: a || null, by: st.p[id] ? 'you' : book ? 'book' : null, due });

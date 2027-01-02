@@ -53,7 +53,9 @@ for (const k of [13, 30]) { const S = of(k), V = S.value, H = held(S), sold = se
   // your own policies in force: the same ones as with every statement in, but an MA plan in its first year, which the sale's date would excuse a missed payment
   eq([...F0].filter(([p, d]) => !H.has(p) && !theirs.has(p) && !(d.family === 'Medicare Advantage' && d.first_written.slice(0, 4) === year && d.last_residual < S.series[S.series.length - 1].date)).map(([p]) => p), [], `the last ${k}: every policy of yours in force with the whole book is in force`);
   ok([...H.keys()].filter(p => !F0.has(p)).length <= H.size * 0.05, `the last ${k}: few more (taken back before these statements)`);
-  near(V.avg_residual_per_policy, F.avg_residual_per_policy, F.avg_residual_per_policy * 0.08, `the last ${k}: the same average policy`); near(V.book_value.mid, F.book_value.mid, F.book_value.mid * 0.05, `the last ${k}: the same worth`); }
+  near(V.residual_annual, F.residual_annual, 1, `the last ${k}: the same residual a year`);
+  // not quite the same average: with the whole book in, an MA plan in its first year is in force although nothing came lately
+  near(V.avg_residual_per_policy, F.avg_residual_per_policy, F.avg_residual_per_policy * 0.12, `the last ${k}: about the same average policy`); near(V.book_value.mid, F.book_value.mid, F.book_value.mid * 0.05, `the last ${k}: the same worth`); }
 eq(F.earlier, { policies: 0, clients: 0 }, 'with every statement in, nobody is missing');
 { // the scorecard by itself: what was sold earlier counts in the pay and in no mark
   const p = { carrier: 'Aetna', family: 'Med Supp', status: 'Yes', advances: 100, firstAdvance: '2026-10-01', residual: 40, residualPayments: 2, firstResidual: '2026-10-01', lastResidual: '2026-10-31' }, was = { carrier: 'AETNA', residual: 60, residualPayments: 2, firstResidual: '2026-10-01', lastResidual: '2026-10-31' }, other = Object.assign({}, was, { carrier: 'Humana' });

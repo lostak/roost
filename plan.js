@@ -129,6 +129,7 @@
     const fams = { [REST.k]: { pols: [] } };
     for (const f of FAMS) fams[f.k] = { pols: [] };
     for (const p of Object.values(pol)) {
+      if (p.cb < 0 && opts.parts && opts.parts.has(p.policy)) { p.adv = Math.max(0, p.adv + p.cb); p.cb = 0; }   // only a part went back (cbwatch.js): a smaller first payment, not a client lost
       const f = BY_FAMILY[famOf(p.product)] || REST;
       const dates = Object.keys(p.res).sort();
       p.resDates = dates; p.firstRes = dates[0] || null; p.lastRes = dates[dates.length - 1] || null;

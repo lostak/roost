@@ -39,12 +39,13 @@ for (let w = 0; w < 112; w++) {
     const amt = Math.round(p[2] * (0.85 + rnd() * 0.3));
     items.push(item('advances', id, c, p, amt, p[3])); book.push({ id, c, p, amt, since: w });
   }
-  for (const b of book) if (!b.lapsed && w > b.since + 4 && (w - b.since) % 4 === 0 && b.p[0] !== 'Athene')
+  for (const b of book) if (!b.lapsed && !b.gone && w > b.since + 4 && (w - b.since) % 4 === 0 && b.p[0] !== 'Athene')
     items.push(item('commission', b.id, b.c, b.p, Math.round(b.amt / 12 * 100) / 100));
   // now and then a client drops their plan: the residual just stops, with no chargeback
   if (w > 20 && rnd2() < 0.22) { const live = book.filter(b => !b.lapsed && b.p[0] !== 'Athene' && w > b.since + 8);
     if (live.length) live[Math.floor(rnd2() * live.length)].lapsed = true; }
-  if (w > 10 && rnd() < 0.18) { const b = pick(book); items.push(item('chargebacks', b.id, b.c, b.p, -Math.round(b.amt * 0.5))); }
+  // a chargeback ends the policy; early on a Medicare Advantage or Part D plan the half that goes back is the carrier's correction, and the client stays
+  if (w > 10 && rnd() < 0.18) { const b = pick(book); if (!(w - b.since <= 13 && /MEDADV|MEDICARE ADV|PDP|DUAL/.test(b.p[1]))) b.gone = true; items.push(item('chargebacks', b.id, b.c, b.p, -Math.round(b.amt * 0.5))); }
   const sum = s => items.filter(i => i.section === s).reduce((a, i) => a + i.payable, 0);
   const adv = sum('advances'), res = sum('commission'), cb = sum('chargebacks');
   recs.push({ file: date + '.pdf', holder: 'Demo Agent', date, year: +date.slice(0, 4), pending: false, paid: true,
@@ -56,7 +57,7 @@ for (let w = 0; w < 112; w++) {
 //  - an Aetna Med Supp policy's commission rate drops on the same premium, and another just pays short;
 //  - an Aetna Med Supp policy written about three months ago never starts paying residual.
 {
-  const last = recs.length - 1, aetna = b => b.p[0] === 'Aetna' && !b.lapsed;
+  const last = recs.length - 1, aetna = b => b.p[0] === 'Aetna' && !b.lapsed && !b.gone;
   for (let w = last - 4; w <= last; w++) recs[w].items = recs[w].items.filter(i => !(i.section === 'commission' && i.carrier === 'Mutual of Omaha'));
   const paysIn = (b, w) => recs[w].items.find(i => i.section === 'commission' && i.policy === b.id);
   // (well clear of the policy anniversary, where a lower renewal rate is normal)
