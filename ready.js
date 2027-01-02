@@ -56,7 +56,7 @@ const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA:
   NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', PR: 'Puerto Rico', RI: 'Rhode Island',
   SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington',
   WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
-const STATUS_LABEL = { done: 'Done', todo: 'To do', due: 'Due soon', late: 'Past due', skipped: 'Not selling', ok: 'Current', soon: 'Renew soon', expired: 'Expired', nodate: 'No date' };
+const STATUS_LABEL = { done: 'Done', todo: 'To do', due: 'Due soon', late: 'Past due', skipped: 'Not selling', ok: 'Current', soon: 'Renew soon', expired: 'Expired', nodate: 'No date', none: 'Not needed' };
 
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const days = (a, b) => Math.round((ms(b) - ms(a)) / DAY);
@@ -397,7 +397,9 @@ function buildReady(state, pols, opts) {
   t.carriers = out.carriers.length;
   t.certified = out.carriers.filter(c => c.status === 'done').length;
   t.skipped = out.carriers.filter(c => c.status === 'skipped').length;
-  t.to_do = out.carriers.filter(c => ['todo', 'due', 'late'].includes(c.status)).length + (out.ahip.status === 'done' ? 0 : 1);
+  // somebody who sells only annuities or life needs no AHIP: nothing to do until a Medicare Advantage or Part D sale, or a year it was done
+  if (!ah && !lastAhip && !t.carriers && (pols || []).some(p => p && p.family)) out.ahip.status = 'none';
+  t.to_do = out.carriers.filter(c => ['todo', 'due', 'late'].includes(c.status)).length + (['done', 'none'].includes(out.ahip.status) ? 0 : 1);
   t.dated = out.dated.length;
   t.soon = out.dated.filter(x => x.status === 'soon').length;
   t.expired = out.dated.filter(x => x.status === 'expired').length;
@@ -417,7 +419,7 @@ function readyHome(R) {
   for (const x of R.dated) if (x.status === 'expired') rows.push({ rank: 0, tone: 'bad', tag: 'Expired', what: x.name, text: `Expired ${short(x.expires)}. Renew it before you write or are paid on new business.`, id: x.id });
   const showYearly = R.today >= `${R.plan_year - 1}-${HOME_FROM}`;
   const yearly = [];
-  if (R.ahip.status !== 'done') yearly.push({ what: `AHIP for ${R.plan_year}`, status: R.ahip.status, kind: 'ahip' });
+  if (!['done', 'none'].includes(R.ahip.status)) yearly.push({ what: `AHIP for ${R.plan_year}`, status: R.ahip.status, kind: 'ahip' });
   for (const c of R.carriers) if (['todo', 'due', 'late'].includes(c.status)) yearly.push({ what: `${c.carrier} ${R.plan_year} certification`, status: c.status, kind: 'cert', carrier: c.carrier });
   if (showYearly) for (const y of yearly) rows.push({ rank: y.status === 'late' ? 1 : 3, tone: y.status === 'late' ? 'bad' : 'warn', tag: y.status === 'late' ? 'Past due' : 'To do', what: y.what,
     text: y.status === 'late' ? `Not marked done; ${R.plan_year} plans needed it by ${short(R.ready_by)}.` : `Due by ${short(R.ready_by)} (${until(R.days_left)}), before AEP opens ${short(R.aep_start)}.`,

@@ -209,7 +209,7 @@
     [`(?:(?:on|by|due|for)\\s+)?${WD_RE}(?!\\s+life)`, (m, t) => nextWd(t, WD[m[1].toLowerCase()], 1)],
   ];
   // Only these can take a verb's place in front of a client's first or last name typed alone.
-  const CUES = new Set(['call', 'text', 'email', 'phone', 'ring', 'visit', 'see', 'meet', 'with', 'for', 'remind', 'ask', 'tell', 'to', 'mail', 'thank', 'on', 'about', 'congratulate']);
+  const CUES = new Set(['call', 'text', 'email', 'phone', 'ring', 'visit', 'see', 'meet', 'with', 'for', 'remind', 'ask', 'tell', 'to', 'mail', 'thank', 'on', 'about', 'congratulate', 'send', 'invite', 'help', 'bring']);
   const STRONG = new Set(['call', 'text', 'email', 'phone', 'ring', 'visit', 'meet', 'with', 'remind', 'ask', 'tell', 'thank']);
   // first and last names that are everyday words too: they need a clear cue
   const WORDS = new Set(['will', 'mark', 'bill', 'grant', 'may', 'hope', 'faith', 'art', 'rose', 'sue', 'pat', 'rich', 'frank', 'grace', 'april', 'june', 'chase', 'joy', 'drew', 'dale', 'carry', 'page', 'price', 'cash', 'day', 'love', 'long', 'short', 'best', 'good', 'new', 'old', 'home', 'house', 'field', 'ford', 'card', 'case', 'cost', 'plan', 'part', 'her', 'his', 'him', 'them', 'their', 'the', 'and', 'an', 'all', 'more', 'back', 'small', 'little', 'young', 'white', 'black', 'brown', 'green', 'gray', 'king', 'major', 'church', 'bank', 'post', 'law', 'west', 'east', 'north', 'south', 'summer', 'winter', 'christmas', 'monday', 'friday', 'medicare', 'dental', 'vision', 'life', 'quote', 'renewal']);

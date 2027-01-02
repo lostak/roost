@@ -90,6 +90,7 @@ jobs:
       - run: node test/aboutone.test.js   # one client, before you call
       - run: node test/shortwords.test.js   # the search box, a few words the way people type
       - run: node test/yourstates.test.js   # where the clients live next to the licenses held
+      - run: node test/otherbooks.test.js   # books unlike the sample: only annuities, or statements that stopped
       - run: node test/onthispage.test.js   # the parts of a long page, one press away
       - run: node test/annuity.test.js   # when an annuity's withdrawal charges end
       - run: node test/runningtotals.test.js   # Cumulative in words, every figure again from the statements

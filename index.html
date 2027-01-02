@@ -670,6 +670,7 @@ body.dark .sc-verdict{color:var(--sc-c)}
 .sch-val small{display:block;font-size:11.5px;font-weight:500;color:var(--on-surface-var)}
 @media(max-width:640px){.sch-go{grid-template-columns:auto minmax(0,1fr);align-items:start}.sch-val{grid-column:2;text-align:left;margin-top:4px;font-size:13px}.sch-val small{display:inline;margin-left:4px}}
 /* Ready to sell (ready.js): AHIP and carrier certifications for the plan year, licenses and cover */
+.sb-in{flex:1;min-width:0} .sb-add{margin-top:11px}
 #rdYearCard,#rdFormCard,#rdDatedCard{margin-bottom:18px}
 #rdFormCard[hidden],#rdForm [hidden]{display:none}
 #rdFormCard h3{margin:0 0 12px}
@@ -5427,7 +5428,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
               <input type="range" id="projConv" min="40" max="95" step="1">
               <div class="sub">Share of new applications that persist into a recurring residual.</div></div>
             <div class="sl"><label for="projRenew">Renewal-to-initial ratio <b id="vRenew"></b></label>
-              <input type="range" id="projRenew" min="10" max="100" step="1">
+              <input type="range" id="projRenew" min="0" max="100" step="1">
               <div class="sub">A year of residual as a fraction of the up-front initial it came from.</div></div>
             <div class="sl"><label for="projCB">Chargeback drag <b id="vCB"></b></label>
               <input type="range" id="projCB" min="0" max="50" step="1">
@@ -7852,13 +7853,13 @@ if(window.ResizeObserver){
 }
 // ==== tables fit their card: end ====
 function renderReview(){
-  const rv=DATA.review||{counts:{}}; const cts=rv.counts||{};
+  const rv=DATA.review||{counts:{}}, behind=sbNow(), c0=rv.counts||{}, cts=behind?{...c0,attention:(c0.attention||0)+1,missing_est:(c0.missing_est||0)+behind.n}:c0;
   // nav badge
   const badge=$('#reviewBadge'); if(badge){ if(cts.attention>0){badge.textContent=cts.attention;badge.style.display='';} else badge.style.display='none'; }
   const kp=[
-    {l:'Needs attention',v:(cts.attention||0),s:'statements + gaps',gold:(cts.attention>0),t:'reviewGapsCard'},
+    {l:'Needs attention',v:(cts.attention||0),s:cts.attention===1?'statement or gap':'statements + gaps',gold:(cts.attention>0),t:'reviewGapsCard'},
     {l:'Flagged statements',v:(cts.flagged||0),s:`${cts.high||0} high priority`,t:'reviewListCard'},
-    {l:'Possible missing',v:(cts.missing_est||0),s:`${cts.gaps||0} gap${cts.gaps===1?'':'s'} in cadence`,t:'reviewGapsCard'},
+    {l:'Possible missing',v:(cts.missing_est||0),s:behind&&behind.n?`${cts.gaps?`${cts.gaps} gap${cts.gaps===1?'':'s'}, and `:''}since ${fmtDate(behind.since)}`:`${cts.gaps||0} gap${cts.gaps===1?'':'s'} in cadence`,t:'reviewGapsCard'},
     {l:'Typical cadence',v:(rv.cadence_days?rv.cadence_days+' days':'—'),s:'between pay periods'}
   ];
   $('#reviewKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}${k.t?' kpi-jump':''}"${k.t?` onclick="scrollToSection('${k.t}')" title="Jump to details" role="button" tabindex="0"`:''}><div class="label">${k.l}</div>
@@ -7875,7 +7876,8 @@ function renderReview(){
         <button class="btn ghost" style="padding:7px 14px" onclick="dismissGap('${g.after}','${g.before}')" title="Mark this gap as expected — no statement was issued">Not missing</button>
       </div>
     </div></div>`;}).join('')+'</div>'
-    :'<p class="hint">No gaps detected — your pay periods look continuous.</p>';
+    :`<p class="hint">No gaps ${behind?'before that':'detected'} — your pay periods look continuous.</p>`, behindHtml=behind?`<div class="revlist"><div class="revrow"><div class="revrow-ic">&#9888;&#65038;</div><div class="sb-in"><div class="revrow-t">${sbSay(behind)}.</div>
+      <div class="revrow-s">It is ${behind.days} days old${cad?`, and your pay periods usually run about every ${cad} days`:''}.</div><button type="button" class="btn tonal sb-add" data-sb="up"><span aria-hidden="true">&#8613;</span> Add statements</button></div></div></div>`:'';
   const dismHtml=dism.length?`<p class="hint" style="margin-top:16px">Marked as not missing: ${dism.map(k=>{const p=String(k).split('|');return `<span class="chip" style="cursor:pointer" title="Restore this gap" onclick="restoreGap('${p[0]}','${p[1]}')">${fmtDate(p[0])} &rarr; ${fmtDate(p[1])} &times;</span>`;}).join(' ')}</p>`:'';
   const np=rv.no_pay||[];
   const reasonLabel=r=>r==='chargebacks'?'negative after chargebacks':r==='below_minimum'?'under the weekly payout minimum':'approved, not yet paid';
@@ -7884,7 +7886,7 @@ function renderReview(){
       <span class="npdate">${fmtDate(s.date)||'Undated'}</span><span class="neg" style="min-width:64px">${fmt0(s.net)}</span>
       <span class="chip">${reasonLabel(s.reason)}</span><span class="npfile">${esc(s.sheet?`${s.sheet}’s own statement`:s.file)}</span>
     </div>`).join('')+'</div></details>':'';
-  $('#reviewGaps').innerHTML=gapsHtml+dismHtml;
+  $('#reviewGaps').innerHTML=behindHtml+gapsHtml+dismHtml;
   $('#reviewNoPay').innerHTML=npHtml;
   { const npc=$('#reviewNoPayCard'); if(npc)npc.style.display=np.length?'':'none'; }
   const sev=s=>s==='high'?'<span class="chip" style="background:#f3d1cd;color:#8c1d18">High priority</span>':'<span class="chip">Worth a look</span>';
@@ -8536,7 +8538,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest('#bgAs button');
 document.addEventListener('change',e=>{ if(e.target.id!=='bgOf') return; _bgOf=e.target.value; const open=!!$('#bgCard details[open]'); bgDraw(); if(open) $('#bgCard details').open=true; $('#bgOf').focus(); });
 function bgDraw(){
   const el=$('#bgCard'); if(!el) return; for(const k of ['bgIn','bgMove']) if(charts[k]){ charts[k].destroy(); delete charts[k]; }
-  const whole=(DATA&&DATA.growth)||{months:[]}, G=bgPick(whole,_bgOf), all=G.months||[], n=all.length; if(G===whole) _bgOf=''; el.hidden=n<3; if(el.hidden){ el.innerHTML=''; return; }
+  const whole=(DATA&&DATA.growth)||{months:[]}, G=bgPick(whole,_bgOf), all=G.months||[], n=all.length; if(G===whole) _bgOf=''; el.hidden=n<3||!all.some(r=>r.policies); if(el.hidden){ el.innerHTML=''; return; }
   const L=all.slice(-BG_MAX), now=all[n-1], since=G.year?'in 12 months':'so far', T=k=>G.year?G.year[k]:all.reduce((t,r)=>t+r[k],0), left=T('lost')+T('moved'), moved=T('moved');
   const label=r=>bucketInfo(r.ym+'-01','month').label, num=v=>Math.abs(v).toLocaleString(), pay=_bgAs==='$', was=G.year?all[n-13]:all[0], signed=v=>(v>0?'+':v<0?'\u2212':'')+fmt0(Math.abs(v)), name=_bgOf.slice(_bgOf.indexOf(':')+1), worth=pay?[bgWorth(whole,G,n-1),bgWorth(whole,G,all.indexOf(was))]:[], grew=i=>i?all[i].pays-all[i-1].pays:0;
   const tile=(b,s)=>`<li><b>${b}</b><small>${s}</small></li>`, seg=(k,t)=>`<button type="button" data-as="${k}" class="${_bgAs===k?'on':''}" aria-pressed="${_bgAs===k}">${t}</button>`;
@@ -8808,7 +8810,7 @@ function renderForecast(){
   const kp=[
     {l:'13-month persistency',v:pct(ps.m13),s:'policies that lasted 13 months'},
     {l:'Overall persistency',v:early?'—':pct(ps.overall),s:early?'after three months of statements':'of all policies with a verdict'},
-    {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_policies!=null?`about ${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'}, as your past sales went`:'on advances not earned yet'),neg:pc.next_window>0},
+    {l:'Predicted chargebacks',v:fmt0(pc.next_window||0),s:(pc.next_window_part?'less than one policy, as your past sales went':pc.next_window_policies!=null?`about ${pc.next_window_policies} polic${pc.next_window_policies===1?'y':'ies'}, as your past sales went`:'on advances not earned yet'),neg:pc.next_window>0},
     ahead?{l:`${ahead.year} at your pace`,v:fmt0(ahead.pace),s:`${pb.year} paid ${fmt0(pb.base)}`}:{l:fcDone?`Net for ${pb.year}`:`Projected net${pb.year?` for ${pb.year}`:''}`,v:fmt0(pb.base||0),s:fcDone?(late?`from ${fmtDate(late)} on`:`${pb.year} is complete`):`range ${fmt0(pb.low||0)}–${fmt0(pb.high||0)}`}
   ];
   kp.unshift(Object.assign(kp.pop(),{gold:true}));   // the year's figure first
@@ -9634,13 +9636,18 @@ function goalInsights(x){
   $('#goalToDo').innerHTML=todo.join('');
 }
 
+// ---- STATEMENTS BEHIND: the newest one on file is weeks old, so every figure stops there (askbook.js behind) ----
+function sbNow(){ return window.AskBook&&DATA?AskBook.behind(DATA,isoToday()):null; }
+function sbSay(B){ return `Nothing since <b>${fmtDate(B.since)}</b>, your newest statement.${B.n?` About <b>${B.n} more</b> should be out by now.`:''} Every figure here stops there`; }
+document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('[data-sb]'); if(a){ e.preventDefault(); openUpload(); } });
+// ---- end STATEMENTS BEHIND ----
 // ================= THIS-WEEK DIGEST =================
 function ovWindow(){ gotoView('followups'); fuFilter('ma_window'); }
 function renderDigest(){
   const el=$('#digest'); if(!el)return;
   const ser=(DATA.series||[]); if(!ser.length){el.textContent='No statements yet.';return;}
   const last=ser[ser.length-1];
-  const parts=[];
+  const parts=[], behind=sbNow(); if(behind) parts.push(`${sbSay(behind)}. <a href="#" data-sb="up">Add them &rarr;</a>`);
   parts.push(`Latest statement <b>${fmtDate(last.date)}</b>${last.sheet?' ('+esc(last.sheet)+')':''}: paid <b>${fmt(last.net)}</b> `
     +`(${fmt(last.advances)} new business, ${fmt(last.residual)} residual`
     +`${last.chargebacks?`, <span class="neg">${fmt(last.chargebacks)}</span> chargebacks`:''})`
@@ -13928,7 +13935,7 @@ function rdDoneCtl(kind,carrier){
 }
 function rdAhipRow(R){
   const A=R.ahip||{}, done=A.status==='done';
-  const sub=done?`Done ${fmtDate(A.done)}. Covers every carrier&rsquo;s ${R.plan_year} Medicare Advantage and Part D certification that asks for it.`
+  const sub=A.status==='none'?'Only for Medicare Advantage and Part D, and your statements have neither. Did it anyway? Put in the day.':done?`Done ${fmtDate(A.done)}. Covers every carrier&rsquo;s ${R.plan_year} Medicare Advantage and Part D certification that asks for it.`
     :`The Medicare training most carriers ask for before their own certification.${A.last?` Last done for ${A.last.year} on ${fmtDate(A.last.done)}.`:''}`;
   const acts=done?`<button class="btn ghost" type="button" data-act="undo" data-id="${esc(A.id)}">Undo</button>`:rdDoneCtl('ahip','');
   return `<li class="rd-row rd-s-${esc(A.status)}">${rdPill(A.status)}<div class="rd-what"><b>AHIP ${R.plan_year}</b><small>${sub}</small></div><div class="rd-acts">${acts}</div></li>`;
@@ -13954,8 +13961,8 @@ function rdKpis(R){
   const T=R.totals||{}, A=R.ahip||{}, todo=(R.carriers||[]).filter(c=>['todo','due','late'].includes(c.status));
   const late=R.days_left<0, nx=T.next, exp=(R.dated||[]).filter(x=>x.status==='expired');
   return [
-    [`Plan year ${R.plan_year}`,T.ready?'Ready':chkPlural(T.to_do+T.expired,'to do','to do'),late?`AHIP and certifications were due ${fmtDate(R.ready_by)}`:`certify by ${fmtDate(R.ready_by)}, ${rdDays(R.days_left)}`,T.ready?'':' gold'],
-    [`AHIP ${R.plan_year}`,A.status==='done'?'Done':'Not yet',A.status==='done'?fmtDate(A.done):late?'past due':'before your carrier certifications',A.status==='done'?'':' gold'],
+    [`Plan year ${R.plan_year}`,T.ready?'Ready':chkPlural(T.to_do+T.expired,'to do','to do'),A.status==='none'&&!(R.carriers||[]).length?'nothing to certify for what you sell':late?`AHIP and certifications were due ${fmtDate(R.ready_by)}`:`certify by ${fmtDate(R.ready_by)}, ${rdDays(R.days_left)}`,T.ready?'':' gold'],
+    [`AHIP ${R.plan_year}`,A.status==='done'?'Done':A.status==='none'?'Not needed':'Not yet',A.status==='done'?fmtDate(A.done):A.status==='none'?'for what you sell':late?'past due':'before your carrier certifications',A.status==='done'||A.status==='none'?'':' gold'],
     ['Carriers certified',T.carriers?`${T.certified} of ${T.carriers-T.skipped}`:'&mdash;',todo.length?`to do: ${scList(todo.map(c=>esc(c.carrier)))}`:T.carriers?'every carrier you sell':'none on your statements yet',todo.length?' gold':''],
     exp.length?['Expired',esc(exp[0].name),exp.length>1?`and ${exp.length-1} more`:`on ${fmtDate(exp[0].expires)}`,' gold']
       :['Next renewal',nx?esc(rdDays(nx.days)):'&mdash;',nx?`${esc(nx.name)}, ${fmtDate(nx.expires)}`:'add your licenses and E&amp;O',nx&&nx.days<=(R.soon_days||60)?' gold':''],
@@ -13967,7 +13974,7 @@ function renderReady(){
   $('#rdKpis').innerHTML=rdKpis(R);
   $('#rdYearTitle').textContent=`Plan year ${R.plan_year}`;
   $('#rdYearWhen').textContent=R.ready_by?`AEP ${R.aep_start<isoToday()?'opened':'opens'} ${fmtDate(R.aep_start)} · ready by ${fmtDate(R.ready_by)}`:'';
-  $('#rdYearHint').innerHTML=T.ready?`&#10003; AHIP and every carrier you sell are done for ${R.plan_year}.`
+  $('#rdYearHint').innerHTML=(R.ahip||{}).status==='none'&&!(R.carriers||[]).length?'Nothing to certify for: your statements have no Medicare Advantage or Part D.':T.ready?`&#10003; AHIP and every carrier you sell are done for ${R.plan_year}.`
     :R.days_left<0?`Marketing for ${R.plan_year} opened ${fmtDate(R.ready_by)}. Mark what you&rsquo;ve done; a carrier you won&rsquo;t sell this year can come off the list.`
     :`Certification for ${R.plan_year} opens in the summer. Each carrier below writes Medicare Advantage or Part D with you; mark it done when you finish its course.`;
   box.innerHTML=rdAhipRow(R)+(R.carriers||[]).map(c=>rdCarrierRow(R,c)).join('')
@@ -15641,7 +15648,7 @@ function renderPayCal(){
   // statements that should be out by now
   const over=pcOverdue(P,today), note=$('#pcNote');
   note.hidden=!over.length;
-  if(over.length) note.innerHTML=`<b>As of your newest statement, ${fmtDate(P.as_of)}.</b> ${over.length===1?`The ${pcDay(over[0])} statement should be out by now`:`${over.length} statements should be out by now (${over.slice(0,4).map(pcDay).join(', ')}${over.length>4?'…':''})`}: <a href="#" class="pc-up">add ${over.length===1?'it':'them'}</a> and this month fills in.`;
+  if(over.length) note.innerHTML=`<b>As of your newest statement, ${fmtDate(P.as_of)}.</b> ${over.length===1?`The ${pcDay(over[0])} statement should be out by now`:`${Math.max(over.length,(sbNow()||{n:0}).n)} statements should be out by now (${over.slice(0,4).map(pcDay).join(', ')}${over.length>4?'…':''})`}: <a href="#" class="pc-up">add ${over.length===1?'it':'them'}</a> and this month fills in.`;
   $('#pcCsvBtn').disabled=!L.length;
   $('#pcKpis').innerHTML=[
     [`Residual in · ${curName}`,fmt0(T.paid||0),L.length?`from ${pcPlural(T.paid_count||0,'carrier','carriers')}${P.current_done?'':' so far'}`:'no residual on your statements yet',''],
@@ -16441,7 +16448,7 @@ function renderRetention(){
   const kp=only?[
     {l:'Still paying',v:pctP(E.persistency),s:`${E.active} of ${e0} ${e0===1?'policy':'policies'} sold before your first statement`,gold:true},
     {l:'Stopped or charged back',v:String(E.lapsed),s:'since your first statement here'}]:[
-    {l:'Persistency',v:pctP(t.persistency),s:`${t.active||0} of ${(t.active||0)+(t.lapsed||0)} ${(t.active||0)+(t.lapsed||0)===1?'policy still pays':'policies still pay'} a renewal`,gold:true},
+    {l:'Persistency',v:pctP(t.persistency),s:(n=>n?`${t.active||0} of ${n} ${n===1?'policy still pays':'policies still pay'} a renewal`:'annuities pay once')((t.active||0)+(t.lapsed||0)-(t.once||0)),gold:true},
     {l:'Lapsed policies',v:String(t.lapsed||0),s:`${t.cb_policies||0} took a chargeback${E.lapsed?`, and ${E.lapsed} older ${E.lapsed===1?'policy':'policies'} left`:''}`}];
   kp.push(
     {l:'Clawed back',v:fmt0((t.clawback||0)+(E.clawback||0)),s:(k=>k>=.5&&k<Math.abs((t.clawback||0)+(E.clawback||0))-.5?`${fmt0(k)} of it on clients who left`:'commission taken back when a policy ended')(Math.abs(((DATA.chargebacks||{}).true_chargebacks||{}).amount||0))},
@@ -16470,7 +16477,7 @@ function rtHold(R,dim){
   const G=(dim==='line'?R.by_family:R.by_carrier)||[];
   if(!G.length) return '<tbody><tr class="emptyrow"><td class="hint">No policies on your statements yet.</td></tr></tbody>';
   const kept=g=>g.persistency==null?'<small>no renewals</small>'
-    :`<svg class="lp-bar rt-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="8" class="lp-bar-bg"></rect><rect x="0" y="0" width="${(g.persistency*100).toFixed(0)}" height="8" class="rt-${g.persistency>=.9?'hi':g.persistency>=.7?'mid':'lo'}"></rect></svg><b>${Math.round(g.persistency*100)}%</b> <small>${g.active} of ${g.active+g.lapsed}</small>`;
+    :`<svg class="lp-bar rt-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="8" class="lp-bar-bg"></rect><rect x="0" y="0" width="${(g.persistency*100).toFixed(0)}" height="8" class="rt-${g.persistency>=.9?'hi':g.persistency>=.7?'mid':'lo'}"></rect></svg><b>${Math.round(g.persistency*100)}%</b> <small>${g.active} of ${g.active+g.lapsed-(g.once||0)}</small>`;
   return rtHead([dim==='line'?'Line':'Carrier','Still paying'],['Lapsed','Clawed back','Net'])+'<tbody>'+G.map(g=>`<tr><td class="who mc-title mc-1" title="${esc(g.key)}">${esc(g.key)}<small>${g.policies.toLocaleString()} polic${g.policies===1?'y':'ies'}</small></td>`
     +`<td class="rt-kept" data-label="Still paying">${kept(g)}</td><td class="num mc-c" data-label="Lapsed">${g.lapsed||'&ndash;'}</td><td class="num mc-r${g.chargebacks<0?' neg':''}" data-label="Clawed back">${g.chargebacks?fmt0(g.chargebacks):'&ndash;'}</td><td class="num mc-r mc-2" data-label="Net"><b>${fmt0(g.net)}</b></td></tr>`).join('')+'</tbody>';
 }
@@ -18358,6 +18365,7 @@ function filteredPolicies(){
 // One full-width "nothing matches" row with a way back, instead of a bare header over an empty table.
 function emptyRowHtml(cols,noun,q,total,clearJs){
   const what=q?`No ${noun} match &ldquo;${esc(q)}&rdquo;`:(total?`No ${noun} match this filter`:`No ${noun} yet &mdash; they appear here once your statements include them`);
+  if(noun==='policies'&&!total&&!q&&DATA.retention&&DATA.retention.totals&&DATA.retention.totals.policies) return `<tr class="emptyrow"><td colspan="${cols}">No policy pays you a residual yet. What you sold pays once: see each one on its client&rsquo;s page.</td></tr>`;
   return `<tr class="emptyrow"><td colspan="${cols}">${what}.${total?` <button class="btn tonal" onclick="${clearJs}">Clear ${q?'search':'filter'}</button>`:''}</td></tr>`;
 }
 function clearTableSearch(w){
@@ -18685,6 +18693,7 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','Say it, the form fills itself in','Type it in Search: “Kate Demo phone 303-555-0144”, “sold Kate Demo a Humana dental plan”, “Kate Demo signed a scope” or “goal 150,000”. You look, then save.','','.cmdk-trigger'],
   ['2027-01-02','Where may you sell?','Ready to Sell has a map of your states: who lives where, and the clients in a state you have no license for. Or ask “am I licensed in Arizona”.','ready','#lmxCard'],
   ['2027-01-02','Before you call a client','Ask “what should I talk about with” and a name, “what is open for” them, when their rate goes up, or whether they signed a scope and had their review.','','.cmdk-trigger'],
   ['2027-01-02','What does a sale take?','Ask “what percent of my appointments turn into a sale”, “how many people do I need to talk to for one sale”, “what did AEP cost me” or “what was my best AEP”.','','.cmdk-trigger'],
@@ -18808,10 +18817,19 @@ function askItems(q,any){   // any: also what answers a few words that are no qu
 // it would add, and its own form opens with the words filled in. Nothing is saved from here.
 function doItems(q){
   if(!DATA||!window.QuickAdd) return [];
-  const d=new Date(), r=QuickAdd.read(q,{today:isoToday(),now:d.getHours()*60+d.getMinutes(),clients:tdPeople(),log:coData().items||[]});
+  const d=new Date(), r=QuickAdd.read(q,{today:isoToday(),now:d.getHours()*60+d.getMinutes(),clients:tdPeople(),log:coData().items||[],carriers:[...new Set((DATA.policies||[]).map(p=>p.carrier).filter(Boolean))]}), g=r&&r.set;
   if(!r||r.kind==='lead'&&!r.sure&&telMatches(r.lead.phone).length) return [];
-  const run={todo:()=>tdOpen({text:r.text}),appt:()=>tdOpen({text:r.text,meet:true}),cost:()=>coOpen({text:r.text}),drive:()=>coOpen({text:r.text}),note:()=>tdNoteOpen(r.client,r.text),lead:()=>{ gotoView('prospects'); pqOpenForm(null,r.lead); }}[r.kind];
+  const run={todo:()=>tdOpen({text:r.text}),appt:()=>tdOpen({text:r.text,meet:true}),cost:()=>coOpen({text:r.text}),drive:()=>coOpen({text:r.text}),note:()=>tdNoteOpen(r.client,r.text),lead:()=>{ gotoView('prospects'); pqOpenForm(null,r.lead); },
+    detail:()=>doDetail(g),scope:()=>{ soOpen({cid:g.cid,name:g.name}); const d=$('#soD'); if(d){ d.value=g.d; d.dispatchEvent(new Event('change',{bubbles:true})); } },app:()=>{ gotoView('apps'); apOpenForm(null,{who:g.who,car:g.car,f:g.f,w:g.w}); },
+    goal:()=>{ goalFor(g.year); const i=$('#goalInput'); i.value=g.net; focusSoon(i); },dispute:()=>{ gotoView('disputes'); dpOpenForm(null,{carrier:g.carrier,amount:g.amount,kind:g.kind}); }}[r.kind];
   return [{sec:'Add it'},{type:'do',sub:'Add',ic:{todo:'&#9744;&#65038;',appt:'&#9638;',note:'&#9998;'}[r.kind]||'&#57623;',label:r.head,what:r.line,sure:r.sure,run}];
+}
+// What was said about a client, in the form that keeps it: the one field changed, the others as they are.
+function doDetail(g){
+  gotoView('touch'); tcPick('all'); tcOpenForm(g.cid,true);
+  const at=g.p?'#tcPhone':g.e?'#tcMail':g.a?'#tcAddr':g.g?'#tcGoes':'#tcMonth', el=$(at); if(!el) return;
+  if(g.b){ el.value=g.b.slice(0,2); tcFillDays(); $('#tcDay').value=g.b.slice(3); } else el.value=g.p?tcPhoneFmt(g.p):g.e||g.a||g.g;
+  focusSoon(el);
 }
 // Insights: the same, as a reply with the form a tap away.
 function doReply(el,x){ el.textContent=`${x.label}. ${x.what}.`; const b=document.createElement('button'); b.type='button'; b.className='btn ghost ask-open'; b.textContent='Open it to save'; b.addEventListener('click',x.run); el.appendChild(document.createElement('br')); el.appendChild(b); }
