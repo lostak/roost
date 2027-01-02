@@ -27,11 +27,12 @@ jobs:
   dates:   # the same tests as if it were tomorrow, New Year, months from now: none may run out of date by itself
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy: { fail-fast: false, matrix: { part: [1, 2] } }   # side by side: all of it in one came to 10 minutes (Jan 2 2027)
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22 }
-      - run: node qa/dates.js
+      - run: node qa/dates.js --part=${{ matrix.part }}/2
   sweep:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -80,6 +81,11 @@ jobs:
       - run: node test/plans.test.js   # everybody on a plan that stopped, as a call list, and the dates that count
       - run: node test/sameperson.test.js   # one client under two spellings: suggested, put together, apart again, and every figure the same
       - run: node test/nopay.test.js   # lines a carrier stopped paying on
+      - run: node test/annuity.test.js   # when an annuity's withdrawal charges end
+      - run: node test/runningtotals.test.js   # Cumulative in words, every figure again from the statements
+      - run: node test/huenames.test.js   # one color for a carrier on every chart
+      - run: node test/follow.test.js   # a question that leans on the one before it, held against the statements
+      - run: node test/paycheck.test.js   # a steady paycheck on Cash Flow, every figure paid out month by month
       - run: node test/contract.test.js   # every payment against the rates of your own contracts
       - run: node test/premiums.test.js   # whose premium went up, read from the statements
       - run: node test/keep.test.js   # who is most likely to leave, learned from the book and held against known rates

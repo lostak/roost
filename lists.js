@@ -41,6 +41,7 @@
   const LINE_KEYS = Object.keys(LINES), KEY_OF = Object.fromEntries(LINE_KEYS.map(k => [LINES[k][0], k]));
   const STATUS = { on: 'In force', off: 'Left you', all: 'Everyone' };
   const QUIET = [3, 6, 12, 24], YEARS = { new: 'Under a year', 1: 'A year or more', 3: '3 years or more', 5: '5 years or more', 10: '10 years or more' };
+  const CHARGES = { over: 'Over now', half: 'Within 6 months', year: 'Within a year' };   // the withdrawal charges of an annuity (annuity.js); each holds the ones before it
   const LEAVING = { ten: 'The first 10', all: 'The first 25' };   // most likely to leave, by what that would cost (keep.js)
   const PRICED = { new: 'In the last 3 months', year: 'In the last year', big: '10% or more' };   // a premium that went up; each within a year
   const POLICIES = { one: 'Only one policy', more: 'Two or more policies' }, PHONE = { yes: 'Has a phone number', no: 'No phone number' };
@@ -132,7 +133,7 @@
     return out.slice(0, max);
   }
   // Rules: only what's set is kept. st: on | off | all; has / not: lines; car: carriers; q: months not in touch; yr: years
-  // with you; pu: a premium that went up (premiums.js); lv: most likely to leave (keep.js); pl: the plans they are on ('Humana: HUMANA MEDADVANTAGE PPO'); tw: towns they live in ('Boulder, CO'); bm / pm: the month of the birthday / a plan's start; n: one | more policies; ph: yes | no; lab / nolab: labels.
+  // with you; pu: a premium that went up (premiums.js); lv: most likely to leave (keep.js); an: an annuity whose charges end (annuity.js); pl: the plans they are on ('Humana: HUMANA MEDADVANTAGE PPO'); tw: towns they live in ('Boulder, CO'); bm / pm: the month of the birthday / a plan's start; n: one | more policies; ph: yes | no; lab / nolab: labels.
   function sanitizeRules(r) {
     const o = {}; if (!isObj(r)) return o;
     const lines = l => LINE_KEYS.filter(k => arr(l).includes(k)), month = v => Number.isInteger(v) && v >= 1 && v <= 12;
@@ -144,6 +145,7 @@
     const pl = uniq(arr(r.pl).filter(c => typeof c === 'string').map(c => cleanText(c, 80)).filter(c => PLAN_RE.test(c))).slice(0, 40).sort(); if (pl.length) o.pl = pl;
     if (own(PRICED, String(r.pu))) o.pu = String(r.pu);
     if (own(LEAVING, String(r.lv))) o.lv = String(r.lv);
+    if (own(CHARGES, String(r.an))) o.an = String(r.an);
     if (QUIET.includes(r.q)) o.q = r.q;
     if (own(YEARS, String(r.yr))) o.yr = String(r.yr);
     if (month(r.bm)) o.bm = r.bm; if (month(r.pm)) o.pm = r.pm;
@@ -306,6 +308,7 @@
     if (r.pl && !any(r.pl, p.k || [])) return false;
     if (r.tw) { const w = placeOf(p.a); if (!w || !r.tw.some(x => x.toLowerCase() === w.town.toLowerCase())) return false; }
     if (r.lv && !(p.lv <= (r.lv === 'ten' ? 10 : 25))) return false;
+    if (r.an && !(p.an && ms(p.an) - ms(today) <= { over: 0, half: 183, year: 365 }[r.an] * 864e5)) return false;
     if (r.pu) { const x = p.pu; if (!x || x.d < monthsBefore(today, r.pu === 'new' ? 3 : 12) || r.pu === 'big' && x.p < 10) return false; }
     if (r.q && p.u && p.u > monthsBefore(today, r.q)) return false;
     if (r.yr) { if (!p.s) return false; if (r.yr === 'new' ? p.s <= monthsBefore(today, 12) : p.s > monthsBefore(today, 12 * Number(r.yr))) return false; }
@@ -332,6 +335,7 @@
     if (r.tw) out.push(`living in ${joinOr(r.tw.map(x => x.split(',')[0]))}`);
     if (r.n) out.push(r.n === 'one' ? 'only one policy' : 'two or more policies');
     if (r.lv) out.push(`most likely to leave, the first ${r.lv === 'ten' ? 10 : 25}`);
+    if (r.an) out.push(`annuity charges ${{ over: 'over', half: 'over or ending within 6 months', year: 'over or ending within a year' }[r.an]}`);
     if (r.pu) out.push(`premium up ${{ new: 'in the last 3 months', year: 'in the last year', big: '10% or more in the last year' }[r.pu]}`);
     if (r.q) out.push(`not in touch for ${r.q} months`);
     if (r.yr) out.push(r.yr === 'new' ? 'with you less than a year' : `with you ${r.yr === '1' ? 'a year' : r.yr + ' years'} or more`);
@@ -408,6 +412,8 @@
       z: 'Hola, {first}. Le escribo para saber cómo le va con su plan. Si tiene algún problema con un médico, una farmacia o una factura, llámeme a mí primero y le ayudo.' },
     { n: 'Premium just went up', r: { pu: 'new' }, m: 'Hi {first}, I saw that the price of your plan went up. I’d like to check whether you could pay less for the same coverage. When is a good time for a quick call?',
       z: 'Hola, {first}. Vi que subió el precio de su plan. Me gustaría revisar si puede pagar menos por la misma cobertura. ¿Cuándo sería un buen momento para una llamada corta?' },
+    { n: 'Annuity charges ending', r: { an: 'year' }, m: 'Hi {first}, the withdrawal charges on your annuity are ending. I’d like to go over your choices with you before then. When is a good time for a quick call?',
+      z: 'Hola, {first}. Los cargos por retiro de su anualidad están por terminar. Me gustaría revisar con usted sus opciones antes de esa fecha. ¿Cuándo sería un buen momento para una llamada corta?' },
     { n: 'Medicare, no dental or vision', r: { has: ['ma', 'pdp', 'ms'], not: ['dv'] }, m: 'Hi {first}, I was looking over your coverage and wanted to ask you about dental and vision. When is a good time for a quick call?',
       z: 'Hola, {first}. Estaba revisando su cobertura y quería preguntarle sobre el seguro dental y de la vista. ¿Cuándo sería un buen momento para una llamada corta?' },
     { n: 'Not heard from in a year', r: { q: 12 }, m: 'Hi {first}, it’s been a while, so I wanted to check in. How are you doing? If anything has changed, I’m here to help.',
@@ -432,7 +438,7 @@
   function buildLists(state, pols, opts) {
     opts = opts || {};
     const today = validDate(opts.today) ? opts.today : todayISO(), st = sanitizeState(state), T = opts.touch || {}, G = st.g || {};
-    const saved = isObj(opts.touchState) && isObj(opts.touchState.c) ? opts.touchState.c : {}, called = contacts(st), reach = T.reach || {}, risen = opts.risen || {}, leave = opts.leave || {};
+    const saved = isObj(opts.touchState) && isObj(opts.touchState.c) ? opts.touchState.c : {}, called = contacts(st), reach = T.reach || {}, risen = opts.risen || {}, leave = opts.leave || {}, charges = opts.charges || {};
     const by = new Map();
     for (const p of arr(pols)) {
       if (!p || !p.client) continue;
@@ -463,7 +469,7 @@
       people.push({ ...(spanish(G[id]) ? { es: true } : {}), id, client, name: k ? k.name : opts.plainName(client), f: k ? k.first : (typeof rec.g === 'string' && rec.g) || opts.firstName(client), on: !!k,
         l: k ? LINE_KEYS.filter(x => k.lines.includes(LINES[x][0])) : LINE_KEYS.filter(x => c.lines.has(x)), c: k ? k.carriers : [...c.car].sort(), n: k ? k.policies : c.n, k: plansOf(c, !!k),
         y: k ? k.residual_year : 0, s: k ? k.since : c.first && c.first <= c.any ? c.first : null, u: u || null, pm: months(c, !!k),
-        b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, a: (k ? k.addr : typeof rec.a === 'string' ? rec.a : null) || null, g: own(G, id) ? G[id] : [], ...(c.x ? { x: 1 } : {}), ...(own(risen, client) ? { pu: risen[client] } : {}), ...(own(leave, client) ? { lv: leave[client] } : {}) });
+        b: (k ? k.b : typeof rec.b === 'string' && /^\d\d-\d\d$/.test(rec.b) ? rec.b : null) || null, p: r ? r.phone : null, a: (k ? k.addr : typeof rec.a === 'string' ? rec.a : null) || null, g: own(G, id) ? G[id] : [], ...(c.x ? { x: 1 } : {}), ...(own(risen, client) ? { pu: risen[client] } : {}), ...(own(leave, client) ? { lv: leave[client] } : {}), ...(own(charges, client) ? { an: charges[client] } : {}) });
     }
     people.sort((a, b) => cmp(a.name, b.name));
     const count = {}; for (const p of people) for (const g of p.g) count[g] = (count[g] || 0) + 1;
@@ -496,5 +502,5 @@
   }
 
   return { passedAway, silent, PASSED, buildLists, applyAction, sanitizeState, sanitizeRules, isEmptyState, contacts, fits, planKey, planName, planSeason, PLAN_MSG, placeOf, near, work, say, describe, askedOnly, fillMsg, readyEs, spanish, fillLetter, letterOf, cleanLetter, telOf, smsOf, fmtPhone, monthsBefore,
-    LINES, LINE_KEYS, STATUS, QUIET, PRICED, LEAVING, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, DEFAULT_ES, NO_CALL, MONTHS, LETTERS, LETTER_MAX, LETTER_LINES, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
+    LINES, LINE_KEYS, STATUS, QUIET, PRICED, LEAVING, CHARGES, YEARS, POLICIES, PHONE, OUTS, DONE, WAIT, STARTERS, DEFAULT_MSG, DEFAULT_ES, NO_CALL, MONTHS, LETTERS, LETTER_MAX, LETTER_LINES, NAME_MAX, MSG_MAX, NOTE_MAX, LABEL_MAX, MAX_LABELS, MAX_LISTS };
 });

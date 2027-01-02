@@ -439,6 +439,10 @@ your machine.
   pay rates" offers the page. "How do I add a birthday" says how, and **Show me** opens the page with a ring around the
   button; "help" lists all of them. What Medicare lets an agent do (calls in OEP, gifts, recordings, when next year's
   plans may be talked about) is answered too: look those rules over every spring and every January (`RULES`).
+- **Ask on from an answer**: after an answer, ask just what changes, "and Aetna?", "what about last year?", "and
+  the month before?", "and for Med Supp in March?". It says what it read your question as.
+- **A steady paycheck**: on Cash Flow, what you can pay yourself every month after taxes and costs, what has to be in
+  the account before the lean months, and when it is at its lowest, from your last 12 full months.
 - **Add from Search**: type what there is to do, "call Alice Friday at 2", "lunch 24.50", "34 miles to Bo and back", "note Alice: prefers
   mornings", "new lead Jane Doe 303-555-0142", and its own form opens filled in; nothing is saved before Save. A question or a name
   stays a search. `quickadd.js`, the same file in both apps; `test/quickadd.test.js`.

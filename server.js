@@ -56,6 +56,7 @@ const soa = require('./soa.js');
 const trueups = require('./trueups.js');
 const costs = require('./costs.js');
 const aside = require('./aside.js');
+const annuity = require('./annuity.js');
 const nopay = require('./nopay.js');
 const contract = require('./contract.js');
 const sameperson = require('./sameperson.js');
@@ -813,6 +814,21 @@ function handleSamePerson(req, res) {
       const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), recs = loadStatements(), all = Array.isArray(o && o.all) ? o.all.slice(0, 40) : [o];
       let r = {}; for (const x of all) r = sameperson.change(recs, cfg, x);
       saveConfig(cfg);
+      return sendJson(res, 200, { status: 'ok', ...r });
+    } catch (e) {
+      return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
+    }
+  });
+}
+
+// An annuity's years of charges, its contract date, or that the client left it (annuity.js).
+function handleAnnuities(req, res) {
+  const chunks = []; let size = 0;
+  req.on('data', c => { size += c.length; if (size > 1e4) req.destroy(); else chunks.push(c); });
+  req.on('error', () => { try { res.end(); } catch {} });
+  req.on('end', () => {
+    try {
+      const o = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}'), cfg = loadConfig(), r = annuity.change(cfg, o); saveConfig(cfg);
       return sendJson(res, 200, { status: 'ok', ...r });
     } catch (e) {
       return sendJson(res, 400, { status: 'error', message: String((e && e.message) || e) });
@@ -1671,6 +1687,9 @@ const server = http.createServer((req, res) => {
     }
     if (url === '/api/same-person' && req.method === 'POST') {
       return handleSamePerson(req, res);
+    }
+    if (url === '/api/annuities' && req.method === 'POST') {
+      return handleAnnuities(req, res);
     }
     if (url === '/api/no-pay' && req.method === 'POST') {
       return handleNoPay(req, res);

@@ -34,11 +34,11 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const KINDS = {
   todo: 'To-do', appt: 'Appointment', review: 'Annual review', newclient: 'New client', list: 'Call list', prospect: 'Prospect', touch: 'Keep in touch', followup: 'Follow-up', t65: 'Turning 65',
   app: 'Application', dispute: 'Dispute', pay: 'Pay', tax: 'Estimated tax', form: 'Tax forms', ready: 'Ready to sell', watch: 'Chargeback watch',
-  season: 'Medicare calendar',
+  season: 'Medicare calendar', annuity: 'Annuity',
 };
-const KIND_ORDER = ['appt', 'todo', 'tax', 'form', 'ready', 't65', 'review', 'newclient', 'list', 'prospect', 'followup', 'app', 'dispute', 'touch', 'pay', 'watch', 'season'];
+const KIND_ORDER = ['appt', 'todo', 'tax', 'form', 'ready', 't65', 'review', 'newclient', 'list', 'prospect', 'followup', 'app', 'dispute', 'touch', 'annuity', 'pay', 'watch', 'season'];
 const VIEW = { todo: 'agenda', appt: 'agenda', review: 'reviews', newclient: 'newclients', list: 'lists', prospect: 'prospects', touch: 'touch', followup: 'followups', t65: 't65', app: 'apps', dispute: 'disputes',
-  pay: 'paycal', tax: 'taxes', form: 'yearend', ready: 'ready', watch: 'watch', season: 'season' };
+  pay: 'paycal', tax: 'taxes', form: 'yearend', ready: 'ready', watch: 'watch', season: 'season', annuity: 'retention' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // The Medicare year, the same every year (CMS): month-day, what happens, whether it is a day to act on.
@@ -263,6 +263,13 @@ function buildAgenda(summary, opts) {
     s.n++; s.amt += w.at_risk; safe.set(w.safe_on, s);
   }
   for (const [day, s] of safe) add('watch', 'safe', day, false, `${money(s.amt)} of advances stop being at risk`, `${s.n} polic${s.n === 1 ? 'y' : 'ies'} pass the day a carrier could take an advance back.`, { amount: round2(s.amt) });
+  // Annuities: two months before the charges end, and the day itself.
+  for (const x of arr((S.annuities || {}).items)) {
+    if (!(x.years > 0) || !validDate(x.ends)) continue;
+    const who = personName(x.client), what = `${who}’s annuity`;
+    add('annuity', 'c' + x.policy, addDays(x.ends, -60), false, `Call ${who} about their annuity`, 'The withdrawal charges end in two months. Time to go over the choices and the forms.');
+    add('annuity', 'e' + x.policy, x.ends, false, `The charges on ${what} end`, 'From today the money can move at no cost. A fixed-rate one may renew into new charges within about a month.');
+  }
   // The Medicare calendar.
   for (let y = Number(today.slice(0, 4)); y <= Number(to.slice(0, 4)); y++)
     for (const [md, title, detail] of SEASON) add('season', md, validDate(`${y}-${md}`) ? `${y}-${md}` : `${y}-02-28`, false, title, detail);

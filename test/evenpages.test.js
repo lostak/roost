@@ -110,6 +110,17 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       ok(c.gaps.length && c.gaps.every(g => g === 24), `${at}: the cards stand 24 px apart: ${c.gaps}`); eq([c.red, c.fu], [0, true], `${at}: $0 isn't red, and a follow-up's buttons share a line`); ok(c.first < 260, `${at}: the figures start near the top: ${c.first}`);
     }
 
+    // words under a card's switch or button keep off it, on every page
+    for (const [at, p] of [['1280 px', laptop], ['390 px', phone]]) {
+      const close = await p.evaluate(async () => { const out = []; for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5)).filter(v => v !== 'client')) { gotoView(v); await new Promise(r => setTimeout(r, 40));
+        for (const t of document.querySelectorAll(`#view-${v} .card p.hint`)) { const h = t.previousElementSibling; if (!t.offsetWidth || !t.textContent.trim() || !h) continue; for (const k of h.querySelectorAll('.seg,.btn,select')) { const a = t.getBoundingClientRect(), q = k.getBoundingClientRect(); if (k.offsetWidth && Math.min(a.right, q.right) - Math.max(a.left, q.left) > 20 && a.top - q.bottom < 6 && a.top - q.bottom > -6) out.push(`${v}: ${k.id || k.className}, ${Math.round(a.top - q.bottom)} px`); } } } return out; });
+      eq(close, [], `${at}: no words touch the switch above them`); }
+    // a season's lines and carriers: both columns come to their totals, and one without a sale yet shows where last time's came from
+    const sea = await laptop.evaluate(async () => { gotoView('season'); const out = []; for (const s of DATA.seasons.list) { renderSeason(s.key); const prev = DATA.seasons.list.find(x => x.label === (document.querySelector('#seaFamTable th:nth-child(3)') || {}).textContent);
+      for (const [id, k] of [['seaFamTable', 'by_family'], ['seaCarTable', 'by_carrier']]) { const rows = [...document.querySelectorAll(`#${id} tbody tr:not(.emptyrow)`)].map(r => [...r.children].map(c => c.textContent)); const two = rows[0] && rows[0].length === 4, num = i => rows.slice(0, -1).reduce((a, r) => a + Number(r[i].replace(/[$,]/g, '')), 0), last = rows[rows.length - 1];
+        out.push({ s: s.label, id, n: rows.length - 1, own: s[k].length, apps: rows.length ? num(1) : 0, want: s.apps, all: last ? +last[1] : 0, prev: two ? num(2) : null, prevAll: two ? +last[2] : null, prevWant: two && prev ? prev.apps : null }); } } return out; });
+    ok(sea.length >= 6 && sea.some(x => x.n > x.own), `some season shows a line sold only the year before: ${sea.length}`); for (const x of sea) eq([x.apps, x.all, x.prev, x.prevAll], [x.want, x.want, x.prevWant, x.prevWant], `${x.s} ${x.id}`); ok(sea.every(x => x.want || !x.prevWant || x.n > 0), 'no empty card while last time had sales');
+
     // AI Insights: a summary that failed doesn't turn the warnings into "nothing unusual"
     let fail = false; await laptop.route('**/api/ai', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(fail ? { configured: true, error: 'It is not available.', anomalies: [] } : { configured: true, anomalies: [{ severity: 'high', text: 'Your latest pay dropped 45%.' }] }) }));
     const ins = async () => laptop.evaluate(() => [document.querySelector('#aiAnoms').innerText, document.querySelector('#aiSummary').innerText]);

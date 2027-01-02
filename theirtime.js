@@ -69,6 +69,17 @@
     const n = byPhone(w.phone); return n ? 'n:' + n : '';
   }
 
+  // The states by name or by their two letters, with the zone most of each is in first; where a second one is more than a few towns, both
+  const STATES = { Alabama: 'AL C', Alaska: 'AK A', Arizona: 'AZ Z', Arkansas: 'AR C', California: 'CA P', Colorado: 'CO M', Connecticut: 'CT E', Delaware: 'DE E', 'District of Columbia': 'DC E', Florida: 'FL EC', Georgia: 'GA E', Hawaii: 'HI H',
+    Idaho: 'ID MP', Illinois: 'IL C', Indiana: 'IN EC', Iowa: 'IA C', Kansas: 'KS CM', Kentucky: 'KY EC', Louisiana: 'LA C', Maine: 'ME E', Maryland: 'MD E', Massachusetts: 'MA E', Michigan: 'MI EC', Minnesota: 'MN C', Mississippi: 'MS C',
+    Missouri: 'MO C', Montana: 'MT M', Nebraska: 'NE CM', Nevada: 'NV P', 'New Hampshire': 'NH E', 'New Jersey': 'NJ E', 'New Mexico': 'NM M', 'New York': 'NY E', 'North Carolina': 'NC E', 'North Dakota': 'ND CM', Ohio: 'OH E', Oklahoma: 'OK C',
+    Oregon: 'OR PM', Pennsylvania: 'PA E', 'Puerto Rico': 'PR R', 'Rhode Island': 'RI E', 'South Carolina': 'SC E', 'South Dakota': 'SD CM', Tennessee: 'TN CE', Texas: 'TX CM', Utah: 'UT M', Vermont: 'VT E', Virginia: 'VA E', Washington: 'WA P', 'West Virginia': 'WV E', Wisconsin: 'WI C', Wyoming: 'WY M' };
+  // what a state is called and where its clock stands now; the two letters only when typed as such a word ("TX", not "or", "in", "me")
+  function inState(name, now) {
+    const w = String(name || '').trim().toLowerCase().replace(/^(?:the )?state of /, '').replace(/ state$/, ''), n = Object.keys(STATES).find(k => k.toLowerCase() === w) || (/^[a-z]{2}$/.test(w) && !/^(?:in|or|me|hi|ok|oh|ma|pa|la|al|id|de|co)$/.test(w) ? Object.keys(STATES).find(k => STATES[k].slice(0, 2).toLowerCase() === w) : null); if (!n) return null;
+    const r = look('h:' + STATES[n].slice(3), now); return r && { ...r, name: n };
+  }
+
   const fmts = new Map();
   function minutes(tz, now) {   // the minutes of the day it is there
     let f = fmts.get(tz); if (!f) { f = new Intl.DateTimeFormat('en-US', { timeZone: tz || undefined, hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }); fmts.set(tz, f); }
@@ -87,5 +98,5 @@
     return { ok: state !== 'late' && state !== 'early', state, times, zone: k[2].split('').map(z => NAME[z]).join(' or '), by: k[1] === 'h' ? 'address' : 'phone number', line: `${say} ${where}${state === 'early' ? ': too early to call' : state === 'late' ? ': too late to call' : state === 'latish' ? ': some states stop sales calls at 8' : ''}` };
   }
 
-  return { zones, look, byZip, byPhone, ZONE };
+  return { zones, look, byZip, byPhone, inState, STATES, ZONE };
 });
