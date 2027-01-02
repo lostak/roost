@@ -83,6 +83,8 @@ jobs:
       - run: node test/nopay.test.js   # lines a carrier stopped paying on
       - run: node test/annuity.test.js   # when an annuity's withdrawal charges end
       - run: node test/runningtotals.test.js   # Cumulative in words, every figure again from the statements
+      - run: node test/growth.test.js   # the book at each month end: what joined, what left (pages need the browser, skipped here)
+      - run: node test/paidtwice.test.js   # an up-front commission that looks paid twice
       - run: node test/huenames.test.js   # one color for a carrier on every chart
       - run: node test/follow.test.js   # a question that leans on the one before it, held against the statements
       - run: node test/paycheck.test.js   # a steady paycheck on Cash Flow, every figure paid out month by month

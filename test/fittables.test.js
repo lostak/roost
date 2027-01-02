@@ -21,7 +21,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
   const settle = p => p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0)))));
   // every page: what runs past its card, figures that are cut, headings that stand elsewhere than their words
   const read = p => p.evaluate(async () => {
-    const out = { tables: 0, fitted: 0, wide: [], cut: [], head: [] }, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
+    const out = { tables: 0, fitted: 0, wide: [], cut: [], head: [], ends: [] }, frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))));
     for (const v of [...document.querySelectorAll('section.view')].map(s => s.id.slice(5))) {
       gotoView(v); await frame();
       for (const t of document.querySelectorAll('.view.active table')) {
@@ -29,6 +29,9 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
         let box = t.parentElement; while (box && !/auto|scroll/.test(getComputedStyle(box).overflowX) && !box.classList.contains('view')) box = box.parentElement;
         if (box && box.scrollWidth > box.clientWidth + 1) out.wide.push(`${at}: ${box.scrollWidth} in ${box.clientWidth}`);
         const H = [...t.tHead.rows[0].cells];
+        // a last column of figures ends at one edge, its heading too (on a phone that is a table which stays one; cards have their own places)
+        if (innerWidth > 640 || !t.classList.contains('mcards')) { const L = [...t.tBodies[0].rows].filter(r => r.cells.length === H.length && r.cells.length > 1).map(r => r.cells[r.cells.length - 1]);
+          if (L.length && L.every(c => /^[-\u2212+]?\$?[\d,.]+%?$/.test(c.innerText.trim()))) { out.figures = (out.figures || 0) + 1; for (const c of [L[0], H[H.length - 1]]) if (!/right|end/.test(getComputedStyle(c).textAlign)) out.ends.push(`${at}: ${c.innerText.trim()}`); } }
         for (const r of [...t.tBodies[0].rows].slice(0, 30)) if (r.cells.length === H.length) [...r.cells].forEach((c, i) => {
           const said = c.innerText.trim(); if (!said) return;
           if (/^[-−+]?\$?[\d,.]+%?$/.test(said) && c.scrollWidth > c.clientWidth + 1) out.cut.push(`${at}: ${said}`);
@@ -49,6 +52,7 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
         const bad = g.filter(c => { const k = [...c.children], e = k[k.length - 1]; return !e.offsetWidth || e.getBoundingClientRect().right > c.closest('.tablecard').getBoundingClientRect().right || k.some(x => !x.offsetWidth) && !k.every(x => c.title.includes(x.textContent.trim())); });
         const days = [...document.querySelectorAll('#convPolTable td:first-child')].filter(c => c.scrollWidth > c.clientWidth + 1).length; return { n: g.length, bad: bad.length, days }; });
       ok(y.n > 5 && !y.bad && !y.days, `${w} px: the newest year of every rate shows, and an older one left out is still said (${JSON.stringify(y)})`); await p.context().close(); }));
+    for (const [name, r] of [['1280 px', L], ['a phone', P]]) { ok(r.figures > 2, `${name}: ${r.figures} tables end in figures`); eq(r.ends, [], `${name}: a last column of figures ends at one edge`); }
     eq(P.fitted, 0, 'a phone has cards, nothing to fit'); eq(P.cut, [], 'a phone: no figure is cut');
 
     // the phone's own text size turned up (Android's Largest was 130% and is now 200%): cards go two across, small tables get closer, and every figure still shows whole

@@ -156,5 +156,24 @@ S = buildScorecard([pol('Newco', '2026-11-01')], AS_OF, { paycal: { carriers: [{
 eq(S.carriers[0].marks.time.score, null, 'a carrier too new for a rhythm is not marked on time');
 eq(S.carriers[0].marks.keep.score, null, 'advances under 90 days old are not marked');
 
+// ---- one share: wherever the app says how much of your residual rides on a carrier, it is what the carrier pays a year ----
+{
+  const { residualShares } = require('../scorecard.js');
+  const pay = (carrier, n, each, x) => ({ carrier, status: 'Yes', residual: n * each, residualPayments: n, firstResidual: '2026-01-15', lastResidual: '2026-12-15', ...x });
+  const two = residualShares([pay('Long Ago Life', 12, 10), pay('Long Ago Life', 400, 90, { status: 'No' }), pay('New Life', 12, 30)], []);
+  eq(two.map(s => [s.carrier, Math.round(s.share * 100)]), [['New Life', 75], ['Long Ago Life', 25]], 'what ended long ago is no share of what pays today');
+  eq(residualShares([], []), [], 'nothing pays yet');
+  const D = require('../samplebook.js').sample((process.env.BOOK_TEST_DAY || '2027-01-02').slice(0, 10));
+  const top = D.scorecard.carriers.slice().sort((a, b) => b.residual_year - a.residual_year), pct = top[0].share;
+  eq([D.health.concentration.top_carrier, Math.abs(D.health.concentration.top_share * 100 - pct) <= 0.51], [top[0].carrier, true], 'the health mark and the scorecard name one carrier and one share');
+  const anchor = D.insights.working.find(x => /residual anchor/.test(x.title)), said = Number((anchor.body.match(/ is (\d+)%/) || [])[1]);
+  ok(anchor.title.startsWith(top[0].carrier) && Math.abs(said - pct) <= 0.51, `the insight says the same: ${anchor.body}`);
+  ok(anchor.body.includes('$' + Math.round(top[0].residual_year).toLocaleString('en-US') + ' a year'), anchor.body);
+  const three = top.slice(0, 3).reduce((s, c) => s + c.share, 0), W = D.insights.watch.find(x => /^Concentration/.test(x.title));
+  eq(!!W, three >= 59.5 && top.filter(c => c.residual_year > 0).length > 3, 'three carriers are a warning only among four or more');
+  if (W) ok(Math.abs(Number(W.title.match(/(\d+)%/)[1]) - three) <= 0.6, W.title);
+  ok(D.insights.working.indexOf(anchor) === 1, 'right after how the book grows');
+}
+
 function clampN(x) { return Math.max(0, Math.min(100, Math.round(x))); }
 console.log(`scorecard: ${n} checks passed`);

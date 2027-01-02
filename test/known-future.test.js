@@ -71,7 +71,7 @@ for (const [k, v] of Object.entries(off)) { const a = avg(v), most = k.startsWit
   const Ask = require('../askbook.js'), on = (all, d) => { const r = all.filter(x => x.date <= d), J = buildSummary(r, { today: d }); J.plan = Plan.buildPlan(r, null, { today: d }); return J; }, NOW = '2026-06-30'; let worst = 0;
   for (const [kind, K] of Object.entries(KINDS)) { const all = book({ ...K, from: 0, seed: 1 }), J = on(all, NOW);
     for (const [q, d] of [['at the end of 2025', '2025-12-31'], ['in june 2025', '2025-06-30'], ['in march 2026', '2026-03-31']]) { const a = Ask.ask('how many clients did i have ' + q, J, { today: NOW }).value, b = Ask.ask('how many clients do i have', on(all, d), { today: d }).value; worst = Math.max(worst, Math.abs(a / b - 1)); ok(b > 50 && Math.abs(a / b - 1) < 0.05, `${kind}, ${q}: ${a} clients, and it was ${b}`); }
-    const net = Ask.ask('net new clients this year', J, { today: NOW }); ok(net.value > 0 && +/to ([\d,]+) in a year/.exec(net.line)[1].replace(',', '') === Ask.ask('how many clients do i have', J, { today: NOW }).value, `${kind}: today's count is the one every page has`); }
+    const net = Ask.ask('net new clients this year', J, { today: NOW }); ok(net.value > 0 && +/to ([\d,]+) on /.exec(net.line)[1].replace(',', '') === Ask.ask('how many clients do i have', J, { today: NOW }).value, `${kind}: today's count is the one every page has`); }
   console.log(`clients on a day gone by: at most ${(worst * 100).toFixed(1)}% off`);
 }
 // Chargebacks to come (Chargeback watch, Forecast, Ask): the advances already paid that will still go back, over many books
