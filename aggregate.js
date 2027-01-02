@@ -1,6 +1,7 @@
 'use strict';
 // ---- aggregation: parsed statement records -> dashboard JSON payload ----
 const aside = require('./aside.js');
+const annuity = require('./annuity.js');
 const nopay = require('./nopay.js');   // lines a carrier stopped paying on
 const contract = require('./contract.js');   // the rates of the agent's own contracts
 const sameperson = require('./sameperson.js');   // one client under two spellings
@@ -689,10 +690,11 @@ function buildAnniversaries(pols, records, asOf, opts) {
     for (const it of (r.items || [])) if (it.policy && it.section === 'commission') res12[it.policy] = (res12[it.policy] || 0) + num(it.payable);
   for (const p of pols) {
     if (!ANNIV_WHY[p.family] || p.passed || p.hasChargeback || p.reenrolled || !p.policy) continue;
-    const start = p.firstAdvance;
-    if (!start) continue;
-    // in force: still paying residual, or an up-front-only policy still inside its first two years
-    const inForce = p.status === 'Yes' || p.unpaid || (p.status === 'No Residual' && t0 - ms(start) <= 730 * DAY);
+    const own = p.family === 'Annuity' && (opts.annuities || {})[p.policy] || {}, start = own.d || p.firstAdvance;   // an annuity: the contract's own date, when typed in
+    if (!start || own.g) continue;
+    // in force: still paying residual, or an up-front-only policy still inside its first two years; an annuity stays for many
+    // years without a trail, until the agent says the client left it (annuity.js)
+    const inForce = p.status === 'Yes' || p.unpaid || (p.status === 'No Residual' && (p.family === 'Annuity' || t0 - ms(start) <= 730 * DAY));
     if (!inForce) continue;
     const [y, m, d] = start.split('-').map(Number);
     let yr = Number(asOf.slice(0, 4)) - y, next;
@@ -1970,7 +1972,7 @@ function buildSummary(allRecords, config) {
       at_risk_count: atRisk.length, at_risk_dollars: round2(atRisk.reduce((s, x) => s + x.at_risk, 0)) },
     by_carrier: byCarrierRet, by_family: byFamily,
     at_risk: atRisk.slice(0, 200), lapses: lapses.slice(0, 200),
-    anniversaries: buildAnniversaries(pols, records, latestDate, { today: config.today || localToday() }),
+    anniversaries: buildAnniversaries(pols, records, latestDate, { today: config.today || localToday(), annuities: annuity.saved(config) }),
   };
   // per-(date, family) series for By Product time charts
   const psMap = {};
@@ -2890,6 +2892,8 @@ function buildSummary(allRecords, config) {
   summary.mednum = mednum.numbers(+(config.today || localToday()).slice(0, 4));   // what clients ask: the deductibles and limits of the year
   // Who to call first so they stay (keep.js): learned from how long this book's own policies lasted.
   summary.keep = whoLeaves.build(everybody.map(p => { const held = p.status !== 'No' && !p.moved && !p.loss_type, gone = lapseDays.isLoss(p); return { client: p.client, policy: p.policy, carrier: p.carrier, family: p.family, product: p.product, on: lapseDays.writtenOn(p), ...(held ? {} : { off: (gone ? lapseDays.lostOn(p) : lapseDays.paidUntil(p)) || p.lastDate, left: gone }), ...(p.before ? { before: true } : {}), ...(p.passed ? { passed: true } : {}), year: held ? lapseDays.annualResidual(p) : 0 }; }), { asOf: latestDate, rises: premiums.rises(paid.samples, paid.cadOf) });
+  // When each annuity's withdrawal charges end (annuity.js), with what the client paid in where a statement says it.
+  { const sole = it => num(it.premium); summary.annuities = annuity.build(everybody, config, { today: config.today || localToday(), paid: Object.fromEntries(Object.entries(convFirst).map(([k, d]) => [k, sole(d)])) }); }
   // Two spellings that may be one person, to ask about on Clients (sameperson.js)
   summary.same = { ask: sameperson.suggest(everybody, config, (config.profile || {}).touch, records), joined: joinedNames };
   // Applications (apps.js, the same file as HiStak's): the applications the agent logs, each matched to its first
@@ -2920,7 +2924,7 @@ function buildSummary(allRecords, config) {
     touch: summary.touch, touchState: (config.profile || {}).touch });
   // Call lists (lists.js, the same file as HiStak's): every client with what a rule can ask about, the agent's own lists and
   // labels, and the call backs they've promised.
-  summary.lists = buildLists((config.profile || {}).lists, everybody, { today, risen: summary.premiums.by, leave: summary.keep.by, touch: summary.touch, touchState: (config.profile || {}).touch, clientId: touchId, plainName, firstName });
+  summary.lists = buildLists((config.profile || {}).lists, everybody, { today, risen: summary.premiums.by, leave: summary.keep.by, charges: summary.annuities.by, touch: summary.touch, touchState: (config.profile || {}).touch, clientId: touchId, plainName, firstName });
   // Agenda (agenda.js, the same file as HiStak's): every dated thing the pages above know (reviews, new clients, call lists, prospects, birthdays,
   // windows, commissions due, disputes, carrier pay, estimated tax, licenses, advances turning safe, the Medicare
   // calendar) on one list by day, the late ones first. Built last: it reads the sections above.

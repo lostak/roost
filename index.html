@@ -158,7 +158,7 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .kpi.accent{background:var(--primary-container);color:var(--on-primary-container)}
 .kpi.gold{background:var(--gold-container);color:var(--on-gold-container)}
 .chart-card{margin-bottom:24px}
-.chart-card h3{font-size:15px;font-weight:500;margin:0 0 4px}
+.card h3{font-size:16px;font-weight:600;line-height:1.35}.card>h3:first-child{margin-top:0}.chart-card h3{margin:0 0 4px}
 :where(.hint){font-size:13px;line-height:1.5;color:var(--on-surface-var)} /* notes read as notes on every page, not as large as the figures; any rule of its own wins */
 :where(td.hint,td .hint){line-height:inherit} /* in a table a note keeps the row as tall as the others */
 .chart-card p.hint{font-size:12px;color:var(--on-surface-var);margin:0 0 14px}
@@ -2004,8 +2004,19 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .ag-more{margin:6px 0 16px}
 .ag-k-review{--ag-c:#3f7bd9}.ag-k-prospect{--ag-c:#8b5cf6}.ag-k-touch{--ag-c:#e0567a}.ag-k-followup{--ag-c:#0f9d8a}
 .ag-k-t65{--ag-c:#d9822b}.ag-k-newclient{--ag-c:#1f9d55}.ag-k-list{--ag-c:#0e7c86}.ag-k-app{--ag-c:#2e8bc0}.ag-k-form{--ag-c:#6d5bd0}.ag-k-dispute{--ag-c:#c2410c}.ag-k-pay{--ag-c:#2e7d32}
-.ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}
+.ag-k-tax{--ag-c:#b45309}.ag-k-ready{--ag-c:#4f46e5}.ag-k-watch{--ag-c:#0e7490}.ag-k-season{--ag-c:#7c8a2e}.ag-k-annuity{--ag-c:#a16207}
 #view-agenda .mon-foot a{color:var(--primary);font-weight:600}
+#cumYears{width:100%;min-width:0}#cumYears :is(th,td){white-space:normal}#cumYears td.num{white-space:nowrap}#cumYears :is(th,td):last-child{text-align:right}
+/* Annuities: when the charges end (the cn rows of a client's page, with a form inside) */
+.anu-top{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:641px){.anu-top{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.anu-top li:first-child{grid-column:1/-1}@media(min-width:641px){.anu-top li:first-child{grid-column:auto}}
+.anu-top li{background:var(--surface-2);border-radius:14px;padding:12px;min-width:0}.anu-top b{display:block;font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.anu-top small{display:block;font-size:12px;line-height:1.4;color:var(--on-surface-var)}
+.anu-years{list-style:none;margin:14px 0 0;padding:0;display:flex;gap:6px}.anu-years li{flex:1 1 0;max-width:72px;min-width:0;display:grid;justify-items:center;gap:4px}.anu-years b{font-size:13px}.anu-years small{font-size:12px;color:var(--on-surface-var)}
+.anu-years svg{width:100%;height:48px;border-radius:8px;background:color-mix(in srgb,var(--on-surface) 7%,transparent)}.anu-years rect{fill:var(--primary)}
+.anu-list{margin-top:14px}.anu-p{display:block;width:100%;height:8px;margin:2px 0 10px;accent-color:var(--primary)}
+.anu-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px}.anu-form .numbox{width:100%;box-sizing:border-box;min-height:44px}.cn-d .anu-form .btn{min-height:44px}.anu-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+/* Cash Flow: a steady paycheck */
+#psCard{margin-top:24px}.bt .anu-top{grid-template-columns:minmax(0,1fr)}.ps-say{margin:14px 0 0;font-size:15px;line-height:1.5}.ps-over{margin:6px 0 0}.ps-form{margin-top:14px}.ps-chart{height:240px;margin-top:16px}.ps-more{margin-top:12px}#psCard .ps-more table{width:100%;min-width:0}#psCard .ps-more th{white-space:normal}@media(min-width:641px){#psCard .ps-more :is(th,td):last-child{text-align:right}}@media(min-width:641px){#psCard .ps-more :is(th,td){padding-left:6px;padding-right:6px}}.ps-more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--primary)}.ps-from{margin:12px 0 0}
 /* Agenda, Done: a week looked back on. Its eight weeks are the chart and the way to another one */
 .ag-back :is(#agAppts,#agKpis,#agStrip,#agKinds,#agBody,#agMoreBar){display:none}
 .lb-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}.lb-top h3{margin:0 auto 0 0}
@@ -3309,6 +3320,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cli-bar > div,.cli-bar .td-btns,.cli-bar .tc-cli-reach{display:contents}
 .cli-bar :is(.td-note,.td-list,.tc-note){flex:1 0 100%;order:-1;box-sizing:border-box;margin:0}
 .cli-bar .btn{min-height:44px}
+/* words under a card's switch or button keep their distance from it */
+.view .card div:has(> :is(.seg,.btn,select),> div > :is(.seg,.btn,select)) + p.hint{margin-top:8px}
 @media (min-width:641px) and (max-width:1440px){.cli-bar .btn{padding-inline:14px}}   /* eight of them in one row on a laptop */
 #cliMore{display:none;min-width:44px;padding:0;justify-content:center;font-weight:800;letter-spacing:.5px;order:1}
 .cli-bar > .cli-f:not(:empty,.none){display:flex;order:3;flex:1 1 250px;align-items:center;gap:10px;min-width:0;min-height:66px;box-sizing:border-box;padding:10px 12px 10px 16px;border:1px solid var(--outline-var);border-radius:16px;background:var(--surface-1)}
@@ -3319,7 +3332,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .cli-f .btn{flex:0 0 auto} .cli-f:not(.none) .co-cli{display:flex;flex:1 1 0;flex-wrap:nowrap;align-items:center;gap:10px;margin:0;min-width:0}
 .cn-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .cn{border:1px solid var(--outline-var);border-left:4px solid var(--outline);border-radius:12px;background:var(--surface-1);min-width:0}
-.cn.cn-due{border-left-color:var(--neg)} .cn.cn-cb{border-left-color:var(--amber)} .cn.cn-ann{border-left-color:var(--primary)}
+.cn.cn-due{border-left-color:var(--neg)} .cn.cn-cb{border-left-color:var(--amber)} :is(.cn.cn-ann,.cn.cn-anu){border-left-color:var(--primary)}
 .cn summary{display:flex;align-items:center;gap:12px;min-height:60px;box-sizing:border-box;padding:8px 12px;cursor:pointer;list-style:none;border-radius:10px}
 .cn summary::-webkit-details-marker{display:none}
 .cn summary::after{content:'';flex:0 0 auto;width:7px;height:7px;margin:-4px 2px 0 0;border:solid var(--on-surface-var);border-width:0 2px 2px 0;transform:rotate(45deg)} .cn[open] summary::after{margin-top:4px;transform:rotate(225deg)}
@@ -4754,11 +4767,13 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
             <button data-m="advances">New business</button>
           </div>
         </div>
+        <div class="kpis" id="cumKpis"></div>
         <div class="card chart-card">
           <h3>Running total through the year</h3>
           <p class="hint">Each line is one year, laid over the others, so you can see which was ahead on any date. The upright lines mark the quarters.</p>
           <div class="chart-wrap"><canvas id="cumChart"></canvas></div>
         </div>
+        <div class="card chart-card tablecard"><h3>The same day, every year</h3><table id="cumYears"></table></div>
       </section>
 
       <!-- CARRIERS -->
@@ -5107,6 +5122,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         </div>
         <div class="card chart-card" id="kpCard" hidden></div>
         <div class="card chart-card" id="prCard" hidden></div>
+        <div class="card chart-card" id="anuCard" hidden></div>
         <div class="card chart-card" id="annCard">
           <div class="ann-head">
             <h3>&#8635; Coming up: policy anniversaries</h3>
@@ -5285,7 +5301,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <div class="kpis" id="projKpis"></div>
         <div class="card" style="margin-bottom:24px">
           <div class="controls" style="margin-bottom:10px">
-            <h3 style="margin:0;flex:1;font-size:15px;font-weight:500">Assumptions</h3>
+            <h3 style="margin:0;flex:1">Assumptions</h3>
             <button class="btn tonal" id="projHistBtn" onclick="baseOnHistory()"><span>&#8635;</span> Base on my actual history</button>
           </div>
           <p class="hint" id="projObserved" style="margin:-2px 0 16px"></p>
@@ -5567,6 +5583,11 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <h3>The next 12 months</h3>
           <p class="hint">What your book pays without a new sale, with some clients leaving as they usually do. "Bank for taxes" is a steady monthly set-aside, a twelfth of the year's tax as Taxes figures it; the reserve builds up and draws down as payments come due. Payments past your statements are a quarter of that year's tax.</p>
           <div id="cfTable2"></div>
+        </div>
+        <div class="card" id="psCard">
+          <h3>A steady paycheck</h3>
+          <p class="hint">Commission comes in waves. Pay yourself the same every month and let the good months carry the lean ones.</p>
+          <div id="psBody"></div>
         </div>
       </section>
 
@@ -6641,10 +6662,26 @@ function prodWords(s,carrier){ let t=String(s||'').trim(); const c=String(carrie
   const w=[c,c.split(' ')[0]].find(w=>w.length>3&&t.toUpperCase().startsWith(w.toUpperCase()+' ')&&!/^ of /i.test(t.slice(w.length))&&t.length-w.length>4); if(w) t=t.slice(w.length+1).trim(); return /[a-z]{2}/.test(t)?t.replace(/\s+/g,' '):titleWords(t); }
 // The charts' colors were picked for a white card; on the dark one half of them were too dim to see. chartTone gives the
 // same color, lighter, while the page is dark. themeColors() fills COLORS, PALETTE and METRICS with it before a redraw.
-const DARK_TONES={'#00696e':'#1f9ea6','#c0872f':'#d39a3c','#4b607c':'#7e99c0','#7a5195':'#a97cc8','#2f6b46':'#57a879','#b3261e':'#e2675c','#bc5090':'#d673ad','#00838f':'#3bb6d6','#a1887f':'#b39b91','#546e7a':'#839eac','#8a5a00':'#a67c2c','#5c6bc0':'#8593e8','#2e7d5b':'#4fa983','#5fb8ae':'#a9e4da','#4a6364':'#829c9d','#d64545':'#f08078'};
+const DARK_TONES={'#00696e':'#1f9ea6','#c0872f':'#d39a3c','#4b607c':'#7e99c0','#7a5195':'#a97cc8','#2f6b46':'#57a879','#b3261e':'#e2675c','#bc5090':'#d673ad','#00838f':'#3bb6d6','#a1887f':'#b39b91','#546e7a':'#839eac','#8a5a00':'#a67c2c','#5c6bc0':'#8593e8','#007a6c':'#0f968a','#c28421':'#cc9130','#5b3ca5':'#8066c8','#0b98dc':'#2eadef','#d9661f':'#b5633f','#1f5cb1':'#4f86da','#c96a95':'#c9588f','#267235':'#63ad5b','#2e7d5b':'#4fa983','#5fb8ae':'#a9e4da','#4a6364':'#829c9d','#d64545':'#f08078'};
 const chartTone=c=>document.body.classList.contains('dark')&&DARK_TONES[c]||c;
 const COLORS={nb:'#00696e',resid:'#c0872f',cbk:'#b3261e',net:'#2f6b46'};
-const PALETTE=['#00696e','#c0872f','#4b607c','#7a5195','#2f6b46','#b3261e','#bc5090','#00838f','#a1887f','#546e7a','#8a5a00','#5c6bc0'];
+// ================= ONE COLOR EACH =================
+// Eight colors, measured to stay apart for a colorblind reader too, on the white card and the dark one (test/huenames.test.js). No red: that means money taken back.
+const PALETTE=['#007a6c','#c28421','#5b3ca5','#0b98dc','#d9661f','#1f5cb1','#c96a95','#267235'];
+const HUE_REST='#87918f';
+// A carrier or a line of business has one color on every chart of its page: by its place in the whole list, not by its place in
+// this chart. What is picked keeps it; a ninth name takes one that is free, and past eight they share one gray.
+function hues(all,picked){
+  const shown=picked&&picked.size?all.filter(c=>picked.has(c)):all, top=all.slice(0,PALETTE.length), free=PALETTE.filter((_,i)=>!shown.includes(top[i])), m=new Map();
+  for(const c of shown){ const i=top.indexOf(c); m.set(c,i>=0?PALETTE[i]:free.length?free.shift():chartTone(HUE_REST)); }
+  return {of:c=>m.get(c)||chartTone(HUE_REST),named:c=>m.has(c)&&m.get(c)!==chartTone(HUE_REST),order:[...m.keys()]};
+}
+// The pieces of a stacked bar: every name with a color of its own, and the rest together in one gray piece, so a bar is never short.
+function hueStack(H,names,at,rest){
+  const own=H.order.filter(c=>names.includes(c)&&H.named(c)), more=names.filter(c=>!own.includes(c));
+  return [...own.map(c=>({label:c,data:at(c),backgroundColor:H.of(c)})),...(more.length?[{label:more.length===1?more[0]:`${more.length} ${rest}`,data:more.map(at).reduce((a,b)=>a.map((v,i)=>v+b[i])),backgroundColor:chartTone(HUE_REST)}]:[])];
+}
+// ================= ONE COLOR EACH end =================
 const METRICS={
   net:{label:'Net paid',color:'#2f6b46',money:true},
   advances:{label:'New business',color:'#00696e',money:true},
@@ -8149,6 +8186,62 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{ if(e.target.id==='duoFind'&&DUO){ DUO.q=e.target.value; duoRows(); } });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&DUO){ e.stopPropagation(); duoClose(); } },true);
 // ================= ONE PERSON end =================
+// ================= ANNUITIES =================
+// When the withdrawal charges of each annuity end (annuity.js): the day to sit down with the client. The years come from the
+// product's name or from the agent, the start from the first commission or the contract's own date. On Retention, with a line on
+// the client's page. The same block in Roost and HiStak (test/annuity.test.js).
+const ANU_MAX=6; let _anuAll=false,_anuOpen=null;
+function anuData(){ return (DATA&&DATA.annuities)||{items:[],gone:[],years:[],totals:{n:0}}; }
+function anuSpan(d){ d=Math.abs(d); return d<60?`${d} ${d===1?'day':'days'}`:d<731?`${Math.round(d/30.44)} months`:`${Math.floor(d/365.25*2)/2} years`.replace('.5','½'); }
+function anuWhen(x){ return x.stage==='ask'?['How many years?','not known yet']:x.years===0?['No charges','from the start']:x.left<0?['Free to move',`since ${fmtDate(x.ends)}`]:[fmtDate(x.ends),x.left===0?'today':`in ${anuSpan(x.left)}`]; }
+// What to know about one, as plain lines: where it stands, what was paid in, the next anniversary, and what to do about it.
+function anuLines(x){
+  const out=[], yr=x.start?Math.max(1,Math.floor((Date.parse(anuData().today+'T00:00:00Z')-Date.parse(x.start+'T00:00:00Z'))/864e5/365.25)+1):0;
+  if(x.stage==='ask') out.push(x.start?'The name of this one doesn’t say how many years it has charges. Look at the contract once and put it in.':'Your statements don’t show when this one began. Put in the contract’s date.');
+  else if(x.years===0) out.push('No withdrawal charges: the client can move the money any day.');
+  else if(x.stage==='over') out.push('The charges are over, so the money can move at no cost. Is it still doing what they want? A fixed-rate one may have renewed into new charges: check the contract first.');
+  else out.push(`Year ${yr} of ${x.years}${x.by==='name'?', going by its name':''}. The charges end ${fmtDate(x.ends)}${x.typed?'':', counted from your first commission'}.`);
+  if(x.stage==='soon'&&x.years) out.push('Call about two months before. Transfer forms take weeks, and a fixed-rate one often renews into new charges about a month after this day.');
+  if(x.paid) out.push(`Paid in: ${fmt(x.paid)}.`);
+  if(x.stage==='in') out.push(`Next anniversary: ${fmtDate(x.next)}. Most contracts let the client take a part out free each year, often 5% to 10%.`);
+  return out;
+}
+function anuRow(x,i){ const [a,s]=anuWhen(x), yrs=x.stage==='in'||x.stage==='soon';
+  return `<details class="cn cn-${x.stage==='in'?'ann':'cb'} anu-i"${_anuOpen===x.policy?' open':''} data-anu-i="${i}"><summary><span class="cn-w"><b>${titleize(x.client)}</b><small>${esc(prodWords(x.product,x.carrier))}</small></span><span class="cn-a"><b>${esc(a)}</b><small>${esc(s)}</small></span></summary>`
+    +`<div class="cn-d">${yrs&&x.years?`<progress class="anu-p" max="${x.years*365}" value="${Math.max(0,Math.min(x.years*365,Math.round(x.years*365.25-x.left)))}" aria-label="How much of the charge years has gone by"></progress>`:''}${anuLines(x).map(l=>`<p>${esc(l)}</p>`).join('')}`
+    +`<form class="anu-form" novalidate><label class="dp-field"><span>Years of charges</span><input class="numbox" type="number" inputmode="numeric" min="0" max="20" step="1" name="y" value="${x.years==null?'':x.years}" placeholder="e.g. 7"></label><label class="dp-field"><span>Contract date</span><input class="numbox" type="date" name="d" value="${x.start||''}"></label><div class="anu-acts"><button class="btn" type="submit">Save</button><button class="btn ghost" type="button" data-anu="client">Open client</button><button class="btn ghost" type="button" data-anu="gone">They left it</button></div></form></div></details>`; }
+// Most useful first: the ones that are or soon will be free, then the ones to fill in, then by the day they end.
+function anuOrder(l){ const r={over:0,soon:1,ask:2,in:3}; return l.map((x,i)=>[x,i]).sort((a,b)=>r[a[0].stage]-r[b[0].stage]||a[1]-b[1]).map(z=>z[0]); }
+function anuDraw(){
+  const el=document.getElementById('anuCard'); if(!el) return; const A=anuData(), T=A.totals; el.hidden=!T.n&&!A.gone.length; if(el.hidden){ el.innerHTML=''; return; }
+  const l=anuOrder(A.items), show=_anuAll?l:l.slice(0,ANU_MAX), top=Math.max(1,...A.years.map(y=>y.n)), calls=lsData().people.filter(p=>Lists.fits(p,{an:'year'},lsData().today)).length;
+  const big=[T.paid?[fmt0(T.paid),`paid into ${T.n-T.unpriced===1?'one annuity':`${T.n-T.unpriced} annuities`}`]:[String(T.n),T.n===1?'annuity':'annuities'],[String(T.over),'free to move now'],[String(T.soon),'end within a year']];
+  el.innerHTML=`<h3>Annuities: when the charges end</h3><p class="hint">The day an annuity’s withdrawal charges end is the day to sit down with the client: the money can move at no cost. The years come from the product’s name, or from you.</p>`
+    +`<ul class="anu-top">${big.map(([v,s])=>`<li><b>${esc(v)}</b><small>${esc(s)}</small></li>`).join('')}</ul>`
+    +(A.years.length>1?`<ol class="anu-years" aria-label="How many end each year">${A.years.slice(0,10).map(y=>`<li><b>${y.n}</b><svg viewBox="0 0 10 40" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="10" y="${40-Math.max(3,Math.round(y.n/top*40))}" height="${Math.max(3,Math.round(y.n/top*40))}"></rect></svg><small>${y.y}</small></li>`).join('')}</ol>`:'')
+    +`<div class="cn-list anu-list">${show.map(x=>anuRow(x,A.items.indexOf(x))).join('')}</div>`
+    +(l.length>ANU_MAX||calls||A.gone.length?`<div class="duo-foot">${l.length>ANU_MAX?`<button type="button" class="btn ghost" data-anu="all">${_anuAll?'Show fewer':`Show all ${l.length}`}</button>`:''}${calls?`<button type="button" class="btn tonal" data-anu="list">Make a call list</button>`:''}${A.gone.length?`<button type="button" class="btn ghost" data-anu="back">Bring back ${esc(histPolLabel(A.gone[0]))}</button>`:''}</div>`:'');
+}
+async function anuSend(o,say,undo){
+  if(!await myTurn('annuities',o)) return false;
+  try{ const r=await fetch('/api/annuities',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
+    if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return false; }
+    await loadData(true); fuToast(say,undo||null); return true;
+  }catch(e){ fuToast('Couldn’t save that. Try again.',null); return false; }
+  finally{ turnOver('annuities'); } }
+// From the client's page, a list or an answer: Retention, at that annuity.
+function anuShow(policy){ _anuOpen=policy||null; const l=anuOrder(anuData().items); if(policy&&l.findIndex(x=>x.policy===policy)>=ANU_MAX) _anuAll=true; gotoView('retention'); anuDraw(); const c=document.querySelector('#anuCard details[open]')||document.getElementById('anuCard'); if(c&&c.scrollIntoView) c.scrollIntoView({block:'center'}); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-anu]'); if(!b) return; const a=b.dataset.anu, A=anuData(), row=b.closest('[data-anu-i]'), x=row&&A.items[+row.dataset.anuI];
+  if(a==='all'){ _anuAll=!_anuAll; anuDraw(); const n=document.querySelector('#anuCard [data-anu="all"]'); if(n) n.focus({preventScroll:!_anuAll}); }
+  else if(a==='list'){ const s=(lsData().starters||[]).find(z=>z.r&&z.r.an); lsNew(s?{n:s.n,r:s.r,m:s.m}:{n:'Annuity charges ending',r:{an:'year'}}); }
+  else if(a==='back'&&A.gone[0]) anuSend({policy:A.gone[0].policy,gone:false},'Back on the list.');
+  else if(a==='client'&&x) openClient(x.client,null,'retention');
+  else if(a==='gone'&&x){ _anuOpen=null; anuSend({policy:x.policy,gone:true,on:isoToday()},`${histPolLabel(x)}: off the list.`,()=>anuSend({policy:x.policy,gone:false},'Back on the list.')); }
+});
+document.addEventListener('submit',e=>{ const f=e.target.closest&&e.target.closest('[data-anu-i] .anu-form'); if(!f) return; e.preventDefault(); const x=anuData().items[+f.closest('[data-anu-i]').dataset.anuI]; if(!x) return;
+  const y=f.elements.y.value.trim(), d=f.elements.d.value, o={policy:x.policy}; if(y!==(x.years==null?'':String(x.years))) o.years=y; if(d!==(x.start||'')) o.start=d;
+  if(Object.keys(o).length===1){ fuToast('Nothing changed.',null); return; } _anuOpen=x.policy; anuSend(o,'Saved.'); });
+// ================= ANNUITIES end =================
 // ================= PAYS NOTHING =================
 // A line a carrier stopped paying on (nopay.js): Carrier check asks when every policy of it stopped at one time, and keeps what
 // was said. Its clients stay in the book, marked as paying nothing. The same block in Roost and HiStak (test/nopay.test.js).
@@ -8484,7 +8577,32 @@ function renderResidual(){
   ]},options:baropts(true)});
 }
 
+// ================= RUNNING TOTALS =================
+// Cumulative, in words: what the newest year has paid by its last statement, against the year before on the same day, and since
+// when it has been ahead or behind. The same block in Roost and HiStak (test/runningtotals.test.js).
+const cumAt=(l,doy)=>{ let v=null; for(const p of l||[]){ if(p.doy>doy) break; v=p; } return v; };
+const cumDay=(y,doy)=>fmtDate(new Date(Date.UTC(+y,0,doy)).toISOString().slice(0,10)).replace(/, \d{4}$/,'');
+// by: {year: [{doy, net, …}]} in the order of their days. null: nothing paid yet.
+function cumFacts(by,metric){
+  const ys=Object.keys(by||{}).filter(y=>by[y].length).sort(), y=ys[ys.length-1]; if(!y) return null;
+  const l=by[y], end=l[l.length-1], doy=end.doy, val=(k,d)=>{ const p=cumAt(by[k],d); return p?p[metric]:0; }, part=k=>k===ys[0]&&by[k][0].doy>45;   // a first year that began late says nothing of the others
+  const prev=ys.length>1&&+ys[ys.length-2]===+y-1&&!part(ys[ys.length-2])?ys[ys.length-2]:null, out={y:+y,doy,v:end[metric],rows:ys.slice().reverse().map(k=>({y:+k,at:val(k,doy),full:k===y&&doy<359?null:by[k][by[k].length-1][metric],from:part(k)?by[k][0].doy:0}))};
+  if(!prev) return out; const was=val(prev,doy), full=by[prev][by[prev].length-1][metric], sign=d=>Math.sign(Math.round((val(y,d)-val(prev,d))*100));
+  let since=null, now=sign(doy); if(now) for(let i=l.length-1;i>=0;i--){ if(sign(l[i].doy)!==now) break; since=l[i].doy; }
+  return {...out,prev:+prev,was,full,diff:out.v-was,pct:was>0?(out.v-was)/was:null,since,all:since===l[0].doy,rest:doy<359?out.v+full-was:null};
+}
+function cumWords(F){
+  const box=$('#cumKpis'), tb=$('#cumYears'); if(!box||!tb) return; const what={net:'net paid',residual:'residual',advances:'new business'}[cumMetric], on=F&&cumDay(F.y,F.doy);
+  box.hidden=tb.parentNode.hidden=!F; if(!F) return; const k=[{l:`${F.y} by ${on}`,v:fmt0(F.v),s:what,gold:true}];
+  if(F.prev){ const up=F.diff>=0; k.push({l:`Against ${F.prev}`,v:(up?'+':'-')+fmt0(Math.abs(F.diff)),s:F.pct==null?`${F.prev} had none by then`:`${Math.abs(Math.round(F.pct*100))}% ${up?'more':'less'} than by the same day`});
+    k.push({l:Math.round(F.diff*100)===0?'Level with it':up?'Ahead since':'Behind since',v:F.since?cumDay(F.y,F.since):on,s:F.all?`from the first statement of ${F.y} on`:'on every statement after that'});
+    k.push(F.rest!=null?{l:`At ${F.prev}’s pace`,v:fmt0(F.rest),s:`${F.prev} ended at ${fmt0(F.full)}`}:{l:`All of ${F.prev}`,v:fmt0(F.full),s:what}); }
+  box.innerHTML=k.map(c=>`<div class="card kpi${c.gold?' gold':''}"><div class="label">${esc(c.l)}</div><div class="val">${esc(c.v)}</div><div class="sub">${esc(c.s)}</div></div>`).join('');
+  tb.innerHTML=`<thead><tr><th>Year</th><th class="num">By ${esc(on)}</th><th class="num">Whole year</th></tr></thead><tbody>${F.rows.map(r=>`<tr><td>${r.from?esc(cumDay(r.y,r.from).split(/\s/)[0])+' '+r.y+' on':r.y}</td><td class="num">${fmt(r.at)}</td><td class="num">${r.full==null?(r.y<+isoToday().slice(0,4)?'&mdash;':'not over yet'):fmt(r.full)}</td></tr>`).join('')}</tbody>`;
+}
+// ================= RUNNING TOTALS end =================
 function renderCumulative(){
+  cumWords(cumFacts(DATA.cumulative_by_year,cumMetric));
   if(charts.cum)charts.cum.destroy();
   const d=DATA, yl=d.all_years, metric=cumMetric, qDays=[0,91,182,273,365];
   const datasets=yl.map((y,i)=>({label:String(y),
@@ -8497,7 +8615,7 @@ function renderCumulative(){
         ticks:{stepSize:30.4,callback:v=>v>350?'':MONTHS[Math.floor(v/30.4+.01)]}},
         y:{ticks:{callback:v=>axMoney(v)},grid:{color:GRID}}},
       plugins:{legend:{position:'bottom'},
-        tooltip:{callbacks:{title:items=>'Day '+items[0].parsed.x,label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
+        tooltip:{callbacks:{title:items=>items.length?cumDay(items[0].dataset.label,items[0].parsed.x):'',label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
 }
 
 function renderCarriers(){
@@ -8511,7 +8629,7 @@ function renderCarriers(){
   const pick=$('#carrierPick');
   if(pick)pick.innerHTML=allCarriers.map(c=>`<button class="${carrierFilter.has(c)?'on':''}" aria-pressed="${carrierFilter.has(c)}" data-carrier="${encodeURIComponent(c)}">${c}</button>`).join('');
   const every=$('#carrierAll'); if(every){ every.setAttribute('aria-pressed',String(!carrierFilter.size)); every.classList.toggle('ghost',!!carrierFilter.size); every.classList.toggle('tonal',!carrierFilter.size); }   // nothing picked is "All", and it looks it
-  const active=carrierFilter.size>0;
+  const active=carrierFilter.size>0, hue=hues(allCarriers,carrierFilter);
   const keep=c=>!active||carrierFilter.has(c);
   const cs=(d.carrier_series||[]).filter(r=>keep(r.carrier)&&inRange(r.date));
   const detailTable=(el,data)=>{ $(el).innerHTML=thead(['Carrier',...yl.map(String),'Total'])
@@ -8553,7 +8671,7 @@ function renderCarriers(){
         rows=Object.entries(inc).map(([carrier,o])=>({carrier,val:o.v})).sort((a,b)=>b.val-a.val).slice(0,CAP||12); }
       return new Chart($(id),{type:'bar',data:{labels:rows.map(r=>r.carrier),
         datasets:[{label:lbl,data:rows.map(r=>r.val),
-          backgroundColor:rows.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
+          backgroundColor:rows.map(r=>hue.of(r.carrier))}]},options:baropts(false,true)});
     }
     const g=build(field);
     if(GRAIN==='year'){
@@ -8561,13 +8679,11 @@ function renderCarriers(){
       const carriers=g.carriers.slice(0,CAP||14);
       return new Chart($(id),{type:'bar',data:{labels:carriers,
         datasets:[{label:lbl,data:carriers.map(c=>g.ctot[c]),
-          backgroundColor:carriers.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
+          backgroundColor:carriers.map(hue.of)}]},options:baropts(false,true)});
     }
     // sub-year: timeframes on the x-axis (like the overview graphs), stacked by carrier
-    const carriers=g.carriers.slice(0,CAP||8);
     return new Chart($(id),{type:'bar',data:{labels:g.buckets.map(b=>b.label),
-      datasets:carriers.map((c,i)=>({label:c,data:g.buckets.map(b=>(g.map[c]||{})[b.key]||0),
-        backgroundColor:PALETTE[i%PALETTE.length]}))},
+      datasets:hueStack(hue,g.carriers,c=>g.buckets.map(b=>(g.map[c]||{})[b.key]||0),'more carriers')},
       options:timeAxis(g.buckets,{money:true,stacked:true})});
   }
   charts.incomeCarrier=draw('#incomeCarrierChart','total');
@@ -10426,7 +10542,7 @@ function histText(e,c){
       const tags=[];
       if(e.w!=null) tags.push(e.u>e.w?{c:'new',t:`up from ${fmt(e.w)}`}:{c:'warn',t:`down from ${fmt(e.w)}`});
       if(e.resumed) tags.push({c:'',t:'resumed'});
-      if(d.status==='Yes'&&d.last_residual&&e.e===d.last_residual&&!histFlagged(c,e.p)) tags.push({c:'new',t:d.every?`pays ${d.every<=120?'every three months':d.every<=240?'twice a year':'once a year'}`:'still paying'});
+      if(d.status==='Yes'&&d.last_residual&&e.e===d.last_residual&&!histFlagged(c,e.p)) tags.push({c:'new',t:d.every?`pays ${histEvery(d)}`:'still paying'});
       return {t,tags};
     }
     case 'gap': return {t:`No residual for ${e.days} days`,s:`about ${plural(e.missed,'payment')} didn't come in`,tags:[{c:'warn',t:'gap'}]};
@@ -10443,6 +10559,10 @@ function histText(e,c){
 function histChecks(c){ const out=[]; for(const k of ((DATA.carrier_check&&DATA.carrier_check.carriers)||[])) for(const i of (k.items||[])) if(i.client===c.client) out.push(i); return out; }
 function histFlagged(c,pol){ return histChecks(c).some(i=>i.policy===pol&&(i.kind==='missed'||i.kind==='not_started')); }
 function histEvents(c,pol){ return (c.history||[]).filter(e=>!pol||e.p===pol); }
+// How often a policy pays when it isn't every month, and the sentence for the top of the history: it holds for the whole list, so it stands where it's always seen.
+function histEvery(d){ return d.every<=120?'every three months':d.every<=240?'twice a year':'once a year'; }
+function histSlow(c){ const on=(c.detail||[]).filter(d=>d.status==='Yes'), slow=on.filter(d=>d.every&&d.last_residual), w=[...new Set(slow.map(histEvery))];
+  return !slow.length?'':on.length===1?` It pays ${w[0]}.`:slow.length===1?` One of them pays ${w[0]}.`:` ${slow.length===on.length?'They pay':slow.length+' of them pay'} ${w.join(' or ')}.`; }
 function renderClientHistory(c,pol){
   if(c) _hist={c,pol:pol||null}; c=_hist.c; pol=_hist.pol; if(!c) return;
   const all=c.history||[], ev=histEvents(c,pol).slice().reverse();   // newest first
@@ -10454,7 +10574,7 @@ function renderClientHistory(c,pol){
     ? `Every payment and change on your statements, newest first. `
       +(since?`Client since <b>${fmtDate(since)}</b>`:old?'With you from before your statements':'')
       +(c.last_paid?`${since||old?'; ':''}last paid <b>${fmtDate(c.last_paid.date)}</b> (${fmt(c.last_paid.amount)})`:'')
-      +(since||old||c.last_paid?'. ':'')+`${paying} of ${c.policies} ${c.policies===1?'policy':'policies'} paying.`
+      +(since||old||c.last_paid?'. ':'')+`${paying} of ${c.policies} ${c.policies===1?'policy':'policies'} paying.${histSlow(c)}`
     : 'No payments on your statements for this client yet.';
   // A few policies: one chip each. Many (a big household account): a picker, so a phone never scrolls sideways.
   $('#cliHistPols').innerHTML=pols.length>6
@@ -10478,7 +10598,7 @@ function renderClientHistory(c,pol){
       ? esc(T.t).replace(esc(histPolLabel(histPolicy(c,T.to))),`<a class="hist-to" data-pol="${esc(encodeURIComponent(T.to))}">${esc(histPolLabel(histPolicy(c,T.to)))}</a>`)
       : esc(T.t).replace(/^Residual: (?=\d)/,'<span class="hist-x">$&</span>');
     html+=`<div class="hist-row k-${e.k}${first?' yr':''}${i===shown.length-1?' last':''}" data-pol="${esc(encodeURIComponent(e.p))}"><div class="hist-when">${first?`<b>${y}</b>`:''}${when}</div><div class="hist-dot"></div>`
-      +`<div class="hist-what"><b>${title}</b>${tags?`<span class="hist-tags">${tags}</span>`:''}<small><span class="hist-d">${first?`<b>${y}</b> `:''}${when}${d.policy?` &middot; ${esc(d.policy)}`:''} &middot; </span>${T.s?esc(T.s)+' &middot; ':''}${esc(histPolLabel({...d,policy:''}))}${d.policy?`<span class="hist-n"> &middot; ${esc(d.policy)}</span>`:''}</small></div>`
+      +`<div class="hist-what"><b>${title}</b>${tags?`<span class="hist-tags">${tags}</span>`:''}<small><span class="hist-d">${first?(e.e&&e.e!==e.d?`${histDay(e.d,y)} &ndash; `:'')+histDay(end,-1):when}${d.policy?` &middot; ${esc(d.policy)}`:''} &middot; </span>${T.s?esc(T.s)+' &middot; ':''}${esc(histPolLabel({...d,policy:''}))}${d.policy?`<span class="hist-n"> &middot; ${esc(d.policy)}</span>`:''}</small></div>`
       +`<div class="hist-amt ${e.a!=null?cls(e.a):''}">${e.a!=null?(e.a>0?'+':'')+fmt(e.a):''}</div></div>`;
   });
   $('#cliHist').innerHTML=html||'<div class="hist-empty">Nothing on your statements yet.</div>';
@@ -10664,7 +10784,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#cliWhen')) return;
 // dispute, a policy about to be charged back, a residual that didn't come in), then the chargeback windows still open,
 // added up on one line, then the policy anniversaries in the order they come.
 const CN_KIND={missed:'Residual didn’t come in',short:'Paid short',rate:'Commission rate cut',not_started:'Residual hasn’t started'};
-const CN_GO={disputes:'Disputes',watch:'Chargeback watch',check:'Carrier check'};
+const CN_GO={disputes:'Disputes',watch:'Chargeback watch',check:'Carrier check',retention:'Annuities'};
 // [{k: kind, t: title, w: which policy, a: figure, s: what the figure is, neg, d: [lines of detail], go, carrier}]
 function cnRows(name){
   const mine=x=>x.client===name, money=n=>fmt(n), out=[];
@@ -10679,7 +10799,8 @@ function cnRows(name){
   if(open.length) out.push({k:'cb',t:'Chargeback window',go:'watch',a:money(open.reduce((s,i)=>s+Math.round(i.at_risk*100),0)/100),s:open.length===1?`until ${fmtDate(last.safe_on)}`:'could come back',
     w:open.length===1?histPolLabel(last):`${open.length} policies, to ${fmtDate(last.safe_on)}`,
     d:open.length===1?[`${money(last.at_risk)} could come back until ${fmtDate(last.safe_on)}. ${last.why}`]:open.map(i=>`${histPolLabel(i)}: ${money(i.at_risk)} until ${fmtDate(i.safe_on)}. ${i.why}`)});
-  for(const a of annRows(DATA.retention&&DATA.retention.anniversaries,400,isoToday()).filter(mine))
+  for(const a of anuData().items.filter(mine)){ const [v,s]=anuWhen(a); out.push({k:'anu',t:'Annuity charges',w:histPolLabel(a),a:v,s,go:'retention',anu:a.policy,d:anuLines(a)}); }
+  for(const a of annRows(DATA.retention&&DATA.retention.anniversaries,400,isoToday()).filter(a=>mine(a)&&!anuData().items.some(x=>x.policy===a.policy&&x.ends===a.date)))
     out.push({k:'ann',t:`${ordinal(a.year)} anniversary`,w:histPolLabel(a),a:fmtDate(a.date),s:annWhen(a.days_away),d:[`${a.topic}: ${a.why}`]});
   return out;
 }
@@ -10687,7 +10808,7 @@ function cnHtml(r){
   return `<details class="cn cn-${r.k}"><summary><span class="cn-w"><b>${esc(r.t)}</b><small>${esc(r.w)}</small></span>`
     +`<span class="cn-a${r.neg?' neg':''}"><b>${esc(r.a)}</b><small>${esc(r.s)}</small></span></summary>`
     +`<div class="cn-d">${r.d.filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('')}`
-    +`${r.go?`<button type="button" class="btn ghost" data-cn="${r.go}"${r.carrier?` data-carrier="${esc(r.carrier)}"`:''}>${CN_GO[r.go]} <span aria-hidden="true">&rarr;</span></button>`:''}</div></details>`;
+    +`${r.go?`<button type="button" class="btn ghost" data-cn="${r.go}"${r.carrier?` data-carrier="${esc(r.carrier)}"`:''}${r.anu?` data-policy="${esc(r.anu)}"`:''}>${CN_GO[r.go]} <span aria-hidden="true">&rarr;</span></button>`:''}</div></details>`;
 }
 function cnDraw(name){
   const box=$('#cliHistNext'), card=$('#cliNextCard'); if(!box||!card) return; const rows=cnRows(name);
@@ -10700,13 +10821,13 @@ function cnDraw(name){
 // The buttons of the page: on a phone the ones used now and then wait behind "⋯".
 function cliBarOpen(bar,open){ bar.classList.toggle('open',open); const b=$('#cliMore'); if(b){ b.setAttribute('aria-expanded',String(open)); b.setAttribute('aria-label',open?'Fewer actions':'More actions'); } }
 // The history starts with the newest ten on a phone, twenty on a computer.
-const HX_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;
+const HX_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?6:20;   // on a phone six: the page is long enough
 let _hxAll=false;
 document.addEventListener('click',e=>{
   const t=e.target.closest&&e.target.closest('#cliMore,#cliHistAll,[data-cn]'); if(!t) return;
   if(t.id==='cliMore') return cliBarOpen(t.closest('.cli-bar'),!t.closest('.cli-bar').classList.contains('open'));
   if(t.id==='cliHistAll'){ _hxAll=true; renderClientHistory(); const next=document.querySelectorAll('#cliHist .hist-row')[HX_MAX]; if(next){ next.tabIndex=-1; next.focus({preventScroll:true}); } return; }
-  if(t.dataset.cn==='check') openCheck(t.dataset.carrier); else gotoView(t.dataset.cn);
+  if(t.dataset.cn==='check') openCheck(t.dataset.carrier); else if(t.dataset.policy) anuShow(t.dataset.policy); else gotoView(t.dataset.cn);
 });
 // ================= CLIENT PAGE end =================
 
@@ -11959,7 +12080,7 @@ function estMonthsBanked(month){
 const cfEarlyNote=(N,year,m)=>N.left>=1&&N.due.slice(0,7)<`${m.year}-${String(m.month).padStart(2,'0')}`?`<p class="hint cf-early"><b>${fmt0(N.left)}</b> for ${year}, due ${fmtDate(N.due)}, isn&rsquo;t marked paid. It comes before this table starts, so it isn&rsquo;t in the reserve below.</p>`:'';
 const cfLowNote=(low,when)=>low<-.5?`<p class="hint cf-low">Banking that much a month leaves you short by up to <b>${fmt0(-low)}</b> (${when}). With that much more set aside today, the reserve covers every payment.</p>`:'';
 function renderCashflow(){
-  const V=DATA.value; if(!V)return;
+  const V=DATA.value; if(!V)return; renderPaycheck();
   const cf=V.cashflow||[], today=isoToday(), YS=yeYears();
   const pace=YS.length?estPlanFor(YS[YS.length-1],today):null;
   const annualTax=estYearTax(pace), configured=annualTax>0, monthly=annualTax/12;
@@ -11987,7 +12108,7 @@ function renderCashflow(){
       const when=`Q${p.n}${p.n===4?' '+p.year:''}`;
       if(p.st==='paid') cell=`<b>${fmt0(p.paid)}</b> <span class="hint">&#10003; ${when} marked paid &middot; due ${short(p.due)}</span>`;
       else { reserve-=p.amount;
-        cell=`<b>${fmt0(p.amount)}</b> <span class="hint">${when} due ${short(p.due)}${p.st==='short'?` (${fmt0(p.paid)} paid)`:p.catchup>=1?` &middot; ${fmt0(p.catchup)} overdue`:p.plan?'':' &middot; at your pace'}</span>`; }
+        cell=`<b>${fmt0(p.amount)}</b> <span class="hint">Q${p.n} due ${short(p.due)}${p.st==='short'?` (${fmt0(p.paid)} paid)`:p.catchup>=1?` &middot; ${fmt0(p.catchup)} overdue`:p.plan?'':' &middot; at your pace'}</span>`; }
     }
     if(reserve<low-.5){ low=reserve; lowAt=m.label; }
     // data-label / mc-* lay each month out as a small card on phones ("Phone cards" CSS).
@@ -12030,6 +12151,54 @@ function estSchedule(from,to,today){
   return out;
 }
 // ================= CASH FLOW end =================
+// ================= A STEADY PAYCHECK =================
+// Cash Flow: commission comes in waves, so pay yourself the same each month. What that can be, what has to be in the account
+// before, and when it is at its lowest: worked out on the last 12 full months, which lie in the same order as the next 12. The
+// same block in Roost and HiStak (test/paycheck.test.js). Typed figures are kept with the tax settings (payme, cushion).
+// months: [{key:'2026-03', net}] of the statements; last: the newest statement's day. null: no full year yet.
+function psMonths(months,last){
+  const L=String(last||''), at={}; if(!/^\d{4}-\d\d-\d\d$/.test(L)||!(months||[]).length) return null; for(const m of months) at[m.key]=m.net;
+  const end=(+L.slice(0,4))*12+(+L.slice(5,7))-1-(+L.slice(8)>=25?0:1), key=i=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`, first=months.map(m=>m.key).sort()[0];
+  return first>=key(end-11)?null:Array.from({length:12},(_,i)=>{ const k=key(end-11+i); return {key:k,net:at[k]||0}; });
+}
+// months: 12 of them; aside: taxes and costs a month; pay, have: what was typed, or null
+function psFacts(months,aside,pay,have){
+  if(!months) return null; const c=v=>Math.round(v*100)/100, floor=(v,s)=>v>=s?Math.floor(c(v)/s)*s:Math.max(0,Math.floor(c(v)));
+  const after=months.map(m=>c(m.net-aside)), sum=c(after.reduce((s,v)=>s+v,0)), avg=c(sum/12), best=floor(avg,50), P=pay>0?pay:best, H=have==null?0:have;
+  if(!(avg>=1)) return {avg,best:0,pay:0,after,rows:[],need:0};
+  let run=0, need=0, low=0, safe=avg; const rows=months.map((m,i)=>{ run=c(run+after[i]); const d=c(P*(i+1)-run); if(d>need+.004){ need=d; low=i; } safe=Math.min(safe,(H+run)/(i+1)); return {key:m.key,net:m.net,after:after[i]}; });
+  const start=have==null?need:have; let left=start; for(const r of rows){ left=c(left+r.after-P); r.left=left; }
+  return {avg,best,pay:P,need,low:need>0?low:null,have,start,end:left,safe:floor(Math.max(0,safe),25),short:c(Math.max(0,need-H)),rows,after,best12:rows.reduce((a,r)=>r.after>a.after?r:a),worst:rows.reduce((a,r)=>r.after<a.after?r:a)};
+}
+const psMon=k=>new Date(Date.UTC(2026,+k.slice(5)-1,1)).toLocaleDateString('en-US',{month:'long',timeZone:'UTC'});
+function psSaved(){ const s=Object.assign({},(DATA&&DATA.tax&&DATA.tax.config)||{},kept('Tax')), n=(v,min)=>v!=null&&v!==''&&Number(v)>=min?Number(v):null; return {pay:n(s.payme,1),have:n(s.cushion,0)}; }
+// Taxes and costs a month, as Taxes figures the year
+function psAside(){ const YS=yeYears(), y=YS.length?YS[YS.length-1].year:0, P=y?estPlanFor(YS[YS.length-1],isoToday()):null; return {tax:estYearTax(P)/12,costs:y?(estExpenses(y,taxInputs())||0)/12:0}; }
+function psNow(){ if(!DATA||!DATA.statement_count) return null; const A=psAside(), s=psSaved(), F=psFacts(psMonths(DATA.monthly,(DATA.runrate||{}).last_date),A.tax+A.costs,s.pay,s.have); return F&&Object.assign(F,A); }
+function psWords(F){
+  if(F.have==null) return F.need>0?`Put <b>${fmt0(F.need)}</b> in the account first. It is at its lowest after ${psMon(F.rows[F.low].key)}${F.low<11?', and the months after that fill it up again':', a year from now'}.`:'No month in the year falls short, so you can start with an empty account.';
+  if(F.short>0) return `<b>${fmt0(F.have)}</b> is ${fmt0(F.short)} too little: it runs out by ${psMon(F.rows.find(r=>r.left<0).key)}. ${F.safe>0?`With what you have, <b>${fmt0(F.safe)}</b> a month lasts the whole year.`:'Wait for a good month before you start.'}`;
+  const l=F.rows.reduce((a,r)=>r.left<a.left?r:a); return `<b>${fmt0(F.have)}</b> is enough: the account never holds less than ${fmt0(l.left)}, after ${psMon(l.key)}.`;
+}
+function renderPaycheck(){
+  const box=$('#psBody'); if(!box) return; if(charts.ps){ charts.ps.destroy(); delete charts.ps; }
+  const F=psNow(), s=psSaved();
+  if(!F||!F.rows.length){ box.innerHTML=`<p class="hint">${F?'After taxes and costs, the last 12 months leave nothing to pay yourself from.':'This needs a full year of statements. It fills in by itself once they are here.'}</p>`; return; }
+  const over=F.pay>F.avg+.5;
+  box.innerHTML=`<ul class="anu-top ps-top"><li><b>${fmt0(F.pay)}</b><small>to yourself, every month</small></li><li><b>${fmt0(F.need)}</b><small>in the account to begin with</small></li><li><b>${fmt0(F.avg)}</b><small>an average month after taxes and costs</small></li></ul>`
+    +`<p class="ps-say">${psWords(F)}</p>${over?`<p class="hint ps-over">That is more than an average month leaves, so the account loses ${fmt0((F.pay-F.avg)*12)} a year.</p>`:''}`
+    +`<form class="anu-form ps-form" novalidate><label class="dp-field"><span>Pay yourself a month $</span><input class="numbox" id="psPay" type="number" inputmode="decimal" min="0" step="50" value="${s.pay==null?'':s.pay}" placeholder="e.g. ${F.best}"></label><label class="dp-field"><span>In the account today $</span><input class="numbox" id="psHave" type="number" inputmode="decimal" min="0" step="100" value="${s.have==null?'':s.have}" placeholder="e.g. ${Math.ceil(F.need/100)*100}"></label></form>`
+    +`<div class="chart-wrap ps-chart"><canvas id="psChart" role="img" aria-label="Each month after taxes and costs, next to the same pay every month"></canvas></div>`
+    +`<details class="ps-more"><summary>Month by month</summary><table class="mcards">${thead(['Month','Commission','After taxes and costs','Left in the account'])}<tbody>${F.rows.map(r=>`<tr><td class="mc-head">${psMon(r.key)}</td><td data-label="Commission">${fmt0(r.net)}</td><td class="mc-c" data-label="After tax, costs">${fmt0(r.after)}</td><td class="mc-r${r.left<-.5?' neg':''}" data-label="Left after pay">${fmt0(r.left)}</td></tr>`).join('')}</tbody></table></details>`
+    +`<p class="hint ps-from">From ${fmtDate(F.rows[0].key+'-01').replace(/ 1,/,'')} to ${fmtDate(F.rows[11].key+'-01').replace(/ 1,/,'')}, as if the next 12 months go the same. Each month sets aside ${fmt0(F.tax)} for taxes${F.costs>=1?` and ${fmt0(F.costs)} for costs`:''}, as on Taxes.</p>`;
+  charts.ps=new Chart($('#psChart'),{type:'bar',data:{labels:F.rows.map(r=>psMon(r.key).slice(0,3)),datasets:[{label:'After taxes and costs',data:F.after,backgroundColor:COLORS.net,borderRadius:4,order:2},{type:'line',label:'To yourself',data:F.rows.map(()=>F.pay),borderColor:COLORS.resid,backgroundColor:COLORS.resid,borderWidth:2,pointRadius:0,pointHitRadius:12,order:1}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>axMoney(v)},grid:{color:GRID}}},plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.parsed.y)}}}}});
+}
+// Typed: kept on the spot, sent with the tax settings, and the card follows when the box is left
+document.addEventListener('change',e=>{ const f={psPay:'payme',psHave:'cushion'}[e.target.id]; if(!f) return; const t=String(e.target.value).trim(), v=t===''?null:Math.max(0,Math.round(Number(t)*100)/100||0), o=kept('Tax');
+  o[f]=f==='payme'&&!v?null:v; keep('Tax',o); clearTimeout(_taxSaveT); _taxSaveT=setTimeout(taxSend,500); setTimeout(()=>{ const at=document.activeElement&&document.activeElement.id; renderPaycheck(); if(/^ps/.test(at||'')&&$('#'+at)) $('#'+at).focus(); },0); });
+document.addEventListener('submit',e=>{ if(!e.target.closest('.ps-form')) return; e.preventDefault(); if(document.activeElement) document.activeElement.blur(); });
+// ================= A STEADY PAYCHECK end =================
 function renderValue(){
   hdCard();
   if(charts.valCash){charts.valCash.destroy();delete charts.valCash;}
@@ -12166,9 +12335,9 @@ function renderProducts(){
   ];
   $('#prodKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val${k.v.length>10?' val-long':''}">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
-  const fams=byNet.map(f=>f.key);
+  const fams=byNet.map(f=>f.key), hue=hues([...Pall].sort((a,b)=>b.net-a.net).map(f=>f.key),productFilter);
   charts.prodNet=new Chart($('#prodNetChart'),{type:'bar',data:{labels:fams,
-    datasets:[{label:'Net',data:byNet.map(f=>f.net),backgroundColor:fams.map((_,i)=>PALETTE[i%PALETTE.length])}]},options:baropts(false,true)});
+    datasets:[{label:'Net',data:byNet.map(f=>f.net),backgroundColor:fams.map(hue.of)}]},options:baropts(false,true)});
   charts.prodMix=new Chart($('#prodMixChart'),{type:'bar',data:{labels:fams,datasets:[
     {label:'New business',data:byNet.map(f=>f.advances),backgroundColor:COLORS.nb},
     {label:'Residual',data:byNet.map(f=>f.residual),backgroundColor:COLORS.resid}]},options:baropts(false,true)});
@@ -12180,10 +12349,10 @@ function renderProducts(){
       ftot[row.family]=(ftot[row.family]||0)+val;
       bmap[info.key]=bmap[info.key]||{key:info.key,label:info.label,q:info.q,year:info.year,sort:info.sort};}
     for(const info of fullBucketRange(minD,maxD,GRAIN)) bmap[info.key]=bmap[info.key]||{key:info.key,label:info.label,q:info.q,year:info.year,sort:info.sort};
-    const families=Object.entries(ftot).sort((a,b)=>b[1]-a[1]).map(e=>e[0]).slice(0,active?productFilter.size:8);
+    const families=Object.entries(ftot).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
     const buckets=Object.values(bmap).sort((a,b)=>a.sort<b.sort?-1:1); markQuarterStarts(buckets);
     charts.prodTime=new Chart($('#prodTimeChart'),{type:'bar',data:{labels:buckets.map(b=>b.label),
-      datasets:families.map((f,i)=>({label:f,data:buckets.map(b=>(map[f]||{})[b.key]||0),backgroundColor:PALETTE[i%PALETTE.length]}))},
+      datasets:hueStack(hue,families,f=>buckets.map(b=>(map[f]||{})[b.key]||0),'more lines')},
       options:timeAxis(buckets,{money:true,stacked:true})});
   }
   const pctP=v=>v==null?'—':Math.round(v*100)+'%';
@@ -15760,11 +15929,13 @@ function renderSeason(key){
   // by line / by carrier, with the same season a year earlier
   const grp=(rows,key,prevRows,head)=>{
     const pm={}; (prevRows||[]).forEach(r=>pm[r[key]]=r.apps);
+    // what was written a year earlier and not yet this time belongs here too: its column adds up, and a season without sales shows where they came from
+    if(prev&&prev.apps) rows=rows.concat((prevRows||[]).filter(r=>r.apps&&!rows.some(x=>x[key]===r[key])).map(r=>({[key]:r[key],apps:0,commission:0})));
     if(!rows.length) return `<tbody><tr class="emptyrow"><td>${st==='upcoming'?'Not started yet.':'No applications on your statements in this season.'}</td></tr></tbody>`;
     return `<thead><tr><th>${head}</th><th class="num">Apps</th>${prev?`<th class="num">${esc(prev.label)}</th>`:''}<th class="num">Initial commission</th></tr></thead><tbody>`
       +rows.map(r=>`<tr><td class="mc-title mc-1" title="${esc(r[key])}">${esc(r[key])}</td><td class="num mc-r mc-2" data-label="Apps">${r.apps}</td>`
-        +(prev?`<td class="num sea-l" data-label="${esc(prev.label)}">${pm[r[key]]||0}</td>`:'')+`<td class="num mc-r" data-label="Initial commission">${fmt0(r.commission)}</td></tr>`).join('')
-      +`<tr class="tot"><td class="mc-title">All</td><td class="num mc-r" data-label="Apps">${s.apps}</td>${prev?`<td class="num sea-l" data-label="${esc(prev.label)}">${prev.apps}</td>`:''}<td class="num mc-r" data-label="Initial commission">${fmt0(s.commission)}</td></tr></tbody>`;
+        +(prev?`<td class="num sea-l" data-label="${esc(prev.label)}">${pm[r[key]]||0}</td>`:'')+`<td class="num mc-r" data-label="Commission">${fmt0(r.commission)}</td></tr>`).join('')
+      +`<tr class="tot"><td class="mc-title">All</td><td class="num mc-r" data-label="Apps">${s.apps}</td>${prev?`<td class="num sea-l" data-label="${esc(prev.label)}">${prev.apps}</td>`:''}<td class="num mc-r" data-label="Commission">${fmt0(s.commission)}</td></tr></tbody>`;
   };
   $('#seaFamTable').innerHTML=grp(s.by_family,'family',prev&&prev.by_family,'Line');
   $('#seaCarTable').innerHTML=grp(s.by_carrier,'carrier',prev&&prev.by_carrier,'Carrier');
@@ -15794,7 +15965,7 @@ function renderSeason(key){
     ? '<thead><tr><th>Paid</th><th>Client</th><th>Policy</th><th class="num">Initial commission</th></tr></thead><tbody>'
       +shown.map(p=>`<tr><td class="when mc-r mc-2">${seaD(p.written)}</td><td class="mc-title mc-1">${seaCliLink(p.client)}<small>${p.new_client?'<span class="sea-tag">New client</span>':''}${p.charged_back?'<span class="sea-tag cb">Charged back</span>':''}${esc(p.family||'')}</small></td>`
         +`<td class="mc-wide" data-label="Policy"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span><small>${esc(prodWords(p.product,p.carrier))} &middot; ${esc(p.policy||'')}</small></td>`
-        +`<td class="num mc-r" data-label="Initial commission">${fmt0(p.commission)}</td></tr>`).join('')+'</tbody>'
+        +`<td class="num mc-r" data-label="Commission">${fmt0(p.commission)}</td></tr>`).join('')+'</tbody>'
     : `<tbody><tr class="emptyrow"><td>${st==='upcoming'?`${esc(s.label)} starts ${fmtDate(s.start)}. Applications show here as their first commissions are paid.`:'No applications on your statements in this season.'}</td></tr></tbody>`;
   const pm=$('#seaPolMore'); pm.hidden=_seaPolAll||pols.length<=SEA_SHOW; pm.textContent=`Show all ${pols.length}`;
 }
@@ -15923,7 +16094,7 @@ function renderRetention(){
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
   renderAnniversaries();
   renderLapses();
-  renderRetTables(); prDraw(); kpDraw();
+  renderRetTables(); prDraw(); kpDraw(); anuDraw();
 }
 
 // ================= RETENTION TABLES =================
@@ -16512,7 +16683,7 @@ function tcClientReach(name){
   const left=lpLeft(name), rule=left?`<p class="lp-left"><b>${esc(lpRule(left.rule).tag)}.</b> ${esc(lpRule(left.rule).why)} ${left.rule==='write'?lpLetterBtns(left.id):''}</p>`:'', mail=left&&left.rule!=='write'?'':tcMailBtn(name);
   if(tcReachOf(name)) return `<div class="tc-cli-reach">${tcReachAny(name,mail)}${ttHtml(name,tcReachOf(name).tel)}${c?tcKnowHtml(c)+tcNoteHtml(c):''}${rule}</div>`;
   if(rule) return `<div class="tc-cli-reach">${mail}${rule}</div>`;
-  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}">Add a phone number</button>${mail}${tcKnowHtml(c)}${tcNoteHtml(c)}</div>`:'';
+  return c?`<div class="tc-cli-reach"><button class="btn ghost tc-cli-add" type="button" data-id="${esc(c.id)}" title="Add a phone number">Add phone</button>${mail}${tcKnowHtml(c)}${tcNoteHtml(c)}</div>`:'';
 }
 // what is kept about them, in one line with Change: the name they go by, their birthday, the second number and whose it is
 function tcKnowHtml(c){
@@ -17199,7 +17370,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // know and the agent's own to-dos (the TO-DOS block), by day, the late ones first. Nothing is saved here but which kinds
 // are shown (this browser) and the list/To do switch. A row opens its page (at the row, where the page can); "Add to calendar" saves the list as an .ics file.
 const AG_IC={todo:'&#9744;&#65038;',review:'&#8635;',newclient:'&#9737;',list:'&#57609;',prospect:'&#57606;',touch:'&#9825;',followup:'&#9742;&#65038;',t65:'&#9788;',app:'&#9998;',form:'&#9636;',dispute:'&#57619;',
-  appt:'&#9638;',pay:'&#128176;&#65038;',tax:'&#57613;',ready:'&#9745;',watch:'&#9684;',season:'&#10047;'};
+  appt:'&#9638;',pay:'&#128176;&#65038;',tax:'&#57613;',ready:'&#9745;',watch:'&#9684;',season:'&#10047;',annuity:'&#8984;'};
 const AG_STRIP_DAYS=14, AG_PAGE=80;
 let _agShow='all', _agAll=false, _agOff=null;
 function agData(){ return (DATA&&DATA.agenda)||{items:[],days:[],by_kind:{},totals:{},kinds:{},order:[]}; }
@@ -18149,6 +18320,12 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','One color for each carrier','A carrier keeps its color on every chart of By carrier, and a line of business on Products, in colors that stay apart for a colorblind eye.','carriers','#incomeCarrierChart'],
+  ['2027-01-02','Ask on from an answer','After an answer in Search or on AI Insights, ask just what changes: “and Aetna?”, “what about last year?”, “and for Med Supp in March?”','','.cmdk-trigger'],
+  ['2027-01-02','A steady paycheck','Cash Flow works out what you can pay yourself every month, and what has to be in the account so the lean months are covered.','cashflow','#psCard'],
+  ['2027-01-02','Life and annuity rules, answered','Ask in Search about the free look, a missed premium, a 1035 exchange, RMDs, how annuities are taxed, or who may sign for a client.','','.cmdk-trigger'],
+  ['2027-01-02','When annuity charges end','Retention shows the day each annuity’s withdrawal charges end, by year, with a call list. Agenda says two months before. Type in what the name doesn’t say.','retention','#anuCard'],
+  ['2027-01-02','Medicare questions, answered','Ask in Search what clients ask you: does Medicare cover dental, a nursing home or Wegovy, Plan G or N, HMO or PPO. And “what is my next check”.','','.cmdk-trigger'],
   ['2027-01-02','The commission cap may end','Medicare proposes no limits from 2028. Pay Rates shows how much of your renewals rides on them, and Search answers “is the commission cap going away”.','rates','#cmsCard'],
   ['2027-01-02','When a client’s life changes','A move, a no from the plan, a lost card: on their page, Life event shows the days that count and adds the to-dos.','clients','#cliSearch'],
   ['2027-01-02','Your phone says who is calling','Save your clients to your phone’s contacts in one file. The next time it has only the new and changed ones.','touch','#tcPasteBtn'],
@@ -18195,7 +18372,13 @@ window.addEventListener('keydown',e=>{ if(!NW) return; if(e.key==='Escape'){ e.p
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return askFirst(DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,when:c=>TheirTime.look(ttKey(c,(tcReachOf(c)||{}).tel),new Date()),ahead:askAhead,plan:window.IncomePlan,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed')}):null); }
+function askNow(q){ if(!DATA||!window.AskBook) return askFirst(null); const o={today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,when:c=>TheirTime.look(ttKey(c,(tcReachOf(c)||{}).tel),new Date()),whenIn:n=>TheirTime.inState(n,new Date()),ahead:askAhead,plan:window.IncomePlan,paycheck:psNow,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed')};
+  const f=askLean(q,o); if(f) return f; const a=AskBook.ask(q,DATA,o); if(a&&a.asks&&a.kind!=='unsure'&&a.kind!=='howto') _askOn={q,base:q,next:''}; return askFirst(a); }
+// "and Aetna?", "what about last year?": leans on the question answered before it. While it is being typed that stays the same one;
+// another question like it goes on from this answer.
+let _askOn={q:'',base:'',next:''};
+function askLean(q,o){ const more=_askOn.q&&(q.startsWith(_askOn.q)||_askOn.q.startsWith(q)), base=!more&&_askOn.next||_askOn.base; if(!base) return null;
+  const a=AskBook.follow(q,base,DATA,o); if(!a) return null; _askOn={q,base,next:a.asked}; return a; }
 // Before the first statement the pages are not there yet: how to do something says that first, and points at the way in.
 function askFirst(a){ return a&&a.kind==='howto'&&a.view&&DATA&&!DATA.statement_count?Object.assign({},a,/data-bb/.test(a.at)?{line:'Used it before? Bring your copy back here, and everything in it is there again. Once you have statements, Review saves one.',view:'',at:'.bb-new [data-bb]'}:{note:'This opens once your first statement is in. Sample numbers let you look around before that.',view:'',at:'.ab-main'}):a; }
 // the year after the last one with statements, as Projections shows it with the sliders as they stand
@@ -18498,6 +18681,8 @@ function cmdkCommands(){
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
+    {type:'action',label:'Your own pay, the same every month',ic:'&#8645;',run:()=>{gotoView('cashflow');scrollToSection('psCard');}},
+    {type:'action',label:'Annuities: when the charges end',ic:'&#8984;',run:()=>{gotoView('retention');scrollToSection('anuCard');}},
     {type:'action',label:'Policy anniversaries: who to call',ic:'&#8635;',run:()=>{gotoView('retention');scrollToSection('annCard');}},
     {type:'action',label:'Export ZIP: workbook + one per client',ic:'&#8681;',run:()=>location.href='/api/export/zip'},
     {type:'action',label:'Export to Excel',ic:'&#8681;',run:()=>location.href='/api/export'},
@@ -20557,7 +20742,7 @@ function lsGroup(id,title,html,sub){ return `<div class="ls-g"><span id="lsG${id
 // The plans to choose from: of the carriers and lines chosen, the 16 with the most clients, and whichever are chosen already.
 function lsPlanPick(D,r){ const l=(D.plans||[]).filter(x=>(!r.car||!r.car.length||r.car.some(c=>x.k.startsWith(c+': ')))&&(!r.has||!r.has.length||r.has.includes(x.l))).slice(0,16).map(x=>x.k); return l.concat((r.pl||[]).filter(k=>!l.includes(k))); }
 function lsRulesHtml(){
-  const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS,pu:Lists.PRICED,lv:Lists.LEAVING};
+  const CH={st:{on:'In force',off:'Left you',all:'Both'},n:Lists.POLICIES,ph:Lists.PHONE,yr:Lists.YEARS,pu:Lists.PRICED,lv:Lists.LEAVING,an:Lists.CHARGES};
   const D=lsData(), r=LSE.r, has=(f,v)=>(r[f]||[]).includes(v), lines=f=>Lists.LINE_KEYS.map(k=>lsChip(f,k,Lists.LINES[k][0],has(f,k))).join('');
   const one=f=>(LS_ORDER[f]||Object.keys(CH[f])).map(k=>lsChip(f,k,CH[f][k],f==='st'?(r.st||'on')===k:r[f]===k)).join(''), off=r.st==='off';
   const month=(f,t)=>`<label class="nc-f"><span>${t}</span><select id="ls_${f}" data-lsm="${f}"><option value="">Any month</option>${Lists.MONTHS.map((m,i)=>`<option value="${i+1}"${r[f]===i+1?' selected':''}>${m}</option>`).join('')}</select></label>`;
@@ -20566,6 +20751,7 @@ function lsRulesHtml(){
     +lsGroup('q','Not in touch for',Lists.QUIET.map(q=>lsChip('q',q,q===12?'A year':q===24?'2 years':`${q} months`,r.q===q)).join(''))
     +(D.people.some(p=>p.lv)||r.lv?lsGroup('lv','Most likely to leave',one('lv')):'')
     +(D.people.some(p=>p.pu)||r.pu?lsGroup('pu','Premium went up',one('pu')):'')
+    +(D.people.some(p=>p.an)||r.an?lsGroup('an','Annuity charges end',one('an')):'')
     +`<details class="ls-more"${LSE.more||more?' open':''}><summary>More ways to choose${more?` <i>${more}</i>`:''}</summary>`
     +(D.carriers.length?lsGroup('car','Carrier',D.carriers.map(c=>lsChip('car',c,c,has('car',c))).join(''),'any of these'):'')
     +((D.plans||[]).length||r.pl?lsGroup('pl','On the plan',lsPlanPick(D,r).map(k=>lsChip('pl',k,Lists.planName(k),has('pl',k))).join(''),'any of these'):'')

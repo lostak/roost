@@ -7,7 +7,7 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
 const root = path.join(__dirname, '..'), page = fs.existsSync(path.join(root, 'app.js')) ? 'app.js' : 'index.html', src = fs.readFileSync(path.join(root, page), 'utf8').replace(/\r\n/g, '\n');
-const SAVERS = [['saSend', 'set-aside'], ['duoSend', 'same-person'], ['zpSend', 'no-pay'], ['ktSend', 'contract'], ['dpPost', 'disputes'], ['rdPost', 'ready'], ['t6Post', 't65'], ['rvPost', 'reviews'], ['plPost', 'plan'], ['pqPost', 'prospects'],
+const SAVERS = [['saSend', 'set-aside'], ['duoSend', 'same-person'], ['zpSend', 'no-pay'], ['anuSend', 'annuities'], ['ktSend', 'contract'], ['dpPost', 'disputes'], ['rdPost', 'ready'], ['t6Post', 't65'], ['rvPost', 'reviews'], ['plPost', 'plan'], ['pqPost', 'prospects'],
   ['tuPost', 'trueups'], ['refPost', 'referrals'], ['apPost', 'apps'], ['tcPost', 'touch'], ['lpPost', 'lapses'], ['tdPost', 'todos'], ['coPost', 'costs'], ['ncPost', 'newclients'], ['lsPost', 'lists'], ['soPost', 'soa']];
 
 // ---- no saver drops a change, and each gives its turn back ----
@@ -28,7 +28,7 @@ eq((src.match(/await myTurn\(/g) || []).length, (src.match(/finally\{ turnOver\(
     await p.addInitScript(() => { try { localStorage.setItem('roost.tourSeen', '1'); localStorage.setItem('histak.tourSeen', '1'); } catch (e) { /* no storage */ } });
     await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify(now) }));
     let log = [], open = 0, most = 0, fail = 0;
-    await ctx.route(/\/api\/(?:set-aside|same-person|no-pay|contract|disputes|ready|t65|reviews|plan|prospects|trueups|referrals|apps|touch|lapses|todos|costs|newclients|lists|soa)$/, async r => {
+    await ctx.route(/\/api\/(?:set-aside|same-person|no-pay|annuities|contract|disputes|ready|t65|reviews|plan|prospects|trueups|referrals|apps|touch|lapses|todos|costs|newclients|lists|soa)$/, async r => {
       if (r.request().method() === 'GET') return r.continue();
       open++; most = Math.max(most, open); log.push(r.request().postDataJSON()); await new Promise(g => setTimeout(g, 120)); open--;
       if (fail > 0) { fail--; return r.fulfill({ status: 500, contentType: 'application/json', body: '{}' }); }

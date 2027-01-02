@@ -95,10 +95,12 @@ function suggest(pols, config, known, records) {
   }
   const groups = new Map(), put = (k, c) => { const g = groups.get(k); if (!g) groups.set(k, [c]); else if (!g.includes(c)) g.push(c); };
   for (const c of by.values()) { if (!c.n.last || !c.n.first) continue; put('L' + c.n.last, c); put('F' + c.n.first, c); put('A' + c.n.all, c); for (const p of c.pol) if (p.policy) put('P' + p.policy, c); }
-  const out = [], done = new Set();
+  // every pair is looked at once: its key is a number, and a client's policy numbers are put in a set once, not for each pair
+  const out = [], done = new Set(), at = new Map(); for (const c of by.values()) { let i = at.get(c.id); if (i === undefined) at.set(c.id, i = at.size); c.at = i; } const N = at.size;
+  const ownOf = c => c.own || (c.own = new Set(c.pol.map(p => p.policy).filter(Boolean)));
   for (const g of groups.values()) for (let i = 0; i < g.length; i++) for (let j = i + 1; j < g.length; j++) {
-    let x = g[i], y = g[j]; const key = [x.id, y.id].sort().join(); if (done.has(key)) continue; done.add(key); if (x.id === y.id || seen.has(key)) continue;
-    const own = new Set(x.pol.map(p => p.policy).filter(Boolean)), number = y.pol.some(p => own.has(p.policy));
+    let x = g[i], y = g[j]; if (x.at === y.at) continue; const key = x.at < y.at ? x.at * N + y.at : y.at * N + x.at; if (done.has(key)) continue; done.add(key); if (seen.size && seen.has([x.id, y.id].sort().join())) continue;
+    const own = ownOf(x), number = y.pol.some(p => own.has(p.policy));
     const how = alike(x.n, y.n) || (number && x.n.first === y.n.first && x.n.suf === y.n.suf ? { how: 'a different last name', sure: false } : null); if (!how) continue;
     const bday = x.k.b && y.k.b ? x.k.b === y.k.b : null, tel = !!x.k.p && x.k.p === y.k.p;
     if (bday === false) continue;

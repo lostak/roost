@@ -471,7 +471,9 @@ const DEMO_LISTS = (() => {
   return st;
 })();
 const STATE = { referrals: DEMO_REFERRALS, disputes: DEMO_DISPUTES, ready: DEMO_READY, t65: DEMO_T65, reviews: DEMO_REVIEWS, plan: DEMO_PLAN, prospects: DEMO_PROSPECTS, lapses: DEMO_LAPSES, touch: DEMO_TOUCH, apps: DEMO_APPS, todos: DEMO_TODOS, soa: DEMO_SOA, newclients: DEMO_NEWCLIENTS, lists: DEMO_LISTS };
-const summary = () => buildSummary(recs, { convention_level: 'Gold', profile: STATE });
+// Shorter contracts than their names say, as if the agent had typed it in: one whose charges are over, two that end soon.
+const DEMO_ANNUITIES = { D1002: { y: 2 }, D1048: { y: 2 }, D1061: { y: 2 } };
+const summary = () => buildSummary(recs, { convention_level: 'Gold', annuities: DEMO_ANNUITIES, profile: STATE });
 // The statements as if the newest had come out within the last seven days (today is YYYY-MM-DD).
 function movedTo(today) {
   const day = d => Date.parse(d + 'T00:00:00Z'), by = Math.floor((day(today) - day(recs[recs.length - 1].date)) / 6048e5) * 7;
@@ -479,9 +481,9 @@ function movedTo(today) {
 }
 // Roost keeps the state under config.profile and HiStak in the account's settings themselves: given both ways, like the
 // parity test does. The Getting started list is about the agent's own setup, so it stays out of the sample.
-const sampleConfig = () => Object.assign({ convention_level: 'Gold', onboarding: { hidden: true } }, STATE, { profile: Object.assign({ onboarding: { hidden: true } }, STATE) });
+const sampleConfig = () => Object.assign({ convention_level: 'Gold', onboarding: { hidden: true }, annuities: DEMO_ANNUITIES }, STATE, { profile: Object.assign({ onboarding: { hidden: true } }, STATE) });
 function sample(today) {
   const d = new Date(), day = today || [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
   return Object.assign(buildSummary(movedTo(day), sampleConfig()), { sample: true });
 }
-module.exports = { recs, summary, movedTo, sampleConfig, sample, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS, DEMO_TODOS, DEMO_SOA, DEMO_NEWCLIENTS, DEMO_LISTS };
+module.exports = { recs, summary, movedTo, sampleConfig, sample, DEMO_REFERRALS, DEMO_DISPUTES, DEMO_READY, DEMO_T65, DEMO_REVIEWS, DEMO_PLAN, DEMO_PROSPECTS, DEMO_LAPSES, DEMO_TOUCH, DEMO_APPS, DEMO_TODOS, DEMO_SOA, DEMO_NEWCLIENTS, DEMO_LISTS, DEMO_ANNUITIES };
