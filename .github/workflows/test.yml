@@ -81,6 +81,7 @@ jobs:
       - run: node test/plans.test.js   # everybody on a plan that stopped, as a call list, and the dates that count
       - run: node test/sameperson.test.js   # one client under two spellings: suggested, put together, apart again, and every figure the same
       - run: node test/nopay.test.js   # lines a carrier stopped paying on
+      - run: node test/zeroplan.test.js   # plans that came without a commission: the client stays, the old plan isn't lost
       - run: node test/annuity.test.js   # when an annuity's withdrawal charges end
       - run: node test/runningtotals.test.js   # Cumulative in words, every figure again from the statements
       - run: node test/growth.test.js   # the book at each month end: what joined, what left (pages need the browser, skipped here)
@@ -88,6 +89,7 @@ jobs:
       - run: node test/paidtwice.test.js   # an up-front commission that looks paid twice
       - run: node test/huenames.test.js   # one color for a carrier on every chart
       - run: node test/follow.test.js   # a question that leans on the one before it, held against the statements
+      - run: node test/asktwo.test.js   # two things asked at once, and the words people type
       - run: node test/paycheck.test.js   # a steady paycheck on Cash Flow, every figure paid out month by month
       - run: node test/ownmultiple.test.js   # Book Value's multiples and one of your own
       - run: node test/contract.test.js   # every payment against the rates of your own contracts

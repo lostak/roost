@@ -242,7 +242,7 @@ function buildReviews(state, pols, opts) {
   const by = new Map();
   const older = new Set();
   for (const p of (pols || [])) {
-    if (p && p.client && p.before) older.add(p.client);   // sold before the first statement: since when isn't known
+    if (p && p.client && p.before && !p.zero) older.add(p.client);   // sold before the first statement: since when isn't known
     if (!p || !p.client || !inForce(p, t0)) continue;
     const c = by.get(p.client) || { client: p.client, fams: new Set(), carriers: new Set(), policies: 0, residual_year: 0, since: null, ms_from: [] };
     c.fams.add(p.family); if (p.carrier) c.carriers.add(p.carrier); c.policies++;

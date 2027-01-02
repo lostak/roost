@@ -1586,6 +1586,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 .cv-page{--in:calc(100cqw / 8.5);box-sizing:border-box;width:calc(8.5*var(--in));height:calc(10.99*var(--in));overflow:hidden;padding:calc(.6*var(--in)) calc(.75*var(--in)) 0;background:#fff;color:#111;font:400 calc(.195*var(--in))/1.35 Inter,Arial,sans-serif;overflow-wrap:anywhere}.cv-page.cv-l{font-size:calc(.222*var(--in))}.cv-page.cv-s{font-size:calc(.162*var(--in))}
 .cv-page *{color:#111}.cv-page h2{margin:0;font-size:1.9em;line-height:1.15}.cv-page .cv-sub{margin:.25em 0 0;font-size:.92em}.cv-page h4{margin:1em 0 .3em;font-size:1.08em;line-height:1.2;border-bottom:1px solid #999;padding-bottom:.15em}
 .cv-page ul{margin:0;padding-left:1.25em}.cv-page li{margin:.2em 0}.cv-page .cv-have{padding:0;list-style:none}.cv-page .cv-have li{margin:.35em 0}.cv-have b,.cv-have span{display:block}.cv-have span{font-size:.9em}
+.cv-page .cv-lead{margin:.9em 0 0}.cv-page.cv-fill{font-size:calc(.187*var(--in))}.cv-fill h4{margin:.75em 0 .25em;border:0;padding:0}.cv-page table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92em;min-width:0}.cv-page th,.cv-page td{border:1px solid #777;padding:.2em .45em;text-align:left;background:#fff;text-transform:none;letter-spacing:0;position:static;white-space:normal}.cv-page th{font-weight:600;background:#eee}.cv-page td{height:1.84em}.cv-med th:first-child{width:52%}.cv-med th:last-child{width:28%}.cv-docs th:first-child{width:42%}.cv-write{margin:0;height:1.75em;border-bottom:1px solid #777}.cv-have1{margin:1em 0 0;font-size:.92em}.cv-line{display:inline-block;width:60%;height:1.3em;border-bottom:1px solid #777}
 .cv-me{margin-top:.95em;padding:.6em .95em;border:2px solid #111;border-radius:.5em}.cv-me b{display:block;font-size:1.75em;line-height:1.2}.cv-me span{display:block}
 .pp-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}.pp-list .btn{width:100%;min-height:60px;display:block;text-align:left;white-space:normal;padding:10px 16px}.pp-list small{display:block;font-weight:400;font-size:13px;line-height:1.4;color:var(--on-surface-var)}
 #cvSheet{display:none}
@@ -5127,6 +5128,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <div class="lp-form" id="lpFormCard" hidden>
             <h4 id="lpFormTitle">Save</h4>
             <p class="rv-form-sub" id="lpFormSub"></p>
+            <p class="rv-form-sub" id="lpZero" hidden>Did you move them to a plan that pays no commission? No statement shows it. <button class="btn ghost" type="button" data-act="zero">Log that plan</button></p>
             <form class="dp-form" id="lpForm" novalidate>
               <label class="dp-field"><span>What happened</span><select id="lpOutcome" class="sel"><option value="call">Save call booked for a day</option><option value="noanswer">Called: no answer</option><option value="letter">Letter sent</option><option value="saved">Saved: they&rsquo;re staying</option><option value="gone">Gone: they&rsquo;ve left</option></select></label>
               <label class="dp-field"><span>When</span><input id="lpDate" class="numbox" type="date"></label>
@@ -10256,7 +10258,7 @@ window.addEventListener('click',e=>{ if(e.defaultPrevented||e.button||e.metaKey|
   const a=e.target.closest&&e.target.closest('.view a[href^="#/client/"]'); if(!a) return; const v=a.closest('.view').id.slice(5), from=v==='client'?_cliBackView:v, who=decodeURIComponent(a.hash.slice(9));
   if(who&&(DATA.clients.list||[]).some(c=>c.client===who)){ e.preventDefault(); openClient(who,null,from); } });
 // "4 active · 0 lapsed · 4 no residual": a policy that never paid one is neither, and the three add up to the tile
-function cliPolLine(c){ const r=c.policies-c.active-c.lapsed; return `${c.active} active · ${c.lapsed} lapsed${r>0?` · ${r} no residual`:''}`; }
+function cliPolLine(c){ const m=c.replaced||0, r=c.policies-c.active-c.lapsed-m; return `${c.active} active · ${c.lapsed} lapsed${m?` · ${m} replaced`:''}${r>0?` · ${r} no residual`:''}`; }
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
 // from: the view to go back to (a key of CLI_BACK; anything else goes back to Clients).
 let _cliOpen='';   // the client whose page is open, as the statements write them
@@ -10285,7 +10287,7 @@ function openClient(name,policy,from){viewReady('clients');
   $('#cliDetailCross').innerHTML=c.cross_sell
     ? `<div class="banner" style="margin-bottom:20px">&#128161;&#65038; Cross-sell opening: this client has ${c.families.join(', ')} but no <b>${c.cross_sell}</b>. An easy review conversation.</div>`
     : '';
-  const st=(s,z)=>z?'<span class="hint" title="The carrier ended commissions on this line">Pays nothing</span>':s==='Yes'?'<span style="color:var(--pos)">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
+  const st=(s,z,o,m)=>m?'<span class="hint" title="Another plan took its place, so the client isn’t lost">Replaced</span>':z?`<span class="hint" title="${o?'This plan came without a commission':'The carrier ended commissions on this line'}">Pays nothing</span>`:s==='Yes'?'<span style="color:var(--pos)">Active</span>':s==='No'?'<span class="neg">Lapsed</span>':'<span class="hint">'+s+'</span>';
   // On a desktop, a column that says the same thing on every row (no chargebacks at all; one writing agent on
   // every policy) is left out of the table and said once above it, so the rest fits without a sideways scroll.
   // Phone cards keep every field (.d-hide only applies to desktop widths).
@@ -10301,7 +10303,7 @@ function openClient(name,policy,from){viewReady('clients');
       <td class="mono mc-title mc-1">${esc(p.policy)}</td><td class="mc-r mc-2"><span class="chip" title="${esc(p.carrier)}">${esc(p.carrier)}</span></td><td class="mc-full" data-label="Product">${esc(prodWords(p.product,p.carrier))||'&mdash;'}</td>
       <td class="mc-wide" data-label="Line">${esc(p.family)}</td><td data-label="New business">${fmt(p.advances)}</td><td class="mc-c" data-label="Residual">${fmt(p.residual)}</td>
       <td class="mc-r${p.chargebacks?' neg':''}${cbC}" data-label="Chargebacks">${fmt(p.chargebacks)}</td><td class="${cls(p.net)}" data-label="Net"><b>${fmt(p.net)}</b></td>
-      <td class="mc-r" data-label="Status">${st(p.status,p.unpaid)}</td><td class="mc-c" data-label="First written">${fmtDate(p.first_written)||'&mdash;'}</td><td class="mc-r" data-label="Last residual">${fmtDate(p.last_residual)||'&mdash;'}</td>
+      <td class="mc-r" data-label="Status">${st(p.status,p.unpaid,p.zero,p.replaced)}</td><td class="mc-c" data-label="First written">${fmtDate(p.first_written||p.written)||'&mdash;'}</td><td class="mc-r" data-label="Last residual">${fmtDate(p.last_residual)||'&mdash;'}</td>
       <td data-label="Payments">${p.payments}</td><td class="hint mc-wide${p.agents?'':' mc-empty'}${agC}" data-label="Writing agents">${esc(p.agents)||'&mdash;'}</td></tr>`).join('')+'</tbody>';
   renderClientFollowups(c.client);
   renderClientRef(c.client);
@@ -13290,7 +13292,7 @@ function bklBuild(list,mine,o){
     const on=g.rows.filter(r=>r.st==='on').sort((a,b)=>(a.eff||'')<(b.eff||'')?1:-1)[0], hit=[...g.hit]; if(!on){ if(g.rows.some(r=>r.st==='soon')) out.fresh++; continue; }
     const y=(o.year||{})[on.carrier+'|'+on.line]||0;
     if(!hit.length){ if(on.eff&&on.eff>young) out.fresh++; else out.unpaid.push({...on,year:y}); continue; }
-    const pays=hit.find(p=>p.status==='Yes'||p.status==='No Residual'&&(!/^(?:Medicare Advantage|Part D|Med Supp)/.test(p.family)||p.first>ago(400)));
+    const pays=hit.find(p=>p.zero||p.status==='Yes'||p.status==='No Residual'&&(!/^(?:Medicare Advantage|Part D|Med Supp)/.test(p.family)||p.first>ago(400)));
     if(!pays){ const p=hit.slice().sort((a,b)=>(a.last<b.last?1:-1))[0]; out.stopped.push({...on,client:p.client,policy:p.policy,line:p.family,last:p.last,year:y}); }
     else if(on.end) out.leaving.push({...on,client:pays.client,policy:pays.policy,line:pays.family}); else out.fine++;
   }
@@ -13306,7 +13308,7 @@ function bklBuild(list,mine,o){
   out.year=Math.round([...out.unpaid,...out.stopped].reduce((s,r)=>s+r.year,0)*100)/100; return out;
 }
 let BKL=null;
-function bklMine(D){ return ((D.clients||{}).list||[]).flatMap(c=>(c.detail||[]).filter(d=>d.policy).map(d=>({client:c.client,policy:d.policy,carrier:d.carrier,family:d.family,status:d.status,first:d.first_written||(d.before?'':d.last_date)||'',last:d.last_residual||d.last_date||''}))); }
+function bklMine(D){ return ((D.clients||{}).list||[]).flatMap(c=>(c.detail||[]).filter(d=>d.policy).map(d=>({client:c.client,policy:d.policy,carrier:d.carrier,family:d.family,status:d.status,...(d.zero?{zero:true}:{}),first:d.first_written||(d.before?'':d.last_date)||'',last:d.last_residual||d.last_date||''}))); }
 function bklYear(D){ const o={}; for(const r of ((((D.rates||{}).cms)||{}).rows)||[]) if(r.renewal&&r.renewal.by_year&&r.renewal.by_year.length) o[r.carrier+'|'+r.family]=r.renewal.by_year[r.renewal.by_year.length-1].paid; return o; }
 function bklMem(){ try{ const m=JSON.parse(localStorage.getItem(BKL_KEY)||'{}'); return m&&typeof m==='object'&&!Array.isArray(m)?m:{}; }catch(e){ return {}; } }
 const BKL_SAY={
@@ -16449,10 +16451,12 @@ async function apPost(body,msg,undo,say){
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
   finally{ turnOver('apps'); }
 }
+const apZero=d=>((d.clients||{}).list||[]).flatMap(c=>(c.detail||[]).filter(p=>p.zero).map(p=>[c.client,p.policy,p.carrier,p.family,p.begins].join('|'))).sort().join();
 async function apReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
   const r=await fetch('/api/data?'+qp); const d=await r.json();
   agTake(d);
+  if(d&&DATA&&apZero(d)!==apZero(DATA)) return refreshData(true);   // a plan without a commission came or went: clients, reviews and lapses change with it
   if(d&&DATA&&d.apps) DATA.apps=d.apps;
   renderApps();
   const w=$('#view-welcome'); if(w&&w.classList.contains('active')) renderWelcome();
@@ -16471,7 +16475,7 @@ function apWhoNote(){
 }
 function apXNote(){
   const D=apData(), t=apTypical(D,$('#apCar').value,$('#apLine').value), n=$('#apXNote'), x=$('#apX');
-  const none=x.value.trim()!==''&&Number(x.value)===0; if(none){ n.textContent='It pays no commission: nothing is expected, and it is never late.'; return; }
+  const none=x.value.trim()!==''&&Number(x.value)===0; if(none){ n.textContent='It pays no commission: nothing is expected, it is never late, and from its first day it is a plan your client has with you.'; return; }
   x.placeholder=t?`usually ${fmt(t.amount)}`:'optional';
   n.textContent=t?`Leave it blank to expect what ${t.carrier?esc(t.carrier):'your carriers'} usually pay${t.carrier?'s':''} you (${fmt(t.amount)}, from ${chkPlural(t.n,'policy','policies')}). 0 if it pays none.`:'Optional: what you expect the first commission to be. 0 if it pays none.';
 }
@@ -16485,15 +16489,15 @@ function apOpenForm(id,keep){
     $('#apX').value=it.x!=null?it.x:''; $('#apNote').value=it.note||''; _apETouched=!!it.effective_typed;
   } else {
     const k=keep||{};
-    $('#apWho').value=''; $('#apCar').value=k.car||''; $('#apLine').value=k.f||'ma'; $('#apW').value=k.w||today; $('#apX').value=''; $('#apNote').value='';
-    _apETouched=false; apSetE();
+    $('#apWho').value=k.who||''; $('#apCar').value=k.car||''; $('#apLine').value=k.f||'ma'; $('#apW').value=k.w||today; $('#apX').value=k.x!=null?k.x:''; $('#apNote').value='';
+    _apETouched=!!k.e; if(k.e) $('#apE').value=k.e; else apSetE();
   }
   $('#apW').max=today;
   $('#apFormTitle').textContent=it?`Application: ${it.name}`:'New application';
   $('#apSaveMore').hidden=!!it;
   apWhoNote(); apXNote(); apSay(''); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>{ const f=$('#apWho'); if(f) f.focus(); },30);
+  setTimeout(()=>{ const f=$(keep&&keep.who?'#apCar':'#apWho'); if(f) f.focus(); },30);
 }
 function apCloseForm(){ _apEdit=null; const c=$('#apFormCard'); if(c) c.hidden=true; apSay(''); }
 async function apSave(more){
@@ -17957,10 +17961,16 @@ function lpOpenForm(id,outcome){
   $('#lpDate').value=t; $('#lpDate').max=t;
   $('#lpOn').value=new Date(Date.parse(t+'T00:00:00Z')+864e5).toISOString().slice(0,10); $('#lpOn').min=t;
   $('#lpNoteIn').value='';
-  lpOutcomeChange(); lpSay(''); lpFillHist();
+  lpOutcomeChange(); lpSay(''); lpFillHist(); $('#lpZero').hidden=!LP_MED.includes(x.family);
   const card=$('#lpFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
   focusSoon($('#lpOutcome'));
+}
+// Left a Medicare plan, and the next one came from you without a commission: no statement shows it, the application does.
+const LP_MED=['Medicare Advantage','Med Supp','Part D (PDP)'];
+function lpZeroOpen(){
+  const x=(lpData().lapses||[]).find(r=>r.id===_lpEdit); if(!x) return; const c=(apData().clients||[]).find(r=>r.client===x.client), y=+x.ended.slice(0,4), m=+x.ended.slice(5,7), e=m===12?`${y+1}-01-01`:`${y}-${String(m+1).padStart(2,'0')}-01`, t=isoToday();
+  const w=new Date(Date.parse(e+'T00:00:00Z')-864e5).toISOString().slice(0,10); lpCloseForm(); gotoView('apps'); apOpenForm(null,{who:c?c.name:lpPlain(x.client),f:{'Med Supp':'ms','Part D (PDP)':'pdp'}[x.family]||'ma',e,w:w<t?w:t,x:0});
 }
 function lpFillHist(){
   const D=lpData(), x=(D.lapses||[]).find(r=>r.id===_lpEdit), H=$('#lpHist'), hh=$('#lpHistH');
@@ -18023,6 +18033,7 @@ function lpClick(e){
   const b=e.target.closest('button[data-act]'); if(!b||b.disabled) return;
   const act=b.dataset.act, D=lpData();
   if(act==='print'){ _lpAll=true; renderLapses(); return printPage(); }
+  if(act==='zero') return lpZeroOpen();
   if(act==='csv') return exportLapsesCsv();
   if(act==='more'){ _lpAll=true; renderLapses(); return; }
   if(act==='reason'){ _lpReason=_lpReason===b.dataset.k?'':b.dataset.k; if(_lpReason&&_lpShow!=='all') _lpShow='all'; _lpAll=false; renderLapses();
@@ -18466,6 +18477,9 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','Plans that pay no commission','Sold one? Log the application and type 0 as the pay. From its first day that client is on Clients, reviews and birthdays, and the plan they had before is not a loss.','apps','#apAddBtn'],
+  ['2027-01-02','A page for them to fill in','Medicines, doctors and pharmacy on one large-print page, English or Spanish, to mail or hand over before you meet: on a client, under “On paper”. Nothing of it is kept.','clients','#cliSearch'],
+  ['2027-01-02','Two questions in one','Ask Search for two things at once: “who has a birthday next week and no dental”, or “new clients this year without life”. Also “how many med supp vs mapd”.','','.cmdk-trigger'],
   ['2027-01-02','What books really sell for','Book Value now goes by the sale multiples that have been published, which are lower than before. Had an offer? Type your own multiple and it counts everywhere.','value','#bkX'],
   ['2027-01-02','How your clients compare','Retention shows how many clients left you in a year beside what has been counted for the whole country, line by line. Or ask “is my persistency good?”','retention','#usCard'],
   ['2027-01-02','Hide what you earn','The eye at the top covers every dollar amount, on every page and graph, for when a client sits beside you or sees your screen. Press it again and they are back.','','#hmBtn,#abMore,#rmGear'],
@@ -21375,6 +21389,11 @@ const CV_WORDS={
     l:{'Medicare Advantage':'Medicare Advantage plan','Med Supp':'Medicare Supplement','Part D (PDP)':'Prescription drug plan (Part D)','Dental / Vision':'Dental or vision','Hospital / Supplemental':'Hospital or supplemental','Life / Final Expense':'Life insurance','Annuity':'Annuity'}},
   es:{t:'Su cobertura',have:'Lo que usted tiene',call:'Llámeme primero',c:['antes de cambiar o cancelar algo, o de responder a un anuncio','cuando llegue una factura o una carta que no entienda','cuando se mude, aunque sea en la misma ciudad'],cm:'cuando cambie un médico, una farmacia o una receta',cl:'cuando otra persona deba recibir el dinero',dates:'Fechas importantes',meet:'{d}: nos reunimos.',win:'Del {a} al {b}: puede cambiar su plan Suplementario de Medicare sin preguntas de salud.',sep:'Septiembre: su plan le escribe lo que cambia el próximo año. Guárdeme esa carta.',aep:'Del 15 de octubre al 7 de diciembre: el tiempo para cambiar su plan de Medicare para el próximo año. Llámeme y lo revisamos juntos.',up:'Cuando su plan Suplementario de Medicare le escriba que sube el precio, llámeme.',safe:'Protéjase',sm:['Medicare no llama sin aviso para pedirle su número de Medicare. Cuelgue y llámeme.','Medicare: 1-800-MEDICARE (1-800-633-4227). También atienden en español.'],s:['Nunca dé su número de Seguro Social ni el de su cuenta bancaria a alguien que le llame.'],
     l:{'Medicare Advantage':'Plan Medicare Advantage','Med Supp':'Suplemento de Medicare','Part D (PDP)':'Plan de medicamentos recetados (Parte D)','Dental / Vision':'Dental o de la vista','Hospital / Supplemental':'Hospital o suplementario','Life / Final Expense':'Seguro de vida','Annuity':'Anualidad'}}};
+// The other page: for them to fill in at home before the two of you talk. Their medicines, doctors and pharmacy decide which plan fits, and nobody knows them by heart.
+// It only goes on paper: nothing of it is kept here, and it asks for no Medicare number.
+const CV_FILL={
+  en:{t:'Ready for our talk',lead:'Please fill this in before we talk. It is what I need to find the plan that fits. Leave blank what you don’t know.',when:'We talk on {d}.',med:'Your medicines',mc:['Name on the bottle','Strength','How often'],doc:'Your doctors',dc:['Name','What for, and in which town'],ph:'Your pharmacy',ch:'What would you change about the coverage you have?',have:'Have your Medicare card and the cards of your plans at hand. Please do not write your Medicare number on this page.'},
+  es:{t:'Listo para nuestra cita',lead:'Por favor llene esta hoja antes de que hablemos. Es lo que necesito para encontrar el plan que le conviene. Deje en blanco lo que no sepa.',when:'Hablamos el {d}.',med:'Sus medicinas',mc:['Nombre en el frasco','Dosis','Cada cuánto'],doc:'Sus médicos',dc:['Nombre','Para qué, y en qué ciudad'],ph:'Su farmacia',ch:'¿Qué cambiaría de la cobertura que tiene?',have:'Tenga a la mano su tarjeta de Medicare y las de sus planes. Por favor no escriba su número de Medicare en esta hoja.'}};
 const CV_MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const CV_ROWS=20;
 let CV=null, PP=null;
@@ -21387,35 +21406,44 @@ function cvHave(p){
   const L=msPlans((((DATA.clients||{}).list)||[]).find(x=>x.client===p.client)), med=f=>['Medicare Advantage','Med Supp','Part D (PDP)'].includes(f), newest=L.find(x=>med(x.family)), seen=new Set();
   return L.map(x=>{ let on=true; if(med(x.family)){ on=!seen.has(x.family)&&((x.family==='Medicare Advantage')===(newest.family==='Medicare Advantage')); if(on) seen.add(x.family); } const o=CV&&CV.pick[x.policy]; return {x,on:o==null?on:o}; });
 }
+function cvMe(m){ return `<div class="cv-me">${m.name?`<b>${esc(m.name)}${m.phone?`, ${esc(mcPhone(m.phone))}`:''}</b><span>${[m.org,m.email,m.web].filter(Boolean).map(esc).join(' &middot; ')}</span>`:'<b>&nbsp;</b>'}</div>`; }
+function cvAppt(p){ return (tdData().items||[]).filter(t=>t.appt&&t.cid===p.id&&!mtPast(t)).sort((a,b)=>a.date<b.date?-1:1)[0]; }
+function cvFill(p){
+  const g=cvLang(p), w=CV_FILL[g], A=CV&&CV.blank?null:cvAppt(p), grid=(c,n,h)=>`<table class="${c}"><thead><tr>${h.map(x=>`<th scope="col">${esc(x)}</th>`).join('')}</tr></thead><tbody>${`<tr>${'<td></td>'.repeat(h.length)}</tr>`.repeat(n)}</tbody></table>`;
+  return `<div class="cv-page cv-fill" lang="${g}"><h2>${esc(w.t)}</h2><p class="cv-sub">${CV&&CV.blank?'<span class="cv-line"></span>':esc(p.name)}${A?` &middot; ${esc(w.when.replace('{d}',cvDate(A.date,g)+(A.time?`, ${Todos.fmtTime(A.time)}`:'')))}`:''}</p>${cvMe(tdData().me||{})}
+    <p class="cv-lead">${esc(w.lead)}</p><h4>${esc(w.med)}</h4>${grid('cv-med',8,w.mc)}<h4>${esc(w.doc)}</h4>${grid('cv-docs',4,w.dc)}<h4>${esc(w.ph)}</h4><p class="cv-write"></p><h4>${esc(w.ch)}</h4><p class="cv-write"></p><p class="cv-have1">${esc(w.have)}</p></div>`;
+}
 function cvPage(p){
+  if(CV&&CV.kind==='fill') return cvFill(p);
   const g=cvLang(p), w=CV_WORDS[g], H=cvHave(p).filter(h=>h.on).map(h=>h.x), has=f=>H.some(x=>x.family===f), ma=has('Medicare Advantage'), ms=has('Med Supp'), pd=has('Part D (PDP)'), m=tdData().me||{}, put=(t,o)=>t.replace(/\{(\w)\}/g,(s,k)=>o[k]||''), li=L=>`<ul>${L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
-  const appt=(tdData().items||[]).filter(t=>t.appt&&t.cid===p.id&&!mtPast(t)).sort((a,b)=>a.date<b.date?-1:1)[0], win=ms?(tcData().windows||[]).find(x=>x.cid===p.id):null, dates=[];
+  const appt=cvAppt(p), win=ms?(tcData().windows||[]).find(x=>x.cid===p.id):null, dates=[];
   if(appt) dates.push(put(w.meet,{d:cvDate(appt.date,g)+(appt.time?`, ${Todos.fmtTime(appt.time)}`:'')})); if(win&&!win.own&&!win.letter) dates.push(put(w.win,{a:cvDate(win.opens,g),b:cvDate(win.closes,g)})); if(ma||pd) dates.push(w.sep,w.aep); if(ms) dates.push(w.up);
   const calls=w.c.concat(ma||ms||pd?[w.cm]:[],has('Life / Final Expense')||has('Annuity')?[w.cl]:[]);
   // the largest letters that leave it on one page: about how many lines there are, Spanish needs more of them
   const rows=(H.length*2+calls.length+(dates.length+1)*2)*(g==='es'?1.12:1)+(m.name?0:-1), size=rows<=15?' cv-l':rows<=CV_ROWS?'':' cv-s';
   return `<div class="cv-page${size}" lang="${g}"><h2>${esc(w.t)}</h2><p class="cv-sub">${esc(p.name)} &middot; ${esc(cvDate(isoToday(),g))}</p>
-    <div class="cv-me">${m.name?`<b>${esc(m.name)}${m.phone?`, ${esc(mcPhone(m.phone))}`:''}</b><span>${[m.org,m.email,m.web].filter(Boolean).map(esc).join(' &middot; ')}</span>`:'<b>&nbsp;</b>'}</div>
+    ${cvMe(m)}
     <h4>${esc(w.have)}</h4><ul class="cv-have">${H.slice(0,7).map(x=>`<li><b>${esc(x.carrier)}: ${esc(w.l[x.family]||esc(prodWords(x.product||x.family,x.carrier)))}</b><span>${x.product?esc(prodWords(x.product,x.carrier)):''}</span></li>`).join('')}</ul>
     <h4>${esc(w.call)}</h4>${li(calls)}${dates.length?`<h4>${esc(w.dates)}</h4>${li(dates)}`:''}<h4>${esc(w.safe)}</h4>${li(ma||ms||pd?w.sm:w.s)}</div>`;
 }
-function cvWho(){ return CV.to.map(lsPerson).filter(p=>p&&p.on&&cvHave(p).some(h=>h.on)); }
-function cvOpen(to,back){
-  cvClose(true); CV={to,i:0,lang:null,pick:{},back:back||document.activeElement}; if(!CV.to.map(lsPerson).some(p=>p&&p.on)){ CV=null; fuToast('No one here has a policy in force with you.',null); return; }
+function cvWho(){ const L=CV.to.map(lsPerson).filter(Boolean); return CV.kind==='fill'?CV.blank?L.slice(0,1):L:L.filter(p=>p.on&&cvHave(p).some(h=>h.on)); }
+function cvOpen(to,back,kind){
+  cvClose(true); CV={to,i:0,lang:null,pick:{},kind:kind||'have',blank:false,back:back||document.activeElement}; if(CV.kind==='have'&&!CV.to.map(lsPerson).some(p=>p&&p.on)){ CV=null; fuToast('No one here has a policy in force with you.',null); return; }
   const bg=document.createElement('div'); bg.id='cvBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','cvTitle'); document.body.appendChild(bg); cvDraw(); $('#cvTitle').focus({preventScroll:true});
 }
 function cvClose(keep){ const bg=document.getElementById('cvBg'); if(bg) bg.remove(); let b=CV&&CV.back; CV=null; if(b&&(b===document.body||!document.contains(b))) b=document.querySelector('.view.active [data-pp="open"]'); if(!keep&&b&&b.focus) b.focus({preventScroll:true}); }
 function cvDraw(){
   const bg=document.getElementById('cvBg'); if(!bg||!CV) return; const one=CV.to.length===1, R=cvWho(), n=R.length, p=one?lsPerson(CV.to[0]):R[CV.i=Math.max(0,Math.min(CV.i,n-1))], m=tdData().me||{}, card=bg.querySelector('.td-card'), y=card?card.scrollTop:0, es=CV.to.map(lsPerson).filter(q=>q&&/es/.test(cvLang(q))).length, g=CV.lang||(one?cvLang(p):'');
   const chip=(k,t)=>`<button type="button" class="ls-chip${g===k?' on':''}" data-cv="lang" data-k="${k}" aria-pressed="${g===k}">${t}</button>`;
+  const fill=CV.kind==='fill', two=(k,t)=>`<button type="button" class="ls-chip${CV.kind===k?' on':''}" data-cv="kind" data-k="${k}" aria-pressed="${CV.kind===k}">${t}</button>`;
   bg.innerHTML=`<div class="td-card lt-card"><div class="td-top"><h3 id="cvTitle" tabindex="-1">${one?`For ${esc(p.name)}`:'A page for each of them'}</h3><button type="button" class="btn ghost td-close" data-cv="close" aria-label="Close">&#10005;</button></div>
-    <div class="cv-two"><div class="lt-l"><p class="lt-n">What they have through you, when to call you, and the dates that matter, in large letters. Nothing about your pay.</p>
-      <div class="ls-chips" role="group" aria-label="Language">${one?'':chip('','By their label')}${chip('en','English')}${chip('es','Espa&ntilde;ol')}</div>${one?'':`<p class="td-hint">${es&&!CV.lang?`${es} of them ${es===1?'has':'have'} a label that says Spanish.`:'Who has the label Spanish gets theirs in Spanish.'}${n<CV.to.length?` ${CV.to.length-n} without a policy in force ${CV.to.length-n===1?'is':'are'} left out.`:''}</p>`}
-      ${one?`<div class="cv-pick" role="group" aria-label="What goes on the page">${cvHave(p).map(h=>`<label class="t6-check"><input type="checkbox" data-pol="${esc(h.x.policy)}"${h.on?' checked':''}><span>${esc(histPolLabel({family:h.x.family,carrier:h.x.carrier,product:h.x.product}))}<small>${[h.x.product?esc(prodWords(h.x.product,h.x.carrier)):'',h.x.first_written?`since ${esc(fmtDate(h.x.first_written))}`:''].filter(Boolean).join(', ')}</small></span></label>`).join('')}</div><p class="td-hint">Untick what they don&rsquo;t have any more.</p>`:''}
+    <div class="cv-two"><div class="lt-l"><div class="ls-chips" role="group" aria-label="Which page">${two('have','Their coverage')}${two('fill','To fill in before you talk')}</div><p class="lt-n">${fill?'Room for their medicines, doctors and pharmacy: mail it or hand it over before you meet, and you have what the plan finder asks for. Nothing of it is kept here.':'What they have through you, when to call you, and the dates that matter, in large letters. Nothing about your pay.'}</p>
+      <div class="ls-chips" role="group" aria-label="Language">${one?'':chip('','By their label')}${chip('en','English')}${chip('es','Espa&ntilde;ol')}</div>${one?'':`<p class="td-hint">${es&&!CV.lang?`${es} of them ${es===1?'has':'have'} a label that says Spanish.`:'Who has the label Spanish gets theirs in Spanish.'}${!fill&&n<CV.to.length?` ${CV.to.length-n} without a policy in force ${CV.to.length-n===1?'is':'are'} left out.`:''}</p>`}
+      ${fill?`<label class="t6-check"><input type="checkbox" id="cvBlank"${CV.blank?' checked':''}> <span>Without a name, to copy for anybody</span></label>`:one?`<div class="cv-pick" role="group" aria-label="What goes on the page">${cvHave(p).map(h=>`<label class="t6-check"><input type="checkbox" data-pol="${esc(h.x.policy)}"${h.on?' checked':''}><span>${esc(histPolLabel({family:h.x.family,carrier:h.x.carrier,product:h.x.product}))}<small>${[h.x.product?esc(prodWords(h.x.product,h.x.carrier)):'',h.x.first_written?`since ${esc(fmtDate(h.x.first_written))}`:''].filter(Boolean).join(', ')}</small></span></label>`).join('')}</div><p class="td-hint">Untick what they don&rsquo;t have any more.</p>`:''}
       ${m.name&&m.phone?'':'<button type="button" class="btn tonal wide" data-cv="me">Put your name and phone number on it</button>'}</div>
     <div class="lt-r"><div class="lt-paper" id="cvPaper">${p&&n?cvPage(p):''}</div><div class="lt-nav">${n>1?`<button type="button" class="btn ghost" data-cv="prev" aria-label="The one before">&#8249;</button><span aria-live="polite">${CV.i+1} of ${n}</span><button type="button" class="btn ghost" data-cv="next" aria-label="The next one">&#8250;</button>`:''}</div></div></div>
     <p class="td-err" id="cvErr" role="alert" hidden></p><div class="td-acts"><button type="button" class="btn" data-cv="print"${n?'':' disabled'}>Print ${one||n<2?'the page':`${n} pages`}</button></div></div>`;
-  bg.querySelector('.td-card').scrollTop=y; const pg=bg.querySelector('.cv-page'), over=pg&&pg.scrollHeight>pg.clientHeight+1, e=$('#cvErr'); e.textContent=over?'That is more than one page holds. Untick a policy.':''; e.hidden=!over;
+  bg.querySelector('.td-card').scrollTop=y; const pg=bg.querySelector('.cv-page'), over=pg&&pg.scrollHeight>pg.clientHeight+1, e=$('#cvErr'); e.textContent=over?fill?'That is more than one page holds.':'That is more than one page holds. Untick a policy.':''; e.hidden=!over;
 }
 function cvPrint(){
   const R=cvWho(); if(!R.length) return; let box=$('#cvSheet'); if(!box){ box=document.createElement('div'); box.id='cvSheet'; document.body.appendChild(box); } box.innerHTML=R.map(cvPage).join('');
@@ -21425,19 +21453,20 @@ document.addEventListener('click',e=>{
   if(e.target.id==='cvBg'){ cvClose(); return; } const b=e.target.closest&&e.target.closest('[data-cv]'); if(!b||b.disabled) return; const a=b.dataset.cv;
   if(a==='list'){ if(LT){ const to=LT.to.map(x=>x.cid); ltKeep(); ltClose(); cvOpen(to); } return; } if(!CV) return;
   if(a==='close') cvClose(); else if(a==='print') cvPrint(); else if(a==='me') mcOpen(true,'cover');
+  else if(a==='kind'){ CV.kind=b.dataset.k; CV.i=0; CV.blank=false; cvDraw(); const c=document.querySelector(`#cvBg [data-cv="kind"][data-k="${b.dataset.k}"]`); if(c) c.focus({preventScroll:true}); }
   else if(a==='lang'){ CV.lang=b.dataset.k||null; cvDraw(); const c=document.querySelector(`#cvBg [data-cv="lang"][data-k="${b.dataset.k}"]`); if(c) c.focus({preventScroll:true}); }
   else if(a==='prev'||a==='next'){ const n=cvWho().length; CV.i=(CV.i+(a==='next'?1:n-1))%n; cvDraw(); const c=document.querySelector(`#cvBg [data-cv="${a}"]`); if(c) c.focus({preventScroll:true}); }
 });
-document.addEventListener('change',e=>{ const k=CV&&e.target.dataset&&e.target.dataset.pol; if(k){ CV.pick[k]=e.target.checked; cvDraw(); const c=[...document.querySelectorAll('#cvBg [data-pol]')].find(x=>x.dataset.pol===k); if(c) c.focus({preventScroll:true}); } });
+document.addEventListener('change',e=>{ if(CV&&e.target.id==='cvBlank'){ CV.blank=e.target.checked; CV.i=0; cvDraw(); $('#cvBlank').focus({preventScroll:true}); return; } const k=CV&&e.target.dataset&&e.target.dataset.pol; if(k){ CV.pick[k]=e.target.checked; cvDraw(); const c=[...document.querySelectorAll('#cvBg [data-pol]')].find(x=>x.dataset.pol===k); if(c) c.focus({preventScroll:true}); } });
 window.addEventListener('keydown',e=>{ if(!CV||document.getElementById('mcBg')) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); cvClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('cvBg'),e); } },true);
-// ---- on paper: the three things to print for a client, behind one button ----
+// ---- on paper: what there is to print for a client, behind one button ----
 function ppOpen(cid){
   const p=lsPerson(cid); if(!p) return; ppClose(true); PP={cid,back:document.activeElement}; const bg=document.createElement('div'); bg.id='ppBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','ppTitle');
-  bg.innerHTML=`<div class="td-card"><div class="td-top"><h3 id="ppTitle" tabindex="-1">On paper: ${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-pp="close" aria-label="Close">&#10005;</button></div><ul class="pp-list">${[['letter','A letter','To mail: the address shows in the envelope’s window'],['me','Meeting sheet, for you','What they have, what to see to first, what to ask'],...(p.on?[['them','Their coverage, for them','What they have and when to call you, in large letters, English or Spanish']]:[])].map(([k,t,s])=>`<li><button type="button" class="btn ghost" data-pp="${k}">${t}<small>${s}</small></button></li>`).join('')}</ul></div>`;
+  bg.innerHTML=`<div class="td-card"><div class="td-top"><h3 id="ppTitle" tabindex="-1">On paper: ${esc(p.name)}</h3><button type="button" class="btn ghost td-close" data-pp="close" aria-label="Close">&#10005;</button></div><ul class="pp-list">${[['letter','A letter','To mail: the address shows in the envelope’s window'],['me','Meeting sheet, for you','What they have, what to see to first, what to ask'],...(p.on?[['them','Their coverage, for them','What they have and when to call you, in large letters, English or Spanish']]:[]),['fill','For them to fill in','Their medicines, doctors and pharmacy, before the two of you talk']].map(([k,t,s])=>`<li><button type="button" class="btn ghost" data-pp="${k}">${t}<small>${s}</small></button></li>`).join('')}</ul></div>`;
   document.body.appendChild(bg); $('#ppTitle').focus({preventScroll:true});
 }
 function ppClose(keep){ const bg=document.getElementById('ppBg'); if(bg) bg.remove(); let b=PP&&PP.back; PP=null; if(!b||b===document.body||!document.contains(b)) b=document.querySelector('.view.active [data-pp="open"]'); if(!keep&&b) b.focus({preventScroll:true}); }
-document.addEventListener('click',e=>{ if(e.target.id==='ppBg'){ ppClose(); return; } const b=e.target.closest&&e.target.closest('[data-pp]'); if(!b) return; const a=b.dataset.pp; if(a==='open'){ ppOpen(b.dataset.id); return; } if(!PP) return; const id=PP.cid; ppClose(); if(a==='letter') ltOpen({to:[{cid:id}],k:'checkin'}); else if(a==='me') msOpen({cid:id}); else if(a==='them') cvOpen([id]); });
+document.addEventListener('click',e=>{ if(e.target.id==='ppBg'){ ppClose(); return; } const b=e.target.closest&&e.target.closest('[data-pp]'); if(!b) return; const a=b.dataset.pp; if(a==='open'){ ppOpen(b.dataset.id); return; } if(!PP) return; const id=PP.cid; ppClose(); if(a==='letter') ltOpen({to:[{cid:id}],k:'checkin'}); else if(a==='me') msOpen({cid:id}); else if(a==='them') cvOpen([id]); else if(a==='fill') cvOpen([id],null,'fill'); });
 window.addEventListener('keydown',e=>{ if(!PP) return; if(e.key==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); ppClose(); return; } if(e.key==='Tab'){ e.stopImmediatePropagation(); trapFocus(document.getElementById('ppBg'),e); } },true);
 // ---- the handover file ----
 // If the agent couldn't work: what the book pays, whom to call, what to do first, each carrier, and the clients. It's built

@@ -433,8 +433,8 @@ function buildTouch(state, pols, opts) {
   for (const p of (pols || [])) {
     if (!p || !p.client) continue;
     const c = by.get(p.client) || { client: p.client, active: 0, fams: new Set(), carriers: new Set(), residual_year: 0, firstAdv: null, firstAny: null, lastAdv: null };
-    const start = p.before ? '0000-01-01' : p.firstAdvance || p.firstResidual || null;   // before: sold before the first statement
-    if (p.firstAdvance && (!c.firstAdv || p.firstAdvance < c.firstAdv)) c.firstAdv = p.firstAdvance;
+    const start = p.zero ? p.begins : p.before ? '0000-01-01' : p.firstAdvance || p.firstResidual || null;   // before: sold before the first statement; zero: a plan that never pays (nopay.js)
+    const came = p.firstAdvance || (p.zero ? p.begins : null); if (came && (!c.firstAdv || came < c.firstAdv)) c.firstAdv = came;
     if (p.firstAdvance && (!c.lastAdv || p.firstAdvance > c.lastAdv)) c.lastAdv = p.firstAdvance;
     if (start && (!c.firstAny || start < c.firstAny)) c.firstAny = start;
     if (inForce(p, t0)) {

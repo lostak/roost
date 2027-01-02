@@ -182,9 +182,9 @@ function buildReferrals(pols, asOf, opts) {
       residual_annual: 0, lines: new Set(), ever: new Set(), lost: 0, last_cb: null, rules: [] });
     c.policies++;
     c.net += Number(p.net != null ? p.net : (p.advances || 0) + (p.residual || 0) + (p.chargebacks || 0)) || 0;
-    const d = [p.firstAdvance, p.firstResidual].filter(Boolean).sort()[0];
+    const d = [p.firstAdvance, p.firstResidual, p.zero ? p.begins : null].filter(Boolean).sort()[0];
     if (d && (!c.first || d < c.first)) c.first = d;
-    if (p.before) c.older = true;
+    if (p.before && !p.zero) c.older = true;
     if (p.passed) c.passed = true;
     const ln = lineOf(p.family);
     if (ln) c.ever.add(ln);

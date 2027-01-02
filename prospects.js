@@ -284,8 +284,8 @@ function clientsFrom(pols) {
   const by = new Map();
   for (const p of (pols || [])) {
     if (!p || !p.client) continue;
-    const first = [p.firstAdvance, p.firstResidual].filter(validDate).sort()[0] || null, since = p.before ? null : first;   // sold before the first statement: since when isn't known
-    const c = by.get(p.client) || { client: p.client, key: nameKey(p.client), since: null, policies: [] }, from = p.before ? '0000-01-01' : since;   // and it isn't a new client
+    const first = [p.firstAdvance, p.firstResidual, p.zero ? p.begins : null].filter(validDate).sort()[0] || null, old = p.before && !p.zero, since = old ? null : first;   // sold before the first statement: since when isn't known
+    const c = by.get(p.client) || { client: p.client, key: nameKey(p.client), since: null, policies: [] }, from = old ? '0000-01-01' : since;   // and it isn't a new client
     if (from && (!c.since || from < c.since)) c.since = from;
     c.policies.push({ family: p.family || '', carrier: p.carrier || '', product: p.product || '', since, net: Number(p.net) || 0 });
     by.set(p.client, c);
