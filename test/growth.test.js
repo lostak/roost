@@ -42,6 +42,21 @@ const two = build(book, { first: '2025-01-08', last: '2026-05-20', lag }); eq(tw
 const L0 = () => M[M.length - 1];
 // the sample book: the sums hold, the last month is the book as the other pages show it, and a book cut off at a month end says about
 // what the whole one says of that day (a little more: a policy that just stopped paying is not known to be gone for a few months)
+// Next to the country: who was there a year ago, and who of them has left since
+{
+  const G = require('../growth.js'), last = '2026-12-30', one = (k, line, o) => ({ client: 'C' + k, carrier: 'A', family: line, status: 'Yes', first_written: '2025-03-01', ...o }), gone = o => ({ status: 'No', last_residual: '2026-06-10', ...o }), opt = { first: '2024-01-01', last };
+  const book = (line, n, outs) => Array.from({ length: n }, (x, k) => one(k, line, outs[k] || {})), at = (line, n, outs, o) => G.usual(book(line, n, outs), { ...opt, ...o })[0];
+  const few = at('Medicare Advantage', 9, []); assert.deepStrictEqual([few.had, few.left, few.how], [9, 0, 'few']);
+  const r = at('Medicare Advantage', 100, [gone(), gone(), gone({ moved: true, into: 'B' }), gone({ moved: true, into: 'A' }), gone({ passed: true }), { first_written: '2026-02-01' }, gone({ last_residual: '2025-11-01' })]);
+  assert.deepStrictEqual([r.had, r.left, r.rate, r.how], [98, 3, 3, 'better'], 'another company counts, another plan of the same one or a death does not; sold since, or gone before, is no part of it');
+  const m = at('Med Supp', 100, [gone({ passed: true }), gone({ moved: true, into: 'A' })]); assert.deepStrictEqual([m.had, m.left], [100, 1], 'a death ends a supplement, as the survey counts it');
+  assert.deepStrictEqual(at('Part D (PDP)', 100, [gone({ moved: true, into: 'A' })]).left, 1, 'another drug plan of the same company is a change there');
+  const many = k => at('Med Supp', 100, Array.from({ length: k }, () => gone())).how; assert.deepStrictEqual([many(2), many(8), many(11), many(14), many(25)], ['better', 'same', 'same', 'same', 'worse'], 'a few more or less is chance');
+  assert.deepStrictEqual(G.usual(book('Med Supp', 50, []), { first: '2026-02-01', last }), [], 'less than a year'); assert.deepStrictEqual(G.usual(book('Life / Final Expense', 50, []), opt), [], 'nobody has counted it');
+  for (const u of Object.values(G.USUAL)) assert.ok(u.rate > 0 && u.rate < 100 && /^https:\/\/(?:www\.)?(?:pmc\.ncbi\.nlm\.nih\.gov|genre\.com|kff\.org)\//.test(u.url) && u.who && u.what);
+  // the sample book, counted from its clients: nobody is left out or counted twice
+  const S = require('../samplebook.js').sample('2027-01-04'), then = '2025-12-30'; for (const r of S.usual) { const g = S.growth.lines[r.line], k = g.p.length - 13; assert.ok(r.had <= g.p[k] && r.had >= g.p[k] - 4, `${r.line}: ${r.had} then, ${g.p[k]} on Book`); assert.ok(r.left <= g.l.slice(-12).reduce((a, b) => a + b, 0) + g.m.slice(-12).reduce((a, b) => a + b, 0), r.line); }
+}
 const { buildSummary } = require('../aggregate.js'), Sample = require('../samplebook.js'), TODAY = (process.env.BOOK_TEST_DAY || new Date().toISOString()).slice(0, 10), D = Sample.sample(TODAY), M = D.growth.months;
 ok(M.length > 20, `${M.length} months`);
 M.forEach((r, i) => { if (i) eq(M[i - 1].policies + r.joined - r.lost - r.moved, r.policies, `${r.ym}: what was there, plus what joined, less what left`); for (const k of ['lines', 'carriers']) for (const [a, b] of [['p', 'policies'], ['j', 'joined'], ['l', 'lost'], ['m', 'moved']]) eq(Object.values(D.growth[k]).reduce((t, x) => t + x[a][i], 0), r[b], `${r.ym}: ${b} by ${k} add up`); ok(r.clients <= r.policies && r.clients > 0, r.ym); });
@@ -107,6 +122,10 @@ eq(L.to, D.series[D.series.length - 1].date, 'the last one ends on the newest st
       eq(await p.evaluate(() => [...document.querySelectorAll('#bgOf optgroup')].map(g => g.children.length)), [Object.keys(D.growth.lines).length, Object.keys(D.growth.carriers).length], `${width}: every line and carrier to pick`); await p.selectOption('#bgOf', '');
       eq(await p.evaluate(() => { toggleTheme(); return !!(charts.bgIn && charts.bgMove) && document.querySelectorAll('#bgCard canvas').length; }), 2, `${width}: in the dark too`);
       eq(await p.evaluate(() => { DATA.growth = { months: DATA.growth.months.slice(0, 2), year: null }; bgDraw(); return [document.querySelector('#bgCard').hidden, 'bgIn' in charts]; }), [true, false], `${width}: two months are no graph yet`);
+      // Retention: each line that can be compared, in the country's company, its source a tap away
+      const us = await p.evaluate(() => { gotoView('retention'); const c = document.getElementById('usCard'); return { on: c.checkVisibility(), rows: [...c.querySelectorAll('.us-row')].map(r => [r.querySelector('.us-h b').textContent, ...[...r.querySelectorAll('.us-l b')].map(b => b.textContent), r.querySelector('small').textContent, r.querySelector('.us-tag').className.split(' ')[1]]), w: [...c.querySelectorAll('.us-bar rect')].map(x => +x.getAttribute('width')), urls: [...c.querySelectorAll('.us-src a')].map(a => a.href), wide: c.scrollWidth - c.clientWidth, off: [...c.querySelectorAll('.us-h *,.us-l *')].some(e => e.scrollWidth > e.clientWidth + 1) }; }), L2 = D.usual.filter(r => r.how !== 'few');
+      eq([us.on, us.rows, us.urls, us.wide <= 0, us.off], [L2.length > 0, L2.map(r => [r.line, r.rate + '%', Math.round(r.usual) + '%', `${r.left} of ${r.had} left you`, r.how]), L2.map(r => r.url), true, false], `${width}: next to the country`); ok(us.w.every(v => v >= 1 && v <= 100) && Math.max(...us.w) === 100, 'the longest bar is the largest share');
+      eq(await p.evaluate(() => { DATA.usual = DATA.usual.map(r => ({ ...r, how: 'few' })); usDraw(); return document.getElementById('usCard').hidden; }), true, `${width}: too few to say`);
       eq(bad, [], `${width}: no error`); await ctx.close();
     }
   } finally { await browser.close(); }

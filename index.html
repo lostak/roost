@@ -3705,6 +3705,25 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   :where(.tablecard table:not(.mcards,.chk-t)) :is(th,td){padding-left:7px;padding-right:7px} /* a small table reaches the card's edge, not past it */
   #taxTable td,#monSumTable td,#monSumTable th{white-space:normal}
 }
+/* ==== next to the country: begin ==== the same in Roost and HiStak */
+.us-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 26px;margin:14px 0 12px}
+.us-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.us-tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2,var(--surface-1));color:var(--on-surface-var);white-space:nowrap}
+.us-tag.better{background:color-mix(in srgb,var(--success,#1b7f3b) 16%,transparent);color:var(--on-surface)} .us-tag.worse{background:color-mix(in srgb,var(--error,#b3261e) 16%,transparent);color:var(--on-surface)}
+.us-l{display:grid;grid-template-columns:58px 1fr 44px;align-items:center;gap:8px;min-height:22px;font-size:13px} .us-l b{text-align:right;font-variant-numeric:tabular-nums}
+.us-bar{display:block;width:100%;height:8px;border-radius:4px;background:var(--surface-2,var(--surface-1));overflow:hidden} .us-bar.me rect{fill:var(--primary)} .us-bar.all rect{fill:var(--on-surface-var);opacity:.45}
+.us-row small{display:block;margin-top:4px;color:var(--on-surface-var);font-size:12.5px} .us-src a{color:inherit}
+.bk-form{margin-top:18px;max-width:460px;align-items:end} .bk-form .btn{min-height:44px;justify-self:start} .bk-say{margin:8px 0 12px}
+/* ==== next to the country: end ==== */
+/* ==== amounts out of sight: begin ==== the same in Roost and HiStak */
+::highlight(hm){color:transparent;-webkit-text-fill-color:transparent;fill:transparent;background-color:var(--hm-bar);text-shadow:none;text-decoration:none}
+:root{--hm-bar:#c9ced8} body.dark{--hm-bar:#3b4250}
+body.hm .kpi .val{background-image:none;color:var(--on-surface);-webkit-text-fill-color:currentColor}
+body.hm input:is([inputmode=decimal],[type=number]):not(:focus){-webkit-text-security:disc}
+.hm-eye{display:inline-flex;align-items:center;justify-content:center} .hm-eye svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.hm .appbar #hmBtn{background:var(--primary);color:var(--primary-c)}
+body.hm :is(#abMore,#rmGear)::after{content:'';position:absolute;width:9px;height:9px;margin:-20px 0 0 22px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--surface)}
+/* ==== amounts out of sight: end ==== */
 /* ==== top bar and page heads: begin ==== the same in Roost and HiStak */
 /* On a phone the bar is one row: menu, name, Search, Upload, and the rest under one button, each with its name. */
 #abMore{display:none}
@@ -4234,6 +4253,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
     <button class="btn ghost" onclick="togglePalette(event)" title="Color theme" aria-label="Color theme"><span>&#9672;</span><span class="ab-l">Color theme</span></button>
     <div class="palettepop" id="palettePop"></div>
   </div>
+  <button class="btn ghost" id="hmBtn" onclick="hmToggle()" aria-pressed="false" aria-label="Hide amounts"></button>
   <button class="btn ghost" id="themeBtn" onclick="toggleTheme()" title="Toggle dark / light" aria-label="Toggle dark or light theme"></button>
   </div>
   <!-- Developer mode has no header button: it's reachable only via the command palette (Cmd/Ctrl-K → "dev"). -->
@@ -5141,6 +5161,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <div class="ann-fams" id="annFams"></div>
           <div class="tablecard"><table class="mcards rt-3" id="annTable"></table></div>
         </div>
+        <div class="card chart-card" id="usCard" hidden></div>
         <div class="grid2 lp-grid">
           <div class="card chart-card" id="lpCohortCard">
             <div class="lp-head"><h3>Still paying after 3, 6 and 12 months</h3>
@@ -5254,8 +5275,9 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         <div class="kpis" id="valKpis"></div>
         <div class="card chart-card tablecard" id="valByTypeCard" style="margin-bottom:24px">
           <h3 style="margin-top:0">Value by line of business</h3>
-          <p class="hint">Each line of business sells at a different multiple of its annual residual &mdash; sticky Med&nbsp;Supp and Medicare Advantage renewals are worth more than thin annuity trails. Your estimate is the sum of these, not a single blanket multiple.</p>
+          <p class="hint">Each line of business sells at a different multiple of what it pays you a year. Your estimate is the sum of them, not one multiple for everything.</p>
           <div id="valByType"></div>
+          <div id="bkOwn"></div>
         </div>
         <details class="card fold" id="valBreakdown">
           <summary><h3>How your book value is calculated</h3><span class="fold-said" id="valSaid"></span><span class="fold-go see" aria-hidden="true"></span></summary>
@@ -6603,7 +6625,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
 // tab is closed. Nothing done in it is kept or sent: what the page saves in the browser goes to a copy in memory, and
 // the page's own fetch answers every save itself. The same block in Roost and HiStak (test/sample.test.js, the parity golden).
 const SAMPLE=(()=>{
-  const FLAG='sampleNumbers', THEN='sampleThen', SAY='These are sample numbers, so nothing is saved.', OWN=/^(theme|lite|.*\.(accent|tourSeen|theme|lite)|.*_last_active)$/;
+  const FLAG='sampleNumbers', THEN='sampleThen', SAY='These are sample numbers, so nothing is saved.', OWN=/^(theme|lite|.*Hide|.*\.(accent|tourSeen|theme|lite)|.*_last_active)$/;
   let tab=null, on=false;
   try{ tab=window.sessionStorage; on=tab.getItem(FLAG)==='1'; }catch(e){ tab=null; }
   const turn=(to,then)=>{ try{ if(to) tab.setItem(FLAG,'1'); else tab.removeItem(FLAG); if(then) tab.setItem(THEN,then); }catch(e){ return; }
@@ -7342,6 +7364,7 @@ const VIEW_STEPS=[
   ['carriers',()=>renderCarriers()],
   ['products',()=>renderProducts()],
   ['retention',()=>renderRetention()],
+  ['retention',()=>usDraw()],
   ['cat-book',()=>bgDraw()],
   ['value',()=>renderValue()],
   ['downline',()=>renderDownline()],
@@ -8023,7 +8046,7 @@ function renderHealth(){
     return `<details class="hc-item fold"><summary class="hc-row"><div class="hc-lbl">${x.label}</div>
       <div class="hc-track"><div class="hc-fill" style="width:${s==null?0:s}%;background:${s==null?'transparent':sfill(s)}"></div></div>
       <div class="hc-val">${s==null?'n/a':s}</div></summary>
-      <div class="hc-detail">${esc(x.detail)}${x.benchmark?` <span style="opacity:.85">&middot; <b>Benchmark:</b> ${esc(x.benchmark)}</span>`:''}</div></details>`;}).join('');
+      <div class="hc-detail">${esc(x.detail)}${x.benchmark?` <span style="opacity:.85">&middot; <b>How it is scored:</b> ${esc(x.benchmark)}</span>`:''}</div></details>`;}).join('');
 }
 function renderVisitBanner(){
   const el=$('#visitBanner'); if(!el||!DATA)return;
@@ -8289,6 +8312,65 @@ document.addEventListener('submit',e=>{ if(e.target.id!=='zpForm') return; e.pre
   if(!/^20\d\d-\d\d$/.test(o.from)){ fuToast('From which month on?',null); return; }
   zpSend({...o,do:'end'},`${o.carrier} ${zpLine(o.f)} pays nothing from ${zpMon(o.from)}.`,()=>zpSend({carrier:o.carrier,f:o.f,do:'ask'},'Undone.')); });
 // ================= PAYS NOTHING end =================
+// ================= YOUR OWN MULTIPLE =================
+// Book Value's ranges are what little has been published. Somebody who had an offer knows better: their multiple counts instead, wherever the book's worth
+// is shown (plan.js ownMultiple, the same sum as the server's). Kept with the tax settings (bookx).
+const BK_SRC=[['New Horizons, June 2022','https://blog.newhorizonsmktg.com/15-valuation-faqs-from-senior-market-agents3519'],['2018','https://insurance-forums.com/community/threads/what-is-the-typical-multiple-for-sale-of-medicare-book-of-business.96014/'],['2023','https://www.insurance-forums.com/community/threads/buying-a-medicare-book-of-business.111990/'],['2024','https://www.insurance-forums.com/community/threads/medicare-sales-price-multiple.113140/']];
+function bkDraw(){
+  const box=document.getElementById('bkOwn'), V=(DATA&&DATA.value)||{}, bv=V.book_value; if(!box||!bv) return; const u=bv.usual||bv, a=i=>`<a href="${BK_SRC[i][1]}" target="_blank" rel="noopener">${BK_SRC[i][0]}</a>`;
+  box.innerHTML=`<form class="anu-form bk-form" novalidate><label class="dp-field"><span>Your own multiple</span><input class="numbox" id="bkX" type="number" inputmode="decimal" min="0" max="10" step="0.05" value="${bv.own||''}" placeholder="e.g. ${u.blended_mult}"></label>${bv.own?'<button type="button" class="btn ghost" id="bkOff">Back to the usual ranges</button>':''}</form>`
+    +`<p class="hint bk-say">${bv.own?`At the usual ranges it would be ${fmt0(u.low)} to ${fmt0(u.high)}.`:'Had an offer? Type how many times a year of renewals it comes to. It then counts wherever your book’s worth is shown.'}</p>`
+    +`<p class="hint us-src">Few sale prices are published. Medicare Advantage: 1.75 to 2.5 times a year’s renewals, by a company that values books (${a(0)}). Med Supp, whose commission drops after some years, and Part D: what agents who bought or sold have told (${a(1)}, ${a(2)}, ${a(3)}). The other lines use what they call usual for a whole book. An offer in writing beats all of them.</p>`;
+}
+function bkSet(t){
+  const x=Math.min(10,Math.max(0,Math.round(Number(t)*100)/100||0)), o=kept('Tax'), V=DATA&&DATA.value; if(!V||!V.book_value) return; o.bookx=x||null; keep('Tax',o); clearTimeout(_taxSaveT); _taxSaveT=setTimeout(taxSend,500);
+  V.book_value=window.IncomePlan.ownMultiple(V.book_value,V.residual_annual,x); _valMoved.delete('wiMult'); renderValue(); renderWelcome(); bgDraw();
+}
+document.addEventListener('change',e=>{ if(e.target.id==='bkX'){ const was=document.activeElement===e.target; bkSet(e.target.value); const n=was&&document.getElementById('bkX'); if(n) n.focus(); } });
+document.addEventListener('submit',e=>{ if(!e.target.closest('.bk-form')) return; e.preventDefault(); if(document.activeElement) document.activeElement.blur(); });
+document.addEventListener('click',e=>{ if(e.target.id==='bkOff'){ bkSet(0); const n=document.getElementById('bkX'); if(n) n.focus(); } });
+// ================= YOUR OWN MULTIPLE end =================
+// ================= NEXT TO THE COUNTRY =================
+// Of the policies you had a year ago, how many have left since, beside what somebody has counted for the whole country (growth.js usual).
+function usDraw(){
+  const box=document.getElementById('usCard'); if(!box) return; const L=(DATA&&DATA.usual||[]).filter(r=>r.how!=='few'); box.hidden=!L.length; if(!L.length){ box.innerHTML=''; return; }
+  const top=Math.max(...L.map(r=>Math.max(r.rate,r.usual)),10), say={better:'Fewer leave you',same:'About the same',worse:'More leave you'}, bar=(w,v,c,t)=>`<div class="us-l"><span>${w}</span><svg class="us-bar ${c}" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="${Math.max(1,v/top*100).toFixed(1)}" height="8" rx="1"/></svg><b>${t}</b></div>`;
+  const good=L.filter(r=>r.how==='better').length, bad=L.filter(r=>r.how==='worse').length;
+  box.innerHTML=`<h3>Next to the country</h3><p class="hint">Of the policies you had a year ago, how many have left since. ${bad?(good?'Some lines do better than the country, some worse.':'More of your clients leave than is usual: a call before they decide is worth the most here.'):good?'Your clients stay longer than is usual.':'Your clients stay about as long as is usual.'}</p><div class="us-rows">${L.map(r=>`<div class="us-row"><div class="us-h"><b>${esc(r.line)}</b><span class="us-tag ${r.how}">${say[r.how]}</span></div>${bar('You',r.rate,'me',r.rate+'%')}${bar('Country',r.usual,'all',Math.round(r.usual)+'%')}<small>${r.left} of ${r.had} left you</small></div>`).join('')}</div>
+    <p class="hint us-src">Across the country, ${L.map(r=>`${esc(r.line)}: ${r.usual}% ${esc(r.what)} (<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.who)}</a>)`).join('; ')}. Each was counted in its own way, so small differences mean nothing.</p>`;
+}
+// ================= NEXT TO THE COUNTRY end =================
+// ================= AMOUNTS OUT OF SIGHT =================
+// For a client beside you, or a shared screen: every dollar amount is covered until you press the eye again. The page itself does not change: a highlight lies
+// over each amount (the CSS Custom Highlight API), and what is drawn on a chart gets dots. Files you export keep their figures. Kept on this device.
+const HM_RE=/[-+\u2212]?\$\s?\d[\d,]*(?:\.\d+)?(?:\s?[kKmM]\b)?(?:(?:[-\u2013]| to )\d[\d,]*(?:\.\d+)?[kKmM]?(?![\d%/\u00d7]))?/g, hmDots=s=>typeof s==='string'&&s.includes('$')?s.replace(HM_RE,'$\u2022\u2022\u2022'):s;
+let hmOn=false, hmHl=null, hmObs=null, hmAt=new Map(), hmDraw=false;
+function hmNode(n){ hmGone(n); const t=n.data; if(!t||!t.includes('$')) return; const p=n.parentNode; if(!p||/^(?:SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return;
+  const l=[]; for(const m of t.matchAll(HM_RE)){ const r=new StaticRange({startContainer:n,startOffset:m.index,endContainer:n,endOffset:m.index+m[0].length}); hmHl.add(r); l.push(r); } if(l.length) hmAt.set(n,l); }
+function hmGone(n){ const l=hmAt.get(n); if(l){ for(const r of l) hmHl.delete(r); hmAt.delete(n); } }
+function hmWalk(n,f){ if(n.nodeType===3) return f(n); if(n.nodeType!==1) return; const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT); while(w.nextNode()) f(w.currentNode); }
+function hmSeen(list){ for(const x of list){ if(x.type==='characterData'){ hmNode(x.target); continue; } for(const n of x.removedNodes) if(hmAt.size) hmWalk(n,hmGone); for(const n of x.addedNodes) if(n.isConnected) hmWalk(n,hmNode); } }
+function hmCanvas(){ if(hmDraw) return; hmDraw=true; const P=CanvasRenderingContext2D.prototype; for(const k of ['fillText','strokeText','measureText']){ const f=P[k]; P[k]=function(t,...a){ return f.call(this,hmOn?hmDots(t):t,...a); }; } }
+function hmCharts(){ if(typeof Chart==='undefined'||!Chart.instances) return; for(const c of Object.values(Chart.instances)) try{ c.update('none'); }catch(e){} }
+// the words a mouse brings up over a button or a row
+function hmTitle(e){ const x=hmOn&&e.target.closest&&e.target.closest('[title*="$"]'); if(x) x.title=hmDots(x.title); }
+function hmCan(){ return typeof Highlight!=='undefined'&&typeof CSS!=='undefined'&&!!CSS.highlights; }
+function hmPaint(){ const b=document.getElementById('hmBtn'); if(!b) return; const w=hmOn?'Show amounts':'Hide amounts';
+  b.hidden=!hmCan(); b.innerHTML=`<span class="hm-eye" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19"><path d="M2 12s3.6-6.8 10-6.8S22 12 22 12s-3.6 6.8-10 6.8S2 12 2 12z"/><circle cx="12" cy="12" r="3.1"/>${hmOn?'<path d="M4.5 4.5l15 15"/>':''}</svg></span><span class="ab-l">${w}</span>`; b.title=hmOn?'Show the dollar amounts again':'Cover every dollar amount, for when a client can see your screen'; b.setAttribute('aria-label',w); b.setAttribute('aria-pressed',String(hmOn));
+  for(const x of document.querySelectorAll('[data-hm]')){ x.textContent=w; x.hidden=!hmCan(); } }
+function hmSet(on,quiet){
+  on=!!on&&hmCan(); if(on!==hmOn){ hmOn=on; document.body.classList.toggle('hm',on);
+    if(on){ hmCanvas(); hmHl=new Highlight(); hmAt=new Map(); CSS.highlights.set('hm',hmHl); hmWalk(document.body,hmNode); hmObs=new MutationObserver(hmSeen); hmObs.observe(document.body,{subtree:true,childList:true,characterData:true}); }
+    else { hmObs.disconnect(); hmObs=null; CSS.highlights.delete('hm'); hmHl=null; hmAt=new Map(); }
+    hmCharts(); }
+  try{ localStorage.setItem(APP_TAG+'Hide',on?'1':''); }catch(e){}
+  hmPaint(); if(!quiet) fuToast(on?'Dollar amounts are covered on this device.':'Dollar amounts are back.',()=>hmSet(!on,true));
+}
+function hmToggle(){ hmSet(!hmOn); }
+document.addEventListener('mouseover',hmTitle,true);
+try{ if(localStorage.getItem('roostHide')==='1'||localStorage.getItem('histakHide')==='1') hmSet(true,true); }catch(e){}
+hmPaint();
+// ================= AMOUNTS OUT OF SIGHT end =================
 // ================= YOUR BOOK, MONTH BY MONTH =================
 // How many policies and clients were in force at the end of each month, and under it what joined and what left (growth.js). The two
 // graphs share their months: one bar stands under its point. The same block in Roost and HiStak (test/growth.test.js).
@@ -9777,7 +9859,7 @@ function renderWelcome(){ nwHome();
     set('welHlabel','Your book of business is worth');
     set('welVerdict', isBuilding?'Your book is taking shape':(bv.mid>0?"You're building a real, sellable asset":"Here's where your book stands"));
     set('welNum', bv.mid!=null?money(bv.mid):'—');
-    set('welRange', (bv.low!=null&&bv.high!=null)?((isBuilding?'early estimate · ':'range ')+money(bv.low)+'–'+money(bv.high)):'');
+    set('welRange', bv.own?`at ${bv.own}× renewals, your own multiple`:(bv.low!=null&&bv.high!=null)?((isBuilding?'early estimate · ':'range ')+money(bv.low)+'–'+money(bv.high)):'');
     const moRes=V.monthly_residual, stepUp=V.ma_step_up_monthly, newMA=(V.new_ma_this_year||0)+(V.new_ma_due||0);
     set('welSub', moRes!=null
       ? `That's <b>${money(moRes)}/mo</b> in residual that keeps paying whether or not you write another policy`
@@ -12268,7 +12350,7 @@ function renderValue(){
   const V=DATA.value; if(!V){return;}
   const bv=V.book_value||{};
   const kp=[
-    {l:'Book value (est.)',v:fmt0(bv.mid||0),s:`${fmt0(bv.low||0)}–${fmt0(bv.high||0)} at ${bv.mult_low}–${bv.mult_high}× renewals`,gold:true},
+    {l:'Book value (est.)',v:fmt0(bv.mid||0),s:bv.own?`at ${bv.own}× renewals, your own multiple`:`${fmt0(bv.low||0)}–${fmt0(bv.high||0)} at ${bv.mult_low}–${bv.mult_high}× renewals`,gold:true},
     {l:'Annualized residual',v:fmt0(V.residual_annual||0),s:'current recurring run-rate'},
     {l:'In-force policies',v:String(V.inforce_policies||0),s:'still paying residual'},
     {l:'Next 12 mo residual',v:fmt0(V.cashflow_total||0),s:'after your usual losses'}
@@ -12290,7 +12372,7 @@ function renderValue(){
       +`${mrY+1} brings roughly <b>${fmt0(mr.next_year_income)}</b> `
       +`(up to <b>${fmt0(mr.next_year_income_full)}</b> if everyone stays) from the members you have now. Keeping them is the cheapest income you'll earn all year.`;
   } else { const ac=$('#aepCard'); if(ac)ac.style.display='none'; }
-  $('#valNote').innerHTML=`Valued at <b>${fmt0(bv.mid||0)}</b> (midpoint of ${bv.mult_low}–${bv.mult_high}× your ${fmt0(V.residual_annual||0)} annualized residual). `
+  $('#valNote').innerHTML=`Valued at <b>${fmt0(bv.mid||0)}</b> (${bv.own?`your own ${bv.own}×`:`midpoint of ${bv.mult_low}–${bv.mult_high}×`} your ${fmt0(V.residual_annual||0)} annualized residual). `
     +(V.ma_step_up_monthly>0?(n=>`Your <b>${n}</b> new ${V.new_ma_lines||'Medicare Advantage'} ${n===1?'policy':'policies'} not paying residual yet ${V.new_ma_due?n===1?'is due to start now':'are due to start now':n===1?'begins in January':'begin in January'}, adding about <b>${fmt0(V.ma_step_up_monthly)}/month</b> (~${fmt0(V.ma_step_up_monthly*12)}/yr) to the recurring book. `)((V.new_ma_this_year||0)+(V.new_ma_due||0)):'')
     +(V.new_ma_later?`<b>${V.new_ma_later}</b> more ${V.new_ma_later===1?'was':'were'} sold this fall for ${mrY+1}: the first year is paid up front, so ${V.new_ma_later===1?'its':'their'} residual starts in January ${mrY+2}. `:'')
     +`This is an estimate of the recurring stream only — it excludes new business you'll write. The 12 months ahead count on clients leaving as they usually do.`;
@@ -12298,11 +12380,11 @@ function renderValue(){
   const bt=(bv.by_type||[]);
   if($('#valByType')) $('#valByType').innerHTML = bt.length
     ? '<table class="mcards">'+thead(['Line of business','Annual residual','Multiple','Value (mid)','Share'])+'<tbody>'
-      +bt.map(t=>`<tr><td class="mc-title mc-1" style="text-align:left"><span class="chip">${esc(t.type)}</span></td><td data-label="Annual residual">${fmt0(t.residual_annual)}</td><td class="mc-c" data-label="Multiple">${t.mult_low}&ndash;${t.mult_high}&times;</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(t.mid)}</b></td><td class="mc-r" data-label="Share">${bv.mid?Math.round(t.mid/bv.mid*100):0}%</td></tr>`).join('')
-      +`<tr class="tot"><td class="mc-title mc-1" style="text-align:left"><b>Total</b></td><td data-label="Annual residual"><b>${fmt0(V.residual_annual||0)}</b></td><td class="mc-c" data-label="Multiple">${bv.blended_mult}&times; blended</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(bv.mid||0)}</b></td><td class="mc-r" data-label="Share">100%</td></tr>`
+      +bt.map(t=>`<tr><td class="mc-title mc-1" style="text-align:left"><span class="chip">${esc(t.type)}</span></td><td data-label="Annual residual">${fmt0(t.residual_annual)}</td><td class="mc-c" data-label="Multiple">${bv.own||`${t.mult_low}&ndash;${t.mult_high}`}&times;</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(t.mid)}</b></td><td class="mc-r" data-label="Share">${bv.mid?Math.round(t.mid/bv.mid*100):0}%</td></tr>`).join('')
+      +`<tr class="tot"><td class="mc-title mc-1" style="text-align:left"><b>Total</b></td><td data-label="Annual residual"><b>${fmt0(V.residual_annual||0)}</b></td><td class="mc-c" data-label="Multiple">${bv.blended_mult}&times;${bv.own?'':' blended'}</td><td class="mc-r mc-2" data-label="Value (mid)"><b>${fmt0(bv.mid||0)}</b></td><td class="mc-r" data-label="Share">100%</td></tr>`
       +'</tbody></table>'
     : '<p class="hint">Not enough recurring residual yet to value by line of business.</p>';
-  initValueTools(V);
+  bkDraw(); initValueTools(V);
 }
 // Plain-English breakdown of what feeds the valuation.
 function renderValueBreakdown(V){
@@ -12310,11 +12392,11 @@ function renderValueBreakdown(V){
   const rows=[
     ['Annualized residual', fmt0(V.residual_annual||0), 'The recurring commission your in-force policies pay each year — the engine of the whole valuation.'],
     ['In-force policies', String(V.inforce_policies||0), `Policies still paying residual, averaging about ${fmt0(V.avg_residual_per_policy||0)} per policy per year.`],
-    ['Retention', ret!=null?Math.round(ret*100)+'%':'—', 'The share of policies that keep paying. Higher retention earns a higher multiple — buyers pay more for a book that holds.'],
-    ['Sale multiple', `${bv.mult_low}–${bv.mult_high}×`, 'Agencies buy books at a multiple of annual renewals. Clean, well-retained Medicare books trade at the higher end.'],
-    ['Book value', `${fmt0(bv.low||0)} – ${fmt0(bv.high||0)}`, `Annualized residual × the multiple. Midpoint ${fmt0(bv.mid||0)}.`],
+    ['Retention', ret!=null?Math.round(ret*100)+'%':'—', 'The share of policies that keep paying. Buyers take off for clients who leave, so a book that holds is worth more.'],
+    ['Sale multiple', bv.own?`${bv.own}×`:`${bv.mult_low}–${bv.mult_high}×`, bv.own?'Your own multiple, typed above.':'Agencies buy books at a multiple of annual renewals. Each line of business has its own, and yours is the mix.'],
+    ['Book value', bv.own?fmt0(bv.mid||0):`${fmt0(bv.low||0)} – ${fmt0(bv.high||0)}`, `Annualized residual × the multiple.${bv.own?'':` Midpoint ${fmt0(bv.mid||0)}.`}`],
   ];
-  $('#valSaid').textContent=`${fmt0(V.residual_annual||0)} of residual a year, times ${bv.mult_low} to ${bv.mult_high}`;
+  $('#valSaid').textContent=`${fmt0(V.residual_annual||0)} of residual a year, times ${bv.own||`${bv.mult_low} to ${bv.mult_high}`}`;
   $('#valBreakdownBody').innerHTML='<div class="vbreak">'+rows.map(r=>`<div class="vbreak-row">
     <span class="vbreak-k">${r[0]}</span><span class="vbreak-v">${r[1]}</span><span class="vbreak-d">${r[2]}</span></div>`).join('')+'</div>'
     +`<p class="hint" style="margin:14px 2px 0">In short: <b>annualized residual × multiple = book value</b>. Grow the residual (write more, keep more) or earn a higher multiple (better retention, cleaner book) and the value rises with it. Use the sliders below to see by how much.</p>`;
@@ -18384,6 +18466,9 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','What books really sell for','Book Value now goes by the sale multiples that have been published, which are lower than before. Had an offer? Type your own multiple and it counts everywhere.','value','#bkX'],
+  ['2027-01-02','How your clients compare','Retention shows how many clients left you in a year beside what has been counted for the whole country, line by line. Or ask “is my persistency good?”','retention','#usCard'],
+  ['2027-01-02','Hide what you earn','The eye at the top covers every dollar amount, on every page and graph, for when a client sits beside you or sees your screen. Press it again and they are back.','','#hmBtn,#abMore,#rmGear'],
   ['2027-01-02','Sum it up for me','Ask Search “summary of 2026”, “recap of last month”, “how is Aetna doing” or “tell me about my Med Supp business”. One answer has pay, sales, clients and what to chase.','','.cmdk-trigger'],
   ['2027-01-02','Your book, month by month','Book draws how many policies and clients you had at the end of each month, what joined and what left, for all of it or one carrier. Or what it paid a year.','cat-book','#bgCard'],
   ['2027-01-02','A commission that came twice','Carrier Check asks when the same up-front commission came on two statements within weeks. A carrier takes it back once it notices.','check','#chkKpis'],
@@ -18748,6 +18833,7 @@ function cmdkCommands(){
     {type:'action',label:'Year-end report & 1099 check',ic:'&#8721;',run:()=>openYearEnd()},
     {type:'action',label:'Getting started checklist',ic:'&#10003;',run:()=>{gotoView('welcome');onbAct('show');}},
     {type:'action',label:'Toggle dark / light theme',ic:'&#9681;',run:toggleTheme},
+    {type:'action',label:'Hide or show dollar amounts: a client can see my screen',ic:'&#9681;',run:hmToggle},
     {type:'action',label:'Your own pay, the same every month',ic:'&#8645;',run:()=>{gotoView('cashflow');scrollToSection('psCard');}},
     {type:'action',label:'Annuities: when the charges end',ic:'&#8984;',run:()=>{gotoView('retention');scrollToSection('anuCard');}},
     {type:'action',label:'Policy anniversaries: who to call',ic:'&#8635;',run:()=>{gotoView('retention');scrollToSection('annCard');}},
@@ -21397,7 +21483,7 @@ function hdDoc(F,whole){
   const ph=s=>mcPhone(String(s||'').replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''))||String(s||'').trim(), who=x=>[x.name.trim(),ph(x.phone)].filter(Boolean).map(esc).join(', '), call=(x,or)=>x.name.trim()?esc(x.name.trim()):or;
   const sec=(t,h,cls)=>h?`<section${cls?` class="${cls}"`:''}><h4>${t}</h4>${h}</section>`:'';
   const pays=F.carriers.filter(c=>c.pays&&c.pays!=='stops').length, open=F.carriers.filter(c=>!c.pays).length, every=P.cadence===7&&P.weekday?`every ${P.weekday}`:P.cadence>0?`about every ${P.cadence} days`:'';
-  const money=H.monthly>0?`<p>My clients&rsquo; policies pay about <b>${fmt0(H.monthly)} a month</b>: ${chkPlural(H.policies,'policy','policies')} of ${chkPlural(H.clients,'client','clients')}, paid by ${chkPlural(H.carriers.length,'carrier','carriers')}.${every?` A statement comes ${every}.`:''}</p>${fresh||!(bv.mid>0)?'':`<p>The book itself can be sold. I put it at ${fmt0(Math.round(bv.low/1000)*1000)} to ${fmt0(Math.round(bv.high/1000)*1000)}. That is an estimate: get two offers, and have a lawyer read anything before you sign it.</p>`}`:'<p>No pay that comes every month is on my statements yet.</p>';
+  const money=H.monthly>0?`<p>My clients&rsquo; policies pay about <b>${fmt0(H.monthly)} a month</b>: ${chkPlural(H.policies,'policy','policies')} of ${chkPlural(H.clients,'client','clients')}, paid by ${chkPlural(H.carriers.length,'carrier','carriers')}.${every?` A statement comes ${every}.`:''}</p>${fresh||!(bv.mid>0)?'':`<p>The book itself can be sold. I put it at ${bv.own?fmt0(Math.round(bv.mid/1000)*1000):`${fmt0(Math.round(bv.low/1000)*1000)} to ${fmt0(Math.round(bv.high/1000)*1000)}`}. That is an estimate: get two offers, and have a lawyer read anything before you sign it.</p>`}`:'<p>No pay that comes every month is on my statements yet.</p>';
   const first=[
     `Call ${call(F.agency,'my agency')}${F.agency.phone.trim()?` at ${esc(ph(F.agency.phone))}`:''} and say what happened. Ask that my contracts stay open and the pay keeps coming while you find your way.`,
     'Leave the bank account the pay goes into open, and keep paying for my license and my E&amp;O insurance. A carrier can stop paying when one of them ends.',

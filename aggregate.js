@@ -38,7 +38,7 @@ const { buildLapses, leftRule, policyId: lapseId } = require('./lapses.js');
 const { buildTouch, clientId: touchId, plainName, firstName, annualResidual } = require('./touch.js');
 const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
-const { buildPlan, lineYear, yearEnd: planYearEnd } = require('./plan.js');
+const { buildPlan, ownMultiple, lineYear, yearEnd: planYearEnd } = require('./plan.js');
 // The day here, not in UTC (which is already tomorrow on a US evening).
 const localToday = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
@@ -2156,21 +2156,18 @@ function buildSummary(allRecords, config) {
     cashflow.push({ label: MONTHS[mo] + " '" + String(y).slice(2), year: y, month: mo + 1,
       base: m.paying, stepup: m.starting, amount: round2(m.paying + m.starting) });
   }
-  // Book value by line of business. A blanket 2–3x of annual residual over-/under-states
-  // the number because lines sell very differently: sticky Med Supp and MA renewals carry a
-  // higher multiple than thin annuity trails or Part D. We split the annual residual by each
-  // family's share of what the book pays a year and apply a per-line multiple, then sum.
+  // Book value by line of business: the annual residual split by each family's share of what the book pays a year, times what
+  // that line sells for. Hardly anybody publishes multiples, so these are what could be found (looked up January 2027; the page says so too):
+  //  - Medicare Advantage: "generally between 1.75-2.5x+ of the annualized renewal commissions" (New Horizons, which values books; June 2022)
+  //  - Med Supp: 1x, 1.25x and about 1.8x, from agents who bought or sold (Insurance Forums, 2018 to 2024): its commission drops after the 6th to 10th year
+  //  - Part D: at most 1x (the same)
+  //  - everything else has no figure of its own: 1.5 to 2.5, what the same agents call the usual for a whole book
   const FAMILY_MULT = {
-    'Medicare Advantage': [2.0, 2.75, 3.5],
-    'Med Supp':           [2.75, 3.5, 4.0],
-    'Part D (PDP)':       [1.0, 1.5, 2.0],
-    'Hospital / Supplemental': [2.0, 2.5, 3.0],
-    'Dental / Vision':    [2.0, 2.5, 3.0],
-    'Life / Final Expense': [2.0, 2.75, 3.25],
-    'Annuity':            [1.5, 2.0, 2.5],
-    'Other':              [1.5, 2.0, 2.5],
+    'Medicare Advantage': [1.75, 2.1, 2.5],
+    'Med Supp':           [1, 1.5, 2],
+    'Part D (PDP)':       [0.5, 0.75, 1],
   };
-  const DEF_MULT = [2, 2.5, 3];
+  const DEF_MULT = [1.5, 2, 2.5];
   const valueByType = residualShares(pols, earlierPaid, 'family').map(f => {   // by what each line pays a year, not by what it has paid since the beginning
     const annual = round2(residualAnnual * f.share);
     const m = FAMILY_MULT[f.family] || DEF_MULT;
@@ -2193,8 +2190,8 @@ function buildSummary(allRecords, config) {
     // Grounding figures for the what-if sliders and goal advisor:
     avg_residual_per_policy: inforce ? round2(residualAnnual / inforce) : 0,  // annual residual a typical active policy adds
     base_retention: retention.totals.persistency,                           // observed persistency (null if unknown)
-    book_value: { mult_low: blend(vLow) || 2, mult_mid: blend(vMid) || 2.5, mult_high: blend(vHigh) || 3,
-      low: vLow, mid: vMid, high: vHigh, by_type: valueByType, blended_mult: blend(vMid) || 2.5 },
+    book_value: ownMultiple({ mult_low: blend(vLow) || DEF_MULT[0], mult_mid: blend(vMid) || DEF_MULT[1], mult_high: blend(vHigh) || DEF_MULT[2],
+      low: vLow, mid: vMid, high: vHigh, by_type: valueByType, blended_mult: blend(vMid) || DEF_MULT[1] }, residualAnnual, ((config.profile || {}).tax || {}).bookx),
     cashflow,
     cashflow_total: round2(cashflow.reduce((s, m) => s + m.amount, 0)),
   };
@@ -2723,24 +2720,24 @@ function buildSummary(allRecords, config) {
   const comps = [
     { key: 'persistency', label: 'Persistency', weight: 0.30,
       score: persistForScore == null ? null : clampS((persistForScore - 0.30) / 0.55 * 100),
-      benchmark: 'Typical 75–90%. 85%+ is excellent.',
+      benchmark: 'Full marks from 85%. How your clients compare with the country is on Retention.',
       detail: persistForScore == null ? 'Not enough policy history yet.' : (forecast.persistency.m13 != null ? `${Math.round(persistForScore * 100)}% of policies lasted 13 months` : `${Math.round(persistForScore * 100)}% of policies are still paying`)
         + ((persistAdjPct != null && forecast.persistency.m13 != null) ? `; across the whole book ${persistAdjPct}% still pay, a client who only got a new policy number counted as kept.` : '.') + ' The biggest driver of book value.' },
     { key: 'chargebacks', label: 'Chargeback control', weight: 0.20,
       score: clampS((0.20 - cbBlendedRate) / 0.17 * 100),
-      benchmark: 'Healthy under ~4%; ~12%+ needs attention.',
+      benchmark: 'Full marks at 3% or less, none from 20%.',
       detail: `Carriers took back ${round2(cbTrueRate * 100)}% of your up-front pay` + (cbCountRate != null ? `, on ${round2(cbCountRate * 100)}% of your applications` : '') + '. Policies rewritten for the same client and fees aren’t counted.' },
     { key: 'residual', label: 'Residual stability', weight: 0.15,
       score: clampS(residualShareNow / 0.45 * 100),
-      benchmark: 'Mature books 40%+; growth books run lower (that’s fine).',
+      benchmark: 'Full marks from 45%. A book that grows fast runs lower, and that’s fine.',
       detail: `${Math.round(residualShareNow * 100)}% of your earnings are recurring residual — income that pays without new writing. (A fast-growing book leans toward new business, which is healthy too.)` },
     { key: 'diversification', label: 'Carrier diversification', weight: 0.15,
       score: totRes > 0 ? clampS((0.75 - topShare) / 0.5 * 100) : null,
-      benchmark: 'Comfortable when the top carrier is under ~50%.',
+      benchmark: 'Full marks at 25% or less, none from 75%.',
       detail: totRes > 0 ? `Your top carrier${topCarrier ? ` (${topCarrier})` : ''} is ${Math.round(topShare * 100)}% of residual. Spreading it lowers risk and lifts the sale multiple.` : 'Not enough residual yet to assess.' },
     { key: 'growth', label: 'Growth', weight: 0.10,
       score: yoy == null ? null : clampS((yoy + 0.25) / 0.5 * 100),
-      benchmark: 'Flat-to-up year over year is healthy.',
+      benchmark: 'Full marks from 25% growth, half of them for a year like the last.',
       detail: yoy == null ? 'Need a prior year to measure growth.' : `Net income is ${yoy >= 0 ? 'up' : 'down'} ${Math.round(Math.abs(yoy) * 100)}% year over year.` },
     { key: 'data', label: 'Data completeness', weight: 0.10,
       score: clampS(100 - dataPenalty),
@@ -2896,8 +2893,9 @@ function buildSummary(allRecords, config) {
   summary.mednum = mednum.numbers(+(config.today || localToday()).slice(0, 4));   // what clients ask: the deductibles and limits of the year
   // Who to call first so they stay (keep.js): learned from how long this book's own policies lasted.
   summary.keep = whoLeaves.build(everybody.map(p => { const held = p.status !== 'No' && !p.moved && !p.loss_type, gone = lapseDays.isLoss(p); return { client: p.client, policy: p.policy, carrier: p.carrier, family: p.family, product: p.product, on: lapseDays.writtenOn(p), ...(held ? {} : { off: (gone ? lapseDays.lostOn(p) : lapseDays.paidUntil(p)) || p.lastDate, left: gone }), ...(p.before ? { before: true } : {}), ...(p.passed ? { passed: true } : {}), year: held ? lapseDays.annualResidual(p) : 0 }; }), { asOf: latestDate, rises: premiums.rises(paid.samples, paid.cadOf) });
-  summary.growth = growth.build(everybody.map(p => ({ client: p.client, carrier: p.carrier, family: p.family, status: p.status, unpaid: p.unpaid, first_written: p.firstAdvance, last_residual: p.lastResidual, gone: p.status === 'No' ? p.lastChargeback : null, moved: p.loss_type === 'rewrite', from: p.firstResidual, year: lapseDays.annualResidual(p) })),
-    { pays: d => (d >= latestDate ? summary.value.residual_annual : rateAt(d).annual), first: records.map(r => r.date).sort()[0], last: latestDate, lag: Object.fromEntries((plan.fams || []).map(x => [x.family, Math.round((x.lag || 0) * 30.44)])) });
+  { const into = new Map(everybody.map(p => [p.policy, p.carrier])), all = everybody.map(p => ({ client: p.client, carrier: p.carrier, family: p.family, status: p.status, unpaid: p.unpaid, first_written: p.firstAdvance, last_residual: p.lastResidual, gone: p.status === 'No' ? p.lastChargeback : null, moved: p.loss_type === 'rewrite', into: p.rewritten_into ? into.get(p.rewritten_into) : undefined, passed: p.passed, from: p.firstResidual, year: lapseDays.annualResidual(p) })),
+      o = { pays: d => (d >= latestDate ? summary.value.residual_annual : rateAt(d).annual), first: records.map(r => r.date).sort()[0], last: latestDate, lag: Object.fromEntries((plan.fams || []).map(x => [x.family, Math.round((x.lag || 0) * 30.44)])) };
+    summary.growth = growth.build(all, o); summary.usual = growth.usual(all, o); }   // month by month, and next to the country
   summary.paidtwice = paidtwice.build(records, { asOf: latestDate, family: productFamily });
   // When each annuity's withdrawal charges end (annuity.js), with what the client paid in where a statement says it.
   { const sole = it => num(it.premium); summary.annuities = annuity.build(everybody, config, { today: config.today || localToday(), paid: Object.fromEntries(Object.entries(convFirst).map(([k, d]) => [k, sole(d)])) }); }

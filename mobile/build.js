@@ -148,7 +148,7 @@ rep('<button class="btn ab-main" onclick="openUpload()"><span>&#8613;</span> Upl
 rep('<button class="btn tonal" id="refreshBtn" onclick="refreshNow()" title="Refresh (F5)" aria-label="Refresh" aria-keyshortcuts="F5 Control+R"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>',
   '<button class="btn tonal rm-desk" id="refreshBtn" onclick="refreshNow()" title="Refresh (F5)" aria-label="Refresh" aria-keyshortcuts="F5 Control+R"><span>&#8635;</span><span class="btlabel"> Refresh</span></button>', 'appbar refresh');
 rep('<a class="btn tonal" href="/api/export/zip" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></a>',
-  '<button class="btn tonal rm-desk" onclick="RM.exportZip()" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></button>\n  <button class="btn ghost" onclick="RM.openSync()" title="Sync, export &amp; more" aria-label="Sync, export and more">&#9881;</button>', 'appbar export');
+  '<button class="btn tonal rm-desk" onclick="RM.exportZip()" title="Export: a ZIP with the full Excel workbook and a workbook per client" aria-label="Export"><span>&#8681;</span><span class="btlabel"> Export</span></button>\n  <button class="btn ghost" id="rmGear" onclick="RM.openSync()" title="Sync, export &amp; more" aria-label="Sync, export and more">&#9881;</button>', 'appbar export');
 rep('<button class="btn ghost" onclick="startTour()" title="Take the tour" aria-label="Take the tour">',
   '<button class="btn ghost rm-desk" onclick="startTour()" title="Take the tour" aria-label="Take the tour">', 'appbar tour');
 rep('<div style="position:relative;display:inline-flex">', '<div class="rm-desk" style="position:relative;display:inline-flex">', 'appbar palette');
@@ -157,6 +157,7 @@ rep("{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload}",
   "{type:'action',label:'Sync from laptop',ic:'&#8645;',run:()=>RM.syncNow()},{type:'action',label:'Sync, export & data settings',ic:'&#9881;',run:()=>RM.openSync()},{type:'action',label:'Upload statements',ic:'&#8613;',run:openUpload}", 'palette sync');
 rep("run:()=>location.href='/api/export'}", "run:()=>RM.exportXlsx()}", 'palette export');
 rep("run:()=>location.href='/api/export/zip'}", "run:()=>RM.exportZip()}", 'palette export zip');
+rep('<button class="btn ghost" id="hmBtn" onclick="hmToggle()"', '<button class="btn ghost rm-desk" id="hmBtn" onclick="hmToggle()"', 'appbar amounts');
 // The phone file is made on the laptop; the phone is what reads it.
 rep('<div id="phoneSyncWrap" style="position:relative;display:inline-flex">', '<div id="phoneSyncWrap" style="display:none">', 'appbar phone sync');
 rep("    {type:'action',label:'Phone sync: save a one-time copy',ic:'&#8645;',run:()=>savePhoneSync()},\n", '', 'palette phone file');
@@ -189,11 +190,15 @@ const dialog = `
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
       <button class="btn tonal" onclick="RM.closeSync();RM.exportZip()" title="The full workbook plus a workbook per client"><span>&#8681;</span> Export ZIP</button>
       <button class="btn tonal" onclick="RM.closeSync();RM.exportXlsx()"><span>&#8681;</span> Export Excel</button>
+      <button class="btn tonal" onclick="RM.closeSync();hmToggle()" data-hm>Hide amounts</button>
       <button class="btn tonal" onclick="toggleTheme()">&#9680; Dark / light</button>
       <button class="btn tonal" id="rmAccBtn" onclick="RM.accentPick()" aria-expanded="false" aria-controls="rmAccents">&#9672; Color theme</button>
       <button class="btn ghost" onclick="RM.closeSync();startTour()">&#63; Take the tour</button>
     </div>
     <div id="rmAccents" class="rm-acc" role="group" aria-label="Color theme" hidden></div>
+    <div id="rmLockBox" hidden><h4 style="margin:20px 0 6px">Lock</h4>
+      <label style="display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px"><input type="checkbox" id="rmLock"> <span>Ask for my fingerprint, face or PIN when Roost opens</span></label>
+      <p class="hint" id="rmLockHint" style="margin:0 0 8px"></p></div>
     <div id="rmWidget" hidden><h4 style="margin:20px 0 6px">Home screen widget</h4>
       <p class="hint" style="margin:0 0 8px">Your day on the home screen: today&rsquo;s calls and to-dos, what&rsquo;s late and what&rsquo;s coming.</p>
       <div style="display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center"><button class="btn tonal" id="rmWidAdd" type="button">Put on home screen</button>

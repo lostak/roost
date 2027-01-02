@@ -13,7 +13,7 @@
   "lapses.js": "05ade3bfb09ec07fb1ca9682103189f5",
   "paycal.js": "8e33d03cb5f041a41afba08d2d5c8fc3",
   "pdftext.js": "c15d9cd7ab407c54eb57f70329fb9923",
-  "plan.js": "d1bdadb5d696e45d7333d5dc30948693",
+  "plan.js": "0c9a431f6e6ff8f1e10bf626b810462c",
   "prospects.js": "d7f8e505c30455f1d5f53977406e5595",
   "cmsmax.js": "d0a2bea5f1f2fdbddac6884a8c777276",
   "rates.js": "13a6be7968ae4bcdd279165e78b8a0f9",
@@ -43,7 +43,7 @@
   "xlsxlite.js": "b88d342b6ab4c95640799a09328d22ed",
   "ziplite.js": "a55af805ae7412e9d1b3dac0b4eaeb6c",
   "hotkeys.js": "9f930c6a8bb46892807aaf8aa26d98a3",
-  "askbook.js": "d8230a755eed4cadd632ab5408409f26",
+  "askbook.js": "970c913c83153e07148489a35f1f9774",
   "quickadd.js": "5dfe8313a79e11df49a9b39fb079a240",
   "theirtime.js": "3e75165707232e01ff640fe8dea458ed",
   "happened.js": "ef60669e0e7c108f4a038e93e6d48483",
@@ -54,7 +54,7 @@
   "aside.js": "48e84fa392fa81e112cbb441946d26f0",
   "annuity.js": "4d1420eb5ad25525da212ad958220e5e",
   "paidtwice.js": "cba04fdc41241a4cfaa3931e246110ff",
-  "growth.js": "2a952dae109955dcdea4b96d75dd8394",
+  "growth.js": "07b14d6ffb0ee1cfb9403ac4043991f3",
   "sameperson.js": "e6e31e8a00af076e05dda9219deb04dd",
   "rhythm.js": "4d1874522579f66110f5302157b7f3eb",
   "firstyear.js": "cf942227e10e0da232606e13134d2fe9",
@@ -80,13 +80,13 @@
   "test/datesshown.test.js": "c7c99d1a0169556db4cc79e62c3aa73b",
   "test/signs.test.js": "525cef80852f35b25454e0ac30277464",
   "test/lite-mode.test.js": "d6a642762392a8ec2cd0feba7a8fd6f1",
-  "test/askbook.test.js": "0f1f16b87f079f7e6c05872330d5809d",
+  "test/askbook.test.js": "77f2437af56af91a67982a3a2b85ccc3",
   "test/follow.test.js": "7bb37858f534fd8d96db0ad2fd2fa65d",
   "test/quickadd.test.js": "f778d41b0efc02b0274be32d9bc83f68",
   "test/touch.test.js": "64d8c9abe630bf0f07ef3aa488d9f79a",
   "test/callmode.test.js": "9e4a7ee6066259a39316a59b3b4d7ea8",
   "test/phonerows.test.js": "31a102914a6b960c67845189e7f729ac",
-  "test/overviewtiles.test.js": "c85754c45fe364c11392f5afd5b0b1b9",
+  "test/overviewtiles.test.js": "9751840283bd58388f58f67d9ba50fc5",
   "test/retentiontables.test.js": "7f3728504baebb2837799eec40df87e2",
   "test/navpins.test.js": "2e19d3ee3cb4fa567dbd50e2ffefc2ad",
   "test/saving.test.js": "7bd49d5634b898352e18ab3511c9f4d9",
@@ -97,14 +97,14 @@
   "test/back.test.js": "be7faa099772d40b60f3e8f267f3c425",
   "test/yearstory.test.js": "882d43e8a5102a5d8f98db30228ba20b",
   "test/january.test.js": "fdcbcdd425c9d716671c62bf57f772ea",
-  "test/readable.test.js": "11818a6b6d64a1a3cbd325f9e9ea36e4",
+  "test/readable.test.js": "e15e6b36a52f08fae47a968a86125896",
   "test/cutlines.test.js": "4532d4d06d01c4c0ce1358e5977e64cc",
   "test/samefigure.test.js": "c2fa1d16a68f6334924bc23e64af22d8",
   "test/homechart.test.js": "c729d9b955b301bf02d42f7d1210dbb4",
   "test/pageheads.test.js": "fa5970d8851abc429e595e08ac37a18b",
   "test/clientpage.test.js": "bb22d0e63786483a7836e725cbe79ae8",
   "test/enrollperiods.test.js": "b0ae0ad47dcbe582825603fd30723611",
-  "test/earlybook.test.js": "003815a0c2757a35e75ef5a5a96ac9be",
+  "test/earlybook.test.js": "3ffcc9441a8fb9ef70fae0826f427fc7",
   "test/goesby.test.js": "7ad1647f733fd3f1226510fa40b5a1e5",
   "test/mailcards.test.js": "a035a66d0fdbdda8de9a2093a1420a30",
   "test/letters.test.js": "103e761d008f0775ed0ee90f34b2d15d",
@@ -158,10 +158,12 @@
   "test/nopay.test.js": "96b1ce7c32692a17aada7db0ceff6ee0",
   "test/annuity.test.js": "d8b78a2ecf87c93b3b0ad5e9cd4fc826",
   "test/runningtotals.test.js": "8fdce799e629e6461b67a721c5760aab",
-  "test/growth.test.js": "596177f1e1680f3db446d790e09c7669",
+  "test/growth.test.js": "e4ae8f37197bb4d32224065e3f9dfce5",
+  "test/hideamounts.test.js": "685b7c2b60b5f7bb959c4c4aeecb0ba0",
   "test/paidtwice.test.js": "5b9bbd35683bd82085c272a76cf4fb9e",
   "test/huenames.test.js": "31d51131befd7ef77c1283830f54bddb",
   "test/paycheck.test.js": "b1ba270a445330b20b1ca477acf73edb",
+  "test/ownmultiple.test.js": "73d02226b9d09aa53200eb683af0d457",
   "test/contract.test.js": "c16b9d56c0fa98a96d94488b6d47abdd",
   "test/premiums.test.js": "a58d4c4c34e7496587ad82572eda3215",
   "test/keep.test.js": "fc3bf2740317050ee4734005425ff671",
@@ -178,7 +180,7 @@
   "test/placed.test.js": "3fa449cbb5f81697a02f0d328b26b3ea",
   "test/convtrips.test.js": "e13abd7a604f2d53a3b087033d7ecd3b",
   "test/news.test.js": "c90a287ecd1595b7c23392fdc780692d",
-  "test/howto.test.js": "b2176132f67746815c8ba2c59bd770a6",
+  "test/howto.test.js": "e13a6aaa52e889077028c4813762598c",
   "test/booktarget.test.js": "29e214e1d621a095513c5b2423663b64",
   "test/agenda-page.test.js": "3bed289482e19e83dae92763c90c9426",
   "test/lookback.test.js": "c83aa91cea3abf6b05c447d746d30247",
@@ -214,7 +216,7 @@
   "test/t65.test.js": "5ea09cbee34e1b9619efd0c616d378bf",
   "test/year-turn.test.js": "6532f837b25294bc1336ceac1450e443",
   "test/known-future.test.js": "f06929fbc7257fc3a1cf8c0f4c2a8a03",
-  "test/parity.test.js": "d1a9562ee837846e3ffa40f9c6739c17",
+  "test/parity.test.js": "d80902f2fb637722cf932a321d275811",
   "test/fixtures/localhttp.js": "b769276c167ab9fb0147972d178d152a",
   "test/localhttp.test.js": "59447800be4343f518512107a13bdde7",
   "row-heights CSS": "81436d69ae4846270f0e37dad6874182",
@@ -239,6 +241,12 @@
   "enrollment periods CSS": "f1f6d523cdf00f772918d237a5769405",
   "page heads script": "db40fbef34d7212939120d975edfe948",
   "page heads CSS": "040d7c0bc9978240e3d363c57d6b607e",
+  "your own multiple script": "84e0ad94c952e88c66015a748ecf1429",
+  "next to the country script": "d6deaf87fbd6b4338991bf513e882480",
+  "next to the country CSS": "4887b6842968e5a0829a0062b9f92f06",
+  "amounts out of sight script": "5a4db1aab6315cc251229c04dcee4828",
+  "amounts out of sight CSS": "78ea87fbe5e9612d965fa54d85baf483",
+  "book month by month script": "9e6441cfd4422cf0dc3baace85e9aff5",
   "time range script": "18eeaff4788bb3ebab290021f61309fe",
   "retention tables": "6824b348fd40ac5ca5096abadb6163a1",
   "overview tiles": "589f10d72b21e19e2498b743b06b005e",
@@ -268,7 +276,7 @@
   "new clients script": "6fc49112d3f4724e7ca3dc562ee70d27",
   "new clients CSS": "fe97521baeebe865c4ba8c973f9ba87a",
   "new clients view": "edb5ff375cd0acefa344670fa9273a82",
-  "call lists script": "ec1dbfc63568d77ca8170e514a017232",
+  "call lists script": "4efcbb4cb55a0179a2cecb90ca6647ed",
   "call lists CSS": "c863904f593e464575a021fb495bc04b",
   "call lists view": "ccdb2f1028dfd8b13fd351a1cac8b275",
   "most CMS allows script": "2854efafc41bdbeebf7d289a72bf7570",
@@ -288,7 +296,7 @@
   "cash flow script": "ca1a954ce978104d57b982ff8024656d",
   "premium placed script": "e76221cdf42d6c98afb77b8569e3c961",
   "two trips script": "17236f134c863890e41303244c8d677b",
-  "what is new script": "598889d0c2bd7120474c8930e2878c93",
+  "what is new script": "352ba1a937037e26b39ff2da791f3f60",
   "taking turns script": "96d8cd174b3053be52b044afdc0889e5",
   "bring back script": "a344f5469355207b347e4145eecbd5e4",
   "bring back CSS": "7dc6f5e12d6b13d6cda03550c863052b",
@@ -301,7 +309,7 @@
   "close out the year CSS": "e59ce9da58671110cd97bf2f10799e56",
   "nav pins script": "19c5707acfa9e7a14ebbff3f83f32c86",
   "nav pins CSS": "f50f474458f22584acde7d14455d0538",
-  "sample numbers script": "639ad17dfd28eb485d5679cca6372d95",
+  "sample numbers script": "db4404e7c28c15ec71d9596228a52950",
   "sample numbers CSS": "ea660e95d7b9720ba6195c91f12c4bd8",
   "paper script": "ea55145d98a3fb076aae8146534ebd57",
   "paper CSS": "7d5f9049b267a2e714c012d0ae65d196"
@@ -517,7 +525,7 @@
    "digest": "7cf411ebb7162df6441af42246eeab9e"
   },
   "health": {
-   "digest": "fd6a0df08f458cd6c9cdbde3ee763c95"
+   "digest": "f123ac148c7f17cb87845a3801874887"
   },
   "holder_view": {
    "digest": "64698a3b4267b27c66925cf91c7590f4"
@@ -1158,12 +1166,15 @@
     "no": 30
    }
   },
+  "usual": {
+   "digest": "09792f0462cc919679b2a00af4bd8629"
+  },
   "value": {
-   "digest": "ce1f774f68d2a96edab4efafc0ec04c8",
+   "digest": "d35dafcd40609f65770bcacbf6a3e42c",
    "figures": {
     "residual_annual": 46997.64,
     "inforce_policies": 224,
-    "book_value_mid": 139617.53
+    "book_value_mid": 82922.57
    }
   },
   "years": {
