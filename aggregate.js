@@ -35,7 +35,7 @@ const { buildLapses, leftRule, policyId: lapseId } = require('./lapses.js');
 const { buildTouch, clientId: touchId, plainName, firstName, annualResidual } = require('./touch.js');
 const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
-const { buildPlan } = require('./plan.js');
+const { buildPlan, yearEnd: planYearEnd } = require('./plan.js');
 // The day here, not in UTC (which is already tomorrow on a US evening).
 const localToday = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
@@ -1627,10 +1627,18 @@ function buildSummary(allRecords, config) {
     renewalObs = round2(w > 0 ? sum / w : median(renewalRatios));
   }
   const renewalDefault = clamp(renewalObs, 0.1, 1.0) ?? 0.5;
+  // Of the residual a year's new policies bring, the share that starts all at once in January (Medicare Advantage and
+  // Part D sold in the fall); the rest starts through the year. The projection's years are worked out from it.
+  let janNew = 0, allNew = 0;
+  for (const pol in initByPol) if (initByPol[pol] > 0 && wrote[pol] && ago(wrote[pol]) < 364) {
+    const v = initByPol[pol] * (lineRatio(famOf[pol]) || 0); allNew += v;
+    if (starts.due(soldAs[pol].carrier, soldAs[pol].product, wrote[pol])) janNew += v;
+  }
 
   const projections = {
     current_year: curYear, last_stmt_month: lastStmtMonth, current_partial: curPartial,
     ref_year: refYear,
+    year_left: curPartial ? Math.round(Math.max(0, 1 - curThrough / 365) * 1e4) / 1e4 : 0, jan_share: round2(allNew > 0 ? janNew / allNew : 0),
     residual_annual: residualAnnual,
     newbiz_ytd: newbizYtd, newbiz_annual: newbizAnnual,
     net_ytd: netYtd, net_annual: netAnnual,
@@ -1859,6 +1867,19 @@ function buildSummary(allRecords, config) {
   }
   applyMoves(older, switches);
   for (const p of older) if (p.policy && p.loss_type) polLoss[p.policy] = p.loss_type;
+  // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
+  // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
+  // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was
+  // rewritten isn't a loss.
+  const plan = buildPlan(records, latestDate, { family: productFamily, residualFrom: starts.due, ended, today: config.today, state: (config.profile || {}).plan,
+    moved: new Set(pols.filter(p => p.loss_type === 'rewrite' && p.policy).map(p => p.policy)) });
+  // The year that has begun, at its end: as the planner has it, from the book and your own pace, so that Forecast, Goals,
+  // Taxes and the planner say one thing. A book of a few weeks says too little for that and goes by the statements so far.
+  const yearPlan = curPartial && histDays >= 120 ? planYearEnd(plan, curYear, { net: netYtd, first: newbizYtd, res: curRecs.reduce((s, r) => s + num(r.residual_total), 0) }) : null;
+  if (yearPlan && yearPlan.net > 0) {
+    Object.assign(projections, { net_annual: yearPlan.net, newbiz_annual: yearPlan.first, residual_end: yearPlan.residual });
+    for (const h of projections.hist) if (h.partial) { h.net_annualized = yearPlan.net; h.advances_annualized = yearPlan.first; h.residual_annualized = yearPlan.renewals; }
+  }
   rewriteEvents.sort((a, b) => (a.new_start < b.new_start ? 1 : -1));
   const rwFam = {};
   for (const e of rewriteEvents) {
@@ -2753,7 +2774,7 @@ function buildSummary(allRecords, config) {
     rates: buildRates(records, latestDate, { family: productFamily,
       skip: new Set(carrierCheck.carriers.flatMap(c => c.items.map(i => i.policy))) }),
     // AEP / OEP season planner (seasons.js); targets are saved in the profile
-    seasons: buildSeasons(pols, records, latestDate, { targets: (config.profile || {}).season_targets }),
+    seasons: buildSeasons(pols, records, latestDate, { january: plan.fall_now < 0.5, targets: (config.profile || {}).season_targets }),
     // Referrals & households (referrals.js); who referred whom and the households are saved marks
     referrals: buildReferrals(everybody, latestDate, { state: (config.profile || {}).referrals, today: config.today }),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
@@ -2773,7 +2794,7 @@ function buildSummary(allRecords, config) {
     bonuses,
     trips,
     downline,
-    projections,
+    projections, plan,
     insights,
     // current_year: the newest year with statements. now_year: the year it is today, which has none in its first days.
     // years: the ones to choose from: those, this year, and next year from November, to set its goal before it starts.
@@ -2847,7 +2868,7 @@ function buildSummary(allRecords, config) {
     if (on) for (const r of records) for (const it of (r.items || [])) if (it.policy && it.agents && (it.agents.length > 1 || it.agents.some(a => below.has(normName(a.name))))) skip.add(it.policy);
     summary.contract = contract.build(on ? S.samples : [], config, { asOf: latestDate, skip, region: summary.rates.cms.region, cad: on ? S.cadOf : {}, sold: on ? Object.fromEntries(Object.values(S.first).map(s => [s.policy, s.date])) : {} });
     summary.premiums = premiums.build(S.samples, { asOf: latestDate, active: new Set(everybody.filter(p => p.status === 'Yes').map(p => p.policy)), cad: S.cadOf }); priceNotes(summary.scorecard, summary.premiums, summary.lapses); }
-  summary.mednum = mednum.numbers(+String(config.today || latestDate || '').slice(0, 4));   // what clients ask: the deductibles and limits of the year
+  summary.mednum = mednum.numbers(+(config.today || localToday()).slice(0, 4));   // what clients ask: the deductibles and limits of the year
   // Who to call first so they stay (keep.js): learned from how long this book's own policies lasted.
   summary.keep = whoLeaves.build(everybody.map(p => { const held = p.status !== 'No' && !p.moved && !p.loss_type, gone = lapseDays.isLoss(p); return { client: p.client, policy: p.policy, carrier: p.carrier, family: p.family, product: p.product, on: lapseDays.writtenOn(p), ...(held ? {} : { off: (gone ? lapseDays.lostOn(p) : lapseDays.paidUntil(p)) || p.lastDate, left: gone }), ...(p.before ? { before: true } : {}), year: held ? lapseDays.annualResidual(p) : 0 }; }), { asOf: latestDate, rises: premiums.rises(paid.samples, paid.cadOf) });
   // Two spellings that may be one person, to ask about on Clients (sameperson.js)
@@ -2861,12 +2882,6 @@ function buildSummary(allRecords, config) {
   const begun = {}; for (const i of summary.apps.items) if (i.policy && i.effective_typed) begun[i.policy] = i.effective;
   summary.trueups = buildTrueups((config.profile || {}).trueups, records, pols, { asOf: latestDate, cms: summary.rates.cms, starts: begun });
   summary.rates = withoutHalves(summary.rates, summary.trueups);
-  // Income planner (plan.js, the same file as HiStak's): each line's first-year pay, residual, persistency and
-  // chargebacks from the statements, the book in force and the last 12 months' pace; the page projects the months
-  // ahead from it as the agent types. Saved plans are in the profile. A policy that moved to a new plan or was
-  // rewritten isn't a loss.
-  summary.plan = buildPlan(records, latestDate, { family: productFamily, residualFrom: starts.due, ended, today: config.today, state: (config.profile || {}).plan,
-    moved: new Set(pols.filter(p => p.loss_type === 'rewrite' && p.policy).map(p => p.policy)) });
   // To-dos (todos.js, the same file as HiStak's): the agent's own list, each for a client by a coded id or for no one, and
   // the note to know before calling a client.
   const today = config.today || localToday();

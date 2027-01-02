@@ -105,6 +105,7 @@ rep('<script src="lists.js"></script>', '<script>\n' + src('lists.js').replace(/
 rep('<script src="hotkeys.js"></script>', '<script>\n' + src('hotkeys.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'hotkeys.js inline');
 // Questions in plain words (askbook.js, the same file as HiStak's): inlined the same way.
 rep('<script src="askbook.js"></script>', '<script>\n' + src('askbook.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'askbook.js inline');
+rep('<script src="quickadd.js"></script>', '<script>\n' + src('quickadd.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'quickadd.js inline');
 // Lite mode on slow computers (lite.js, the same file as HiStak's): inlined the same way.
 rep('<script src="lite.js"></script>', '<script>\n' + src('lite.js').replace(/<\/script/gi, '<\\/script') + '\n</script>', 'lite.js inline');
 // The page's update check (fresh.js): it asks the server which build it would send. The phone build has no server

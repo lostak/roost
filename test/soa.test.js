@@ -118,7 +118,7 @@ const build = o => A.buildSoa(st, NAMES, Object.assign({ today: TODAY }, o));
 // ---- the page ----
 const files = ['app.js', 'app.css', 'index.html'].filter(has).map(rd), PAGE = files.join('\n');
 const grab = re => files.map(t => (t.match(re) || [])[0]).find(Boolean) || '';
-const JSB = grab(/\/\/ ================= SCOPE OF APPOINTMENT =================[\s\S]*?\/\/ ================= SCOPE OF APPOINTMENT end =================/);
+const JSB = grab(/\/\/ ================= TAKING TURNS =================[\s\S]*?\/\/ ================= TAKING TURNS end =================/) + '\n' + grab(/\/\/ ================= SCOPE OF APPOINTMENT =================[\s\S]*?\/\/ ================= SCOPE OF APPOINTMENT end =================/);
 const CSSB = grab(/\/\* ==== scope of appointment: begin[\s\S]*?scope of appointment: end ==== \*\//) + grab(/\/\* ==== to-dos: begin[\s\S]*?to-dos: end ==== \*\//);
 const VIEW = grab(/<section class="view" id="view-soa">[\s\S]*?<\/section>/);
 ok(JSB.length > 5000 && CSSB.length > 1000 && VIEW.length > 1000, 'the page has its block and view');

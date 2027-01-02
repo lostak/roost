@@ -54,6 +54,9 @@
   if (!document.querySelector('meta[name="build"]') || !/^https?:$/.test(location.protocol) || !root.fetch) return;
   const send = root.fetch.bind(root), line = [];   // the saves on their way, in order: { url, opts, sig, id, tries, promise, … }
   let running = false, waking = null, bar = null;
+  // On a plane a PC with Tailscale (or another virtual network) still says it is online, so what the tries find counts.
+  // A server on this PC that doesn't answer is starting again: no word about the connection then.
+  const HERE = /^(localhost|127\.|\[::1\])/.test(location.hostname);
   const saves = (url, o) => { if (typeof url !== 'string' || !o || o.steady === false || String(o.method).toUpperCase() !== 'POST' || typeof o.body !== 'string') return false; return SAVES.includes(url.split('?')[0]); };
   const newId = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return [...a].map(b => b.toString(16).padStart(2, '0')).join(''); };
   const nap = ms => new Promise(done => { const t = setTimeout(done, ms); waking = () => { clearTimeout(t); done(); }; });
@@ -75,7 +78,7 @@
       b.addEventListener('click', () => { for (const s of line.splice(0)) s.fail(new TypeError('dropped')); if (waking) waking(); show(); });
       bar.append(p, b); document.body.appendChild(bar);
     }
-    const n = line.length, t = (n === 1 ? '1 change isn\u2019t' : n + ' changes aren\u2019t') + ' saved yet' + (navigator.onLine === false ? ': no connection' : '') + '. Keep this page open, ' + (n === 1 ? 'it goes' : 'they go') + ' through by ' + (n === 1 ? 'itself.' : 'themselves.');
+    const n = line.length, t = (n === 1 ? '1 change isn\u2019t' : n + ' changes aren\u2019t') + ' saved yet' + (navigator.onLine === false || (!HERE && line.some(s => s.lost)) ? ': no connection' : '') + '. Keep this page open, ' + (n === 1 ? 'it goes' : 'they go') + ' through by ' + (n === 1 ? 'itself.' : 'themselves.');
     if (bar.firstChild.textContent !== t) bar.firstChild.textContent = t;
     place();
   }
@@ -84,7 +87,7 @@
     while (line.length) {
       const s = line[0]; let r = null;
       const gone = new AbortController(), clock = setTimeout(() => gone.abort(), 25e3), slow = setTimeout(() => { s.slow = true; show(); }, 4e3);   // a dead spot can leave a request hanging for minutes
-      try { r = await send(s.url, Object.assign({ signal: gone.signal }, s.opts)); } catch (e) { r = null; }
+      try { r = await send(s.url, Object.assign({ signal: gone.signal }, s.opts)); s.lost = false; } catch (e) { r = null; s.lost = true; }
       clearTimeout(clock); clearTimeout(slow);
       if (line[0] !== s) continue;             // dropped meanwhile
       if (r && !down(r)) { line.shift(); s.done(r); show(); continue; }
@@ -95,6 +98,7 @@
   }
   root.fetch = function (url, o) {
     if (!saves(url, o)) return send(url, o);
+    if (o.keepalive) return send(url, Object.assign({}, o, { headers: Object.assign({}, o.headers, { [HEAD]: newId() }) }));   // sent as the page closes: no line to wait in
     const sig = url + '\n' + o.body, same = line.find(s => s.sig === sig && waits(s));
     if (same) return same.promise.then(r => r.clone());
     const s = { url: url, sig: sig, tries: 0 };
@@ -106,6 +110,8 @@
   };
   addEventListener('online', () => { if (waking) waking(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && waking) waking(); });
+  // The page closes: what is still in line goes at once, with its own id, so one that had arrived is not done twice.
+  addEventListener('pagehide', () => { for (const s of line) try { send(s.url, Object.assign({}, s.opts, { keepalive: true })).catch(() => {}); } catch (e) { /* too big to send on the way out */ } });
   addEventListener('beforeunload', e => { if (line.some(waits)) { e.preventDefault(); e.returnValue = ''; } });
   root.Steady = { waiting: () => line.length };
 })(typeof window !== 'undefined' ? window : this);

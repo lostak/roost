@@ -9,15 +9,17 @@
 //   monthly  what an in-force policy pays in residual a month, and how many months after the first pay it starts
 //   keep     how many of the policies paying residual are still paying a year on (your own persistency)
 //   cb       how many new policies are charged back, how much of the first-year pay goes back and when
-//   pace     how many new policies a month you wrote in the last 12 months
+//   pace     how many new policies a month you wrote in the last 12 months (Medicare Advantage and Part D: off, in a month
+//            outside AEP, and base.aep, how many times as many in October to December)
+//   extra    what comes without a policy (bonuses, less fees) a month, over the last 12 months
 //   book     the residual your book in force pays a month now, and policies sold but not yet paying residual
 // A figure with too few of your own policies behind it falls back to a typical one, and says so; the agent can put in
 // their own pay for a line. project() then lays out the next 12 or 24 months: the book's residual (falling at your
 // own persistency), the first-year pay on what you write (Medicare Advantage and Part D sold Oct-Dec pays in January,
-// when it takes effect), the residual it starts, and the chargebacks to expect; the year's total, and how far that
+// when it takes effect, or at once where your statements show that: base.fall_now), the residual it starts, and the chargebacks to expect; the year's total, and how far that
 // gets you toward the year's goal (with how many more a month of each line would close the gap).
 //
-// Saved state: { s: [ { id: 's1', name, n: { ma: 4, ms: 2, ... }, aep: 1-6, months: 12|24,
+// Saved state: { s: [ { id: 's1', name, n: { ma: 4, ms: 2, ... }, aep: 1-12, months: 12|24,
 //   pay?: { ma: { first?, monthly? } }, goal? } ] }. No client data in it.
 
 (function (root, factory) {
@@ -33,6 +35,7 @@
   const ACTIVE_DAYS = 100;         // residual paid this recently: in force (longer for policies paid less often)
   const MATURE_DAYS = 180;         // a new policy this old has had its chance to be charged back
   const MAX_SCEN = 12, NAME_MAX = 40, MAX_N = 500, MAX_FIRST = 100000, MAX_MONTHLY = 10000, MAX_GOAL = 1e7;
+  const MAX_AEP = 12;              // times as many Medicare Advantage and Part D in October to December
   const HORIZONS = [12, 24];
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const FAMS = [
@@ -102,13 +105,14 @@
       scenarios: sanitizeState(opts.state).s, typical: TYPICAL, max_scenarios: MAX_SCEN };
 
     // One row per policy: its line, what it was paid and when.
-    const pol = {};
+    const pol = {}, odd = [];
     let first = null;
     for (const r of records || []) {
       if (!r || !r.date || r.pending || !validDate(r.date)) continue;
       if (out.as_of && r.date > out.as_of) continue;
       if (!first || r.date < first) first = r.date;
       for (const it of (r.items || [])) {
+        if (it && (!it.policy || it.product === 'MISC') && num(it.payable)) odd.push([r.date, num(it.payable)]);
         if (!it || !it.policy || it.product === 'MISC') continue;
         const pay = num(it.payable);
         if (!pay) continue;
@@ -139,9 +143,11 @@
     const newFrom = ms(first) + NEW_AFTER_DAYS * DAY;
     const T = ms(out.as_of);
     // the 12 months of pace: new business first seen in the last year (or since the book's first two months)
-    const paceFrom = Math.max(T - 365 * DAY, newFrom);
-    const paceMonths = Math.max(1, (T - paceFrom) / DAY / MONTH_DAYS);
+    const paceFrom = Math.max(T - 364 * DAY, newFrom);               // 52 weeks: a year of weekly statements, not 53 of them
+    const paceMonths = T - paceFrom >= 364 * DAY ? 12 : Math.max(1, (T - paceFrom) / DAY / MONTH_DAYS);
     out.pace.months = Math.round(paceMonths);
+    const oddFrom = Math.max(T - 364 * DAY, ms(first) - DAY), oddMonths = (T - oddFrom) / DAY / MONTH_DAYS;
+    out.extra = oddMonths >= 5 ? round2(odd.reduce((s, x) => s + (ms(x[0]) > oddFrom ? x[1] : 0), 0) / oddMonths) : 0;
     for (const f of FAMS) {
       const F = famFigures(f, fams[f.k].pols, out.as_of, { newFrom, paceFrom, paceMonths }, startIdx);
       out.fams.push(F);
@@ -153,8 +159,37 @@
       out.book.monthly += F.book_monthly; out.book.in_force += F.in_force; out.book.pipeline += F.pipeline.reduce((s, x) => s + x.n, 0);
     }
     out.book.monthly = round2(out.book.monthly);
+    fallPace(out, fams, newFrom, paceFrom, T);
     out.pace.total_month = round1(out.pace.total / paceMonths);
     return out;
+  }
+
+  // Medicare Advantage and Part D are sold in the fall: how many times as many a month in October to December as in the
+  // other months (the last 12 months, the two lines together), and whether your carriers pay those in the fall itself or in
+  // January, when they start. Nothing is assumed from less than most of a fall and five other months.
+  function fallPace(out, fams, newFrom, paceFrom, T) {
+    const flat = FAMS.filter(f => f.flat), all = flat.flatMap(f => fams[f.k].pols.filter(p => ms(p.start) >= newFrom)), paid = p => p.firstAdv || p.start, md = d => d.slice(5);
+    // January has its usual sales besides what the fall brings: those are taken off first (the year's rate from February 15 to September)
+    const inYear = all.filter(p => ms(p.start) > paceFrom), quiet = p => { const m = md(paid(p)); return m > '02-14' && m < '10'; };
+    let fm = 0, qm = 0, jm = 0;
+    for (let t = paceFrom + DAY; t <= T; t += DAY) { const m = new Date(t).toISOString().slice(5, 10); if (m >= '10') fm++; else if (m > '02-14') qm++; else jm++; }
+    fm /= MONTH_DAYS; qm /= MONTH_DAYS; jm /= MONTH_DAYS;
+    const usual = qm >= 1 ? inYear.filter(quiet).length / qm : 0;
+    // the last fall whose January and February are in, or else the one still going on
+    const Y = Number(out.as_of.slice(0, 4)), last = out.as_of >= `${Y}-02-15` ? Y - 1 : Y - 2;
+    const share = (y, whole) => {
+      const n = (a, b) => all.filter(p => paid(p) >= a && paid(p) <= b).length;
+      const early = n(`${y}-10-15`, `${y}-12-31`), late = whole ? Math.max(0, n(`${y + 1}-01-01`, `${y + 1}-02-14`) - usual * 1.5) : 0;
+      return early + late >= MIN_N ? early / (early + late) : null;
+    };
+    let now = ms(`${last}-10-15`) >= newFrom ? share(last, true) : null;
+    if (now == null) now = share(last + 1, false) || 0;
+    out.fall_now = now >= 0.8 ? 1 : now <= 0.2 ? 0 : round2(now);
+    const jan = inYear.filter(p => md(paid(p)) <= '02-14').length, late = out.fall_now < 1 ? Math.max(0, jan - usual * jm) : 0;
+    const fall = inYear.filter(p => md(paid(p)) >= '10').length + late, other = inYear.length - fall, om = qm + jm;
+    const times = fm >= 2.5 && qm >= 4 && inYear.length >= 12 ? clamp(Math.round(fall / fm / Math.max(0.5, other) * om), 1, MAX_AEP) : 1;
+    out.aep = times;
+    for (const f of flat) { const F = out.fams.find(x => x.k === f.k); F.off = times > 1 ? round2(F.recent / (om + fm * times)) : F.pace; }
   }
 
   // One line's figures. ctx is null for an empty book (every figure typical).
@@ -171,7 +206,7 @@
 
     // pace: new policies first seen in the last 12 months, a month
     F.recent = fresh.filter(p => ms(p.start) > ctx.paceFrom).length;
-    F.pace = round1(F.recent / ctx.paceMonths);
+    F.pace = round2(F.recent / ctx.paceMonths);
     // new ones paid since the last October 1: in January, what AEP still has to pay is the rest
     const tm = startIdx - 1, oct = `${Math.floor(tm / 12) - (tm % 12 >= 9 ? 0 : 1)}-10-01`;
     F.aep_paid = F.flat ? fresh.filter(p => (p.firstAdv || p.start) >= oct).length : 0;
@@ -240,7 +275,8 @@
 
     // the book in force: each policy's residual a month (its own rate, else the line's), and the policies sold
     // but not paying residual yet (they start at the line's lag after their first pay, or when their plan renews)
-    const asOfIdx = ymIdx(asOf.slice(0, 7));
+    const asOfIdx = ymIdx(asOf.slice(0, 7)), began = new Set();         // a carrier's plans of one sale month that have begun to pay: one of them still silent weeks later has left
+    for (const p of pols) if (p.firstRes && p.firstAdv) began.add(p.carrier + p.firstAdv.slice(0, 7));
     for (const p of pols) {
       if (p.firstRes && inForce(p)) {
         const r = rate(p);
@@ -248,10 +284,11 @@
         F.in_force++;
       } else if (!p.firstRes && !p.never && p.adv > 0 && !(p.cb < 0) && F.monthly > 0) {
         const at = p.renews ? ymIdx(p.renews.slice(0, 7)) : ymIdx(p.firstAdv.slice(0, 7)) + F.lag;
-        if (at < asOfIdx - 2) continue;                            // overdue by months: not counted on
+        if (at < asOfIdx - 2 || (began.has(p.carrier + p.firstAdv.slice(0, 7)) && T - ms(idxYm(at) + '-01') > 50 * DAY)) continue;   // overdue: not counted on
         const when = Math.max(at, startIdx);
         const row = F.pipeline.find(x => x.at === idxYm(when));
-        if (row) row.n++; else F.pipeline.push({ at: idxYm(when), n: 1 });
+        const wait = Math.max(0, when - ymIdx(p.firstAdv.slice(0, 7)));   // months in which one may leave and nothing shows it
+        if (row) { row.n++; row.w = round1(row.w + wait); } else F.pipeline.push({ at: idxYm(when), n: 1, w: wait });
       }
     }
     F.pipeline.sort((a, b) => (a.at < b.at ? -1 : 1));
@@ -262,7 +299,7 @@
   // ---- the projection ------------------------------------------------------------------------------------------
   // base: buildPlan's output; scen: a scenario (sanitized here); opts.goal: { year, net, ytd } (ytd: what the
   // statements already show for that year, when it's this year); opts.bookless: leave out the book in force (used
-  // for "one more a month").
+  // for "one more a month"); opts.before: false leaves out what is written this month.
   function project(base, scen, opts) {
     opts = opts || {};
     const S = sanitizeScenario(scen || {});
@@ -272,7 +309,7 @@
     const rows = [];
     for (let j = 0; j < H; j++) { const ym = idxYm(start + j);
       rows.push({ ym, label: ymLabel(ym), year: Number(ym.slice(0, 4)), book: 0, first: 0, renew: 0, cb: 0, written: 0, total: 0, cum: 0 }); }
-    const byFam = [];
+    const byFam = [], before = { n: 0, total: 0 }, fallNow = clamp(num(base && base.fall_now), 0, 1);   // the share of Medicare Advantage and Part D your carriers pay in the month it is sold
     for (const F of ((base && base.fams) || []).concat((base && base.rest) || [])) {
       const fig = figuresFor(F, S);
       const n = S.n[F.k] || 0;
@@ -282,7 +319,7 @@
       if (!opts.bookless) {
         for (let j = 0; j < H; j++) {
           let v = F.book_monthly * Math.pow(keepM, start + j - asOfIdx);
-          for (const pp of F.pipeline || []) { const at = ymIdx(pp.at); if (start + j >= at) v += pp.n * fig.monthly * (1 - fig.cb) * Math.pow(keepM, start + j - at); }
+          for (const pp of F.pipeline || []) { const at = ymIdx(pp.at); if (start + j >= at) v += pp.n * fig.monthly * (1 - fig.cb) * Math.pow(keepM, start + j - at + (pp.w || 0) / pp.n); }
           rows[j].book += v; fam.book += v;
         }
       }
@@ -293,13 +330,15 @@
           const cm = (start + w) % 12;
           const aepMonth = F.flat && cm >= 9;
           const cnt = n * (aepMonth ? S.aep : 1);
-          const payAt = aepMonth ? w + (12 - cm) : w + 1;
+          const early = F.flat ? fallNow : 0, later = aepMonth ? w + 12 - cm : w + 1, payAt = early < 0.5 ? later : w;
           fam.written += cnt;
           rows[w].written += cnt;
-          const firstPay = cnt * fig.adv * fig.first;
-          if (payAt < H) { rows[payAt].first += firstPay; fam.first += firstPay; }
-          const cbAt = payAt + fig.cbLag;
-          if (cbAt < H) { const c = firstPay * fig.cb * fig.cbFrac; rows[cbAt].cb -= c; fam.cb -= c; }
+          for (const [at, share] of early ? [[w, early], [later, 1 - early]] : [[later, 1]]) {
+            const firstPay = cnt * share * fig.adv * fig.first;
+            if (at < H) { rows[at].first += firstPay; fam.first += firstPay; }
+            const cbAt = at + fig.cbLag;
+            if (cbAt < H) { const c = firstPay * fig.cb * fig.cbFrac; rows[cbAt].cb -= c; fam.cb -= c; }
+          }
           const from = F.jan ? w + (12 - cm) + (aepMonth ? 12 : 0) : payAt + fig.lag;   // the January after the plan's first year
           for (let j = from; j < H; j++) {
             const v = cnt * (1 - fig.cb) * fig.monthly * Math.pow(keepM, j - payAt);
@@ -307,9 +346,24 @@
           }
         }
       }
+      // what is written this month, at your own pace, whatever the plan says: it pays from the plan's first month on, and
+      // neither a month of the plan nor the rest of this month counts it. In October to December that is what AEP has still to pay in January.
+      const own = opts.bookless || opts.before === false || !(base && base.as_of) ? 0 : offPace(F), cmNow = ((start - 1) % 12 + 12) % 12;
+      if (own > 0) {
+        const early = F.flat ? fallNow : 0, aepNow = !!F.flat && cmNow >= 9, sold = own * (base.aep || 1) * (cmNow - 8), cnt = aepNow ? Math.max(0, Math.min((1 - early) * sold, sold - (F.aep_paid || 0))) : own * (1 - early), payAt = aepNow ? 11 - cmNow : 0, firstPay = cnt * fig.adv * fig.first;
+        const put = (j, k, v) => { if (j < H && v) { rows[j][k] += v; fam[k] += v; before.total += v; } };
+        before.n += cnt; put(payAt, 'first', firstPay); put(payAt + fig.cbLag, 'cb', -firstPay * fig.cb * fig.cbFrac);
+        for (let j = F.jan ? 11 - cmNow + (aepNow ? 12 : 0) : payAt + fig.lag; j < H; j++) put(j, 'renew', cnt * (1 - fig.cb) * fig.monthly * Math.pow(keepM, j - payAt));
+      }
       fam.total = fam.book + fam.first + fam.renew + fam.cb;
       for (const k of ['written', 'first', 'renew', 'cb', 'book', 'total']) fam[k] = round2(fam[k]);
-      if (fam.n || fam.book) byFam.push(fam);
+      if (fam.n || fam.book || fam.total) byFam.push(fam);
+    }
+    // bonuses and fees, as they came in the last 12 months
+    const extra = opts.bookless ? 0 : num(base && base.extra);
+    if (extra) {
+      for (const r of rows) r.book += extra;
+      byFam.push({ k: 'extra', label: 'Bonuses and fees', short: 'Bonuses', n: 0, written: 0, first: 0, renew: 0, cb: 0, book: round2(extra * H), total: round2(extra * H) });
     }
     let cum = 0;
     for (const r of rows) {
@@ -329,29 +383,52 @@
     const out = { scenario: S, start: idxYm(start), months: rows, years, by_family: byFam,
       total: sum(rows, 'total'), first12: sum(first12, 'total'),
       parts: { book: sum(rows, 'book'), first: sum(rows, 'first'), renew: sum(rows, 'renew'), cb: sum(rows, 'cb') },
-      written: round1(rows.reduce((s, r) => s + r.written, 0)),
-      run_rate_end: rows.length ? round2(rows[rows.length - 1].book + rows[rows.length - 1].renew) : 0,
+      written: round1(rows.reduce((s, r) => s + r.written, 0)), before: { n: round1(before.n), total: round2(before.total) },
+      run_rate_end: rows.length ? round2(rows[rows.length - 1].book - extra + rows[rows.length - 1].renew) : 0,
       goal: null, notes: notes(base, S) };
     if (!opts.bookless) out.goal = goalFor(base, S, out, opts.goal);
     return out;
   }
 
-  // What this month still pays: the plan starts next month, and without it a year's total would miss the rest of this
-  // month (in January that is all of January, when AEP pays). From the book and your own pace, not from the plan's
-  // numbers: what is paid now was written before today. The part of the month after the newest statement counts.
-  function restOfMonth(base) {
+  // What is still to come before the plan starts next month: the days after the newest statement to the end of this month
+  // (in January that is all of January, when AEP pays; with a December statement still due, its days too). From the book and
+  // your own pace, not from the plan's numbers: what is paid now was written before today. Only the months of `year`, when given.
+  function restOfMonth(base, year) {
     const start = base && base.start ? ymIdx(base.start) : null;
-    if (!start || !base.as_of) return { ym: start ? idxYm(start - 1) : null, left: 0, total: 0 };
-    const at = start - 1, ym = idxYm(at), asOfIdx = ymIdx(base.as_of.slice(0, 7)), cm = at % 12;
-    const days = new Date(Date.UTC(Math.floor(at / 12), cm + 1, 0)).getUTCDate();
-    const left = asOfIdx > at ? 0 : asOfIdx < at ? 1 : (days - Number(base.as_of.slice(8, 10))) / days;
-    let t = 0;
-    for (const F of (base.fams || []).concat(base.rest || [])) {
-      const pace = F === base.rest ? 0 : F.pace || 0, pays = !F.flat ? pace : cm === 0 ? Math.max(0, 3 * pace - (F.aep_paid || 0)) : cm >= 10 ? 0 : pace;
-      t += F.book_monthly * Math.pow(clamp(F.keep, 0.01, 1), Math.max(0, at - asOfIdx) / 12) + pays * F.adv * F.first - pace * F.adv * F.first * F.cb * F.cb_frac;
+    if (!start || !base.as_of) return { ym: start ? idxYm(start - 1) : null, left: 0, total: 0, first: 0, book: 0 };
+    const last = start - 1, asOfIdx = ymIdx(base.as_of.slice(0, 7)), aep1 = base.aep || 1, early = clamp(num(base.fall_now), 0, 1);
+    let total = 0, first = 0, left = 0, book = 0;
+    for (let at = Math.min(asOfIdx, last); at <= last; at++) {
+      if (year && Math.floor(at / 12) !== year) continue;
+      const cm = at % 12, days = new Date(Date.UTC(Math.floor(at / 12), cm + 1, 0)).getUTCDate();
+      const part = at > asOfIdx ? 1 : asOfIdx > last ? 0 : (days - Number(base.as_of.slice(8, 10))) / days;
+      let t = num(base.extra), f = 0, b = 0;
+      for (const F of (base.fams || []).concat(base.rest || [])) {
+        const pace = F === base.rest ? 0 : F.pace || 0, off = F === base.rest ? 0 : offPace(F), aep = off * aep1;
+        const pays = !F.flat ? pace : cm === 0 ? Math.max(0, Math.min((1 - early) * 3 * aep, 3 * aep - (F.aep_paid || 0))) + early * off : cm >= 9 ? (cm === 9 ? (1 - early) * off : 0) + early * aep : off;
+        f += pays * F.adv * F.first;
+        const res = F.book_monthly * Math.pow(clamp(F.keep, 0.01, 1), (at - asOfIdx) / 12); b += res;
+        t += res + pays * F.adv * F.first - pace * F.adv * F.first * F.cb * F.cb_frac;
+      }
+      total += Math.max(0, t * part); first += f * part; book += b * part; left = part;
     }
-    return { ym, left: Math.round(left * 1000) / 1000, total: round2(Math.max(0, t * left)) };
+    return { ym: idxYm(last), left: Math.round(left * 1000) / 1000, total: round2(total), first: round2(first), book: round2(book) };
   }
+
+  // A year that has begun, to its end at your own pace: what the statements show (have: { net, first }), the rest of this
+  // month and the months after it. The same sum as the planner's own for the year; in December there is no plan month left.
+  function yearEnd(base, year, have) {
+    if (!base || !base.has_book || !base.as_of) return null;
+    const S = paceScenario(base); if (!base.fams.some(F => F.pace > 0)) S.n = {};
+    const P = project(base, S), m = restOfMonth(base, year), ahead = P.months.filter(r => r.year === year);
+    const sum = k => ahead.reduce((s, r) => s + r[k], 0), end = ahead.length ? ahead[ahead.length - 1] : null, extra = num(base.extra);
+    return { net: round2(num(have.net) + m.total + sum('total')), first: round2(num(have.first) + m.first + sum('first')),
+      renewals: round2(num(have.res) + m.book + sum('book') + sum('renew') - extra * ahead.length),
+      residual: end ? round2((end.book - extra + end.renew) * 12) : round2(base.book.monthly * 12) };
+  }
+
+  // New policies a month at your own pace: of a line sold in the fall, in a month outside it.
+  const offPace = F => (F.flat && F.off != null ? num(F.off) : num(F.pace));
 
   // A line's figures with the scenario's own pay put in.
   function figuresFor(F, S) {
@@ -369,7 +446,7 @@
     const target = S.goal != null ? S.goal : (g && Number(g.year) === year && num(g.net) > 0 ? num(g.net) : 0);
     const y = P.years.find(x => x.year === year) || { total: 0, months: 0 };
     const ytd = g && Number(g.year) === year ? num(g.ytd) : 0;
-    const m = restOfMonth(base), now = m.ym && Number(m.ym.slice(0, 4)) === year ? m.total : 0;   // in December the plan's year is the next one
+    const now = restOfMonth(base, year).total;   // in December the plan's year is the next one: nothing of this month is in it
     const projected = round2(ytd + now + y.total);
     if (!(target > 0)) return { year, target: 0, ytd: round2(ytd), now, projected };
     const gap = round2(target - projected);
@@ -411,8 +488,8 @@
   function sanitizeScenario(o) {
     o = isObj(o) ? o : {};
     const n = {};
-    if (isObj(o.n)) for (const k of KEYS) { const v = num(o.n[k]); if (v > 0) n[k] = round1(Math.min(MAX_N, v)); }
-    const aep = clamp(Math.round(num(o.aep) || 1), 1, 6);
+    if (isObj(o.n)) for (const k of KEYS) { const v = num(o.n[k]); if (v > 0) n[k] = round2(Math.min(MAX_N, v)); }
+    const aep = clamp(Math.round(num(o.aep) || 1), 1, MAX_AEP);
     const months = HORIZONS.includes(Number(o.months)) ? Number(o.months) : 12;
     const pay = {};
     if (isObj(o.pay)) for (const k of KEYS) {
@@ -475,11 +552,11 @@
   // The plan the page opens with: your own last 12 months, or a small start for a new book.
   function paceScenario(base) {
     const n = {};
-    for (const F of (base && base.fams) || []) if (F.pace > 0) n[F.k] = F.pace;
+    for (const F of (base && base.fams) || []) if (F.pace > 0) n[F.k] = offPace(F);
     if (!Object.keys(n).length) { n.ma = 2; n.ms = 1; }
-    return { name: 'Your last 12 months', n, aep: 1, months: 12 };
+    return { name: 'Your last 12 months', n, aep: (base && base.aep) || 1, months: 12 };
   }
 
-  return { buildPlan, project, paceScenario, sanitizeScenario, sanitizeState, isEmptyState, applyAction,
+  return { buildPlan, project, paceScenario, yearEnd, sanitizeScenario, sanitizeState, isEmptyState, applyAction,
     FAMS, KEYS, TYPICAL, HORIZONS, MAX_SCEN, ymLabel };
 });

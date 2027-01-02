@@ -161,7 +161,7 @@ const line = r => [r.name, r.status, r.step, r.start, r.about, r.by];
 const files = ['app.js', 'app.css', 'index.html'].filter(has).map(rd), PAGE = files.join('\n');
 const grab = re => files.map(t => (t.match(re) || [])[0]).find(Boolean) || '';
 const css = k => grab(new RegExp(`\\/\\* ==== ${k}: begin[\\s\\S]*?${k}: end ==== \\*\\/`));
-const JSB = grab(/\/\/ ================= NEW CLIENTS =================[\s\S]*?\/\/ ================= NEW CLIENTS end =================/), CMB = grab(/\/\/ ================= CALL MODE =================[\s\S]*?\/\/ ================= CALL MODE end =================/);
+const JSB = grab(/\/\/ ================= TAKING TURNS =================[\s\S]*?\/\/ ================= TAKING TURNS end =================/) + '\n' + grab(/\/\/ ================= NEW CLIENTS =================[\s\S]*?\/\/ ================= NEW CLIENTS end =================/), CMB = grab(/\/\/ ================= CALL MODE =================[\s\S]*?\/\/ ================= CALL MODE end =================/);
 const VIEW = grab(/<section class="view" id="view-newclients">[\s\S]*?<\/section>/);
 ok(JSB.length > 8000 && css('new clients').length > 2000 && VIEW.length > 1000, 'the page has its block, styles and view');
 ok(!/ on(click|input|change|submit)=/.test(JSB + VIEW) && !/ style="/.test(JSB + VIEW) && !/(?:confirm|alert|prompt)\(/.test(JSB), 'no inline handlers or styles, no pop-up boxes');

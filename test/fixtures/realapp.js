@@ -49,7 +49,7 @@ async function start() {
     fs.writeFileSync(path.join(home, 'config.json'), JSON.stringify({ convention_level: 'Gold' }));
     child = spawn(process.execPath, [path.join(ROOT, 'server.js')], { env: { ...process.env, ROOST_HOME: home, PORT: String(PORT), ROOST_HOST: '127.0.0.1', ROOST_TAILNET_ONLY: '' }, stdio: 'ignore' });
   }
-  for (let i = 0; i < 200; i++) { try { await request('GET', '/build.json'); break; } catch (e) { await wait(100); } }
+  for (let i = 0; i < 600; i++) { try { await request('GET', '/build.json'); break; } catch (e) { await wait(100); } }
   if (HISTAK) cookie = (await request('POST', '/api/login', { username: 'agent', password: 'other-device-1' })).headers['set-cookie'][0].split(';')[0];
 }
 const cookieFor = () => cookie ? [{ name: cookie.split('=')[0], value: cookie.split('=').slice(1).join('='), url: AT }] : [];

@@ -23,12 +23,12 @@ const mk = (date, items) => {
 };
 const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), ms = d => Date.parse(d + 'T00:00:00Z');
 
-// A steady book, weekly from January 2024 to March 2026: every week one Med Supp (pays $240, then $20 a month from two
+// A steady book, weekly from January 2024 to December 2026: every week one Med Supp (pays $240, then $20 a month from two
 // months on) and one Medicare Advantage (pays $300, then $25 a month from the January after, on the month's second
 // statement: Humana isn't on the first one). One annuity a month ($2,000 once, never a renewal). Nobody leaves.
 const pols = [], recs = [];
 let id = 0;
-for (let t = ms('2024-01-03'); t <= ms('2026-03-25'); t += 7 * DAY) {
+for (let t = ms('2024-01-03'); t <= ms('2026-12-30'); t += 7 * DAY) {
   const d = iso(t), items = [], dom = +d.slice(8), wk = Math.ceil(dom / 7);
   const sell = (product, pay) => { const p = { id: 'P' + (++id), client: `TEST, CLIENT${id}`, product, wrote: d }; pols.push(p); items.push(item('advances', p.id, p.client, product, pay)); };
   sell(SUPP, 240); sell(MA, 300); if (wk === 1) sell(ANN, 2000);
@@ -56,7 +56,10 @@ eq(first.lapses.lapses.length, 0, '... and no lapse to work');
 
 // ---- the projections carry over New Year ----
 const P = s => s.projections;
-for (const k of ['newbiz_annual', 'net_annual']) near(P(first)[k] / P(before)[k], 1, 0.12, `${k} on Jan 7 is close to Dec 31's`);
+near(P(first).newbiz_annual / P(before).newbiz_annual, 1, 0.12, 'new business on Jan 7 is close to Dec 31\'s');
+// the year on Forecast is what the year turns out to pay (more than the last one: every January a year of plans starts to renew), on any day of it
+{ const year = recs.filter(r => r.year === 2026).reduce((s, r) => s + r.pay_period_net, 0), last = P(before).net_annual; ok(year > 1.2 * last, `2026 pays ${year}, 2025 paid ${last}`);
+  for (const d of ['2026-01-07', '2026-01-14', '2026-02-18', '2026-03-11', '2026-05-20', '2026-08-26', '2026-10-14', '2026-11-25', '2026-12-16']) near(P(at(d)).net_annual / year, 1, 0.05, `the year as seen on ${d}`); }
 for (const k of ['retention', 'growth', 'conversion', 'renewal_ratio']) near(P(first).defaults[k], P(before).defaults[k], 0.05, `the ${k} assumption doesn't jump on Jan 7`);
 near(P(before).observed.growth, 0, 0.05, 'steady selling is no growth (a monthly annuity can fall either side of the edge)');
 eq(P(before).growth_yoy.weeks, 52, '... measured over the last 52 weeks and the 52 before');
@@ -66,7 +69,7 @@ near(P(before).observed.retention_dollar, 1, 0.01, '... the same amount');
 ok(P(march).observed.retention_dollar <= 1.01, 'kept dollars never read as growth when nobody pays more');
 // a year's pace counts the days gone, not whole months: on Jul 2 half the year is in
 { const jul = at('2025-07-02'); near(jul.projections.elapsed_new, 0.53, 0.03, 'half a steady year (and seven of its twelve annuities) is in by Jul 2');
-  near(jul.projections.newbiz_annual, 52 * 540 + 24000, 3000, '... so the year projects to what it came to'); }
+  near(jul.projections.newbiz_annual, 52 * 540 + 24000, 4000, '... so the year projects to what it came to (July\'s annuity is in on the 2nd already, and a pace knows no day)'); }
 
 // ---- an annuity's one-time commission doesn't become residual ----
 { const yr = recs.filter(r => r.date <= '2025-12-31' && ms('2025-12-31') - ms(r.date) < 364 * DAY).flatMap(r => r.items).filter(i => i.section === 'advances');

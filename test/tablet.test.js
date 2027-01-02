@@ -62,6 +62,14 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { a
     await p.evaluate(() => gotoView('rates')); await frame(); eq(await p.evaluate(() => [document.querySelectorAll('.cms-v').length > 2, [...document.querySelectorAll('.cms-v')].filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)]), [true, []], w + 'of how much');
     await ctx.close();
   }
+  // the bars of a page just opened grow up from their line, in their place: they used to fly in from the corner
+  { const ctx = await b.newContext({ viewport: { width: 820, height: 1000 }, timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(A.cookieFor()); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
+    await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); }); await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body })); await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);
+    for (const v of ['carriers', 'residuals']) {
+      const f = await p.evaluate(async v => { gotoView(v); const out = [], t0 = performance.now(); while (performance.now() - t0 < 1500) { await new Promise(r => requestAnimationFrame(r));
+        for (const k of document.querySelectorAll('.view.active canvas')) { const c = Chart.getChart(k), m = c && c.getDatasetMeta(0).data, l = m && m[m.length - 1]; if (l && c.config.type === 'bar' && (c.options.indexAxis || 'x') === 'x' && c.width) out.push([k.id, Math.round(l.x), Math.round(l.width), Math.round(l.y), Math.round(l.base)]); } } return out; }, v);
+      const ids = [...new Set(f.map(x => x[0]))]; ok(ids.length, v + ': bars'); for (const id of ids) { const l = f.filter(x => x[0] === id), end = l[l.length - 1]; ok(l.every(x => Math.abs(x[1] - end[1]) < 2 && Math.abs(x[2] - end[2]) < 2), `${id}: in its place from the first frame`); ok(l.every(x => x[3] >= end[3] - 1 && x[3] <= end[4] + 1), `${id}: from its line up`); } }
+    await ctx.close(); }
   // a phone: a long title on the Agenda takes two lines, in rows that keep one height
   { const ctx = await b.newContext({ viewport: { width: 360, height: 800 }, isMobile: true, hasTouch: true, timezoneId: 'America/Denver', serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addCookies(A.cookieFor()); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); }); await p.clock.setFixedTime(new Date('2027-01-01T18:00:00Z')); await p.route('**/api/data*', r => r.fulfill({ contentType: 'application/json', body })); await p.goto(A.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count);

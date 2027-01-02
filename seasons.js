@@ -6,7 +6,9 @@
 //   OEP  Medicare Advantage Open Enrollment Period, Jan 1 - Mar 31. An MA member can switch MA plans once,
 //        or go back to Original Medicare, so it's when last AEP's new members are most likely to leave.
 // A policy counts toward the season its first initial commission lands in, up to two weeks past the
-// deadline (applications written on the last days are paid on the statements after it).
+// deadline (applications written on the last days are paid on the statements after it). Medicare Advantage and
+// Part D written in AEP start on January 1: first paid by December 31 they are AEP's, and by January 31 where the
+// statements show that the carriers pay them when they start (opts.january, from plan.js fall_now).
 // For each season: applications and initial commission (all lines, with the Medicare share), week by week
 // so it can be paced against the same season a year earlier, by line and by carrier, how many were new
 // clients, how many were charged back, and the members kept through it:
@@ -26,14 +28,24 @@ const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs
 const ms = d => Date.parse(d + 'T00:00:00Z');
 const isoOf = t => new Date(t).toISOString().slice(0, 10);
 
-function seasonWindow(kind, year) {
+function seasonWindow(kind, year, january) {
   kind = String(kind).toUpperCase(); year = Number(year);
   const start = kind === 'AEP' ? `${year}-10-15` : `${year}-01-01`;
   const end = kind === 'AEP' ? `${year}-12-07` : `${year}-03-31`;
   const countTo = isoOf(ms(end) + GRACE_DAYS * DAY);
   const days = Math.round((ms(countTo) - ms(start)) / DAY) + 1;
+  // the Medicare plans' own last day to count, and the first one for the OEP after it
+  const med = kind === 'AEP' ? (january ? `${year + 1}-01-31` : `${year}-12-31`) : countTo, medFrom = kind === 'OEP' && january ? `${year}-02-01` : start;
+  const all = Math.max(days, Math.round((ms(med) - ms(start)) / DAY) + 1);
   return { key: kind.toLowerCase() + '-' + year, kind, year, label: kind + ' ' + year, start, end, count_to: countTo,
-    days, weeks: Math.ceil(days / 7) };
+    medicare_from: medFrom, medicare_to: med, days: all, weeks: Math.ceil(all / 7) };
+}
+// Whether a policy is one of the season's.
+const inSeason = (w, p) => { const d = p.firstAdvance, m = MEDICARE.has(p.family); return !!d && d >= (m ? w.medicare_from : w.start) && d <= (m ? w.medicare_to : w.count_to); };
+// The season a policy was sold in, or null.
+function seasonOfSale(p, january) {
+  const y = Number(String((p && p.firstAdvance) || '').slice(0, 4));
+  return y ? [seasonWindow('AEP', y - 1, january), seasonWindow('OEP', y, january), seasonWindow('AEP', y, january)].find(w => inSeason(w, p)) || null : null;
 }
 // The season a date falls in (its window plus the two weeks after), or null.
 function seasonOf(date) {
@@ -82,7 +94,7 @@ function buildSeasons(pols, records, asOf, opts) {
   const out = { as_of: asOf || null, first_date: dates[0] || null, grace_days: GRACE_DAYS,
     list: [], members: [], targets: sanitizeTargets(opts.targets) };
   if (!dates.length || !asOf || asOf === '0000-00-00') return out;
-  const first = dates[0], t0 = ms(asOf);
+  const first = dates[0], t0 = ms(asOf), january = !!opts.january;
 
   // the date each client first shows on your statements (to tell new clients from plan changes)
   const clientFirst = {};
@@ -93,10 +105,10 @@ function buildSeasons(pols, records, asOf, opts) {
 
   const y0 = Number(first.slice(0, 4)), y1 = Number(asOf.slice(0, 4)) + 1;
   for (let y = y1; y >= y0; y--) for (const kind of ['AEP', 'OEP']) {
-    const w = seasonWindow(kind, y);
-    if (w.count_to < first) continue;                       // before your first statement
+    const w = seasonWindow(kind, y, january);
+    if (w.medicare_to < first) continue;                       // before your first statement
     if (w.start > asOf && ms(w.start) - t0 > 300 * DAY) continue;   // only the next one of each kind
-    const sold = pols.filter(p => p.firstAdvance && p.firstAdvance >= w.start && p.firstAdvance <= w.count_to)
+    const sold = pols.filter(p => inSeason(w, p))
       .sort((a, b) => (a.firstAdvance < b.firstAdvance ? -1 : a.firstAdvance > b.firstAdvance ? 1 : (a.client || '').localeCompare(b.client || '')));
     const wk = p => Math.min(w.weeks - 1, Math.floor((ms(p.firstAdvance) - ms(w.start)) / (7 * DAY)));
     const weekly = [], weeklyComm = [];
@@ -118,7 +130,7 @@ function buildSeasons(pols, records, asOf, opts) {
     const s = {
       ...w,
       coverage: w.start > asOf ? 'none' : first > w.start ? 'partial' : 'full',
-      through: asOf < w.count_to ? asOf : w.count_to,
+      through: asOf < w.medicare_to ? asOf : w.medicare_to,
       apps: sold.length,
       commission: round2(sold.reduce((t, p) => t + (p.advances || 0), 0)),
       medicare: sold.filter(p => MEDICARE.has(p.family)).length,
@@ -126,7 +138,7 @@ function buildSeasons(pols, records, asOf, opts) {
       charged_back: cb.length, charged_back_dollars: round2(cb.reduce((t, p) => t + (p.chargebacks || 0), 0)),
       weekly, weekly_commission: weeklyComm,
       by_family: group('family'), by_carrier: group('carrier'),
-      kept: keptThrough(w, pols, asOf),
+      kept: keptThrough(w, pols, asOf, january),
       policies: sold.map(p => ({ client: p.client, policy: p.policy, carrier: p.carrier, product: p.product, family: p.family,
         written: p.firstAdvance, commission: round2(p.advances || 0), charged_back: !!p.hasChargeback,
         paying: p.status === 'Yes', new_client: !!(clientFirst[p.client] && clientFirst[p.client] >= w.start) })),
@@ -142,7 +154,7 @@ function buildSeasons(pols, records, asOf, opts) {
   for (const p of pols) {
     if (!inForce(p, t0)) continue;
     const c = (byClient[p.client] ||= { client: p.client, policies: [], residual_12m: 0, since: null, aep: null });
-    const ws = seasonOf(p.firstAdvance);
+    const ws = seasonOfSale(p, january);
     c.policies.push({ policy: p.policy, carrier: p.carrier, product: p.product, family: p.family, written: p.firstAdvance || null,
       season: ws ? ws.key : null });
     c.residual_12m += res12[p.policy] || 0;
@@ -157,7 +169,7 @@ function buildSeasons(pols, records, asOf, opts) {
 }
 
 // Members kept through a season, once the statements show it (null until then).
-function keptThrough(w, pols, asOf) {
+function keptThrough(w, pols, asOf, january) {
   if (w.kind === 'AEP') {
     const knownAfter = `${w.year + 1}-03-15`, cutoff = `${w.year + 1}-02-01`;
     const base = pols.filter(p => MEDICARE.has(p.family) && p.firstResidual && p.firstResidual < w.start
@@ -169,8 +181,8 @@ function keptThrough(w, pols, asOf) {
       kept: known ? base.length - lost.length : null, pct: known ? round2((base.length - lost.length) / base.length) : null,
       lost_list: lost.slice(0, 200).map(p => ({ client: p.client, policy: p.policy, carrier: p.carrier, family: p.family, last_residual: p.lastResidual })) };
   }
-  const aep = seasonWindow('AEP', w.year - 1), knownAfter = `${w.year}-05-01`, end = `${w.year}-04-30`;
-  const base = pols.filter(p => p.family === 'Medicare Advantage' && p.firstAdvance && p.firstAdvance >= aep.start && p.firstAdvance <= aep.count_to);
+  const aep = seasonWindow('AEP', w.year - 1, january), knownAfter = `${w.year}-05-01`, end = `${w.year}-04-30`;
+  const base = pols.filter(p => p.family === 'Medicare Advantage' && inSeason(aep, p));
   if (!base.length) return null;
   const known = asOf >= knownAfter;
   const gone = p => (p.hasChargeback && (!p.lastChargeback || p.lastChargeback <= `${w.year}-06-30`))
@@ -181,4 +193,4 @@ function keptThrough(w, pols, asOf) {
     lost_list: lost.slice(0, 200).map(p => ({ client: p.client, policy: p.policy, carrier: p.carrier, family: p.family, last_residual: p.lastResidual || null })) };
 }
 
-module.exports = { buildSeasons, seasonWindow, seasonOf, sanitizeTargets, sanitizeTarget, GRACE_DAYS, KINDS };
+module.exports = { buildSeasons, seasonWindow, seasonOf, seasonOfSale, sanitizeTargets, sanitizeTarget, GRACE_DAYS, KINDS };

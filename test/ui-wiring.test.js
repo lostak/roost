@@ -183,7 +183,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   { const dg = /function renderDigest\(\)\{[\s\S]*?\n\}/.exec(html)[0]; assert.ok(!/openChanges|cm\.net/.test(dg) && /onclick="ovWindow\(\);return false;">See who to call/.test(dg), 'the month is left to What changed right under the digest, which links to the calls instead'); n++; }
   assert.ok(/getElementById\('chgPrev'\)\.addEventListener\('click'/.test(html) && /getElementById\('chgNext'\)\.addEventListener\('click'/.test(html)
     && /getElementById\('chgMonth'\)\.addEventListener\('change'/.test(html), 'month picker and arrows are wired'); n++;
-  assert.ok(/a\.chg-cli[^]*?gotoView\('clients'\);\s*openClient\(/.test(html), 'client names in What changed open the client'); n++;
+  assert.ok(/a\.chg-cli'\);\s*if\(a\)\{ e\.preventDefault\(\); openClient\([^;]*,null,'overview'\)/.test(html), 'client names in What changed open the client'); n++;
 }
 
 // Home has a one-line "What changed" headline, and the card has its own address (#/changes, #/changes/2026-10).
@@ -318,7 +318,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   assert.ok(/else if\(r\.view==='check'\) openCheck\(r\.arg\);/.test(html), '#/check/<carrier> opens that carrier'); n++;
   assert.ok(/segPick\('#chkKind','k',v=>\{ _chkKind=v\|\|'all'; renderCheck\(\); \}\)/.test(html), 'the kind filter re-renders'); n++;
   assert.ok(/onclick="exportCheckCsv\(\)"/.test(html) && /function exportCheckCsv\(\)\{[\s\S]*?checkCsvRows\(rows\)[\s\S]*?saveTextFile\(/.test(html), 'CSV of the rows shown'); n++;
-  assert.ok(/a\.chk-cli[\s\S]*?gotoView\('clients'\); \} finally\{ _routing=was; \}\s*openClient\(/.test(html), 'client names open the client, one Back step from the check'); n++;
+  assert.ok(/a\.chk-cli'\);\s*if\(cli\)\{ e\.preventDefault\(\); openClient\([^;]*,null,'check'\)/.test(html), 'client names open the client, one Back step from the check'); n++;
   assert.ok(/a\.chk-pol[\s\S]*?gotoView\('policies'\)[\s\S]*?q\.value=pol\.dataset\.policy/.test(html), 'policies without a client page open Policies searched to that policy'); n++;
   assert.ok(/const ck=chkHome\(DATA\.carrier_check\);\s*if\(ck\) cards\.push\(\{t:ck\.t, d:ck\.d, view:'check'/.test(html), 'Home flags it under Money on the table'); n++;
   assert.ok(/gotoView\('check'\)" role="button"/.test(html), 'Money overview has a Carrier Check card'); n++;
@@ -373,7 +373,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDateSrc = html.match(/function fmtDate\(iso\)\{[^\n]*\n[^\n]*\}/)[0];
-  const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', ['const askItems=()=>[],askTries=()=>[],telItems=()=>[],telMatches=()=>[],ywItems=()=>[];', fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
+  const S = new Function('localStorage', 'MONTHS', 'cmdkCommands', 'DATA', ['const askItems=()=>[],askTries=()=>[],telItems=()=>[],telMatches=()=>[],ywItems=()=>[],doItems=()=>[];', fmtDateSrc, one('srchWords'), fnSrc('srchDist'), fnSrc('srchWord'), one('srchBest'), one('srchLabel'),
     html.match(/let _srchIdx=null,_srchFor=null,_srchGoes=null;/)[0], fnSrc('srchIndex'), fnSrc('clientSearch'), fnSrc('cliState'), one('srchDate'),
     one('recentClients'), one('rememberClient'), one('cmdkClientItem'), fnSrc('cmdkResults')].join('\n')
     + '; return { srchWords, srchDist, srchWord, clientSearch, cliState, srchDate, recentClients, rememberClient, cmdkResults };');
@@ -855,7 +855,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   const { summary } = require('../docs/demo-data.js');
   const S = summary().seasons;   // statements through Nov 18, 2026
   const a26 = S.list.find(s => s.key === 'aep-2026'), a25 = S.list.find(s => s.key === 'aep-2025');
-  eq(['2026-10-14', '2026-10-15', '2026-12-07', '2026-12-08', '2026-12-21', '2026-12-22'].map(d => M.seaStatus(a26, d)), ['upcoming', 'open', 'open', 'counting', 'counting', 'closed'], 'upcoming, open to Dec 7, counting two more weeks, closed');
+  eq(['2026-10-14', '2026-10-15', '2026-12-07', '2026-12-08', '2026-12-31', '2027-01-01'].map(d => M.seaStatus(a26, d)), ['upcoming', 'open', 'open', 'counting', 'counting', 'closed'], 'upcoming, open to Dec 7, counting until its Medicare plans start, closed');
   eq(M.seaDefaultKey(S, '2026-11-20'), 'aep-2026', 'during AEP it opens on AEP');
   eq(M.seaDefaultKey(S, '2026-12-12'), 'aep-2026', 'still counting on Dec 12');
   eq(M.seaDefaultKey(S, '2026-12-28'), 'oep-2027', 'late December: the OEP about to start');
@@ -866,7 +866,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   eq(P.expected, Math.round(45 * a25.weekly[4] / a25.apps), 'expected by now follows last AEP\'s shape');
   eq([P.need, P.days_left, P.weeks_left, P.per_week], [45 - a26.apps, 17, 3, Math.ceil((45 - a26.apps) / 3)], 'what\'s left and how many a week');
   const P0 = M.seaPace(a26, null, { apps: 40 }, '2026-11-20');
-  eq(P0.expected, Math.round(40 * 5 / a26.weeks), 'no season a year earlier: an even pace');
+  eq(P0.expected, Math.round(40 * 5 / 10), 'no season a year earlier: an even pace');
   const Pc = M.seaPace(a25, S.list.find(s => s.key === 'aep-2024'), { apps: 40 }, '2026-12-12');
   ok(Pc.status === 'closed' && Pc.per_week === null && Pc.need === 0 && Pc.last_at === S.list.find(s => s.key === 'aep-2024').apps, 'a closed season: the result against the whole season before');
   const C = M.seaCalls(S, a26, '2026-11-20');
@@ -1325,7 +1325,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/'\/api\/ready': function \(init\) \{[\s\S]*?core\.ready\.applyAction\(profile\.ready, o\)/.test(read('mobile/mobile-runtime.js')) && /ready: __req\('ready\.js'\)/.test(read('mobile/build.js')), 'the phones save it too');
   ok(read('desktop/scripts/sync-core.js').includes('"ready.js"'), 'the Windows app ships ready.js');
   ok(/"test": "[^"]*node test\/ready\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
-  const start = html.indexOf('let _rdBusy=false'), end = html.indexOf('function renderReady(');
+  const start = html.indexOf('let _rdEdit=null'), end = html.indexOf('function renderReady(');
   const P = { plan_year: 2027, ready_by: '2026-10-01', aep_start: '2026-10-15', days_left: 47, soon_days: 60, status_label: { todo: 'To do', done: 'Done', due: 'Due soon', late: 'Past due', skipped: 'Not selling', soon: 'Renew soon', ok: 'Current', expired: 'Expired' } };
   const R = new Function('esc', 'fmtDate', 'chkPlural', 'scList', 'isoToday', 'DATA', `${html.slice(start, end)}; return { rdAhipRow, rdCarrierRow, rdDatedRow, rdKpis, rdLines, rdDays };`)(
     esc, d => 'D:' + d, plural, l => l.join(' and '), () => '2026-08-15', { ready: P });
@@ -1369,7 +1369,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(read('desktop/scripts/sync-core.js').includes('"t65.js"'), 'the Windows app ships t65.js');
   ok(/"test": "[^"]*node test\/t65\.test\.js/.test(read('package.json')), 'npm test runs its unit test');
   ok(/\['\/api\/t65', \{ action: 'add'/.test(read('test/data-cache-server.test.js')), 'a Turning 65 change drops the /api/data cache (data-cache-server test)');
-  const start = html.indexOf('let _t6Busy=false'), end = html.indexOf('function renderT65(');
+  const start = html.indexOf('let _t6Edit=null'), end = html.indexOf('function renderT65(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
   const D = { today: '2026-12-15', month: '2026-12', call_days: 30, aep: { start: '2027-10-15', end: '2027-12-07' }, rels: { spouse: 'Spouse or partner of', referral: 'Referred by' },
@@ -1443,7 +1443,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/review:\{tag:'Annual review',ic:'[^']+'/.test(html) && /\['review','Annual reviews'\]/.test(html) && /if\(it\.kind==='review'\) return it\.why/.test(html), 'Follow-ups shows a review call, with its own filter and why');
   ok(/class="fu-rv-a" data-id="\$\{esc\(it\.rid\|\|''\)\}"/.test(html) && /closest\('a\.fu-rv-a, a\.sea-rv-a'\)/.test(html), 'a review call opens the client\'s review; AEP & OEP\'s review list links here');
   // the page's helpers, run against made-up reviews
-  const start = html.indexOf('let _rvBusy=false'), end = html.indexOf('function renderReviews(');
+  const start = html.indexOf('let _rvShow='), end = html.indexOf('function renderReviews(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
   const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const tcReachAny = () => ''; ${html.slice(start, end)}; return { rvRow, rvIn, rvTrack, rvShort };`)(
@@ -1504,7 +1504,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\w+',\(\)=>renderReviews\(\)\],\n  \['\w+',\(\)=>renderPlan\(\)\],/.test(html), 'the view is drawn with the rest');
   ok(/\n  plan:\['[^']+','[^']+'\]/.test(html) && /view:'plan'\}/.test(html.slice(html.indexOf('const TOUR_STEPS'))), 'Search and the tour find it');
   ok(/onclick="gotoView\('plan'\)" role="button"/.test(html), 'the Analysis overview links it');
-  ok(/summary\.plan = buildPlan\(records, latestDate, \{ family: productFamily, residualFrom: starts\.due, ended, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
+  ok(/const plan = buildPlan\(records, latestDate, \{ family: productFamily, residualFrom: starts\.due, ended, today: config\.today, state: \(config\.profile \|\| \{\}\)\.plan,/.test(read('aggregate.js')), 'the summary carries it, with the plans saved in the profile');
   ok(/if \(url === '\/api\/plan' && req\.method === 'POST'\) \{\n\s*return handlePlan\(req, res\);/.test(read('server.js')) && /plan\.applyAction\(profile\.plan, o\)/.test(read('server.js')), 'the desktop saves plans in the profile');
   ok(/'\/api\/plan': function \(init\) \{[\s\S]*?core\.plan\.applyAction\(profile\.plan, o\)/.test(read('mobile/mobile-runtime.js')) && /plan: __req\('plan\.js'\)/.test(read('mobile/build.js')), 'the phones save them too');
   ok(read('desktop/scripts/sync-core.js').includes('"plan.js"'), 'the Windows app ships plan.js');
@@ -1550,7 +1550,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\$\{t6PqAct\(p,open\)\}/.test(html) && /if\(act==='prospect'\) return pqFromT65\(p\);/.test(html), 'Turning 65 adds a person to Prospects, or links them there');
   ok(/onclick="pqFromReferral\('\$\{a\.id\}'\)"/.test(html), 'a client asked for a referral on Referrals starts a prospect');
   // the page's helpers, run against a made-up prospect
-  const start = html.indexOf('let _pqBusy=false'), end = html.indexOf('function pqFillSelects(');
+  const start = html.indexOf('let _pqShow='), end = html.indexOf('function pqFillSelects(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
   const R = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `${html.slice(start, end)}; return { pqRow, pqPlain, pqSrcTable };`)(
@@ -1599,7 +1599,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\/api\/lapses', \{ action: 'log'/.test(read('test/data-cache-server.test.js')), 'a lapse logged drops the /api/data cache (data-cache-server test)');
   ok(/save:\{tag:'Save call',ic:'&#9742;&#65038;'/.test(html) && /\['save','Save calls'\]/.test(html) && /if\(it\.kind==='save'\) return it\.why/.test(html) && /class="fu-lp-a" data-id="\$\{esc\(it\.lid\)\}"/.test(html), 'Follow-ups shows a save call and links to the lapse');
   // the page's helpers, run against a made-up lapse
-  const start = html.indexOf('let _lpBusy=false'), end = html.indexOf('function renderLapses(');
+  const start = html.indexOf('let _lpShow='), end = html.indexOf('function renderLapses(');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fmtDate = iso => { const p = iso.split('-').map(Number); return `${MON[p[1] - 1]} ${p[2]}, ${p[0]}`; };
   const R = new Function('esc', 'fmtDate', 'fmt0', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', `const prodWords = s => s || '', tcReachAny = () => '<i class="reach"></i>'; ${html.slice(start, end)}; ${html.slice(html.indexOf('function lpPlain('), html.indexOf('\n', html.indexOf('function lpPlain(')))}; return { lpRow, lpCell, lpCohort, lpYears, lpWhy, lpIn };`)(
@@ -1664,7 +1664,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\/api\/touch', \{ action: 'template'/.test(rd('test/data-cache-server.test.js')), 'a change drops the /api/data cache (data-cache-server test)');
   ok(/'\.tc-list > \.tc-row'/.test(rd('test/fixtures/row-lists.js')) && /,\.pq-list,\.tc-list,/.test(CSS), 'its rows are one height (rows test, row-heights CSS)');
   // the page's helpers, on made-up names
-  const src = cut(JS, 'let _tcBusy=false', 'function renderTouch(');
+  const src = cut(JS, 'let _tcShow=', 'function renderTouch(');
   const R = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'cliKey', 'cliLink', 'cliOf', '$', 'fuToast', 'openClient',
     `${src}; return { tcParseLine, tcParseList, tcFill, tcOccRow, tcCliRow, tcPreviewHtml, tcRaw, tcPhoneDigits, tcPhoneFmt, tcPvWhat, setShow: k => { _tcShow = k; } };`)(
     esc, iso => { const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], p = iso.split('-').map(Number); return `${M[p[1] - 1]} ${p[2]}, ${p[0]}`; },
@@ -1791,7 +1791,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/\['\/api\/apps', \{ action: 'add'/.test(rd('test/data-cache-server.test.js')), 'a change drops the /api/data cache (data-cache-server test)');
   ok(/'\.ap-list > \.ap-row'/.test(rd('test/fixtures/row-lists.js')) && /,\.tc-list,\.ap-list,/.test(CSS), 'its rows are one height (rows test, row-heights CSS)');
   // the page's helpers, on made-up applications
-  const src = cut(JS, 'let _apBusy=false', 'function renderApps(');
+  const src = cut(JS, 'let _apShow=', 'function renderApps(');
   const fmt = x => (x < 0 ? '-' : '') + '$' + Math.abs(x).toFixed(2);
   const R = new Function('esc', 'fmtDate', 'chkPlural', 'isoToday', 'DATA', 'titleize', 'rdPill', 'fmt0', 'fmt', '$', 'fuToast', 'openClient', 'thead',
     `${src}; return { apEffective, apSameCar, apWho, apTypical, apRow, apMonthsHtml, apRaw, apRows, setShow: k => { _apShow = k; } };`)(
