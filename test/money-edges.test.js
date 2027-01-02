@@ -364,7 +364,7 @@ function finiteEverywhere(v, path) {
     mk('2027-01-31', [item('advances', 'W3', 'WIN, THREE', ...MA, 300)]),
     mk('2027-02-01', [item('advances', 'W4', 'WIN, FOUR', ...MA, 300)]),
   ];
-  const C = buildSummary(recs, { today: '2027-02-05', profile: {} }).convention;
+  const C = buildSummary(recs, { today: '2027-02-05', profile: {} }).convention.last;   // closed on Jan 31: the next one has W4
   const by = Object.fromEntries(C.policies.map(p => [p.policy, [p.points, p.excluded, p.auto_replacement]]));
   eq(Object.keys(by).sort(), ['E2', 'N1', 'N2', 'N3', 'N4', 'N5', 'N6', 'W2', 'W3'], 'in the window: W2, W3, E2 and the N policies');
   eq([by.N1, by.N2, by.N3, by.N4, by.N5, by.N6], [[2000, true, true], [2000, false, false], [2000, false, false], [2000, false, false], [2000, false, false], [2000, true, true]],
@@ -374,7 +374,7 @@ function finiteEverywhere(v, path) {
   eq([C.points, C.points_ma, C.apps, C.auto_replacements], [12300, 12000, 7, 2], 'the window\'s points');
   // a 29-day lag moves the window to Mar 2 2026 - Mar 1 2027 (2027 isn't a leap year): only N6 (a replacement) and
   // W3 and W4 first pay inside it
-  const LG = buildSummary(recs, { today: '2027-03-05', profile: { convention_pay_lag_days: 29 } }).convention;
+  const LG = buildSummary(recs, { today: '2027-03-05', profile: { convention_pay_lag_days: 29 } }).convention.last;
   eq([LG.pay_window, LG.policies.map(p => p.policy).sort(), LG.points], [{ start: '2026-03-02', end: '2027-03-01' }, ['N6', 'W3', 'W4'], 4000], 'a 29-day lag');
 }
 

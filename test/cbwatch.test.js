@@ -93,8 +93,14 @@ eq(W.totals.rate, 15.38, 'the whole book\'s rate');
 // expected: the likely ones in full, the rest at the line's rate
 const r2 = x => Math.round(x * 100) / 100;
 eq(by('A1').expected, by('A1').at_risk, 'likely: all of it expected');
-eq(by('C1').expected, r2(by('C1').at_risk * 2 / 11), 'others: at the line\'s own rate');
-eq(by('B1').expected, r2(400 * 2 / 13), 'or the whole book\'s rate');
+ok(W.totals.learned && by('C1').expected > 0 && by('C1').expected < by('C1').at_risk * 2 / 11, 'others: what the line lost from that age on, less than its whole rate');
+eq(W.totals.expected, r2(W.items.reduce((s, i) => s + i.expected, 0)), 'the total is the sum');
+// A line whose whole story is known: 200 plans sold three years ago, every fifth charged back 100 days on for 55% of it
+{ const hist = Array.from({ length: 200 }, (_, i) => pol({ policy: 'K' + i, client: 'K, ' + i, advances: 400, firstAdvance: '2023-11-15', ...(i % 5 ? {} : { hasChargeback: true, loss_type: 'chargeback', status: 'No', lastChargeback: '2024-02-23', chargebacks: -220 }) }));
+  const now = (d, o) => pol({ policy: 'N' + d, client: 'N, ' + d, advances: 1000, firstAdvance: d, ...o }), K = buildCbWatch(hist.concat(now('2026-11-18'), now('2026-10-25'), now('2026-05-18')), AS_OF), g = p => K.items.find(i => i.policy === p).expected;
+  ok(Math.abs(g('N2026-11-18') - 1000 * 0.2 * 0.55) < 2, `a new one: one in five, 55% of it: ${g('N2026-11-18')}`); ok(Math.abs(g('N2026-10-25') - 110) < 2, 'and three weeks on, still'); eq(g('N2026-05-18'), 0, 'past the day they went, nothing more is expected');
+  ok(Math.abs(K.totals.count - 0.4) < 0.01, `two in five of a policy: ${K.totals.count}`);
+  const small = buildCbWatch([now('2026-11-18'), now('2026-10-25')], AS_OF).totals; eq([small.learned, small.expected, small.count], [false, 0, 0], 'two new policies say nothing yet'); }
 const T = W.totals;
 eq([T.policies, T.likely.count, T.check.count, T.early.count, T.waiting.count, T.paying.count], [6, 2, 1, 1, 1, 1], 'counts by kind');
 near(T.at_risk, r2(W.items.reduce((s, i) => s + i.at_risk, 0)), 'total that could come back');

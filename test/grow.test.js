@@ -16,7 +16,7 @@ const book = {
   rates: { under: [{ kind: 'new', gap: 100 }, { kind: 'new', gap: 20.4 }, { kind: 'renewal', gap: 999 }] },
   apps: { totals: { late: 1, late_amt: 485, short: 1, short_amt: 100 } },
   lapses: { lapses: [{ status: 'open', residual_year: 300, recent: true }, { status: 'call', residual_year: 100, recent: true }, { status: 'saved', residual_year: 900, recent: true }, { status: 'open', residual_year: 700, recent: false }], totals: { saved: 3, gone: 1 } },
-  newclients: { totals: { call: 10, risk: 5000 } }, cbwatch: { totals: { rate: 4 } },
+  newclients: { totals: { call: 10, risk: 5000, expected: 200 } }, cbwatch: { totals: { rate: 4 } },
   reviews: { totals: { open: 20, residual_open: 6000 } }, value: { base_retention: 0.9, book_value: { by_type: [type('Dental / Vision', 200), type('Life / Final Expense', 0), type('Part D (PDP)', 800)] } },
   referrals: { typical: { 'Dental / Vision': 60, 'Life / Final Expense': 500, 'Medicare plan': 300 } }, products: { by_family: [fam('Dental / Vision', 5, 4, 300), fam('Life / Final Expense', 1, 0, 500), fam('Part D (PDP)', 10, 8, 500)] },
   prospects: { totals: { open: 4, won: 3, lost: 1 } }, t65: { totals: { window: 3, soon: 2, later: 9 } },

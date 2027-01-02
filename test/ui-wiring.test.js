@@ -1017,7 +1017,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/openClient\(decodeURIComponent\(cli\.dataset\.client\),null,'watch'\)/.test(html) && /watch:'Chargeback watch'/.test(html), 'a client opened from it comes back to it');
   ok(/const cw=cwHome\(DATA\.cbwatch\);\n\s*if\(cw\) cards\.push\(\{t:cw\.t, d:cw\.d, view:'watch'/.test(html), 'Home flags the advances likely to be charged back');
   ok(/const cw=\(\(DATA\.cbwatch&&DATA\.cbwatch\.items\)\|\|\[\]\)\.filter\(mine\);/.test(html), "a client's page lists their advances still in a window");
-  ok(/cbwatch: buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
+  ok(/const cbwatch = buildCbWatch\(pols, latestDate, \{ check: carrierCheck \}\)[\s\S]*?\n    cbwatch,\n/.test(read('aggregate.js')), 'the summary carries it (with Carrier Check\'s flags)');
   ok(read('desktop/scripts/sync-core.js').includes('"cbwatch.js"'), 'the Windows app ships cbwatch.js');
   ok(/'referrals\.js', 'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'sameperson\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle cbwatch.js');
   // Home card and the client line, rendered
@@ -1054,7 +1054,7 @@ assert.ok(/opts\.interaction=\{mode:'index'/.test(html), 'overview income chart 
   ok(/const pc=pcHome\(DATA\.paycal\);\n\s*if\(pc\) cards\.push\(\{t:pc\.t, d:pc\.d, view:'paycal'/.test(html) && /paycal:'Pay calendar'/.test(html), 'Home flags a late carrier');
   ok(/const pcd=pcDigest\(DATA\.paycal\); if\(pcd\) parts\.push\(pcd\);/.test(html), 'the Overview digest has a line for this month\'s residual');
   ok(/on the <a href="#\/paycal" onclick="gotoView\('paycal'\);return false">Pay calendar<\/a>/.test(html), 'Carrier Check links to it');
-  ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\),\s*ended: offLine, starting: waiting/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
+  ok(/paycal: buildPayCalendar\(ownRecs, ownRecs\.reduce\(.{10,80}\), \{ statements: _gapDates, missing: activeGaps\.flatMap\(g => g\.expected \|\| \[\]\),\s*next: next12 && \{ ym: next12\.months\[0\]\.ym, carriers: next12\.carriers \},\s*ended: offLine, starting: waiting/.test(read('aggregate.js')), 'the summary carries it, with the Review page\'s missing statements');
   ok(read('desktop/scripts/sync-core.js').includes('"paycal.js"'), 'the Windows app ships paycal.js');
   ok(/'cbwatch\.js', 'paycal\.js', 'switches\.js', 'fucheck\.js', 'disputes\.js', 'trueups\.js', 'scorecard\.js', 'ready\.js', 't65\.js', 'reviews\.js', 'plan\.js', 'prospects\.js', 'lapses\.js', 'touch\.js', 'apps\.js', 'todos\.js', 'costs\.js', 'soa\.js', 'newclients\.js', 'lists\.js', 'agenda\.js', 'aside\.js', 'sameperson\.js', 'bringback\.js', 'aggregate\.js', 'samplebook\.js'\]\) def\(f, src\(f\)\)/.test(read('mobile/build.js')), 'the phone builds bundle paycal.js');
   // the helpers, rendered

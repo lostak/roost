@@ -84,8 +84,9 @@ eq([V(before).new_ma_this_year, V(before).new_ma_due], [wrote25, 0], 'Dec 31: th
 eq([V(first).new_ma_this_year, V(first).new_ma_due], [1, wrote25], 'Jan 7: last year\'s are due now, one is new this year');
 eq([V(second).new_ma_this_year, V(second).new_ma_due], [2, 0], 'Jan 14: they are paying, so they are in the run-rate and not counted twice');
 near(V(before).ma_step_up_monthly / wrote25, 25, 1, 'each adds what a member pays a month, $25');
-eq(V(before).cashflow[0].stepup, V(before).cashflow[11].stepup, 'the step-up starts with January');
-near(V(first).cashflow[0].stepup, wrote25 * 25, wrote25, 'Jan 7: next month has last year\'s members in it');
+{ const cf = V(before).cashflow, waiting = pols.filter(p => p.product === SUPP && p.wrote <= '2025-12-31' && p.wrote > '2025-11-15').length * 20;   // the Medigap plans sold last begin in the weeks after
+  ok(cf[0].stepup >= wrote25 * 25 * 0.97 && cf[11].stepup - cf[0].stepup <= waiting, `the step-up starts with January: ${cf[0].stepup}, then the newest Medigap plans: ${cf[11].stepup}`); }
+{ const up = V(first).cashflow[0].stepup, newest = pols.filter(p => p.product === SUPP && p.wrote <= '2026-01-07' && p.wrote > '2025-11-15').length * 20; ok(up >= wrote25 * 25 - wrote25 && up <= wrote25 * 25 + newest + 1, `Jan 7: next month has last year's members in it, and the newest Medigap plans: ${up}`); }
 near(V(before).ma_renewal.per_member_annual, 300, 12, 'a member renews at $300 a year, however long the book\'s history');
 
 // ---- days left run on today's date ----
@@ -96,7 +97,7 @@ near(V(before).ma_renewal.per_member_annual, 300, 12, 'a member renews at $300 a
   const c = late.convention.window, left = d => at('2025-12-31', d).convention.days_left;
   const mid = iso(ms(c.end) - 30 * DAY);
   if (mid > '2025-12-31') eq(left(mid), 30, 'the convention window has 30 days left 30 days before it ends, whenever the last statement was');
-  eq(left(iso(ms(c.end) + DAY)), 0, '... and none after it'); }
+  const next = at('2025-12-31', iso(ms(c.end) + DAY)).convention; eq([left(c.end), next.last.days_left, next.window.start], [0, 0, iso(ms(c.end) + DAY)], '... and none on its last day: the next one opens the day after'); }
 
 // ---- the new year's goal and costs can be entered before its first statement ----
 { const G = (through, today) => { const s = at(through, today); return [s.goals.current_year, s.goals.now_year, s.goals.years, s.expenses.years]; };

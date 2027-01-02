@@ -19,9 +19,12 @@
 //   early     Medicare Advantage / Part D inside the rapid-disenrollment window: a drop reverses all of it
 //   waiting   no residual yet, which is normal early on
 //   paying    residual coming in: the usual, earning out on schedule
-// Expected chargebacks: everything "likely", plus the rest at your own chargeback rate on that line (policies
-// whose window has passed that were charged back; the whole book's rate when a line has too few). A schedule
-// shows how much is still unearned at the end of each of the next twelve months.
+// Expected chargebacks: everything "likely", plus the rest as your own sales went: month by month since the sale, how many
+// were charged back and how much of the advance went (every policy counts for the months it has been seen, so a young book
+// says something too). A line of its own counts first, pulled toward the whole book where it has little. So a policy that
+// has come through eight months is expected to lose what policies lost after their eighth month, not the whole book's rate.
+// The rate shown is that of the policies whose window has passed. A schedule shows how much is still unearned at the end
+// of each of the next twelve months.
 // Policies already charged back aren't listed (they're on Chargebacks). Pure functions, no I/O, no Node modules
 // (Roost's phone builds run this file in the browser).
 
@@ -31,6 +34,10 @@ const ANNUITY_FULL_DAYS = 182;  // annuities: all of it for six months...
 const YEAR_DAYS = 365;          // ...and everything else is earned by month twelve
 const MIN_HISTORY = 5;          // policies past their window on a line before its own chargeback rate is used
 const MONTHS_AHEAD = 12;
+const MON = 30.4375 * DAY;
+const ENOUGH = 60;             // policy-months seen before what's still to come is estimated at all
+const PULL = 15;               // a line's month is read as if this many more policies had gone the whole book's way
+const LATE_DAYS = 60;          // a chargeback can arrive this long after the window
 const KINDS = ['likely', 'check', 'early', 'waiting', 'paying'];
 const CMS = new Set(['Medicare Advantage', 'Part D (PDP)']);
 const RULES = {
@@ -105,8 +112,19 @@ function buildCbWatch(pols, asOf, opts) {
     line(fam).matured++; matured++;
     if (chargedBack(p)) { line(fam).charged_back++; cbAll++; }
   }
+  const went = {}, seenAt = (k, m) => ((went[k] ||= [])[m] ||= { n: 0, c: 0, k: 0 }); let months = 0;
+  for (const p of all) {
+    const fam = p.family || 'Other', w = windowOf(fam, p.firstAdvance), cb = p.hasChargeback && DATE_RE.test(p.lastChargeback || '') ? Math.max(ms(p.lastChargeback), w.start) : null, until = cb == null ? Math.min(T, w.end + LATE_DAYS * DAY) : cb;
+    const back = cb != null && chargedBack(p) ? Math.min(1, p.chargebacks < 0 ? -p.chargebacks / Number(p.advances) : unearnedAt(w, cb)) : null;
+    for (let m = 0; w.start + m * MON <= until; m++) { const last = w.start + (m + 1) * MON > until, part = last && back == null ? (until - w.start) / MON - m : 1;
+      for (const k of [fam, '*']) { const s = seenAt(k, m); s.n += part; if (last && back != null) { s.c += back; s.k++; } } months += part; }
+  }
+  const learned = months >= ENOUGH, cell = (fam, m) => { const a = (went['*'] || [])[m], o = (went[fam] || [])[m], A = a && a.n > 0 ? [a.c / a.n, a.k / a.n] : [0, 0]; return o ? [(o.c + PULL * A[0]) / (o.n + PULL), (o.k + PULL * A[1]) / (o.n + PULL)] : A; };
+  /** What a policy of this line still loses on average from now on: the share of its advance, and the chance of it. */
+  const ahead = (fam, w) => { let here = 1, c = 0; const a = Math.max(0, (T - w.start) / MON), to = (w.end + LATE_DAYS * DAY - w.start) / MON; for (let m = Math.floor(a); m < to; m++) { const part = Math.min(m + 1, to) - Math.max(m, a), x = cell(fam, m); c += here * part * x[0]; here *= 1 - Math.min(1, part * x[1]); } return { share: c, chance: 1 - here }; };
   const overall = matured >= MIN_HISTORY ? cbAll / matured : null;
   const rateOf = fam => { const h = hist[fam]; return h && h.matured >= MIN_HISTORY ? h.charged_back / h.matured : overall; };
+  out.totals.learned = learned; out.totals.count = 0;
   out.totals.rate = overall == null ? null : round2(overall * 100);
 
   // Every policy still inside its window.
@@ -132,8 +150,8 @@ function buildCbWatch(pols, asOf, opts) {
     else if (kind === 'early') why = `Rapid-disenrollment window until ${day(fullUntil, out.as_of)}: a drop before then reverses all of it.`;
     else if (kind === 'waiting') why = w.rule === 'annuity' ? 'No trail, as usual for an annuity.' : 'No residual yet, which is normal early on.';
     else why = `Paying residual. ${share < 1 ? 'Earning out' : 'Starts earning out'} on schedule.`;
-    const rate = rateOf(fam);
-    const expected = kind === 'likely' ? atRisk : rate == null ? 0 : round2(atRisk * rate);
+    const more = kind === 'likely' ? { share, chance: 1 } : learned ? ahead(fam, w) : { share: 0, chance: 0 };
+    const expected = kind === 'likely' ? atRisk : round2(Math.min(atRisk, advance * more.share)); out.totals.count += more.chance;
     items.push({ client: p.client, policy: p.policy || '', carrier: p.carrier || '', product: p.product || '', family: fam,
       written: p.firstAdvance, advance, at_risk: atRisk, share: Math.round(share * 100), full_until: fullUntil, safe_on: safeOn,
       days_left: Math.max(0, Math.round((w.end - T) / DAY)), kind, why, expected, last_residual: p.lastResidual || null,
@@ -155,6 +173,7 @@ function buildCbWatch(pols, asOf, opts) {
   }
   t.safe_30 = round2(t.at_risk - later(30)); t.safe_90 = round2(t.at_risk - later(90));
   for (const k of ['advanced', 'at_risk', 'expected']) t[k] = round2(t[k]);
+  t.count = round2(t.count);
   for (const k of KINDS) t[k].at_risk = round2(t[k].at_risk);
   out.by_carrier = Object.values(byC).map(c => ({ ...c, at_risk: round2(c.at_risk), expected: round2(c.expected) }))
     .sort((a, b) => b.at_risk - a.at_risk || (a.carrier < b.carrier ? -1 : 1));

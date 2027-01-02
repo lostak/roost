@@ -128,6 +128,7 @@ for (let i = 0; i < 400; i++) {
     // ---- January 2, every statement of last year in ----
     {
       const X = await open('2027-01-02', '2026-12-30', 390, { 2026: { net: 30000 } });
+      { const cf = await X.text('cashflow', '#cfKpis2'), tx = await X.text('taxes', '#taxKpis'), one = (s, re) => (re.exec(s) || [])[1]; const a = one(cf, /est\. annual tax (\$[\d,]+)/i), b = one(tx, /estimated total tax (\$[\d,]+)/i); ok(a && a === b, `January 2, last year's statements: ${a} on Cash Flow, ${b} on Taxes: ${tx}`); }
       eq([await X.text('forecast', '#fcBandHead'), await X.text('goals', '#goalDriverTabHead'), await X.text('goals', '#goalDriverHead')], ['Where 2027 is heading', 'Drivers, all of 2026', 'What made up your 2026 net']);
       { const paid = X.data.series.filter(x => x.year === 2026).reduce((t, x) => t + x.net, 0), usd0 = v => '$' + Math.round(v).toLocaleString('en-US'), plan = (await X.text('plan', '#plKpis, #view-plan .kpis')), ahead = (await X.text('forecast', '#fcBand')).match(/\$[\d,]+/)[0];
         ok((await X.text('forecast', '#fcBandHint')).startsWith(`Every 2026 statement is in: it paid ${usd0(paid)}. This is 2027`), 'last year is said, and the year ahead is shown'); ok(plan.includes(ahead), `the year ahead (${ahead}) is the Income planner's: ${plan}`); ok((await X.text('forecast', '#fcKpis')).includes(ahead), 'and the same above'); }
