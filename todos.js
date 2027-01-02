@@ -687,6 +687,21 @@
     return { today, goal, week, weeks, streak, span, per, suggest, best, total: list.length };
   }
 
+  /**
+   * What was done from one day to another. entries: everything logged, as the page's ywBuild makes it ({ k: kind, t, x, d: day, c, n, talk, ahead }).
+   * opts: { from, to, statements: [{ date, net }], calls: buildTodos().calls }.
+   * { items: newest first, things, people: different people in touch, appts: kept, apps: written, todos: done, by_kind,
+   *   statements, paid, calls: made in Call mode, reached }
+   */
+  function lookBack(entries, opts) {
+    const { from, to } = opts, inside = d => !!d && d >= from && d <= to;
+    const items = (entries || []).filter(e => e && inside(e.d) && !e.ahead && e.k && !/^Skipped|: skipped$/.test(e.t)).sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+    const by = {}; for (const e of items) by[e.k] = (by[e.k] || 0) + 1;
+    const pay = (opts.statements || []).filter(s => s && inside(s.date)), dial = ((opts.calls && opts.calls.list) || []).filter(x => CALL_RE.test(x) && inside(`20${x.slice(0, 2)}-${x.slice(2, 4)}-${x.slice(4, 6)}`));
+    return { from, to, items, things: items.length, people: new Set(items.filter(e => e.talk).map(e => e.c || e.n)).size, appts: items.filter(e => e.k === 'appt' && e.talk).length, apps: by.app || 0, todos: by.todo || 0, by_kind: by,
+      statements: pay.length, paid: round2(pay.reduce((n, s) => n + (Number(s.net) || 0), 0)), calls: dial.length, reached: dial.filter(x => x[10] === 'r' || x[10] === 'a').length };
+  }
+
   /** The day and time of each person's next open appointment, by a client's, a prospect's or a Turning 65 person's id. */
   function apptDays(state, today) {
     const out = {};
@@ -700,6 +715,6 @@
     return { d, h: `${pad(Math.floor(q / 60))}:${pad(q % 60)}` };
   }
 
-  return { medicareWords, parseQuick, callStats, CALLS, CALL_DAYS, CALL_GOAL_MAX, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
+  return { medicareWords, parseQuick, callStats, lookBack, weekOf, CALLS, CALL_DAYS, CALL_GOAL_MAX, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
     TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS };
 });

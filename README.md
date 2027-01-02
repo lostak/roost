@@ -436,7 +436,9 @@ your machine.
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
   "What if I lose 10 clients" and "what if I write 5 more a month" are worked out from your own averages, and "take me to
-  pay rates" or "how do I print a letter" offers the page.
+  pay rates" offers the page. "How do I add a birthday" says how, and **Show me** opens the page with a ring around the
+  button; "help" lists all of them. What Medicare lets an agent do (calls in OEP, gifts, recordings, when next year's
+  plans may be talked about) is answered too: look those rules over every spring and every January (`RULES`).
 - **Add from Search**: type what there is to do, "call Alice Friday at 2", "lunch 24.50", "34 miles to Bo and back", "note Alice: prefers
   mornings", "new lead Jane Doe 303-555-0142", and its own form opens filled in; nothing is saved before Save. A question or a name
   stays a search. `quickadd.js`, the same file in both apps; `test/quickadd.test.js`.
@@ -789,6 +791,8 @@ your machine.
   is still issued but nothing is paid. Roost recognizes these, shows them on the
   Review page with the reason, and does **not** flag their week as a missing
   statement.
+- **Premium you placed** — on New business: what clients pay a year for what you sold (monthly premiums times twelve, an
+  annuity its whole deposit, your share of a split), by line, against the 52 weeks before and year by year.
 - **Convention tracker** — personal and combined (personal + downline) points toward the ASB
   incentive trip, scored by the official rules and checked against ASB's own dashboard, with your
   level's targets, the 25-app and 50%-non-MA rules, per-policy credit, and a "what will it take"
@@ -1035,6 +1039,10 @@ How Roost applies them to your statements:
   statement, and never counts annuity trail commissions as new business. Results are most accurate
   with a year or more of statements.
 - The page also tracks the 25-issued-app minimum and the 50%-from-non-MA rule.
+
+The window runs from February 1 to January 31. When it closes, the next one opens by itself the day after: **2028 trip**
+and **2027 trip** stand side by side on the page, so the closed one can be held against ASB's own list. Until ASB's new
+rules are in an update, the new window is counted by the last known ones, and the page says so.
 
 ## Folder layout
 

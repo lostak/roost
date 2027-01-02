@@ -67,6 +67,8 @@ const line = r => [r.name, r.status, r.step, r.start, r.about, r.by];
   // what's at risk comes from Chargeback watch, or what an unpaid application should bring
   const risk = build(null, [pol('SAMPLE, ALICE M', 'P1', MA, '2026-11-20')], [app('Pat Newperson', 'ma', '2026-11-25', '2027-01-01')], TODAY, { cbwatch: { items: [{ policy: 'P1', at_risk: 412.5 }] } });
   eq([risk.people.map(r => r.risk), risk.totals.risk], [[412.5, 300], 712.5], 'the commission at risk');
+  const back = build(null, [pol('SAMPLE, ALICE M', 'P1', MA, '2026-11-20')], [app('Pat Newperson', 'ma', '2026-11-25', '2027-01-01')], TODAY, { cbwatch: { items: [{ policy: 'P1', at_risk: 412.5, expected: 33 }], totals: { at_risk: 1000, expected: 50 } } });
+  eq([back.people.map(r => r.expected), back.totals.expected, risk.totals.expected], [[33, 15], 48, 0], "what usually goes back of it: the watch's own figure, and the usual share for a plan not paid yet");
 }
 
 // ---- a person's 90 days, call by call ----

@@ -14,7 +14,7 @@ const FINDS = {
   renewals: 'residuals', override: 'downline', team: 'downline', rate: 'rates', 'cms max': 'rates', license: 'ready', 'not contracted': 'ready', 'trip points': 'convention', 'sell my book': 'value', quota: 'goals',
   birthday: 'touch', texts: 'lists', leads: 'prospects', household: 'referrals', spouse: 'referrals', soa: 'soa', 'book of business': 'check', 'active members': 'check', onboarding: 'newclients', graph: 'overview', dashboard: 'welcome', reconcile: 'audit', 'what if': 'plan',
   print: 'Print this page', backup: 'Export ZIP', spreadsheet: 'Export to Excel', 'add pdf': 'Upload', import: 'Upload', 'dark mode': 'Toggle dark', color: 'Color theme', tutorial: 'Take the tour', 'contact support': 'Send feedback', 'report a bug': 'Send feedback',
-  receipt: 'Log a drive', reminder: 'New to-do', meeting: 'New appointment', 'business card': 'My card', 'how do i print': 'Print this page', 'where are my taxes': 'taxes', milage: 'expenses' };
+  receipt: 'Log a drive', reminder: 'New to-do', meeting: 'New appointment', 'business card': 'My card', 'how do i print': 'Print a page', 'where are my taxes': 'taxes', milage: 'expenses' };
 const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'agent name': 'Account', 'two factor': 'Security', 'log out': 'Sign out', logout: 'Sign out', profile: 'Account' };   // only where there are accounts
 
 (async () => {
@@ -43,10 +43,10 @@ const FINDS_ACCOUNT = { password: 'Account', 'change my password': 'Account', 'a
       }
 
       // a way to do something, in a sentence: the closest page or action first, never a shrug
-      if (width > 600) { const how = Object.assign({ 'how do i change my goal': 'goals', "how do i add a client's phone number": 'clients', 'how do i put two clients in one household': 'referrals', 'how do i change the colors': 'Color theme', 'how do i turn on dark mode': 'Toggle dark', 'where do i put my mileage': 'expenses',
-          'how do i add an appointment': 'New appointment', 'how do i set a reminder': 'New to-do', 'how do i fix a wrong carrier': 'review', 'how do i delete a statement': 'review', 'how do i dispute a missing payment': 'disputes', 'how do i add my license': 'ready', 'how do i mark a client as reviewed': 'reviews', 'how do i find a policy': 'policies', 'how do i pin a page': 'Choose your pages' },
-          accounts ? { 'how do i change my password': 'Account', 'how do i sign out': 'Sign out' } : {});
-        const top = q => p.evaluate(q => { cmdkRender(q); const x = _cmdkItems[0]; return x ? x.view || x.label : ''; }, q);
+      if (width > 600) { const how = Object.assign({ 'how do i change my goal': 'goals', "how do i add a client's phone number": 'touch', 'how do i put two clients in one household': 'referrals', 'how do i change the colors': 'Change the color', 'how do i turn on dark mode': 'Dark or light', 'where do i put my mileage': 'expenses',
+          'how do i add an appointment': 'agenda', 'how do i set a reminder': 'agenda', 'how do i fix a wrong carrier': 'review', 'how do i delete a statement': 'review', 'how do i dispute a missing payment': 'disputes', 'how do i add my license': 'ready', 'how do i mark a client as reviewed': 'reviews', 'how do i find a policy': 'policies', 'how do i pin a page': 'Choose your pages' },
+          accounts ? { 'how do i change my password': 'Change your password', 'how do i sign out': 'Sign out' } : {});
+        const top = q => p.evaluate(q => { cmdkRender(q); const x = _cmdkItems[0]; return x ? x.type === 'ask' ? x.a.view || x.a.head : x.view || x.label : ''; }, q);
         for (const [q, want] of Object.entries(how)) { const r = await top(q); ok(r === want || r.indexOf(want) === 0, `"${q}" offers ${want} first, got ${r}`); }
         ok(await p.evaluate(() => { cmdkRender('how much did i make in bananas'); return /bananas/.test(document.getElementById('cmdkList').innerText || document.getElementById('cmdkList').textContent); }), 'a question about the numbers still says which word it does not know'); }
 

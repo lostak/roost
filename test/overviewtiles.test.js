@@ -45,7 +45,7 @@ eq(tiles(false)([], [], '2026-06-10').map(t => t.v), [0, 0, 0, 0], 'no statement
     ok(x.score.length >= 5 && x.score.every(s => !s[1] && s[0] === x.score[0][0] && s[0] >= 36 && s[0] <= 48), `${width}px: the score a line for each part (${JSON.stringify(x.score)})`);
     await p.locator('#healthComps .hc-row').first().click(); const open = await p.evaluate(() => { const e = document.querySelector('#healthComps > .hc-item'), o = document.querySelectorAll('#healthComps > .hc-item')[1]; return [e.querySelector('.hc-detail').innerText, o.offsetHeight]; });
     ok(/Benchmark/.test(open[0]) && open[1] === x.score[1][0], `a tap says how it is worked out, the others stay as they are (${open})`);
-    const pers = data.health.components.find(c => c.key === 'persistency').detail, R = data.retention.totals; ok(pers.includes(`across the whole book ${Math.round(R.persistency * 100)}% do`) && pers.startsWith(`${Math.round(data.forecast.persistency.m13 * 100)}% of policies still pay after 13 months`), 'two measures of staying, each by its name: ' + pers);
+    const pers = data.health.components.find(c => c.key === 'persistency').detail, R = data.retention.totals; ok(pers.includes(`across the whole book ${Math.round(R.persistency * 100)}% still pay`) && pers.startsWith(`${Math.round(data.forecast.persistency.m13 * 100)}% of policies lasted 13 months`), 'two measures of staying, each by its name: ' + pers);
     await p.locator('#digest a', { hasText: 'See who to call' }).click(); ok(await p.evaluate(() => document.querySelector('.view.active').id === 'view-followups' && document.querySelectorAll('#fuList .fu-item').length > 0 && !document.querySelector('#fuList .fu-item:not(.fu-k-ma_window)')), 'See who to call opens those calls');
     await ctx.close();
   }

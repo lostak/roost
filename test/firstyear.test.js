@@ -37,7 +37,8 @@ for (const day of ['2026-12-30', '2027-01-06', '2027-03-10', '2027-04-14']) {
   eq(S.carrier_check.by_kind.not_started.count, 0, `${day}: and no carrier owes a first renewal`);
   eq([V.new_ma_due, V.new_ma_this_year, V.new_ma_later], [flat(sold, p => p.from < nextJan && !paid(p)), flat(sold, p => p.from === nextJan), flat(sold, p => p.from > nextJan)], `${day}: who starts to renew now, next January and the one after`);
   const pay = p => (p.product === MA ? 25 : 4), wait = sold.filter(p => !paid(p));
-  ok(V.cashflow.every(m => Math.abs(m.stepup - wait.filter(p => p.from <= `${m.year}-${String(m.month).padStart(2, '0')}-28`).reduce((s, p) => s + pay(p), 0)) < 1), `${day}: each month's step up is theirs, and nobody else's`);
+  const supp = pols.filter(p => p.product === SUPP && p.d <= day && !recs.some(r => r.date <= day && r.items.some(i => i.policy === p.id && i.section === 'commission'))).length * 20, cmsOf = m => wait.filter(p => p.from <= `${m.year}-${String(m.month).padStart(2, '0')}-28`).reduce((s, p) => s + pay(p), 0);
+  V.cashflow.forEach((m, i) => ok(i ? Math.abs(m.stepup - cmsOf(m) - supp) < 1 : m.stepup > cmsOf(m) - 1 && m.stepup < cmsOf(m) + supp + 1, `${day}: ${m.label} starts ${m.stepup}: theirs in their own January, the new Medigap plans', and nobody else's (nobody ever left this book)`));
   const risk = sold.filter(p => { const e = Math.max(ms(p.d), p.d.slice(5) >= '10-15' ? ms(`${+p.d.slice(0, 4) + 1}-01-01`) : 0) + 90 * DAY; p.until = iso(e); return p.until >= day; });
   eq([S.retention.totals.at_risk_count, S.retention.totals.at_risk_dollars], [risk.length, risk.reduce((s, p) => s + (p.product === MA ? 600 : 100), 0)], `${day}: whose whole commission can still go back`);
   eq(S.followups.items.filter(i => i.kind === 'ma_window').map(i => [i.policy, i.due, i.days_left]).sort(), risk.map(p => [p.id, p.until, Math.round((ms(p.until) - ms(day)) / DAY)]).sort(), `${day}: the same ones on Follow-ups, by the same day`);

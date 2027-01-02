@@ -276,6 +276,8 @@ function buildNewClients(state, pols, opts) {
   opts = opts || {};
   const today = validDate(opts.today) ? opts.today : todayISO(), st = sanitizeState(state);
   const risk = new Map(arr((opts.cbwatch || {}).items).filter(i => i && i.policy).map(i => [i.policy, round2(i.at_risk || 0)]));
+  // what usually goes back of it: Chargeback watch's figure, and for a plan not paid yet the share of the plans that are
+  const back = new Map(arr((opts.cbwatch || {}).items).filter(i => i && i.policy).map(i => [i.policy, i.expected || 0])), W = (opts.cbwatch || {}).totals || {}, usual = W.at_risk > 0 ? (W.expected || 0) / W.at_risk : 0;
   const reach = (opts.touch || {}).reach || {}, goes = (opts.touch || {}).goes || {}, tc = isObj(opts.touchState) && isObj(opts.touchState.c) ? opts.touchState.c : {};
   const { people: P, first } = plansOf(arr(pols), arr((opts.apps || {}).items), risk);
   const people = [], ended = [];
@@ -335,7 +337,7 @@ function buildNewClients(state, pols, opts) {
       plans: now.map(x => ({ line: x.line, carrier: x.carrier, start: x.start, about: x.about, paid: x.paid, amount: x.amount })),
       line: main.line, carrier: main.carrier, start, about: main.about, set: !!main.set, written: main.written, end: main.end, in_days: days(today, start),
       day: today < start ? 0 : days(start, today) + 1, status, step, step_label: step ? STEPS[step] : '', due, by, call, late, tries, note, steps, ask,
-      amount: round2(now.reduce((s, x) => s + x.amount, 0)), risk: round2(now.reduce((s, x) => s + x.risk, 0)),
+      amount: round2(now.reduce((s, x) => s + x.amount, 0)), risk: round2(now.reduce((s, x) => s + x.risk, 0)), expected: round2(now.reduce((s, x) => s + (x.policy && back.has(x.policy) ? back.get(x.policy) : x.risk * usual), 0)),
       phone: digits || null, phone_fmt: digits ? fmtPhone(digits) : '', tel: digits ? telHref(digits) : '', sms: digits ? smsHref(digits, msg) : '', msg,
       last: answered ? { d: answered.d, o: answered.o, n: answered.n || '' } : null,
       history: mine.slice().reverse().map(e => ({ rid: e.rid, i: e.i, d: e.d, s: e.s, o: e.o, n: e.n || '', label: `${STEPS[e.s]}: ${OUTS[e.o].toLowerCase()}` })), raw: st.c[p.id] || null };
@@ -349,7 +351,7 @@ function buildNewClients(state, pols, opts) {
   const live = people.filter(r => r.status !== 'aside'), calls = live.filter(r => r.call), pc = pace(live.filter(r => r.call || r.status === 'tried'), today);
   const totals = { people: live.length, started: live.filter(r => r.start <= today).length, starting: live.filter(r => r.start > today).length, call: calls.length,
     help: live.filter(r => r.status === 'help').length, late: calls.filter(r => r.late).length, tried: live.filter(r => r.status === 'tried').length, no_phone: calls.filter(r => !r.phone).length,
-    risk: round2(live.reduce((s, r) => s + r.risk, 0)), reached: live.filter(r => r.last).length, aside: people.length - live.length,
+    risk: round2(live.reduce((s, r) => s + r.risk, 0)), expected: round2(live.reduce((s, r) => s + r.expected, 0)), reached: live.filter(r => r.last).length, aside: people.length - live.length,
     past: ended.length, stayed: ended.filter(e => e.stayed).length, left: ended.filter(e => !e.stayed).length, per_day: pc.per_day, pace_calls: pc.calls, until: pc.until };
   const out = { today, steps: STEPS, outs: OUTS, people, ended, totals, agenda: agendaRows(live, today), home: null };
   out.home = homeCard(out);

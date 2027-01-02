@@ -155,7 +155,7 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
     }
     return mk(d, its);
   });
-  const c = buildSummary(cv, {}).convention;
+  const c = buildSummary(cv, { today: '2026-07-01' }).convention;
   eq(c.pay_lag_days, 0, 'convention: no issue->payment lag by default');
   eq(Math.round(c.personal_points), 600 + 1500 + 600 + 600, 'convention: personal = Feb advance + as-earned new + your split shares');
   eq(Math.round(c.downline_points), 1200 + 600, 'convention: downline = solo downline policy + their split share (peer share counts nowhere)');
@@ -163,7 +163,7 @@ eq(buildSummary(matMid, {}).maturity.tier, 'building', 'maturity: a 6-month book
   ok(!c.policies.some(p => p.policy === 'ANNTRAIL' || p.policy === 'OLDH' || p.policy === 'JANADV'),
     'convention: annuity trails, the existing book and pre-window payments are not credited');
   // Short history: a policy already on the books first "appears" at the earliest statement; it must not count.
-  const short = buildSummary(cv.filter(r => r.date >= '2026-02-04'), {}).convention;
+  const short = buildSummary(cv.filter(r => r.date >= '2026-02-04'), { today: '2026-07-01' }).convention;
   ok(!short.policies.some(p => p.policy === 'OLDH'), 'convention: existing as-earned book is not new business on a short history');
   ok(!short.policies.some(p => p.policy === 'NEWH'), 'convention: as-earned policy within 45 days of the earliest statement is ambiguous and skipped');
 }

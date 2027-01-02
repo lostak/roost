@@ -35,7 +35,7 @@ const { buildLapses, leftRule, policyId: lapseId } = require('./lapses.js');
 const { buildTouch, clientId: touchId, plainName, firstName, annualResidual } = require('./touch.js');
 const { buildAgenda, estTaxRows, taxForms } = require('./agenda.js');
 const { buildApps } = require('./apps.js');
-const { buildPlan, yearEnd: planYearEnd } = require('./plan.js');
+const { buildPlan, lineYear, yearEnd: planYearEnd } = require('./plan.js');
 // The day here, not in UTC (which is already tomorrow on a US evening).
 const localToday = () => { const d = new Date(); return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())).toISOString().slice(0, 10); };
 const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent: half a cent rounds up (2.135 too, which a double holds as 2.13499...), never -0
@@ -2117,8 +2117,7 @@ function buildSummary(allRecords, config) {
 
   // ================= book value & forward residual cash-flow =================
   // In-force valuation: annualized residual times an industry multiple range. Forward
-  // cash-flow: the current residual run-rate held flat, plus the step-up when THIS year's
-  // new Medicare Advantage members begin paying residual next January.
+  // cash-flow: what the policies in the book pay over the next 12 months, clients leaving at their usual rate.
   const monthlyResidual = round2(residualAnnual / 12);
   const famMA = byFamily.find(f => f.key === 'Medicare Advantage');
   // What one Medicare Advantage member pays a month: the usual payment of the ones paying in the last three months.
@@ -2142,11 +2141,11 @@ function buildSummary(allRecords, config) {
   const maStepUp = round2(stepBy(nextJan));
   const [ly, lm] = (latestDate || (curYear + '-01-01')).split('-').map(Number);
   const cashflow = [];
+  const next12 = plan.ahead; delete plan.ahead;   // month by month, policy by policy (plan.js bookAhead): the same book as on the Income planner
   for (let i = 1; i <= 12; i++) {
-    const mIdx = (lm - 1) + i, y = ly + Math.floor(mIdx / 12), mo = ((mIdx % 12) + 12) % 12;
-    const stepup = stepBy(`${y}-${String(mo + 1).padStart(2, '0')}-28`);
+    const mIdx = (lm - 1) + i, y = ly + Math.floor(mIdx / 12), mo = ((mIdx % 12) + 12) % 12, m = (next12 && next12.months[i - 1]) || { paying: 0, starting: 0 };
     cashflow.push({ label: MONTHS[mo] + " '" + String(y).slice(2), year: y, month: mo + 1,
-      base: monthlyResidual, stepup: round2(stepup), amount: round2(monthlyResidual + stepup) });
+      base: m.paying, stepup: m.starting, amount: round2(m.paying + m.starting) });
   }
   // Book value by line of business. A blanket 2–3x of annual residual over-/under-states
   // the number because lines sell very differently: sticky Med Supp and MA renewals carry a
@@ -2200,6 +2199,7 @@ function buildSummary(allRecords, config) {
   const activeMA = (famMA ? famMA.active : 0) + earlierMA.length, laterMA = count(MAw, isLater), renewing = Math.max(0, activeMA - laterMA);   // a member still in the first year then has nothing to renew
   const perMemberAnnual = round2(matureMAMonthly * 12);
   const maRetention = (famMA && famMA.persistency != null) ? famMA.persistency : 0.85;
+  const maNext = lineYear(plan, 'ma', Number(latestDate.slice(0, 4)) + 1);   // month by month: each member from the January theirs begins, with the line's usual losses
   value.ma_renewal = {
     active_members: activeMA,
     new_this_year: count(MAw, isNext),
@@ -2207,8 +2207,8 @@ function buildSummary(allRecords, config) {
     new_later: laterMA,
     per_member_annual: perMemberAnnual,
     retention: maRetention,
-    next_year_income: round2(renewing * perMemberAnnual * maRetention),
-    next_year_income_full: round2(renewing * perMemberAnnual),  // if every member renews
+    next_year_income: maNext && maNext.paid > 0 ? maNext.paid : round2(renewing * perMemberAnnual * maRetention),
+    next_year_income_full: maNext && maNext.paid > 0 ? maNext.full : round2(renewing * perMemberAnnual),  // if every member renews
   };
 
   // ================= convention (ASB incentive-trip) qualification =================
@@ -2217,7 +2217,11 @@ function buildSummary(allRecords, config) {
   // 1,500); Medicare Advantage flat 2,000/policy; annuities 15% of premium; life and
   // LTC/other supplemental health 250% of annualized premium. Part D and <65 medical
   // don't count. Also tracked: >=25 issued apps and >=50% of credit from non-MA lines.
-  const CONV_START = '2026-02-01', CONV_END = '2027-01-31';
+  // The newest window whose rules are known here, by the year of its trip. When it is over the next one opens the day after
+  // (ASB's run from February to January) and is counted by the same rules until the new ones are in: rules says which.
+  // NEW RULES: change CONV_KNOWN, the levels and the points below.
+  const CONV_KNOWN = { trip: 2027, start: '02-01', end: '01-31' };
+  const convWindow = trip => ({ trip, start: `${trip - 1}-${CONV_KNOWN.start}`, end: `${trip}-${CONV_KNOWN.end}` });
   const CONV_ELIGIBLE = new Set(['Medicare Advantage', 'Med Supp', 'Annuity',
     'Life / Final Expense', 'Hospital / Supplemental', 'Dental / Vision']);
   // ASB credits a policy when it's issued AND paid through one check, so the window applies to
@@ -2226,7 +2230,6 @@ function buildSummary(allRecords, config) {
   const CONV_LAG = (config.profile && Number(config.profile.convention_pay_lag_days) >= 0)
     ? Number(config.profile.convention_pay_lag_days) : 0;
   const shiftDate = (iso, days) => new Date(Date.parse(iso + 'T00:00:00Z') + days * 86400000).toISOString().slice(0, 10);
-  const PAY_START = shiftDate(CONV_START, CONV_LAG), PAY_END = shiftDate(CONV_END, CONV_LAG);
   // A policy's credit date is its first payment, whether that's an advance or an as-earned
   // commission line (many hospital/supplemental and MA plans never pay an advance). Premium,
   // product and split come from its first advance when it has one, since as-earned lines often
@@ -2305,6 +2308,9 @@ function buildSummary(allRecords, config) {
   }
   const cfIndex = {};
   for (const [pol, h] of Object.entries(polHist)) { if (!h.client) continue; (cfIndex[h.client + '|' + h.family] ||= []).push({ policy: pol, first: h.first, last: h.last }); }
+  // one window: what counts in it, and how far it is
+  const conventionFor = W => {
+  const PAY_START = shiftDate(W.start, CONV_LAG), PAY_END = shiftDate(W.end, CONV_LAG);
   const effExcludedSet = new Set();
   const convPols = [], convFamMap = {};
   const convPSeries = {}, convCSeries = {};       // personal series, combined (personal + downline) series
@@ -2348,6 +2354,44 @@ function buildSummary(allRecords, config) {
       points: round2(pPts), ma: cp.ma, excluded, auto_replacement: autoReplacement });
   }
   convPols.sort((a, b) => b.points - a.points);
+  // first-year commission (dollars) actually paid to YOU on eligible business in the window —
+  // excludes overrides on policies your downline wrote (that's not your first-year commission).
+  for (const r of records) {
+    if (r.date < PAY_START || r.date > PAY_END) continue;
+    for (const it of (r.items || [])) {
+      if (it.section !== 'advances' || !it.policy || !CONV_ELIGIBLE.has(productFamily(it.product))) continue;
+      if (effExcludedSet.has(String(it.policy))) continue;
+      const other = (it.agents || []).reduce((s, a) => s + (selfSet.has(normName(a.name)) ? 0 : (a.level || 0)), 0);
+      if (other < 100) convFyc += it.payable;
+    }
+  }
+  const convNonMA = round2(convPts - convMA);
+  const winDays = Math.round((Date.parse(W.end + 'T00:00:00Z') - Date.parse(W.start + 'T00:00:00Z')) / 86400000) + 1;
+  const convAsOf = (latestDate > W.start ? latestDate : W.start);
+  // the days left run on today's date; points and apps are as of the newest statement
+  const convNow = nowISO > convAsOf ? nowISO : convAsOf;
+  const convElapsed = Math.min(Math.max(Math.round((Date.parse(convNow + 'T00:00:00Z') - Date.parse(W.start + 'T00:00:00Z')) / 86400000) + 1, 0), winDays);
+  return {
+    trip: W.trip, rules: CONV_KNOWN.trip,
+    window: { start: W.start, end: W.end },
+    pay_lag_days: CONV_LAG, pay_window: { start: PAY_START, end: PAY_END },
+    as_of: latestDate,
+    points: round2(convPts), points_ma: round2(convMA), points_nonma: convNonMA,
+    apps: convPApps, apps_needed: 25,
+    nonma_share: convPts ? round2(convNonMA / convPts) : null,
+    nonma_rule_met: convNonMA >= convPts * 0.5,
+    by_family: Object.values(convFamMap).map(f => ({ ...f, points: round2(f.points) })).sort((a, b) => b.points - a.points),
+    policies: convPols.slice(0, 500),
+    elapsed_frac: round2(convElapsed / winDays), days_left: Math.max(0, winDays - convElapsed),
+    fyc: round2(convFyc),
+    auto_replacements: convPols.filter(p => p.auto_replacement).length,
+    personal_points: round2(convPts), personal_apps: convPApps,
+    personal_series: Object.values(convPSeries).sort((a, b) => (a.date < b.date ? -1 : 1)),
+    downline_points: round2(convDPts),
+    combined_points: round2(convPts + convDPts),
+    combined_series: Object.values(convCSeries).sort((a, b) => (a.date < b.date ? -1 : 1)),
+  };
+  };
   // ---- per-product baseline for the "what will it take" sliders ----
   // Your average convention points per app in each line, from EVERY policy you personally
   // wrote (all history, not just the window — more data, steadier average), under the same
@@ -2390,18 +2434,6 @@ function buildSummary(allRecords, config) {
       ? { ...base, avg_points: round2(a.pts / a.n), avg_premium: round2(a.prem / a.n), sample: a.n, default: false }
       : { ...base, avg_points: dflt.pts, avg_premium: dflt.prem, sample: 0, default: true, note: dflt.note };
   });
-  // first-year commission (dollars) actually paid to YOU on eligible business in the window —
-  // excludes overrides on policies your downline wrote (that's not your first-year commission).
-  for (const r of records) {
-    if (r.date < PAY_START || r.date > PAY_END) continue;
-    for (const it of (r.items || [])) {
-      if (it.section !== 'advances' || !it.policy || !CONV_ELIGIBLE.has(productFamily(it.product))) continue;
-      if (effExcludedSet.has(String(it.policy))) continue;
-      const other = (it.agents || []).reduce((s, a) => s + (selfSet.has(normName(a.name)) ? 0 : (a.level || 0)), 0);
-      if (other < 100) convFyc += it.payable;
-    }
-  }
-  const convNonMA = round2(convPts - convMA);
   const convLevel = (config.profile && config.profile.convention_level != null) ? Number(config.profile.convention_level) : null;
   // candidate self-identities: only LLCs/entities that have been paid SOLO at 100% (the sole
   // writing agent at level 100) on at least one line. That's the only case an LLC could be
@@ -2428,37 +2460,30 @@ function buildSummary(allRecords, config) {
       return { name: s.name, count: s.solo100, coverage: round2(cov),
         note: cov >= 0.4 ? 'likely your own LLC — most business runs through it' : 'likely a downline\'s LLC' }; })
     .sort((a, b) => b.count - a.count).slice(0, 20);
-  const winDays = Math.round((Date.parse(CONV_END + 'T00:00:00Z') - Date.parse(CONV_START + 'T00:00:00Z')) / 86400000) + 1;
-  const convAsOf = (latestDate > CONV_START ? latestDate : CONV_START);
-  // the days left run on today's date; points and apps are as of the newest statement
-  const convNow = nowISO > convAsOf ? nowISO : convAsOf;
-  const convElapsed = Math.min(Math.max(Math.round((Date.parse(convNow + 'T00:00:00Z') - Date.parse(CONV_START + 'T00:00:00Z')) / 86400000) + 1, 0), winDays);
-  const convention = {
-    window: { start: CONV_START, end: CONV_END },
-    pay_lag_days: CONV_LAG, pay_window: { start: PAY_START, end: PAY_END },
-    as_of: latestDate,
-    points: round2(convPts), points_ma: round2(convMA), points_nonma: convNonMA,
-    apps: convPApps, apps_needed: 25,
-    nonma_share: convPts ? round2(convNonMA / convPts) : null,
-    nonma_rule_met: convNonMA >= convPts * 0.5,
-    by_family: Object.values(convFamMap).map(f => ({ ...f, points: round2(f.points) })).sort((a, b) => b.points - a.points),
+  // today's window, and the one before it once a new one has opened (its last result, for ASB's own list to be held against)
+  const convTrip = Math.max(CONV_KNOWN.trip, +nowISO.slice(0, 4) + (nowISO > convWindow(+nowISO.slice(0, 4)).end ? 1 : 0));
+  const convention = Object.assign(conventionFor(convWindow(convTrip)), {
     avg_by_family: convAvgByFamily,
-    policies: convPols.slice(0, 500),
     persistency: (retention && retention.totals) ? retention.totals.persistency : null,
-    elapsed_frac: round2(convElapsed / winDays), days_left: Math.max(0, winDays - convElapsed),
     level: convLevel, levels: CONV_LEVELS,
-    fyc: round2(convFyc),
     alt: { new_contract_personal: 260000, fyc_levels_1_7: 150000 },
     self_names: (((config.profile || {}).self_names) || []),
     candidates: convCandidates,
     force_exclude: [...convExclude], force_include: [...convInclude],
-    auto_replacements: convPols.filter(p => p.auto_replacement).length,
-    personal_points: round2(convPts), personal_apps: convPApps,
-    personal_series: Object.values(convPSeries).sort((a, b) => (a.date < b.date ? -1 : 1)),
-    downline_points: round2(convDPts),
-    combined_points: round2(convPts + convDPts),
-    combined_series: Object.values(convCSeries).sort((a, b) => (a.date < b.date ? -1 : 1)),
-  };
+  }, convTrip > CONV_KNOWN.trip ? { last: conventionFor(convWindow(convTrip - 1)) } : {});
+
+  // ================= premium placed =================
+  // What clients pay for what you sold, by the day each policy first paid: monthly premiums times twelve, an annuity its whole
+  // deposit. Your share of a split policy, as on Convention. Medicare Advantage and Part D pay by the policy, so they are not in it.
+  const PLACED = new Set(['Med Supp', 'Annuity', 'Life / Final Expense', 'Hospital / Supplemental', 'Dental / Vision']);
+  const placedBy = {}, placedNo = {};   // date|line|carrier; the policies whose statements show no premium, by year
+  for (const d of Object.values(convFirst)) {
+    const fam = productFamily(d.product); if (!PLACED.has(fam) || (!d.fromAdv && (fam === 'Annuity' || !asEarnedFrom || d.date < asEarnedFrom))) continue;
+    const share = Math.max(0, 100 - (d.agents || []).reduce((s, a) => s + (selfSet.has(normName(a.name)) ? 0 : (a.level || 0)), 0)) / 100; if (!(share > 0)) continue;
+    const pm = num(d.premium) * (fam === 'Annuity' ? 1 : 12) * Math.min(1, share); if (!(pm > 0)) { placedNo[d.date.slice(0, 4)] = (placedNo[d.date.slice(0, 4)] || 0) + 1; continue; }
+    const x = (placedBy[`${d.date}|${fam}|${d.carrier}`] ||= { date: d.date, line: fam, carrier: d.carrier, premium: 0, policies: 0 }); x.premium += pm; x.policies++;
+  }
+  const placed = { rows: Object.values(placedBy).map(x => ({ ...x, premium: round2(x.premium) })).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.line < b.line ? -1 : 1)), unknown: placedNo };
 
   // ---- chargebacks (clawbacks) breakdown ----------------------------------
   // Advances get clawed back when a policy lapses early. This pulls every chargeback
@@ -2566,26 +2591,17 @@ function buildSummary(allRecords, config) {
     const act = g.filter(holds).length;
     return { label, policies: g.length, persistency: g.length ? round2(act / g.length) : null };
   });
-  const old13 = aged.filter(p => { const m = monthsAgo(p.firstAdvance); return m != null && m >= 13; });
-  const m13 = old13.length ? round2(old13.filter(holds).length / old13.length) : null;
+  const old13 = aged.filter(p => { const m = monthsAgo(p.firstAdvance); return m != null && m >= 13 && (p.lastResidual || p.status === 'No' || p.unpaid); });   // a plan whose first residual is still to come has shown nothing yet
+  // 13-month persistency, as carriers count it: of the policies that are 13 months old or more, how many lasted those 13 months. One that
+  // paid on past its first year and left later did; counting who still pays today marked an older book down for its age.
+  const lasted = p => holds(p) || !!p.lastResidual && isoGap(p.firstAdvance, p.lastResidual) >= 355;
+  const m13 = old13.length ? round2(old13.filter(lasted).length / old13.length) : null;
   const weakCarriers = retention.by_carrier.filter(c => (c.active + c.lapsed) >= 4 && c.persistency != null)
     .sort((a, b) => a.persistency - b.persistency).slice(0, 5)
     .map(c => ({ carrier: c.key, persistency: c.persistency, policies: c.active + c.lapsed, lapsed: c.lapsed, residual: c.residual }));
-  // Predicted chargebacks: advances still inside the ~6-month clawback window, at the agent's
-  // historical chargeback rate — an estimate of money likely to be clawed back from recent sales.
-  const cbRate = chargebacks.total_advances ? Math.abs(chargebacks.total) / chargebacks.total_advances : 0;
-  const cbCountRateF = (chargebacks.count_rate != null) ? chargebacks.count_rate / 100 : null;
-  const latestMs = Date.parse(latestDate + 'T00:00:00Z');
-  let windowAdv = 0; const windowPolSet = new Set();
-  for (const r of records) for (const it of (r.items || [])) if (it.section === 'advances' && r.date) {
-    const days = (latestMs - Date.parse(r.date + 'T00:00:00Z')) / 864e5;
-    if (days >= 0 && days <= 180) { windowAdv += it.payable; if (it.policy) windowPolSet.add(it.policy); }
-  }
-  windowAdv = round2(windowAdv);
-  const cbShare = Math.min(1, cbRate), predictedCb = round2(windowAdv * cbShare);   // no more than all of it can go back
-  // Also the expected NUMBER of recent policies likely to lapse (count-based), not just dollars.
-  const windowPolicies = windowPolSet.size;
-  const predictedCbPolicies = (cbCountRateF != null) ? Math.round(windowPolicies * cbCountRateF) : null;
+  // Predicted chargebacks: Chargeback watch's own figure (cbwatch.js), so there is one answer to what may still go back.
+  const carrierCheck = buildCarrierCheck(records, pols, latestDate, { firstYear: starts, ended });
+  const cbwatch = buildCbWatch(pols, latestDate, { check: carrierCheck }), predictedCb = cbwatch.totals.expected, windowAdv = cbwatch.totals.at_risk;
   // Projection band: the year at today's pace ± how much the agent's per-period net actually varies.
   const curYearNet = series.filter(s => inSpan(s.date, 0, 364)).map(s => s.net).filter(n => isFinite(n));   // the last year's statements
   const base = round2(projections.net_annual || 0);
@@ -2612,12 +2628,11 @@ function buildSummary(allRecords, config) {
   }
   if (predictedCb > 0) {
     fcSuggest.push({ title: `About ${money0(predictedCb)} of recent advances may be clawed back`,
-      body: `At your historical ${round2(cbShare * 100)}% chargeback rate, that's the expected exposure on the ${money0(windowAdv)} advanced in the last 6 months. Early retention outreach on new policies is the cheapest way to cut it.` });
+      body: `That is how your own sales went at the same age, on the ${money0(windowAdv)} of advances a carrier could still take back. A call to a new client in the first months is the cheapest way to cut it.` });
   }
   const forecast = {
     persistency: { overall: retention.totals.persistency, m13, curve: persistCurve, weak_carriers: weakCarriers },
-    predicted_chargebacks: { next_window: predictedCb, window_advances: windowAdv, rate: round2(cbRate * 100), window_days: 180,
-      next_window_policies: predictedCbPolicies, window_policies: windowPolicies, rate_count: chargebacks.count_rate },
+    predicted_chargebacks: { next_window: predictedCb, window_advances: windowAdv, next_window_policies: cbwatch.totals.learned ? Math.max(Math.round(cbwatch.totals.count), predictedCb > 0 ? 1 : 0) : null, window_policies: cbwatch.totals.policies },
     projection_band: { base, low, high, spread_pct: base ? Math.round((high - low) / 2 / Math.abs(base) * 100) : 0, year: projections.current_year },
     suggestions: fcSuggest,
   };
@@ -2699,8 +2714,8 @@ function buildSummary(allRecords, config) {
     { key: 'persistency', label: 'Persistency', weight: 0.30,
       score: persistForScore == null ? null : clampS((persistForScore - 0.30) / 0.55 * 100),
       benchmark: 'Typical 75–90%. 85%+ is excellent.',
-      detail: persistForScore == null ? 'Not enough policy history yet.' : (forecast.persistency.m13 != null ? `${Math.round(persistForScore * 100)}% of policies still pay after 13 months` : `${Math.round(persistForScore * 100)}% of policies are still paying`)
-        + ((persistAdjPct != null && forecast.persistency.m13 != null) ? `; across the whole book ${persistAdjPct}% do, a client who only got a new policy number counted as kept.` : '.') + ' The biggest driver of book value.' },
+      detail: persistForScore == null ? 'Not enough policy history yet.' : (forecast.persistency.m13 != null ? `${Math.round(persistForScore * 100)}% of policies lasted 13 months` : `${Math.round(persistForScore * 100)}% of policies are still paying`)
+        + ((persistAdjPct != null && forecast.persistency.m13 != null) ? `; across the whole book ${persistAdjPct}% still pay, a client who only got a new policy number counted as kept.` : '.') + ' The biggest driver of book value.' },
     { key: 'chargebacks', label: 'Chargeback control', weight: 0.20,
       score: clampS((0.20 - cbBlendedRate) / 0.17 * 100),
       benchmark: 'Healthy under ~4%; ~12%+ needs attention.',
@@ -2746,7 +2761,6 @@ function buildSummary(allRecords, config) {
     tier: (_matMonths >= 12 && _matN >= 10) ? 'established' : early ? 'new' : 'building',
   };
   const ownRecs = ownStatements(records).map(r => (r.lists && !r.sheet ? { ...r, items: r.items.filter(it => !it.src) } : r));
-  const carrierCheck = buildCarrierCheck(records, pols, latestDate, { firstYear: starts, ended });
   // A follow-up on a policy Carrier Check also flags says so (fucheck.js): the residual may be the carrier's late
   // payment, not the client leaving.
   linkCarrierCheck(followups.items, carrierCheck);
@@ -2764,9 +2778,10 @@ function buildSummary(allRecords, config) {
     carrier_check: carrierCheck,
     disputes,
     // Chargeback watch (cbwatch.js): advances still inside the chargeback window, and the policies showing trouble
-    cbwatch: buildCbWatch(pols, latestDate, { check: carrierCheck }),
+    cbwatch,
     // Pay calendar (paycal.js): when each carrier pays residual, what's in this month, what's still to come, what's late
     paycal: buildPayCalendar(ownRecs, ownRecs.reduce((a, r) => (r.date > a ? r.date : a), '0000-00-00'), { statements: _gapDates, missing: activeGaps.flatMap(g => g.expected || []),
+      next: next12 && { ym: next12.months[0].ym, carriers: next12.carriers },
       ended: offLine, starting: waiting.filter(w => w.pay > 0).flatMap(w => w.who.map(p => ({ carrier: p.carrier, from: p.residualFrom, amount: w.pay }))) }),
     // Plan changes (switches.js): a client's move to a new policy, and what it did to your pay
     switches,
@@ -2778,7 +2793,7 @@ function buildSummary(allRecords, config) {
     // Referrals & households (referrals.js); who referred whom and the households are saved marks
     referrals: buildReferrals(everybody, latestDate, { state: (config.profile || {}).referrals, today: config.today }),
     carriers_unknown: unknownCarriers, carrier_map: carrierMap,
-    retention, products, value, clients, followups, audit, convention,
+    retention, products, value, clients, followups, audit, convention, placed,
     statement_count: records.length,
     years, series,
     residual_by_carrier: residualByCarrier,

@@ -224,11 +224,13 @@ function buildPayCalendar(records, asOf, opts) {
     const baseline = i => { const prev = months.slice(0, i).map(m => m.key).filter(k => k > firstKey && monthN[k]);
       const extra = Object.keys(monthN).filter(k => k > firstKey && k < months[0].key).sort();
       const L = extra.concat(prev).slice(-RECENT); return L.length >= 3 ? median(L.map(k => monthAmt[k])) : 0; };
+    // next month policy by policy (plan.js bookAhead): a usual month lags behind a growing book, and a carrier that has only begun to pay has none
+    const own = ((opts.next && opts.next.ym === addMonths(cur, 1) && opts.next.carriers) || {})[carrier], ahead = own && (regular || kind === 'new') ? round2(own.paying + own.starting) : 0;
     const cells = months.map((m, i) => {
       const amount = round2(monthAmt[m.key] || 0), n = monthN[m.key] || 0;
       let st;
       if (m.key < firstKey) st = 'none';
-      else if (m.future) st = stopped ? 'off' : (regular || ((kind === 'quarterly' || kind === 'yearly') && next && (mkey(next.from) === m.key || mkey(next.to) === m.key))) ? 'expected' : 'none';
+      else if (m.future) st = stopped ? 'off' : (regular || ahead > 0 || ((kind === 'quarterly' || kind === 'yearly') && next && (mkey(next.from) === m.key || mkey(next.to) === m.key))) ? 'expected' : 'none';
       else if (m.key === cur) st = n ? (status === 'low' ? 'low' : 'paid') : stopped ? 'off' : status === 'late' ? 'late' : status === 'due' ? 'due' : 'none';
       else if (n) { const b = baseline(i); st = regular && b > 0 && amount < b * LOW_SHARE ? 'low' : 'paid'; }
       else if (stopped && m.key > mkey(last)) st = 'off';
@@ -248,7 +250,7 @@ function buildPayCalendar(records, asOf, opts) {
       ...(ended ? { ended: true } : {}), policies: recentPols, first_paid: dates[0], last_paid: { date: last, amount: round2(c.byDate[last]) },
       status, due_by: dueBy, late_for: lateFor, next, this_month: { amount: paidNow, count: nNow }, to_come: toCome,
       starting: startNow.n && toCome > 0 ? { ...startNow, key: cur } : startNext.n ? { ...startNext, key: addMonths(cur, 1) } : null,
-      next_month: stopped ? 0 : (cells[cells.length - 1].status === 'expected' ? round2(usual + startNext.amount) : 0), cells });
+      next_month: stopped ? 0 : (cells[cells.length - 1].status === 'expected' ? ahead > 0 ? ahead : round2(usual + startNext.amount) : 0), cells });
   }
   const rank = s => STATUS.indexOf(s);
   carriers.sort((a, b) => rank(a.status) - rank(b.status) || b.usual - a.usual || a.carrier.localeCompare(b.carrier));

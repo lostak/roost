@@ -87,7 +87,13 @@ jobs:
       - run: node test/rhythm.test.js   # how often a carrier pays (month, quarter, year), and policies sold before the first statement that leave
       - run: node test/firstyear.test.js   # when a Medicare plan starts to renew: a fall sale is a year later
       - run: node test/ownlists.test.js   # a book made only of companies' own statements, its figures worked out line by line
+      - run: node test/lookback.test.js   # Agenda, Done: a week looked back on, every number against its own log
       - run: node test/ownwords.test.js   # Search finds what the agent wrote; a client's calls and notes by day
+      - run: node test/placed.test.js   # premium placed: the card and Ask, one figure
+      - run: node test/convtrips.test.js   # the convention trip when its window closes
+      - run: node test/news.test.js   # What's new: what an update brought, and where it is
+      - run: node test/howto.test.js   # How do I: the button itself
+      - run: node test/booktarget.test.js   # Book Value: the target by a date, and the sandbox
       - run: node test/meetsheet.test.js   # the sheet to take to a meeting, and appointments as a calendar file
       - run: node test/handover.test.js   # the handover file: who to call, each carrier, every client, and its numbers
       - run: node test/coverage.test.js   # a page to give a client: what they have, in large letters, English or Spanish
