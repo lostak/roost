@@ -38,10 +38,10 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
       for (const s of V.querySelectorAll('select')) { if (!s.offsetWidth || !s.selectedOptions[0]) continue; out.selects++; const cs = getComputedStyle(s); pen.font = cs.font;
         const arrow = cs.appearance === 'none' ? 0 : 16, room = s.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - arrow, said = s.selectedOptions[0].text; if (pen.measureText(said).width > room + 1) out.choice.push(`${v}: ${s.id} "${said}"`); }
       // tiles in one row: the figures stand on one line, and the last row has no hole in it
-      for (const K of V.querySelectorAll('.kpis')) { const tiles = [...K.children].filter(e => e.offsetWidth).map(e => ({ r: e.getBoundingClientRect(), v: e.querySelector('.val') })); if (!tiles.length) continue; const rows = new Map();
+      for (const K of V.querySelectorAll('.kpis,#welMoney,.hubgrid:not(:has(> :nth-child(5)))')) { const tiles = [...K.children].filter(e => e.offsetWidth).map(e => ({ r: e.getBoundingClientRect(), v: e.querySelector('.val') })); if (!tiles.length) continue; const rows = new Map();
         for (const t of tiles) rows.set(Math.round(t.r.top), [...(rows.get(Math.round(t.r.top)) || []), t]);
         for (const row of rows.values()) { const mid = row.filter(t => t.v).map(t => { const q = t.v.getBoundingClientRect(); return q.top + q.height / 2; }); if (mid.length > 1 && Math.max(...mid) - Math.min(...mid) > 3) out.tiles.push(`${v}: ${row.map(t => t.r && t.v.textContent.trim()).join(' | ')}`); }
-        const last = [...rows.values()].pop(), end = Math.max(...last.map(t => t.r.right)); if ((innerWidth < 641 || last.length === 1 && rows.size > 1) && K.getBoundingClientRect().right - end > 20) out.holes.push(`${v}: ${last[0].v && last[0].v.textContent}`); }
+        const last = [...rows.values()].pop(), end = Math.max(...last.map(t => t.r.right)); if ((innerWidth < 1181 && rows.size > 1 || innerWidth < 641) && K.getBoundingClientRect().right - end > 20) out.holes.push(`${v}: ${last[0].v && last[0].v.textContent}`); }
       // and a figure has a little room to spare: another phone draws it a hair wider, and it went to a second line
       for (const e of V.querySelectorAll('.kpis .val')) { if (!e.offsetWidth || !/^[-\u2212+$]*[\d,.]+[%\w]?$/.test(e.textContent.trim())) continue; const g = document.createRange(); g.selectNodeContents(e); if (g.getBoundingClientRect().width > e.clientWidth - 2) out.tight.push(`${v}: ${e.textContent.trim()}`); }
       // a tag is shown whole or left out, never a piece of it
@@ -87,6 +87,8 @@ const ok = (c, m) => { assert.ok(c, m); n++; }, eq = (a, b, m) => { assert.deepS
     });
     ok(tones.dark && tones.seen > 40, `charts were read in dark mode: ${tones.seen} colors`); eq(tones.dim, [], 'no chart color too dim for the dark card'); ok(tones.back, 'light mode keeps its colors');
     // the income planner: the chart stays in view beside the plan while its last lines are filled in
+    // no card inside another (HiStak's Forecast had one in the table above it, and a hole where it belonged)
+    eq(await laptop.evaluate(() => [...document.querySelectorAll('.view .card .card:not(.kpi)')].map(e => `${e.closest('.view').id}: ${e.textContent.trim().slice(0, 40)}`)), [], 'every card stands on its own');
     const plan = await laptop.evaluate(async () => { gotoView('plan'); await new Promise(r => setTimeout(r, 60)); document.querySelector('#plAep').scrollIntoView({ block: 'end' }); await new Promise(r => setTimeout(r, 60)); const r = document.querySelector('#plChartCard').getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), high: innerHeight }; });
     ok(plan.top >= 40 && plan.bottom <= plan.high, `the whole chart is on screen: ${JSON.stringify(plan)}`);
 

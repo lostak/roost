@@ -14,6 +14,7 @@
 <script src="lists.js"></script>
 <script src="hotkeys.js"></script>
 <script src="askbook.js"></script>
+<script src="quickadd.js"></script>
 <script src="lite.js"></script>
 <script src="fresh.js"></script>
 <script src="steady.js"></script>
@@ -199,8 +200,8 @@ h2.section{font-size:16px;font-weight:500;color:var(--on-surface-var);margin:8px
 .wel-verdict{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;background:rgba(0,24,34,.2);border:1px solid rgba(255,255,255,.24);padding:6px 14px;border-radius:999px;margin-bottom:16px}
 .wel-verdict .dot{width:8px;height:8px;border-radius:50%;background:#8bf0bd;box-shadow:0 0 0 3px rgba(139,240,189,.3)}
 .wel-hlabel{font-size:14px;margin:0 0 3px}
-.wel-num{font-size:clamp(38px,8vw,54px);font-weight:800;letter-spacing:-1.6px;line-height:1}
-.wel-num .rng{font-size:13.5px;font-weight:600;margin-left:10px;letter-spacing:0}
+.wel-num{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;font-size:clamp(38px,8vw,54px);font-weight:800;letter-spacing:-1.6px;line-height:1}
+.wel-num .rng{font-size:13.5px;font-weight:600;letter-spacing:0}
 .wel-sub{font-size:15px;margin:14px 0 0;max-width:42ch;line-height:1.5}
 .wel-sub b,.wel-story b{color:#fff;font-weight:800}
 .wel-story{font-size:14.5px;line-height:1.6;margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
@@ -1588,6 +1589,7 @@ button.ls-chip{min-height:44px;border-radius:22px;cursor:pointer}
 #bklCard{margin-top:16px}.bkl-file{position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.bkl-file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.bkl-file:focus-within{outline:2px solid var(--primary);outline-offset:2px}
 #bklCard .tu-v small{font-weight:500;color:var(--on-surface-var)}.bkl-acts{margin-top:18px}.bkl-say:empty{display:none}#bklCard .sl-f{margin:12px 0;max-width:360px}#bklCard .btn[data-bkl=all]{min-height:44px}
 @media(min-width:641px){#bklCard .tu-say{min-height:0}}
+@media(min-width:641px) and (max-width:960px){#tuCard .tu-row:has(> .tu-acts){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center}#tuCard .tu-row>.tu-top{grid-column:1/-1}#tuCard .tu-row>.tu-say{min-height:0}#tuCard .tu-row>.tu-acts{margin-top:4px}}   /* one column of them: the buttons beside the words */
 /* ==== book against a carrier's list: end ==== */
 /* ==== true-ups: begin (trueups.js; the same in Roost and HiStak) ==== */
 .tu-sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0 4px}
@@ -2947,10 +2949,12 @@ body.dark .brand{color:transparent}
   transition:transform .22s cubic-bezier(.2,.7,.2,1),box-shadow .22s,border-color .22s}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--glass-brd));
   box-shadow:var(--glow),0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 24px 60px -24px color-mix(in srgb,var(--accent) 45%,transparent)}
-@media(min-width:1181px){.kpis:has(> .kpi:nth-child(5):last-child){grid-template-columns:repeat(5,1fr)}} /* five tiles: one row, not four and a leftover */
+@media(min-width:1181px){.kpis:has(> .kpi:nth-child(5):last-child){grid-template-columns:repeat(5,minmax(0,1fr))}} /* five tiles: one row, not four and a leftover */
 /* a tablet or a narrow window: four tiles in one row (they were three and one alone), two and two where that's too tight */
 @media(min-width:641px) and (max-width:1180px){
   .kpis:has(> .kpi:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .kpis:has(> .kpi:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))} .kpis:has(> .kpi:nth-child(5):last-child) > .kpi{grid-column:span 2} .kpis:has(> .kpi:nth-child(5):last-child) > .kpi:nth-child(n+4){grid-column:span 3}   /* five: three, and two that fill the row */
+  .hubgrid:has(> :nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}   /* four doors, Home's too: two and two, not three and one */
   .kpis:has(> .kpi:nth-child(4):last-child) > .kpi{padding:14px 14px 16px}
   .kpis:has(> .kpi:nth-child(4):last-child) > .kpi .label{font-size:12.5px;letter-spacing:-.01em;margin-right:-8px}
   .kpis:has(> .kpi:nth-child(4):last-child) > .kpi .val{font-size:22px;line-height:32px}
@@ -3205,7 +3209,8 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 .ep-past{margin-top:6px}
 .ep-cost+p.hint.hint{margin:12px 0 0}
 #mnCard h3{margin-bottom:12px}.mn{columns:3 300px;column-gap:28px}.mn section{break-inside:avoid;margin-bottom:16px}.mn h4{margin:0 0 4px;font-size:14px}.mn dl{margin:0}
-.mn dl>div{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--outline-var);font-size:13.5px;line-height:1.4}.mn dt{min-width:0}.mn dd{margin:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.mn small{display:block;font-size:12px;color:var(--on-surface-var)}
+.mn dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;padding:7px 0;border-top:1px solid var(--outline-var);font-size:13.5px;line-height:1.4}.mn dt{flex:1 1 9em}.mn dd{margin:0 0 0 auto;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.mn small{display:block;font-size:12px;color:var(--on-surface-var)}
+@media(min-width:641px) and (max-width:1180px){#epCostCard .ep-form{grid-template-columns:repeat(2,minmax(0,1fr))}}   /* four fields: two and two */
 #epCostCard h3{margin-bottom:12px}#epCostCard .ep-form>.dp-field:nth-child(3){grid-column:auto}
 .ep-ev input[type=checkbox]{flex:0 0 auto}
 .ep-cost{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
@@ -3754,7 +3759,7 @@ body:not(.dark) .hubcard:hover .hc-arrow,body:not(.dark) .wel-change:hover .hc-a
   #cliTable td.cl-lines .cl-x{display:none}
   #cliTable td.cl-lines .cl-n{display:inline-block}
   .tax-head .btn{flex:1 1 100%;justify-content:center}
-  .wel-num .rng{display:block;margin:8px 0 0}
+  .wel-num .rng{flex:1 0 100%}
 }
 body.dark input,body.dark select{color-scheme:dark}   /* the date, time and list pickers' own icons, light on dark */
 /* focus ring */
@@ -4087,7 +4092,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
 <div class="cmdk-ov" id="cmdkOv">
   <div class="cmdk" role="dialog" aria-modal="true" aria-label="Command palette">
     <div class="cmdk-top">
-      <input id="cmdkInput" type="search" enterkeyhint="go" placeholder="Search, or ask a question&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false"
+      <input id="cmdkInput" type="search" enterkeyhint="go" placeholder="Search, ask or add&hellip;" autocomplete="off" autocapitalize="off" spellcheck="false"
         role="combobox" aria-expanded="false" aria-controls="cmdkList" aria-autocomplete="list" aria-label="Search clients, phone and policy numbers, carriers, products and views">
       <button type="button" class="cmdk-x" onclick="closeCmdk()" aria-label="Close search">Cancel</button>
     </div>
@@ -5207,7 +5212,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
               <button data-m="total">Total</button>
             </div>
           </div>
-          <p class="hint">Solid = history, dashed = projection. The current (partial) year is shown at its annualized run-rate so it compares like-for-like with completed years. Shaded band spans a conservative-to-optimistic range around your assumptions.</p>
+          <p class="hint">Solid = history, dashed = projection. The year that is still going on is shown as it is heading, so it compares with the finished ones. Shaded band spans a conservative-to-optimistic range around your assumptions.</p>
           <div class="chart-wrap"><canvas id="projChart"></canvas></div>
         </div>
         <div class="card chart-card">
@@ -5236,7 +5241,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
         </div>
         <div class="mon-print-head" aria-hidden="true"><b>Income plan</b><span id="plPrintSub"></span></div>
         <p class="hint mon-lede">Put in how many policies of each kind you expect to write a month, and see what the months ahead would pay: worked out from what your own statements show each line pays, how long your clients stay and how often a carrier takes an advance back, on top of the residual your book already pays.</p>
-        <p class="pl-est" id="plEst"><b>An estimate.</b><span>Carriers change their schedules, clients leave, and bonuses aren&rsquo;t in it.</span></p>
+        <p class="pl-est" id="plEst"><b>An estimate.</b><span>Carriers change their schedules, clients leave, and trips and incentives aren&rsquo;t in it.</span></p>
         <p class="pl-empty" id="plEmpty" hidden></p>
         <div class="kpis" id="plKpis"></div>
         <div class="pl-grid">
@@ -5246,7 +5251,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
             <form id="plForm" novalidate>
               <ul class="pl-lines" id="plLines"></ul>
               <div class="pl-opts">
-                <label class="dp-field"><span>In AEP (Oct&ndash;Dec), MA and Part D</span><select id="plAep" class="sel"><option value="1">Same as other months</option><option value="2">2&times; as many</option><option value="3">3&times; as many</option><option value="4">4&times; as many</option><option value="5">5&times; as many</option><option value="6">6&times; as many</option></select></label>
+                <label class="dp-field"><span>In AEP (Oct&ndash;Dec), MA and Part D</span><select id="plAep" class="sel"><option value="1">Same as other months</option><option value="2">2&times; as many</option><option value="3">3&times; as many</option><option value="4">4&times; as many</option><option value="5">5&times; as many</option><option value="6">6&times; as many</option><option value="7">7&times; as many</option><option value="8">8&times; as many</option><option value="9">9&times; as many</option><option value="10">10&times; as many</option><option value="11">11&times; as many</option><option value="12">12&times; as many</option></select></label>
                 <label class="dp-field"><span id="plGoalL">Goal for the year $</span><input id="plGoal" class="numbox" type="number" inputmode="numeric" min="0" step="1000" placeholder="From Goals"></label>
               </div>
               <details class="pl-pay" id="plPay"><summary>Your own pay per line</summary>
@@ -5282,7 +5287,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <p class="hint" id="plAssumeHint"></p>
           <ul class="pl-notes" id="plNotes"></ul>
         </div>
-        <p class="hint mon-foot">How it works: each line&rsquo;s figures come from your statements. First-year pay is what a new policy paid as its advance or first commission (the median, from the last two years); residual is what a policy in force pays a month; how long until residual starts is the time between a new policy&rsquo;s first pay and its first residual; how many are still paying a year on comes from the residual that stopped (a client who moved to a new plan isn&rsquo;t counted as lost); chargebacks are the share of new policies a carrier took pay back on, and how much. With fewer than three of your own policies behind a figure, a typical one is used and the page says so; put your carrier&rsquo;s schedule in <b>Your own pay per line</b>. Policies you write in a month pay the month after; Medicare Advantage and Part D written from October to December take effect in January and pay then. Your book&rsquo;s residual falls each month at its own rate. Bonuses, overrides and trips are left out. Plans you save are kept with your settings. Your goal is on <a href="#/goals" data-go="goals">Goals</a>; your book&rsquo;s long-run trend on <a href="#/projections" data-go="projections">Projections</a>.</p>
+        <p class="hint mon-foot">How it works: each line&rsquo;s figures come from your statements. First-year pay is what a new policy paid as its advance or first commission (the median, from the last two years); residual is what a policy in force pays a month; how long until residual starts is the time between a new policy&rsquo;s first pay and its first residual; how many are still paying a year on comes from the residual that stopped (a client who moved to a new plan isn&rsquo;t counted as lost); chargebacks are the share of new policies a carrier took pay back on, and how much. With fewer than three of your own policies behind a figure, a typical one is used and the page says so; put your carrier&rsquo;s schedule in <b>Your own pay per line</b>. Policies you write in a month pay the month after; Medicare Advantage and Part D written from October to December take effect in January and pay then, or at once where your statements show that. Your book&rsquo;s residual falls each month at its own rate. Bonuses and fees count as they came over the last 12 months; trips and incentives are left out. Plans you save are kept with your settings. Your goal is on <a href="#/goals" data-go="goals">Goals</a>; your book&rsquo;s long-run trend on <a href="#/projections" data-go="projections">Projections</a>.</p>
       </section>
 
       <!-- TAXES -->
@@ -5670,7 +5675,7 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <div class="tablecard"><table class="mcards sea-t" id="seaPolTable"></table></div>
           <button class="btn ghost sea-more" id="seaPolMore" type="button" hidden></button>
         </div>
-        <p class="hint mon-foot" id="seaFoot">How it&rsquo;s counted: a policy counts toward the season its first initial commission is paid in, up to two weeks past the deadline (applications written on the last days are paid on the statements after it). Applications are every line you wrote, not only Medicare. Members kept through AEP are the Medicare Advantage and Part D members paying residual going in whose residual is still coming in February; through OEP, the Medicare Advantage members written in the AEP before it that weren&rsquo;t charged back or dropped by the end of April. Moves to a newer policy with you aren&rsquo;t counted as lost.</p>
+        <p class="hint mon-foot" id="seaFoot">How it&rsquo;s counted: a policy counts toward the season its first initial commission is paid in, up to two weeks past the deadline (applications written on the last days are paid on the statements after it). Medicare Advantage and Part D from AEP start on January 1: paid by December 31 they are AEP&rsquo;s, and by January 31 when your carriers pay them as they start. Applications are every line you wrote, not only Medicare. Members kept through AEP are the Medicare Advantage and Part D members paying residual going in whose residual is still coming in February; through OEP, the Medicare Advantage members written in the AEP before it that weren&rsquo;t charged back or dropped by the end of April. Moves to a newer policy with you aren&rsquo;t counted as lost.</p>
       </section>
 
       <!-- EXPENSES -->
@@ -6614,6 +6619,8 @@ function setGrain(g){ GRAIN=g; syncGrainSegs(); try{ localStorage.setItem('grain
 if(window.Chart&&Chart.defaults){
   const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
   Chart.defaults.animation=still?false:{duration:260,easing:'easeOutCubic'};
+  // a chart drawn while its page is still hidden has no size: once it has one, its bars grow from their line, not out of the corner
+  if(Chart.register&&!still) Chart.register({id:'firstSize',afterUpdate(c,a){ if(c.$sized||!(c.width>0)) return; c.$sized=1; if(a.mode==='resize'||a.mode==='attach'){ c.stop(); c.reset(); c.update(); } }});
   if(Chart.register) Chart.register({id:'oneName',beforeInit(c){ const t=c.config.type||((c.config.data.datasets[0]||{}).type); if(/^(bar|line)$/.test(t)&&c.config.data.datasets.length<2&&c.options.plugins&&c.options.plugins.legend) c.options.plugins.legend.display=false; }});
 }
 // ================= GRAPH MANNERS end =================
@@ -6804,7 +6811,7 @@ function applyRoute(){
   if(!r||!DATA||!DATA.statement_count) return;
   _routing=true;
   try{
-    if(r.view==='client'&&r.arg){ if(!$('#view-client').classList.contains('active')) gotoView('clients'); openClient(r.arg); }
+    if(r.view==='client'&&r.arg){ if(!$('#view-client').classList.contains('active')) gotoView('clients'); openClient(r.arg,null,r.arg===_cliOpen?_cliBackView:''); }
     else if(r.view==='changes') openChanges(r.arg);
     else if(r.view==='month') openMonth(r.arg);
     else if(r.view==='yearend') openYearEnd(r.arg);
@@ -7605,16 +7612,16 @@ function renderReview(){
 function paceAhead(D,P){
   const B=D&&D.plan; if(!P||!B||!Array.isArray(B.fams)||!D.statement_count||!B.fams.some(F=>F.pace>0)) return null;
   const year=Number(String(B.start).slice(0,4)), S=P.paceScenario(B), ytd=(D.series||[]).filter(s=>s.year===year&&String(s.date)<B.start).reduce((t,s)=>t+(Number(s.net)||0),0);
-  const run=n=>P.project(B,Object.assign({},S,{months:12},n?{n}:{}),{goal:{year,net:1,ytd}}), R=run(), pace=R.goal.projected, mine=pace-run({}).goal.projected;
+  const run=(n,before)=>P.project(B,Object.assign({},S,{months:12},n?{n}:{}),{goal:{year,net:1,ytd},before}), R=run(), pace=R.goal.projected, mine=pace-run({},false).goal.projected, more=pace-run({}).goal.projected;   // more: the part that grows with what is written from next month on
   const ms=R.months.filter(m=>m.year===year), now=ms.reduce((t,m)=>t+m.written,0)/Math.max(1,ms.length);
-  return pace>=1000&&mine>0&&now>0?{year,now,ytd,pace,mine,months:ms.length}:null;
+  return pace>=1000&&more>0&&now>0?{year,now,ytd,pace,mine,more,months:ms.length,apps:now*ms.length+((R.before||{}).n||0)}:null;
 }
 function goalPicks(D,saved,P){
   const A=paceAhead(D,P), years=((D&&D.goals)||{}).years||[]; if(!A) return null;
-  const {year,now,ytd,pace,mine}=A, paid=y=>(D.series||[]).filter(s=>s.year===y).reduce((t,s)=>t+(Number(s.net)||0),0); if(!years.includes(year)||(saved[year]&&Number(saved[year].net)>0)) return null;
+  const {year,now,ytd,pace,more}=A, paid=y=>(D.series||[]).filter(s=>s.year===y).reduce((t,s)=>t+(Number(s.net)||0),0); if(!years.includes(year)||(saved[year]&&Number(saved[year].net)>0)) return null;
   const step=pace<20000?100:1000, whole=(D.series||[]).some(s=>String(s.date)<`${year-1}-02-15`)&&(D.series||[]).some(s=>String(s.date)>`${year-1}-11-30`), last=whole?paid(year-1):0;   // a year you only saw the end of, or the start, compares with nothing
   const pick=(k,title)=>{ const net=k===1?Math.floor(pace/step)*step:Math.ceil(pace*k/step)*step;
-    return {net,title,more:k>1,month:k===1?now:now*(1+Math.max(0,net-pace)/mine),vs:last>pace/4?Math.round((net/last-1)*100):null}; };
+    return {net,title,more:k>1,month:k===1?now:now*(1+Math.max(0,net-pace)/more),vs:last>pace/4?Math.round((net/last-1)*100):null}; };
   return {year,now,last,ytd,pace,picks:[pick(1,'Keep your pace'),pick(1.1,'10% more'),pick(1.25,'25% more')]};
 }
 // Forecast, when a year's last statement is in: the year after it.
@@ -7649,7 +7656,7 @@ function goalAvgApp(c){
 }
 // What a goal still needs from new policies: the residual you have goes on paying to December, the rest is to be written.
 function goalToWrite(c){
-  const F=goalFresh(c.year); if(F){ const res=F.pace-F.mine, one=F.mine/(F.now*F.months), w=Math.max(0,c.goal-res); return {avg:one,left:c.goal,resLeft:res,resYear:res,write:w,apps:w/one}; }
+  const F=goalFresh(c.year); if(F){ const res=F.pace-F.mine, one=F.mine/F.apps, w=Math.max(0,c.goal-res); return {avg:one,left:c.goal,resLeft:res,resYear:res,write:w,apps:w/one}; }
   const P=typeof DATA!=='undefined'&&DATA&&DATA.projections, f=c.di?c.di.frac:1, avg=goalAvgApp(c);
   const year=P&&P.current_year===c.year&&P.residual_annual>0?P.residual_annual:f>0?c.ytdRes/f:0, resLeft=c.ended||(c.di&&c.di.over)?0:Math.max(0,year*(1-f));
   const left=Math.max(0,c.goal-c.ytdNet), write=Math.max(0,left-resLeft);
@@ -7659,7 +7666,7 @@ const goalOne=n=>{ const v=Math.round(n*10)/10; return v===1?'1 new policy':`${v
 function renderGoalStart(){
   const box=$('#goalStart'); if(!box) return;
   const g=goalPicks(DATA,goalsSaved(),window.IncomePlan); box.hidden=!g; if(!g){ box.innerHTML=''; return; }
-  box.innerHTML=`<h3>Your goal for ${g.year}, in one tap</h3><p class="hint">From your own book: what it pays by itself, and new policies at the pace you write now, ${goalOne(g.now)} a month.${g.last>0?` ${g.year-1} paid ${fmt0(g.last)}${(DATA.goals||{}).current_year===g.year-1?' so far':''}.`:''}</p><div class="gs-row">`
+  box.innerHTML=`<h3>Your goal for ${g.year}, in one tap</h3><p class="hint">From your own book: what it pays by itself, and new policies at the pace you write now, ${goalOne(g.now)} a month.${g.last>0?` ${g.year-1} paid ${fmt0(g.last)}${(DATA.goals||{}).current_year===g.year-1&&!yearIsIn(g.year-1)?' so far':''}.`:''}</p><div class="gs-row">`
     +g.picks.map(p=>`<button type="button" class="gs-pick" data-goal-take="${p.net}" data-goal-year="${g.year}"><small>${p.title}</small><b>${fmt0(p.net)}</b><span>${p.more?`${goalOne(p.month)} a month`:'As many as you write now'}${p.vs==null?'':p.vs===0?`, the same as ${g.year-1}`:`, ${Math.abs(p.vs)}% ${p.vs>0?'over':'under'} ${g.year-1}`}</span></button>`).join('')
     +`</div><p class="hint">It can be changed at any time. To plan it month by month: <a href="#/plan" data-goal-plan>Income planner</a></p>`;
 }
@@ -7699,7 +7706,7 @@ function renderGoalTraj(){
   for(let i=0;i<N;i++){rn+=bNet[i];re+=bEnr[i];cumNet.push(i<=lastIdx?Math.round(rn):null);cumEnr.push(i<=lastIdx?re:null);}
   const cumNetAt=cumNet[lastIdx]!=null?cumNet[lastIdx]:ytdNet, cumEnrAt=cumEnr[lastIdx]!=null?cumEnr[lastIdx]:ytdEnr;
   const fNow=rows.length?Math.max(di.frac,1e-6):0;
-  const landing=goalProjected(year,ytdNet,di), P=DATA.projections, resAnnual=F?F.pace-F.mine:P&&P.current_year===year&&P.residual_annual>0?P.residual_annual:fNow>0?ytdRes/fNow:0, appsAnnual=F?F.now*F.months:goalAppsPace(ytdEnr,di,asOf);
+  const landing=goalProjected(year,ytdNet,di), P=DATA.projections, resAnnual=F?F.pace-F.mine:P&&P.current_year===year&&P.residual_annual>0?P.residual_annual:fNow>0?ytdRes/fNow:0, appsAnnual=F?F.apps:goalAppsPace(ytdEnr,di,asOf);
   const avgApp=F?F.mine/appsAnnual:goalAvgApp(c);   // avg new-business commission per application
   const DASH=[6,4];
   // forward: seed the actual value at lastIdx, then extend by an annual-rate function of the
@@ -7929,7 +7936,7 @@ async function saveCarrierMap(map){
 // Every statement on file, by year, on the Review page. One added by mistake (or the same one twice) is taken out of
 // every figure and put back the same way; its PDF stays where it is. aside.js does the sorting out on the server's side.
 // The same block in Roost and HiStak (test/aside.test.js).
-let _saBusy=false, _saOpen=null;
+let _saOpen=null;
 function saRow(s,i,out){ const who=s.holder&&new Set((DATA.review.all||[]).map(x=>x.holder)).size>1?titleize(s.holder)+' · ':'';   // two books: whose it is
   return `<div class="sa-row"><span class="sa-main"><b>${fmtDate(s.date)||'No date'}</b><span class="sa-file" title="${esc(s.file)}">${who}${[s.sheet,s.file].filter(Boolean).map(esc).join(' · ')}</span></span><span class="sa-net${s.net<0?' neg':''}">${fmt(s.net)}</span>`
     +`<button class="btn ghost" type="button" data-sa="${out?'back':'out'}" data-i="${i}" aria-label="${out?'Put back':'Take out'} the statement of ${fmtDate(s.date)||'no date'}">${out?'Put back':'Take out'}</button></div>`; }
@@ -7943,13 +7950,13 @@ function renderStatements(){
     ||'<p class="hint">No statements yet.</p>';
 }
 async function saSend(s,back,undone){
-  if(_saBusy) return; _saBusy=true;
+  if(!await myTurn('set-aside',{file:s.file,date:s.date,net:s.net,holder:s.holder,back})) return;
   try{ const r=await fetch('/api/set-aside',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({file:s.file,date:s.date,net:s.net,holder:s.holder,back})}), j=await r.json().catch(()=>({}));
     if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
     await loadData(true);
     fuToast(undone?'Undone.':back?'Put back. It counts again.':'Taken out. No figure counts it now.',undone?null:()=>saSend(s,!back,true));
   }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
-  finally{ _saBusy=false; } }
+  finally{ turnOver('set-aside'); } }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-sa]'); if(!b) return;
   const rv=DATA&&DATA.review||{}, back=b.dataset.sa==='back', s=(b.dataset.sa==='flag'?rv.statements:back?rv.set_aside:rv.all||[])[+b.dataset.i]; if(s) saSend(s,back); });
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.classList.contains('sa-year')&&_saOpen) d.open?_saOpen.add(d.dataset.y):_saOpen.delete(d.dataset.y); },true);
@@ -7958,7 +7965,7 @@ document.addEventListener('toggle',e=>{ const d=e.target; if(d.classList&&d.clas
 // One client under two spellings (sameperson.js finds them and keeps the answers): a card on Clients asks, a tap puts them
 // together, and the client's page says which spellings are in it. Any two can be put together from a client's page.
 // The same block in Roost and HiStak (test/sameperson.test.js).
-let _duoBusy=false, _duoAll=false, DUO=null;
+let _duoAll=false, DUO=null;
 function duoData(){ return (DATA&&DATA.same)||{ask:[],joined:[]}; }
 const DUO_MAX=4, duoCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function duoHas(l){ return l.length?esc(l.map(x=>x.replace('Medicare Advantage','MA').replace(' (PDP)','')).join(', ')):'only payments'; }
@@ -7973,13 +7980,13 @@ function duoClientDraw(c){
   el.innerHTML=(l.length?`Also written ${l.map((a,i)=>`<b>${titleize(a.name)}</b> <button type="button" class="ref-lb" data-duo="apart" data-i="${i}">Separate</button>`).join(', ')} `:'')+`<button type="button" class="ref-lb" data-duo="pick">${l.length?'Another spelling':'On here under another spelling?'}</button>`;
 }
 async function duoSend(o,say,undo){
-  if(_duoBusy) return null; _duoBusy=true;
+  if(!await myTurn('same-person',o)) return null;
   try{ const r=await fetch('/api/same-person',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
     if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return null; }
     await loadData(true); if($('#view-client').classList.contains('active')){ if((DATA.clients.list||[]).some(c=>c.client===_cliOpen)) openClient(_cliOpen,null,_cliBackView); else gotoView('clients'); }   // the page that is open, with what it has now
     fuToast(say,undo||null); return j;
   }catch(e){ fuToast('Couldn’t save that. Try again.',null); return null; }
-  finally{ _duoBusy=false; } }
+  finally{ turnOver('same-person'); } }
 const duoJoin=(a,b,to)=>duoSend({a,b,do:'same'},`One person now: ${titleWords(to)}.`,()=>duoSend({a,do:'apart'},'Two pages again. Notes that moved stayed.'));
 // any client, put together with the one whose page is open
 function duoPick(name){
@@ -8010,7 +8017,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&DUO){ e.stopPropag
 // ================= PAYS NOTHING =================
 // A line a carrier stopped paying on (nopay.js): Carrier check asks when every policy of it stopped at one time, and keeps what
 // was said. Its clients stay in the book, marked as paying nothing. The same block in Roost and HiStak (test/nopay.test.js).
-let _zpBusy=false, _zpForm=false;
+let _zpForm=false;
 function zpData(){ return (DATA&&DATA.no_pay)||{ask:[],on:[],lines:{}}; }
 const zpLine=f=>({ma:'Medicare Advantage',pdp:'Part D'})[f]||zpData().lines[f]||f;
 const zpMon=ym=>`${MONTHS[+ym.slice(5,7)-1]} ${ym.slice(0,4)}`;
@@ -8029,12 +8036,12 @@ function zpDraw(){
       :cars.length?`<div class="duo-foot"><button type="button" class="btn tonal" data-zp="form">Add a line</button></div>`:''}`;
 }
 async function zpSend(o,say,undo){
-  if(_zpBusy) return; _zpBusy=true;
+  if(!await myTurn('no-pay',o)) return;
   try{ const r=await fetch('/api/no-pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
     if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
     _zpForm=false; await loadData(true); fuToast(say,undo||null);
   }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
-  finally{ _zpBusy=false; } }
+  finally{ turnOver('no-pay'); } }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-zp]'); if(!b) return; const a=b.dataset.zp, N=zpData(), x=(a==='off'?N.on:N.ask)[+b.dataset.i];
   if(a==='form'||a==='close'){ _zpForm=a==='form'; zpDraw(); const s=document.getElementById('zpCar'); if(s) s.focus(); return; } if(!x) return;
   const on={carrier:x.carrier,f:x.f}, name=`${x.carrier} ${zpLine(x.f)}`, back=()=>zpSend({...on,do:'ask'},'Undone.');
@@ -8049,7 +8056,7 @@ document.addEventListener('submit',e=>{ if(e.target.id!=='zpForm') return; e.pre
 // What your own contracts say you are paid (contract.js), and every payment of two years against it. Pay rates learns what a
 // carrier pays from your statements, so one that paid under the contract from the first day looks right there. The same block in
 // Roost and HiStak (test/contract.test.js).
-let _ktBusy=false, _ktForm=null, _ktAll=false; const KT_MAX=8;
+let _ktForm=null, _ktAll=false; const KT_MAX=8;
 function ktData(){ return (DATA&&DATA.contract)||{rows:[],items:[],lines:{},total:{rows:0,checked:0,short:0,gap:0,over:0,over_amount:0}}; }
 const ktLine=f=>({ma:'Medicare Advantage',pdp:'Part D'})[f]||ktData().lines[f]||f, ktFlat=f=>f==='ma'||f==='pdp', ktPct=v=>(Math.round(v*100)/100)+'%', ktUsd=v=>Math.abs(v%1)<0.005?fmt0(v):fmt(v);
 const ktSay=(k,v)=>k==='p'?ktPct(v):ktUsd(v);
@@ -8091,12 +8098,12 @@ const ktVal=id=>{ const e=document.getElementById(id); return e?e.value.trim():'
 function ktRead(){ const x={..._ktForm,c:ktVal('ktC'),f:ktVal('ktF'),k:ktVal('ktK')}; for(const [k,id] of [['n','ktN'],['r','ktR'],['w','ktW'],['s','ktS'],['y','ktY'],['t','ktT']]) if(document.getElementById(id)) x[k]=ktVal(id)===''?null:ktVal(id); return x; }
 function ktOpen(x){ _ktForm=x; ktDraw(); const f=document.getElementById('ktForm'); if(!f) return; f.scrollIntoView({block:'nearest'}); const i=document.getElementById(x.c?(ktVal('ktK')==='m'?'ktK':'ktN'):'ktC'); if(i) i.focus({preventScroll:true}); }
 async function ktSend(o,say,undo){
-  if(_ktBusy) return; _ktBusy=true;
+  if(!await myTurn('contract',o)) return;
   try{ const r=await fetch('/api/contract',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}), j=await r.json().catch(()=>({}));
     if(!r.ok||j.status!=='ok'){ fuToast(j.message||'Couldn’t save that. Try again.',null); return; }
     _ktForm=null; await loadData(true); fuToast(say,undo||null);
   }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
-  finally{ _ktBusy=false; } }
+  finally{ turnOver('contract'); } }
 const ktKey=x=>{ const n=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,''); return [n(x.c),x.f,x.k==='m'?'':n(x.w),x.k==='m'?'':x.s||''].join('|'); };   // as contract.js makes it
 const ktBody=r=>({c:r.c,f:r.f,k:r.k,n:r.n,r:r.r,w:r.w,s:r.s,y:r.y,t:r.t});
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-kt]'); if(!b) return; const a=b.dataset.kt, K=ktData(), i=+b.dataset.i;
@@ -8269,13 +8276,15 @@ async function organizeApply(){
   try{ const r=await fetch('/api/organize?apply=1'); renderOrganize(await r.json(),true); loadData(true); }
   catch(e){ $('#organizeResult').innerHTML='<p class="hint" style="color:#b3261e">Could not apply changes.</p>'; }
 }
+// the year after the one that is over, before its first statement: the Income planner's figure, here and in Ask
+function fcAhead(){ const pb=(DATA.forecast||{}).projection_band||{}, A=pb.base>0&&(pb.high||0)-(pb.low||0)<1&&Math.abs(pb.base-((DATA.projections||{}).net_ytd||0))<1?paceAhead(DATA,window.IncomePlan):null; return A&&A.year===pb.year+1?A:null; }
 function renderForecast(){
   const f=DATA.forecast; if(!f)return;
   const pct=x=>x==null?'—':Math.round(x*100)+'%';
   const pb=f.projection_band||{}, pc=f.predicted_chargebacks||{}, ps=f.persistency||{};
   const mat=DATA.maturity||{}, early=mat.tier==='new', late=mat.first_date&&mat.first_date>`${pb.year}-02-15`?mat.first_date:null;   // late: the year's first months aren't in the book
   const fcDone=pb.base>0&&(pb.high||0)-(pb.low||0)<1&&Math.abs(pb.base-((DATA.projections||{}).net_ytd||0))<1;   // every statement of that year is in: nothing left to differ
-  const next=fcDone?paceAhead(DATA,window.IncomePlan):null, ahead=next&&next.year===pb.year+1?next:null;
+  const ahead=fcDone?fcAhead():null;
   $('#fcBandHead').textContent=ahead?`Where ${ahead.year} is heading`:fcDone?(late?`What your ${pb.year} statements paid`:`What ${pb.year} paid`):pb.year&&String(pb.year)!==isoToday().slice(0,4)?`${pb.year}'s income range`:"This year's income range";
   $('#fcBandHint').textContent=ahead?`Every ${pb.year} statement is in: it paid ${fmt0(pb.base)}. This is ${ahead.year} if you go on writing as in the last 12 months, as on the Income planner.`:fcDone&&late?`Your statements start on ${fmtDate(late)}, so this isn't all of ${pb.year}. Add the older ones for the whole year.`:fcDone?`Every ${pb.year} statement is in, so there is no range left. It starts again with your first ${pb.year+1} statement.`
     :`Your projected net for ${pb.year||'the year'}. What's already paid is certain; the range is how much the rest of the year can still differ, going by your statements.`;
@@ -8712,15 +8721,18 @@ function baseOnHistory(){
     renewal:df.renewal_ratio,chargeback:df.chargeback_rate,years:proj?proj.years:5};
   renderProjections();
 }
+// rate: the residual a year at the year's end. What the year itself pays lies between the rate it starts and the one it ends
+// with: what you sell starts to renew as the year goes by, only the fall's Medicare Advantage and Part D all at once, in January.
 function projectFwd(P,s,years){
-  let residual=P.residual_annual, newbiz=P.newbiz_annual, g=s.growth;
+  const fall=P.jan_share||0;
+  let rate=P.residual_end!=null?P.residual_end:P.residual_annual, newbiz=P.newbiz_annual, g=s.growth;
   const rows=[];
   for(let i=1;i<=years;i++){
-    const addResid=newbiz*s.conversion*s.renewal;
-    residual=residual*s.retention+addResid;
+    const adds=newbiz*s.conversion*s.renewal, residual=rate*(1+s.retention)/2+adds*(1+fall)/2;
+    rate=rate*s.retention+adds;
     newbiz=newbiz*(1+g);
     g=g*0.6;   // new-business growth fades toward flat so it doesn't compound to infinity
-    rows.push({year:P.current_year+i,residual,newbiz,total:residual+newbiz,net:residual+newbiz*(1-s.chargeback)});
+    rows.push({year:P.current_year+i,rate,residual,newbiz,total:residual+newbiz,net:residual+newbiz*(1-s.chargeback)});
   }
   return rows;
 }
@@ -8762,12 +8774,12 @@ function projDraw(){
   const cons=projectFwd(P,{...proj,retention:Math.max(0.3,proj.retention-0.1),growth:proj.growth-0.1,conversion:Math.max(0.3,proj.conversion-0.1)},y);
   const optm=projectFwd(P,{...proj,retention:Math.min(0.99,proj.retention+0.07),growth:proj.growth+0.1,conversion:Math.min(0.98,proj.conversion+0.1)},y);
   const last=base[base.length-1];
-  const cagr=P.residual_annual>0?(Math.pow(last.residual/P.residual_annual,1/y)-1):0;
+  const cagr=P.residual_annual>0?(Math.pow(last.rate/P.residual_annual,1/(y+(P.year_left||0)))-1):0;
   const kp=[
     {l:'Residual now',v:fmt0(P.residual_annual),s:'a year, at today&rsquo;s rate',gold:true},
-    {l:`Residual in ${y} yr${y===1?'':'s'}`,v:fmt0(last.residual),s:`recurring book, ${(cagr>=0?'+':'')+(cagr*100).toFixed(0)}% / yr`},
-    {l:`Annual income, yr ${y}`,v:fmt0(last.total),s:'residual + new business (gross)'},
-    {l:`Projected net, yr ${y}`,v:fmt0(last.net),s:'after chargeback drag'}
+    {l:`Residual in ${y} yr${y===1?'':'s'}`,v:fmt0(last.rate),s:`a year, at the end of ${last.year}: ${(cagr>=0?'+':'')+(cagr*100).toFixed(0)}% / yr`},
+    {l:`Income in ${last.year}`,v:fmt0(last.total),s:'residual + new business (gross)'},
+    {l:`Projected net in ${last.year}`,v:fmt0(last.net),s:'after chargeback drag'}
   ];
   $('#projKpis').innerHTML=kp.map(k=>`<div class="card kpi${k.gold?' gold':''}"><div class="label">${k.l}</div>
     <div class="val">${k.v}</div><div class="sub">${k.s}</div></div>`).join('');
@@ -9256,7 +9268,7 @@ function chgPanel(title,sub,rows,total,emptyText){
 function chgWho(r){
   const known=(DATA.clients&&DATA.clients.list||[]).some(c=>c.client===r.client);
   const name=r.client?titleize(r.client):esc(prodWords(r.product,r.carrier)||r.policy||'Unnamed line');
-  const who=known?`<a class="chg-cli" data-client="${esc(encodeURIComponent(r.client))}" href="#">${name}</a>`:name;
+  const who=known?`<a class="chg-cli" data-client="${esc(encodeURIComponent(r.client))}" href="#/client/${esc(encodeURIComponent(r.client))}">${name}</a>`:name;
   const meta=[r.carrier,r.client?prodWords(r.product,r.carrier):'',r.policy].filter(Boolean).map(esc).join(' · ');
   return {who,meta};
 }
@@ -9311,7 +9323,7 @@ function renderChanges(key){
   document.getElementById('chgMonth').addEventListener('change',e=>pick(e.target.value));
   card.addEventListener('click',e=>{
     const a=e.target.closest('a.chg-cli');
-    if(a){ e.preventDefault(); gotoView('clients'); openClient(decodeURIComponent(a.dataset.client)); return; }
+    if(a){ e.preventDefault(); openClient(decodeURIComponent(a.dataset.client),null,'overview'); return; }
     const b=e.target.closest('.chg-more');
     if(b){ const p=b.closest('.chg-panel'); const open=p.classList.toggle('open'); b.textContent=open?'Show fewer':b.dataset.more; }
   });
@@ -9485,15 +9497,15 @@ function renderWelcome(){
     if(tu) cards.push({t:tu.t, d:tu.d, view:'rates', sec:'tuCard', ic:'&#57617;'});
     const cm=cmsHome(DATA.rates&&DATA.rates.cms);
     if(cm) cards.push({t:cm.t, d:cm.d, view:'rates', ic:'&#57617;'});
-    const pr=prHome(DATA.premiums);
-    if(pr) cards.push({t:pr.t, d:pr.d, view:'retention', sec:'prCard', ic:'&#8635;'});
-    cards.push(...gpHome(3));
     const ann=annRows(DATA.retention&&DATA.retention.anniversaries,30,isoToday());
     if(ann.length){ const ms=ann.filter(a=>a.family==='Med Supp').length, past=ann.filter(a=>a.days_away<0).length;
       cards.push({t:`${ann.length} policy anniversar${ann.length===1?'y':'ies'} `+(past?'to call about':'in the next 30 days'),
         d:past?`${past} went by since your newest statement (${fmtDate(DATA.retention.anniversaries.as_of)}); add newer statements to catch up.`
           :ms?`${ms} Med Supp: rates usually rise on the anniversary. Call first and the client stays.`:'A quick call before the date keeps the client and opens a review.',
         view:'retention', sec:'annCard', ic:'&#8635;'}); }
+    const pr=prHome(DATA.premiums);
+    if(pr) cards.push({t:pr.t, d:pr.d, view:'retention', sec:'prCard', ic:'&#8635;'});
+    cards.push(...gpHome(3));
     // the call list leads when there are calls to make (it covers the lapse-risk card's clients)
     const fu=fuHomeCard();
     if(fu) cards.unshift(fu);
@@ -9539,13 +9551,14 @@ function renderWelcome(){
 }
 // Home keeps Money on the table to four cards; whatever else is flagged is one tap away on a single line of
 // chips under them (one per view, so three growth ideas are one chip), instead of a fifth and sixth card.
+const WEL_MORE_SEC={ktCard:'Your contracts',tuCard:'True-ups',prCard:'Prices that went up',annCard:'Anniversaries'};   // two cards of one page: each chip says which
 const WEL_MORE_NAME={grow:'Grow',rates:'Pay rates',disputes:'Disputes',retention:'Retention',check:'Carrier check',paycal:'Pay calendar',watch:'Chargeback watch',season:'AEP & OEP',taxes:'Taxes',followups:'Follow-ups'};
 function welMore(rest){
   const el=document.getElementById('welMore'); if(!el)return;
   const by=new Map(); for(const c of rest){ const k=c.view+'|'+(c.sec||''); if(!by.has(k))by.set(k,[]); by.get(k).push(c); }
   if(!by.size){ el.hidden=true; el.innerHTML=''; return; }
   el.innerHTML='<span class="wel-more-l">Also worth a look</span>'+[...by.values()].map(cs=>{ const c=cs[0];
-    const name=(WEL_MORE_NAME[c.view]||c.view)+(cs.length>1?` &middot; ${cs.length}`:'');
+    const name=(WEL_MORE_SEC[c.sec]||WEL_MORE_NAME[c.view]||c.view)+(cs.length>1?` &middot; ${cs.length}`:'');
     return `<button type="button" class="welchip" onclick="gotoView('${c.view}')${c.sec?`;scrollToSection('${c.sec}')`:''}" title="${esc(cs.map(x=>x.t).join(' · '))}">${name} &rarr;</button>`; }).join('');
   el.hidden=false;
 }
@@ -9837,7 +9850,11 @@ function renderExpenses(){
 }
 
 // Back from a client page returns to wherever it was opened from (Clients, Follow-ups, Home's Worth a call...).
-const CLI_BACK={clients:'clients',followups:'follow-ups',season:'AEP &amp; OEP',lists:'Call lists',newclients:'New clients',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+const CLI_BACK={clients:'clients',followups:'follow-ups',check:'Carrier Check',overview:'Overview',season:'AEP &amp; OEP',lists:'Call lists',newclients:'New clients',rates:'Pay rates',watch:'Chargeback watch',switches:'Plan changes',disputes:'Carrier disputes',referrals:'referrals',t65:'Turning 65',reviews:'Annual reviews',touch:'Keep in touch',apps:'Applications',prospects:'Prospects',retention:'Retention',welcome:'Home'};
+// a client's name that is a plain link, in a list with no click of its own: Back on their page names the page it was on
+window.addEventListener('click',e=>{ if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey) return;
+  const a=e.target.closest&&e.target.closest('.view a[href^="#/client/"]'); if(!a) return; const v=a.closest('.view').id.slice(5), from=v==='client'?_cliBackView:v, who=decodeURIComponent(a.hash.slice(9));
+  if(who&&(DATA.clients.list||[]).some(c=>c.client===who)){ e.preventDefault(); openClient(who,null,from); } });
 // "4 active · 0 lapsed · 4 no residual": a policy that never paid one is neither, and the three add up to the tile
 function cliPolLine(c){ const r=c.policies-c.active-c.lapsed; return `${c.active} active · ${c.lapsed} lapsed${r>0?` · ${r} no residual`:''}`; }
 // policy (optional): the policy a search matched; its row is marked and scrolled to.
@@ -10195,6 +10212,27 @@ function fuCallMark(id,m){
 }
 function fuCallRevert(id,prev){ fuAct(id,'undo',true,prev); return Promise.resolve(); }
 function fuUndo(){ const u=_fuUndo; fuHideToast(); if(typeof u==='function') u(); else if(u) fuAct(u.id,'undo',true,u.prev); }
+// ================= TAKING TURNS =================
+// Two quick taps are two saves. Each section saves one change at a time (the answer draws its page again), and a change
+// made while the one before is still on its way waits for its turn: before, it was dropped without a word. The same
+// change twice is one (a double tap). "The third entry" is another entry once the one before is gone, so that asks for a
+// moment instead. What still waits when the page is closed is sent off as it closes.
+const _turns={};
+function myTurn(url,body){
+  const q=_turns[url]||(_turns[url]=[]), s=JSON.stringify(body);
+  if(q.some(x=>x.s===s)) return Promise.resolve(false);
+  if(q.length&&body&&Number.isInteger(body.i)&&q.some(x=>x.id===body.id)){ fuToast('Still saving the last change. Try that again in a moment.',null); return Promise.resolve(false); }
+  return new Promise(go=>{ q.push({s,id:body&&body.id,go}); if(q.length===1) go(true); });
+}
+function turnOver(url){ const q=_turns[url]||[]; q.shift(); if(q.length) q[0].go(true); }
+const turnsWait=()=>Object.values(_turns).reduce((n,q)=>n+Math.max(0,q.length-1),0);
+window.addEventListener('pagehide',()=>{ for(const [url,q] of Object.entries(_turns)) for(const x of q.splice(1)) if(x.s[0]==='{') try{ fetch('/api/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:x.s,keepalive:true}); }catch(e){} });
+// ================= TAKING TURNS end =================
+// A form that just opened gets the cursor, unless the person is already typing in it: it pulled the cursor away from them.
+function focusSoon(el){ setTimeout(()=>{ const a=document.activeElement, f=el.closest('form,.card'); if(!(f&&f.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))) el.focus(); },30); }
+// A field that won't do (a minus in a rate) inside a folded part of a form: the browser refuses the form and can't say
+// why, so Save did nothing at all. The fold opens, and the browser points at the field.
+document.addEventListener('invalid',e=>{ for(let d=e.target.closest('details:not([open])');d;d=d.parentElement&&d.parentElement.closest('details:not([open])')) d.open=true; },true);
 function fuToast(msg,undo){
   const t=$('#fuToast'); if(!t) return; _fuUndo=undo;
   $('#fuToastMsg').textContent=msg; t.classList.toggle('no-undo',!undo); t.classList.add('show');
@@ -12671,9 +12709,7 @@ function chkDisputeHtml(i,c){
     const more=e.target.closest('button.chk-more');
     if(more){ _chkAll.add(more.dataset.carrier); renderCheck(); return; }
     const cli=e.target.closest('a.chk-cli');
-    if(cli){ e.preventDefault();   // one Back step returns here: only the client's own address goes in the history
-      const was=_routing; _routing=true; try{ gotoView('clients'); } finally{ _routing=was; }
-      openClient(decodeURIComponent(cli.dataset.client)); return; }
+    if(cli){ e.preventDefault(); openClient(decodeURIComponent(cli.dataset.client),null,'check'); return; }   // one Back step returns here
     const pol=e.target.closest('a.chk-pol');
     if(pol){ e.preventDefault(); gotoView('policies'); const q=$('#polSearch'); if(q){ q.value=pol.dataset.policy; polLimit=TABLE_PAGE; renderPolicies(DATA.all_years); } }
   });
@@ -12821,7 +12857,7 @@ function bklCsvRows(R){ return Object.keys(BKL_SAY).flatMap(k=>R[k].map(r=>[BKL_
 const DP_EV={raised:'Raised with the carrier',chased:'Chased',waiting:'Carrier said it will fix it',paid:'Paid',partial:'Part paid',denied:'Denied',dropped:'Dropped',reopened:'Reopened',edited:'Edited'};
 const DP_SHOW_N=10;
 const DP_LIST={open:'Open disputes',chase:'To do: chase, or mark paid',closed:'Closed disputes',all:'Every dispute'};
-let _dpShow='open', _dpAll=false, _dpPanel=null, _dpEdit=null, _dpBusy=false, _dpWait=null;
+let _dpShow='open', _dpAll=false, _dpPanel=null, _dpEdit=null, _dpWait=null;
 function dpData(){ return (DATA&&DATA.disputes)||{as_of:null,today:null,items:[],carriers:[],suggest:[],suggest_total:{count:0,gap:0},kinds:{},statuses:{},
   totals:{count:0,open:0,open_amount:0,chase:0,waiting:0,looks_paid:0,closed:0,paid:0,partial:0,denied:0,dropped:0,recovered_year:0,recovered:0,win_rate:null,avg_days:null,year:null}}; }
 function dpKinds(){ const k=dpData().kinds; return k&&Object.keys(k).length?k:{missed:'Residual didn’t come in',short:'Paid less than usual',rate:'Wrong commission rate',not_started:'Residual hasn’t started',advance:'Advance not paid',chargeback:'Chargeback to reverse',other:'Something else'}; }
@@ -12836,7 +12872,7 @@ function dpRaw(i){
 }
 function dpSay(msg,bad){ const m=$('#dpMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
 async function dpPost(body,msg,undo,say){
-  if(_dpBusy) return null; _dpBusy=true; say=say||dpSay;
+  if(!await myTurn('disputes',body)) return null; say=say||dpSay;
   try{
     const r=await fetch('/api/disputes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -12845,7 +12881,7 @@ async function dpPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _dpBusy=false; }
+  finally{ turnOver('disputes'); }
 }
 // Reload the disputes and Carrier Check (its rows say which policies are disputed); the rest doesn't change.
 async function dpReload(){
@@ -13196,7 +13232,7 @@ function scHomeOpen(carrier){
 // DATA.ready comes from ready.js (buildReady, the same file in Roost and HiStak): the plan year's AHIP and carrier
 // certifications (the carriers from your Medicare Advantage and Part D business), and your state licenses, E&O and
 // anything else with a renewal date. You mark what's done; it's saved with your settings (/api/ready).
-let _rdBusy=false, _rdEdit=null;
+let _rdEdit=null;
 const RD_SHORT={license:'License',eo:'E&O',other:'Other',ahip:'AHIP',cert:'Certification'};
 function rdData(){ return (DATA&&DATA.ready)||{plan_year:new Date().getFullYear(),ready_by:'',aep_start:'',days_left:0,ahip:{status:'todo',year:new Date().getFullYear()},carriers:[],dated:[],states:{},status_label:{},totals:{carriers:0,certified:0,skipped:0,to_do:0,dated:0,soon:0,expired:0,ready:false,next:null},home:null}; }
 function rdSay(msg,bad){ const m=$('#rdMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
@@ -13278,7 +13314,7 @@ function rdOpenForm(id){
   rdKindChange(); rdSay('');
   const card=$('#rdFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>$(x?'#rdExpires':'#rdKind').focus(),30);
+  focusSoon($(x?'#rdExpires':'#rdKind'));
 }
 function rdCloseForm(){ _rdEdit=null; $('#rdFormCard').hidden=true; rdSay(''); }
 async function rdSave(){
@@ -13295,7 +13331,7 @@ async function rdSave(){
 // A dated entry as saved, for Undo.
 function rdRaw(x){ const o={kind:x.kind}; if(x.state)o.state=x.state; if(x.label)o.label=x.label; if(x.expires)o.expires=x.expires; if(x.note)o.note=x.note; return o; }
 async function rdPost(body,msg,undo,say){
-  if(_rdBusy) return null; _rdBusy=true; say=say||(m=>fuToast(m,null));
+  if(!await myTurn('ready',body)) return null; say=say||(m=>fuToast(m,null));
   try{
     const r=await fetch('/api/ready',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -13304,7 +13340,7 @@ async function rdPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _rdBusy=false; }
+  finally{ turnOver('ready'); }
 }
 async function rdReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
@@ -13374,7 +13410,7 @@ function renderRdHome(){
 // DATA.t65 comes from t65.js (buildT65, the same file in Roost and HiStak): the people about to come onto Medicare
 // that you keep, each one's enrollment windows from the month they turn 65, where they are now and the next step.
 // You add people and log calls; it's saved with your settings (/api/t65).
-let _t6Busy=false, _t6Edit=null, _t6Show='now', _t6All=false;
+let _t6Edit=null, _t6Show='now', _t6All=false;
 const T6_SHOW={now:['window','medigap','soon'],later:['later','working'],closed:['enrolled','missed','lost'],all:null};
 const T6_TITLE={now:'Act now',later:'Later',closed:'Done',all:'Everyone'};
 const T6_HINT={now:'In their window, in the Medigap window, or opening within six months: the people worth a call now, the window closing soonest first.',
@@ -13521,7 +13557,7 @@ function t6OpenForm(id){
   t6RelChange(); t6DelayChange(); t6Say('');
   const card=$('#t6FormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>$('#t6Name').focus(),30);
+  focusSoon($('#t6Name'));
 }
 function t6CloseForm(){ _t6Edit=null; $('#t6FormCard').hidden=true; t6Say(''); }
 // A person as saved, for Undo.
@@ -13546,7 +13582,7 @@ async function t6Delete(){
   if(await t6Post({action:'delete',id:p.id},`${p.name} deleted.`,()=>t6Post({action:'restore',id:p.id,item:t6Raw(p)},'Undone.'),m=>t6Say(m,true))) t6CloseForm();
 }
 async function t6Post(body,msg,undo,say){
-  if(_t6Busy) return null; _t6Busy=true; say=say||(m=>fuToast(m,null));
+  if(!await myTurn('t65',body)) return null; say=say||(m=>fuToast(m,null));
   try{
     const r=await fetch('/api/t65',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -13555,7 +13591,7 @@ async function t6Post(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _t6Busy=false; }
+  finally{ turnOver('t65'); }
 }
 async function t6Reload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
@@ -13630,7 +13666,7 @@ function renderT6Home(){
 // plan in force, where each one is in this season's reviews (to do, booked, call back, no answer yet, reviewed, not
 // this year), what to bring up, the season's pace, and Home's card. You log what happened; it's saved with your
 // settings (/api/reviews), each client by a coded id. The calls that come due join Follow-ups.
-let _rvBusy=false, _rvShow='todo', _rvAll=false, _rvQ='', _rvEdit=null;
+let _rvShow='todo', _rvAll=false, _rvQ='', _rvEdit=null;
 const RV_TITLE={todo:'To do',booked:'Booked and call backs',done:'Done',all:'Everyone'};
 const RV_HINT={todo:'Not reviewed yet this season, and the reviews and call backs whose day has come: what&rsquo;s due first, then Medicare Advantage and Part D members (their plans change every January), most residual first.',
   booked:'Reviews booked and call backs for a later day, soonest first. Each comes back under To do on its day.',
@@ -13761,7 +13797,7 @@ function rvOpenForm(id){
   rvOutcomeChange(); rvSay(''); rvFillHist();
   const card=$('#rvFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>$('#rvOutcome').focus(),30);
+  focusSoon($('#rvOutcome'));
 }
 function rvFillHist(){
   const D=rvData(), c=(D.clients||[]).find(x=>x.id===_rvEdit), H=$('#rvHist'), hh=$('#rvHistH');
@@ -13785,7 +13821,7 @@ async function rvSave(){
 // A log entry as saved, for Undo.
 function rvRaw(e){ const o={d:e.d,o:e.o}; if(e.on)o.on=e.on; if(e.k)o.k=e.k; if(e.ch)o.ch=e.ch; if(e.note)o.n=e.note; return o; }
 async function rvPost(body,msg,undo,say){
-  if(_rvBusy) return null; _rvBusy=true; say=say||(m=>fuToast(m,null));
+  if(!await myTurn('reviews',body)) return null; say=say||(m=>fuToast(m,null));
   try{
     const r=await fetch('/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -13794,7 +13830,7 @@ async function rvPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _rvBusy=false; }
+  finally{ turnOver('reviews'); }
 }
 // Reviews and Follow-ups both change with a log entry (a call back due joins the call list), so both reload.
 async function rvReload(){
@@ -13883,7 +13919,7 @@ document.addEventListener('click',e=>{
 // persistency and chargebacks from the statements, the book in force and the last 12 months' pace, and the plans
 // saved with your settings (/api/plan). The page loads the same file (window.IncomePlan) and projects the months ahead
 // as the agent types: nothing is sent until a plan is saved.
-var _plDraft=null, _plSel='pace', _plBusy=false, _plRaf=0;
+var _plDraft=null, _plSel='pace', _plRaf=0;
 const PL_FIG=(v,d)=>v==null||v===''?'':String(Math.round(Number(v)*100)/100);
 function plBase(){
   const P=window.IncomePlan; if(!P) return null;
@@ -13915,7 +13951,7 @@ function plLineSub(F,S){
   if(mo>0) bits.push(`${plMoney(mo)} a month${F.jan&&adv>0?' from its second January':F.lag&&adv>0?` from month ${F.lag+1}`:''}`);
   const typ=!own&&(F.src.first==='typical'||F.src.monthly==='typical');
   return esc(bits.join(' · '))+(own?' <em>(your pay)</em>':typ?' <em>(typical)</em>':'')
-    +(F.pace>0?`<br>Last 12 months: ${esc(plPerMonth(F.pace))}`:'');
+    +(F.pace>0?`<br>Last 12 months: ${esc(plPerMonth(F.pace))}${F.flat&&F.off<F.pace?` (${Math.round(F.off*10)/10} outside the fall)`:''}`:'');
 }
 function plChips(B){
   const sc=B.scenarios||[];
@@ -13927,7 +13963,7 @@ function plForm(B){
   const S=_plDraft;
   $('#plLines').innerHTML=B.fams.map(F=>`<li class="pl-line"><label for="plN-${F.k}"><b>${esc(F.label)}</b><small id="plSub-${F.k}">${plLineSub(F,S)}</small></label>`
     +`<div class="pl-step"><button type="button" data-act="dec" data-k="${F.k}" aria-label="One fewer ${esc(F.label)} a month">&minus;</button>`
-    +`<input id="plN-${F.k}" class="numbox" type="number" inputmode="decimal" min="0" max="500" step="0.5" data-k="${F.k}" data-f="n" value="${PL_FIG(S.n[F.k]||0)}" aria-describedby="plSub-${F.k}">`
+    +`<input id="plN-${F.k}" class="numbox" type="number" inputmode="decimal" min="0" max="500" step="0.5" data-k="${F.k}" data-f="n" value="${Math.round((S.n[F.k]||0)*10)/10}" aria-describedby="plSub-${F.k}">`
     +`<button type="button" data-act="inc" data-k="${F.k}" aria-label="One more ${esc(F.label)} a month">+</button></div></li>`).join('');
   $('#plAep').value=String(S.aep||1);
   const g=plGoal(B);
@@ -13973,7 +14009,7 @@ function plUpdate(){
     G.target?{l:`Toward ${G.year}'s goal`,v:`${G.pct}%`,s:G.gap?`${fmt0(G.gap)} short of ${fmt0(G.target)}`:`${fmt0(G.ahead)} past ${fmt0(G.target)}`}
       :{l:`${yr.year} in the plan`,v:fmt0(G.projected),s:`${plSoFar(G)?plSoFar(G)+'. ':''}No goal for ${g.year} yet: <a href="#/goals" data-go="goals">set one</a> or put it in the plan`},
     {l:'From your book',v:fmt0(R.parts.book),s:B.has_book?`${fmt0(B.book.monthly)} a month if every policy in force pays`:'no statements yet'},
-    {l:'From new business',v:fmt0(newPart),s:`${Math.round(R.written).toLocaleString('en-US')} new ${R.written===1?'policy':'policies'}, after ${fmt0(-R.parts.cb)} in chargebacks`}
+    {l:'From new business',v:fmt0(newPart),s:`${Math.round(R.written).toLocaleString('en-US')} new ${R.written===1?'policy':'policies'}${Math.round((R.before||{}).n||0)>0?` and the ${Math.round(R.before.n)} of this month`:''}, after ${fmt0(-R.parts.cb)} in chargebacks`}
   ];
   $('#plKpis').innerHTML=k.map(x=>`<div class="card kpi${x.gold?' gold':''}"><div class="label">${x.l}</div><div class="val">${x.v}</div><div class="sub">${x.s}</div></div>`).join('');
   $('#plChartWhen').textContent=span;
@@ -14028,17 +14064,20 @@ function plTable(R){
   body.push(row({label:'Total',written:Math.round(R.written*10)/10,book:sum('book'),first:sum('first'),renew:sum('renew'),cb:sum('cb'),total:R.total,cum:null},'pl-tot'));
   $('#plTable').innerHTML=head+`<tbody>${body.join('')}</tbody>`;
 }
+// When the fall's Medicare Advantage and Part D pay: as the statements show it.
+function plFallPay(B){ const e=Number(B.fall_now)||0, w='Medicare Advantage and Part D written from October to December '; return e>=1?w+'pay in the same month, as your statements show, and renew from the January a year after they start.':e>0?w+`pay ${Math.round(e*100)}% at once, as your statements show, and the rest in January, when they take effect.`:w+'take effect in January and pay then.'; }
 function plNotes(B,R){
   const S=R.scenario, pace=B.fams.filter(F=>F.pace>0);
   $('#plAssumeHint').textContent=B.has_book?`From your statements up to ${fmtDate(B.as_of)}${B.book_start?`, back to ${fmtDate(B.book_start)}`:''}.`:'No statements yet: typical figures.';
   const L=R.notes.map(x=>`<li><b>${esc(x.label)}:</b> ${esc(x.text)}</li>`);
-  L.push(`<li>Policies written in a month pay the month after${S.aep>1?`; in October to December you write ${S.aep}&times; as many Medicare Advantage and Part D`:''}. Medicare Advantage and Part D written from October to December take effect in January and pay then. The plan starts in ${esc(window.IncomePlan.ymLabel(R.start))}: what you write before then isn&rsquo;t in it.</li>`);
+  L.push(`<li>Policies written in a month pay the month after${S.aep>1?`; in October to December you write ${S.aep}&times; as many Medicare Advantage and Part D`:''}. ${plFallPay(B)} The plan starts in ${esc(window.IncomePlan.ymLabel(R.start))}.${R.before.n>0?` What you write until then is in it at your last 12 months&rsquo; pace (${Math.round(R.before.n*10)/10} ${R.before.n===1?'policy':'policies'}): it pays from ${esc(R.months[0].label)} on.`:''}</li>`);
   if(B.has_book) L.push(`<li>Your book: ${fmt0(B.book.monthly)} a month residual from ${B.book.in_force.toLocaleString('en-US')} ${B.book.in_force===1?'policy':'policies'} in force${B.book.pipeline?`, plus ${B.book.pipeline.toLocaleString('en-US')} sold but not paying residual yet`:''}, falling each month as clients leave at each line&rsquo;s own rate.</li>`);
   if(pace.length) L.push(`<li>Your last ${B.pace.months===12?'12 months':plPerMonthsTxt(B.pace.months)}: ${esc(pace.map(F=>`${plPerMonth(F.pace)} ${F.label}`).join(', '))} (AEP months included).</li>`);
   const J=(DATA&&DATA.projections)||{}, G=R.goal||{};   // the same year on Forecast, when the two are far apart
   if(B.has_book&&G.projected>0&&J.net_annual>0&&J.current_year===G.year&&Math.abs(J.net_annual-G.projected)>=0.1*J.net_annual)
     L.push(`<li><b>Not the same as Forecast:</b> this plan brings ${G.year} to ${fmt0(G.projected)}, writing the numbers above every month. Forecast expects about ${fmt0(J.net_annual)}: it takes what ${G.year} has paid so far and fills in the rest the way your last year went.</li>`);
-  L.push('<li>Left out: bonuses, overrides, convention and carrier incentives, and next year&rsquo;s schedule changes. Pay is before taxes and expenses.</li>');
+  if(B.extra) L.push(`<li>Bonuses and fees: ${fmt0(B.extra)} a month, as over the last 12 months. In the book&rsquo;s part.</li>`);
+  L.push('<li>Left out: convention and carrier incentives, and next year&rsquo;s schedule changes. Pay is before taxes and expenses.</li>');
   $('#plNotes').innerHTML=L.join('');
 }
 function plCsv(){
@@ -14048,7 +14087,7 @@ function plCsv(){
   return saveTextFile(`${APP_TAG}-income-plan-${name}-${isoToday()}.csv`,toCsv(['Month','Policies written','Book residual','First-year pay','New residual','Chargebacks','Total (estimate)','Running total'],rows),'text/csv');
 }
 async function plPost(body){
-  if(_plBusy) return null; _plBusy=true;
+  if(!await myTurn('plan',body)) return null;
   try{
     const r=await fetch('/api/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -14056,7 +14095,7 @@ async function plPost(body){
     if(DATA&&DATA.plan) DATA.plan.scenarios=Array.isArray(j.plans)?j.plans:DATA.plan.scenarios;
     return j;
   }catch(e){ plSay('Couldn’t save that. Try again.',true); return null; }
-  finally{ _plBusy=false; }
+  finally{ turnOver('plan'); }
 }
 async function plSave(asNew){
   const name=$('#plName').value.trim();
@@ -14120,7 +14159,7 @@ function plClick(e){
 // clients yet, where each came from and stands, the next step and its day, a won prospect matched to the client on
 // the statements, and conversion by source and by month. You add and move them; it's saved with your settings
 // (/api/prospects). The next steps due join Follow-ups and Home.
-let _pqBusy=false, _pqShow='open', _pqAll=false, _pqQ='', _pqSrc='', _pqEdit=null, _pqLastSrc='referral';
+let _pqShow='open', _pqAll=false, _pqQ='', _pqSrc='', _pqEdit=null, _pqLastSrc='referral';
 const PQ_TITLE={open:'Open',won:'Won',lost:'Lost',all:'Everyone'};
 const PQ_HINT={open:'Everyone you&rsquo;re still working on: next steps due first, then the ones coming up, then the ones with no next step (quiet longest first).',
   won:'Won, newest first, each with the client and policy it became on your statements once it shows.',
@@ -14345,7 +14384,7 @@ async function pqDelete(){
   if(await pqPost({action:'delete',id:p.id},`${p.name} deleted.`,()=>pqPost({action:'restore',id:p.id,item:pqRaw(p)},'Undone.'),m=>pqSay(m,true))) pqCloseForm();
 }
 async function pqPost(body,msg,undo,say){
-  if(_pqBusy) return null; _pqBusy=true; say=say||(m=>fuToast(m,null));
+  if(!await myTurn('prospects',body)) return null; say=say||(m=>fuToast(m,null));
   try{
     const r=await fetch('/api/prospects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -14354,7 +14393,7 @@ async function pqPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _pqBusy=false; }
+  finally{ turnOver('prospects'); }
 }
 // Prospects, Follow-ups (the next steps due), Turning 65 (who's on Prospects) and Referrals (a credited referral) all
 // change with a prospect, so all reload.
@@ -14378,14 +14417,13 @@ function pqFromReferral(id){
 }
 // A won referral: note on Referrals who sent them (the client, or the source as typed).
 async function pqCredit(p){
-  const c=p&&p.credit; if(!c||_pqBusy) return;
-  _pqBusy=true;
+  const c=p&&p.credit, send=c&&(c.by_id?{action:'refer',id:c.id,by_id:c.by_id}:{action:'refer',id:c.id,by_name:c.by_name}); if(!c||!await myTurn('referrals',send)) return;
   try{
-    const r=await fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(c.by_id?{action:'refer',id:c.id,by_id:c.by_id}:{action:'refer',id:c.id,by_name:c.by_name})});
+    const r=await fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(send)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||j.status!=='ok'){ fuToast(j.message?String(j.message).charAt(0).toUpperCase()+String(j.message).slice(1)+'.':'Couldn’t save that. Try again.',null); return; }
   }catch(e){ fuToast('Couldn’t save that. Try again.',null); return; }
-  finally{ _pqBusy=false; }
+  finally{ turnOver('referrals'); }
   await pqReload();
   fuToast(`On Referrals: ${pqPlain(p.client||p.name)}, referred by ${c.by_id?pqPlain(c.by):c.by}.`,()=>fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'unrefer',id:c.id})}).then(()=>pqReload()));
 }
@@ -14643,7 +14681,7 @@ function cmsHome(C){
 // about half the first-year amount. Whether the other half is due depends on one thing only the agent knows, asked here with
 // a tap; then the second payment is watched for. A card on Pay rates, a line on Home; the same block in both.
 const TU_NOTE='Their first Medicare Advantage plan, paid at the renewal amount. The rest of the first-year commission is due.';
-let _tuBusy=false, _tuAll={};
+let _tuAll={};
 function tuData(){ return (DATA&&DATA.trueups)||{items:[],carriers:[],off:[],totals:{},answers:{}}; }
 function tuAnd(l){ return l.length<2?l.join(''):`${l.slice(0,-1).join(', ')} and ${l[l.length-1]}`; }
 function tuUsd(v){ v=Number(v)||0; return Math.abs(v%1)<0.005?fmt0(v):fmt(v); }
@@ -14682,7 +14720,7 @@ function tuHome(T){
   return N.ask&&(m===12||m<4)?{t:`${chkPlural(N.ask,'new Medicare Advantage plan','new Medicare Advantage plans')} paid at half`,d:`Up to ${fmt0(N.ask_more)} more is due if they were first plans. Say which ones were.`}:null;
 }
 async function tuPost(body,msg,undo){
-  if(_tuBusy) return; _tuBusy=true; let ok=false;
+  if(!await myTurn('trueups',body)) return; let ok=false;
   try{
     const r=await fetch('/api/trueups',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}), j=await r.json().catch(()=>({}));
     if(!r.ok||j.status!=='ok') throw new Error('no');
@@ -14690,7 +14728,7 @@ async function tuPost(body,msg,undo){
     const d=await (await fetch('/api/data?'+qp)).json(); agTake(d); if(d.trueups&&DATA){ DATA.trueups=d.trueups; if(d.rates) DATA.rates=d.rates; renderRates(); }
     ok=true; fuToast(msg,undo&&j.was?()=>tuPost(j.was,'Undone.',false):null);
   }catch(e){ fuToast('Couldn’t save that. Try again.',null); }
-  finally{ _tuBusy=false; } return ok;
+  finally{ turnOver('trueups'); } return ok;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest&&e.target.closest('[data-tu]'); if(!b) return; const T=tuData(), k=b.dataset.tu, i=T.items.find(x=>x.id===b.dataset.id);
@@ -15028,7 +15066,7 @@ function swWho(i,known){ return known.has(i.client)
 // with your settings), then the referrals are reloaded.
 const REF_SHOW=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?{ask:5,pairs:3}:{ask:8,pairs:5};   // what each list starts with
 const REF_LINE={'Medicare plan':'Medicare','Dental / Vision':'Dental / vision','Hospital / Supplemental':'Hospital','Life / Final Expense':'Life'};
-let _refShow={ask:REF_SHOW.ask,pairs:REF_SHOW.pairs}, _refBusy=false;
+let _refShow={ask:REF_SHOW.ask,pairs:REF_SHOW.pairs};
 function refData(){ return (DATA&&DATA.referrals)||{totals:{},clients:[],sources:[],referrers:[],referred:[],thank:[],ask:[],asked:[],households:[],suggestions:[],by_client:{},typical:{}}; }
 function refCli(name){ return `<a href="#/client/${esc(encodeURIComponent(name))}" class="ref-cli" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
 function refBy(b){ return b.is_client?refCli(b.name):`<b>${esc(b.name)}</b> <span class="ref-src">source</span>`; }
@@ -15041,7 +15079,7 @@ function refAgo(iso){ if(!iso) return ''; const d=Math.round((Date.parse(isoToda
 function refSay(msg,bad){ const m=$('#refMsg'); if(!m) return; m.textContent=msg||''; m.classList.toggle('neg',!!bad); }
 // say: where an error shows (Referrals' message line, or Home's card when marked from there).
 async function refPost(body,msg,undo,say){
-  if(_refBusy) return false; _refBusy=true; say=say||refSay;
+  if(!await myTurn('referrals',body)) return false; say=say||refSay;
   try{
     const r=await fetch('/api/referrals',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -15050,7 +15088,7 @@ async function refPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo||null);
     return true;
   }catch(e){ say('Couldn’t save that. Try again.',true); return false; }
-  finally{ _refBusy=false; }
+  finally{ turnOver('referrals'); }
 }
 // Reload just the referrals (the rest of the dashboard doesn't change).
 async function refReload(){
@@ -15098,7 +15136,7 @@ function refStart(mode,id){
   $('#refMode').value=mode==='link'?'link':'refer'; refModeChange();
   refSay('');
   const card=$('#refRecCard'); if(card&&card.scrollIntoView) card.scrollIntoView({block:'center'});
-  setTimeout(()=>$('#refBy').focus(),50);
+  focusSoon($('#refBy'));
 }
 function refMore(k){ const R=refData(); const n=k==='ask'?R.ask.length:R.suggestions.length;
   _refShow[k]=_refShow[k]>=n?REF_SHOW[k]:n; renderReferrals(); }
@@ -15301,13 +15339,13 @@ function seaD(iso){ const p=String(iso||'').split('-').map(Number); return p[1]?
 function seaDays(a,b){ return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5); }
 // upcoming, open (inside the window), counting (closed, statements still coming in for two weeks), closed
 function seaStatus(s,today){
-  return today<s.start?'upcoming':today<=s.end?'open':today<=s.count_to?'counting':'closed';
+  return today<s.start?'upcoming':today<=s.end?'open':today<=(s.medicare_to||s.count_to)?'counting':'closed';
 }
 function seaPrevOf(S,s){ return ((S&&S.list)||[]).find(x=>x.kind===s.kind&&x.year===s.year-1&&x.coverage!=='none')||null; }
 // The season to open on: the one under way (or still counting), else one starting within 60 days, else the latest.
 function seaDefaultKey(S,today){
   const L=(S&&S.list)||[]; if(!L.length) return null;
-  const now=L.find(s=>{ const st=seaStatus(s,today); return st==='open'||st==='counting'; });
+  const now=L.find(s=>{ const st=seaStatus(s,today); return st==='open'||(st==='counting'&&today<=s.count_to); });
   if(now) return now.key;
   const soon=L.filter(s=>seaStatus(s,today)==='upcoming'&&seaDays(today,s.start)<=60).sort((a,b)=>a.start<b.start?-1:1)[0];
   if(soon) return soon.key;
@@ -15322,7 +15360,7 @@ function seaPace(s,prev,target,today){
   const usePrev=!!(prev&&prev.coverage==='full'&&prev.apps>=5);
   const lastAt=prev&&wk>=0?(st==='closed'||st==='counting'?prev.apps:prev.weekly[Math.min(wk,prev.weekly.length-1)]):null;
   const lastCommAt=prev&&wk>=0?(st==='closed'||st==='counting'?prev.commission:prev.weekly_commission[Math.min(wk,prev.weekly_commission.length-1)]):null;
-  const share=wk<0?0:(st==='closed'||st==='counting')?1:usePrev?(prev.weekly[Math.min(wk,prev.weekly.length-1)]||0)/prev.apps:Math.min(1,(wk+1)/s.weeks);
+  const share=wk<0?0:(st==='closed'||st==='counting')?1:usePrev?(prev.weekly[Math.min(wk,prev.weekly.length-1)]||0)/prev.apps:Math.min(1,(wk+1)/Math.ceil((seaDays(s.start,s.count_to)+1)/7));
   const shareC=wk<0?0:(st==='closed'||st==='counting')?1:usePrev&&prev.commission>0?(prev.weekly_commission[Math.min(wk,prev.weekly_commission.length-1)]||0)/prev.commission:share;
   const daysLeft=st==='open'?Math.max(0,seaDays(today,s.end)):st==='upcoming'?seaDays(s.start,s.end)+1:0;
   const weeksLeft=st==='open'||st==='upcoming'?Math.max(1,Math.ceil((daysLeft+1)/7)):0;
@@ -15359,7 +15397,7 @@ function seaHome(S,targets,today){
       d:`${P.days_left} day${P.days_left===1?'':'s'} left`+(P.per_week?`: about ${P.per_week} a week reaches your target.`:t.apps?': target reached.':'. Set a target to see your pace.') };
   }
   if(st==='counting') return { t:`${s.label} closed ${seaD(s.end)}: ${s.apps} app${s.apps===1?'':'s'}`+(t.apps?` of ${t.apps}`:''),
-    d:(vsTxt?vsTxt.charAt(0).toUpperCase()+vsTxt.slice(1)+'. ':'')+`Statements through ${seaD(s.count_to)} still count.` };
+    d:(vsTxt?vsTxt.charAt(0).toUpperCase()+vsTxt.slice(1)+'. ':'')+`Statements through ${seaD(s.medicare_to||s.count_to)} still count.` };
   if(st==='upcoming'&&seaDays(today,s.start)<=45){
     const C=seaCalls(S,s,today), n=new Set(C.rows.map(r=>r.client)).size;
     return { t:`${s.label} starts ${seaD(s.start)}`+(n?`: ${n} ${C.mode==='review'?'member':'new member'}${n===1?'':'s'} to call`:''),
@@ -15422,7 +15460,7 @@ function renderSeason(key){
   if(stale) notes.push(`<b>Counted through your newest statement, ${fmtDate(s.through)}.</b> <a href="#" onclick="openUpload();return false">Add newer statements</a> to bring the pace up to date.`);
   note.hidden=!notes.length; note.innerHTML=notes.join(' ');
   const stLbl={upcoming:`Starts ${fmtDate(s.start)}, in ${plural(seaDays(today,s.start),'day')}`,open:`Open: ${plural(P.days_left,'day')} left, to ${seaD(s.end)}`,
-    counting:`Closed ${seaD(s.end)}: statements to ${seaD(s.count_to)} still count`,closed:`${seaD(s.start)} &ndash; ${fmtDate(s.end)}`}[st];
+    counting:`Closed ${seaD(s.end)}: statements to ${seaD(s.medicare_to||s.count_to)} still count`,closed:`${seaD(s.start)} &ndash; ${fmtDate(s.end)}`}[st];
   $('#seaStatus').className='sea-status st-'+st; $('#seaStatus').innerHTML=stLbl;
   $('#seaPlanTitle').textContent=st==='closed'?'Target and result':'Target and pace';
   // KPIs
@@ -15578,7 +15616,7 @@ function annStale(A,today){
 }
 function ordinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
 function annWhen(d){ return d===0?'today':d===1?'tomorrow':d===-1?'yesterday':d<0?`${-d} days ago`:`in ${d} days`; }
-function annCli(name){ return `<a href="#" class="ann-cli" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
+function annCli(name){ return `<a href="#/client/${esc(encodeURIComponent(name))}" class="ann-cli" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`; }
 function renderAnniversaries(){
   const card=$('#annCard'); if(!card) return;
   const A=DATA&&DATA.retention&&DATA.retention.anniversaries;
@@ -15783,7 +15821,7 @@ async function ldAdd(){
 // wasn't paid when due or was paid short, and expected against paid by month and carrier. You add an application, mark
 // one not going ahead or paid in full, link one to a policy by hand, edit or remove it, each with Undo; it's saved with
 // your settings (/api/apps). What to chase shows on Home.
-let _apBusy=false, _apShow='chase', _apAll=false, _apQ='', _apEdit=null, _apETouched=false;
+let _apShow='chase', _apAll=false, _apQ='', _apEdit=null, _apETouched=false;
 const AP_SEG={chase:'To chase',waiting:'Waiting',paid:'Paid',all:'All'};
 const AP_TITLE={chase:'To chase',waiting:'Waiting for the first commission',paid:'Paid',all:'Every application'};
 const AP_HINT={chase:'Applications with no commission by the day it was due (as of your newest statement), the longest overdue first, then the ones paid under what you expected. Ask the carrier (or your FMO) before you assume the client left.',
@@ -15832,7 +15870,7 @@ function apWho(D,text){
 // An application as saved (apps.js hands it over as raw), for Undo.
 function apRaw(it){ return it&&it.raw?JSON.parse(JSON.stringify(it.raw)):null; }
 async function apPost(body,msg,undo,say){
-  if(_apBusy) return null; _apBusy=true; say=say||(m=>fuToast(m,null));
+  if(!await myTurn('apps',body)) return null; say=say||(m=>fuToast(m,null));
   try{
     const r=await fetch('/api/apps',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -15841,7 +15879,7 @@ async function apPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _apBusy=false; }
+  finally{ turnOver('apps'); }
 }
 async function apReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
@@ -16124,7 +16162,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // the messages; it's saved with your settings (/api/touch), each client by a coded id. The week's ones show on Home.
 // With a number on file, a phone gets Text (the message already written in) and Call on every row and on Home; a
 // computer shows the number.
-let _tcBusy=false, _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcBack=null, _tcPaste=null, _tcTplDirty=false;
+let _tcShow='soon', _tcAll=false, _tcQ='', _tcWin=30, _tcEdit=null, _tcBack=null, _tcPaste=null, _tcTplDirty=false;
 const TC_SEG={soon:'Coming up',win:'Med Supp<span class="w-wide"> windows</span>',quiet:'Not in touch',all:'<span class="w-wide">Everyone</span><span class="w-slim">All</span>'};
 const TC_TITLE={soon:'Coming up',win:'Med Supp windows',quiet:'Not in touch for a year',all:'Everyone'};
 const TC_HINT={soon:'Birthdays and client anniversaries: today&rsquo;s first, then any missed in the last two weeks (a belated card still counts), then the days ahead. Copy the message, send it your way, then mark how.',
@@ -16522,7 +16560,7 @@ function tcOpenForm(id,atPhone,back,at){
   $('#tcDelBtn').hidden=!c.b; tcSay('');
   const card=$('#tcFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>{ (at?$('#tcGoes'):atPhone?ph:mo).focus(); },30);
+  focusSoon(at?$('#tcGoes'):atPhone?ph:mo);
 }
 function tcCloseForm(){ _tcEdit=null; const c=$('#tcFormCard'), back=_tcBack; _tcBack=null; if(c) c.hidden=true; tcSay(''); if(back) back(); }
 async function tcSaveBday(){
@@ -16581,7 +16619,7 @@ async function tcCopy(text,what){
   return done;
 }
 async function tcPost(body,msg,undo,say){
-  if(_tcBusy) return null; _tcBusy=true; say=say||(m=>fuToast(m,null));
+  if(!await myTurn('touch',body)) return null; say=say||(m=>fuToast(m,null));
   try{
     const r=await fetch('/api/touch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -16590,7 +16628,7 @@ async function tcPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _tcBusy=false; }
+  finally{ turnOver('touch'); }
 }
 async function tcReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
@@ -16627,13 +16665,13 @@ async function tcSaveTpl(reset){
   if(reset) for(const [k,ta] of TC_TPL){ const t=$('#'+ta); if(t) t.value=DF[k+_tcTplEs]||''; }
   const ch=TC_TPL.map(([k,ta])=>[k+_tcTplEs,$('#'+ta).value.trim()]).filter(([k,v])=>v!==(T[k]||''));
   if(!ch.length){ _tcTplDirty=false; tcTplSay(reset?'Your messages are the defaults.':'No changes to save.'); tcTplExamples(); return; }
-  if(_tcBusy) return; _tcBusy=true;
+  if(!await myTurn('touch',ch)) return;
   const was=ch.map(([k])=>[k,T[k]||'']);
   const send=async list=>{ for(const [k,v] of list){ const r=await fetch('/api/touch',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'template',kind:k,text:v})});
     const j=await r.json().catch(()=>({})); if(!r.ok||j.status!=='ok') throw new Error(j.message?String(j.message).replace(/^Keep in touch: /,''):'Couldn’t save that'); } };
   try{ await send(ch); }
-  catch(e){ tcTplSay(String(e.message).charAt(0).toUpperCase()+String(e.message).slice(1)+'.',true); _tcBusy=false; return; }
-  _tcBusy=false; _tcTplDirty=false; tcTplSay('');
+  catch(e){ tcTplSay(String(e.message).charAt(0).toUpperCase()+String(e.message).slice(1)+'.',true); turnOver('touch'); return; }
+  turnOver('touch'); _tcTplDirty=false; tcTplSay('');
   await tcReload();
   fuToast(reset?'Messages back to the defaults.':`${chkPlural(ch.length,'message','messages')} saved.`,async()=>{ try{ await send(was); }catch(e){} _tcTplDirty=false; await tcReload(); fuToast('Undone.',null); });
 }
@@ -17122,7 +17160,7 @@ window.addEventListener('afterprint',()=>{ if(_agPaper){ _agPaper=false; renderA
 // at 3, 6 and 12 months (and each carrier's and line's), the policies clients really left in the last year with the
 // likely reason and what they cost, and the save log. You log a save call, no answer, saved or gone (and why); it's
 // saved with your settings (/api/lapses), each policy by a coded id. A save call due joins Follow-ups.
-let _lpBusy=false, _lpShow='work', _lpAll=false, _lpReason='', _lpDim='month', _lpEdit=null;
+let _lpShow='work', _lpAll=false, _lpReason='', _lpDim='month', _lpEdit=null;
 const LP_TITLE={work:'Lapses to work',booked:'Booked and waiting',done:'Saved and gone',all:'Every lapse'};
 const LP_HINT={work:'The policies clients left in the last year that nobody has worked yet, and the save calls whose day has come: newest first. A call soon after a lapse saves more of them.',
   booked:'Calls booked for a later day or that went unanswered: each comes back under To work on its day. Letters sent, and people who changed plans at AEP (no contact before April 1 unless they come to you), wait here too.',
@@ -17259,7 +17297,7 @@ function lpOpenForm(id,outcome){
   lpOutcomeChange(); lpSay(''); lpFillHist();
   const card=$('#lpFormCard'); card.hidden=false;
   if(card.scrollIntoView) card.scrollIntoView({block:'nearest'});
-  setTimeout(()=>$('#lpOutcome').focus(),30);
+  focusSoon($('#lpOutcome'));
 }
 function lpFillHist(){
   const D=lpData(), x=(D.lapses||[]).find(r=>r.id===_lpEdit), H=$('#lpHist'), hh=$('#lpHistH');
@@ -17284,7 +17322,7 @@ async function lpSave(){
 }
 function lpPlain(name){ return String(titleize(name)).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'"); }
 async function lpPost(body,msg,undo,say){
-  if(_lpBusy) return null; _lpBusy=true; say=say||(m=>fuToast(m,null));
+  if(!await myTurn('lapses',body)) return null; say=say||(m=>fuToast(m,null));
   try{
     const r=await fetch('/api/lapses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     const j=await r.json().catch(()=>({}));
@@ -17293,7 +17331,7 @@ async function lpPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.',true); return null; }
-  finally{ _lpBusy=false; }
+  finally{ turnOver('lapses'); }
 }
 // Lapses and Follow-ups both change with a log entry (a save call due joins the call list), so both reload.
 async function lpReload(){
@@ -17762,7 +17800,9 @@ function animateCounts(){
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll()}):null; }
+function askNow(q){ return DATA&&window.AskBook?AskBook.ask(q,DATA,{today:isoToday(),now:new Date().toTimeString().slice(0,5),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),ahead:askAhead,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed')}):null; }
+// the year after the last one with statements, as Projections shows it with the sliders as they stand
+function askAhead(n){ const P=DATA&&DATA.projections; if(!P||!P.defaults||!P.current_year) return null; initProj(); const l=projectFwd(P,proj,n||1), F=n?null:fcAhead(); return n?l:F&&F.year===l[0].year?{year:F.year,net:F.pace,residual:F.pace-F.mine,newbiz:F.mine,grown:l[0].net}:l[0]; }
 // The year's tax as Taxes shows it (its first two tiles), the next quarterly payment and what was marked as paid. null: not that year.
 function askTax(year){
   const y=(DATA.projections||{}).current_year; if(!y||(year&&year!==y)) return null;
@@ -17788,12 +17828,23 @@ function askMiss(a){ const w=(a&&a.words)||[]; return (w.length?'I don\'t know w
 function askItems(q){
   const a=askNow(q); if(!a||a.kind==='unsure'||!a.asks) return [];
   return [{sec:'Answer'},{type:'ask',a,run:()=>askOpen(a)}].concat(a.rows.filter(r=>r.client).slice(0,8).map(r=>({type:'askrow',r,run:()=>cmdkOpenClient(r.client)}))); }
+// Something to add, said in a line ("call Alice Friday at 2", "lunch 24.50", "34 miles to Bo and back"): quickadd.js says what
+// it would add, and its own form opens with the words filled in. Nothing is saved from here.
+function doItems(q){
+  if(!DATA||!window.QuickAdd) return [];
+  const d=new Date(), r=QuickAdd.read(q,{today:isoToday(),now:d.getHours()*60+d.getMinutes(),clients:tdPeople(),log:coData().items||[]});
+  if(!r||r.kind==='lead'&&!r.sure&&telMatches(r.lead.phone).length) return [];
+  const run={todo:()=>tdOpen({text:r.text}),appt:()=>tdOpen({text:r.text,meet:true}),cost:()=>coOpen({text:r.text}),drive:()=>coOpen({text:r.text}),note:()=>tdNoteOpen(r.client,r.text),lead:()=>{ gotoView('prospects'); pqOpenForm(null,r.lead); }}[r.kind];
+  return [{sec:'Add it'},{type:'do',sub:'Add',ic:{todo:'&#9744;&#65038;',appt:'&#9638;',note:'&#9998;'}[r.kind]||'&#57623;',label:r.head,what:r.line,sure:r.sure,run}];
+}
+// Insights: the same, as a reply with the form a tap away.
+function doReply(el,x){ el.textContent=`${x.label}. ${x.what}.`; const b=document.createElement('button'); b.type='button'; b.className='btn ghost ask-open'; b.textContent='Open it to save'; b.addEventListener('click',x.run); el.appendChild(document.createElement('br')); el.appendChild(b); }
 function askTries(n){ return DATA&&window.AskBook?AskBook.examples(DATA).slice(0,n).map(q=>({type:'askq',label:q,fill:q})):[]; }
 function askItemHtml(x,at){
   if(x.type==='ask'){ const w=askWhere(x.a);
     return `<div class="cmdk-item ask-card${at.cls}" ${at.attrs}>${askHtml(x.a,x.a.rows.filter(r=>!r.client).slice(0,6))}${w?`<span class="ask-go">Open ${esc(w)} &#8250;</span>`:''}</div>`; }
   if(x.type==='askrow') return `<div class="cmdk-item ask-cli${at.cls}" ${at.attrs}><span class="ic">&#9787;&#65038;</span><span class="ask-l">${esc(x.r.l)}</span><span class="ask-v">${esc(x.r.v)}</span></div>`;
-  return `<div class="cmdk-item${at.cls}" ${at.attrs}><span class="ic">?</span><span>${esc(x.label)}</span></div>`; }
+  return `<div class="cmdk-item${at.cls}" ${at.attrs}><span class="ic">${x.ic||'?'}</span><span>${esc(x.label)}</span></div>`; }
 // Insights: the answer as a reply, its clients and its page a tap away.
 function askReply(el,a){
   el.innerHTML=askHtml(a,a.rows); el.classList.add('ask-reply');
@@ -17802,6 +17853,13 @@ function askReply(el,a){
 function askTap(el,f){ el.classList.add('tap'); el.setAttribute('role','button'); el.tabIndex=0; el.addEventListener('click',f); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); f(); } }); }
 function askTryChips(el){
   for(const t of askTries(6)){ const b=document.createElement('button'); b.type='button'; b.className='ask-chip'; b.textContent=t.label; b.addEventListener('click',()=>{ $('#aiAskInput').value=t.fill; aiAsk(); }); el.appendChild(b); } }
+// "how do I print a letter", "take me to pay rates": the pages that fit, a tap away; nothing for the AI to work out.
+const ASK_WAY=/^\s*(?:(?:how|where) (?:do|can|should|would) (?:i|you)|how to|where(?:'s| is| are)|open|go to|take me|bring me|show me|i (?:want|need) to)\b/i;
+function askPages(el,q){
+  const l=ASK_WAY.test(q)?srchNear(srchGo(q)).filter(x=>!x.sec):[]; if(!l.length) return false;
+  el.textContent=l.length===1?'This page fits best:':'These fit best:'; const d=document.createElement('div'); d.className='ask-chips'; el.appendChild(d);
+  for(const x of l){ const b=document.createElement('button'); b.type='button'; b.className='ask-chip'; b.textContent=x.label; b.addEventListener('click',()=>{ if(x.type==='view') gotoView(x.view); else x.run(); }); d.appendChild(b); }
+  return true; }
 function askUnsure(el,a){ el.textContent=askMiss(a); const d=document.createElement('div'); d.className='ask-chips'; el.appendChild(d); askTryChips(d); }
 function renderAskTry(){ const el=$('#askTry'); if(!el) return; el.textContent=''; askTryChips(el); }
 // ================= ASK YOUR BOOK end =================
@@ -17984,6 +18042,8 @@ function srchActions(){
 // Nothing fits every word typed ("how do i change my goal"): the pages and actions that fit the words that say most. A word
 // few of them know counts for more than one that many do, and "add", "change" or "see" alone never decide.
 const SRCH_DOING=/^(add|put|set|get|see|find|make|change|mark|note|turn|move|show|look|use|open|go|one|this|that|new|on|up|out|off|as|by|from|about|need|want|would|should|there|page|last)$/;
+// "take me to pay rates" looks for pay rates
+function srchGo(q){ const m=/^\s*(?:please )?(?:(?:can you )?(?:go|take me|bring me|get me|jump|switch) to|open(?: up)?(?= (?:my|the|up)\b)|where(?:'s| is| are))\s+(?:(?:my|the)\s+)?(\S.*?)(?:\s+page)?\s*\??\s*$/i.exec(q); return m?m[1]:q; }
 function srchNear(q){
   const l=cmdkCommands().filter(x=>x.type==='view'||x.type==='action'), kw=[...new Set(srchWords(q))].filter(w=>w.length>1&&!/^(an|the|my|to|how|do|does|can|in|of|for|is|are|where|what|and|me|it|with|if|when)$/.test(w));
   const words=l.map(x=>srchWords(x.label+' '+(x.also||''))), hits=kw.map(w=>words.map(ws=>srchBest(w,ws)>=(w.length>5?.45:.85)));
@@ -18130,8 +18190,8 @@ function cmdkResults(q){
   const list=(DATA&&DATA.clients&&DATA.clients.list)||[], cmds=cmdkCommands(), qw=srchWords(q);
   if(!qw.length){
     const rec=recentClients().map(n=>list.find(c=>c.client===n)).filter(Boolean).map(c=>cmdkClientItem({c,pol:null,by:'name'}));
-    const go=cmds.filter(x=>x.type==='view'||x.type==='action'), tries=askTries(3);
-    return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(tries.length?[{sec:'Ask'}].concat(tries):[]).concat(rec.length||tries.length?[{sec:'Go to'}]:[]).concat(go);
+    const go=cmds.filter(x=>x.type==='view'||x.type==='action'), tries=askTries(3), adds=DATA&&typeof QuickAdd!=='undefined'?QuickAdd.examples(rec.length?rec[0].c.client:list.length?list[0].client:'').slice(0,2).map(t=>({type:'askq',label:t,fill:t,ic:'+'})):[];
+    return (rec.length?[{sec:'Recent clients'}].concat(rec):[]).concat(tries.length?[{sec:'Ask'}].concat(tries):[]).concat(adds.length?[{sec:'Add something'}].concat(adds):[]).concat(rec.length||tries.length||adds.length?[{sec:'Go to'}]:[]).concat(go);
   }
   const cli=clientSearch(list,q,8), cs=cli.length?cli[0].score:0;
   const kw=qw.filter(w=>!/^(a|an|the|my|to|how|do|does|can|i|in|of|for|is|are|on|where|what|and|me|it|with)$/.test(w));   // "how do i change my password"
@@ -18144,7 +18204,8 @@ function cmdkResults(q){
   const B=go.length?[{sec:'Go to'}].concat(go.map(m=>m.x)):[];
   // what the agent wrote: after the clients, before the pages when it fits better than they do
   const own=ywItems(q), ns=own.length>1?own[1].s:0, asked=telItems(q,list).concat(askItems(q)), sure=ns>=.85;
-  return asked.concat(gs>cs?(sure&&gs<.9?own.concat(B,A):B.concat(A,own)):sure&&cs<.6?own.concat(A,B):A.concat(own,B));
+  const add=doItems(q), found=gs>cs?(sure&&gs<.9?own.concat(B,A):B.concat(A,own)):sure&&cs<.6?own.concat(A,B):A.concat(own,B);
+  return add.length&&(add[1].sure||Math.max(gs,cs)<.85)?add.concat(asked,found):asked.concat(found,add);
 }
 function cmdkRowHtml(x,i){
   const sel=i===0;
@@ -18180,7 +18241,7 @@ window.addEventListener('popstate',e=>{
   const ov=$('#cmdkOv'); if(ov&&ov.classList.contains('open')){ _cmdkPushed=false; e.stopImmediatePropagation(); closeCmdk(); }
 },true);
 function cmdkRender(q){
-  let rows=cmdkResults(q), miss=null;
+  q=srchGo(q); let rows=cmdkResults(q), miss=null;
   // nothing fits a question: say which word it was, and offer some that work
   // (a way to do something, "how do i change my goal", or a few words: the closest pages instead)
   if(!rows.length&&q.trim()){ const a=askNow(q), asks=a&&a.kind==='unsure'&&a.asks, near=!asks||/^\s*(how (do|can|to|would)|where (do|can|is|are)|can i|i (want|need))\b/i.test(q)?srchNear(q):[];
@@ -18384,6 +18445,8 @@ async function aiAsk(){
   chat.insertAdjacentHTML('beforeend',`<div class="aibubble you">${aiText(q)}</div>`);
   const id='ab'+Date.now(); chat.insertAdjacentHTML('beforeend',`<div class="aibubble bot" id="${id}"><span class="hint">Thinking…</span></div>`);
   const known=askNow(q); if(known&&known.kind!=='unsure'){ askReply($('#'+id),known); return; }   // answered from the page; only the rest goes to the AI, when there is one
+  const add=doItems(q); if(add.length){ doReply($('#'+id),add[1]); return; }   // something to add, not to ask
+  if(askPages($('#'+id),q)) return;
   chat.scrollTop=chat.scrollHeight;
   try{const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'ask',question:q})});
     const j=await r.json(); const el=$('#'+id);
@@ -18567,7 +18630,7 @@ document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closes
 // read as you type: the day, the time, how often, the client. A tap on any of them changes it. This block is the same
 // in Roost and HiStak (the parity golden holds it): no inline handlers or styles.
 const TD_REPEATS=[['','Once'],['1w','Every week'],['2w','Every 2 weeks'],['1m','Every month'],['3m','Every 3 months'],['6m','Every 6 months'],['1y','Every year']];
-let TD=null, _tdBusy=false, _tdNames=null;
+let TD=null, _tdNames=null;
 function tdData(){ return (DATA&&DATA.todos)||{items:[],done:[],notes:{},totals:{}}; }
 function tdItem(id){ return (tdData().items||[]).find(x=>x.id===id)||null; }
 // Every client on the statements, as todos.js matches them: { id, name }, worked out once for the data on screen.
@@ -18649,7 +18712,7 @@ function tdOpen(o){
   if(!it) i.setSelectionRange(i.value.length,i.value.length);
 }
 // A note to know before calling a client, on their page and in Call mode.
-function tdNoteOpen(client){
+function tdNoteOpen(client,add){
   tdClose();
   TD={note:true,cid:Todos.clientId(client),name:Todos.plainName(client),client,back:document.activeElement};
   const bg=document.createElement('div'); bg.id='tdBg'; bg.className='td-bg'; bg.setAttribute('role','dialog'); bg.setAttribute('aria-modal','true'); bg.setAttribute('aria-labelledby','tdTitle');
@@ -18661,7 +18724,7 @@ function tdNoteOpen(client){
     <div class="td-acts"><button type="submit" class="btn td-save">Save</button></div>
   </form>`;
   document.body.appendChild(bg);
-  const i=document.getElementById('tdNote'); i.value=tdNoteOf(client); i.focus({preventScroll:true});
+  const i=document.getElementById('tdNote'), was=tdNoteOf(client); i.value=(add&&!was.includes(add)?`${was}${was?/[.!?]$/.test(was)?' ':'. ':''}${add}`:was).slice(0,300); i.focus({preventScroll:true});
 }
 function tdClose(){
   const bg=document.getElementById('tdBg'); if(bg) bg.remove();
@@ -18669,7 +18732,7 @@ function tdClose(){
 }
 // One change saved, then the lists that show it drawn again. Returns the answer, or null (said why in the box or a toast).
 async function tdPost(body,msg,undo){
-  if(_tdBusy) return null; _tdBusy=true;
+  if(!await myTurn('todos',body)) return null;
   const say=m=>{ if(MC) mcErr(m); else if(document.getElementById('tdErr')) tdErr(m); else fuToast(m,null); };
   try{
     const r=await fetch('/api/todos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -18679,7 +18742,7 @@ async function tdPost(body,msg,undo){
     if(msg) fuToast(typeof msg==='function'?msg(j):msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.'); return null; }
-  finally{ _tdBusy=false; }
+  finally{ turnOver('todos'); }
 }
 async function tdReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
@@ -19056,7 +19119,7 @@ window.addEventListener('keydown',e=>{ if(!MC) return; if(e.key==='Escape'){ e.p
 // the totals typed for a year are put together by Costs.together, and Expenses, Taxes, Estimated tax and Year-End all read
 // that. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or styles.
 const CO_SHOW=30;
-let CO=null, _coBusy=false, _coShow=CO_SHOW, _coNeed=false, _coAuto=false, _coClient=null;
+let CO=null, _coShow=CO_SHOW, _coNeed=false, _coAuto=false, _coClient=null;
 function coData(){ return (DATA&&DATA.costs)||{items:[],clients:{},years:{}}; }
 function coYear(year){ return (coData().years||{})[year]||null; }
 function coTogether(year){ return Costs.together(expensesSaved()[year]||{},coYear(year)); }
@@ -19466,7 +19529,7 @@ function coClose(){
 // One change saved, then what shows it drawn again. more: a second change that goes with it. undo(was) puts back what
 // was there before. Returns true, or null.
 async function coPost(body,msg,undo,more){
-  if(_coBusy) return null; _coBusy=true;
+  if(!await myTurn('costs',body)) return null;
   const say=m=>{ if(document.getElementById('coErr')) coErr(m); else fuToast(m,null); };
   try{
     const was={}; let n=0;
@@ -19480,7 +19543,7 @@ async function coPost(body,msg,undo,more){
     if(msg) fuToast(msg,undo?()=>undo(was):null);
     return true;
   }catch(e){ say('Couldn’t save that. Try again.'); return null; }
-  finally{ _coBusy=false; }
+  finally{ turnOver('costs'); }
 }
 async function coReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());
@@ -19811,7 +19874,7 @@ document.addEventListener('keydown',e=>{
 // their card: their 90 days on a line, the questions, Call and Text, and one tap for how it went (Undo in the toast). Call
 // mode works the same list. This block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or
 // styles, no names in links.
-let NC=null, _ncBusy=false, _ncQ='', _ncAll=false, _ncShow='call', _ncClient=null;
+let NC=null, _ncQ='', _ncAll=false, _ncShow='call', _ncClient=null;
 const NC_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function ncData(){ return (DATA&&DATA.newclients)||{today:isoToday(),steps:{},outs:{},people:[],ended:[],agenda:[],home:null,totals:{people:0,started:0,starting:0,call:0,help:0,late:0,tried:0,no_phone:0,risk:0,reached:0,aside:0,past:0,stayed:0,left:0,per_day:0,pace_calls:0,until:null}}; }
 function ncPerson(id){ return ncData().people.find(r=>r.id===id)||null; }
@@ -19913,7 +19976,7 @@ function ncOpen(id){
 function ncClose(keep){ const bg=document.getElementById('ncBg'); if(bg) bg.remove(); const b=NC&&NC.back; NC=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
 function ncErr(m){ const e=document.getElementById('ncErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
 async function ncPost(body,msg,undo,say){
-  if(_ncBusy) return null; _ncBusy=true;
+  if(!await myTurn('newclients',body)) return null;
   const tell=say||(m=>{ if(document.getElementById('ncErr')) ncErr(m); else fuToast(m,null); });
   try{
     const r=await fetch('/api/newclients',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -19923,7 +19986,7 @@ async function ncPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo||null);
     return j;
   }catch(e){ tell('Couldn’t save that. Try again.'); return null; }
-  finally{ _ncBusy=false; }
+  finally{ turnOver('newclients'); }
 }
 // A check-in also answers Follow-ups' 90-day call and counts on Keep in touch, so those are fetched again with it.
 async function ncReload(){
@@ -20000,7 +20063,7 @@ window.addEventListener('beforeprint',()=>{ const v=document.getElementById('vie
 // A list is made in the box: tap who, watch the count, write the text to send. A tap on a person opens their card: Call,
 // Text, one tap for how it went, their labels. Call mode works the same list. This block is the same in Roost and HiStak
 // (the parity golden holds it): no inline handlers or styles, no names in links.
-let LS=null, LSE=null, LSG=null, _lsId=null, _lsShow='call', _lsQ='', _lsAll=false, _lsBusy=false, _lsClient=null, _lsNo=null, _lsTowns=false;
+let LS=null, LSE=null, LSG=null, _lsId=null, _lsShow='call', _lsQ='', _lsAll=false, _lsClient=null, _lsNo=null, _lsTowns=false;
 const LS_MAX=typeof matchMedia==='function'&&matchMedia('(max-width:640px)').matches?10:20;   // on a phone ten to start with
 function lsData(){ return (DATA&&DATA.lists)||{today:isoToday(),people:[],lists:[],labels:[],agenda:[],starters:[],carriers:[],no_call:[]}; }
 function lsList(id){ return lsData().lists.find(l=>l.id===id)||null; }
@@ -20171,7 +20234,7 @@ function lsOpen(cid){
 function lsClose(keep){ const bg=document.getElementById('lsBg'); if(bg) bg.remove(); const b=(LS||LSE||LSG||{}).back; LS=LSE=LSG=null; if(!keep&&b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
 function lsErr(m){ const e=document.getElementById('lsErr'); if(e){ e.textContent=m||''; e.hidden=!m; } }
 async function lsPost(body,msg,undo,say){
-  if(_lsBusy) return null; _lsBusy=true;
+  if(!await myTurn('lists',body)) return null;
   const tell=say||(m=>{ if(document.getElementById('lsErr')) lsErr(m); else fuToast(m,null); });
   try{
     const r=await fetch('/api/lists',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -20181,7 +20244,7 @@ async function lsPost(body,msg,undo,say){
     if(msg) fuToast(msg,undo||null);
     return j;
   }catch(e){ tell('Couldn’t save that. Try again.'); return null; }
-  finally{ _lsBusy=false; }
+  finally{ turnOver('lists'); }
 }
 // Someone reached here counts on Keep in touch too, so that is fetched again with it.
 async function lsReload(){
@@ -20710,7 +20773,7 @@ window.addEventListener('keydown',e=>{ if(!HD) return; if(e.key==='Escape'){ e.p
 // until when each is good, and who is coming up with none good for that day. One box logs a scope from this page, a
 // client's page or the coming-up list; a tap on one changes it. The form itself stays where the agent keeps it. This
 // block is the same in Roost and HiStak (the parity golden holds it): no inline handlers or styles, no names in links.
-let SO=null, _soBusy=false, _soQ='', _soAll=false;
+let SO=null, _soQ='', _soAll=false;
 const SO_MAX=40;
 function soData(){ return (DATA&&DATA.soa)||{today:isoToday(),items:[],needs:[],missing:{},clients:{},products:{},how:{},totals:{on_file:0,people:0,good:0,soon:0,out:0,need:0}}; }
 function soItem(id){ return soData().items.find(i=>i.id===id)||null; }
@@ -20797,7 +20860,7 @@ function soOpen(o){
 }
 function soClose(){ const bg=document.getElementById('soBg'); if(bg) bg.remove(); const b=SO&&SO.back; SO=null; if(b&&b.focus&&document.contains(b)) b.focus({preventScroll:true}); }
 async function soPost(body,msg,undo){
-  if(_soBusy) return null; _soBusy=true;
+  if(!await myTurn('soa',body)) return null;
   const say=m=>{ if(document.getElementById('soErr')) soErr(m); else fuToast(m,null); };
   try{
     const r=await fetch('/api/soa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -20807,7 +20870,7 @@ async function soPost(body,msg,undo){
     if(msg) fuToast(msg,undo?()=>undo(j):null);
     return j;
   }catch(e){ say('Couldn’t save that. Try again.'); return null; }
-  finally{ _soBusy=false; }
+  finally{ turnOver('soa'); }
 }
 async function soReload(){
   const qp=new URLSearchParams(); if(holderView&&holderView!=='__all__') qp.set('holder',holderView); qp.set('t',Date.now());

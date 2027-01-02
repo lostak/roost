@@ -193,7 +193,7 @@ eq(L.notes, { 'SAMPLE, ALICE M': 'Prefers mornings' }, 'notes by client');
 // ---- the page block ----
 const files = ['app.js', 'app.css', 'index.html'].filter(has).map(rd);
 const grab = re => files.map(t => (t.match(re) || [])[0]).find(Boolean) || '';
-const JSB = grab(/\/\/ ================= TO-DOS =================[\s\S]*?\/\/ ================= TO-DOS end =================/);
+const JSB = grab(/\/\/ ================= TAKING TURNS =================[\s\S]*?\/\/ ================= TAKING TURNS end =================/) + '\n' + grab(/\/\/ ================= TO-DOS =================[\s\S]*?\/\/ ================= TO-DOS end =================/);
 const CSSB = grab(/\/\* ==== to-dos: begin[\s\S]*?to-dos: end ==== \*\//), PAGE = files.join('\n');
 ok(JSB.length > 5000 && CSSB.length > 1000, 'the page has the to-dos block');
 ok(!/ on(click|input|change|submit)=/.test(JSB) && !/ style="/.test(JSB) && !/(?:confirm|alert|prompt)\(/.test(JSB), 'no inline handlers or styles, no pop-up boxes');

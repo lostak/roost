@@ -9,6 +9,9 @@
  *
  * Run:  node server.js    then open  http://127.0.0.1:5000
  */
+// The program that started this one may be gone (a terminal closed, an installer done): then every line written to it
+// fails, and that alone would stop the server. Nobody is reading, so it may fail.
+for (const s of [process.stdout, process.stderr]) if (s) s.on('error', () => {});
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -1617,6 +1620,10 @@ const server = http.createServer((req, res) => {
     if (url === '/askbook.js') {   // a question in plain words, answered on the page (Search, Insights): the same file as HiStak's
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(APP_DIR, 'askbook.js')));
+    }
+    if (url === '/quickadd.js') {   // something to add, said in a line in Search: the same file as HiStak's
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });
+      return res.end(fs.readFileSync(path.join(APP_DIR, 'quickadd.js')));
     }
     if (url === '/lite.js') {   // lite mode on slow computers (lite.js): the same file as HiStak's
       res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' });

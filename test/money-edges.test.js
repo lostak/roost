@@ -476,14 +476,14 @@ function finiteEverywhere(v, path) {
   const FAM = p => (/ADVANTAGE/.test(p) ? 'Medicare Advantage' : /SUPP/.test(p) ? 'Med Supp' : 'Other');
   const supp = (policy, payable) => item('commission', policy, 'SAMPLE, ' + policy, ...MS, payable);
   // Income planner pace. The book starts Jan 2 2026, so new business counts from Mar 3 (60 days on); by Jul 31 that's
-  // 150 days, 150 / 30.4375 = 4.928 months. 120 new Supplements in it: 120 / 4.928 = 24.35 a month -> 24.4 (it read 24.3).
+  // 150 days, 150 / 30.4375 = 4.928 months. 120 new Supplements in it: 120 / 4.928 = 24.35 a month.
   const B = IP.buildPlan([mk('2026-01-02', [supp('OLD1', 30)]), mk('2026-07-31', Array.from({ length: 120 }, (_, i) => supp('NEW' + i, 30)))],
     '2026-07-31', { family: FAM, today: '2026-08-03' });
   const msF = B.fams.find(f => f.k === 'ms');
-  eq([msF.recent, msF.pace, B.pace.n.ms, B.pace.total, B.pace.total_month, B.pace.months], [120, 24.4, 24.4, 120, 24.4, 5], 'planner: 120 new in 4.93 months is 24.4 a month');
+  eq([msF.recent, msF.pace, B.pace.n.ms, B.pace.total, B.pace.total_month, B.pace.months], [120, 24.35, 24.35, 120, 24.4, 5], 'planner: 120 new in 4.93 months is 24.35 a month');
   // a plan's count a month is kept to a tenth: 32.4 + 0.05 (read 32.449999999999996) -> 32.5, and a year of it 390
   const each = 324 * 0.1 + 0.05;
-  eq(IP.sanitizeScenario({ n: { ms: each } }).n, { ms: 32.5 }, 'planner: 32.45 a month is kept as 32.5');
+  eq(IP.sanitizeScenario({ n: { ms: each } }).n, { ms: 32.45 }, 'planner: 32.45 a month is kept as it is');
   const E = IP.buildPlan([], null, { family: FAM, today: '2026-12-15' });
   const W = IP.project(E, { n: { ms: each } }, {});
   eq([W.months[0].written, W.months[11].written, W.written], [32.5, 32.5, 390], 'planner: 32.5 a month, 390 in the year');

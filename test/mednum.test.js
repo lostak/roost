@@ -21,6 +21,9 @@ for (const [q, want] of [['what is the part b deductible', '$292 a year'], ['med
 for (const q of ['how much did i make from part d', 'part d income this year', 'my part b income', 'part b deductible 2029', 'part b deductible next year', 'how many hospital policies do i have', 'who has a plan with a carrier']) ok(!/^\$/.test(ask(q) || ''), q + ' is another question');
 { const a = Ask.ask('part d deductible', D, { today: DAY }); eq([a.value, a.rows, a.note, a.view], [700, [{ l: 'The most for covered drugs', v: '$2,400 a year' }], 'It was $615 in 2026.', 'periods']); }
 
+// the year is today's, also in the days before its first statement (as the apps call it: no day given)
+eq(buildSummary(recs.filter(r => r.date < '2027-01-01'), S.sampleConfig()).mednum.year, M.numbers(new Date().getFullYear()).year); eq(buildSummary(recs.filter(r => r.date < '2027-01-01'), { ...S.sampleConfig(), today: '2027-01-02' }).mednum.year, 2027, 'January 2, with the newest statement in December');
+
 // ---- the page ----
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (e) { if (process.env.SWEEP_REQUIRED === '1') throw e; console.log(`mednum: ${n} checks passed (no browser here for the page)`); process.exit(0); }
@@ -29,7 +32,10 @@ for (const q of ['how much did i make from part d', 'part d income this year', '
     const phone = width < 600, ctx = await br.newContext({ viewport: { width, height: 850 }, isMobile: phone, hasTouch: phone, timezoneId: 'America/Denver', serviceWorkers: 'block' }); await ctx.addCookies(H.cookieFor()); const p = await ctx.newPage(); p.on('pageerror', x => errs.push(x.message)); await p.addInitScript(() => { for (const k of ['roost', 'histak']) localStorage.setItem(k + '.tourSeen', '1'); });
     await p.clock.setFixedTime(new Date(DAY + 'T18:00:00Z')); await p.route('**/api/data*', x => x.fulfill({ contentType: 'application/json', body: JSON.stringify(D) })); await p.goto(H.HOME); await p.waitForFunction(() => typeof DATA !== 'undefined' && DATA && DATA.statement_count); await p.evaluate(() => gotoView('periods'));
     eq(await p.locator('#mnT').innerText(), 'What clients ask about, 2027'); const rows = await p.locator('#mnOut dl>div').allInnerTexts(); eq(rows.length, M.ROWS.length); const t = rows.map(r => r.replace(/\s+/g, ' ')); ok(t.includes('Hospital deductible, per benefit period $1,776 $1,736 in 2026') && t.includes('Part B premium, standard $209.40 a month $202.90 in 2026'), t.join(' | '));
-    eq(await p.evaluate(() => [...document.querySelectorAll('#mnOut dl>div')].filter(r => r.scrollWidth > r.clientWidth + 1).length + (document.documentElement.scrollWidth > innerWidth + 1 ? 1 : 0)), 0, width + 'px: nothing runs out of its row'); await ctx.close();
+    eq(await p.evaluate(() => [...document.querySelectorAll('#mnOut dl>div')].filter(r => r.scrollWidth > r.clientWidth + 1).length + (document.documentElement.scrollWidth > innerWidth + 1 ? 1 : 0)), 0, width + 'px: nothing runs out of its row');
+    // very large text, at several sizes: a name and its figure never touch (at 200% it depended on the computer's own fonts)
+    for (const z of ['200%', '210%', '220%', '235%']) eq(await p.evaluate(async z => { document.documentElement.style.webkitTextSizeAdjust = z; await new Promise(r => setTimeout(r, 80)); const R = e => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()]; };
+      return [...document.querySelectorAll('#mnOut dl>div')].filter(d => R(d.querySelector('dt')).some(a => R(d.querySelector('dd')).some(b => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 6))).map(d => d.innerText); }, z), [], `${width} px at ${z}`); await ctx.close();
   }
   eq(errs, []); await br.close(); console.log(`mednum: ${n} checks passed`); process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

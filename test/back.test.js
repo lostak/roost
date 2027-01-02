@@ -68,6 +68,22 @@ const eq = (a, b, m) => { assert.deepStrictEqual(a, b, m); n++; };
       }, again);
       eq(got, again ? ['view-clients', '#/clients', 'view-clients'] : ['view-residuals', '#/residuals', 'view-residuals'], again ? 'turned back at once' : 'the page just turned to');
     }
+    // a client opened from any page: the button on their page names that page and leads back to it, and so does one Back
+    const seen = [], from = await p.evaluate(() => [...document.querySelectorAll('.view')].map(v => v.id.slice(5)).filter(v => v !== 'client'));
+    for (const v of from) {
+      await p.evaluate(x => gotoView(x), v); await wait(60);
+      if (['rates', 'check', 'overview', 'retention'].includes(v)) await p.waitForSelector('.view.active a[href^="#/client/"]');   // drawn a moment later
+      const kinds = await p.evaluate(() => [...new Set([...document.querySelectorAll('.view.active a[href^="#/client/"]')].filter(a => a.getClientRects().length).map(a => a.className))]);
+      for (const k of kinds) for (const how of ['button', 'back']) {
+        await p.evaluate(x => gotoView(x), v); await wait(30);
+        const got = await p.evaluate(c => { [...document.querySelectorAll('.view.active a[href^="#/client/"]')].find(a => a.className === c && a.getClientRects().length).click(); return [document.querySelector('.view.active').id, document.getElementById('cliBack').textContent, _cliBackView]; }, k);
+        eq([got[0], got[2]], ['view-client', v], `${v}, ${k}: Back knows the page`); ok(got[1].length > 7 && (v === 'clients' || !/to clients$/.test(got[1])), `${v}, ${k}: ${got[1]}`);
+        if (how === 'button') { await p.evaluate(() => { applyRoute(); document.getElementById('cliBack').click(); }); await wait(40); } else await back();   // drawn again in between: it still knows
+        eq((await at())[1], v, `${v}, ${k}: ${how} leads back`);
+      }
+      if (kinds.length) seen.push(v);
+    }
+    ok(seen.length >= 10 && ['rates', 'check', 'overview', 'retention'].every(v => seen.includes(v)), `client names on ${seen}`);
     eq(errs, []);
     // the way to another page (signing out) isn't called off by a sheet that closed just before
     await p.route('**/elsewhere', async r => { await wait(400); await r.fulfill({ contentType: 'text/html', body: '<p>Elsewhere</p>' }); });

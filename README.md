@@ -124,7 +124,12 @@ your machine.
   each graph has one scale. Empty periods show as gaps, a pick moves along with new
   statements, and a refresh keeps it. Tables, figures, goals and reports keep their own periods. Same as HiStak.
 - **The year ahead**: once every statement of a year is in, Forecast shows where the next one is heading at your pace,
-  with the same figure as the Income planner: what comes from the policies you have and what from new ones.
+  with the same figure as the Income planner: what comes from the policies you have and what from new ones. What
+  you write in the month you are in is counted too, as it pays the month after: a made-up book whose year is known
+  to the dollar comes out within 2.5% of it, whatever day of the year you look. The fall
+  is counted as the fall (how many times as many Medicare Advantage and Part D you write from October to December, and
+  whether your carriers pay those at once or in January), and renewals from the January they start. `known-future.test.js`
+  cuts made-up books off on any day and holds Forecast, Goals, the planner and Projections against what the next years paid.
 - **Statement-quality warning** — every statement is checked as it's read: line items that don't add up
   to the printed net pay, no date, nothing readable (an unrecognized layout or a scanned image), or mostly
   unrecognized carriers. A statement that reads with low or medium confidence is still filed, but the
@@ -425,9 +430,16 @@ your machine.
   against the same weeks of last year; one client's pay, policies, phone and birthday; who is late; what the year is on track
   for. Your own work too: what you spent and on what, miles, what you can deduct, the next appointment,
   prospects to call, your win rate, which source paid the most and what a sale costs you.
+  Also: workdays left and the next holiday, whether one client can change plans now, how long a carrier takes to pay a new
+  application, your biggest sale, what one policy of a kind is worth over five years, and what next week should bring.
   It is worked out on the device from your own statements, with no AI and no key. Every word has to be understood: one it
   doesn't know is named, never skipped, so it doesn't answer a different question. `askbook.js` is the same file in Roost and
   HiStak; `test/askbook.test.js` checks it against answers worked out by hand and against every line of the demo statements.
+  "What if I lose 10 clients" and "what if I write 5 more a month" are worked out from your own averages, and "take me to
+  pay rates" or "how do I print a letter" offers the page.
+- **Add from Search**: type what there is to do, "call Alice Friday at 2", "lunch 24.50", "34 miles to Bo and back", "note Alice: prefers
+  mornings", "new lead Jane Doe 303-555-0142", and its own form opens filled in; nothing is saved before Save. A question or a name
+  stays a search. `quickadd.js`, the same file in both apps; `test/quickadd.test.js`.
 - **Lines that pay nothing** — on Carrier check, when a carrier ends commissions on a whole line (every policy of it stops at one
   time while other statements go on), one tap says so. Its clients stay in your book and on your lists, marked *Pays nothing*;
   nobody is chased, counted as lost or expected to pay, and persistency holds. An application with `0` as its expected commission
@@ -702,7 +714,9 @@ your machine.
   members you wrote in the AEP just gone; after a season, the members it lost. Both lists and the season's
   applications download as CSV. Home shows the pace under *Money on the table* while a season is on, the
   result for two weeks after it closes, and the call list 45 days before one starts. A policy counts toward
-  the season its first initial commission is paid in, up to two weeks past the deadline. Every season has
+  the season its first initial commission is paid in, up to two weeks past the deadline;
+  Medicare Advantage and Part D, which start on January 1, until December 31, or until January 31 where the
+  statements show that the carriers pay them as they start. Every season has
   an address (`#/season/aep-2026`), and targets are saved with your other Roost settings. Same as HiStak's.
 - **Year-end report and 1099 check** — under Money › Taxes & costs (and from Taxes), one page per calendar year for
   filing: net commissions, new business, residual and chargebacks by quarter and by carrier, your

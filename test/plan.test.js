@@ -110,8 +110,10 @@ const F = k => B.fams.find(f => f.k === k);
 
 // ---- the projection ----
 {
+  const A = B; { // the same book with carriers that pay as they usually do: the month after, and fall sales in January
+  const B = Object.assign({}, A, { fall_now: 0 });
   const S = { name: 'Steady', n: { ma: 3, ms: 2 }, aep: 1, months: 24 };
-  const R = project(B, S, {});
+  const R = project(B, S, { before: false });   // the plan by itself; what is written this month has its own part below
   eq(R.months.length, 24, '24 months');
   eq([R.years.map(y => [y.year, y.months, y.full])], [[[2027, 12, true], [2028, 12, true]]], '... two whole years');
   near(R.months[1].first, 3 * 600, 0.01, 'February: the 3 Medicare Advantage written in January pay $600 each');
@@ -131,6 +133,13 @@ const F = k => B.fams.find(f => f.k === k);
   eq(aep.months[9].written, 4, 'October: 4x as many Medicare Advantage written');
   eq([aep.months[10].first, aep.months[11].first], [0, 0], '... none of it pays in November or December');
   near(aep.months[12].first, 12 * 600, 0.01, '... January 2028: October, November and December\'s, 4 each');
+  // ... unless the statements show that the carriers pay fall sales in the fall, as this book's do; a share of them: both
+  eq(A.fall_now, 1, 'this book was paid for its fall sales in October to December');
+  const quick = project(A, { name: 'AEP', n: { ma: 1 }, aep: 4, months: 24 }, { bookless: true }), some = project(Object.assign({}, B, { fall_now: 0.25 }), { name: 'AEP', n: { ma: 1 }, aep: 4, months: 24 }, { bookless: true });
+  eq(quick.months.slice(9, 13).map(r => r.first), [2400, 2400, 2400, 600], '... each month pays its own: 4, 4, 4 and January\'s one');
+  eq(some.months.slice(9, 13).map(r => r.first), [450 + 600, 600, 600, 150 + 3 * 1800], '... a quarter at once, the rest in January');
+  near(quick.parts.first, aep.parts.first + 12 * 600, 0.01, '... so the second fall is still in these 24 months');
+  eq([quick, aep].map(x => x.months.map(r => r.renew > 0).indexOf(true)), [12, 13], '... and residual starts 12 months after the pay, whenever that was');
   // a Supplement written in AEP months is paid as any other month, and the multiplier is only for MA / Part D
   const msA = project(B, { name: 'S', n: { ms: 1 }, aep: 4, months: 12 }, { bookless: true });
   eq(msA.months[9].written, 1, 'the AEP multiplier is for Medicare Advantage and Part D only');
@@ -151,7 +160,7 @@ const F = k => B.fams.find(f => f.k === k);
   ok(/\(your figure\)/.test(own.notes[0].text), '... and the assumptions say so');
   const noAdv = project(B, { name: 'O', n: { ma: 1 }, pay: { ma: { first: 0 } }, months: 12 }, { bookless: true });
   eq(noAdv.parts.first, 0, 'first-year pay of 0: none');
-}
+} }
 
 // ---- the goal ----
 {
@@ -186,7 +195,8 @@ const F = k => B.fams.find(f => f.k === k);
   // January 2, newest statement December 30: all of January is still to come: 100 book + 2 x 500 - 2 x 500 x 0.1 = 1,000
   const j = now('2026-12-30', '2027-02');
   eq([j.year, j.ytd, j.now], [2027, 40, 1000], 'January with no statement yet: the whole month');
-  near(j.projected, 40 + 1000 + 11 * 100, 0.01, '... the year: so far, January, and February to December of the plan');
+  // ... and the 2 written in January: 2 x 500 in February, 100 of it taken back in April, 2 x 0.9 x 10 a month from March on
+  near(j.projected, 40 + 1000 + 11 * 100 + 1000 - 100 + 10 * 18, 0.01, '... the year: so far, January, February to December of the book, and what January\'s sales pay');
   // a statement on January 6: 25 of 31 days are left: 1,000 x 25/31 = 806.45
   eq(now('2027-01-06', '2027-02').now, 806.45, 'after the first statement: the 25 days of 31 after it');
   eq(now('2027-01-31', '2027-02').now, 0, 'the month\'s last day: nothing left');
@@ -196,6 +206,22 @@ const F = k => B.fams.find(f => f.k === k);
   eq(now('2026-10-31', '2026-12', { k: 'ma', flat: true, cb: 0 }).now, 100, 'November: Medicare Advantage sold now pays in January, so only the book');
   eq(now('2026-12-09', '2027-01').now, 0, 'in December the plan is for next year: this month is not in it');
   eq(project({ start: '2027-02', fams: [] }, { n: {} }, { goal: { year: 2027 } }).goal.now, 0, 'no statements: nothing to go by');
+  // written this month, at your own pace: no month of the plan has it, and the rest of this month doesn't either
+  const carry = (start, f, o) => { const P = project({ as_of: '2026-10-07', start, fams: [fam(Object.assign({ cb: 0, book_monthly: 0 }, f))] }, { n: {}, months: 12 }, o || {}); return [P.before.n, P.months.map(m => m.first).reduce((a, v, i) => (v ? a.concat([[i, v]]) : a), []), P.written]; };
+  eq(carry('2026-07'), [2, [[0, 1000]], 0], 'June\'s two pay in July, and are not counted as the plan\'s');
+  eq([carry('2026-11', { flat: true, k: 'ma' }), carry('2026-12', { flat: true, k: 'ma' }), carry('2027-01', { flat: true, k: 'ma' }), carry('2027-01', { flat: true, k: 'ma', aep_paid: 4 })], [[2, [[2, 1000]], 0], [4, [[1, 2000]], 0], [6, [[0, 3000]], 0], [2, [[0, 1000]], 0]], 'AEP: what October, November and December wrote pays in January, less what was paid already');
+  eq([carry('2026-07', {}, { before: false })[0], carry('2026-07', {}, { bookless: true })[0], carry('2026-07', { pace: 0 })[0]], [0, 0, 0], 'left out when asked, and with no pace none');
+  // a book that writes the same every month, and a year known to the dollar: whatever day it is looked at, the year comes out within 2.5%
+  {
+    const R0 = [], put = (d, policy, client, section, payable) => R0.push({ date: d, year: +d.slice(0, 4), items: [{ section, policy, client, product: 'DEMO PLAN G', carrier: 'Demo', payable }] }), at = (m, d) => new Date(Date.UTC(2024, m, d)).toISOString().slice(0, 10);
+    for (let m = 0; m < 48; m++) for (let i = 0; i < 3; i++) { const id = `S${m}-${i}`; put(at(m + 1, 9 + 7 * i), id, `SAMPLE, N${m}X${i}`, 'advances', 400); for (let k = m + 2; k < 50; k++) put(at(k, 9 + 7 * i), id, `SAMPLE, N${m}X${i}`, 'commission', 20); }
+    R0.sort((a, b) => (a.date < b.date ? -1 : 1)); const fam2 = () => 'Med Supp', year = R0.filter(r => r.year === 2027).reduce((s, r) => s + r.items[0].payable, 0), off = [];
+    for (const day of ['2026-12-31', '2027-01-02', '2027-01-20', '2027-02-10', '2027-04-30', '2027-07-04', '2027-10-12', '2027-11-25']) {
+      const seen = R0.filter(r => r.date <= day), base = buildPlan(seen, seen[seen.length - 1].date, { family: fam2, today: day }), ytd = seen.filter(r => r.year === 2027).reduce((s, r) => s + r.items[0].payable, 0), P = project(base, Object.assign({}, paceScenario(base), { months: 12 }), { goal: { year: 2027, net: 1, ytd } });
+      if (P.goal.year === 2027) off.push([day, Math.round((P.goal.projected / year - 1) * 1000) / 10]);
+    }
+    ok(off.length >= 7 && off.every(x => Math.abs(x[1]) <= 2.5), `the year as it turned out, $${year}: off by ${off.map(x => x.join(' ')).join('%, ')}%`);
+  }
   // counted from the book itself: Medicare Advantage first paid from October 1 on (two of the three), and never another line
   const sale = (date, policy, product, section) => ({ date, year: +date.slice(0, 4), items: [{ section: section || 'advances', policy, client: 'SAMPLE, ' + policy, product, carrier: 'Demo', payable: 600 }] });
   const book = [sale('2026-01-07', 'OLD', 'DEMO MEDADVANTAGE'), sale('2026-09-30', 'SEP', 'DEMO MEDADVANTAGE'), sale('2026-10-14', 'OCT', 'DEMO MEDADVANTAGE'), sale('2026-12-30', 'DEC', 'DEMO MEDADVANTAGE'), sale('2026-12-30', 'SUPP', 'DEMO MED SUPP')];
@@ -205,8 +231,8 @@ const F = k => B.fams.find(f => f.k === k);
 
 // ---- scenarios: what's kept ----
 {
-  eq(sanitizeScenario({ name: '  Big <b>AEP</b>\n', n: { ma: '4', ms: 2.26, xx: 9, pdp: -3, dv: 9999 }, aep: 9, months: 36, pay: { ma: { first: '650', monthly: 'x' }, zz: { first: 1 }, ms: { first: -1 } }, goal: '250000.4', extra: 1 }),
-    { name: 'Big b AEP /b', n: { ma: 4, ms: 2.3, dv: 500 }, aep: 6, months: 12, pay: { ma: { first: 650 } }, goal: 250000 }, 'a plan: known lines only, numbers clamped, text cleaned');
+  eq(sanitizeScenario({ name: '  Big <b>AEP</b>\n', n: { ma: '4', ms: 2.26, xx: 9, pdp: -3, dv: 9999 }, aep: 19, months: 36, pay: { ma: { first: '650', monthly: 'x' }, zz: { first: 1 }, ms: { first: -1 } }, goal: '250000.4', extra: 1 }),
+    { name: 'Big b AEP /b', n: { ma: 4, ms: 2.26, dv: 500 }, aep: 12, months: 12, pay: { ma: { first: 650 } }, goal: 250000 }, 'a plan: known lines only, numbers clamped, text cleaned');
   eq(sanitizeScenario(null), { name: '', n: {}, aep: 1, months: 12 }, 'nothing: an empty plan');
   eq(sanitizeScenario({ id: 's3', months: 24, aep: 0, goal: 0 }).id, 's3', 'an id is kept');
   eq(sanitizeScenario({ id: '../x' }).id, undefined, '... a bad one is not');

@@ -1,6 +1,9 @@
 // Roost for Windows: runs the same Roost server (server.js) in the background and shows the dashboard in its
 // own window. No Node install, no console window, no browser tab. Data stays in your Roost folder on this PC;
 // the server only listens on 127.0.0.1.
+// The program that started this one may be gone (a terminal closed, an installer done): then every line written to it
+// fails, and that alone would stop the app. Nobody is reading, so it may fail.
+for (const s of [process.stdout, process.stderr]) if (s) s.on("error", () => {});
 const { app, BrowserWindow, Tray, Menu, dialog, shell, utilityProcess, nativeImage, Notification, ipcMain } = require("electron");
 const fs = require("node:fs");
 const os = require("node:os");

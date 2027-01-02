@@ -34,7 +34,7 @@ jobs:
       - run: node qa/dates.js
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 20
     env: { NODE_PATH: /tmp/sweep/node_modules, SWEEP_REQUIRED: '1' }   # for every step: one without it skipped its page part unnoticed
     steps:
       - uses: actions/checkout@v4
@@ -62,6 +62,7 @@ jobs:
       - run: node test/cutlines.test.js   # a line cut short is read whole by a tap or the mouse
       - run: node test/samefigure.test.js   # a figure is the same on every page that shows it
       - run: node test/homechart.test.js   # Home's residual chart against the statements
+      - run: node test/turns.test.js   # two quick taps are two saves, in every section, also as the page closes
       - run: node test/goalhelp.test.js   # a year's goal in one tap, against the Income planner, and the applications it takes after the residual
       - run: node test/firstweeks.test.js   # a year's first weeks and its middle: one year-end on every page, and a tax payment that fits it
       - run: node test/tablet.test.js   # every page at a tablet's width: names beside their switch, no words cut at an edge

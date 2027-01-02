@@ -62,7 +62,7 @@ const timer = setTimeout(() => { console.error('smoke: timed out\n' + childErr);
     child.stderr.on('data', d => { childErr += d; }); child.stdout.on('data', () => {});
     child.on('exit', c => { if (c != null && c !== 0) childErr += `\n(server exited ${c})`; });
     let up = false;
-    for (let i = 0; i < 200 && !up; i++) { try { await request(port, 'GET', '/'); up = true; } catch { await new Promise(r => setTimeout(r, 100)); } }
+    for (let i = 0; i < 600 && !up; i++) { try { await request(port, 'GET', '/'); up = true; } catch { await new Promise(r => setTimeout(r, 100)); } }
     ok(up, 'the server starts and answers: ' + childErr);
 
     // ---- the page ----

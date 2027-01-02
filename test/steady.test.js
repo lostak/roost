@@ -89,6 +89,21 @@ async function serverHalf() {
       let hang = 1; await p.route('**/api/todos', async x => { if (hang-- > 0) await new Promise(r => setTimeout(r, 6000)); return x.continue(); }); await p.evaluate(() => { tdOpen(); const i = document.getElementById('tdIn'); i.value = 'A slow one'; i.dispatchEvent(new Event('input', { bubbles: true })); tdSave(); });
       eq(await bar(), '', 'one that takes a moment: nothing is said'); await until(async () => !!(await bar()), 'one that hangs: it is'); await until(async () => !(await bar()), 'until it is through'); await until(() => p.evaluate(() => !document.getElementById('tdIn')), 'and the sheet closes'); eq([await p.evaluate(() => [!!document.getElementById('tdIn'), document.querySelectorAll('[inert]').length]), (await todos()).filter(x => x === 'A slow one').length], [[false, 0], 1], 'saved once, and nothing is left standing still');
       eq(errors, [], 'no page errors');
+
+      // On a plane with Tailscale the browser says it is online all the same: what the tries find counts. A server on
+      // this very PC that doesn't answer is only starting again.
+      const js = read('steady.js'); let gone = 2; const got = [];
+      const far = http.createServer((q, r) => { if (q.method === 'POST') { if (gone-- > 0) return q.socket.destroy(); got.push(q.headers['x-save-id']); q.resume(); return r.end('{}'); } r.setHeader('Content-Type', 'text/html'); r.end(`<meta name="build" content="x"><div></div><script>${js}</script>`); });
+      await new Promise(g => far.listen(0, '127.0.0.1', g));
+      const away = await chromium.launch({ args: ['--host-resolver-rules=MAP agent.test 127.0.0.1', '--no-proxy-server'] });
+      try {
+        for (const [host, says] of [['agent.test', true], ['127.0.0.1', false]]) {
+          gone = 2; got.length = 0; const q = await away.newPage(); await q.goto(`http://${host}:${far.address().port}/`);
+          await q.evaluate(() => { fetch('/api/todos', { method: 'POST', body: '{}' }).then(() => { window.__done = 1; }); }); await q.waitForSelector('#steadyBar');
+          eq(await q.evaluate(() => [navigator.onLine, /no connection/.test(document.getElementById('steadyBar').textContent)]), [true, says], `${host}: ${says ? 'nobody there is no connection, whatever the browser thinks' : 'the server on this PC is starting again'}`);
+          await q.waitForFunction(() => window.__done); eq(got.length, 1, 'and it goes through once'); await q.close();
+        }
+      } finally { await away.close(); far.close(); }
     } finally { await browser.close(); }
   }
   console.log(`steady: ${n} checks passed`);
