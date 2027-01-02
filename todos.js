@@ -42,7 +42,7 @@
   const DAY = 864e5;
   const TEXT_MAX = 160, NOTE_MAX = 300;
   const ALL_MAX = 12;               // to-dos added in one go
-  const MAX_OPEN = 500, MAX_DONE = 200, DONE_DAYS = 90, MAX_NOTES = 5000, MAX_AHEAD_YEARS = 10;
+  const MAX_OPEN = 500, MAX_DONE = 200, DONE_DAYS = 90, APPT_DAYS = 550, MAX_APPTS = 1000, MAX_NOTES = 5000, MAX_AHEAD_YEARS = 10;
   const HOME_DONE = 20;             // done ones the page is given to look back at
   const ID_RE = /^[a-f0-9]{12}$/, DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/, REP_RE = /^([1-9]\d?)([dwmy])$/;
   const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -452,14 +452,15 @@
   function sanitizeState(state, today) {
     const out = { i: [] };
     if (!isObj(state)) return out;
-    const seen = new Set(), open = [], done = [], from = validDate(today) ? addDays(today, -DONE_DAYS) : '';
+    // an appointment held stays long enough to set one enrollment season beside the one before it; the other things done go sooner
+    const seen = new Set(), open = [], done = [], met = [], from = validDate(today) ? addDays(today, -DONE_DAYS) : '', since = validDate(today) ? addDays(today, -APPT_DAYS) : '';
     for (const v of Array.isArray(state.i) ? state.i : []) {
       const o = sanitizeItem(v); if (!o || seen.has(o.id)) continue;
       seen.add(o.id);
-      if (!o.x) open.push(o); else if (o.x >= from) done.push(o);
+      if (!o.x) open.push(o); else if (o.m) { if (o.x >= since) met.push(o); } else if (o.x >= from) done.push(o);
     }
-    done.sort((a, b) => (a.x < b.x ? 1 : a.x > b.x ? -1 : 0));
-    out.i = open.slice(0, MAX_OPEN).concat(done.slice(0, MAX_DONE));
+    const newest = (a, b) => (a.x < b.x ? 1 : a.x > b.x ? -1 : 0);
+    out.i = open.slice(0, MAX_OPEN).concat(done.sort(newest).slice(0, MAX_DONE), met.sort(newest).slice(0, MAX_APPTS));
     if (isObj(state.n)) {
       const n = {}; let k = 0;
       for (const id of Object.keys(state.n)) {
@@ -655,14 +656,15 @@
       return { id: it.id, title: titleOf(it.t, name), text: it.t, date: it.d, time: it.h || null, time_fmt: it.h ? fmtTime(it.h) : '', repeat: it.r || null, repeat_label: repeatLabel(it.r),
         cid: it.c || null, pid: it.p || null, client, name, phone: who && who.phone || '', appt, days, offer: it.f && !it.x ? { times: it.f.map(f => ({ at: f, date: f.slice(0, 10), time: f.slice(11), label: `${fmtDay(f.slice(0, 10), today)}, ${fmtTime(f.slice(11))}` })) } : null, late: !it.x && days < 0, done: it.x || null, raw: it };
     };
-    const open = st.i.filter(x => !x.x).map(view), done = st.i.filter(x => x.x).map(view);
+    const open = st.i.filter(x => !x.x).map(view), over = st.i.filter(x => x.x).sort((a, b) => (a.x < b.x ? 1 : a.x > b.x ? -1 : 0)), done = over.slice(0, HOME_DONE).map(view);
+    const short = it => { const c = it.c ? by.get(it.c) || null : null, name = c ? plainName(c) : it.p && own(ppl, it.p) ? ppl[it.p].name : ''; return { id: it.id, title: titleOf(it.t, name), date: it.d, done: it.x, client: c, name, ...(it.m ? { appt: { where: it.w || '', ...(it.o ? { out: it.o } : {}) } } : {}) }; };
     const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
     open.sort((a, b) => cmp(a.date, b.date) || cmp(a.time || '99', b.time || '99') || cmp(a.title, b.title));
     const notes = {}; for (const id of Object.keys(st.n || {})) if (by.has(id)) notes[by.get(id)] = st.n[id];
-    const met = st.i.filter(x => x.x && x.o), kept = met.filter(x => x.o === 'kept').length;
-    return { today, items: open, done: done.slice(0, HOME_DONE), ...(done.length > HOME_DONE ? { past: done.slice(HOME_DONE).map(x => ({ id: x.id, title: x.title, date: x.date, done: x.done, client: x.client, name: x.name, ...(x.appt ? { appt: { where: x.appt.where } } : {}) })) } : {}), notes, words: Object.assign(usuals(!!me), words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '', ...(me.x ? { cos: me.x, plans: me.y, every: !!me.z, say: medicareWords(me.x, me.y, me.z) } : {}) } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
+    const lately = over.filter(x => x.x >= addDays(today, -DONE_DAYS)), met = lately.filter(x => x.o), kept = met.filter(x => x.o === 'kept').length;
+    return { today, items: open, done, ...(over.length > HOME_DONE ? { past: over.slice(HOME_DONE).map(short) } : {}), notes, words: Object.assign(usuals(!!me), words), me: me ? { name: me.n, org: me.o || '', phone: me.p || '', email: me.e || '', web: me.w || '', addr: me.a || '', ...(me.x ? { cos: me.x, plans: me.y, every: !!me.z, say: medicareWords(me.x, me.y, me.z) } : {}) } : null, hours: { from: (st.h || HOURS).a, to: (st.h || HOURS).b, days: (st.h || HOURS).d }, appts: { open: open.filter(x => x.appt).length, kept, noshow: met.length - kept, days: DONE_DAYS },
       calls: { goal: (st.k && st.k.g) || 0, list: (st.k && st.k.l) || [] }, closeout: st.y || {},
-      totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: done.length, notes: Object.keys(notes).length } };
+      totals: { open: open.length, late: open.filter(x => x.late).length, today: open.filter(x => x.days === 0).length, week: open.filter(x => x.days >= 0 && x.days < 7).length, done: lately.length, notes: Object.keys(notes).length } };
   }
 
   const round2 = n => { const x = n * 100, f = x - Math.floor(x); return (Math.abs(f - 0.5) < 1e-3 ? Math.round(+x.toPrecision(15)) : Math.round(x)) / 100 + 0; };   // to the cent, half up
@@ -732,5 +734,5 @@
   }
 
   return { medicareWords, parseQuick, callStats, lookBack, weekOf, CALLS, CALL_DAYS, CALL_GOAL_MAX, findClient, isMeeting, apptText, apptDays, remindAt, freeTimes, pickTimes, isHoliday, HOURS, OFFER_MAX, HOWS, OUTS, WORDING, WORDING_ME, WHERE_MAX, WORDS_MAX, buildTodos, applyAction, sanitizeState, isEmptyState, nextDate, clientId, plainName, titleOf, fmtTime, fmtDay, repeatLabel,
-    TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS, ALL_MAX };
+    TEXT_MAX, NOTE_MAX, MAX_OPEN, MAX_DONE, DONE_DAYS, APPT_DAYS, MAX_APPTS, ALL_MAX };
 });

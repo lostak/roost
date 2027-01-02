@@ -3725,6 +3725,30 @@ body.hm input:is([inputmode=decimal],[type=number]):not(:focus){-webkit-text-sec
 body.hm .appbar #hmBtn{background:var(--primary);color:var(--primary-c)}
 body.hm :is(#abMore,#rmGear)::after{content:'';position:absolute;width:9px;height:9px;margin:-20px 0 0 22px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 2px var(--surface)}
 /* ==== amounts out of sight: end ==== */
+/* ==== what a season took: begin ==== the same in Roost and HiStak */
+.sw-steps{list-style:none;margin:14px 0 0;padding:0}
+.sw-steps li{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.6fr) minmax(120px,1fr);gap:16px;align-items:stretch;min-height:64px}
+.sw-l,.sw-v{display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.35;min-width:0}
+.sw-l{font-weight:600}
+.sw-l small,.sw-v small,.sw-facts small{font-size:12px;font-weight:400;color:var(--on-surface-var)}
+.sw-v b{font-size:20px;font-variant-numeric:tabular-nums;line-height:1.2}
+.sw-steps svg{width:100%;height:64px;display:block;overflow:visible}
+.sw-now{fill:var(--primary);opacity:.82}
+.sw-steps li:nth-child(2) .sw-now{opacity:.66}
+.sw-steps li:nth-child(3) .sw-now{opacity:.5}
+.sw-steps li:nth-child(4) .sw-now{opacity:.94}
+.sw-then{fill:none;stroke:var(--on-surface-var);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.sw-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 20px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--outline-var)}
+.sw-facts dt{font-size:12.5px;color:var(--on-surface-var)}
+.sw-facts dd{margin:2px 0 0;display:flex;flex-direction:column}
+.sw-facts b{font-size:17px;font-variant-numeric:tabular-nums}
+@media screen and (max-width:640px){
+  .sw-steps li{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;min-height:0}
+  .sw-steps svg{grid-column:1/-1;grid-row:2;height:40px;margin:6px 0 10px}
+  .sw-v{text-align:right}
+  .sw-facts{grid-template-columns:1fr 1fr}
+}
+/* ==== what a season took: end ==== */
 /* ==== on this page: begin ==== the same in Roost and HiStak */
 #pmBtn{position:fixed;z-index:54;border:0;cursor:pointer;color:var(--on-surface);font:inherit;-webkit-tap-highlight-color:transparent}
 #pmBtn[hidden],#pmBox[hidden]{display:none}
@@ -5843,6 +5867,11 @@ body .fu-toast:has(~ :is(.td-bg,.cm-bg,.ys-bg)){top:calc(12px + env(safe-area-in
           <h3>Week by week</h3>
           <p class="hint" id="seaChartHint">Applications so far, week by week from the start of the season, against the same season a year earlier.</p>
           <div class="chart-wrap"><canvas id="seaChart"></canvas></div>
+        </div>
+        <div class="card chart-card" id="swCard" hidden>
+          <h3 id="swTitle">What it took</h3>
+          <p class="hint" id="swHint"></p>
+          <div id="swBody"></div>
         </div>
         <div class="grid2">
           <div class="card chart-card tablecard">
@@ -16094,6 +16123,39 @@ function seaCliLink(name){
   const known=new Set(((DATA.clients&&DATA.clients.list)||[]).map(c=>c.client));
   return known.has(name)?`<a href="#/client/${esc(encodeURIComponent(name))}" class="sea-cli" data-client="${esc(encodeURIComponent(name))}">${titleize(name)}</a>`:titleize(name);
 }
+// ================= WHAT A SEASON TOOK =================
+// The work behind an AEP or OEP on its own page: who you were in touch with, the appointments, the scopes and the policies that
+// came of it, as one shape that narrows, over the outline of the season a year before; then what it cost and what a policy
+// brought. All of it from what was logged on its own pages (lbSum, the same count as Agenda's look back) and the statements.
+// A season still open is held against the same days of the last one. Calls and appointments are kept for a while only, so a
+// season they no longer cover leaves them out, and what wasn't logged a year before isn't shown as none. The same in Roost and HiStak.
+function swWork(s,to){   // one season's work up to a day
+  const S=lbSum(s.start,to), today=isoToday(), money=((DATA.costs&&DATA.costs.items)||[]).filter(i=>i.d>=s.start&&i.d<=S.to), spent=money.filter(i=>!Costs.isDrive(i)), drives=money.filter(Costs.isDrive);
+  return {people:S.people,calls:s.start>=lbAdd(today,-Todos.CALL_DAYS)?S.calls:0,reached:S.reached,appts:s.start>=lbAdd(today,-Todos.APPT_DAYS)?S.appts:0,soa:S.by_kind.soa||0,reviews:new Set(S.items.filter(e=>e.k==='review'&&e.talk).map(e=>e.c)).size,
+    spent:spent.reduce((n,i)=>n+Costs.worth(i),0),drives:drives.length,miles:drives.reduce((n,i)=>n+i.m,0),drove:drives.reduce((n,i)=>n+Costs.worth(i),0),sold:s.apps};
+}
+// the week most policies came in: the steps of the count that runs up week by week
+function swBest(s){
+  let at=-1, n=0, was=0; (s.weekly||[]).forEach((v,i)=>{ if(v==null) return; if(v-was>n){ n=v-was; at=i; } was=v; });
+  return at<0?null:{n,from:new Date(Date.parse(s.start+'T00:00:00Z')+at*7*864e5).toISOString().slice(0,10)};
+}
+function swDraw(s,prev,soldThen){
+  const card=$('#swCard'); if(!card) return;
+  const today=isoToday(), open=s.end>=today, W=s.start<=today?swWork(s,s.end):null; card.hidden=!W||!(W.people+W.appts+W.soa>0); if(card.hidden){ $('#swBody').innerHTML=''; return; }
+  const same=prev?lbAdd(prev.start,seaDays(s.start,today)):'', B=prev?swWork(prev,open&&same<prev.end?same:prev.end):null, had=B&&B.people+B.appts>0; if(B&&soldThen!=null) B.sold=soldThen;
+  const n=(k,one,many)=>`${k.toLocaleString('en-US')} ${k===1?one:many}`, rows=[['People in touch with','people',W.calls?`${n(W.calls,'call','calls')}, ${W.reached} picked up`:W.reviews?n(W.reviews,'annual review','annual reviews'):''],['Appointments kept','appts',''],['Scopes signed','soa',''],['Policies sold','sold','on your statements']].filter(r=>W[r[1]]||had&&B[r[1]]), line=had&&rows.every(r=>B[r[1]]);   // the outline needs every step of it
+  const top=Math.max(1,...rows.map(r=>Math.max(W[r[1]],line?B[r[1]]:0))), half=v=>+(v/top*50).toFixed(1), ratio=v=>v.toFixed(1).replace(/\.0$/,''), shape=(X,i,c)=>{ const a=half(X[rows[i][1]]), b=half(X[(rows[i+1]||rows[i])[1]]); return a||b?`<polygon class="${c}" points="${50-a},0 ${50+a},0 ${50+b},100 ${50-b},100"/>`:''; };
+  const each=W.sold?s.commission/W.sold:0, cost=W.spent+W.drove, best=swBest(s);
+  const facts=[best&&best.n>1?['Best week',`${best.n} policies`,`from ${seaD(best.from)}`]:null, each>0?['A policy brought',fmt0(each),'up front']:null,
+    W.sold&&W.people>=W.sold?['People for each policy',ratio(W.people/W.sold),had&&B.sold&&B.people>=B.sold?`${ratio(B.people/B.sold)} in ${prev.label}`:'']:null,
+    cost>0?['It cost you',fmt0(cost),[W.spent>0?`${fmt0(W.spent)} spent`:'',W.drives?`${n(W.drives,'drive','drives')}, ${Math.round(W.miles).toLocaleString('en-US')} miles`:''].filter(Boolean).join(', ')]:null].filter(Boolean);
+  $('#swTitle').textContent=`What ${s.label} ${open?'takes':'took'}`;
+  $('#swHint').textContent=`From the people to the policies, by what you logged on each page${line?`. The outline is ${prev.label}${open&&same<prev.end?' by the same day':''}`:''}.`;
+  $('#swBody').innerHTML=`<ol class="sw-steps">${rows.map(([l,k,x],i)=>`<li><span class="sw-l">${l}${x?`<small>${esc(x)}</small>`:''}</span><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${shape(W,i,'sw-now')}${line?shape(B,i,'sw-then'):''}</svg>`
+    +`<span class="sw-v"><b>${W[k].toLocaleString('en-US')}</b>${had&&B[k]?`<small>${B[k].toLocaleString('en-US')} in ${esc(prev.label)}</small>`:''}</span></li>`).join('')}</ol>`
+    +(facts.length?`<dl class="sw-facts">${facts.map(([l,v,x])=>`<div><dt>${l}</dt><dd><b>${v}</b>${x?`<small>${esc(x)}</small>`:''}</dd></div>`).join('')}</dl>`:'');
+}
+// ================= WHAT A SEASON TOOK end =================
 function renderSeason(key){
   const view=$('#view-season'); if(!view) return;
   if(charts.season){ charts.season.destroy(); delete charts.season; }
@@ -16162,6 +16224,7 @@ function renderSeason(key){
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       scales:{x:{grid:{color:GRID},ticks:{autoSkip:true,maxRotation:0}},y:{beginAtZero:true,grid:{color:GRID},ticks:{precision:0}}},
       plugins:{legend:{position:'bottom'},tooltip:{callbacks:{label:c=>c.dataset.label+': '+(c.parsed.y==null?'':c.parsed.y+' apps')}}}}});
+  swDraw(s,prev,P.last_at);
   // by line / by carrier, with the same season a year earlier
   const grp=(rows,key,prevRows,head)=>{
     const pm={}; (prevRows||[]).forEach(r=>pm[r[key]]=r.apps);
@@ -18565,6 +18628,10 @@ function animateCounts(){
 // is, how to use it, the page, where on it]. Show me goes there, as "How do I ...?" does. Add a line for everything worth
 // finding when it ships, and take out what is older than three months. test/news.test.js reads every one off the real pages.
 const NEWS=[
+  ['2027-01-02','What does a sale take?','Ask “what percent of my appointments turn into a sale”, “how many people do I need to talk to for one sale”, “what did AEP cost me” or “what was my best AEP”.','','.cmdk-trigger'],
+  ['2027-01-02','What a season took','Under AEP & OEP: the people, appointments and scopes behind your policies, last year’s as an outline, and what each policy brought. Appointments now stay for 18 months.','season','#swCard'],
+  ['2027-01-02','Questions for a new year','Ask “when will my AEP business pay”, “who left in AEP”, “which scopes need follow up” or “how many policies a month for $5,000 a month in residuals”.','','.cmdk-trigger'],
+  ['2027-01-02','Half a commission taken back','When a carrier takes back only part of a first commission, or pays again after it did, the client now counts as still yours.','chargebacks','#cbKpis'],
   ['2027-01-02','What if a carrier pays less?','Ask Search “what if Humana cuts commissions by half”, what you make per client or an hour, or what dental for every client would bring.','','.cmdk-trigger'],
   ['2027-01-02','A long page, at a glance','The marks at the right edge, or the button at the bottom on a phone, list every part of a long page and go there in one press.','retention','#pmBtn'],
   ['2027-01-02','Plans that pay no commission','Sold one? Log the application and type 0 as the pay. From its first day that client is on Clients, reviews and birthdays, and the plan they had before is not a loss.','apps','#apAddBtn'],
@@ -18593,7 +18660,6 @@ const NEWS=[
   ['2027-01-02','The 2028 convention trip','On February 1 Convention starts to count the 2028 trip by itself. What your 2027 trip came to stays beside it, to hold against ASB’s own list.','convention','#convKpis'],
   ['2027-01-02','Premium you placed','What your clients pay a year for what you sold, line by line and against the year before. Or ask “how much annuity premium did I write this year”.','newbusiness','#ppCard'],
   ['2027-01-02','Reach a book value','Say what your book should be worth and by when. Book Value tells you how many policies a month that takes.','value','#goalVal'],
-  ['2027-01-02','Half a commission taken back','When a carrier takes back only part of a first commission, or pays again after it did, the client now counts as still yours.','chargebacks','#cbKpis'],
   ['2027-01-02','What the next 12 months pay','Cash Flow now goes policy by policy: when each one starts to pay, and how many clients usually leave.','cashflow','#view-cashflow .card'],
   ['2027-01-01','Statements from any company','A PDF, a spreadsheet or a photo of one. A carrier it has never seen is read too.','','.ab-main'],
   ['2027-01-01','Your own contract rates','Type in what your contracts pay once, and every payment is held against them.','rates','#ktCard'],
@@ -18629,7 +18695,7 @@ window.addEventListener('keydown',e=>{ if(!NW) return; if(e.key==='Escape'){ e.p
 // ================= ASK YOUR BOOK =================
 // A question in plain words, answered from the numbers on this page by askbook.js: no AI, no key, nothing sent.
 // Shown on top of Search as you type, and in the box on Insights. The same block in Roost and HiStak.
-function askNow(q){ if(!DATA||!window.AskBook) return askFirst(null); const o={today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,when:c=>TheirTime.look(ttKey(c,(tcReachOf(c)||{}).tel),new Date()),whenIn:n=>TheirTime.inState(n,new Date()),ahead:askAhead,plan:window.IncomePlan,paycheck:psNow,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed'),plays:()=>gpPlays(DATA,gpYes,gpMatch)};
+function askNow(q){ if(!DATA||!window.AskBook) return askFirst(null); const o={today:isoToday(),now:new Date().toTimeString().slice(0,5),has:s=>!!document.querySelector(s),tax:askTax,put:raAsk,forms:ask1099,headline:chgHeadline,notes:ywAll(),did:lbSum,work:x=>swWork(x,x.end),when:c=>TheirTime.look(ttKey(c,(tcReachOf(c)||{}).tel),new Date()),whenIn:n=>TheirTime.inState(n,new Date()),ahead:askAhead,plan:window.IncomePlan,paycheck:psNow,owed:()=>gpPlays(DATA,gpYes,gpMatch).filter(p=>p.kind==='owed'),plays:()=>gpPlays(DATA,gpYes,gpMatch)};
   const f=askLean(q,o); if(f) return f; const a=AskBook.ask(q,DATA,o); if(a&&a.asks&&a.kind!=='unsure'&&a.kind!=='howto') _askOn={q,base:q,next:''}; return askFirst(a); }
 // "and Aetna?", "what about last year?": leans on the question answered before it. While it is being typed that stays the same one;
 // another question like it goes on from this answer.

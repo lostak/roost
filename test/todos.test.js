@@ -132,6 +132,12 @@ eq(['2026-12-21', TODAY, '2026-12-23', '2026-12-25', '2027-01-05'].map(d => T.fm
   const st = T.sanitizeState({ i: [{ id: id(1), t: 'ok', d: TODAY, h: '99:00', r: '1q', c: 'NAME', evil: 1 }, { id: id(1), t: 'twice', d: TODAY }, { id: 'x', t: 'bad id', d: TODAY }, { id: id(2), t: 'bad day', d: '2026-13-01' },
     { id: id(3), t: 'old', d: '2026-01-01', x: '2026-09-22' }, { id: id(4), t: 'recent', d: '2026-01-01', x: '2026-09-23' }], n: { [id(5)]: 'fine', bad: 'no', __proto__: { a: 1 } } }, TODAY);
   eq(st, { i: [{ id: id(1), t: 'ok', d: TODAY }, { id: id(4), t: 'recent', d: '2026-01-01', x: '2026-09-23' }], n: { [id(5)]: 'fine' } }, 'only what belongs is kept');
+  // an appointment held stays 550 days, so a season has the one before it to stand beside; the counts of the last 90 days stay those of the last 90 days
+  const held = (i, x, o) => ({ id: id(i), t: 'Visit', d: x, x, m: 'office', ...(o ? { o } : {}) }), A = T.sanitizeState({ i: [held(1, '2025-06-19', 'kept'), held(2, '2025-06-20', 'kept'), held(3, '2026-09-22', 'noshow'), held(4, '2026-09-23', 'noshow'), held(5, '2026-12-01', 'kept'), { id: id(6), t: 'call', d: TODAY, x: '2026-12-02' }] }, TODAY);
+  eq([new Date(Date.parse(TODAY) - T.APPT_DAYS * 864e5).toISOString().slice(0, 10), A.i.map(x => x.x).sort()], ['2025-06-20', ['2025-06-20', '2026-09-22', '2026-09-23', '2026-12-01', '2026-12-02']]);
+  const B = T.buildTodos(A, [], { today: TODAY }); eq([B.done.map(x => x.done), B.appts, B.totals.done], [['2026-12-02', '2026-12-01', '2026-09-23', '2026-09-22', '2025-06-20'], { open: 0, kept: 1, noshow: 1, days: 90 }, 3], 'the latest first, whatever it was');
+  const many = T.buildTodos({ i: Array.from({ length: 1300 }, (_, i) => held(i + 1, '2026-' + (i % 2 ? '11' : '04') + '-10', i % 4 > 1 ? 'noshow' : 'kept')) }, [], { today: TODAY });
+  eq([many.done.length, many.past.length, many.past.filter(x => x.appt.out === 'noshow').length + many.done.filter(x => x.appt.out === 'noshow').length, many.past.every(x => x.title === 'Visit' && x.appt.where === '')], [20, T.MAX_APPTS - 20, 500, true], 'a missed one is missed in the short ones too');
   eq(T.sanitizeState({ i: Array.from({ length: 600 }, (_, i) => ({ id: id(i + 1), t: 't' + i, d: TODAY })) }, TODAY).i.length, T.MAX_OPEN, 'at most 500 open');
 }
 
